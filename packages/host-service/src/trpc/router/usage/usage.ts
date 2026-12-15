@@ -5,6 +5,7 @@ import { basename, join } from "node:path";
 import { MAX_BACKFILL_DAYS } from "@superset/trpc/leaderboard-periods";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import type { HostDb } from "../../../db/index";
 import { projects, workspaces } from "../../../db/schema";
 import { WorkerPoolUnavailableError } from "../../../workers/host-worker-pool";
 import {
@@ -19,7 +20,26 @@ import {
 	type OffLoopArgs,
 	type OffLoopSpec,
 } from "../../off-loop";
-import { makeLocalDefault } from "../agent-router/route-state";
+import {
+	caller,
+	listAndSyncRouterAccounts,
+} from "../agent-router/agent-router";
+import { callRouter } from "../agent-router/client";
+import {
+	clearLocalDefault,
+	isAgentRouted,
+	makeLocalDefault,
+} from "../agent-router/route-state";
+import {
+	agentOrder,
+	launchTarget,
+	localOrderKey,
+	moveAccountToFront,
+	ORDERED_AGENTS,
+	readAccountOrder,
+	routerIdsInOrder,
+	writeAccountOrder,
+} from "./account-order";
 import {
 	provisionClaudeAccount,
 	provisionCodexAccount,
@@ -96,6 +116,54 @@ function getQuota(forceRefresh: boolean): Promise<UsageAccount[]> {
 		if (cachedQuota === entry) cachedQuota = null;
 	});
 	return promise;
+}
+
+async function provisionAccount(
+	agent: "claude" | "codex",
+	selection: string,
+): Promise<void> {
+	try {
+		await (agent === "claude"
+			? provisionClaudeAccount(selection)
+			: provisionCodexAccount(selection));
+	} catch (error) {
+		console.warn(
+			"[host-service] provisioning an account failed, continuing (agent, selection):",
+			agent,
+			selection,
+			error instanceof Error ? error.message : error,
+		);
+	}
+}
+
+/** Points new launches at the first account in the person's order that can take work. */
+async function applyAccountOrder(
+	ctx: { db: HostDb; organizationId: string },
+	accounts: readonly UsageAccount[],
+): Promise<void> {
+	const saved = readAccountOrder();
+	for (const agent of ["claude", "codex"] as const) {
+		const order = agentOrder(saved, agent);
+		if (order.length === 0) continue;
+		const target = launchTarget(order, {
+			routed: await isAgentRouted(agent, ctx.organizationId),
+			localAccounts: accounts.filter((account) => account.agent === agent),
+		});
+		if (!target) continue;
+		if (target.kind === "router") {
+			await clearLocalDefault(agent);
+			continue;
+		}
+		const defaults = getDefaultAccountSelections(ctx.db);
+		const current =
+			agent === "claude" ? defaults.claudeConfigDir : defaults.codexHome;
+		if (current !== target.selection) {
+			setDefaultAccountSelection(ctx.db, agent, target.selection);
+			if (target.selection !== null)
+				await provisionAccount(agent, target.selection);
+		}
+		await makeLocalDefault(agent, ctx.organizationId);
+	}
 }
 
 const offUsageWorker = createOffLoop(getUsageWorkerPool);
@@ -190,6 +258,12 @@ export const usageRouter = router({
 		.input(z.object({ forceRefresh: z.boolean().optional() }).optional())
 		.query(async ({ ctx, input }) => {
 			const accounts = await getQuota(input?.forceRefresh ?? false);
+			await applyAccountOrder(ctx, accounts).catch((error) =>
+				console.warn(
+					"[host-service] could not apply the account order:",
+					error instanceof Error ? error.message : error,
+				),
+			);
 			// isDefault is applied per query, not cached with the quota: changing
 			// the default must reflect immediately without re-hitting providers.
 			const defaults = getDefaultAccountSelections(ctx.db);
@@ -291,6 +365,7 @@ export const usageRouter = router({
 				}
 			}
 			setDefaultAccountSelection(ctx.db, input.agent, input.selection);
+			moveAccountToFront(input.agent, localOrderKey(input.selection));
 			await makeLocalDefault(input.agent, ctx.organizationId);
 			// A profile dir is a whole config root, not just a login: without
 			// provisioning, agents launched there lose the user's skills,
@@ -322,6 +397,42 @@ export const usageRouter = router({
 	 * default pointer at the removed profile is cleared so agents fall back
 	 * to the system login instead of a dead dir.
 	 */
+	setAccountOrder: protectedProcedure
+		.input(
+			z.object({
+				order: z
+					.array(
+						z.object({
+							agent: z.enum(ORDERED_AGENTS),
+							key: z.string().max(4096),
+						}),
+					)
+					.max(500),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const before = readAccountOrder();
+			writeAccountOrder(input.order);
+			const target = caller(ctx);
+			let routerChanged = false;
+			for (const agent of ORDERED_AGENTS) {
+				const ids = routerIdsInOrder(agentOrder(input.order, agent));
+				const [first] = ids;
+				const previous = routerIdsInOrder(agentOrder(before, agent));
+				if (!first || ids.join() === previous.join()) continue;
+				await callRouter(target, "/v1/accounts/order", {
+					method: "POST",
+					body: { agent, ids },
+				});
+				await callRouter(target, `/v1/accounts/${first}/default`, {
+					method: "POST",
+				});
+				routerChanged = true;
+			}
+			if (routerChanged) await listAndSyncRouterAccounts(target);
+			await applyAccountOrder(ctx, await getQuota(false));
+			return { success: true as const };
+		}),
 	removeAccount: protectedProcedure
 		.input(
 			z.object({

@@ -1475,9 +1475,6 @@ msgstr "Nog {remaining} tokens over"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.} other {Wijzigingen in # bestanden ongedaan gemaakt.}}"
 
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Start de actieve agent nu opnieuw op dit account. De sessie gaat verder met het gesprek.} other {Start de # actieve agents nu opnieuw op dit account. Elke sessie gaat verder met het gesprek.}}"
-
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van # leden}}"
 
@@ -5234,11 +5231,11 @@ msgstr "Cloudwerkruimtes openen erop, en de Paradev-configuratie ervan voert de 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents toe die je gebruikt. Je kunt er later meer toevoegen in Instellingen → Agents."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Cloudwerkruimtes gebruiken de standaardsleutel."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudwerkruimtes gebruiken dit account wanneer ze {agentLabel} draaien."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Cloudwerkruimtes gebruiken je sleutels in deze volgorde."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Medeoprichter en CTO, TrainLoop (YC W25)"
@@ -8355,9 +8352,6 @@ msgstr "Elke run start een nieuw gesprek met de agent"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Elke gebruiker voegt de uren van zijn abonnement toe aan één pool die je hele team deelt:"
-
-msgid "Each session resumes where it left off."
-msgstr "Elke sessie gaat verder waar die gebleven was."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Elke skill is een SKILL.md-bestand dat een coding agent laadt wanneer een taak erom vraagt. Agents vinden ze allemaal in de discovery-index."
@@ -12503,14 +12497,8 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-msgid "Make {accountLabel} the default?"
-msgstr "{accountLabel} als standaard instellen?"
-
 msgid "Make all panes equal size"
 msgstr "Alle panelen even groot maken"
-
-msgid "Make default"
-msgstr "Standaard maken"
 
 msgid "Make public"
 msgstr "Openbaar maken"
@@ -13073,6 +13061,9 @@ msgstr "Verplaatsen"
 msgid "Move {count} to Group"
 msgstr "{count} naar groep verplaatsen"
 
+msgid "Move {name} in the order"
+msgstr "{name} verplaatsen in de volgorde"
+
 msgid "Move {name} to background"
 msgstr "{name} naar de achtergrond verplaatsen"
 
@@ -13313,17 +13304,11 @@ msgstr "Nieuw"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Nieuwe {providerLabel}-agents gebruiken {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Nieuwe {providerLabel}-agents gebruiken dit account."
-
 msgid "New agent"
 msgstr "Nieuwe agent"
 
-msgid "New agent launches use the default account."
-msgstr "Nieuw gestarte agents gebruiken het standaardaccount."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Nieuwe agentstarts gebruiken dit account. Herstart een draaiende agent om te wisselen."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Nieuw gestarte agents gebruiken je accounts in deze volgorde. Sleep om die te wijzigen."
 
 msgid "New agent session"
 msgstr "Nieuwe agentsessie"
@@ -13333,6 +13318,9 @@ msgstr "Nieuwe agentsessies"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Nieuwe agentsessies starten in de chat in plaats van in de terminal. Je kunt elke sessie wisselen via het menu."
+
+msgid "New agents use your accounts in this order."
+msgstr "Nieuwe agents gebruiken je accounts in deze volgorde."
 
 msgid "New automation"
 msgstr "Nieuwe automatisering"
@@ -18102,9 +18090,6 @@ msgstr "{what} wordt opnieuw gestart"
 
 msgid "Restarting a workspace"
 msgstr "Werkruimte wordt opnieuw gestart"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Agents worden herstart op {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Hostservices herstarten…"

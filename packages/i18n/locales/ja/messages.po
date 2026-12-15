@@ -1475,9 +1475,6 @@ msgstr "残り {remaining} トークン"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
 
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {実行中の#件のエージェントを今すぐこのアカウントで再起動します。各セッションは会話を再開します。}}"
-
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
 
@@ -5234,11 +5231,11 @@ msgstr "クラウドワークスペースはこのリポジトリで開き、そ
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
-msgid "Cloud workspaces use the default key."
-msgstr "クラウドワークスペースはデフォルトのキーを使用します。"
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "クラウドワークスペースはこの順序でキーを使用します。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創業者兼CTO、TrainLoop (YC W25)"
@@ -8355,9 +8352,6 @@ msgstr "実行ごとにエージェントとの新しい会話を開始します
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "各席はプランの時間をチーム全体で共有する 1 つのプールに追加します:"
-
-msgid "Each session resumes where it left off."
-msgstr "各セッションは中断したところから再開します。"
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "各スキルは、タスクで必要になったときにコーディングエージェントが読み込む SKILL.md ファイルです。エージェントはディスカバリーインデックスですべてを見つけられます。"
@@ -12503,14 +12497,8 @@ msgstr "マゼンタ"
 msgid "Main"
 msgstr "メイン"
 
-msgid "Make {accountLabel} the default?"
-msgstr "{accountLabel}をデフォルトにしますか？"
-
 msgid "Make all panes equal size"
 msgstr "すべてのペインを同じサイズにする"
-
-msgid "Make default"
-msgstr "デフォルトにする"
 
 msgid "Make public"
 msgstr "公開する"
@@ -13073,6 +13061,9 @@ msgstr "移動"
 msgid "Move {count} to Group"
 msgstr "{count}件をグループへ移動"
 
+msgid "Move {name} in the order"
+msgstr "{name}の順序を移動"
+
 msgid "Move {name} to background"
 msgstr "{name} をバックグラウンドに移動"
 
@@ -13313,17 +13304,11 @@ msgstr "新着"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新規の{providerLabel}エージェントは{accountLabel}を使用します。"
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "新しい{providerLabel}エージェントはこのアカウントを使用します。"
-
 msgid "New agent"
 msgstr "新しいエージェント"
 
-msgid "New agent launches use the default account."
-msgstr "新しく起動するエージェントはデフォルトのアカウントを使います。"
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "新規エージェントの起動でこのアカウントを使用します。実行中のエージェントを切り替えるには再起動してください。"
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "新しく起動するエージェントはこの順序でアカウントを使います。ドラッグして変更できます。"
 
 msgid "New agent session"
 msgstr "新規エージェントセッション"
@@ -13333,6 +13318,9 @@ msgstr "新しいエージェントセッション"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "新しいエージェントセッションはターミナルではなくチャットで開始します。各セッションはメニューから切り替えられます。"
+
+msgid "New agents use your accounts in this order."
+msgstr "新規のエージェントはこの順序でアカウントを使用します。"
 
 msgid "New automation"
 msgstr "新規オートメーション"
@@ -18102,9 +18090,6 @@ msgstr "{what} を再起動中"
 
 msgid "Restarting a workspace"
 msgstr "ワークスペースを再起動中"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "{accountLabel}でエージェントを再起動しています。"
 
 msgid "Restarting host services…"
 msgstr "ホストサービスを再起動中…"

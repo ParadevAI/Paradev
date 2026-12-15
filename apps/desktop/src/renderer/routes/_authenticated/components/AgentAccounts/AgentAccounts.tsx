@@ -25,6 +25,7 @@ export function AgentAccounts({
 		addOptions,
 		addDisabled,
 		actionsFor,
+		reorder,
 		dialogs,
 	} = useAgentAccountActions(agent);
 
@@ -40,9 +41,12 @@ export function AgentAccounts({
 						</h3>
 						<p className="text-xs text-muted-foreground">
 							{managedAgent ? (
-								<Trans>New agent launches use the default account.</Trans>
+								<Trans>
+									New agent launches use your accounts in this order. Drag to
+									change it.
+								</Trans>
 							) : (
-								<Trans>Cloud workspaces use the default key.</Trans>
+								<Trans>Cloud workspaces use your keys in this order.</Trans>
 							)}
 						</p>
 					</div>
@@ -64,6 +68,7 @@ export function AgentAccounts({
 				focusedAccountKey={focusedAccountKey}
 				showLocalTag
 				actionsFor={actionsFor}
+				onReorder={reorder}
 			/>
 			{dialogs}
 		</section>

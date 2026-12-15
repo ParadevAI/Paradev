@@ -1,3 +1,18 @@
+import {
+	closestCenter,
+	DndContext,
+	type DragEndEvent,
+	KeyboardSensor,
+	PointerSensor,
+	useSensor,
+	useSensors,
+} from "@dnd-kit/core";
+import {
+	arrayMove,
+	SortableContext,
+	sortableKeyboardCoordinates,
+	verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
@@ -19,6 +34,7 @@ import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAcc
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { QuotaAgent } from "../../utils/visibleQuotaAgents";
 import { AccountRow, type AccountRowActions } from "./components/AccountRow";
+import { SortableAccountRow } from "./components/SortableAccountRow";
 import { quotaColumns } from "./utils/quotaColumns";
 import { rowButton } from "./utils/rowButton";
 
@@ -32,6 +48,7 @@ export function AccountsTable({
 	focusedAccountKey,
 	actionsFor,
 	showLocalTag = false,
+	onReorder,
 }: {
 	/** Omit for a list that mixes agents. */
 	agent?: QuotaAgent;
@@ -43,6 +60,8 @@ export function AccountsTable({
 	focusedAccountKey?: string;
 	actionsFor?: (account: AgentAccount) => AccountRowActions | undefined;
 	showLocalTag?: boolean;
+	/** Rows can be dragged when this is set. It gets the accounts in their new order. */
+	onReorder?: (accounts: AgentAccount[]) => void;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -52,7 +71,29 @@ export function AccountsTable({
 		() => new Set(focusedAccountKey ? [focusedAccountKey] : []),
 	);
 	const columns = quotaColumns(accounts);
-	const rows = accounts.map((account) => ({
+	const savedOrder = accounts.map((account) => account.accountKey).join("\n");
+	const [moved, setMoved] = useState<{
+		from: string;
+		accounts: AgentAccount[];
+	} | null>(null);
+	const ordered = moved?.from === savedOrder ? moved.accounts : accounts;
+	const sensors = useSensors(
+		useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+		useSensor(KeyboardSensor, {
+			coordinateGetter: sortableKeyboardCoordinates,
+		}),
+	);
+	const sortable = !!onReorder && accounts.length > 1;
+	const onDragEnd = ({ active, over }: DragEndEvent) => {
+		if (!over || active.id === over.id) return;
+		const from = ordered.findIndex((a) => a.accountKey === active.id);
+		const to = ordered.findIndex((a) => a.accountKey === over.id);
+		if (from === -1 || to === -1) return;
+		const next = arrayMove(ordered, from, to);
+		setMoved({ from: savedOrder, accounts: next });
+		onReorder?.(next);
+	};
+	const rows = ordered.map((account) => ({
 		account,
 		actions: actionsFor?.(account),
 	}));
@@ -145,7 +186,11 @@ export function AccountsTable({
 							const label = column.label;
 							return (
 								<span key={column.id} className="truncate">
-									<Trans>{label} used</Trans>
+									{column.position === undefined ? (
+										<Trans>{label} used</Trans>
+									) : (
+										column.position === 0 && <Trans>Used</Trans>
+									)}
 								</span>
 							);
 						})}
@@ -155,24 +200,36 @@ export function AccountsTable({
 						</span>
 						<span />
 					</div>
-					{rows.map(({ account, actions }) => {
-						const focused = account.accountKey === focusedAccountKey;
-						return (
-							<AccountRow
-								key={account.accountKey}
-								account={account}
-								columns={columns}
-								gridTemplate={gridTemplate}
-								icon={getPresetIcon(account.agent, isDark)}
-								expanded={expanded.has(account.accountKey)}
-								onToggle={() => toggle(account.accountKey)}
-								hideEmails={hideEmails}
-								actions={actions}
-								focusRef={focused ? focusRef : undefined}
-								showLocalTag={showLocalTag}
-							/>
-						);
-					})}
+					<DndContext
+						sensors={sensors}
+						collisionDetection={closestCenter}
+						onDragEnd={onDragEnd}
+					>
+						<SortableContext
+							items={ordered.map((account) => account.accountKey)}
+							strategy={verticalListSortingStrategy}
+						>
+							{rows.map(({ account, actions }) => {
+								const focused = account.accountKey === focusedAccountKey;
+								const Row = sortable ? SortableAccountRow : AccountRow;
+								return (
+									<Row
+										key={account.accountKey}
+										account={account}
+										columns={columns}
+										gridTemplate={gridTemplate}
+										icon={getPresetIcon(account.agent, isDark)}
+										expanded={expanded.has(account.accountKey)}
+										onToggle={() => toggle(account.accountKey)}
+										hideEmails={hideEmails}
+										actions={actions}
+										focusRef={focused ? focusRef : undefined}
+										showLocalTag={showLocalTag}
+									/>
+								);
+							})}
+						</SortableContext>
+					</DndContext>
 				</>
 			)}
 		</div>

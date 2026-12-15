@@ -7,6 +7,7 @@ import {
 	dedupeLocalAccounts,
 	listAgentAccounts,
 	loginToSelect,
+	replaceAgentOrder,
 	routerAccountId,
 	sessionAgentAccount,
 } from "./agentAccounts";
@@ -335,5 +336,48 @@ describe("sessionAgentAccount", () => {
 		expect(
 			routerAccountId(sessionAgentAccount(rows, session) as UsageAccount),
 		).toBe("cloud");
+	});
+});
+
+describe("the person's account order", () => {
+	test("rows follow the saved order, and an account it does not name comes after", () => {
+		const rows = listAgentAccounts({
+			agent: "claude",
+			routerAccounts: [router({ id: "a" }), router({ id: "b", priority: 2 })],
+			localAccounts: [
+				account("profile", { selection: "/home/a/.claude-2" }),
+				account("system", { selection: null, quotaIdentity: "other" }),
+			],
+			localDefault: false,
+			order: [
+				{ agent: "codex", key: "router:a" },
+				{ agent: "claude", key: "local:/home/a/.claude-2" },
+				{ agent: "claude", key: "router:b" },
+			],
+		});
+		expect(rows.map((row) => row.accountKey)).toEqual([
+			"profile",
+			"router:b",
+			"router:a",
+			"system",
+		]);
+	});
+
+	test("one agent's new order keeps the places its accounts hold among the others", () => {
+		const rows = [
+			account("claude-1"),
+			account("codex-1", { agent: "codex" }),
+			account("claude-2"),
+		];
+		const [first, codex, second] = rows as [
+			UsageAccount,
+			UsageAccount,
+			UsageAccount,
+		];
+		expect(replaceAgentOrder(rows, "claude", [second, first])).toEqual([
+			second,
+			codex,
+			first,
+		]);
 	});
 });

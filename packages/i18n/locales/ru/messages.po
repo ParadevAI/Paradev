@@ -1475,9 +1475,6 @@ msgstr "Осталось токенов: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
 
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Перезапустить # работающий агент на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.} few {Перезапустить # работающих агента на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.} many {Перезапустить # работающих агентов на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.} other {Перезапустить # работающего агента на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.}}"
-
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{seatsUsed} из # участников} many {{seatsUsed} из # участников} other {{seatsUsed} из # участника}}"
 
@@ -5234,11 +5231,11 @@ msgstr "Облачные рабочие области открываются в
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Облачные рабочие области запускают каждого агента под его собственным аккаунтом. Добавьте агентов, которыми пользуетесь. Других можно добавить позже в Настройки → Агенты."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Облачные рабочие области используют ключ по умолчанию."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Облачные рабочие области используют этот аккаунт при запуске {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Облачные рабочие области используют ваши ключи в этом порядке."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Сооснователь и технический директор, TrainLoop (YC W25)"
@@ -8355,9 +8352,6 @@ msgstr "Каждый запуск начинает новый разговор �
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Каждое место добавляет часы своего тарифа в общий пул всей команды:"
-
-msgid "Each session resumes where it left off."
-msgstr "Каждая сессия продолжит с того места, где остановилась."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Каждый навык — это файл SKILL.md, который агент для кода загружает, когда он нужен задаче. Агенты находят их все в индексе обнаружения."
@@ -12503,14 +12497,8 @@ msgstr "Пурпурный"
 msgid "Main"
 msgstr "Основной"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Сделать {accountLabel} аккаунтом по умолчанию?"
-
 msgid "Make all panes equal size"
 msgstr "Сделать все панели одинакового размера"
-
-msgid "Make default"
-msgstr "Сделать основным"
 
 msgid "Make public"
 msgstr "Сделать общедоступной"
@@ -13073,6 +13061,9 @@ msgstr "Перенести"
 msgid "Move {count} to Group"
 msgstr "Переместить {count} в группу"
 
+msgid "Move {name} in the order"
+msgstr "Переместить {name} в порядке"
+
 msgid "Move {name} to background"
 msgstr "Перевести {name} в фон"
 
@@ -13313,17 +13304,11 @@ msgstr "Новая"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Новые агенты {providerLabel} будут использовать {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Новые агенты {providerLabel} будут использовать этот аккаунт."
-
 msgid "New agent"
 msgstr "Новый агент"
 
-msgid "New agent launches use the default account."
-msgstr "Новые запущенные агенты используют аккаунт по умолчанию."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Новые запуски агентов используют этот аккаунт. Перезапустите работающего агента, чтобы переключить его."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Новые запущенные агенты используют ваши аккаунты в этом порядке. Перетащите, чтобы изменить его."
 
 msgid "New agent session"
 msgstr "Новая сессия агента"
@@ -13333,6 +13318,9 @@ msgstr "Новые сеансы агентов"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Новые сеансы агентов запускаются в чате, а не в терминале. Любой сеанс можно переключить из его меню."
+
+msgid "New agents use your accounts in this order."
+msgstr "Новые агенты используют ваши аккаунты в этом порядке."
 
 msgid "New automation"
 msgstr "Новая автоматизация"
@@ -18102,9 +18090,6 @@ msgstr "Перезапуск {what}"
 
 msgid "Restarting a workspace"
 msgstr "Перезапуск рабочей области"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Перезапускаем агентов на {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Перезапуск служб хоста…"

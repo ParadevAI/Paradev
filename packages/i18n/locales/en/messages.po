@@ -1475,9 +1475,6 @@ msgstr "{remaining} tokens left"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 
@@ -5234,11 +5231,11 @@ msgstr "Cloud workspaces open on it, and its Paradev config runs setup. The othe
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Cloud workspaces use the default key."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloud workspaces use this account when they run {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Cloud workspaces use your keys in this order."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Co-founder & CTO, TrainLoop (YC W25)"
@@ -8355,9 +8352,6 @@ msgstr "Each run starts a new agent conversation"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Each seat adds its plan's hours to one pool your team shares:"
-
-msgid "Each session resumes where it left off."
-msgstr "Each session resumes where it left off."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
@@ -12503,14 +12497,8 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Make {accountLabel} the default?"
-
 msgid "Make all panes equal size"
 msgstr "Make all panes equal size"
-
-msgid "Make default"
-msgstr "Make default"
 
 msgid "Make public"
 msgstr "Make public"
@@ -13073,6 +13061,9 @@ msgstr "Move"
 msgid "Move {count} to Group"
 msgstr "Move {count} to Group"
 
+msgid "Move {name} in the order"
+msgstr "Move {name} in the order"
+
 msgid "Move {name} to background"
 msgstr "Move {name} to background"
 
@@ -13313,17 +13304,11 @@ msgstr "New"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "New {providerLabel} agents will use {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "New {providerLabel} agents will use this account."
-
 msgid "New agent"
 msgstr "New agent"
 
-msgid "New agent launches use the default account."
-msgstr "New agent launches use the default account."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "New agent launches use this account. Relaunch a running agent to switch it."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "New agent launches use your accounts in this order. Drag to change it."
 
 msgid "New agent session"
 msgstr "New agent session"
@@ -13333,6 +13318,9 @@ msgstr "New agent sessions"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
+
+msgid "New agents use your accounts in this order."
+msgstr "New agents use your accounts in this order."
 
 msgid "New automation"
 msgstr "New automation"
@@ -18102,9 +18090,6 @@ msgstr "Restarting {what}"
 
 msgid "Restarting a workspace"
 msgstr "Restarting a workspace"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Restarting agents on {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Restarting host services…"

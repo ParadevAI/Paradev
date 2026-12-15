@@ -2,6 +2,11 @@ import { AGENT_ROUTER_URL } from "@superset/shared/constants";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
+import {
+	moveAccountToFront,
+	readAccountOrder,
+	routerOrderKey,
+} from "../usage/account-order";
 import { callRouter, type RouterCaller } from "./client";
 import {
 	clearLocalDefault,
@@ -19,7 +24,7 @@ const READ_TIMEOUT_MS = 20_000;
 const DAYS = z.number().int().min(1).max(365);
 const AGENT = z.enum(["claude", "codex", "pdev", "agy"]);
 
-function caller(ctx: {
+export function caller(ctx: {
 	apiAuth?: RouterCaller["apiAuth"];
 	organizationId: string;
 }): RouterCaller {
@@ -94,7 +99,10 @@ export async function makeRouterAccountDefault(
 		`/v1/accounts/${id}/default`,
 		{ method: "POST" },
 	);
-	if (account.agent !== "pdev") await clearLocalDefault(account.agent);
+	if (account.agent !== "pdev") {
+		await clearLocalDefault(account.agent);
+		moveAccountToFront(account.agent, routerOrderKey(id));
+	}
 	const synced = (await syncAfterChange(target)).find(
 		(candidate) => candidate.id === id,
 	);
@@ -119,6 +127,7 @@ export const agentRouterRouter = router({
 		.query(async ({ ctx }) => ({
 			accounts: await listAndSyncRouterAccounts(caller(ctx)),
 			localDefaultAgents: localDefaultAgents(),
+			accountOrder: readAccountOrder(),
 		})),
 
 	addClaudeToken: protectedProcedure

@@ -1469,9 +1469,6 @@ msgstr "Залишилося токенів: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
 
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Перезапустити # запущений агент на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} few {Перезапустити # запущені агенти на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} many {Перезапустити # запущених агентів на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} other {Перезапустити # запущеного агента на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.}}"
-
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
 
@@ -5228,11 +5225,11 @@ msgstr "Хмарні робочі простори відкриваються в
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Хмарні робочі простори запускають кожного агента з його власним обліковим записом. Додайте агентів, якими користуєтеся. Інших можна додати пізніше в «Налаштування → Агенти»."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Хмарні робочі простори використовують ключ за замовчуванням."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Хмарні робочі простори використовують цей обліковий запис, коли запускають {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Хмарні робочі простори використовують ваші ключі в цьому порядку."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Співзасновник і CTO, TrainLoop (YC W25)"
@@ -8349,9 +8346,6 @@ msgstr "Кожен запуск починає нову розмову з аге
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Кожне місце додає години свого тарифу до спільного пулу вашої команди:"
-
-msgid "Each session resumes where it left off."
-msgstr "Кожен сеанс продовжиться з того місця, де зупинився."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Кожна навичка — це файл SKILL.md, який агент для коду завантажує, коли він потрібен завданню. Агенти знаходять їх усі в індексі виявлення."
@@ -12497,14 +12491,8 @@ msgstr "Пурпуровий"
 msgid "Main"
 msgstr "Основний"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Зробити {accountLabel} обліковим записом за замовчуванням?"
-
 msgid "Make all panes equal size"
 msgstr "Зробити всі панелі однакового розміру"
-
-msgid "Make default"
-msgstr "Зробити основним"
 
 msgid "Make public"
 msgstr "Зробити публічним"
@@ -13067,6 +13055,9 @@ msgstr "Перемістити"
 msgid "Move {count} to Group"
 msgstr "Перемістити {count} до групи"
 
+msgid "Move {name} in the order"
+msgstr "Перемістити {name} у порядку"
+
 msgid "Move {name} to background"
 msgstr "Перевести {name} у фоновий режим"
 
@@ -13307,17 +13298,11 @@ msgstr "Нове"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Нові агенти {providerLabel} використовуватимуть {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Нові агенти {providerLabel} використовуватимуть цей обліковий запис."
-
 msgid "New agent"
 msgstr "Новий агент"
 
-msgid "New agent launches use the default account."
-msgstr "Нові запущені агенти використовують обліковий запис за замовчуванням."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Нові запуски агентів використовують цей обліковий запис. Перезапустіть запущеного агента, щоб перемкнути його."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Нові запущені агенти використовують ваші облікові записи в цьому порядку. Перетягніть, щоб змінити його."
 
 msgid "New agent session"
 msgstr "Новий сеанс агента"
@@ -13327,6 +13312,9 @@ msgstr "Нові сеанси агентів"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Нові сесії агентів запускаються в чаті замість термінала. Будь-яку сесію можна перемкнути з її меню."
+
+msgid "New agents use your accounts in this order."
+msgstr "Нові агенти використовують ваші облікові записи в цьому порядку."
 
 msgid "New automation"
 msgstr "Нова автоматизація"
@@ -18096,9 +18084,6 @@ msgstr "Перезапуск: {what}"
 
 msgid "Restarting a workspace"
 msgstr "Перезапуск робочого простору"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Перезапускаємо агентів на {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Перезапускаємо служби хоста…"

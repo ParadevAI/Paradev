@@ -1475,9 +1475,6 @@ msgstr "Restam {remaining} tokens"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {As alterações em # arquivo foram desfeitas.} other {As alterações em # arquivos foram desfeitas.}}"
 
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Reiniciar agora o agente em execução nesta conta. A sessão retoma a conversa.} other {Reiniciar agora os # agentes em execução nesta conta. Cada sessão retoma a conversa.}}"
-
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} de # membro} other {{seatsUsed} de # membros}}"
 
@@ -5234,11 +5231,11 @@ msgstr "As áreas de trabalho na nuvem abrem nele, e a configuração do Paradev
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "As áreas de trabalho na nuvem executam cada agente com a própria conta. Adicione os agentes que você usa. Você pode adicionar mais depois em Configurações → Agentes."
 
-msgid "Cloud workspaces use the default key."
-msgstr "As áreas de trabalho na nuvem usam a chave padrão."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "As áreas de trabalho na nuvem usam esta conta ao executar o {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "As áreas de trabalho na nuvem usam suas chaves nesta ordem."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Cofundador e CTO, TrainLoop (YC W25)"
@@ -8355,9 +8352,6 @@ msgstr "Cada execução inicia uma nova conversa com o agente"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Cada assento adiciona as horas do seu plano a um único pool compartilhado por toda a equipe:"
-
-msgid "Each session resumes where it left off."
-msgstr "Cada sessão retoma de onde parou."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Cada skill é um arquivo SKILL.md que um agente de código carrega quando uma tarefa precisa dele. Os agentes encontram todas no índice de descoberta."
@@ -12503,14 +12497,8 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Definir {accountLabel} como padrão?"
-
 msgid "Make all panes equal size"
 msgstr "Deixar todos os painéis do mesmo tamanho"
-
-msgid "Make default"
-msgstr "Tornar padrão"
 
 msgid "Make public"
 msgstr "Tornar pública"
@@ -13073,6 +13061,9 @@ msgstr "Mover"
 msgid "Move {count} to Group"
 msgstr "Mover {count} para um grupo"
 
+msgid "Move {name} in the order"
+msgstr "Mover {name} na ordem"
+
 msgid "Move {name} to background"
 msgstr "Mover {name} para segundo plano"
 
@@ -13313,17 +13304,11 @@ msgstr "Nova"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Os novos agentes {providerLabel} vão usar {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Novos agentes do {providerLabel} usarão esta conta."
-
 msgid "New agent"
 msgstr "Novo agente"
 
-msgid "New agent launches use the default account."
-msgstr "Novos agentes iniciados usam a conta padrão."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Novos agentes usam esta conta. Reinicie um agente em execução para trocar a conta dele."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Novos agentes iniciados usam suas contas nesta ordem. Arraste para alterar."
 
 msgid "New agent session"
 msgstr "Nova sessão de agente"
@@ -13333,6 +13318,9 @@ msgstr "Novas sessões de agentes"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Novas sessões de agente começam no chat em vez do terminal. Você pode alternar qualquer sessão pelo menu dela."
+
+msgid "New agents use your accounts in this order."
+msgstr "Os novos agentes usam suas contas nesta ordem."
 
 msgid "New automation"
 msgstr "Nova automação"
@@ -18102,9 +18090,6 @@ msgstr "Reiniciando {what}"
 
 msgid "Restarting a workspace"
 msgstr "Reiniciando uma área de trabalho"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Reiniciando agentes em {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Reiniciando os serviços do host…"

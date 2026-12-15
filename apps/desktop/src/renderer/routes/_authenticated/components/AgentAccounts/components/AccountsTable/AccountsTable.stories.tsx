@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AccountsTable } from "./AccountsTable";
 
 const personalAccount: UsageAccount = {
@@ -110,7 +110,6 @@ const signedOutAccount: UsageAccount = {
 };
 
 const rowActions = {
-	onMakeDefault: () => {},
 	onReconnect: () => {},
 	onSwitchSignIn: null,
 	onRemove: () => {},
@@ -119,26 +118,33 @@ const rowActions = {
 	isRefreshing: false,
 };
 
-export const SwitchAndReconnect: Story = {
+export const ReorderAndReconnect: Story = {
 	args: {
 		accounts: [workAccount, personalAccount, signedOutAccount],
 		actionsFor: () => rowActions,
+		onReorder: fn(),
 	},
-	play: async ({ canvasElement }) => {
+	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getAllByRole("button", { name: "Make default" }),
-		).toHaveLength(1);
+		await expect(canvas.queryByText("Default")).toBeNull();
 		await expect(
 			canvas.getAllByRole("button", { name: "Reconnect" }),
 		).toHaveLength(1);
-		const defaultRow = canvas.getByText("Default").closest("[tabindex]");
-		if (!defaultRow) throw new Error("Expected the default account row");
-		await expect(
-			within(defaultRow as HTMLElement).queryByRole("button", {
-				name: "Make default",
-			}),
-		).toBeNull();
+		const handles = canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		});
+		await expect(handles).toHaveLength(3);
+		handles[0]?.focus();
+		await userEvent.keyboard(" ");
+		await userEvent.keyboard("{ArrowDown}");
+		await userEvent.keyboard(" ");
+		await waitFor(() =>
+			expect(args.onReorder).toHaveBeenCalledWith([
+				expect.objectContaining({ accountKey: personalAccount.accountKey }),
+				expect.objectContaining({ accountKey: workAccount.accountKey }),
+				expect.objectContaining({ accountKey: signedOutAccount.accountKey }),
+			]),
+		);
 	},
 };
 

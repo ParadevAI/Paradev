@@ -9,7 +9,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import {
 	type AgentAccount,
 	agentAccountName,
-	loginToSelect,
+	replaceAgentOrder,
 	routerAccountId,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
@@ -21,10 +21,6 @@ import {
 import type { AddAccountMethod } from "../../components/AddAccountSheet";
 import { AddApiKeyDialog } from "../../components/AddApiKeyDialog";
 import { ChatgptSignInDialog } from "../../components/ChatgptSignInDialog";
-import {
-	MakeDefaultDialog,
-	type MakeDefaultPrompt,
-} from "../../components/MakeDefaultDialog";
 import { RemoveAccountDialog } from "../../components/RemoveAccountDialog";
 import {
 	type AccountAgent,
@@ -32,31 +28,28 @@ import {
 } from "../../utils/visibleQuotaAgents";
 import { useReconnectRouterAccount } from "../useReconnectRouterAccount";
 import { useRemoveUsageAccount } from "../useRemoveUsageAccount";
-import { useRestartAgentSessions } from "../useRestartAgentSessions";
-import { useSetDefaultUsageAccount } from "../useSetDefaultUsageAccount";
+import { useSetAccountOrder } from "../useSetAccountOrder";
 
 export function useAgentAccountActions(agent: AccountAgent) {
 	const { t } = useLingui();
 	const { activeHostUrl: hostUrl } = useLocalHostService();
-	const { routerQuery, quotaQuery, accountsFor, refresh, isRefreshing } =
-		useAgentAccounts(hostUrl);
+	const {
+		routerQuery,
+		quotaQuery,
+		accountsFor,
+		orderedAccounts,
+		refresh,
+		isRefreshing,
+	} = useAgentAccounts(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
-	const [preparingDefault, setPreparingDefault] = useState(false);
-	const setDefault = useSetDefaultUsageAccount(hostUrl);
 	const removeAccount = useRemoveUsageAccount(hostUrl);
-	const { countRestartCandidates, restartMutation } =
-		useRestartAgentSessions(hostUrl);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [switchTarget, setSwitchTarget] = useState<SwitchSignInTarget | null>(
 		null,
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
-	const [makeDefault, setMakeDefault] = useState<{
-		account: AgentAccount;
-		prompt: MakeDefaultPrompt;
-	} | null>(null);
 	const reconnect = useReconnectRouterAccount(hostUrl);
 
 	const managedAgent = isManagedAgent(agent) ? agent : null;
@@ -113,83 +106,9 @@ export function useAgentAccountActions(agent: AccountAgent) {
 		);
 	};
 
-	const accountLabelOf = (account: UsageAccount) =>
-		agentAccountName(account) ?? providerLabel;
-
-	const askMakeDefault = async (account: AgentAccount) => {
-		setPreparingDefault(true);
-		let runningCount = 0;
-		try {
-			if (managedAgent)
-				runningCount = await countRestartCandidates(managedAgent);
-		} catch {
-			// Ask without the restart choice.
-		}
-		setPreparingDefault(false);
-		setMakeDefault({
-			account,
-			prompt: {
-				providerLabel,
-				accountLabel: accountLabelOf(account),
-				runningCount,
-			},
-		});
-	};
-
-	const restartRunningAgents = (accountLabel: string) => {
-		if (!managedAgent) return;
-		restartMutation.mutate(
-			{ agent: managedAgent },
-			{
-				onSuccess: () => {
-					toast.success(
-						t({ message: `Restarting agents on ${accountLabel}.` }),
-						{
-							description: t({
-								message: "Each session resumes where it left off.",
-							}),
-						},
-					);
-				},
-				onError: (error) => toast.error(errorMessage(error)),
-			},
-		);
-	};
-
-	const makeDefaultAccount = (
-		account: AgentAccount,
-		restartRunning: boolean,
-	) => {
-		const accountLabel = accountLabelOf(account);
-		const onSwitched = () => {
-			if (restartRunning) restartRunningAgents(accountLabel);
-			else showMadeDefaultToast(accountLabel);
-		};
-		const login = loginToSelect(
-			account,
-			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
-		);
-		const id = routerAccountId(account);
-		if (!login && id) {
-			void changeRouterAccount((client) =>
-				client.setDefault.mutate({ id }),
-			).then((changed) => {
-				if (changed) onSwitched();
-			});
-			return;
-		}
-		if (!managedAgent || !login) return;
-		setDefault.mutate(
-			{ agent: managedAgent, selection: login.selection },
-			{
-				onSuccess: () => {
-					void routerQuery.invalidate();
-					onSwitched();
-				},
-				onError: (error) => toast.error(errorMessage(error)),
-			},
-		);
-	};
+	const { setOrder, isPending: isReordering } = useSetAccountOrder(hostUrl);
+	const reorder = (ordered: readonly AgentAccount[]) =>
+		setOrder(replaceAgentOrder(orderedAccounts, agent, ordered));
 
 	const openSwitchSignIn = (account: UsageAccount, reconnecting = false) => {
 		const managed = routerAccountId(account) !== null;
@@ -278,7 +197,6 @@ export function useAgentAccountActions(agent: AccountAgent) {
 		if (id) {
 			const { login } = account;
 			return {
-				onMakeDefault: () => void askMakeDefault(account),
 				onReconnect: () => startReconnect(account),
 				onSwitchSignIn:
 					agent === "claude" && account.credentialKind === "subscription"
@@ -293,18 +211,17 @@ export function useAgentAccountActions(agent: AccountAgent) {
 						client.refreshQuota.mutate({ id }),
 					);
 				},
-				isSwitching: routerBusy || preparingDefault,
+				isSwitching: routerBusy,
 				isRefreshing: routerBusy || (login !== undefined && isRefreshing),
 			};
 		}
 		return {
-			onMakeDefault: () => void askMakeDefault(account),
 			onReconnect: managedAgent ? () => openSwitchSignIn(account) : null,
 			onSwitchSignIn: () => openSwitchSignIn(account),
 			onRemove:
 				account.selection !== null ? () => setRemoveTarget(account) : null,
 			onRefresh: refresh,
-			isSwitching: setDefault.isPending || preparingDefault,
+			isSwitching: false,
 			isRefreshing,
 		};
 	};
@@ -341,16 +258,6 @@ export function useAgentAccountActions(agent: AccountAgent) {
 							onError: (error) => toast.error(errorMessage(error)),
 						},
 					);
-				}}
-			/>
-
-			<MakeDefaultDialog
-				prompt={makeDefault?.prompt ?? null}
-				onCancel={() => setMakeDefault(null)}
-				onConfirm={(restartRunning) => {
-					if (!makeDefault) return;
-					setMakeDefault(null);
-					makeDefaultAccount(makeDefault.account, restartRunning);
 				}}
 			/>
 
@@ -418,6 +325,8 @@ export function useAgentAccountActions(agent: AccountAgent) {
 		startAdd,
 		addDisabled: !hostUrl,
 		actionsFor,
+		reorder,
+		isReordering,
 		dialogs,
 	};
 }
