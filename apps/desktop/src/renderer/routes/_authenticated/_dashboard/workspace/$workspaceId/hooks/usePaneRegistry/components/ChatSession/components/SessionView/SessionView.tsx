@@ -914,7 +914,7 @@ export function SessionView({
 				)}
 				<WorkDrawer
 					notice={
-						subagentNotice || usageLimitNotice || setupRunningNotice ? (
+						subagentNotice || usageLimitNotice ? (
 							<>
 								{subagentNotice}
 								{usageLimitNotice && (
@@ -926,18 +926,10 @@ export function SessionView({
 										{usageLimitNotice}
 									</div>
 								)}
-								{setupRunningNotice && (
-									<div
-										className={cn(
-											usageLimitNotice && "border-border/60 border-t",
-										)}
-									>
-										{setupRunningNotice}
-									</div>
-								)}
 							</>
 						) : undefined
 					}
+					status={setupRunningNotice || undefined}
 					onExit={returnToComposer}
 					paneRef={paneRef}
 					queue={drawerQueue}
