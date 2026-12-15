@@ -584,7 +584,12 @@ export function WorkspaceActivityMenu({
 		}
 		setFloating(!popoverOpen);
 	};
-	useHotkey("TOGGLE_WORKSPACE_ACTIVITY", onTriggerClick);
+	useHotkey("TOGGLE_WORKSPACE_ACTIVITY", () => {
+		if (document.activeElement?.closest("[data-activity-panel]")) {
+			triggerRef.current?.focus();
+		}
+		onTriggerClick();
+	});
 
 	const hidePanel = () => {
 		triggerRef.current?.focus();
