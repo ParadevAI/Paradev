@@ -20,7 +20,7 @@ const MOVABLE: WorkspaceActionInput = {
 	failureReason: null,
 	version: 1,
 	region: "iad1",
-	regionHasDrives: true,
+	regionDrives: { found: true },
 	box: BOX,
 };
 const GONE = { status: "failed", failureReason: "sandbox_gone" };
@@ -34,7 +34,7 @@ test.each([
 	[{ ...GONE, box: null }, "REFUSE"],
 	[{ ...GONE, box: { ...BOX, status: "running" } }, "REFUSE"],
 	[{ ...GONE, box: { ...BOX, snapshotExpired: "2026-11-19" } }, "REFUSE"],
-	[{ regionHasDrives: false }, "REFUSE"],
+	[{ regionDrives: { found: false } }, "REFUSE"],
 	[{ box: null }, "REFUSE"],
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],
 	[{ box: { ...BOX, status: "running" } }, "REFUSE"],
@@ -102,4 +102,16 @@ test("--min-asleep lets a box asleep 15 min move, which the default hour skips, 
 	expect(() => parseMinAsleep("10")).toThrow("minutes or hours");
 	expect(() => parseMinAsleep("0m")).toThrow("minutes or hours");
 	expect(parseDuration("--move-limit", "3h")).toBe(3 * 3_600_000);
+});
+
+test("a failed agents drive lookup refuses with its error, not as a missing drive", () => {
+	expect(
+		decideWorkspaceAction({
+			...MOVABLE,
+			regionDrives: { lookupFailed: "The operation timed out." },
+		}),
+	).toEqual({
+		kind: "REFUSE",
+		reason: "agents drive lookup for iad1 failed: The operation timed out.",
+	});
 });

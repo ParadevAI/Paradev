@@ -66,9 +66,23 @@ const BOX_LOG_CHECK_MS = 5_000;
 export type BoxLogSource = "boot" | "memguard" | "desktop";
 
 const OWN_LINE: Record<Exclude<BoxLogSource, "boot">, RegExp> = {
-	memguard: /^\d+ memguard (?!rank )/,
-	desktop: /^\d+ desktop /,
+	memguard: /^(\d+) (memguard (?!rank ).*)$/,
+	desktop: /^(\d+) (desktop .*)$/,
 };
+
+const MEMGUARD_REAP =
+	/^memguard reap pid=\d+ (.+) rss=(\d+)MB .*available=(\d+)MB/;
+
+function reapFields(line: string): Record<string, string | number> {
+	const [, process, rss, available] = MEMGUARD_REAP.exec(line) ?? [];
+	return process
+		? {
+				"memguard.process": process,
+				"memguard.rss_mb": Number(rss),
+				"memguard.available_mb": Number(available),
+			}
+		: {};
+}
 
 /** Phases whose detail names a repository, a branch or a path of the customer. */
 const PRIVATE_DETAIL_PHASE = /^checkout\./;
@@ -86,7 +100,8 @@ function readOffsets(path: string | undefined): Record<string, number> {
 
 /**
  * Sends each new line our own scripts wrote to the box's logs, once. Each
- * boot starts these files empty. A stamp in boot.log goes as `boot.phase`;
+ * boot starts these files empty. A stamp in boot.log goes as `boot.phase`. Each line keeps the time its
+ * script wrote, not the time it was read;
  * the output of the steps and of every other program in these files stays on
  * the box, as do memguard's routine `rank` lines. The offsets live in the run
  * dir, which a boot clears, so a restarted host-service resumes where the
@@ -105,8 +120,14 @@ export function startSandboxBoxLogForward(args: {
 	const readFailed = new Set<string>();
 	const send = (path: string, source: BoxLogSource, line: string) => {
 		if (source !== "boot") {
-			if (OWN_LINE[source].test(line)) {
-				emit("info", line, { "log.source": source });
+			const [, at, text] = OWN_LINE[source].exec(line) ?? [];
+			if (text) {
+				emit(
+					"info",
+					text,
+					{ "log.source": source, ...reapFields(text) },
+					Number(at),
+				);
 			}
 			return;
 		}
@@ -118,13 +139,18 @@ export function startSandboxBoxLogForward(args: {
 		const detail = PRIVATE_DETAIL_PHASE.test(stamp.phase)
 			? ""
 			: line.slice(`${stamp.at} ${stamp.phase}`.length).trim();
-		emit("info", "boot.phase", {
-			"log.source": "boot",
-			"boot.phase": stamp.phase,
-			"boot.at": stamp.at,
-			"boot.ms": stamp.at - bootStartedAt,
-			...(detail ? { "boot.detail": detail } : {}),
-		});
+		emit(
+			"info",
+			"boot.phase",
+			{
+				"log.source": "boot",
+				"boot.phase": stamp.phase,
+				"boot.at": stamp.at,
+				"boot.ms": stamp.at - bootStartedAt,
+				...(detail ? { "boot.detail": detail } : {}),
+			},
+			stamp.at,
+		);
 	};
 	const readNewLines = (path: string): string[] => {
 		const size = statSync(path, { throwIfNoEntry: false })?.size ?? 0;

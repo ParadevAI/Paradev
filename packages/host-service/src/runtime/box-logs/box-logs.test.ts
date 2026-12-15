@@ -106,6 +106,17 @@ describe("createBoxLogs", () => {
 		expect(record?.attributes["git.ms"]).toBe(7);
 	});
 
+	it("stamps a line with the time it gives, and with the clock otherwise", async () => {
+		const { logs, sent } = memoryLogs({ now: () => AT });
+		logs.emit("info", "read later", {}, AT - 7_000);
+		logs.emit("info", "now");
+		const records = await sent();
+		expect(records.map((record) => record.hrTime[0])).toEqual([
+			AT / 1_000 - 7,
+			AT / 1_000,
+		]);
+	});
+
 	it("caps info lines an hour without using up the budget of warn and error lines", async () => {
 		let now = 0;
 		const { logs, sent } = memoryLogs({ linesPerHour: 2, now: () => now });

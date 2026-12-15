@@ -73,10 +73,25 @@ export async function expectNoPageScroll() {
 	await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
 }
 
+async function finishAnimations(root: Element) {
+	await Promise.all(
+		root
+			.getAnimations({ subtree: true })
+			.filter(
+				(animation) =>
+					animation.playState === "running" &&
+					animation.effect?.getComputedTiming().endTime !==
+						Number.POSITIVE_INFINITY,
+			)
+			.map((animation) => animation.finished),
+	);
+}
+
 /** The layout checks every stress story runs on its pane. */
 export async function expectLaidOut(canvasElement: HTMLElement) {
 	const root =
 		canvasElement.querySelector("[data-story-pane]") ?? canvasElement;
+	await finishAnimations(root);
 	await expectInside(root);
 	await expectNoSqueezedText(root);
 	await expectNoPageScroll();

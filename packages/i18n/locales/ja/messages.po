@@ -410,7 +410,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · ローカルセッションログからのAPI定価換算"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} 使用済み"
 
@@ -6838,6 +6838,9 @@ msgstr "バックグラウンドタスクを停止できませんでした"
 msgid "Couldn't stop the chat"
 msgstr "チャットを停止できませんでした"
 
+msgid "Couldn't switch the account"
+msgstr "アカウントを切り替えられませんでした"
+
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} に切り替えられませんでした"
 
@@ -10774,6 +10777,9 @@ msgstr "アイドル"
 
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
+
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "[install] が /workspace にファイルをハードリンクする場合（例：ホームフォルダー内のキャッシュからの cp -al）、失敗します。クラウド環境では /workspace は別のマウントです。代わりに cp -a でコピーするか、リンクが失敗したときにコピーへ切り替えてください。"
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev` が見つからない場合は、同じコマンドを `superset` で実行してください。これは以前の名前の同じ CLI です。"
@@ -21613,6 +21619,9 @@ msgstr "その実行はスキップされ、再試行されません。あとで
 msgid "The 2026 bet"
 msgstr "2026年の賭け"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "アカウントが使用量または支出の上限に達したため、このリクエストは停止しました。上限のリセットを待つか、プロバイダーまたは管理者に上限の引き上げを依頼するか、別のアカウントに切り替えてください。"
+
 msgid "the active organization"
 msgstr "アクティブな組織"
 
@@ -25010,9 +25019,6 @@ msgstr "GitHub のリンクはサインインしたアカウントから取得�
 
 msgid "Your last payment failed."
 msgstr "前回の支払いに失敗しました。"
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "モデルプロバイダーは、アカウントが使用量または支出の上限に達したため、このリクエストを停止しました。上限のリセットを待つか、プロバイダーで上限を引き上げるか、使用量の設定で別のアカウントに切り替えてください。"
 
 msgid "Your name"
 msgstr "あなたの名前"

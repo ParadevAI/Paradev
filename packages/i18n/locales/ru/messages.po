@@ -410,7 +410,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · оценка по тарифам API из локальных логов сессий"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · использовано {1}"
 
@@ -6838,6 +6838,9 @@ msgstr "Не удалось остановить фоновую задачу"
 msgid "Couldn't stop the chat"
 msgstr "Не удалось остановить чат"
 
+msgid "Couldn't switch the account"
+msgstr "Не удалось переключить аккаунт"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Не удалось переключиться на #{number}"
 
@@ -10774,6 +10777,9 @@ msgstr "Простой"
 
 msgid "Idle · branch pushed"
 msgstr "Простаивает · ветка отправлена"
+
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Если [install] создаёт жёсткие ссылки на файлы в /workspace (например, cp -al из кэша в домашней папке), это не сработает: в облачных окружениях /workspace — отдельная точка монтирования. Копируйте через cp -a или переходите на копирование, если ссылка не создалась."
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Если `paradev` не найден, выполни ту же команду через `superset`: это тот же CLI под прежним названием."
@@ -21613,6 +21619,9 @@ msgstr "Этот запуск пропускается и не повторяе�
 msgid "The 2026 bet"
 msgstr "Ставка на 2026"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Аккаунт достиг лимита использования или расходов, поэтому этот запрос остановлен. Дождитесь сброса лимита, попросите поставщика или администратора увеличить его или переключитесь на другой аккаунт."
+
 msgid "the active organization"
 msgstr "активная организация"
 
@@ -25010,9 +25019,6 @@ msgstr "Ссылка на GitHub берётся из аккаунта, чере�
 
 msgid "Your last payment failed."
 msgstr "Последний платёж не прошёл."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Поставщик модели остановил этот запрос, потому что аккаунт достиг лимита использования или расходов. Дождитесь сброса лимита, увеличьте его у поставщика или переключитесь на другой аккаунт в настройках использования."
 
 msgid "Your name"
 msgstr "Ваше имя"

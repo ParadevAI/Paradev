@@ -47,7 +47,7 @@
 	},
 	"dependencies": {
 		"@agentclientprotocol/claude-agent-acp": "0.107.0",
-		"@agentclientprotocol/codex-acp": "2.1.0",
+		"@agentclientprotocol/codex-acp": "2.15.0",
 		"@parcel/watcher": "2.5.6",
 		"@superset/macos-process-metrics": "workspace:*",
 		"@xterm/headless": "6.1.0-beta.313",

@@ -8,6 +8,8 @@ const opening = {
 	activeIsChat: false,
 	launching: false,
 	tabKind: "chat" as const,
+	pending: false,
+	sentFrom: false,
 	chatClosed: false,
 	ended: false,
 };
@@ -17,14 +19,20 @@ test("a cloud chat opened before the list answers waits on its live view", () =>
 	expect(waitingChat(opening).waiting).toBe(true);
 });
 
-test("prompts typed while it waits are held", () => {
-	expect(waitingChat(opening).holdsPrompts).toBe(true);
+test("prompts typed while the list is unknown go out, as on desktop", () => {
+	expect(waitingChat(opening).holdsPrompts).toBe(false);
+	expect(waitingChat({ ...opening, activeIsChat: true }).holdsPrompts).toBe(
+		false,
+	);
 });
 
-test("a cached live row with the list unknown still holds prompts", () => {
-	expect(waitingChat({ ...opening, activeIsChat: true }).holdsPrompts).toBe(
-		true,
-	);
+test("a chat the box has not listed opens live while prompts wait to go out", () => {
+	const unlisted = { ...opening, sessionsUnknown: false, tabKind: null };
+	expect(waitingChat(unlisted).waiting).toBe(false);
+	expect(waitingChat({ ...unlisted, pending: true }).waiting).toBe(true);
+	expect(
+		waitingChat({ ...unlisted, pending: true, chatClosed: true }).waiting,
+	).toBe(false);
 });
 
 test("prompts go out once the list says the chat is open", () => {
@@ -59,4 +67,16 @@ test("an ended chat holds its prompts", () => {
 
 test("an ended chat shows its stored copy and notice, not a live view", () => {
 	expect(waitingChat({ ...opening, ended: true }).waiting).toBe(false);
+});
+
+test("a live view that mounted to send stays up until the chat ends", () => {
+	const sent = {
+		...opening,
+		sessionsUnknown: false,
+		tabKind: null,
+		sentFrom: true,
+	};
+	expect(waitingChat(sent).waiting).toBe(true);
+	expect(waitingChat({ ...sent, chatClosed: true }).waiting).toBe(true);
+	expect(waitingChat({ ...sent, ended: true }).waiting).toBe(false);
 });

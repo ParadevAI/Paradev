@@ -15,7 +15,7 @@ import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
-import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { QuotaAgent } from "../../utils/visibleQuotaAgents";
 import { AccountRow, type AccountRowActions } from "./components/AccountRow";
@@ -34,13 +34,13 @@ export function AccountsTable({
 	showLocalTag = false,
 }: {
 	agent: QuotaAgent;
-	accounts: UsageAccount[];
+	accounts: AgentAccount[];
 	isPending?: boolean;
 	addOptions?: { label: string; onSelect: () => void }[];
 	addDisabled?: boolean;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
-	actionsFor?: (account: UsageAccount) => AccountRowActions;
+	actionsFor?: (account: AgentAccount) => AccountRowActions;
 	showLocalTag?: boolean;
 }) {
 	const { t } = useLingui();

@@ -410,7 +410,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · estimación a tarifa de API a partir de los logs de sesión locales"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} usado"
 
@@ -6838,6 +6838,9 @@ msgstr "No se pudo detener la tarea en segundo plano"
 msgid "Couldn't stop the chat"
 msgstr "No se pudo detener el chat"
 
+msgid "Couldn't switch the account"
+msgstr "No se pudo cambiar de cuenta"
+
 msgid "Couldn't switch to #{number}"
 msgstr "No se pudo cambiar a #{number}"
 
@@ -10774,6 +10777,9 @@ msgstr "Inactivo"
 
 msgid "Idle · branch pushed"
 msgstr "Inactivo · rama subida"
+
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Si [install] crea enlaces duros de archivos en /workspace (por ejemplo, cp -al desde una caché en la carpeta de inicio), falla: en los entornos en la nube, /workspace es un montaje separado. Copia con cp -a en su lugar, o recurre a ello cuando el enlace falle."
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Si no se encuentra `paradev`, ejecuta el mismo comando con `superset`: es la misma CLI con su nombre anterior."
@@ -21613,6 +21619,9 @@ msgstr "Esa ejecución se pierde y no se reintenta. Usa Ejecutar ahora para lanz
 msgid "The 2026 bet"
 msgstr "La apuesta de 2026"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "La cuenta alcanzó su límite de uso o de gasto, así que esta solicitud se detuvo. Espera a que se restablezca el límite, pide a tu proveedor o administrador que lo aumente o cambia a otra cuenta."
+
 msgid "the active organization"
 msgstr "la organización activa"
 
@@ -25010,9 +25019,6 @@ msgstr "Tu enlace de GitHub procede de la cuenta con la que iniciaste sesión, p
 
 msgid "Your last payment failed."
 msgstr "Tu último pago falló."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Tu proveedor de modelos detuvo esta solicitud porque la cuenta alcanzó su límite de uso o de gasto. Espera a que se restablezca el límite, auméntalo con tu proveedor o cambia a otra cuenta en Ajustes de uso."
 
 msgid "Your name"
 msgstr "Tu nombre"

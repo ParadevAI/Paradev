@@ -22,7 +22,7 @@ import {
 import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt } from "drizzle-orm";
 import { nudge } from "../../src/lib/realtime";
-import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
+import { regionDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
 import { currentBundleSha } from "../../src/router/environment/current-bundle";
@@ -157,7 +157,7 @@ async function describe(id: string) {
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
-		regionHasDrives: await regionHasDrives(environment.region),
+		regionDrives: await regionDrives(environment.region),
 		box: box && {
 			status: box.status,
 			persistent: box.persistent,

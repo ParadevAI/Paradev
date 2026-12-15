@@ -13,12 +13,16 @@ type RouterOrganizationMembers =
 export type RouterMember = RouterOrganizationMembers["members"][number];
 
 const HOST_AGENT_ROUTER_QUERY_KEY = ["host-agent-router"] as const;
+export const HOST_ROUTER_ACCOUNTS_QUERY_KEY = [
+	...HOST_AGENT_ROUTER_QUERY_KEY,
+	"accounts",
+] as const;
 const ACCOUNTS_REFETCH_MS = 60_000;
 const PDEV_USAGE_REFETCH_MS = 60_000;
 
 export function useHostRouterAccounts(hostUrl: string | null) {
 	const queryClient = useQueryClient();
-	const queryKey = [...HOST_AGENT_ROUTER_QUERY_KEY, "accounts", hostUrl];
+	const queryKey = [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl];
 	const query = useQuery({
 		queryKey,
 		enabled: !!hostUrl,

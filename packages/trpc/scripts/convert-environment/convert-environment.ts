@@ -12,7 +12,7 @@ import { parseArgs } from "node:util";
 import { DRIVE_VERSION, FIRST_VERSION } from "@superset/db/schema";
 import { sandboxTemplateDrive } from "@superset/shared/sandbox/contract";
 import { restoreGolden } from "../../src/lib/sandbox/environment-build";
-import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
+import { regionDrives } from "../../src/lib/sandbox/overlay-root";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
 import { decideAction } from "./action";
 import { assertTargets } from "./box";
@@ -111,7 +111,7 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		sourceRef: env.sourceRef,
 		version: env.version,
 		region: env.region,
-		regionHasDrives: await regionHasDrives(env.region),
+		regionDrives: await regionDrives(env.region),
 		liveTemplateOfGolden,
 		buildRunning,
 		anyLiveTemplate,

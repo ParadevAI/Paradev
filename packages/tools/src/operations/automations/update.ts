@@ -44,7 +44,7 @@ export const automationsUpdate = defineOperation({
 			.enum(MACHINE_SIZES)
 			.nullish()
 			.describe(
-				"Machine size of each run's new cloud workspace (cloud automations only). Null resets it to `medium`.",
+				"Machine size of each run's new cloud workspace (cloud automations only). Null resets it to `large`.",
 			),
 		v2ProjectId: z
 			.string()

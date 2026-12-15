@@ -404,7 +404,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · оцінка за тарифами API з локальних логів сеансів"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · використано {1}"
 
@@ -6832,6 +6832,9 @@ msgstr "Не вдалося зупинити фонове завдання"
 msgid "Couldn't stop the chat"
 msgstr "Не вдалося зупинити чат"
 
+msgid "Couldn't switch the account"
+msgstr "Не вдалося перемкнути обліковий запис"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Не вдалося перемкнутися на #{number}"
 
@@ -10768,6 +10771,9 @@ msgstr "Простій"
 
 msgid "Idle · branch pushed"
 msgstr "Простоює · гілку запушено"
+
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Якщо [install] створює жорсткі посилання на файли в /workspace (наприклад, cp -al з кешу в домашній папці), це не спрацює: у хмарних середовищах /workspace — окрема точка монтування. Копіюйте через cp -a або переходьте на копіювання, якщо посилання не створилося."
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Якщо `paradev` не знайдено, виконай ту саму команду через `superset`: це той самий CLI під попередньою назвою."
@@ -21607,6 +21613,9 @@ msgstr "Цей запуск пропущено, і його не буде пов
 msgid "The 2026 bet"
 msgstr "Ставка на 2026 рік"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Обліковий запис досяг ліміту використання або витрат, тому цей запит зупинено. Дочекайтеся скидання ліміту, попросіть постачальника або адміністратора збільшити його чи перейдіть на інший обліковий запис."
+
 msgid "the active organization"
 msgstr "активна організація"
 
@@ -25004,9 +25013,6 @@ msgstr "Ваше посилання на GitHub походить з обліко
 
 msgid "Your last payment failed."
 msgstr "Ваш останній платіж не вдався."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Постачальник моделі зупинив цей запит, бо обліковий запис досяг ліміту використання або витрат. Дочекайтеся скидання ліміту, збільште його в постачальника або перейдіть на інший обліковий запис у налаштуваннях використання."
 
 msgid "Your name"
 msgstr "Ваше ім'я"

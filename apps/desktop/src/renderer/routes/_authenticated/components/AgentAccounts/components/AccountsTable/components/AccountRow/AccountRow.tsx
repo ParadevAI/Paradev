@@ -12,11 +12,14 @@ import { LuCheck, LuChevronDown, LuEllipsis } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
 import {
+	agentAccountName,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
+import {
 	formatResetIn,
 	formatResetLabel,
 } from "renderer/utils/usage/formatResetIn";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
-import { routerAccountId } from "../../../../utils/routerUsageAccounts";
 import { bindingWindow, type QuotaColumn } from "../../utils/quotaColumns";
 import { rowButton } from "../../utils/rowButton";
 import { AccountDetails } from "./components/AccountDetails";
@@ -62,7 +65,14 @@ export function AccountRow({
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
 	const button = rowButton(account, actions);
-	const subtitle = [account.plan, account.sourceLabel].filter(Boolean);
+	const hidden = (text: string | null | undefined) =>
+		hideEmails && text?.includes("@") === true;
+	const name = agentAccountName(account) ?? QUOTA_AGENT_LABELS[account.agent];
+	const subtitle = [
+		account.plan,
+		account.email && !hidden(account.label) ? account.label : null,
+		routerAccountId(account) === null ? account.sourceLabel : null,
+	].filter(Boolean);
 	const statusLabel =
 		account.credentialKind === "api_key"
 			? t({ message: "Billed per token" })
@@ -96,16 +106,10 @@ export function AccountRow({
 							<span
 								className={cn(
 									"truncate text-xs font-medium",
-									hideEmails && account.email && "select-none blur-[5px]",
+									hidden(name) && "select-none blur-[5px]",
 								)}
 							>
-								{hideEmails && account.email ? (
-									<Trans>Email hidden</Trans>
-								) : (
-									(account.email ??
-									account.label ??
-									QUOTA_AGENT_LABELS[account.agent])
-								)}
+								{hidden(name) ? <Trans>Email hidden</Trans> : name}
 							</span>
 							{account.isDefault && (
 								<span

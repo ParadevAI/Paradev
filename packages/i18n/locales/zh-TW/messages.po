@@ -410,7 +410,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · 根據本地會話日誌按API價格估算"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · 已用 {1}"
 
@@ -6838,6 +6838,9 @@ msgstr "無法停止背景工作"
 msgid "Couldn't stop the chat"
 msgstr "無法停止聊天"
 
+msgid "Couldn't switch the account"
+msgstr "無法切換帳戶"
+
 msgid "Couldn't switch to #{number}"
 msgstr "無法切換到 #{number}"
 
@@ -10774,6 +10777,9 @@ msgstr "閒置"
 
 msgid "Idle · branch pushed"
 msgstr "空閒 · 分支已推送"
+
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "如果 [install] 將檔案硬連結到 /workspace（例如從主資料夾中的快取執行 cp -al），就會失敗：在雲端環境中，/workspace 是獨立的掛載點。請改用 cp -a 複製，或在連結失敗時改為複製。"
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "如果找不到 `paradev`，請改用 `superset` 執行同一指令：它是同一個 CLI 的舊名稱。"
@@ -21613,6 +21619,9 @@ msgstr "這次執行會被錯過，且不會重試。之後可用「立即執行
 msgid "The 2026 bet"
 msgstr "2026年的賭注"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "此帳戶已達到用量或支出上限，因此這個請求已停止。請等待上限重設、請供應商或管理員提高上限，或切換到其他帳戶。"
+
 msgid "the active organization"
 msgstr "目前組織"
 
@@ -25010,9 +25019,6 @@ msgstr "你的 GitHub 連結來自登入所用的帳號，因此顯示為已驗�
 
 msgid "Your last payment failed."
 msgstr "上次付款失敗。"
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "由於此帳戶已達到用量或支出上限，模型供應商停止了這個請求。請等待上限重設、向供應商提高上限，或在用量設定中切換到其他帳戶。"
 
 msgid "Your name"
 msgstr "你的姓名"
