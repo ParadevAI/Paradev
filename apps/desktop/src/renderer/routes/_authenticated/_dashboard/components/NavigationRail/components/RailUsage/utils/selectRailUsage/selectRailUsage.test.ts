@@ -75,13 +75,45 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
-	it("shows all readable providers in a fixed order", () => {
-		const entries = selectRailUsage([
-			account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
-			account({ agent: "agy", windows: [quotaWindow("gemini-weekly", 0)] }),
-			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
-			account({}),
+	it("defaults to the first two readable providers, skipping unavailable logins", () => {
+		const entries = selectRailUsage(
+			[
+				account({ status: "signed_out" }),
+				account({ agent: "opencode" }),
+				account({ agent: "agy", windows: [quotaWindow("gemini-5h", 5)] }),
+				account({ agent: "codex" }),
+			],
+			null,
+			{ hiddenProviders: [], selectedAccounts: {} },
+		);
+		expect(entries.map((entry) => entry.account.agent)).toEqual([
+			"codex",
+			"agy",
 		]);
+	});
+
+	it("keeps a newly pinned linked account if the local login goes away", () => {
+		const linked = account({ accountKey: "router:work" });
+		const merged = { ...linked, login: account({ quotaIdentity: "team" }) };
+		const ids = railUsageAccounts([merged], "claude").map(({ id }) => id);
+		expect(
+			selectRailUsage([linked], null, {
+				selectedAccounts: { claude: ids },
+			}),
+		).toHaveLength(1);
+	});
+
+	it("keeps all readable providers when the user selects all", () => {
+		const entries = selectRailUsage(
+			[
+				account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
+				account({ agent: "agy", windows: [quotaWindow("gemini-weekly", 0)] }),
+				account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
+				account({}),
+			],
+			null,
+			{ customized: true },
+		);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"codex",
@@ -127,6 +159,21 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
+	it("keeps both local and linked pins when the linked accounts arrive", () => {
+		const login = account({ accountKey: "work", quotaIdentity: "team" });
+		const linked = account({ accountKey: "router:work" });
+		const merged = { ...linked, login };
+		for (const previous of [login, linked]) {
+			const ids = railUsageAccounts([previous], "claude").map(({ id }) => id);
+			const entries = selectRailUsage([merged], null, {
+				selectedAccounts: { claude: ids },
+			});
+			expect(entries.map(({ account }) => account.accountKey)).toEqual([
+				"router:work",
+			]);
+		}
+	});
+
 	it("does not substitute a different login when a pinned account is unavailable", () => {
 		const choices = railUsageAccounts(
 			[account({ accountKey: "work" })],
@@ -164,8 +211,14 @@ describe("selectRailUsage", () => {
 		};
 		const logins = [account({}), account({ agent: "codex" })];
 		expect(
-			selectRailUsage(logins, pdev).map((entry) => entry.account.agent),
+			selectRailUsage(logins, pdev, { customized: true }).map(
+				(entry) => entry.account.agent,
+			),
 		).toEqual(["claude", "codex", "pdev"]);
+		expect(selectRailUsage(logins, pdev)).toEqual(selectRailUsage(logins));
+		expect(
+			selectRailUsage([account({})], pdev).map((entry) => entry.account.agent),
+		).toEqual(["claude", "pdev"]);
 		expect(selectRailUsage([], { ...pdev, windows: [] })).toEqual([]);
 		expect(
 			selectRailUsage(logins, pdev, { hiddenProviders: ["pdev"] }),

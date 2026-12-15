@@ -4,6 +4,8 @@ import type {
 } from "renderer/hooks/host-service/useHostUsageQuota";
 import { agentAccountName } from "renderer/routes/_authenticated/utils/agentAccounts";
 import {
+	DEFAULT_PROVIDER_COUNT,
+	hasCustomRailUsage,
 	railUsageAccounts,
 	ringWindows,
 } from "renderer/routes/_authenticated/utils/railUsageAccounts";
@@ -20,11 +22,9 @@ export interface RailUsageEntry {
 export function selectRailUsage(
 	accounts: readonly UsageAccount[],
 	pdev: PdevUsageAccount | null = null,
-	{
-		hiddenProviders = [],
-		selectedAccounts = {},
-	}: Partial<RailUsagePreferences> = {},
+	preferences: Partial<RailUsagePreferences> = {},
 ): RailUsageEntry[] {
+	const { hiddenProviders = [], selectedAccounts = {} } = preferences;
 	const entries: RailUsageEntry[] = [];
 	for (const agent of QUOTA_AGENT_ORDER) {
 		if (hiddenProviders.includes(agent)) continue;
@@ -44,5 +44,7 @@ export function selectRailUsage(
 		pdev && !hiddenProviders.includes("pdev") ? ringWindows(pdev) : [];
 	if (pdev && pdevRings.length > 0)
 		entries.push({ account: pdev, name: null, rings: pdevRings });
-	return entries;
+	return hasCustomRailUsage(preferences)
+		? entries
+		: entries.slice(0, DEFAULT_PROVIDER_COUNT);
 }

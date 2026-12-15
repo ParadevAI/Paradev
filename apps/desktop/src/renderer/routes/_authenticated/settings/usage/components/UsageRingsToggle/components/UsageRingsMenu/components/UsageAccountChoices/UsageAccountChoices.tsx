@@ -5,21 +5,20 @@ import { useId, useState } from "react";
 import { LuChevronDown, LuChevronRight } from "react-icons/lu";
 import { usePresetIcon } from "renderer/assets/app-icons/preset-icons";
 import { agentAccountName } from "renderer/routes/_authenticated/utils/agentAccounts";
-import {
-	MAX_SELECTED_ACCOUNTS,
-	type railUsageAccounts,
-} from "renderer/routes/_authenticated/utils/railUsageAccounts";
+import type { railUsageAccounts } from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 
 export function UsageAccountChoices({
 	agent,
 	choices,
+	limit,
 	hideEmails,
 	hidden,
 	onChange,
 }: {
 	agent: keyof typeof QUOTA_AGENT_LABELS;
 	choices: ReturnType<typeof railUsageAccounts>;
+	limit: number;
 	hideEmails: boolean;
 	hidden: boolean;
 	onChange: (visible: boolean, ids?: string[]) => void;
@@ -70,6 +69,7 @@ export function UsageAccountChoices({
 				<Checkbox
 					id={multiple ? undefined : id}
 					aria-label={label}
+					disabled={limit === 0}
 					checked={partial ? "indeterminate" : visible}
 					onCheckedChange={() => {
 						setExpanded(!visible);
@@ -109,9 +109,8 @@ export function UsageAccountChoices({
 								<Checkbox
 									checked={visible && selected}
 									disabled={
-										visible &&
-										!selected &&
-										selectedIds.length >= MAX_SELECTED_ACCOUNTS
+										limit === 0 ||
+										(visible && !selected && selectedIds.length >= limit)
 									}
 									onCheckedChange={(checked) => {
 										const ids = checked
