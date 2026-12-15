@@ -38,7 +38,10 @@ export function WorkspacesBoardColumn({
 				) : null}
 			</div>
 			{column === "archived" ? (
-				<ArchivedRetentionNote workspaces={workspaces} className="px-3 pb-2" />
+				<ArchivedRetentionNote
+					workspaces={workspaces}
+					className="block px-3 pb-2"
+				/>
 			) : null}
 
 			<div className="flex min-h-[60px] flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">

@@ -3302,9 +3302,6 @@ msgctxt "Paradev tool"
 msgid "Archived workspace"
 msgstr "Pracovní prostor archivován"
 
-msgid "Archived workspaces are deleted 15 days after archiving, unless they have unsaved work."
-msgstr "Archivované pracovní prostory se smažou 15 dní po archivaci, pokud nemají neuloženou práci."
-
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Archivuji automatizaci"
@@ -7652,6 +7649,9 @@ msgstr "Smazáno {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} smazán"
+
+msgid "Deleted 15 days after archiving, unless they have unsaved work"
+msgstr "Smažou se 15 dní po archivaci, pokud nemají neuloženou práci"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"

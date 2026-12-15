@@ -19,11 +19,10 @@ export function ArchivedRetentionNote({
 	if (!hasLocalArchive) return null;
 
 	return (
-		<p className={cn("text-[11px] text-muted-foreground", className)}>
+		<span className={cn("text-[11px] text-muted-foreground", className)}>
 			<Trans>
-				Archived workspaces are deleted 15 days after archiving, unless they
-				have unsaved work.
+				Deleted 15 days after archiving, unless they have unsaved work
 			</Trans>
-		</p>
+		</span>
 	);
 }

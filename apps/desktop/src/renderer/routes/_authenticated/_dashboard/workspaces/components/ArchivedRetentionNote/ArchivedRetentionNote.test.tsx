@@ -16,7 +16,7 @@ describe("ArchivedRetentionNote", () => {
 			renderToStaticMarkup(
 				<ArchivedRetentionNote workspaces={[archived("local", "user")]} />,
 			),
-		).toContain("deleted 15 days after archiving");
+		).toContain("Deleted 15 days after archiving");
 	});
 
 	test("stays hidden for cloud archives and deleted workspaces", () => {

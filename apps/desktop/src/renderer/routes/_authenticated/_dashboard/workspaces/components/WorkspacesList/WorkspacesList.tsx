@@ -312,42 +312,40 @@ function SectionHeader({
 	return (
 		// The toggle is inert for the current workspace's section (it never
 		// hides), so it is disabled instead of letting clicks appear to do nothing.
-		<div className="border-b border-border/60 bg-muted/70 backdrop-blur">
-			<div className="relative flex w-full items-center">
-				<button
-					type="button"
-					onClick={onToggle}
-					disabled={containsCurrent}
-					title={
-						containsCurrent
-							? t({ message: "Can't collapse the current workspace's section" })
-							: undefined
-					}
-					aria-expanded={!isCollapsed}
-					className="relative flex min-w-0 flex-1 items-center gap-1.5 px-6 py-1.5 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
-				>
-					<Chevron className="absolute left-1.5 size-2.5 shrink-0 text-muted-foreground/60" />
-					<span aria-hidden className="flex w-3 shrink-0 items-center">
-						<SectionGlyph section={section} />
-					</span>
-					<h3 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-						<SectionLabel section={section} />
-					</h3>
-					<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
-						{section.workspaces.length}
-					</span>
-				</button>
+		<div className="relative flex w-full items-center border-b border-border/60 bg-muted/70 backdrop-blur">
+			<button
+				type="button"
+				onClick={onToggle}
+				disabled={containsCurrent}
+				title={
+					containsCurrent
+						? t({ message: "Can't collapse the current workspace's section" })
+						: undefined
+				}
+				aria-expanded={!isCollapsed}
+				className="relative flex min-w-0 flex-1 items-center gap-1.5 px-6 py-1.5 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
+			>
+				<Chevron className="absolute left-1.5 size-2.5 shrink-0 text-muted-foreground/60" />
+				<span aria-hidden className="flex w-3 shrink-0 items-center">
+					<SectionGlyph section={section} />
+				</span>
+				<h3 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+					<SectionLabel section={section} />
+				</h3>
+				<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
+					{section.workspaces.length}
+				</span>
 				{isArchivedSection(section) ? (
-					<DeleteArchivedWorkspacesButton
+					<ArchivedRetentionNote
 						workspaces={section.workspaces}
-						className="mr-3"
+						className="min-w-0 truncate text-muted-foreground/70 before:content-['·_']"
 					/>
 				) : null}
-			</div>
-			{isArchivedSection(section) && !isCollapsed ? (
-				<ArchivedRetentionNote
+			</button>
+			{isArchivedSection(section) ? (
+				<DeleteArchivedWorkspacesButton
 					workspaces={section.workspaces}
-					className="px-6 pb-1.5"
+					className="mr-3"
 				/>
 			) : null}
 		</div>

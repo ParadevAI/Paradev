@@ -3296,9 +3296,6 @@ msgctxt "Paradev tool"
 msgid "Archived workspace"
 msgstr "Робочий простір архівовано"
 
-msgid "Archived workspaces are deleted 15 days after archiving, unless they have unsaved work."
-msgstr "Архівовані робочі простори видаляються через 15 днів після архівування, якщо в них немає незбереженої роботи."
-
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Архівування автоматизації"
@@ -7646,6 +7643,9 @@ msgstr "Видалено {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} видалено"
+
+msgid "Deleted 15 days after archiving, unless they have unsaved work"
+msgstr "Видаляються через 15 днів після архівування, якщо в них немає незбереженої роботи"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
