@@ -2159,7 +2159,7 @@ msgid "Add {localizedName}?"
 msgstr "{localizedName} hinzufügen?"
 
 msgid "Add {missingLabel} to continue."
-msgstr "Fügen Sie {missingLabel} hinzu, um fortzufahren."
+msgstr "Füge {missingLabel} hinzu, um fortzufahren."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Füge {repositoryName} zuerst als Projekt auf {computer} hinzu"
@@ -23644,8 +23644,8 @@ msgstr "Verwendung: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” verwenden"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Stattdessen {builtInAgentLabel} verwenden"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "{builtInAgentLabel} verwenden und senden"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Nutze einen Pfad relativ zum Arbeitsbereich oder einen absoluten Ordner."
@@ -24821,7 +24821,7 @@ msgid "You cannot leave the organization as the only owner"
 msgstr "Du kannst die Organisation als einziger Eigentümer nicht verlassen"
 
 msgid "You changed the prompt, so it was not sent. Press send again."
-msgstr "Sie haben den Prompt geändert, daher wurde er nicht gesendet. Drücken Sie erneut auf Senden."
+msgstr "Du hast den Prompt geändert, daher wurde er nicht gesendet. Drücke erneut auf Senden."
 
 msgid "You control the access"
 msgstr "Sie behalten die Kontrolle"

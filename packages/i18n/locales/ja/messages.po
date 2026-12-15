@@ -23644,8 +23644,8 @@ msgstr "使い方: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "「{0}」を使用"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "代わりに {builtInAgentLabel} を使用"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "{builtInAgentLabel} を使用して送信"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "ワークスペースからの相対パスか絶対パスのフォルダを指定します。"

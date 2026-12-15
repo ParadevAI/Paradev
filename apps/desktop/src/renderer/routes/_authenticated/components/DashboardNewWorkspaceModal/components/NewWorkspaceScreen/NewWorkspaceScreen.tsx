@@ -1157,6 +1157,7 @@ export function NewWorkspaceScreen({
 							message:
 								"Cloud setup is not finished, so your prompt was not sent. It is still in the composer.",
 						}),
+						{ duration: 8000 },
 					);
 				}}
 				onFinished={() => {
@@ -1426,7 +1427,7 @@ export function NewWorkspaceScreen({
 						{/* Out of flow, below the block: the composer is centred on
 						the screen and must not move when the suggestions go. */}
 						<div className="absolute inset-x-0 top-full mt-3 flex flex-col items-start gap-2">
-							{cloudSetupHint}
+							{cloudSetupHint && <div className="pl-3">{cloudSetupHint}</div>}
 							{setUpEnvironmentButton}
 							<AnimatePresence initial={false}>
 								{isPromptEmpty &&

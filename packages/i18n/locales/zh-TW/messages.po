@@ -23644,8 +23644,8 @@ msgstr "用法：/{name} {hint}"
 msgid "Use “{0}”"
 msgstr "使用「{0}」"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "改用 {builtInAgentLabel}"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "使用 {builtInAgentLabel} 並傳送"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "使用相對於工作區的路徑或絕對路徑資料夾。"

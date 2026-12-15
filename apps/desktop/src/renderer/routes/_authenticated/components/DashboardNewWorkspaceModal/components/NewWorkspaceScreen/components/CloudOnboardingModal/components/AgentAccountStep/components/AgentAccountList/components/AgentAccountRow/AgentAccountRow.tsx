@@ -1,18 +1,32 @@
 import { Trans } from "@lingui/react/macro";
+import { useEffect, useRef } from "react";
 import { LuCheck, LuChevronRight } from "react-icons/lu";
 import { AgentIcon } from "renderer/components/AgentIcon";
 import type { CloudAccountAgent } from "../../../../types";
 
 interface AgentAccountRowProps {
 	agent: CloudAccountAgent;
+	focusOnOpen?: boolean;
 	onOpen: () => void;
 }
 
-export function AgentAccountRow({ agent, onOpen }: AgentAccountRowProps) {
+export function AgentAccountRow({
+	agent,
+	focusOnOpen = false,
+	onOpen,
+}: AgentAccountRowProps) {
 	const added = agent.builtIn || agent.cloudAccountLabel !== null;
+	const buttonRef = useRef<HTMLButtonElement>(null);
+	const focusFirst = useRef(focusOnOpen);
+
+	useEffect(() => {
+		if (focusFirst.current) buttonRef.current?.focus();
+	}, []);
+
 	return (
 		<button
-			className="flex w-full items-center gap-3 px-3 py-3 text-left enabled:hover:bg-accent/40"
+			ref={buttonRef}
+			className="flex w-full items-center gap-3 px-3 py-3 text-left outline-none enabled:hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
 			disabled={agent.builtIn}
 			onClick={onOpen}
 			type="button"

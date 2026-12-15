@@ -23644,8 +23644,8 @@ msgstr "Penggunaan: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Pakai “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Gunakan {builtInAgentLabel} saja"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "Gunakan {builtInAgentLabel} dan kirim"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Pakai path relatif terhadap workspace atau folder absolut."

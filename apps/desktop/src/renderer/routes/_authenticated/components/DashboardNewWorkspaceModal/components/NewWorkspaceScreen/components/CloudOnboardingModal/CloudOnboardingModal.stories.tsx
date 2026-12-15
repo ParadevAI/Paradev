@@ -6,8 +6,8 @@ import {
 	listCloudAccountAgents,
 } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useThemeStore } from "renderer/stores/theme";
-import { darkTheme } from "shared/themes";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { darkTheme, lightTheme } from "shared/themes";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	AgentAccountAdd,
 	AgentAccountList,
@@ -18,18 +18,18 @@ import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
 import { WaysOut } from "./components/WaysOut";
 import type { CloudOnboardingStep } from "./types";
 
-useThemeStore.setState({ activeTheme: darkTheme });
-
 const ALL_STEPS: CloudOnboardingStep[] = ["github", "account"];
 const CLAUDE_ADDED = { claude: "ada@example.com" };
 
 function Modal({
 	steps,
 	currentStep,
+	sendsOnFinish = true,
 	children,
 }: {
 	steps: CloudOnboardingStep[];
 	currentStep: CloudOnboardingStep | null;
+	sendsOnFinish?: boolean;
 	children: ReactNode;
 }) {
 	return (
@@ -40,6 +40,7 @@ function Modal({
 					builtInAgentLabel={currentStep === "account" ? "pdev" : null}
 					onRunOnThisComputer={fn()}
 					onUseBuiltInAgent={fn()}
+					sendsOnFinish={sendsOnFinish}
 				/>
 			}
 			onClose={fn()}
@@ -93,19 +94,25 @@ function AccountAdd({
 	steps,
 	agentId,
 	panel,
+	error,
 	sendsOnSave = false,
+	otherAgent = false,
 }: {
 	steps: CloudOnboardingStep[];
 	agentId: string;
 	panel?: ReactNode;
+	error?: string;
 	sendsOnSave?: boolean;
+	/** The form of an agent that is not the one picked for the send. */
+	otherAgent?: boolean;
 }) {
 	const agent = accountAgents().find((candidate) => candidate.id === agentId);
 	if (!agent) return null;
 	return (
-		<Modal currentStep="account" steps={steps}>
+		<Modal currentStep="account" sendsOnFinish={!otherAgent} steps={steps}>
 			<AgentAccountAdd
 				agent={agent}
+				error={error}
 				onBack={fn()}
 				onSubmit={fn()}
 				panel={panel}
@@ -125,10 +132,32 @@ function TerminalPlaceholder() {
 
 const meta = {
 	parameters: { layout: "fullscreen" },
+	decorators: [
+		(Story, { globals }) => {
+			useThemeStore.setState({
+				activeTheme: globals.theme === "light" ? lightTheme : darkTheme,
+			});
+			return <Story />;
+		},
+	],
 } satisfies Meta;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const A0GitHubLoading: Story = {
+	render: () => (
+		<Modal currentStep="github" steps={ALL_STEPS}>
+			<ConnectGitHubStep
+				accountAvailable
+				accountLogin={null}
+				appAccountLogin={null}
+				isLoading
+				onContinue={fn()}
+			/>
+		</Modal>
+	),
+};
 
 export const A1ConnectGitHub: Story = {
 	render: () => (
@@ -160,6 +189,11 @@ export const A2GitHubConnected: Story = {
 
 export const A3AccountList: Story = {
 	render: () => <AccountList steps={ALL_STEPS} />,
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const claude = await page.findByRole("button", { name: /Claude/ });
+		await waitFor(() => expect(claude).toHaveFocus());
+	},
 };
 
 export const A4ClaudeAdd: Story = {
@@ -250,7 +284,7 @@ export const B1TeammateListWithPdev: Story = {
 		const page = within(canvasElement.ownerDocument.body);
 		const included = await page.findByText("Included");
 		await waitFor(() => expect(included).toBeVisible());
-		await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+		await expect(page.getByRole("button", { name: "Send" })).toHaveFocus();
 	},
 };
 
@@ -260,7 +294,7 @@ export const B1ClaudePickedNotSetUp: Story = {
 		const page = within(canvasElement.ownerDocument.body);
 		const hint = await page.findByText(/to continue\./);
 		await waitFor(() => expect(hint).toBeVisible());
-		await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+		await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
 	},
 };
 
@@ -275,12 +309,73 @@ export const B1AccountsFailedToLoad: Story = {
 		const page = within(canvasElement.ownerDocument.body);
 		const retry = await page.findByRole("button", { name: /Retry/ });
 		await waitFor(() => expect(retry).toBeVisible());
-		await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+		await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
 	},
 };
 
 export const B2TeammateClaudeAdd: Story = {
 	render: () => <AccountAdd agentId="claude" sendsOnSave steps={["account"]} />,
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const signIn = await page.findByRole("radio", {
+			name: /Sign in with Claude/,
+		});
+		await waitFor(() => expect(signIn).toHaveFocus());
+		const setupToken = page.getByRole("radio", { name: /Paste a setup token/ });
+		const apiKey = page.getByRole("radio", { name: /Use an API key/ });
+		// Radix selects on arrow keys only while the key is still down.
+		await userEvent.keyboard("{ArrowDown>}");
+		await waitFor(() => expect(setupToken).toBeChecked());
+		await userEvent.keyboard("{/ArrowDown}{ArrowDown>}");
+		await waitFor(() => expect(apiKey).toBeChecked());
+		await userEvent.keyboard("{/ArrowDown}");
+		await expect(apiKey).toHaveFocus();
+		await expect(
+			page.getByLabelText("Use an API key", { selector: "input" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("button", { name: "Save and send" }),
+		).toBeDisabled();
+	},
+};
+
+export const B2SaveFailed: Story = {
+	render: () => (
+		<AccountAdd
+			agentId="claude"
+			error="This key was not accepted. Check that it is active and try again."
+			sendsOnSave
+			steps={["account"]}
+		/>
+	),
+};
+
+export const B2OtherAgentSavesOnly: Story = {
+	render: () => <AccountAdd agentId="agy" otherAgent steps={["account"]} />,
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		await page.findByRole("button", { name: "Save" });
+		await expect(page.queryByText(/Your prompt is sent/)).toBeNull();
+	},
+};
+
+export const B3LongAccountEmail: Story = {
+	render: () => (
+		<AccountList
+			cloudAccounts={{
+				claude:
+					"maximilian.vonhohenlohe-langenburg@engineering.example-corp.com",
+			}}
+			pdevEnabled
+			steps={["account"]}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const email = await page.findByText(/maximilian/);
+		await waitFor(() => expect(email).toBeVisible());
+		await expect(page.getByText("Claude", { exact: true })).toBeVisible();
+	},
 };
 
 export const B3TeammateClaudeAdded: Story = {
