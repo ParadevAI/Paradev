@@ -338,6 +338,10 @@ msgstr "{0, plural, one {Usunięto # host bez innego właściciela wraz z jego p
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Usunięto # obszar roboczy} few {Usunięto # obszary robocze} many {Usunięto # obszarów roboczych} other {Usunięto # obszaru roboczego}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
+msgstr "{0, plural, one {Zostanie usunięty za 15 dni.} few {Zostaną usunięte za 15 dni.} many {Zostaną usunięte za 15 dni.} other {Zostaną usunięte za 15 dni.}}"
+
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Usuwa # host bez innego właściciela wraz z jego przestrzeniami roboczymi} few {Usuwa # hosty bez innego właściciela wraz z ich przestrzeniami roboczymi} many {Usuwa # hostów bez innego właściciela wraz z ich przestrzeniami roboczymi} other {Usuwa # hostów bez innego właściciela wraz z ich przestrzeniami roboczymi}}"
@@ -7645,6 +7649,9 @@ msgstr "Usunięto {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Usunięto {name}"
+
+msgid "Deleted 15 days after archiving"
+msgstr "Usuwane 15 dni po archiwizacji"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24616,6 +24623,9 @@ msgstr "Worktree obszaru roboczego niedostępny"
 
 msgid "Workspaces"
 msgstr "Obszary robocze"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "Obszary robocze na Twoich urządzeniach są usuwane 15 dni po archiwizacji"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace'y uruchamiane z tego środowiska przestaną ją otrzymywać."

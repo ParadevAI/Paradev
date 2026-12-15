@@ -222,6 +222,12 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 						}),
 				{
 					id: toastId,
+					description: t({
+						message: plural(archived.length, {
+							one: "Deleted in 15 days.",
+							other: "Deleted in 15 days.",
+						}),
+					}),
 					duration: ARCHIVE_TOAST_DURATION_MS,
 					icon: createElement(LuArchive, { className: "size-4" }),
 					classNames: {

@@ -23,6 +23,7 @@ import {
 	LuTerminal,
 } from "react-icons/lu";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
+import { ArchivedRetentionNote } from "renderer/routes/_authenticated/_dashboard/workspaces/components/ArchivedRetentionNote";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
 import { DeleteArchivedWorkspacesButton } from "renderer/routes/_authenticated/_dashboard/workspaces/components/DeleteArchivedWorkspacesButton";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
@@ -309,9 +310,9 @@ function SectionHeader({
 	const Chevron = isCollapsed ? LuChevronRight : LuChevronDown;
 
 	return (
-		// The toggle is inert for the current workspace's section (it never
-		// hides), so it is disabled instead of letting clicks appear to do nothing.
 		<div className="relative flex w-full items-center border-b border-border/60 bg-muted/70 backdrop-blur">
+			{/* The toggle is inert for the current workspace's section (it never
+			hides), so it is disabled instead of letting clicks appear to do nothing. */}
 			<button
 				type="button"
 				onClick={onToggle}
@@ -334,6 +335,12 @@ function SectionHeader({
 				<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
 					{section.workspaces.length}
 				</span>
+				{isArchivedSection(section) && !isCollapsed ? (
+					<ArchivedRetentionNote
+						workspaces={section.workspaces}
+						className="min-w-0 truncate text-muted-foreground/70 before:content-['·_']"
+					/>
+				) : null}
 			</button>
 			{isArchivedSection(section) ? (
 				<DeleteArchivedWorkspacesButton
