@@ -3298,6 +3298,9 @@ msgctxt "Paradev tool"
 msgid "Archived workspace"
 msgstr "Werkruimte gearchiveerd"
 
+msgid "Archived workspaces are deleted 15 days after archiving, unless they have unsaved work."
+msgstr "Gearchiveerde werkruimten worden 15 dagen na het archiveren verwijderd, tenzij ze niet-opgeslagen werk bevatten."
+
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Automatisering archiveren"

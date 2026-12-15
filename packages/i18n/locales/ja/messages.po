@@ -3298,6 +3298,9 @@ msgctxt "Paradev tool"
 msgid "Archived workspace"
 msgstr "ワークスペースをアーカイブしました"
 
+msgid "Archived workspaces are deleted 15 days after archiving, unless they have unsaved work."
+msgstr "アーカイブしたワークスペースは、未保存の作業がない限り、アーカイブから15日後に削除されます。"
+
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "オートメーションをアーカイブ中"

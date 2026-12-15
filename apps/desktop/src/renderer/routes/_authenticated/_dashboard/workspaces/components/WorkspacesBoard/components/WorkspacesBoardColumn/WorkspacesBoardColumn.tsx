@@ -1,4 +1,5 @@
 import { i18n } from "@superset/i18n";
+import { ArchivedRetentionNote } from "renderer/routes/_authenticated/_dashboard/workspaces/components/ArchivedRetentionNote";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
 import { DeleteArchivedWorkspacesButton } from "renderer/routes/_authenticated/_dashboard/workspaces/components/DeleteArchivedWorkspacesButton";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
@@ -36,6 +37,9 @@ export function WorkspacesBoardColumn({
 					/>
 				) : null}
 			</div>
+			{column === "archived" ? (
+				<ArchivedRetentionNote workspaces={workspaces} className="px-3 pb-2" />
+			) : null}
 
 			<div className="flex min-h-[60px] flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
 				{workspaces.map((workspace) => (

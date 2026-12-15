@@ -3298,6 +3298,9 @@ msgctxt "Paradev tool"
 msgid "Archived workspace"
 msgstr "Đã lưu trữ workspace"
 
+msgid "Archived workspaces are deleted 15 days after archiving, unless they have unsaved work."
+msgstr "Workspace đã lưu trữ sẽ bị xóa sau 15 ngày kể từ khi lưu trữ, trừ khi còn công việc chưa lưu."
+
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Đang lưu trữ tự động hóa"
