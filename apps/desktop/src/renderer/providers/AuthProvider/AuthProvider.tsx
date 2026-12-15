@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SupersetLogo } from "renderer/components/SupersetLogo";
 import {
 	authClient,
-	getAuthToken,
+	refetchSessionAndJwt,
+	refreshJwt,
 	setAuthToken,
-	setJwt,
 } from "renderer/lib/auth-client";
 import { electronTrpc } from "../../lib/electron-trpc";
 import { forgetSignedOutAccount } from "./utils/forgetSignedOutAccount";
@@ -14,6 +14,7 @@ const HYDRATION_TIMEOUT_MS = 15_000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isHydrated, setIsHydrated] = useState(false);
+	const receivedTokenChange = useRef(false);
 	const queryClient = useQueryClient();
 	const { refetch: refetchSession } = authClient.useSession();
 
@@ -28,36 +29,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		let cancelled = false;
 
-		async function fetchSessionAndJwt(tokenAtStart: string) {
-			try {
-				await refetchSession();
-			} catch (err) {
-				console.warn(
-					"[AuthProvider] session refetch failed during hydration",
-					err,
-				);
-			}
-			try {
-				const res = await authClient.token();
-				// A response outliving the hydration timeout must not resurrect a
-				// JWT after sign-out or a token change.
-				if (res.data?.token && getAuthToken() === tokenAtStart) {
-					setJwt(res.data.token);
-				}
-			} catch (err) {
-				console.warn("[AuthProvider] JWT fetch failed during hydration", err);
-			}
-		}
-
 		async function hydrate() {
-			if (storedToken?.token && storedToken?.expiresAt) {
+			if (
+				!receivedTokenChange.current &&
+				storedToken?.token &&
+				storedToken.expiresAt
+			) {
 				const isExpired = new Date(storedToken.expiresAt) < new Date();
 				if (!isExpired) {
 					setAuthToken(storedToken.token);
 					// A hung session fetch must not hold boot on the splash forever —
 					// proceed after a bound; the routes show session-pending UI (#5729).
 					await Promise.race([
-						fetchSessionAndJwt(storedToken.token),
+						refetchSessionAndJwt(refetchSession),
 						new Promise((resolve) =>
 							window.setTimeout(resolve, HYDRATION_TIMEOUT_MS),
 						),
@@ -77,12 +61,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	electronTrpc.auth.onTokenChanged.useSubscription(undefined, {
 		onData: async (data) => {
+			receivedTokenChange.current = true;
 			if (data?.token && data?.expiresAt) {
 				// Swap atomically: a null-token + awaited sign-out gap let a
 				// concurrent get-session read "no session" and unmount the whole
-				// authenticated tree. The stale JWT re-mints on the next 401.
+				// authenticated tree.
 				setAuthToken(data.token);
-				setJwt(null);
 				try {
 					await refetchSession();
 				} catch (err) {
@@ -109,19 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		if (!isHydrated) return;
 
-		const refreshJwt = () =>
-			authClient
-				.token()
-				.then((res) => {
-					if (res.data?.token) {
-						setJwt(res.data.token);
-					}
-				})
-				.catch((err: unknown) => {
-					console.warn("[AuthProvider] JWT refresh failed", err);
-				});
-
-		refreshJwt();
+		void refreshJwt();
 		const interval = setInterval(refreshJwt, 50 * 60 * 1000);
 		return () => clearInterval(interval);
 	}, [isHydrated]);
