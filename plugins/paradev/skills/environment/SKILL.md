@@ -13,7 +13,7 @@ Use the Paradev MCP tools when they are in your tool list (a chat host such as C
 
 Goal: a cloud environment that new cloud workspaces boot straight into, with dependencies installed, variables set, and services starting on boot. Usually you run on the user's machine with their Paradev login and build the environment by driving a cloud box from there. If you are already inside a cloud box on the environment, read "Inside a cloud box" first: several steps work differently there.
 
-The environment is done only when it has a snapshot: a build, or a box saved into it. Work that stays in one box is lost for the next workspace. Until there is a snapshot, the desktop shows Set up Environment to the environment's creator, and `paradev environments list --json` shows its `sourceKind` as `image`. Never call the environment set up or ready before that.
+The environment is done only when it has a snapshot: a build, or a box saved into it. Work that stays in one box is lost for the next workspace. Until there is a snapshot, the desktop shows Set up Environment to the environment's creator in a chat that has no messages, and `paradev environments list --json` shows its `sourceKind` as `image`. Never call the environment set up or ready before that.
 
 Terms you will use with the user:
 

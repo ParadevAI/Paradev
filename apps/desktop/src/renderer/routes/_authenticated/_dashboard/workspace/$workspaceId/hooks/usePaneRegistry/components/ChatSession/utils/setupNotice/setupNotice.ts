@@ -6,6 +6,7 @@ export interface SetupChat {
 	targetEnvironmentId: string | null;
 	turnRunning: boolean;
 	waitsForUser: boolean;
+	hasMessages: boolean;
 }
 
 /** Shown until the environment has a build ("image" means it never had one). */
@@ -21,5 +22,6 @@ export function setupNotice(
 	if (chat?.turnRunning && chat.targetEnvironmentId === environment.id) {
 		return chat.waitsForUser ? null : "running";
 	}
+	if (chat?.hasMessages) return null;
 	return userId && environment.createdByUserId === userId ? "offer" : null;
 }

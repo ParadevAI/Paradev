@@ -773,6 +773,8 @@ export function SessionView({
 					targetEnvironmentId: setupEnvironment,
 					turnRunning: runningTurnId !== null,
 					waitsForUser: approvals.length > 0,
+					hasMessages:
+						!loaded || timeline.length > 0 || transcriptOutbox.length > 0,
 				})
 			: null;
 
