@@ -431,9 +431,9 @@ describe("machine sizes", () => {
 		]);
 	});
 
-	test("the default is medium when offered, else the smallest offered size", () => {
-		expect(defaultMachineSize(["small", "medium", "large"])).toBe("medium");
-		expect(defaultMachineSize(["large", "xlarge"])).toBe("large");
+	test("the default is large when offered, else the smallest offered size", () => {
+		expect(defaultMachineSize(["small", "medium", "large"])).toBe("large");
+		expect(defaultMachineSize(["small", "medium"])).toBe("small");
 	});
 
 	test("memory scales with vCPUs", () => {
