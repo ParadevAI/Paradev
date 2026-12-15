@@ -962,6 +962,50 @@ exit 0
 		);
 	});
 
+	it("tells the notify hook only when an option enables Default-mode questions", () => {
+		const realBinDir = path.join(TEST_ROOT, "real-bin");
+		const realCodex = path.join(realBinDir, "codex");
+		const wrapperPath = path.join(TEST_BIN_DIR, "codex");
+		const envFile = path.join(TEST_ROOT, "codex-default-mode-questions.txt");
+
+		mkdirSync(realBinDir, { recursive: true });
+		writeFileSync(
+			realCodex,
+			`#!/bin/bash
+printf '%s' "\${SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS:-unset}" > "${envFile}"
+`,
+			{ mode: 0o755 },
+		);
+		chmodSync(realCodex, 0o755);
+		createCodexWrapper();
+
+		const seenBy = (args: string[]) => {
+			execFileSync(wrapperPath, args, {
+				env: {
+					...process.env,
+					PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
+					SUPERSET_WORKSPACE_PATH: "",
+					SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "1",
+				},
+			});
+			return readFileSync(envFile, "utf-8");
+		};
+
+		expect(seenBy(["--enable", "default_mode_request_user_input"])).toBe("1");
+		expect(
+			seenBy(["-c", "features.default_mode_request_user_input=true"]),
+		).toBe("1");
+		expect(seenBy(["--disable", "default_mode_request_user_input"])).toBe(
+			"unset",
+		);
+		expect(
+			seenBy(["-c", "features.default_mode_request_user_input=false"]),
+		).toBe("unset");
+		expect(seenBy(["--", "--enable", "default_mode_request_user_input"])).toBe(
+			"unset",
+		);
+	});
+
 	it("emits codex Start from the wrapper-owned TUI session log", () => {
 		const realBinDir = path.join(TEST_ROOT, "real-bin");
 		const realCodex = path.join(realBinDir, "codex");

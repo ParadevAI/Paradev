@@ -175,11 +175,16 @@ for _superset_arg in "$@"; do
     break
   fi
 done
+unset SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS
+_superset_prev_arg=""
 for _superset_arg in "$@"; do
   [ "$_superset_arg" = "--" ] && break
-  case "$_superset_arg" in
-    *default_mode_request_user_input*) export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
+  case "$_superset_prev_arg $_superset_arg" in
+    "--enable default_mode_request_user_input"|*" --enable=default_mode_request_user_input"|\
+    "-c "*default_mode_request_user_input=true|"--config "*default_mode_request_user_input=true)
+      export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
   esac
+  _superset_prev_arg="$_superset_arg"
 done
 "$REAL_BIN" "${_superset_codex_args[@]}" --enable hooks ${_superset_bypass_hook_trust:+"$_superset_bypass_hook_trust"} "$@"
 SUPERSET_CODEX_STATUS=$?

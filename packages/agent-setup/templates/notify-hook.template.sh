@@ -148,18 +148,34 @@ debug_log() {
   printf '%s [notify-hook] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date)" "$*" >> "${SUPERSET_HOOK_DEBUG_LOG:-/tmp/superset-agent-hooks.log}" 2>/dev/null || true
 }
 
-# Codex fires PreToolUse before it rejects request_user_input outside Plan mode
-# (unless default_mode_request_user_input is on), so that call never asks the
-# user. Each turn's thread_settings_applied event records its mode.
+# Codex (checked on 0.177) fires PreToolUse before it rejects request_user_input
+# outside Plan mode, unless default_mode_request_user_input is on, so that call
+# never asks the user. A Plan turn's turn_context names its mode and a Default
+# turn's omits it; thread_settings_applied holds the mode selected last.
+codex_collaboration_mode() {
+  grep -F "$1" "$TRANSCRIPT_PATH" 2>/dev/null | tail -n 1 \
+    | grep -oE '"collaboration_mode":\{"mode":"[a-z_]+"' | head -n 1 | grep -oE '"[a-z_]+"$' | tr -d '"'
+}
+codex_config_enables_default_mode_questions() {
+  grep -vE '^[[:space:]]*#' "$1" 2>/dev/null \
+    | grep -qE '(^|[[:space:].{,])"?default_mode_request_user_input"?[[:space:]]*=[[:space:]]*true([^[:alnum:]_]|$)'
+}
 codex_default_mode_questions_enabled() {
   [ "$SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS" = "1" ] && return 0
-  CODEX_CWD=$(json_field cwd)
-  grep -qsE 'default_mode_request_user_input[[:space:]]*=[[:space:]]*true' \
-    "${CODEX_HOME:-$HOME/.codex}/config.toml" ${CODEX_CWD:+"$CODEX_CWD/.codex/config.toml"}
+  codex_config_enables_default_mode_questions "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
+  codex_config_enables_default_mode_questions /etc/codex/config.toml && return 0
+  CODEX_DIR=$(json_field cwd)
+  while [ -n "$CODEX_DIR" ]; do
+    codex_config_enables_default_mode_questions "$CODEX_DIR/.codex/config.toml" && return 0
+    [ "$CODEX_DIR" = "/" ] && break
+    CODEX_DIR=$(dirname "$CODEX_DIR")
+  done
+  return 1
 }
 if [ "$AGENT_ID" = "codex" ] && [ "$EVENT_TYPE" = "PreToolUse" ] && [ -f "$TRANSCRIPT_PATH" ] \
   && [ "$(json_field tool_name)" = "request_user_input" ]; then
-  COLLABORATION_MODE=$(grep -F '"type":"thread_settings_applied"' "$TRANSCRIPT_PATH" 2>/dev/null | tail -n 1 | grep -oE '"collaboration_mode":\{"mode":"[a-z_]+"' | head -n 1 | grep -oE '"[a-z_]+"$' | tr -d '"')
+  COLLABORATION_MODE=$(codex_collaboration_mode '"type":"turn_context"')
+  [ -n "$COLLABORATION_MODE" ] || COLLABORATION_MODE=$(codex_collaboration_mode '"type":"thread_settings_applied"')
   if [ "$COLLABORATION_MODE" = "default" ] && ! codex_default_mode_questions_enabled; then
     DROP_MESSAGE="dropped request_user_input that Codex rejects in $COLLABORATION_MODE mode terminalId=$SUPERSET_TERMINAL_ID"
     [ "$DEBUG_HOOKS_ENABLED" = "1" ] && echo "[notify-hook] $DROP_MESSAGE" >&2
