@@ -167,14 +167,15 @@ function firstPartyServer(
 		);
 		if (!checked.ok) return errorResult(checked.message);
 		try {
-			return await target.build.callTool(
-				request.params.name,
-				checked.args,
-				target.build.credential(target.secrets),
+			return await withRenewal(target, recordRejection, (held) =>
+				held.build.callTool(
+					request.params.name,
+					checked.args,
+					held.build.credential(held.secrets),
+				),
 			);
 		} catch (error) {
 			if (!credentialRejected(error)) throw error;
-			await recordRejection(target.connectionId, target.storedAccessToken);
 			return rejectedResult(
 				`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
 			);
@@ -196,8 +197,8 @@ function remoteServer(
 	// upstream session for a tool list nothing would read, then a second to
 	// make the call.
 	server.setRequestHandler(ListToolsRequestSchema, async () =>
-		rejectionAware(target, recordRejection, async () => ({
-			tools: await upstreamTools(target.connectionId, target.plugin, target),
+		withRenewal(target, recordRejection, async (held) => ({
+			tools: await upstreamTools(held.connectionId, held.plugin, held),
 		})),
 	);
 	handleToolCalls(server, observe, async (request, extra) => {
@@ -211,15 +212,16 @@ function remoteServer(
 		);
 		if (!checked.ok) return errorResult(checked.message);
 		try {
-			return await callUpstream(
-				target,
-				{ ...request.params, arguments: checked.args },
-				extra.signal,
-				sessions,
+			return await withRenewal(target, recordRejection, (held) =>
+				callUpstream(
+					held,
+					{ ...request.params, arguments: checked.args },
+					extra.signal,
+					sessions,
+				),
 			);
 		} catch (error) {
 			if (!credentialRejected(error)) throw error;
-			await recordRejection(target.connectionId, target.storedAccessToken);
 			return rejectedResult(
 				`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
 			);
@@ -314,20 +316,45 @@ async function markRejected(
 	storedAccessToken: string | undefined,
 ): Promise<void> {
 	forgetUpstreamTools(connectionId);
-	await markNeedsReauth(connectionId, storedAccessToken);
+	await markNeedsReauth(
+		connectionId,
+		{ cause: "vendor_rejected" },
+		storedAccessToken,
+	);
 }
 
-async function rejectionAware<T>(
-	target: { connectionId: string; storedAccessToken?: string },
+type ConnectedTarget = Extract<
+	PluginTarget,
+	{ kind: "first-party" | "remote" }
+>;
+
+/**
+ * A vendor that refuses the access token has not said the grant is gone, so
+ * the target is renewed and `use` runs once more. A refusal that stands is
+ * recorded and thrown.
+ */
+async function withRenewal<T extends ConnectedTarget, R>(
+	target: T,
 	recordRejection: RecordRejection,
-	run: () => Promise<T>,
-): Promise<T> {
+	use: (held: T) => Promise<R>,
+): Promise<R> {
 	try {
-		return await run();
+		return await use(target);
 	} catch (error) {
-		if (credentialRejected(error))
+		if (!credentialRejected(error)) throw error;
+		const renewed = target.kind === "remote" ? await target.renew?.() : null;
+		if (renewed?.kind !== target.kind) {
 			await recordRejection(target.connectionId, target.storedAccessToken);
-		throw error;
+			throw error;
+		}
+		const held = renewed as T;
+		try {
+			return await use(held);
+		} catch (again) {
+			if (credentialRejected(again))
+				await recordRejection(held.connectionId, held.storedAccessToken);
+			throw again;
+		}
 	}
 }
 
@@ -352,27 +379,17 @@ function multiServer(
 	type AccountTools = Tool[] | "rejected" | "unknown";
 
 	const listFor = async (account: AccountRef): Promise<AccountTools> => {
-		let resolved: PluginTarget | undefined;
 		try {
-			resolved = await target.resolve(account.connectionId);
+			const resolved = await target.resolve(account.connectionId);
 			if (resolved.kind === "first-party") return resolved.build.getTools();
 			if (resolved.kind === "remote") {
-				return await upstreamTools(
-					resolved.connectionId,
-					resolved.plugin,
-					resolved,
+				return await withRenewal(resolved, recordRejection, (held) =>
+					upstreamTools(held.connectionId, held.plugin, held),
 				);
 			}
 			return "rejected";
 		} catch (error) {
-			if (!credentialRejected(error)) return "unknown";
-			await recordRejection(
-				account.connectionId,
-				resolved && "storedAccessToken" in resolved
-					? resolved.storedAccessToken
-					: undefined,
-			);
-			return "rejected";
+			return credentialRejected(error) ? "rejected" : "unknown";
 		}
 	};
 
@@ -568,18 +585,18 @@ function multiServer(
 		const params = { ...request.params, arguments: choice.rest };
 		let result: CallToolResult;
 		try {
-			result =
-				resolved.kind === "first-party"
-					? await resolved.build.callTool(
+			result = await withRenewal(resolved, recordRejection, (held) =>
+				held.kind === "first-party"
+					? held.build.callTool(
 							params.name,
 							choice.rest,
-							resolved.build.credential(resolved.secrets),
+							held.build.credential(held.secrets),
 						)
-					: await callUpstream(resolved, params, extra.signal, sessions);
+					: callUpstream(held, params, extra.signal, sessions),
+			);
 		} catch (error) {
 			if (!credentialRejected(error)) throw error;
 			layouts.delete(layoutKey(target));
-			await recordRejection(resolved.connectionId, resolved.storedAccessToken);
 			const after = await target.resolve(choice.connectionId).catch(() => null);
 			const reconnectUrl =
 				after?.kind === "needs-auth" ? after.connectUrl : null;

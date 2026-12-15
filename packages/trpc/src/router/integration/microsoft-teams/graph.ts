@@ -9,6 +9,7 @@ import {
 	encryptSecret,
 	orgConnection,
 } from "../../../lib/connectors";
+import { sendPluginDisconnected } from "../../../lib/plugin-activation";
 
 /**
  * Microsoft Graph, app-only.
@@ -128,14 +129,16 @@ export async function getGraphAccessToken(
 			return token.accessToken;
 		} catch (error) {
 			if (isTenantRevokedError(error)) {
-				await tx
+				const [marked] = await tx
 					.update(connections)
 					.set({
 						disconnectedAt: new Date(),
 						disconnectReason: error.errorCode,
 						updatedAt: new Date(),
 					})
-					.where(eq(connections.id, connectionId));
+					.where(eq(connections.id, connectionId))
+					.returning();
+				if (marked) sendPluginDisconnected(marked, { reason: error.errorCode });
 				return null;
 			}
 			throw error;
