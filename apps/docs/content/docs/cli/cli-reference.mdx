@@ -952,8 +952,9 @@ disk within 7 days of archiving; after that it starts fresh from its
 environment. A workspace archived from the desktop on a host comes back to the
 sidebar as it was. A host deletes a workspace 15 days after it was archived.
 To get back its uncommitted changes after that, run
-`git worktree add ../recovered refs/paradev/archived/<workspace-id>` in the
-project repo.
+`git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>`
+in the project repo. The saved changes stay in the repo until you delete the
+ref with `git update-ref -d refs/paradev/archived/<workspace-id>`.
 
 ```bash
 paradev workspaces list --local --archived
