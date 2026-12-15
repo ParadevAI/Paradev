@@ -19925,6 +19925,9 @@ msgstr "사이드바에 표시"
 msgid "Show open items"
 msgstr "열린 항목 표시"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "채팅과 터미널 옆의 워크스페이스 활동 패널을 표시하거나 숨깁니다"
+
 msgid "Show original"
 msgstr "원문 보기"
 
@@ -22802,6 +22805,9 @@ msgstr "테마 토글"
 
 msgid "Toggle value visibility"
 msgstr "값 표시 전환"
+
+msgid "Toggle Workspace Activity"
+msgstr "워크스페이스 활동 전환"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "워크스페이스 사이드바 전환"

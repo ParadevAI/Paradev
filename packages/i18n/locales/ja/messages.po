@@ -19925,6 +19925,9 @@ msgstr "サイドバーに表示"
 msgid "Show open items"
 msgstr "オープンな項目を表示"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "チャットとターミナルの横にあるワークスペースのアクティビティパネルを表示または非表示にします"
+
 msgid "Show original"
 msgstr "原文を表示"
 
@@ -22802,6 +22805,9 @@ msgstr "テーマを切り替え"
 
 msgid "Toggle value visibility"
 msgstr "値の表示を切り替え"
+
+msgid "Toggle Workspace Activity"
+msgstr "ワークスペースのアクティビティを切り替え"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "ワークスペースサイドバーを切り替え"

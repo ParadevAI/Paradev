@@ -19925,6 +19925,9 @@ msgstr "Afficher dans la barre latérale"
 msgid "Show open items"
 msgstr "Afficher les éléments ouverts"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Afficher ou masquer le panneau d'activité de l'espace de travail à côté des chats et des terminaux"
+
 msgid "Show original"
 msgstr "Afficher l'original"
 
@@ -22802,6 +22805,9 @@ msgstr "Changer de thème"
 
 msgid "Toggle value visibility"
 msgstr "Afficher ou masquer la valeur"
+
+msgid "Toggle Workspace Activity"
+msgstr "Afficher/masquer l'activité de l'espace de travail"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Afficher/masquer la barre des espaces de travail"

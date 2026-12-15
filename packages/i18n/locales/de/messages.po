@@ -19925,6 +19925,9 @@ msgstr "In der Seitenleiste anzeigen"
 msgid "Show open items"
 msgstr "Offene Einträge anzeigen"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Den Aktivitätsbereich des Arbeitsbereichs neben Chats und Terminals ein- oder ausblenden"
+
 msgid "Show original"
 msgstr "Original anzeigen"
 
@@ -22802,6 +22805,9 @@ msgstr "Theme umschalten"
 
 msgid "Toggle value visibility"
 msgstr "Sichtbarkeit des Werts umschalten"
+
+msgid "Toggle Workspace Activity"
+msgstr "Arbeitsbereichsaktivität umschalten"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Arbeitsbereich-Seitenleiste umschalten"

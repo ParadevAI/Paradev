@@ -19925,6 +19925,9 @@ msgstr "Pokaż na pasku bocznym"
 msgid "Show open items"
 msgstr "Pokaż otwarte elementy"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Pokaż lub ukryj panel aktywności obszaru roboczego obok czatów i terminali"
+
 msgid "Show original"
 msgstr "Pokaż oryginał"
 
@@ -22802,6 +22805,9 @@ msgstr "Przełącz motyw"
 
 msgid "Toggle value visibility"
 msgstr "Przełącz widoczność wartości"
+
+msgid "Toggle Workspace Activity"
+msgstr "Przełącz aktywność obszaru roboczego"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Przełącz pasek obszarów roboczych"
