@@ -552,7 +552,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
 		name: "traceroot",
 		version: "1.0.0",
-		description: "Improve AI agents with production traces",
+		description: "Continuously improve your AI agents",
 		interface: { displayName: "traceroot", category: "Developer tools" },
 		mcpServers: {
 			traceroot: { type: "http", url: "https://mcp.traceroot.ai/mcp" },

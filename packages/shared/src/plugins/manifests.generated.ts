@@ -1152,7 +1152,7 @@ export const FIRST_PARTY_MANIFESTS = {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "traceroot",
 		"version": "1.0.1",
-		"description": "Improve AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review detector results and alerts in traceroot.",
+		"description": "The open-source platform that continuously improves your AI agents. Find the patterns in your agent's production issues. Ship verified fixes with your coding agent.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"
