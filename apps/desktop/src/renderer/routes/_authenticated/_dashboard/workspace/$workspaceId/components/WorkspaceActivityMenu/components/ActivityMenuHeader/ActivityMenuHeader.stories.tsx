@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ActivityMenuHeader } from "./ActivityMenuHeader";
 
 const meta = {
 	component: ActivityMenuHeader,
 	args: {
 		title: "PARA-4453 chat right panel",
+		variant: "docked",
 		onHide: fn(),
 	},
 	decorators: [
@@ -22,6 +23,10 @@ type Story = StoryObj<typeof meta>;
 
 export const NothingToShip: Story = {};
 
+export const Floating: Story = {
+	args: { variant: "floating" },
+};
+
 export const WithShipActions: Story = {
 	args: {
 		shipActions: {
@@ -34,6 +39,20 @@ export const WithShipActions: Story = {
 			onPush: fn(),
 			onNoCommitsAhead: fn(),
 		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: "Workspace activity actions",
+			}),
+		);
+		const menu = await within(document.body).findByRole("menu");
+		await waitFor(() => expect(menu).toBeVisible());
+		await expect(
+			within(menu).queryByRole("menuitem", {
+				name: "Hide workspace activity",
+			}),
+		).toBeNull();
 	},
 };
 

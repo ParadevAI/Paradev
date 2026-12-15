@@ -14,7 +14,13 @@ afterEach(cleanup);
 describe("ActivityMenuHeader", () => {
 	test("hides the card from a visible button, with no menu when there is nothing to ship", () => {
 		const onHide = mock(() => {});
-		render(<ActivityMenuHeader title="my-workspace" onHide={onHide} />);
+		render(
+			<ActivityMenuHeader
+				title="my-workspace"
+				variant="docked"
+				onHide={onHide}
+			/>,
+		);
 
 		expect(
 			screen.queryByRole("button", { name: "Workspace activity actions" }),

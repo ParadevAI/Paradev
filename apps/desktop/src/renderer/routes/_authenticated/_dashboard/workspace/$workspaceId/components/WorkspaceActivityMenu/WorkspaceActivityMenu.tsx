@@ -783,6 +783,7 @@ export function WorkspaceActivityMenu({
 						<section className="py-1">
 							<ActivityMenuHeader
 								title={currentWorkspace.name}
+								variant={variant}
 								onHide={hidePanel}
 								shipActions={
 									changes && !currentPr

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { PanelRightClose } from "lucide-react";
+import { PanelRightClose, X } from "lucide-react";
 import type { ComponentProps } from "react";
 import { HotkeyLabel } from "renderer/hotkeys";
 import { ShipActionsMenu } from "../ShipActionsMenu";
@@ -12,10 +12,12 @@ type ShipActions = Omit<
 
 export function ActivityMenuHeader({
 	title,
+	variant,
 	onHide,
 	shipActions,
 }: {
 	title: string;
+	variant: "docked" | "floating";
 	onHide: () => void;
 	shipActions?: ShipActions;
 }) {
@@ -41,7 +43,11 @@ export function ActivityMenuHeader({
 							aria-label={hideLabel}
 							className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
 						>
-							<PanelRightClose className="size-4" strokeWidth={1.5} />
+							{variant === "docked" ? (
+								<PanelRightClose className="size-4" strokeWidth={1.5} />
+							) : (
+								<X className="size-4" strokeWidth={1.5} />
+							)}
 						</button>
 					</TooltipTrigger>
 					<TooltipContent side="bottom">
