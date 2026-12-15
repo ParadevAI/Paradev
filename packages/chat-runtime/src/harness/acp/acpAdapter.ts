@@ -262,6 +262,37 @@ function sessionMissing(error: unknown): boolean {
 	);
 }
 
+type ProviderChange = { from: string; to?: string };
+
+function providerChangeOf(error: unknown): ProviderChange | null {
+	if (!(error instanceof AcpRpcError)) return null;
+	const data = error.data as
+		| {
+				reason?: unknown;
+				modelProvider?: unknown;
+				currentModelProvider?: unknown;
+		  }
+		| undefined;
+	if (typeof data?.modelProvider !== "string") return null;
+	if (
+		data.reason === "model_provider_mismatch" &&
+		typeof data.currentModelProvider === "string"
+	) {
+		return { from: data.modelProvider, to: data.currentModelProvider };
+	}
+	if (data.reason === "model_provider_not_configured") {
+		return { from: data.modelProvider };
+	}
+	return null;
+}
+
+function providerChangeNotice({ from, to }: ProviderChange): string {
+	const change = to
+		? `This chat was on model provider "${from}", and the agent now uses "${to}".`
+		: `This chat was on model provider "${from}", which is no longer set up.`;
+	return `${change} It continues in a copy of the conversation. The original is unchanged.`;
+}
+
 export type AcpAdapterOptions = SpawnAcpOptions & {
 	launch?: () => Promise<
 		Pick<SpawnAcpOptions, "command" | "args" | "env"> & {
@@ -1233,17 +1264,18 @@ export class AcpAdapter implements HarnessAdapter {
 
 			let response: unknown;
 			let resumed = false;
+			let forkedFrom: ProviderChange | null = null;
 			if (startOptions.resume) {
 				this.replaying = true;
 				this.quietReplay = startOptions.resume.quiet === true;
 				this.loadingSessionId = startOptions.resume.harnessSessionId;
 				const resumeMethod =
 					this.negotiatedVersion >= 2 ? "session/resume" : "session/load";
-				try {
-					response = await client.request(
+				const reopen = (sessionId: string) =>
+					client.request(
 						resumeMethod,
 						{
-							sessionId: startOptions.resume.harnessSessionId,
+							sessionId,
 							cwd: startOptions.cwd,
 							mcpServers: [],
 							...(this.negotiatedVersion >= 2
@@ -1252,26 +1284,53 @@ export class AcpAdapter implements HarnessAdapter {
 						},
 						startupTimeoutMs,
 					);
+				try {
+					response = await reopen(startOptions.resume.harnessSessionId);
 					resumed = true;
 				} catch (loadError) {
-					// A session that was started but never prompted has no transcript,
-					// so the agent answers "not found". Any other failure keeps the
-					// conversation, and a new session would hide it from the agent.
-					if (!sessionMissing(loadError)) {
+					console.warn(`[acp] ${resumeMethod} failed`, loadError);
+					// Codex reopens a thread only on the provider that started it, and
+					// the launch picks the provider again each time.
+					const providerChange = providerChangeOf(loadError);
+					if (providerChange && this.supportsSessionCapability("fork")) {
+						response = await client.request(
+							"session/fork",
+							{
+								sessionId: startOptions.resume.harnessSessionId,
+								cwd: startOptions.cwd,
+								mcpServers: [],
+							},
+							startupTimeoutMs,
+						);
+						const fork = acpNewSessionResponseSchema.safeParse(response);
+						if (!fork.success) {
+							throw new Error(
+								"Could not reopen this conversation. session/fork returned no session id.",
+							);
+						}
+						// A fork replays nothing, and loading it replays the copied history.
+						this.loadingSessionId = fork.data.sessionId;
+						await reopen(fork.data.sessionId);
+						forkedFrom = providerChange;
+						resumed = true;
+					} else if (!sessionMissing(loadError)) {
+						// A session that was started but never prompted has no transcript,
+						// so the agent answers "not found". Any other failure keeps the
+						// conversation, and a new session would hide it from the agent.
 						throw new Error(
 							`Could not reopen this conversation. ${failedRequestMessage(loadError)}`,
 						);
+					} else {
+						this.emitNotice(
+							"info",
+							"No earlier conversation to open, so this is a new one.",
+						);
+						response = await client.request(
+							"session/new",
+							{ cwd: startOptions.cwd, mcpServers: [] },
+							startupTimeoutMs,
+						);
 					}
-					this.emitNotice(
-						"info",
-						"No earlier conversation to open, so this is a new one.",
-					);
-					console.warn(`[acp] ${resumeMethod} failed`, loadError);
-					response = await client.request(
-						"session/new",
-						{ cwd: startOptions.cwd, mcpServers: [] },
-						startupTimeoutMs,
-					);
 				} finally {
 					if (this.quietReplay) this.main.discardOpen();
 					this.replaying = false;
@@ -1280,6 +1339,9 @@ export class AcpAdapter implements HarnessAdapter {
 					// Nothing follows the replay, so the last item it opened has no
 					// later turn to flush it.
 					this.main.flush();
+				}
+				if (forkedFrom) {
+					this.emitNotice("info", providerChangeNotice(forkedFrom));
 				}
 			} else {
 				response = await client.request(

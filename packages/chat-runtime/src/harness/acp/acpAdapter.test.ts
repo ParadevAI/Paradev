@@ -399,7 +399,11 @@ class FakeAcpAgent {
 				}
 			} else if (frame.method === "session/fork") {
 				this.respond(frame.id as number, { sessionId: "sess-forked" });
-			} else if (resumes && this.loadError) {
+			} else if (
+				resumes &&
+				this.loadError &&
+				(frame.params as { sessionId: string }).sessionId !== "sess-forked"
+			) {
 				this.deliver({ jsonrpc: "2.0", id: frame.id, error: this.loadError });
 			} else if (resumes && this.loadFails) {
 				this.deliver({
@@ -7994,6 +7998,112 @@ describe("AcpAdapter when the agent fails", () => {
 		expect(textOf(notice)).toBe(
 			`Could not reopen this conversation. session/load: ${reason}`,
 		);
+
+		await adapter.dispose();
+	});
+
+	it("continues a chat in a fork when its model provider is no longer the one in use", async () => {
+		for (const [data, notice] of [
+			[
+				{
+					reason: "model_provider_mismatch",
+					modelProvider: "openai",
+					currentModelProvider: "paradev-router",
+				},
+				'This chat was on model provider "openai", and the agent now uses "paradev-router".',
+			],
+			[
+				{
+					reason: "model_provider_not_configured",
+					modelProvider: "paradev-router",
+				},
+				'This chat was on model provider "paradev-router", which is no longer set up.',
+			],
+		] as const) {
+			const agent = new FakeAcpAgent();
+			agent.loadError = {
+				code: -32600,
+				message: "Invalid request",
+				data: { ...data, sessionId: "sess-1" },
+			};
+			const { adapter, events } = startAdapter(agent, "sess-1");
+			await flush(40);
+
+			expect(
+				agent.sent.map((f) => [
+					f.method,
+					(f.params as { sessionId?: string } | undefined)?.sessionId,
+				]),
+			).toEqual([
+				["initialize", undefined],
+				["session/resume", "sess-1"],
+				["session/fork", "sess-1"],
+				["session/resume", "sess-forked"],
+			]);
+			const session = sessionsOf(events).at(-1);
+			expect(session?.status).toBe("idle");
+			expect(session?.harnessSessionId).toBe("sess-forked");
+			const items = itemsOf(events);
+			expect(items.map(textOf)).toContain("On it.");
+			expect(items.at(-1)?.kind).toBe("notice");
+			expect(textOf(items.at(-1))).toBe(
+				`${notice} It continues in a copy of the conversation. The original is unchanged.`,
+			);
+
+			await adapter.dispose();
+		}
+	});
+
+	it("says a quietly reopened chat continues in a copy", async () => {
+		const agent = new FakeAcpAgent();
+		agent.loadError = {
+			code: -32600,
+			message: "Invalid request",
+			data: {
+				reason: "model_provider_mismatch",
+				modelProvider: "openai",
+				currentModelProvider: "paradev-router",
+			},
+		};
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		await flush(40);
+
+		expect(itemsOf(events).map((i) => i.kind)).toEqual(["notice"]);
+		expect(sessionsOf(events).at(-1)?.harnessSessionId).toBe("sess-forked");
+
+		await adapter.dispose();
+	});
+
+	it("keeps a resume dead after a provider change when the agent cannot fork", async () => {
+		const agent = new FakeAcpAgent();
+		agent.sessionCapabilities = null;
+		agent.loadError = {
+			code: -32600,
+			message: "Invalid request",
+			data: {
+				reason: "model_provider_mismatch",
+				modelProvider: "openai",
+				currentModelProvider: "paradev-router",
+			},
+		};
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(40);
+
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/fork");
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
 
 		await adapter.dispose();
 	});
