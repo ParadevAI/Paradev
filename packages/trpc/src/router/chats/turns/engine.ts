@@ -43,6 +43,7 @@ import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
+import type { FunctionTurnDeps } from "./function-turn";
 import { type Flags, runtimeForDev } from "./loop-outside";
 import {
 	loadRoster,
@@ -119,6 +120,8 @@ export interface TurnDeps {
 	now?: () => Date;
 	/** How the API calls exec/v1 in a box. For tests. */
 	execFetch?: BoxHostOptions["fetch"];
+	/** What a turn whose runtime is "function" runs on; absent where none run. */
+	functionTurns?: FunctionTurnDeps;
 }
 
 /** How long one Dev's question to another waits for a busy Dev before giving up. */
@@ -1255,6 +1258,17 @@ async function appsFor(agentId: string) {
 	);
 }
 
+/** What a turn says to the Dev: its message, task or prompt, and who it acts for. */
+async function turnText(deps: TurnDeps, turn: TurnRow) {
+	return turn.messageId
+		? await messageTurnText(turn)
+		: turn.taskId
+			? await taskTurnText(turn.taskId, nowOf(deps))
+			: turn.prompt
+				? { text: turn.prompt, userId: turn.userId }
+				: null;
+}
+
 /** Step 3: hands the turn to the runner. False when there is nothing to run or the box refused it. */
 export async function startTurn(
 	deps: TurnDeps,
@@ -1262,13 +1276,7 @@ export async function startTurn(
 ): Promise<boolean> {
 	const turn = await findTurn(turnId);
 	if (!turn || turn.superseded) return false;
-	const prompt = turn.messageId
-		? await messageTurnText(turn)
-		: turn.taskId
-			? await taskTurnText(turn.taskId, nowOf(deps))
-			: turn.prompt
-				? { text: turn.prompt, userId: turn.userId }
-				: null;
+	const prompt = await turnText(deps, turn);
 	if (!prompt) return false;
 	try {
 		const box = await deps.boxes.status(turn.agentId);
@@ -1312,6 +1320,73 @@ export async function startTurn(
 	}
 }
 
+/** A function turn's input: its text and the chat around it. Null when there is nothing to run. */
+export async function functionTurnInput(deps: TurnDeps, turnId: string) {
+	const turn = await findTurn(turnId);
+	if (!turn || turn.superseded || turn.status !== "running") return null;
+	const prompt = await turnText(deps, turn);
+	if (!prompt) return null;
+	return {
+		turn,
+		text: prompt.text,
+		userId: prompt.userId,
+		chat: await turnChat(turn),
+	};
+}
+
+/**
+ * A function turn's first step: what `wakeForTurn` and `startTurn` record
+ * for a box turn, without the box. The Dev runs, and the chat hears the turn
+ * started.
+ */
+export async function beginFunctionTurn(
+	turn: TurnRow,
+	userId: string | null,
+): Promise<void> {
+	await db.update(chatsTurns).set({ userId }).where(eq(chatsTurns.id, turn.id));
+	if (turn.taskId) await markTaskStarted(turn.taskId, turn.agentId);
+	await setStatus(turn.agentId, turn.groupId, "running");
+	publishChats(chatsGroupChannel(turn.groupId), {
+		type: "turn.started",
+		...turnEvent(turn),
+	});
+	await markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
+		console.error(`[chats] turn ${turn.id}: the read was not stored:`, error),
+	);
+}
+
+/** A function turn's step started the Dev's box: the turn and the Dev name it. */
+export async function boxForFunctionTurn(turnId: string, boxId: string) {
+	const [turn] = await db
+		.update(chatsTurns)
+		.set({ boxId })
+		.where(eq(chatsTurns.id, turnId))
+		.returning();
+	if (!turn) return;
+	await setStatus(turn.agentId, turn.groupId, "running", { boxId });
+}
+
+/** A function turn's last step: how it ended, as the runner's callback records it for a box turn. */
+export async function settleFunctionTurn(
+	deps: TurnDeps,
+	turnId: string,
+	result: { error?: string },
+): Promise<void> {
+	await db
+		.update(chatsTurns)
+		.set({
+			settledAt: nowOf(deps),
+			...(result.error ? { error: shortReason(result.error) } : {}),
+		})
+		.where(
+			and(
+				eq(chatsTurns.id, turnId),
+				eq(chatsTurns.status, "running"),
+				isNull(chatsTurns.settledAt),
+			),
+		);
+}
+
 /**
  * A Dev's message in its turn's chat: the only way it speaks. Ignored when
  * the turn is no longer running or a newer message replaced it. `endsTurn`
@@ -1319,7 +1394,7 @@ export async function startTurn(
  */
 export async function postDevMessage(
 	claims: { turnId: string; agentId: string },
-	input: { text: string; endsTurn: boolean },
+	input: { text: string; endsTurn: boolean; toolCallId?: string },
 ): Promise<boolean | "task"> {
 	const turn = await findTurn(claims.turnId);
 	if (
@@ -1350,7 +1425,14 @@ export async function postDevMessage(
 	const [repeat] = await db
 		.select({ id: chatsMessages.id })
 		.from(chatsMessages)
-		.where(and(eq(chatsMessages.turnId, turn.id), eq(chatsMessages.text, text)))
+		.where(
+			and(
+				eq(chatsMessages.turnId, turn.id),
+				input.toolCallId
+					? eq(chatsMessages.toolCallId, input.toolCallId)
+					: eq(chatsMessages.text, text),
+			),
+		)
 		.limit(1);
 	if (repeat) return true;
 	const [message] = await db
@@ -1360,6 +1442,7 @@ export async function postDevMessage(
 			authorAgentId: turn.agentId,
 			turnId: turn.id,
 			text,
+			...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
 		})
 		.returning();
 	if (!message) return false;
@@ -1431,12 +1514,17 @@ function outcomeOf(turn: TurnRow | null): TurnOutcome {
 export async function finishTurn(
 	deps: TurnDeps,
 	turnId: string,
-	opts: { timedOut: boolean },
+	opts: { timedOut: boolean; error?: string },
 ): Promise<TurnOutcome> {
 	const turn = await findTurn(turnId);
 	if (!turn) return { cancelled: true };
+	const inFunction = turn.runtime === "function";
+	const boxUp = inFunction
+		? (await deps.boxes.status(turn.agentId)) !== null
+		: turn.boxId !== null;
 	if (turn.status !== "ended") {
-		const box = turn.boxId ? await deps.boxes.status(turn.agentId) : null;
+		const box =
+			turn.boxId && !inFunction ? await deps.boxes.status(turn.agentId) : null;
 		if (!turn.settledAt && box && (turn.superseded || opts.timedOut)) {
 			await deps.runner
 				.cancel(box, { sessionId: turn.groupId })
@@ -1447,9 +1535,10 @@ export async function finishTurn(
 		const error = turn.superseded
 			? null
 			: (turn.error ??
+				opts.error ??
 				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
 		const now = nowOf(deps);
-		if (turn.boxId) {
+		if (boxUp) {
 			await setStatus(turn.agentId, turn.groupId, "idle", {
 				lastActiveAt: now,
 			});
@@ -1492,7 +1581,7 @@ export async function finishTurn(
 			),
 		);
 	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
-	if (turn.boxId) await deps.turnRuns.idleStop(turn.agentId);
+	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
 	return outcomeOf(await findTurn(turnId));
 }
 

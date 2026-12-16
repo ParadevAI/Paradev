@@ -36,7 +36,7 @@ const BRIEF_HINT =
 function withinBudget(lines: string[]) {
 	const kept: string[] = [];
 	let size = 0;
-	for (const line of lines.toReversed()) {
+	for (const line of [...lines].reverse()) {
 		size += line.length + 1;
 		if (size > RECENT_BUDGET_CHARS) break;
 		kept.unshift(line);

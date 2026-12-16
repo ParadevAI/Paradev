@@ -1,3 +1,6 @@
+/** pi's provider for the Vercel AI Gateway. */
+export const GATEWAY = "vercel-ai-gateway";
+
 export const TIERS = ["fast", "medium", "strong"] as const;
 export type Tier = (typeof TIERS)[number];
 

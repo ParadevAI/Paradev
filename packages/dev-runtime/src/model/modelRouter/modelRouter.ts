@@ -1,10 +1,10 @@
-import {
-	type Api,
-	type ClassifierContext,
-	type ClassifierResult,
-	isContextOverflow,
-	type Message,
-	type Model,
+import type {
+	Api,
+	AssistantMessage,
+	ClassifierContext,
+	ClassifierResult,
+	Message,
+	Model,
 } from "@earendil-works/pi-ai";
 import type {
 	ModelRoute,
@@ -97,10 +97,16 @@ interface RouterOptions {
 		  ) => Promise<ClassifierResult>)
 		| null;
 	log?: (line: string) => void;
+	/** pi-ai's, from the copy of pi the session runs on. */
+	isContextOverflow: (
+		message: AssistantMessage,
+		contextWindow?: number,
+	) => boolean;
 }
 
 function lastUserText(messages: readonly Message[]): string {
-	const content = messages.findLast((m) => m.role === "user")?.content ?? "";
+	const content =
+		[...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 	if (typeof content === "string") return content;
 	return content
 		.flatMap((part) => (part.type === "text" ? [part.text] : []))
@@ -179,7 +185,9 @@ export function routerModel(
 			if (request.reason === "retry" && request.failed) {
 				const failed = request.failed.model;
 				// An overflow is compacted and retried on the same model; any other failure moves down the tier's list.
-				if (isContextOverflow(request.failed.message, failed.contextWindow))
+				if (
+					opts.isContextOverflow(request.failed.message, failed.contextWindow)
+				)
 					return route(failed);
 				const list = current ? opts.tiers[current.tier] : [];
 				const at = list.indexOf(failed.id);

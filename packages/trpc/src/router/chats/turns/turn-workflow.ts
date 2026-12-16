@@ -1,4 +1,4 @@
-import { createHook, FatalError, sleep } from "workflow";
+import { createHook, FatalError, getStepMetadata, sleep } from "workflow";
 import { fireTask } from "../tasks/chat-tasks";
 import {
 	claimTurn,
@@ -10,8 +10,10 @@ import {
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow, type TurnOutcome } from "./flow";
+import { runFunctionStep } from "./function-turn";
 import { jobToken } from "./job-events";
 import { checkJob, endJob, type JobState, runJobWatch } from "./job-watch";
+import { turnRuntime } from "./loop-outside";
 import { chatsTurnRuntime } from "./runtime";
 
 /** Hook tokens: the API resumes a waiting run by its turn's id. */
@@ -29,6 +31,16 @@ async function claimStep(turnId: string) {
 	return claimTurn(runtime(), turnId);
 }
 
+async function runtimeStep(turnId: string) {
+	"use step";
+	return turnRuntime(turnId);
+}
+
+async function functionStep(turnId: string, step: number) {
+	"use step";
+	return runFunctionStep(runtime(), turnId, step, getStepMetadata().attempt);
+}
+
 async function wakeStep(turnId: string) {
 	"use step";
 	return wakeForTurn(runtime(), turnId);
@@ -44,7 +56,10 @@ async function isSettledStep(turnId: string) {
 	return isTurnSettled(turnId);
 }
 
-async function finishStep(turnId: string, opts: { timedOut: boolean }) {
+async function finishStep(
+	turnId: string,
+	opts: { timedOut: boolean; error?: string },
+) {
 	"use step";
 	return finishTurn(runtime(), turnId, opts);
 }
@@ -83,6 +98,8 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 	const settledOnce = settled.then(() => true);
 	return runTurnFlow(turnId, {
 		claim: claimStep,
+		runtime: runtimeStep,
+		step: functionStep,
 		wake: wakeStep,
 		start: startStep,
 		isSettled: isSettledStep,

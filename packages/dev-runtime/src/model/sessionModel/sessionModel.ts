@@ -9,11 +9,16 @@ import {
 	fauxText,
 	fauxThinking,
 	fauxToolCall,
+	isContextOverflow,
 	type Model,
 } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { HANDOVER_REQUEST } from "../../rollover/rollover.ts";
-import { DEFAULT_MODEL, type RouterTiers } from "../defaults/defaults.ts";
+import {
+	DEFAULT_MODEL,
+	GATEWAY,
+	type RouterTiers,
+} from "../defaults/defaults.ts";
 import {
 	AUTO,
 	routerModel,
@@ -21,7 +26,6 @@ import {
 } from "../modelRouter/modelRouter.ts";
 import { budgetApp } from "./fauxApps.ts";
 
-const GATEWAY = "vercel-ai-gateway";
 /** The classifier `auto` asks how much work a turn is. */
 const JEV = "typesafe-ai/jev";
 
@@ -97,6 +101,7 @@ export async function createSessionModel(
 								{ signal, transformHeaders: (h) => ({ ...h, ...headers }) },
 							)
 					: null,
+				isContextOverflow,
 				log: (line) =>
 					console.log(`dev-runner: chat ${config.chatId ?? "?"} ${line}`),
 			}),

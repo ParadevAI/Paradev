@@ -9,6 +9,7 @@ import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
+	isContextOverflow,
 	type Model,
 } from "@earendil-works/pi-ai";
 import {
@@ -57,7 +58,12 @@ const TIERS: RouterTiers = {
 
 describe("dev/auto's thinking", () => {
 	const known = (id: string) => ({ id }) as unknown as Model<Api>;
-	const auto = routerModel({ tiers: TIERS, model: known, classify: null });
+	const auto = routerModel({
+		tiers: TIERS,
+		model: known,
+		classify: null,
+		isContextOverflow,
+	});
 	const request = (reason: ModelRouteRequest<never>["reason"]) =>
 		({
 			reason,
@@ -120,7 +126,12 @@ async function autoSession(
 	faux.setResponses([step]);
 	runtime.registerNativeProvider(faux.provider);
 	runtime.registerVirtualModel(
-		routerModel({ tiers: TIERS, model: (id) => faux.getModel(id), classify }),
+		routerModel({
+			tiers: TIERS,
+			model: (id) => faux.getModel(id),
+			classify,
+			isContextOverflow,
+		}),
 	);
 	const { session } = await createAgentSession({
 		cwd: root,
@@ -196,6 +207,7 @@ describe("dev/auto", () => {
 				tiers: { ...TIERS, fast: ["nope"] },
 				model: () => undefined,
 				classify: null,
+				isContextOverflow,
 			}),
 		).toThrow("Unknown gateway model nope");
 	});
