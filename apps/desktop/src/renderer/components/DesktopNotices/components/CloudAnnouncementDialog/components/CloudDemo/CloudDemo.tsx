@@ -1,18 +1,22 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
-import { useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "@superset/ui/hooks/use-prefers-reduced-motion";
 import { Pause, Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import demo from "./assets/cloud.mp4";
 import poster from "./assets/cloud-poster.webp";
 import sky from "./assets/sky.webp";
 
 export function CloudDemo() {
 	const { t } = useLingui();
-	const reduceMotion = useReducedMotion();
+	const reduceMotion = usePrefersReducedMotion();
 	const video = useRef<HTMLVideoElement>(null);
 	const [playing, setPlaying] = useState(false);
 	const [unavailable, setUnavailable] = useState(false);
+
+	useEffect(() => {
+		if (reduceMotion) video.current?.pause();
+	}, [reduceMotion]);
 
 	function togglePlayback() {
 		const player = video.current;

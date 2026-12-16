@@ -10966,7 +10966,7 @@ msgid "in a terminal on this host."
 msgstr "trong một terminal trên host này."
 
 msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
-msgstr "Trong một dự án hiện có, nhấp vào nút dấu cộng, chọn Cloud rồi nhập prompt."
+msgstr "Trong một dự án hiện có, nhấp vào nút dấu cộng, chọn Cloud rồi nhập yêu cầu."
 
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Trong cửa sổ của Apple, bấm Cài đặt. Quá trình mất vài phút và trang này sẽ cập nhật khi xong."
@@ -15746,7 +15746,7 @@ msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
 msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
-msgstr "Với Paradev Cloud, các agent lập trình vẫn tiếp tục làm việc sau khi bạn gập laptop."
+msgstr "Với Paradev Cloud, các tác nhân lập trình vẫn làm việc sau khi bạn gập laptop."
 
 msgid "Paradev cloud workspaces"
 msgstr "Không gian làm việc đám mây của Paradev"
@@ -18575,7 +18575,7 @@ msgid "Run again"
 msgstr "Chạy lại"
 
 msgid "Run agents in parallel on separate machines"
-msgstr "Chạy song song các agent trên các máy riêng biệt"
+msgstr "Chạy song song các tác nhân trên các máy riêng biệt"
 
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Chạy các agent song song, mỗi agent trên nhánh riêng. Xem lại công việc của chúng bằng diff tích hợp, kiểm tra PR và đánh giá bởi agent, rồi merge mà không cần rời ứng dụng."
