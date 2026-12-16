@@ -5,6 +5,7 @@ import {
 	type RouterTiers,
 } from "../model/defaults/index.ts";
 import type { DevIdentity } from "../prompt/orientation/index.ts";
+import type { SkillEntry } from "../skills/skillIndex/index.ts";
 
 export type DevKind = "personal" | "group" | "custom" | "added";
 
@@ -16,16 +17,6 @@ export interface TurnApp {
 	/** Where the app's tools are served, under the API's routes for boxes. */
 	path: string;
 	accounts: string[];
-}
-
-export interface SkillEntry {
-	name: string;
-	description: string;
-	/** The plugin's or listing's released version; null for the platform's own. */
-	version: string | null;
-	source: "platform" | "plugin" | "dev";
-	/** The plugin the skill comes from, when `source` is "plugin". */
-	plugin?: string;
 }
 
 /** What the prompt is built from, apart from the Dev's files, which a reader gives. */
