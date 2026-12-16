@@ -491,6 +491,68 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("prisma_mcp reads the workspace and user from /v1/me", async () => {
+		const calls = respond({
+			data: {
+				user: { id: "usr_01", email: "h@tegon.ai", name: "H" },
+				workspace: { id: "wksp_01", name: "Tegon" },
+				credential: { type: "oauth", id: null, name: null },
+			},
+		});
+
+		const identity = await probeIdentity(
+			"prisma_mcp",
+			connectorMethod(requireConnector("prisma_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.prisma.io/v1/me",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "wksp_01", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
+	test("prisma_mcp gives each Prisma workspace its own account id", async () => {
+		const documentedMe = {
+			data: {
+				user: { id: "string", email: "user@example.com", name: "string" },
+				workspace: { id: "string", name: "string" },
+				credential: { type: "oauth", id: "string", name: "string" },
+			},
+		};
+		const otherMe = {
+			data: {
+				...documentedMe.data,
+				user: { id: "usr_02", email: "o@tegon.ai", name: "O" },
+				workspace: { id: "wksp_02", name: "Other" },
+			},
+		};
+		const probe = async (payload: unknown) => {
+			respond(payload);
+			return probeIdentity(
+				"prisma_mcp",
+				connectorMethod(requireConnector("prisma_mcp")),
+				"oauth-test",
+			);
+		};
+
+		const documented = await probe(documentedMe);
+		const other = await probe(otherMe);
+
+		expect(documented.account).toEqual({ id: "string", label: "string" });
+		expect(documented.user).toEqual({
+			id: "string",
+			label: "user@example.com",
+		});
+		expect(other.account).toEqual({ id: "wksp_02", label: "Other" });
+		expect(other.account.id).not.toBe(documented.account.id);
+	});
+
 	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
 		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
 
