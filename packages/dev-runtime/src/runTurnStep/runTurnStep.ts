@@ -97,6 +97,8 @@ export interface TurnStepInput {
 export interface TurnStepResult {
 	state: StepState;
 	usage: { inputTokens: number; outputTokens: number };
+	/** The step's spending, one entry per model that answered. */
+	models: ModelUsage[];
 	error?: string;
 }
 
@@ -127,20 +129,53 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		: mayHaveRunText(call.id);
 }
 
-function stepUsage(entries: unknown[]) {
-	let inputTokens = 0;
-	let outputTokens = 0;
+/** What one model spent in a step; `inputTokens` counts the cached input too, as chats.model_usage does. */
+export interface ModelUsage {
+	model: string;
+	inputTokens: number;
+	outputTokens: number;
+	cacheReadTokens: number;
+	cacheWriteTokens: number;
+}
+
+function stepUsage(entries: unknown[]): ModelUsage[] {
+	const byModel = new Map<string, ModelUsage>();
 	for (const entry of entries as {
 		type: string;
 		message?: AssistantMessage;
 	}[]) {
 		if (entry.type !== "message" || entry.message?.role !== "assistant")
 			continue;
-		const usage = entry.message.usage;
-		inputTokens += usage.input + usage.cacheRead + usage.cacheWrite;
-		outputTokens += usage.output;
+		const { model, usage } = entry.message;
+		const spent = byModel.get(model) ?? {
+			model,
+			inputTokens: 0,
+			outputTokens: 0,
+			cacheReadTokens: 0,
+			cacheWriteTokens: 0,
+		};
+		spent.inputTokens += usage.input + usage.cacheRead + usage.cacheWrite;
+		spent.outputTokens += usage.output;
+		spent.cacheReadTokens += usage.cacheRead;
+		spent.cacheWriteTokens += usage.cacheWrite;
+		byModel.set(model, spent);
 	}
-	return { inputTokens, outputTokens };
+	return [...byModel.values()];
+}
+
+const total = (models: ModelUsage[]) => ({
+	inputTokens: models.reduce((sum, m) => sum + m.inputTokens, 0),
+	outputTokens: models.reduce((sum, m) => sum + m.outputTokens, 0),
+});
+
+const CHAT_POSTS = new Set(["reply", "send_update"]);
+
+async function chatPostNote(chat: ChatActions, call: InterruptedCall) {
+	const found = await chat.findByToolCall?.(call.id);
+	if (found === undefined) return undefined;
+	return found
+		? `it was posted (message ${found.messageId}). Do not post it again.`
+		: "it was not posted.";
 }
 
 const TURN_END_STATUS: Record<
@@ -198,11 +233,16 @@ export async function runTurnStep(
 
 	if (await input.isSuperseded?.()) {
 		await end("superseded");
-		return { state: "superseded", usage: noUsage };
+		return { state: "superseded", usage: noUsage, models: [] };
 	}
 	if (await overDailyCap()) {
 		await end("failed", DAILY_LIMIT_MESSAGE);
-		return { state: "failed", usage: noUsage, error: DAILY_LIMIT_MESSAGE };
+		return {
+			state: "failed",
+			usage: noUsage,
+			models: [],
+			error: DAILY_LIMIT_MESSAGE,
+		};
 	}
 
 	const ownWorkDir = input.workDir === undefined;
@@ -262,7 +302,11 @@ export async function runTurnStep(
 			host: boxHostClient(input.boxHost, input.session.id),
 			cwd: definition.instructions.agentDir,
 			checkInterruptedCall: (call) =>
-				call.name.startsWith("mcp__") ? appCallNote(session, call) : undefined,
+				call.name.startsWith("mcp__")
+					? appCallNote(session, call)
+					: CHAT_POSTS.has(call.name)
+						? chatPostNote(input.chatActions, call)
+						: undefined,
 			durableShells: {
 				monitor: true,
 				followInProcess: false,
@@ -373,30 +417,31 @@ export async function runTurnStep(
 		await writer.flush();
 		if (logError) throw logError;
 
-		const usage = stepUsage(sessionManager.getEntries().slice(started));
+		const models = stepUsage(sessionManager.getEntries().slice(started));
+		const usage = total(models);
 		const last = session.messages.findLast(
 			(message): message is AssistantMessage => message.role === "assistant",
 		);
 		if (last?.stopReason === "error") {
 			const error = last.errorMessage ?? "The model failed";
 			await end("failed", error);
-			return { state: "failed", usage, error };
+			return { state: "failed", usage, models, error };
 		}
 		if (superseded) {
 			await end("superseded");
-			return { state: "superseded", usage };
+			return { state: "superseded", usage, models };
 		}
 		if (capped) {
 			await end("failed", DAILY_LIMIT_MESSAGE);
-			return { state: "failed", usage, error: DAILY_LIMIT_MESSAGE };
+			return { state: "failed", usage, models, error: DAILY_LIMIT_MESSAGE };
 		}
 		if (asked) {
 			await end("asked");
-			return { state: "asked", usage };
+			return { state: "asked", usage, models };
 		}
-		if (budget.ended) return { state: "continue", usage };
+		if (budget.ended) return { state: "continue", usage, models };
 		await end("done");
-		return { state: "done", usage };
+		return { state: "done", usage, models };
 	} finally {
 		turnAbort.abort();
 		if (session) {

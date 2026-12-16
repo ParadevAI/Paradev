@@ -57,9 +57,15 @@ function memoryLog(
 
 function fakeChat() {
 	const replies: string[] = [];
+	const posted = new Map<string, string>();
 	const actions: ChatActions = {
-		reply: async (text) => {
+		reply: async (text, _replyTo, toolCallId) => {
 			replies.push(text);
+			if (toolCallId) posted.set(toolCallId, `m-${replies.length}`);
+		},
+		findByToolCall: async (toolCallId) => {
+			const messageId = posted.get(toolCallId);
+			return messageId ? { messageId } : null;
 		},
 		sendUpdate: async () => {},
 		sketch: async () => ({}) as never,
@@ -337,6 +343,44 @@ describe("runTurnStep", () => {
 		expect(note).toContain("done, exit code 0");
 		expect(chat.replies).toEqual(["It ran"]);
 		expect(readFileSync(join(boxCwd, "count.txt"), "utf8")).toBe("ran\n");
+	});
+
+	test("a reply cut off by a throw is answered posted on retry, and not posted twice", async () => {
+		const { log } = memoryLog({
+			failOnce: (input) =>
+				(input.transcript ?? []).some(
+					(entry) =>
+						(entry as { message?: { role: string } }).message?.role ===
+						"toolResult",
+				),
+		});
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let note = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("reply", { text: "Hi" })], {
+				stopReason: "toolUse",
+			}),
+			fauxAssistantMessage(""),
+			(context) => {
+				note = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		const input = stepInput({
+			sessionLog: log,
+			boxHost: box,
+			chatActions: chat.actions,
+			model,
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		const retried = await runTurnStep({
+			...input,
+			turn: { ...input.turn, attempt: 1 },
+		});
+		expect(retried.state).toBe("done");
+		expect(note).toContain("it was posted (message m-1)");
+		expect(chat.replies).toEqual(["Hi"]);
 	});
 
 	test("a call over the daily cap ends the turn with today's message", async () => {

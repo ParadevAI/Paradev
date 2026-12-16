@@ -4,7 +4,11 @@ import type { ChatActions } from "../chatActions/chatActions.ts";
 import { REPLY_TO } from "../updateTool/updateTool.ts";
 
 /** Posts the Dev's reply in the chat for its running turn. */
-export type PostReply = (text: string, replyTo?: string) => Promise<void>;
+export type PostReply = (
+	text: string,
+	replyTo?: string,
+	toolCallId?: string,
+) => Promise<void>;
 
 const ReplyParams = Type.Object({
 	text: Type.String({
@@ -33,13 +37,13 @@ export function replyExtension(chat: Pick<ChatActions, "reply">) {
 				"Post your reply in the chat (not calling it is staying quiet)",
 			parameters: ReplyParams,
 			executionMode: "sequential",
-			async execute(_toolCallId, params) {
+			async execute(toolCallId, params) {
 				const text = params.text.trim();
 				if (!text)
 					throw new Error(
 						"The reply is empty: to stay quiet, don't call reply",
 					);
-				await chat.reply(text, params.replyTo?.trim() || undefined);
+				await chat.reply(text, params.replyTo?.trim() || undefined, toolCallId);
 				return {
 					content: [{ type: "text" as const, text: POSTED }],
 					details: undefined,

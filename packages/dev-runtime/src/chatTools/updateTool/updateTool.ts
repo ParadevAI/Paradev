@@ -3,7 +3,11 @@ import { Type } from "typebox";
 import type { ChatActions } from "../chatActions/chatActions.ts";
 
 /** Posts a message in the chat as the Dev's running turn. */
-export type PostUpdate = (text: string, replyTo?: string) => Promise<void>;
+export type PostUpdate = (
+	text: string,
+	replyTo?: string,
+	toolCallId?: string,
+) => Promise<void>;
 
 /** The `replyTo` parameter of `reply` and `send_update`. */
 export const REPLY_TO =
@@ -36,10 +40,14 @@ export function updateExtension(chat: Pick<ChatActions, "sendUpdate">) {
 				"Post an interim update in the chat while you keep working",
 			parameters: UpdateParams,
 			executionMode: "sequential",
-			async execute(_toolCallId, params) {
+			async execute(toolCallId, params) {
 				const text = params.text.trim();
 				if (!text) throw new Error("The update is empty");
-				await chat.sendUpdate(text, params.replyTo?.trim() || undefined);
+				await chat.sendUpdate(
+					text,
+					params.replyTo?.trim() || undefined,
+					toolCallId,
+				);
 				// The model reads this right after posting: the moment it might otherwise repeat the update in its reply.
 				return {
 					content: [{ type: "text" as const, text: POSTED }],

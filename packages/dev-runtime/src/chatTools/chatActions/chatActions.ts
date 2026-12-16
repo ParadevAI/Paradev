@@ -14,4 +14,8 @@ export interface ChatActions {
 	questions: QuestionApi;
 	sketch: PostSketch;
 	reportEvents: ReportEvents;
+	/** The message a `reply` or `send_update` call posted, so a retried step does not post it again. */
+	findByToolCall?: (
+		toolCallId: string,
+	) => Promise<{ messageId: string } | null>;
 }
