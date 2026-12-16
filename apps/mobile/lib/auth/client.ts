@@ -1,5 +1,6 @@
 import { expoClient } from "@better-auth/expo/client";
 import type { auth } from "@superset/auth/server";
+import { createSessionJwtCache } from "@superset/shared/session-jwt";
 import {
 	customSessionClient,
 	jwtClient,
@@ -10,15 +11,36 @@ import { createAuthClient } from "better-auth/react";
 import * as SecureStore from "expo-secure-store";
 import { env } from "../env";
 import { transportFetch } from "../errors";
+import { sessionKeyFromCookie } from "./sessionKey";
 
-let jwt: string | null = null;
+const sessionJwts = createSessionJwtCache({
+	mint: async (key) => {
+		const result = await authClient.token();
+		const token = result.data?.token;
+		if (!token || sessionKey() !== key) {
+			throw new Error("Not signed in: no JWT available for host access");
+		}
+		return token;
+	},
+	// A phone that regains its connection must not wait to reach its hosts.
+	retryMaxMs: 0,
+});
 
-export function setJwt(token: string | null) {
-	jwt = token;
+function sessionKey(): string | null {
+	return sessionKeyFromCookie(authClient.getCookie());
 }
 
+/** The JWT cached for the signed-in session, fresh or not. */
 export function getJwt(): string | null {
-	return jwt;
+	return sessionJwts.peek(sessionKey());
+}
+
+export async function getFreshJwt(options?: {
+	forceRefresh?: boolean;
+}): Promise<string> {
+	const key = sessionKey();
+	if (!key) throw new Error("Not signed in: no JWT available for host access");
+	return sessionJwts.get(key, options);
 }
 
 export const authClient = createAuthClient({
@@ -51,11 +73,24 @@ export const authClient = createAuthClient({
 		customFetchImpl: transportFetch,
 		onResponse: (context) => {
 			const token = context.response.headers.get("set-auth-jwt");
-			if (token) {
-				setJwt(token);
+			const sentAs = sessionKeyFromCookie(
+				context.request.headers.get("cookie"),
+			);
+			if (token && sentAs && sentAs === sessionKey()) {
+				sessionJwts.store(sentAs, token);
 			}
 		},
 	},
 });
 
-export const { signIn, signOut, signUp, useSession } = authClient;
+export const { signIn, signUp, useSession } = authClient;
+
+export const signOut = (async (
+	...args: Parameters<typeof authClient.signOut>
+) => {
+	try {
+		return await authClient.signOut(...args);
+	} finally {
+		sessionJwts.clear();
+	}
+}) as typeof authClient.signOut;
