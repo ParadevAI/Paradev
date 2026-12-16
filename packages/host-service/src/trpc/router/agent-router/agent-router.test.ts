@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { makeRouterAccountDefault } from "./agent-router";
+import { addRouterAccount, makeRouterAccountDefault } from "./agent-router";
 import { localDefaultAgents, routeStatePath } from "./route-state";
 import type { RouterAccount } from "./types";
 
@@ -73,5 +73,35 @@ test("a failed account read switches nothing and keeps the local default", async
 	).rejects.toThrow();
 
 	expect(posts).toEqual([]);
+	expect(localDefaultAgents()).toEqual(["claude"]);
+});
+
+function routerWith(accounts: RouterAccount[]) {
+	return (async (_url: string, init?: RequestInit) =>
+		init?.method === "POST"
+			? Response.json({ account: added })
+			: Response.json({ accounts })) as unknown as typeof fetch;
+}
+
+test("the first account of an agent becomes the default", async () => {
+	markLocalDefault();
+
+	await addRouterAccount(
+		{ organizationId: ORG, fetch: routerWith([added]) },
+		{ agent: "claude" },
+	);
+
+	expect(localDefaultAgents()).toEqual([]);
+});
+
+test("a first account added with keepDefault leaves the local default", async () => {
+	markLocalDefault();
+
+	await addRouterAccount(
+		{ organizationId: ORG, fetch: routerWith([added]) },
+		{ agent: "claude" },
+		{ keepDefault: true },
+	);
+
 	expect(localDefaultAgents()).toEqual(["claude"]);
 });

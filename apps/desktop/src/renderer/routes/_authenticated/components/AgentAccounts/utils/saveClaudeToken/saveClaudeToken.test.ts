@@ -2,10 +2,36 @@ import { expect, test } from "bun:test";
 import type { SwitchSignInTarget } from "../../components/AddAccountDialog";
 import { saveClaudeToken } from "./saveClaudeToken";
 
-function fakeClient() {
+const PROFILE = "/home/martin/.claude-2";
+
+interface OldLogin {
+	isDefault: boolean;
+	status: string;
+}
+
+function fakeClient({
+	before = { isDefault: true, status: "signed_out" },
+	after = before,
+	failDefault = false,
+	failRemove = false,
+}: {
+	before?: OldLogin;
+	after?: OldLogin;
+	failDefault?: boolean;
+	failRemove?: boolean;
+} = {}) {
 	const calls: string[] = [];
 	const client = {
 		usage: {
+			quota: {
+				query: async (input: { forceRefresh: boolean }) => [
+					{
+						agent: "claude",
+						selection: PROFILE,
+						...(input.forceRefresh ? after : before),
+					},
+				],
+			},
 			addLocalClaudeToken: {
 				mutate: async (input: { replace?: string }) => {
 					calls.push(`addLocal ${input.replace ?? "new"}`);
@@ -14,6 +40,7 @@ function fakeClient() {
 			},
 			removeAccount: {
 				mutate: async (input: { selection: string }) => {
+					if (failRemove) throw new Error("busy");
 					calls.push(`removeLocal ${input.selection}`);
 					return { success: true as const };
 				},
@@ -21,13 +48,16 @@ function fakeClient() {
 		},
 		agentRouter: {
 			addClaudeToken: {
-				mutate: async () => {
-					calls.push("addManaged");
+				mutate: async (input: { keepDefault?: boolean }) => {
+					calls.push(
+						input.keepDefault ? "addManaged keepDefault" : "addManaged",
+					);
 					return { account: { id: "new-id" } };
 				},
 			},
 			setDefault: {
 				mutate: async (input: { id: string }) => {
+					if (failDefault) throw new Error("busy");
 					calls.push(`setDefault ${input.id}`);
 					return {};
 				},
@@ -39,101 +69,94 @@ function fakeClient() {
 
 const reconnectedProfile: SwitchSignInTarget = {
 	credentialKind: "subscription",
-	selection: "/home/martin/.claude-2",
+	selection: PROFILE,
 	label: "dansmarto",
 	managed: false,
 	reconnecting: true,
 	isDefault: true,
 };
 
-test("reconnecting a local account as managed replaces it, so no duplicate is left", async () => {
-	const { calls, client } = fakeClient();
-
-	const result = await saveClaudeToken({
+const save = (client: never, target: SwitchSignInTarget = reconnectedProfile) =>
+	saveClaudeToken({
 		client,
 		token: "sk-ant-oat01-x",
 		label: "dansmarto",
 		storage: "managed",
-		target: reconnectedProfile,
+		target,
 		firstAccount: false,
 	});
+
+test("reconnecting the default local account as managed replaces it and keeps it the default", async () => {
+	const { calls, client } = fakeClient();
+
+	const result = await save(client);
 
 	expect(calls).toEqual([
 		"addManaged",
 		"setDefault new-id",
-		"removeLocal /home/martin/.claude-2",
+		`removeLocal ${PROFILE}`,
 	]);
 	expect(result.movedDefault).toBe(true);
 });
 
-test("a reconnected account that was not the default does not take the default", async () => {
-	const { calls, client } = fakeClient();
-
-	await saveClaudeToken({
-		client,
-		token: "sk-ant-oat01-x",
-		label: "dansmarto",
-		storage: "managed",
-		target: { ...reconnectedProfile, isDefault: false },
-		firstAccount: false,
+test("a reconnected account that is not the default is added without taking the default", async () => {
+	const { calls, client } = fakeClient({
+		before: { isDefault: false, status: "signed_out" },
 	});
 
-	expect(calls).toEqual(["addManaged", "removeLocal /home/martin/.claude-2"]);
+	const result = await save(client, {
+		...reconnectedProfile,
+		isDefault: false,
+	});
+
+	expect(calls).toEqual(["addManaged keepDefault", `removeLocal ${PROFILE}`]);
+	expect(result.movedDefault).toBe(false);
 });
 
-test("switching the sign-in of a working account to managed keeps the old login", async () => {
-	const { calls, client } = fakeClient();
-
-	await saveClaudeToken({
-		client,
-		token: "sk-ant-oat01-x",
-		label: "work",
-		storage: "managed",
-		target: { ...reconnectedProfile, reconnecting: false },
-		firstAccount: false,
+test("an account that stopped being the default while the sheet was open does not take it", async () => {
+	const { calls, client } = fakeClient({
+		before: { isDefault: false, status: "signed_out" },
 	});
+
+	await save(client);
+
+	expect(calls).toEqual(["addManaged keepDefault", `removeLocal ${PROFILE}`]);
+});
+
+test("a failed default switch keeps the old default login on disk", async () => {
+	const { calls, client } = fakeClient({ failDefault: true });
+
+	const result = await save(client);
+
+	expect(calls).toEqual(["addManaged"]);
+	expect(result.movedDefault).toBe(false);
+	expect(result.defaultError).toBeInstanceOf(Error);
+});
+
+test("a login that works again by removal time is not deleted", async () => {
+	const { calls, client } = fakeClient({
+		after: { isDefault: true, status: "ok" },
+	});
+
+	const result = await save(client);
 
 	expect(calls).toEqual(["addManaged", "setDefault new-id"]);
+	expect(result.removeError).toBeNull();
 });
 
-test("a failed removal of the old login still keeps the new managed account", async () => {
-	const { client } = fakeClient();
-	const failing = client as {
-		usage: { removeAccount: { mutate: () => Promise<never> } };
-	};
-	failing.usage.removeAccount.mutate = () => Promise.reject(new Error("busy"));
+test("a failed removal still keeps the new managed account", async () => {
+	const { client } = fakeClient({ failRemove: true });
 
-	const result = await saveClaudeToken({
-		client,
-		token: "sk-ant-oat01-x",
-		label: "dansmarto",
-		storage: "managed",
-		target: reconnectedProfile,
-		firstAccount: false,
-	});
+	const result = await save(client);
 
 	expect(result.movedDefault).toBe(true);
 	expect(result.removeError).toBeInstanceOf(Error);
 });
 
-test("a failed default switch keeps the new account and still removes the old login", async () => {
+test("switching the sign-in of a working account to managed keeps the old login", async () => {
 	const { calls, client } = fakeClient();
-	const failing = client as {
-		agentRouter: { setDefault: { mutate: () => Promise<never> } };
-	};
-	failing.agentRouter.setDefault.mutate = () =>
-		Promise.reject(new Error("busy"));
 
-	const result = await saveClaudeToken({
-		client,
-		token: "sk-ant-oat01-x",
-		label: "dansmarto",
-		storage: "managed",
-		target: reconnectedProfile,
-		firstAccount: false,
-	});
+	await save(client, { ...reconnectedProfile, reconnecting: false });
 
-	expect(calls).toEqual(["addManaged", "removeLocal /home/martin/.claude-2"]);
-	expect(result.movedDefault).toBe(false);
-	expect(result.defaultError).toBeInstanceOf(Error);
+	expect(calls).toEqual(["addManaged", "setDefault new-id"]);
 });
