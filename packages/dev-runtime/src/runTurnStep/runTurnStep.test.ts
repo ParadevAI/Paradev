@@ -248,7 +248,7 @@ describe("runTurnStep", () => {
 			fauxAssistantMessage([fauxToolCall("reply", { text: "Hi Alice" })], {
 				stopReason: "toolUse",
 			}),
-			fauxAssistantMessage(""),
+			fauxAssistantMessage("Said hi."),
 		]);
 		const result = await runTurnStep(
 			stepInput({
@@ -258,7 +258,7 @@ describe("runTurnStep", () => {
 				model,
 			}),
 		);
-		expect(result.state).toBe("done");
+		expect(result).toMatchObject({ state: "done", answer: "Said hi." });
 		expect(chat.replies).toEqual(["Hi Alice"]);
 		expect(calls).toEqual([]);
 		expect(appends[0]?.turnStart).toEqual({ startedAtMs: 1_000 });

@@ -227,6 +227,8 @@ export async function runFunctionStep(
 			error: result.error ?? "the step failed",
 		});
 	if (result.state === "done" || result.state === "asked")
-		await settleFunctionTurn(deps, turnId, {});
+		await settleFunctionTurn(deps, turnId, {
+			...(result.answer ? { answer: result.answer } : {}),
+		});
 	return result.state;
 }

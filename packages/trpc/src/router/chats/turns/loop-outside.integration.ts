@@ -4,10 +4,13 @@ const { db, dbWs } = await import("@superset/db/client");
 const { chatsAgents, chatsGroups, chatsMessages, organizations, users } =
 	await import("@superset/db/schema");
 const { eq } = await import("drizzle-orm");
-const { enqueueTurn } = await import("./engine");
+const { enqueueAnswerTurn, enqueueNoticeTurn, enqueueTurn } = await import(
+	"./engine"
+);
 const { turnRuntime } = await import("./loop-outside");
 
 type TurnDeps = import("./engine").TurnDeps;
+type QuestionRow = Parameters<typeof enqueueAnswerTurn>[1];
 
 const ORG = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
@@ -79,3 +82,36 @@ test("a retried step reads the runtime from the turn, not the flag", async () =>
 	flagOn = false;
 	expect(await turnRuntime(turnId)).toBe("function");
 });
+
+for (const [flag, runtime] of [
+	[true, "function"],
+	[false, "box"],
+] as const) {
+	test(`with the flag ${flag ? "on" : "off"} a notice turn and an answer turn run in the ${runtime === "function" ? "function" : "box"}`, async () => {
+		flagOn = flag;
+		await enqueueNoticeTurn(
+			deps,
+			{ agentId: DEV, groupId: CHAT, userId: OWNER },
+			"Your shell job exited with code 0.",
+		);
+		const notice = startedTurns.at(-1);
+		await enqueueAnswerTurn(
+			deps,
+			{
+				agentId: DEV,
+				groupId: CHAT,
+				kind: "select",
+				answer: "Friday",
+				typed: false,
+				answeredAt: new Date(),
+				createdAt: new Date(),
+			} as QuestionRow,
+			{ id: OWNER, name: "Owner" },
+		);
+		const answer = startedTurns.at(-1);
+		if (!notice || !answer || notice === answer) throw new Error("no turns");
+		flagOn = !flag;
+		expect(await turnRuntime(notice)).toBe(runtime);
+		expect(await turnRuntime(answer)).toBe(runtime);
+	});
+}

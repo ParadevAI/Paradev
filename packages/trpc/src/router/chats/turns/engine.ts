@@ -190,7 +190,7 @@ export async function enqueueTurn(
 	deps: TurnDeps,
 	request: TurnRequest,
 ): Promise<void> {
-	const runtime = await runtimeForDev(deps.flags ?? posthog, request.agentId);
+	const runtime = await runtimeForTurn(deps, request.agentId);
 	const { turnId, replaced } = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
@@ -242,6 +242,11 @@ export async function enqueueTurn(
 	await startRun(deps, turnId);
 }
 
+/** What a new turn of the Dev runs on: read from the flag once, when the turn is queued, and kept on its row. */
+export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
+	return runtimeForDev(deps.flags ?? posthog, agentId);
+}
+
 /** A turn got no run, and was ended with a note saying so. */
 export class TurnNotStarted extends Error {}
 
@@ -288,6 +293,7 @@ export async function enqueueTaskTurn(
 		userId: string | null;
 	},
 ): Promise<void> {
+	const runtime = await runtimeForTurn(deps, request.agentId);
 	const turnId = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
@@ -307,7 +313,7 @@ export async function enqueueTaskTurn(
 		if (open) return null;
 		const [turn] = await tx
 			.insert(chatsTurns)
-			.values(request)
+			.values({ ...request, runtime })
 			.returning({ id: chatsTurns.id });
 		if (!turn) throw new Error("The turn was not stored");
 		return turn.id;
@@ -839,9 +845,11 @@ export async function askDev(
 		],
 		["Time", formatTime(nowOf(deps))],
 	]);
+	const runtime = await runtimeForTurn(deps, asked.id);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId: asked.id,
 			groupId: asker.groupId,
 			prompt: `${header}\n\n${question}\n\nAnswer in plain text as your final message, as briefly as you can; it is passed back to them, not posted in the chat. Don't post in the chat either (no reply, no updates).`,
@@ -919,9 +927,11 @@ export async function enqueueInstalledTurn(
 	const said = input.groupTitle
 		? `${input.byName} just added you to this group from the Dev directory, and this is your first message here. Your instructions are in your AGENTS.md: follow them. Say hello to everyone as ${input.devName} in a line or two: what you'll do for the group, and how to ask you (mention you, like "@${input.devName} ${input.example ?? "help"}"). Warm and short.`
 		: `${input.byName} just got you from the Dev directory, and this is your first message to them. Your instructions are in your AGENTS.md: follow them. Say hello as ${input.devName} in a line or two: what you'll do for them, and one thing to try (like "${input.example ?? "ask me anything"}"). Warm and short, not a list of features.`;
+	const runtime = await runtimeForTurn(deps, input.agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId: input.agentId,
 			groupId: input.groupId,
 			userId: input.userId,
@@ -972,9 +982,11 @@ export async function enqueueHelloTurn(
 	const said = input.groupTitle
 		? `${input.byName} just made this group, and you're its own Dev: this is its first message, yours. Say hello to the group as yourself: in a line or two, who you are, what you'll do for a group like this (read it from "${input.groupTitle}"), and how to ask you (mention you, like "@${input.devName} …"). People may still be joining. Warm and short, not a list of features; no question yet.`
 		: `${input.byName} just made you, and this is the chat's first message: yours. Say hello as yourself: greet ${input.byName} by name, say in a line who you are and how you'll help, then ask one question about what they'd like first. Two or three short sentences, not a list of what you can do. Use the \`question\` tool only if offering a few choices really helps; otherwise just reply. When they answer, keep what they want in your AGENTS.md and confirm briefly.`;
+	const runtime = await runtimeForTurn(deps, input.agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId: input.agentId,
 			groupId: input.groupId,
 			userId: input.userId,
@@ -1012,9 +1024,11 @@ export async function enqueueNoticeTurn(
 	notices: string,
 ): Promise<void> {
 	const header = `${turnHeader(NOTICE_TITLE, [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
+	const runtime = await runtimeForTurn(deps, claims.agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId: claims.agentId,
 			groupId: claims.groupId,
 			userId: claims.userId,
@@ -1069,10 +1083,11 @@ export async function enqueueAnswerTurn(
 							? `${by.name} wrote: ${question.answer}`
 							: `${by.name} chose: ${question.answer}`
 				}`;
-	const runtime = await runtimeForDev(deps.flags ?? posthog, question.agentId);
+	const runtime = await runtimeForTurn(deps, question.agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId: question.agentId,
 			groupId: question.groupId,
 			userId: by.id,
@@ -1395,12 +1410,13 @@ export async function boxForFunctionTurn(turnId: string, boxId: string) {
 export async function settleFunctionTurn(
 	deps: TurnDeps,
 	turnId: string,
-	result: { error?: string },
+	result: { error?: string; answer?: string },
 ): Promise<void> {
 	await db
 		.update(chatsTurns)
 		.set({
 			settledAt: nowOf(deps),
+			answer: result.answer ?? null,
 			...(result.error ? { error: shortReason(result.error) } : {}),
 		})
 		.where(
