@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { RestartAgentsDialog } from "../../components/RestartAgentsDialog";
 import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
@@ -51,7 +51,14 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 		count: number;
 	} | null>(null);
 	// The offer opens the dialog below, so it must not outlive this hook.
-	useEffect(() => () => void toast.dismiss(RESTART_OFFER_TOAST_ID), []);
+	const mounted = useRef(false);
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+			toast.dismiss(RESTART_OFFER_TOAST_ID);
+		};
+	}, []);
 	const countOf = (agents: readonly ManagedAgent[]) =>
 		agents.reduce((sum, agent) => sum + running[agent], 0);
 
@@ -105,15 +112,14 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 		void restarting.then(recount, recount);
 	};
 
-	const ask = (agents: readonly ManagedAgent[]) => {
-		const count = countOf(agents);
+	const ask = (agents: readonly ManagedAgent[], count = countOf(agents)) => {
 		if (count > 0) setAsked({ agents, count });
 	};
 	const offer = (
 		agents: readonly ManagedAgent[],
 		runningCount = countOf(agents),
 	) =>
-		runningCount > 0
+		mounted.current && runningCount > 0
 			? {
 					id: RESTART_OFFER_TOAST_ID,
 					duration: RESTART_OFFER_MS,
@@ -124,7 +130,7 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 								other: "Restart # running agents",
 							}),
 						}),
-						onClick: () => ask(agents),
+						onClick: () => ask(agents, runningCount),
 					},
 				}
 			: {};

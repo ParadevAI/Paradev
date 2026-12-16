@@ -62,7 +62,13 @@ function startChat(...turnsOfLaunch: Turns[]) {
 			},
 		],
 	]);
-	const runtime = createTestRuntime({ harnesses });
+	const changed: string[] = [];
+	const runtime = createTestRuntime({
+		harnesses,
+		onSessionChanged: (change) => {
+			changed.push(change.sessionId);
+		},
+	});
 	const { sessionId } = runtime.commands.createSession({
 		commandId: randomUUID(),
 		scopeId: "workspace-1",
@@ -70,7 +76,7 @@ function startChat(...turnsOfLaunch: Turns[]) {
 		cwd: "/tmp/workspace",
 		terminalId: "terminal-1",
 	});
-	return { runtime, sessionId, launches };
+	return { runtime, sessionId, launches, changed };
 }
 
 const state = (runtime: ChatRuntime, sessionId: string) =>
@@ -174,8 +180,9 @@ describe("relaunching a chat's agent", () => {
 	});
 
 	test("a chat closed while its agent shuts down stays closed", async () => {
-		const { runtime, sessionId, launches } = startChat();
+		const { runtime, sessionId, launches, changed } = startChat();
 		await idle(runtime, sessionId);
+		changed.length = 0;
 
 		const relaunched = runtime.commands.relaunchSession(sessionId);
 		await runtime.commands.closeSession({ sessionId });
@@ -183,6 +190,7 @@ describe("relaunching a chat's agent", () => {
 		expect(await relaunched).toBe(false);
 		expect(launches).toHaveLength(1);
 		expect(runtime.live.get(sessionId)).toBeNull();
+		expect(changed).toEqual([sessionId]);
 		await runtime.dispose();
 	});
 
