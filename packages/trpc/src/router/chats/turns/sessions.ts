@@ -1,10 +1,15 @@
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
-async function openRow(agentId: string, groupId: string) {
+/** The Dev's open session in a chat, or null; never makes one. */
+export async function openRow(agentId: string, groupId: string) {
 	const [open] = await db
-		.select({ id: chatsSessions.id, generation: chatsSessions.generation })
+		.select({
+			id: chatsSessions.id,
+			generation: chatsSessions.generation,
+			handover: chatsSessions.handover,
+		})
 		.from(chatsSessions)
 		.where(
 			and(
@@ -24,7 +29,7 @@ async function openRow(agentId: string, groupId: string) {
 export async function openSession(
 	agentId: string,
 	groupId: string,
-): Promise<{ id: string; generation: number }> {
+): Promise<{ id: string; generation: number; handover: string | null }> {
 	const open = await openRow(agentId, groupId);
 	if (open) return open;
 	const [last] = await db
@@ -49,4 +54,33 @@ export async function openSession(
 	const made = await openRow(agentId, groupId);
 	if (!made) throw new Error("The chat's session was not stored");
 	return made;
+}
+
+/**
+ * Closes a Dev's session in a chat for a fresh one: archives it and opens the
+ * next generation with the note it wrote. A session another step already
+ * closed stays as it is.
+ */
+export async function rollOverSession(
+	session: { id: string; agentId: string; groupId: string; generation: number },
+	handover: string | null,
+	now: Date = new Date(),
+): Promise<boolean> {
+	return dbWs.transaction(async (tx) => {
+		const archived = await tx
+			.update(chatsSessions)
+			.set({ archivedAt: now })
+			.where(
+				and(eq(chatsSessions.id, session.id), isNull(chatsSessions.archivedAt)),
+			)
+			.returning({ id: chatsSessions.id });
+		if (archived.length === 0) return false;
+		await tx.insert(chatsSessions).values({
+			agentId: session.agentId,
+			groupId: session.groupId,
+			generation: session.generation + 1,
+			handover,
+		});
+		return true;
+	});
 }

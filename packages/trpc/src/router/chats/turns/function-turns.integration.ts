@@ -27,6 +27,8 @@ const { generateBoxKeys } = await import("./box-tokens");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
+type StepScript = import("@superset/dev-runtime/model/step").StepScript;
+type RolloverLimits = import("@superset/dev-runtime/rollover").RolloverLimits;
 type TurnStart = import("./boxes").TurnStart;
 
 const ORG = crypto.randomUUID();
@@ -52,7 +54,10 @@ const started: TurnStart[] = [];
 function testDeps(
 	budgetMs: number | undefined,
 	updates: number,
-	ask?: (prompt: string) => string | undefined,
+	options: {
+		script?: Partial<StepScript>;
+		rollover?: RolloverLimits;
+	} = {},
 ): TurnDeps {
 	const boxes = memoryBoxes();
 	return {
@@ -77,15 +82,20 @@ function testDeps(
 		greets: false,
 		idleTimeoutMs: 60_000,
 		functionTurns: {
-			sessionLog: memorySessionLogs(),
+			...memorySessionLogs(),
 			model: (definition) =>
 				createStepModel({
 					tiers: definition.model.tiers,
 					gatewayKey: null,
-					script: { reply: () => "hi from a step", updates, ask },
+					script: {
+						reply: () => "hi from a step",
+						updates,
+						...options.script,
+					},
 				}),
 			apiUrl: "http://api.test",
 			budgetMs,
+			...(options.rollover ? { rollover: options.rollover } : {}),
 		},
 	};
 }
@@ -239,9 +249,12 @@ async function questionsIn(groupId: string) {
 
 test("a question ends a function turn as asked, and its answer starts one turn", async () => {
 	flagOn = true;
-	deps = testDeps(undefined, 0, (prompt) =>
-		prompt.includes("## New message") ? "Ship today?" : undefined,
-	);
+	deps = testDeps(undefined, 0, {
+		script: {
+			ask: (prompt) =>
+				prompt.includes("## New message") ? "Ship today?" : undefined,
+		},
+	});
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
 	await owner.chats.sendMessage({ groupId, text: "can we ship" });
@@ -321,4 +334,41 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 	await runs.idle();
 	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
 	expect(await turnsOf(devId)).toHaveLength(2);
+});
+
+test("past the limit the session hands over, and the next turn starts from the note", async () => {
+	flagOn = true;
+	const note = "Handover: the owner likes green tea.";
+	deps = testDeps(undefined, 0, {
+		script: {
+			reply: (prompt) =>
+				prompt.includes(note) ? "You like green tea." : "Noted.",
+			handover: note,
+		},
+		rollover: { tokens: 1, windowShare: 1, compactions: 99 },
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "I like green tea" });
+	await runs.idle();
+	await owner.chats.sendMessage({ groupId, text: "What do I like?" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: I like green tea",
+		"dev: Noted.",
+		"person: What do I like?",
+		"dev: You like green tea.",
+	]);
+	const sessions = await db
+		.select()
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId))
+		.orderBy(asc(chatsSessions.generation));
+	expect(
+		sessions.map((s) => [s.generation, s.archivedAt !== null, s.handover]),
+	).toEqual([
+		[0, true, null],
+		[1, true, note],
+		[2, false, note],
+	]);
 });

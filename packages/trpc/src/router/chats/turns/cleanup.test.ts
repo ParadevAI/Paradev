@@ -1,10 +1,11 @@
 import { beforeEach, expect, spyOn, test } from "bun:test";
 import { db } from "@superset/db/client";
-import { chatsJobs } from "@superset/db/schema";
+import { chatsJobs, chatsSessions } from "@superset/db/schema";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import { destroyDevs, releaseChat } from "./cleanup";
 import type { TurnDeps } from "./engine";
+import type { FunctionTurnDeps } from "./function-turn";
 import { memoryBoxes } from "./scripted";
 
 const AGENT = crypto.randomUUID();
@@ -12,12 +13,18 @@ const GROUP = crypto.randomUUID();
 const keys = generateBoxKeys();
 
 const closed: unknown[] = [];
+let chatSessionRows: { id: string }[];
 stub(db, {
 	update: (table: unknown) => ({
 		set: (fields: unknown) => ({
 			where: async () => {
 				if (table === chatsJobs) closed.push(fields);
 			},
+		}),
+	}),
+	delete: (table: unknown) => ({
+		where: () => ({
+			returning: async () => (table === chatsSessions ? chatSessionRows : []),
 		}),
 	}),
 });
@@ -43,9 +50,13 @@ const execFetch = async (url: string, init: RequestInit) => {
 	});
 };
 
+let deletedLogs: string[];
+
 beforeEach(() => {
 	terminated = [];
 	closed.length = 0;
+	chatSessionRows = [];
+	deletedLogs = [];
 });
 
 async function depsWithBox(up: boolean) {
@@ -55,6 +66,11 @@ async function depsWithBox(up: boolean) {
 		boxes,
 		boxKeys: () => keys,
 		execFetch,
+		functionTurns: {
+			deleteSessionLog: async (sessionId: string) => {
+				deletedLogs.push(sessionId);
+			},
+		} as Partial<FunctionTurnDeps> as FunctionTurnDeps,
 	} as Partial<TurnDeps> as TurnDeps;
 	return { deps, boxes };
 }
@@ -63,7 +79,7 @@ test("deleting a Dev terminates its running jobs and closes their rows", async (
 	const { deps, boxes } = await depsWithBox(true);
 	const destroy = spyOn(boxes, "destroy");
 
-	await destroyDevs(deps, [AGENT]);
+	await destroyDevs(deps, [AGENT], []);
 
 	expect(terminated.sort()).toEqual(["elsewhere", "in_chat"]);
 	expect(closed).toMatchObject([{ status: "killed" }]);
@@ -76,6 +92,7 @@ test("deleting a chat terminates only that chat's jobs and closes their rows", a
 	await releaseChat(deps, GROUP, [AGENT], {
 		devs: [],
 		jobs: [{ agentId: AGENT, id: "in_chat" }],
+		sessions: [],
 	});
 
 	expect(terminated).toEqual(["in_chat"]);
@@ -86,9 +103,52 @@ test("a stopped box is not started to terminate its jobs", async () => {
 	const { deps, boxes } = await depsWithBox(false);
 	const wake = spyOn(boxes, "wake");
 
-	await destroyDevs(deps, [AGENT]);
+	await destroyDevs(deps, [AGENT], []);
 
 	expect(wake).not.toHaveBeenCalled();
 	expect(terminated).toEqual([]);
 	expect(closed).toMatchObject([{ status: "killed" }]);
+});
+
+test("deleting a Dev deletes the logs of its sessions", async () => {
+	const { deps } = await depsWithBox(false);
+
+	await destroyDevs(deps, [AGENT], ["s-dm", "s-group"]);
+
+	expect(deletedLogs.sort()).toEqual(["s-dm", "s-group"]);
+});
+
+test("deleting a chat deletes the logs of its sessions", async () => {
+	const { deps } = await depsWithBox(false);
+
+	await releaseChat(deps, GROUP, [AGENT], {
+		devs: [],
+		jobs: [],
+		sessions: ["s-other-dev", "s-this-dev"],
+	});
+
+	expect(deletedLogs.sort()).toEqual(["s-other-dev", "s-this-dev"]);
+});
+
+test("a Dev leaving a chat, with its member or alone, deletes its sessions there and their logs", async () => {
+	const { deps } = await depsWithBox(false);
+	chatSessionRows = [{ id: "s-left" }];
+
+	await releaseChat(deps, GROUP, [AGENT]);
+
+	expect(deletedLogs).toEqual(["s-left"]);
+});
+
+test("a log the realtime service does not delete leaves the rest of the cleanup going", async () => {
+	const { deps, boxes } = await depsWithBox(false);
+	const destroy = spyOn(boxes, "destroy");
+	deps.functionTurns = {
+		deleteSessionLog: async () => {
+			throw new Error("realtime is down");
+		},
+	} as Partial<FunctionTurnDeps> as FunctionTurnDeps;
+
+	await destroyDevs(deps, [AGENT], ["s-dm"]);
+
+	expect(destroy).toHaveBeenCalledWith(AGENT);
 });

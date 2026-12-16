@@ -96,12 +96,12 @@ function functionTurns(opts: {
 	scripted: boolean;
 }): FunctionTurnDeps {
 	return {
-		sessionLog: opts.inProcess
+		...(opts.inProcess
 			? memorySessionLogs()
 			: realtimeSessionLogs({
 					realtimeUrl: env.REALTIME_URL,
 					secret: env.AGENT_SESSION_SECRET,
-				}),
+				})),
 		model: (definition) => stepModel(definition, opts.scripted),
 		apiUrl: env.NEXT_PUBLIC_API_URL,
 	};

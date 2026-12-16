@@ -8,6 +8,7 @@ import {
 	fauxToolCall,
 	isContextOverflow,
 } from "@paradev/harness/embed/ai";
+import { HANDOVER_REQUEST } from "../../rollover/index.ts";
 import type { TurnStepModel } from "../../runTurnStep/runTurnStep.ts";
 import {
 	DEFAULT_MODEL,
@@ -24,6 +25,8 @@ export interface StepScript {
 	reply: (prompt: string) => string;
 	updates?: number;
 	ask?: (prompt: string) => string | undefined;
+	/** The note it writes when its session is closed for a fresh one. */
+	handover?: string;
 }
 
 export interface StepModelConfig {
@@ -66,6 +69,8 @@ function scripted(script: StepScript, context: FauxContext) {
 	)
 		start--;
 	const prompt = start >= 0 ? textOf(messages[start]!.content) : "";
+	if (prompt === HANDOVER_REQUEST)
+		return fauxAssistantMessage(script.handover ?? "Handover: nothing open.");
 	const calls = messages
 		.slice(start + 1)
 		.flatMap((m) =>
