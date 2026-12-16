@@ -71,14 +71,21 @@ func transcribeWithRecognizer(url: URL, locale: Locale) async throws -> String {
 	}
 	return try await withCheckedThrowingContinuation { continuation in
 		var resumed = false
+		// The recognizer reports one result per speech segment (split at pauses).
+		// Only the last is final, and it holds only its own segment.
+		var segments: [String] = []
 		recognizer.recognitionTask(with: request) { result, error in
 			if resumed { return }
 			if let error {
 				resumed = true
 				continuation.resume(throwing: error)
-			} else if let result, result.isFinal {
-				resumed = true
-				continuation.resume(returning: result.bestTranscription.formattedString)
+			} else if let result {
+				let text = result.bestTranscription.formattedString
+				if !text.isEmpty { segments.append(text) }
+				if result.isFinal {
+					resumed = true
+					continuation.resume(returning: segments.joined(separator: " "))
+				}
 			}
 		}
 	}
