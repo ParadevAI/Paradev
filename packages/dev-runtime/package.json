@@ -9,6 +9,10 @@
 			"types": "./src/agentFiles/index.ts",
 			"default": "./src/agentFiles/index.ts"
 		},
+		"./approvals": {
+			"types": "./src/approvals/index.ts",
+			"default": "./src/approvals/index.ts"
+		},
 		"./apps": {
 			"types": "./src/apps/index.ts",
 			"default": "./src/apps/index.ts"
