@@ -286,6 +286,16 @@
 			"category": "development",
 			"source": "./plugins/axiom",
 			"version": "1.0.0"
+		},
+		{
+			"name": "honeycomb",
+			"description": "Investigate production in Honeycomb: explore environments and datasets, run queries and BubbleUp, read traces, and review boards, triggers and SLOs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/honeycomb",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

@@ -27,6 +27,7 @@ import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
 import gmailIconUrl from "renderer/assets/icons/gmail-icon.svg";
 import googleCalendarIconUrl from "renderer/assets/icons/google-calendar-icon.svg";
 import granolaIconUrl from "renderer/assets/icons/granola-icon.svg";
+import honeycombIconUrl from "renderer/assets/icons/honeycomb-icon.png";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
@@ -56,6 +57,7 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 
 const IMAGE_ICONS: Record<string, string> = {
 	axiom: axiomIconUrl,
+	honeycomb: honeycombIconUrl,
 	figma: figmaIconUrl,
 	slack: slackIconUrl,
 	neon: neonIconUrl,

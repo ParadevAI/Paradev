@@ -642,6 +642,24 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "Bearer", label: null });
 	});
 
+	test("honeycomb_mcp keys on token_type, since its tools answer in markdown", async () => {
+		const identity = await probeIdentity(
+			"honeycomb_mcp",
+			connectorMethod(requireConnector("honeycomb_mcp")),
+			"hc_test",
+			undefined,
+			{
+				access_token: "hc_test",
+				token_type: "Bearer",
+				expires_in: 3600,
+				refresh_token: "hc_refresh",
+			},
+		);
+
+		expect(identity.account).toEqual({ id: "Bearer", label: null });
+		expect(identity.user).toEqual({ id: "Bearer", label: null });
+	});
+
 	test("stripe survives an account with no name", async () => {
 		globalThis.fetch = (async (_url: string, init: RequestInit) => {
 			const body = init.body

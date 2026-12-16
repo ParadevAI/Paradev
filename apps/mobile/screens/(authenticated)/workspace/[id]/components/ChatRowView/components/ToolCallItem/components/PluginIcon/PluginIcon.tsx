@@ -7,6 +7,7 @@ const PLUGIN_IMAGES: Record<string, number> = {
 	axiom: require("@/assets/plugins/axiom.png"),
 	circleback: require("@/assets/plugins/circleback.png"),
 	granola: require("@/assets/plugins/granola.png"),
+	honeycomb: require("@/assets/plugins/honeycomb.png"),
 	neon: require("@/assets/plugins/neon.png"),
 	superset: require("@/assets/agents/superset.png"),
 	ynab: require("@/assets/plugins/ynab.png"),

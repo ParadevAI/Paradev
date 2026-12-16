@@ -1278,6 +1278,34 @@
 				}
 			]
 		},
+		"honeycomb_mcp": {
+			"displayName": "Honeycomb",
+			"icon": "honeycomb",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.honeycomb.io/mcp",
+					"scopes": [],
+					"identity": {
+						"account": {
+							"id": "$.token_type"
+						},
+						"user": {
+							"id": "$.token_type"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",

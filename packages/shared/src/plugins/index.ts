@@ -550,6 +550,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "honeycomb",
+		version: "1.0.0",
+		description: "Query traces, events and SLOs",
+		interface: { displayName: "Honeycomb", category: "Developer tools" },
+		mcpServers: {
+			honeycomb: { type: "http", url: "https://mcp.honeycomb.io/mcp" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Continuously improve your AI agents",

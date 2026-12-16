@@ -1236,6 +1236,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"honeycomb": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "honeycomb",
+		"version": "1.0.0",
+		"description": "Investigate production in Honeycomb: explore environments and datasets, run queries and BubbleUp, read traces, and review boards, triggers and SLOs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"honeycomb",
+			"observability",
+			"traces",
+			"queries",
+			"slos",
+			"debugging"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Honeycomb",
+					"category": "Developer tools",
+					"icon": "honeycomb"
+				},
+				"connector": {
+					"slug": "honeycomb_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.honeycomb.io/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

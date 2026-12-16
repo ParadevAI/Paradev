@@ -1,0 +1,25 @@
+---
+title: Honeycomb
+seoTitle: Honeycomb Plugin
+description: "Investigate production in Honeycomb from your coding agent: explore environments and datasets, run queries and BubbleUp, read traces, and review boards, triggers and SLOs."
+---
+
+Investigate production in Honeycomb: explore environments and datasets, run queries and BubbleUp, read traces, and review boards, triggers and SLOs.
+
+## MCP Server
+
+Tools come from Honeycomb's own MCP server at `https://mcp.honeycomb.io/mcp`. Paradev proxies each call and adds your credentials. Honeycomb decides which tools the server offers. See [Honeycomb's MCP tools reference](https://docs.honeycomb.io/integrations/mcp/tools) for the current list.
+
+A Team Owner must turn on Honeycomb Intelligence in **Team Settings** before the tools work.
+
+<Callout type="warn">
+Only the US region is supported. Teams on the EU region (`ui.eu1.honeycomb.io`) cannot connect yet.
+</Callout>
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Honeycomb in your browser and choose the teams and access to give. Honeycomb reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. You can revoke the connection in Honeycomb under **Account → Integrations**.
