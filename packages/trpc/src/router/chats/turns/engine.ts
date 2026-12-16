@@ -8,6 +8,7 @@ import {
 	chatsGroupAgents,
 	chatsGroupMembers,
 	chatsGroups,
+	chatsJobs,
 	chatsMessages,
 	chatsQuestions,
 	chatsTurns,
@@ -1519,9 +1520,10 @@ export async function postDevNote(
 }
 
 /**
- * The idle stop, once the idle timeout has passed since a turn: stops the box
- * if the Dev is still idle and nothing ran since. Under the Dev's row lock, so
- * a turn claimed meanwhile waits for the stop and then wakes a fresh box.
+ * The idle stop, once the idle timeout has passed since a turn or a job: stops
+ * the box if the Dev is still idle and no turn or job of it ran since. Helpers
+ * are jobs too. Under the Dev's row lock, so a turn claimed meanwhile waits
+ * for the stop and then wakes a fresh box.
  */
 export async function stopIfIdle(
 	deps: TurnDeps,
@@ -1546,6 +1548,15 @@ export async function stopIfIdle(
 			)
 			.limit(1);
 		if (running) return false;
+		// Each job's end schedules the idle stop again.
+		const [job] = await tx
+			.select({ id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(
+				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
+			)
+			.limit(1);
+		if (job) return false;
 		// Its notice brings a turn, whose end schedules the idle stop again.
 		const box = await deps.boxes.status(agentId);
 		if (box && (await boxBusy(deps, box))) return false;

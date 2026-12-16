@@ -1,5 +1,5 @@
 import { db } from "@superset/db/client";
-import { chatsJobs, chatsTurns } from "@superset/db/schema";
+import { chatsAgents, chatsJobs, chatsTurns } from "@superset/db/schema";
 import type { BoxHost } from "@superset/dev-runtime/boxHost";
 import { and, eq } from "drizzle-orm";
 import { execIfUp } from "./box-exec";
@@ -127,7 +127,8 @@ export function jobNotice(job: JobRow): string {
 }
 
 /**
- * A job ended: the Dev hears of it in a notice turn in the job's chat. A job that was killed on purpose brings no notice.
+ * A job ended: the Dev was busy until now, and hears of it in a notice turn
+ * in the job's chat. A job that was killed on purpose brings no notice.
  */
 export async function endJob(
 	deps: TurnDeps,
@@ -136,6 +137,10 @@ export async function endJob(
 ): Promise<void> {
 	const job = await findJob(agentId, jobId);
 	if (!job) return;
+	await db
+		.update(chatsAgents)
+		.set({ lastActiveAt: job.endedAt ?? deps.now?.() ?? new Date() })
+		.where(eq(chatsAgents.id, agentId));
 	if (job.status !== "killed") {
 		const [turn] = job.turnId
 			? await db
