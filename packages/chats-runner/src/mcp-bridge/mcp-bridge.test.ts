@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -162,5 +162,47 @@ describe("the box's MCP bridge", () => {
 	test("refuses a control token", async () => {
 		const res = await post("/mcp/local", await controlToken());
 		expect(res.status).toBe(401);
+	});
+});
+
+describe("a command server that never finishes starting", () => {
+	test("is stopped at the time limit, its request gets an error, and the next request starts it again", async () => {
+		const pids = join(dir, "silent-pids");
+		const silent = createMcpBridge({
+			servers: () => [
+				{
+					name: "silent",
+					config: {
+						command: "sh",
+						args: ["-c", `echo $$ >> ${pids}; exec cat > /dev/null`],
+					},
+				},
+			],
+			verify: createExecTokenVerifier({ publicKey, boxId: BOX }),
+			cwd: dir,
+			startTimeoutMs: 50,
+		});
+		const call = async () =>
+			silent.handle(
+				new Request("http://box/mcp/silent", {
+					method: "POST",
+					headers: {
+						authorization: `Bearer ${await execToken()}`,
+						"content-type": "application/json",
+						accept: "application/json, text/event-stream",
+					},
+					body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+				}),
+			);
+		const first = await call();
+		expect(first.status).toBe(502);
+		expect(((await first.json()) as { error: string }).error).toBe(
+			'MCP server "silent" did not start: it did not finish the MCP handshake within 50 ms',
+		);
+		expect((await call()).status).toBe(502);
+		const started = readFileSync(pids, "utf8").trim().split("\n").map(Number);
+		expect(started).toHaveLength(2);
+		for (const pid of started) expect(() => process.kill(pid, 0)).toThrow();
+		await silent.close();
 	});
 });

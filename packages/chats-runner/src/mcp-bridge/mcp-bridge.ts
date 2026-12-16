@@ -28,6 +28,8 @@ export interface McpBridgeOptions {
 	verify: (token: string) => Promise<ExecGrant>;
 	/** Where a command runs when its entry names no folder, and what a relative `cwd` is relative to. */
 	cwd: string;
+	/** How long a command server may take to answer `initialize` before it is stopped. */
+	startTimeoutMs?: number;
 }
 
 export interface McpBridge {
@@ -80,12 +82,16 @@ export function createMcpBridge(opts: McpBridgeOptions): McpBridge {
 				? config.cwd
 				: join(opts.cwd, config.cwd)
 			: opts.cwd;
-		const bridge = new StdioBridge(name, {
-			command: config.command,
-			args: config.args,
-			env: { ...stringEnv(), ...env },
-			cwd,
-		});
+		const bridge = new StdioBridge(
+			name,
+			{
+				command: config.command,
+				args: config.args,
+				env: { ...stringEnv(), ...env },
+				cwd,
+			},
+			opts.startTimeoutMs,
+		);
 		bridges.set(name, { key, bridge });
 		return bridge;
 	}

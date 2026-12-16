@@ -15,6 +15,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 const METHOD_NOT_FOUND = -32601;
+const DEFAULT_START_TIMEOUT_MS = 30_000;
 const SERVER_EXITED = -32000;
 
 interface Pending {
@@ -30,6 +31,17 @@ interface Running {
 
 function errorResponse(id: RequestId, code: number, message: string) {
 	return { jsonrpc: "2.0" as const, id, error: { code, message } };
+}
+
+/** A server stuck in its handshake may ignore the end of its stdin, which the SDK's close waits on. */
+async function stopProcess(transport: StdioClientTransport) {
+	const pid = transport.pid;
+	if (pid !== null) {
+		try {
+			process.kill(pid, "SIGKILL");
+		} catch {}
+	}
+	await transport.close();
 }
 
 function reply(
@@ -52,6 +64,7 @@ export class StdioBridge {
 	constructor(
 		readonly name: string,
 		private readonly params: StdioServerParameters,
+		private readonly startTimeoutMs = DEFAULT_START_TIMEOUT_MS,
 	) {}
 
 	async handle(request: Request): Promise<Response> {
@@ -114,8 +127,12 @@ export class StdioBridge {
 			}
 			this.fromServer(running, message);
 		};
+		const timeout = new Error(
+			`it did not finish the MCP handshake within ${this.startTimeoutMs} ms`,
+		);
+		let timedOut = false;
 		transport.onclose = () => {
-			handshake.reject(new Error("the process exited"));
+			handshake.reject(timedOut ? timeout : new Error("the process exited"));
 			this.exited(running);
 		};
 		transport.onerror = (err) =>
@@ -131,7 +148,16 @@ export class StdioBridge {
 				clientInfo: { name: "dev-box-mcp-bridge", version: "1.0.0" },
 			},
 		});
-		running.initResult = await handshake.promise;
+		const timer = setTimeout(async () => {
+			timedOut = true;
+			await stopProcess(transport);
+			handshake.reject(timeout);
+		}, this.startTimeoutMs);
+		try {
+			running.initResult = await handshake.promise;
+		} finally {
+			clearTimeout(timer);
+		}
 		await transport.send({
 			jsonrpc: "2.0",
 			method: "notifications/initialized",
