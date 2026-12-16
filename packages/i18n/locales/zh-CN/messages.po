@@ -100,7 +100,7 @@ msgstr "[提示词]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {已移动 {done}/# 个聊天} other {已移动 {done}/# 个聊天}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 个账户}}"
 
@@ -7296,9 +7296,6 @@ msgstr "自定义范围…"
 
 msgid "Custom themes"
 msgstr "自定义主题"
-
-msgid "Customize"
-msgstr "自定义"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "自定义Paradev在你设备上的外观"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "其他"
 
-msgid "Other agents on this computer"
-msgstr "此计算机上的其他智能体"
-
 msgid "Other amount"
 msgstr "其他金额"
 
@@ -16774,9 +16768,6 @@ msgstr "属性"
 
 msgid "Provide either id or slug"
 msgstr "请提供id或slug"
-
-msgid "Providers"
-msgstr "提供商"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "显示更少文件"
 msgid "Show file tree"
 msgstr "显示文件树"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "在侧边栏底部显示每个模型提供商已用的配额"
-
 msgid "Show in bar"
 msgstr "在工具栏显示"
 
@@ -19998,9 +19986,6 @@ msgstr "显示拉取请求列表"
 
 msgid "Show pull request preview"
 msgstr "显示拉取请求预览"
-
-msgid "Show quota rings on sidebar"
-msgstr "在侧边栏显示配额圆环"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "显示已解决 ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "主题"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "磁盘空间不足，无法安装 {name}。请释放一些空间后重试。"
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "这些智能体使用各自的登录。Paradev 会显示它们的用量和限制。"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它们通过基础分支相连，因此每一个都会合并到它下面的那一个。GitHub 堆栈可一步合并全部。"

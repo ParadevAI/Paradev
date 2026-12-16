@@ -100,7 +100,7 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Přesunuto {done} z # chatu} few {Přesunuto {done} z # chatů} many {Přesunuto {done} z # chatu} other {Přesunuto {done} z # chatů}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# účet} few {# účty} many {# účtu} other {# účtů}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Vlastní rozsah…"
 
 msgid "Custom themes"
 msgstr "Vlastní motivy"
-
-msgid "Customize"
-msgstr "Přizpůsobit"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Přizpůsobte si, jak Paradev na vašem zařízení vypadá"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Jiná"
 
-msgid "Other agents on this computer"
-msgstr "Další agenti na tomto počítači"
-
 msgid "Other amount"
 msgstr "Jiná částka"
 
@@ -16774,9 +16768,6 @@ msgstr "Vlastnosti"
 
 msgid "Provide either id or slug"
 msgstr "Zadejte buď id, nebo slug"
-
-msgid "Providers"
-msgstr "Poskytovatelé"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Zobrazit méně souborů"
 msgid "Show file tree"
 msgstr "Zobrazit strom souborů"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Zobrazit dole v postranním panelu, kolik kvóty každý poskytovatel modelů využil"
-
 msgid "Show in bar"
 msgstr "Zobrazit v liště"
 
@@ -19998,9 +19986,6 @@ msgstr "Zobrazit seznam pull requestů"
 
 msgid "Show pull request preview"
 msgstr "Zobrazit náhled pull requestu"
-
-msgid "Show quota rings on sidebar"
-msgstr "Zobrazit kroužky kvót v postranním panelu"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Zobrazit vyřešené ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Motivy"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Na disku není dost volného místa pro instalaci {name}. Uvolněte místo a zkuste to znovu."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "Tito agenti používají vlastní přihlášení. Paradev zobrazuje jejich využití a limity."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Jsou propojeny základní větví, takže se každý sloučí do toho pod ním. Stack na GitHubu je sloučí v jednom kroku."

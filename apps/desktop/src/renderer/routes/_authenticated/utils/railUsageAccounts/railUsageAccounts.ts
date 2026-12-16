@@ -13,7 +13,6 @@ import { isModelScopedWindow } from "../isModelScopedWindow";
 
 const MAX_RINGS_PER_ACCOUNT = 2;
 
-export const MAX_SELECTED_ACCOUNTS = 16;
 export const DEFAULT_PROVIDER_COUNT = 2;
 
 export function hasCustomRailUsage({

@@ -100,7 +100,7 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Đã chuyển {done}/# cuộc trò chuyện} other {Đã chuyển {done}/# cuộc trò chuyện}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# tài khoản}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Phạm vi tùy chỉnh…"
 
 msgid "Custom themes"
 msgstr "Theme tùy chỉnh"
-
-msgid "Customize"
-msgstr "Tùy chỉnh"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Tùy chỉnh giao diện Paradev trên thiết bị của bạn"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Khác"
 
-msgid "Other agents on this computer"
-msgstr "Các agent khác trên máy tính này"
-
 msgid "Other amount"
 msgstr "Số tiền khác"
 
@@ -16774,9 +16768,6 @@ msgstr "Thuộc tính"
 
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
-
-msgid "Providers"
-msgstr "Nhà cung cấp"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Hiện ít tệp hơn"
 msgid "Show file tree"
 msgstr "Hiện cây tệp"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Hiện ở cuối thanh bên mỗi nhà cung cấp mô hình đã dùng bao nhiêu hạn mức"
-
 msgid "Show in bar"
 msgstr "Hiện trên thanh"
 
@@ -19998,9 +19986,6 @@ msgstr "Hiện danh sách pull request"
 
 msgid "Show pull request preview"
 msgstr "Hiện xem trước pull request"
-
-msgid "Show quota rings on sidebar"
-msgstr "Hiện vòng hạn mức trên thanh bên"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Hiện các mục đã xử lý ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Chủ đề"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Không đủ dung lượng ổ đĩa trống để cài đặt {name}. Hãy giải phóng bớt dung lượng rồi thử lại."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "Các agent này dùng thông tin đăng nhập riêng. Paradev hiển thị mức sử dụng và giới hạn của chúng."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Chúng được liên kết qua nhánh gốc, nên mỗi cái được merge vào cái bên dưới nó. Stack của GitHub merge tất cả trong một bước."

@@ -100,7 +100,7 @@ msgstr "[промпт]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Перенесено {done} из # чата} few {Перенесено {done} из # чатов} many {Перенесено {done} из # чатов} other {Перенесено {done} из # чата}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# аккаунт} few {# аккаунта} many {# аккаунтов} other {# аккаунта}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Свой диапазон…"
 
 msgid "Custom themes"
 msgstr "Свои темы"
-
-msgid "Customize"
-msgstr "Настроить"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Настройте внешний вид Paradev на своём устройстве"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Другая"
 
-msgid "Other agents on this computer"
-msgstr "Другие агенты на этом компьютере"
-
 msgid "Other amount"
 msgstr "Другая сумма"
 
@@ -16774,9 +16768,6 @@ msgstr "Свойства"
 
 msgid "Provide either id or slug"
 msgstr "Укажите id или slug"
-
-msgid "Providers"
-msgstr "Провайдеры"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Показать меньше файлов"
 msgid "Show file tree"
 msgstr "Показать дерево файлов"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Показывать внизу боковой панели, сколько лимита израсходовал каждый провайдер моделей"
-
 msgid "Show in bar"
 msgstr "Показать на панели"
 
@@ -19998,9 +19986,6 @@ msgstr "Показать список пул-реквестов"
 
 msgid "Show pull request preview"
 msgstr "Показать предпросмотр пул-реквеста"
-
-msgid "Show quota rings on sidebar"
-msgstr "Показывать кольца лимитов на боковой панели"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Показать закрытые ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Темы"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Недостаточно свободного места на диске для установки {name}. Освободите место и повторите попытку."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "Эти агенты используют собственный вход. Paradev показывает их использование и лимиты."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Они связаны базовой веткой, поэтому каждый объединяется с тем, что ниже. Стек GitHub объединяет их за один шаг."

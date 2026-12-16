@@ -100,7 +100,7 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} de # chat movido} other {{done} de # chats movidos}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# conta} other {# contas}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Intervalo personalizado…"
 
 msgid "Custom themes"
 msgstr "Temas personalizados"
-
-msgid "Customize"
-msgstr "Personalizar"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Personalize a aparência do Paradev no seu dispositivo"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Outro"
 
-msgid "Other agents on this computer"
-msgstr "Outros agentes neste computador"
-
 msgid "Other amount"
 msgstr "Outro valor"
 
@@ -16774,9 +16768,6 @@ msgstr "Propriedades"
 
 msgid "Provide either id or slug"
 msgstr "Forneça id ou slug"
-
-msgid "Providers"
-msgstr "Provedores"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Mostrar menos arquivos"
 msgid "Show file tree"
 msgstr "Mostrar a árvore de arquivos"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Mostrar no rodapé da barra lateral quanto da cota cada provedor de modelos já usou"
-
 msgid "Show in bar"
 msgstr "Mostrar na barra"
 
@@ -19998,9 +19986,6 @@ msgstr "Mostrar a lista de pull requests"
 
 msgid "Show pull request preview"
 msgstr "Mostrar a prévia do pull request"
-
-msgid "Show quota rings on sidebar"
-msgstr "Mostrar anéis de cota na barra lateral"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Mostrar os resolvidos ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Temas"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Não há espaço livre em disco suficiente para instalar o {name}. Libere espaço e tente novamente."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "Esses agentes usam o próprio login. O Paradev mostra o uso e os limites deles."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Eles estão ligados pela branch base, então cada um faz merge no que está abaixo. Um stack do GitHub faz o merge de todos em uma etapa."

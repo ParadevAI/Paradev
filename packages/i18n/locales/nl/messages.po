@@ -100,7 +100,7 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} van # chat verplaatst} other {{done} van # chats verplaatst}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# account} other {# accounts}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Aangepast bereik…"
 
 msgid "Custom themes"
 msgstr "Eigen thema's"
-
-msgid "Customize"
-msgstr "Aanpassen"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Pas aan hoe Paradev er op je apparaat uitziet"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Ander"
 
-msgid "Other agents on this computer"
-msgstr "Andere agents op deze computer"
-
 msgid "Other amount"
 msgstr "Ander bedrag"
 
@@ -16774,9 +16768,6 @@ msgstr "Eigenschappen"
 
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
-
-msgid "Providers"
-msgstr "Providers"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Minder bestanden tonen"
 msgid "Show file tree"
 msgstr "Bestandsboom tonen"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Onder in de zijbalk tonen hoeveel quotum elke modelaanbieder heeft gebruikt"
-
 msgid "Show in bar"
 msgstr "Tonen in balk"
 
@@ -19998,9 +19986,6 @@ msgstr "Lijst met pull requests tonen"
 
 msgid "Show pull request preview"
 msgstr "Voorbeeld van pull request tonen"
-
-msgid "Show quota rings on sidebar"
-msgstr "Quotumringen in de zijbalk tonen"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Opgeloste tonen ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Thema's"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Er is niet genoeg vrije schijfruimte om {name} te installeren. Maak ruimte vrij en probeer het opnieuw."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "Deze agents gebruiken hun eigen aanmelding. Paradev toont hun gebruik en limieten."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Deze zijn gekoppeld via de basisbranch, dus elke wordt gemerged in die eronder. Een GitHub-stack merget ze in één stap."

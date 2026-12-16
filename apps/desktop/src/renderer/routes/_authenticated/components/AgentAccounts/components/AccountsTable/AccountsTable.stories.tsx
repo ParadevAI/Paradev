@@ -313,3 +313,32 @@ export const MixedAgentsEmpty: Story = {
 		).toBeVisible();
 	},
 };
+
+const opencodeApiKey: UsageAccount = {
+	...personalAccount,
+	agent: "opencode",
+	accountKey: "opencode-anthropic",
+	credentialKind: "api_key",
+	sourceLabel: "~/.local/share/opencode",
+	email: null,
+	plan: null,
+	windows: [],
+};
+
+export const UnorderedAccountsAfterOrdered: Story = {
+	args: {
+		agent: undefined,
+		accounts: [workAccount, personalAccount],
+		unorderedAccounts: [opencodeApiKey],
+		onReorder: fn(),
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("3 accounts")).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", { name: /^Move .* in the order$/ }),
+		).toHaveLength(2);
+		await expect(canvas.getByText("API")).toBeVisible();
+	},
+};

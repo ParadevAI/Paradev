@@ -100,7 +100,7 @@ msgstr "[提示詞]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {已移動 {done}/# 個聊天} other {已移動 {done}/# 個聊天}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 個帳戶}}"
 
@@ -7296,9 +7296,6 @@ msgstr "自訂範圍…"
 
 msgid "Custom themes"
 msgstr "自訂主題"
-
-msgid "Customize"
-msgstr "自訂"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "自訂Paradev在你裝置上的外觀"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "其他"
 
-msgid "Other agents on this computer"
-msgstr "此電腦上的其他代理程式"
-
 msgid "Other amount"
 msgstr "其他金額"
 
@@ -16774,9 +16768,6 @@ msgstr "屬性"
 
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
-
-msgid "Providers"
-msgstr "供應商"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "顯示較少檔案"
 msgid "Show file tree"
 msgstr "顯示檔案樹"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "在側邊欄底部顯示每個模型供應商已用的配額"
-
 msgid "Show in bar"
 msgstr "在工具列顯示"
 
@@ -19998,9 +19986,6 @@ msgstr "顯示拉取請求列表"
 
 msgid "Show pull request preview"
 msgstr "顯示拉取請求預覽"
-
-msgid "Show quota rings on sidebar"
-msgstr "在側邊欄顯示配額圓環"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "顯示已解決 ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "主題"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "磁碟空間不足，無法安裝 {name}。請釋出一些空間後再試一次。"
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "這些代理程式使用各自的登入。Paradev 會顯示它們的用量與限制。"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它們透過基礎分支相連，因此每一個都會合併到它下面的那一個。GitHub 堆疊可一步合併全部。"

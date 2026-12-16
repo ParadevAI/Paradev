@@ -100,7 +100,7 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} dari # chat dipindahkan} other {{done} dari # chat dipindahkan}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# akun}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Rentang kustom…"
 
 msgid "Custom themes"
 msgstr "Tema kustom"
-
-msgid "Customize"
-msgstr "Sesuaikan"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Sesuaikan tampilan Paradev di perangkat Anda"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Lainnya"
 
-msgid "Other agents on this computer"
-msgstr "Agen lain di komputer ini"
-
 msgid "Other amount"
 msgstr "Jumlah lain"
 
@@ -16774,9 +16768,6 @@ msgstr "Properti"
 
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
-
-msgid "Providers"
-msgstr "Penyedia"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Tampilkan lebih sedikit file"
 msgid "Show file tree"
 msgstr "Tampilkan pohon file"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Tampilkan berapa banyak kuota yang telah dipakai setiap penyedia model, di bagian bawah bilah samping"
-
 msgid "Show in bar"
 msgstr "Tampilkan di bilah"
 
@@ -19998,9 +19986,6 @@ msgstr "Tampilkan daftar pull request"
 
 msgid "Show pull request preview"
 msgstr "Tampilkan pratinjau pull request"
-
-msgid "Show quota rings on sidebar"
-msgstr "Tampilkan cincin kuota di bilah samping"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Tampilkan yang terselesaikan ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Tema"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Ruang disk tidak cukup untuk memasang {name}. Kosongkan sebagian ruang, lalu coba lagi."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "Agen ini memakai proses masuk sendiri. Paradev menampilkan penggunaan dan batasnya."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Ini terhubung melalui branch dasar, jadi masing-masing di-merge ke yang di bawahnya. Stack GitHub me-merge semuanya dalam satu langkah."

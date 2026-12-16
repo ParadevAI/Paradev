@@ -5,7 +5,6 @@ import { Button } from "@superset/ui/button";
 import { Plus } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Fragment, useState } from "react";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
 import {
 	type AddAccountMethod,
 	AddAccountSheet,
@@ -16,6 +15,7 @@ import { useRestartRunningAgents } from "renderer/routes/_authenticated/componen
 import { useSetAccountOrder } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetAccountOrder";
 import {
 	type AccountAgent,
+	isManagedAgent,
 	MANAGED_AGENTS,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
@@ -24,8 +24,6 @@ import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAcc
 import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { AccountsToolbar } from "../AccountsToolbar";
 import { AgentInstallRow } from "./components/AgentInstallRow";
-import { OtherAgentLogins } from "./components/OtherAgentLogins";
-import { UsageRingsToggle } from "./components/UsageRingsToggle";
 
 export function AgentsSettingsPage({
 	focusedAccountKey,
@@ -34,7 +32,6 @@ export function AgentsSettingsPage({
 }) {
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
-	const hasRail = useParadevShell();
 	const [addOpen, setAddOpen] = useState(false);
 	const [resume, setResume] = useState<{
 		agent: AccountAgent;
@@ -64,6 +61,9 @@ export function AgentsSettingsPage({
 	const providerOf = (account: AgentAccount) =>
 		providers.find((provider) => provider.agent === account.agent);
 	const accounts = orderedAccounts.filter(providerOf);
+	const otherLogins = hostAccounts.filter(
+		(account) => !isManagedAgent(account.agent),
+	);
 
 	return (
 		<div className="mx-auto w-full max-w-4xl space-y-8 p-6">
@@ -104,13 +104,14 @@ export function AgentsSettingsPage({
 						<Trans>Can't load your Paradev accounts right now.</Trans>
 					</p>
 				)}
-				{accounts.length === 0 && claude.addDisabled ? (
+				{accounts.length + otherLogins.length === 0 && claude.addDisabled ? (
 					<p className="text-xs text-muted-foreground">
 						<Trans>The host service on this computer is not running.</Trans>
 					</p>
 				) : (
 					<AccountsTable
 						accounts={accounts}
+						unorderedAccounts={otherLogins}
 						isPending={accounts.length === 0 && claude.isPending}
 						showLocalTag
 						hideEmails={hideEmails}
@@ -143,18 +144,6 @@ export function AgentsSettingsPage({
 					}}
 				/>
 			</section>
-
-			<OtherAgentLogins
-				accounts={hostAccounts}
-				hideEmails={hideEmails}
-				focusedAccountKey={focusedAccountKey}
-			/>
-
-			{hasRail && (
-				<section>
-					<UsageRingsToggle />
-				</section>
-			)}
 
 			<section className="space-y-4">
 				<AgentInstallRow agent="claude" />

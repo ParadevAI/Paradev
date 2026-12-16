@@ -51,7 +51,6 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
 	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
-	AGENTS_RAIL_RINGS: "agents-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
 	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 
@@ -849,25 +848,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"cli",
 			"self-hosted",
 			"devices",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.AGENTS_RAIL_RINGS,
-		section: "agents",
-		title: "Show quota rings on sidebar",
-		description:
-			"Show how much quota each model provider has used, at the bottom of the sidebar",
-		keywords: [
-			"sidebar",
-			"rail",
-			"quota",
-			"rate limit",
-			"usage",
-			"ring",
-			"claude",
-			"codex",
-			"hide",
-			"show",
 		],
 	},
 	{

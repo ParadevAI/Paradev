@@ -35,6 +35,7 @@ import { rowButton } from "./utils/rowButton";
 export function AccountsTable({
 	agent,
 	accounts,
+	unorderedAccounts = [],
 	isPending = false,
 	hideEmails = false,
 	focusedAccountKey,
@@ -46,6 +47,7 @@ export function AccountsTable({
 	/** Omit for a list that mixes agents. */
 	agent?: QuotaAgent;
 	accounts: AgentAccount[];
+	unorderedAccounts?: AgentAccount[];
 	isPending?: boolean;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
@@ -62,7 +64,8 @@ export function AccountsTable({
 	const [expanded, setExpanded] = useState<ReadonlySet<string>>(
 		() => new Set(focusedAccountKey ? [focusedAccountKey] : []),
 	);
-	const columns = quotaColumns(accounts);
+	const columns = quotaColumns([...accounts, ...unorderedAccounts]);
+	const total = accounts.length + unorderedAccounts.length;
 	const savedOrder = accounts.map((account) => account.accountKey).join("\n");
 	const [moved, setMoved] = useState<{
 		from: string;
@@ -130,7 +133,7 @@ export function AccountsTable({
 			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
 				<span className="text-xs font-medium">
 					{t({
-						message: plural(accounts.length, {
+						message: plural(accounts.length + unorderedAccounts.length, {
 							one: "# account",
 							other: "# accounts",
 						}),
@@ -159,7 +162,7 @@ export function AccountsTable({
 					<SpinningIcon icon={LuRefreshCw} className="size-3 animate-spin" />
 					<Trans>Reading usage…</Trans>
 				</div>
-			) : accounts.length === 0 ? (
+			) : total === 0 ? (
 				<div className="px-3 py-2.5 text-[11px] text-muted-foreground">
 					{agent ? (
 						<Trans>
@@ -230,6 +233,23 @@ export function AccountsTable({
 							})}
 						</SortableContext>
 					</DndContext>
+					{unorderedAccounts.map((account) => (
+						<AccountRow
+							key={account.accountKey}
+							account={account}
+							columns={columns}
+							gridTemplate={gridTemplate}
+							icon={getPresetIcon(account.agent, isDark)}
+							expanded={expanded.has(account.accountKey)}
+							onToggle={() => toggle(account.accountKey)}
+							hideEmails={hideEmails}
+							focusRef={
+								account.accountKey === focusedAccountKey ? focusRef : undefined
+							}
+							showLocalTag={showLocalTag}
+							alignWithDragHandle={sortable}
+						/>
+					))}
 				</>
 			)}
 		</div>

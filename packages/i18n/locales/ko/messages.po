@@ -100,7 +100,7 @@ msgstr "[프롬프트]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {채팅 #개 중 {done}개를 옮겼습니다} other {채팅 #개 중 {done}개를 옮겼습니다}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {계정 #개}}"
 
@@ -7296,9 +7296,6 @@ msgstr "사용자 지정 범위…"
 
 msgid "Custom themes"
 msgstr "사용자 지정 테마"
-
-msgid "Customize"
-msgstr "사용자 지정"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "기기에서 Paradev가 보이는 방식을 설정합니다"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "기타"
 
-msgid "Other agents on this computer"
-msgstr "이 컴퓨터의 다른 에이전트"
-
 msgid "Other amount"
 msgstr "기타 금액"
 
@@ -16774,9 +16768,6 @@ msgstr "속성"
 
 msgid "Provide either id or slug"
 msgstr "id 또는 슬러그 중 하나를 제공하세요"
-
-msgid "Providers"
-msgstr "제공업체"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "파일 적게 보기"
 msgid "Show file tree"
 msgstr "파일 트리 표시"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "각 모델 제공자가 사용한 할당량을 사이드바 하단에 표시합니다"
-
 msgid "Show in bar"
 msgstr "바에 표시"
 
@@ -19998,9 +19986,6 @@ msgstr "풀 리퀘스트 목록 표시"
 
 msgid "Show pull request preview"
 msgstr "풀 리퀘스트 미리보기 표시"
-
-msgid "Show quota rings on sidebar"
-msgstr "사이드바에 할당량 링 표시"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "해결된 항목 표시 ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "테마"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "{name}을(를) 설치할 디스크 공간이 부족합니다. 공간을 확보한 후 다시 시도하세요."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "이 에이전트들은 자체 로그인을 사용합니다. Paradev는 사용량과 한도를 표시합니다."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "베이스 브랜치로 연결되어 있어 각각 바로 아래 항목에 머지됩니다. GitHub 스택은 한 번에 모두 머지합니다."

@@ -100,7 +100,7 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# account} other {# accounts}}"
 
@@ -7296,9 +7296,6 @@ msgstr "Custom range…"
 
 msgid "Custom themes"
 msgstr "Custom themes"
-
-msgid "Customize"
-msgstr "Customize"
 
 msgid "Customize how Paradev looks on your device"
 msgstr "Customize how Paradev looks on your device"
@@ -15494,9 +15491,6 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Other"
 
-msgid "Other agents on this computer"
-msgstr "Other agents on this computer"
-
 msgid "Other amount"
 msgstr "Other amount"
 
@@ -16774,9 +16768,6 @@ msgstr "Properties"
 
 msgid "Provide either id or slug"
 msgstr "Provide either id or slug"
-
-msgid "Providers"
-msgstr "Providers"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -19942,9 +19933,6 @@ msgstr "Show fewer files"
 msgid "Show file tree"
 msgstr "Show file tree"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Show how much quota each model provider has used, at the bottom of the sidebar"
-
 msgid "Show in bar"
 msgstr "Show in bar"
 
@@ -19998,9 +19986,6 @@ msgstr "Show pull request list"
 
 msgid "Show pull request preview"
 msgstr "Show pull request preview"
-
-msgid "Show quota rings on sidebar"
-msgstr "Show quota rings on sidebar"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Show resolved ({resolvedCount})"
@@ -22223,9 +22208,6 @@ msgstr "Themes"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "There isn't enough free disk space to install {name}. Free up some space and try again."
-
-msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
-msgstr "These agents keep their own sign-in. Paradev shows their usage and limits."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."

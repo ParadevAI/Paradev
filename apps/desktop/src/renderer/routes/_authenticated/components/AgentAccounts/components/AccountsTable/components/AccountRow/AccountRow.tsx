@@ -49,6 +49,7 @@ export function AccountRow({
 	actions,
 	focusRef,
 	showLocalTag,
+	alignWithDragHandle = false,
 	dragHandle,
 }: {
 	account: UsageAccount;
@@ -62,6 +63,7 @@ export function AccountRow({
 	actions?: AccountRowActions;
 	focusRef?: Ref<HTMLDivElement>;
 	showLocalTag: boolean;
+	alignWithDragHandle?: boolean;
 	/** Present when the row can be dragged to a new place in the order. */
 	dragHandle?: HTMLAttributes<HTMLButtonElement>;
 }) {
@@ -110,6 +112,9 @@ export function AccountRow({
 						>
 							<LuGripVertical className="size-3.5" />
 						</button>
+					)}
+					{!dragHandle && alignWithDragHandle && (
+						<span aria-hidden className="-ml-1.5 -mr-1 w-4 shrink-0" />
 					)}
 					<span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-muted/50">
 						{icon && <img src={icon} alt="" className="size-4" />}
