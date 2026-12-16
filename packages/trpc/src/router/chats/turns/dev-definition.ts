@@ -10,6 +10,10 @@ import {
 	buildDevDefinition,
 	type DevDefinition,
 } from "@superset/dev-runtime/definition";
+import {
+	buildSkillIndex,
+	createSkillStore,
+} from "@superset/dev-runtime/skills";
 import { firstPartyManifest } from "@superset/shared/plugins";
 import { and, eq } from "drizzle-orm";
 import { env } from "../../../env";
@@ -70,7 +74,14 @@ async function devAsk(
 /** The Dev's definition for one of its turns, from the database. */
 export async function resolveDev(
 	input: { devId: string; turnId: string },
-	opts: { dailyTokens?: number } = {},
+	deps: {
+		/** A plugin's packed bundle at one version from the bundle store; null when there is none. */
+		readPluginBundle(
+			plugin: string,
+			version: string,
+		): Promise<Uint8Array | null>;
+		dailyTokens?: number;
+	},
 ): Promise<DevDefinition> {
 	const [turn] = await db
 		.select({
@@ -99,9 +110,18 @@ export async function resolveDev(
 					.where(eq(chatsGroups.id, agent.groupId))
 			: [];
 	const listing = agent.listingSlug ? findListing(agent.listingSlug) : null;
-	const [isOwnerOneToOne, isDevAsk] = await Promise.all([
+	const store = createSkillStore({
+		readPluginBundle: deps.readPluginBundle,
+		devFiles: listing?.skills ?? {},
+	});
+	const plugins = devPlugins(agent).flatMap((name) => {
+		const manifest = firstPartyManifest(name);
+		return manifest ? [{ name, version: manifest.version }] : [];
+	});
+	const [isOwnerOneToOne, isDevAsk, skills] = await Promise.all([
 		ownerOneToOne(agent.id, turn.groupId, turn.parentTurnId),
 		devAsk(agent.id, turn.groupId, turn.parentTurnId),
+		buildSkillIndex({ store, plugins }),
 	]);
 	return buildDevDefinition({
 		devId: agent.id,
@@ -116,18 +136,7 @@ export async function resolveDev(
 		ownerOneToOne: isOwnerOneToOne,
 		devAsk: isDevAsk,
 		apps: turnApps(agent, ownerName, env.NEXT_PUBLIC_WEB_URL),
-		plugins: devPlugins(agent).flatMap((name) => {
-			const manifest = firstPartyManifest(name);
-			return manifest
-				? [{ name, version: manifest.version, skills: manifest.skills }]
-				: [];
-		}),
-		listing: listing
-			? {
-					version: agent.listingVersion ?? listing.version,
-					files: listing.skills,
-				}
-			: null,
-		dailyTokens: opts.dailyTokens ?? DAILY_TOKEN_LIMIT,
+		skills,
+		dailyTokens: deps.dailyTokens ?? DAILY_TOKEN_LIMIT,
 	});
 }

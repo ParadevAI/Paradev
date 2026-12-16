@@ -1,7 +1,8 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import type { StoredSkill } from "../skillFile/skillFile.ts";
 import { type SkillEntry, skillFolder } from "../skillIndex/skillIndex.ts";
-import type { SkillStore, StoredSkill } from "../skillStore/skillStore.ts";
+import type { SkillStore } from "../skillStore/skillStore.ts";
 
 const LoadSkillParams = Type.Object({
 	name: Type.String({

@@ -1,11 +1,6 @@
 import { unpackPluginBundle } from "@superset/shared/plugins/bundle";
-
-/** One skill's SKILL.md, with the name and description from its front matter. */
-export interface StoredSkill {
-	name: string;
-	description: string;
-	text: string;
-}
+import { PLATFORM_SKILLS } from "../platformSkills/platformSkills.ts";
+import { type StoredSkill, skillsIn } from "../skillFile/skillFile.ts";
 
 /** Where a turn's skills come from. Nothing here reaches the box. */
 export interface SkillStore {
@@ -17,39 +12,9 @@ export interface SkillStore {
 	devSkills(): StoredSkill[];
 }
 
-const SKILL_PATH = /^skills\/([^/]+)\/SKILL\.md$/;
-
-/** A SKILL.md's name and description, as the plugin marketplace reads them: the folder name when it has no name. */
-export function skillFrontMatter(
-	folder: string,
-	text: string,
-): { name: string; description: string } {
-	const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "";
-	const field = (key: string) =>
-		new RegExp(`^${key}:\\s*(.*)$`, "m")
-			.exec(block)?.[1]
-			?.trim()
-			.replace(/^["']|["']$/g, "");
-	return {
-		name: field("name") || folder,
-		description: field("description") ?? "",
-	};
-}
-
-/** The skills among files keyed by their path in a skill tree (`skills/<name>/SKILL.md`), sorted by name. */
-export function skillsIn(
-	files: Iterable<[path: string, text: string]>,
-): StoredSkill[] {
-	const skills: StoredSkill[] = [];
-	for (const [path, text] of files) {
-		const folder = SKILL_PATH.exec(path)?.[1];
-		if (folder) skills.push({ ...skillFrontMatter(folder, text), text });
-	}
-	return skills.sort((a, b) => a.name.localeCompare(b.name));
-}
-
 export function createSkillStore(input: {
-	platform: StoredSkill[];
+	/** The platform's skills; PLATFORM_SKILLS unless a test gives others. */
+	platform?: StoredSkill[];
 	/** A plugin's packed bundle at one version from the bundle store; null when there is none. */
 	readPluginBundle(plugin: string, version: string): Promise<Uint8Array | null>;
 	/** The database copy of the Dev's own `/agent/skills`, by path under `/agent`. */
@@ -71,7 +36,7 @@ export function createSkillStore(input: {
 		);
 	};
 	return {
-		platformSkills: () => input.platform,
+		platformSkills: () => input.platform ?? PLATFORM_SKILLS,
 		pluginSkills({ plugin, version }) {
 			const key = `${plugin}@${version}`;
 			let skills = bundles.get(key);

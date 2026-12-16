@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import type { SkillEntry } from "../skills/skillIndex/index.ts";
 import {
 	buildDevDefinition,
 	type DevDefinitionInput,
-	PLATFORM_SKILLS,
 	type TurnApp,
 } from "./definition.ts";
 
@@ -14,13 +14,25 @@ const GITHUB: TurnApp = {
 	accounts: ["Alice"],
 };
 
-const SKILL_MD = `---
-name: standup-summary
-description: How to write a standup summary.
----
-
-# A useful standup summary
-`;
+const SKETCHES: SkillEntry = {
+	name: "dev-sketches",
+	description: "How to sketch.",
+	version: null,
+	source: "platform",
+};
+const CI_TRIAGE: SkillEntry = {
+	name: "ci-triage",
+	description: "Diagnose a failing run.",
+	version: "1.0.4",
+	source: "plugin",
+	plugin: "github",
+};
+const STANDUP: SkillEntry = {
+	name: "standup-summary",
+	description: "How to write a standup summary.",
+	version: null,
+	source: "dev",
+};
 
 const input = (overrides: Partial<DevDefinitionInput>): DevDefinitionInput => ({
 	devId: "dev-1",
@@ -31,14 +43,7 @@ const input = (overrides: Partial<DevDefinitionInput>): DevDefinitionInput => ({
 	ownerOneToOne: false,
 	devAsk: false,
 	apps: [GITHUB],
-	plugins: [
-		{
-			name: "github",
-			version: "1.0.4",
-			skills: [{ name: "ci-triage", description: "Diagnose a failing run." }],
-		},
-	],
-	listing: null,
+	skills: [SKETCHES, CI_TRIAGE],
 	dailyTokens: 20_000_000,
 	...overrides,
 });
@@ -65,16 +70,7 @@ describe("a Dev's definition for a turn", () => {
 			devAsk: false,
 		});
 		expect(definition.apps).toEqual([GITHUB]);
-		expect(definition.skills).toEqual([
-			...PLATFORM_SKILLS,
-			{
-				name: "ci-triage",
-				description: "Diagnose a failing run.",
-				version: "1.0.4",
-				source: "plugin",
-				plugin: "github",
-			},
-		]);
+		expect(definition.skills).toEqual([SKETCHES, CI_TRIAGE]);
 		expect(definition.model).toEqual({
 			id: "anthropic/claude-sonnet-5.5",
 			tiers: {
@@ -104,10 +100,10 @@ describe("a Dev's definition for a turn", () => {
 			groupName: "Goa trip",
 		});
 		expect(definition.apps).toEqual([]);
-		expect(definition.skills).toEqual(PLATFORM_SKILLS);
+		expect(definition.skills).toEqual([SKETCHES]);
 	});
 
-	test("an added Dev gets no apps, and its listing's skills are its own", () => {
+	test("an added Dev gets no apps or plugin skills, and keeps its own skills", () => {
 		const definition = buildDevDefinition(
 			input({
 				dev: {
@@ -116,13 +112,7 @@ describe("a Dev's definition for a turn", () => {
 					description: "Runs the standup.",
 				},
 				groupName: "Team",
-				listing: {
-					version: "1.2.0",
-					files: {
-						"skills/standup-summary/SKILL.md": SKILL_MD,
-						"skills/standup-summary/notes.md": "not a skill",
-					},
-				},
+				skills: [SKETCHES, CI_TRIAGE, STANDUP],
 			}),
 		);
 		expect(definition.instructions.identity).toEqual({
@@ -132,14 +122,6 @@ describe("a Dev's definition for a turn", () => {
 			description: "Runs the standup.",
 		});
 		expect(definition.apps).toEqual([]);
-		expect(definition.skills).toEqual([
-			...PLATFORM_SKILLS,
-			{
-				name: "standup-summary",
-				description: "How to write a standup summary.",
-				version: "1.2.0",
-				source: "dev",
-			},
-		]);
+		expect(definition.skills).toEqual([SKETCHES, STANDUP]);
 	});
 });

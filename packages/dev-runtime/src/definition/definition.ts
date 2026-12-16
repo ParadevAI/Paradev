@@ -52,14 +52,8 @@ export interface DevDefinitionInput {
 	ownerOneToOne: boolean;
 	devAsk: boolean;
 	apps: TurnApp[];
-	/** The owner's plugins the Dev may use, with the skills of the released version. */
-	plugins: {
-		name: string;
-		version: string;
-		skills: readonly { name: string; description: string }[];
-	}[];
-	/** The registry listing the Dev was made from: its version and its files by path. */
-	listing: { version: string; files: Record<string, string> } | null;
+	/** The turn's skill index, from buildSkillIndex. */
+	skills: SkillEntry[];
 	dailyTokens: number;
 }
 
@@ -72,31 +66,7 @@ export const BOX_ENV = {
 	PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 };
 
-/** The skill every box is given; the box runner writes its text. */
-export const PLATFORM_SKILLS: SkillEntry[] = [
-	{
-		name: "dev-sketches",
-		description:
-			"How to draw Dev sketches (charts, comparisons, plans, diagrams, tools) that read at a glance in the chat and feel native on iPhone, iPad and the Mac. Read it before you sketch, or write or change a saved sketch.",
-		version: null,
-		source: "platform",
-	},
-];
-
 const hasNoApps = (kind: DevKind) => kind === "group" || kind === "added";
-
-/** The `name` and `description` lines of a SKILL.md's front matter; null without both. */
-export function skillFrontMatter(
-	text: string,
-): { name: string; description: string } | null {
-	const block = /^---\n([\s\S]*?)\n---/.exec(text)?.[1];
-	if (!block) return null;
-	const field = (key: string) =>
-		new RegExp(`^${key}:\\s*(.+)$`, "m").exec(block)?.[1]?.trim();
-	const name = field("name");
-	const description = field("description");
-	return name && description ? { name, description } : null;
-}
 
 function identityOf(input: DevDefinitionInput): DevIdentity | null {
 	const { dev } = input;
@@ -124,31 +94,9 @@ function identityOf(input: DevDefinitionInput): DevIdentity | null {
 	};
 }
 
-function listingSkills(listing: DevDefinitionInput["listing"]): SkillEntry[] {
-	if (!listing) return [];
-	return Object.entries(listing.files).flatMap(([path, text]) => {
-		if (!/^skills\/[^/]+\/SKILL\.md$/.test(path)) return [];
-		const skill = skillFrontMatter(text);
-		return skill
-			? [{ ...skill, version: listing.version, source: "dev" as const }]
-			: [];
-	});
-}
-
 /** One turn's definition of the Dev. A group's or added Dev has no apps and no plugin skills. */
 export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 	const noApps = hasNoApps(input.dev.kind);
-	const pluginSkills: SkillEntry[] = noApps
-		? []
-		: input.plugins.flatMap((plugin) =>
-				plugin.skills.map((skill) => ({
-					name: skill.name,
-					description: skill.description,
-					version: plugin.version,
-					source: "plugin" as const,
-					plugin: plugin.name,
-				})),
-			);
 	return {
 		devId: input.devId,
 		model: {
@@ -167,11 +115,9 @@ export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 			devAsk: input.devAsk,
 		},
 		apps: noApps ? [] : input.apps,
-		skills: [
-			...PLATFORM_SKILLS,
-			...pluginSkills,
-			...listingSkills(input.listing),
-		],
+		skills: noApps
+			? input.skills.filter((skill) => skill.source !== "plugin")
+			: input.skills,
 		limits: { stepBudgetMs: STEP_BUDGET_MS, dailyTokens: input.dailyTokens },
 		approvals: { destructiveHint: "allow" },
 		boxEnv: BOX_ENV,
