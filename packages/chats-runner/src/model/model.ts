@@ -12,13 +12,13 @@ import {
 	type Model,
 } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
+import { HANDOVER_REQUEST } from "@superset/dev-runtime/rollover";
 import {
 	AUTO,
 	type RouterTiers,
 	routerModel,
 	routerTiersFromEnv,
 } from "../model-router/model-router.ts";
-import { HANDOVER_REQUEST } from "../rollover/rollover.ts";
 import { budgetApp } from "./faux-apps.ts";
 
 const GATEWAY = "vercel-ai-gateway";

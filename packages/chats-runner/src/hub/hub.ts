@@ -4,9 +4,9 @@ import type {
 	AgentSessionEvent,
 } from "@earendil-works/pi-coding-agent";
 import type { ChatContext } from "@superset/dev-runtime/prompt";
+import type { Rollover } from "@superset/dev-runtime/rollover";
 import { toAcpUpdates } from "../pi/event-map.ts";
 import type { TurnPlugin } from "../plugins/plugins.ts";
-import type { Rollover } from "../rollover/rollover.ts";
 import {
 	sameRun,
 	TraceRecorder,

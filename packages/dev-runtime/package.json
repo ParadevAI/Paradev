@@ -12,6 +12,10 @@
 		"./prompt": {
 			"types": "./src/prompt/index.ts",
 			"default": "./src/prompt/index.ts"
+		},
+		"./rollover": {
+			"types": "./src/rollover/index.ts",
+			"default": "./src/rollover/index.ts"
 		}
 	},
 	"scripts": {

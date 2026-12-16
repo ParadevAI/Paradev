@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { identityFromEnv } from "@superset/dev-runtime/prompt";
+import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { createTokenVerifier, importPublicKey } from "./auth/auth.ts";
 import { createBackgroundHost } from "./background/background.ts";
 import { Hub } from "./hub/hub.ts";
@@ -12,7 +13,6 @@ import {
 } from "./model-router/model-router.ts";
 import { openPiSession } from "./pi/pi-session.ts";
 import { clearOldPublicSessions } from "./public-sessions/public-sessions.ts";
-import { DEFAULT_ROLLOVER } from "./rollover/rollover.ts";
 import { startRunnerServer } from "./server/server.ts";
 import { noticesOverHttp, settleOverHttp } from "./turn-http/turn-http.ts";
 
