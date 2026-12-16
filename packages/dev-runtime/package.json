@@ -48,6 +48,10 @@
 		"./skills": {
 			"types": "./src/skills/index.ts",
 			"default": "./src/skills/index.ts"
+		},
+		"./stepBudget": {
+			"types": "./src/stepBudget/index.ts",
+			"default": "./src/stepBudget/index.ts"
 		}
 	},
 	"scripts": {
