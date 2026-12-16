@@ -5,10 +5,7 @@ import {
 	getAgentEffortSupport,
 } from "@superset/shared/agent-models";
 
-/**
- * Levels a chat runtime reported for its default model. Agents with no bundled
- * ladder have levels per model, and only the default model's are known.
- */
+/** A chat runtime reports levels for its default model only. */
 export function defaultModelEfforts(input: {
 	presetId: string | null;
 	surface: "chat" | "terminal" | undefined;
@@ -18,8 +15,9 @@ export function defaultModelEfforts(input: {
 	launchModel: string | null;
 }): CatalogEffort[] | undefined {
 	const { presetId, surface, catalog, launchModel } = input;
-	if (surface !== "chat" || !presetId || getAgentEffortSupport(presetId))
-		return undefined;
+	if (surface !== "chat" || !presetId) return undefined;
+	const bundled = getAgentEffortSupport(presetId);
+	if (bundled && !bundled.reportsModelEfforts) return undefined;
 	if (launchModel && launchModel !== catalog?.defaultModel?.id)
 		return undefined;
 	const efforts = catalog?.defaultEfforts?.filter(
