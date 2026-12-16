@@ -65,6 +65,25 @@ export function signBoxToken(
 		.sign(keys.privateKey);
 }
 
+const EXEC_TOKEN_TTL_S = 10 * 60;
+
+/** A token a box accepts for `exec` calls from outside it: any session, this box only. */
+export async function signExecToken(
+	keys: BoxKeys,
+	input: { boxId: string; now?: number },
+): Promise<{ token: string; expiresAt: number }> {
+	const issuedAt = Math.floor((input.now ?? Date.now()) / 1000);
+	const expiresAt = issuedAt + EXEC_TOKEN_TTL_S;
+	const token = await new SignJWT({ scope: "exec" })
+		.setProtectedHeader({ alg: "ES256" })
+		.setSubject("chats-api")
+		.setAudience(input.boxId)
+		.setIssuedAt(issuedAt)
+		.setExpirationTime(expiresAt)
+		.sign(keys.privateKey);
+	return { token, expiresAt: expiresAt * 1000 };
+}
+
 /**
  * A box's credential: which Dev's box (`sub`) and which box (`box`, new at
  * every wake). It never enters the box: the box's network proxy adds it to

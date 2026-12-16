@@ -211,47 +211,52 @@ export function dockerBoxes(opts: {
 					JSON.stringify(files),
 				);
 			}
-			const proxyEnv = {
-				DEV_UPSTREAM: opts.upstreamUrl,
-				DEV_BOX_CREDENTIAL: credential,
-			};
-			await must(
-				[
-					"run",
-					"-d",
-					"--name",
-					proxyContainer(agentId),
-					"-p",
-					`127.0.0.1::${RUNNER_PORT}`,
-					"--add-host",
-					"host.docker.internal:host-gateway",
-					...envFlags(proxyEnv),
-					"--entrypoint",
-					"node",
-					opts.image,
-					"-e",
-					PROXY_SCRIPT,
-				],
-				proxyEnv,
-			);
-			const boxEnv = { ...env, DEV_BOX_ID: boxId };
-			await must(
-				[
-					"run",
-					"-d",
-					"--name",
-					container(agentId),
-					"--label",
-					`${BOX_ID_LABEL}=${boxId}`,
-					"-v",
-					`${volume(agentId)}:/agent`,
-					"--network",
-					`container:${proxyContainer(agentId)}`,
-					...envFlags(boxEnv),
-					opts.image,
-				],
-				boxEnv,
-			);
+			try {
+				const proxyEnv = {
+					DEV_UPSTREAM: opts.upstreamUrl,
+					DEV_BOX_CREDENTIAL: credential,
+				};
+				await must(
+					[
+						"run",
+						"-d",
+						"--name",
+						proxyContainer(agentId),
+						"-p",
+						`127.0.0.1::${RUNNER_PORT}`,
+						"--add-host",
+						"host.docker.internal:host-gateway",
+						...envFlags(proxyEnv),
+						"--entrypoint",
+						"node",
+						opts.image,
+						"-e",
+						PROXY_SCRIPT,
+					],
+					proxyEnv,
+				);
+				const boxEnv = { ...env, DEV_BOX_ID: boxId };
+				await must(
+					[
+						"run",
+						"-d",
+						"--name",
+						container(agentId),
+						"--label",
+						`${BOX_ID_LABEL}=${boxId}`,
+						"-v",
+						`${volume(agentId)}:/agent`,
+						"--network",
+						`container:${proxyContainer(agentId)}`,
+						...envFlags(boxEnv),
+						opts.image,
+					],
+					boxEnv,
+				);
+			} catch (error) {
+				// Another wake took the names first: its box is the one to wait for.
+				if (!(await status(agentId))) throw error;
+			}
 			const deadline = Date.now() + WAKE_TIMEOUT_MS;
 			while (Date.now() < deadline) {
 				const box = await status(agentId);
