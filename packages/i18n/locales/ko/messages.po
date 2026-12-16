@@ -10962,6 +10962,9 @@ msgstr "{0}에서"
 msgid "in a terminal on this host."
 msgstr "(이 호스트의 터미널에서)"
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "기존 프로젝트에서 더하기 버튼을 클릭하고 클라우드를 선택한 다음 프롬프트를 입력하세요."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Apple 창에서 설치를 클릭하세요. 몇 분 정도 걸리며, 완료되면 이 페이지가 업데이트됩니다."
 
@@ -11270,6 +11273,9 @@ msgstr "중단"
 
 msgid "Intro call"
 msgstr "첫 통화"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Paradev Cloud를 소개합니다"
 
 msgid "Invalid"
 msgstr "유효하지 않음"
@@ -15736,6 +15742,9 @@ msgstr "Paradev는 Mac에서만 {name}을(를) 설치할 수 있습니다. 직�
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Paradev Cloud에서는 노트북을 닫은 후에도 코딩 에이전트가 계속 작업합니다."
+
 msgid "Paradev cloud workspaces"
 msgstr "Paradev 클라우드 워크스페이스"
 
@@ -15999,6 +16008,9 @@ msgstr "일시 중지"
 
 msgid "Pause automation"
 msgstr "자동화 일시 중지"
+
+msgid "Pause demo"
+msgstr "데모 일시 정지"
 
 msgid "Pause the animation"
 msgstr "애니메이션 일시 정지"
@@ -16290,6 +16302,9 @@ msgstr "{label} 재생"
 msgid "Play a sound when tasks complete"
 msgstr "작업이 완료되면 소리를 재생합니다"
 
+msgid "Play demo"
+msgstr "데모 재생"
+
 msgid "Play the animation"
 msgstr "애니메이션 재생"
 
@@ -16496,6 +16511,9 @@ msgstr "알림 미리보기: 차단(업데이트 필요)"
 
 msgid "Preview notice: info"
 msgstr "알림 미리보기: 정보"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "알림 미리보기: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "알림 미리보기: 업데이트 후 공지"
@@ -18553,6 +18571,9 @@ msgstr "내 머신에서 10개 이상의 코딩 에이전트를 병렬로 실행
 msgid "Run again"
 msgstr "다시 실행"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "각각의 머신에서 에이전트 병렬 실행"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "에이전트를 병렬로 실행하고, 각 에이전트는 자기 브랜치에서 작업합니다. 내장된 diff, PR 체크, 에이전트 리뷰로 작업을 검토한 뒤 앱을 떠나지 않고 병합하세요."
 
@@ -18882,6 +18903,9 @@ msgstr "매일 오전 9시에 새 Linear 이슈를 분류하는 자동화를 예
 
 msgid "Schedule meetings"
 msgstr "회의 일정 잡기"
+
+msgid "Schedule overnight automations"
+msgstr "밤사이 실행할 자동화 예약"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, 웹훅으로 예약하거나 이벤트에 반응하는 에이전트를 기성 템플릿과 함께 제공합니다."
@@ -20780,6 +20804,9 @@ msgstr "탐색 시작"
 
 msgid "Start building in two."
 msgstr "두 단계로 빌드를 시작하세요."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "휴대폰이나 노트북에서 클라우드 작업 시작"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "iPhone, iPad, Android 휴대폰에서 코딩 에이전트를 시작하고, 실시간으로 따라가고, diff를 리뷰하세요. App Store와 Google Play에서 이용할 수 있습니다."

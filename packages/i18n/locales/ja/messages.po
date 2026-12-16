@@ -10962,6 +10962,9 @@ msgstr "{0} 内"
 msgid "in a terminal on this host."
 msgstr "このホストのターミナルで実行してください。"
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "既存のプロジェクトでプラスボタンをクリックし、「クラウド」を選んでプロンプトを入力します。"
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Apple のウインドウで「インストール」をクリックしてください。数分かかります。完了するとこのページが更新されます。"
 
@@ -11270,6 +11273,9 @@ msgstr "中断"
 
 msgid "Intro call"
 msgstr "カジュアル面談"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Paradev Cloud のご紹介"
 
 msgid "Invalid"
 msgstr "入力エラー"
@@ -15736,6 +15742,9 @@ msgstr "Paradev が {name} をインストールできるのは Mac だけです
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Paradev Cloud なら、ノートパソコンを閉じた後もコーディングエージェントが作業を続けます。"
+
 msgid "Paradev cloud workspaces"
 msgstr "Paradev クラウドワークスペース"
 
@@ -15999,6 +16008,9 @@ msgstr "一時停止"
 
 msgid "Pause automation"
 msgstr "オートメーションを一時停止"
+
+msgid "Pause demo"
+msgstr "デモを一時停止"
 
 msgid "Pause the animation"
 msgstr "アニメーションを一時停止"
@@ -16290,6 +16302,9 @@ msgstr "{label}を再生"
 msgid "Play a sound when tasks complete"
 msgstr "タスク完了時にサウンドを再生"
 
+msgid "Play demo"
+msgstr "デモを再生"
+
 msgid "Play the animation"
 msgstr "アニメーションを再生"
 
@@ -16496,6 +16511,9 @@ msgstr "通知プレビュー: ブロッキング（アップデート必須）"
 
 msgid "Preview notice: info"
 msgstr "通知プレビュー: 情報"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "通知プレビュー: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "通知プレビュー: アップデート後のお知らせ"
@@ -18553,6 +18571,9 @@ msgstr "手元のマシンで10以上のコーディングエージェントを�
 msgid "Run again"
 msgstr "再実行"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "別々のマシンでエージェントを並列実行"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "エージェントを並列で実行し、それぞれが専用のブランチで作業します。組み込みの差分表示、PR チェック、エージェントによるレビューで成果を確認し、アプリを離れずにマージできます。"
 
@@ -18882,6 +18903,9 @@ msgstr "毎朝9時に新しいLinearのissueをトリアージするオートメ
 
 msgid "Schedule meetings"
 msgstr "会議のスケジュール調整"
+
+msgid "Schedule overnight automations"
+msgstr "夜間に実行するオートメーションを設定"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "スケジュール実行とイベント起動のエージェント(cron、GitHub、Slack、Linear、Sentry、Notion、Microsoft Teams、webhook)。すぐ使えるテンプレート付き。"
@@ -20780,6 +20804,9 @@ msgstr "ブラウジングを開始"
 
 msgid "Start building in two."
 msgstr "ツーステップで開発を始めよう。"
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "スマートフォンやノートパソコンからクラウドタスクを開始"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "iPhone、iPad、Android スマートフォンからコーディングエージェントを起動し、ライブで見守り、差分をレビュー。App Store と Google Play で配信中。"

@@ -10962,6 +10962,9 @@ msgstr "{0} içinde"
 msgid "in a terminal on this host."
 msgstr "komutunu çalıştırın."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "Mevcut bir projede artı düğmesine tıklayın, Bulut’u seçin ve bir istem girin."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Apple'ın penceresinde Yükle'ye tıklayın. Birkaç dakika sürer ve bittiğinde bu sayfa güncellenir."
 
@@ -11270,6 +11273,9 @@ msgstr "Kes"
 
 msgid "Intro call"
 msgstr "Tanışma görüşmesi"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Paradev Cloud ile tanışın"
 
 msgid "Invalid"
 msgstr "Geçersiz"
@@ -15736,6 +15742,9 @@ msgstr "Paradev {name} uygulamasını yalnızca Mac'te kurabilir. Kendiniz kurun
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Paradev Cloud ile dizüstü bilgisayarınızı kapattıktan sonra da kodlama ajanlarınız çalışmaya devam eder."
+
 msgid "Paradev cloud workspaces"
 msgstr "Paradev bulut çalışma alanları"
 
@@ -15999,6 +16008,9 @@ msgstr "Duraklat"
 
 msgid "Pause automation"
 msgstr "Otomasyonu duraklat"
+
+msgid "Pause demo"
+msgstr "Demoyu duraklat"
 
 msgid "Pause the animation"
 msgstr "Animasyonu duraklat"
@@ -16290,6 +16302,9 @@ msgstr "Oynat: {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Görevler tamamlandığında bir ses çal"
 
+msgid "Play demo"
+msgstr "Demoyu oynat"
+
 msgid "Play the animation"
 msgstr "Animasyonu oynat"
 
@@ -16496,6 +16511,9 @@ msgstr "Bildirim önizlemesi: engelleyici (güncelleme gerekli)"
 
 msgid "Preview notice: info"
 msgstr "Bildirim önizlemesi: bilgi"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Bildirim önizlemesi: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Bildirim önizlemesi: güncelleme sonrası duyuru"
@@ -18553,6 +18571,9 @@ msgstr "Makinenizde 10+ paralel kodlama ajanı çalıştırın."
 msgid "Run again"
 msgstr "Yeniden çalıştır"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Ajanları ayrı makinelerde paralel olarak çalıştırın"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Ajanları paralel çalıştırın, her biri kendi dalında. Çalışmalarını yerleşik diff'ler, PR kontrolleri ve ajan incelemesiyle gözden geçirin, ardından uygulamadan çıkmadan birleştirin."
 
@@ -18882,6 +18903,9 @@ msgstr "Her gün 09.00'da yeni Linear issue'larını sınıflandıran bir otomas
 
 msgid "Schedule meetings"
 msgstr "Toplantı planlayın"
+
+msgid "Schedule overnight automations"
+msgstr "Otomasyonları gece çalışacak şekilde planlayın"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Hazır şablonlarla zamanlanmış ve olay tetiklemeli ajanlar (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhook'lar)."
@@ -20780,6 +20804,9 @@ msgstr "Taramaya başlayın"
 
 msgid "Start building in two."
 msgstr "İki adımda geliştirmeye başlayın."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Telefonunuzdan veya dizüstü bilgisayarınızdan bulut görevleri başlatın"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "iPhone, iPad veya Android telefonunuzdan kodlama ajanlarını başlatın, canlı takip edin ve diff'i inceleyin. App Store'da ve Google Play'de mevcut."

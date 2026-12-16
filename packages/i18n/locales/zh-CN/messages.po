@@ -10962,6 +10962,9 @@ msgstr "于 {0}"
 msgid "in a terminal on this host."
 msgstr "（在此主机的终端中）。"
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "在现有项目中，点击加号按钮，选择“云端”，然后输入提示词。"
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "在 Apple 的窗口中点按“安装”。需要几分钟，完成后此页面会自动更新。"
 
@@ -11270,6 +11273,9 @@ msgstr "打断"
 
 msgid "Intro call"
 msgstr "初步沟通"
+
+msgid "Introducing Paradev Cloud"
+msgstr "隆重推出 Paradev Cloud"
 
 msgid "Invalid"
 msgstr "无效"
@@ -15736,6 +15742,9 @@ msgstr "Paradev 只能在 Mac 上安装 {name}。请自行安装，然后点击�
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "有了 Paradev Cloud，合上笔记本电脑后，你的编程智能体仍会继续工作。"
+
 msgid "Paradev cloud workspaces"
 msgstr "Paradev 云工作区"
 
@@ -15999,6 +16008,9 @@ msgstr "暂停"
 
 msgid "Pause automation"
 msgstr "暂停自动化"
+
+msgid "Pause demo"
+msgstr "暂停演示"
 
 msgid "Pause the animation"
 msgstr "暂停动画"
@@ -16290,6 +16302,9 @@ msgstr "播放{label}"
 msgid "Play a sound when tasks complete"
 msgstr "任务完成时播放声音"
 
+msgid "Play demo"
+msgstr "播放演示"
+
 msgid "Play the animation"
 msgstr "播放动画"
 
@@ -16496,6 +16511,9 @@ msgstr "通知预览：阻塞（需要更新）"
 
 msgid "Preview notice: info"
 msgstr "通知预览：信息"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "通知预览：Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "通知预览：更新后公告"
@@ -18553,6 +18571,9 @@ msgstr "在你的机器上并行运行10个以上的编码智能体。"
 msgid "Run again"
 msgstr "重新运行"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "在不同的机器上并行运行智能体"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "并行运行智能体，每个都在自己的分支上工作。用内置的差异视图、PR 检查和智能体评审来审查它们的成果，然后无需离开应用即可合并。"
 
@@ -18882,6 +18903,9 @@ msgstr "安排一个每天上午9点分类新Linear议题的自动化"
 
 msgid "Schedule meetings"
 msgstr "安排会议"
+
+msgid "Schedule overnight automations"
+msgstr "安排自动化任务在夜间运行"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "定时和事件触发的智能体（cron、GitHub、Slack、Linear、Sentry、Notion、Microsoft Teams、webhook），并提供现成模板。"
@@ -20780,6 +20804,9 @@ msgstr "开始浏览"
 
 msgid "Start building in two."
 msgstr "两步开始构建。"
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "通过手机或笔记本电脑启动云端任务"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "在 iPhone、iPad 或 Android 手机上启动编程智能体、实时跟进并审查差异。已在 App Store 和 Google Play 上架。"
