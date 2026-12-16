@@ -7,8 +7,8 @@ import {
 	createChatUi,
 	type QuestionCard,
 	type QuestionStatus,
-} from "../chat-ui/chat-ui.ts";
-import { OTHER, questionExtension } from "./question-tool.ts";
+} from "../chatUi/chatUi.ts";
+import { OTHER, questionExtension } from "./questionTool.ts";
 
 /** The registered tool, run against a chat UI whose questions get `answers`, in order. */
 function questionTool(answers: QuestionStatus[]) {

@@ -5,7 +5,7 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 
 /** One question of a form: one pick, or several with `multiSelect`; "Other…" with `allowOther`. */
-interface FormPart {
+export interface FormPart {
 	header: string;
 	title: string;
 	options: { label: string; description?: string }[];
@@ -338,67 +338,5 @@ export function createChatUi(opts: {
 		setTheme: () => ({ success: false, error: "A Dev chat has no themes" }),
 		getToolsExpanded: () => false,
 		setToolsExpanded() {},
-	};
-}
-
-/** An API error with its status, so the dialog can tell a refusal from a dropped connection. */
-class ApiError extends Error {
-	constructor(
-		readonly status: number,
-		message: string,
-	) {
-		super(message);
-	}
-}
-
-/**
- * The question calls over HTTP, naming the chat (the box's proxy adds its credential); they act as the Dev's running
- * turn there. Answers come back by long poll rather than a call into the box: the box only ever calls out, through the
- * same proxy as every other request, any API instance can answer the poll (answers are in Postgres), and a dropped
- * poll is simply asked again.
- */
-export function questionsOverHttp(apiUrl: string, chatId: string): QuestionApi {
-	const base = apiUrl.replace(/\/+$/, "");
-	async function call<T>(
-		method: string,
-		path: string,
-		body?: unknown,
-		signal?: AbortSignal,
-	): Promise<T> {
-		const res = await fetch(`${base}${path}`, {
-			method,
-			headers: {
-				"x-dev-chat": chatId,
-				...(body === undefined ? {} : { "content-type": "application/json" }),
-			},
-			body: body === undefined ? undefined : JSON.stringify(body),
-			signal,
-		});
-		if (!res.ok) {
-			const error = (await res.json().catch(() => ({}))) as {
-				message?: string;
-			};
-			throw new ApiError(
-				res.status,
-				error.message ?? `The API answered ${res.status}`,
-			);
-		}
-		return (res.status === 204 ? undefined : await res.json()) as T;
-	}
-	return {
-		ask: async (card) =>
-			(await call<{ question: { id: string } }>("POST", "/cli/questions", card))
-				.question,
-		wait: (id, signal) =>
-			call<QuestionStatus>(
-				"GET",
-				`/cli/questions/${id}/answer`,
-				undefined,
-				signal,
-			),
-		release: (id) =>
-			call<QuestionStatus>("POST", `/cli/questions/${id}/release`),
-		cancel: (id) => call("POST", `/cli/questions/${id}/cancel`),
-		notify: (text) => call("POST", "/cli/notify", { text }),
 	};
 }

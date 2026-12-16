@@ -4,7 +4,7 @@ import {
 	type ChatUi,
 	describeSelect,
 	type FormAnswer,
-} from "../chat-ui/chat-ui.ts";
+} from "../chatUi/chatUi.ts";
 
 /** The option a person picks to type their own answer. */
 export const OTHER = "Other…";

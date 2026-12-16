@@ -2,9 +2,10 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import type { ChatActions } from "../chatActions/chatActions.ts";
 
 /** A file as the API takes it: a path inside the sketch, base64 content. */
-interface WireFile {
+export interface WireFile {
 	path: string;
 	data: string;
 }
@@ -27,24 +28,6 @@ export interface SketchResult {
 
 /** Posts a sketch in the chat as the Dev's running turn. */
 export type PostSketch = (sketch: SketchRequest) => Promise<SketchResult>;
-
-/** `POST <api>/cli/sketches`, naming the chat (the box's proxy adds its credential). */
-export function sketchesOverHttp(apiUrl: string, chatId: string): PostSketch {
-	const url = `${apiUrl.replace(/\/+$/, "")}/cli/sketches`;
-	return async (sketch) => {
-		const res = await fetch(url, {
-			method: "POST",
-			headers: { "x-dev-chat": chatId, "content-type": "application/json" },
-			body: JSON.stringify(sketch),
-		});
-		const body = (await res.json().catch(() => ({}))) as SketchResult & {
-			message?: string;
-		};
-		if (!res.ok)
-			throw new Error(body.message ?? `The API answered ${res.status}`);
-		return body;
-	};
-}
 
 const SketchParams = Type.Object({
 	title: Type.String({
@@ -162,7 +145,10 @@ function report(result: SketchResult) {
  * It comes back with the picture people see, so the Dev looks at what it drew. The Dev's own tool only:
  * subagents can't post.
  */
-export function sketchExtension(agentDir: string, post: PostSketch) {
+export function sketchExtension(
+	agentDir: string,
+	chat: Pick<ChatActions, "sketch">,
+) {
 	return (pi: ExtensionAPI) => {
 		pi.registerTool({
 			name: "sketch",
@@ -186,7 +172,7 @@ export function sketchExtension(agentDir: string, post: PostSketch) {
 							},
 						]
 					: await readSketchFiles(agentDir, params.file!);
-				const result = await post({
+				const result = await chat.sketch({
 					title,
 					files,
 					height: params.height,

@@ -7,7 +7,7 @@ import {
 	type QuestionApi,
 	type QuestionCard,
 	type QuestionStatus,
-} from "./chat-ui.ts";
+} from "./chatUi.ts";
 
 /**
  * An API whose polls answer from a script, one per poll; `open` until the script runs out (the poll then hangs until

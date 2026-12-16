@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,8 +10,7 @@ import {
 	type SketchRequest,
 	type SketchResult,
 	sketchExtension,
-	sketchesOverHttp,
-} from "./sketch-tool.ts";
+} from "./sketchTool.ts";
 
 const PICTURE = { type: "image/png", data: "iVBORw0K" };
 const posted = (overrides: Partial<SketchResult> = {}): SketchResult => ({
@@ -25,10 +24,9 @@ function sketchTool(result: SketchResult = posted()) {
 	const agentDir = mkdtempSync(join(tmpdir(), "sketch-tool-"));
 	const sent: SketchRequest[] = [];
 	let tool: ToolDefinition | undefined;
-	sketchExtension(
-		agentDir,
-		async (sketch) => (sent.push(sketch), result),
-	)({
+	sketchExtension(agentDir, {
+		sketch: async (sketch) => (sent.push(sketch), result),
+	})({
 		registerTool: (t: ToolDefinition) => void (tool = t),
 	} as unknown as ExtensionAPI);
 	const run = async (params: Record<string, unknown>) =>
@@ -167,46 +165,5 @@ describe("the sketch tool", () => {
 			"Nothing at missing.html",
 		);
 		expect(sent).toEqual([]);
-	});
-});
-
-describe("sketches over HTTP", () => {
-	const realFetch = globalThis.fetch;
-	afterEach(() => {
-		globalThis.fetch = realFetch;
-	});
-
-	test("post to the API naming the chat, with no credential, and surface the API's refusal", async () => {
-		const calls: { url: string; init: RequestInit }[] = [];
-		let status = 201;
-		globalThis.fetch = (async (url: string, init: RequestInit) => {
-			calls.push({ url, init });
-			return new Response(
-				JSON.stringify(
-					status === 201
-						? posted()
-						: { message: "The sketch didn't build: Unexpected token" },
-				),
-				{ status },
-			);
-		}) as unknown as typeof fetch;
-		const post = sketchesOverHttp("http://api.test/", "g1");
-		const sketch = {
-			title: "T",
-			files: [{ path: "index.html", data: "PHA+" }],
-		};
-		expect(await post(sketch)).toEqual(posted());
-		expect(calls).toEqual([
-			{
-				url: "http://api.test/cli/sketches",
-				init: {
-					method: "POST",
-					headers: { "x-dev-chat": "g1", "content-type": "application/json" },
-					body: JSON.stringify(sketch),
-				},
-			},
-		]);
-		status = 400;
-		await expect(post(sketch)).rejects.toThrow("Unexpected token");
 	});
 });
