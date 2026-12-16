@@ -22223,6 +22223,14 @@ msgstr "Міркування"
 msgid "Thinking about the approach"
 msgstr "Обмірковує підхід"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "Думає {0} хв {1} с"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "Думає {thinkingSeconds} с"
+
 msgid "Thinking..."
 msgstr "Думає..."
 
