@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { McpClient } from "@earendil-works/pi-mcp";
 import type { TurnApp } from "../../definition/index.ts";
+import { type ToolCallIds, toolCallIds } from "../toolCallIds/index.ts";
 import { turnAppServers } from "./turnAppServers.ts";
 
 const LINEAR: TurnApp = {
@@ -11,7 +12,12 @@ const LINEAR: TurnApp = {
 	accounts: ["Owner"],
 };
 
-const seen: { method: string; turn: string | null; chat: string | null }[] = [];
+const seen: {
+	method: string;
+	turn: string | null;
+	chat: string | null;
+	toolCall: string | null;
+}[] = [];
 let api: ReturnType<typeof Bun.serve>;
 
 beforeAll(() => {
@@ -24,6 +30,7 @@ beforeAll(() => {
 				method: message.method,
 				turn: req.headers.get("x-dev-turn"),
 				chat: req.headers.get("x-dev-chat"),
+				toolCall: req.headers.get("x-dev-tool-call"),
 			});
 			if (message.id === undefined) return new Response(null, { status: 202 });
 			const answer = (result: unknown) =>
@@ -57,7 +64,13 @@ afterAll(() => {
 	api.stop(true);
 });
 
-function appServers(opts: { now?: () => number; tokens: string[] }) {
+interface Options {
+	now?: () => number;
+	tokens: string[];
+	calls?: ToolCallIds;
+}
+
+function appServers(opts: Options) {
 	let asked = 0;
 	return turnAppServers({
 		apps: [LINEAR],
@@ -69,10 +82,11 @@ function appServers(opts: { now?: () => number; tokens: string[] }) {
 		}),
 		renewBeforeMs: 60_000,
 		now: opts.now,
+		calls: opts.calls,
 	});
 }
 
-async function connect(opts: { now?: () => number; tokens: string[] }) {
+async function connect(opts: Options) {
 	const { servers, createTransport } = appServers(opts);
 	const [server] = servers;
 	if (!server) throw new Error("no server");
@@ -124,9 +138,29 @@ test("a token near its end is renewed before the next call", async () => {
 	clock = 4.5 * 60_000;
 	await client.callTool("list_issues");
 	await client.close();
-	expect(seen.at(-1)).toEqual({
+	expect(seen.at(-1)).toMatchObject({
 		method: "tools/call",
 		turn: "turn-2",
 		chat: "chat-1",
 	});
+});
+
+test("a tool call sends its tool call id", async () => {
+	seen.length = 0;
+	const calls = toolCallIds();
+	const client = await connect({ now: () => 0, tokens: ["turn-1"], calls });
+	calls.called({
+		toolCallId: "call-7",
+		toolName: "mcp__plugin_linear__list_issues",
+		input: { team: "core" },
+	});
+	await client.callTool("list_issues", { team: "core" });
+	await client.close();
+	expect(seen.at(-1)).toMatchObject({
+		method: "tools/call",
+		toolCall: "call-7",
+	});
+	expect(seen.filter((request) => request.method !== "tools/call")).toSatisfy(
+		(requests) => requests.every((r) => r.toolCall === null),
+	);
 });

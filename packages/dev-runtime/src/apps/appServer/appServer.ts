@@ -4,6 +4,8 @@ import type { McpServerEntry } from "@earendil-works/pi-coding-agent";
 export const CHAT_HEADER = "x-dev-chat";
 /** The token a turn's step sends to the API's app routes instead of the box credential. */
 export const TURN_TOKEN_HEADER = "x-dev-turn";
+/** The id of the tool call a `tools/call` request is for, so the route can find a call it already ran. */
+export const TOOL_CALL_HEADER = "x-dev-tool-call";
 
 /** pi's namespace for a server's tools: `mcp__<namespace>__<tool>`. */
 export const mcpNamespace = (name: string) =>

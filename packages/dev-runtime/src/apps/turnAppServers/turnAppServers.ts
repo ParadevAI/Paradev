@@ -8,8 +8,10 @@ import {
 	apiBase,
 	appServerConfig,
 	CHAT_HEADER,
+	TOOL_CALL_HEADER,
 	TURN_TOKEN_HEADER,
 } from "../appServer/index.ts";
+import { type ToolCallIds, toolCallIds } from "../toolCallIds/index.ts";
 
 /** A turn token and when it ends, in epoch milliseconds. */
 export interface TurnToken {
@@ -38,9 +40,29 @@ export function turnTokenSource(
 	};
 }
 
+/** The tool and arguments of a `tools/call` request body. */
+function calledTool(
+	body: RequestInit["body"],
+): { name: string; arguments: unknown } | null {
+	if (typeof body !== "string") return null;
+	try {
+		const message = JSON.parse(body) as {
+			method?: unknown;
+			params?: { name?: unknown; arguments?: unknown };
+		};
+		return message.method === "tools/call" &&
+			typeof message.params?.name === "string"
+			? { name: message.params.name, arguments: message.params.arguments }
+			: null;
+	} catch {
+		return null;
+	}
+}
+
 /**
  * The Dev's apps as MCP servers for a turn's step in the API, and the transport pi connects them with.
- * Each request to the API names the chat and carries a turn token that is still valid.
+ * Each request to the API names the chat and carries a turn token that is still valid, and a
+ * tool call names its call id. `extension` is the pi extension that keeps those ids.
  */
 export function turnAppServers(input: {
 	apps: TurnApp[];
@@ -50,7 +72,13 @@ export function turnAppServers(input: {
 	renewBeforeMs?: number;
 	now?: () => number;
 	fetch?: typeof fetch;
-}): { servers: McpServerEntry[]; createTransport: McpTransportFactory } {
+	calls?: ToolCallIds;
+}): {
+	servers: McpServerEntry[];
+	createTransport: McpTransportFactory;
+	extension: ToolCallIds["extension"];
+} {
+	const calls = input.calls ?? toolCallIds();
 	const api = apiBase(input.apiUrl);
 	const token = turnTokenSource(input.turnToken, input);
 	const send = input.fetch ?? fetch;
@@ -78,9 +106,12 @@ export function turnAppServers(input: {
 			fetch: async (url, init) => {
 				const headers = new Headers(init?.headers);
 				headers.set(TURN_TOKEN_HEADER, await token());
+				const call = calledTool(init?.body);
+				const id = call && calls.take(entry.name, call.name, call.arguments);
+				if (id) headers.set(TOOL_CALL_HEADER, id);
 				return send(url, { ...init, headers });
 			},
 		});
 	};
-	return { servers, createTransport };
+	return { servers, createTransport, extension: calls.extension };
 }
