@@ -8,11 +8,13 @@ import {
 	chatsGroupAgents,
 	chatsGroupMembers,
 	chatsGroups,
+	chatsJobs,
 	chatsMessages,
 	chatsQuestions,
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
+import type { BoxHostOptions } from "@superset/dev-runtime/boxHost";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import {
 	and,
@@ -67,6 +69,8 @@ export interface TurnRuns {
 	settled(turnId: string): Promise<void>;
 	/** The Dev may be free: the queued turn should check again. */
 	free(turnId: string): Promise<void>;
+	/** Watches a background job in the Dev's box until it ends. One run per job. */
+	watchJob(agentId: string, jobId: string): Promise<void>;
 }
 
 /** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
@@ -109,6 +113,8 @@ export interface TurnDeps {
 	greets: boolean;
 	idleTimeoutMs: number;
 	now?: () => Date;
+	/** How the API calls exec/v1 in a box. For tests. */
+	execFetch?: BoxHostOptions["fetch"];
 }
 
 /** How long one Dev's question to another waits for a busy Dev before giving up. */
@@ -419,7 +425,22 @@ export async function ensureBox(
 		starts.set(boxKey, own);
 		start = own;
 	}
-	const box = await start;
+	return accessTo(deps, await start);
+}
+
+/**
+ * Access to the Dev's box only when it is up: never wakes or replaces it, as
+ * a new box would not have the processes of the old one.
+ */
+export async function boxIfUp(
+	deps: TurnDeps,
+	boxKey: string,
+): Promise<BoxAccess | null> {
+	const box = await deps.boxes.status(boxKey);
+	return box ? accessTo(deps, box) : null;
+}
+
+async function accessTo(deps: TurnDeps, box: Box): Promise<BoxAccess> {
 	const { token, expiresAt } = await signExecToken(await deps.boxKeys(), {
 		boxId: box.id,
 		now: nowOf(deps).getTime(),
@@ -1499,9 +1520,10 @@ export async function postDevNote(
 }
 
 /**
- * The idle stop, once the idle timeout has passed since a turn: stops the box
- * if the Dev is still idle and nothing ran since. Under the Dev's row lock, so
- * a turn claimed meanwhile waits for the stop and then wakes a fresh box.
+ * The idle stop, once the idle timeout has passed since a turn or a job: stops
+ * the box if the Dev is still idle and no turn or job of it ran since. Helpers
+ * are jobs too. Under the Dev's row lock, so a turn claimed meanwhile waits
+ * for the stop and then wakes a fresh box.
  */
 export async function stopIfIdle(
 	deps: TurnDeps,
@@ -1526,6 +1548,15 @@ export async function stopIfIdle(
 			)
 			.limit(1);
 		if (running) return false;
+		// Each job's end schedules the idle stop again.
+		const [job] = await tx
+			.select({ id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(
+				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
+			)
+			.limit(1);
+		if (job) return false;
 		// Its notice brings a turn, whose end schedules the idle stop again.
 		const box = await deps.boxes.status(agentId);
 		if (box && (await boxBusy(deps, box))) return false;

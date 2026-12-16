@@ -10,6 +10,8 @@ import {
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow, type TurnOutcome } from "./flow";
+import { jobToken } from "./job-events";
+import { checkJob, endJob, type JobState, runJobWatch } from "./job-watch";
 import { chatsTurnRuntime } from "./runtime";
 
 /** Hook tokens: the API resumes a waiting run by its turn's id. */
@@ -50,6 +52,16 @@ async function finishStep(turnId: string, opts: { timedOut: boolean }) {
 async function stopIfIdleStep(agentId: string) {
 	"use step";
 	return stopIfIdle(runtime(), agentId);
+}
+
+async function checkJobStep(agentId: string, jobId: string) {
+	"use step";
+	return checkJob(runtime(), agentId, jobId);
+}
+
+async function endJobStep(agentId: string, jobId: string) {
+	"use step";
+	await endJob(runtime(), agentId, jobId);
 }
 
 async function fireTaskStep(taskId: string, version: number) {
@@ -95,6 +107,30 @@ export async function idleStopWorkflow(
 	"use workflow";
 	await sleep(afterMs);
 	return stopIfIdleStep(agentId);
+}
+
+/** One background job: waits for its end, by the box's event or by asking the box, then tells the Dev. */
+export async function jobWatchWorkflow(
+	agentId: string,
+	jobId: string,
+): Promise<JobState> {
+	"use workflow";
+	// Every accepted event, an exit or a matched line, resumes it after the job's row is written.
+	const events = createHook<unknown>({ token: jobToken(agentId, jobId) });
+	const eventIterator = events[Symbol.asyncIterator]();
+	// One pending wait on the hook at a time: a wait that lost to the backoff keeps the next event.
+	let nextEvent: Promise<boolean> | null = null;
+	return runJobWatch({
+		untilEvent(ms) {
+			nextEvent ??= eventIterator.next().then(() => {
+				nextEvent = null;
+				return true;
+			});
+			return Promise.race([nextEvent, sleep(ms).then(() => false)]);
+		},
+		check: () => checkJobStep(agentId, jobId),
+		end: () => endJobStep(agentId, jobId),
+	});
 }
 
 /** A task's time: sleeps until then and fires it. A task that changed since is left alone by `fireTask`. */
