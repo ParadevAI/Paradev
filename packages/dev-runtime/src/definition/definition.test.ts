@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { SkillEntry } from "../skills/skillIndex/index.ts";
+import {
+	buildSkillIndex,
+	type SkillEntry,
+} from "../skills/skillIndex/index.ts";
+import { createSkillStore } from "../skills/skillStore/index.ts";
 import {
 	buildDevDefinition,
 	type DevDefinitionInput,
@@ -15,8 +19,8 @@ const GITHUB: TurnApp = {
 };
 
 const SKETCHES: SkillEntry = {
-	name: "dev-sketches",
-	description: "How to sketch.",
+	name: "platform-guide",
+	description: "A platform skill.",
 	version: null,
 	source: "platform",
 };
@@ -123,5 +127,24 @@ describe("a Dev's definition for a turn", () => {
 		});
 		expect(definition.apps).toEqual([]);
 		expect(definition.skills).toEqual([SKETCHES, STANDUP]);
+	});
+
+	test("a Dev whose plugin has no bundle at its version keeps the plugin's tools, without its skills", async () => {
+		const missing: { name: string; version: string }[] = [];
+		const skills = await buildSkillIndex({
+			store: createSkillStore({
+				platform: [],
+				readPluginBundle: async () => null,
+				devFiles: {},
+			}),
+			plugins: [{ name: "github", version: "1.0.4" }],
+			onMissingBundle: (plugin) => missing.push(plugin),
+		});
+		const definition = buildDevDefinition(
+			input({ ownerName: "Alice", skills }),
+		);
+		expect(definition.apps).toEqual([GITHUB]);
+		expect(definition.skills).toEqual([]);
+		expect(missing).toEqual([{ name: "github", version: "1.0.4" }]);
 	});
 });

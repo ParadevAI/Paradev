@@ -1,9 +1,4 @@
 import { expect, test } from "bun:test";
-import type {
-	ExtensionAPI,
-	ToolDefinition,
-} from "@earendil-works/pi-coding-agent";
-import { loadSkillExtension } from "../loadSkill/loadSkill.ts";
 import { buildSkillIndex } from "../skillIndex/skillIndex.ts";
 import { createSkillStore } from "../skillStore/skillStore.ts";
 import { DEV_SKETCHES_SKILL } from "./devSketches.ts";
@@ -42,33 +37,14 @@ test("the sketches skill says what a Dev needs to draw one", () => {
 	}
 });
 
-test("a function turn lists the sketches skill and loads it with load_skill", async () => {
+test("the sketches skill stays in the store but a function turn's index does not list it", async () => {
 	const store = createSkillStore({
 		readPluginBundle: async () => null,
 		devFiles: {},
 	});
-	const index = await buildSkillIndex({ store, plugins: [] });
-	expect(index).toEqual([
-		{
-			name: "dev-sketches",
-			description:
-				"How to draw Dev sketches (charts, comparisons, plans, diagrams, tools) that read at a glance in the chat and feel native on iPhone, iPad and the Mac. Read it before you sketch, or write or change a saved sketch.",
-			version: null,
-			source: "platform",
-		},
+	expect(store.platformSkills().map((skill) => skill.name)).toEqual([
+		"dev-sketches",
 	]);
-	let tool: ToolDefinition | undefined;
-	loadSkillExtension({ index, store })({
-		registerTool: (t: ToolDefinition) => void (tool = t),
-	} as unknown as ExtensionAPI);
-	const result = await tool!.execute(
-		"call-1",
-		{ name: "dev-sketches" } as never,
-		undefined,
-		undefined,
-		{} as never,
-	);
-	expect((result.content[0] as { text: string }).text).toEndWith(
-		DEV_SKETCHES_SKILL,
-	);
+	expect(store.platformSkills()[0]?.text).toBe(DEV_SKETCHES_SKILL);
+	expect(await buildSkillIndex({ store, plugins: [] })).toEqual([]);
 });

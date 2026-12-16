@@ -3,6 +3,8 @@ export interface StoredSkill {
 	name: string;
 	description: string;
 	text: string;
+	/** Whether a turn's skill index lists it; a skill not listed stays in the store. Listed unless false. */
+	listed?: boolean;
 }
 
 const SKILL_PATH = /^skills\/([^/]+)\/SKILL\.md$/;

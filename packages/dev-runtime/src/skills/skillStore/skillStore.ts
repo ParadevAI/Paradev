@@ -2,6 +2,16 @@ import { unpackPluginBundle } from "@superset/shared/plugins/bundle";
 import { PLATFORM_SKILLS } from "../platformSkills/platformSkills.ts";
 import { type StoredSkill, skillsIn } from "../skillFile/skillFile.ts";
 
+/** The bundle store has no bundle for the plugin at that version. */
+export class MissingPluginBundle extends Error {
+	constructor(
+		readonly plugin: string,
+		readonly version: string,
+	) {
+		super(`The ${plugin} plugin has no bundle at version ${version}`);
+	}
+}
+
 /** Where a turn's skills come from. Nothing here reaches the box. */
 export interface SkillStore {
 	platformSkills(): StoredSkill[];
@@ -23,10 +33,7 @@ export function createSkillStore(input: {
 	const bundles = new Map<string, Promise<StoredSkill[]>>();
 	const readPlugin = async (plugin: string, version: string) => {
 		const bundle = await input.readPluginBundle(plugin, version);
-		if (!bundle)
-			throw new Error(
-				`The ${plugin} plugin has no bundle at version ${version}`,
-			);
+		if (!bundle) throw new MissingPluginBundle(plugin, version);
 		const decoder = new TextDecoder();
 		return skillsIn(
 			[...unpackPluginBundle(bundle).files].map(([path, data]) => [
