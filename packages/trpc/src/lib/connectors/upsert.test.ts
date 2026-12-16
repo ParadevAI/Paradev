@@ -4,31 +4,43 @@ import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
 import * as triggerPins from "./trigger-pins";
 
-// Every connection read answers with a live row in another organization.
-const otherOrgRow = [
-	{ email: "owner@other.test", organizationId: "org-other" },
-];
+// The conflict check answers with a live row in another organization.
+let otherOrgRows = [{ email: "owner@other.test", organizationId: "org-other" }];
 const selectChain = {
 	from: () => selectChain,
 	innerJoin: () => selectChain,
 	where: () => selectChain,
-	limit: () => Promise.resolve(otherOrgRow),
+	limit: () => Promise.resolve(otherOrgRows),
 };
 
+let liveRow: Record<string, unknown> | null = null;
+const liveRowChain = {
+	from: () => liveRowChain,
+	where: () => liveRowChain,
+	for: () => Promise.resolve(liveRow ? [liveRow] : []),
+};
+
+let updateSet: Record<string, unknown> = {};
 const insertChain = {
 	values: () => insertChain,
-	onConflictDoUpdate: () => insertChain,
+	onConflictDoUpdate: ({ set }: { set: Record<string, unknown> }) => {
+		updateSet = set;
+		return insertChain;
+	},
 	returning: () => Promise.resolve([{ id: "conn-new", inserted: true }]),
 };
 
 stub(db, { select: () => selectChain });
 stub(dbWs, {
 	transaction: (run: (tx: unknown) => unknown) =>
-		run({ insert: () => insertChain }),
+		run({ insert: () => insertChain, select: () => liveRowChain }),
 });
 stub(crypto, {
 	encryptSecret: (value: string) => Promise.resolve(value),
 	encryptOptional: (value: string | null | undefined) =>
+		Promise.resolve(value ?? null),
+	decryptSecret: (value: string) => Promise.resolve(value),
+	decryptOptional: (value: string | null | undefined) =>
 		Promise.resolve(value ?? null),
 });
 stub(triggerPins, {
@@ -76,5 +88,47 @@ describe("upsertConnection across organizations", () => {
 				ownerOrganizationId: "org-other",
 			},
 		});
+	});
+});
+
+describe("upsertConnection over a Slack plugin connection", () => {
+	test("a web connect keeps the member's user token and replaces a bot token", async () => {
+		otherOrgRows = [];
+		const webConnect = () =>
+			upsertConnection({
+				connector: requireConnector("slack"),
+				slug: "slack",
+				authMethod: "oauth2",
+				organizationId: "org-mine",
+				userId: "user-1",
+				tokens: {
+					accessToken: "xoxb-new",
+					refreshToken: null,
+					expiresAt: null,
+					scopes: null,
+					stored: { bot_token: "xoxb-new" },
+					raw: {},
+				},
+				identity: {
+					account: { id: "workspace-1", label: null },
+					user: { id: "external-user-1", label: null },
+				},
+				keepAccessToken: (current) =>
+					current.accessToken !== current.config.bot_token,
+			});
+
+		liveRow = {
+			accessToken: "xoxp-user",
+			refreshToken: null,
+			tokenExpiresAt: null,
+			config: { bot_token: "xoxb-old" },
+		};
+		await webConnect();
+		expect(updateSet.accessToken).toBe("xoxp-user");
+		expect(updateSet.config).toEqual({ bot_token: "xoxb-new" });
+
+		liveRow = { ...liveRow, accessToken: "xoxb-old" };
+		await webConnect();
+		expect(updateSet.accessToken).toBe("xoxb-new");
 	});
 });

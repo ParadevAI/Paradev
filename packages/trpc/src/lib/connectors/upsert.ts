@@ -16,6 +16,7 @@ import {
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
 import { userConnection } from "./lookup";
 import {
+	type ConnectorTx,
 	liveConnectionIds,
 	pinTriggersToExistingAccount,
 } from "./trigger-pins";
@@ -78,6 +79,8 @@ export async function upsertConnection(input: {
 	state?: IntegrationConfig;
 	/** Overrides `state` on the update path (Google merges sync state in SQL). */
 	stateOnUpdate?: SQL;
+	/** On reconnect, the live row keeps its access and refresh tokens when this returns true. */
+	keepAccessToken?: (current: ConnectionSecrets) => boolean;
 }): Promise<UpsertConnectionResult> {
 	const { connector, slug, organizationId, userId, tokens, identity } = input;
 
@@ -133,6 +136,24 @@ export async function upsertConnection(input: {
 				? await liveConnectionIds(organizationId, slug, userId, tx)
 				: [];
 
+		const current = input.keepAccessToken
+			? await liveRowTokens(tx, {
+					organizationId,
+					slug,
+					ownerKind,
+					userId,
+					externalAccountId: identity.account.id,
+				})
+			: null;
+		const tokensOnUpdate =
+			current && input.keepAccessToken?.(await connectionSecrets(current))
+				? {
+						accessToken: current.accessToken,
+						refreshToken: current.refreshToken,
+						tokenExpiresAt: current.tokenExpiresAt,
+					}
+				: { accessToken, refreshToken, tokenExpiresAt: tokens.expiresAt };
+
 		const [row] = await tx
 			.insert(connections)
 			.values({
@@ -158,9 +179,7 @@ export async function upsertConnection(input: {
 			.onConflictDoUpdate({
 				...target,
 				set: {
-					accessToken,
-					refreshToken,
-					tokenExpiresAt: tokens.expiresAt,
+					...tokensOnUpdate,
 					scopes: tokens.scopes,
 					oauthClientId: tokens.clientId ?? null,
 					externalAccountLabel: identity.account.label,
@@ -193,6 +212,42 @@ export async function upsertConnection(input: {
 
 		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
+}
+
+async function liveRowTokens(
+	tx: ConnectorTx,
+	row: {
+		organizationId: string;
+		slug: string;
+		ownerKind: "user" | "org";
+		userId: string;
+		externalAccountId: string;
+	},
+) {
+	const [current] = await tx
+		.select({
+			accessToken: connections.accessToken,
+			refreshToken: connections.refreshToken,
+			tokenExpiresAt: connections.tokenExpiresAt,
+			config: connections.config,
+		})
+		.from(connections)
+		.where(
+			and(
+				eq(connections.organizationId, row.organizationId),
+				eq(connections.connector, row.slug),
+				eq(connections.ownerKind, row.ownerKind),
+				isNull(connections.disconnectedAt),
+				...(row.ownerKind === "user"
+					? [
+							eq(connections.connectedByUserId, row.userId),
+							eq(connections.externalAccountId, row.externalAccountId),
+						]
+					: []),
+			),
+		)
+		.for("update");
+	return current ?? null;
 }
 
 async function encryptStored(
