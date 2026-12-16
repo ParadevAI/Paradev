@@ -5,6 +5,10 @@
 	"type": "module",
 	"description": "The core of a Dev's turn, shared by the box runner and the API.",
 	"exports": {
+		"./apps": {
+			"types": "./src/apps/index.ts",
+			"default": "./src/apps/index.ts"
+		},
 		"./boxHost": {
 			"types": "./src/boxHost/index.ts",
 			"default": "./src/boxHost/index.ts"
@@ -50,6 +54,7 @@
 		"@agentclientprotocol/sdk": "1.8.0",
 		"@earendil-works/pi-ai": "1.8.0",
 		"@earendil-works/pi-coding-agent": "1.8.0",
+		"@earendil-works/pi-mcp": "1.8.0",
 		"@superset/chats-core": "workspace:*",
 		"@superset/exec-server": "workspace:*",
 		"@superset/shared": "workspace:*",

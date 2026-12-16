@@ -1097,6 +1097,7 @@
         "@agentclientprotocol/sdk": "1.8.0",
         "@earendil-works/pi-ai": "1.8.0",
         "@earendil-works/pi-coding-agent": "1.8.0",
+        "@earendil-works/pi-mcp": "1.8.0",
         "@superset/chats-core": "workspace:*",
         "@superset/exec-server": "workspace:*",
         "@superset/shared": "workspace:*",

@@ -2,10 +2,16 @@ import { db } from "@superset/db/client";
 import { chatsAgents, chatsGroupAgents, chatsTurns } from "@superset/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
-import { type BoxKeys, verifyBoxCredential } from "./box-tokens";
+import {
+	type BoxKeys,
+	verifyBoxCredential,
+	verifyTurnToken,
+} from "./box-tokens";
 
 /** Added to every request a box makes to the API by the box's network proxy. */
 export const BOX_CREDENTIAL_HEADER = "x-dev-box";
+/** Sent instead of the box credential by a turn's step running in the API. */
+export const TURN_TOKEN_HEADER = "x-dev-turn";
 /** The chat a box's request is for, set by the runner. Not a secret: the credential says who is asking. */
 export const CHAT_HEADER = "x-dev-chat";
 
@@ -142,4 +148,74 @@ export async function boxTurn(
 		);
 	}
 	return { agentId, groupId, userId: turn.userId, turnId: turn.id };
+}
+
+export interface TurnRow {
+	id: string;
+	agentId: string;
+	groupId: string;
+	userId: string | null;
+	status: (typeof chatsTurns.$inferSelect)["status"];
+}
+
+async function findTurn(turnId: string): Promise<TurnRow | undefined> {
+	const [turn] = await db
+		.select({
+			id: chatsTurns.id,
+			agentId: chatsTurns.agentId,
+			groupId: chatsTurns.groupId,
+			userId: chatsTurns.userId,
+			status: chatsTurns.status,
+		})
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turnId));
+	return turn;
+}
+
+/**
+ * The turn a request with a turn token acts in: the token's turn, while it
+ * runs, in the token's chat only.
+ */
+export async function tokenTurn(
+	keys: BoxKeys,
+	headers: Headers,
+	opts: {
+		now?: Date;
+		findTurn?: (turnId: string) => Promise<TurnRow | undefined>;
+	} = {},
+): Promise<BoxClaims> {
+	const token = headers.get(TURN_TOKEN_HEADER);
+	const claims = token ? await verifyTurnToken(keys, token, opts.now) : null;
+	if (!claims) {
+		throw new BoxRequestError(
+			401,
+			"unauthorized",
+			"This turn token is not valid",
+		);
+	}
+	const chat = headers.get(CHAT_HEADER);
+	if (chat !== null && chat !== claims.groupId) {
+		throw new BoxRequestError(
+			403,
+			"forbidden",
+			"This turn token is for another chat",
+		);
+	}
+	const turn = await (opts.findTurn ?? findTurn)(claims.turnId);
+	if (
+		!turn ||
+		turn.agentId !== claims.agentId ||
+		turn.groupId !== claims.groupId
+	) {
+		throw new BoxRequestError(403, "forbidden", "No such turn in this chat");
+	}
+	if (turn.status !== "running") {
+		throw new BoxRequestError(403, "no_turn", "This turn has ended");
+	}
+	return {
+		agentId: turn.agentId,
+		groupId: turn.groupId,
+		userId: turn.userId,
+		turnId: turn.id,
+	};
 }
