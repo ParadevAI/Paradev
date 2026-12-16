@@ -18,6 +18,6 @@ The plugin works with Grafana Cloud only. The agent has the same permissions tha
 |:-------|:--------|
 | OAuth 2.0 | You sign in to Grafana Cloud in your browser. Grafana reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
 
-Connect from the plugin's page in **Plugins**. When Grafana asks, enter the URL of your stack (for example `https://your-stack.grafana.net`). On the consent page, select the access level and tool areas to give the agent. One connection uses one stack. If you connect another stack, it replaces the first one.
+Connect from the plugin's page in **Plugins**. When Grafana asks, enter the URL of your stack (for example `https://your-stack.grafana.net`). On the consent page, select the access level and tool areas to give the agent. One connection uses one stack. If you connect another stack and Grafana returns the same login for it, the new stack replaces the first connection. If the login is different, Paradev keeps both connections.
 
 Paradev keeps the credentials. The agent and your machine never see them. Grafana must enable Cloud MCP on the stack, and you need the Assistant Cloud MCP User role (editors and admins have it). To give write access, you need the Assistant Admin role (organization admins have it). To revoke the connection, go to **AI → Settings → Connectors → MCP clients → Your connections** in Grafana and click **Revoke**.
