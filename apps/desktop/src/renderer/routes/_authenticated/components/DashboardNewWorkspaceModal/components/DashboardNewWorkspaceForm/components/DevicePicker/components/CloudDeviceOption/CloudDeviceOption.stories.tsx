@@ -75,7 +75,7 @@ export const E3PickerShowsCloud: Story = {
 	),
 };
 
-/** A plan with cloud: no Team badge. */
+/** A plan with cloud: no Pro badge. */
 export const CloudIncluded: Story = {
 	render: () => (
 		<>
