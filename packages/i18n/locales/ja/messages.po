@@ -2117,6 +2117,9 @@ msgstr "アカウントは削除待ちです"
 msgid "Account usage: {percent} used"
 msgstr "アカウントの使用状況: {percent} 使用済み"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "このワークスペースを実行しているコンピューターのアカウントです。そのコンピューターで管理してください。"
+
 msgid "Achievements"
 msgstr "実績"
 
@@ -2229,9 +2232,6 @@ msgstr "アカウントを追加"
 
 msgid "Add accounts"
 msgstr "アカウントを追加"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "アカウントの追加、サインイン、新しいエージェントが使う順序の設定ができます。各アカウントに使用量と上限が表示されます。"
 
 msgid "Add address or domain…"
 msgstr "アドレスまたはドメインを追加…"
@@ -14573,9 +14573,6 @@ msgstr "100以上のコーディングエージェントを並列実行できる
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0}の公式ドキュメント。端末上で100以上のコーディングエージェントを並列実行する方法をご紹介します。"
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "公式クォータ · 5分ごとに更新"
-
 msgid "offline"
 msgstr "オフライン"
 
@@ -25037,9 +25034,6 @@ msgstr "アカウントは組織によって管理されています。新しい
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "あなたのアカウントは、このリンクの組織のメンバーではありません。"
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "アカウントは「設定 → エージェント」にあります"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

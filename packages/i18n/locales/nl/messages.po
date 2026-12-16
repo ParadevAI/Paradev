@@ -2117,6 +2117,9 @@ msgstr "Account wordt verwijderd"
 msgid "Account usage: {percent} used"
 msgstr "Accountgebruik: {percent} gebruikt"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Accounts op de computer waarop deze werkruimte draait. Beheer ze op die computer."
+
 msgid "Achievements"
 msgstr "Prestaties"
 
@@ -2229,9 +2232,6 @@ msgstr "Account toevoegen"
 
 msgid "Add accounts"
 msgstr "Accounts toevoegen"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Voeg accounts toe, log in en stel de volgorde in die nieuwe agents gebruiken. Elk account toont zijn gebruik en limieten."
 
 msgid "Add address or domain…"
 msgstr "Adres of domein toevoegen…"
@@ -14573,9 +14573,6 @@ msgstr "Officiële documentatie van {0}, de app voor meer dan 100 parallelle pro
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Officiële documentatie van {0}. Leer hoe je meer dan 100 programmeeragenten parallel op je computer uitvoert."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Officieel quotum · ververst elke 5 min"
-
 msgid "offline"
 msgstr "offline"
 
@@ -25037,9 +25034,6 @@ msgstr "Je account wordt beheerd door je organisatie. Neem contact op met je beh
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Je account is geen lid van de organisatie van deze link."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Je accounts staan in Instellingen → Agents"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."

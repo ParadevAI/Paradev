@@ -2117,6 +2117,9 @@ msgstr "삭제 예정 계정"
 msgid "Account usage: {percent} used"
 msgstr "계정 사용량: {percent} 사용"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "이 워크스페이스를 실행하는 컴퓨터의 계정입니다. 해당 컴퓨터에서 관리하세요."
+
 msgid "Achievements"
 msgstr "업적"
 
@@ -2229,9 +2232,6 @@ msgstr "계정 추가"
 
 msgid "Add accounts"
 msgstr "계정 추가"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "계정을 추가하고, 로그인하고, 새 에이전트가 사용하는 순서를 정하세요. 각 계정에 사용량과 한도가 표시됩니다."
 
 msgid "Add address or domain…"
 msgstr "주소 또는 도메인 추가…"
@@ -14573,9 +14573,6 @@ msgstr "100개 이상의 코딩 에이전트를 병렬로 실행하는 앱, {0}�
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} 공식 문서입니다. 기기에서 100개 이상의 코딩 에이전트를 병렬로 실행하는 방법을 알아보세요."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "공식 할당량 · 5분마다 갱신"
-
 msgid "offline"
 msgstr "오프라인"
 
@@ -25037,9 +25034,6 @@ msgstr "계정이 조직에서 관리됩니다. 새 조직을 만들려면 관�
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "계정이 이 링크의 조직 구성원이 아닙니다."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "계정은 설정 → 에이전트에 있습니다"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."

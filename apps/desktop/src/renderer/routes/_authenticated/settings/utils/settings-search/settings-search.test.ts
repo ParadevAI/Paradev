@@ -83,25 +83,25 @@ describe("settings search - hosts", () => {
 });
 
 describe("settings search - quota rings switch", () => {
-	it('searching "sidebar" in Usage returns the quota rings switch', () => {
+	it('searching "sidebar" in Agents returns the quota rings switch', () => {
 		const ids = getVisibleItemsForSection({
-			section: "usage",
+			section: "agents",
 			searchQuery: "sidebar",
 		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
+		expect(ids).toContain(SETTING_ITEM_ID.AGENTS_RAIL_RINGS);
 	});
 
 	it('searching "quota" matches the quota rings switch', () => {
 		const ids = getIds(searchSettings("quota"));
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
+		expect(ids).toContain(SETTING_ITEM_ID.AGENTS_RAIL_RINGS);
 	});
 
-	it("lists the quota rings switch in Usage without a search", () => {
+	it("lists the quota rings switch in Agents without a search", () => {
 		const ids = getVisibleItemsForSection({
-			section: "usage",
+			section: "agents",
 			searchQuery: "",
 		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
+		expect(ids).toContain(SETTING_ITEM_ID.AGENTS_RAIL_RINGS);
 	});
 });
 

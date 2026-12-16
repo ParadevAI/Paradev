@@ -2117,6 +2117,9 @@ msgstr "Akun menunggu penghapusan"
 msgid "Account usage: {percent} used"
 msgstr "Penggunaan akun: {percent} terpakai"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Akun di komputer yang menjalankan workspace ini. Kelola akun tersebut di komputer itu."
+
 msgid "Achievements"
 msgstr "Pencapaian"
 
@@ -2229,9 +2232,6 @@ msgstr "Tambah akun"
 
 msgid "Add accounts"
 msgstr "Tambahkan akun"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Tambahkan akun, masuk, dan atur urutan yang dipakai agen baru. Setiap akun menampilkan penggunaan dan batasnya."
 
 msgid "Add address or domain…"
 msgstr "Tambah alamat atau domain…"
@@ -14573,9 +14573,6 @@ msgstr "Dokumentasi resmi {0}, aplikasi untuk menjalankan lebih dari 100 agen pe
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Dokumentasi resmi {0}. Pelajari cara menjalankan lebih dari 100 agen pemrograman secara paralel di perangkat Anda."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Kuota resmi · disegarkan tiap 5 menit"
-
 msgid "offline"
 msgstr "offline"
 
@@ -25037,9 +25034,6 @@ msgstr "Akun Anda dikelola oleh organisasi Anda. Hubungi admin Anda untuk membua
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Akun Anda bukan anggota organisasi untuk tautan ini."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Akun Anda ada di Pengaturan → Agen"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agen Anda bisa membuka halaman apa pun dan menjelajahinya dengan perintah superset browser. Agen memakai panel yang sedang Anda lihat, jadi Anda melihat setiap langkah."

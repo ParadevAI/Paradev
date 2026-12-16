@@ -2111,6 +2111,9 @@ msgstr "Обліковий запис очікує на видалення"
 msgid "Account usage: {percent} used"
 msgstr "Використання облікового запису: використано {percent}"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Облікові записи на комп'ютері, де працює цей робочий простір. Керуйте ними на тому комп'ютері."
+
 msgid "Achievements"
 msgstr "Досягнення"
 
@@ -2223,9 +2226,6 @@ msgstr "Додати обліковий запис"
 
 msgid "Add accounts"
 msgstr "Додати облікові записи"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Додавайте облікові записи, входьте в них і задавайте порядок, який використовують нові агенти. Для кожного облікового запису показано використання та ліміти."
 
 msgid "Add address or domain…"
 msgstr "Додайте адресу або домен…"
@@ -14567,9 +14567,6 @@ msgstr "Офіційна документація {0}, застосунку дл
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Офіційна документація {0}. Дізнайтеся, як паралельно запускати 100+ кодинг-агентів на своєму комп'ютері."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Офіційна квота · оновлюється кожні 5 хв"
-
 msgid "offline"
 msgstr "офлайн"
 
@@ -25031,9 +25028,6 @@ msgstr "Вашим обліковим записом керує ваша орг�
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Ваш обліковий запис не є учасником організації, до якої належить це посилання."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ваш агент може відкрити будь-яку сторінку й працювати з нею за допомогою команд superset browser. Він використовує панель, яку ви бачите, тож ви стежите за кожним кроком."

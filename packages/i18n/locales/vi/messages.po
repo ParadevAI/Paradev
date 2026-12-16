@@ -2117,6 +2117,9 @@ msgstr "Tài khoản đang chờ xóa"
 msgid "Account usage: {percent} used"
 msgstr "Mức sử dụng tài khoản: đã dùng {percent}"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Các tài khoản trên máy tính chạy workspace này. Hãy quản lý chúng trên máy tính đó."
+
 msgid "Achievements"
 msgstr "Thành tích"
 
@@ -2229,9 +2232,6 @@ msgstr "Thêm tài khoản"
 
 msgid "Add accounts"
 msgstr "Thêm tài khoản"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Thêm tài khoản, đăng nhập và đặt thứ tự mà các agent mới sử dụng. Mỗi tài khoản hiển thị mức sử dụng và giới hạn của nó."
 
 msgid "Add address or domain…"
 msgstr "Thêm địa chỉ hoặc tên miền…"
@@ -14573,9 +14573,6 @@ msgstr "Tài liệu chính thức của {0}, ứng dụng chạy song song hơn 
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Tài liệu chính thức của {0}. Tìm hiểu cách chạy song song hơn 100 tác tử lập trình trên máy của bạn."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Hạn mức chính thức · làm mới mỗi 5 phút"
-
 msgid "offline"
 msgstr "ngoại tuyến"
 
@@ -25037,9 +25034,6 @@ msgstr "Tài khoản của bạn do tổ chức quản lý. Hãy liên hệ admi
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Tài khoản của bạn không phải là thành viên của tổ chức mà liên kết này thuộc về."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Tài khoản của bạn nằm trong Cài đặt → Agent"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent của bạn có thể mở bất kỳ trang nào và thao tác trên đó bằng lệnh superset browser. Nó dùng ngăn bạn đang xem, nên bạn thấy từng bước."

@@ -2117,6 +2117,9 @@ msgstr "Аккаунт ожидает удаления"
 msgid "Account usage: {percent} used"
 msgstr "Использование аккаунта: {percent} использовано"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Аккаунты на компьютере, где работает это рабочее пространство. Управляйте ими на том компьютере."
+
 msgid "Achievements"
 msgstr "Достижения"
 
@@ -2229,9 +2232,6 @@ msgstr "Добавить аккаунт"
 
 msgid "Add accounts"
 msgstr "Добавить аккаунты"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Добавляйте аккаунты, входите в них и задавайте порядок, который используют новые агенты. У каждого аккаунта показаны использование и лимиты."
 
 msgid "Add address or domain…"
 msgstr "Добавьте адрес или домен…"
@@ -14573,9 +14573,6 @@ msgstr "Официальная документация {0} — приложен
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Официальная документация {0}. Узнайте, как параллельно запускать более 100 агентов программирования на своём компьютере."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Официальная квота · обновляется каждые 5 мин"
-
 msgid "offline"
 msgstr "офлайн"
 
@@ -25037,9 +25034,6 @@ msgstr "Вашим аккаунтом управляет ваша организ
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Ваша учётная запись не входит в организацию, к которой относится эта ссылка."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Ваши аккаунты находятся в разделе Настройки → Агенты"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Агент может открыть любую страницу и пройтись по ней с помощью команд superset browser. Он использует панель, на которую вы смотрите, поэтому вы видите каждый шаг."

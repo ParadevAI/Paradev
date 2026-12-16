@@ -8,7 +8,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { ringWindows } from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import { useSettings } from "renderer/stores/settings";
 import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
-import { useUsageEmails } from "../../hooks/useUsageEmails";
+import { useUsageEmails } from "../../../../hooks/useUsageEmails";
 import { UsageRingsMenu } from "./components/UsageRingsMenu";
 
 export function UsageRingsToggle() {

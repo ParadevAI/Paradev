@@ -2117,6 +2117,9 @@ msgstr "账户待删除"
 msgid "Account usage: {percent} used"
 msgstr "账户用量：已使用 {percent}"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "运行此工作区的计算机上的账户。请在那台计算机上管理它们。"
+
 msgid "Achievements"
 msgstr "成就"
 
@@ -2229,9 +2232,6 @@ msgstr "添加账户"
 
 msgid "Add accounts"
 msgstr "添加账号"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "添加账户、登录，并设置新智能体使用的顺序。每个账户都会显示其用量和限额。"
 
 msgid "Add address or domain…"
 msgstr "添加地址或域名…"
@@ -14573,9 +14573,6 @@ msgstr "{0} 官方文档。这款应用可并行运行 100 多个编程代理。
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} 官方文档。了解如何在您的设备上并行运行 100 多个编程代理。"
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "官方配额 · 每5分钟刷新"
-
 msgid "offline"
 msgstr "离线"
 
@@ -25037,9 +25034,6 @@ msgstr "你的账户由你所在的组织管理。请联系管理员来创建新
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "你的账号不是该链接所属组织的成员。"
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "你的账户在“设置 → 智能体”中"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的智能体可以用 superset browser 命令打开任意页面并逐步操作。它使用你正在看的窗格，所以每一步你都能看到。"

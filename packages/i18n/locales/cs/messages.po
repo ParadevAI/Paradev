@@ -2117,6 +2117,9 @@ msgstr "Účet čeká na smazání"
 msgid "Account usage: {percent} used"
 msgstr "Využití účtu: využito {percent}"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Účty na počítači, na kterém běží tento pracovní prostor. Spravujte je na tom počítači."
+
 msgid "Achievements"
 msgstr "Úspěchy"
 
@@ -2229,9 +2232,6 @@ msgstr "Přidat účet"
 
 msgid "Add accounts"
 msgstr "Přidat účty"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Přidávejte účty, přihlašujte se a nastavte pořadí, které používají noví agenti. U každého účtu vidíte jeho využití a limity."
 
 msgid "Add address or domain…"
 msgstr "Přidat adresu nebo doménu…"
@@ -14573,9 +14573,6 @@ msgstr "Oficiální dokumentace {0}, aplikace pro paralelní spouštění více 
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Oficiální dokumentace {0}. Naučte se na svém počítači paralelně spouštět více než 100 programovacích agentů."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Oficiální kvóta · obnovuje se každých 5 min"
-
 msgid "offline"
 msgstr "offline"
 
@@ -25037,9 +25034,6 @@ msgstr "Váš účet spravuje vaše organizace. O vytvoření nové organizace p
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Váš účet není členem organizace, pro kterou je tento odkaz."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Vaše účty jsou v Nastavení → Agenti"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."

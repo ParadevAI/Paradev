@@ -2117,6 +2117,9 @@ msgstr "Hesap silinmeyi bekliyor"
 msgid "Account usage: {percent} used"
 msgstr "Hesap kullanımı: {percent} kullanıldı"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Bu çalışma alanını çalıştıran bilgisayardaki hesaplar. Onları o bilgisayarda yönetin."
+
 msgid "Achievements"
 msgstr "Başarımlar"
 
@@ -2229,9 +2232,6 @@ msgstr "Hesap ekle"
 
 msgid "Add accounts"
 msgstr "Hesap ekle"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Hesap ekleyin, oturum açın ve yeni ajanların kullandığı sırayı belirleyin. Her hesap kendi kullanımını ve limitlerini gösterir."
 
 msgid "Add address or domain…"
 msgstr "Adres veya alan adı ekleyin…"
@@ -14573,9 +14573,6 @@ msgstr "100'den fazla kodlama ajanını paralel çalıştıran {0} uygulamasın�
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} resmi belgeleri. Bilgisayarınızda 100'den fazla kodlama ajanını paralel çalıştırmayı öğrenin."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Resmî kota · her 5 dakikada bir yenilenir"
-
 msgid "offline"
 msgstr "çevrimdışı"
 
@@ -25037,9 +25034,6 @@ msgstr "Hesabınız kuruluşunuz tarafından yönetiliyor. Yeni bir kuruluş olu
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Hesabınız, bu bağlantının ait olduğu kuruluşun üyesi değil."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Hesaplarınız Ayarlar → Ajanlar bölümünde"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ajanınız superset browser komutlarıyla herhangi bir sayfayı açıp içinde ilerleyebilir. İzlediğiniz bölmeyi kullandığı için her adımı görürsünüz."

@@ -43,7 +43,7 @@ const meta = {
 	component: OtherAgentLogins,
 	args: {
 		accounts: [claudeAccount, grokAccount, opencodeAccount],
-		isPending: false,
+		hideEmails: false,
 	},
 } satisfies Meta<typeof OtherAgentLogins>;
 
@@ -56,8 +56,8 @@ export const ListsUnmanagedAgents: Story = {
 		await expect(
 			canvas.getByText("Other agents on this computer"),
 		).toBeVisible();
-		await expect(canvas.getByText("OpenCode")).toBeVisible();
-		await expect(canvas.queryByText("Claude Code")).toBeNull();
+		await expect(canvas.getByText("2 accounts")).toBeVisible();
+		await expect(canvas.queryByText("Keychain")).toBeNull();
 	},
 };
 

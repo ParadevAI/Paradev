@@ -12,10 +12,13 @@ export const Route = createFileRoute("/_authenticated/settings/usage/")({
 		agent: z.string().optional(),
 	}),
 	beforeLoad: ({ search }) => {
-		if (!search.workspaceId && search.accountKey) {
+		if (search.accountKey) {
 			throw redirect({
 				to: "/settings/agents",
-				search: { accountKey: search.accountKey },
+				search: {
+					accountKey: search.accountKey,
+					workspaceId: search.workspaceId,
+				},
 				replace: true,
 			});
 		}
@@ -25,15 +28,9 @@ export const Route = createFileRoute("/_authenticated/settings/usage/")({
 
 function UsagePage() {
 	const { activeHostUrl } = useLocalHostService();
-	const { workspaceId, accountKey, agent } = Route.useSearch();
+	const { workspaceId } = Route.useSearch();
 	const workspaceHostUrl = useWorkspaceHostUrl(workspaceId ?? null);
 	useRecordUsageSection("token");
 
-	return (
-		<UsageView
-			hostUrl={workspaceId ? workspaceHostUrl : activeHostUrl}
-			focusedAccountKey={accountKey}
-			focusedAgent={agent}
-		/>
-	);
+	return <UsageView hostUrl={workspaceId ? workspaceHostUrl : activeHostUrl} />;
 }

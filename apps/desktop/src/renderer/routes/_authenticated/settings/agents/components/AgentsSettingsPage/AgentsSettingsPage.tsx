@@ -5,6 +5,7 @@ import { Button } from "@superset/ui/button";
 import { Plus } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Fragment, useState } from "react";
+import { useParadevShell } from "renderer/hooks/useParadevShell";
 import {
 	type AddAccountMethod,
 	AddAccountSheet,
@@ -20,8 +21,11 @@ import {
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
+import { useUsageEmails } from "../../hooks/useUsageEmails";
+import { AccountsToolbar } from "../AccountsToolbar";
 import { AgentInstallRow } from "./components/AgentInstallRow";
 import { OtherAgentLogins } from "./components/OtherAgentLogins";
+import { UsageRingsToggle } from "./components/UsageRingsToggle";
 
 export function AgentsSettingsPage({
 	focusedAccountKey,
@@ -30,6 +34,7 @@ export function AgentsSettingsPage({
 }) {
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const hasRail = useParadevShell();
 	const [addOpen, setAddOpen] = useState(false);
 	const [resume, setResume] = useState<{
 		agent: AccountAgent;
@@ -51,7 +56,10 @@ export function AgentsSettingsPage({
 		orderedAccounts,
 		accounts: hostAccounts,
 		quotaQuery,
+		refresh,
+		isRefreshing,
 	} = useAgentAccounts(activeHostUrl);
+	const { hideEmails } = useUsageEmails();
 	const { setOrder } = useSetAccountOrder(activeHostUrl, restartRunning.offer);
 	const providerOf = (account: AgentAccount) =>
 		providers.find((provider) => provider.agent === account.agent);
@@ -71,17 +79,23 @@ export function AgentsSettingsPage({
 						</Trans>
 					</p>
 				</div>
-				<Button
-					size="sm"
-					disabled={claude.addDisabled}
-					onClick={() => {
-						setResume(null);
-						setAddOpen(true);
-					}}
-				>
-					<Plus className="size-3.5" />
-					<Trans>Add account</Trans>
-				</Button>
+				<div className="flex items-center gap-2">
+					<AccountsToolbar
+						isBusy={quotaQuery.isFetching || isRefreshing}
+						onRefresh={refresh}
+					/>
+					<Button
+						size="sm"
+						disabled={claude.addDisabled}
+						onClick={() => {
+							setResume(null);
+							setAddOpen(true);
+						}}
+					>
+						<Plus className="size-3.5" />
+						<Trans>Add account</Trans>
+					</Button>
+				</div>
 			</header>
 
 			<section className="space-y-2">
@@ -99,6 +113,7 @@ export function AgentsSettingsPage({
 						accounts={accounts}
 						isPending={accounts.length === 0 && claude.isPending}
 						showLocalTag
+						hideEmails={hideEmails}
 						focusedAccountKey={focusedAccountKey}
 						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
 						onReorder={setOrder}
@@ -131,9 +146,15 @@ export function AgentsSettingsPage({
 
 			<OtherAgentLogins
 				accounts={hostAccounts}
-				isPending={quotaQuery.isPending}
+				hideEmails={hideEmails}
 				focusedAccountKey={focusedAccountKey}
 			/>
+
+			{hasRail && (
+				<section>
+					<UsageRingsToggle />
+				</section>
+			)}
 
 			<section className="space-y-4">
 				<AgentInstallRow agent="claude" />

@@ -2117,6 +2117,9 @@ msgstr "Konto zur Löschung vorgemerkt"
 msgid "Account usage: {percent} used"
 msgstr "Kontonutzung: {percent} verbraucht"
 
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Konten auf dem Computer, auf dem dieser Arbeitsbereich läuft. Verwalte sie auf diesem Computer."
+
 msgid "Achievements"
 msgstr "Auszeichnungen"
 
@@ -2229,9 +2232,6 @@ msgstr "Konto hinzufügen"
 
 msgid "Add accounts"
 msgstr "Konten hinzufügen"
-
-msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
-msgstr "Füge Konten hinzu, melde dich an und lege die Reihenfolge fest, die neue Agenten verwenden. Jedes Konto zeigt seine Nutzung und seine Limits."
 
 msgid "Add address or domain…"
 msgstr "Adresse oder Domain hinzufügen…"
@@ -14573,9 +14573,6 @@ msgstr "Offizielle Dokumentation zu {0}, der App für mehr als 100 parallele Cod
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Offizielle Dokumentation zu {0}. Erfahre, wie du mehr als 100 Coding-Agenten parallel auf deinem Rechner ausführst."
 
-msgid "Official quota · refreshes every 5 min"
-msgstr "Offizielles Kontingent · aktualisiert sich alle 5 Min."
-
 msgid "offline"
 msgstr "offline"
 
@@ -25037,9 +25034,6 @@ msgstr "Dein Konto wird von deiner Organisation verwaltet. Wende dich an deinen 
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Dein Konto ist kein Mitglied der Organisation dieses Links."
-
-msgid "Your accounts are in Settings → Agents"
-msgstr "Deine Konten findest du unter Einstellungen → Agenten"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Dein Agent kann jede Seite öffnen und mit superset browser Befehlen durchgehen. Er nutzt den Bereich, den du gerade ansiehst, also siehst du jeden Schritt."
