@@ -29,6 +29,7 @@ import { insertTask } from "../../task/task";
 import { publishChats } from "../publish";
 import {
 	enqueueTaskTurn,
+	runtimeForTurn,
 	type TurnDeps,
 	TurnNotStarted,
 } from "../turns/engine";
@@ -920,9 +921,11 @@ async function wakeForComment(
 		["Status", found.status],
 		["Time", formatTime(new Date())],
 	]);
+	const runtime = await runtimeForTurn(deps, agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId,
 			groupId: found.chat.groupId,
 			userId: by.id,
