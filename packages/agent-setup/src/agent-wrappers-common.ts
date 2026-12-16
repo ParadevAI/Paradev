@@ -420,6 +420,26 @@ ${buildFallbackBinaryBlock(options.fallbackBinary)}if [ -z "$REAL_BIN" ]; then
   exit 127
 fi
 
+# Omarchy selects an account, then searches PATH again for the same command.
+case "$REAL_BIN" in
+  */omarchy/agent-accounts/bin/*)
+    _superset_rest="$PATH:"
+    _superset_path=""
+    _superset_sep=""
+    while [ -n "$_superset_rest" ]; do
+      _superset_dir="\${_superset_rest%%:*}"
+      _superset_rest="\${_superset_rest#*:}"
+      case "\${_superset_dir%/}" in
+        ${wrapperBinDirCasePattern()}) continue ;;
+      esac
+      [ "\${_superset_dir:-.}/${binaryName}" -ef "$0" ] && continue
+      _superset_path+="$_superset_sep$_superset_dir"
+      _superset_sep=":"
+    done
+    export PATH="$_superset_path"
+    ;;
+esac
+
 ${options.beforeLaunch ?? ""}${identity}${exitReport}${execLine}
 `;
 }
