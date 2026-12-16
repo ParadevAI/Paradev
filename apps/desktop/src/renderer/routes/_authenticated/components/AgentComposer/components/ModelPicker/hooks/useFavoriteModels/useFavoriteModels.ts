@@ -1,9 +1,20 @@
+import { AGENT_DEFAULT_OPTION_ID } from "@superset/shared/agent-models";
 import { useCallback, useState } from "react";
 
 const STORAGE_KEY = "chatFavoriteModels";
 const MAX_FAVORITES = 24;
 
 export type FavoriteModel = { presetId: string; id: string; label: string };
+
+/** The runtime's default alias and the picker's Default row are one favorite. */
+function favoriteId(id: string): string {
+	return id === "default" ? AGENT_DEFAULT_OPTION_ID : id;
+}
+
+function withFavoriteId(model: FavoriteModel): FavoriteModel {
+	const id = favoriteId(model.id);
+	return id === model.id ? model : { ...model, id };
+}
 
 function isFavoriteModel(value: unknown): value is FavoriteModel {
 	if (typeof value !== "object" || value === null) return false;
@@ -20,9 +31,14 @@ function readFavorites(): FavoriteModel[] {
 		const parsed: unknown = JSON.parse(
 			window.localStorage.getItem(STORAGE_KEY) ?? "[]",
 		);
-		return Array.isArray(parsed)
-			? parsed.filter(isFavoriteModel).slice(-MAX_FAVORITES)
-			: [];
+		if (!Array.isArray(parsed)) return [];
+		const favorites = parsed.filter(isFavoriteModel).map(withFavoriteId);
+		return favorites
+			.filter(
+				(favorite, index) =>
+					!favorites.slice(index + 1).some((later) => same(later, favorite)),
+			)
+			.slice(-MAX_FAVORITES);
 	} catch {
 		return [];
 	}
@@ -35,9 +51,10 @@ export function toggleFavorite(
 	favorites: FavoriteModel[],
 	model: FavoriteModel,
 ): FavoriteModel[] {
-	return favorites.some((favorite) => same(favorite, model))
-		? favorites.filter((favorite) => !same(favorite, model))
-		: [...favorites, model].slice(-MAX_FAVORITES);
+	const stored = withFavoriteId(model);
+	return favorites.some((favorite) => same(favorite, stored))
+		? favorites.filter((favorite) => !same(favorite, stored))
+		: [...favorites, stored].slice(-MAX_FAVORITES);
 }
 
 export function useFavoriteModels() {

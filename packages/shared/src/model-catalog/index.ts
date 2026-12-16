@@ -99,6 +99,12 @@ export function filterModelCatalog(
 /** The id a runtime uses for "whatever model the agent picks itself". */
 export const DEFAULT_ALIAS_MODEL_ID = "default";
 
+/**
+ * The picker's own "Default" row: an agent with no model override. Agents that
+ * report models use `DEFAULT_ALIAS_MODEL_ID` for the same choice.
+ */
+export const AGENT_DEFAULT_OPTION_ID = "__agent_default__";
+
 export function runtimeDefaultOption(
 	models: readonly Omit<CatalogModel, "metadata">[],
 	currentId: string | undefined,
