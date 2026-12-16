@@ -15,13 +15,16 @@ import {
 } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
+import { StringDecoder } from "node:string_decoder";
+import { ExecError } from "../errors";
+import type { ProcessExited, ProcessMatched } from "../protocol";
 import {
 	type AgentJobMeta,
 	type AgentJobStatus,
 	formatJobFooter,
 	formatJobHeader,
 	JOB_LOG_FIELD_WIDTHS,
-} from "./jobLog";
+} from "./utils/jobLog";
 
 const RUNNING_FOR_INTERVAL_MS = 5_000;
 const KILL_GRACE_MS = 3_000;
@@ -29,14 +32,22 @@ const MAX_CHUNK_BYTES = 256 * 1024;
 const DEFAULT_MAX_RUNTIME_MS = 6 * 60 * 60 * 1000;
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 
+export interface JobNotifier {
+	exited(event: ProcessExited): void;
+	matched(event: ProcessMatched): void;
+}
+
 export interface StartJobInput {
+	jobId?: string;
 	callId: string;
 	sessionId: string;
-	workspaceId: string;
+	workspaceId?: string;
 	cwd: string;
 	command: string;
 	description?: string;
 	maxRuntimeMs?: number;
+	env?: Record<string, string>;
+	notify?: { exit?: boolean; linePattern?: string };
 }
 
 export interface JobOutput {
@@ -59,17 +70,22 @@ interface LiveJob {
 	runningForAt: number;
 	timers: NodeJS.Timeout[];
 	changed: EventEmitter;
+	notifyExit: boolean;
+	linePattern: RegExp | null;
+	lineDecoder: StringDecoder;
+	partialLine: string;
 }
 
 export interface AgentJobRunnerOptions {
 	rootDir: string;
 	onFinish?: (meta: AgentJobMeta) => void;
+	notifier?: JobNotifier;
 	now?: () => number;
 }
 
-export class AgentJobNotFoundError extends Error {
+export class AgentJobNotFoundError extends ExecError {
 	constructor(jobId: string) {
-		super(`Agent job not found: ${jobId}`);
+		super("NOT_FOUND", `Agent job not found: ${jobId}`);
 		this.name = "AgentJobNotFoundError";
 	}
 }
@@ -90,7 +106,7 @@ export class AgentJobRunner {
 	}
 
 	start(input: StartJobInput): AgentJobMeta {
-		const jobId = jobIdForCall(input.callId);
+		const jobId = input.jobId ?? jobIdForCall(input.callId);
 		const existing =
 			this.live.get(jobId)?.meta ?? this.readMeta(input.sessionId, jobId);
 		if (existing) return existing;
@@ -102,7 +118,7 @@ export class AgentJobRunner {
 			jobId,
 			callId: input.callId,
 			sessionId: input.sessionId,
-			workspaceId: input.workspaceId,
+			workspaceId: input.workspaceId ?? null,
 			cwd: input.cwd,
 			command: input.command,
 			description: input.description ?? null,
@@ -117,7 +133,7 @@ export class AgentJobRunner {
 
 		const child = spawn("bash", ["-c", input.command], {
 			cwd: input.cwd,
-			env: process.env,
+			env: { ...process.env, ...input.env },
 			detached: true,
 			stdio: ["ignore", "pipe", "pipe"],
 		});
@@ -138,6 +154,12 @@ export class AgentJobRunner {
 			runningForAt: header.runningForAt,
 			timers: [],
 			changed: new EventEmitter(),
+			notifyExit: input.notify?.exit ?? false,
+			linePattern: input.notify?.linePattern
+				? new RegExp(input.notify.linePattern)
+				: null,
+			lineDecoder: new StringDecoder("utf8"),
+			partialLine: "",
 		};
 		job.changed.setMaxListeners(0);
 		this.live.set(jobId, job);
@@ -146,6 +168,7 @@ export class AgentJobRunner {
 			writeSync(job.fd, data, 0, data.length, job.headerBytes + job.bodyBytes);
 			job.bodyBytes += data.length;
 			job.changed.emit("change");
+			this.matchLines(job, job.lineDecoder.write(data));
 		};
 		child.stdout?.on("data", append);
 		child.stderr?.on("data", append);
@@ -261,6 +284,35 @@ export class AgentJobRunner {
 		}
 	}
 
+	list(input: {
+		sessionId?: string;
+		status: "running" | "all";
+	}): AgentJobMeta[] {
+		const sessions =
+			input.sessionId === undefined
+				? safeReaddir(this.options.rootDir)
+				: [safeSegment(input.sessionId)];
+		const byId = new Map<string, AgentJobMeta>();
+		for (const session of sessions) {
+			const dir = join(this.options.rootDir, session);
+			for (const file of safeReaddir(dir)) {
+				if (!file.endsWith(".json")) continue;
+				const meta = readJson(join(dir, file));
+				if (meta) byId.set(meta.jobId, meta);
+			}
+		}
+		for (const job of this.live.values()) {
+			if (
+				input.sessionId === undefined ||
+				job.meta.sessionId === input.sessionId
+			)
+				byId.set(job.meta.jobId, job.meta);
+		}
+		return [...byId.values()]
+			.filter((meta) => input.status === "all" || meta.status === "running")
+			.sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+	}
+
 	stopAll(): void {
 		for (const jobId of [...this.live.keys()]) this.kill(jobId);
 	}
@@ -271,6 +323,8 @@ export class AgentJobRunner {
 		exitCode: number | null,
 	) {
 		if (job.meta.status !== "running") return;
+		const tail = job.lineDecoder.end();
+		if (job.partialLine + tail !== "") this.matchLines(job, `${tail}\n`);
 		for (const timer of job.timers) clearInterval(timer);
 		const endedAt = this.now();
 		job.meta.status = status;
@@ -289,6 +343,40 @@ export class AgentJobRunner {
 		this.live.delete(job.meta.jobId);
 		job.changed.emit("change");
 		this.options.onFinish?.(job.meta);
+		if (job.notifyExit) {
+			const { jobId, sessionId, status: ended, exitCode: code } = job.meta;
+			this.notify((notifier) =>
+				notifier.exited({
+					processId: jobId,
+					sessionId,
+					status: ended,
+					exitCode: code,
+				}),
+			);
+		}
+	}
+
+	private matchLines(job: LiveJob, text: string) {
+		const pattern = job.linePattern;
+		if (!pattern || text === "") return;
+		const parts = (job.partialLine + text).split("\n");
+		job.partialLine = parts.pop() ?? "";
+		const lines = parts.filter((line) => pattern.test(line));
+		if (lines.length === 0) return;
+		const { jobId, sessionId } = job.meta;
+		this.notify((notifier) =>
+			notifier.matched({ processId: jobId, sessionId, lines }),
+		);
+	}
+
+	private notify(send: (notifier: JobNotifier) => void) {
+		const notifier = this.options.notifier;
+		if (!notifier) return;
+		try {
+			send(notifier);
+		} catch (error) {
+			console.warn("[exec-server] The job notifier failed:", error);
+		}
 	}
 
 	private writeRunningFor(job: LiveJob) {

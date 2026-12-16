@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AgentJobRunner, jobIdForCall } from "./agent-jobs";
+import { AgentJobRunner, jobIdForCall } from "./runner";
 
 let root: string;
 let cwd: string;
@@ -216,5 +216,26 @@ describe("AgentJobRunner", () => {
 		const later = newRunner(() => Date.now() + 25 * 60 * 60 * 1000);
 		await later.sweep();
 		expect(() => later.get("s2", other.jobId)).toThrow();
+	});
+
+	it("tells the notifier about each new output line that matches", async () => {
+		const matched: string[][] = [];
+		runner.stopAll();
+		runner = new AgentJobRunner({
+			rootDir: join(root, "agent-jobs"),
+			notifier: {
+				exited: () => {},
+				matched: (event) => matched.push(event.lines),
+			},
+		});
+		const job = runner.start({
+			callId: "s1:call_9",
+			sessionId: "s1",
+			cwd,
+			command: "printf 'ok\\nERROR one\\nfine\\nERROR two'",
+			notify: { linePattern: "^ERROR" },
+		});
+		await waitForEnd("s1", job.jobId);
+		expect(matched.flat()).toEqual(["ERROR one", "ERROR two"]);
 	});
 });

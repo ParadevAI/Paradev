@@ -1133,6 +1133,18 @@
         "typescript": "7.0.2",
       },
     },
+    "packages/exec-server": {
+      "name": "@superset/exec-server",
+      "version": "0.1.0",
+      "dependencies": {
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@superset/typescript": "workspace:*",
+        "bun-types": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
     "packages/host-client": {
       "name": "@superset/host-client",
       "version": "0.0.1",
@@ -1166,6 +1178,7 @@
         "@superset/agent-setup": "workspace:*",
         "@superset/chat": "workspace:*",
         "@superset/chat-runtime": "workspace:*",
+        "@superset/exec-server": "workspace:*",
         "@superset/port-scanner": "workspace:*",
         "@superset/pty-daemon": "workspace:*",
         "@superset/shared": "workspace:*",
@@ -3430,6 +3443,8 @@
     "@superset/docs": ["@superset/docs@workspace:apps/docs"],
 
     "@superset/email": ["@superset/email@workspace:packages/email"],
+
+    "@superset/exec-server": ["@superset/exec-server@workspace:packages/exec-server"],
 
     "@superset/gate": ["@superset/gate@workspace:apps/gate"],
 
