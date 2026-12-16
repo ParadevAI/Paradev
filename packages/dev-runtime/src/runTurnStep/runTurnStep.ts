@@ -31,7 +31,6 @@ import {
 	type QuestionApi,
 	questionExtension,
 	replyExtension,
-	reportEventsExtension,
 	updateExtension,
 } from "../chatTools/index.ts";
 import type { DevDefinition } from "../definition/index.ts";
@@ -49,6 +48,9 @@ import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
 
 export type { StartedJob };
+
+/** The chat tools a step offers: the API has no routes for sketches or event reports. */
+export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents">;
 
 export type StepState = "continue" | "done" | "asked" | "superseded" | "failed";
 
@@ -73,8 +75,8 @@ export interface TurnStepInput {
 		/** The prompt or the notice. A step that goes on from an earlier one sends RESUME_TEXT instead. */
 		input: string;
 		startedAtMs: number;
-		/** An events turn reports with `report_events` and has no `reply`. Nobody waits on an events or a notice turn. */
-		kind?: "message" | "events" | "notice";
+		/** Nobody waits on a notice turn. */
+		kind?: "message" | "notice";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -82,7 +84,7 @@ export interface TurnStepInput {
 	prompt: { preamble: () => string; sections: () => string[] };
 	sessionLog: SessionLog;
 	boxHost: BoxHost;
-	chatActions: ChatActions;
+	chatActions: StepChatActions;
 	model: TurnStepModel;
 	budgetMs?: number;
 	apps?: ReturnType<typeof turnAppServers>;
@@ -173,7 +175,7 @@ const total = (models: ModelUsage[]) => ({
 
 const CHAT_POSTS = new Set(["reply", "send_update"]);
 
-async function chatPostNote(chat: ChatActions, call: InterruptedCall) {
+async function chatPostNote(chat: StepChatActions, call: InterruptedCall) {
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
 	return found
@@ -298,8 +300,7 @@ export async function runTurnStep(
 		});
 	};
 
-	const events = turn.kind === "events";
-	const personWaiting = !events && turn.kind !== "notice";
+	const personWaiting = turn.kind !== "notice";
 	const chat = input.chatActions;
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const extensions: InlineExtension[] = [
@@ -325,13 +326,9 @@ export async function runTurnStep(
 			claudeCompat: false,
 		}).extensionFactories ?? []),
 		logExtension,
-		...(events
-			? [reportEventsExtension(chat)]
-			: [
-					replyExtension(chat),
-					updateExtension(chat),
-					questionExtension(ui.askForm),
-				]),
+		replyExtension(chat),
+		updateExtension(chat),
+		questionExtension(ui.askForm),
 		...(withSkills
 			? [loadSkillExtension({ index: definition.skills, store: input.skills! })]
 			: []),
@@ -397,7 +394,9 @@ export async function runTurnStep(
 			tools: [
 				...BOX_TOOLS,
 				...SHELL_TOOLS,
-				...(events ? ["report_events"] : ["reply", "send_update", "question"]),
+				"reply",
+				"send_update",
+				"question",
 				...(withSkills ? ["load_skill"] : []),
 				...(input.apps ? ["tool_search", "mcp__*"] : []),
 			],

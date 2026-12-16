@@ -1,10 +1,10 @@
 import { db } from "@superset/db/client";
 import { chatsAgents, chatsMessages } from "@superset/db/schema";
 import type {
-	ChatActions,
 	QuestionCard,
 	QuestionStatus,
 } from "@superset/dev-runtime/chatTools";
+import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq } from "drizzle-orm";
 import { devText } from "./box-api";
@@ -60,12 +60,6 @@ async function showConnectCard(
 	await releaseQuestion(claims, question.id);
 }
 
-function notInStep(what: string) {
-	return async (): Promise<never> => {
-		throw new Error(`${what} isn't available in this turn`);
-	};
-}
-
 function aborted(signal: AbortSignal) {
 	return new Promise<never>((_resolve, reject) => {
 		if (signal.aborted) reject(signal.reason);
@@ -76,7 +70,7 @@ function aborted(signal: AbortSignal) {
 }
 
 /** The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly. */
-export function stepChatActions(claims: BoxClaims): ChatActions {
+export function stepChatActions(claims: BoxClaims): StepChatActions {
 	const post = async (
 		input: string,
 		endsTurn: boolean,
@@ -107,8 +101,6 @@ export function stepChatActions(claims: BoxClaims): ChatActions {
 			notify: (text) => postDevNote(claims, `says: ${text}`),
 		},
 		connect: (request) => showConnectCard(claims, request),
-		sketch: notInStep("Sketches"),
-		reportEvents: notInStep("Reporting events"),
 		async findByToolCall(toolCallId) {
 			const [message] = await db
 				.select({ id: chatsMessages.id })

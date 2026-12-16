@@ -14,7 +14,7 @@ import type { PluginConnectRequest } from "@superset/shared/plugins/connect-requ
 import { Type } from "typebox";
 import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
-import type { ChatActions } from "../chatTools/index.ts";
+
 import { buildDevDefinition } from "../definition/index.ts";
 import type {
 	AppendInput,
@@ -25,6 +25,7 @@ import {
 	DAILY_LIMIT_MESSAGE,
 	RESUME_TEXT,
 	runTurnStep,
+	type StepChatActions,
 	type TurnStepInput,
 } from "./runTurnStep.ts";
 
@@ -67,7 +68,7 @@ function fakeChat() {
 		released: [] as string[],
 	};
 	const connects: PluginConnectRequest[] = [];
-	const actions: ChatActions = {
+	const actions: StepChatActions = {
 		reply: async (text, _replyTo, toolCallId) => {
 			replies.push(text);
 			if (toolCallId) posted.set(toolCallId, `m-${replies.length}`);
@@ -77,8 +78,6 @@ function fakeChat() {
 			return messageId ? { messageId } : null;
 		},
 		sendUpdate: async () => {},
-		sketch: async () => ({}) as never,
-		reportEvents: async () => 0,
 		connect: async (request) => {
 			connects.push(request);
 		},
@@ -402,6 +401,30 @@ describe("runTurnStep", () => {
 		expect(retried.state).toBe("done");
 		expect(note).toContain("it was posted (message m-1)");
 		expect(chat.replies).toEqual(["Hi"]);
+	});
+
+	test("a step offers no sketch or report_events tool", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(offered).toContain('"name":"reply"');
+		expect(offered).not.toContain('"name":"sketch"');
+		expect(offered).not.toContain('"name":"report_events"');
 	});
 
 	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {
