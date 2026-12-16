@@ -32,6 +32,8 @@ const MAX_CHUNK_BYTES = 256 * 1024;
 const DEFAULT_MAX_RUNTIME_MS = 6 * 60 * 60 * 1000;
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 
+type Timer = ReturnType<typeof setTimeout> | ReturnType<typeof setInterval>;
+
 export interface JobNotifier {
 	exited(event: ProcessExited): void;
 	matched(event: ProcessMatched): void;
@@ -68,7 +70,7 @@ interface LiveJob {
 	bodyBytes: number;
 	statusAt: number;
 	runningForAt: number;
-	timers: NodeJS.Timeout[];
+	timers: Timer[];
 	changed: EventEmitter;
 	notifyExit: boolean;
 	linePattern: RegExp | null;
@@ -189,7 +191,7 @@ export class AgentJobRunner {
 				input.maxRuntimeMs ?? DEFAULT_MAX_RUNTIME_MS,
 			),
 		);
-		for (const timer of job.timers) timer.unref();
+		for (const timer of job.timers) unref(timer);
 		return meta;
 	}
 
@@ -258,7 +260,7 @@ export class AgentJobRunner {
 		this.finish(job, status, null);
 		if (pid === undefined) return;
 		signalGroup(pid, "SIGTERM");
-		setTimeout(() => signalGroup(pid, "SIGKILL"), KILL_GRACE_MS).unref();
+		unref(setTimeout(() => signalGroup(pid, "SIGKILL"), KILL_GRACE_MS));
 	}
 
 	// Every host-service process sweeps the same tree, so a sweep can lose an
@@ -446,6 +448,10 @@ export class AgentJobRunner {
 
 function padStatus(status: AgentJobStatus): string {
 	return status.padEnd(JOB_LOG_FIELD_WIDTHS.status);
+}
+
+function unref(timer: Timer): void {
+	(timer as { unref?: () => void }).unref?.();
 }
 
 function signalGroup(pid: number, signal: NodeJS.Signals): void {
