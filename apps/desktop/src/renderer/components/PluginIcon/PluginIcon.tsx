@@ -49,6 +49,7 @@ import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
 import { TraceRootIcon } from "./components/TraceRootIcon";
 import { WisprIcon } from "./components/WisprIcon";
+import { ZapierIcon } from "./components/ZapierIcon";
 
 /**
  * Per-plugin brand icons. Icons stay per-app rather than in the shared
@@ -106,6 +107,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	"google-sheets": { icon: SiGooglesheets, color: "#0F9D58" },
 	vercel: { icon: SiVercel },
 	wispr: { icon: WisprIcon },
+	zapier: { icon: ZapierIcon, color: "#FF4F00" },
 };
 
 /**

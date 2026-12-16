@@ -1,0 +1,49 @@
+---
+name: run-zapier-actions
+description: Do work in other apps through Zapier — find the right action, check which app connection it uses, read before you write, and get approval before anything that sends, creates, or changes data. Use when the user asks to send a message, create a record, look something up, or automate a step in an app that Paradev has no plugin for, or mentions Zapier or a Zap.
+argument-hint: the app and what to do in it
+allowed-tools: mcp__zapier__inspect_zapier_actions, mcp__zapier__discover_zapier_actions, mcp__zapier__enable_zapier_action, mcp__zapier__execute_zapier_read_action, mcp__zapier__execute_zapier_write_action, mcp__zapier__list_zapier_connections, mcp__zapier__manage_zapier_connections
+---
+
+# Run an action through Zapier
+
+Zapier gives the agent a small set of tools that find, enable, and run actions
+in other apps. A write action reaches real people and real records, and you
+cannot undo it from here. Do these steps in this order.
+
+If these tools are missing, the server is in managed mode: call the enabled
+action's own tool and keep steps 2–4.
+
+## 1. Use what is already enabled
+
+Run `inspect_zapier_actions` first. If an enabled action does the task, use it.
+Only when none fits, search with `discover_zapier_actions` and enable the one
+match with `enable_zapier_action`. Do not enable actions "in case they help".
+
+## 2. Confirm the account
+
+An app can have more than one connection (a work and a personal Gmail, two
+Slack workspaces). Run `list_zapier_connections` for the app and say which
+account the action will use. If the app has no connection, give the user the
+link from `manage_zapier_connections` and stop until they connect it.
+
+## 3. Read before you write
+
+Resolve every id, channel, and recipient with `execute_zapier_read_action`
+before a write. "Post in #launch" needs the channel that exists, not a guess at
+its name.
+
+## 4. Get approval for each write
+
+Before `execute_zapier_write_action`, show the user the app, the account, and
+the exact field values, and wait for a clear yes. One approval covers one
+write. After the write, report what Zapier returned (the id or link of what it
+made), not only "done".
+
+## Anti-patterns
+
+- **Writing on a guessed field value.** A wrong recipient is a sent email.
+- **Retrying a write that timed out.** Read first to see if it already
+  happened, or you send it twice.
+- **Using Zapier when a Paradev plugin covers the app.** A direct plugin, such
+  as Slack or Linear, has richer tools and fewer steps.

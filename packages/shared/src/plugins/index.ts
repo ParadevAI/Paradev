@@ -595,6 +595,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "zapier",
+		version: "1.0.0",
+		description: "Run actions in thousands of apps",
+		interface: { displayName: "Zapier", category: "Productivity" },
+		mcpServers: {
+			zapier: { type: "http", url: "https://mcp.zapier.com/api/v1/connect" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Continuously improve your AI agents",

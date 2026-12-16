@@ -356,6 +356,16 @@
 			"category": "development",
 			"source": "./plugins/betterstack",
 			"version": "1.0.0"
+		},
+		{
+			"name": "zapier",
+			"description": "Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/zapier",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

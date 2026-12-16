@@ -30,6 +30,7 @@ import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/Saz
 import { SuperhumanIcon } from "../src/renderer/components/PluginIcon/components/SuperhumanIcon";
 import { TraceRootIcon } from "../src/renderer/components/PluginIcon/components/TraceRootIcon";
 import { WisprIcon } from "../src/renderer/components/PluginIcon/components/WisprIcon";
+import { ZapierIcon } from "../src/renderer/components/PluginIcon/components/ZapierIcon";
 
 // Mirrors PLUGIN_ICONS and the SVG entries of IMAGE_ICONS in renderer/components/PluginIcon.
 const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
@@ -59,6 +60,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	"google-sheets": { icon: SiGooglesheets, color: "#0F9D58" },
 	vercel: { icon: SiVercel },
 	wispr: { icon: WisprIcon },
+	zapier: { icon: ZapierIcon, color: "#FF4F00" },
 };
 
 const SVG_FILES: Record<string, string> = {
