@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {# sohbetten {done} tanesi taşındı} other {# sohbetten {done} tanesi taşındı}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# hesap} other {# hesap}}"
 
@@ -12578,6 +12579,9 @@ msgstr "{title} yönet"
 msgid "Manage accounts"
 msgstr "Hesapları yönet"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "Hesapları Ayarlar → Ajanlar bölümünde yönetin"
+
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
 
@@ -24030,6 +24034,9 @@ msgstr "Yığını görüntüle, pull request {position} / {size}"
 
 msgid "View usage"
 msgstr "Kullanımı görüntüle"
+
+msgid "View usage in Settings → Usage"
+msgstr "Kullanımı Ayarlar → Kullanım bölümünde görün"
 
 msgid "Viewed"
 msgstr "Görüldü"

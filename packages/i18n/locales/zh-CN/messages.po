@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {已移动 {done}/# 个聊天} other {已移动 {done}/# 个聊天}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 个账户}}"
 
@@ -12578,6 +12579,9 @@ msgstr "管理 {title}"
 msgid "Manage accounts"
 msgstr "管理账户"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "在 设置 → 智能体 中管理账户"
+
 msgid "Manage accounts…"
 msgstr "管理账号…"
 
@@ -24030,6 +24034,9 @@ msgstr "查看堆栈，拉取请求 {position}/{size}"
 
 msgid "View usage"
 msgstr "查看用量"
+
+msgid "View usage in Settings → Usage"
+msgstr "在 设置 → 用量 中查看用量"
 
 msgid "Viewed"
 msgstr "已查看"

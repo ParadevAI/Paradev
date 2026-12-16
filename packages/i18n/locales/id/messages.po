@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {{done} dari # chat dipindahkan} other {{done} dari # chat dipindahkan}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# akun}}"
 
@@ -12578,6 +12579,9 @@ msgstr "Kelola {title}"
 msgid "Manage accounts"
 msgstr "Kelola akun"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "Kelola akun di Pengaturan → Agen"
+
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
 
@@ -24030,6 +24034,9 @@ msgstr "Lihat stack, pull request {position} dari {size}"
 
 msgid "View usage"
 msgstr "Lihat penggunaan"
+
+msgid "View usage in Settings → Usage"
+msgstr "Lihat penggunaan di Pengaturan → Penggunaan"
 
 msgid "Viewed"
 msgstr "Dilihat"

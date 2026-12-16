@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {채팅 #개 중 {done}개를 옮겼습니다} other {채팅 #개 중 {done}개를 옮겼습니다}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {계정 #개}}"
 
@@ -12578,6 +12579,9 @@ msgstr "{title} 관리"
 msgid "Manage accounts"
 msgstr "계정 관리"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "설정 → 에이전트에서 계정 관리"
+
 msgid "Manage accounts…"
 msgstr "계정 관리…"
 
@@ -24030,6 +24034,9 @@ msgstr "스택 보기, 풀 리퀘스트 {position}/{size}"
 
 msgid "View usage"
 msgstr "사용량 보기"
+
+msgid "View usage in Settings → Usage"
+msgstr "설정 → 사용량에서 사용량 보기"
 
 msgid "Viewed"
 msgstr "확인함"

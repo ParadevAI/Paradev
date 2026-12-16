@@ -35,12 +35,14 @@ export function RailUsage() {
 		<RailUsageRing
 			key={`${entry.account.agent}:${entry.account.accountKey}`}
 			entry={entry}
-			onOpen={() => {
-				const { agent, accountKey } = entry.account;
-				if (agent === "pdev")
-					return navigate({ to: "/settings/usage", search: {} });
-				return navigate({ to: "/settings/agents", search: { accountKey } });
-			}}
+			onOpen={(accountKey) =>
+				entry.account.agent === "pdev"
+					? navigate({ to: "/settings/usage", search: {} })
+					: navigate({
+							to: "/settings/agents",
+							search: accountKey ? { accountKey } : {},
+						})
+			}
 		/>
 	));
 }

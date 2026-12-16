@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {已移動 {done}/# 個聊天} other {已移動 {done}/# 個聊天}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 個帳戶}}"
 
@@ -12578,6 +12579,9 @@ msgstr "管理 {title}"
 msgid "Manage accounts"
 msgstr "管理帳戶"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "在 設定 → 代理程式 中管理帳號"
+
 msgid "Manage accounts…"
 msgstr "管理帳號…"
 
@@ -24030,6 +24034,9 @@ msgstr "檢視堆疊，拉取請求 {position}/{size}"
 
 msgid "View usage"
 msgstr "檢視用量"
+
+msgid "View usage in Settings → Usage"
+msgstr "在 設定 → 用量 中查看用量"
 
 msgid "Viewed"
 msgstr "已檢視"

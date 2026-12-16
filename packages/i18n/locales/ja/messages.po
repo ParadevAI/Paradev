@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {{done}/#件のチャットを移動しました} other {{done}/#件のチャットを移動しました}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 件のアカウント}}"
 
@@ -12578,6 +12579,9 @@ msgstr "{title} を管理"
 msgid "Manage accounts"
 msgstr "アカウントを管理"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "設定 → エージェント でアカウントを管理"
+
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
 
@@ -24030,6 +24034,9 @@ msgstr "スタックを表示、プルリクエスト {position}/{size}"
 
 msgid "View usage"
 msgstr "使用量を表示"
+
+msgid "View usage in Settings → Usage"
+msgstr "設定 → 使用状況 で使用量を表示"
 
 msgid "Viewed"
 msgstr "確認済み"

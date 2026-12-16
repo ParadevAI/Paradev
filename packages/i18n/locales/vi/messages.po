@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {Đã chuyển {done}/# cuộc trò chuyện} other {Đã chuyển {done}/# cuộc trò chuyện}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# tài khoản}}"
 
@@ -12578,6 +12579,9 @@ msgstr "Quản lý {title}"
 msgid "Manage accounts"
 msgstr "Quản lý tài khoản"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "Quản lý tài khoản trong Cài đặt → Agent"
+
 msgid "Manage accounts…"
 msgstr "Quản lý tài khoản…"
 
@@ -24030,6 +24034,9 @@ msgstr "Xem stack, pull request {position}/{size}"
 
 msgid "View usage"
 msgstr "Xem mức sử dụng"
+
+msgid "View usage in Settings → Usage"
+msgstr "Xem mức sử dụng trong Cài đặt → Sử dụng"
 
 msgid "Viewed"
 msgstr "Đã xem"

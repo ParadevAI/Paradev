@@ -101,6 +101,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {{done} de # chat movido} other {{done} de # chats movidos}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# cuenta} other {# cuentas}}"
 
@@ -12578,6 +12579,9 @@ msgstr "Gestionar {title}"
 msgid "Manage accounts"
 msgstr "Gestionar cuentas"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "Gestionar cuentas en Ajustes → Agentes"
+
 msgid "Manage accounts…"
 msgstr "Gestionar cuentas…"
 
@@ -24030,6 +24034,9 @@ msgstr "Ver pila, pull request {position} de {size}"
 
 msgid "View usage"
 msgstr "Ver uso"
+
+msgid "View usage in Settings → Usage"
+msgstr "Ver el uso en Ajustes → Uso"
 
 msgid "Viewed"
 msgstr "Visto"

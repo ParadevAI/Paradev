@@ -95,6 +95,7 @@ msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}
 msgstr "{0, plural, one {Переміщено {done} з # чату} few {Переміщено {done} з # чатів} many {Переміщено {done} з # чатів} other {Переміщено {done} з # чату}}"
 
 #. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# обліковий запис} few {# облікові записи} many {# облікових записів} other {# облікового запису}}"
 
@@ -12572,6 +12573,9 @@ msgstr "Керування: {title}"
 msgid "Manage accounts"
 msgstr "Керувати обліковими записами"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "Керувати акаунтами в Налаштування → Агенти"
+
 msgid "Manage accounts…"
 msgstr "Керувати обліковими записами…"
 
@@ -24024,6 +24028,9 @@ msgstr "Переглянути стек, пул-реквест {position} з {si
 
 msgid "View usage"
 msgstr "Переглянути використання"
+
+msgid "View usage in Settings → Usage"
+msgstr "Переглянути використання в Налаштування → Використання"
 
 msgid "Viewed"
 msgstr "Переглянуто"
