@@ -91,6 +91,11 @@ export interface TurnStepInput {
 	/** The tokens the person charged for this turn spent today; checked before each model request. */
 	spentToday?: () => Promise<number>;
 	onJobStarted?: (job: StartedJob) => void | Promise<void>;
+	/**
+	 * What the step's models spent, once, when the step returns or throws. A failure here is logged: metering does
+	 * not fail a step.
+	 */
+	onUsage?: (models: ModelUsage[]) => Promise<void>;
 	/** pi's local folder. Nothing is written in it; a new empty folder when not given. */
 	workDir?: string;
 	now?: () => number;
@@ -250,6 +255,7 @@ export async function runTurnStep(
 	const ownWorkDir = input.workDir === undefined;
 	const workDir = input.workDir ?? mkdtempSync(join(tmpdir(), "dev-step-"));
 	let session: AgentSession | undefined;
+	let started: number | undefined;
 	let logError: unknown;
 	const logged = async (write: () => Promise<void>) => {
 		try {
@@ -393,7 +399,7 @@ export async function runTurnStep(
 				...(input.apps ? ["tool_search", "mcp__*"] : []),
 			],
 		}));
-		const started = sessionManager.getEntries().length;
+		started = sessionManager.getEntries().length;
 
 		const budget = stepBudget(session.agent, {
 			budgetMs: input.budgetMs ?? definition.limits.stepBudgetMs,
@@ -448,6 +454,20 @@ export async function runTurnStep(
 		return { state: "done", usage, models };
 	} finally {
 		turnAbort.abort();
+		const spent =
+			started === undefined
+				? []
+				: stepUsage(sessionManager?.getEntries().slice(started) ?? []);
+		if (spent.length > 0 && input.onUsage) {
+			await input
+				.onUsage(spent)
+				.catch((error: unknown) =>
+					console.error(
+						`[dev-runtime] turn ${turn.id}: usage not recorded:`,
+						error,
+					),
+				);
+		}
 		if (session) {
 			await session.extensionRunner
 				.emit({ type: "session_shutdown", reason: "quit" })

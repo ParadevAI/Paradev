@@ -158,14 +158,14 @@ export async function runFunctionStep(
 			{ insert: insertJob, watch: deps.turnRuns.watchJob },
 			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
 		),
+		onUsage: async (models) => {
+			await Promise.all(
+				models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
+			);
+		},
 		now: () => now().getTime(),
 	});
 
-	await Promise.all(
-		result.models.map(({ model, ...usage }) =>
-			recordUsage(claims, model, usage),
-		),
-	);
 	if (boxUp) {
 		await syncAgentFiles(turn.agentId, boxHost).catch((error: unknown) =>
 			console.error(

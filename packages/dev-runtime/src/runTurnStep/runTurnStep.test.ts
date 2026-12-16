@@ -20,6 +20,7 @@ import type {
 } from "../sessionLog/index.ts";
 import {
 	DAILY_LIMIT_MESSAGE,
+	type ModelUsage,
 	RESUME_TEXT,
 	runTurnStep,
 	type TurnStepInput,
@@ -381,6 +382,42 @@ describe("runTurnStep", () => {
 		expect(retried.state).toBe("done");
 		expect(note).toContain("it was posted (message m-1)");
 		expect(chat.replies).toEqual(["Hi"]);
+	});
+
+	test("a step that throws still reports what its model spent, once", async () => {
+		const { log } = memoryLog({
+			failOnce: (input) =>
+				(input.transcript ?? []).some(
+					(entry) =>
+						(entry as { message?: { role: string } }).message?.role ===
+						"toolResult",
+				),
+		});
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage("done"),
+		]);
+		const reports: ModelUsage[][] = [];
+		await expect(
+			runTurnStep(
+				stepInput({
+					sessionLog: log,
+					boxHost: box,
+					chatActions: chat.actions,
+					model,
+					onUsage: async (models) => {
+						reports.push(models);
+					},
+				}),
+			),
+		).rejects.toThrow("the session log is down");
+		expect(reports).toHaveLength(1);
+		expect(reports[0]).toEqual([
+			expect.objectContaining({ model: model.model.id }),
+		]);
+		expect(reports[0]?.[0]?.outputTokens).toBeGreaterThan(0);
 	});
 
 	test("a call over the daily cap ends the turn with today's message", async () => {
