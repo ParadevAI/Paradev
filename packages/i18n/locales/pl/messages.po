@@ -1180,6 +1180,9 @@ msgstr "Motyw {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Dostęp roli {label} do {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia kont"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia użycia"
 

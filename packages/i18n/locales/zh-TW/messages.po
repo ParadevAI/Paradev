@@ -1180,6 +1180,9 @@ msgstr "{kindLabel}主題"
 msgid "{label} access to {pluginName}"
 msgstr "{label} 對 {pluginName} 的存取權限"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} 配額已用：{summary}。開啟帳號設定"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 已用配額：{summary}。開啟用量設定"
 

@@ -56,9 +56,15 @@ export function RailUsageRing({
 			<HoverCardTrigger asChild>
 				<button
 					type="button"
-					aria-label={t({
-						message: `${label} quota used: ${summary}. Open usage settings`,
-					})}
+					aria-label={
+						account.agent === "pdev"
+							? t({
+									message: `${label} quota used: ${summary}. Open usage settings`,
+								})
+							: t({
+									message: `${label} quota used: ${summary}. Open account settings`,
+								})
+					}
 					onClick={() => onOpen(account.accountKey)}
 					className="group relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
 				>

@@ -1180,6 +1180,9 @@ msgstr "{kindLabel}-Theme"
 msgid "{label} access to {pluginName}"
 msgstr "{label}-Zugriff auf {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label}-Kontingent verbraucht: {summary}. Kontoeinstellungen öffnen"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Genutztes Kontingent von {label}: {summary}. Nutzungseinstellungen öffnen"
 

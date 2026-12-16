@@ -1180,6 +1180,9 @@ msgstr "{kindLabel} tema"
 msgid "{label} access to {pluginName}"
 msgstr "{label} rolünün {pluginName} erişimi"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} kotası kullanımı: {summary}. Hesap ayarlarını aç"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} kullanılan kota: {summary}. Kullanım ayarlarını aç"
 

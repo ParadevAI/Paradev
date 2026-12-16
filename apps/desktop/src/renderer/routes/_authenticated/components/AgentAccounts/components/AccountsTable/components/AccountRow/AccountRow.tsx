@@ -137,7 +137,7 @@ export function AccountRow({
 								<span
 									className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
 									title={
-										routerAccountId(account)
+										routerAccountId(account) || !isManagedAgent(account.agent)
 											? undefined
 											: t({
 													message:

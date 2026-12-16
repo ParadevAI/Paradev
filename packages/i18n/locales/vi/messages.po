@@ -1180,6 +1180,9 @@ msgstr "Chủ đề {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Quyền {label} với {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Hạn mức {label} đã dùng: {summary}. Mở cài đặt tài khoản"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức dùng"
 

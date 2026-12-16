@@ -1180,6 +1180,9 @@ msgstr "{kindLabel} motiv"
 msgid "{label} access to {pluginName}"
 msgstr "Přístup role {label} k {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Využito kvóty {label}: {summary}. Otevřít nastavení účtů"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
 

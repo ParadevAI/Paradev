@@ -1180,6 +1180,9 @@ msgstr "Thème {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Accès {label} à {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Quota {label} utilisé : {summary}. Ouvrir les paramètres des comptes"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Quota utilisé de {label} : {summary}. Ouvrir les réglages d’utilisation"
 

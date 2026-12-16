@@ -32,5 +32,10 @@ function UsagePage() {
 	const workspaceHostUrl = useWorkspaceHostUrl(workspaceId ?? null);
 	useRecordUsageSection("token");
 
-	return <UsageView hostUrl={workspaceId ? workspaceHostUrl : activeHostUrl} />;
+	return (
+		<UsageView
+			hostUrl={workspaceId ? workspaceHostUrl : activeHostUrl}
+			workspaceId={workspaceId}
+		/>
+	);
 }

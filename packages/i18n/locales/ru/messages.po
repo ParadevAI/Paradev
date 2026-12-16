@@ -1180,6 +1180,9 @@ msgstr "{kindLabel} тема"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ роли {label} к {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Использовано квоты {label}: {summary}. Открыть настройки аккаунтов"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Использовано лимита {label}: {summary}. Открыть настройки использования"
 

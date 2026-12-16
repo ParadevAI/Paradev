@@ -1174,6 +1174,9 @@ msgstr "Тема: {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ ролі {label} до {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Використано квоти {label}: {summary}. Відкрити налаштування акаунтів"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
 

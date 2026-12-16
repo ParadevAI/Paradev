@@ -1180,6 +1180,9 @@ msgstr "Tema {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Akses {label} ke {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Kuota {label} terpakai: {summary}. Buka pengaturan akun"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Kuota {label} terpakai: {summary}. Buka pengaturan penggunaan"
 

@@ -106,7 +106,9 @@ export function AgentsSettingsPage({
 					<AccountsTable
 						accounts={accounts}
 						unorderedAccounts={otherLogins}
-						isPending={accounts.length === 0 && claude.isPending}
+						isPending={
+							accounts.length + otherLogins.length === 0 && claude.isPending
+						}
 						showLocalTag
 						hideEmails={hideEmails}
 						focusedAccountKey={focusedAccountKey}

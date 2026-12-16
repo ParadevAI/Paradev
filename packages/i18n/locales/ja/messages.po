@@ -1180,6 +1180,9 @@ msgstr "{kindLabel}テーマ"
 msgid "{label} access to {pluginName}"
 msgstr "{label} の {pluginName} へのアクセス"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} のクォータ使用量: {summary}。アカウント設定を開く"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
 

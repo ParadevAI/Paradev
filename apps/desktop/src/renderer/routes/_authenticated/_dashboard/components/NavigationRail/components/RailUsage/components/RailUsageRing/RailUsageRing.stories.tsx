@@ -105,7 +105,7 @@ export const TwoRingsWithAccount: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const ring = within(canvasElement).getByRole("button", {
-			name: "Claude Code · work@example.com quota used: 5-hour 82%, Weekly 40%. Open usage settings",
+			name: "Claude Code · work@example.com quota used: 5-hour 82%, Weekly 40%. Open account settings",
 		});
 		await userEvent.hover(ring);
 		const page = within(canvasElement.ownerDocument.body);

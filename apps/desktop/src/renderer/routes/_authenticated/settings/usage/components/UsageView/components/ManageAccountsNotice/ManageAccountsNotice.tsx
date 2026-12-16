@@ -11,7 +11,11 @@ import {
 import { Link } from "@tanstack/react-router";
 import { LuUserCog } from "react-icons/lu";
 
-export function ManageAccountsNotice() {
+export function ManageAccountsNotice({
+	workspaceId,
+}: {
+	workspaceId?: string;
+}) {
 	return (
 		<Item variant="outline" size="sm" role="note">
 			<ItemMedia variant="icon">
@@ -30,7 +34,10 @@ export function ManageAccountsNotice() {
 			</ItemContent>
 			<ItemActions>
 				<Button asChild size="sm" variant="outline">
-					<Link to="/settings/agents">
+					<Link
+						to="/settings/agents"
+						search={workspaceId ? { workspaceId } : {}}
+					>
 						<Trans>Manage accounts</Trans>
 					</Link>
 				</Button>
