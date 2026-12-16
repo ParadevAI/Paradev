@@ -17,10 +17,14 @@ import {
 } from "../defaults/defaults.ts";
 import { AUTO, routerModel } from "../modelRouter/modelRouter.ts";
 
-/** A turn's step answers itself: posts `updates` updates, one per tool round, then replies with `reply(prompt)`. */
+/**
+ * A turn's step answers itself: asks `ask(prompt)` when it gives a question, else posts `updates` updates, one per
+ * tool round, then replies with `reply(prompt)`.
+ */
 export interface StepScript {
 	reply: (prompt: string) => string;
 	updates?: number;
+	ask?: (prompt: string) => string | undefined;
 	/** The note it writes when its session is closed for a fresh one. */
 	handover?: string;
 }
@@ -75,6 +79,18 @@ function scripted(script: StepScript, context: FauxContext) {
 				: [],
 		);
 	if (calls.includes("reply")) return fauxAssistantMessage("");
+	const question = calls.length === 0 ? script.ask?.(prompt) : undefined;
+	if (question)
+		return fauxAssistantMessage(
+			[
+				fauxToolCall("question", {
+					questions: [
+						{ question, options: [{ label: "Yes" }, { label: "No" }] },
+					],
+				}),
+			],
+			{ stopReason: "toolUse" },
+		);
 	const updates = calls.filter((name) => name === "send_update").length;
 	if (updates < (script.updates ?? 0))
 		return fauxAssistantMessage(

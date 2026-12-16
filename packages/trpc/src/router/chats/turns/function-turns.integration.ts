@@ -7,6 +7,7 @@ let flagOn = true;
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
 const {
 	chatsMessages,
+	chatsQuestions,
 	chatsSessions,
 	chatsTurns,
 	members,
@@ -229,6 +230,110 @@ test("a box turn still wakes the box and goes to the runner", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn?.runtime).toBe("box");
+});
+
+async function turnsOf(devId: string) {
+	return db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.agentId, devId))
+		.orderBy(asc(chatsTurns.createdAt));
+}
+
+async function questionsIn(groupId: string) {
+	return db
+		.select()
+		.from(chatsQuestions)
+		.where(eq(chatsQuestions.groupId, groupId));
+}
+
+test("a question ends a function turn as asked, and its answer starts one turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			ask: (prompt) =>
+				prompt.includes("## New message") ? "Ship today?" : undefined,
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "can we ship" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: can we ship",
+		"dev: Ship today?",
+	]);
+	const [asked] = await questionsIn(groupId);
+	if (!asked) throw new Error("the Dev asked nothing");
+	expect(asked).toMatchObject({ status: "open", turnWaiting: false });
+	expect(await turnsOf(devId)).toMatchObject([
+		{ status: "ended", error: null, steps: 1 },
+	]);
+
+	await owner.chats.answerQuestion({ questionId: asked.id, answer: "Yes" });
+	await runs.idle();
+	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
+	const turns = await turnsOf(devId);
+	expect(turns).toHaveLength(2);
+	expect(turns[1]).toMatchObject({
+		runtime: "function",
+		status: "ended",
+		error: null,
+	});
+	expect(started).toEqual([]);
+});
+
+test("a connect card asks the owner, lets the turn end, and connecting starts one turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [running] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			userId: OWNER,
+			prompt: "## New message\nlist my issues",
+			status: "running",
+			runtime: "function",
+		})
+		.returning();
+	if (!running) throw new Error("the turn was not stored");
+	const { stepChatActions, CONNECTED } = await import("./chat-actions");
+	await stepChatActions({
+		agentId: devId,
+		groupId,
+		userId: OWNER,
+		turnId: running.id,
+	}).connect?.({
+		plugin: "linear",
+		connector: "linear",
+		connectorLabel: "Linear",
+		connectUrl: "https://api.test/connect/linear",
+		reason: "not_connected",
+		accounts: [],
+	});
+	const [card] = await questionsIn(groupId);
+	if (!card) throw new Error("no connect card");
+	expect(card).toMatchObject({
+		kind: "select",
+		title: "Connect Linear so I can go on",
+		options: [{ label: CONNECTED }],
+		forUserId: OWNER,
+		status: "open",
+		turnWaiting: false,
+	});
+	expect(card.body).toContain("https://api.test/connect/linear");
+
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.id, running.id));
+	await owner.chats.answerQuestion({ questionId: card.id, answer: CONNECTED });
+	await runs.idle();
+	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
+	expect(await turnsOf(devId)).toHaveLength(2);
 });
 
 test("past the limit the session hands over, and the next turn starts from the note", async () => {

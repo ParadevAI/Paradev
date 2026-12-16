@@ -996,6 +996,12 @@ const boxBusy = (deps: TurnDeps, box: Box) =>
 		return false;
 	});
 
+const NOTICE_TITLE = "Background notice";
+
+/** A notice turn: nobody in the chat is waiting on it. */
+export const isNoticeTurn = (turn: Pick<TurnRow, "prompt">) =>
+	turn.prompt?.startsWith(`## ${NOTICE_TITLE}\n`) ?? false;
+
 /**
  * Work a Dev left running in a chat ended while no turn ran there: the
  * runner's notices, as a turn that may reply.
@@ -1005,7 +1011,7 @@ export async function enqueueNoticeTurn(
 	claims: { agentId: string; groupId: string; userId: string | null },
 	notices: string,
 ): Promise<void> {
-	const header = `${turnHeader("Background notice", [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
+	const header = `${turnHeader(NOTICE_TITLE, [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
@@ -1063,6 +1069,7 @@ export async function enqueueAnswerTurn(
 							? `${by.name} wrote: ${question.answer}`
 							: `${by.name} chose: ${question.answer}`
 				}`;
+	const runtime = await runtimeForDev(deps.flags ?? posthog, question.agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
@@ -1070,6 +1077,7 @@ export async function enqueueAnswerTurn(
 			groupId: question.groupId,
 			userId: by.id,
 			prompt: `${header}\n\n${said}`,
+			runtime,
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");

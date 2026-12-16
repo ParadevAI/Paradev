@@ -1,9 +1,11 @@
 import { db } from "@superset/db/client";
-import { chatsMessages } from "@superset/db/schema";
+import { chatsAgents, chatsMessages } from "@superset/db/schema";
 import type {
-	ChatActions,
+	QuestionCard,
 	QuestionStatus,
 } from "@superset/dev-runtime/chatTools";
+import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
+import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq } from "drizzle-orm";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -21,10 +23,41 @@ const TASK_TURN =
 	"This is a task turn: your final message is your note on the task. To tell the chat something, use send_update.";
 const REPLACED = "This turn was replaced by a newer message";
 
-function notInStep(what: string) {
-	return async (): Promise<never> => {
-		throw new Error(`${what} isn't available in this turn`);
+export const CONNECTED = "Connected";
+
+/** The card that asks a Dev's owner to connect an app; picking `CONNECTED` starts the next turn. */
+function connectCard(
+	request: PluginConnectRequest,
+	ownerUserId: string,
+): QuestionCard {
+	const app = request.connectorLabel;
+	return {
+		kind: "select",
+		title: `Connect ${app} so I can go on`,
+		body: request.connectUrl
+			? `Open ${request.connectUrl} to connect ${app}, then pick ${CONNECTED}.`
+			: `Connect ${app} in Plugins, then pick ${CONNECTED}.`,
+		options: [{ label: CONNECTED }],
+		answerer: ownerUserId,
 	};
+}
+
+/** Posts the connect card for the Dev's owner and lets go of it, so the turn can end and the answer start the next. */
+async function showConnectCard(
+	claims: BoxClaims,
+	request: PluginConnectRequest,
+) {
+	const [agent] = await db
+		.select({ ownerUserId: chatsAgents.ownerUserId })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, claims.agentId));
+	if (!agent?.ownerUserId)
+		throw new Error("This Dev has no owner to connect apps");
+	const question = await askQuestion(
+		claims,
+		askSchema.parse(connectCard(request, agent.ownerUserId)),
+	);
+	await releaseQuestion(claims, question.id);
 }
 
 function aborted(signal: AbortSignal) {
@@ -37,7 +70,7 @@ function aborted(signal: AbortSignal) {
 }
 
 /** The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly. */
-export function stepChatActions(claims: BoxClaims): ChatActions {
+export function stepChatActions(claims: BoxClaims): StepChatActions {
 	const post = async (
 		input: string,
 		endsTurn: boolean,
@@ -67,8 +100,7 @@ export function stepChatActions(claims: BoxClaims): ChatActions {
 			cancel: (id) => cancelQuestion(claims, id),
 			notify: (text) => postDevNote(claims, `says: ${text}`),
 		},
-		sketch: notInStep("Sketches"),
-		reportEvents: notInStep("Reporting events"),
+		connect: (request) => showConnectCard(claims, request),
 		async findByToolCall(toolCallId) {
 			const [message] = await db
 				.select({ id: chatsMessages.id })

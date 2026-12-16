@@ -10,8 +10,11 @@ import {
 	fauxToolCall,
 } from "@paradev/harness/embed/ai";
 import { createExecServer, execServerHandler } from "@superset/exec-server";
+import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
+import { Type } from "typebox";
+import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
-import type { ChatActions } from "../chatTools/index.ts";
+
 import { buildDevDefinition } from "../definition/index.ts";
 import type {
 	AppendInput,
@@ -23,6 +26,7 @@ import {
 	type ModelUsage,
 	RESUME_TEXT,
 	runTurnStep,
+	type StepChatActions,
 	type TurnStepInput,
 } from "./runTurnStep.ts";
 
@@ -59,7 +63,13 @@ function memoryLog(
 function fakeChat() {
 	const replies: string[] = [];
 	const posted = new Map<string, string>();
-	const actions: ChatActions = {
+	const questions = {
+		asked: [] as string[],
+		waits: 0,
+		released: [] as string[],
+	};
+	const connects: PluginConnectRequest[] = [];
+	const actions: StepChatActions = {
 		reply: async (text, _replyTo, toolCallId) => {
 			replies.push(text);
 			if (toolCallId) posted.set(toolCallId, `m-${replies.length}`);
@@ -69,17 +79,27 @@ function fakeChat() {
 			return messageId ? { messageId } : null;
 		},
 		sendUpdate: async () => {},
-		sketch: async () => ({}) as never,
-		reportEvents: async () => 0,
+		connect: async (request) => {
+			connects.push(request);
+		},
 		questions: {
-			ask: async () => ({ id: "q-1" }),
-			wait: async () => ({ status: "open" }),
-			release: async () => ({ status: "open" }),
+			ask: async (card) => {
+				questions.asked.push(card.title);
+				return { id: "q-1" };
+			},
+			wait: async () => {
+				questions.waits++;
+				return { status: "open" };
+			},
+			release: async (id) => {
+				questions.released.push(id);
+				return { status: "open" };
+			},
 			cancel: async () => {},
 			notify: async () => {},
 		},
 	};
-	return { actions, replies };
+	return { actions, replies, questions, connects };
 }
 
 /** A box that answers every call from memory and records it. */
@@ -384,6 +404,65 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Hi"]);
 	});
 
+	test("a step offers no sketch or report_events tool", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(offered).toContain('"name":"reply"');
+		expect(offered).not.toContain('"name":"sketch"');
+		expect(offered).not.toContain('"name":"report_events"');
+	});
+
+	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("question", {
+						questions: [
+							{ question: "Which day?", options: [{ label: "Friday" }] },
+						],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("not asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.questions).toEqual({
+			asked: ["Which day?"],
+			waits: 0,
+			released: ["q-1"],
+		});
+		expect(model.faux.getPendingResponseCount()).toBe(1);
+		expect(appends.at(-1)?.turnEnd).toMatchObject({ status: "completed" });
+	});
+
 	test("a turn cancelled during a tool round makes no more model calls and ends interrupted", async () => {
 		const { log, appends } = memoryLog();
 		const { box } = fakeBox();
@@ -555,5 +634,110 @@ describe("every box tool goes through the box", () => {
 		expect(own(byTool.find!, "process/start")).toBe(1);
 		expect(own(byTool.ls!, "fs/readDirectory")).toBe(1);
 		expect(readdirSync(workDir)).toEqual([]);
+	});
+});
+
+describe("an app the owner has not connected", () => {
+	const LINEAR_CONNECT: PluginConnectRequest = {
+		plugin: "linear",
+		connector: "linear",
+		connectorLabel: "Linear",
+		connectUrl: "https://api.test/connect/linear",
+		reason: "not_connected",
+		accounts: [],
+	};
+
+	/** The plugin route's `authenticate` answer as pi's MCP tool gives it: the MCP result, less its `_meta`. */
+	const linearApp = (): NonNullable<TurnStepInput["apps"]> => ({
+		servers: [],
+		createTransport: () => {
+			throw new Error("not used");
+		},
+		extension: (pi) => {
+			pi.registerTool({
+				name: "mcp__plugin_linear__authenticate",
+				label: "authenticate",
+				description: "Linear is not connected",
+				parameters: Type.Object({}),
+				async execute() {
+					const content = [
+						{ type: "text" as const, text: "Ask the user to connect Linear." },
+					];
+					return {
+						content,
+						details: undefined,
+						isError: true,
+						structuredContent: {
+							content,
+							isError: true,
+							structuredContent: { paradevConnectRequest: LINEAR_CONNECT },
+						},
+					};
+				},
+			});
+		},
+	});
+
+	const callsLinear = (last: FauxResponseStep) => [
+		fauxAssistantMessage(
+			[fauxToolCall("mcp__plugin_linear__authenticate", {})],
+			{ stopReason: "toolUse" },
+		),
+		last,
+	];
+
+	test("a message turn shows the owner a connect card, not a tool error, and ends as asked", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("not asked")),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([LINEAR_CONNECT]);
+		expect(model.faux.getPendingResponseCount()).toBe(1);
+		const rows = await log.read();
+		expect(
+			rows.some((row) =>
+				JSON.stringify(row.entry).includes(cardShownText("Linear")),
+			),
+		).toBe(true);
+	});
+
+	test("a notice turn gets a clear error instead of a card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let seen = "";
+		const model = await scriptedModel(
+			callsLinear((context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("");
+			}),
+		);
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					chatActions: chat.actions,
+					model,
+					apps: linearApp(),
+				},
+				{ kind: "notice" },
+			),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.connects).toEqual([]);
+		expect(seen).toContain(nobodyToConnectText("Linear"));
 	});
 });

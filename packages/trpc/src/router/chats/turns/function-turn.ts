@@ -31,6 +31,7 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
+	isNoticeTurn,
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
@@ -177,6 +178,7 @@ export async function runFunctionStep(
 				handover: fresh ? session.handover : null,
 			}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
+			...(isNoticeTurn(turn) ? { kind: "notice" as const } : {}),
 		},
 		session: { id: session.id },
 		definition,
