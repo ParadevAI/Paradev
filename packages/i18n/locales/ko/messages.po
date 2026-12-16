@@ -338,10 +338,6 @@ msgstr "{0, plural, other {다른 소유자가 없는 호스트 #대를 워크�
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {워크스페이스 #개를 삭제했습니다} other {워크스페이스 #개를 삭제했습니다}}"
 
-#. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
-msgstr "{0, plural, one {7일 후에 삭제됩니다.} other {7일 후에 삭제됩니다.}}"
-
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, other {다른 소유자가 없는 호스트 #대를 워크스페이스와 함께 삭제합니다}}"

@@ -338,10 +338,6 @@ msgstr "{0, plural, one {Удалён # хост без другого влад�
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Удалена # рабочая область} few {Удалено # рабочие области} many {Удалено # рабочих областей} other {Удалено # рабочей области}}"
 
-#. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
-msgstr "{0, plural, one {Будет удалена через 7 дней.} few {Будут удалены через 7 дней.} many {Будут удалены через 7 дней.} other {Будут удалены через 7 дней.}}"
-
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Удаляет # хост без другого владельца вместе с его рабочими пространствами} few {Удаляет # хоста без другого владельца вместе с их рабочими пространствами} many {Удаляет # хостов без другого владельца вместе с их рабочими пространствами} other {Удаляет # хоста без другого владельца вместе с их рабочими пространствами}}"

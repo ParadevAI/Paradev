@@ -338,10 +338,6 @@ msgstr "{0, plural, other {Đã xóa # host không còn chủ sở hữu nào kh
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Đã xóa # workspace} other {Đã xóa # workspace}}"
 
-#. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
-msgstr "{0, plural, one {Sẽ bị xóa sau 7 ngày.} other {Sẽ bị xóa sau 7 ngày.}}"
-
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, other {Xóa # host không còn chủ sở hữu nào khác, cùng với các workspace của nó}}"
