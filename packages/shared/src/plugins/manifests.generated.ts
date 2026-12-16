@@ -1505,7 +1505,7 @@ export const FIRST_PARTY_MANIFESTS = {
 	"zapier": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "zapier",
-		"version": "1.0.0",
+		"version": "1.0.1",
 		"description": "Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.",
 		"author": {
 			"name": "Paradev",
