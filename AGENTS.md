@@ -178,7 +178,9 @@ so it translates separately. Numbers, currencies, and dates go through
 locale. After adding or changing strings, run `bun run check:i18n` (CI enforces it): it
 regenerates the catalogs and lists every untranslated message per locale. Write those
 translations yourself into each `locales/<locale>/messages.po` and commit the catalogs with
-the change — nothing on CI fills translations for you. Conventions: `packages/i18n/README.md`;
+the change — nothing on CI fills translations for you. If the English wording can still change,
+write the translations when it is settled, and before you push: each edit to an English string
+needs a new translation in every locale. Conventions: `packages/i18n/README.md`;
 terms that never translate: `packages/i18n/glossary.md`.
 Directories listed in `packages/i18n/test/enforced-dirs.ts` must not contain hardcoded
 JSX text — add a directory there once it is fully converted. `errorMessage()` output is potentially
@@ -258,6 +260,19 @@ earns its place by catching a regression quickly.
   timeouts.
 - **Node-only suites** (real PTYs, `node:test`) are `*.node-test.ts` files run by a turbo task, so
   they run beside the bun suites and not after them.
+
+## Working habits
+
+- Keep helper scripts, flows, screenshots and downloaded data in `plans/local/`. A cloud
+  workspace keeps `/workspace` when it restarts, but not `/tmp`.
+- To check the desktop UI, write the steps in a flow file
+  (`.agents/skills/cdp-verification/SKILL.md`) and run the same file again after a later change.
+  Do not send one command for each click.
+- When the user has told you to push to an open PR, push each fix when the checks that you run
+  before a push pass. Do manual checks after the push: a fix that is only local is not in the PR
+  when it merges.
+- Do not repeat a check that passed unless the code it covers changed or the user asks.
+- When the user asks a question while you work, answer it in a message before you continue.
 
 ## Further reading
 
