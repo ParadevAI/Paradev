@@ -6299,6 +6299,9 @@ msgstr "Nie udało się wczytać połączenia z GitHubem"
 msgid "Could not load your machines"
 msgstr "Nie udało się wczytać Twoich maszyn"
 
+msgid "Could not make {label} the default."
+msgstr "Nie udało się ustawić {label} jako domyślnego."
+
 msgid "Could not mark ready"
 msgstr "Nie udało się oznaczyć jako gotowy"
 
@@ -6384,6 +6387,9 @@ msgid "Could not remove repository"
 msgstr "Nie udało się usunąć repozytorium"
 
 #. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "Nie udało się usunąć starego logowania {0}. Usuń je z listy."
+
 msgid "Could not rename the session"
 msgstr "Nie można zmienić nazwy sesji"
 
@@ -13187,6 +13193,9 @@ msgstr "Przeniesiono {name} do: {destination}"
 
 #. placeholder {0}: movesToManaged.label
 #. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "Przenosi {0} do zarządzanego magazynu i usuwa jego lokalny profil w {1}."
+
 msgid "Moving {name} to {destination}"
 msgstr "Przenoszenie {name} do: {destination}"
 

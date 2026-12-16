@@ -6299,6 +6299,9 @@ msgstr "No se pudo cargar tu conexión con GitHub"
 msgid "Could not load your machines"
 msgstr "No se pudieron cargar tus máquinas"
 
+msgid "Could not make {label} the default."
+msgstr "No se pudo establecer {label} como predeterminada."
+
 msgid "Could not mark ready"
 msgstr "No se pudo marcar como lista"
 
@@ -6384,6 +6387,9 @@ msgid "Could not remove repository"
 msgstr "No se pudo quitar el repositorio"
 
 #. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "No se pudo quitar el inicio de sesión anterior de {0}. Quítalo de la lista."
+
 msgid "Could not rename the session"
 msgstr "No se pudo cambiar el nombre de la sesión"
 
@@ -13187,6 +13193,9 @@ msgstr "{name} se movió a {destination}"
 
 #. placeholder {0}: movesToManaged.label
 #. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "Mueve {0} al almacenamiento gestionado y elimina su perfil local en {1}."
+
 msgid "Moving {name} to {destination}"
 msgstr "Moviendo {name} a {destination}"
 

@@ -11,6 +11,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@superset/ui/sheet";
+import { toast } from "@superset/ui/sonner";
 import { TRPCClientError } from "@trpc/client";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -34,6 +35,7 @@ import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";
 import type { AccountCredentialKind } from "../../utils/apiBilling";
 import { findCompletedLogin } from "../../utils/findCompletedLogin";
 import { newProfileDir } from "../../utils/newProfileDir";
+import { saveClaudeToken } from "../../utils/saveClaudeToken";
 import { switchSignInCommand } from "../../utils/switchSignInCommand";
 import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
 import type { AddAccountMethod } from "../AddAccountSheet";
@@ -48,6 +50,7 @@ export interface SwitchSignInTarget {
 	label: string;
 	managed: boolean;
 	reconnecting: boolean;
+	isDefault?: boolean;
 	localSetupToken?: boolean;
 }
 
@@ -144,6 +147,13 @@ export function AddAccountDialog({
 		switchTarget?.localSetupToken && storage === "local"
 			? switchTarget.selection
 			: null;
+	const movesToManaged =
+		storage === "managed" &&
+		switchTarget?.reconnecting &&
+		!switchTarget.managed &&
+		switchTarget.selection !== null
+			? switchTarget
+			: null;
 	const autoStarted = useRef(false);
 	const canStart = tokenFlow || (!!loginTarget && !!logins);
 	useEffect(() => {
@@ -226,25 +236,27 @@ export function AddAccountDialog({
 		setSaveError(null);
 		const label = name.trim() || QUOTA_AGENT_LABELS[agent];
 		try {
-			const client = getHostServiceClientByUrl(hostUrl);
-			if (storage === "local") {
-				await client.usage.addLocalClaudeToken.mutate({
+			const { movedDefault, defaultError, removeError } = await saveClaudeToken(
+				{
+					client: getHostServiceClientByUrl(hostUrl),
 					token,
 					label,
-					makeDefault: firstAccount || (!!switchTarget && !replacedProfile),
-					...(replacedProfile ? { replace: replacedProfile } : {}),
+					storage,
+					target: switchTarget,
+					firstAccount,
+				},
+			);
+			if (removeError)
+				toast.error(
+					t({
+						message: `Could not remove the old ${switchTarget?.label} login. Remove it from the list.`,
+					}),
+					{ description: errorMessage(removeError) },
+				);
+			if (defaultError)
+				toast.error(t({ message: `Could not make ${label} the default.` }), {
+					description: errorMessage(defaultError),
 				});
-			} else {
-				const { account } = await client.agentRouter.addClaudeToken.mutate({
-					token,
-					label,
-				});
-				if (switchTarget && !switchTarget.reconnecting)
-					await client.agentRouter.setDefault.mutate({ id: account.id });
-			}
-			const movedDefault =
-				!!switchTarget &&
-				(storage === "local" ? !replacedProfile : !switchTarget.reconnecting);
 			onAccountAdded(storage, movedDefault ? label : undefined);
 			setFoundLabel(label);
 		} catch (error) {
@@ -403,6 +415,11 @@ export function AddAccountDialog({
 								<Trans>
 									Replaces the token of this account. Running agents keep the
 									old token until relaunched.
+								</Trans>
+							) : movesToManaged ? (
+								<Trans>
+									Moves {movesToManaged.label} to managed storage and deletes
+									its local profile at {movesToManaged.selection}.
 								</Trans>
 							) : switchTarget &&
 								!(switchTarget.reconnecting && storage === "managed") ? (

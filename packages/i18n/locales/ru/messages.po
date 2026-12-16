@@ -6299,6 +6299,9 @@ msgstr "Не удалось загрузить подключение к GitHub"
 msgid "Could not load your machines"
 msgstr "Не удалось загрузить ваши машины"
 
+msgid "Could not make {label} the default."
+msgstr "Не удалось сделать {label} аккаунтом по умолчанию."
+
 msgid "Could not mark ready"
 msgstr "Не удалось отметить готовым"
 
@@ -6384,6 +6387,9 @@ msgid "Could not remove repository"
 msgstr "Не удалось удалить репозиторий"
 
 #. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "Не удалось удалить старый вход {0}. Удалите его из списка."
+
 msgid "Could not rename the session"
 msgstr "Не удалось переименовать сессию"
 
@@ -13187,6 +13193,9 @@ msgstr "{name} перенесено: {destination}"
 
 #. placeholder {0}: movesToManaged.label
 #. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "Переносит {0} в управляемое хранилище и удаляет его локальный профиль в {1}."
+
 msgid "Moving {name} to {destination}"
 msgstr "Перенос {name}: {destination}"
 

@@ -6299,6 +6299,9 @@ msgstr "无法加载你的 GitHub 连接"
 msgid "Could not load your machines"
 msgstr "无法加载你的机器"
 
+msgid "Could not make {label} the default."
+msgstr "无法将{label}设为默认。"
+
 msgid "Could not mark ready"
 msgstr "无法标记为待审查"
 
@@ -6384,6 +6387,9 @@ msgid "Could not remove repository"
 msgstr "无法移除仓库"
 
 #. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "无法移除旧的{0}登录。请从列表中移除。"
+
 msgid "Could not rename the session"
 msgstr "无法重命名会话"
 
@@ -13187,6 +13193,9 @@ msgstr "已将 {name} 移至{destination}"
 
 #. placeholder {0}: movesToManaged.label
 #. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "将{0}移至托管存储，并删除其位于{1}的本地配置文件。"
+
 msgid "Moving {name} to {destination}"
 msgstr "正在将 {name} 移至{destination}"
 

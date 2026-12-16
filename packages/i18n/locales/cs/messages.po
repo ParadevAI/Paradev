@@ -6299,6 +6299,9 @@ msgstr "Nepodařilo se načíst vaše připojení ke GitHubu"
 msgid "Could not load your machines"
 msgstr "Nepodařilo se načíst vaše počítače"
 
+msgid "Could not make {label} the default."
+msgstr "{label} se nepodařilo nastavit jako výchozí."
+
 msgid "Could not mark ready"
 msgstr "Nepodařilo se označit jako připravené"
 
@@ -6384,6 +6387,9 @@ msgid "Could not remove repository"
 msgstr "Repozitář se nepodařilo odebrat"
 
 #. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "Staré přihlášení {0} se nepodařilo odebrat. Odeberte ho ze seznamu."
+
 msgid "Could not rename the session"
 msgstr "Relaci se nepodařilo přejmenovat"
 
@@ -13187,6 +13193,9 @@ msgstr "{name} přesunuto do: {destination}"
 
 #. placeholder {0}: movesToManaged.label
 #. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "Přesune {0} do spravovaného úložiště a smaže jeho místní profil v {1}."
+
 msgid "Moving {name} to {destination}"
 msgstr "Přesouvání {name} do: {destination}"
 

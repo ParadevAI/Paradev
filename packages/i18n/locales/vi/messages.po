@@ -6299,6 +6299,9 @@ msgstr "Không tải được kết nối GitHub của bạn"
 msgid "Could not load your machines"
 msgstr "Không thể tải danh sách máy của bạn"
 
+msgid "Could not make {label} the default."
+msgstr "Không thể đặt {label} làm mặc định."
+
 msgid "Could not mark ready"
 msgstr "Không thể đánh dấu sẵn sàng"
 
@@ -6384,6 +6387,9 @@ msgid "Could not remove repository"
 msgstr "Không thể gỡ repository"
 
 #. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "Không thể gỡ đăng nhập {0} cũ. Hãy gỡ nó khỏi danh sách."
+
 msgid "Could not rename the session"
 msgstr "Không thể đổi tên phiên"
 
@@ -13187,6 +13193,9 @@ msgstr "Đã chuyển {name} sang {destination}"
 
 #. placeholder {0}: movesToManaged.label
 #. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "Chuyển {0} sang bộ nhớ được quản lý và xóa hồ sơ cục bộ tại {1}."
+
 msgid "Moving {name} to {destination}"
 msgstr "Đang chuyển {name} sang {destination}"
 
