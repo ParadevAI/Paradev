@@ -643,6 +643,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "airtable",
+		version: "1.0.0",
+		description: "Read and update bases, tables, and records",
+		interface: { displayName: "Airtable", category: "Productivity" },
+		mcpServers: {
+			airtable: { type: "http", url: "https://mcp.airtable.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

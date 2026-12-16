@@ -1479,6 +1479,47 @@
 				}
 			]
 		},
+		"airtable_mcp": {
+			"displayName": "Airtable",
+			"icon": "airtable",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.airtable.com/mcp",
+					"scopes": [
+						"data.records:read",
+						"data.records:write",
+						"schema.bases:read",
+						"schema.bases:write",
+						"data.recordComments:read",
+						"data.recordComments:write",
+						"workspacesAndBases:read"
+					],
+					"identity": {
+						"url": "https://api.airtable.com/v0/meta/whoami",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.id"
+						},
+						"user": {
+							"id": "$.id"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",

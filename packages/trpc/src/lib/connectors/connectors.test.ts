@@ -707,6 +707,52 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "account:9f8e7d", label: null });
 	});
 
+	test("airtable_mcp asks Airtable's whoami endpoint after OAuth", async () => {
+		const calls = respond({
+			id: "usrL2PNC5o3H4lBEi",
+			scopes: ["data.records:read", "workspacesAndBases:read"],
+		});
+
+		const identity = await probeIdentity(
+			"airtable_mcp",
+			connectorMethod(requireConnector("airtable_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.airtable.com/v0/meta/whoami",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "usrL2PNC5o3H4lBEi", label: null });
+		expect(identity.user).toEqual({ id: "usrL2PNC5o3H4lBEi", label: null });
+	});
+
+	test("airtable_mcp gives two Airtable users two account ids", async () => {
+		const method = connectorMethod(requireConnector("airtable_mcp"));
+		const accountIdFor = async (whoami: unknown) => {
+			respond(whoami);
+			const identity = await probeIdentity(
+				"airtable_mcp",
+				method,
+				"oauth-test",
+			);
+			return identity.account.id;
+		};
+
+		const first = await accountIdFor({ id: "usrL2PNC5o3H4lBEi" });
+		const second = await accountIdFor({
+			email: "foo@bar.com",
+			id: "usrQ8xWm3TnRk2YpA",
+		});
+
+		expect(first).toBe("usrL2PNC5o3H4lBEi");
+		expect(second).toBe("usrQ8xWm3TnRk2YpA");
+		expect(first).not.toBe(second);
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
