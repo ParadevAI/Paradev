@@ -336,6 +336,16 @@
 			"category": "data & apis",
 			"source": "./plugins/prisma",
 			"version": "1.0.0"
+		},
+		{
+			"name": "airtable",
+			"description": "Read and update Airtable bases: find workspaces and bases, read schemas, list and edit records, and work with interface pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/airtable",
+			"version": "1.0.1"
 		}
 	],
 	"featured": ["github", "linear"],
