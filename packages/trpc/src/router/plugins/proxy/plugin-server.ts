@@ -30,6 +30,7 @@ import {
 import {
 	type AuthErrorCode,
 	type ErrorSource,
+	keepTag,
 	resultErrorCode,
 	resultOutcome,
 	taggedErrorResult,
@@ -82,7 +83,7 @@ function handleToolCalls(
 		try {
 			result = (await handler(request, extra)) as CallToolResult;
 		} catch (error) {
-			report(thrownOutcome(error));
+			report(extra.signal.aborted ? "cancelled" : thrownOutcome(error));
 			throw error;
 		}
 		report(resultOutcome(result), resultErrorCode(result));
@@ -628,14 +629,14 @@ function multiServer(
 			);
 		}
 
-		return {
+		return keepTag(result, {
 			...result,
 			content: [
 				...(Array.isArray(result.content) ? result.content : []),
 				{ type: "text" as const, text: `(acted as ${label})` },
 			],
 			_meta: { ...(result._meta ?? {}), superset_account: choice.connectionId },
-		};
+		});
 	});
 
 	return server;

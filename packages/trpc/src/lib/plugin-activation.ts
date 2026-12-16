@@ -16,7 +16,8 @@ export type PluginToolOutcome =
 	| "credential_rejected"
 	| "proxy_error"
 	| "vendor_error"
-	| "tool_error";
+	| "tool_error"
+	| "cancelled";
 
 const INSTALL_FAILURE_REASONS = new Map([
 	["serverError.plugins.unknownPlugin", "unknown_plugin"],

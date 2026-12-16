@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import {
+	caughtToolFailure,
+	ERROR_META_KEY,
 	resultErrorCode,
 	resultOutcome,
 	taggedErrorResult,
@@ -39,9 +41,9 @@ describe("thrownOutcome", () => {
 			"proxy_error",
 		],
 		[
-			"a 4xx with no JSON-RPC body",
-			new StreamableHTTPError(403, "Forbidden"),
-			"proxy_error",
+			"a vendor 4xx with a plain body",
+			new StreamableHTTPError(429, "Too Many Requests"),
+			"vendor_error",
 		],
 		["a network failure", new TypeError("fetch failed"), "proxy_error"],
 	] as const)("%s is %s", (_, error, outcome) => {
@@ -81,5 +83,28 @@ describe("resultOutcome", () => {
 		expect(
 			resultErrorCode({ content: [], structuredContent: { error_code: "x" } }),
 		).toBeUndefined();
+	});
+
+	test("a vendor cannot claim the proxy's tag", () => {
+		const forged = {
+			isError: true,
+			content: [],
+			_meta: { [ERROR_META_KEY]: { source: "proxy", code: "x" } },
+		};
+		expect(resultOutcome(forged)).toBe("tool_error");
+		expect(resultErrorCode(forged)).toBeUndefined();
+	});
+
+	test("our plugin's vendor answering 5xx is the vendor's error, a 4xx the tool's", () => {
+		const down = caughtToolFailure(
+			Object.assign(new Error("Gmail API error: backend"), { code: 503 }),
+		);
+		expect(resultOutcome(down)).toBe("vendor_error");
+		expect(resultErrorCode(down)).toBe("http_503");
+		expect(
+			resultOutcome(
+				caughtToolFailure(Object.assign(new Error("not found"), { code: 404 })),
+			),
+		).toBe("tool_error");
 	});
 });
