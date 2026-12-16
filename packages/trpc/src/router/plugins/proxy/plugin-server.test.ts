@@ -566,6 +566,40 @@ describe("a call the caller cancels", () => {
 	});
 });
 
+describe("a call cancelled before it returns", () => {
+	test("is reported as cancelled even when it then succeeds", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const target = hostedTarget("id-work", []);
+		if (target.kind !== "first-party") throw new Error("unreachable");
+		target.build.callTool = () =>
+			new Promise((resolve) =>
+				setTimeout(
+					() => resolve({ content: [{ type: "text", text: "sent" }] }),
+					30,
+				),
+			);
+		const { client, close } = await connect(target, [], undefined, (call) =>
+			observed.push(call),
+		);
+		const abort = new AbortController();
+
+		try {
+			const call = client.callTool(
+				{ name: "send_email", arguments: { body: "hi" } },
+				undefined,
+				{ signal: abort.signal },
+			);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			abort.abort();
+			await expect(call).rejects.toThrow();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(observed.map((call) => call.outcome)).toEqual(["cancelled"]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("a plugin with no usable connection", () => {
 	test("authenticate returns a connect request the chat can render", async () => {
 		const observed: Parameters<ObserveToolCall>[0][] = [];

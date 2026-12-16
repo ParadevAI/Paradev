@@ -85,6 +85,28 @@ describe("resultOutcome", () => {
 		).toBeUndefined();
 	});
 
+	test("a vendor's error code is kept only when it is a short identifier", () => {
+		const withCode = (error_code: string) => ({
+			isError: true,
+			content: [],
+			structuredContent: { error_code },
+		});
+		expect(resultErrorCode(withCode("rate_limited"))).toBe("rate_limited");
+		expect(
+			resultErrorCode(withCode("user maya@acme.dev has no access")),
+		).toBeUndefined();
+		expect(resultErrorCode(withCode("x".repeat(65)))).toBeUndefined();
+	});
+
+	test("no answer from our plugin's vendor is our error", () => {
+		const failure = caughtToolFailure(new TypeError("fetch failed"));
+		expect(resultOutcome(failure)).toBe("proxy_error");
+		expect(resultErrorCode(failure)).toBe("no_answer");
+		expect(
+			resultOutcome(caughtToolFailure(new Error("labelIds must be a list"))),
+		).toBe("tool_error");
+	});
+
 	test("a vendor cannot claim the proxy's tag", () => {
 		const forged = {
 			isError: true,

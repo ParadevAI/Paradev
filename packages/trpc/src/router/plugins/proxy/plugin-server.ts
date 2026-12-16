@@ -86,7 +86,8 @@ function handleToolCalls(
 			report(extra.signal.aborted ? "cancelled" : thrownOutcome(error));
 			throw error;
 		}
-		report(resultOutcome(result), resultErrorCode(result));
+		if (extra.signal.aborted) report("cancelled");
+		else report(resultOutcome(result), resultErrorCode(result));
 		return result;
 	});
 }
