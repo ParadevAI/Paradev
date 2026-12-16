@@ -115,7 +115,12 @@ describe("pluginToolCallObserver", () => {
 			plugin: "linear",
 			marketplace: "superset",
 			caller: "slack",
-		})({ tool: "list_issues", outcome: "error", durationMs: 412 });
+		})({
+			tool: "list_issues",
+			outcome: "vendor_error",
+			durationMs: 412,
+			errorCode: "rate_limited",
+		});
 
 		expect(captured).toMatchObject([
 			{
@@ -124,9 +129,10 @@ describe("pluginToolCallObserver", () => {
 					plugin: "linear",
 					marketplace: "superset",
 					tool: "list_issues",
-					outcome: "error",
+					outcome: "vendor_error",
 					duration_ms: 412,
 					caller: "slack",
+					error_code: "rate_limited",
 				},
 			},
 		]);
