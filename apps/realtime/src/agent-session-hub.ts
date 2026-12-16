@@ -73,6 +73,14 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 		return this.sessionLog().transcript(query);
 	}
 
+	/** Drops the whole log, for a deleted Dev or chat; readers get a reset. */
+	async deleteLog(): Promise<void> {
+		for (const connection of this.getConnections<Subscriber>())
+			this.sendReset(connection, "deleted");
+		await this.ctx.storage.deleteAll();
+		this.log = null;
+	}
+
 	async onConnect(
 		connection: Connection<Subscriber>,
 		ctx: ConnectionContext,

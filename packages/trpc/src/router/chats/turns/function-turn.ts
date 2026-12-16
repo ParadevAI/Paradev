@@ -41,6 +41,8 @@ import { openSession, rollOverSession } from "./sessions";
 export interface FunctionTurnDeps {
 	/** The log of a chats.sessions row, the session's store. */
 	sessionLog(sessionId: string): SessionLog;
+	/** Deletes a session's log, for a deleted Dev or chat. */
+	deleteSessionLog(sessionId: string): Promise<void>;
 	/** The model of a step, for the Dev's definition. */
 	model(definition: DevDefinition): Promise<TurnStepModel>;
 	/** Where the API's app routes are, for the Dev's apps. */

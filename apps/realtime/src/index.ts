@@ -751,6 +751,14 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 	return c.json(await stub.append(input));
 });
 
+app.delete("/v2/agent-runtime/sessions/:sessionId", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	await stub.deleteLog();
+	return c.body(null, 204);
+});
+
 function isPeerGone(message: string): boolean {
 	return (
 		message === "Network connection lost." ||

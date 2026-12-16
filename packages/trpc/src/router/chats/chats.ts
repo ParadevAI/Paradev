@@ -92,7 +92,12 @@ import {
 	triggerTurns,
 	watchTicket,
 } from "./turns";
-import { destroyDevs, devsAtWorkIn, releaseChat } from "./turns/cleanup";
+import {
+	destroyDevs,
+	devsAtWorkIn,
+	releaseChat,
+	sessionsOf,
+} from "./turns/cleanup";
 import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import { turnTrace } from "./turnTrace";
@@ -1367,17 +1372,18 @@ export const chatsRouter = {
 					.where(eq(chatsGroupAgents.groupId, input.groupId)),
 				devsAtWorkIn(input.groupId),
 			]);
+			const ofGroup = (dev: { groupId: string | null }) =>
+				dev.groupId === input.groupId;
+			const ownDevs = devs.filter(ofGroup).map((dev) => dev.id);
+			const ownSessions = (await sessionsOf({ agentIds: ownDevs })).filter(
+				(id) => !atWork.sessions.includes(id),
+			);
 			const reap = await releaseFiles(eq(chatsMessages.groupId, input.groupId));
 			await db.delete(chatsGroups).where(eq(chatsGroups.id, input.groupId));
 			await reap();
 			const runtime = chatsTurnRuntime();
-			const ofGroup = (dev: { groupId: string | null }) =>
-				dev.groupId === input.groupId;
 			await Promise.all([
-				destroyDevs(
-					runtime,
-					devs.filter(ofGroup).map((dev) => dev.id),
-				),
+				destroyDevs(runtime, ownDevs, ownSessions),
 				releaseChat(
 					runtime,
 					input.groupId,
@@ -1972,6 +1978,7 @@ export const chatsRouter = {
 			const directIds = links
 				.filter((link) => link.kind === "direct")
 				.map((link) => link.groupId);
+			const sessions = await sessionsOf({ agentIds: [input.devId] });
 			const reap =
 				directIds.length > 0
 					? await releaseFiles(inArray(chatsMessages.groupId, directIds))
@@ -1985,7 +1992,7 @@ export const chatsRouter = {
 				await tx.delete(chatsAgents).where(eq(chatsAgents.id, input.devId));
 			});
 			await reap?.();
-			await destroyDevs(chatsTurnRuntime(), [input.devId]);
+			await destroyDevs(chatsTurnRuntime(), [input.devId], sessions);
 			const event = { type: "dev.deleted", devId: input.devId } as const;
 			for (const link of links) {
 				if (link.kind === "group") {
@@ -2131,8 +2138,9 @@ export const chatsRouter = {
 						"Only whoever added it or the group's owner can remove it",
 					);
 				}
+				const sessions = await sessionsOf({ agentIds: [input.devId] });
 				await db.delete(chatsAgents).where(eq(chatsAgents.id, input.devId));
-				await destroyDevs(chatsTurnRuntime(), [input.devId]);
+				await destroyDevs(chatsTurnRuntime(), [input.devId], sessions);
 				publishChats(chatsGroupChannel(input.groupId), {
 					type: "group_dev.removed",
 					groupId: input.groupId,

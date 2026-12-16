@@ -81,7 +81,7 @@ function testDeps(
 		greets: false,
 		idleTimeoutMs: 60_000,
 		functionTurns: {
-			sessionLog: memorySessionLogs(),
+			...memorySessionLogs(),
 			model: (definition) =>
 				createStepModel({
 					tiers: definition.model.tiers,
