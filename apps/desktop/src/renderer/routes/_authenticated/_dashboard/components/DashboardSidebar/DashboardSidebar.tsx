@@ -75,8 +75,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	isCollapsed = false,
 }: DashboardSidebarProps) {
 	const { t } = useLingui();
-	const isCloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isChannelsEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const {
@@ -127,10 +125,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	} = useUserPreferences();
 	const sortMode = preferences.sidebarProjectSortMode;
 	// The icon rail has no control for the filter, so it rests there.
-	const hostFilter =
-		isCloudEnabled && !isCollapsed
-			? preferences.sidebarProjectHostFilter
-			: "all";
+	const hostFilter = isCollapsed ? "all" : preferences.sidebarProjectHostFilter;
 	const [projectFilterQuery, setProjectFilterQuery] = useState("");
 	// The icon rail hides the Projects header (and its filter input); a
 	// filter left active there would invisibly hide projects.
@@ -389,7 +384,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			workspaceShortcutLabels={workspaceShortcutLabels}
 			sortMode={sortMode}
 			hostFilter={hostFilter}
-			isHostFilterShown={isCloudEnabled}
 			projectFilterQuery={projectFilterQuery}
 			isFilterActive={isFilterActive}
 			hasNoMatches={hasNoMatches}

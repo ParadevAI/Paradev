@@ -2071,19 +2071,6 @@ export function getVisibleItemsForSection(params: {
 	return matched.map((item) => item.id);
 }
 
-/** Sections offered only with the cloud workspaces flag. */
-const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
-	"environments",
-	"connections",
-]);
-
-function isItemOffered(
-	item: { section: SettingsSection },
-	cloudWorkspaces: boolean,
-): boolean {
-	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
-}
-
 const NAV_ITEMS = new Map(
 	SETTINGS_SECTION_GROUPS.flatMap((group) => group.items).map((item) => [
 		item.section,
@@ -2110,12 +2097,6 @@ export function getVisibleMatchCountBySection(
 }
 
 /** Sections that contain at least one offered item. */
-export function getOfferedSections(
-	cloudWorkspaces: boolean,
-): Set<SettingsSection> {
-	const sections = new Set<SettingsSection>();
-	for (const item of SETTINGS_ITEMS) {
-		if (isItemOffered(item, cloudWorkspaces)) sections.add(item.section);
-	}
-	return sections;
+export function getOfferedSections(): Set<SettingsSection> {
+	return new Set(SETTINGS_ITEMS.map((item) => item.section));
 }

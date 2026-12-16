@@ -1,6 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -11,7 +9,6 @@ import {
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
-import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { AccountsToolbar } from "../AccountsToolbar";
@@ -25,8 +22,6 @@ export function HostAccountsView({
 }) {
 	const { quotaQuery, routerQuery, accounts, refresh, isRefreshing } =
 		useAgentAccounts(hostUrl);
-	const cloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isDark = useIsDarkTheme();
 	const { hideEmails } = useUsageEmails();
 	const isBusy = quotaQuery.isFetching || isRefreshing;
@@ -75,13 +70,7 @@ export function HostAccountsView({
 							accounts={agentAccounts}
 							isPending={quotaQuery.isPending}
 							hideEmails={hideEmails}
-							showLocalTag={
-								isManagedAgent(agent) &&
-								(cloudEnabled ||
-									agentAccounts.some(
-										(account) => routerAccountId(account) !== null,
-									))
-							}
+							showLocalTag={isManagedAgent(agent)}
 							focusedAccountKey={focusedAccountKey}
 						/>
 					</section>

@@ -113,7 +113,6 @@ export function SidebarLanesStory({
 					workspaceShortcutLabels={new Map()}
 					sortMode="manual"
 					hostFilter="all"
-					isHostFilterShown
 					projectFilterQuery={filterQuery}
 					isFilterActive={isFilterActive}
 					hasNoMatches={

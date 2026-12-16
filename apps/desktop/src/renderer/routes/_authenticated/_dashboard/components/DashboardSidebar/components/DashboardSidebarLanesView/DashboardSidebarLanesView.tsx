@@ -38,7 +38,6 @@ interface DashboardSidebarLanesViewProps {
 	workspaceShortcutLabels: Map<string, string>;
 	sortMode: SidebarProjectSortMode;
 	hostFilter: SidebarProjectHostFilter;
-	isHostFilterShown: boolean;
 	projectFilterQuery: string;
 	isFilterActive: boolean;
 	hasNoMatches: boolean;
@@ -67,7 +66,6 @@ export function DashboardSidebarLanesView({
 	workspaceShortcutLabels,
 	sortMode,
 	hostFilter,
-	isHostFilterShown,
 	projectFilterQuery,
 	isFilterActive,
 	hasNoMatches,
@@ -145,7 +143,7 @@ export function DashboardSidebarLanesView({
 						<DashboardSidebarWorkspacesHeader
 							sortMode={sortMode}
 							onSortModeChange={onSortModeChange}
-							hostFilter={isHostFilterShown ? hostFilter : null}
+							hostFilter={hostFilter}
 							onHostFilterChange={onHostFilterChange}
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={onProjectFilterQueryChange}
