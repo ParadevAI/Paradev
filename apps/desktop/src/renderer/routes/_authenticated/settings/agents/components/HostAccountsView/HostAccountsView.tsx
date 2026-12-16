@@ -41,8 +41,11 @@ export function HostAccountsView({
 						</Trans>
 					</p>
 				</div>
-				<AccountsToolbar isBusy={isBusy} onRefresh={refresh} />
 			</header>
+
+			<div className="flex justify-end">
+				<AccountsToolbar isBusy={isBusy} onRefresh={refresh} />
+			</div>
 
 			{routerQuery.isError && (
 				<p className="text-xs text-muted-foreground">

@@ -11,6 +11,7 @@ import type { HTMLAttributes, Ref } from "react";
 import { LuChevronDown, LuEllipsis, LuGripVertical } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
+import { isManagedAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import {
 	agentAccountName,
 	routerAccountId,
@@ -69,6 +70,8 @@ export function AccountRow({
 }) {
 	const { t } = useLingui();
 	const now = useNow(60_000);
+	const hasDetails =
+		account.credentialKind !== "api_key" || isManagedAgent(account.agent);
 	const showsQuota =
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
@@ -259,21 +262,23 @@ export function AccountRow({
 							</DropdownMenuContent>
 						</DropdownMenu>
 					)}
-					<Button
-						variant="ghost"
-						size="icon"
-						className={cn("size-6", expanded && "bg-muted")}
-						aria-expanded={expanded}
-						aria-label={t({ message: "Show details" })}
-						onClick={onToggle}
-					>
-						<LuChevronDown
-							className={cn("size-3.5", expanded && "rotate-180")}
-						/>
-					</Button>
+					{hasDetails && (
+						<Button
+							variant="ghost"
+							size="icon"
+							className={cn("size-6", expanded && "bg-muted")}
+							aria-expanded={expanded}
+							aria-label={t({ message: "Show details" })}
+							onClick={onToggle}
+						>
+							<LuChevronDown
+								className={cn("size-3.5", expanded && "rotate-180")}
+							/>
+						</Button>
+					)}
 				</div>
 			</div>
-			{expanded && <AccountDetails account={account} />}
+			{expanded && hasDetails && <AccountDetails account={account} />}
 		</div>
 	);
 }

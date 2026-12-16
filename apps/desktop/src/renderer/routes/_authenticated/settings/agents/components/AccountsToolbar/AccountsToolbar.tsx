@@ -22,7 +22,7 @@ export function AccountsToolbar({
 			<Button
 				variant="ghost"
 				size="sm"
-				className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+				className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
 				aria-pressed={hideEmails}
 				onClick={toggleEmails}
 			>
@@ -36,7 +36,7 @@ export function AccountsToolbar({
 			<Button
 				variant="ghost"
 				size="icon"
-				className="size-7"
+				className="size-6"
 				disabled={isBusy}
 				aria-label={t({ message: "Refresh" })}
 				onClick={onRefresh}

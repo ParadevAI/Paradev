@@ -79,23 +79,17 @@ export function AgentsSettingsPage({
 						</Trans>
 					</p>
 				</div>
-				<div className="flex items-center gap-2">
-					<AccountsToolbar
-						isBusy={quotaQuery.isFetching || isRefreshing}
-						onRefresh={refresh}
-					/>
-					<Button
-						size="sm"
-						disabled={claude.addDisabled}
-						onClick={() => {
-							setResume(null);
-							setAddOpen(true);
-						}}
-					>
-						<Plus className="size-3.5" />
-						<Trans>Add account</Trans>
-					</Button>
-				</div>
+				<Button
+					size="sm"
+					disabled={claude.addDisabled}
+					onClick={() => {
+						setResume(null);
+						setAddOpen(true);
+					}}
+				>
+					<Plus className="size-3.5" />
+					<Trans>Add account</Trans>
+				</Button>
 			</header>
 
 			<section className="space-y-2">
@@ -118,6 +112,12 @@ export function AgentsSettingsPage({
 						focusedAccountKey={focusedAccountKey}
 						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
 						onReorder={setOrder}
+						toolbar={
+							<AccountsToolbar
+								isBusy={quotaQuery.isFetching || isRefreshing}
+								onRefresh={refresh}
+							/>
+						}
 						runningAgents={{
 							count: restartRunning.countOf(MANAGED_AGENTS),
 							onRestart: () => restartRunning.ask(MANAGED_AGENTS),

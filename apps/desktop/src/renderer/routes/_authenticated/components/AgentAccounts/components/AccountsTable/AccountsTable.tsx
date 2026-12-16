@@ -17,7 +17,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { LuRefreshCw, LuRotateCw } from "react-icons/lu";
 import {
 	getPresetIcon,
@@ -43,6 +43,7 @@ export function AccountsTable({
 	showLocalTag = false,
 	onReorder,
 	runningAgents,
+	toolbar,
 }: {
 	/** Omit for a list that mixes agents. */
 	agent?: QuotaAgent;
@@ -56,6 +57,7 @@ export function AccountsTable({
 	/** Rows can be dragged when this is set. It gets the accounts in their new order. */
 	onReorder?: (accounts: AgentAccount[]) => Promise<unknown>;
 	runningAgents?: { count: number; onRestart: () => void };
+	toolbar?: ReactNode;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -139,22 +141,25 @@ export function AccountsTable({
 						}),
 					})}
 				</span>
-				{runningAgents && runningCount > 0 && (
-					<Button
-						variant="ghost"
-						size="sm"
-						className="ml-auto h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
-						onClick={runningAgents.onRestart}
-					>
-						<LuRotateCw className="size-3" />
-						{t({
-							message: plural(runningCount, {
-								one: "Restart # running agent",
-								other: "Restart # running agents",
-							}),
-						})}
-					</Button>
-				)}
+				<div className="ml-auto flex items-center gap-1">
+					{runningAgents && runningCount > 0 && (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
+							onClick={runningAgents.onRestart}
+						>
+							<LuRotateCw className="size-3" />
+							{t({
+								message: plural(runningCount, {
+									one: "Restart # running agent",
+									other: "Restart # running agents",
+								}),
+							})}
+						</Button>
+					)}
+					{toolbar}
+				</div>
 			</div>
 
 			{isPending ? (
