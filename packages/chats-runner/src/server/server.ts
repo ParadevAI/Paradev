@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http";
 import { WebSocketServer } from "ws";
 import { serveAcp } from "../acp/acp-agent.ts";
 import { ACP_PROTOCOL, type Grant, tokenFromProtocols } from "../auth/auth.ts";
+import { type BoxExec, EXEC_PATH_PREFIX } from "../exec/exec.ts";
 import { socketStream } from "../socket-stream/socket-stream.ts";
 import {
 	statusRequest,
@@ -11,6 +12,7 @@ import {
 
 export interface RunnerServerOptions extends TurnHttpOptions {
 	port: number;
+	exec?: BoxExec;
 }
 
 /**
@@ -47,6 +49,13 @@ export function startRunnerServer(opts: RunnerServerOptions): Promise<Server> {
 		) {
 			handleTurnRequest(req, res, req.url).catch((err: unknown) => {
 				console.error("dev-runner: turn request failed:", err);
+				if (!res.headersSent) res.writeHead(500).end();
+			});
+			return;
+		}
+		if (opts.exec && req.url?.startsWith(EXEC_PATH_PREFIX)) {
+			opts.exec.handle(req, res).catch((err: unknown) => {
+				console.error("dev-runner: exec request failed:", err);
 				if (!res.headersSent) res.writeHead(500).end();
 			});
 			return;

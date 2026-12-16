@@ -1,6 +1,13 @@
 #!/usr/bin/env node
-import { createTokenVerifier, importPublicKey } from "./auth/auth.ts";
+import { join } from "node:path";
+import {
+	createExecTokenVerifier,
+	createTokenVerifier,
+	importPublicKey,
+} from "./auth/auth.ts";
 import { createBackgroundHost } from "./background/background.ts";
+import { createBoxExec } from "./exec/exec.ts";
+import { jobEventsOverHttp } from "./exec/job-events/job-events.ts";
 import { Hub } from "./hub/hub.ts";
 import { addReplyNote, migrateOwnerNotes } from "./memory/memory.ts";
 import { createSessionModel } from "./model/model.ts";
@@ -101,5 +108,11 @@ await startRunnerServer({
 	settle: settleOverHttp(apiUrl),
 	busy: () => background.busy(),
 	onTurn: registered,
+	exec: createBoxExec({
+		cwd: agentDir,
+		jobsDir: join(agentDir, ".exec", "jobs"),
+		verify: createExecTokenVerifier({ publicKey, boxId }),
+		notifier: jobEventsOverHttp(apiUrl),
+	}),
 });
 console.log(`dev-runner: box ${boxId} serving ACP on :${port}/acp`);
