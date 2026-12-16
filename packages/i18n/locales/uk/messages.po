@@ -333,8 +333,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Видалено # робочий простір} few {Видалено # робочі простори} many {Видалено # робочих просторів} other {Видалено # робочого простору}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {Буде видалено через 15 днів.} few {Буде видалено через 15 днів.} many {Буде видалено через 15 днів.} other {Буде видалено через 15 днів.}}"
+msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
+msgstr "{0, plural, one {Буде видалено через 7 днів.} few {Буде видалено через 7 днів.} many {Буде видалено через 7 днів.} other {Буде видалено через 7 днів.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7634,8 +7634,8 @@ msgstr "Видалено {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} видалено"
 
-msgid "Deleted 15 days after archiving"
-msgstr "Видаляються через 15 днів після архівування"
+msgid "Deleted 7 days after archiving"
+msgstr "Видаляються через 7 днів після архівування"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24664,8 +24664,8 @@ msgstr "Worktree робочого простору недоступний"
 msgid "Workspaces"
 msgstr "Робочі простори"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через 15 днів після архівування"
+msgid "Workspaces on your devices are deleted 7 days after archiving"
+msgstr "Робочі простори на ваших пристроях видаляються через 7 днів після архівування"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."

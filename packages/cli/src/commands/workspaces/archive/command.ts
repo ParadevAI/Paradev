@@ -9,7 +9,7 @@ import { reportBatch } from "../reportBatch";
 
 export default command({
 	description:
-		"Archive workspaces by ID: cloud workspaces by default if your account has them, else on this machine; --local or --host picks a host. A cloud sandbox stops within a minute and is deleted after 7 days; a restore before then keeps its disk. On a host nothing on disk changes: the workspace leaves the sidebar, and the host deletes it 15 days later, keeping its branch and saving uncommitted changes (not gitignored files) to refs/paradev/archived/<workspace-id>; a session with unsaved work stays archived. workspaces unarchive restores either kind; workspaces delete removes a host workspace now",
+		"Archive workspaces by ID: cloud workspaces by default if your account has them, else on this machine; --local or --host picks a host. A cloud sandbox stops within a minute and is deleted after 7 days; a restore before then keeps its disk. On a host nothing on disk changes: the workspace leaves the sidebar, and the host deletes it 7 days later, keeping its branch and saving uncommitted changes (not gitignored files) to refs/paradev/archived/<workspace-id>; a session with unsaved work stays archived. workspaces unarchive restores either kind; workspaces delete removes a host workspace now",
 	args: [positional("ids").required().variadic().desc("Workspace IDs")],
 	options: {
 		host: string().desc("Host the workspaces live on, or `cloud`"),

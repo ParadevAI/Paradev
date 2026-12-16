@@ -224,8 +224,8 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 					id: toastId,
 					description: t({
 						message: plural(archived.length, {
-							one: "Deleted in 15 days.",
-							other: "Deleted in 15 days.",
+							one: "Deleted in 7 days.",
+							other: "Deleted in 7 days.",
 						}),
 					}),
 					duration: ARCHIVE_TOAST_DURATION_MS,

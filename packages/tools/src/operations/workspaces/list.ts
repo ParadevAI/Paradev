@@ -43,7 +43,7 @@ export const workspacesList = defineOperation({
 			.boolean()
 			.optional()
 			.describe(
-				"List archived workspaces instead of live ones. On a host, a workspace archived 15 days ago is deleted and its branch is kept; a session with unsaved work stays archived.",
+				"List archived workspaces instead of live ones. On a host, a workspace archived 7 days ago is deleted and its branch is kept; a session with unsaved work stays archived.",
 			),
 	}),
 	async run(input, ctx) {

@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
+msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
+msgstr "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7640,8 +7640,8 @@ msgstr "Deleted {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Deleted {name}"
 
-msgid "Deleted 15 days after archiving"
-msgstr "Deleted 15 days after archiving"
+msgid "Deleted 7 days after archiving"
+msgstr "Deleted 7 days after archiving"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24670,8 +24670,8 @@ msgstr "Workspace worktree not available"
 msgid "Workspaces"
 msgstr "Workspaces"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "Workspaces on your devices are deleted 15 days after archiving"
+msgid "Workspaces on your devices are deleted 7 days after archiving"
+msgstr "Workspaces on your devices are deleted 7 days after archiving"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces started from this environment will stop receiving it."

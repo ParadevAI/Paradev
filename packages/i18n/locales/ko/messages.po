@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {워크스페이스 #개를 삭제했습니다} other {워크스페이스 #개를 삭제했습니다}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {15일 후에 삭제됩니다.} other {15일 후에 삭제됩니다.}}"
+msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
+msgstr "{0, plural, one {7일 후에 삭제됩니다.} other {7일 후에 삭제됩니다.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7640,8 +7640,8 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
 
-msgid "Deleted 15 days after archiving"
-msgstr "보관 후 15일이 지나면 삭제됩니다"
+msgid "Deleted 7 days after archiving"
+msgstr "보관 후 7일이 지나면 삭제됩니다"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24670,8 +24670,8 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 msgid "Workspaces"
 msgstr "워크스페이스"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 15일이 지나면 삭제됩니다"
+msgid "Workspaces on your devices are deleted 7 days after archiving"
+msgstr "내 기기의 워크스페이스는 보관 후 7일이 지나면 삭제됩니다"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."

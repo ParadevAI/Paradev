@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Menghapus # workspace} other {Menghapus # workspace}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {Akan dihapus dalam 15 hari.} other {Akan dihapus dalam 15 hari.}}"
+msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
+msgstr "{0, plural, one {Akan dihapus dalam 7 hari.} other {Akan dihapus dalam 7 hari.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7640,8 +7640,8 @@ msgstr "Dihapus {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Menghapus {name}"
 
-msgid "Deleted 15 days after archiving"
-msgstr "Dihapus 15 hari setelah diarsipkan"
+msgid "Deleted 7 days after archiving"
+msgstr "Dihapus 7 hari setelah diarsipkan"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24670,8 +24670,8 @@ msgstr "Worktree workspace tidak tersedia"
 msgid "Workspaces"
 msgstr "Workspace"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "Ruang kerja di perangkat Anda dihapus 15 hari setelah diarsipkan"
+msgid "Workspaces on your devices are deleted 7 days after archiving"
+msgstr "Ruang kerja di perangkat Anda dihapus 7 hari setelah diarsipkan"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."

@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {已刪除#個工作區} other {已刪除#個工作區}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {將在 15 天後刪除。} other {將在 15 天後刪除。}}"
+msgid "{0, plural, one {Deleted in 7 days.} other {Deleted in 7 days.}}"
+msgstr "{0, plural, one {將在 7 天後刪除。} other {將在 7 天後刪除。}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7640,8 +7640,8 @@ msgstr "{deletedWhen}刪除 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "已刪除{name}"
 
-msgid "Deleted 15 days after archiving"
-msgstr "封存 15 天後刪除"
+msgid "Deleted 7 days after archiving"
+msgstr "封存 7 天後刪除"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24670,8 +24670,8 @@ msgstr "工作區worktree不可用"
 msgid "Workspaces"
 msgstr "工作區"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "你裝置上的工作區在封存 15 天後刪除"
+msgid "Workspaces on your devices are deleted 7 days after archiving"
+msgstr "你裝置上的工作區在封存 7 天後刪除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "從此環境啟動的工作區將不再收到它。"

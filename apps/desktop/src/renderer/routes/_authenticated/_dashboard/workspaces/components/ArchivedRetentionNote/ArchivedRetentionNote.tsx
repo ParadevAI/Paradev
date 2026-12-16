@@ -24,10 +24,10 @@ export function ArchivedRetentionNote({
 		<span className={cn("text-[11px] text-muted-foreground", className)}>
 			{hasCloudArchive ? (
 				<Trans>
-					Workspaces on your devices are deleted 15 days after archiving
+					Workspaces on your devices are deleted 7 days after archiving
 				</Trans>
 			) : (
-				<Trans>Deleted 15 days after archiving</Trans>
+				<Trans>Deleted 7 days after archiving</Trans>
 			)}
 		</span>
 	);
