@@ -1,9 +1,5 @@
 import { describeDev } from "@superset/chats-core";
 import {
-	type Approvals,
-	DEFAULT_APPROVALS,
-} from "../approvals/needsApproval/index.ts";
-import {
 	DEFAULT_MODEL,
 	DEFAULT_TIERS,
 	type RouterTiers,
@@ -38,7 +34,7 @@ export interface DevDefinition {
 	apps: TurnApp[];
 	skills: SkillEntry[];
 	limits: { stepBudgetMs: number; dailyTokens: number };
-	approvals: Approvals;
+	approvals: { destructiveHint: "allow" | "ask-owner" };
 	boxEnv: { HOME: string; PATH: string };
 }
 
@@ -54,8 +50,6 @@ export interface DevDefinitionInput {
 	/** The turn's skill index, from buildSkillIndex. */
 	skills: SkillEntry[];
 	dailyTokens: number;
-	/** The owner's approval settings; the default when the owner has none. */
-	approvals?: Approvals;
 }
 
 export const AGENT_DIR = "/agent";
@@ -120,7 +114,7 @@ export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 			? input.skills.filter((skill) => skill.source !== "plugin")
 			: input.skills,
 		limits: { stepBudgetMs: STEP_BUDGET_MS, dailyTokens: input.dailyTokens },
-		approvals: input.approvals ?? DEFAULT_APPROVALS,
+		approvals: { destructiveHint: "allow" },
 		boxEnv: BOX_ENV,
 	};
 }

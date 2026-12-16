@@ -88,21 +88,8 @@ describe("a Dev's definition for a turn", () => {
 			stepBudgetMs: 600_000,
 			dailyTokens: 20_000_000,
 		});
-		expect(definition.approvals).toEqual({
-			default: "ask-destructive",
-			apps: {},
-		});
+		expect(definition.approvals).toEqual({ destructiveHint: "allow" });
 		expect(definition.boxEnv.HOME).toBe("/home/dev");
-	});
-
-	test("the owner's approval settings replace the default", () => {
-		const approvals = {
-			default: "ask-destructive" as const,
-			apps: { "plugin-github": "never-ask" as const },
-		};
-		expect(buildDevDefinition(input({ approvals })).approvals).toEqual(
-			approvals,
-		);
 	});
 
 	test("a group's Dev serves its group and gets no apps or plugin skills", () => {
