@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { exportJWK, exportSPKI, generateKeyPair, SignJWT } from "jose";
 import {
+	createExecTokenVerifier,
 	createTokenVerifier,
 	importPublicKey,
 	TokenError,
@@ -50,6 +51,16 @@ describe("box tokens", () => {
 		];
 		for (const token of bad)
 			await expect(verify(token)).rejects.toBeInstanceOf(TokenError);
+	});
+
+	test("an exec token works on its own box only, and only where exec is asked for", async () => {
+		const exec = { scope: "exec", sid: undefined };
+		const onBox1 = createExecTokenVerifier({ publicKey, boxId: "box-1" });
+		const onBox2 = createExecTokenVerifier({ publicKey, boxId: "box-2" });
+		expect(await onBox1(await sign(exec))).toEqual({ scope: "exec" });
+		await expect(onBox2(await sign(exec))).rejects.toBeInstanceOf(TokenError);
+		await expect(verify(await sign(exec))).rejects.toBeInstanceOf(TokenError);
+		await expect(onBox1(await sign({}))).rejects.toBeInstanceOf(TokenError);
 	});
 
 	test("the public key may be SPKI PEM (with escaped newlines from an env file) or a JWK", async () => {
