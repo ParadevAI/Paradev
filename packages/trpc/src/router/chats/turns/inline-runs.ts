@@ -9,6 +9,7 @@ import {
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow } from "./flow";
+import { checkJob, endJob, runJobWatch } from "./job-watch";
 
 /** A wake-up that is kept when it fires before anyone waits for it. */
 function signal() {
@@ -92,6 +93,17 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 				);
 			}, deps.idleTimeoutMs + 1_000);
 			(timer as { unref?: () => void }).unref?.();
+		},
+		async watchJob(agentId, jobId) {
+			const deps = getDeps();
+			// No event reaches a run in this process: the backoff finds the end.
+			void runJobWatch({
+				untilEvent: (ms) => signal().wait(ms),
+				check: () => checkJob(deps, agentId, jobId),
+				end: () => endJob(deps, agentId, jobId),
+			}).catch((error: unknown) =>
+				console.error(`[chats] job ${jobId} of ${agentId} failed:`, error),
+			);
 		},
 		async settled(turnId) {
 			of(turnId).settled.fire();

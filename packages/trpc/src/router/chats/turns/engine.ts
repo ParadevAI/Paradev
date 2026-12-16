@@ -13,6 +13,7 @@ import {
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
+import type { BoxHostOptions } from "@superset/dev-runtime/boxHost";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import {
 	and,
@@ -67,6 +68,8 @@ export interface TurnRuns {
 	settled(turnId: string): Promise<void>;
 	/** The Dev may be free: the queued turn should check again. */
 	free(turnId: string): Promise<void>;
+	/** Watches a background job in the Dev's box until it ends. One run per job. */
+	watchJob(agentId: string, jobId: string): Promise<void>;
 }
 
 /** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
@@ -109,6 +112,8 @@ export interface TurnDeps {
 	greets: boolean;
 	idleTimeoutMs: number;
 	now?: () => Date;
+	/** How the API calls exec/v1 in a box. For tests. */
+	execFetch?: BoxHostOptions["fetch"];
 }
 
 /** How long one Dev's question to another waits for a busy Dev before giving up. */
@@ -419,7 +424,22 @@ export async function ensureBox(
 		starts.set(boxKey, own);
 		start = own;
 	}
-	const box = await start;
+	return accessTo(deps, await start);
+}
+
+/**
+ * Access to the Dev's box only when it is up: never wakes or replaces it, as
+ * a new box would not have the processes of the old one.
+ */
+export async function boxIfUp(
+	deps: TurnDeps,
+	boxKey: string,
+): Promise<BoxAccess | null> {
+	const box = await deps.boxes.status(boxKey);
+	return box ? accessTo(deps, box) : null;
+}
+
+async function accessTo(deps: TurnDeps, box: Box): Promise<BoxAccess> {
 	const { token, expiresAt } = await signExecToken(await deps.boxKeys(), {
 		boxId: box.id,
 		now: nowOf(deps).getTime(),
