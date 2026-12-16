@@ -7,12 +7,18 @@
 		".": {
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
-		}
+		},
+		"./protocol": {
+			"types": "./src/protocol/index.ts",
+			"default": "./src/protocol/index.ts"
+		},
+		"./protocol/exec-v1.schema.json": "./src/protocol/exec-v1.schema.json"
 	},
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
-		"test": "bun test"
+		"test": "bun test",
+		"generate:schema": "bun run scripts/generate-schema.ts"
 	},
 	"dependencies": {
 		"zod": "4.6.6"

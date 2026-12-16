@@ -2,8 +2,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, normalize } from "node:path";
 import { ExecError } from "../errors";
-
-export const MAX_READ_BYTES = 25 * 1024 * 1024;
+import { MAX_READ_BYTES } from "../protocol";
 
 export type FileMetadata =
 	| { exists: false }

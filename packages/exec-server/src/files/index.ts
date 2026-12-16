@@ -3,7 +3,6 @@ export {
 	createDirectoryAt,
 	type FileMetadata,
 	getMetadataAt,
-	MAX_READ_BYTES,
 	readDirectoryAt,
 	readFileAt,
 	writeFileAt,

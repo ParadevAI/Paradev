@@ -4,11 +4,11 @@ export {
 	createDirectoryAt,
 	type FileMetadata,
 	getMetadataAt,
-	MAX_READ_BYTES,
 	readDirectoryAt,
 	readFileAt,
 	writeFileAt,
 } from "./files";
+export * from "./protocol";
 export {
 	type AgentJobMeta,
 	AgentJobNotFoundError,
