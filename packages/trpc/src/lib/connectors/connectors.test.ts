@@ -1328,6 +1328,19 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "Bearer", label: null });
 	});
 
+	test("tavily_mcp keys on token_type, as Tavily has no account endpoint for its MCP token", async () => {
+		const identity = await probeIdentity(
+			"tavily_mcp",
+			connectorMethod(requireConnector("tavily_mcp")),
+			"tavily_test",
+			undefined,
+			{ access_token: "tavily_test", token_type: "Bearer" },
+		);
+
+		expect(identity.account).toEqual({ id: "Bearer", label: null });
+		expect(identity.user).toEqual({ id: "Bearer", label: null });
+	});
+
 	test("stripe survives an account with no name", async () => {
 		globalThis.fetch = (async (_url: string, init: RequestInit) => {
 			const body = init.body

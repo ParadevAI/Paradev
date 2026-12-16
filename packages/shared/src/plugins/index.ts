@@ -613,6 +613,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "tavily",
+		version: "1.0.0",
+		description: "Search, extract, crawl and research the web",
+		interface: { displayName: "Tavily", category: "Data & APIs" },
+		mcpServers: {
+			tavily: { type: "http", url: "https://mcp.tavily.com/mcp" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Continuously improve your AI agents",

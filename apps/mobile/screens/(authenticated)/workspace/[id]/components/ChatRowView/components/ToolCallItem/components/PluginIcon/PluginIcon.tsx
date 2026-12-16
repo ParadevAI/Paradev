@@ -13,6 +13,7 @@ const PLUGIN_IMAGES: Record<string, number> = {
 	granola: require("@/assets/plugins/granola.png"),
 	neon: require("@/assets/plugins/neon.png"),
 	superset: require("@/assets/agents/superset.png"),
+	tavily: require("@/assets/plugins/tavily.png"),
 	ynab: require("@/assets/plugins/ynab.png"),
 };
 

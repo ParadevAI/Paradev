@@ -39,6 +39,7 @@ import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
+import tavilyIconUrl from "renderer/assets/icons/tavily-icon.png";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
@@ -76,6 +77,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	clickup: clickupIconUrl,
 	gmail: gmailIconUrl,
 	stripe: stripeIconUrl,
+	tavily: tavilyIconUrl,
 	ynab: ynabIconUrl,
 	granola: granolaIconUrl,
 	monday: mondayIconUrl,

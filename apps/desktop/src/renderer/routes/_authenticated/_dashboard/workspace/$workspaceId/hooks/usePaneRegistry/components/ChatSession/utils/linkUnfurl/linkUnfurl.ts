@@ -52,6 +52,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)airtable\.com$/, "airtable"],
 	[/(^|\.)zapier\.com$/, "zapier"],
 	[/(^|\.)clickup\.com$/, "clickup"],
+	[/(^|\.)tavily\.com$/, "tavily"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;
