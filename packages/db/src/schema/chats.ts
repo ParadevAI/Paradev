@@ -200,6 +200,8 @@ export const chatsMessages = chatsSchema.table(
 			(): AnyPgColumn => chatsMessages.id,
 			{ onDelete: "set null" },
 		),
+		/** The model's tool call that posted it, so a retried step can see the post was made. */
+		toolCallId: text("tool_call_id"),
 		editedAt: timestamp("edited_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -315,6 +317,10 @@ export const chatsTurnStatus = chatsSchema.enum("turn_status", [
 	"running",
 	"ended",
 ]);
+export const chatsTurnRuntime = chatsSchema.enum("turn_runtime", [
+	"box",
+	"function",
+]);
 
 /** A turn's trace: its ACP updates from the sandbox, kept as JSON, and the model it ran on. */
 export interface ChatsTurnTrace {
@@ -354,6 +360,9 @@ export const chatsTurns = chatsSchema.table(
 			onDelete: "set null",
 		}),
 		status: chatsTurnStatus("status").notNull().default("queued"),
+		/** Set once when the turn is queued; a retried step reads it, so a turn never changes runtime. */
+		runtime: chatsTurnRuntime("runtime").notNull().default("box"),
+		steps: integer("steps").notNull().default(0),
 		superseded: boolean("superseded").notNull().default(false),
 		boxId: text("box_id"),
 		answer: text("answer"),
@@ -657,4 +666,103 @@ export const chatsTaskNotes = chatsSchema.table(
 		createdAt: createdAt(),
 	},
 	(t) => [index("task_notes_task_created_idx").on(t.taskId, t.createdAt)],
+);
+
+export const chatsJobKind = chatsSchema.enum("job_kind", [
+	"shell",
+	"monitor",
+	"helper",
+]);
+export const chatsJobStatus = chatsSchema.enum("job_status", [
+	"running",
+	"exited",
+	"lost",
+	"killed",
+]);
+
+/** A background process in an agent's box. The id is its exec/v1 process id, unique only within the box. */
+export const chatsJobs = chatsSchema.table(
+	"jobs",
+	{
+		id: text("id").notNull(),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		turnId: uuid("turn_id").references(() => chatsTurns.id, {
+			onDelete: "set null",
+		}),
+		kind: chatsJobKind("kind").notNull(),
+		status: chatsJobStatus("status").notNull().default("running"),
+		exitCode: integer("exit_code"),
+		/** The output line pattern that sends a `process/matched` event. */
+		notifyPattern: text("notify_pattern"),
+		startedAt: timestamp("started_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		endedAt: timestamp("ended_at", { withTimezone: true }),
+	},
+	(t) => [
+		primaryKey({ columns: [t.agentId, t.id] }),
+		index("jobs_agent_running_idx")
+			.on(t.agentId)
+			.where(sql`${t.status} = 'running'`),
+		index("jobs_group_idx").on(t.groupId),
+		index("jobs_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
+	],
+);
+
+/**
+ * An agent's session in a group; its id keys the session log. One is open per
+ * agent and group: a rollover archives it and opens the next generation.
+ */
+export const chatsSessions = chatsSchema.table(
+	"sessions",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		generation: integer("generation").notNull().default(0),
+		/** The note the archived generation left for the next one. */
+		handover: text("handover"),
+		createdAt: createdAt(),
+		archivedAt: timestamp("archived_at", { withTimezone: true }),
+	},
+	(t) => [
+		uniqueIndex("sessions_one_open_idx")
+			.on(t.agentId, t.groupId)
+			.where(sql`${t.archivedAt} is null`),
+		uniqueIndex("sessions_agent_group_generation_idx").on(
+			t.agentId,
+			t.groupId,
+			t.generation,
+		),
+		index("sessions_group_idx").on(t.groupId),
+	],
+);
+
+/**
+ * The database copy of an agent's AGENTS.md, rules, memory and skills files,
+ * so a prompt can read them with no box. A write must give the version it read.
+ */
+export const chatsAgentFiles = chatsSchema.table(
+	"agent_files",
+	{
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		path: text("path").notNull(),
+		content: text("content").notNull(),
+		version: integer("version").notNull().default(1),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [primaryKey({ columns: [t.agentId, t.path] })],
 );

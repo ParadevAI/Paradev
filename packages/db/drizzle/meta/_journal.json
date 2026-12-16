@@ -1583,6 +1583,27 @@
       "when": 1797124225970,
       "tag": "0225_chat_sessions_creator_workspace_active_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797413044188,
+      "tag": "0226_chats_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1797413128977,
+      "tag": "0227_chats_sessions_and_agent_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1797413204190,
+      "tag": "0228_chats_turn_runtime_and_tool_call_id",
+      "breakpoints": true
     }
   ]
 }
