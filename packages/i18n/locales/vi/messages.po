@@ -100,7 +100,8 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Đã chuyển {done}/# cuộc trò chuyện} other {Đã chuyển {done}/# cuộc trò chuyện}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# tài khoản}}"
 
@@ -1175,6 +1176,9 @@ msgstr "Chủ đề {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Quyền {label} với {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Hạn mức {label} đã dùng: {summary}. Mở cài đặt tài khoản"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức dùng"
 
@@ -2112,6 +2116,9 @@ msgstr "Tài khoản đang chờ xóa"
 
 msgid "Account usage: {percent} used"
 msgstr "Mức sử dụng tài khoản: đã dùng {percent}"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Các tài khoản trên máy tính chạy workspace này. Hãy quản lý chúng trên máy tính đó."
 
 msgid "Achievements"
 msgstr "Thành tích"
@@ -7293,9 +7300,6 @@ msgstr "Phạm vi tùy chỉnh…"
 msgid "Custom themes"
 msgstr "Theme tùy chỉnh"
 
-msgid "Customize"
-msgstr "Tùy chỉnh"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Tùy chỉnh giao diện Paradev trên thiết bị của bạn"
 
@@ -11851,6 +11855,9 @@ msgstr "Rời và xóa"
 msgid "Leave comment mode"
 msgstr "Thoát chế độ bình luận"
 
+msgid "Leave empty to use the default name."
+msgstr "Để trống để dùng tên mặc định."
+
 msgid "Leave group"
 msgstr "Rời nhóm"
 
@@ -12570,6 +12577,9 @@ msgstr "Quản lý {title}"
 
 msgid "Manage accounts"
 msgstr "Quản lý tài khoản"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Quản lý tài khoản trong Cài đặt → Agent"
 
 msgid "Manage accounts…"
 msgstr "Quản lý tài khoản…"
@@ -16771,9 +16781,6 @@ msgstr "Thuộc tính"
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
 
-msgid "Providers"
-msgstr "Nhà cung cấp"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Đang chuẩn bị"
@@ -17794,6 +17801,9 @@ msgstr "Đổi tên workspace"
 
 msgid "Rename..."
 msgstr "Đổi tên..."
+
+msgid "Rename…"
+msgstr "Đổi tên…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Đang đổi tên nhánh thành {newName}..."
@@ -19938,9 +19948,6 @@ msgstr "Hiện ít tệp hơn"
 msgid "Show file tree"
 msgstr "Hiện cây tệp"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Hiện ở cuối thanh bên mỗi nhà cung cấp mô hình đã dùng bao nhiêu hạn mức"
-
 msgid "Show in bar"
 msgstr "Hiện trên thanh"
 
@@ -19994,9 +20001,6 @@ msgstr "Hiện danh sách pull request"
 
 msgid "Show pull request preview"
 msgstr "Hiện xem trước pull request"
-
-msgid "Show quota rings on sidebar"
-msgstr "Hiện vòng hạn mức trên thanh bên"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Hiện các mục đã xử lý ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "Cập nhật Paradev trên {sourceName} để chuyển các không gian 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Cập nhật Paradev trên thiết bị đó. Cập nhật từ ứng dụng yêu cầu bản cài đặt độc lập được hỗ trợ và phiên bản ứng dụng đã phát hành."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Cập nhật Paradev trên máy tính này để đổi tên tài khoản."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Hãy cập nhật Paradev trên máy chủ này để chỉnh sửa cấu hình workspace."
 
@@ -24026,6 +24033,9 @@ msgstr "Xem stack, pull request {position}/{size}"
 
 msgid "View usage"
 msgstr "Xem mức sử dụng"
+
+msgid "View usage in Settings → Usage"
+msgstr "Xem mức sử dụng trong Cài đặt → Sử dụng"
 
 msgid "Viewed"
 msgstr "Đã xem"

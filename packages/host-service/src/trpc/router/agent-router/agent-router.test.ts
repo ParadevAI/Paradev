@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { makeRouterAccountDefault } from "./agent-router";
+import { makeRouterAccountDefault, renameRouterAccount } from "./agent-router";
 import { localDefaultAgents, routeStatePath } from "./route-state";
 import type { RouterAccount } from "./types";
 
@@ -74,4 +74,31 @@ test("a failed account read switches nothing and keeps the local default", async
 
 	expect(posts).toEqual([]);
 	expect(localDefaultAgents()).toEqual(["claude"]);
+});
+
+test("renaming an account sends the new label to the router", async () => {
+	const calls: { url: string; method?: string; body?: unknown }[] = [];
+	const fetcher = (async (url: string, init?: RequestInit) => {
+		calls.push({
+			url,
+			method: init?.method,
+			body: init?.body ? JSON.parse(String(init.body)) : undefined,
+		});
+		return Response.json({ account: { ...added, label: "Work" } });
+	}) as unknown as typeof fetch;
+
+	const { account } = await renameRouterAccount(
+		{ organizationId: ORG, fetch: fetcher },
+		ID,
+		"Work",
+	);
+
+	expect(account.label).toBe("Work");
+	expect(calls).toEqual([
+		{
+			url: expect.stringMatching(new RegExp(`/v1/accounts/${ID}$`)),
+			method: "PATCH",
+			body: { label: "Work" },
+		},
+	]);
 });

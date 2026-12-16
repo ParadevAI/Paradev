@@ -100,7 +100,8 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} van # chat verplaatst} other {{done} van # chats verplaatst}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# account} other {# accounts}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel} thema"
 msgid "{label} access to {pluginName}"
 msgstr "{label}-toegang tot {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label}-quotum gebruikt: {summary}. Accountinstellingen openen"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Gebruikt quotum van {label}: {summary}. Gebruiksinstellingen openen"
 
@@ -2112,6 +2116,9 @@ msgstr "Account wordt verwijderd"
 
 msgid "Account usage: {percent} used"
 msgstr "Accountgebruik: {percent} gebruikt"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Accounts op de computer waarop deze werkruimte draait. Beheer ze op die computer."
 
 msgid "Achievements"
 msgstr "Prestaties"
@@ -7293,9 +7300,6 @@ msgstr "Aangepast bereik…"
 msgid "Custom themes"
 msgstr "Eigen thema's"
 
-msgid "Customize"
-msgstr "Aanpassen"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Pas aan hoe Paradev er op je apparaat uitziet"
 
@@ -11851,6 +11855,9 @@ msgstr "Verlaten en verwijderen"
 msgid "Leave comment mode"
 msgstr "Opmerkingsmodus verlaten"
 
+msgid "Leave empty to use the default name."
+msgstr "Laat leeg om de standaardnaam te gebruiken."
+
 msgid "Leave group"
 msgstr "Groep verlaten"
 
@@ -12570,6 +12577,9 @@ msgstr "{title} beheren"
 
 msgid "Manage accounts"
 msgstr "Accounts beheren"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Accounts beheren in Instellingen → Agents"
 
 msgid "Manage accounts…"
 msgstr "Accounts beheren…"
@@ -16771,9 +16781,6 @@ msgstr "Eigenschappen"
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
 
-msgid "Providers"
-msgstr "Providers"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Wordt ingericht"
@@ -17794,6 +17801,9 @@ msgstr "Werkruimte hernoemen"
 
 msgid "Rename..."
 msgstr "Naam wijzigen..."
+
+msgid "Rename…"
+msgstr "Naam wijzigen…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Branch hernoemen naar {newName}..."
@@ -19938,9 +19948,6 @@ msgstr "Minder bestanden tonen"
 msgid "Show file tree"
 msgstr "Bestandsboom tonen"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Onder in de zijbalk tonen hoeveel quotum elke modelaanbieder heeft gebruikt"
-
 msgid "Show in bar"
 msgstr "Tonen in balk"
 
@@ -19994,9 +20001,6 @@ msgstr "Lijst met pull requests tonen"
 
 msgid "Show pull request preview"
 msgstr "Voorbeeld van pull request tonen"
-
-msgid "Show quota rings on sidebar"
-msgstr "Quotumringen in de zijbalk tonen"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Opgeloste tonen ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "Werk Paradev bij op {sourceName} om de werkruimten ervan vanaf deze tele
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Werk Paradev bij op dat apparaat. Updates vanuit de app vereisen een ondersteunde zelfstandige installatie en een uitgebrachte appversie."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Werk Paradev op deze computer bij om accounts een andere naam te geven."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Werk Paradev op deze host bij om de werkruimteconfiguratie te bewerken."
 
@@ -24026,6 +24033,9 @@ msgstr "Stack bekijken, pull request {position} van {size}"
 
 msgid "View usage"
 msgstr "Gebruik bekijken"
+
+msgid "View usage in Settings → Usage"
+msgstr "Gebruik bekijken in Instellingen → Gebruik"
 
 msgid "Viewed"
 msgstr "Bekeken"

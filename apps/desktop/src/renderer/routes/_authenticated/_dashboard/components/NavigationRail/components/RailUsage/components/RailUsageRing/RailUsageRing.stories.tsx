@@ -105,7 +105,7 @@ export const TwoRingsWithAccount: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const ring = within(canvasElement).getByRole("button", {
-			name: "Claude Code · work@example.com quota used: 5-hour 82%, Weekly 40%. Open usage settings",
+			name: "Claude Code · work@example.com quota used: 5-hour 82%, Weekly 40%. Open account settings",
 		});
 		await userEvent.hover(ring);
 		const page = within(canvasElement.ownerDocument.body);
@@ -114,7 +114,7 @@ export const TwoRingsWithAccount: Story = {
 	},
 };
 
-/** A provider with several accounts lists each of them in the card. */
+/** A provider with several accounts lists each of them in the card; each opens its account. */
 export const SeveralAccounts: Story = {
 	args: {
 		entry: {
@@ -136,13 +136,28 @@ export const SeveralAccounts: Story = {
 			],
 		},
 	},
-	play: async ({ canvasElement }) => {
+	play: async ({ args, canvasElement }) => {
 		await userEvent.hover(within(canvasElement).getByRole("button"));
 		const page = within(canvasElement.ownerDocument.body);
 		const other = await page.findByText("personal@example.com");
 		await waitFor(() => expect(other).toBeVisible());
 		expect(page.getByText("work@example.com")).toBeVisible();
 		expect(page.getByText("7%")).toBeVisible();
+		expect(page.getByText("2 accounts")).toBeVisible();
+		const work = page.getByRole("button", { name: /^work@example\.com/ });
+		const personal = page.getByRole("button", {
+			name: /^personal@example\.com/,
+		});
+		expect(within(work).getAllByText("Default")).not.toHaveLength(0);
+		expect(within(personal).queryByText("Default")).toBeNull();
+		await userEvent.click(other);
+		await expect(args.onOpen).toHaveBeenCalledWith("router:personal");
+		await userEvent.click(
+			page.getByRole("button", {
+				name: "Manage accounts in Settings → Agents",
+			}),
+		);
+		await expect(args.onOpen).toHaveBeenLastCalledWith();
 	},
 };
 

@@ -100,7 +100,8 @@ msgstr "[Prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} von # Chat verschoben} other {{done} von # Chats verschoben}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# Konto} other {# Konten}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel}-Theme"
 msgid "{label} access to {pluginName}"
 msgstr "{label}-Zugriff auf {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label}-Kontingent verbraucht: {summary}. Kontoeinstellungen öffnen"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Genutztes Kontingent von {label}: {summary}. Nutzungseinstellungen öffnen"
 
@@ -2112,6 +2116,9 @@ msgstr "Konto zur Löschung vorgemerkt"
 
 msgid "Account usage: {percent} used"
 msgstr "Kontonutzung: {percent} verbraucht"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Konten auf dem Computer, auf dem dieser Arbeitsbereich läuft. Verwalte sie auf diesem Computer."
 
 msgid "Achievements"
 msgstr "Auszeichnungen"
@@ -7293,9 +7300,6 @@ msgstr "Eigener Zeitraum…"
 msgid "Custom themes"
 msgstr "Eigene Themes"
 
-msgid "Customize"
-msgstr "Anpassen"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Passe an, wie Paradev auf deinem Gerät aussieht"
 
@@ -11851,6 +11855,9 @@ msgstr "Austreten und löschen"
 msgid "Leave comment mode"
 msgstr "Kommentarmodus verlassen"
 
+msgid "Leave empty to use the default name."
+msgstr "Leer lassen, um den Standardnamen zu verwenden."
+
 msgid "Leave group"
 msgstr "Gruppe verlassen"
 
@@ -12570,6 +12577,9 @@ msgstr "{title} verwalten"
 
 msgid "Manage accounts"
 msgstr "Konten verwalten"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Konten verwalten unter Einstellungen → Agenten"
 
 msgid "Manage accounts…"
 msgstr "Konten verwalten…"
@@ -16771,9 +16781,6 @@ msgstr "Eigenschaften"
 msgid "Provide either id or slug"
 msgstr "Gib entweder id oder slug an"
 
-msgid "Providers"
-msgstr "Anbieter"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Wird bereitgestellt"
@@ -17794,6 +17801,9 @@ msgstr "Arbeitsbereich umbenennen"
 
 msgid "Rename..."
 msgstr "Umbenennen..."
+
+msgid "Rename…"
+msgstr "Umbenennen…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Branch wird in {newName} umbenannt..."
@@ -19938,9 +19948,6 @@ msgstr "Weniger Dateien anzeigen"
 msgid "Show file tree"
 msgstr "Dateibaum anzeigen"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Unten in der Seitenleiste anzeigen, wie viel Kontingent jeder Modellanbieter verbraucht hat"
-
 msgid "Show in bar"
 msgstr "In der Leiste anzeigen"
 
@@ -19994,9 +20001,6 @@ msgstr "Pull-Request-Liste anzeigen"
 
 msgid "Show pull request preview"
 msgstr "Pull-Request-Vorschau anzeigen"
-
-msgid "Show quota rings on sidebar"
-msgstr "Kontingentringe in der Seitenleiste anzeigen"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Aufgelöste anzeigen ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "Aktualisiere Paradev auf {sourceName}, um seine Workspaces von diesem Te
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Aktualisiere Paradev auf diesem Gerät. Updates aus der App erfordern eine unterstützte eigenständige Installation und eine veröffentlichte App-Version."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Aktualisiere Paradev auf diesem Computer, um Konten umzubenennen."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Aktualisiere Paradev auf diesem Host, um die Arbeitsbereich-Konfiguration zu bearbeiten."
 
@@ -24026,6 +24033,9 @@ msgstr "Stack anzeigen, Pull Request {position} von {size}"
 
 msgid "View usage"
 msgstr "Nutzung ansehen"
+
+msgid "View usage in Settings → Usage"
+msgstr "Nutzung anzeigen unter Einstellungen → Nutzung"
 
 msgid "Viewed"
 msgstr "Angesehen"

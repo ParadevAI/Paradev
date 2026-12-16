@@ -100,7 +100,8 @@ msgstr "[プロンプト]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done}/#件のチャットを移動しました} other {{done}/#件のチャットを移動しました}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 件のアカウント}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel}テーマ"
 msgid "{label} access to {pluginName}"
 msgstr "{label} の {pluginName} へのアクセス"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} のクォータ使用量: {summary}。アカウント設定を開く"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
 
@@ -2112,6 +2116,9 @@ msgstr "アカウントは削除待ちです"
 
 msgid "Account usage: {percent} used"
 msgstr "アカウントの使用状況: {percent} 使用済み"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "このワークスペースを実行しているコンピューターのアカウントです。そのコンピューターで管理してください。"
 
 msgid "Achievements"
 msgstr "実績"
@@ -7293,9 +7300,6 @@ msgstr "カスタム範囲…"
 msgid "Custom themes"
 msgstr "カスタムテーマ"
 
-msgid "Customize"
-msgstr "カスタマイズ"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "デバイスでのParadevの見た目をカスタマイズ"
 
@@ -11851,6 +11855,9 @@ msgstr "退出して削除"
 msgid "Leave comment mode"
 msgstr "コメントモードを終了"
 
+msgid "Leave empty to use the default name."
+msgstr "空欄にするとデフォルトの名前を使います。"
+
 msgid "Leave group"
 msgstr "グループを退出"
 
@@ -12570,6 +12577,9 @@ msgstr "{title} を管理"
 
 msgid "Manage accounts"
 msgstr "アカウントを管理"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "設定 → エージェント でアカウントを管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
@@ -16771,9 +16781,6 @@ msgstr "プロパティ"
 msgid "Provide either id or slug"
 msgstr "idまたはslugのいずれかを指定してください"
 
-msgid "Providers"
-msgstr "プロバイダー"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "準備中"
@@ -17794,6 +17801,9 @@ msgstr "ワークスペースの名前を変更"
 
 msgid "Rename..."
 msgstr "名前を変更..."
+
+msgid "Rename…"
+msgstr "名前を変更…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "ブランチ名を{newName}に変更中..."
@@ -19938,9 +19948,6 @@ msgstr "表示するファイルを減らす"
 msgid "Show file tree"
 msgstr "ファイルツリーを表示"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "各モデルプロバイダーが使用したクォータをサイドバーの下部に表示します"
-
 msgid "Show in bar"
 msgstr "バーに表示"
 
@@ -19994,9 +20001,6 @@ msgstr "プルリクエスト一覧を表示"
 
 msgid "Show pull request preview"
 msgstr "プルリクエストのプレビューを表示"
-
-msgid "Show quota rings on sidebar"
-msgstr "サイドバーにクォータリングを表示"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "解決済みを表示 ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "このスマートフォンからワークスペースを移動するに
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "そのデバイスで Paradev を更新してください。アプリ内からの更新には、対応するスタンドアロンインストールとリリース済みのアプリバージョンが必要です。"
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "アカウント名を変更するには、このコンピューターの Paradev を更新してください。"
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "ワークスペースの設定を編集するには、このホストの Paradev を更新してください。"
 
@@ -24026,6 +24033,9 @@ msgstr "スタックを表示、プルリクエスト {position}/{size}"
 
 msgid "View usage"
 msgstr "使用量を表示"
+
+msgid "View usage in Settings → Usage"
+msgstr "設定 → 使用状況 で使用量を表示"
 
 msgid "Viewed"
 msgstr "確認済み"

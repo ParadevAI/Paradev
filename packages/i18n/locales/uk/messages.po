@@ -94,7 +94,8 @@ msgstr "[промпт]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Переміщено {done} з # чату} few {Переміщено {done} з # чатів} many {Переміщено {done} з # чатів} other {Переміщено {done} з # чату}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# обліковий запис} few {# облікові записи} many {# облікових записів} other {# облікового запису}}"
 
@@ -1169,6 +1170,9 @@ msgstr "Тема: {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ ролі {label} до {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Використано квоти {label}: {summary}. Відкрити налаштування акаунтів"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
 
@@ -2106,6 +2110,9 @@ msgstr "Обліковий запис очікує на видалення"
 
 msgid "Account usage: {percent} used"
 msgstr "Використання облікового запису: використано {percent}"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Облікові записи на комп'ютері, де працює цей робочий простір. Керуйте ними на тому комп'ютері."
 
 msgid "Achievements"
 msgstr "Досягнення"
@@ -7287,9 +7294,6 @@ msgstr "Власний діапазон…"
 msgid "Custom themes"
 msgstr "Власні теми"
 
-msgid "Customize"
-msgstr "Налаштувати"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Налаштуйте вигляд Paradev на своєму пристрої"
 
@@ -11845,6 +11849,9 @@ msgstr "Вийти й видалити"
 msgid "Leave comment mode"
 msgstr "Вийти з режиму коментування"
 
+msgid "Leave empty to use the default name."
+msgstr "Залиште порожнім, щоб використати назву за замовчуванням."
+
 msgid "Leave group"
 msgstr "Вийти з групи"
 
@@ -12564,6 +12571,9 @@ msgstr "Керування: {title}"
 
 msgid "Manage accounts"
 msgstr "Керувати обліковими записами"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Керувати акаунтами в Налаштування → Агенти"
 
 msgid "Manage accounts…"
 msgstr "Керувати обліковими записами…"
@@ -16765,9 +16775,6 @@ msgstr "Властивості"
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
 
-msgid "Providers"
-msgstr "Постачальники"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Підготовка"
@@ -17788,6 +17795,9 @@ msgstr "Перейменувати робочий простір"
 
 msgid "Rename..."
 msgstr "Перейменувати..."
+
+msgid "Rename…"
+msgstr "Перейменувати…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Перейменування гілки на {newName}..."
@@ -19932,9 +19942,6 @@ msgstr "Показати менше файлів"
 msgid "Show file tree"
 msgstr "Показати дерево файлів"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Показувати внизу бічної панелі, скільки ліміту використав кожен постачальник моделей"
-
 msgid "Show in bar"
 msgstr "Показати на панелі"
 
@@ -19988,9 +19995,6 @@ msgstr "Показати список пул-реквестів"
 
 msgid "Show pull request preview"
 msgstr "Показати попередній перегляд пул-реквесту"
-
-msgid "Show quota rings on sidebar"
-msgstr "Показувати кільця лімітів на бічній панелі"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Показати вирішені ({resolvedCount})"
@@ -23542,6 +23546,9 @@ msgstr "Оновіть Paradev на {sourceName}, щоб переміщуват�
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Оновіть Paradev на тому пристрої. Оновлення із застосунку потребують підтримуваної окремої інсталяції та випущеної версії застосунку."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Оновіть Paradev на цьому комп'ютері, щоб перейменовувати акаунти."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Оновіть Paradev на цьому хості, щоб редагувати конфігурацію його робочих просторів."
 
@@ -24020,6 +24027,9 @@ msgstr "Переглянути стек, пул-реквест {position} з {si
 
 msgid "View usage"
 msgstr "Переглянути використання"
+
+msgid "View usage in Settings → Usage"
+msgstr "Переглянути використання в Налаштування → Використання"
 
 msgid "Viewed"
 msgstr "Переглянуто"

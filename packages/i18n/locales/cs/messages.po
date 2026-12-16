@@ -100,7 +100,8 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Přesunuto {done} z # chatu} few {Přesunuto {done} z # chatů} many {Přesunuto {done} z # chatu} other {Přesunuto {done} z # chatů}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# účet} few {# účty} many {# účtu} other {# účtů}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel} motiv"
 msgid "{label} access to {pluginName}"
 msgstr "Přístup role {label} k {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Využito kvóty {label}: {summary}. Otevřít nastavení účtů"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
 
@@ -2112,6 +2116,9 @@ msgstr "Účet čeká na smazání"
 
 msgid "Account usage: {percent} used"
 msgstr "Využití účtu: využito {percent}"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Účty na počítači, na kterém běží tento pracovní prostor. Spravujte je na tom počítači."
 
 msgid "Achievements"
 msgstr "Úspěchy"
@@ -7293,9 +7300,6 @@ msgstr "Vlastní rozsah…"
 msgid "Custom themes"
 msgstr "Vlastní motivy"
 
-msgid "Customize"
-msgstr "Přizpůsobit"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Přizpůsobte si, jak Paradev na vašem zařízení vypadá"
 
@@ -11851,6 +11855,9 @@ msgstr "Odejít a smazat"
 msgid "Leave comment mode"
 msgstr "Opustit režim komentářů"
 
+msgid "Leave empty to use the default name."
+msgstr "Ponechte prázdné pro výchozí název."
+
 msgid "Leave group"
 msgstr "Opustit skupinu"
 
@@ -12570,6 +12577,9 @@ msgstr "Spravovat {title}"
 
 msgid "Manage accounts"
 msgstr "Spravovat účty"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Spravovat účty v Nastavení → Agenti"
 
 msgid "Manage accounts…"
 msgstr "Správa účtů…"
@@ -16771,9 +16781,6 @@ msgstr "Vlastnosti"
 msgid "Provide either id or slug"
 msgstr "Zadejte buď id, nebo slug"
 
-msgid "Providers"
-msgstr "Poskytovatelé"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Připravuje se"
@@ -17794,6 +17801,9 @@ msgstr "Přejmenovat pracovní prostor"
 
 msgid "Rename..."
 msgstr "Přejmenovat..."
+
+msgid "Rename…"
+msgstr "Přejmenovat…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Přejmenovávám větev na {newName}..."
@@ -19938,9 +19948,6 @@ msgstr "Zobrazit méně souborů"
 msgid "Show file tree"
 msgstr "Zobrazit strom souborů"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Zobrazit dole v postranním panelu, kolik kvóty každý poskytovatel modelů využil"
-
 msgid "Show in bar"
 msgstr "Zobrazit v liště"
 
@@ -19994,9 +20001,6 @@ msgstr "Zobrazit seznam pull requestů"
 
 msgid "Show pull request preview"
 msgstr "Zobrazit náhled pull requestu"
-
-msgid "Show quota rings on sidebar"
-msgstr "Zobrazit kroužky kvót v postranním panelu"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Zobrazit vyřešené ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "Aktualizujte Paradev na {sourceName}, abyste mohli jeho pracovní prosto
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Aktualizujte Paradev na daném zařízení. Aktualizace z aplikace vyžadují podporovanou samostatnou instalaci a vydanou verzi aplikace."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Pro přejmenování účtů aktualizujte Paradev na tomto počítači."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Pro úpravu konfigurace pracovního prostoru aktualizujte Paradev na tomto hostiteli."
 
@@ -24026,6 +24033,9 @@ msgstr "Zobrazit stack, pull request {position} z {size}"
 
 msgid "View usage"
 msgstr "Zobrazit využití"
+
+msgid "View usage in Settings → Usage"
+msgstr "Zobrazit využití v Nastavení → Využití"
 
 msgid "Viewed"
 msgstr "Zobrazeno"

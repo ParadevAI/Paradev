@@ -100,7 +100,8 @@ msgstr "[提示詞]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {已移動 {done}/# 個聊天} other {已移動 {done}/# 個聊天}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 個帳戶}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel}主題"
 msgid "{label} access to {pluginName}"
 msgstr "{label} 對 {pluginName} 的存取權限"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} 配額已用：{summary}。開啟帳號設定"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 已用配額：{summary}。開啟用量設定"
 
@@ -2112,6 +2116,9 @@ msgstr "帳戶待刪除"
 
 msgid "Account usage: {percent} used"
 msgstr "帳戶用量：已使用 {percent}"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "執行此工作區的電腦上的帳號。請在那台電腦上管理它們。"
 
 msgid "Achievements"
 msgstr "成就"
@@ -7293,9 +7300,6 @@ msgstr "自訂範圍…"
 msgid "Custom themes"
 msgstr "自訂主題"
 
-msgid "Customize"
-msgstr "自訂"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "自訂Paradev在你裝置上的外觀"
 
@@ -11851,6 +11855,9 @@ msgstr "退出並刪除"
 msgid "Leave comment mode"
 msgstr "退出評論模式"
 
+msgid "Leave empty to use the default name."
+msgstr "留空即使用預設名稱。"
+
 msgid "Leave group"
 msgstr "退出群組"
 
@@ -12570,6 +12577,9 @@ msgstr "管理 {title}"
 
 msgid "Manage accounts"
 msgstr "管理帳戶"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "在 設定 → 代理程式 中管理帳號"
 
 msgid "Manage accounts…"
 msgstr "管理帳號…"
@@ -16771,9 +16781,6 @@ msgstr "屬性"
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
 
-msgid "Providers"
-msgstr "供應商"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "正在準備"
@@ -17794,6 +17801,9 @@ msgstr "重新命名工作區"
 
 msgid "Rename..."
 msgstr "重新命名..."
+
+msgid "Rename…"
+msgstr "重新命名…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "正在將分支重新命名為{newName}..."
@@ -19938,9 +19948,6 @@ msgstr "顯示較少檔案"
 msgid "Show file tree"
 msgstr "顯示檔案樹"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "在側邊欄底部顯示每個模型供應商已用的配額"
-
 msgid "Show in bar"
 msgstr "在工具列顯示"
 
@@ -19994,9 +20001,6 @@ msgstr "顯示拉取請求列表"
 
 msgid "Show pull request preview"
 msgstr "顯示拉取請求預覽"
-
-msgid "Show quota rings on sidebar"
-msgstr "在側邊欄顯示配額圓環"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "顯示已解決 ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "請在 {sourceName} 上更新 Paradev，才能從這支手機移動它�
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "請在該裝置上更新 Paradev。應用程式內更新需要受支援的獨立安裝和已發佈的應用程式版本。"
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "請更新這台電腦上的 Paradev 以重新命名帳號。"
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "請更新此主機上的 Paradev，以編輯其工作區設定。"
 
@@ -24026,6 +24033,9 @@ msgstr "檢視堆疊，拉取請求 {position}/{size}"
 
 msgid "View usage"
 msgstr "檢視用量"
+
+msgid "View usage in Settings → Usage"
+msgstr "在 設定 → 用量 中查看用量"
 
 msgid "Viewed"
 msgstr "已檢視"

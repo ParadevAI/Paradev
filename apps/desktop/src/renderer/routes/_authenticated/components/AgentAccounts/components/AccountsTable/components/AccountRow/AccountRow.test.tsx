@@ -69,3 +69,37 @@ test("a local login keeps its profile under the name", () => {
 		}),
 	).toContain("max · ~/.claude-work");
 });
+
+test("an API key of an agent Paradev does not manage says Billed per token once and has no details", () => {
+	const opencodeKey: UsageAccount = {
+		...routerAccount,
+		agent: "opencode",
+		accountKey: "~/.local/share/opencode/auth.json#anthropic",
+		credentialKind: "api_key",
+		sourceLabel: "~/.local/share/opencode",
+		label: undefined,
+		email: null,
+		plan: null,
+	};
+	const view = render(
+		React.createElement(AccountRow, {
+			account: opencodeKey,
+			columns: [],
+			gridTemplate: "1fr",
+			icon: undefined,
+			expanded: true,
+			onToggle: () => {},
+			hideEmails: false,
+			showLocalTag: false,
+		}),
+	);
+	expect(view.container.textContent?.match(/Billed per token/g)).toHaveLength(
+		1,
+	);
+	expect(view.queryByLabelText("Show details")).toBeNull();
+});
+
+test("a Claude Code API key keeps its details", () => {
+	const claudeKey = { ...routerAccount, credentialKind: "api_key" as const };
+	expect(rowText(claudeKey, true)).toContain("View usage");
+});

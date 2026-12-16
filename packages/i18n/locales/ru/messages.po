@@ -100,7 +100,8 @@ msgstr "[промпт]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Перенесено {done} из # чата} few {Перенесено {done} из # чатов} many {Перенесено {done} из # чатов} other {Перенесено {done} из # чата}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# аккаунт} few {# аккаунта} many {# аккаунтов} other {# аккаунта}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel} тема"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ роли {label} к {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Использовано квоты {label}: {summary}. Открыть настройки аккаунтов"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Использовано лимита {label}: {summary}. Открыть настройки использования"
 
@@ -2112,6 +2116,9 @@ msgstr "Аккаунт ожидает удаления"
 
 msgid "Account usage: {percent} used"
 msgstr "Использование аккаунта: {percent} использовано"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Аккаунты на компьютере, где работает это рабочее пространство. Управляйте ими на том компьютере."
 
 msgid "Achievements"
 msgstr "Достижения"
@@ -7293,9 +7300,6 @@ msgstr "Свой диапазон…"
 msgid "Custom themes"
 msgstr "Свои темы"
 
-msgid "Customize"
-msgstr "Настроить"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Настройте внешний вид Paradev на своём устройстве"
 
@@ -11851,6 +11855,9 @@ msgstr "Выйти и удалить"
 msgid "Leave comment mode"
 msgstr "Выйти из режима комментариев"
 
+msgid "Leave empty to use the default name."
+msgstr "Оставьте пустым, чтобы использовать имя по умолчанию."
+
 msgid "Leave group"
 msgstr "Выйти из группы"
 
@@ -12570,6 +12577,9 @@ msgstr "Управление {title}"
 
 msgid "Manage accounts"
 msgstr "Управление аккаунтами"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Управлять аккаунтами в Настройки → Агенты"
 
 msgid "Manage accounts…"
 msgstr "Управление аккаунтами…"
@@ -16771,9 +16781,6 @@ msgstr "Свойства"
 msgid "Provide either id or slug"
 msgstr "Укажите id или slug"
 
-msgid "Providers"
-msgstr "Провайдеры"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Подготовка"
@@ -17794,6 +17801,9 @@ msgstr "Переименовать рабочую область"
 
 msgid "Rename..."
 msgstr "Переименовать..."
+
+msgid "Rename…"
+msgstr "Переименовать…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Переименование ветки в {newName}..."
@@ -19938,9 +19948,6 @@ msgstr "Показать меньше файлов"
 msgid "Show file tree"
 msgstr "Показать дерево файлов"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Показывать внизу боковой панели, сколько лимита израсходовал каждый провайдер моделей"
-
 msgid "Show in bar"
 msgstr "Показать на панели"
 
@@ -19994,9 +20001,6 @@ msgstr "Показать список пул-реквестов"
 
 msgid "Show pull request preview"
 msgstr "Показать предпросмотр пул-реквеста"
-
-msgid "Show quota rings on sidebar"
-msgstr "Показывать кольца лимитов на боковой панели"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Показать закрытые ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "Обновите Paradev на {sourceName}, чтобы перемеща�
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Обновите Paradev на этом устройстве. Для обновления из приложения нужны поддерживаемая автономная установка и выпущенная версия приложения."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Обновите Paradev на этом компьютере, чтобы переименовывать аккаунты."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Обновите Paradev на этом хосте, чтобы изменить конфигурацию рабочей области."
 
@@ -24026,6 +24033,9 @@ msgstr "Открыть стек, пул-реквест {position} из {size}"
 
 msgid "View usage"
 msgstr "Посмотреть использование"
+
+msgid "View usage in Settings → Usage"
+msgstr "Смотреть использование в Настройки → Использование"
 
 msgid "Viewed"
 msgstr "Просмотрено"

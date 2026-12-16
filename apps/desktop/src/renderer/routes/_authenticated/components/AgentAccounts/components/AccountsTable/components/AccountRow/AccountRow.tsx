@@ -11,6 +11,7 @@ import type { HTMLAttributes, Ref } from "react";
 import { LuChevronDown, LuEllipsis, LuGripVertical } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
+import { isManagedAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import {
 	agentAccountName,
 	routerAccountId,
@@ -32,6 +33,7 @@ import { QuotaMeter } from "./components/QuotaMeter";
 export interface AccountRowActions {
 	onReconnect: (() => void) | null;
 	onSwitchSignIn: (() => void) | null;
+	onRename: (() => void) | null;
 	onRemove: (() => void) | null;
 	onRefresh: () => void;
 	isSwitching: boolean;
@@ -49,6 +51,7 @@ export function AccountRow({
 	actions,
 	focusRef,
 	showLocalTag,
+	alignWithDragHandle = false,
 	dragHandle,
 }: {
 	account: UsageAccount;
@@ -62,11 +65,14 @@ export function AccountRow({
 	actions?: AccountRowActions;
 	focusRef?: Ref<HTMLDivElement>;
 	showLocalTag: boolean;
+	alignWithDragHandle?: boolean;
 	/** Present when the row can be dragged to a new place in the order. */
 	dragHandle?: HTMLAttributes<HTMLButtonElement>;
 }) {
 	const { t } = useLingui();
 	const now = useNow(60_000);
+	const hasDetails =
+		account.credentialKind !== "api_key" || isManagedAgent(account.agent);
 	const showsQuota =
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
@@ -111,6 +117,9 @@ export function AccountRow({
 							<LuGripVertical className="size-3.5" />
 						</button>
 					)}
+					{!dragHandle && alignWithDragHandle && (
+						<span aria-hidden className="-ml-1.5 -mr-1 w-4 shrink-0" />
+					)}
 					<span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-muted/50">
 						{icon && <img src={icon} alt="" className="size-4" />}
 					</span>
@@ -128,7 +137,7 @@ export function AccountRow({
 								<span
 									className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
 									title={
-										routerAccountId(account)
+										routerAccountId(account) || !isManagedAgent(account.agent)
 											? undefined
 											: t({
 													message:
@@ -238,6 +247,11 @@ export function AccountRow({
 								>
 									<Trans>Refresh usage</Trans>
 								</DropdownMenuItem>
+								{actions.onRename && (
+									<DropdownMenuItem onClick={actions.onRename}>
+										<Trans>Rename…</Trans>
+									</DropdownMenuItem>
+								)}
 								{actions.onSwitchSignIn && button !== "reconnect" && (
 									<DropdownMenuItem onClick={actions.onSwitchSignIn}>
 										<Trans>Switch sign-in…</Trans>
@@ -254,21 +268,23 @@ export function AccountRow({
 							</DropdownMenuContent>
 						</DropdownMenu>
 					)}
-					<Button
-						variant="ghost"
-						size="icon"
-						className={cn("size-6", expanded && "bg-muted")}
-						aria-expanded={expanded}
-						aria-label={t({ message: "Show details" })}
-						onClick={onToggle}
-					>
-						<LuChevronDown
-							className={cn("size-3.5", expanded && "rotate-180")}
-						/>
-					</Button>
+					{hasDetails && (
+						<Button
+							variant="ghost"
+							size="icon"
+							className={cn("size-6", expanded && "bg-muted")}
+							aria-expanded={expanded}
+							aria-label={t({ message: "Show details" })}
+							onClick={onToggle}
+						>
+							<LuChevronDown
+								className={cn("size-3.5", expanded && "rotate-180")}
+							/>
+						</Button>
+					)}
 				</div>
 			</div>
-			{expanded && <AccountDetails account={account} />}
+			{expanded && hasDetails && <AccountDetails account={account} />}
 		</div>
 	);
 }

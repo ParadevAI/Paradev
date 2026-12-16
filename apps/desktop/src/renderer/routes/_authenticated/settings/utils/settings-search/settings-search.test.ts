@@ -82,29 +82,6 @@ describe("settings search - hosts", () => {
 	});
 });
 
-describe("settings search - quota rings switch", () => {
-	it('searching "sidebar" in Usage returns the quota rings switch', () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "sidebar",
-		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
-	});
-
-	it('searching "quota" matches the quota rings switch', () => {
-		const ids = getIds(searchSettings("quota"));
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
-	});
-
-	it("lists the quota rings switch in Usage without a search", () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "",
-		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
-	});
-});
-
 describe("settings search - auto save", () => {
 	it('lists Auto Save when searching "onFocusChange"', () => {
 		const ids = getVisibleItemsForSection({

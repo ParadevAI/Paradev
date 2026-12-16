@@ -100,7 +100,8 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# account} other {# accounts}}"
 
@@ -1175,6 +1176,9 @@ msgstr "{kindLabel} theme"
 msgid "{label} access to {pluginName}"
 msgstr "{label} access to {pluginName}"
 
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} quota used: {summary}. Open account settings"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} quota used: {summary}. Open usage settings"
 
@@ -2112,6 +2116,9 @@ msgstr "Account pending deletion"
 
 msgid "Account usage: {percent} used"
 msgstr "Account usage: {percent} used"
+
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Accounts on the computer that runs this workspace. Manage them on that computer."
 
 msgid "Achievements"
 msgstr "Achievements"
@@ -7293,9 +7300,6 @@ msgstr "Custom range…"
 msgid "Custom themes"
 msgstr "Custom themes"
 
-msgid "Customize"
-msgstr "Customize"
-
 msgid "Customize how Paradev looks on your device"
 msgstr "Customize how Paradev looks on your device"
 
@@ -11851,6 +11855,9 @@ msgstr "Leave and delete"
 msgid "Leave comment mode"
 msgstr "Leave comment mode"
 
+msgid "Leave empty to use the default name."
+msgstr "Leave empty to use the default name."
+
 msgid "Leave group"
 msgstr "Leave group"
 
@@ -12570,6 +12577,9 @@ msgstr "Manage {title}"
 
 msgid "Manage accounts"
 msgstr "Manage accounts"
+
+msgid "Manage accounts in Settings → Agents"
+msgstr "Manage accounts in Settings → Agents"
 
 msgid "Manage accounts…"
 msgstr "Manage accounts…"
@@ -16771,9 +16781,6 @@ msgstr "Properties"
 msgid "Provide either id or slug"
 msgstr "Provide either id or slug"
 
-msgid "Providers"
-msgstr "Providers"
-
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Provisioning"
@@ -17794,6 +17801,9 @@ msgstr "Rename workspace"
 
 msgid "Rename..."
 msgstr "Rename..."
+
+msgid "Rename…"
+msgstr "Rename…"
 
 msgid "Renaming branch to {newName}..."
 msgstr "Renaming branch to {newName}..."
@@ -19938,9 +19948,6 @@ msgstr "Show fewer files"
 msgid "Show file tree"
 msgstr "Show file tree"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Show how much quota each model provider has used, at the bottom of the sidebar"
-
 msgid "Show in bar"
 msgstr "Show in bar"
 
@@ -19994,9 +20001,6 @@ msgstr "Show pull request list"
 
 msgid "Show pull request preview"
 msgstr "Show pull request preview"
-
-msgid "Show quota rings on sidebar"
-msgstr "Show quota rings on sidebar"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Show resolved ({resolvedCount})"
@@ -23548,6 +23552,9 @@ msgstr "Update Paradev on {sourceName} to move its workspaces from this phone."
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Update Paradev on this computer to rename accounts."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Update Paradev on this host to edit its workspace config."
 
@@ -24026,6 +24033,9 @@ msgstr "View stack, pull request {position} of {size}"
 
 msgid "View usage"
 msgstr "View usage"
+
+msgid "View usage in Settings → Usage"
+msgstr "View usage in Settings → Usage"
 
 msgid "Viewed"
 msgstr "Viewed"

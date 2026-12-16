@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Redirect } from "renderer/components/Redirect";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { AgentsSettingsPage } from "./components/AgentsSettingsPage";
+import { HostAccountsView } from "./components/HostAccountsView";
 
 export type AgentsSettingsSearch = {
 	/**
@@ -28,9 +28,16 @@ export const Route = createFileRoute("/_authenticated/settings/agents/")({
 function AgentsSettingsIndexRoute() {
 	const { activeHostUrl } = useLocalHostService();
 	const { accountKey, workspaceId } = Route.useSearch();
-	const workspaceHostUrl = useWorkspaceHostUrl(workspaceId ?? null);
-	if (workspaceId && workspaceHostUrl && workspaceHostUrl !== activeHostUrl) {
-		return <Redirect to="/settings/usage" search={{ workspaceId }} replace />;
+	const target = useWorkspaceHostTarget(workspaceId ?? null);
+	if (workspaceId && target.status === "loading") return null;
+	if (
+		workspaceId &&
+		target.status === "ready" &&
+		target.url !== activeHostUrl
+	) {
+		return (
+			<HostAccountsView hostUrl={target.url} focusedAccountKey={accountKey} />
+		);
 	}
 	return (
 		<AgentsSettingsPage key={activeHostUrl} focusedAccountKey={accountKey} />

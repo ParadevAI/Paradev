@@ -115,6 +115,17 @@ export async function makeRouterAccountDefault(
 	};
 }
 
+export function renameRouterAccount(
+	target: RouterCaller,
+	id: string,
+	label: string | null,
+): Promise<{ account: RouterAccount }> {
+	return callRouter<{ account: RouterAccount }>(target, `/v1/accounts/${id}`, {
+		method: "PATCH",
+		body: { label },
+	});
+}
+
 async function changed<T>(
 	ctx: Parameters<typeof caller>[0],
 	change: (target: RouterCaller) => Promise<T>,
@@ -207,6 +218,19 @@ export const agentRouterRouter = router({
 					`/v1/accounts/${input.id}/quota`,
 					{ method: "POST" },
 				),
+			),
+		),
+
+	rename: protectedProcedure
+		.input(
+			z.object({
+				id: z.string().uuid(),
+				label: z.string().trim().max(80).nullable(),
+			}),
+		)
+		.mutation(({ ctx, input }) =>
+			changed(ctx, (target) =>
+				renameRouterAccount(target, input.id, input.label || null),
 			),
 		),
 
