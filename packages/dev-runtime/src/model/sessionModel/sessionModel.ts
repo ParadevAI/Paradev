@@ -12,14 +12,14 @@ import {
 	type Model,
 } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import { HANDOVER_REQUEST } from "@superset/dev-runtime/rollover";
+import { HANDOVER_REQUEST } from "../../rollover/rollover.ts";
 import {
 	AUTO,
 	type RouterTiers,
 	routerModel,
 	routerTiersFromEnv,
-} from "../model-router/model-router.ts";
-import { budgetApp } from "./faux-apps.ts";
+} from "../modelRouter/modelRouter.ts";
+import { budgetApp } from "./fauxApps.ts";
 
 const GATEWAY = "vercel-ai-gateway";
 const DEFAULT_MODEL = "anthropic/claude-sonnet-5.5";

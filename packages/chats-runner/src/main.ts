@@ -1,16 +1,16 @@
 #!/usr/bin/env node
+import {
+	AUTO,
+	createSessionModel,
+	routerTiersFromEnv,
+	unknownModels,
+} from "@superset/dev-runtime/model";
 import { identityFromEnv } from "@superset/dev-runtime/prompt";
 import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { createTokenVerifier, importPublicKey } from "./auth/auth.ts";
 import { createBackgroundHost } from "./background/background.ts";
 import { Hub } from "./hub/hub.ts";
 import { addReplyNote, migrateOwnerNotes } from "./memory/memory.ts";
-import { createSessionModel } from "./model/model.ts";
-import {
-	AUTO,
-	routerTiersFromEnv,
-	unknownModels,
-} from "./model-router/model-router.ts";
 import { openPiSession } from "./pi/pi-session.ts";
 import { clearOldPublicSessions } from "./public-sessions/public-sessions.ts";
 import { startRunnerServer } from "./server/server.ts";

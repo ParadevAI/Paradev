@@ -24,7 +24,7 @@ import {
 	routerTiersFromEnv,
 	type Tier,
 	unknownModels,
-} from "./model-router.ts";
+} from "./modelRouter.ts";
 
 const root = mkdtempSync(join(tmpdir(), "model-router-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));

@@ -29,6 +29,10 @@ import {
 	updateExtension,
 } from "@superset/dev-runtime/chatTools";
 import {
+	createSessionModel,
+	type ModelConfig,
+} from "@superset/dev-runtime/model";
+import {
 	type DevIdentity,
 	identityLine,
 	memoryPrompt,
@@ -63,7 +67,6 @@ import { chatActionsOverHttp } from "../chat-actions/chat-actions.ts";
 import type { OpenedSession } from "../hub/hub.ts";
 import { lastReplyText } from "../last-reply/last-reply.ts";
 import { readAgentFile } from "../memory/memory.ts";
-import { createSessionModel, type ModelConfig } from "../model/model.ts";
 import {
 	createSessionMcp,
 	pluginsPrompt,
