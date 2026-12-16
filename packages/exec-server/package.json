@@ -16,6 +16,10 @@
 		"./conformance": {
 			"types": "./src/conformance/index.ts",
 			"default": "./src/conformance/index.ts"
+		},
+		"./client": {
+			"types": "./src/client/index.ts",
+			"default": "./src/client/index.ts"
 		}
 	},
 	"scripts": {

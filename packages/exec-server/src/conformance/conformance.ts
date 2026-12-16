@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
+	createExecClient,
+	type ExecClient,
+	ExecClientError,
+	type ExecFetch,
+} from "../client";
+import {
 	type ErrorCode,
 	type ExecMethod,
 	type ExecParams,
@@ -11,15 +17,12 @@ import {
 export interface ConformanceOptions {
 	baseUrl: string;
 	token: string;
+	fetch?: ExecFetch;
 }
 
 export interface ConformanceReport {
 	passed: string[];
 	failed: Array<{ name: string; error: string }>;
-}
-
-interface ResponseBody {
-	error?: { code?: string; message?: string };
 }
 
 function check(condition: unknown, message: string): asserts condition {
@@ -29,39 +32,15 @@ function check(condition: unknown, message: string): asserts condition {
 export async function runConformance(
 	options: ConformanceOptions,
 ): Promise<ConformanceReport> {
-	const base = options.baseUrl.replace(/\/+$/, "");
 	const sessionId = `conformance-${randomUUID().slice(0, 8)}`;
 	const report: ConformanceReport = { passed: [], failed: [] };
+	const client = createExecClient(options);
 
-	async function post(
-		method: string,
-		body: unknown,
-		token: string | null = options.token,
-	) {
-		const headers: Record<string, string> = {
-			"content-type": "application/json",
-		};
-		if (token !== null) headers.authorization = `Bearer ${token}`;
-		const response = await fetch(`${base}/${PROTOCOL_VERSION}/${method}`, {
-			method: "POST",
-			headers,
-			body: JSON.stringify(body),
-		});
-		return {
-			status: response.status,
-			body: (await response.json()) as ResponseBody,
-		};
-	}
-
-	async function call<M extends ExecMethod>(
+	function call<M extends ExecMethod>(
 		method: M,
 		params: ExecParams<M>,
 	): Promise<ExecResult<M>> {
-		const { status, body } = await post(method, params);
-		if (status !== 200) {
-			throw new Error(`${method} returned ${status}: ${JSON.stringify(body)}`);
-		}
-		return body as ExecResult<M>;
+		return client.call(method, params);
 	}
 
 	async function expectError(
@@ -69,12 +48,20 @@ export async function runConformance(
 		params: unknown,
 		code: ErrorCode,
 		status: number,
-		token?: string | null,
+		caller: ExecClient = client,
 	) {
-		const response = await post(method, params, token);
-		check(
-			response.status === status && response.body?.error?.code === code,
-			`${method} should fail with ${status} ${code}, got ${response.status} ${JSON.stringify(response.body)}`,
+		try {
+			await caller.callUnchecked(method, params);
+		} catch (error) {
+			if (!(error instanceof ExecClientError)) throw error;
+			check(
+				error.status === status && error.code === code,
+				`${method} should fail with ${status} ${code}, got ${error.status} ${error.code}`,
+			);
+			return;
+		}
+		throw new Error(
+			`${method} should fail with ${status} ${code}, but it passed`,
 		);
 	}
 
@@ -119,7 +106,13 @@ export async function runConformance(
 	});
 
 	await run("a request without the token is refused", () =>
-		expectError("initialize", { sessionId }, "UNAUTHORIZED", 401, null),
+		expectError(
+			"initialize",
+			{ sessionId },
+			"UNAUTHORIZED",
+			401,
+			createExecClient({ ...options, token: "" }),
+		),
 	);
 
 	await run("an unknown method is refused", () =>
