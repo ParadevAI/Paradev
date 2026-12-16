@@ -2263,9 +2263,6 @@ msgstr "さらに追加"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "別のアカウントを接続するか、使わなくなったものを解除します。"
 
-msgid "Add Antigravity subscription"
-msgstr "Antigravity サブスクリプションを追加"
-
 msgid "Add at least one agent to continue."
 msgstr "続行するには、エージェントを 1 つ以上追加してください。"
 
@@ -2374,9 +2371,6 @@ msgstr "スクリプトを追加"
 
 msgid "Add stack to merge queue"
 msgstr "スタックをマージキューに追加"
-
-msgid "Add subscription"
-msgstr "サブスクリプションを追加"
 
 msgid "Add tag…"
 msgstr "タグを追加…"
@@ -3028,9 +3022,6 @@ msgstr "AnthropicがこのAPIキーを拒否しました。"
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropicがこのトークンを拒否しました。"
-
-msgid "Antigravity subscription added."
-msgstr "Antigravity サブスクリプションを追加しました。"
 
 msgid "any account"
 msgstr "すべてのアカウント"
@@ -14454,9 +14445,6 @@ msgstr "未サインイン"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "未サインイン · プライベートリポジトリとプルリクエストに必要です"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "サインインしていない、またはサインアウトしましたか？先にターミナルで <0>agy</0> を実行し、Google でサインインしてください。"
-
 msgid "not sorted"
 msgstr "並べ替えなし"
 
@@ -15762,9 +15750,6 @@ msgstr "Paradev コンポーネント"
 
 msgid "Paradev Components"
 msgstr "Paradevコンポーネント"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev はこの Mac 上の Antigravity の Google サインインをコピーし、暗号化して保管します。その後、クラウドワークスペースの Antigravity エージェントはあなたのプランを使用します。"
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev は一部の v1 プロジェクトまたはワークスペースを移行できませんでした。インポーターを開いて理由を確認し、項目ごとに再試行してください。"

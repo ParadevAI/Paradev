@@ -2263,9 +2263,6 @@ msgstr "Ajouter une autre"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Connectez un autre compte, ou déconnectez-en un que vous n'utilisez plus."
 
-msgid "Add Antigravity subscription"
-msgstr "Ajouter un abonnement Antigravity"
-
 msgid "Add at least one agent to continue."
 msgstr "Ajoutez au moins un agent pour continuer."
 
@@ -2374,9 +2371,6 @@ msgstr "Ajouter un script"
 
 msgid "Add stack to merge queue"
 msgstr "Ajouter la pile à la file de fusion"
-
-msgid "Add subscription"
-msgstr "Ajouter un abonnement"
 
 msgid "Add tag…"
 msgstr "Ajouter un tag…"
@@ -3028,9 +3022,6 @@ msgstr "Anthropic a rejeté cette clé API."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic a rejeté ce jeton."
-
-msgid "Antigravity subscription added."
-msgstr "Abonnement Antigravity ajouté."
 
 msgid "any account"
 msgstr "n'importe quel compte"
@@ -14454,9 +14445,6 @@ msgstr "non connecté"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Non connecté · nécessaire pour les dépôts privés et les pull requests"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "Pas connecté, ou déconnecté ? Lancez d'abord <0>agy</0> dans un terminal et connectez-vous avec Google."
-
 msgid "not sorted"
 msgstr "non trié"
 
@@ -15762,9 +15750,6 @@ msgstr "Composants Paradev"
 
 msgid "Paradev Components"
 msgstr "Composants Paradev"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev copie la connexion Google d'Antigravity sur ce Mac et la conserve chiffrée. Les agents Antigravity des espaces de travail cloud utilisent ensuite votre forfait."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev n’a pas pu transférer certains de vos projets ou espaces de travail v1. Ouvrez l’importateur pour voir pourquoi et réessayer chacun d’eux."

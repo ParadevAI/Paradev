@@ -2263,9 +2263,6 @@ msgstr "Añadir otra"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Conecta otra cuenta o desconecta una que ya no uses."
 
-msgid "Add Antigravity subscription"
-msgstr "Añadir suscripción de Antigravity"
-
 msgid "Add at least one agent to continue."
 msgstr "Añade al menos un agente para continuar."
 
@@ -2374,9 +2371,6 @@ msgstr "Añadir script"
 
 msgid "Add stack to merge queue"
 msgstr "Añadir pila a la cola de fusión"
-
-msgid "Add subscription"
-msgstr "Añadir suscripción"
 
 msgid "Add tag…"
 msgstr "Añadir etiqueta…"
@@ -3028,9 +3022,6 @@ msgstr "Anthropic rechazó esta clave de API."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic rechazó este token."
-
-msgid "Antigravity subscription added."
-msgstr "Suscripción de Antigravity añadida."
 
 msgid "any account"
 msgstr "cualquier cuenta"
@@ -14454,9 +14445,6 @@ msgstr "sin sesión iniciada"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Sin iniciar sesión · necesario para repositorios privados y pull requests"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "¿No has iniciado sesión o se cerró tu sesión? Ejecuta <0>agy</0> en una terminal e inicia sesión con Google primero."
-
 msgid "not sorted"
 msgstr "sin ordenar"
 
@@ -15762,9 +15750,6 @@ msgstr "Componentes de Paradev"
 
 msgid "Paradev Components"
 msgstr "Componentes de Paradev"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev copia el inicio de sesión de Google de Antigravity en este Mac y lo guarda cifrado. Los agentes de Antigravity en los espacios de trabajo en la nube usan entonces tu plan."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev no pudo traer algunos de tus proyectos o espacios de trabajo de v1. Abre el importador para ver el motivo y reintentar cada uno."

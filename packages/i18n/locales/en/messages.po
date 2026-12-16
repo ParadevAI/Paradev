@@ -2263,9 +2263,6 @@ msgstr "Add Another"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Add another account, or disconnect one you no longer use."
 
-msgid "Add Antigravity subscription"
-msgstr "Add Antigravity subscription"
-
 msgid "Add at least one agent to continue."
 msgstr "Add at least one agent to continue."
 
@@ -2374,9 +2371,6 @@ msgstr "Add script"
 
 msgid "Add stack to merge queue"
 msgstr "Add stack to merge queue"
-
-msgid "Add subscription"
-msgstr "Add subscription"
 
 msgid "Add tag…"
 msgstr "Add tag…"
@@ -3028,9 +3022,6 @@ msgstr "Anthropic rejected this API key."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic rejected this token."
-
-msgid "Antigravity subscription added."
-msgstr "Antigravity subscription added."
 
 msgid "any account"
 msgstr "any account"
@@ -14454,9 +14445,6 @@ msgstr "not signed in"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Not signed in · needed for private repos and pull requests"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-
 msgid "not sorted"
 msgstr "not sorted"
 
@@ -15762,9 +15750,6 @@ msgstr "Paradev components"
 
 msgid "Paradev Components"
 msgstr "Paradev Components"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."

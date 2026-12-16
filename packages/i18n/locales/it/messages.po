@@ -2263,9 +2263,6 @@ msgstr "Aggiungi un’altra"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Collega un altro account o scollega quello che non usi più."
 
-msgid "Add Antigravity subscription"
-msgstr "Aggiungi abbonamento Antigravity"
-
 msgid "Add at least one agent to continue."
 msgstr "Aggiungi almeno un agente per continuare."
 
@@ -2374,9 +2371,6 @@ msgstr "Aggiungi script"
 
 msgid "Add stack to merge queue"
 msgstr "Aggiungi lo stack alla coda di unione"
-
-msgid "Add subscription"
-msgstr "Aggiungi abbonamento"
 
 msgid "Add tag…"
 msgstr "Aggiungi tag…"
@@ -3028,9 +3022,6 @@ msgstr "Anthropic ha rifiutato questa chiave API."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic ha rifiutato questo token."
-
-msgid "Antigravity subscription added."
-msgstr "Abbonamento Antigravity aggiunto."
 
 msgid "any account"
 msgstr "qualsiasi account"
@@ -14454,9 +14445,6 @@ msgstr "accesso non effettuato"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Accesso non effettuato · necessario per repository privati e pull request"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "Non hai effettuato l'accesso o sei stato disconnesso? Esegui prima <0>agy</0> in un terminale e accedi con Google."
-
 msgid "not sorted"
 msgstr "non ordinato"
 
@@ -15762,9 +15750,6 @@ msgstr "Componenti Paradev"
 
 msgid "Paradev Components"
 msgstr "Paradev Components"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev copia l'accesso Google di Antigravity su questo Mac e lo conserva cifrato. Gli agenti Antigravity negli spazi di lavoro cloud usano poi il tuo piano."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev non è riuscito a trasferire alcuni dei tuoi progetti o workspace v1. Apri l’importatore per vedere il motivo e riprovare ciascuno."

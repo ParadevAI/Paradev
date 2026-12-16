@@ -8,7 +8,7 @@ export const MANAGED_AGENTS = ["claude", "codex"] as const;
 /** Agents whose logins Superset can add, switch, and remove. */
 export type ManagedAgent = (typeof MANAGED_AGENTS)[number];
 
-/** Agents with accounts in Paradev. Antigravity's are managed only; its login on a machine stays its own. */
+/** Agents with accounts in Paradev. Antigravity's are API keys for cloud workspaces; its login on a machine stays its own. */
 export type AccountAgent = ManagedAgent | "agy";
 
 export function isManagedAgent(agent: QuotaAgent): agent is ManagedAgent {

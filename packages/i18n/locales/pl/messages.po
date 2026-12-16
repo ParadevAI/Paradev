@@ -2263,9 +2263,6 @@ msgstr "Dodaj kolejną"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Połącz kolejne konto lub odłącz to, którego już nie używasz."
 
-msgid "Add Antigravity subscription"
-msgstr "Dodaj subskrypcję Antigravity"
-
 msgid "Add at least one agent to continue."
 msgstr "Dodaj co najmniej jednego agenta, aby kontynuować."
 
@@ -2374,9 +2371,6 @@ msgstr "Dodaj skrypt"
 
 msgid "Add stack to merge queue"
 msgstr "Dodaj stos do kolejki scalania"
-
-msgid "Add subscription"
-msgstr "Dodaj subskrypcję"
 
 msgid "Add tag…"
 msgstr "Dodaj tag…"
@@ -3028,9 +3022,6 @@ msgstr "Anthropic odrzucił ten klucz API."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic odrzucił ten token."
-
-msgid "Antigravity subscription added."
-msgstr "Dodano subskrypcję Antigravity."
 
 msgid "any account"
 msgstr "dowolne konto"
@@ -14454,9 +14445,6 @@ msgstr "niezalogowano"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Nie zalogowano · potrzebne do prywatnych repozytoriów i pull requestów"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "Nie zalogowano się lub nastąpiło wylogowanie? Najpierw uruchom <0>agy</0> w terminalu i zaloguj się przez Google."
-
 msgid "not sorted"
 msgstr "bez sortowania"
 
@@ -15762,9 +15750,6 @@ msgstr "Komponenty Paradev"
 
 msgid "Paradev Components"
 msgstr "Komponenty Paradev"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev kopiuje logowanie Google z Antigravity na tym Macu i przechowuje je w postaci zaszyfrowanej. Agenci Antigravity w chmurowych obszarach roboczych używają wtedy Twojego planu."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev nie mógł przenieść niektórych Twoich projektów lub obszarów roboczych z v1. Otwórz importer, aby zobaczyć przyczynę i ponowić każdy z nich."

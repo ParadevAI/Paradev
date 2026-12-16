@@ -20,10 +20,9 @@ const BUCKETS: Record<string, string> = {
 	"3p-weekly": "Weekly — Claude and GPT Models",
 };
 
-export interface AgyAuth {
+interface AgyAuth {
 	token?: {
 		access_token?: string;
-		refresh_token?: string;
 		expiry?: string | number;
 	};
 	email?: string;
@@ -40,30 +39,18 @@ function expiryMs(value: string | number | undefined): number {
 	return Number.POSITIVE_INFINITY;
 }
 
-export function parseAgyAuth(secret: string): AgyAuth | null {
-	const trimmed = secret.trim();
-	const raw = trimmed.replace(/^go-keyring-base64:/, "");
-	const text = trimmed.startsWith("go-keyring-base64:")
-		? Buffer.from(raw, "base64").toString("utf8")
-		: raw;
-	try {
-		const auth: unknown = JSON.parse(text);
-		return auth && typeof auth === "object" ? (auth as AgyAuth) : null;
-	} catch {
-		return null;
-	}
-}
-
-export async function readAgyAuth(
-	signal: AbortSignal,
-): Promise<AgyAuth | null> {
+async function readAgyAuth(signal: AbortSignal): Promise<AgyAuth | null> {
 	try {
 		const { stdout } = await execFileAsync(
 			"security",
 			["find-generic-password", "-s", "gemini", "-a", "antigravity", "-w"],
 			{ signal, timeout: 5_000 },
 		);
-		return parseAgyAuth(stdout);
+		const raw = stdout.trim().replace(/^go-keyring-base64:/, "");
+		const text = stdout.trim().startsWith("go-keyring-base64:")
+			? Buffer.from(raw, "base64").toString("utf8")
+			: raw;
+		return JSON.parse(text) as AgyAuth;
 	} catch {
 		return null;
 	}

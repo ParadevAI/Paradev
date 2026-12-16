@@ -2263,9 +2263,6 @@ msgstr "Bir tane daha ekle"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Başka bir hesap bağla ya da artık kullanmadığın birini kaldır."
 
-msgid "Add Antigravity subscription"
-msgstr "Antigravity aboneliği ekle"
-
 msgid "Add at least one agent to continue."
 msgstr "Devam etmek için en az bir ajan ekleyin."
 
@@ -2374,9 +2371,6 @@ msgstr "Betik ekle"
 
 msgid "Add stack to merge queue"
 msgstr "Yığını birleştirme kuyruğuna ekle"
-
-msgid "Add subscription"
-msgstr "Abonelik ekle"
 
 msgid "Add tag…"
 msgstr "Etiket ekle…"
@@ -3028,9 +3022,6 @@ msgstr "Anthropic bu API anahtarını reddetti."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic bu token'ı reddetti."
-
-msgid "Antigravity subscription added."
-msgstr "Antigravity aboneliği eklendi."
 
 msgid "any account"
 msgstr "herhangi bir hesap"
@@ -14454,9 +14445,6 @@ msgstr "oturum açılmadı"
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Oturum açılmadı · özel depolar ve pull request'ler için gerekli"
 
-msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
-msgstr "Giriş yapmadınız mı veya oturumunuz kapandı mı? Önce bir terminalde <0>agy</0> çalıştırın ve Google ile giriş yapın."
-
 msgid "not sorted"
 msgstr "sıralanmamış"
 
@@ -15762,9 +15750,6 @@ msgstr "Paradev bileşenleri"
 
 msgid "Paradev Components"
 msgstr "Paradev Bileşenleri"
-
-msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
-msgstr "Paradev, bu Mac'teki Antigravity Google oturumunu kopyalar ve şifreli olarak saklar. Ardından bulut çalışma alanlarındaki Antigravity ajanları planınızı kullanır."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev bazı v1 projelerinizi veya çalışma alanlarınızı aktaramadı. Nedenini görmek ve her birini yeniden denemek için içe aktarıcıyı açın."
