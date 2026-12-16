@@ -1,9 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import { Plus } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Fragment, useState } from "react";
 import {
 	type AddAccountMethod,
@@ -31,8 +29,6 @@ export function AgentsSettingsPage({
 }: {
 	focusedAccountKey?: string;
 }) {
-	const cloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const [addOpen, setAddOpen] = useState(false);
 	const [resume, setResume] = useState<{
 		agent: AccountAgent;
@@ -46,9 +42,7 @@ export function AgentsSettingsPage({
 	const providers = [
 		{ agent: "claude" as const, ...claude },
 		{ agent: "codex" as const, ...codex },
-		...(cloudEnabled && isCloudAgentId("agy")
-			? [{ agent: "agy" as const, ...agy }]
-			: []),
+		...(isCloudAgentId("agy") ? [{ agent: "agy" as const, ...agy }] : []),
 	];
 	const {
 		orderedAccounts,

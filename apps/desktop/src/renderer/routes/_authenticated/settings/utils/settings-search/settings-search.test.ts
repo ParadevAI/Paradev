@@ -120,7 +120,7 @@ function visible(
 		isAdmin: true,
 		pluginsEnabled: false,
 		cloudUsageEnabled: false,
-		allowedSections: getOfferedSections(false),
+		allowedSections: getOfferedSections(),
 		...overrides,
 	};
 }

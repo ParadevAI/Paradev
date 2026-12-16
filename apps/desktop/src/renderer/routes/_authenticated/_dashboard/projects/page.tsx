@@ -1,7 +1,4 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
-import { Redirect } from "renderer/components/Redirect";
 import { PROJECT_STATES } from "renderer/routes/_authenticated/_dashboard/components/ProjectStateIcon";
 import { ProjectsView } from "./components/ProjectsView";
 import type { ProjectsSearch } from "./types";
@@ -27,8 +24,5 @@ export const Route = createFileRoute("/_authenticated/_dashboard/projects/")({
 
 function ProjectsPage() {
 	const search = Route.useSearch();
-	const isEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	if (isEnabled === undefined) return null;
-	if (!isEnabled) return <Redirect to="/workspaces" />;
 	return <ProjectsView search={search} />;
 }

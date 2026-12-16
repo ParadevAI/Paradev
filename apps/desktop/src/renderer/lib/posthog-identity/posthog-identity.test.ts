@@ -76,7 +76,7 @@ function setup(
 		fetchFlags: async (request) => {
 			requests.push(request);
 			if (options.fetchFlags) return options.fetchFlags();
-			return { flags: { "cloud-workspaces": { enabled: true } } };
+			return { flags: { "workspace-moves": { enabled: true } } };
 		},
 	});
 	return { ...fake, identity, requests };
