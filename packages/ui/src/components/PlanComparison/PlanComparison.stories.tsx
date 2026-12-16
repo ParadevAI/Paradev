@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { PlanFamily } from "@superset/shared/billing";
+import type { MachineSize, PlanFamily } from "@superset/shared/billing";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "../ui/button";
 import { PlanComparison } from "./PlanComparison";
@@ -9,7 +9,11 @@ function family(
 	name: string,
 	seatPrice: number,
 	yearlySeatPrice: number | null,
-	cloud: { gbHours: number; environments: number } | null,
+	cloud: {
+		gbHours: number;
+		environments: number;
+		largestMachineSize: MachineSize;
+	} | null,
 	maxSeats: number | null,
 ): PlanFamily {
 	return {
@@ -32,26 +36,41 @@ function family(
 		overagePerGbHour: cloud ? 0.06 : null,
 		pack: null,
 		environments: cloud?.environments ?? null,
+		largestMachineSize: cloud?.largestMachineSize ?? "large",
 		maxSeats,
 	};
 }
 
 const CATALOG = [
 	family("pro", "Pro", 20, 192, null, 5),
-	family("team", "Team", 60, 576, { gbHours: 1200, environments: 5 }, null),
+	family(
+		"team",
+		"Team",
+		60,
+		576,
+		{ gbHours: 1200, environments: 5, largestMachineSize: "xlarge" },
+		null,
+	),
 	family(
 		"ultra",
 		"Ultra",
 		200,
 		1920,
-		{ gbHours: 4000, environments: 10 },
+		{ gbHours: 4000, environments: 10, largestMachineSize: "2xlarge" },
 		null,
 	),
 ];
 
 const MONTHLY_ONLY_CATALOG = [
 	family("pro", "Pro", 20, null, null, 5),
-	family("team", "Team", 60, null, { gbHours: 1200, environments: 5 }, null),
+	family(
+		"team",
+		"Team",
+		60,
+		null,
+		{ gbHours: 1200, environments: 5, largestMachineSize: "xlarge" },
+		null,
+	),
 ];
 
 const meta = {

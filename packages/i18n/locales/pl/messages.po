@@ -11696,6 +11696,9 @@ msgctxt "machine size"
 msgid "Large"
 msgstr "Duża"
 
+msgid "Largest machine"
+msgstr "Największa maszyna"
+
 msgid "Last 3 months"
 msgstr "Ostatnie 3 miesiące"
 
