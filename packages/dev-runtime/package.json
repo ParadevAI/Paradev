@@ -4,9 +4,18 @@
 	"private": true,
 	"type": "module",
 	"description": "The core of a Dev's turn, shared by the box runner and the API.",
+	"exports": {
+		"./prompt": {
+			"types": "./src/prompt/index.ts",
+			"default": "./src/prompt/index.ts"
+		}
+	},
 	"scripts": {
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
 		"test": "bun test"
+	},
+	"dependencies": {
+		"@earendil-works/pi-coding-agent": "1.8.0"
 	},
 	"devDependencies": {
 		"@superset/typescript": "workspace:*",

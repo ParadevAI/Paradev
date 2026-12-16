@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { identityFromEnv } from "@superset/dev-runtime/prompt";
 import { createTokenVerifier, importPublicKey } from "./auth/auth.ts";
 import { createBackgroundHost } from "./background/background.ts";
 import { Hub } from "./hub/hub.ts";
@@ -9,7 +10,6 @@ import {
 	routerTiersFromEnv,
 	unknownModels,
 } from "./model-router/model-router.ts";
-import { identityFromEnv } from "./orientation/orientation.ts";
 import { openPiSession } from "./pi/pi-session.ts";
 import { clearOldPublicSessions } from "./public-sessions/public-sessions.ts";
 import { DEFAULT_ROLLOVER } from "./rollover/rollover.ts";

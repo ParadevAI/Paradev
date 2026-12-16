@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type ChatContext, turnInput } from "./turn-input.ts";
+import { type ChatContext, turnInput } from "./turnInput.ts";
 
 const TEXT =
 	'## New message\nChat: the group "Goa trip"\nFrom: bob\nTime: 2026-10-13 14:02 UTC\n\nWhere do we stay?';

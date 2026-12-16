@@ -15,6 +15,16 @@ import {
 	SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 import {
+	type DevIdentity,
+	identityLine,
+	memoryPrompt,
+	orientationPrompt,
+	ownerNotesPrompt,
+	PromptLoader,
+	RULES_LINE_BUDGET,
+	turnInput,
+} from "@superset/dev-runtime/prompt";
+import {
 	type BackgroundHost,
 	createBackgroundHost,
 } from "../background/background.ts";
@@ -29,17 +39,8 @@ import {
 } from "../chat-ui/chat-ui.ts";
 import type { OpenedSession } from "../hub/hub.ts";
 import { lastReplyText } from "../last-reply/last-reply.ts";
-import {
-	memoryPrompt,
-	ownerNotesPrompt,
-	RULES_LINE_BUDGET,
-} from "../memory/memory.ts";
+import { readAgentFile } from "../memory/memory.ts";
 import { createSessionModel, type ModelConfig } from "../model/model.ts";
-import {
-	type DevIdentity,
-	identityLine,
-	orientationPrompt,
-} from "../orientation/orientation.ts";
 import {
 	createSessionMcp,
 	pluginsPrompt,
@@ -81,13 +82,11 @@ import {
 } from "../sketch-tool/sketch-tool.ts";
 import { createSubagents, SUBAGENT_TOOLS } from "../subagents/subagents.ts";
 import { noticesOverHttp } from "../turn-http/turn-http.ts";
-import { turnInput } from "../turn-input/turn-input.ts";
 import {
 	type PostUpdate,
 	updateExtension,
 	updatesOverHttp,
 } from "../update-tool/update-tool.ts";
-import { PromptLoader } from "./prompt-loader.ts";
 
 /** How Dev works, whatever the Dev is and whatever its owner's instructions say; last in the system prompt. */
 const PLATFORM_PROMPT = `## How Devs work
@@ -247,11 +246,22 @@ export async function openPiSession(
 		return [
 			identityLine(identity),
 			...(identity ? [orientationPrompt(identity, agentDir)] : []),
-			...ownerNotesPrompt({ agentDir, identity, ownerOneToOne }),
+			...ownerNotesPrompt({
+				agentDir,
+				identity,
+				ownerOneToOne,
+				read: readAgentFile,
+			}),
 		].join("\n\n");
 	};
 	const sections = () => [
-		...memoryPrompt({ agentDir, groupId: chatId, ownerOneToOne, devAsk }),
+		...memoryPrompt({
+			agentDir,
+			groupId: chatId,
+			ownerOneToOne,
+			devAsk,
+			read: readAgentFile,
+		}),
 		...pluginsPrompt(plugins()),
 		PLATFORM_PROMPT,
 	];
