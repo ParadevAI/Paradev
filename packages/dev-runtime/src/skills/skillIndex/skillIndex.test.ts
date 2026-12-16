@@ -5,7 +5,12 @@ import { buildSkillIndex, skillsPrompt } from "./skillIndex.ts";
 test("the index lists platform, then plugin, then the Dev's own skills, each name once", async () => {
 	const store = createSkillStore({
 		platform: [
-			{ name: "dev-sketches", description: "How to sketch.", text: "" },
+			{
+				name: "dev-sketches",
+				folder: "dev-sketches",
+				description: "How to sketch.",
+				text: "",
+			},
 		],
 		readPluginBundle: async () => null,
 		devFiles: {},
@@ -14,11 +19,26 @@ test("the index lists platform, then plugin, then the Dev's own skills, each nam
 		store: {
 			...store,
 			pluginSkills: async () => [
-				{ name: "ci-triage", description: "Triage CI.", text: "" },
+				{
+					name: "ci-triage",
+					folder: "ci-triage",
+					description: "Triage CI.",
+					text: "",
+				},
 			],
 			devSkills: () => [
-				{ name: "dev-sketches", description: "Mine.", text: "" },
-				{ name: "standup", description: "Run the standup.", text: "" },
+				{
+					name: "dev-sketches",
+					folder: "dev-sketches",
+					description: "Mine.",
+					text: "",
+				},
+				{
+					name: "standup",
+					folder: "standup",
+					description: "Run the standup.",
+					text: "",
+				},
 			],
 		},
 		plugins: [{ name: "github", version: "1.0.4" }],

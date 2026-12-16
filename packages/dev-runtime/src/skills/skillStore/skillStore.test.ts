@@ -15,6 +15,7 @@ test("the Dev's own skills come from the copy of its folder; a missing name fall
 	expect(store.devSkills()).toEqual([
 		{
 			name: "standup",
+			folder: "standup",
 			description: "Run the standup.",
 			text: '---\r\ndescription: "Run the standup."\r\n---\r\nSteps.',
 		},

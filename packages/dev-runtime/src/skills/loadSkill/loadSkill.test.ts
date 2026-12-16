@@ -58,6 +58,7 @@ describe("load_skill", () => {
 			platform: [
 				{
 					name: "dev-sketches",
+					folder: "dev-sketches",
 					description: "How to sketch.",
 					text: skillMd("dev-sketches", "Draw it."),
 				},
@@ -80,7 +81,12 @@ describe("load_skill", () => {
 	test("an unknown name is an error that lists the skills there are", async () => {
 		const store = createSkillStore({
 			platform: [
-				{ name: "dev-sketches", description: "How to sketch.", text: "" },
+				{
+					name: "dev-sketches",
+					folder: "dev-sketches",
+					description: "How to sketch.",
+					text: "",
+				},
 			],
 			readPluginBundle: async () => null,
 			devFiles: {},

@@ -26,6 +26,8 @@ export interface BoxHostOptions {
 	now?: () => number;
 	fetch?: ExecFetch;
 	renewMarginMs?: number;
+	/** Runs on each new box connection, before the call that made it; a failure fails that call. */
+	prepare?: (client: ExecClient, lease: BoxLease) => Promise<void>;
 }
 
 export type BoxHost = ExecClient;
@@ -43,14 +45,15 @@ export function createBoxHost(options: BoxHostOptions): BoxHost {
 	let current: Promise<Connection> | undefined;
 
 	function connect(): Promise<Connection> {
-		const pending = options.ensureBox(options.boxKey).then((lease) => ({
-			lease,
-			client: createExecClient({
+		const pending = options.ensureBox(options.boxKey).then(async (lease) => {
+			const client = createExecClient({
 				baseUrl: lease.url,
 				token: lease.token,
 				fetch: options.fetch,
-			}),
-		}));
+			});
+			await options.prepare?.(client, lease);
+			return { lease, client };
+		});
 		current = pending;
 		pending.catch(() => {
 			if (current === pending) current = undefined;
