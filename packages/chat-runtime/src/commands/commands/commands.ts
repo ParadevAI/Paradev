@@ -1168,6 +1168,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
 			await options.live.dispose(sessionId);
+			if (options.sessions.get(sessionId)?.closedAt) return false;
 			commands.continueSession({
 				sessionId,
 				cwd,

@@ -142,6 +142,19 @@ describe("relaunching a chat's agent", () => {
 		await runtime.dispose();
 	});
 
+	test("a chat closed while its agent shuts down stays closed", async () => {
+		const { runtime, sessionId, launches } = startChat();
+		await idle(runtime, sessionId);
+
+		const relaunched = runtime.commands.relaunchSession(sessionId);
+		await runtime.commands.closeSession({ sessionId });
+
+		expect(await relaunched).toBe(false);
+		expect(launches).toHaveLength(1);
+		expect(runtime.live.get(sessionId)).toBeNull();
+		await runtime.dispose();
+	});
+
 	test("work that the person stopped does not continue on the new agent", async () => {
 		const { runtime, sessionId, launches } = startChat([NEVER_ENDS]);
 		await idle(runtime, sessionId);
