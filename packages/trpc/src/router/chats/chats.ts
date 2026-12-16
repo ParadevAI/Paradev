@@ -95,6 +95,7 @@ import {
 import { destroyDevs, devsAtWorkIn, releaseChat } from "./turns/cleanup";
 import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
+import { turnTrace } from "./turnTrace";
 import { chatsProcedure } from "./utils/chatsProcedure";
 import {
 	agentView,
@@ -1047,10 +1048,14 @@ export const chatsRouter = {
 						)
 						.orderBy(asc(chatsTurns.createdAt))
 				: [];
+			const withTrace = async (row: typeof chatsTurns.$inferSelect) => ({
+				...toTurnDetails(row),
+				trace: await turnTrace(row),
+			});
 			return {
 				message: await messageView(message),
-				turn: turn ? toTurnDetails(turn) : null,
-				asks: asks.map(toTurnDetails),
+				turn: turn ? await withTrace(turn) : null,
+				asks: await Promise.all(asks.map(withTrace)),
 			};
 		}),
 
