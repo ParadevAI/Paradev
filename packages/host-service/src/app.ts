@@ -15,6 +15,7 @@ import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 const MAX_DISPLAY_BUFFER_BYTES = 32 * 1024 * 1024;
 const MAX_DISPLAY_PENDING = 64;
 
+import { AgentJobRunner } from "@superset/exec-server";
 import { TRPCError } from "@trpc/server";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
@@ -38,7 +39,6 @@ import {
 } from "./projects/project-deletion";
 import type { ApiAuthProvider } from "./providers/auth";
 import type { HostAuthProvider } from "./providers/host-auth";
-import { AgentJobRunner } from "./runtime/agent-jobs";
 import {
 	ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
 	runArchivedWorkspaceCleanup,

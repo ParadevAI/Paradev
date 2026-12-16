@@ -15,13 +15,14 @@ import {
 } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
+import { ExecError } from "../errors";
 import {
 	type AgentJobMeta,
 	type AgentJobStatus,
 	formatJobFooter,
 	formatJobHeader,
 	JOB_LOG_FIELD_WIDTHS,
-} from "./jobLog";
+} from "./utils/jobLog";
 
 const RUNNING_FOR_INTERVAL_MS = 5_000;
 const KILL_GRACE_MS = 3_000;
@@ -67,9 +68,9 @@ export interface AgentJobRunnerOptions {
 	now?: () => number;
 }
 
-export class AgentJobNotFoundError extends Error {
+export class AgentJobNotFoundError extends ExecError {
 	constructor(jobId: string) {
-		super(`Agent job not found: ${jobId}`);
+		super("NOT_FOUND", `Agent job not found: ${jobId}`);
 		this.name = "AgentJobNotFoundError";
 	}
 }

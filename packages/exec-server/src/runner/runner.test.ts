@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AgentJobRunner, jobIdForCall } from "./agent-jobs";
+import { AgentJobRunner, jobIdForCall } from "./runner";
 
 let root: string;
 let cwd: string;

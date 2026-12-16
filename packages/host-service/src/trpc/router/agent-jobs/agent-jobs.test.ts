@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AgentJobRunner } from "../../../runtime/agent-jobs";
+import { AgentJobRunner } from "@superset/exec-server";
 import type { HostServiceContext } from "../../../types";
 import { agentJobsRouter } from "./agent-jobs";
 
