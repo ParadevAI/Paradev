@@ -945,7 +945,8 @@ export function getAgentModelListing(
 
 /**
  * True for a bundled model, and for any well-formed id on an agent that lists
- * its own models: the CLI decides whether that id exists.
+ * its own models or has them listed by the router: the CLI decides whether
+ * that id exists.
  */
 export function isLaunchableAgentModel(
 	presetId: string,
@@ -953,8 +954,39 @@ export function isLaunchableAgentModel(
 ): boolean {
 	return (
 		isCuratedAgentModel(presetId, model) ||
-		(getAgentModelListing(presetId) !== undefined &&
+		((getAgentModelListing(presetId) !== undefined ||
+			isRouterModelPreset(presetId)) &&
 			/^[^\s\p{Cc}]{1,200}$/u.test(model))
+	);
+}
+
+const ROUTER_MODEL_PRESETS = ["claude"] as const;
+export type RouterModelPresetId = (typeof ROUTER_MODEL_PRESETS)[number];
+
+/** True for a preset whose releases the Paradev router lists. */
+export function isRouterModelPreset(
+	presetId: string,
+): presetId is RouterModelPresetId {
+	return (ROUTER_MODEL_PRESETS as readonly string[]).includes(presetId);
+}
+
+/**
+ * The release that a short, undated or context-variant name stands for: the
+ * newest one whose id starts with it. Providers list the newest release first.
+ */
+export function resolveRouterModel(
+	presetId: string,
+	model: string,
+	routed: readonly AgentModelOption[],
+): string {
+	const listed = (id: string) => routed.some((option) => option.id === id);
+	if (listed(model)) return model;
+	const name = model.replace(/\[[^\]]*\]$/, "");
+	if (listed(name)) return name;
+	const stems = [`${name}-`, `${presetId}-${name}-`];
+	return (
+		routed.find((option) => stems.some((stem) => option.id.startsWith(stem)))
+			?.id ?? model
 	);
 }
 

@@ -13,7 +13,9 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	isCuratedAgentModel,
+	isLaunchableAgentModel,
 	resolveAgentLaunchPresetId,
+	resolveRouterModel,
 	SUPERSET_CHAT_MODELS,
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
@@ -108,7 +110,7 @@ describe("buildAgentModelArgs", () => {
 	});
 
 	it("returns [] for model ids outside the preset's curated list", () => {
-		expect(buildAgentModelArgs("claude", "bad-model")).toEqual([]);
+		expect(buildAgentModelArgs("gemini", "bad-model")).toEqual([]);
 		expect(buildAgentModelArgs("gemini", "sonnet")).toEqual([]);
 	});
 
@@ -774,7 +776,6 @@ describe("September 2026 model launches", () => {
 
 	it("keeps Copilot's dotted ids separate from Anthropic's ids", () => {
 		expect(buildAgentModelArgs("copilot", "claude-opus-5-5")).toEqual([]);
-		expect(buildAgentModelArgs("claude", "claude-opus-5.5")).toEqual([]);
 	});
 
 	it.each([
@@ -818,5 +819,47 @@ describe("September 2026 model launches", () => {
 		for (const { models } of AGENT_MODEL_SUPPORT) {
 			expect(new Set(models.map(({ id }) => id)).size).toBe(models.length);
 		}
+	});
+});
+
+describe("models the router lists", () => {
+	it("launches a Claude release that the built-in list does not have", () => {
+		expect(isLaunchableAgentModel("claude", "claude-opus-6")).toBe(true);
+		expect(buildAgentModelArgs("claude", "claude-opus-6")).toEqual([
+			"--model",
+			"claude-opus-6",
+		]);
+		expect(isLaunchableAgentModel("claude", "claude opus 6")).toBe(false);
+	});
+
+	it("resolves a short or undated name to the newest release that starts with it", () => {
+		const routed = [
+			{ id: "claude-fable-5-2", label: "Fable 5.2" },
+			{ id: "claude-opus-5-5", label: "Opus 5.5" },
+			{ id: "claude-fable-5-1", label: "Fable 5.1" },
+			{ id: "claude-fable-5", label: "Fable 5" },
+			{ id: "claude-opus-4-5-20251101", label: "Opus 4.5" },
+		];
+
+		expect(resolveRouterModel("claude", "fable", routed)).toBe(
+			"claude-fable-5-2",
+		);
+		expect(resolveRouterModel("claude", "claude-opus-4-5", routed)).toBe(
+			"claude-opus-4-5-20251101",
+		);
+		expect(resolveRouterModel("claude", "claude-fable-5", routed)).toBe(
+			"claude-fable-5",
+		);
+		expect(resolveRouterModel("claude", "claude-opus-9", routed)).toBe(
+			"claude-opus-9",
+		);
+	});
+
+	it("resolves a context variant to the release that the router lists", () => {
+		expect(
+			resolveRouterModel("claude", "claude-fable-5-2[1m]", [
+				{ id: "claude-fable-5-2", label: "Fable 5.2" },
+			]),
+		).toBe("claude-fable-5-2");
 	});
 });

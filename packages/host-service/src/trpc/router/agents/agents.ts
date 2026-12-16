@@ -14,6 +14,7 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	isLaunchableAgentModel,
+	isRouterModelPreset,
 	resolveAgentLaunchPresetId,
 } from "@superset/shared/agent-models";
 import {
@@ -62,6 +63,7 @@ import {
 } from "../../../workspaces/archive-state";
 import { unarchiveLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { protectedProcedure, router } from "../../index";
+import { listRouterModels } from "../agent-router/models";
 import {
 	handOutAttachment,
 	resolveAttachmentPath,
@@ -426,13 +428,17 @@ export function validateAgentLaunchOptions(
  * what the chat reports, as a terminal launch does against its own list.
  */
 export async function validateChatLaunchOptions(
-	ctx: Pick<HostServiceContext, "db" | "runtime">,
+	ctx: Pick<
+		HostServiceContext,
+		"db" | "runtime" | "apiAuth" | "organizationId"
+	>,
 	launch: Pick<AgentRunInput, "agent" | "model" | "effort" | "surface"> & {
 		resumeSessionId?: string;
 		forkSessionId?: string;
 	},
 	scope: { workspaceId?: string; projectId?: string },
 	discover = discoverAgentModels,
+	routed = listRouterModels,
 ): Promise<void> {
 	if (!launch.model && !launch.effort) return;
 	if (
@@ -458,7 +464,11 @@ export async function validateChatLaunchOptions(
 	const modelId = model
 		? startOptionId(catalog.models, model)
 		: catalog.defaultModel?.id;
-	if (model && !modelId) {
+	if (
+		model &&
+		!modelId &&
+		!(await routerLists(ctx, config.presetId, model, routed))
+	) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: `Unsupported model "${launch.model}" for ${config.label}. Choose one of: ${catalog.models.map((option) => option.id).join(", ")}.`,
@@ -474,6 +484,24 @@ export async function validateChatLaunchOptions(
 			code: "BAD_REQUEST",
 			message: `Unsupported reasoning effort "${launch.effort}" for ${config.label}${model ? ` with model ${model}` : ""}. Choose one of: ${efforts.map((option) => option.id).join(", ")}.`,
 		});
+	}
+}
+
+async function routerLists(
+	ctx: Pick<HostServiceContext, "apiAuth" | "organizationId">,
+	presetId: string,
+	model: string,
+	routed: typeof listRouterModels,
+): Promise<boolean> {
+	if (!isRouterModelPreset(presetId)) return false;
+	try {
+		const { models } = await routed(
+			{ apiAuth: ctx.apiAuth, organizationId: ctx.organizationId },
+			presetId,
+		);
+		return models.some((option) => option.id === model);
+	} catch {
+		return false;
 	}
 }
 

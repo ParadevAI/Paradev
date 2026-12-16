@@ -258,7 +258,7 @@ export function buildClaudeRouterBlock(
 	);
 	return `${buildOwnClaudeSetupCheck()}_superset_claude_args=()
 if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; then
-  unset ANTHROPIC_BASE_URL
+  unset ANTHROPIC_BASE_URL CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY
 fi
 unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
 if [ -n "$SUPERSET_LOCAL_CLAUDE_TOKEN_SET" ]; then
@@ -273,6 +273,7 @@ fi
 if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
   export ANTHROPIC_BASE_URL="$superset_router_url/claude"
   export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
+  export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1
   unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
   superset_org_header="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
   case "$ANTHROPIC_CUSTOM_HEADERS" in

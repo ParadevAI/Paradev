@@ -1,7 +1,12 @@
 import { acpHarnessForPreset } from "@superset/chat/core";
-import { getAgentModelSupport } from "@superset/shared/agent-models";
+import {
+	getAgentModelSupport,
+	isRouterModelPreset,
+	resolveRouterModel,
+} from "@superset/shared/agent-models";
 import { useEffect, useMemo, useRef } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
+import { useHostRouterModels } from "renderer/hooks/host-service/useHostAgentRouter";
 import {
 	useAcpChatEnabled,
 	useAcpChatSettled,
@@ -10,17 +15,20 @@ import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { launchPresetIdOf } from "../../utils/launchPresetIdOf";
 import { defaultModelEfforts } from "./utils/defaultModelEfforts";
+import { overlayRouterModels } from "./utils/overlayRouterModels";
 
 /**
  * The models the launch picker offers and the one a launch sends. An agent
  * with a chat runtime is asked through it when chat is on; every other agent
- * launches in a terminal and is asked there.
+ * launches in a terminal and is asked there. The Paradev router's list for the
+ * person's account replaces the list of a routed agent, on any target.
  */
 export function useLaunchModels({
 	agents,
 	selectedAgent,
 	selectedPresetId,
 	hostUrl,
+	routerHostUrl,
 	projectId,
 	storageKey,
 }: {
@@ -28,6 +36,8 @@ export function useLaunchModels({
 	selectedAgent: string;
 	selectedPresetId: string | null;
 	hostUrl: string | null;
+	/** The host on this machine: it asks the router with the person's sign-in. */
+	routerHostUrl: string | null;
 	projectId?: string;
 	storageKey: string;
 }) {
@@ -48,12 +58,35 @@ export function useLaunchModels({
 			}),
 		[agents, acpChatEnabled],
 	);
-	const catalogs = useAgentModelCatalog(
+	const machineCatalogs = useAgentModelCatalog(
 		acpChatSettled ? hostUrl : null,
 		modelAgents,
 		acpChatEnabled ? "chat" : "terminal",
 		undefined,
 		projectId,
+	);
+	const routedPresetId =
+		modelAgents
+			.map((agent) => launchPresetIdOf(agent))
+			.find(isRouterModelPreset) ?? null;
+	const routed = useHostRouterModels(routerHostUrl, routedPresetId);
+	const routedModels = routed.data?.models;
+	const routedPending = routed.isLoading;
+	const catalogs = Object.fromEntries(
+		Object.entries(machineCatalogs).map(([agentId, machine]) => {
+			const agent = modelAgents.find((entry) => entry.id === agentId);
+			if (!agent || launchPresetIdOf(agent) !== routedPresetId)
+				return [agentId, machine] as const;
+			return [
+				agentId,
+				{
+					...overlayRouterModels(routedPresetId, machine, routedModels),
+					settled:
+						Boolean(routedModels?.length) ||
+						(machine.settled && !routedPending),
+				},
+			] as const;
+		}),
 	);
 	const bundledSupport = selectedPresetId
 		? getAgentModelSupport(selectedPresetId)
@@ -68,10 +101,15 @@ export function useLaunchModels({
 					models: discovered.models,
 				}
 			: bundledSupport;
-	const { selectedModel, setSelectedModel } = useAgentModelPreference(
-		storageKey,
-		knownSupport ? selectedPresetId : null,
-	);
+	const { selectedModel: rememberedModel, setSelectedModel } =
+		useAgentModelPreference(storageKey, knownSupport ? selectedPresetId : null);
+	const selectedModel =
+		rememberedModel &&
+		routedPresetId &&
+		routedModels?.length &&
+		selectedPresetId === routedPresetId
+			? resolveRouterModel(routedPresetId, rememberedModel, routedModels)
+			: rememberedModel;
 	// A remembered model stays offered while its list is still on the way.
 	const pickUnverified =
 		selectedModel !== null &&

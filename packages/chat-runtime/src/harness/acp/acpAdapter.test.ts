@@ -54,6 +54,7 @@ class FakeAcpAgent {
 	/** Hold mode and option answers until `releaseSelections`. */
 	holdSelections = false;
 	rejectSelections = false;
+	selectionResult: unknown = null;
 	/** Reject session/set_mode for these modes only. */
 	rejectModes = new Set<string>();
 	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
@@ -402,7 +403,7 @@ class FakeAcpAgent {
 				} else if (this.holdSelections) {
 					this.heldSelections.push(frame.id as number);
 				} else {
-					this.respond(frame.id as number, null);
+					this.respond(frame.id as number, this.selectionResult);
 				}
 			} else if (frame.method === "session/fork") {
 				this.respond(frame.id as number, { sessionId: "sess-forked" });
@@ -7120,16 +7121,29 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
-	it("leaves the model alone when the start model is not offered", async () => {
+	it("asks the agent for a start model its list spells another way", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
-		agent.newSessionConfigOptions = [MODEL_OPTION];
-		const { adapter } = startAdapter(agent, undefined, { modelId: "gpt-5.4" });
-		await flush();
+		const listed = {
+			...MODEL_OPTION,
+			options: [
+				{ value: "opus", name: "Opus 5.5" },
+				{ value: "claude-fable-5-2[1m]", name: "Fable 5.2" },
+			],
+			currentValue: "opus",
+		};
+		agent.newSessionConfigOptions = [listed];
+		agent.selectionResult = {
+			configOptions: [{ ...listed, currentValue: "claude-fable-5-2[1m]" }],
+		};
+		const { adapter } = startAdapter(agent, undefined, { modelId: "fable" });
 
-		expect(agent.sent.map((f) => f.method)).not.toContain(
-			"session/set_config_option",
-		);
+		expect(await adapter.startSelections()).toEqual({
+			modelId: "claude-fable-5-2[1m]",
+		});
+		adapter.prompt([{ type: "text", text: "hello" }]);
+		await flush();
+		expect(agent.sent.some((f) => f.method === "session/prompt")).toBe(true);
 
 		await adapter.dispose();
 	});
@@ -8263,6 +8277,7 @@ it("does not prompt a default model when the requested model is unavailable", as
 			options: [{ value: "available", name: "Available" }],
 		},
 	];
+	agent.rejectSelections = true;
 	const { adapter, events } = startAdapter(agent, undefined, {
 		modelId: "removed",
 	});
@@ -8278,6 +8293,7 @@ it("does not prompt a default model when the requested model is unavailable", as
 				event.kind === "turn" && event.turn.error?.kind === "model_unavailable",
 		),
 	).toBe(true);
+	agent.rejectSelections = false;
 	expect(await adapter.setConfigOption("model", "available")).toBe(true);
 	adapter.prompt([{ type: "text", text: "hello" }]);
 	await flush();
