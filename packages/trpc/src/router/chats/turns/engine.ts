@@ -979,6 +979,12 @@ const boxBusy = (deps: TurnDeps, box: Box) =>
 		return false;
 	});
 
+const NOTICE_TITLE = "Background notice";
+
+/** A notice turn: nobody in the chat is waiting on it. */
+export const isNoticeTurn = (turn: Pick<TurnRow, "prompt">) =>
+	turn.prompt?.startsWith(`## ${NOTICE_TITLE}\n`) ?? false;
+
 /**
  * Work a Dev left running in a chat ended while no turn ran there: the
  * runner's notices, as a turn that may reply.
@@ -988,7 +994,7 @@ export async function enqueueNoticeTurn(
 	claims: { agentId: string; groupId: string; userId: string | null },
 	notices: string,
 ): Promise<void> {
-	const header = `${turnHeader("Background notice", [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
+	const header = `${turnHeader(NOTICE_TITLE, [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({

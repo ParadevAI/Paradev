@@ -269,3 +269,56 @@ test("a question ends a function turn as asked, and its answer starts one turn",
 	});
 	expect(started).toEqual([]);
 });
+
+test("a connect card asks the owner, lets the turn end, and connecting starts one turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [running] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			userId: OWNER,
+			prompt: "## New message\nlist my issues",
+			status: "running",
+			runtime: "function",
+		})
+		.returning();
+	if (!running) throw new Error("the turn was not stored");
+	const { stepChatActions, CONNECTED } = await import("./chat-actions");
+	await stepChatActions({
+		agentId: devId,
+		groupId,
+		userId: OWNER,
+		turnId: running.id,
+	}).connect?.({
+		plugin: "linear",
+		connector: "linear",
+		connectorLabel: "Linear",
+		connectUrl: "https://api.test/connect/linear",
+		reason: "not_connected",
+		accounts: [],
+	});
+	const [card] = await questionsIn(groupId);
+	if (!card) throw new Error("no connect card");
+	expect(card).toMatchObject({
+		kind: "select",
+		title: "Connect Linear so I can go on",
+		options: [{ label: CONNECTED }],
+		forUserId: OWNER,
+		status: "open",
+		turnWaiting: false,
+	});
+	expect(card.body).toContain("https://api.test/connect/linear");
+
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.id, running.id));
+	await owner.chats.answerQuestion({ questionId: card.id, answer: CONNECTED });
+	await runs.idle();
+	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
+	expect(await turnsOf(devId)).toHaveLength(2);
+});

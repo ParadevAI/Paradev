@@ -31,6 +31,7 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
+	isNoticeTurn,
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
@@ -173,6 +174,7 @@ export async function runFunctionStep(
 			attempt,
 			input: turnInput(started.text, started.chat, { fresh }),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
+			...(isNoticeTurn(turn) ? { kind: "notice" as const } : {}),
 		},
 		session: { id: session.id },
 		definition,

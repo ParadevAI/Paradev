@@ -19,6 +19,7 @@ import {
 } from "@paradev/harness/embed";
 import type { Api, AssistantMessage, Model } from "@paradev/harness/embed/ai";
 import {
+	connectCardExtension,
 	mayHaveRunText,
 	replayRule,
 	type turnAppServers,
@@ -72,8 +73,8 @@ export interface TurnStepInput {
 		/** The prompt or the notice. A step that goes on from an earlier one sends RESUME_TEXT instead. */
 		input: string;
 		startedAtMs: number;
-		/** An events turn reports with `report_events` and has no `reply`. */
-		kind?: "message" | "events";
+		/** An events turn reports with `report_events` and has no `reply`. Nobody waits on an events or a notice turn. */
+		kind?: "message" | "events" | "notice";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -298,6 +299,7 @@ export async function runTurnStep(
 	};
 
 	const events = turn.kind === "events";
+	const personWaiting = !events && turn.kind !== "notice";
 	const chat = input.chatActions;
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const extensions: InlineExtension[] = [
@@ -344,6 +346,12 @@ export async function runTurnStep(
 						logPath: devNull,
 					}),
 					input.apps.extension,
+					connectCardExtension({
+						connect: personWaiting ? chat.connect : undefined,
+						onAsked: () => {
+							asked = true;
+						},
+					}),
 					createToolSearchExtension(),
 				]
 			: []),
