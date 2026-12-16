@@ -3,6 +3,7 @@ import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
 	type ChatSelections,
+	CONTINUE_PROMPT,
 	deriveQueuedPrompts,
 	deriveTimeline,
 	emptySnapshot,
@@ -317,6 +318,8 @@ export type ChatCommands = {
 	setConfigOption(input: SetConfigOptionInput): void | Promise<void>;
 	closeSession(input: CloseSessionInput): Promise<void>;
 	closeScope(scopeId: string): Promise<void>;
+	canRelaunchSession(sessionId: string): boolean;
+	relaunchSession(sessionId: string): Promise<boolean>;
 	forkSession(
 		input: ForkSessionCommandInput,
 	): Promise<CreateSessionResult | null>;
@@ -471,6 +474,17 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 	const running = (sessionId: string): boolean => {
 		const live = options.live.get(sessionId);
 		return live !== null && live.state.status !== "dead";
+	};
+	const relaunchable = (sessionId: string) => {
+		const live = options.live.get(sessionId);
+		if (!live || !options.sessions.get(sessionId)) return null;
+		const { status, harnessSessionId, backgroundTasks, usageLimit } =
+			live.state;
+		if (status === "dead" || status === "starting") return null;
+		if (!harnessSessionId || !live.cwd) return null;
+		if (live.busy || (backgroundTasks?.length ?? 0) > 0) return null;
+		if (live.queuedCount > 0 && !usageLimit) return null;
+		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
 	};
 	const openOnAgentSession = (
 		input: z.output<typeof createSessionCommandSchema>,
@@ -1144,6 +1158,33 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			await closeChat(parsed.sessionId, {
 				userClosed: parsed.userClosed === true,
 			});
+		},
+
+		canRelaunchSession: (sessionId) => relaunchable(sessionId) !== null,
+
+		async relaunchSession(sessionId) {
+			const found = relaunchable(sessionId);
+			if (!found) return false;
+			const { live, cwd, harnessSessionId, limited } = found;
+			const queued = live.unfinished()?.pausedPrompts ?? [];
+			await options.live.dispose(sessionId);
+			commands.continueSession({
+				sessionId,
+				cwd,
+				harnessSessionId,
+				agentConfigId: live.agentConfigId,
+				terminalId: live.terminalId,
+			});
+			if (limited) {
+				options.live
+					.require(sessionId)
+					.promptOnceStarted(
+						queued.length > 0
+							? queued
+							: [[{ type: "text", text: CONTINUE_PROMPT }]],
+					);
+			}
+			return true;
 		},
 
 		async closeScope(scopeId) {
