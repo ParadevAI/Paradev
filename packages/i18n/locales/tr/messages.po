@@ -22229,6 +22229,14 @@ msgstr "Düşünme"
 msgid "Thinking about the approach"
 msgstr "Yaklaşım üzerine düşünülüyor"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "{0} dk {1} sn'dir düşünüyor"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "{thinkingSeconds} sn'dir düşünüyor"
+
 msgid "Thinking..."
 msgstr "Düşünülüyor..."
 

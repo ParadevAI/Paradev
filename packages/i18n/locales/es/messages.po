@@ -22229,6 +22229,14 @@ msgstr "Razonamiento"
 msgid "Thinking about the approach"
 msgstr "Pensando en el enfoque"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "Pensando desde hace {0} min {1} s"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "Pensando desde hace {thinkingSeconds} s"
+
 msgid "Thinking..."
 msgstr "Pensando..."
 

@@ -22229,6 +22229,14 @@ msgstr "思考"
 msgid "Thinking about the approach"
 msgstr "正在思考實現方式"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "已思考 {0} 分 {1} 秒"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "已思考 {thinkingSeconds} 秒"
+
 msgid "Thinking..."
 msgstr "正在思考..."
 
