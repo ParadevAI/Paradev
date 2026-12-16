@@ -155,6 +155,8 @@ async function joinBootUnderWay(
 }
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
+/** Deleting a box drops its session from Vercel's API; the admin cost mirror reads sessions every 10 minutes. */
+const COST_MIRROR_READ_MS = 20 * 60 * 1000;
 const WINNER_RECORD_MARGIN_MS = 15_000;
 
 async function otherWakeUnderWay(
@@ -318,7 +320,9 @@ async function wake(
 		});
 		if (name !== row.providerSandboxId) {
 			waitUntil(
-				deleteSandbox(row.providerSandboxId).catch((error) => {
+				deleteSandbox(row.providerSandboxId, {
+					keepEndedWithinMs: COST_MIRROR_READ_MS,
+				}).catch((error) => {
 					console.error(
 						`[cloud-workspace] could not delete ${row.providerSandboxId}`,
 						error,
