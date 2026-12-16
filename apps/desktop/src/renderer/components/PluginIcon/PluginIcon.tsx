@@ -5,6 +5,7 @@ import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
 import { LuBookOpen, LuDrama, LuPuzzle } from "react-icons/lu";
 import {
+	SiCloudflare,
 	SiGooglechrome,
 	SiGoogledocs,
 	SiGooglesheets,
@@ -23,7 +24,6 @@ import {
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
-import cloudflareIconUrl from "renderer/assets/icons/cloudflare-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
 import gitlabIconUrl from "renderer/assets/icons/gitlab-icon.png";
@@ -60,7 +60,6 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 const IMAGE_ICONS: Record<string, string> = {
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
-	cloudflare: cloudflareIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
@@ -78,6 +77,7 @@ const IMAGE_ICONS: Record<string, string> = {
 const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
 	autumn: { icon: AutumnIcon },
+	cloudflare: { icon: SiCloudflare, color: "#F38020" },
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
