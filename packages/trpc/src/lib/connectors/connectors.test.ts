@@ -511,6 +511,54 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("apify_mcp asks Apify's userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "YiKoxjkaS9gjGTqhF", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"apify_mcp",
+			connectorMethod(requireConnector("apify_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://console-backend.apify.com/oauth/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "YiKoxjkaS9gjGTqhF",
+			label: "h@tegon.ai",
+		});
+		expect(identity.user?.id).toBe("YiKoxjkaS9gjGTqhF");
+	});
+
+	test("apify_mcp reads an API token's user from /v2/users/me", async () => {
+		const calls = respond({
+			data: { id: "YiKoxjkaS9gjGTqhF", username: "tegon", email: null },
+		});
+
+		const identity = await probeIdentity(
+			"apify_mcp",
+			connectorMethod(requireConnector("apify_mcp"), "api_key"),
+			"apify_api_test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.apify.com/v2/users/me",
+				method: "GET",
+				auth: "Bearer apify_api_test",
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "YiKoxjkaS9gjGTqhF",
+			label: "tegon",
+		});
+		expect(identity.user).toEqual({ id: "YiKoxjkaS9gjGTqhF", label: "tegon" });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",

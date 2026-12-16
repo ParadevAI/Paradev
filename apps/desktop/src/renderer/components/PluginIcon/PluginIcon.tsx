@@ -20,6 +20,7 @@ import {
 	getPresetIcon,
 	usePresetIcon,
 } from "renderer/assets/app-icons/preset-icons";
+import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
@@ -56,6 +57,7 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 }
 
 const IMAGE_ICONS: Record<string, string> = {
+	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,

@@ -1,0 +1,22 @@
+---
+title: Apify
+seoTitle: Apify Plugin
+description: "Scrape and extract web data with Apify from your coding agent: find and run Actors, read their datasets and runs, and search the Apify docs."
+---
+
+Scrape and extract web data with Apify: find and run Actors, read their datasets and runs, and search the Apify docs.
+
+## MCP Server
+
+Tools come from Apify's own MCP server at `https://mcp.apify.com`. Paradev proxies each call and adds your credentials. Apify decides which tools the server offers. See [Apify's MCP docs](https://docs.apify.com/mcp) for the current list.
+
+Actors that the agent runs use your Apify account and its usage limits.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Apify in your browser. Apify reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+| API token | Paste an Apify API token. Create one in Apify Console under **Settings → API & Integrations**. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. To revoke an API token, delete it in Apify Console under **Settings → API & Integrations**.

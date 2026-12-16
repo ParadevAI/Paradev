@@ -541,6 +541,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "apify",
+		version: "1.0.0",
+		description: "Run Actors to scrape and extract web data",
+		interface: { displayName: "Apify", category: "Data & APIs" },
+		mcpServers: {
+			apify: { type: "http", url: "https://mcp.apify.com" },
+		},
+	},
+	{
 		name: "axiom",
 		version: "1.0.0",
 		description: "Query production logs, traces and metrics",
