@@ -45,6 +45,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)gitlab\.com$/, "gitlab"],
 	[/(^|\.)apify\.com$/, "apify"],
 	[/(^|\.)cloudflare\.com$/, "cloudflare"],
+	[/(^|\.)context7\.com$/, "context7"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

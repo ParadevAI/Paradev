@@ -1,0 +1,19 @@
+---
+title: Context7
+seoTitle: Context7 Plugin
+description: "Get current documentation and code examples for libraries, frameworks, SDKs and APIs from Context7 in your coding agent."
+---
+
+Get current documentation and code examples for libraries, frameworks, SDKs and APIs. Use it when the agent writes code with a library and its training data can be out of date.
+
+## MCP Server
+
+Tools come from Context7's own MCP server at `https://mcp.context7.com/mcp`. Paradev proxies each call and adds your credentials. Context7 decides which tools the server offers. Today these are `resolve-library-id`, which finds the Context7 ID of a library, and `query-docs`, which gets the documentation for that ID. See [Context7's MCP docs](https://github.com/upstash/context7) for the current list.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Context7 in your browser. Context7 reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Requests use the limits of your Context7 account.

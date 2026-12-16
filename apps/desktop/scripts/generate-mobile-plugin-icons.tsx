@@ -3,7 +3,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
-import { LuBookOpen, LuDrama } from "react-icons/lu";
+import { LuDrama } from "react-icons/lu";
 import {
 	SiCloudflare,
 	SiGooglechrome,
@@ -47,7 +47,6 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
 	traceroot: { icon: TraceRootIcon },
-	context7: { icon: LuBookOpen },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },

@@ -645,6 +645,26 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "account:9f8e7d", label: null });
 	});
 
+	test("context7_mcp asks Context7's Clerk userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "user_01", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"context7_mcp",
+			connectorMethod(requireConnector("context7_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://clerk.context7.com/oauth/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "user_01", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "user_01", label: "h@tegon.ai" });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
