@@ -1,0 +1,17 @@
+import type { QuestionApi } from "../chatUi/chatUi.ts";
+import type { PostReply } from "../replyTool/replyTool.ts";
+import type { ReportEvents } from "../reportEventsTool/reportEventsTool.ts";
+import type { PostSketch } from "../sketchTool/sketchTool.ts";
+import type { PostUpdate } from "../updateTool/updateTool.ts";
+
+/**
+ * What the chat tools do in the chat, as the Dev's running turn there. The caller gives it: the box calls the API's
+ * `/cli/*` routes. A `questions` call that fails with a `status` under 500 is a refusal, and the question stops.
+ */
+export interface ChatActions {
+	reply: PostReply;
+	sendUpdate: PostUpdate;
+	questions: QuestionApi;
+	sketch: PostSketch;
+	reportEvents: ReportEvents;
+}
