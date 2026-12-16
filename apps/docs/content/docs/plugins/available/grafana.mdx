@@ -1,0 +1,23 @@
+---
+title: Grafana
+seoTitle: Grafana Plugin
+description: "Query metrics, logs, traces and profiles in Grafana Cloud from your coding agent: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call."
+---
+
+Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.
+
+## MCP Server
+
+Tools come from Grafana's own MCP server at `https://mcp.grafana.com/mcp`. Paradev proxies each call and adds your credentials. Grafana decides which tools the server offers. See [Grafana's MCP docs](https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/) for the current list.
+
+The plugin works with Grafana Cloud only. The agent has the same permissions that you have in Grafana.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Grafana Cloud in your browser. Grafana reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. When Grafana asks, enter the URL of your stack (for example `https://your-stack.grafana.net`). On the consent page, select the access level and tool areas to give the agent. One connection uses one stack.
+
+Paradev keeps the credentials. The agent and your machine never see them. Grafana must enable Cloud MCP on the stack, and you need the Assistant Cloud MCP User role (editors and admins have it). You can revoke the connection in Grafana under **Assistant settings → MCP clients → Your connections**.

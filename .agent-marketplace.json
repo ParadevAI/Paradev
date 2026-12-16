@@ -288,6 +288,16 @@
 			"version": "1.0.0"
 		},
 		{
+			"name": "grafana",
+			"description": "Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/grafana",
+			"version": "1.0.0"
+		},
+		{
 			"name": "gitlab",
 			"description": "Work with GitLab.com projects: read and review merge requests, manage work items, browse repositories, and run CI/CD pipelines.",
 			"author": {

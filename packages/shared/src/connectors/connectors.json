@@ -1682,6 +1682,39 @@
 				}
 			]
 		},
+		"grafana_mcp": {
+			"displayName": "Grafana",
+			"icon": "grafana",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.grafana.com/mcp",
+					"scopes": ["grafana:read", "grafana:query", "grafana:write"],
+					"identity": {
+						"mcp": "https://mcp.grafana.com/mcp",
+						"tool": "user_info",
+						"arguments": {},
+						"account": {
+							"id": "$.access_token_claims.stack_id",
+							"label": "$.access_token_claims.backend_url"
+						},
+						"user": {
+							"id": "$.access_token_claims.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",
