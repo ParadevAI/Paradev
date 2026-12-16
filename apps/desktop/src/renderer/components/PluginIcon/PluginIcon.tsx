@@ -24,6 +24,7 @@ import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
+import gitlabIconUrl from "renderer/assets/icons/gitlab-icon.png";
 import gmailIconUrl from "renderer/assets/icons/gmail-icon.svg";
 import googleCalendarIconUrl from "renderer/assets/icons/google-calendar-icon.svg";
 import granolaIconUrl from "renderer/assets/icons/granola-icon.svg";
@@ -57,6 +58,7 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 const IMAGE_ICONS: Record<string, string> = {
 	axiom: axiomIconUrl,
 	figma: figmaIconUrl,
+	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
 	neon: neonIconUrl,
 	circleback: circlebackIconUrl,

@@ -1278,6 +1278,39 @@
 				}
 			]
 		},
+		"gitlab_mcp": {
+			"displayName": "GitLab",
+			"icon": "gitlab",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://gitlab.com/api/v4/mcp",
+					"scopes": ["mcp"],
+					"identity": {
+						"mcp": "https://gitlab.com/api/v4/mcp",
+						"tool": "get_user",
+						"arguments": { "me": true },
+						"account": {
+							"id": "$.id",
+							"label": "$.username"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",

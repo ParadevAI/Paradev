@@ -262,6 +262,57 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "42", label: "Harshith" });
 	});
 
+	test("gitlab_mcp asks GitLab's MCP server for the authenticated user", async () => {
+		const calls: { method?: string; params?: unknown }[] = [];
+		globalThis.fetch = (async (_url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: unknown;
+					})
+				: {};
+			calls.push({ method: body.method, params: body.params });
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const user = {
+				id: 1234567,
+				username: "harshith",
+				name: "Harshith",
+				state: "active",
+				web_url: "https://gitlab.com/harshith",
+			};
+			const result =
+				body.method === "tools/call"
+					? {
+							content: [{ type: "text", text: JSON.stringify(user) }],
+							structuredContent: user,
+							isError: false,
+						}
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
+
+		const identity = await probeIdentity(
+			"gitlab_mcp",
+			connectorMethod(requireConnector("gitlab_mcp")),
+			"gitlab-test",
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			params: { name: "get_user", arguments: { me: true } },
+		});
+		expect(identity.account).toEqual({ id: "1234567", label: "harshith" });
+		expect(identity.user).toEqual({ id: "1234567", label: "Harshith" });
+	});
+
 	test("stripe reads the account behind the token as text content", async () => {
 		const account = {
 			accounts: [
