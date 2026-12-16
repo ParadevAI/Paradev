@@ -95,7 +95,9 @@ export function createSessionMcp(opts: {
 	agentDir: string;
 	apiUrl: string;
 	chatId: string;
+	log?: (line: string) => void;
 }) {
+	const log = opts.log ?? console.log;
 	let plugins: TurnPlugin[] = [];
 	let pi: ExtensionAPI | null = null;
 	/** What each registered server was registered with, to tell a changed entry from an unchanged one. */
@@ -157,6 +159,10 @@ export function createSessionMcp(opts: {
 			for (const error of errors) console.error(`dev-runner: ${error}`);
 			// An unreadable file keeps the servers it last had; the server rewrites it whole on its next change.
 			if (errors.length) return;
+			for (const server of servers)
+				log(
+					`dev-runner: chat ${opts.chatId} loads the ${"url" in server.config ? "remote" : "local"} MCP server "${server.name}" from ${configPath}`,
+				);
 			const wanted = new Map(servers.map((s) => [s.name, s.config]));
 			for (const app of next) {
 				if (!app.path) continue;
