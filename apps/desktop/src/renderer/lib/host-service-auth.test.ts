@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { TELEMETRY_HEADER } from "@superset/shared/constants";
-import { setJwt } from "./auth-client";
+import { forgetJwt, rememberJwt, setAuthToken } from "./auth-client";
 import {
 	awaitHostServiceSecret,
 	getHostServiceHeaders,
@@ -20,9 +20,15 @@ const CREATING_URL = "https://ws-1-4879.gate.example";
 const FAILING_URL = "https://ws-2-4879.gate.example";
 const OPENED_URL = "https://ws-3-4879.gate.example";
 
+function setJwt(token: string): void {
+	setAuthToken("session");
+	rememberJwt("session", token);
+}
+
 afterEach(() => {
 	setTelemetryEnabled(true);
-	setJwt(null);
+	forgetJwt();
+	setAuthToken(null);
 	removeHostServiceSecret(LOCAL_HOST_URL);
 	removeHostServiceSecret(CREATING_URL);
 	removeHostServiceSecret(OPENED_URL);
@@ -144,4 +150,15 @@ test("after a refused access the workspace's requests and socket carry no bearer
 	expect(hasOrAwaitsHostServiceSecret(FAILING_URL)).toBe(false);
 	expect(getHostServiceHeaders(FAILING_URL).Authorization).toBeUndefined();
 	expect(await resolveHostServiceWsToken(FAILING_URL)).toBeNull();
+});
+
+test("a token that arrives for a session that is gone is not sent, and sign-out leaves none", () => {
+	setJwt("account-b");
+	rememberJwt("account-a-session", "account-a");
+	expect(getHostServiceWsToken(RELAY_HOST_URL)).toBe("account-b");
+
+	setAuthToken(null);
+	rememberJwt("session", "account-b-late");
+	expect(getHostServiceWsToken(RELAY_HOST_URL)).toBeNull();
+	expect(getHostServiceHeaders(RELAY_HOST_URL).Authorization).toBeUndefined();
 });
