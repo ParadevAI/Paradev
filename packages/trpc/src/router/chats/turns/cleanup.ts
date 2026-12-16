@@ -1,8 +1,9 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsTurns } from "@superset/db/schema";
+import { chatsAgents, chatsJobs, chatsTurns } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, inArray } from "drizzle-orm";
 import { publishChats } from "../publish";
+import { execIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 
 /**
@@ -20,46 +21,107 @@ export const chatFiles = (groupId: string) => [
 const logged = (what: string) => (error: unknown) =>
 	console.error(`[chats] cleanup: ${what}:`, error);
 
-/** The Devs with a turn queued or running in a chat. Read before the chat's rows go. */
-export async function devsAtWorkIn(groupId: string): Promise<string[]> {
-	const rows = await db
-		.selectDistinct({ agentId: chatsTurns.agentId })
-		.from(chatsTurns)
-		.where(
-			and(
-				eq(chatsTurns.groupId, groupId),
-				inArray(chatsTurns.status, ["queued", "running"]),
-			),
-		);
-	return rows.map((row) => row.agentId);
+/** What runs in a chat: the Devs with a turn queued or running there, and the running jobs. */
+export interface ChatWork {
+	devs: string[];
+	jobs: { agentId: string; id: string }[];
 }
 
-/** A deleted Dev: its box stops and its folder goes. */
+/** What runs in a chat. Read before the chat's rows go. */
+export async function devsAtWorkIn(groupId: string): Promise<ChatWork> {
+	const [turns, jobs] = await Promise.all([
+		db
+			.selectDistinct({ agentId: chatsTurns.agentId })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.groupId, groupId),
+					inArray(chatsTurns.status, ["queued", "running"]),
+				),
+			),
+		db
+			.select({ agentId: chatsJobs.agentId, id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(
+				and(eq(chatsJobs.groupId, groupId), eq(chatsJobs.status, "running")),
+			),
+	]);
+	return { devs: turns.map((row) => row.agentId), jobs };
+}
+
+/**
+ * Ends a Dev's running jobs, all of them or `only` these: terminated in its
+ * box when the box is up, and their rows closed.
+ */
+async function terminateJobs(deps: TurnDeps, agentId: string, only?: string[]) {
+	if (only?.length === 0) return;
+	const wanted = (id: string) => !only || only.includes(id);
+	const exec = await execIfUp(deps, agentId);
+	if (exec) {
+		const { processes } = await exec.processList({ status: "running" });
+		await Promise.all(
+			processes
+				.filter((process) => wanted(process.processId))
+				.map((process) =>
+					exec
+						.processTerminate({
+							sessionId: process.sessionId,
+							processId: process.processId,
+						})
+						.catch(logged(`job ${process.processId} not terminated`)),
+				),
+		);
+	}
+	await db
+		.update(chatsJobs)
+		.set({ status: "killed", endedAt: deps.now?.() ?? new Date() })
+		.where(
+			and(
+				eq(chatsJobs.agentId, agentId),
+				eq(chatsJobs.status, "running"),
+				only ? inArray(chatsJobs.id, only) : undefined,
+			),
+		);
+}
+
+/** A deleted Dev: its jobs end, its box stops and its folder goes. */
 export async function destroyDevs(deps: TurnDeps | null, agentIds: string[]) {
 	if (!deps) return;
 	await Promise.all(
-		agentIds.map((agentId) =>
-			deps.boxes.destroy(agentId).catch(logged(`Dev ${agentId} not destroyed`)),
-		),
+		agentIds.map(async (agentId) => {
+			await terminateJobs(deps, agentId).catch(
+				logged(`jobs of Dev ${agentId} not ended`),
+			);
+			await deps.boxes
+				.destroy(agentId)
+				.catch(logged(`Dev ${agentId} not destroyed`));
+		}),
 	);
 }
 
 /**
  * Devs that stay but are out of a chat: the chat's files leave their folders.
- * `atWork` are those that had a turn there, whose rows went with the chat, so
- * nothing would end their work or free them: their boxes stop, and the next
- * turn elsewhere wakes a fresh one.
+ * `atWork` is what ran there, whose rows went with the chat, so nothing would
+ * end it: the jobs are ended, and the boxes of Devs that had a turn there
+ * stop, so the next turn elsewhere wakes a fresh one.
  */
 export async function releaseChat(
 	deps: TurnDeps | null,
 	groupId: string,
 	agentIds: string[],
-	atWork: string[] = [],
+	atWork: ChatWork = { devs: [], jobs: [] },
 ) {
 	if (!deps) return;
 	await Promise.all(
 		agentIds.map(async (agentId) => {
-			if (atWork.includes(agentId)) {
+			await terminateJobs(
+				deps,
+				agentId,
+				atWork.jobs
+					.filter((job) => job.agentId === agentId)
+					.map((job) => job.id),
+			).catch(logged(`jobs of Dev ${agentId} in chat ${groupId} not ended`));
+			if (atWork.devs.includes(agentId)) {
 				await deps.boxes
 					.stop(agentId)
 					.catch(logged(`Dev ${agentId} not stopped`));
