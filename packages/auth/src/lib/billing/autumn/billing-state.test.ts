@@ -84,6 +84,7 @@ describe("activePlan read from Autumn keeps the shape released clients read", ()
 			paymentState: { kind: "ok" },
 			cloudUsage: null,
 			planTier: "pro",
+			cloudAccess: false,
 			gatedMachineSizes: [],
 			environmentLimit: null,
 			seatLimit: null,

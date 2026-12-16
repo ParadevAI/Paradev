@@ -17,15 +17,10 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
-import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
-import {
-	agentLaunchPresetId,
-	describeAgentLaunchPreferences,
-	resolveAgentLaunchPreferences,
-} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { useAgentLaunchDescriptions } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { useLaunchSession } from "../hooks/useLaunchSession";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -78,18 +73,10 @@ export function NewSessionSheet() {
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];
-	const modelByAgent = useNewSessionPreferencesStore(
-		(state) => state.modelByAgent,
+	const launchDescriptions = useAgentLaunchDescriptions(
+		presetsQuery.data,
+		hostUrl,
 	);
-	const effortByAgent = useNewSessionPreferencesStore(
-		(state) => state.effortByAgent,
-	);
-	const launchFor = (preset: (typeof presets)[number]) =>
-		resolveAgentLaunchPreferences(
-			agentLaunchPresetId(preset),
-			modelByAgent,
-			effortByAgent,
-		);
 
 	const { launch: launchSession, launchingKey: startingKey } = useLaunchSession(
 		{
@@ -215,9 +202,7 @@ export function NewSessionSheet() {
 						/>
 					}
 					label={preset.label}
-					subtitle={
-						describeAgentLaunchPreferences(launchFor(preset)) ?? undefined
-					}
+					subtitle={launchDescriptions.get(preset.id)}
 					trailing={launchingKey === preset.presetId ? spinner : undefined}
 					onPress={() => void launch(preset)}
 				/>

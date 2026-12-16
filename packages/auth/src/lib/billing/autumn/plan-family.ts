@@ -1,5 +1,5 @@
 import {
-	DEFAULT_MACHINE_SIZE,
+	ADVERTISED_MACHINE_SIZE,
 	familyForPlan,
 	machineSpec,
 	type PlanFamily,
@@ -16,7 +16,7 @@ export interface EmailPlan {
 export function cloudHoursPerSeat(family: PlanFamily): number | null {
 	const gbHours = family.advertisedGbHoursPerSeat;
 	if (!gbHours) return null;
-	return Math.round(gbHours / machineSpec(DEFAULT_MACHINE_SIZE).memoryGb);
+	return Math.round(gbHours / machineSpec(ADVERTISED_MACHINE_SIZE).memoryGb);
 }
 
 export function emailPlanFor(

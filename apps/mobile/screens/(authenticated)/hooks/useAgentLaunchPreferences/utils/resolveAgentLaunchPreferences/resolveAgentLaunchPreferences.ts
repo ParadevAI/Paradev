@@ -4,8 +4,9 @@ import {
 	type CatalogModel,
 	filterModelCatalog,
 	findModelLevel,
-	getAgentEfforts,
+	getAgentEffortSupport,
 	getAgentModelSupport,
+	getAgentPickerEfforts,
 } from "@superset/shared/agent-models";
 
 export interface AgentLaunchPreferences {
@@ -29,13 +30,23 @@ const NO_PREFERENCES: AgentLaunchPreferences = {
 	effort: null,
 };
 
-export function resolveAgentLaunchPreferences(
-	presetId: string | null,
-	modelByAgent: Record<string, string>,
-	effortByAgent: Record<string, string>,
-	discoveredModels?: CatalogModel[],
+export interface AgentLaunchPreferencesInput {
+	presetId: string | null;
+	modelByAgent: Record<string, string>;
+	effortByAgent: Record<string, string>;
+	surface: "chat" | "terminal";
+	discoveredModels?: CatalogModel[];
+	settled?: boolean;
+}
+
+export function resolveAgentLaunchPreferences({
+	presetId,
+	modelByAgent,
+	effortByAgent,
+	surface,
+	discoveredModels,
 	settled = false,
-): AgentLaunchPreferences {
+}: AgentLaunchPreferencesInput): AgentLaunchPreferences {
 	if (!presetId) return NO_PREFERENCES;
 	const models = discoveredModels
 		? filterModelCatalog(discoveredModels, {
@@ -56,17 +67,49 @@ export function resolveAgentLaunchPreferences(
 	const catalogEfforts = discoveredModels?.find(
 		(entry) => entry.id === model?.id,
 	)?.efforts;
-	const efforts = catalogEfforts?.length
-		? catalogEfforts
-		: model &&
-				!getAgentModelSupport(presetId)?.models.some(
-					(entry) => entry.id === model.id,
-				)
-			? []
-			: getAgentEfforts(presetId, model?.id);
+	const efforts = getAgentPickerEfforts({
+		presetId,
+		model: model?.id,
+		reported: catalogEfforts,
+		remoteTerminal: surface === "terminal",
+	});
 	const effort =
 		efforts.find((option) => option.id === effortByAgent[presetId]) ??
 		efforts.find((option) => option.id === level?.effort.id) ??
 		null;
 	return { models, efforts, model, effort };
+}
+
+type SavedPreferences = Omit<
+	AgentLaunchPreferencesInput,
+	"discoveredModels" | "settled"
+>;
+
+/** The saved level a terminal host must report before a launch sends it. */
+export function effortAwaitingHost({
+	presetId,
+	effortByAgent,
+	surface,
+}: SavedPreferences): string | undefined {
+	if (!presetId || surface !== "terminal") return undefined;
+	const saved = effortByAgent[presetId];
+	return getAgentEffortSupport(presetId)?.efforts.find(
+		(effort) => effort.id === saved,
+	)?.requiresKnownSupport
+		? saved
+		: undefined;
+}
+
+/** Asks the host for its catalog only when the saved level needs it. */
+export async function resolveHostLaunchPreferences(
+	saved: SavedPreferences,
+	loadCatalog: () => Promise<CatalogModel[] | undefined>,
+): Promise<AgentLaunchPreferences> {
+	if (!effortAwaitingHost(saved)) return resolveAgentLaunchPreferences(saved);
+	const discoveredModels = await loadCatalog().catch(() => undefined);
+	return resolveAgentLaunchPreferences({
+		...saved,
+		discoveredModels,
+		settled: discoveredModels !== undefined,
+	});
 }

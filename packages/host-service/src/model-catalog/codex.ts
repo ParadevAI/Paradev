@@ -3,7 +3,10 @@ import {
 	type SpawnAcpOptions,
 	spawnAcpTransport,
 } from "@superset/chat-runtime/acp-client";
-import type { CatalogModel } from "@superset/shared/agent-models";
+import {
+	type CatalogModel,
+	getAgentEffortSupport,
+} from "@superset/shared/agent-models";
 import { z } from "zod";
 import { abortable, DISCOVERY_DEADLINE_MS } from "./discovery";
 
@@ -14,10 +17,30 @@ const pageSchema = z.object({
 			model: z.string(),
 			displayName: z.string(),
 			hidden: z.boolean().optional(),
+			supportedReasoningEfforts: z
+				.array(z.object({ reasoningEffort: z.string().min(1) }))
+				.optional()
+				.catch(undefined),
 		}),
 	),
 	nextCursor: z.string().nullish(),
 });
+
+export function parseCodexModelPage(raw: unknown) {
+	const { data, nextCursor } = pageSchema.parse(raw);
+	const labels = getAgentEffortSupport("codex")?.efforts;
+	const models = data
+		.filter((model) => !model.hidden)
+		.map(({ model, displayName, supportedReasoningEfforts }) => ({
+			id: model,
+			label: displayName,
+			efforts: supportedReasoningEfforts?.map(({ reasoningEffort: id }) => ({
+				id,
+				label: labels?.find((effort) => effort.id === id)?.label ?? id,
+			})),
+		}));
+	return { models, nextCursor };
+}
 
 export async function discoverCodexModels(
 	launch: SpawnAcpOptions,
@@ -51,7 +74,7 @@ export async function discoverCodexModels(
 		let cursor: string | undefined;
 		const cursors = new Set<string>();
 		do {
-			const page = pageSchema.parse(
+			const page = parseCodexModelPage(
 				await abortable(
 					client.request(
 						"model/list",
@@ -61,11 +84,7 @@ export async function discoverCodexModels(
 					signal,
 				),
 			);
-			models.push(
-				...page.data
-					.filter((model) => !model.hidden)
-					.map((model) => ({ id: model.model, label: model.displayName })),
-			);
+			models.push(...page.models);
 			cursor = page.nextCursor ?? undefined;
 			if (cursor && cursors.has(cursor))
 				throw new Error("Repeated model cursor");

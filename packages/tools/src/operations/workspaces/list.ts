@@ -9,7 +9,7 @@ export const workspacesList = defineOperation({
 	cli: ["workspaces", "list"],
 	title: "List workspaces",
 	description:
-		"List workspaces. Without hostId, the organization's cloud workspaces with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName and tags; use this to find a workspace ID for automations_create's v2WorkspaceId. `search` matches name or branch; `project` and `tag` filter a host's workspaces only.",
+		"List workspaces. Without hostId, the organization's cloud workspaces with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName and tags; use this to find a workspace ID for automations_create's v2WorkspaceId. `search` matches name or branch; `project` and `tag` filter a host's workspaces only. `archived` lists archived workspaces instead, which workspaces_unarchive restores.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,
@@ -39,6 +39,12 @@ export const workspacesList = defineOperation({
 			.string()
 			.optional()
 			.describe("Host only: keep workspaces carrying this tag."),
+		archived: z
+			.boolean()
+			.optional()
+			.describe(
+				"List archived workspaces instead of live ones. On a host, a workspace archived 15 days ago is deleted and its branch is kept; a session with unsaved work stays archived.",
+			),
 	}),
 	async run(input, ctx) {
 		const search = input.search?.toLowerCase();
@@ -59,6 +65,7 @@ export const workspacesList = defineOperation({
 			await requireCloudUnlessHost(ctx, input.hostId);
 			const workspaces = await ctx.api.cloudWorkspace.list.query({
 				organizationId: ctx.organizationId,
+				archived: input.archived ?? false,
 			});
 			return workspaces.filter(matches);
 		}
@@ -73,7 +80,14 @@ export const workspacesList = defineOperation({
 		}
 		const project = input.project?.toLowerCase();
 		const host = await ctx.host(input.hostId);
-		const workspaces = await host.workspace.list.query();
+		const workspaces = input.archived
+			? (
+					await host.workspace.list.query({
+						includeArchived: false,
+						includeUserArchived: true,
+					})
+				).filter((workspace) => workspace.archiveReason === "user")
+			: await host.workspace.list.query();
 		return workspaces
 			.filter(
 				(workspace) =>

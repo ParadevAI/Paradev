@@ -13,7 +13,7 @@ Use the Paradev MCP tools when they are in your tool list (a chat host such as C
 
 Goal: a cloud environment that new cloud workspaces boot straight into, with dependencies installed, variables set, and services starting on boot. Usually you run on the user's machine with their Paradev login and build the environment by driving a cloud box from there. If you are already inside a cloud box on the environment, read "Inside a cloud box" first: several steps work differently there.
 
-The environment is done only when it has a snapshot: a build, or a box saved into it. Work that stays in one box is lost for the next workspace. Until there is a snapshot, the desktop shows Set up Environment to the environment's creator, and `paradev environments list --json` shows its `sourceKind` as `image`. Never call the environment set up or ready before that.
+The environment is done only when it has a snapshot: a build, or a box saved into it. Work that stays in one box is lost for the next workspace. Until there is a snapshot, the desktop shows Set up Environment to the environment's creator in a chat that has no messages, and `paradev environments list --json` shows its `sourceKind` as `image`. Never call the environment set up or ready before that.
 
 Terms you will use with the user:
 
@@ -22,6 +22,30 @@ Terms you will use with the user:
 - **Config**: the environment's own `config.toml`, stored on Paradev. It is what builds and boxes run in the cloud. While an environment has none, they read the primary repository's own `.paradev/config.toml` instead. `paradev environments update --config` sets it.
 - **Build**: runs the config's `[install]` on a fresh box and saves the result as the snapshot new workspaces start from. `paradev environments rebuild` starts one.
 - **Save**: copies a running box into the environment as its snapshot, with everything installed in it. `paradev environments replace` does it.
+
+## Work in the background
+
+A setup can take half an hour or more. Most of that time is installs, builds and checks, and the user does not have to watch them. Paradev notifies the user each time you ask a question and each time your turn ends, so they can do other work until then.
+
+If you did not tell the user this yet, tell them before the first command, in a few lines:
+
+- what they get: an environment where each new cloud workspace starts with the dependencies installed and the dev server running;
+- that you do this in the background, and that it can take half an hour or more;
+- that they can work in another workspace, and that Paradev notifies them when you have a question and when you finish.
+
+For example:
+
+```markdown
+I'll set up your cloud environment in the background. When it is done, each new cloud workspace starts with the dependencies installed and the dev server running. This can take half an hour or more, and you don't have to stay here: work in another workspace, and Paradev will notify you if I have a question and when I finish.
+```
+
+In a chat host there is no Paradev notification. Tell the user that they can leave and come back, not that Paradev notifies them.
+
+Then work so that this stays true:
+
+- Ask what steps 0 to 3 need from the user early and in one message, while the user is still there.
+- After that, ask only when you cannot continue without the answer: a secret value, or a decision the code does not make for you. Do all the work that does not need the answer first, then put every open question in one message.
+- Do not end your turn to report progress: it notifies the user for nothing. When the project first runs in the box, write one line that says what runs and on which port, and continue.
 
 ## Inside a cloud box
 
@@ -133,9 +157,12 @@ Write what worked into a `config.toml` on this machine, starting from the reposi
 
 - `[install]` runs when the environment's image is built: workspace-independent installs go there.
 - `[setup]`, with `[setup.cloud]` for cloud-only steps, runs on every boot and resume, so it must be safe to run again.
-- `[terminals.<name>]` with `default = true` start on boot, after `setup`.
+- On boot, a box runs a `run` list as one line: its commands joined with ` && `, in one shell, from the table's `cwd` (the repository root when it sets none). So a `cd` stays for the commands after it, a `||` applies to all the commands before it and can hide their failure, and a command that ends with a line break stops the list with a syntax error. Write each command on one line. Put a `cd` and the commands that need it in one entry, such as `(cd apps/web && npm install)`, put a command that has a `||` in `( ... )`, and move longer logic to a script that the command calls.
+- Only the first `[terminals.<name>]` with `default = true` starts on boot, after `setup`. If the project has more than one process, start them all from that terminal.
 - `[ports.<name>]` with `preview = true` get a preview URL.
 - `[mcp] allow = ["linear@superset"]` limits cloud agents to the plugins it lists, as `name@marketplace`. Without it they get every plugin their creator has; `[mcp] enabled = false` gives them none. `[mcp]` belongs in the environment's config only: older Paradev versions refuse a repository file that has it.
+
+Before you store it, run the `run` list that a cloud box uses for `[setup]` the way the box does: the list in `[setup.cloud]` when it has one, the list in `[setup]` if not. Join its commands with ` && ` and run that one line with `bash -c` from the directory that the box uses: the table's `cwd`, or the repository root when it sets none. Do it first without the files, containers and data your session made, then a second time on top of the first.
 
 Show the user the file, then store it as the environment's config:
 
@@ -157,11 +184,13 @@ A build checks out the repositories on a fresh box, runs `[install]`, and saves 
 
 ## 6. Finish
 
+Items 1 to 3 are questions. Ask them in one message: the user gets a notification for each message that waits for them.
+
 1. Name it. Propose a short name from what you learned (what the project is, not the repository slug alone), ask the user to confirm or change it, then run `paradev environments update <environment-id> --name "<name>"`.
 2. Ask whether to keep the environment private (only the user) or share it with the organization. To share it: `paradev environments update <environment-id> --scope organization`. To keep it private: `paradev environments update <environment-id> --scope personal` (an environment you were given may already be shared).
 3. The environment's config drives only the cloud. Offer to commit the same file, without its `[mcp]` table, as the repository's `.paradev/config.toml` so local workspaces get it too, and ask before pushing.
 4. Archive the setup box: `paradev workspaces archive <workspace-id>`.
-5. Start a fresh workspace from the environment, to show it comes up ready: `paradev workspaces create --environment <environment-id> --name "<name>"`. Poll until it is `awake` (or `ready`; stop and report if it is `failed`), then check that `setup` finished and the default terminals run. Get its `webUrl` from `paradev workspaces get <new-workspace-id> --json`, which opens it in the desktop app; the final message links it.
+5. Start a fresh workspace from the environment, to show it comes up ready: `paradev workspaces create --environment <environment-id> --name "<name>"`. Poll until it is `awake` (or `ready`; stop and report if it is `failed`), then check that `setup` finished and the default terminal runs. Get its `webUrl` from `paradev workspaces get <new-workspace-id> --json`, which opens it in the desktop app; the final message links it.
 6. End with a final message in this structure, and nothing after it. Keep each section short. Write "none" for an empty section; do not drop it.
 
 ```markdown
@@ -173,7 +202,7 @@ A build checks out the repositories on a fresh box, runs `[install]`, and saves 
 
 ### What a new workspace gets
 - Installed: <toolchains and dependencies>
-- On boot: <what `[setup]` runs> · terminals: <default terminals> · preview: <ports>
+- On boot: <what `[setup]` runs> · terminal: <the default terminal> · preview: <ports>
 
 ### Variables
 - Set: <names only, never values>

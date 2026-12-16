@@ -33,6 +33,7 @@ import {
 	chatLaunchPresetId,
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
+import { isTombstoned } from "../workspaces/archive-state";
 import { ModelCatalogCache } from "./cache";
 import { CLI_MODEL_PARSERS } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
@@ -58,7 +59,7 @@ async function context(
 				.findFirst({ where: eq(workspaces.id, workspaceId) })
 				.sync()
 		: undefined;
-	if (workspaceId && (!workspace || workspace.archivedAt))
+	if (workspaceId && (!workspace || isTombstoned(workspace)))
 		throw new Error("Unknown workspace");
 	const project = getProjectIncludingDeleted(
 		db,
@@ -300,18 +301,18 @@ export async function discoverAgentModels(
 	}
 }
 
-/** Ask a CLI-listing agent for its models before a launch picks an effort, so validation sees its levels. */
+type CatalogLaunch = {
+	agent: string;
+	model?: string;
+	effort?: string;
+	surface?: "chat" | "terminal";
+};
+
 export async function primeLaunchCatalog(
 	db: HostDb,
-	launch: {
-		agent: string;
-		effort?: string;
-		surface?: "chat" | "terminal";
-		workspaceId?: string;
-		projectId?: string;
-	},
+	launch: CatalogLaunch & { workspaceId?: string; projectId?: string },
 ): Promise<void> {
-	if (!launch.effort) return;
+	if (!launch.model || !launch.effort) return;
 	const config = resolveHostAgentConfig(db, launch.agent);
 	if (!config || hasTerminalCatalog(db, config.id)) return;
 	if (
@@ -320,7 +321,8 @@ export async function primeLaunchCatalog(
 	)
 		return;
 	const presetId = resolveAgentLaunchPresetId(config.presetId, config.command);
-	if (getAgentModelListing(presetId)?.via !== "cli") return;
+	const via = getAgentModelListing(presetId)?.via;
+	if (via !== "cli" && via !== "codex-app-server") return;
 	await discoverAgentModels(db, {
 		agent: launch.agent,
 		surface: "terminal",
@@ -332,17 +334,14 @@ export async function primeLaunchCatalog(
 /** Prime each distinct agent of a request once, however many launches name it. */
 export async function primeLaunchCatalogs(
 	db: HostDb,
-	launches: readonly {
-		agent: string;
-		effort?: string;
-		surface?: "chat" | "terminal";
-	}[],
+	launches: readonly CatalogLaunch[],
 	scope: { workspaceId?: string; projectId?: string } = {},
 ): Promise<void> {
-	const distinct = new Map<string, (typeof launches)[number]>();
+	const distinct = new Map<string, CatalogLaunch>();
 	for (const launch of launches) {
+		if (!launch.model || !launch.effort) continue;
 		const key = `${launch.agent}\n${launch.surface ?? ""}`;
-		if (launch.effort && !distinct.has(key)) distinct.set(key, launch);
+		if (!distinct.has(key)) distinct.set(key, launch);
 	}
 	await Promise.all(
 		[...distinct.values()].map((launch) =>

@@ -54,6 +54,12 @@ export type PaneEvents = {
 	restored: UserContent[][][];
 };
 
+const workspace = {
+	id: WORKSPACE_ID,
+	hostId: MACHINE_ID,
+	organizationId: "org-1",
+};
+
 export function paneTree(
 	Pane: typeof AcpChatPane,
 	hostUrl: string,
@@ -82,13 +88,9 @@ export function paneTree(
 							<HostWorkspacesContext.Provider
 								value={
 									{
-										workspaces: [
-											{
-												id: WORKSPACE_ID,
-												hostId: MACHINE_ID,
-												organizationId: "org-1",
-											},
-										],
+										workspaces: [workspace],
+										findWorkspace: (id: string) =>
+											id === WORKSPACE_ID ? workspace : undefined,
 										isReady: true,
 										cache: { resolveHostUrl: () => hostUrl },
 									} as unknown as NonNullable<

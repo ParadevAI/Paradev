@@ -6,9 +6,9 @@ import { errorMessage } from "@superset/i18n/errors";
 import {
 	findModelLevel,
 	getAgentEffortSupport,
-	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
+	getAgentPickerEfforts,
 	modelTraitsOf,
 	pickModelVariant,
 } from "@superset/shared/agent-models";
@@ -628,6 +628,7 @@ export function NewWorkspaceScreen({
 	const acpChatEnabled = useAcpChatEnabled();
 	const {
 		catalogs,
+		surface,
 		catalogEfforts,
 		defaultEffortLabel,
 		modelSupport,
@@ -659,31 +660,22 @@ export function NewWorkspaceScreen({
 		setSelectedModel(level.model.id);
 		setSelectedEffort(level.effort.id);
 	}, [catalogModels, selectedModel, setSelectedModel, setSelectedEffort]);
-	// Codex's top effort is missing on its Luna models and cursor-agent
-	// has a ladder for only some models, so the offered list follows the model
-	// picker and the control disappears when there is nothing to offer. A
-	// remembered effort the current model rejects stays stored but shows (and
-	// launches) as the agent default.
+	const remoteTerminal =
+		surface === "terminal" && !isCloudHost && hostId !== machineId;
 	const effortOptions = useMemo(
 		() =>
-			catalogEfforts?.length
-				? catalogEfforts
-				: selectedPresetId &&
-						(!selectedModel ||
-							getAgentModelSupport(selectedPresetId)?.models.some(
-								(entry) => entry.id === selectedModel,
-							))
-					? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
-					: [],
-		[catalogEfforts, selectedPresetId, selectedModel],
+			getAgentPickerEfforts({
+				presetId: selectedPresetId,
+				model: modelForLaunch,
+				reported: catalogEfforts,
+				remoteTerminal,
+			}),
+		[catalogEfforts, selectedPresetId, modelForLaunch, remoteTerminal],
 	);
 	const launchedEffort = effortOptions.find(
 		(option) => option.id === selectedEffort,
 	);
-	const launchedEffortModel =
-		launchedEffort && "model" in launchedEffort
-			? launchedEffort.model
-			: undefined;
+	const launchedEffortModel = launchedEffort?.model;
 	const effortForLaunch =
 		launchedEffort && !launchedEffortModel ? launchedEffort.id : null;
 	const modeSupport = selectedPresetId

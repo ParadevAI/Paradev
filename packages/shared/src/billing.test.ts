@@ -251,6 +251,28 @@ const lineup = planCatalogFromAutumn([
 ]);
 
 describe("planCatalogFromAutumn", () => {
+	test("reads the largest machine size from the plan's size features", () => {
+		const [pro, team] = planCatalogFromAutumn([
+			seatLicense("pro_seat", 20, "month", 19200),
+			seatLicense("team_seat", 60, "month", 72000),
+			parentPlan("pro_v2", "pro_seat", {
+				self_serve: true,
+				family: "pro",
+				display_order: 1,
+			}),
+			{
+				...parentPlan("team", "team_seat", {
+					self_serve: true,
+					family: "team",
+					display_order: 2,
+				}),
+				items: [{ featureId: "machine_size_xlarge" }],
+			},
+		]);
+		expect(pro?.largestMachineSize).toBe("large");
+		expect(team?.largestMachineSize).toBe("xlarge");
+	});
+
 	test("prices each family from its seat license and orders by display_order", () => {
 		expect(lineup.map((family) => family.family)).toEqual(["pro", "ultra"]);
 		const [pro] = lineup;
@@ -431,9 +453,9 @@ describe("machine sizes", () => {
 		]);
 	});
 
-	test("the default is medium when offered, else the smallest offered size", () => {
-		expect(defaultMachineSize(["small", "medium", "large"])).toBe("medium");
-		expect(defaultMachineSize(["large", "xlarge"])).toBe("large");
+	test("the default is large when offered, else the smallest offered size", () => {
+		expect(defaultMachineSize(["small", "medium", "large"])).toBe("large");
+		expect(defaultMachineSize(["small", "medium"])).toBe("small");
 	});
 
 	test("memory scales with vCPUs", () => {

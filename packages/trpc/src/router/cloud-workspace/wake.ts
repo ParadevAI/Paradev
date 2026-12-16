@@ -43,6 +43,7 @@ import {
 import { nextSandboxNameFor } from "./provision";
 import { recordSandboxAwake } from "./sandbox-expiry";
 import {
+	recordBootEnd,
 	recordBootTrace,
 	recordBoxStopped,
 	recordSandboxAsleep,
@@ -295,7 +296,13 @@ async function wake(
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;
 			logControl("wake.crash_verdict", scope, error.verdict, "warn");
-			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
+			if (!adoptSignIns) {
+				const stopped = await stopSandbox(row.providerSandboxId);
+				await recordBootEnd(scope, {
+					sessionId: stopped.sessionId,
+					reason: "crashed",
+				});
+			}
 			return null;
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;

@@ -431,6 +431,19 @@ describe("buildAgentEffortArgs", () => {
 		}
 	});
 
+	it("launches GPT-6.3 Astra with persistent effort but keeps GPT-6.2 Astra at ultra", () => {
+		expect(getAgentEfforts("codex", "gpt-6.3-astra").at(-1)).toMatchObject({
+			id: "persistent",
+			label: "Persistent",
+		});
+		expect(
+			buildAgentEffortArgs("codex", "persistent", "gpt-6.3-astra"),
+		).toEqual(["-c", "model_reasoning_effort=persistent"]);
+		expect(
+			buildAgentEffortArgs("codex", "persistent", "gpt-6.2-astra"),
+		).toEqual([]);
+	});
+
 	it("offers fable 5.2 and gpt-6.2 in opencode, and fable 5.2 in copilot", () => {
 		for (const model of [
 			"anthropic/claude-fable-5-2",
@@ -573,12 +586,12 @@ describe("getAgentEfforts", () => {
 		).toContain("ultra");
 	});
 
-	it("keeps the full list when the model is unset or uncurated", () => {
-		// Both launch on the agent's own default model.
-		expect(getAgentEfforts("codex").map((e) => e.id)).toContain("ultra");
-		expect(getAgentEfforts("codex", "gpt-9").map((e) => e.id)).toContain(
-			"ultra",
-		);
+	it("keeps ultra but does not assume persistent support on an unset or unknown model", () => {
+		for (const model of [undefined, "gpt-9"]) {
+			const levels = getAgentEfforts("codex", model).map(({ id }) => id);
+			expect(levels).toContain("ultra");
+			expect(levels).not.toContain("persistent");
+		}
 	});
 
 	it("returns [] for presets without effort support", () => {

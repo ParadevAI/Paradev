@@ -104,18 +104,21 @@ export function useLaunchModels({
 		if (catalogKey) load.current?.();
 	}, [catalogKey]);
 
+	const surface = modelAgents.find(
+		(agent) => agent.id === selectedAgent,
+	)?.surface;
 	const modelEfforts = discovered?.models.find(
 		(entry) => entry.id === selectedModel,
 	)?.efforts;
 
 	return {
 		catalogs,
+		surface,
 		catalogEfforts: modelEfforts?.length
 			? modelEfforts
 			: defaultModelEfforts({
 					presetId: selectedPresetId,
-					surface: modelAgents.find((agent) => agent.id === selectedAgent)
-						?.surface,
+					surface,
 					catalog: discovered,
 					launchModel: modelForLaunch,
 				}),

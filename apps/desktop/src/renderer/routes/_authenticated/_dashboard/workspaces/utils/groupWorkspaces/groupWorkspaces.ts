@@ -21,6 +21,7 @@ export const LIST_STATUS_ORDER: BoardColumnKey[] = [
 	"finished",
 	"review",
 	"idle",
+	"archived",
 	"merged",
 	"deleted",
 ];

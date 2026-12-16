@@ -3,7 +3,11 @@ import {
 	type BoardColumnKey,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 
-const ARCHIVED_COLUMNS = new Set<BoardColumnKey>(["merged", "deleted"]);
+const ARCHIVED_COLUMNS = new Set<BoardColumnKey>([
+	"archived",
+	"merged",
+	"deleted",
+]);
 
 export function getVisibleBoardColumns(
 	showArchived: boolean,

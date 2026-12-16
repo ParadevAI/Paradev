@@ -1,0 +1,90 @@
+---
+title: "How to Run GPT-6.3 Astra in Parallel with Codex"
+description: "Start two GPT-6.3 Astra sessions on the same repo in separate Git worktrees. Use the Codex CLI or create both workspaces in Paradev."
+date: 2026-12-15
+lastUpdated: 2026-12-15
+type: "tutorial"
+competitors:
+  - codex
+  - git-worktrees
+keywords:
+  - gpt-6.3 astra
+  - run gpt-6.3 astra in parallel
+  - codex gpt-6.3-astra
+  - codex persistent mode
+  - parallel codex sessions
+---
+
+Start one Codex session per task with `codex -m gpt-6.3-astra`. Give each session its own Git worktree so both can edit the same repository at once. In Paradev, create a **Worktree** workspace for each task and choose **GPT-6.3 Astra** in the Codex model picker.
+
+OpenAI [released GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) on December 11, 2026, in ChatGPT, Codex, and the API. That day, [Codex CLI 0.177.3](https://github.com/openai/codex/releases/tag/rust-v0.177.3) made Astra the default in its bundled model catalog. Passing `-m` makes the choice explicit in each session.
+
+## Run two Codex sessions in separate worktrees
+
+Suppose your CSV importer splits a quoted field at the comma, and your exporter drops empty columns at the end of a row. Give each bug its own branch so you can review and merge the fixes separately.
+
+From your repository root, create two worktrees from the same commit. Each starts with the files in `HEAD`, so uncommitted edits stay in your original directory.
+
+```bash
+git worktree add -b fix/csv-import ../csv-import HEAD
+git worktree add -b fix/csv-export ../csv-export HEAD
+```
+
+Install your project's dependencies in each worktree. Open two terminals at the original repository root. The `-C` flag tells Codex which directory to work in.
+
+In the first terminal, start the import fix.
+
+```bash
+codex -C ../csv-import -m gpt-6.3-astra \
+  "Fix the CSV importer so a quoted comma stays in one field. Add a regression test and run the import tests."
+```
+
+While that runs, start the export fix in the second terminal.
+
+```bash
+codex -C ../csv-export -m gpt-6.3-astra \
+  "Keep trailing empty columns in CSV exports. Add a regression test and run the export tests."
+```
+
+Review both diffs. Once you combine the changes, test a round trip. A row like `"Doe, Jane",42,` should still have three fields after import and export, including the empty last field.
+
+## Run the same tasks in Paradev
+
+Paradev is a desktop app where you can run Codex in a chat or terminal and review each workspace's changes. You can start both tasks from the app or the CLI. Either method creates the worktrees for you.
+
+1. Click **New Workspace**, select your project on this machine, and choose **Worktree**.
+2. Choose **Codex** as the agent and **GPT-6.3 Astra** as the model. Enter the import prompt and start the task.
+3. Open **New Workspace** again and repeat with the export prompt on a new branch.
+4. Switch between the workspaces in the sidebar. Use the **Changes** pane in each one to review the diff, commit, push, and open a pull request.
+
+### Start both workspaces from the Paradev CLI
+
+Run `paradev projects list --local` and replace `PROJECT_ID` below with your project's ID. The shared tag groups the workspaces in a **csv-fixes** folder in the sidebar.
+
+```bash
+paradev ws create --local --project PROJECT_ID --name csv-import \
+  --branch fix/csv-import --tag csv-fixes \
+  --agent codex --model gpt-6.3-astra \
+  --prompt "Fix the CSV importer so a quoted comma stays in one field. Add a regression test and run the import tests."
+
+paradev ws create --local --project PROJECT_ID --name csv-export \
+  --branch fix/csv-export --tag csv-fixes \
+  --agent codex --model gpt-6.3-astra \
+  --prompt "Keep trailing empty columns in CSV exports. Add a regression test and run the export tests."
+
+paradev ws list --local --tag csv-fixes
+```
+
+## Frequently Asked Questions
+
+### Do I need Persistent mode to run two sessions?
+
+No. Two ordinary [Codex sessions](/compare/run-codex-cli-sessions-in-parallel) can work at the same time. [Persistent mode](https://learn.chatgpt.com/docs/long-running-work) lets a single session keep working toward a goal without another prompt. On supported models, use `/persistent` or `/goal`. Your usual approvals still apply, and long tasks can use more tokens.
+
+### How do I check which model each session uses?
+
+Open `/model` in each Codex CLI session. If Astra is missing, check `codex --version`, update Codex, and confirm your account has [access to GPT-6.3 Astra](https://learn.chatgpt.com/docs/models).
+
+### Can the sessions interfere with each other?
+
+Yes. [Git worktrees](/compare/git-worktrees-for-ai-agents) separate working files. They do not sandbox processes or reserve ports. If both sessions start a server, give each server a different port. Use separate test databases if either test suite resets data. Changes to the same lines can still conflict when you merge.

@@ -805,12 +805,12 @@
 						"tool": "list_organizations",
 						"arguments": {},
 						"account": {
-							"id": "$[0].id",
-							"label": "$[0].name"
+							"id": "$.data[0].id",
+							"label": "$.data[0].name"
 						},
 						"user": {
-							"id": "$[0].id",
-							"label": "$[0].name"
+							"id": "$.data[0].id",
+							"label": "$.data[0].name"
 						}
 					},
 					"bind": {
@@ -1279,7 +1279,7 @@
 			]
 		},
 		"traceroot_mcp": {
-			"displayName": "TraceRoot",
+			"displayName": "traceroot",
 			"icon": "traceroot",
 			"category": "Developer tools",
 			"scope": "user",
@@ -1318,9 +1318,9 @@
 					"inputs": [
 						{
 							"name": "api_key",
-							"label": "TraceRoot API key",
+							"label": "traceroot API key",
 							"placeholder": "tr-…",
-							"description": "TraceRoot → Settings → API keys → Create new API key, inside the project the agent should read. Each key covers one project.",
+							"description": "traceroot → Settings → API keys → Create new API key, inside the project the agent should read. Each key covers one project.",
 							"required": true,
 							"secret": true
 						}

@@ -19,6 +19,8 @@ const NO_WORKSPACES: ComponentProps<
 	typeof HostWorkspacesContext.Provider
 >["value"] = {
 	workspaces: [],
+	archivedWorkspaces: [],
+	findWorkspace: () => undefined,
 	isReady: true,
 	hostsSettled: true,
 	cache: {

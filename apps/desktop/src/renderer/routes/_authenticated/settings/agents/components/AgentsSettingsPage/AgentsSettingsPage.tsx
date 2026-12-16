@@ -1,11 +1,118 @@
-import { AgentsSettings } from "../AgentsSettings";
+import { Trans } from "@lingui/react/macro";
+import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
+import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { Button } from "@superset/ui/button";
+import { Plus } from "lucide-react";
+import { useFeatureFlagEnabled } from "posthog-js/react";
+import { Fragment, useState } from "react";
+import {
+	type AddAccountMethod,
+	AddAccountSheet,
+	useAgentAccountActions,
+} from "renderer/routes/_authenticated/components/AgentAccounts";
+import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
+import { useSetAccountOrder } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetAccountOrder";
+import type { AccountAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
+import { AgentInstallRow } from "./components/AgentInstallRow";
 
-interface AgentsSettingsPageProps {
-	initialAgentId?: string | null;
-}
+export function AgentsSettingsPage() {
+	const cloudEnabled =
+		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const [addOpen, setAddOpen] = useState(false);
+	const [resume, setResume] = useState<{
+		agent: AccountAgent;
+		method: AddAccountMethod;
+	} | null>(null);
+	const claude = useAgentAccountActions("claude");
+	const codex = useAgentAccountActions("codex");
+	const agy = useAgentAccountActions("agy");
+	const providers = [
+		{ agent: "claude" as const, ...claude },
+		{ agent: "codex" as const, ...codex },
+		...(cloudEnabled && isCloudAgentId("agy")
+			? [{ agent: "agy" as const, ...agy }]
+			: []),
+	];
+	const { activeHostUrl } = useLocalHostService();
+	const { orderedAccounts } = useAgentAccounts(activeHostUrl);
+	const { setOrder } = useSetAccountOrder(activeHostUrl);
+	const providerOf = (account: AgentAccount) =>
+		providers.find((provider) => provider.agent === account.agent);
+	const accounts = orderedAccounts.filter(providerOf);
 
-export function AgentsSettingsPage({
-	initialAgentId = null,
-}: AgentsSettingsPageProps) {
-	return <AgentsSettings initialAgentId={initialAgentId} />;
+	return (
+		<div className="mx-auto w-full max-w-4xl space-y-8 p-6">
+			<header className="flex items-start justify-between gap-4">
+				<div>
+					<h2 className="text-xl font-semibold">
+						<Trans>Agents</Trans>
+					</h2>
+					<p className="mt-1 text-sm text-muted-foreground">
+						<Trans>
+							New agent launches use your accounts in this order. Drag to change
+							it.
+						</Trans>
+					</p>
+				</div>
+				<Button
+					size="sm"
+					disabled={claude.addDisabled}
+					onClick={() => {
+						setResume(null);
+						setAddOpen(true);
+					}}
+				>
+					<Plus className="size-3.5" />
+					<Trans>Add account</Trans>
+				</Button>
+			</header>
+
+			<section className="space-y-2">
+				{providers.some((provider) => provider.loadFailed) && (
+					<p className="text-xs text-muted-foreground">
+						<Trans>Can't load your Paradev accounts right now.</Trans>
+					</p>
+				)}
+				{accounts.length === 0 && claude.addDisabled ? (
+					<p className="text-xs text-muted-foreground">
+						<Trans>The host service on this computer is not running.</Trans>
+					</p>
+				) : (
+					<AccountsTable
+						accounts={accounts}
+						isPending={accounts.length === 0 && claude.isPending}
+						showLocalTag
+						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
+						onReorder={setOrder}
+					/>
+				)}
+				{providers.map((provider) => (
+					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>
+				))}
+				<AddAccountSheet
+					open={addOpen}
+					onOpenChange={setAddOpen}
+					agents={providers.map((provider) => provider.agent)}
+					resume={resume}
+					onContinue={(agent, method) => {
+						setAddOpen(false);
+						providers
+							.find((provider) => provider.agent === agent)
+							?.startAdd(method, () => {
+								setResume({ agent, method });
+								setAddOpen(true);
+							});
+					}}
+				/>
+			</section>
+
+			<section className="space-y-4">
+				<AgentInstallRow agent="claude" />
+				<AgentInstallRow agent="codex" />
+			</section>
+		</div>
+	);
 }
