@@ -1,7 +1,15 @@
 #!/usr/bin/env node
-import { createTokenVerifier, importPublicKey } from "./auth/auth.ts";
+import { join } from "node:path";
+import {
+	createExecTokenVerifier,
+	createTokenVerifier,
+	importPublicKey,
+} from "./auth/auth.ts";
 import { createBackgroundHost } from "./background/background.ts";
+import { createBoxExec } from "./exec/exec.ts";
+import { jobEventsOverHttp } from "./exec/job-events/job-events.ts";
 import { Hub } from "./hub/hub.ts";
+import { createMcpBridge, mcpJsonServers } from "./mcp-bridge/mcp-bridge.ts";
 import { addReplyNote, migrateOwnerNotes } from "./memory/memory.ts";
 import { createSessionModel } from "./model/model.ts";
 import {
@@ -94,6 +102,7 @@ hub = new Hub(
 	notice,
 );
 
+const verifyExec = createExecTokenVerifier({ publicKey, boxId });
 await startRunnerServer({
 	port,
 	hub,
@@ -101,5 +110,16 @@ await startRunnerServer({
 	settle: settleOverHttp(apiUrl),
 	busy: () => background.busy(),
 	onTurn: registered,
+	exec: createBoxExec({
+		cwd: agentDir,
+		jobsDir: join(agentDir, ".exec", "jobs"),
+		verify: verifyExec,
+		notifier: jobEventsOverHttp(apiUrl),
+	}),
+	mcp: createMcpBridge({
+		servers: mcpJsonServers(agentDir),
+		verify: verifyExec,
+		cwd: agentDir,
+	}),
 });
 console.log(`dev-runner: box ${boxId} serving ACP on :${port}/acp`);
