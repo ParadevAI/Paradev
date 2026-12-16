@@ -1375,9 +1375,6 @@ export const FIRST_PARTY_MANIFESTS = {
 					"category": "Developer tools",
 					"icon": "context7"
 				},
-				"connector": {
-					"slug": "context7_mcp"
-				},
 				"mcp": {
 					"type": "streamable-http",
 					"url": "https://mcp.context7.com/mcp"
