@@ -314,31 +314,76 @@ export const MixedAgentsEmpty: Story = {
 	},
 };
 
-const opencodeApiKey: UsageAccount = {
+const grokLogin: UsageAccount = {
 	...personalAccount,
-	agent: "opencode",
-	accountKey: "opencode-anthropic",
-	credentialKind: "api_key",
-	sourceLabel: "~/.local/share/opencode",
+	agent: "grok",
+	accountKey: "~/.grok/auth.json",
+	sourceLabel: "~/.grok",
+	email: "kiet@example.com",
+	plan: null,
+	status: "token_stale",
+	windows: [],
+};
+
+const agyLogin: UsageAccount = {
+	...personalAccount,
+	agent: "agy",
+	accountKey: "agy-cli",
+	sourceLabel: "Antigravity CLI",
 	email: null,
 	plan: null,
+	windows: [
+		{
+			id: "session-gemini",
+			label: "Session — Gemini",
+			usedPercent: 0,
+			resetsAt: null,
+		},
+		{
+			id: "weekly-gemini",
+			label: "Weekly — Gemini",
+			usedPercent: 4,
+			resetsAt: null,
+		},
+	],
+};
+
+const opencodeAnthropic: UsageAccount = {
+	...personalAccount,
+	agent: "opencode",
+	accountKey: "~/.local/share/opencode/auth.json#anthropic",
+	sourceLabel: "~/.local/share/opencode · Anthropic",
+	email: null,
+	plan: null,
+	status: "token_stale",
 	windows: [],
+};
+
+const opencodeOpenai: UsageAccount = {
+	...opencodeAnthropic,
+	accountKey: "~/.local/share/opencode/auth.json#openai",
+	sourceLabel: "~/.local/share/opencode · OpenAI",
 };
 
 export const UnorderedAccountsAfterOrdered: Story = {
 	args: {
 		agent: undefined,
 		accounts: [workAccount, personalAccount],
-		unorderedAccounts: [opencodeApiKey],
+		unorderedAccounts: [grokLogin, agyLogin, opencodeAnthropic, opencodeOpenai],
 		onReorder: fn(),
 		showLocalTag: true,
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("3 accounts")).toBeVisible();
+		await expect(canvas.getByText("6 accounts")).toBeVisible();
 		await expect(
 			canvas.getAllByRole("button", { name: /^Move .* in the order$/ }),
 		).toHaveLength(2);
-		await expect(canvas.getByText("API")).toBeVisible();
+		await expect(canvas.getByText("kiet@example.com")).toBeVisible();
+		await expect(canvas.getByText("Antigravity CLI")).toBeVisible();
+		await expect(
+			canvas.getAllByText(/^~\/\.local\/share\/opencode · /),
+		).toHaveLength(2);
+		await expect(canvas.getAllByText("Local")).toHaveLength(6);
 	},
 };
