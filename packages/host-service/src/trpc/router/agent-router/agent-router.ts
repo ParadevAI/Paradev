@@ -8,6 +8,7 @@ import {
 	readAccountOrder,
 	routerOrderKey,
 } from "../usage/account-order";
+import { agySubscriptionBody } from "./agy-subscription";
 import { callRouter, type RouterCaller } from "./client";
 import {
 	clearLocalDefault,
@@ -148,6 +149,12 @@ export const agentRouterRouter = router({
 				token: input.token,
 				label: input.label ?? null,
 			}),
+		),
+
+	addAgySubscription: protectedProcedure
+		.input(z.object({ label: z.string().max(100).nullish() }))
+		.mutation(async ({ ctx, input }) =>
+			added(ctx, await agySubscriptionBody(input.label ?? null)),
 		),
 
 	addApiKey: protectedProcedure

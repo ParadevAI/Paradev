@@ -30,17 +30,23 @@ export const CodexManagedApiKey: Story = {
 	},
 };
 
-/** Antigravity accounts are API keys kept by Paradev, so the other choices are off. */
-export const AntigravityKeyOnly: Story = {
-	play: async () => {
+/** Antigravity takes a subscription or an API key, both kept by Paradev. */
+export const AntigravitySubscription: Story = {
+	play: async ({ args }) => {
 		await userEvent.click(
 			await screen.findByRole("button", { name: "Antigravity" }),
 		);
 		await expect(
 			screen.getByRole("radio", { name: /Subscription/ }),
-		).toBeDisabled();
+		).toBeChecked();
+		await expect(screen.getByRole("radio", { name: /API key/ })).toBeEnabled();
 		await expect(screen.getByRole("radio", { name: /Local/ })).toBeDisabled();
 		await expect(screen.getByRole("radio", { name: /Managed/ })).toBeChecked();
+		await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+		await expect(args.onContinue).toHaveBeenCalledWith("agy", {
+			credentialKind: "subscription",
+			storage: "managed",
+		});
 	},
 };
 

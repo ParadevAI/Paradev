@@ -48,7 +48,7 @@ export function AddAccountSheet({
 	const [storage, setStorage] = useState<StorageChoice>("managed");
 	const [name, setName] = useState("work");
 	const nameId = useId();
-	const keyOnly = agent === "agy";
+	const managedOnly = agent === "agy";
 	const asksName = agent === "claude" && credentialKind === "subscription";
 
 	useEffect(() => {
@@ -63,7 +63,7 @@ export function AddAccountSheet({
 
 	const pick = (next: AccountAgent) => {
 		setAgent(next);
-		setCredentialKind(next === "agy" ? "api_key" : "subscription");
+		setCredentialKind("subscription");
 		setStorage("managed");
 	};
 
@@ -96,15 +96,11 @@ export function AddAccountSheet({
 
 				{agent ? (
 					<>
-						<SignInMethod
-							value={credentialKind}
-							onChange={setCredentialKind}
-							disabledOptions={keyOnly ? ["subscription"] : []}
-						/>
+						<SignInMethod value={credentialKind} onChange={setCredentialKind} />
 						<TokenStorage
 							value={storage}
 							onChange={setStorage}
-							disabledOptions={keyOnly ? ["local"] : []}
+							disabledOptions={managedOnly ? ["local"] : []}
 						/>
 						{asksName && (
 							<div className="flex items-center gap-2">

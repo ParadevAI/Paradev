@@ -19,6 +19,7 @@ import {
 } from "../../components/AddAccountDialog";
 import type { AddAccountMethod } from "../../components/AddAccountSheet";
 import { AddApiKeyDialog } from "../../components/AddApiKeyDialog";
+import { AgySubscriptionDialog } from "../../components/AgySubscriptionDialog";
 import { ChatgptSignInDialog } from "../../components/ChatgptSignInDialog";
 import { RemoveAccountDialog } from "../../components/RemoveAccountDialog";
 import {
@@ -39,6 +40,7 @@ export function useAgentAccountActions(
 		useAgentAccounts(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
+	const [agySubscriptionOpen, setAgySubscriptionOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
 	const removeAccount = useRemoveUsageAccount(hostUrl);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -86,6 +88,7 @@ export function useAgentAccountActions(
 			openAddAccount(method, onBack);
 		else if (method.credentialKind === "api_key") setApiKeyOpen(true);
 		else if (agent === "codex") setChatgptOpen(true);
+		else if (agent === "agy") setAgySubscriptionOpen(true);
 		else openAddAccount(method, onBack);
 	};
 
@@ -138,6 +141,7 @@ export function useAgentAccountActions(
 		);
 		if (signedOut.kind === "api_key") setApiKeyOpen(true);
 		else if (agent === "codex") setChatgptOpen(true);
+		else if (agent === "agy") setAgySubscriptionOpen(true);
 		else openSwitchSignIn(account, true);
 	};
 
@@ -233,6 +237,22 @@ export function useAgentAccountActions(
 						if (!open) reconnect.cancel();
 					}}
 					onSignedIn={onChatgptSignedIn}
+				/>
+			)}
+			{hostUrl && agent === "agy" && (
+				<AgySubscriptionDialog
+					open={agySubscriptionOpen}
+					onOpenChange={(open) => {
+						setAgySubscriptionOpen(open);
+						if (!open) reconnect.cancel();
+					}}
+					onAdd={async (label) => {
+						await getHostServiceClientByUrl(
+							hostUrl,
+						).agentRouter.addAgySubscription.mutate({ label });
+						toast.success(t({ message: "Antigravity subscription added." }));
+						onRouterAccountAdded();
+					}}
 				/>
 			)}
 			{hostUrl && (

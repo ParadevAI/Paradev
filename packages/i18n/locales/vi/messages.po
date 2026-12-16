@@ -2263,6 +2263,9 @@ msgstr "Thêm biến khác"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Kết nối tài khoản khác, hoặc ngắt tài khoản bạn không còn dùng."
 
+msgid "Add Antigravity subscription"
+msgstr "Thêm gói đăng ký Antigravity"
+
 msgid "Add at least one agent to continue."
 msgstr "Thêm ít nhất một agent để tiếp tục."
 
@@ -2371,6 +2374,9 @@ msgstr "Thêm script"
 
 msgid "Add stack to merge queue"
 msgstr "Thêm stack vào hàng đợi merge"
+
+msgid "Add subscription"
+msgstr "Thêm gói đăng ký"
 
 msgid "Add tag…"
 msgstr "Thêm thẻ…"
@@ -3022,6 +3028,9 @@ msgstr "Anthropic đã từ chối khóa API này."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic đã từ chối token này."
+
+msgid "Antigravity subscription added."
+msgstr "Đã thêm gói đăng ký Antigravity."
 
 msgid "any account"
 msgstr "bất kỳ tài khoản nào"
@@ -6374,6 +6383,7 @@ msgstr "Không thể gỡ quyền truy cập"
 msgid "Could not remove repository"
 msgstr "Không thể gỡ repository"
 
+#. placeholder {0}: switchTarget?.label
 msgid "Could not rename the session"
 msgstr "Không thể đổi tên phiên"
 
@@ -13175,6 +13185,8 @@ msgstr "Đã chuyển \"{name}\" vào {group}"
 msgid "Moved {name} to {destination}"
 msgstr "Đã chuyển {name} sang {destination}"
 
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
 msgid "Moving {name} to {destination}"
 msgstr "Đang chuyển {name} sang {destination}"
 
@@ -14432,6 +14444,9 @@ msgstr "chưa đăng nhập"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Chưa đăng nhập · cần cho kho mã riêng tư và pull request"
+
+msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
+msgstr "Chưa đăng nhập hoặc đã bị đăng xuất? Hãy chạy <0>agy</0> trong terminal và đăng nhập bằng Google trước."
 
 msgid "not sorted"
 msgstr "chưa sắp xếp"
@@ -15738,6 +15753,9 @@ msgstr "Các thành phần Paradev"
 
 msgid "Paradev Components"
 msgstr "Component của Paradev"
+
+msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
+msgstr "Paradev sao chép thông tin đăng nhập Google của Antigravity trên máy Mac này và lưu trữ ở dạng mã hóa. Sau đó các agent Antigravity trong không gian làm việc trên đám mây dùng gói của bạn."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev không thể chuyển một số dự án hoặc workspace v1 của bạn. Mở trình nhập để xem lý do và thử lại từng mục."

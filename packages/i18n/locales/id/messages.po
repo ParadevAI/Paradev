@@ -2263,6 +2263,9 @@ msgstr "Tambah lagi"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Hubungkan akun lain, atau putuskan yang tidak lagi kamu pakai."
 
+msgid "Add Antigravity subscription"
+msgstr "Tambahkan langganan Antigravity"
+
 msgid "Add at least one agent to continue."
 msgstr "Tambahkan setidaknya satu agen untuk melanjutkan."
 
@@ -2371,6 +2374,9 @@ msgstr "Tambah skrip"
 
 msgid "Add stack to merge queue"
 msgstr "Tambahkan stack ke antrean merge"
+
+msgid "Add subscription"
+msgstr "Tambahkan langganan"
 
 msgid "Add tag…"
 msgstr "Tambah tag…"
@@ -3022,6 +3028,9 @@ msgstr "Anthropic menolak kunci API ini."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic menolak token ini."
+
+msgid "Antigravity subscription added."
+msgstr "Langganan Antigravity ditambahkan."
 
 msgid "any account"
 msgstr "akun apa pun"
@@ -6374,6 +6383,7 @@ msgstr "Tidak bisa menghapus akses"
 msgid "Could not remove repository"
 msgstr "Tidak dapat menghapus repositori"
 
+#. placeholder {0}: switchTarget?.label
 msgid "Could not rename the session"
 msgstr "Tidak dapat mengganti nama sesi"
 
@@ -13175,6 +13185,8 @@ msgstr "\"{name}\" dipindahkan ke {group}"
 msgid "Moved {name} to {destination}"
 msgstr "{name} dipindahkan ke {destination}"
 
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
 msgid "Moving {name} to {destination}"
 msgstr "Memindahkan {name} ke {destination}"
 
@@ -14432,6 +14444,9 @@ msgstr "belum masuk"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Belum masuk · diperlukan untuk repositori pribadi dan pull request"
+
+msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
+msgstr "Belum masuk, atau sudah keluar? Jalankan <0>agy</0> di terminal dan masuk dengan Google terlebih dahulu."
 
 msgid "not sorted"
 msgstr "tidak diurutkan"
@@ -15738,6 +15753,9 @@ msgstr "Komponen Paradev"
 
 msgid "Paradev Components"
 msgstr "Komponen Paradev"
+
+msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
+msgstr "Paradev menyalin proses masuk Google dari Antigravity di Mac ini dan menyimpannya terenkripsi. Agen Antigravity di workspace cloud lalu memakai paket Anda."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev tidak dapat memindahkan beberapa proyek atau workspace v1 Anda. Buka importer untuk melihat alasannya dan mencoba ulang masing-masing."

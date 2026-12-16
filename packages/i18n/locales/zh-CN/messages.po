@@ -2263,6 +2263,9 @@ msgstr "再添加一个"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "连接其他账号，或断开不再使用的账号。"
 
+msgid "Add Antigravity subscription"
+msgstr "添加 Antigravity 订阅"
+
 msgid "Add at least one agent to continue."
 msgstr "至少添加一个代理才能继续。"
 
@@ -2371,6 +2374,9 @@ msgstr "添加脚本"
 
 msgid "Add stack to merge queue"
 msgstr "将堆栈加入合并队列"
+
+msgid "Add subscription"
+msgstr "添加订阅"
 
 msgid "Add tag…"
 msgstr "添加标签…"
@@ -3022,6 +3028,9 @@ msgstr "Anthropic拒绝了此API密钥。"
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic拒绝了此令牌。"
+
+msgid "Antigravity subscription added."
+msgstr "已添加 Antigravity 订阅。"
 
 msgid "any account"
 msgstr "任意账号"
@@ -6374,6 +6383,7 @@ msgstr "无法移除访问权限"
 msgid "Could not remove repository"
 msgstr "无法移除仓库"
 
+#. placeholder {0}: switchTarget?.label
 msgid "Could not rename the session"
 msgstr "无法重命名会话"
 
@@ -13175,6 +13185,8 @@ msgstr "已将“{name}”移动到 {group}"
 msgid "Moved {name} to {destination}"
 msgstr "已将 {name} 移至{destination}"
 
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
 msgid "Moving {name} to {destination}"
 msgstr "正在将 {name} 移至{destination}"
 
@@ -14432,6 +14444,9 @@ msgstr "未登录"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "未登录 · 私有仓库和拉取请求需要它"
+
+msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
+msgstr "未登录或已退出登录？请先在终端中运行 <0>agy</0> 并使用 Google 登录。"
 
 msgid "not sorted"
 msgstr "未排序"
@@ -15738,6 +15753,9 @@ msgstr "Paradev 组件"
 
 msgid "Paradev Components"
 msgstr "Paradev组件"
+
+msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
+msgstr "Paradev 会复制此 Mac 上 Antigravity 的 Google 登录信息并加密保存。之后，云工作区中的 Antigravity 智能体会使用你的套餐。"
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev 无法迁移你的部分 v1 项目或工作区。打开导入器查看原因并逐个重试。"

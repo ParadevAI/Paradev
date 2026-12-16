@@ -2263,6 +2263,9 @@ msgstr "하나 더 추가"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "다른 계정을 연결하거나 더 이상 쓰지 않는 계정을 해제하세요."
 
+msgid "Add Antigravity subscription"
+msgstr "Antigravity 구독 추가"
+
 msgid "Add at least one agent to continue."
 msgstr "계속하려면 에이전트를 하나 이상 추가하세요."
 
@@ -2371,6 +2374,9 @@ msgstr "스크립트 추가"
 
 msgid "Add stack to merge queue"
 msgstr "스택을 머지 대기열에 추가"
+
+msgid "Add subscription"
+msgstr "구독 추가"
 
 msgid "Add tag…"
 msgstr "태그 추가…"
@@ -3022,6 +3028,9 @@ msgstr "Anthropic이 이 API 키를 거부했습니다."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic이 이 토큰을 거부했습니다."
+
+msgid "Antigravity subscription added."
+msgstr "Antigravity 구독을 추가했습니다."
 
 msgid "any account"
 msgstr "모든 계정"
@@ -6374,6 +6383,7 @@ msgstr "접근 권한을 제거할 수 없습니다"
 msgid "Could not remove repository"
 msgstr "리포지토리를 제거할 수 없습니다"
 
+#. placeholder {0}: switchTarget?.label
 msgid "Could not rename the session"
 msgstr "세션 이름을 변경할 수 없습니다"
 
@@ -13175,6 +13185,8 @@ msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
 msgid "Moved {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮겼습니다"
 
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
 msgid "Moving {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮기는 중"
 
@@ -14432,6 +14444,9 @@ msgstr "로그인 안 됨"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "로그인되지 않음 · 비공개 저장소와 풀 리퀘스트에 필요합니다"
+
+msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
+msgstr "로그인하지 않았거나 로그아웃되었나요? 먼저 터미널에서 <0>agy</0>를 실행하고 Google로 로그인하세요."
 
 msgid "not sorted"
 msgstr "정렬 안 됨"
@@ -15738,6 +15753,9 @@ msgstr "Paradev 컴포넌트"
 
 msgid "Paradev Components"
 msgstr "Paradev 컴포넌트"
+
+msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
+msgstr "Paradev는 이 Mac에 있는 Antigravity의 Google 로그인을 복사해 암호화하여 보관합니다. 이후 클라우드 워크스페이스의 Antigravity 에이전트가 사용자의 요금제를 사용합니다."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev가 일부 v1 프로젝트 또는 워크스페이스를 옮기지 못했습니다. 가져오기 도구를 열어 이유를 확인하고 항목별로 다시 시도하세요."

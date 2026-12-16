@@ -2263,6 +2263,9 @@ msgstr "Nog een toevoegen"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Verbind nog een account, of verbreek er een die je niet meer gebruikt."
 
+msgid "Add Antigravity subscription"
+msgstr "Antigravity-abonnement toevoegen"
+
 msgid "Add at least one agent to continue."
 msgstr "Voeg ten minste één agent toe om door te gaan."
 
@@ -2371,6 +2374,9 @@ msgstr "Script toevoegen"
 
 msgid "Add stack to merge queue"
 msgstr "Stack toevoegen aan mergewachtrij"
+
+msgid "Add subscription"
+msgstr "Abonnement toevoegen"
 
 msgid "Add tag…"
 msgstr "Tag toevoegen…"
@@ -3022,6 +3028,9 @@ msgstr "Anthropic heeft deze API-sleutel geweigerd."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic heeft dit token geweigerd."
+
+msgid "Antigravity subscription added."
+msgstr "Antigravity-abonnement toegevoegd."
 
 msgid "any account"
 msgstr "elk account"
@@ -6374,6 +6383,7 @@ msgstr "Kan toegang niet verwijderen"
 msgid "Could not remove repository"
 msgstr "Kan repository niet verwijderen"
 
+#. placeholder {0}: switchTarget?.label
 msgid "Could not rename the session"
 msgstr "Kan de naam van de sessie niet wijzigen"
 
@@ -13175,6 +13185,8 @@ msgstr "\"{name}\" verplaatst naar {group}"
 msgid "Moved {name} to {destination}"
 msgstr "{name} verplaatst naar {destination}"
 
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
 msgid "Moving {name} to {destination}"
 msgstr "{name} wordt verplaatst naar {destination}"
 
@@ -14432,6 +14444,9 @@ msgstr "niet ingelogd"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Niet ingelogd · nodig voor privérepository's en pull requests"
+
+msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
+msgstr "Niet ingelogd of uitgelogd? Voer eerst <0>agy</0> uit in een terminal en log in met Google."
 
 msgid "not sorted"
 msgstr "niet gesorteerd"
@@ -15738,6 +15753,9 @@ msgstr "Paradev-componenten"
 
 msgid "Paradev Components"
 msgstr "Paradev-componenten"
+
+msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
+msgstr "Paradev kopieert de Google-aanmelding van Antigravity op deze Mac en bewaart die versleuteld. Antigravity-agents in cloudwerkruimtes gebruiken daarna je abonnement."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev kon sommige van je v1-projecten of -workspaces niet overzetten. Open de importer om te zien waarom en probeer elk item opnieuw."

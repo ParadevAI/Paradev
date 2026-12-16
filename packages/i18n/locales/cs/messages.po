@@ -2263,6 +2263,9 @@ msgstr "Přidat další"
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Připoj další účet nebo odpoj ten, který už nepoužíváš."
 
+msgid "Add Antigravity subscription"
+msgstr "Přidat předplatné Antigravity"
+
 msgid "Add at least one agent to continue."
 msgstr "Pokračujte přidáním alespoň jednoho agenta."
 
@@ -2371,6 +2374,9 @@ msgstr "Přidat skript"
 
 msgid "Add stack to merge queue"
 msgstr "Přidat stack do fronty slučování"
+
+msgid "Add subscription"
+msgstr "Přidat předplatné"
 
 msgid "Add tag…"
 msgstr "Přidat štítek…"
@@ -3022,6 +3028,9 @@ msgstr "Anthropic tento API klíč odmítl."
 
 msgid "Anthropic rejected this token."
 msgstr "Anthropic tento token odmítl."
+
+msgid "Antigravity subscription added."
+msgstr "Předplatné Antigravity bylo přidáno."
 
 msgid "any account"
 msgstr "libovolný účet"
@@ -6374,6 +6383,7 @@ msgstr "Přístup se nepodařilo odebrat"
 msgid "Could not remove repository"
 msgstr "Repozitář se nepodařilo odebrat"
 
+#. placeholder {0}: switchTarget?.label
 msgid "Could not rename the session"
 msgstr "Relaci se nepodařilo přejmenovat"
 
@@ -13175,6 +13185,8 @@ msgstr "„{name}“ přesunuto do skupiny {group}"
 msgid "Moved {name} to {destination}"
 msgstr "{name} přesunuto do: {destination}"
 
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
 msgid "Moving {name} to {destination}"
 msgstr "Přesouvání {name} do: {destination}"
 
@@ -14432,6 +14444,9 @@ msgstr "nepřihlášeno"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Nepřihlášeno · potřeba pro soukromé repozitáře a pull requesty"
+
+msgid "Not signed in, or signed out? Run <0>agy</0> in a terminal and sign in with Google first."
+msgstr "Nejste přihlášeni, nebo jste byli odhlášeni? Nejprve v terminálu spusťte <0>agy</0> a přihlaste se přes Google."
 
 msgid "not sorted"
 msgstr "neseřazeno"
@@ -15738,6 +15753,9 @@ msgstr "Komponenty Paradev"
 
 msgid "Paradev Components"
 msgstr "Komponenty Paradev"
+
+msgid "Paradev copies the Google sign-in of Antigravity on this Mac and keeps it encrypted. Antigravity agents in cloud workspaces then use your plan."
+msgstr "Paradev zkopíruje přihlášení Google z Antigravity na tomto Macu a uloží ho šifrovaně. Agenti Antigravity v cloudových pracovních prostorech pak používají váš tarif."
 
 msgid "Paradev could not bring over some of your v1 projects or workspaces. Open the importer to see why and retry each one."
 msgstr "Paradev nemohl přenést některé vaše projekty nebo pracovní prostory z v1. Otevřete importér, zjistěte proč a zkuste každou položku znovu."
