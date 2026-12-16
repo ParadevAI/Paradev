@@ -24,17 +24,22 @@ Enabling one read or search action for a lookup in step 3 is not speculative.
 ## 2. Confirm the account
 
 An app can have more than one connection (a work and a personal Gmail, two
-Slack workspaces). Run `list_zapier_connections` for the app and say which
-account the action will use. If the app has no connection, give the user the
-link from `manage_zapier_connections` and stop until they connect it.
+Slack workspaces). Say which account the action will use: the `connection_id`
+you pass, or else the app's `connections.default` from `inspect_zapier_actions`.
+Use `list_zapier_connections` only to find the `connection_id` for a named
+account. If the app has no connection, give the user the link from
+`manage_zapier_connections` and stop until they connect it.
 
 ## 3. Read before you write
 
-Resolve every id, channel, and recipient with `execute_zapier_read_action`
-before a write. "Post in #launch" needs the channel that exists, not a guess at
-its name. The target must come from an enabled read or search action. If none
-is enabled for the app, enable one suitable read action for this lookup. If
-none can be enabled, stop and tell the user why.
+State the account once, before the lookup. Use the same account for the lookup
+and the write: pass the write's `connection_id` to `execute_zapier_read_action`,
+or use the default for both. Resolve every id, channel, and recipient with
+`execute_zapier_read_action` before a write. "Post in #launch" needs the
+channel that exists, not a guess at its name. The target must come from an
+enabled read or search action. If none is enabled for the app, enable one
+suitable read action for this lookup. If none can be enabled, stop and tell
+the user why.
 
 If the lookup runs but cannot resolve a recipient (for example, a new email
 address), you can use an exact address the user gave, after the user confirms
