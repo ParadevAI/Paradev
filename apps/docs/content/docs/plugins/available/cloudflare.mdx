@@ -15,7 +15,7 @@ Tools come from Cloudflare's API MCP server at `https://mcp.cloudflare.com/mcp`.
 | Method | Details |
 |:-------|:--------|
 | OAuth 2.0 | You sign in to Cloudflare in your browser. Cloudflare reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
-| API token | Paste a token from Cloudflare under **My Profile → API Tokens**. User tokens and account tokens both work. Give an account token the **Account Resources: Read** permission. Tokens with Client IP Address Filtering do not work. |
+| API token | Paste a token from Cloudflare under **My Profile → API Tokens**. User tokens and account tokens both work. A user token must include **User → User Details: Read** and **Account Resources: Read**. An account token must include **Account Resources: Read**. Without these permissions, Paradev cannot read who the token belongs to, and the connection fails. Tokens with Client IP Address Filtering do not work. |
 
 When you sign in with OAuth, Cloudflare asks which permissions to give. The agent can only do what you allow. The default is **Minimal**, which lets the agent read your user and accounts only. Select **Read only** or **Full access**, or select the permissions you need. To change them later, disconnect and connect again.
 

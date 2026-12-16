@@ -1419,7 +1419,7 @@
 						{
 							"name": "api_key",
 							"label": "Cloudflare API token",
-							"description": "Cloudflare → My Profile → API Tokens → Create Token. The agent can only do what the token's permissions allow. For an account token, include Account Resources: Read. Tokens with Client IP Address Filtering do not work.",
+							"description": "Cloudflare → My Profile → API Tokens → Create Token. The agent can only do what the token's permissions allow. A user token must include User → User Details: Read and Account Resources: Read. An account token must include Account Resources: Read. Tokens with Client IP Address Filtering do not work.",
 							"required": true,
 							"secret": true
 						}
