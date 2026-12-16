@@ -491,6 +491,32 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("prisma_mcp reads the workspace and user from /v1/me", async () => {
+		const calls = respond({
+			data: {
+				user: { id: "usr_01", email: "h@tegon.ai", name: "H" },
+				workspace: { id: "wksp_01", name: "Tegon" },
+				credential: { type: "oauth", id: null, name: null },
+			},
+		});
+
+		const identity = await probeIdentity(
+			"prisma_mcp",
+			connectorMethod(requireConnector("prisma_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.prisma.io/v1/me",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "wksp_01", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
 	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
 		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
 

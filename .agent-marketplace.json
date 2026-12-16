@@ -326,6 +326,16 @@
 			"category": "development",
 			"source": "./plugins/context7",
 			"version": "1.0.0"
+		},
+		{
+			"name": "prisma",
+			"description": "Manage Prisma Postgres databases, run SQL, restore backups, and work with Prisma Compute deployments and Object Storage in a Prisma workspace.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/prisma",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

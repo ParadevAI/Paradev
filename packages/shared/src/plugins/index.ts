@@ -550,6 +550,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "prisma",
+		version: "1.0.0",
+		description: "Manage Prisma Postgres databases and run SQL",
+		interface: { displayName: "Prisma", category: "Data & APIs" },
+		mcpServers: {
+			prisma: { type: "http", url: "https://mcp.prisma.io/mcp" },
+		},
+	},
+	{
 		name: "axiom",
 		version: "1.0.0",
 		description: "Query production logs, traces and metrics",

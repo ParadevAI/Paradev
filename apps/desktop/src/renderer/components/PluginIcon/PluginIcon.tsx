@@ -32,6 +32,7 @@ import googleCalendarIconUrl from "renderer/assets/icons/google-calendar-icon.sv
 import granolaIconUrl from "renderer/assets/icons/granola-icon.svg";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
+import prismaIconUrl from "renderer/assets/icons/prisma-icon.png";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
@@ -65,6 +66,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
 	neon: neonIconUrl,
+	prisma: prismaIconUrl,
 	circleback: circlebackIconUrl,
 	gmail: gmailIconUrl,
 	stripe: stripeIconUrl,
