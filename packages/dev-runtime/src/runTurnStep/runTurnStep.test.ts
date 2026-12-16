@@ -383,6 +383,52 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Hi"]);
 	});
 
+	test("a turn cancelled during a tool round makes no more model calls and ends interrupted", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage("not asked"),
+		]);
+		let cancelled = false;
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				isSuperseded: async () => {
+					const now = cancelled;
+					cancelled = true;
+					return now;
+				},
+			}),
+		);
+		expect(result.state).toBe("superseded");
+		expect(model.faux.getPendingResponseCount()).toBe(1);
+		expect(appends.at(-1)?.turnEnd).toMatchObject({ status: "interrupted" });
+	});
+
+	test("a turn cancelled before its step starts makes no model call", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([fauxAssistantMessage("not asked")]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				isSuperseded: async () => true,
+			}),
+		);
+		expect(result.state).toBe("superseded");
+		expect(model.faux.getPendingResponseCount()).toBe(1);
+		expect(appends.at(-1)?.turnEnd).toMatchObject({ status: "interrupted" });
+	});
+
 	test("a call over the daily cap ends the turn with today's message", async () => {
 		const { log, appends } = memoryLog();
 		const { box } = fakeBox();
