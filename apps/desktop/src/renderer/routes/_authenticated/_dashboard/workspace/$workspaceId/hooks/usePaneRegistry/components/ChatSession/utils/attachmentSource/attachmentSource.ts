@@ -1,5 +1,6 @@
 import {
 	MAX_ATTACHMENTS,
+	MAX_CHAT_IMAGE_BYTES,
 	MAX_THUMBNAIL_BYTES,
 } from "@superset/shared/attachment-limits";
 import type { QueryClient } from "@tanstack/react-query";
@@ -16,6 +17,14 @@ export function isThumbnailable(part: AttachmentPart): boolean {
 	return (
 		part.mimeType.startsWith("image/") &&
 		(part.sizeBytes ?? 0) <= MAX_THUMBNAIL_BYTES
+	);
+}
+
+/** An image the preview can show; one over the thumbnail cap shows only there. */
+export function isPreviewable(part: AttachmentPart): boolean {
+	return (
+		part.mimeType.startsWith("image/") &&
+		(part.sizeBytes ?? 0) <= MAX_CHAT_IMAGE_BYTES
 	);
 }
 

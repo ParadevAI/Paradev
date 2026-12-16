@@ -165,7 +165,11 @@ export function UserMessageRow({
 						/>
 					))}
 					{imageParts.map((part, index) => (
-						<AttachmentPartImage key={partKey(part, index)} part={part} />
+						<AttachmentPartImage
+							key={partKey(part, index)}
+							owner={transcriptItemKey(item)}
+							part={part}
+						/>
 					))}
 				</div>
 			)}

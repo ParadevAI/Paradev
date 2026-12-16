@@ -4,9 +4,11 @@ import type { AttachmentPart } from "../../../../../../utils/sendAttachmentsToWo
 import {
 	attachmentSourceKey,
 	createCloudUrlResolver,
+	isPreviewable,
 	isThumbnailable,
 	readAttachmentSource,
 } from "../../../../utils/attachmentSource";
+import type { ChatImageSource } from "../useChatImageSource";
 
 const resolveCloudUrl = createCloudUrlResolver((fileIds) =>
 	apiTrpcClient.attachment.resolveEach.mutate({ fileIds }),
@@ -19,27 +21,28 @@ export type HostAttachmentRead = (
 ) => Promise<{ mediaType: string; data: string }>;
 
 /**
- * A data URL for an attachment part's thumbnail, or null for a name badge.
- * Without `hostRead`, only parts stored in the cloud can show.
+ * A data URL of an image part. Only `full` reads a part over the thumbnail
+ * cap. Without `hostRead`, only parts stored in the cloud can show.
  */
 export function useAttachmentSource(
-	part: AttachmentPart,
+	part: AttachmentPart | null,
 	hostRead: HostAttachmentRead | null,
-): {
-	src: string | null;
-	isLoading: boolean;
-} {
-	const showable =
-		isThumbnailable(part) &&
+	{ full }: { full: boolean },
+): ChatImageSource {
+	const readable =
+		part !== null &&
+		isPreviewable(part) &&
 		Boolean(part.fileId || (hostRead && part.attachmentId));
+	const withinCap = part !== null && (full || isThumbnailable(part));
 	const query = useQuery({
-		queryKey: attachmentSourceKey(part),
-		enabled: showable,
+		queryKey: part ? attachmentSourceKey(part) : ["attachment", "none"],
+		enabled: readable && withinCap,
 		staleTime: Number.POSITIVE_INFINITY,
 		gcTime: HOUR_MS,
 		retry: 1,
-		queryFn: () =>
-			readAttachmentSource(part, {
+		queryFn: () => {
+			if (!part) return null;
+			return readAttachmentSource(part, {
 				cloudUrl: resolveCloudUrl,
 				fetchBlob: async (url) => {
 					const response = await fetch(url);
@@ -49,10 +52,13 @@ export function useAttachmentSource(
 					if (!hostRead) throw new Error("No workspace host to read from");
 					return hostRead(attachmentId);
 				},
-			}),
+			});
+		},
 	});
-	return {
-		src: showable ? (query.data ?? null) : null,
-		isLoading: showable && query.isPending,
-	};
+	if (!readable) return { status: "error" };
+	if (!withinCap) return { status: "too-large" };
+	if (query.isPending) return { status: "loading" };
+	return query.data
+		? { status: "ready", src: query.data }
+		: { status: "error" };
 }
