@@ -16,8 +16,8 @@ const CACHE_READ_TIMEOUT_MS = 500;
 
 const cacheReads = cacheReadRedis(CACHE_READ_TIMEOUT_MS);
 
-/** An entry cached before `cloudAccess` was stored gets what its tier had then. */
-const TIERS_WITH_CLOUD_BEFORE_THE_FLAG = ["team", "ultra", "enterprise"];
+/** An entry cached before `cloudAccess` was stored reads it from its tier. */
+const TIERS_WITH_CLOUD = ["pro", "team", "ultra", "enterprise"];
 
 const FREE: OrganizationBilling = {
 	tier: "free",
@@ -62,9 +62,7 @@ async function readShared(key: string): Promise<OrganizationBilling | null> {
 		return {
 			...value,
 			planTier,
-			cloudAccess:
-				value.cloudAccess ??
-				TIERS_WITH_CLOUD_BEFORE_THE_FLAG.includes(planTier),
+			cloudAccess: value.cloudAccess ?? TIERS_WITH_CLOUD.includes(planTier),
 			scheduledPlanId: value.scheduledPlanId ?? null,
 			scheduledAt: value.scheduledAt ?? null,
 			seatLimit: value.seatLimit ?? null,
