@@ -17,6 +17,12 @@ describe("parseChord", () => {
 
 	test("sends text only when the chord types a character", () => {
 		expect(parseChord("Shift+a").text).toBe("A");
+		expect(parseChord("Shift+/")).toMatchObject({ key: "?", text: "?" });
+		expect(parseChord("Control+Shift+1")).toMatchObject({
+			key: "!",
+			code: "Digit1",
+			text: undefined,
+		});
 		expect(parseChord("Control+A")).toMatchObject({
 			key: "a",
 			text: undefined,
@@ -48,6 +54,14 @@ describe("checkFlow", () => {
 	test("rejects a step with two actions or a key it does not know", () => {
 		expect(checkFlow([{ click: "a", type: "b" }])[0]).toContain("2 actions");
 		expect(checkFlow([{ click: "a", optinal: true }])[0]).toContain("optinal");
+	});
+
+	test("rejects a timeout that is not finite or that the step ignores", () => {
+		expect(
+			checkFlow([{ waitFor: ".row", timeout: Number.POSITIVE_INFINITY }]),
+		).toHaveLength(1);
+		expect(checkFlow([{ screenshot: "state", timeout: 100 }])).toHaveLength(1);
+		expect(checkFlow([{ screenshot: { toString: null } }])).toHaveLength(1);
 	});
 
 	test("rejects an option on a step that ignores it", () => {

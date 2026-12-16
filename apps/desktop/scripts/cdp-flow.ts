@@ -13,7 +13,7 @@
  * Dependency-free (Bun WebSocket + fetch).
  */
 
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 
 const PORT = process.env.RENDERER_REMOTE_DEBUG_PORT;
@@ -21,6 +21,7 @@ const VITE_PORT = process.env.DESKTOP_VITE_PORT;
 const DEFAULT_TIMEOUT_MS = 10_000;
 const SEND_TIMEOUT_MS = 15_000;
 const POLL_MS = 60;
+const MIN_LOOKUP_MS = 250;
 
 const TARGET_ACTIONS = [
 	"click",
@@ -39,6 +40,7 @@ const TEXT_ACTIONS = [
 	"screenshot",
 ];
 const ACTIONS = [...TEXT_ACTIONS, "wait", "list"];
+const TIMED_ACTIONS = [...TARGET_ACTIONS, "eval", "expect"];
 const OPTIONS = [
 	"to",
 	"toNth",
@@ -88,6 +90,7 @@ type Found =
 			ok: false;
 			gone: boolean;
 			outside?: boolean;
+			containerGone?: boolean;
 			why: string;
 			count: number;
 	  };
@@ -214,9 +217,7 @@ function findInPage(spec: FindSpec): Found {
 			(el) =>
 				squash(el.textContent).includes(squash(want)) &&
 				visible(el) &&
-				(matches(textOf(el)) ||
-					matches(norm(el.textContent)) ||
-					(exact && ownText(el) === want)),
+				(matches(textOf(el)) || matches(ownText(el))),
 		);
 		return all.filter((el) => !all.some((o) => o !== el && el.contains(o)));
 	};
@@ -228,6 +229,7 @@ function findInPage(spec: FindSpec): Found {
 			return {
 				ok: false,
 				gone: false,
+				containerGone: true,
 				why: `nothing matches within ${spec.within}`,
 				count: 0,
 			};
@@ -315,11 +317,12 @@ function findInPage(spec: FindSpec): Found {
 		const why = blocker(top);
 		if (why) return { ok: false, gone: false, outside: !top, why, count };
 	}
-	const text = el.matches(
-		"input:not([type=checkbox],[type=radio]),textarea,select",
-	)
-		? norm((el as HTMLInputElement).value)
-		: textOf(el);
+	const value = (el as HTMLInputElement).value;
+	const text = el.matches("input[type=password]")
+		? value && "(password, not shown)"
+		: el.matches("input:not([type=checkbox],[type=radio]),textarea,select")
+			? norm(value)
+			: textOf(el);
 	return { ok: true, x: at.x, y: at.y, text: text.slice(0, 2000), count };
 }
 
@@ -353,18 +356,19 @@ const NAMED_KEYS = new Map<string, { vk: number; text?: string }>([
 		(_, i) => [`F${i + 1}`, { vk: 112 + i }] as [string, { vk: number }],
 	),
 ]);
+const SHIFTED_DIGITS = ")!@#$%^&*(";
 const PUNCTUATION = new Map([
-	["-", { code: "Minus", vk: 189 }],
-	["=", { code: "Equal", vk: 187 }],
-	["[", { code: "BracketLeft", vk: 219 }],
-	["]", { code: "BracketRight", vk: 221 }],
-	["\\", { code: "Backslash", vk: 220 }],
-	[";", { code: "Semicolon", vk: 186 }],
-	["'", { code: "Quote", vk: 222 }],
-	[",", { code: "Comma", vk: 188 }],
-	[".", { code: "Period", vk: 190 }],
-	["/", { code: "Slash", vk: 191 }],
-	["`", { code: "Backquote", vk: 192 }],
+	["-", { code: "Minus", vk: 189, shifted: "_" }],
+	["=", { code: "Equal", vk: 187, shifted: "+" }],
+	["[", { code: "BracketLeft", vk: 219, shifted: "{" }],
+	["]", { code: "BracketRight", vk: 221, shifted: "}" }],
+	["\\", { code: "Backslash", vk: 220, shifted: "|" }],
+	[";", { code: "Semicolon", vk: 186, shifted: ":" }],
+	["'", { code: "Quote", vk: 222, shifted: '"' }],
+	[",", { code: "Comma", vk: 188, shifted: "<" }],
+	[".", { code: "Period", vk: 190, shifted: ">" }],
+	["/", { code: "Slash", vk: 191, shifted: "?" }],
+	["`", { code: "Backquote", vk: 192, shifted: "~" }],
 ]);
 
 export function parseChord(chord: string): Chord {
@@ -405,11 +409,13 @@ export function parseChord(chord: string): Chord {
 	}
 	const punctuation = PUNCTUATION.get(name);
 	if (/^\d$/.test(name) || punctuation) {
+		const shifted = punctuation?.shifted ?? SHIFTED_DIGITS[Number(name)];
+		const key = modifiers & 8 && shifted ? shifted : name;
 		return {
-			key: name,
+			key,
 			code: punctuation?.code ?? `Digit${name}`,
 			vk: punctuation?.vk ?? name.charCodeAt(0),
-			text: modifiers === 0 ? name : undefined,
+			text: typed ? key : undefined,
 			modifiers,
 		};
 	}
@@ -455,7 +461,11 @@ function checkStep(step: unknown): string[] {
 	if (action === "list" && record.list !== true) {
 		problems.push("list must be true");
 	}
-	if (action === "screenshot" && !/^[\w.-]+$/.test(String(record.screenshot))) {
+	if (
+		action === "screenshot" &&
+		typeof record.screenshot === "string" &&
+		!/^[\w.-]+$/.test(record.screenshot)
+	) {
 		problems.push("screenshot must be a file name without a directory");
 	}
 	if (action === "press" && isText("press")) {
@@ -493,9 +503,16 @@ function checkStep(step: unknown): string[] {
 	}
 	if (
 		has("timeout") &&
-		!(typeof record.timeout === "number" && record.timeout > 0)
+		!(
+			typeof record.timeout === "number" &&
+			Number.isFinite(record.timeout) &&
+			record.timeout > 0
+		)
 	) {
 		problems.push("timeout must be a number of milliseconds");
+	}
+	if (has("timeout") && !TIMED_ACTIONS.includes(action)) {
+		problems.push(`${action} does not wait, so it does not use timeout`);
 	}
 	if (has("optional") && typeof record.optional !== "boolean") {
 		problems.push("optional must be true or false");
@@ -528,6 +545,10 @@ class Cdp {
 		}
 	>();
 	readonly consoleErrors: string[] = [];
+
+	get connectionLost() {
+		return this.lost;
+	}
 
 	constructor(
 		private ws: WebSocket,
@@ -572,12 +593,15 @@ class Cdp {
 
 	static async connect(port: string, vitePort: string): Promise<Cdp> {
 		const since = Date.now();
-		const res = await fetch(`http://127.0.0.1:${port}/json/list`).catch(() => {
-			throw new Error(
-				`No debug port on :${port}. Start the app with RENDERER_REMOTE_DEBUG_PORT=${port}.`,
-			);
-		});
-		const targets = (await res.json()) as CdpTarget[];
+		const targets = (await fetch(`http://127.0.0.1:${port}/json/list`, {
+			signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+		})
+			.then((res) => res.json())
+			.catch(() => {
+				throw new Error(
+					`No debug port on :${port}. Start the app with RENDERER_REMOTE_DEBUG_PORT=${port}.`,
+				);
+			})) as CdpTarget[];
 		const pages = targets.filter(
 			(t) =>
 				t.type === "page" &&
@@ -592,8 +616,20 @@ class Cdp {
 		}
 		const ws = new WebSocket(page.webSocketDebuggerUrl);
 		await new Promise((done, fail) => {
-			ws.addEventListener("open", done);
-			ws.addEventListener("error", () => fail(new Error("websocket error")));
+			const timer = setTimeout(() => {
+				ws.close();
+				fail(
+					new Error(`The renderer did not answer in ${SEND_TIMEOUT_MS} ms.`),
+				);
+			}, SEND_TIMEOUT_MS);
+			ws.addEventListener("open", () => {
+				clearTimeout(timer);
+				done(undefined);
+			});
+			ws.addEventListener("error", () => {
+				clearTimeout(timer);
+				fail(new Error("websocket error"));
+			});
 		});
 		const cdp = new Cdp(ws, page.url, since);
 		await cdp.send("Runtime.enable");
@@ -633,9 +669,10 @@ class Cdp {
 		return out.result?.value;
 	}
 
-	find(spec: FindSpec): Promise<Found> {
+	find(spec: FindSpec, timeoutMs?: number): Promise<Found> {
 		return this.evaluate(
 			`(${findInPage.toString()})(${JSON.stringify(spec)})`,
+			timeoutMs,
 		) as Promise<Found>;
 	}
 
@@ -653,7 +690,10 @@ async function locate(
 	const deadline = Date.now() + (step.timeout ?? DEFAULT_TIMEOUT_MS);
 	let last: { x: number; y: number } | undefined;
 	for (;;) {
-		const found = await cdp.find({ target, within: step.within, ...how });
+		const found = await cdp.find(
+			{ target, within: step.within, ...how },
+			Math.max(deadline - Date.now(), MIN_LOOKUP_MS),
+		);
 		if (found.ok) {
 			const still =
 				last &&
@@ -677,7 +717,7 @@ async function poll(
 ) {
 	const deadline = Date.now() + (step.timeout ?? DEFAULT_TIMEOUT_MS);
 	for (;;) {
-		if (await check(Math.max(deadline - Date.now(), 250))) return;
+		if (await check(Math.max(deadline - Date.now(), MIN_LOOKUP_MS))) return;
 		if (Date.now() > deadline) throw new Error(failure());
 		await sleep(POLL_MS);
 	}
@@ -714,12 +754,14 @@ async function press(cdp: Cdp, chord: Chord) {
 	await cdp.send("Input.dispatchKeyEvent", { ...base, type: "keyUp" });
 }
 
-const FOCUS_TAKES_TEXT = `(() => {
+const FOCUSED_FIELD = `(() => {
 	let el = document.activeElement;
 	while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
-	return Boolean(el) && (el.isContentEditable || el.matches(
-		"textarea,input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=file])",
-	));
+	if (!el) return "";
+	if (el.matches("input[type=password]:not([readonly])")) return "password";
+	return el.isContentEditable || el.matches(
+		"textarea:not([readonly]),input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=file],[readonly])",
+	) ? "text" : "";
 })()`;
 
 async function screenshot(cdp: Cdp, path: string) {
@@ -784,15 +826,29 @@ async function runStep(
 			await sleep(16);
 		}
 		await sleep(120);
+		const now = await cdp.find({
+			target: step.to,
+			within: step.within,
+			nth: step.toNth,
+		});
 		await mouse(cdp, "mouseReleased", to, false);
-		return `drag ${step.drag} to ${step.to}`;
+		const moved =
+			!now.ok || Math.abs(now.x - to.x) >= 1 || Math.abs(now.y - to.y) >= 1;
+		return moved
+			? `drag ${step.drag} to ${step.to}. ${step.to} moved during the drag, so the release was at its first position: check the result`
+			: `drag ${step.drag} to ${step.to}`;
 	}
 	if (step.type !== undefined) {
-		if (!(await cdp.evaluate(FOCUS_TAKES_TEXT))) {
-			throw new Error("type: no text field has the focus. Click one first.");
+		const field = await cdp.evaluate(FOCUSED_FIELD);
+		if (!field) {
+			throw new Error(
+				"type: no editable text field has the focus. Click one first.",
+			);
 		}
 		await cdp.send("Input.insertText", { text: step.type });
-		return `type ${JSON.stringify(step.type)}`;
+		return field === "password"
+			? `type ${step.type.length} characters into a password field`
+			: `type ${JSON.stringify(step.type)}`;
 	}
 	if (step.press !== undefined) {
 		await press(cdp, parseChord(step.press));
@@ -808,8 +864,12 @@ async function runStep(
 		await poll(
 			step,
 			() => `${target}: want ${step.count}, found ${seen}`,
-			async () => {
-				const found = await cdp.find({ target, within: step.within });
+			async (leftMs) => {
+				const found = await cdp.find({ target, within: step.within }, leftMs);
+				if (!found.ok && found.containerGone) {
+					seen = `0, ${found.why}`;
+					return step.count === 0;
+				}
 				seen = found.ok || found.gone ? String(found.count) : found.why;
 				return (found.ok || found.gone) && found.count === step.count;
 			},
@@ -819,20 +879,21 @@ async function runStep(
 	if (step.waitGone !== undefined) {
 		const target = step.waitGone;
 		let why = "";
+		let note = "";
 		await poll(
 			step,
 			() => `${target}: ${why}`,
-			async () => {
-				const found = await cdp.find({
-					target,
-					within: step.within,
-					nth: step.nth,
-				});
+			async (leftMs) => {
+				const found = await cdp.find(
+					{ target, within: step.within, nth: step.nth },
+					leftMs,
+				);
 				why = found.ok ? "still there" : found.why;
-				return !found.ok && found.gone;
+				note = !found.ok && found.containerGone ? ` (${found.why})` : "";
+				return !found.ok && (found.gone || Boolean(found.containerGone));
 			},
 		);
-		return `waitGone ${target}`;
+		return `waitGone ${target}${note}`;
 	}
 	if (step.wait !== undefined) {
 		await sleep(step.wait);
@@ -914,6 +975,25 @@ function printConsoleErrors(cdp: Cdp) {
 	}
 }
 
+async function printDiagnostics(cdp: Cdp, outDir: string) {
+	const failed = join(outDir, "failed.png");
+	const attempt = (what: string, run: () => Promise<void>) =>
+		run().catch((error: Error) =>
+			console.log(`(no ${what}: ${error.message})`),
+		);
+	await attempt("route", async () =>
+		console.log(`at ${await cdp.evaluate("location.hash")}`),
+	);
+	await attempt("list of controls", async () => {
+		const seen = await cdp.find({ target: "", list: true });
+		console.log(`visible:\n${seen.ok ? seen.text : seen.why}`);
+	});
+	await attempt("screenshot", async () => {
+		await screenshot(cdp, failed);
+		console.log(`screenshot: ${failed}`);
+	});
+}
+
 async function main() {
 	const { source, out } = parseArgs(Bun.argv.slice(2));
 	if (!PORT || !VITE_PORT) {
@@ -934,7 +1014,11 @@ async function main() {
 		out ?? join(import.meta.dir, "../../../plans/local/cdp-flow", name),
 	);
 	await mkdir(outDir, { recursive: true });
-	await rm(join(outDir, "failed.png"), { force: true });
+	for (const file of await readdir(outDir)) {
+		if (file === "failed.png" || /^\d{2,}-[\w.-]+\.png$/.test(file)) {
+			await rm(join(outDir, file), { force: true });
+		}
+	}
 
 	const cdp = await Cdp.connect(PORT, VITE_PORT);
 	console.log(`attached to ${cdp.url}`);
@@ -945,6 +1029,7 @@ async function main() {
 			`${((performance.now() - stepStartedAt) / 1000).toFixed(2)}s`;
 		try {
 			const line = await runStep(cdp, step, outDir, index);
+			if (cdp.connectionLost) throw cdp.connectionLost;
 			console.log(`ok   ${String(index + 1).padStart(2)}  ${took()}  ${line}`);
 		} catch (error) {
 			const label = `${String(index + 1).padStart(2)}  ${took()}  ${(error as Error).message}`;
@@ -953,18 +1038,16 @@ async function main() {
 				continue;
 			}
 			console.log(`FAIL ${label}`);
-			if (!(error instanceof ConnectionLost)) {
-				await screenshot(cdp, join(outDir, "failed.png"));
-				const seen = await cdp.find({ target: "", list: true });
-				console.log(`at ${await cdp.evaluate("location.hash")}, visible:`);
-				console.log(seen.ok ? seen.text : "");
-				console.log(`screenshot: ${join(outDir, "failed.png")}`);
-				console.log(`${cdp.consoleErrors.length} console error(s)`);
-				printConsoleErrors(cdp);
-				cdp.close();
-			}
+			if (!cdp.connectionLost) await printDiagnostics(cdp, outDir);
+			console.log(`${cdp.consoleErrors.length} console error(s)`);
+			printConsoleErrors(cdp);
+			cdp.close();
 			process.exit(1);
 		}
+	}
+	if (cdp.connectionLost) {
+		console.log(`FAIL ${cdp.connectionLost.message}`);
+		process.exit(1);
 	}
 	const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
 	console.log(
