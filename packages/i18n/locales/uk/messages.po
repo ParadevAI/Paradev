@@ -4960,10 +4960,6 @@ msgstr "Закрити"
 msgid "Close (Esc)"
 msgstr "Закрити (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Закрити {0}"
-
 msgid "Close {displayName}"
 msgstr "Закрити {displayName}"
 
@@ -6162,9 +6158,6 @@ msgstr "Не вдалося перевірити ваш тариф. Переві
 
 msgid "Could not clear browsing data"
 msgstr "Не вдалося очистити дані перегляду"
-
-msgid "Could not close session"
-msgstr "Не вдалося закрити сеанс"
 
 msgid "Could not close the session"
 msgstr "Не вдалося закрити сеанс"
@@ -14141,9 +14134,6 @@ msgstr "Запусків ще немає"
 msgid "No screenshots yet"
 msgstr "Знімків екрана ще немає"
 
-msgid "No sessions"
-msgstr "Немає сеансів"
-
 msgid "No sessions running"
 msgstr "Немає запущених сеансів"
 
@@ -20783,9 +20773,6 @@ msgstr "Почати із шаблону"
 
 msgid "Start new session"
 msgstr "Почати новий сеанс"
-
-msgid "Start one with +."
-msgstr "Запустіть сеанс кнопкою +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Запустити або зупинити команду запуску робочого простору"

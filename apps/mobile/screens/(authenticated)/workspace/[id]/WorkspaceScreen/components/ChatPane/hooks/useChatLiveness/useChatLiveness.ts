@@ -1,7 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getChatTransport } from "@/lib/chat";
-import type { ChatLiveness } from "../../utils/unlistedChat";
+
+export interface ChatLiveness {
+	live: boolean;
+	lastError?: string;
+	session: {
+		harness: string;
+		harnessSessionId: string | null;
+		agentConfigId?: string | null;
+		closedByUser?: boolean | null;
+	} | null;
+}
 
 const LIVENESS_KEY = "chat-liveness";
 const FAILED_RECHECK_MS = 2_000;

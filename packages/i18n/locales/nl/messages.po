@@ -4966,10 +4966,6 @@ msgstr "Sluiten"
 msgid "Close (Esc)"
 msgstr "Sluiten (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "{0} sluiten"
-
 msgid "Close {displayName}"
 msgstr "{displayName} sluiten"
 
@@ -6168,9 +6164,6 @@ msgstr "Je abonnement kon niet worden gecontroleerd. Controleer je verbinding en
 
 msgid "Could not clear browsing data"
 msgstr "Kan browsegegevens niet wissen"
-
-msgid "Could not close session"
-msgstr "Kan sessie niet sluiten"
 
 msgid "Could not close the session"
 msgstr "Kan de sessie niet sluiten"
@@ -14147,9 +14140,6 @@ msgstr "Nog geen runs"
 msgid "No screenshots yet"
 msgstr "Nog geen screenshots"
 
-msgid "No sessions"
-msgstr "Geen sessies"
-
 msgid "No sessions running"
 msgstr "Geen sessies actief"
 
@@ -20789,9 +20779,6 @@ msgstr "Beginnen met een sjabloon"
 
 msgid "Start new session"
 msgstr "Nieuwe sessie starten"
-
-msgid "Start one with +."
-msgstr "Start er een met +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Het run-commando van de werkruimte starten of stoppen"

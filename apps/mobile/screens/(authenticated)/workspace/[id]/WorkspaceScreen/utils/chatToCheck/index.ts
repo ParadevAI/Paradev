@@ -1,1 +1,0 @@
-export { chatToCheck } from "./chatToCheck";

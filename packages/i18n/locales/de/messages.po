@@ -4966,10 +4966,6 @@ msgstr "Schließen"
 msgid "Close (Esc)"
 msgstr "Schließen (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "{0} schließen"
-
 msgid "Close {displayName}"
 msgstr "{displayName} schließen"
 
@@ -6168,9 +6164,6 @@ msgstr "Dein Tarif konnte nicht überprüft werden. Prüfe deine Verbindung und 
 
 msgid "Could not clear browsing data"
 msgstr "Browserdaten konnten nicht gelöscht werden"
-
-msgid "Could not close session"
-msgstr "Sitzung konnte nicht geschlossen werden"
 
 msgid "Could not close the session"
 msgstr "Sitzung konnte nicht geschlossen werden"
@@ -14147,9 +14140,6 @@ msgstr "Noch keine Läufe"
 msgid "No screenshots yet"
 msgstr "Noch keine Screenshots"
 
-msgid "No sessions"
-msgstr "Keine Sitzungen"
-
 msgid "No sessions running"
 msgstr "Keine Sitzungen aktiv"
 
@@ -20789,9 +20779,6 @@ msgstr "Mit einer Vorlage starten"
 
 msgid "Start new session"
 msgstr "Neue Sitzung starten"
-
-msgid "Start one with +."
-msgstr "Starte eine mit +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Den Run-Befehl des Arbeitsbereichs starten oder stoppen"

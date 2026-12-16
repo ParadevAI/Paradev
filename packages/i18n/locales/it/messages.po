@@ -4966,10 +4966,6 @@ msgstr "Chiudi"
 msgid "Close (Esc)"
 msgstr "Chiudi (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Chiudi {0}"
-
 msgid "Close {displayName}"
 msgstr "Chiudi {displayName}"
 
@@ -6168,9 +6164,6 @@ msgstr "Impossibile verificare il tuo piano. Controlla la connessione e riprova.
 
 msgid "Could not clear browsing data"
 msgstr "Impossibile cancellare i dati di navigazione"
-
-msgid "Could not close session"
-msgstr "Impossibile chiudere la sessione"
 
 msgid "Could not close the session"
 msgstr "Impossibile chiudere la sessione"
@@ -14147,9 +14140,6 @@ msgstr "Nessuna esecuzione"
 msgid "No screenshots yet"
 msgstr "Ancora nessuno screenshot"
 
-msgid "No sessions"
-msgstr "Nessuna sessione"
-
 msgid "No sessions running"
 msgstr "Nessuna sessione in esecuzione"
 
@@ -20789,9 +20779,6 @@ msgstr "Parti da un modello"
 
 msgid "Start new session"
 msgstr "Avvia una nuova sessione"
-
-msgid "Start one with +."
-msgstr "Avviane una con +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Avvia o arresta il comando di esecuzione del workspace"

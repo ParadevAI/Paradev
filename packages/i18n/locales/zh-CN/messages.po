@@ -4966,10 +4966,6 @@ msgstr "关闭"
 msgid "Close (Esc)"
 msgstr "关闭（Esc）"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "关闭{0}"
-
 msgid "Close {displayName}"
 msgstr "关闭{displayName}"
 
@@ -6168,9 +6164,6 @@ msgstr "无法检查您的套餐。请检查网络连接后重试。"
 
 msgid "Could not clear browsing data"
 msgstr "无法清除浏览数据"
-
-msgid "Could not close session"
-msgstr "无法关闭会话"
 
 msgid "Could not close the session"
 msgstr "无法关闭会话"
@@ -14147,9 +14140,6 @@ msgstr "还没有运行过"
 msgid "No screenshots yet"
 msgstr "暂无截图"
 
-msgid "No sessions"
-msgstr "没有会话"
-
 msgid "No sessions running"
 msgstr "没有运行中的会话"
 
@@ -20789,9 +20779,6 @@ msgstr "从模板开始"
 
 msgid "Start new session"
 msgstr "开始新会话"
-
-msgid "Start one with +."
-msgstr "用+新建一个。"
 
 msgid "Start or stop the workspace run command"
 msgstr "启动或停止工作区运行命令"

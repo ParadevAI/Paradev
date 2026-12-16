@@ -4966,10 +4966,6 @@ msgstr "Zamknij"
 msgid "Close (Esc)"
 msgstr "Zamknij (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Zamknij {0}"
-
 msgid "Close {displayName}"
 msgstr "Zamknij {displayName}"
 
@@ -6168,9 +6164,6 @@ msgstr "Nie udało się sprawdzić Twojego planu. Sprawdź połączenie i sprób
 
 msgid "Could not clear browsing data"
 msgstr "Nie udało się wyczyścić danych przeglądania"
-
-msgid "Could not close session"
-msgstr "Nie udało się zamknąć sesji"
 
 msgid "Could not close the session"
 msgstr "Nie udało się zamknąć sesji"
@@ -14147,9 +14140,6 @@ msgstr "Brak uruchomień"
 msgid "No screenshots yet"
 msgstr "Brak zrzutów ekranu"
 
-msgid "No sessions"
-msgstr "Brak sesji"
-
 msgid "No sessions running"
 msgstr "Brak działających sesji"
 
@@ -20789,9 +20779,6 @@ msgstr "Zacznij od szablonu"
 
 msgid "Start new session"
 msgstr "Uruchom nową sesję"
-
-msgid "Start one with +."
-msgstr "Uruchom ją przyciskiem +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Uruchom lub zatrzymaj polecenie obszaru roboczego"

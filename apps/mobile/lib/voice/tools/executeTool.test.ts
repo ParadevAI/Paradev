@@ -417,13 +417,13 @@ describe("executeTool", () => {
 			ctx,
 		);
 		expect(page.ui?.navigate).toEqual({ screen: "page", slug: "usage-v2" });
-		const sessions = await executeTool(
+		const pullRequests = await executeTool(
 			"show",
-			{ screen: "sessions", workspace: "dashboard" },
+			{ screen: "pull_requests", workspace: "dashboard" },
 			ctx,
 		);
-		expect(sessions.ui?.navigate).toEqual({
-			screen: "sessions",
+		expect(pullRequests.ui?.navigate).toEqual({
+			screen: "pull_requests",
 			workspaceId: "ws-dash",
 		});
 	});
