@@ -50,11 +50,9 @@ function SignInPage() {
 	const [browserProvider, setBrowserProvider] = useState<AuthProvider | null>(
 		null,
 	);
-	const { hasLocalToken, isPending, isRecovering, session } =
-		useSessionRecovery();
+	const { hasLocalToken, isRestoring, session } = useSessionRecovery();
 	// A session fetch that never settles must not trap the user on a spinner —
 	// fall through to the sign-in buttons after a while (#5729).
-	const isRestoring = isPending || isRecovering;
 	const pendingTimedOut = useDelayElapsed(
 		isRestoring,
 		SESSION_PENDING_TIMEOUT_MS,
@@ -216,7 +214,7 @@ function SignInPage() {
 					) : (
 						<>
 							<p className="mb-6 text-sm text-muted-foreground">
-								{hasLocalToken ? (
+								{hasLocalToken && isRestoring ? (
 									<Trans>Restoring your session</Trans>
 								) : (
 									<Trans>Welcome to Paradev</Trans>

@@ -84,15 +84,8 @@ const onboardingRedirect = <Redirect to="/onboarding" replace />;
 const SESSION_PENDING_TIMEOUT_MS = 15_000;
 
 function AuthenticatedLayout() {
-	const {
-		session,
-		hasLocalToken,
-		isOnline,
-		isPending,
-		isRecovering,
-		isRefetching,
-		refetch,
-	} = useSessionRecovery();
+	const { session, hasLocalToken, isOnline, isRestoring, refetch } =
+		useSessionRecovery();
 	const navigate = useNavigate();
 	const router = useRouter();
 	const location = useLocation();
@@ -113,11 +106,7 @@ function AuthenticatedLayout() {
 		? MOCK_ORG_ID
 		: session?.session?.activeOrganizationId;
 
-	const isAuthPending =
-		(isPending ||
-			isRecovering ||
-			(isRefetching && !session?.user && hasLocalToken)) &&
-		!env.SKIP_ENV_VALIDATION;
+	const isAuthPending = isRestoring && !env.SKIP_ENV_VALIDATION;
 	const authPendingTimedOut = useDelayElapsed(
 		isAuthPending,
 		SESSION_PENDING_TIMEOUT_MS,

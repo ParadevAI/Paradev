@@ -1,21 +1,36 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SupersetLogo } from "renderer/components/SupersetLogo";
 import {
 	authClient,
+	confirmRelaySession,
 	getAuthToken,
+	invalidateRelayJwt,
+	refreshJwt,
 	setAuthToken,
-	setJwt,
 } from "renderer/lib/auth-client";
 import { electronTrpc } from "../../lib/electron-trpc";
 import { forgetSignedOutAccount } from "./utils/forgetSignedOutAccount";
 
 const HYDRATION_TIMEOUT_MS = 15_000;
 
+// Better Auth keeps the last user on network errors, even across local sign-out.
+function clearCachedUser() {
+	const store = authClient.$store.atoms.session;
+	if (store) store.set({ ...store.get(), data: null });
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isHydrated, setIsHydrated] = useState(false);
+	const receivedTokenChange = useRef(false);
 	const queryClient = useQueryClient();
-	const { refetch: refetchSession } = authClient.useSession();
+	const {
+		data: session,
+		error,
+		isPending,
+		isRefetching,
+		refetch: refetchSession,
+	} = authClient.useSession();
 
 	const { data: storedToken, isSuccess } =
 		electronTrpc.auth.getStoredToken.useQuery(undefined, {
@@ -28,36 +43,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		let cancelled = false;
 
-		async function fetchSessionAndJwt(tokenAtStart: string) {
-			try {
-				await refetchSession();
-			} catch (err) {
-				console.warn(
-					"[AuthProvider] session refetch failed during hydration",
-					err,
-				);
-			}
-			try {
-				const res = await authClient.token();
-				// A response outliving the hydration timeout must not resurrect a
-				// JWT after sign-out or a token change.
-				if (res.data?.token && getAuthToken() === tokenAtStart) {
-					setJwt(res.data.token);
-				}
-			} catch (err) {
-				console.warn("[AuthProvider] JWT fetch failed during hydration", err);
-			}
-		}
-
 		async function hydrate() {
-			if (storedToken?.token && storedToken?.expiresAt) {
+			if (
+				!receivedTokenChange.current &&
+				storedToken?.token &&
+				storedToken.expiresAt
+			) {
 				const isExpired = new Date(storedToken.expiresAt) < new Date();
 				if (!isExpired) {
 					setAuthToken(storedToken.token);
 					// A hung session fetch must not hold boot on the splash forever —
 					// proceed after a bound; the routes show session-pending UI (#5729).
 					await Promise.race([
-						fetchSessionAndJwt(storedToken.token),
+						refetchSession().catch((error) => {
+							console.warn(
+								"[AuthProvider] session refetch failed during hydration",
+								error,
+							);
+						}),
 						new Promise((resolve) =>
 							window.setTimeout(resolve, HYDRATION_TIMEOUT_MS),
 						),
@@ -77,12 +80,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	electronTrpc.auth.onTokenChanged.useSubscription(undefined, {
 		onData: async (data) => {
+			receivedTokenChange.current = true;
 			if (data?.token && data?.expiresAt) {
 				// Swap atomically: a null-token + awaited sign-out gap let a
 				// concurrent get-session read "no session" and unmount the whole
-				// authenticated tree. The stale JWT re-mints on the next 401.
+				// authenticated tree.
+				const changed = getAuthToken() !== data.token;
 				setAuthToken(data.token);
-				setJwt(null);
 				try {
 					await refetchSession();
 				} catch (err) {
@@ -91,9 +95,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						err,
 					);
 				}
+				if (
+					changed &&
+					getAuthToken() === data.token &&
+					authClient.$store.atoms.session?.get().error
+				) {
+					clearCachedUser();
+				}
 				setIsHydrated(true);
 			} else if (data === null) {
 				forgetSignedOutAccount(queryClient);
+				clearCachedUser();
 				try {
 					await refetchSession();
 				} catch (err) {
@@ -106,25 +118,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		},
 	});
 
+	// A revoked or expired session resolves to null. A failed read can keep a user.
+	const sessionEnded =
+		!session && !isPending && !isRefetching && (!error || error.status === 401);
 	useEffect(() => {
-		if (!isHydrated) return;
+		if (isHydrated && sessionEnded) invalidateRelayJwt();
+	}, [isHydrated, sessionEnded]);
 
-		const refreshJwt = () =>
-			authClient
-				.token()
-				.then((res) => {
-					if (res.data?.token) {
-						setJwt(res.data.token);
-					}
-				})
-				.catch((err: unknown) => {
-					console.warn("[AuthProvider] JWT refresh failed", err);
-				});
+	const sessionId = session?.session.id;
+	useEffect(() => {
+		if (!isHydrated || !sessionId) return;
 
-		refreshJwt();
+		confirmRelaySession(sessionId);
 		const interval = setInterval(refreshJwt, 50 * 60 * 1000);
 		return () => clearInterval(interval);
-	}, [isHydrated]);
+	}, [isHydrated, sessionId]);
 
 	if (!isHydrated) {
 		return (

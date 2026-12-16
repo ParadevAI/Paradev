@@ -12,7 +12,17 @@ import { env } from "renderer/env.renderer";
 import { decodeJwtExpiresAtMs } from "renderer/lib/jwt-expiry";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 
-let authToken: string | null = null;
+function createAuthSession(token: string | null) {
+	return {
+		token,
+		sessionId: null as string | null,
+		refreshInFlight: null as Promise<string | null> | null,
+		refreshBlockedUntilMs: 0,
+		refreshStartedAtMs: 0,
+	};
+}
+
+let authSession = createAuthSession(null);
 const authTokenListeners = new Set<() => void>();
 
 function subscribeAuthToken(listener: () => void): () => void {
@@ -25,13 +35,14 @@ function getServerAuthToken(): null {
 }
 
 export function setAuthToken(token: string | null) {
-	if (authToken === token) return;
-	authToken = token;
+	if (token !== null && authSession.token === token) return;
+	authSession = createAuthSession(token);
+	setJwt(null);
 	for (const listener of authTokenListeners) listener();
 }
 
 export function getAuthToken(): string | null {
-	return authToken;
+	return authSession.token;
 }
 
 export function useAuthToken(): string | null {
@@ -45,15 +56,12 @@ export function useAuthToken(): string | null {
 let jwt: string | null = null;
 let jwtExpiresAtMs: number | null = null;
 let jwtGeneration = 0;
-let jwtRefreshInFlight: Promise<string | null> | null = null;
 
 // Refresh ahead of expiry so a token handed to a WS URL is still valid by the
 // time the relay verifies it.
 const JWT_REFRESH_LEEWAY_MS = 60_000;
 // After a refresh fails, callers get the cached token at once for this long.
 const JWT_REFRESH_COOLDOWN_MS = 10_000;
-let jwtRefreshBlockedUntilMs = 0;
-let jwtRefreshStartedAtMs = 0;
 
 export function setJwt(token: string | null) {
 	jwt = token;
@@ -66,6 +74,24 @@ export function setJwt(token: string | null) {
 		.catch((err) => {
 			console.warn("[auth] failed to hand relay token to main:", err);
 		});
+}
+
+// Keep the stored bearer for Better Auth, but retire every relay request it started.
+export function invalidateRelayJwt() {
+	authSession = createAuthSession(authSession.token);
+	authSession.refreshBlockedUntilMs = Date.now() + JWT_REFRESH_COOLDOWN_MS;
+	setJwt(null);
+}
+
+export function confirmRelaySession(id: string) {
+	// Cookie sessions can switch accounts without a bearer change.
+	if (authSession.sessionId && authSession.sessionId !== id) {
+		authSession = createAuthSession(authSession.token);
+		setJwt(null);
+	}
+	authSession.sessionId = id;
+	authSession.refreshBlockedUntilMs = 0;
+	void ensureFreshJwt();
 }
 
 function jwtIsFresh(): boolean {
@@ -97,37 +123,45 @@ export function getJwt(): string | null {
  */
 export async function ensureFreshJwt(): Promise<string | null> {
 	if (jwtIsFresh()) return jwt;
-	if (!jwtRefreshInFlight && Date.now() < jwtRefreshBlockedUntilMs) return jwt;
-	if (!jwtRefreshInFlight) {
-		const generationAtStart = jwtGeneration;
-		jwtRefreshStartedAtMs = Date.now();
-		jwtRefreshInFlight = authClient
-			.$fetch<{ token?: string }>("/token")
-			.then((res) => {
-				const token = res.data?.token;
-				// Apply only if nothing (logout, a set-auth-jwt response header)
-				// replaced the cached token while this request was in flight.
-				if (
-					typeof token === "string" &&
-					token &&
-					jwtGeneration === generationAtStart
-				) {
-					setJwt(token);
-				}
-				return jwt;
-			})
-			.catch((err) => {
-				console.warn("[auth] JWT refresh failed:", err);
-				return jwt;
-			})
-			.finally(() => {
-				if (!jwtIsFresh() && jwtGeneration === generationAtStart) {
-					jwtRefreshBlockedUntilMs = Date.now() + JWT_REFRESH_COOLDOWN_MS;
-				}
-				jwtRefreshInFlight = null;
-			});
+	if (
+		!authSession.refreshInFlight &&
+		Date.now() < authSession.refreshBlockedUntilMs
+	) {
+		return jwt;
 	}
-	return jwtRefreshInFlight;
+	return refreshJwt();
+}
+
+export function refreshJwt(): Promise<string | null> {
+	const session = authSession;
+	if (session.refreshInFlight) return session.refreshInFlight;
+
+	const generationAtStart = jwtGeneration;
+	session.refreshStartedAtMs = Date.now();
+	session.refreshInFlight = authClient
+		.token()
+		.then((res) => {
+			if (session !== authSession) return null;
+			if (jwtGeneration !== generationAtStart) return jwt;
+			if (res.error?.status === 401) {
+				invalidateRelayJwt();
+				return null;
+			}
+			const token = res.data?.token;
+			if (typeof token === "string" && token) setJwt(token);
+			return jwt;
+		})
+		.catch((err) => {
+			console.warn("[auth] JWT refresh failed:", err);
+			return session === authSession ? jwt : null;
+		})
+		.finally(() => {
+			if (jwtGeneration === generationAtStart && !jwtIsFresh()) {
+				session.refreshBlockedUntilMs = Date.now() + JWT_REFRESH_COOLDOWN_MS;
+			}
+			session.refreshInFlight = null;
+		});
+	return session.refreshInFlight;
 }
 
 /**
@@ -136,7 +170,7 @@ export async function ensureFreshJwt(): Promise<string | null> {
  */
 export async function waitForFreshJwt(maxWaitMs: number): Promise<void> {
 	const refresh = ensureFreshJwt();
-	const remainingMs = jwtRefreshStartedAtMs + maxWaitMs - Date.now();
+	const remainingMs = authSession.refreshStartedAtMs + maxWaitMs - Date.now();
 	if (remainingMs <= 0) return;
 	await Promise.race([
 		refresh,
@@ -146,9 +180,6 @@ export async function waitForFreshJwt(maxWaitMs: number): Promise<void> {
 
 /**
  * Better Auth client for Electron desktop app.
- *
- * Bearer authentication configured via onRequest hook.
- * Server has bearer() plugin enabled to accept bearer tokens.
  */
 export const authClient = createAuthClient({
 	baseURL: env.NEXT_PUBLIC_API_URL,
@@ -170,17 +201,16 @@ export const authClient = createAuthClient({
 	],
 	fetchOptions: {
 		credentials: "include",
-		onRequest: async (context) => {
-			const token = getAuthToken();
-			if (token) {
-				context.headers.set("Authorization", `Bearer ${token}`);
+		customFetchImpl: async (input, init) => {
+			const session = authSession;
+			const headers = new Headers(init?.headers);
+			if (session.token) {
+				headers.set("Authorization", `Bearer ${session.token}`);
 			}
-		},
-		onResponse: async (context) => {
-			const token = context.response.headers.get("set-auth-jwt");
-			if (token) {
-				setJwt(token);
-			}
+			const response = await fetch(input, { ...init, headers });
+			const token = response.headers.get("set-auth-jwt");
+			if (token && session === authSession) setJwt(token);
+			return response;
 		},
 	},
 });
