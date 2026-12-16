@@ -6,6 +6,7 @@ import {
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
+import { copySkillFiles } from "@superset/dev-runtime/agentFiles";
 import {
 	buildDevDefinition,
 	type DevDefinition,
@@ -19,6 +20,7 @@ import { and, eq } from "drizzle-orm";
 import { env } from "../../../env";
 import { findListing } from "../registry/registry";
 import { toUser } from "../views";
+import { readAgentFiles } from "./agent-files";
 import { devPlugins, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
 
@@ -93,11 +95,14 @@ export async function resolveDev(
 	if (!turn || turn.agentId !== input.devId) {
 		throw new Error(`turn ${input.turnId} is not a turn of ${input.devId}`);
 	}
-	const [row] = await db
-		.select({ agent: chatsAgents, owner: users })
-		.from(chatsAgents)
-		.leftJoin(users, eq(users.id, chatsAgents.ownerUserId))
-		.where(eq(chatsAgents.id, input.devId));
+	const [[row], copy] = await Promise.all([
+		db
+			.select({ agent: chatsAgents, owner: users })
+			.from(chatsAgents)
+			.leftJoin(users, eq(users.id, chatsAgents.ownerUserId))
+			.where(eq(chatsAgents.id, input.devId)),
+		readAgentFiles(input.devId),
+	]);
 	if (!row) throw new Error(`the Dev ${input.devId} is gone`);
 	const { agent } = row;
 	const ownerName = row.owner ? toUser(row.owner).displayName : null;
@@ -111,7 +116,7 @@ export async function resolveDev(
 	const listing = agent.listingSlug ? findListing(agent.listingSlug) : null;
 	const store = createSkillStore({
 		readPluginBundle: deps.readPluginBundle,
-		devFiles: listing?.skills ?? {},
+		devFiles: { ...listing?.skills, ...copySkillFiles(copy) },
 	});
 	const plugins = devPlugins(agent).flatMap((name) => {
 		const manifest = firstPartyManifest(name);
