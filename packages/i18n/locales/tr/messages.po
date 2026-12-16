@@ -378,6 +378,10 @@ msgstr "{0, plural, one {# otomasyon duraklatıldı.} other {# otomasyon durakla
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {# otomasyonu duraklatır} other {# otomasyonu duraklatır}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Çalışan # ajan yeniden başlatılsın mı?} other {Çalışan # ajan yeniden başlatılsın mı?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {# otomasyon geri yüklendi. Duraklatılmış olanlar duraklatılmış kalır.} other {# otomasyon geri yüklendi. Duraklatılmış olanlar duraklatılmış kalır.}}"
@@ -1492,8 +1496,14 @@ msgstr "{total} içinden {received}"
 msgid "{remaining} tokens left"
 msgstr "{remaining} token kaldı"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {# ajan yeniden başlatıldı.} other {# ajan yeniden başlatıldı.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Çalışan # ajanı yeniden başlat} other {Çalışan # ajanı yeniden başlat}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
@@ -2107,9 +2117,6 @@ msgstr "Hesap silinmeyi bekliyor"
 msgid "Account usage: {percent} used"
 msgstr "Hesap kullanımı: {percent} kullanıldı"
 
-msgid "Accounts"
-msgstr "Hesaplar"
-
 msgid "Achievements"
 msgstr "Başarımlar"
 
@@ -2223,6 +2230,9 @@ msgstr "Hesap ekle"
 msgid "Add accounts"
 msgstr "Hesap ekle"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Hesap ekleyin, oturum açın ve yeni ajanların kullandığı sırayı belirleyin. Her hesap kendi kullanımını ve limitlerini gösterir."
+
 msgid "Add address or domain…"
 msgstr "Adres veya alan adı ekleyin…"
 
@@ -2238,8 +2248,8 @@ msgstr "Ajan ekle…"
 msgid "Add an account for {agentLabel}"
 msgstr "{agentLabel} hesabı ekle"
 
-msgid "Add an account in Usage settings"
-msgstr "Kullanım ayarlarından hesap ekle"
+msgid "Add an account in settings"
+msgstr "Ayarlardan hesap ekle"
 
 msgid "add an agent"
 msgstr "ajan ekleme"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude artık component-showcase çalışma alanında çalışıyor."
 
-msgid "Claude subscription"
-msgstr "Claude aboneliği"
-
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
 
@@ -5257,9 +5264,6 @@ msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. 
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Bulut çalışma alanları {agentLabel} çalıştırırken bu hesabı kullanır."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Bulut çalışma alanları anahtarlarınızı bu sırayla kullanır."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Kurucu ortak ve CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "örn. Mühendislik"
 msgid "e.g. My cloud reviews"
 msgstr "ör. Bulut incelemelerim"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Her ajan, sıranızda iş alabilen ilk hesapla yeniden başlar. Konuşması devam eder. Terminalde devam eden bir tur durur. Çalışmakta olan bir sohbet yeniden başlatılmaz."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Her ek en fazla {0} MB olabilir."
@@ -8373,6 +8380,9 @@ msgstr "Her çalıştırma ajanla yeni bir konuşma başlatır"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Her koltuk, planının saatlerini tüm ekibinizin paylaştığı tek bir havuza ekler:"
+
+msgid "Each session resumes where it left off."
+msgstr "Her oturum kaldığı yerden devam eder."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Her beceri, bir görev gerektirdiğinde kodlama ajanının yüklediği bir SKILL.md dosyasıdır. Ajanlar hepsini keşif dizininde bulur."
@@ -18135,6 +18145,9 @@ msgstr "{what} yeniden başlatılıyor"
 msgid "Restarting a workspace"
 msgstr "Çalışma alanı yeniden başlatılıyor"
 
+msgid "Restarting agents…"
+msgstr "Ajanlar yeniden başlatılıyor…"
+
 msgid "Restarting host services…"
 msgstr "Host hizmetleri yeniden başlatılıyor…"
 
@@ -23709,9 +23722,6 @@ msgstr "Kullanım sınırına ulaşıldı"
 msgid "Usage sections"
 msgstr "Kullanım bölümleri"
 
-msgid "Usage settings"
-msgstr "Kullanım ayarları"
-
 msgid "Usage unavailable"
 msgstr "Kullanım bilgisi yok"
 
@@ -25021,6 +25031,9 @@ msgstr "Hesabınız kuruluşunuz tarafından yönetiliyor. Yeni bir kuruluş olu
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Hesabınız, bu bağlantının ait olduğu kuruluşun üyesi değil."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Hesaplarınız Ayarlar → Ajanlar bölümünde"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ajanınız superset browser komutlarıyla herhangi bir sayfayı açıp içinde ilerleyebilir. İzlediğiniz bölmeyi kullandığı için her adımı görürsünüz."

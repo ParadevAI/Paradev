@@ -378,6 +378,10 @@ msgstr "{0, plural, other {已暫停 # 個自動化。}}"
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, other {暫停 # 個自動化}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, other {要重新啟動 # 個執行中的代理程式嗎？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {已恢復 # 個自動化。已暫停的仍保持暫停。} other {已恢復 # 個自動化。已暫停的仍保持暫停。}}"
@@ -1492,8 +1496,14 @@ msgstr "{received}/{total}"
 msgid "{remaining} tokens left"
 msgstr "剩餘 {remaining} 個 token"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, other {已重新啟動 # 個代理程式。}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {已撤銷 # 個檔案的更改。}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, other {重新啟動 # 個執行中的代理程式}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 位成員}}"
@@ -2107,9 +2117,6 @@ msgstr "帳戶待刪除"
 msgid "Account usage: {percent} used"
 msgstr "帳戶用量：已使用 {percent}"
 
-msgid "Accounts"
-msgstr "帳戶"
-
 msgid "Achievements"
 msgstr "成就"
 
@@ -2223,6 +2230,9 @@ msgstr "新增帳戶"
 msgid "Add accounts"
 msgstr "新增帳號"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "新增帳戶、登入，並設定新代理程式使用的順序。每個帳戶都會顯示其用量和限額。"
+
 msgid "Add address or domain…"
 msgstr "新增地址或域名…"
 
@@ -2238,8 +2248,8 @@ msgstr "新增代理程式…"
 msgid "Add an account for {agentLabel}"
 msgstr "新增 {agentLabel} 帳號"
 
-msgid "Add an account in Usage settings"
-msgstr "在用量設定中新增帳號"
+msgid "Add an account in settings"
+msgstr "在設定中新增帳號"
 
 msgid "add an agent"
 msgstr "新增代理程式"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kir
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude已在工作區component-showcase中執行。"
 
-msgid "Claude subscription"
-msgstr "Claude 訂閱"
-
 msgid "Clean up stale TODOs…"
 msgstr "清理過期的TODO…"
 
@@ -5257,9 +5264,6 @@ msgstr "雲端工作區會以每個代理程式自己的帳號執行它。新增
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "雲端工作區執行 {agentLabel} 時會使用此帳號。"
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "雲端工作區會依此順序使用你的金鑰。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創辦人暨 CTO，TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "例如：工程"
 msgid "e.g. My cloud reviews"
 msgstr "例如：我的雲端審閱"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "每個代理程式會在你的順序中第一個可接收工作的帳戶上重新啟動。對話會繼續。在終端中，正在進行的一輪會停止。正在工作的聊天不會重新啟動。"
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "每個附件最大為{0} MB。"
@@ -8373,6 +8380,9 @@ msgstr "每次執行都與代理開始新的對話"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "每個席位會把其方案的時數加入整個團隊共用的一個時數池："
+
+msgid "Each session resumes where it left off."
+msgstr "每個會話都會從中斷處繼續。"
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "每個技能都是一個 SKILL.md 檔案，編碼代理會在任務需要時載入它。代理可以在探索索引中找到全部技能。"
@@ -18135,6 +18145,9 @@ msgstr "正在重新啟動 {what}"
 msgid "Restarting a workspace"
 msgstr "正在重新啟動工作區"
 
+msgid "Restarting agents…"
+msgstr "正在重新啟動代理程式…"
+
 msgid "Restarting host services…"
 msgstr "正在重啟主機服務…"
 
@@ -23709,9 +23722,6 @@ msgstr "已達到使用上限"
 msgid "Usage sections"
 msgstr "用量分區"
 
-msgid "Usage settings"
-msgstr "用量設定"
-
 msgid "Usage unavailable"
 msgstr "無法取得用量"
 
@@ -25021,6 +25031,9 @@ msgstr "你的帳戶由你所在的組織管理。請聯絡管理員來建立新
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "你的帳號不是此連結所屬組織的成員。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "你的帳戶在「設定 → 代理程式」中"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"

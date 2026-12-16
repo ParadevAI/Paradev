@@ -372,6 +372,10 @@ msgstr "{0, plural, one {Призупинено # автоматизацію.} f
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Призупиняє # автоматизацію} few {Призупиняє # автоматизації} many {Призупиняє # автоматизацій} other {Призупиняє # автоматизації}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Перезапустити # запущеного агента?} few {Перезапустити # запущені агенти?} many {Перезапустити # запущених агентів?} other {Перезапустити # запущеного агента?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {# автоматизацію відновлено. Призупинені залишаються призупиненими.} few {# автоматизації відновлено. Призупинені залишаються призупиненими.} many {# автоматизацій відновлено. Призупинені залишаються призупиненими.} other {# автоматизації відновлено. Призупинені залишаються призупиненими.}}"
@@ -1486,8 +1490,14 @@ msgstr "{received} з {total}"
 msgid "{remaining} tokens left"
 msgstr "Залишилося токенів: {remaining}"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {Перезапущено # агента.} few {Перезапущено # агенти.} many {Перезапущено # агентів.} other {Перезапущено # агента.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Перезапустити # запущеного агента} few {Перезапустити # запущені агенти} many {Перезапустити # запущених агентів} other {Перезапустити # запущеного агента}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
@@ -2101,9 +2111,6 @@ msgstr "Обліковий запис очікує на видалення"
 msgid "Account usage: {percent} used"
 msgstr "Використання облікового запису: використано {percent}"
 
-msgid "Accounts"
-msgstr "Облікові записи"
-
 msgid "Achievements"
 msgstr "Досягнення"
 
@@ -2217,6 +2224,9 @@ msgstr "Додати обліковий запис"
 msgid "Add accounts"
 msgstr "Додати облікові записи"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Додавайте облікові записи, входьте в них і задавайте порядок, який використовують нові агенти. Для кожного облікового запису показано використання та ліміти."
+
 msgid "Add address or domain…"
 msgstr "Додайте адресу або домен…"
 
@@ -2232,8 +2242,8 @@ msgstr "Додати агентів…"
 msgid "Add an account for {agentLabel}"
 msgstr "Додати обліковий запис {agentLabel}"
 
-msgid "Add an account in Usage settings"
-msgstr "Додайте обліковий запис у налаштуваннях використання"
+msgid "Add an account in settings"
+msgstr "Додайте обліковий запис у налаштуваннях"
 
 msgid "add an agent"
 msgstr "додати агента"
@@ -4805,9 +4815,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude тепер працює в робочому просторі component-showcase."
 
-msgid "Claude subscription"
-msgstr "Підписка Claude"
-
 msgid "Clean up stale TODOs…"
 msgstr "Прибери застарілі TODO…"
 
@@ -5251,9 +5258,6 @@ msgstr "Хмарні робочі простори запускають кожн
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Хмарні робочі простори використовують цей обліковий запис, коли запускають {agentLabel}."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Хмарні робочі простори використовують ваші ключі в цьому порядку."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Співзасновник і CTO, TrainLoop (YC W25)"
@@ -8349,6 +8353,9 @@ msgstr "наприклад, Розробка"
 msgid "e.g. My cloud reviews"
 msgstr "наприклад, Мої хмарні рев'ю"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Кожен агент запуститься знову на першому обліковому записі у вашому порядку, який може прийняти роботу. Його розмова продовжиться. У терміналі поточний хід буде зупинено. Чат, який зараз працює, не перезапускається."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Розмір кожного вкладення не перевищує {0} МБ."
@@ -8367,6 +8374,9 @@ msgstr "Кожен запуск починає нову розмову з аге
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Кожне місце додає години свого тарифу до спільного пулу вашої команди:"
+
+msgid "Each session resumes where it left off."
+msgstr "Кожен сеанс продовжиться з того місця, де зупинився."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Кожна навичка — це файл SKILL.md, який агент для коду завантажує, коли він потрібен завданню. Агенти знаходять їх усі в індексі виявлення."
@@ -18129,6 +18139,9 @@ msgstr "Перезапуск: {what}"
 msgid "Restarting a workspace"
 msgstr "Перезапуск робочого простору"
 
+msgid "Restarting agents…"
+msgstr "Перезапускаємо агентів…"
+
 msgid "Restarting host services…"
 msgstr "Перезапускаємо служби хоста…"
 
@@ -23703,9 +23716,6 @@ msgstr "Досягнуто ліміту використання"
 msgid "Usage sections"
 msgstr "Розділи використання"
 
-msgid "Usage settings"
-msgstr "Налаштування використання"
-
 msgid "Usage unavailable"
 msgstr "Використання недоступне"
 
@@ -25015,6 +25025,9 @@ msgstr "Вашим обліковим записом керує ваша орг�
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Ваш обліковий запис не є учасником організації, до якої належить це посилання."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ваш агент може відкрити будь-яку сторінку й працювати з нею за допомогою команд superset browser. Він використовує панель, яку ви бачите, тож ви стежите за кожним кроком."

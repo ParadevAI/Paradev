@@ -378,6 +378,10 @@ msgstr "{0, plural, one {Pozastavena # automatizace.} few {Pozastaveny # automat
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Pozastaví # automatizaci} few {Pozastaví # automatizace} many {Pozastaví # automatizace} other {Pozastaví # automatizací}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Restartovat # běžícího agenta?} few {Restartovat # běžící agenty?} many {Restartovat # běžícího agenta?} other {Restartovat # běžících agentů?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {# automatizace obnovena. Pozastavené zůstávají pozastavené.} few {# automatizace obnoveny. Pozastavené zůstávají pozastavené.} many {# automatizace obnoveno. Pozastavené zůstávají pozastavené.} other {# automatizací obnoveno. Pozastavené zůstávají pozastavené.}}"
@@ -1492,8 +1496,14 @@ msgstr "{received} z {total}"
 msgid "{remaining} tokens left"
 msgstr "Zbývající tokeny: {remaining}"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {Restartován # agent.} few {Restartováni # agenti.} many {Restartováno # agenta.} other {Restartováno # agentů.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Restartovat # běžícího agenta} few {Restartovat # běžící agenty} many {Restartovat # běžícího agenta} other {Restartovat # běžících agentů}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # členů} many {{seatsUsed} z # člena} other {{seatsUsed} z # členů}}"
@@ -2107,9 +2117,6 @@ msgstr "Účet čeká na smazání"
 msgid "Account usage: {percent} used"
 msgstr "Využití účtu: využito {percent}"
 
-msgid "Accounts"
-msgstr "Účty"
-
 msgid "Achievements"
 msgstr "Úspěchy"
 
@@ -2223,6 +2230,9 @@ msgstr "Přidat účet"
 msgid "Add accounts"
 msgstr "Přidat účty"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Přidávejte účty, přihlašujte se a nastavte pořadí, které používají noví agenti. U každého účtu vidíte jeho využití a limity."
+
 msgid "Add address or domain…"
 msgstr "Přidat adresu nebo doménu…"
 
@@ -2238,8 +2248,8 @@ msgstr "Přidat agenty…"
 msgid "Add an account for {agentLabel}"
 msgstr "Přidat účet {agentLabel}"
 
-msgid "Add an account in Usage settings"
-msgstr "Přidat účet v nastavení využití"
+msgid "Add an account in settings"
+msgstr "Přidat účet v nastavení"
 
 msgid "add an agent"
 msgstr "přidat agenta"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude teď běží v pracovním prostoru component-showcase."
 
-msgid "Claude subscription"
-msgstr "Předplatné Claude"
-
 msgid "Clean up stale TODOs…"
 msgstr "Ukliď zastaralé TODO…"
 
@@ -5257,9 +5264,6 @@ msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlas
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudové pracovní prostory použijí tento účet, když spouštějí {agentLabel}."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Cloudové pracovní prostory používají vaše klíče v tomto pořadí."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Spoluzakladatel a CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "např. Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "např. Moje cloudové kontroly"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Každý agent se znovu spustí na prvním účtu ve vašem pořadí, který může přijmout práci. Jeho konverzace pokračuje. V terminálu se probíhající tah zastaví. Chat, který právě pracuje, se nerestartuje."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Každá příloha může mít nejvýše {0} MB."
@@ -8373,6 +8380,9 @@ msgstr "Každé spuštění začne novou konverzaci s agentem"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Každé místo přidá hodiny svého plánu do jednoho fondu, který sdílí celý tým:"
+
+msgid "Each session resumes where it left off."
+msgstr "Každá relace naváže tam, kde skončila."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Každý skill je soubor SKILL.md, který si kódovací agent načte, když ho úloha potřebuje. Agenti je všechny najdou v indexu pro vyhledávání."
@@ -18135,6 +18145,9 @@ msgstr "Restartuje se {what}"
 msgid "Restarting a workspace"
 msgstr "Restartuje se pracovní prostor"
 
+msgid "Restarting agents…"
+msgstr "Restartuji agenty…"
+
 msgid "Restarting host services…"
 msgstr "Restartuji služby hosta…"
 
@@ -23709,9 +23722,6 @@ msgstr "Dosažen limit využití"
 msgid "Usage sections"
 msgstr "Sekce využití"
 
-msgid "Usage settings"
-msgstr "Nastavení využití"
-
 msgid "Usage unavailable"
 msgstr "Využití není k dispozici"
 
@@ -25021,6 +25031,9 @@ msgstr "Váš účet spravuje vaše organizace. O vytvoření nové organizace p
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Váš účet není členem organizace, pro kterou je tento odkaz."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Vaše účty jsou v Nastavení → Agenti"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."

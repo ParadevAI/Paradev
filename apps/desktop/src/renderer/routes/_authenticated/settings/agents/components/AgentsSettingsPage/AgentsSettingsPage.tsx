@@ -11,14 +11,22 @@ import {
 	useAgentAccountActions,
 } from "renderer/routes/_authenticated/components/AgentAccounts";
 import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
+import { useRestartRunningAgents } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useRestartRunningAgents";
 import { useSetAccountOrder } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetAccountOrder";
-import type { AccountAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import {
+	type AccountAgent,
+	MANAGED_AGENTS,
+} from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { AgentInstallRow } from "./components/AgentInstallRow";
 
-export function AgentsSettingsPage() {
+export function AgentsSettingsPage({
+	focusedAccountKey,
+}: {
+	focusedAccountKey?: string;
+}) {
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const [addOpen, setAddOpen] = useState(false);
@@ -26,8 +34,10 @@ export function AgentsSettingsPage() {
 		agent: AccountAgent;
 		method: AddAccountMethod;
 	} | null>(null);
-	const claude = useAgentAccountActions("claude");
-	const codex = useAgentAccountActions("codex");
+	const { activeHostUrl } = useLocalHostService();
+	const restartRunning = useRestartRunningAgents(activeHostUrl);
+	const claude = useAgentAccountActions("claude", restartRunning.offer);
+	const codex = useAgentAccountActions("codex", restartRunning.offer);
 	const agy = useAgentAccountActions("agy");
 	const providers = [
 		{ agent: "claude" as const, ...claude },
@@ -36,9 +46,8 @@ export function AgentsSettingsPage() {
 			? [{ agent: "agy" as const, ...agy }]
 			: []),
 	];
-	const { activeHostUrl } = useLocalHostService();
 	const { orderedAccounts } = useAgentAccounts(activeHostUrl);
-	const { setOrder } = useSetAccountOrder(activeHostUrl);
+	const { setOrder } = useSetAccountOrder(activeHostUrl, restartRunning.offer);
 	const providerOf = (account: AgentAccount) =>
 		providers.find((provider) => provider.agent === account.agent);
 	const accounts = orderedAccounts.filter(providerOf);
@@ -85,10 +94,16 @@ export function AgentsSettingsPage() {
 						accounts={accounts}
 						isPending={accounts.length === 0 && claude.isPending}
 						showLocalTag
+						focusedAccountKey={focusedAccountKey}
 						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
 						onReorder={setOrder}
+						runningAgents={{
+							count: restartRunning.countOf(MANAGED_AGENTS),
+							onRestart: () => restartRunning.ask(MANAGED_AGENTS),
+						}}
 					/>
 				)}
+				{restartRunning.dialog}
 				{providers.map((provider) => (
 					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>
 				))}

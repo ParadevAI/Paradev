@@ -378,6 +378,10 @@ msgstr "{0, plural, one {# automazione messa in pausa.} other {# automazioni mes
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Mette in pausa # automazione} other {Mette in pausa # automazioni}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Riavviare # agente in esecuzione?} other {Riavviare # agenti in esecuzione?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {# automazione ripristinata. Quelle in pausa restano in pausa.} other {# automazioni ripristinate. Quelle in pausa restano in pausa.}}"
@@ -1492,8 +1496,14 @@ msgstr "{received} di {total}"
 msgid "{remaining} tokens left"
 msgstr "{remaining} token rimanenti"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {# agente riavviato.} other {# agenti riavviati.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Annullate le modifiche a # file.} other {Annullate le modifiche a # file.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Riavvia # agente in esecuzione} other {Riavvia # agenti in esecuzione}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} di # membro} other {{seatsUsed} di # membri}}"
@@ -2107,9 +2117,6 @@ msgstr "Account in attesa di eliminazione"
 msgid "Account usage: {percent} used"
 msgstr "Utilizzo dell'account: {percent} utilizzato"
 
-msgid "Accounts"
-msgstr "Account"
-
 msgid "Achievements"
 msgstr "Riconoscimenti"
 
@@ -2223,6 +2230,9 @@ msgstr "Aggiungi account"
 msgid "Add accounts"
 msgstr "Aggiungi account"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Aggiungi account, accedi e imposta l'ordine usato dai nuovi agenti. Ogni account mostra il suo utilizzo e i suoi limiti."
+
 msgid "Add address or domain…"
 msgstr "Aggiungi un indirizzo o un dominio…"
 
@@ -2238,8 +2248,8 @@ msgstr "Aggiungi agenti…"
 msgid "Add an account for {agentLabel}"
 msgstr "Aggiungi un account {agentLabel}"
 
-msgid "Add an account in Usage settings"
-msgstr "Aggiungi un account nelle impostazioni di utilizzo"
+msgid "Add an account in settings"
+msgstr "Aggiungi un account nelle impostazioni"
 
 msgid "add an agent"
 msgstr "aggiungere un agente"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude è ora in esecuzione nel workspace component-showcase."
 
-msgid "Claude subscription"
-msgstr "Abbonamento Claude"
-
 msgid "Clean up stale TODOs…"
 msgstr "Ripulisci i TODO obsoleti…"
 
@@ -5257,9 +5264,6 @@ msgstr "Gli spazi di lavoro cloud eseguono ogni agente con il proprio account. A
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Gli spazi di lavoro cloud usano questo account quando eseguono {agentLabel}."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Gli spazi di lavoro cloud usano le tue chiavi in quest’ordine."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Cofondatore e CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "es. Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "es. Le mie review cloud"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Ogni agente riparte sul primo account del tuo ordine che può accettare lavoro. La sua conversazione continua. In un terminale, un turno in corso si interrompe. Una chat che sta lavorando non viene riavviata."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Ogni allegato può essere al massimo {0} MB."
@@ -8373,6 +8380,9 @@ msgstr "Ogni esecuzione avvia una nuova conversazione con l'agente"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Ogni postazione aggiunge le ore del suo piano a un unico pool condiviso da tutto il team:"
+
+msgid "Each session resumes where it left off."
+msgstr "Ogni sessione riprende da dove si era interrotta."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Ogni skill è un file SKILL.md che un agente di coding carica quando un’attività ne ha bisogno. Gli agenti le trovano tutte nell’indice di discovery."
@@ -18135,6 +18145,9 @@ msgstr "Riavvio di {what}"
 msgid "Restarting a workspace"
 msgstr "Riavvio di un workspace"
 
+msgid "Restarting agents…"
+msgstr "Riavvio degli agenti…"
+
 msgid "Restarting host services…"
 msgstr "Riavvio dei servizi host…"
 
@@ -23709,9 +23722,6 @@ msgstr "Limite di utilizzo raggiunto"
 msgid "Usage sections"
 msgstr "Sezioni di utilizzo"
 
-msgid "Usage settings"
-msgstr "Impostazioni di utilizzo"
-
 msgid "Usage unavailable"
 msgstr "Utilizzo non disponibile"
 
@@ -25021,6 +25031,9 @@ msgstr "Il tuo account è gestito dalla tua organizzazione. Contatta l'amministr
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Il tuo account non è membro dell’organizzazione di questo link."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "I tuoi account sono in Impostazioni → Agenti"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Il tuo agente può aprire qualsiasi pagina e percorrerla con i comandi superset browser. Usa il riquadro che stai guardando, quindi vedi ogni passaggio."

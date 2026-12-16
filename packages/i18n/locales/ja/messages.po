@@ -378,6 +378,10 @@ msgstr "{0, plural, other {オートメーション # 件を一時停止しま�
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, other {オートメーション # 件を一時停止します}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, other {実行中の#件のエージェントを再起動しますか？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {#件のオートメーションを復元しました。一時停止中のものは一時停止のままです。} other {#件のオートメーションを復元しました。一時停止中のものは一時停止のままです。}}"
@@ -1492,8 +1496,14 @@ msgstr "{received}/{total}"
 msgid "{remaining} tokens left"
 msgstr "残り {remaining} トークン"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, other {#件のエージェントを再起動しました。}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, other {実行中の#件のエージェントを再起動}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
@@ -2107,9 +2117,6 @@ msgstr "アカウントは削除待ちです"
 msgid "Account usage: {percent} used"
 msgstr "アカウントの使用状況: {percent} 使用済み"
 
-msgid "Accounts"
-msgstr "アカウント"
-
 msgid "Achievements"
 msgstr "実績"
 
@@ -2223,6 +2230,9 @@ msgstr "アカウントを追加"
 msgid "Add accounts"
 msgstr "アカウントを追加"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "アカウントの追加、サインイン、新しいエージェントが使う順序の設定ができます。各アカウントに使用量と上限が表示されます。"
+
 msgid "Add address or domain…"
 msgstr "アドレスまたはドメインを追加…"
 
@@ -2238,8 +2248,8 @@ msgstr "エージェントを追加…"
 msgid "Add an account for {agentLabel}"
 msgstr "{agentLabel} のアカウントを追加"
 
-msgid "Add an account in Usage settings"
-msgstr "使用量の設定でアカウントを追加"
+msgid "Add an account in settings"
+msgstr "設定でアカウントを追加"
 
 msgid "add an agent"
 msgstr "エージェントを追加する"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kir
 msgid "Claude is now running in workspace component-showcase."
 msgstr "ワークスペースcomponent-showcaseでClaudeが実行中です。"
 
-msgid "Claude subscription"
-msgstr "Claude サブスクリプション"
-
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
 
@@ -5257,9 +5264,6 @@ msgstr "クラウドワークスペースでは、各エージェントがそれ
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "クラウドワークスペースはこの順序でキーを使用します。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創業者兼CTO、TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "例: Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "例: クラウドのレビュー"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "各エージェントは、順序の中で作業を受けられる最初のアカウントで再起動します。会話は継続します。ターミナルでは、進行中のターンは停止します。作業中のチャットは再起動されません。"
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "添付ファイルは1件あたり最大{0} MBです。"
@@ -8373,6 +8380,9 @@ msgstr "実行ごとにエージェントとの新しい会話を開始します
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "各席はプランの時間をチーム全体で共有する 1 つのプールに追加します:"
+
+msgid "Each session resumes where it left off."
+msgstr "各セッションは中断したところから再開します。"
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "各スキルは、タスクで必要になったときにコーディングエージェントが読み込む SKILL.md ファイルです。エージェントはディスカバリーインデックスですべてを見つけられます。"
@@ -18135,6 +18145,9 @@ msgstr "{what} を再起動中"
 msgid "Restarting a workspace"
 msgstr "ワークスペースを再起動中"
 
+msgid "Restarting agents…"
+msgstr "エージェントを再起動中…"
+
 msgid "Restarting host services…"
 msgstr "ホストサービスを再起動中…"
 
@@ -23709,9 +23722,6 @@ msgstr "使用量の上限に達しました"
 msgid "Usage sections"
 msgstr "使用量セクション"
 
-msgid "Usage settings"
-msgstr "使用量の設定"
-
 msgid "Usage unavailable"
 msgstr "使用状況を取得できません"
 
@@ -25021,6 +25031,9 @@ msgstr "アカウントは組織によって管理されています。新しい
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "あなたのアカウントは、このリンクの組織のメンバーではありません。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "アカウントは「設定 → エージェント」にあります"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

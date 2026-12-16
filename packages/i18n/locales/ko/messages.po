@@ -378,6 +378,10 @@ msgstr "{0, plural, other {자동화 #개를 일시중지했습니다.}}"
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, other {자동화 #개를 일시중지합니다}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, other {실행 중인 에이전트 #개를 다시 시작할까요?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {자동화 #개를 복원했습니다. 일시 중지된 항목은 일시 중지 상태로 유지됩니다.} other {자동화 #개를 복원했습니다. 일시 중지된 항목은 일시 중지 상태로 유지됩니다.}}"
@@ -1492,8 +1496,14 @@ msgstr "{total} 중 {received}"
 msgid "{remaining} tokens left"
 msgstr "{remaining} 토큰 남음"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, other {에이전트 #개를 다시 시작했습니다.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, other {실행 중인 에이전트 #개 다시 시작}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {멤버 #명 중 {seatsUsed}명}}"
@@ -2107,9 +2117,6 @@ msgstr "삭제 예정 계정"
 msgid "Account usage: {percent} used"
 msgstr "계정 사용량: {percent} 사용"
 
-msgid "Accounts"
-msgstr "계정"
-
 msgid "Achievements"
 msgstr "업적"
 
@@ -2223,6 +2230,9 @@ msgstr "계정 추가"
 msgid "Add accounts"
 msgstr "계정 추가"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "계정을 추가하고, 로그인하고, 새 에이전트가 사용하는 순서를 정하세요. 각 계정에 사용량과 한도가 표시됩니다."
+
 msgid "Add address or domain…"
 msgstr "주소 또는 도메인 추가…"
 
@@ -2238,8 +2248,8 @@ msgstr "에이전트 추가…"
 msgid "Add an account for {agentLabel}"
 msgstr "{agentLabel} 계정 추가"
 
-msgid "Add an account in Usage settings"
-msgstr "사용량 설정에서 계정 추가"
+msgid "Add an account in settings"
+msgstr "설정에서 계정 추가"
 
 msgid "add an agent"
 msgstr "에이전트를 추가할"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "이제 워크스페이스 component-showcase에서 Claude가 실행 중입니다."
 
-msgid "Claude subscription"
-msgstr "Claude 구독"
-
 msgid "Clean up stale TODOs…"
 msgstr "오래된 TODO 정리…"
 
@@ -5257,9 +5264,6 @@ msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전�
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "클라우드 워크스페이스는 이 순서대로 키를 사용합니다."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "공동 창업자 겸 CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "예: Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "예: 내 클라우드 리뷰"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "각 에이전트는 순서에서 작업을 받을 수 있는 첫 번째 계정으로 다시 시작됩니다. 대화는 계속 이어집니다. 터미널에서는 진행 중인 턴이 중단됩니다. 작업 중인 채팅은 다시 시작되지 않습니다."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "첨부 파일은 각각 최대 {0} MB입니다."
@@ -8373,6 +8380,9 @@ msgstr "실행마다 에이전트와 새 대화를 시작합니다"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "각 좌석은 플랜의 시간을 팀 전체가 공유하는 하나의 풀에 더합니다:"
+
+msgid "Each session resumes where it left off."
+msgstr "각 세션은 중단된 지점부터 이어집니다."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "각 스킬은 작업에 필요할 때 코딩 에이전트가 불러오는 SKILL.md 파일입니다. 에이전트는 디스커버리 인덱스에서 모든 스킬을 찾습니다."
@@ -18135,6 +18145,9 @@ msgstr "{what} 다시 시작 중"
 msgid "Restarting a workspace"
 msgstr "워크스페이스 다시 시작 중"
 
+msgid "Restarting agents…"
+msgstr "에이전트를 다시 시작하는 중…"
+
 msgid "Restarting host services…"
 msgstr "호스트 서비스를 재시작하는 중…"
 
@@ -23709,9 +23722,6 @@ msgstr "사용량 한도에 도달했습니다"
 msgid "Usage sections"
 msgstr "사용량 섹션"
 
-msgid "Usage settings"
-msgstr "사용량 설정"
-
 msgid "Usage unavailable"
 msgstr "사용량을 확인할 수 없음"
 
@@ -25021,6 +25031,9 @@ msgstr "계정이 조직에서 관리됩니다. 새 조직을 만들려면 관�
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "계정이 이 링크의 조직 구성원이 아닙니다."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "계정은 설정 → 에이전트에 있습니다"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."

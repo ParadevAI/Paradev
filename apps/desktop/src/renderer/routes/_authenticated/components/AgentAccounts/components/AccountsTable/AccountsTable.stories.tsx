@@ -189,6 +189,21 @@ export const UnusedAndNearlySpent: Story = {
 	},
 };
 
+export const RunningAgents: Story = {
+	args: {
+		accounts: [workAccount, personalAccount],
+		runningAgents: { count: 30, onRestart: fn() },
+	},
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: "Restart 30 running agents",
+			}),
+		);
+		await expect(args.runningAgents?.onRestart).toHaveBeenCalledTimes(1);
+	},
+};
+
 const unavailableAccount: UsageAccount = {
 	...personalAccount,
 	accountKey: "unavailable",

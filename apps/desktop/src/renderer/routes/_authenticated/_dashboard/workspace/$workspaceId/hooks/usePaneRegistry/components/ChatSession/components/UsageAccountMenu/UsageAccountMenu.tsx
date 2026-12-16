@@ -42,7 +42,7 @@ export type AccountSwitch = {
 	/** Which agent's logins the host can switch between. */
 	agent: SwitchableAgent;
 	hostUrl?: string | null | undefined;
-	/** The chat's workspace, so Usage settings opens on the chat's host. */
+	/** The chat's workspace, so the account settings open on the chat's host. */
 	workspaceId?: string | undefined;
 	sessionAccount?: TerminalAgentBinding["account"];
 	onSwitch?: SwitchAccount | undefined;
@@ -98,9 +98,9 @@ export function UsageAccountMenu({
 	const name = routed
 		? rowName(routed)
 		: (sessionAccount?.email ?? (current ? agentAccountName(current) : null));
-	const openUsage = () =>
+	const openAccountSettings = () =>
 		void router?.navigate({
-			to: "/settings/usage",
+			to: "/settings/agents",
 			search: workspaceId ? { workspaceId } : {},
 		});
 	const makeDefault = async (account: AgentAccount) => {
@@ -185,12 +185,15 @@ export function UsageAccountMenu({
 					);
 				})}
 				{accounts.length > 0 && <DropdownMenuSeparator />}
-				<DropdownMenuItem className={MENU_ROW_CLASS} onSelect={openUsage}>
+				<DropdownMenuItem
+					className={MENU_ROW_CLASS}
+					onSelect={openAccountSettings}
+				>
 					<ArrowUpRight className="size-3.5" />
 					{accounts.length > 1 ? (
-						<Trans>Usage settings</Trans>
+						<Trans>Manage accounts</Trans>
 					) : (
-						<Trans>Add an account in Usage settings</Trans>
+						<Trans>Add an account in settings</Trans>
 					)}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
