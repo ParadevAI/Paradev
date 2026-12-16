@@ -5,6 +5,7 @@ import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
 import { LuDrama, LuPuzzle } from "react-icons/lu";
 import {
+	SiBetterstack,
 	SiCloudflare,
 	SiGooglechrome,
 	SiGoogledocs,
@@ -25,7 +26,6 @@ import {
 import airtableIconUrl from "renderer/assets/icons/airtable-icon.png";
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
-import betterstackIconUrl from "renderer/assets/icons/betterstack-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
@@ -65,7 +65,6 @@ const IMAGE_ICONS: Record<string, string> = {
 	airtable: airtableIconUrl,
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
-	betterstack: betterstackIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
@@ -83,6 +82,7 @@ const IMAGE_ICONS: Record<string, string> = {
 const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
 	autumn: { icon: AutumnIcon },
+	betterstack: { icon: SiBetterstack },
 	cloudflare: { icon: SiCloudflare, color: "#F38020" },
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
