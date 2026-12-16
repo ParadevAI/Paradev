@@ -1,6 +1,8 @@
 /** One skill's SKILL.md, with the name and description from its front matter. */
 export interface StoredSkill {
 	name: string;
+	/** The skill's folder under `skills/`. */
+	folder: string;
 	description: string;
 	text: string;
 	/** Whether a turn's skill index lists it; a skill not listed stays in the store. Listed unless false. */
@@ -33,7 +35,8 @@ export function skillsIn(
 	const skills: StoredSkill[] = [];
 	for (const [path, text] of files) {
 		const folder = SKILL_PATH.exec(path)?.[1];
-		if (folder) skills.push({ ...skillFrontMatter(folder, text), text });
+		if (folder)
+			skills.push({ ...skillFrontMatter(folder, text), folder, text });
 	}
 	return skills.sort((a, b) => a.name.localeCompare(b.name));
 }
