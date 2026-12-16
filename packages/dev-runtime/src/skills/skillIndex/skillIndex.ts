@@ -1,3 +1,4 @@
+import type { PluginRef } from "../pluginReader/pluginReader.ts";
 import type { SkillStore } from "../skillStore/skillStore.ts";
 
 export interface SkillEntry {
@@ -6,8 +7,9 @@ export interface SkillEntry {
 	/** The plugin's released version; null for the platform's own skills and the Dev's. */
 	version: string | null;
 	source: "platform" | "plugin" | "dev";
-	/** The plugin the skill comes from, when `source` is "plugin". */
+	/** The plugin the skill comes from, and its marketplace, when `source` is "plugin". */
 	plugin?: string;
+	marketplace?: string;
 }
 
 /**
@@ -16,26 +18,27 @@ export interface SkillEntry {
  */
 export async function buildSkillIndex(input: {
 	store: SkillStore;
-	/** The owner's plugins the Dev may use, at their released version. */
-	plugins: { name: string; version: string }[];
+	/** The owner's plugins the Dev may use, as installed. A first-party plugin is listed at its shipped version. */
+	plugins: PluginRef[];
 }): Promise<SkillEntry[]> {
 	const plugins = await Promise.all(
-		input.plugins.map(async (plugin) =>
-			(
-				await input.store.pluginSkills({
-					plugin: plugin.name,
-					version: plugin.version,
-				})
-			).map(
+		input.plugins.map(async (plugin) => {
+			const { version, skills } = await input.store.pluginSkills({
+				plugin: plugin.name,
+				marketplace: plugin.marketplace,
+				version: plugin.version,
+			});
+			return skills.map(
 				(skill): SkillEntry => ({
 					name: skill.name,
 					description: skill.description,
-					version: plugin.version,
+					version,
 					source: "plugin",
 					plugin: plugin.name,
+					marketplace: plugin.marketplace,
 				}),
-			),
-		),
+			);
+		}),
 	);
 	const entries: SkillEntry[] = [
 		...input.store.platformSkills().map(

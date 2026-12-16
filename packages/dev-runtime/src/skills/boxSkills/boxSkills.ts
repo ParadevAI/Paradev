@@ -69,18 +69,24 @@ async function placementOf(
 		if (!skill || !SAFE_SEGMENT.test(skill.folder)) return null;
 		return { name: entry.name, kind: "dev", folder: skill.folder };
 	}
-	const { plugin, version } = entry;
-	if (!plugin || !version || !SAFE_SEGMENT.test(version)) return null;
-	const skill = (await store.pluginSkills({ plugin, version })).find(
-		(s) => s.name === entry.name,
-	);
+	const { plugin, marketplace, version } = entry;
+	if (!plugin || !marketplace || !version || !SAFE_SEGMENT.test(version))
+		return null;
+	const skill = (
+		await store.pluginSkills({ plugin, marketplace, version })
+	).skills.find((s) => s.name === entry.name);
 	if (!skill) return null;
 	return {
 		name: entry.name,
 		kind: "cached",
 		key: `${entry.name}@${version}`,
 		tree: () =>
-			store.pluginSkillTree({ plugin, version, folder: skill.folder }),
+			store.pluginSkillTree({
+				plugin,
+				marketplace,
+				version,
+				folder: skill.folder,
+			}),
 	};
 }
 

@@ -15,6 +15,9 @@ if (process.env.NODE_ENV !== "production") {
 const config: NextConfig = {
 	reactCompiler: true,
 	typescript: { ignoreBuildErrors: true },
+	// The Dev skill store reads first-party plugin trees by a runtime path,
+	// which the tracer cannot follow.
+	outputFileTracingIncludes: { "/*": ["../../plugins/**/*"] },
 	// Compiles @lingui/core/macro, reached through @superset/shared, at build
 	// time. Version must stay in lockstep with @lingui/core.
 	experimental: {

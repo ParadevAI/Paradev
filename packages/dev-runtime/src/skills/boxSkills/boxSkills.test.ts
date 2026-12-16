@@ -16,7 +16,10 @@ import {
 	execServerHandler,
 } from "@superset/exec-server";
 import type { ExecFetch } from "@superset/exec-server/client";
-import { packPluginBundle } from "@superset/shared/plugins/bundle";
+import {
+	packPluginBundle,
+	unpackPluginBundle,
+} from "@superset/shared/plugins/bundle";
 import { type BoxHost, createBoxHost } from "../../boxHost/index.ts";
 import type { StoredSkill } from "../skillFile/skillFile.ts";
 import { buildSkillIndex } from "../skillIndex/skillIndex.ts";
@@ -78,8 +81,12 @@ function checkBundle(says: string) {
 async function turn(version: string): Promise<BoxHost> {
 	const store = createSkillStore({
 		platform: PLATFORM,
-		readPluginBundle: async (_plugin, at) =>
-			checkBundle(at === "1.0.0" ? "first" : "second"),
+		readPlugin: async ({ version: at }) => ({
+			version: at,
+			tree: unpackPluginBundle(
+				checkBundle(at === "1.0.0" ? "first" : "second"),
+			),
+		}),
 		devFiles: {
 			"skills/standup/SKILL.md":
 				"---\nname: standup\ndescription: Run the standup.\n---\n",
@@ -87,7 +94,7 @@ async function turn(version: string): Promise<BoxHost> {
 	});
 	const skills = await buildSkillIndex({
 		store,
-		plugins: [{ name: "tools", version }],
+		plugins: [{ name: "tools", marketplace: "organization-o1", version }],
 	});
 	const host = createBoxHost({
 		boxKey: "dev-1",

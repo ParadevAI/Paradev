@@ -44,7 +44,7 @@ test("the sketches skill says what a Dev needs to draw one", () => {
 
 test("a function turn lists the sketches skill and loads it with load_skill", async () => {
 	const store = createSkillStore({
-		readPluginBundle: async () => null,
+		readPlugin: async () => null,
 		devFiles: {},
 	});
 	const index = await buildSkillIndex({ store, plugins: [] });
