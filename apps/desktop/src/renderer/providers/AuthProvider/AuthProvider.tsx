@@ -3,7 +3,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SupersetLogo } from "renderer/components/SupersetLogo";
 import {
 	authClient,
-	refetchSessionAndJwt,
+	ensureFreshJwt,
+	invalidateRelayJwt,
 	refreshJwt,
 	setAuthToken,
 } from "renderer/lib/auth-client";
@@ -16,7 +17,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isHydrated, setIsHydrated] = useState(false);
 	const receivedTokenChange = useRef(false);
 	const queryClient = useQueryClient();
-	const { refetch: refetchSession } = authClient.useSession();
+	const {
+		data: session,
+		error,
+		isPending,
+		isRefetching,
+		refetch: refetchSession,
+	} = authClient.useSession();
 
 	const { data: storedToken, isSuccess } =
 		electronTrpc.auth.getStoredToken.useQuery(undefined, {
@@ -41,7 +48,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					// A hung session fetch must not hold boot on the splash forever —
 					// proceed after a bound; the routes show session-pending UI (#5729).
 					await Promise.race([
-						refetchSessionAndJwt(refetchSession),
+						refetchSession().catch((error) => {
+							console.warn(
+								"[AuthProvider] session refetch failed during hydration",
+								error,
+							);
+						}),
 						new Promise((resolve) =>
 							window.setTimeout(resolve, HYDRATION_TIMEOUT_MS),
 						),
@@ -78,6 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				setIsHydrated(true);
 			} else if (data === null) {
 				forgetSignedOutAccount(queryClient);
+				// Better Auth retains the last user on network errors. Local sign-out is final.
+				const sessionStore = authClient.$store.atoms.session;
+				if (sessionStore)
+					sessionStore.set({ ...sessionStore.get(), data: null });
 				try {
 					await refetchSession();
 				} catch (err) {
@@ -90,13 +106,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		},
 	});
 
+	// A revoked or expired session resolves to null. A failed read can keep a user.
+	const sessionEnded =
+		!session && !isPending && !isRefetching && (!error || error.status === 401);
 	useEffect(() => {
-		if (!isHydrated) return;
+		if (isHydrated && sessionEnded) invalidateRelayJwt();
+	}, [isHydrated, sessionEnded]);
 
-		void refreshJwt();
+	const sessionId = session?.session.id;
+	useEffect(() => {
+		if (!isHydrated || !sessionId) return;
+
+		void ensureFreshJwt();
 		const interval = setInterval(refreshJwt, 50 * 60 * 1000);
 		return () => clearInterval(interval);
-	}, [isHydrated]);
+	}, [isHydrated, sessionId]);
 
 	if (!isHydrated) {
 		return (

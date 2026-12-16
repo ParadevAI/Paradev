@@ -6,7 +6,6 @@ import {
 	ensureFreshJwt,
 	getAuthToken,
 	getJwt,
-	refetchSessionAndJwt,
 	refreshJwt,
 	setAuthToken,
 	setJwt,
@@ -118,21 +117,6 @@ test("a periodic refresh cannot replace another session's JWT", async () => {
 	expect(getJwt()).toBe("replacement");
 });
 
-test("hydration stops before requesting a JWT if the session changed", async () => {
-	setAuthToken("session-A");
-	const pending = holdResponse();
-	const hydration = refetchSessionAndJwt(async () => {
-		await authClient.getSession();
-	});
-	await pending.sent;
-	setAuthToken(null);
-	setAuthToken("session-A");
-	pending.reply(sessionResponse("late"));
-	await hydration;
-	expect(pending.send).toHaveBeenCalledTimes(1);
-	expect(getJwt()).toBeNull();
-});
-
 test("a new session starts its own refresh and keeps it when the old one settles", async () => {
 	setAuthToken("session-A");
 	const first = holdResponse();
@@ -177,4 +161,15 @@ test("a successful session header takes precedence over a pending token refresh"
 	pending.reply(Response.json({ token: "older" }));
 	expect(await refresh).toBe("rotated");
 	expect(getJwt()).toBe("rotated");
+});
+
+test("a rejected token refresh clears the cache and still observes the cooldown", async () => {
+	setAuthToken("session-A");
+	setJwt("original");
+	const request = holdResponse();
+	request.reply(Response.json({ message: "expired" }, { status: 401 }));
+	expect(await refreshJwt()).toBeNull();
+	expect(getJwt()).toBeNull();
+	expect(await ensureFreshJwt()).toBeNull();
+	expect(request.send).toHaveBeenCalledTimes(1);
 });

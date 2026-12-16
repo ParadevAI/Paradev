@@ -116,15 +116,16 @@ export function useSessionRecoveryState(
 			attempts.current.count = 1;
 			timer = window.setTimeout(retry, 0);
 		};
-		const handleVisibilityChange = () => {
-			if (document.visibilityState === "visible") resetAndRetry();
+		// Better Auth owns the visibility read. Only restart the backoff budget.
+		const resetBudget = () => {
+			if (document.visibilityState === "visible") attempts.current.count = 1;
 		};
+		document.addEventListener("visibilitychange", resetBudget);
 		window.addEventListener("focus", resetAndRetry);
-		document.addEventListener("visibilitychange", handleVisibilityChange);
 		return () => {
 			window.clearTimeout(timer);
 			window.removeEventListener("focus", resetAndRetry);
-			document.removeEventListener("visibilitychange", handleVisibilityChange);
+			document.removeEventListener("visibilitychange", resetBudget);
 		};
 	}, [token, isRecovering, isRestoring, isRefetching, refetch]);
 

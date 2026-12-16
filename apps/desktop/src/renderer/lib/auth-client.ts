@@ -75,6 +75,13 @@ export function setJwt(token: string | null) {
 		});
 }
 
+// Keep the stored bearer for Better Auth, but retire every relay request it started.
+export function invalidateRelayJwt() {
+	authSession = createAuthSession(authSession.token);
+	authSession.refreshBlockedUntilMs = Date.now() + JWT_REFRESH_COOLDOWN_MS;
+	setJwt(null);
+}
+
 function jwtIsFresh(): boolean {
 	if (!jwt) return false;
 	if (jwtExpiresAtMs === null) return true;
@@ -113,18 +120,6 @@ export async function ensureFreshJwt(): Promise<string | null> {
 	return refreshJwt();
 }
 
-export async function refetchSessionAndJwt(
-	refetchSession: () => Promise<void>,
-) {
-	const session = authSession;
-	try {
-		await refetchSession();
-	} catch (err) {
-		console.warn("[auth] session refetch failed during hydration", err);
-	}
-	if (session === authSession) await refreshJwt();
-}
-
 export function refreshJwt(): Promise<string | null> {
 	const session = authSession;
 	if (session.refreshInFlight) return session.refreshInFlight;
@@ -136,6 +131,10 @@ export function refreshJwt(): Promise<string | null> {
 		.then((res) => {
 			if (session !== authSession) return null;
 			if (jwtGeneration !== generationAtStart) return jwt;
+			if (res.error?.status === 401) {
+				invalidateRelayJwt();
+				return null;
+			}
 			const token = res.data?.token;
 			if (typeof token === "string" && token) setJwt(token);
 			return jwt;

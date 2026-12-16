@@ -144,3 +144,19 @@ test("rapid focus and visibility changes share one session read", async () => {
 	expect(read).toHaveBeenCalledTimes(1);
 	expect(result.current.session?.user.id).toBe("B");
 });
+
+test("Better Auth visibility revalidation restarts a capped outage budget", async () => {
+	await mount(503);
+	for (let attempt = 1; attempt < SESSION_RECOVERY_MAX_ATTEMPTS; attempt++) {
+		await advance(SESSION_RECOVERY_MAX_DELAY_MS);
+	}
+	read.mockClear();
+	await act(async () => {
+		document.dispatchEvent(new Event("visibilitychange"));
+	});
+	await advance(0);
+	expect(read).toHaveBeenCalledTimes(1);
+	status = 200;
+	await advance(25_000);
+	expect(read).toHaveBeenCalledTimes(2);
+});
