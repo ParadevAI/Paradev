@@ -26,6 +26,9 @@ Enabling one read or search action for a lookup in step 3 is not speculative.
 An app can have more than one connection (a work and a personal Gmail, two
 Slack workspaces). Say which account the action will use: the `connection_id`
 you pass, or else the app's `connections.default` from `inspect_zapier_actions`.
+An action can also have its own connection set at mcp.zapier.com, which
+overrides the app default. If it does, tell the user. When the account matters,
+pass the approved account's `connection_id` on both the lookup and the write.
 Use `list_zapier_connections` only to find the `connection_id` for a named
 account. If the app has no connection, give the user the link from
 `manage_zapier_connections` and stop until they connect it.
@@ -34,7 +37,8 @@ account. If the app has no connection, give the user the link from
 
 State the account once, before the lookup. Use the same account for the lookup
 and the write: pass the write's `connection_id` to `execute_zapier_read_action`,
-or use the default for both. Resolve every id, channel, and recipient with
+or use the default for both only if neither action has its own connection.
+Resolve every id, channel, and recipient with
 `execute_zapier_read_action` before a write. "Post in #launch" needs the
 channel that exists, not a guess at its name. The target must come from an
 enabled read or search action. If none is enabled for the app, enable one
@@ -47,12 +51,13 @@ it.
 
 ## 4. Get approval for each write
 
-Before `execute_zapier_write_action`, show the user the app, the account, and
-the exact field values, and wait for a clear yes. A field locked at
-mcp.zapier.com sends its configured value instead of yours, so the user must
-confirm the action's configured values, including any locked recipient. If they
-cannot, do not write. One approval covers one write. After the write, report what Zapier returned (the id or link of what it
-made), not only "done".
+Before `execute_zapier_write_action`, show the user the app, the approved
+account by name, and the exact field values, and wait for a clear yes. A field
+locked at mcp.zapier.com sends its configured value instead of yours, so the
+user must confirm the action's configured values, including any locked
+recipient. If they cannot, do not write. One approval covers one write. After
+the write, report what Zapier returned (the id or link of what it made), not
+only "done".
 
 ## Managed mode
 
@@ -68,8 +73,10 @@ values. No tool lets you list or change these settings.
    app or action at mcp.zapier.com, and ask them to confirm it is the correct
    account. If they are not sure, stop.
 3. **Resolve targets.** If an enabled search or find tool for the same app can
-   resolve an id, channel, or recipient, use it. If not, ask the user for the
-   exact value. Do not guess.
+   resolve an id, channel, or recipient, use it, but only if the lookup and the
+   write use the same account. Each action can have its own connection, so ask
+   the user to confirm this. If they cannot, do not use the lookup's id; stop.
+   If there is no such tool, ask the user for the exact value. Do not guess.
 4. **Get approval for each write.** Show the user the app, the account they
    confirmed, and the exact field values. A field locked at mcp.zapier.com
    sends its configured value instead of yours, so the user must confirm the

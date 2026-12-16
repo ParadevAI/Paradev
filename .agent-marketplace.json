@@ -365,7 +365,7 @@
 			},
 			"category": "productivity",
 			"source": "./plugins/zapier",
-			"version": "1.0.3"
+			"version": "1.0.4"
 		}
 	],
 	"featured": ["github", "linear"],
