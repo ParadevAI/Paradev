@@ -386,7 +386,7 @@ async function identityEnv(agent: AgentRow): Promise<Record<string, string>> {
 	};
 }
 
-/** How a caller outside the box reaches it. `token` has scope `exec` and is good until `expiresAt` (ms). */
+/** `expiresAt` is the token's end, in ms. */
 export interface BoxAccess {
 	boxId: string;
 	url: string;
@@ -394,14 +394,12 @@ export interface BoxAccess {
 	expiresAt: number;
 }
 
-/** Box starts in flight in this process, per provider and Dev. */
 const boxStarts = new WeakMap<BoxProvider, Map<string, Promise<Box>>>();
 
 /**
- * Makes sure the Dev's box is up and healthy, and says how to call it; starts
- * no turn. Callers at the same moment share one start in this process; across
- * processes the provider finds the box another start made under the same name.
- * `onStart` runs only for the caller that starts the box.
+ * Callers in other processes are made safe by the provider, which uses the box
+ * another start made under the same name. `onStart` runs only for the caller
+ * that starts the box.
  */
 export async function ensureBox(
 	deps: TurnDeps,

@@ -12,7 +12,6 @@ export interface Grant {
 	sessionId: string;
 }
 
-/** An `exec` call is not tied to one session. */
 export interface ExecGrant {
 	scope: "exec";
 }
@@ -64,7 +63,6 @@ export function createTokenVerifier(opts: {
 	};
 }
 
-/** Verifies `exec` tokens: calls from outside the box to run processes and use files in it, for this box only. */
 export function createExecTokenVerifier(opts: {
 	publicKey: CryptoKey;
 	boxId: string;
