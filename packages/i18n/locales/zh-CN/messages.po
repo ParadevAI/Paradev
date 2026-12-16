@@ -2233,6 +2233,9 @@ msgstr "添加账户"
 msgid "Add accounts"
 msgstr "添加账号"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "添加账户、登录，并设置新智能体使用的顺序。每个账户都会显示其用量和限额。"
+
 msgid "Add address or domain…"
 msgstr "添加地址或域名…"
 
@@ -25028,6 +25031,9 @@ msgstr "你的账户由你所在的组织管理。请联系管理员来创建新
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "你的账号不是该链接所属组织的成员。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "你的账户在“设置 → 智能体”中"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的智能体可以用 superset browser 命令打开任意页面并逐步操作。它使用你正在看的窗格，所以每一步你都能看到。"

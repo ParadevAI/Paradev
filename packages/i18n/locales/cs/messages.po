@@ -2233,6 +2233,9 @@ msgstr "Přidat účet"
 msgid "Add accounts"
 msgstr "Přidat účty"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Přidávejte účty, přihlašujte se a nastavte pořadí, které používají noví agenti. U každého účtu vidíte jeho využití a limity."
+
 msgid "Add address or domain…"
 msgstr "Přidat adresu nebo doménu…"
 
@@ -25028,6 +25031,9 @@ msgstr "Váš účet spravuje vaše organizace. O vytvoření nové organizace p
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Váš účet není členem organizace, pro kterou je tento odkaz."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Vaše účty jsou v Nastavení → Agenti"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."

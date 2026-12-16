@@ -2233,6 +2233,9 @@ msgstr "新增帳戶"
 msgid "Add accounts"
 msgstr "新增帳號"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "新增帳戶、登入，並設定新代理程式使用的順序。每個帳戶都會顯示其用量和限額。"
+
 msgid "Add address or domain…"
 msgstr "新增地址或域名…"
 
@@ -25028,6 +25031,9 @@ msgstr "你的帳戶由你所在的組織管理。請聯絡管理員來建立新
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "你的帳號不是此連結所屬組織的成員。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "你的帳戶在「設定 → 代理程式」中"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"

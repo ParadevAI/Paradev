@@ -2233,6 +2233,9 @@ msgstr "アカウントを追加"
 msgid "Add accounts"
 msgstr "アカウントを追加"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "アカウントの追加、サインイン、新しいエージェントが使う順序の設定ができます。各アカウントに使用量と上限が表示されます。"
+
 msgid "Add address or domain…"
 msgstr "アドレスまたはドメインを追加…"
 
@@ -25028,6 +25031,9 @@ msgstr "アカウントは組織によって管理されています。新しい
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "あなたのアカウントは、このリンクの組織のメンバーではありません。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "アカウントは「設定 → エージェント」にあります"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

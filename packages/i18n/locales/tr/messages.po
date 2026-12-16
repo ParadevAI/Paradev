@@ -2233,6 +2233,9 @@ msgstr "Hesap ekle"
 msgid "Add accounts"
 msgstr "Hesap ekle"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Hesap ekleyin, oturum açın ve yeni ajanların kullandığı sırayı belirleyin. Her hesap kendi kullanımını ve limitlerini gösterir."
+
 msgid "Add address or domain…"
 msgstr "Adres veya alan adı ekleyin…"
 
@@ -25028,6 +25031,9 @@ msgstr "Hesabınız kuruluşunuz tarafından yönetiliyor. Yeni bir kuruluş olu
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Hesabınız, bu bağlantının ait olduğu kuruluşun üyesi değil."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Hesaplarınız Ayarlar → Ajanlar bölümünde"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ajanınız superset browser komutlarıyla herhangi bir sayfayı açıp içinde ilerleyebilir. İzlediğiniz bölmeyi kullandığı için her adımı görürsünüz."

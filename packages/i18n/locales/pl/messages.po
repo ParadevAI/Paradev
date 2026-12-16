@@ -2233,6 +2233,9 @@ msgstr "Dodaj konto"
 msgid "Add accounts"
 msgstr "Dodaj konta"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Dodawaj konta, loguj się i ustawiaj kolejność, z której korzystają nowi agenci. Każde konto pokazuje swoje użycie i limity."
+
 msgid "Add address or domain…"
 msgstr "Dodaj adres lub domenę…"
 
@@ -25028,6 +25031,9 @@ msgstr "Twoim kontem zarządza organizacja. Skontaktuj się z administratorem, a
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Twoje konto nie jest członkiem organizacji, do której prowadzi ten link."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Twoje konta są w Ustawienia → Agenci"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent może otworzyć dowolną stronę i przejść przez nią za pomocą poleceń superset browser. Używa panelu, który oglądasz, więc widzisz każdy krok."
