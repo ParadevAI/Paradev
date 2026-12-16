@@ -34,7 +34,6 @@ export interface DevDefinition {
 	apps: TurnApp[];
 	skills: SkillEntry[];
 	limits: { stepBudgetMs: number; dailyTokens: number };
-	approvals: { destructiveHint: "allow" | "ask-owner" };
 	boxEnv: { HOME: string; PATH: string };
 }
 
@@ -114,7 +113,6 @@ export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 			? input.skills.filter((skill) => skill.source !== "plugin")
 			: input.skills,
 		limits: { stepBudgetMs: STEP_BUDGET_MS, dailyTokens: input.dailyTokens },
-		approvals: { destructiveHint: "allow" },
 		boxEnv: BOX_ENV,
 	};
 }
