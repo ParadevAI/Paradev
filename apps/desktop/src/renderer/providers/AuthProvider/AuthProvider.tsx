@@ -3,7 +3,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SupersetLogo } from "renderer/components/SupersetLogo";
 import {
 	authClient,
-	ensureFreshJwt,
+	confirmRelaySession,
+	getAuthToken,
 	invalidateRelayJwt,
 	refreshJwt,
 	setAuthToken,
@@ -12,6 +13,12 @@ import { electronTrpc } from "../../lib/electron-trpc";
 import { forgetSignedOutAccount } from "./utils/forgetSignedOutAccount";
 
 const HYDRATION_TIMEOUT_MS = 15_000;
+
+// Better Auth keeps the last user on network errors, even across local sign-out.
+function clearCachedUser() {
+	const store = authClient.$store.atoms.session;
+	if (store) store.set({ ...store.get(), data: null });
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isHydrated, setIsHydrated] = useState(false);
@@ -78,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				// Swap atomically: a null-token + awaited sign-out gap let a
 				// concurrent get-session read "no session" and unmount the whole
 				// authenticated tree.
+				const changed = getAuthToken() !== data.token;
 				setAuthToken(data.token);
 				try {
 					await refetchSession();
@@ -87,13 +95,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						err,
 					);
 				}
+				if (
+					changed &&
+					getAuthToken() === data.token &&
+					authClient.$store.atoms.session?.get().error
+				) {
+					clearCachedUser();
+				}
 				setIsHydrated(true);
 			} else if (data === null) {
 				forgetSignedOutAccount(queryClient);
-				// Better Auth retains the last user on network errors. Local sign-out is final.
-				const sessionStore = authClient.$store.atoms.session;
-				if (sessionStore)
-					sessionStore.set({ ...sessionStore.get(), data: null });
+				clearCachedUser();
 				try {
 					await refetchSession();
 				} catch (err) {
@@ -117,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		if (!isHydrated || !sessionId) return;
 
-		void ensureFreshJwt();
+		confirmRelaySession(sessionId);
 		const interval = setInterval(refreshJwt, 50 * 60 * 1000);
 		return () => clearInterval(interval);
 	}, [isHydrated, sessionId]);

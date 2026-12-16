@@ -15,6 +15,7 @@ import { electronTrpcClient } from "renderer/lib/trpc-client";
 function createAuthSession(token: string | null) {
 	return {
 		token,
+		sessionId: null as string | null,
 		refreshInFlight: null as Promise<string | null> | null,
 		refreshBlockedUntilMs: 0,
 		refreshStartedAtMs: 0,
@@ -80,6 +81,17 @@ export function invalidateRelayJwt() {
 	authSession = createAuthSession(authSession.token);
 	authSession.refreshBlockedUntilMs = Date.now() + JWT_REFRESH_COOLDOWN_MS;
 	setJwt(null);
+}
+
+export function confirmRelaySession(id: string) {
+	// Cookie sessions can switch accounts without a bearer change.
+	if (authSession.sessionId && authSession.sessionId !== id) {
+		authSession = createAuthSession(authSession.token);
+		setJwt(null);
+	}
+	authSession.sessionId = id;
+	authSession.refreshBlockedUntilMs = 0;
+	void ensureFreshJwt();
 }
 
 function jwtIsFresh(): boolean {

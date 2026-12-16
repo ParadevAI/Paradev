@@ -174,44 +174,85 @@ test("a saved bearer with no Better Auth session skips the token endpoint", asyn
 	expect(tokenRequests).toBe(0);
 });
 
-test("local sign-out forgets the user even when session revalidation fails", async () => {
-	let signOut: () => void = () => {
-		throw new Error("missing subscription");
-	};
+for (const replacement of [null, "new"])
+	test(`a failed read after changing the token to ${replacement} forgets the previous user`, async () => {
+		let notifyTokenChange: () => void = () => {
+			throw new Error("missing subscription");
+		};
+		globalThis.fetch = Object.assign(
+			async (_: unknown, init?: RequestInit) => {
+				if (new Headers(init?.headers).get("Authorization") !== "Bearer first")
+					return Response.json({ message: "unavailable" }, { status: 503 });
+				return Response.json(
+					{ user: { id: "A" }, session: { id: "a", userId: "A" } },
+					{ headers: { "set-auth-jwt": "first" } },
+				);
+			},
+			{ preconnect: originalFetch.preconnect },
+		);
+		await mountProvider(
+			() => (call) =>
+				observable((observer) => {
+					if (call.op.path === "auth.getStoredToken") {
+						observer.next({
+							result: { data: { token: "first", expiresAt: "2099-01-01" } },
+						});
+						observer.complete();
+					}
+					if (call.op.path === "auth.onTokenChanged")
+						notifyTokenChange = () =>
+							observer.next({
+								result: {
+									type: "data",
+									data: replacement
+										? { token: replacement, expiresAt: "2099-01-01" }
+										: null,
+								},
+							});
+				}),
+		);
+		const { result } = renderHook(() => authClient.useSession());
+		await act(async () => {
+			await result.current.refetch();
+		});
+		expect(result.current.data?.user.id).toBe("A");
+		await act(async () => {
+			notifyTokenChange();
+		});
+		expect(result.current.error?.status).toBe(503);
+		expect(result.current.data).toBeNull();
+		expect(getJwt()).toBeNull();
+	});
+
+test("a cookie session change without a JWT header cannot reuse the previous relay", async () => {
+	let id = "one";
 	globalThis.fetch = Object.assign(
-		async (_: unknown, init?: RequestInit) => {
-			if (!new Headers(init?.headers).has("Authorization"))
-				return Response.json({ message: "unavailable" }, { status: 503 });
-			return Response.json(
-				{ user: { id: "A" }, session: { id: "a", userId: "A" } },
-				{ headers: { "set-auth-jwt": "first" } },
-			);
-		},
+		async (input: Parameters<typeof fetch>[0]) =>
+			Response.json(
+				String(input).includes("/token")
+					? { token: id }
+					: { user: { id }, session: { id, userId: id } },
+			),
 		{ preconnect: originalFetch.preconnect },
 	);
 	await mountProvider(
 		() => (call) =>
 			observable((observer) => {
 				if (call.op.path === "auth.getStoredToken") {
-					observer.next({
-						result: { data: { token: "first", expiresAt: "2099-01-01" } },
-					});
+					observer.next({ result: { data: null } });
 					observer.complete();
 				}
-				if (call.op.path === "auth.onTokenChanged")
-					signOut = () =>
-						observer.next({ result: { type: "data", data: null } });
 			}),
 	);
 	const { result } = renderHook(() => authClient.useSession());
 	await act(async () => {
 		await result.current.refetch();
 	});
-	expect(result.current.data?.user.id).toBe("A");
+	expect(getJwt()).toBe("one");
+	id = "two";
 	await act(async () => {
-		signOut();
+		await result.current.refetch();
 	});
-	expect(result.current.error?.status).toBe(503);
-	expect(result.current.data).toBeNull();
-	expect(getJwt()).toBeNull();
+	expect(result.current.data?.user.id).toBe("two");
+	expect(getJwt()).toBe("two");
 });
