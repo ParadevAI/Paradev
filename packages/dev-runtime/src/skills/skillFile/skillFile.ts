@@ -1,10 +1,11 @@
-/** One skill's SKILL.md, with the name and description from its front matter. */
 export interface StoredSkill {
 	name: string;
 	/** The skill's folder under `skills/`. */
 	folder: string;
 	description: string;
 	text: string;
+	/** False leaves it out of a turn's skill index; the store still has it. */
+	listed?: boolean;
 }
 
 const SKILL_PATH = /^skills\/([^/]+)\/SKILL\.md$/;
@@ -26,7 +27,6 @@ export function skillFrontMatter(
 	};
 }
 
-/** The skills among files keyed by their path in a skill tree (`skills/<name>/SKILL.md`), sorted by name. */
 export function skillsIn(
 	files: Iterable<[path: string, text: string]>,
 ): StoredSkill[] {

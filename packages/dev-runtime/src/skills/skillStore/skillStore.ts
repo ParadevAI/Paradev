@@ -2,6 +2,15 @@ import { PLATFORM_SKILLS } from "../platformSkills/platformSkills.ts";
 import type { PluginReader, ReadPlugin } from "../pluginReader/pluginReader.ts";
 import { type StoredSkill, skillsIn } from "../skillFile/skillFile.ts";
 
+export class MissingPluginBundle extends Error {
+	constructor(
+		readonly plugin: string,
+		readonly version: string,
+	) {
+		super(`The ${plugin} plugin has no bundle at version ${version}`);
+	}
+}
+
 /** One skill's files, by path inside its folder. */
 export interface SkillTree {
 	files: Map<string, Uint8Array>;
@@ -44,10 +53,7 @@ export function createSkillStore(input: {
 		version,
 	}: PluginSkillsInput) => {
 		const read = await input.readPlugin({ name: plugin, marketplace, version });
-		if (!read)
-			throw new Error(
-				`The ${plugin} plugin has no bundle at version ${version}`,
-			);
+		if (!read) throw new MissingPluginBundle(plugin, version);
 		return read;
 	};
 	const pluginTree = (plugin: PluginSkillsInput) => {

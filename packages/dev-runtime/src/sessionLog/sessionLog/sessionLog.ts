@@ -33,7 +33,6 @@ export interface SessionLog {
 	append(input: AppendInput): Promise<{ duplicate: boolean }>;
 }
 
-/** The step key of one append: `${turnId}:${step}:${attempt}:${batch}`. */
 export const stepKey = (key: {
 	turnId: string;
 	step: number;
@@ -41,7 +40,6 @@ export const stepKey = (key: {
 	batch: number;
 }) => `${key.turnId}:${key.step}:${key.attempt}:${key.batch}`;
 
-/** The realtime service's `/v2/agent-runtime/sessions/<id>` routes, with a write ticket for the session. */
 export function httpSessionLog(options: {
 	baseUrl: string;
 	sessionId: string;

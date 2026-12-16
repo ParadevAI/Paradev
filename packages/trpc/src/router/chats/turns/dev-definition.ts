@@ -137,7 +137,6 @@ async function devAsk(
 	return row !== undefined;
 }
 
-/** The Dev's definition for one of its turns, from the database. */
 export async function resolveDev(
 	input: { devId: string; turnId: string },
 	deps: {
@@ -192,7 +191,14 @@ export async function resolveDev(
 	const [isOwnerOneToOne, isDevAsk, skills] = await Promise.all([
 		ownerOneToOne(agent.id, turn.groupId, turn.parentTurnId),
 		devAsk(agent.id, turn.groupId, turn.parentTurnId),
-		buildSkillIndex({ store, plugins }),
+		buildSkillIndex({
+			store,
+			plugins,
+			onMissingBundle: (plugin) =>
+				console.warn(
+					`[chats] Dev ${agent.id}: no bundle for the ${plugin.name} plugin at ${plugin.version}; its skills are left out of this turn`,
+				),
+		}),
 	]);
 	return buildDevDefinition({
 		devId: agent.id,
