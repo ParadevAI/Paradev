@@ -44,13 +44,13 @@ export const BACKGROUND_MS = 2 * 60 * 60_000;
 const chatId = z.string().uuid();
 
 /**
- * The Dev whose box sent the request and the chat it names. The credential
- * must be for the Dev's current box, so a stopped box's stops working.
+ * The Dev whose box sent the request. The credential must be for the Dev's
+ * current box, so a stopped box's stops working.
  */
-export async function boxAgent(
+export async function boxDev(
 	keys: BoxKeys,
 	headers: Headers,
-): Promise<{ agentId: string; groupId: string }> {
+): Promise<{ agentId: string }> {
 	const credential = headers.get(BOX_CREDENTIAL_HEADER);
 	const box = credential ? await verifyBoxCredential(keys, credential) : null;
 	if (!box) {
@@ -67,6 +67,15 @@ export async function boxAgent(
 	if (agent?.boxId !== box.boxId) {
 		throw new BoxRequestError(401, "unauthorized", "This box was stopped");
 	}
+	return { agentId: box.agentId };
+}
+
+/** `boxDev`, and the chat the request names, which the Dev must be in. */
+export async function boxAgent(
+	keys: BoxKeys,
+	headers: Headers,
+): Promise<{ agentId: string; groupId: string }> {
+	const { agentId } = await boxDev(keys, headers);
 	const chat = chatId.safeParse(headers.get(CHAT_HEADER));
 	if (!chat.success) {
 		throw new BoxRequestError(
@@ -81,7 +90,7 @@ export async function boxAgent(
 		.where(
 			and(
 				eq(chatsGroupAgents.groupId, chat.data),
-				eq(chatsGroupAgents.agentId, box.agentId),
+				eq(chatsGroupAgents.agentId, agentId),
 			),
 		);
 	if (!link) {
@@ -91,7 +100,7 @@ export async function boxAgent(
 			"This Dev is no longer in that chat",
 		);
 	}
-	return { agentId: box.agentId, groupId: chat.data };
+	return { agentId, groupId: chat.data };
 }
 
 /**

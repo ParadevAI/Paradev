@@ -10,8 +10,8 @@ import {
 } from "./turn-workflow";
 
 /** A hook that is gone or not made yet: the run checks the database again anyway. */
-const resumeIfWaiting = (token: string) =>
-	resumeHook(token, null).then(
+export const resumeIfWaiting = (token: string, payload: unknown = null) =>
+	resumeHook(token, payload).then(
 		() => {},
 		() => {},
 	);
