@@ -602,7 +602,7 @@ describe("probeIdentity", () => {
 				},
 			]);
 			expect(first.account).toEqual({ id: "123", label: "Platform team" });
-			expect(first.user).toBeNull();
+			expect(first.user).toEqual({ id: "123", label: null });
 
 			respond(teamList("456", "Payments team"));
 			const second = await probeIdentity(
