@@ -15,47 +15,33 @@ import {
 	SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 import {
-	type BackgroundHost,
-	createBackgroundHost,
-} from "../background/background.ts";
-import {
-	BACKGROUND_TOOLS,
-	backgroundTools,
-} from "../background-tools/background-tools.ts";
-import {
+	type ChatActions,
 	createChatUi,
+	type PostReply,
+	type PostSketch,
+	type PostUpdate,
 	type QuestionApi,
-	questionsOverHttp,
-} from "../chat-ui/chat-ui.ts";
-import type { OpenedSession } from "../hub/hub.ts";
-import { lastReplyText } from "../last-reply/last-reply.ts";
+	questionExtension,
+	type ReportEvents,
+	replyExtension,
+	reportEventsExtension,
+	sketchExtension,
+	updateExtension,
+} from "@superset/dev-runtime/chatTools";
 import {
-	memoryPrompt,
-	ownerNotesPrompt,
-	RULES_LINE_BUDGET,
-} from "../memory/memory.ts";
-import { createSessionModel, type ModelConfig } from "../model/model.ts";
+	createSessionModel,
+	type ModelConfig,
+} from "@superset/dev-runtime/model";
 import {
 	type DevIdentity,
 	identityLine,
+	memoryPrompt,
 	orientationPrompt,
-} from "../orientation/orientation.ts";
-import {
-	createSessionMcp,
-	pluginsPrompt,
-	type TurnPlugin,
-} from "../plugins/plugins.ts";
-import { questionExtension } from "../question-tool/question-tool.ts";
-import {
-	type PostReply,
-	repliesOverHttp,
-	replyExtension,
-} from "../reply-tool/reply-tool.ts";
-import {
-	type ReportEvents,
-	reportEventsExtension,
-	reportsOverHttp,
-} from "../report-events-tool/report-events-tool.ts";
+	ownerNotesPrompt,
+	PromptLoader,
+	RULES_LINE_BUDGET,
+	turnInput,
+} from "@superset/dev-runtime/prompt";
 import {
 	archiveSession,
 	clearHandover,
@@ -68,26 +54,31 @@ import {
 	readHandover,
 	rolloverReason,
 	writeHandover,
-} from "../rollover/rollover.ts";
+} from "@superset/dev-runtime/rollover";
+import {
+	type BackgroundHost,
+	createBackgroundHost,
+} from "../background/background.ts";
+import {
+	BACKGROUND_TOOLS,
+	backgroundTools,
+} from "../background-tools/background-tools.ts";
+import { chatActionsOverHttp } from "../chat-actions/chat-actions.ts";
+import type { OpenedSession } from "../hub/hub.ts";
+import { lastReplyText } from "../last-reply/last-reply.ts";
+import { readAgentFile } from "../memory/memory.ts";
+import {
+	createSessionMcp,
+	pluginsPrompt,
+	type TurnPlugin,
+} from "../plugins/plugins.ts";
 import {
 	chatIdOf,
 	isPublicSession,
 	isTriggerSession,
 } from "../session-key/session-key.ts";
-import {
-	type PostSketch,
-	sketchExtension,
-	sketchesOverHttp,
-} from "../sketch-tool/sketch-tool.ts";
 import { createSubagents, SUBAGENT_TOOLS } from "../subagents/subagents.ts";
 import { noticesOverHttp } from "../turn-http/turn-http.ts";
-import { turnInput } from "../turn-input/turn-input.ts";
-import {
-	type PostUpdate,
-	updateExtension,
-	updatesOverHttp,
-} from "../update-tool/update-tool.ts";
-import { PromptLoader } from "./prompt-loader.ts";
 
 /** How Dev works, whatever the Dev is and whatever its owner's instructions say; last in the system prompt. */
 const PLATFORM_PROMPT = `## How Devs work
@@ -236,8 +227,16 @@ export async function openPiSession(
 	const emitUpdate = (update: SessionUpdate) => {
 		for (const listener of updateListeners) listener(update);
 	};
+	const overHttp = chatActionsOverHttp(opts.apiUrl, chatId);
+	const chat: ChatActions = {
+		reply: opts.replies ?? overHttp.reply,
+		sendUpdate: opts.updates ?? overHttp.sendUpdate,
+		questions: opts.questions ?? overHttp.questions,
+		sketch: opts.sketches ?? overHttp.sketch,
+		reportEvents: opts.eventReports ?? overHttp.reportEvents,
+	};
 	const ui = createChatUi({
-		api: opts.questions ?? questionsOverHttp(opts.apiUrl, chatId),
+		api: chat.questions,
 		turnSignal: () => turnAbort.signal,
 		onUpdate: emitUpdate,
 	});
@@ -247,11 +246,22 @@ export async function openPiSession(
 		return [
 			identityLine(identity),
 			...(identity ? [orientationPrompt(identity, agentDir)] : []),
-			...ownerNotesPrompt({ agentDir, identity, ownerOneToOne }),
+			...ownerNotesPrompt({
+				agentDir,
+				identity,
+				ownerOneToOne,
+				read: readAgentFile,
+			}),
 		].join("\n\n");
 	};
 	const sections = () => [
-		...memoryPrompt({ agentDir, groupId: chatId, ownerOneToOne, devAsk }),
+		...memoryPrompt({
+			agentDir,
+			groupId: chatId,
+			ownerOneToOne,
+			devAsk,
+			read: readAgentFile,
+		}),
 		...pluginsPrompt(plugins()),
 		PLATFORM_PROMPT,
 	];
@@ -309,31 +319,11 @@ export async function openPiSession(
 					...mcp.extensions,
 					...(visitor
 						? []
-						: [
-								questionExtension(ui.askForm),
-								updateExtension(
-									opts.updates ?? updatesOverHttp(opts.apiUrl, chatId),
-								),
-							]),
+						: [questionExtension(ui.askForm), updateExtension(chat)]),
 					// A trigger's session never replies: it reports its events, and speaks only when someone is needed.
-					...(trigger
-						? []
-						: [
-								replyExtension(
-									opts.replies ?? repliesOverHttp(opts.apiUrl, chatId),
-								),
-							]),
-					sketchExtension(
-						agentDir,
-						opts.sketches ?? sketchesOverHttp(opts.apiUrl, chatId),
-					),
-					...(trigger
-						? [
-								reportEventsExtension(
-									opts.eventReports ?? reportsOverHttp(opts.apiUrl, chatId),
-								),
-							]
-						: []),
+					...(trigger ? [] : [replyExtension(chat)]),
+					sketchExtension(agentDir, chat),
+					...(trigger ? [reportEventsExtension(chat)] : []),
 					subagents.extension,
 					// pi's own: loads deferred tools (connected apps' MCP tools, monitor, task_stop, list_agents) by search.
 					createToolSearchExtension(),

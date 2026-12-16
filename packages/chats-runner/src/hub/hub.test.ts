@@ -4,7 +4,7 @@ import type {
 	AgentSession,
 	AgentSessionEvent,
 } from "@earendil-works/pi-coding-agent";
-import type { Rollover } from "../rollover/rollover.ts";
+import type { Rollover } from "@superset/dev-runtime/rollover";
 import {
 	finalText,
 	HubSession,

@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { Hub, HubSession, type TurnContext } from "../hub/hub.ts";
-import { DEFAULT_ROLLOVER } from "../rollover/rollover.ts";
 import { openPiSession } from "./pi-session.ts";
 
 const CHAT = "33333333-3333-4333-8333-333333333333";

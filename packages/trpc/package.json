@@ -227,6 +227,7 @@
 		"@superset/chats-core": "workspace:*",
 		"@superset/chats-sync": "workspace:*",
 		"@superset/db": "workspace:*",
+		"@superset/dev-runtime": "workspace:*",
 		"@superset/email": "workspace:*",
 		"@superset/i18n": "workspace:*",
 		"@superset/shared": "workspace:*",
