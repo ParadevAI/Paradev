@@ -1311,6 +1311,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"cloudflare": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "cloudflare",
+		"version": "1.0.0",
+		"description": "Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"cloudflare",
+			"workers",
+			"dns",
+			"r2",
+			"d1",
+			"infrastructure"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Cloudflare",
+					"category": "Developer tools",
+					"icon": "cloudflare"
+				},
+				"connector": {
+					"slug": "cloudflare_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.cloudflare.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

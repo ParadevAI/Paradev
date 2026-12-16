@@ -568,6 +568,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "cloudflare",
+		version: "1.0.0",
+		description: "Manage Workers, DNS, R2, D1 and the rest of Cloudflare",
+		interface: { displayName: "Cloudflare", category: "Developer tools" },
+		mcpServers: {
+			cloudflare: { type: "http", url: "https://mcp.cloudflare.com/mcp" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Continuously improve your AI agents",

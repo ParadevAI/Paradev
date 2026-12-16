@@ -1,0 +1,22 @@
+---
+title: Cloudflare
+seoTitle: Cloudflare Plugin
+description: "Manage your Cloudflare account from your coding agent through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs."
+---
+
+Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.
+
+## MCP Server
+
+Tools come from Cloudflare's API MCP server at `https://mcp.cloudflare.com/mcp`. Paradev proxies each call and adds your credentials. This server covers the whole Cloudflare API with a small set of tools: the agent searches the API spec for an endpoint, then writes code that calls it. Cloudflare decides which tools the server offers. See [Cloudflare's MCP docs](https://github.com/cloudflare/mcp) for the current list.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Cloudflare in your browser. Cloudflare reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+| API token | Paste a token from Cloudflare under **My Profile → API Tokens**. User tokens and account tokens both work. A user token must include **User → User Details: Read** and **Account Resources: Read**. An account token must include **Account Resources: Read**. Without these permissions, Paradev cannot read who the token belongs to, and the connection fails. Tokens with Client IP Address Filtering do not work. |
+
+When you sign in with OAuth, Cloudflare asks which permissions to give. The agent can only do what you allow. The default is **Minimal**, which lets the agent read your user and accounts only. Select **Read only** or **Full access**, or select the permissions you need. To change them later, disconnect and connect again.
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

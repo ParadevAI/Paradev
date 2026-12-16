@@ -559,6 +559,92 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "YiKoxjkaS9gjGTqhF", label: "tegon" });
 	});
 
+	const respondCloudflareWhoami = (whoami: Record<string, string>) => {
+		const calls: { method?: string; name?: string; auth: string | null }[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string };
+					})
+				: {};
+			calls.push({
+				method: body.method ?? `[${init.method}] ${url}`,
+				name: body.params?.name,
+				auth: new Headers(init.headers).get("Authorization"),
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? {
+							content: [{ type: "text", text: JSON.stringify(whoami) }],
+							structuredContent: whoami,
+						}
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: {
+						"Content-Type": "application/json",
+						"mcp-session-id": "sess-1",
+					},
+				},
+			);
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	test("cloudflare_mcp asks the MCP server's whoami tool for the OAuth user", async () => {
+		const calls = respondCloudflareWhoami({
+			id: "user:0123abcd",
+			email: "h@tegon.ai",
+		});
+
+		const identity = await probeIdentity(
+			"cloudflare_mcp",
+			connectorMethod(requireConnector("cloudflare_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			name: "whoami",
+			auth: "Bearer oauth-test",
+		});
+		expect(calls.at(-1)?.method).toBe(
+			"[DELETE] https://mcp.cloudflare.com/mcp",
+		);
+		expect(identity.account).toEqual({
+			id: "user:0123abcd",
+			label: "h@tegon.ai",
+		});
+		expect(identity.user).toEqual({ id: "user:0123abcd", label: "h@tegon.ai" });
+	});
+
+	test("cloudflare_mcp names an account API token by its account", async () => {
+		const calls = respondCloudflareWhoami({
+			id: "account:9f8e7d",
+			name: "Tegon",
+		});
+
+		const identity = await probeIdentity(
+			"cloudflare_mcp",
+			connectorMethod(requireConnector("cloudflare_mcp"), "api_key"),
+			"cf-token",
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			name: "whoami",
+			auth: "Bearer cf-token",
+		});
+		expect(identity.account).toEqual({ id: "account:9f8e7d", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "account:9f8e7d", label: null });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",

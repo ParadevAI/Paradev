@@ -5,6 +5,7 @@ import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
 import { LuBookOpen, LuDrama } from "react-icons/lu";
 import {
+	SiCloudflare,
 	SiGooglechrome,
 	SiGoogledocs,
 	SiGooglesheets,
@@ -31,6 +32,7 @@ import { WisprIcon } from "../src/renderer/components/PluginIcon/components/Wisp
 const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
 	autumn: { icon: AutumnIcon },
+	cloudflare: { icon: SiCloudflare, color: "#F38020" },
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },

@@ -1381,6 +1381,69 @@
 				}
 			]
 		},
+		"cloudflare_mcp": {
+			"displayName": "Cloudflare",
+			"icon": "cloudflare",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.cloudflare.com/mcp",
+					"scopes": ["user:read", "account:read", "offline_access"],
+					"identity": {
+						"mcp": "https://mcp.cloudflare.com/mcp",
+						"tool": "whoami",
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Cloudflare API token",
+							"description": "Cloudflare → My Profile → API Tokens → Create Token. The agent can only do what the token's permissions allow. A user token must include User → User Details: Read and Account Resources: Read. An account token must include Account Resources: Read. Tokens with Client IP Address Filtering do not work.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://mcp.cloudflare.com/mcp",
+						"tool": "whoami",
+						"account": {
+							"id": "$.id",
+							"label": "$.name"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",

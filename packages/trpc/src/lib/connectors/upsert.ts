@@ -152,7 +152,12 @@ export async function upsertConnection(input: {
 						refreshToken: current.refreshToken,
 						tokenExpiresAt: current.tokenExpiresAt,
 					}
-				: { accessToken, refreshToken, tokenExpiresAt: tokens.expiresAt };
+				: {
+						authMethod: input.authMethod,
+						accessToken,
+						refreshToken,
+						tokenExpiresAt: tokens.expiresAt,
+					};
 
 		const [row] = await tx
 			.insert(connections)
