@@ -13,7 +13,6 @@ import {
 } from "@superset/dev-runtime/prompt";
 import {
 	runTurnStep,
-	type StartedJob,
 	type StepState,
 	type TurnStepModel,
 } from "@superset/dev-runtime/runTurnStep";
@@ -35,6 +34,7 @@ import {
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
+import { insertJob, jobSink } from "./job-sink";
 import { openSession } from "./sessions";
 
 /** What a turn whose runtime is "function" runs on. */
@@ -49,11 +49,6 @@ export interface FunctionTurnDeps {
 	budgetMs?: number;
 	/** Reads a plugin's files. For tests. */
 	readPlugin?: PluginReader;
-	/** Records a background job a step started. */
-	onJobStarted?: (
-		job: StartedJob,
-		turn: { agentId: string; groupId: string; turnId: string },
-	) => Promise<void>;
 }
 
 const NOT_HERE = "function turns don't run in this deployment";
@@ -191,16 +186,10 @@ export async function runFunctionStep(
 		skills: store,
 		isSuperseded: () => isSuperseded(turnId),
 		spentToday: () => spentToday(claims, now()),
-		...(fn.onJobStarted
-			? {
-					onJobStarted: (job: StartedJob) =>
-						fn.onJobStarted?.(job, {
-							agentId: turn.agentId,
-							groupId: turn.groupId,
-							turnId,
-						}),
-				}
-			: {}),
+		onJobStarted: jobSink(
+			{ insert: insertJob, watch: deps.turnRuns.watchJob },
+			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
+		),
 		now: () => now().getTime(),
 	});
 
