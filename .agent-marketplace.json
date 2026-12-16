@@ -296,6 +296,16 @@
 			"category": "development",
 			"source": "./plugins/gitlab",
 			"version": "1.0.0"
+		},
+		{
+			"name": "apify",
+			"description": "Scrape and extract web data with Apify: find and run Actors, read their datasets and runs, and search the Apify docs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/apify",
+			"version": "1.0.1"
 		}
 	],
 	"featured": ["github", "linear"],

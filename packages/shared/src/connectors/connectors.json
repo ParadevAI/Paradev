@@ -1311,6 +1311,76 @@
 				}
 			]
 		},
+		"apify_mcp": {
+			"displayName": "Apify",
+			"icon": "apify",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.apify.com",
+					"scopes": ["openid", "profile", "email", "full_api_access"],
+					"identity": {
+						"url": "https://console-backend.apify.com/oauth/userinfo",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.sub",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Apify API token",
+							"placeholder": "apify_api_…",
+							"description": "Apify Console → Settings → API & Integrations → Create new token",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://api.apify.com/v2/users/me",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data.id",
+							"label": "$.data.username"
+						},
+						"user": {
+							"id": "$.data.id",
+							"label": "$.data.username"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",

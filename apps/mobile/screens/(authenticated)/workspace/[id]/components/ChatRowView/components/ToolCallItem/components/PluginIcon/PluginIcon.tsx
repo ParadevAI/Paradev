@@ -4,6 +4,7 @@ import { THEME } from "@/lib/theme";
 import { PLUGIN_SVGS } from "./artwork";
 
 const PLUGIN_IMAGES: Record<string, number> = {
+	apify: require("@/assets/plugins/apify.png"),
 	axiom: require("@/assets/plugins/axiom.png"),
 	circleback: require("@/assets/plugins/circleback.png"),
 	gitlab: require("@/assets/plugins/gitlab.png"),
