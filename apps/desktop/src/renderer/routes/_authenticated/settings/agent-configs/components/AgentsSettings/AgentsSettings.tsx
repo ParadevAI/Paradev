@@ -34,6 +34,7 @@ import {
 	NewCustomAgentDetail,
 } from "./components/NewCustomAgentDetail";
 import { agentNamedBy } from "./utils/agentNamedBy";
+import { syncLinkedPresetCommands } from "./utils/syncLinkedPresetCommands";
 
 const KNOWN_PRESETS: HostAgentPreset[] = HOST_AGENT_PRESETS.map((preset) => ({
 	...preset,
@@ -76,20 +77,11 @@ function insertLinkedTerminalPreset(
 }
 
 interface AgentsSettingsProps {
-	onAgentChanged: (updated: HostAgentConfig) => void;
 	/** Config UUID or built-in preset id to select from the current route. */
 	initialAgentId?: string | null;
-	/** Shows only the agent named by `initialAgentId`, without the agent list. */
-	singleAgent?: boolean;
-	onAgentDeleted?: () => void;
 }
 
-export function AgentsSettings({
-	initialAgentId,
-	onAgentChanged,
-	singleAgent = false,
-	onAgentDeleted,
-}: AgentsSettingsProps) {
+export function AgentsSettings({ initialAgentId }: AgentsSettingsProps) {
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
 	const { activeHostUrl } = hostService;
@@ -300,14 +292,6 @@ export function AgentsSettings({
 			if (selectedAgentId !== null) setSelectedAgentId(null);
 			return;
 		}
-		if (singleAgent) {
-			const target = initialAgentId
-				? findLinkedAgent(configs, initialAgentId)
-				: undefined;
-			if ((target?.id ?? null) !== selectedAgentId)
-				setSelectedAgentId(target?.id ?? null);
-			return;
-		}
 		if (!initialAgentId) {
 			consumedInitialAgentIdRef.current = null;
 		} else if (consumedInitialAgentIdRef.current !== initialAgentId) {
@@ -328,7 +312,7 @@ export function AgentsSettings({
 		}
 		const stillExists = configs.some((c) => c.id === selectedAgentId);
 		if (!stillExists) setSelectedAgentId(configs[0].id);
-	}, [configs, selectedAgentId, initialAgentId, searchQuery, singleAgent]);
+	}, [configs, selectedAgentId, initialAgentId, searchQuery]);
 
 	const selectedAgent = configs.find((c) => c.id === selectedAgentId) ?? null;
 
@@ -347,7 +331,7 @@ export function AgentsSettings({
 
 	return (
 		<div className="flex h-full w-full">
-			{singleAgent ? null : configsQuery.isLoading ? (
+			{configsQuery.isLoading ? (
 				<SidebarSkeleton />
 			) : (
 				<AgentsSettingsSidebar
@@ -385,13 +369,19 @@ export function AgentsSettings({
 						}
 						onChanged={(updated) => {
 							updateCachedConfig(updated);
-							onAgentChanged(updated);
+							syncLinkedPresetCommands(
+								[...collections.terminalPresets.values()],
+								updated,
+								(presetId, commands) =>
+									collections.terminalPresets.update(presetId, (draft) => {
+										draft.commands = commands;
+									}),
+							);
 							invalidate();
 						}}
 						onDeleted={() => {
 							setSelectedAgentId(null);
 							invalidate();
-							onAgentDeleted?.();
 						}}
 					/>
 				) : (

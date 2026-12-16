@@ -2516,6 +2516,9 @@ msgstr "main 기준"
 msgid "Agent"
 msgstr "에이전트"
 
+msgid "Agent configs"
+msgstr "에이전트 구성"
+
 msgid "Agent Configs"
 msgstr "에이전트 설정"
 
@@ -23818,6 +23821,9 @@ msgstr "사용됨"
 
 msgid "Used in URLs and APIs."
 msgstr "URL과 API에서 사용됩니다."
+
+msgid "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
+msgstr "이 기기에서 사용됩니다. 터미널은 모든 필드를 사용합니다. 채팅 세션은 명령 앞에 둔 환경 변수만 사용합니다(예: <0>KEY=value claude</0>)."
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "이전 세션을 변경하지 않고 복제할 때 사용합니다. 소스 ID가 들어갈 자리에 <0>{sessionId}</0>를 넣으세요. 에이전트가 세션을 포크할 수 없으면 비워 두세요."

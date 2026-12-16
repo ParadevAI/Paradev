@@ -108,8 +108,7 @@ export function AgentPicker({
 							onSelect={() => {
 								clearSettingsSearch("");
 								void navigate({
-									to: "/settings/terminal",
-									search: { configureAgents: true },
+									to: "/settings/agent-configs",
 								});
 							}}
 						>

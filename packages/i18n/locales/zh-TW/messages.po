@@ -2516,6 +2516,9 @@ msgstr "對比main"
 msgid "Agent"
 msgstr "代理程式"
 
+msgid "Agent configs"
+msgstr "代理程式配置"
+
 msgid "Agent Configs"
 msgstr "代理程式配置"
 
@@ -23818,6 +23821,9 @@ msgstr "已使用"
 
 msgid "Used in URLs and APIs."
 msgstr "用於URL和API。"
+
+msgid "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
+msgstr "在此裝置上使用。終端機會使用所有欄位。聊天會話僅使用命令前的環境變數，例如 <0>KEY=value claude</0>。"
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "用於複製先前的會話而不更動它。把 <0>{sessionId}</0> 放在來源 ID 應在的位置；若該代理程式無法分支會話，請留空。"

@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { HostAgentConfig } from "@superset/host-service/settings";
 import {
 	type ExecutionMode,
 	normalizeExecutionMode,
@@ -7,10 +6,8 @@ import {
 } from "@superset/local-db";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 import { Button } from "@superset/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@superset/ui/dialog";
-import { cn } from "@superset/ui/utils";
 import { useLiveQuery } from "@tanstack/react-db";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
@@ -23,7 +20,6 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import type { PresetColumnKey } from "renderer/routes/_authenticated/settings/presets/types";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
-import { AgentsSettings } from "./components/AgentsSettings";
 import { PresetEditorDialog } from "./components/PresetEditorDialog";
 
 import { PresetsTable } from "./components/PresetsTable";
@@ -66,11 +62,7 @@ export function PresetsSection({
 	const isDark = useIsDarkTheme();
 	const collections = useCollections();
 
-	const { configureAgents } = useSearch({
-		from: "/_authenticated/settings/terminal/",
-	});
 	const navigate = useNavigate();
-	const [agentEditor, setAgentEditor] = useState<{ id?: string } | null>(null);
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useAgentConfigs(activeHostUrl);
 
@@ -300,27 +292,6 @@ export function PresetsSection({
 			collections.terminalPresets.delete(id);
 		},
 		[collections.terminalPresets],
-	);
-
-	// The stored `commands` array is the launch fallback used whenever the
-	// agent config isn't loaded, so it must track the edited agent command —
-	// otherwise launches can silently run the command from preset-creation time.
-	const syncLinkedPresetSnapshots = useCallback(
-		(updated: HostAgentConfig) => {
-			const commandText = getAgentCommandText(updated);
-			if (commandText.trim().length === 0) return;
-			for (const preset of serverPresetsRef.current) {
-				const row = preset as TerminalPresetRow;
-				if (row.agentId !== updated.id && row.agentId !== updated.presetId) {
-					continue;
-				}
-				if (row.commands.length === 1 && row.commands[0] === commandText) {
-					continue;
-				}
-				updatePreset(row.id, { commands: [commandText] });
-			}
-		},
-		[updatePreset],
 	);
 
 	const reorderPresets = useCallback(
@@ -654,16 +625,11 @@ export function PresetsSection({
 						</p>
 					</div>
 					<div className="flex shrink-0 items-center gap-2">
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => setAgentEditor({})}
-						>
-							<Trans>Agent settings</Trans>
-						</Button>
 						{showQuickAdd && (
 							<QuickAddPresets
-								onManage={() => setAgentEditor({})}
+								onManage={() =>
+									void navigate({ to: "/settings/agent-configs" })
+								}
 								pills={quickAddPills}
 								isDark={isDark}
 								keepOpenOnAdd
@@ -696,46 +662,10 @@ export function PresetsSection({
 				)}
 			</div>
 
-			<Dialog
-				open={!!agentEditor || !!configureAgents}
-				onOpenChange={(open) => {
-					if (!open) {
-						setAgentEditor(null);
-						if (configureAgents)
-							void navigate({
-								to: "/settings/terminal",
-								replace: true,
-								search: {},
-							});
-					}
-				}}
-			>
-				<DialogContent
-					className={cn(
-						"h-[85vh] grid-rows-[minmax(0,1fr)] overflow-hidden p-0",
-						agentEditor?.id ? "sm:max-w-3xl" : "sm:max-w-5xl",
-					)}
-				>
-					<DialogTitle className="sr-only">
-						<Trans>Agent settings</Trans>
-					</DialogTitle>
-					{(agentEditor || configureAgents) && (
-						<AgentsSettings
-							onAgentChanged={syncLinkedPresetSnapshots}
-							initialAgentId={agentEditor?.id}
-							singleAgent={!!agentEditor?.id}
-							onAgentDeleted={() => {
-								if (agentEditor?.id) setAgentEditor(null);
-							}}
-						/>
-					)}
-				</DialogContent>
-			</Dialog>
 			<PresetEditorDialog
-				onEditAgent={(id) => {
-					handleCloseEditor();
-					setAgentEditor({ id });
-				}}
+				onEditAgent={(agent) =>
+					void navigate({ to: "/settings/agent-configs", search: { agent } })
+				}
 				preset={editingPreset}
 				projects={projectOptions}
 				agents={agents}

@@ -2516,6 +2516,9 @@ msgstr "Terhadap Main"
 msgid "Agent"
 msgstr "Agen"
 
+msgid "Agent configs"
+msgstr "Konfigurasi agen"
+
 msgid "Agent Configs"
 msgstr "Konfigurasi Agen"
 
@@ -23818,6 +23821,9 @@ msgstr "Terpakai"
 
 msgid "Used in URLs and APIs."
 msgstr "Dipakai di URL dan API."
+
+msgid "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
+msgstr "Digunakan di perangkat ini. Terminal memakai semua kolom. Sesi chat hanya memakai variabel environment sebelum perintah, misalnya <0>KEY=value claude</0>."
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "Dipakai untuk mengklon sesi sebelumnya tanpa mengubahnya. Letakkan <0>{sessionId}</0> di posisi ID sumber, atau kosongkan jika agen tidak bisa mem-fork sesi."

@@ -2510,6 +2510,9 @@ msgstr "Порівняно з main"
 msgid "Agent"
 msgstr "Агент"
 
+msgid "Agent configs"
+msgstr "Конфігурації агентів"
+
 msgid "Agent Configs"
 msgstr "Конфігурації агентів"
 
@@ -23812,6 +23815,9 @@ msgstr "Використано"
 
 msgid "Used in URLs and APIs."
 msgstr "Використовується в URL та API."
+
+msgid "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
+msgstr "Використовується на цьому пристрої. Термінали використовують усі поля. Сеанси чату використовують лише змінні середовища перед командою, наприклад <0>KEY=value claude</0>."
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "Використовується, щоб клонувати попередній сеанс, не змінюючи його. Вставте <0>{sessionId}</0> туди, де має бути id джерела, або залиште порожнім, якщо агент не вміє форкати сеанси."
