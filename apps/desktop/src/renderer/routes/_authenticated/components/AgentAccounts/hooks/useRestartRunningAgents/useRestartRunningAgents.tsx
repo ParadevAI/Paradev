@@ -46,7 +46,10 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 		enabled: !!hostUrl,
 		refetchInterval: RUNNING_AGENTS_POLL_MS,
 	});
-	const [asked, setAsked] = useState<readonly ManagedAgent[] | null>(null);
+	const [asked, setAsked] = useState<{
+		agents: readonly ManagedAgent[];
+		count: number;
+	} | null>(null);
 	// The offer opens the dialog below, so it must not outlive this hook.
 	useEffect(() => () => void toast.dismiss(RESTART_OFFER_TOAST_ID), []);
 	const countOf = (agents: readonly ManagedAgent[]) =>
@@ -58,13 +61,25 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 			getHostServiceClientByUrl(hostUrl).terminalAgents;
 		const restarting = (async () => {
 			let restarted = 0;
+			const failures: unknown[] = [];
 			for (const provider of agents) {
-				const { restartedTerminalIds, restartedChatSessionIds } =
-					await restartAccountSessions.mutate({ provider, includeChats: true });
-				// A host older than this change does not send the chat ids.
-				restarted +=
-					restartedTerminalIds.length + (restartedChatSessionIds ?? []).length;
+				try {
+					const { restartedTerminalIds, restartedChatSessionIds } =
+						await restartAccountSessions.mutate({
+							provider,
+							includeChats: true,
+						});
+					// A host older than this change does not send the chat ids.
+					restarted +=
+						restartedTerminalIds.length +
+						(restartedChatSessionIds ?? []).length;
+				} catch (error) {
+					failures.push(error);
+				}
 			}
+			if (failures.length > 0 && failures.length === agents.length)
+				throw failures[0];
+			for (const error of failures) toast.error(errorMessage(error));
 			return restarted;
 		})();
 		toast.promise(restarting, {
@@ -90,7 +105,10 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 		void restarting.then(recount, recount);
 	};
 
-	const ask = (agents: readonly ManagedAgent[]) => setAsked(agents);
+	const ask = (agents: readonly ManagedAgent[]) => {
+		const count = countOf(agents);
+		if (count > 0) setAsked({ agents, count });
+	};
 	const offer = (
 		agents: readonly ManagedAgent[],
 		runningCount = countOf(agents),
@@ -117,10 +135,10 @@ export function useRestartRunningAgents(hostUrl: string | null) {
 		offer,
 		dialog: (
 			<RestartAgentsDialog
-				count={asked ? countOf(asked) : null}
+				count={asked?.count ?? null}
 				onCancel={() => setAsked(null)}
 				onConfirm={() => {
-					if (asked) restart(asked);
+					if (asked) restart(asked.agents);
 					setAsked(null);
 				}}
 			/>

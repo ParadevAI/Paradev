@@ -269,10 +269,11 @@ export function useAgentAccountActions(
 						routerQuery.isSuccess
 					}
 					hostUrl={hostUrl}
-					onAccountAdded={(storage) => {
+					onAccountAdded={(storage, newDefaultLabel) => {
 						refresh();
 						if (storage === "local") reconnect.cancel();
 						else onRouterAccountAdded();
+						if (newDefaultLabel) showMadeDefaultToast(newDefaultLabel);
 					}}
 				/>
 			)}
