@@ -98,8 +98,9 @@ import {
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
-	describeAgentLaunchPreferences,
+	fetchAgentLaunchPreferences,
 	resolveAgentLaunchPreferences,
+	useAgentLaunchDescriptions,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
@@ -663,26 +664,16 @@ export function WorkspaceScreen() {
 		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
-	const modelByAgent = useNewSessionPreferencesStore(
-		(state) => state.modelByAgent,
-	);
-	const effortByAgent = useNewSessionPreferencesStore(
-		(state) => state.effortByAgent,
+	const launchDescriptions = useAgentLaunchDescriptions(
+		agentConfigs.data,
+		hostUrl,
 	);
 	const newSessionItems = useMemo(
 		() =>
-			newSessionMenuItems(
-				agentConfigs.data,
-				(config) =>
-					describeAgentLaunchPreferences(
-						resolveAgentLaunchPreferences(
-							agentLaunchPresetId(config),
-							modelByAgent,
-							effortByAgent,
-						),
-					) ?? undefined,
+			newSessionMenuItems(agentConfigs.data, (config) =>
+				launchDescriptions.get(config.id),
 			),
-		[agentConfigs.data, modelByAgent, effortByAgent],
+		[agentConfigs.data, launchDescriptions],
 	);
 	const { launch: launchSession } = useLaunchSession({
 		workspaceId: id ?? null,
@@ -1334,11 +1325,12 @@ export function WorkspaceScreen() {
 			harness: resumeHarness,
 			agentConfigId: preset?.id ?? resumeAgentConfigId,
 			launch: preset
-				? resolveAgentLaunchPreferences(
-						agentLaunchPresetId(preset),
-						prefs.modelByAgent,
-						prefs.effortByAgent,
-					)
+				? resolveAgentLaunchPreferences({
+						presetId: agentLaunchPresetId(preset),
+						modelByAgent: prefs.modelByAgent,
+						effortByAgent: prefs.effortByAgent,
+						surface: "chat",
+					})
 				: { model: null, effort: null },
 			boxUrl: () =>
 				cloud
@@ -1670,15 +1662,15 @@ export function WorkspaceScreen() {
 						configs.find((config) => config.presetId === prefs.agentId) ??
 						configs.find((config) => config.presetId === DEFAULT_AGENT_ID);
 					const agent = preset?.presetId ?? prefs.agentId;
-					const { model, effort } = resolveAgentLaunchPreferences(
-						preset ? agentLaunchPresetId(preset) : agent,
-						prefs.modelByAgent,
-						prefs.effortByAgent,
-					);
 					const chat =
 						(await resolveAcpChatEnabled()) &&
 						acpHarnessForPreset(agent) !== undefined &&
 						hostStartsChats(hostVersion);
+					const { model, effort } = await fetchAgentLaunchPreferences(
+						queryClient,
+						preset ?? { id: agent, presetId: agent },
+						{ hostUrl, surface: chat ? "chat" : "terminal" },
+					);
 					const client = getHostServiceClientByUrl(hostUrl);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
@@ -1780,6 +1772,7 @@ export function WorkspaceScreen() {
 			createCloudWorkspace,
 			refusal,
 			t,
+			queryClient,
 		],
 	);
 

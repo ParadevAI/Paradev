@@ -16,7 +16,8 @@ export function defaultModelEfforts(input: {
 }): CatalogEffort[] | undefined {
 	const { presetId, surface, catalog, launchModel } = input;
 	if (surface !== "chat" || !presetId) return undefined;
-	if (presetId !== "codex" && getAgentEffortSupport(presetId)) return undefined;
+	const bundled = getAgentEffortSupport(presetId);
+	if (bundled && !bundled.reportsModelEfforts) return undefined;
 	if (launchModel && launchModel !== catalog?.defaultModel?.id)
 		return undefined;
 	const efforts = catalog?.defaultEfforts?.filter(

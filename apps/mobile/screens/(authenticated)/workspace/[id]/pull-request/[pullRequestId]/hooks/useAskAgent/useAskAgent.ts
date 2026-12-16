@@ -32,9 +32,12 @@ export function useAskAgent({ workspaceId }: { workspaceId: string | null }) {
 	const queryClient = useQueryClient();
 	const { workspace, host } = useWorkspaceHost(workspaceId);
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
+	const hostUrl = host
+		? hostServiceUrl(host.organizationId, host.machineId)
+		: null;
 	const agentConfigs = useHostAgentConfigs({
 		machineId: host?.machineId ?? null,
-		hostUrl: host ? hostServiceUrl(host.organizationId, host.machineId) : null,
+		hostUrl,
 	});
 	const agentConfig = agentConfigs.data?.find(
 		(config) => config.presetId === agentId,
@@ -42,6 +45,7 @@ export function useAskAgent({ workspaceId }: { workspaceId: string | null }) {
 	// The preset id stands in until the configs answer (see NewChatWidget).
 	const launch = useAgentLaunchPreferences(
 		agentConfig ? agentLaunchPresetId(agentConfig) : agentId,
+		{ hostUrl, onlyForPick: true, agent: agentConfig?.id, surface: "terminal" },
 	);
 	const [busyAction, setBusyAction] = useState<AgentActionId | null>(null);
 

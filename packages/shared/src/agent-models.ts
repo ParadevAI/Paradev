@@ -468,6 +468,8 @@ export interface AgentEffortSupport {
 	 * is unknown here and may reject the flag (agy's Claude models do).
 	 */
 	requiresModel?: boolean;
+	/** The runtime lists levels per model, and its list wins over `efforts`. */
+	reportsModelEfforts?: boolean;
 }
 
 export interface AgentModeOption extends AgentModelOption {
@@ -656,6 +658,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 		presetId: "codex",
 		effortFlag: "-c",
 		effortValuePrefix: "model_reasoning_effort=",
+		reportsModelEfforts: true,
 		efforts: [
 			{ id: "low", label: "Low" },
 			{ id: "medium", label: "Medium" },
