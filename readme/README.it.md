@@ -374,7 +374,7 @@ Sì, la CLI di Paradev crea workspace e vi avvia agenti da uno script di shell o
 <summary>Posso eseguire agenti di coding su una macchina remota o nel cloud e rivedere le modifiche dal mio portatile?</summary>
 <br />
 
-Sì, con l'accesso remoto di Paradev (piano Pro) apri dal tuo portatile workspace ospitati su un'altra macchina, come un Mac mini o un server. I workspace cloud (piani Team e Ultra) eseguono ogni workspace sulla propria macchina cloud, così gli agenti continuano a lavorare anche quando il portatile è chiuso. [Documentazione sull'accesso remoto](https://docs.paradev.com/remote-access)
+Sì, con l'accesso remoto di Paradev (piano Pro) apri dal tuo portatile workspace ospitati su un'altra macchina, come un Mac mini o un server. I workspace cloud (piani a pagamento) eseguono ogni workspace sulla propria macchina cloud, così gli agenti continuano a lavorare anche quando il portatile è chiuso. [Documentazione sull'accesso remoto](https://docs.paradev.com/remote-access)
 
 </details>
 

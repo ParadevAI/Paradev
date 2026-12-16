@@ -5212,7 +5212,7 @@ msgstr "Cloud workspaces archive from the cloud list."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Cloud workspaces are not enabled for {account}. They come with the Team and Ultra plans: upgrade in Settings, Billing."
+msgstr "Cloud workspaces are not enabled for {account}. They come with every paid plan: upgrade in Settings, Billing."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud workspaces are not included in your plan."
@@ -5256,8 +5256,8 @@ msgstr "Cloud workspaces ignore this variable. Agents sign in under Settings ›
 msgid "Cloud workspaces need a paid plan."
 msgstr "Cloud workspaces need a paid plan."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
@@ -11036,8 +11036,8 @@ msgstr "Included"
 msgid "Included in Enterprise"
 msgstr "Included in Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Included with Team and Ultra."
+msgid "Included with every paid plan."
+msgstr "Included with every paid plan."
 
 msgid "Included with the plan"
 msgstr "Included with the plan"
@@ -18575,8 +18575,8 @@ msgstr "Run automations when messages are posted or channels are created in your
 msgid "Run automations when Sentry issues change."
 msgstr "Run automations when Sentry issues change."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 
 msgid "Run commands and navigate the application."
 msgstr "Run commands and navigate the application."
@@ -20757,8 +20757,8 @@ msgstr "Start again"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."

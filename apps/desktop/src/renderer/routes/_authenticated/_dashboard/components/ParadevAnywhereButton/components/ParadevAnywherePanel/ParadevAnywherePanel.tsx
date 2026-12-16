@@ -44,7 +44,6 @@ export function ParadevAnywherePanel({
 	const { gateFeature } = usePaywall();
 	const startCliTour = useStartCliTour();
 	const openNewWorkspaceForHost = useOpenNewWorkspaceForHost();
-	// Team and Ultra plans: the flag is evaluated with the org's plan tier.
 	const hasCloud = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 
 	const surfaces: Surface[] = [

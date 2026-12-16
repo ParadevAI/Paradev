@@ -5212,7 +5212,7 @@ msgstr "Cloud-Arbeitsbereiche werden über die Cloud-Liste archiviert."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Cloud-Workspaces sind für {account} nicht aktiviert. Sie sind in den Plänen Team und Ultra enthalten: Upgraden Sie in Einstellungen, Abrechnung."
+msgstr "Cloud-Workspaces sind für {account} nicht aktiviert. Sie sind in jedem kostenpflichtigen Plan enthalten: Upgraden Sie in Einstellungen, Abrechnung."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud-Workspaces sind in Ihrem Tarif nicht enthalten."
@@ -5256,8 +5256,8 @@ msgstr "Cloud-Workspaces ignorieren diese Variable. Agenten melden sich stattdes
 msgid "Cloud workspaces need a paid plan."
 msgstr "Cloud-Arbeitsbereiche erfordern einen kostenpflichtigen Plan."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Cloud-Workspaces brauchen den Team- oder Ultra-Plan. Upgraden Sie in Einstellungen, Abrechnung, um einen zu starten."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Cloud-Workspaces brauchen einen kostenpflichtigen Plan. Upgraden Sie in Einstellungen, Abrechnung, um einen zu starten."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud-Arbeitsbereiche führen jeden Agenten mit seinem eigenen Konto aus. Füge die Agenten hinzu, die du nutzt. Weitere kannst du später unter Einstellungen → Agenten hinzufügen."
@@ -11036,8 +11036,8 @@ msgstr "Enthalten"
 msgid "Included in Enterprise"
 msgstr "In Enterprise enthalten"
 
-msgid "Included with Team and Ultra."
-msgstr "In Team und Ultra enthalten."
+msgid "Included with every paid plan."
+msgstr "In jedem kostenpflichtigen Plan enthalten."
 
 msgid "Included with the plan"
 msgstr "Im Plan enthalten"
@@ -18575,8 +18575,8 @@ msgstr "Führe Automatisierungen aus, wenn in deinem Microsoft-Teams-Tenant Nach
 msgid "Run automations when Sentry issues change."
 msgstr "Automatisierungen ausführen, wenn sich Sentry-Issues ändern."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Führe Coding-Agenten in Paradev-Cloud-Arbeitsbereichen aus, die bei zugeklapptem Laptop weiterlaufen, eine Maschine pro Arbeitsbereich. In Team und Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Führe Coding-Agenten in Paradev-Cloud-Arbeitsbereichen aus, die bei zugeklapptem Laptop weiterlaufen, eine Maschine pro Arbeitsbereich. In jedem kostenpflichtigen Plan."
 
 msgid "Run commands and navigate the application."
 msgstr "Befehle ausführen und durch die Anwendung navigieren."
@@ -20757,8 +20757,8 @@ msgstr "Neu beginnen"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Starte Agenten automatisch: durch einen Sentry-Fehler, ein Linear-Issue, einen GitHub-Pull-Request oder einen Zeitplan, den der Agent selbst festlegt."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Starte Agenten in Cloud-Arbeitsbereichen, die weiterlaufen, wenn dein Laptop zugeklappt ist. In den Tarifen Team und Ultra enthalten."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Starte Agenten in Cloud-Arbeitsbereichen, die weiterlaufen, wenn dein Laptop zugeklappt ist. In jedem kostenpflichtigen Tarif enthalten."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Starte einen Agenten nach Zeitplan, bei einem Ereignis in deinen Tools oder per Webhook. Jede Ausführung öffnet einen Arbeitsbereich, den du prüfen kannst."

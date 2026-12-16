@@ -5212,7 +5212,7 @@ msgstr "Los espacios de trabajo en la nube se archivan desde la lista de la nube
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Los espacios de trabajo en la nube no están habilitados para {account}. Vienen con los planes Team y Ultra: mejora tu plan en Configuración, Facturación."
+msgstr "Los espacios de trabajo en la nube no están habilitados para {account}. Vienen con todos los planes de pago: mejora tu plan en Configuración, Facturación."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Los espacios de trabajo en la nube no están incluidos en tu plan."
@@ -5256,8 +5256,8 @@ msgstr "Los espacios de trabajo en la nube ignoran esta variable. Los agentes in
 msgid "Cloud workspaces need a paid plan."
 msgstr "Los espacios de trabajo en la nube requieren un plan de pago."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Los espacios de trabajo en la nube necesitan el plan Team o Ultra. Mejora tu plan en Configuración, Facturación para iniciar uno."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Los espacios de trabajo en la nube necesitan un plan de pago. Mejora tu plan en Configuración, Facturación para iniciar uno."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Los espacios de trabajo en la nube ejecutan cada agente con su propia cuenta. Añade los agentes que usas. Puedes añadir más después en Ajustes → Agentes."
@@ -11036,8 +11036,8 @@ msgstr "Incluido"
 msgid "Included in Enterprise"
 msgstr "Incluido en Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Incluido en Team y Ultra."
+msgid "Included with every paid plan."
+msgstr "Incluido en todos los planes de pago."
 
 msgid "Included with the plan"
 msgstr "Incluido en el plan"
@@ -18575,8 +18575,8 @@ msgstr "Ejecuta automatizaciones cuando se publiquen mensajes o se creen canales
 msgid "Run automations when Sentry issues change."
 msgstr "Ejecuta automatizaciones cuando cambien los issues de Sentry."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Ejecuta agentes de código en espacios de trabajo en la nube de Paradev que siguen con el portátil cerrado, una máquina por espacio de trabajo. En Team y Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Ejecuta agentes de código en espacios de trabajo en la nube de Paradev que siguen con el portátil cerrado, una máquina por espacio de trabajo. En todos los planes de pago."
 
 msgid "Run commands and navigate the application."
 msgstr "Ejecutar comandos y navegar por la aplicación."
@@ -20757,8 +20757,8 @@ msgstr "Empezar de nuevo"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Inicia agentes automáticamente: a partir de un error de Sentry, una incidencia de Linear, una pull request de GitHub o una programación que el propio agente establece."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Inicia agentes en espacios de trabajo en la nube que siguen funcionando con el portátil cerrado. Incluido en los planes Team y Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Inicia agentes en espacios de trabajo en la nube que siguen funcionando con el portátil cerrado. Incluido en todos los planes de pago."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Inicia un agente según un horario, un evento en tus herramientas o un webhook. Cada ejecución abre un espacio de trabajo que puedes revisar."

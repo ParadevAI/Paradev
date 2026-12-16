@@ -128,7 +128,7 @@ Run agents on a schedule or when something happens: a review request, a Slack me
 
 ### Cloud workspaces
 
-Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from desktop, iOS, or Android. Cloud workspaces are included with Team and Ultra.
+Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from desktop, iOS, or Android. Cloud workspaces are included with every paid plan.
 
 [Docs →](https://docs.paradev.com/cloud-workspaces) · [Learn more →](https://paradev.com/cloud)
 
@@ -319,7 +319,7 @@ Yes, the Paradev CLI creates workspaces and starts agents in them from a shell s
 <summary>Can I run coding agents on a remote machine or in the cloud and review the changes from my laptop?</summary>
 <br />
 
-Yes, with Paradev remote access (Pro plan) you open workspaces hosted on another machine, such as a Mac mini or a server, from your laptop. Cloud workspaces (Team and Ultra plans) run each workspace on its own cloud machine, so agents keep working when your laptop is closed. [Remote access docs](https://docs.paradev.com/remote-access)
+Yes, with Paradev remote access (Pro plan) you open workspaces hosted on another machine, such as a Mac mini or a server, from your laptop. Cloud workspaces (paid plans) run each workspace on its own cloud machine, so agents keep working when your laptop is closed. [Remote access docs](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -394,6 +394,6 @@ The script starts local Postgres and Redis with Docker and seeds a dev account. 
 
 ## License and pricing
 
-The Free plan covers local workspaces, the desktop app, and the CLI, with no credit card required. Paid plans are optional: the [Pro plan](https://paradev.com/pricing) adds remote access, automations, the iOS and Android apps, and the Linear and Slack integrations, and the Team and Ultra plans add cloud workspaces.
+The Free plan covers local workspaces, the desktop app, and the CLI, with no credit card required. Paid plans are optional: the [Pro plan](https://paradev.com/pricing) adds remote access, cloud workspaces, automations, the iOS and Android apps, and the Linear and Slack integrations.
 
 Paradev is open source under the [MIT License](LICENSE.md). You can inspect, modify, and self-host it, and anyone can file issues, open pull requests, or fork it.

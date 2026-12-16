@@ -5212,7 +5212,7 @@ msgstr "클라우드 워크스페이스는 클라우드 목록에서 보관됩�
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "{account}에는 클라우드 워크스페이스가 활성화되어 있지 않습니다. Team 및 Ultra 플랜에 포함되어 있습니다. 설정의 결제에서 업그레이드하세요."
+msgstr "{account}에는 클라우드 워크스페이스가 활성화되어 있지 않습니다. 모든 유료 플랜에 포함되어 있습니다. 설정의 결제에서 업그레이드하세요."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "클라우드 워크스페이스는 현재 플랜에 포함되어 있지 않습니다."
@@ -5256,8 +5256,8 @@ msgstr "클라우드 워크스페이스는 이 변수를 무시합니다. 에이
 msgid "Cloud workspaces need a paid plan."
 msgstr "클라우드 워크스페이스에는 유료 플랜이 필요합니다."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요합니다. 시작하려면 설정의 결제에서 업그레이드하세요."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "클라우드 워크스페이스에는 유료 플랜이 필요합니다. 시작하려면 설정의 결제에서 업그레이드하세요."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
@@ -11036,8 +11036,8 @@ msgstr "포함"
 msgid "Included in Enterprise"
 msgstr "엔터프라이즈에 포함"
 
-msgid "Included with Team and Ultra."
-msgstr "Team 및 Ultra에 포함되어 있습니다."
+msgid "Included with every paid plan."
+msgstr "모든 유료 플랜에 포함되어 있습니다."
 
 msgid "Included with the plan"
 msgstr "요금제에 포함"
@@ -18575,8 +18575,8 @@ msgstr "Microsoft Teams 테넌트에 메시지가 올라오거나 채널이 만�
 msgid "Run automations when Sentry issues change."
 msgstr "Sentry 이슈가 바뀌면 자동화를 실행합니다."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "노트북을 덮어도 계속 작업하는 Paradev 클라우드 워크스페이스에서 코딩 에이전트를 실행하세요. 워크스페이스마다 머신 한 대를 사용합니다. Team 및 Ultra에 포함되어 있습니다."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "노트북을 덮어도 계속 작업하는 Paradev 클라우드 워크스페이스에서 코딩 에이전트를 실행하세요. 워크스페이스마다 머신 한 대를 사용합니다. 모든 유료 플랜에 포함되어 있습니다."
 
 msgid "Run commands and navigate the application."
 msgstr "명령을 실행하고 앱을 탐색합니다."
@@ -20757,8 +20757,8 @@ msgstr "다시 시작"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "에이전트를 자동으로 시작하세요: Sentry 오류, Linear 이슈, GitHub 풀 리퀘스트, 또는 에이전트가 스스로 정한 일정에 따라."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "노트북을 닫아도 계속 실행되는 클라우드 워크스페이스에서 에이전트를 시작하세요. Team 및 Ultra 요금제에 포함됩니다."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "노트북을 닫아도 계속 실행되는 클라우드 워크스페이스에서 에이전트를 시작하세요. 모든 유료 요금제에 포함됩니다."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "일정, 도구의 이벤트, 또는 웹훅으로 에이전트를 시작하세요. 실행마다 검토할 수 있는 워크스페이스가 열립니다."

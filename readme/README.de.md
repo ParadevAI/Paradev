@@ -374,7 +374,7 @@ Ja, die Paradev-CLI erstellt Arbeitsbereiche und startet darin Agenten, aus eine
 <summary>Kann ich Coding-Agenten auf einem entfernten Rechner oder in der Cloud ausführen und die Änderungen von meinem Laptop aus prüfen?</summary>
 <br />
 
-Ja, mit dem Remote-Zugriff von Paradev (Pro-Plan) öffnest du von deinem Laptop aus Arbeitsbereiche, die auf einem anderen Rechner liegen, etwa einem Mac mini oder einem Server. Cloud-Arbeitsbereiche (Team- und Ultra-Plan) führen jeden Arbeitsbereich auf einer eigenen Cloud-Maschine aus, sodass Agenten weiterarbeiten, wenn dein Laptop zugeklappt ist. [Remote-Zugriff-Doku](https://docs.paradev.com/remote-access)
+Ja, mit dem Remote-Zugriff von Paradev (Pro-Plan) öffnest du von deinem Laptop aus Arbeitsbereiche, die auf einem anderen Rechner liegen, etwa einem Mac mini oder einem Server. Cloud-Arbeitsbereiche (kostenpflichtige Pläne) führen jeden Arbeitsbereich auf einer eigenen Cloud-Maschine aus, sodass Agenten weiterarbeiten, wenn dein Laptop zugeklappt ist. [Remote-Zugriff-Doku](https://docs.paradev.com/remote-access)
 
 </details>
 
