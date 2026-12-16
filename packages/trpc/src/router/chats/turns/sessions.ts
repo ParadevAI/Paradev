@@ -2,7 +2,8 @@ import { db } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
-async function openRow(agentId: string, groupId: string) {
+/** The Dev's open session in a chat, or null; never makes one. */
+export async function openRow(agentId: string, groupId: string) {
 	const [open] = await db
 		.select({ id: chatsSessions.id, generation: chatsSessions.generation })
 		.from(chatsSessions)
