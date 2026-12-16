@@ -1,7 +1,12 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsJobs, chatsTurns } from "@superset/db/schema";
+import {
+	chatsAgents,
+	chatsJobs,
+	chatsSessions,
+	chatsTurns,
+} from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { publishChats } from "../publish";
 import { execIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
@@ -21,15 +26,48 @@ export const chatFiles = (groupId: string) => [
 const logged = (what: string) => (error: unknown) =>
 	console.error(`[chats] cleanup: ${what}:`, error);
 
-/** What runs in a chat: the Devs with a turn queued or running there, and the running jobs. */
+/** What runs in a chat: the Devs with a turn queued or running there, the running jobs and the sessions. */
 export interface ChatWork {
 	devs: string[];
 	jobs: { agentId: string; id: string }[];
+	sessions: string[];
+}
+
+/** The chats.sessions ids of these Devs in every chat, and of every Dev in this chat. */
+export async function sessionsOf(of: {
+	agentIds?: string[];
+	groupId?: string;
+}): Promise<string[]> {
+	const where = or(
+		of.agentIds?.length
+			? inArray(chatsSessions.agentId, of.agentIds)
+			: undefined,
+		of.groupId ? eq(chatsSessions.groupId, of.groupId) : undefined,
+	);
+	if (!where) return [];
+	const rows = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(where);
+	return rows.map((row) => row.id);
+}
+
+/** Deletes sessions' logs on the realtime service. A log that is not deleted is logged and left. */
+async function deleteSessionLogs(deps: TurnDeps, sessionIds: string[]) {
+	const fn = deps.functionTurns;
+	if (!fn) return;
+	await Promise.all(
+		sessionIds.map((sessionId) =>
+			fn
+				.deleteSessionLog(sessionId)
+				.catch(logged(`session log ${sessionId} not deleted`)),
+		),
+	);
 }
 
 /** What runs in a chat. Read before the chat's rows go. */
 export async function devsAtWorkIn(groupId: string): Promise<ChatWork> {
-	const [turns, jobs] = await Promise.all([
+	const [turns, jobs, sessions] = await Promise.all([
 		db
 			.selectDistinct({ agentId: chatsTurns.agentId })
 			.from(chatsTurns)
@@ -45,8 +83,9 @@ export async function devsAtWorkIn(groupId: string): Promise<ChatWork> {
 			.where(
 				and(eq(chatsJobs.groupId, groupId), eq(chatsJobs.status, "running")),
 			),
+		sessionsOf({ groupId }),
 	]);
-	return { devs: turns.map((row) => row.agentId), jobs };
+	return { devs: turns.map((row) => row.agentId), jobs, sessions };
 }
 
 /**
@@ -84,11 +123,20 @@ async function terminateJobs(deps: TurnDeps, agentId: string, only?: string[]) {
 		);
 }
 
-/** A deleted Dev: its jobs end, its box stops and its folder goes. */
-export async function destroyDevs(deps: TurnDeps | null, agentIds: string[]) {
+/**
+ * A deleted Dev: its jobs end, its box stops and its folder goes. `sessions`
+ * are its sessions, read with `sessionsOf` before its rows went; their logs
+ * are deleted.
+ */
+export async function destroyDevs(
+	deps: TurnDeps | null,
+	agentIds: string[],
+	sessions: string[],
+) {
 	if (!deps) return;
-	await Promise.all(
-		agentIds.map(async (agentId) => {
+	await Promise.all([
+		deleteSessionLogs(deps, sessions),
+		...agentIds.map(async (agentId) => {
 			await terminateJobs(deps, agentId).catch(
 				logged(`jobs of Dev ${agentId} not ended`),
 			);
@@ -96,24 +144,44 @@ export async function destroyDevs(deps: TurnDeps | null, agentIds: string[]) {
 				.destroy(agentId)
 				.catch(logged(`Dev ${agentId} not destroyed`));
 		}),
-	);
+	]);
 }
 
 /**
- * Devs that stay but are out of a chat: the chat's files leave their folders.
- * `atWork` is what ran there, whose rows went with the chat, so nothing would
- * end it: the jobs are ended, and the boxes of Devs that had a turn there
- * stop, so the next turn elsewhere wakes a fresh one.
+ * Devs that stay but are out of a chat: the chat's files leave their folders,
+ * and their sessions there go with their logs. `atWork` is what ran there,
+ * whose rows went with the chat, so nothing would end it: the jobs are ended,
+ * the session logs deleted, and the boxes of Devs that had a turn there stop,
+ * so the next turn elsewhere wakes a fresh one.
  */
 export async function releaseChat(
 	deps: TurnDeps | null,
 	groupId: string,
 	agentIds: string[],
-	atWork: ChatWork = { devs: [], jobs: [] },
+	atWork: ChatWork = { devs: [], jobs: [], sessions: [] },
 ) {
 	if (!deps) return;
-	await Promise.all(
-		agentIds.map(async (agentId) => {
+	const left =
+		agentIds.length > 0
+			? await db
+					.delete(chatsSessions)
+					.where(
+						and(
+							eq(chatsSessions.groupId, groupId),
+							inArray(chatsSessions.agentId, agentIds),
+						),
+					)
+					.returning({ id: chatsSessions.id })
+					.catch((error: unknown) => {
+						logged(`sessions of chat ${groupId} not deleted`)(error);
+						return [];
+					})
+			: [];
+	await Promise.all([
+		deleteSessionLogs(deps, [
+			...new Set([...atWork.sessions, ...left.map((row) => row.id)]),
+		]),
+		...agentIds.map(async (agentId) => {
 			await terminateJobs(
 				deps,
 				agentId,
@@ -135,7 +203,7 @@ export async function releaseChat(
 				.removeFiles(agentId, chatFiles(groupId))
 				.catch(logged(`chat ${groupId} not removed from Dev ${agentId}`));
 		}),
-	);
+	]);
 }
 
 /**
