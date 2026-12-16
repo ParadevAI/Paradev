@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-	AGENT_DEFAULT_OPTION_ID,
-	launchConfigOptions,
-	launchOptionValue,
-} from "./launchConfigOptions";
+import { AGENT_DEFAULT_OPTION_ID } from "@superset/shared/agent-models";
+import { launchConfigOptions, launchOptionValue } from "./launchConfigOptions";
 
 const labels = {
 	model: "Model",

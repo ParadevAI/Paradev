@@ -1,5 +1,6 @@
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
+	AGENT_DEFAULT_OPTION_ID,
 	type AgentEffortOption,
 	type AgentModelSupport,
 	collapsedModelId,
@@ -9,7 +10,6 @@ import {
 	modelTraitToggles,
 } from "@superset/shared/agent-models";
 
-export const AGENT_DEFAULT_OPTION_ID = "__agent_default__";
 export const LAUNCH_MODEL_OPTION_ID = "model";
 export const LAUNCH_EFFORT_OPTION_ID = "effort";
 

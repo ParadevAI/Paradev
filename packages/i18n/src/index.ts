@@ -81,8 +81,11 @@ export function inferLocaleWithSource(): {
 			return { locale: chosen, source: "cookie" };
 		}
 	}
-	if (typeof navigator !== "undefined" && Array.isArray(navigator.languages)) {
-		return { locale: resolveLocale(navigator.languages), source: "system" };
+	const languages = (
+		globalThis as { navigator?: { languages?: readonly string[] } }
+	).navigator?.languages;
+	if (Array.isArray(languages)) {
+		return { locale: resolveLocale(languages), source: "system" };
 	}
 	return { locale: DEFAULT_LOCALE, source: "system" };
 }

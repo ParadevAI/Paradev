@@ -61,7 +61,7 @@ test("completion removes the timeout and ignores late frames", async () => {
 	exchanges.onDialMessage(
 		"ticket",
 		dial,
-		new TextEncoder().encode("response").buffer,
+		new Uint8Array(new TextEncoder().encode("response")).buffer,
 	);
 	exchanges.onDialMessage("ticket", dial, JSON.stringify({ type: "http:end" }));
 	expect(await result).toMatchObject({
