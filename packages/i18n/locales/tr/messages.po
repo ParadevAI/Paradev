@@ -8733,8 +8733,8 @@ msgstr "Tüm hedefler bir sonraki basamak için üzerine düşeni yapıyor. Son 
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber} dahil tüm açık pull request'ler sırayla {base} için birleştirme kuyruğuna girer. Sıraları geldiğinde ve kontrolleri geçtiğinde GitHub onları birleştirir."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Her ücretli plan Paradev Mobile ve otomasyonlar içerir. Bulut çalışma alanlı planlar ekibinize ortak bir GB-saat havuzu verir."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Her ücretli plan Paradev Mobile, otomasyonlar ve bulut çalışma alanları içerir. Ekibiniz tek bir GB-saat havuzunu paylaşır."
 
 msgid "Every publish is a version"
 msgstr "Her yayın bir sürümdür"
@@ -10115,9 +10115,6 @@ msgstr "Mobil uygulamayı edinin"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "macOS ve Linux için Paradev masaüstü uygulamasını, CLI'ı ve iOS ile Android uygulamasını edinin. Son masaüstü sürümlerinin yükleyicileri de burada."
-
-msgid "Get the Team plan"
-msgstr "Team planını edinin"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} kuruluşuna katılma daveti alır"
@@ -21464,9 +21461,6 @@ msgstr "takım"
 msgid "Team"
 msgstr "Takım"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Takım etkinlik akışı"
 
@@ -21475,9 +21469,6 @@ msgstr "Takım iş birliği"
 
 msgid "Team Collaboration"
 msgstr "Takım iş birliği"
-
-msgid "Team Features"
-msgstr "Team özellikler"
 
 msgid "Team members"
 msgstr "Takım üyeleri"

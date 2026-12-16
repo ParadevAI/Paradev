@@ -8733,8 +8733,8 @@ msgstr "Mọi mục tiêu đều đang đóng góp cho bậc kế tiếp. Đo tr
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Mọi pull request đang mở đến #{prNumber} sẽ lần lượt vào hàng đợi merge của {base}. GitHub sẽ merge chúng khi đến lượt và các kiểm tra đều qua."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Mọi gói trả phí đều có Paradev Mobile và tự động hóa. Các gói có không gian làm việc đám mây cho nhóm bạn một quỹ GB-giờ dùng chung."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Mọi gói trả phí đều có Paradev Mobile, tự động hóa và không gian làm việc đám mây. Nhóm của bạn dùng chung một quỹ GB-giờ."
 
 msgid "Every publish is a version"
 msgstr "Mỗi lần xuất bản là một phiên bản"
@@ -10115,9 +10115,6 @@ msgstr "Tải ứng dụng di động"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Tải ứng dụng desktop Paradev cho macOS và Linux, CLI và ứng dụng iOS và Android, kèm trình cài đặt của các bản phát hành desktop gần đây."
-
-msgid "Get the Team plan"
-msgstr "Mua gói Team"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Sẽ nhận lời mời tham gia {organizationName}"
@@ -21464,9 +21461,6 @@ msgstr "nhóm"
 msgid "Team"
 msgstr "Nhóm"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Bảng tin hoạt động nhóm"
 
@@ -21475,9 +21469,6 @@ msgstr "Cộng tác nhóm"
 
 msgid "Team Collaboration"
 msgstr "Cộng tác nhóm"
-
-msgid "Team Features"
-msgstr "Tính năng Team"
 
 msgid "Team members"
 msgstr "Thành viên nhóm"

@@ -8733,8 +8733,8 @@ msgstr "Tous les objectifs contribuent au palier suivant. Mesuré sur les 30 der
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Chaque pull request ouverte jusqu'à #{prNumber} rejoint dans l'ordre la file de fusion de {base}. GitHub les fusionne quand leur tour vient et que leurs vérifications passent."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Chaque forfait payant inclut Paradev Mobile et les automatisations. Les forfaits avec espaces de travail cloud donnent à votre équipe une réserve commune de Go-heures."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Chaque forfait payant inclut Paradev Mobile, les automatisations et les espaces de travail cloud. Votre équipe partage une réserve de Go-heures."
 
 msgid "Every publish is a version"
 msgstr "Chaque publication est une version"
@@ -10115,9 +10115,6 @@ msgstr "Obtenir l’app mobile"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Téléchargez l'app de bureau Paradev pour macOS et Linux, la CLI et l'app iOS et Android, avec les installateurs des versions de bureau récentes."
-
-msgid "Get the Team plan"
-msgstr "Obtenir le forfait Team"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Recevra une invitation à rejoindre {organizationName}"
@@ -21464,9 +21461,6 @@ msgstr "équipe"
 msgid "Team"
 msgstr "Équipe"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Fil d'activité de l'équipe"
 
@@ -21475,9 +21469,6 @@ msgstr "Collaboration en équipe"
 
 msgid "Team Collaboration"
 msgstr "Collaboration d'équipe"
-
-msgid "Team Features"
-msgstr "Fonctionnalités Team"
 
 msgid "Team members"
 msgstr "Membres de l'équipe"

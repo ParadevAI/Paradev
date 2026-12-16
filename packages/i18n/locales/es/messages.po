@@ -8733,8 +8733,8 @@ msgstr "Todos los objetivos aportan lo suyo para el siguiente escalón. Medido e
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Cada pull request abierta hasta #{prNumber} entra en orden en la cola de fusión de {base}. GitHub las fusiona cuando llega su turno y pasan sus comprobaciones."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Todos los planes de pago incluyen Paradev Mobile y automatizaciones. Los planes con espacios de trabajo en la nube dan a tu equipo un fondo compartido de GB-horas."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Todos los planes de pago incluyen Paradev Mobile, automatizaciones y espacios de trabajo en la nube. Tu equipo comparte un fondo de GB-horas."
 
 msgid "Every publish is a version"
 msgstr "Cada publicación es una versión"
@@ -10115,9 +10115,6 @@ msgstr "Obtener la app móvil"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Descarga la app de escritorio de Paradev para macOS y Linux, la CLI y la app para iOS y Android, con los instaladores de las versiones de escritorio recientes."
-
-msgid "Get the Team plan"
-msgstr "Obtener el plan Team"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Recibirá una invitación para unirse a {organizationName}"
@@ -21464,9 +21461,6 @@ msgstr "equipo"
 msgid "Team"
 msgstr "Equipo"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Actividad del equipo"
 
@@ -21475,9 +21469,6 @@ msgstr "Colaboración en equipo"
 
 msgid "Team Collaboration"
 msgstr "Colaboración en equipo"
-
-msgid "Team Features"
-msgstr "Funciones Team"
 
 msgid "Team members"
 msgstr "Miembros del equipo"

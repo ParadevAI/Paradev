@@ -8733,8 +8733,8 @@ msgstr "Semua sasaran sudah berkontribusi sesuai bobotnya untuk tingkat berikutn
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Setiap pull request terbuka sampai #{prNumber} masuk ke antrean merge untuk {base} secara berurutan. GitHub me-merge-nya saat gilirannya tiba dan check-nya lulus."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Setiap paket berbayar mencakup Paradev Mobile dan otomatisasi. Paket dengan ruang kerja cloud memberi tim Anda satu kumpulan GB-jam bersama."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Setiap paket berbayar mencakup Paradev Mobile, otomatisasi, dan ruang kerja cloud. Tim Anda berbagi satu kumpulan GB-jam."
 
 msgid "Every publish is a version"
 msgstr "Setiap publikasi adalah satu versi"
@@ -10115,9 +10115,6 @@ msgstr "Dapatkan aplikasi seluler"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Dapatkan aplikasi desktop Paradev untuk macOS dan Linux, CLI, serta aplikasi iOS dan Android, dengan installer untuk rilis desktop terbaru."
-
-msgid "Get the Team plan"
-msgstr "Dapatkan paket Team"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Akan menerima undangan untuk bergabung ke {organizationName}"
@@ -21464,9 +21461,6 @@ msgstr "tim"
 msgid "Team"
 msgstr "Tim"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Feed aktivitas tim"
 
@@ -21475,9 +21469,6 @@ msgstr "Kolaborasi tim"
 
 msgid "Team Collaboration"
 msgstr "Kolaborasi Tim"
-
-msgid "Team Features"
-msgstr "Fitur Team"
 
 msgid "Team members"
 msgstr "Anggota tim"

@@ -25,8 +25,6 @@ export function ProFeaturesDialog({
 	const selectedFeature =
 		PRO_FEATURES.find((f) => f.id === selectedFeatureId) ?? PRO_FEATURES[0];
 	if (!selectedFeature) return null;
-	const needsTeamPlan =
-		PRO_FEATURES.find((f) => f.id === highlightedFeatureId)?.plan === "team";
 
 	return (
 		<Dialog modal open={open} onOpenChange={onOpenChange}>
@@ -49,11 +47,7 @@ export function ProFeaturesDialog({
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button onClick={onUpgrade}>
-						{needsTeamPlan ? (
-							<Trans>Get the Team plan</Trans>
-						) : (
-							<Trans>Get Paradev Pro</Trans>
-						)}
+						<Trans>Get Paradev Pro</Trans>
 					</Button>
 				</div>
 			</DialogContent>

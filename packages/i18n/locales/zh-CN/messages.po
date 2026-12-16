@@ -8733,8 +8733,8 @@ msgstr "所有目标都在为下一档位发力。按最近 30 天计算。"
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "直到 #{prNumber} 的所有打开的拉取请求会按顺序加入 {base} 的合并队列。轮到它们且检查通过时，GitHub 会合并它们。"
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "每个付费套餐都包含 Paradev Mobile 和自动化。带云端工作区的套餐为团队提供一个共享的 GB 小时额度池。"
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "每个付费套餐都包含 Paradev Mobile、自动化和云端工作区。团队共享一个 GB 小时额度池。"
 
 msgid "Every publish is a version"
 msgstr "每次发布都是一个版本"
@@ -10115,9 +10115,6 @@ msgstr "获取移动应用"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "获取适用于 macOS 和 Linux 的 Paradev 桌面应用、CLI，以及 iOS 和 Android 应用，并提供近期桌面版本的安装包。"
-
-msgid "Get the Team plan"
-msgstr "获取 Team 套餐"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "将收到加入 {organizationName} 的邀请"
@@ -21464,9 +21461,6 @@ msgstr "团队"
 msgid "Team"
 msgstr "团队"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "团队动态"
 
@@ -21475,9 +21469,6 @@ msgstr "团队协作"
 
 msgid "Team Collaboration"
 msgstr "团队协作"
-
-msgid "Team Features"
-msgstr "Team功能"
 
 msgid "Team members"
 msgstr "团队成员"
