@@ -41,6 +41,10 @@
 			"types": "./src/rollover/index.ts",
 			"default": "./src/rollover/index.ts"
 		},
+		"./runTurnStep": {
+			"types": "./src/runTurnStep/index.ts",
+			"default": "./src/runTurnStep/index.ts"
+		},
 		"./sessionLog": {
 			"types": "./src/sessionLog/index.ts",
 			"default": "./src/sessionLog/index.ts"
