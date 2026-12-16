@@ -573,6 +573,48 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("betterstack_mcp reads the organization of the first team from Better Stack's documented teams list", async () => {
+		const teamList = (organizationId: string, name: string) => ({
+			data: [
+				{
+					id: "t123",
+					type: "team",
+					attributes: { name, organization_id: organizationId },
+				},
+			],
+			pagination: {},
+		});
+		const connector = requireConnector("betterstack_mcp");
+
+		for (const method of connector.methods) {
+			const calls = respond(teamList("123", "Platform team"));
+			const first = await probeIdentity(
+				"betterstack_mcp",
+				method,
+				"betterstack-test",
+			);
+
+			expect(calls).toEqual([
+				{
+					url: "https://betterstack.com/api/v4/teams",
+					method: "GET",
+					auth: "Bearer betterstack-test",
+				},
+			]);
+			expect(first.account).toEqual({ id: "123", label: "Platform team" });
+			expect(first.user).toEqual({ id: "123", label: null });
+
+			respond(teamList("456", "Payments team"));
+			const second = await probeIdentity(
+				"betterstack_mcp",
+				method,
+				"betterstack-other",
+			);
+			expect(second.account.id).toBe("456");
+			expect(second.account.id).not.toBe(first.account.id);
+		}
+	});
+
 	test("apify_mcp asks Apify's userinfo endpoint after OAuth", async () => {
 		const calls = respond({ sub: "YiKoxjkaS9gjGTqhF", email: "h@tegon.ai" });
 

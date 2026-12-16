@@ -5,6 +5,7 @@ import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
 import { LuDrama, LuPuzzle } from "react-icons/lu";
 import {
+	SiBetterstack,
 	SiCloudflare,
 	SiGooglechrome,
 	SiGoogledocs,
@@ -81,6 +82,7 @@ const IMAGE_ICONS: Record<string, string> = {
 const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
 	autumn: { icon: AutumnIcon },
+	betterstack: { icon: SiBetterstack },
 	cloudflare: { icon: SiCloudflare, color: "#F38020" },
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },

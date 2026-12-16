@@ -568,6 +568,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "betterstack",
+		version: "1.0.0",
+		description: "Investigate incidents, logs, metrics and uptime",
+		interface: { displayName: "Better Stack", category: "Developer tools" },
+		mcpServers: {
+			betterstack: { type: "http", url: "https://mcp.betterstack.com" },
+		},
+	},
+	{
 		name: "gitlab",
 		version: "1.0.0",
 		description: "Work with projects, merge requests, and pipelines",
