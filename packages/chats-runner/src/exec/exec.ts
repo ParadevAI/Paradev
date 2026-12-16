@@ -6,6 +6,11 @@ import {
 	type JobNotifier,
 } from "@superset/exec-server";
 import type { ExecGrant } from "../auth/auth.ts";
+import {
+	bearerToken,
+	sendWebResponse,
+	toWebRequest,
+} from "../web-request/web-request.ts";
 
 export const EXEC_PATH_PREFIX = "/exec/v1/";
 
@@ -23,33 +28,6 @@ export interface BoxExec {
 	handle: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 }
 
-function bearer(request: Request): string | null {
-	const match = /^Bearer\s+(\S+)$/i.exec(
-		request.headers.get("authorization") ?? "",
-	);
-	return match?.[1] ?? null;
-}
-
-async function readBody(req: IncomingMessage): Promise<Buffer> {
-	const chunks: Buffer[] = [];
-	for await (const chunk of req) chunks.push(chunk as Buffer);
-	return Buffer.concat(chunks);
-}
-
-function toRequest(req: IncomingMessage, body: Buffer): Request {
-	const headers = new Headers();
-	for (const [name, value] of Object.entries(req.headers)) {
-		if (typeof value === "string") headers.set(name, value);
-		else if (value) for (const v of value) headers.append(name, v);
-	}
-	const hasBody = req.method !== "GET" && req.method !== "HEAD";
-	return new Request(new URL(req.url ?? "/", "http://box").href, {
-		method: req.method,
-		headers,
-		body: hasBody ? new Uint8Array(body) : undefined,
-	});
-}
-
 /** `POST /exec/v1/<method>`: runs processes and uses files in the box, for callers holding an `exec` token for it. */
 export function createBoxExec(opts: BoxExecOptions): BoxExec {
 	const server = createExecServer({
@@ -58,7 +36,7 @@ export function createBoxExec(opts: BoxExecOptions): BoxExec {
 		notifier: opts.notifier,
 	});
 	const fetchHandler = execServerHandler(server, async (request) => {
-		const token = bearer(request);
+		const token = bearerToken(request);
 		if (!token) return false;
 		return opts.verify(token).then(
 			() => true,
@@ -67,10 +45,7 @@ export function createBoxExec(opts: BoxExecOptions): BoxExec {
 	});
 	return {
 		server,
-		handle: async (req, res) => {
-			const response = await fetchHandler(toRequest(req, await readBody(req)));
-			res.writeHead(response.status, Object.fromEntries(response.headers));
-			res.end(Buffer.from(await response.arrayBuffer()));
-		},
+		handle: async (req, res) =>
+			sendWebResponse(res, await fetchHandler(await toWebRequest(req))),
 	};
 }

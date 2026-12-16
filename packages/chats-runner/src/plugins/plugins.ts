@@ -33,7 +33,7 @@ const CHAT_HEADER = "x-dev-chat";
 const namespace = (name: string) => name.replace(/[^A-Za-z0-9_]/g, "_");
 
 /** Fills `${VAR}` in a header from the box's env (the server passes MCP secrets that way, never in the file). */
-function resolveEnv(value: string, server: string) {
+export function resolveEnv(value: string, server: string) {
 	return value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, name: string) => {
 		const resolved = process.env[name];
 		if (resolved === undefined)
@@ -43,7 +43,7 @@ function resolveEnv(value: string, server: string) {
 }
 
 /** The servers in `/agent/mcp.json` (written by the server; remote servers only). */
-function fileServers(path: string): LoadedMcpConfig {
+export function fileServers(path: string): LoadedMcpConfig {
 	if (!existsSync(path)) return { servers: [], errors: [] };
 	try {
 		const parsed = JSON.parse(readFileSync(path, "utf8")) as {
