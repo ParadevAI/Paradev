@@ -22229,6 +22229,14 @@ msgstr "Überlegung"
 msgid "Thinking about the approach"
 msgstr "Denkt über das Vorgehen nach"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "Denkt seit {0} Min. {1} Sek. nach"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "Denkt seit {thinkingSeconds} Sek. nach"
+
 msgid "Thinking..."
 msgstr "Denkt nach..."
 

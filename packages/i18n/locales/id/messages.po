@@ -22229,6 +22229,14 @@ msgstr "Pemikiran"
 msgid "Thinking about the approach"
 msgstr "Memikirkan pendekatannya"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "Berpikir selama {0} mnt {1} dtk"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "Berpikir selama {thinkingSeconds} dtk"
+
 msgid "Thinking..."
 msgstr "Berpikir..."
 
