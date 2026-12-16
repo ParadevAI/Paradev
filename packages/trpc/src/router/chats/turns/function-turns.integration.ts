@@ -7,6 +7,7 @@ let flagOn = true;
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
 const {
 	chatsMessages,
+	chatsQuestions,
 	chatsSessions,
 	chatsTurns,
 	members,
@@ -48,7 +49,11 @@ let deps: TurnDeps;
 const woken: string[] = [];
 const started: TurnStart[] = [];
 
-function testDeps(budgetMs: number | undefined, updates: number): TurnDeps {
+function testDeps(
+	budgetMs: number | undefined,
+	updates: number,
+	ask?: (prompt: string) => string | undefined,
+): TurnDeps {
 	const boxes = memoryBoxes();
 	return {
 		boxes: {
@@ -77,7 +82,7 @@ function testDeps(budgetMs: number | undefined, updates: number): TurnDeps {
 				createStepModel({
 					tiers: definition.model.tiers,
 					gatewayKey: null,
-					script: { reply: () => "hi from a step", updates },
+					script: { reply: () => "hi from a step", updates, ask },
 				}),
 			apiUrl: "http://api.test",
 			budgetMs,
@@ -215,4 +220,52 @@ test("a box turn still wakes the box and goes to the runner", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn?.runtime).toBe("box");
+});
+
+async function turnsOf(devId: string) {
+	return db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.agentId, devId))
+		.orderBy(asc(chatsTurns.createdAt));
+}
+
+async function questionsIn(groupId: string) {
+	return db
+		.select()
+		.from(chatsQuestions)
+		.where(eq(chatsQuestions.groupId, groupId));
+}
+
+test("a question ends a function turn as asked, and its answer starts one turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, (prompt) =>
+		prompt.includes("## New message") ? "Ship today?" : undefined,
+	);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "can we ship" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: can we ship",
+		"dev: Ship today?",
+	]);
+	const [asked] = await questionsIn(groupId);
+	if (!asked) throw new Error("the Dev asked nothing");
+	expect(asked).toMatchObject({ status: "open", turnWaiting: false });
+	expect(await turnsOf(devId)).toMatchObject([
+		{ status: "ended", error: null, steps: 1 },
+	]);
+
+	await owner.chats.answerQuestion({ questionId: asked.id, answer: "Yes" });
+	await runs.idle();
+	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
+	const turns = await turnsOf(devId);
+	expect(turns).toHaveLength(2);
+	expect(turns[1]).toMatchObject({
+		runtime: "function",
+		status: "ended",
+		error: null,
+	});
+	expect(started).toEqual([]);
 });

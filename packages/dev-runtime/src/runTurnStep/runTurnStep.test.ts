@@ -58,6 +58,11 @@ function memoryLog(
 function fakeChat() {
 	const replies: string[] = [];
 	const posted = new Map<string, string>();
+	const questions = {
+		asked: [] as string[],
+		waits: 0,
+		released: [] as string[],
+	};
 	const actions: ChatActions = {
 		reply: async (text, _replyTo, toolCallId) => {
 			replies.push(text);
@@ -71,14 +76,23 @@ function fakeChat() {
 		sketch: async () => ({}) as never,
 		reportEvents: async () => 0,
 		questions: {
-			ask: async () => ({ id: "q-1" }),
-			wait: async () => ({ status: "open" }),
-			release: async () => ({ status: "open" }),
+			ask: async (card) => {
+				questions.asked.push(card.title);
+				return { id: "q-1" };
+			},
+			wait: async () => {
+				questions.waits++;
+				return { status: "open" };
+			},
+			release: async (id) => {
+				questions.released.push(id);
+				return { status: "open" };
+			},
 			cancel: async () => {},
 			notify: async () => {},
 		},
 	};
-	return { actions, replies };
+	return { actions, replies, questions };
 }
 
 /** A box that answers every call from memory and records it. */
@@ -381,6 +395,41 @@ describe("runTurnStep", () => {
 		expect(retried.state).toBe("done");
 		expect(note).toContain("it was posted (message m-1)");
 		expect(chat.replies).toEqual(["Hi"]);
+	});
+
+	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("question", {
+						questions: [
+							{ question: "Which day?", options: [{ label: "Friday" }] },
+						],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("not asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.questions).toEqual({
+			asked: ["Which day?"],
+			waits: 0,
+			released: ["q-1"],
+		});
+		expect(model.faux.getPendingResponseCount()).toBe(1);
+		expect(appends.at(-1)?.turnEnd).toMatchObject({ status: "completed" });
 	});
 
 	test("a call over the daily cap ends the turn with today's message", async () => {

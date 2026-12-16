@@ -277,6 +277,7 @@ export async function runTurnStep(
 		api: questions,
 		turnSignal: () => turnAbort.signal,
 		onUpdate: (update) => writer.update(update),
+		waitMs: 0,
 	});
 
 	const logExtension = (pi: ExtensionAPI) => {

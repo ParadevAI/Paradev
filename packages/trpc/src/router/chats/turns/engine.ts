@@ -1046,6 +1046,7 @@ export async function enqueueAnswerTurn(
 							? `${by.name} wrote: ${question.answer}`
 							: `${by.name} chose: ${question.answer}`
 				}`;
+	const runtime = await runtimeForDev(deps.flags ?? posthog, question.agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
@@ -1053,6 +1054,7 @@ export async function enqueueAnswerTurn(
 			groupId: question.groupId,
 			userId: by.id,
 			prompt: `${header}\n\n${said}`,
+			runtime,
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");

@@ -158,6 +158,8 @@ export function createChatUi(opts: {
 	api: QuestionApi;
 	turnSignal: () => AbortSignal | undefined;
 	onUpdate: (update: SessionUpdate) => void;
+	/** How long a question holds the turn before it lets go; `IN_TURN_WAIT_MS` when not given. */
+	waitMs?: number;
 	now?: () => number;
 	sleep?: (ms: number) => Promise<void>;
 }): ChatUi {
@@ -204,7 +206,7 @@ export function createChatUi(opts: {
 			});
 			return result;
 		};
-		const deadline = now() + IN_TURN_WAIT_MS;
+		const deadline = now() + (opts.waitMs ?? IN_TURN_WAIT_MS);
 		for (;;) {
 			if (signal.aborted) {
 				void opts.api.cancel(id).catch(() => {});
