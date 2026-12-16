@@ -1,16 +1,10 @@
 import { db } from "@superset/db/client";
 import { chatsTurns } from "@superset/db/schema";
 import { copyReader } from "@superset/dev-runtime/agentFiles";
-import { appsPrompt, turnAppServers } from "@superset/dev-runtime/apps";
+import { turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
-import {
-	identityLine,
-	memoryPrompt,
-	orientationPrompt,
-	ownerNotesPrompt,
-	turnInput,
-} from "@superset/dev-runtime/prompt";
+import { stepPrompt, turnInput } from "@superset/dev-runtime/prompt/step";
 import {
 	runTurnStep,
 	type StepState,
@@ -59,32 +53,6 @@ async function isSuperseded(turnId: string) {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
 	return turn?.superseded ?? true;
-}
-
-function stepPrompt(
-	definition: DevDefinition,
-	read: ReturnType<typeof copyReader>,
-) {
-	const { identity, agentDir, chatId, ownerOneToOne, devAsk } =
-		definition.instructions;
-	return {
-		preamble: () =>
-			[
-				identityLine(identity),
-				...(identity ? [orientationPrompt(identity, agentDir)] : []),
-				...ownerNotesPrompt({ agentDir, identity, ownerOneToOne, read }),
-			].join("\n\n"),
-		sections: () => [
-			...memoryPrompt({
-				agentDir,
-				groupId: chatId,
-				ownerOneToOne,
-				devAsk,
-				read,
-			}),
-			...appsPrompt(definition.apps),
-		],
-	};
 }
 
 /**
