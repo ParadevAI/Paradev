@@ -1087,7 +1087,6 @@ export async function enqueueAnswerTurn(
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
-			runtime,
 			agentId: question.agentId,
 			groupId: question.groupId,
 			userId: by.id,
