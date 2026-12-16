@@ -5205,7 +5205,7 @@ msgstr "Cloudové pracovní prostory se archivují ze seznamu cloudu."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Cloudové pracovní prostory nejsou pro {account} zapnuté. Jsou součástí plánů Team a Ultra: přejděte na vyšší plán v Nastavení, Fakturace."
+msgstr "Cloudové pracovní prostory nejsou pro {account} zapnuté. Jsou součástí každého placeného plánu: přejděte na vyšší plán v Nastavení, Fakturace."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudové pracovní prostory nejsou součástí vašeho tarifu."
@@ -5249,8 +5249,8 @@ msgstr "Cloudové pracovní prostory tuto proměnnou ignorují. Agenti se místo
 msgid "Cloud workspaces need a paid plan."
 msgstr "Cloudové pracovní prostory vyžadují placený plán."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Cloudové pracovní prostory vyžadují plán Team nebo Ultra. Přejděte na vyšší plán v Nastavení, Fakturace, abyste ho mohli spustit."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Cloudové pracovní prostory vyžadují placený plán. Přejděte na vyšší plán v Nastavení, Fakturace, abyste ho mohli spustit."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlastním účtem. Přidejte agenty, které používáte. Další můžete přidat později v Nastavení → Agenti."
@@ -11026,8 +11026,8 @@ msgstr "Zahrnuto"
 msgid "Included in Enterprise"
 msgstr "Zahrnuto v Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Součástí plánů Team a Ultra."
+msgid "Included with every paid plan."
+msgstr "Součástí každého placeného plánu."
 
 msgid "Included with the plan"
 msgstr "Zahrnuto v plánu"
@@ -18562,8 +18562,8 @@ msgstr "Spouštějte automatizace při odeslání zpráv nebo vytvoření kanál
 msgid "Run automations when Sentry issues change."
 msgstr "Spouštějte automatizace při změnách issues v Sentry."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Paradevu, které běží i se zavřeným notebookem, jeden stroj na pracovní prostor. V Team a Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Paradevu, které běží i se zavřeným notebookem, jeden stroj na pracovní prostor. V každém placeném plánu."
 
 msgid "Run commands and navigate the application."
 msgstr "Spouštějte příkazy a procházejte aplikaci."
@@ -20744,8 +20744,8 @@ msgstr "Začít znovu"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Spouštějte agenty automaticky: na základě chyby v Sentry, úkolu v Linear, pull requestu na GitHubu nebo podle plánu, který si agent nastaví sám."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Spouštějte agenty v cloudových pracovních prostorech, které běží dál i se zavřeným notebookem. Součást tarifů Team a Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Spouštějte agenty v cloudových pracovních prostorech, které běží dál i se zavřeným notebookem. Součást každého placeného tarifu."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Spusťte agenta podle plánu, při události ve vašich nástrojích nebo přes webhook. Každý běh otevře pracovní prostor, který můžete zkontrolovat."

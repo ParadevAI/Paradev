@@ -5205,7 +5205,7 @@ msgstr "Cloudwerkruimtes worden gearchiveerd vanuit de cloudlijst."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Cloudwerkruimtes zijn niet ingeschakeld voor {account}. Ze horen bij de Team- en Ultra-abonnementen: upgrade in Instellingen, Facturering."
+msgstr "Cloudwerkruimtes zijn niet ingeschakeld voor {account}. Ze horen bij elk betaald abonnement: upgrade in Instellingen, Facturering."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudwerkruimtes zijn niet inbegrepen in je plan."
@@ -5249,8 +5249,8 @@ msgstr "Cloudworkspaces negeren deze variabele. Agents melden zich in plaats daa
 msgid "Cloud workspaces need a paid plan."
 msgstr "Cloudwerkruimten vereisen een betaald abonnement."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Cloudwerkruimtes vereisen het Team- of Ultra-abonnement. Upgrade in Instellingen, Facturering om er een te starten."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Cloudwerkruimtes vereisen een betaald abonnement. Upgrade in Instellingen, Facturering om er een te starten."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents toe die je gebruikt. Je kunt er later meer toevoegen in Instellingen → Agents."
@@ -11026,8 +11026,8 @@ msgstr "Inbegrepen"
 msgid "Included in Enterprise"
 msgstr "Inbegrepen bij Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Inbegrepen bij Team en Ultra."
+msgid "Included with every paid plan."
+msgstr "Inbegrepen bij elk betaald abonnement."
 
 msgid "Included with the plan"
 msgstr "Inbegrepen in het abonnement"
@@ -18562,8 +18562,8 @@ msgstr "Draai automatiseringen wanneer er berichten worden geplaatst of kanalen 
 msgid "Run automations when Sentry issues change."
 msgstr "Voer automatiseringen uit wanneer Sentry-issues wijzigen."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Draai coding agents in Paradev-cloudwerkruimtes die doorwerken als je laptop dicht is, met één machine per werkruimte. Inbegrepen bij Team en Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Draai coding agents in Paradev-cloudwerkruimtes die doorwerken als je laptop dicht is, met één machine per werkruimte. Inbegrepen bij elk betaald abonnement."
 
 msgid "Run commands and navigate the application."
 msgstr "Opdrachten uitvoeren en door de app navigeren."
@@ -20744,8 +20744,8 @@ msgstr "Opnieuw beginnen"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Start agents automatisch: vanuit een Sentry-fout, een Linear-issue, een GitHub-pull request of een schema dat de agent zelf instelt."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Start agents in cloudwerkruimtes die blijven draaien als je laptop dicht is. Inbegrepen bij de Team- en Ultra-abonnementen."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Start agents in cloudwerkruimtes die blijven draaien als je laptop dicht is. Inbegrepen bij elk betaald abonnement."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Start een agent volgens schema, bij een gebeurtenis in je tools of via een webhook. Elke run opent een werkruimte die je kunt bekijken."

@@ -374,7 +374,7 @@ Sim, a CLI do Paradev cria áreas de trabalho e inicia agentes nelas a partir de
 <summary>Posso rodar agentes de código em uma máquina remota ou na nuvem e revisar as mudanças pelo meu laptop?</summary>
 <br />
 
-Sim, com o acesso remoto do Paradev (plano Pro) você abre pelo seu laptop áreas de trabalho hospedadas em outra máquina, como um Mac mini ou um servidor. As áreas de trabalho na nuvem (planos Team e Ultra) rodam cada área de trabalho em sua própria máquina na nuvem, então os agentes continuam trabalhando com o laptop fechado. [Documentação de acesso remoto](https://docs.paradev.com/remote-access)
+Sim, com o acesso remoto do Paradev (plano Pro) você abre pelo seu laptop áreas de trabalho hospedadas em outra máquina, como um Mac mini ou um servidor. As áreas de trabalho na nuvem (planos pagos) rodam cada área de trabalho em sua própria máquina na nuvem, então os agentes continuam trabalhando com o laptop fechado. [Documentação de acesso remoto](https://docs.paradev.com/remote-access)
 
 </details>
 

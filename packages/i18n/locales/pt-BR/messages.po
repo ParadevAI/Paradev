@@ -5205,7 +5205,7 @@ msgstr "Áreas de trabalho na nuvem são arquivadas pela lista da nuvem."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Workspaces na nuvem não estão ativados para {account}. Eles vêm com os planos Team e Ultra: faça upgrade em Configurações, Cobrança."
+msgstr "Workspaces na nuvem não estão ativados para {account}. Eles vêm com todos os planos pagos: faça upgrade em Configurações, Cobrança."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Os espaços de trabalho na nuvem não estão incluídos no seu plano."
@@ -5249,8 +5249,8 @@ msgstr "Workspaces na nuvem ignoram esta variável. Em vez disso, os agentes ent
 msgid "Cloud workspaces need a paid plan."
 msgstr "As áreas de trabalho na nuvem exigem um plano pago."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Workspaces na nuvem precisam do plano Team ou Ultra. Faça upgrade em Configurações, Cobrança para iniciar um."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Workspaces na nuvem precisam de um plano pago. Faça upgrade em Configurações, Cobrança para iniciar um."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "As áreas de trabalho na nuvem executam cada agente com a própria conta. Adicione os agentes que você usa. Você pode adicionar mais depois em Configurações → Agentes."
@@ -11026,8 +11026,8 @@ msgstr "Incluído"
 msgid "Included in Enterprise"
 msgstr "Incluído no Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Incluído no Team e no Ultra."
+msgid "Included with every paid plan."
+msgstr "Incluído em todos os planos pagos."
 
 msgid "Included with the plan"
 msgstr "Incluído no plano"
@@ -18562,8 +18562,8 @@ msgstr "Rode automações quando mensagens forem publicadas ou canais forem cria
 msgid "Run automations when Sentry issues change."
 msgstr "Rode automações quando issues do Sentry mudarem."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que seguem com o notebook fechado, uma máquina por área de trabalho. No Team e no Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que seguem com o notebook fechado, uma máquina por área de trabalho. Em todos os planos pagos."
 
 msgid "Run commands and navigate the application."
 msgstr "Execute comandos e navegue pelo aplicativo."
@@ -20744,8 +20744,8 @@ msgstr "Começar de novo"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Inicie agentes automaticamente: a partir de um erro do Sentry, uma issue do Linear, um pull request do GitHub ou um agendamento que o próprio agente define."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Inicie agentes em áreas de trabalho na nuvem que continuam rodando com o notebook fechado. Incluído nos planos Team e Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Inicie agentes em áreas de trabalho na nuvem que continuam rodando com o notebook fechado. Incluído em todos os planos pagos."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Inicie um agente por agenda, por um evento nas suas ferramentas ou por um webhook. Cada execução abre uma área de trabalho que você pode revisar."

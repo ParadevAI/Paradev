@@ -189,7 +189,7 @@ export function RunInWorkspacePopover({
 			if (cloudEnabled === false)
 				return t({
 					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
+						"Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one.",
 				});
 			if (!selectedEnvironment)
 				return environmentsQuery.isFetched

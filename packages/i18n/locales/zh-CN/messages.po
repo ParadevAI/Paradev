@@ -5205,7 +5205,7 @@ msgstr "云工作区从云列表中归档。"
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "{account} 未开通云工作区。云工作区包含在 Team 和 Ultra 方案中：请在设置的账单中升级。"
+msgstr "{account} 未开通云工作区。云工作区包含在所有付费方案中：请在设置的账单中升级。"
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含云工作区。"
@@ -5249,8 +5249,8 @@ msgstr "云工作区会忽略此变量。智能体改为在「设置 › 智能�
 msgid "Cloud workspaces need a paid plan."
 msgstr "云端工作区需要付费套餐。"
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "云工作区需要 Team 或 Ultra 方案。请在设置的账单中升级后启动。"
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "云工作区需要付费方案。请在设置的账单中升级后启动。"
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "云工作区使用每个代理自己的账号运行它。添加你使用的代理。你也可以稍后在 设置 → 代理 中添加更多。"
@@ -11026,8 +11026,8 @@ msgstr "包含"
 msgid "Included in Enterprise"
 msgstr "企业版包含"
 
-msgid "Included with Team and Ultra."
-msgstr "包含在 Team 和 Ultra 中。"
+msgid "Included with every paid plan."
+msgstr "包含在所有付费方案中。"
 
 msgid "Included with the plan"
 msgstr "套餐包含"
@@ -18562,8 +18562,8 @@ msgstr "在你的Microsoft Teams租户中有消息发布或频道被创建时运
 msgid "Run automations when Sentry issues change."
 msgstr "在Sentry问题发生变化时运行自动化。"
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "在 Paradev 云工作区中运行编码智能体，笔记本合上也能继续工作，每个工作区独享一台机器。包含在 Team 和 Ultra 中。"
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "在 Paradev 云工作区中运行编码智能体，笔记本合上也能继续工作，每个工作区独享一台机器。包含在所有付费方案中。"
 
 msgid "Run commands and navigate the application."
 msgstr "运行命令并在应用中导航。"
@@ -20744,8 +20744,8 @@ msgstr "重新开始"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉取请求触发，或按智能体自己设定的计划运行。"
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "在云工作区中启动代理，即使合上笔记本电脑也会继续运行。包含在 Team 和 Ultra 套餐中。"
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "在云工作区中启动代理，即使合上笔记本电脑也会继续运行。包含在所有付费套餐中。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "按计划、根据你所用工具中的事件，或通过 webhook 启动智能体。每次运行都会打开一个可供你查看的工作区。"

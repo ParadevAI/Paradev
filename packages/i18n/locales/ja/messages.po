@@ -5205,7 +5205,7 @@ msgstr "クラウドワークスペースはクラウドの一覧からアーカ
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "{account} ではクラウドワークスペースが有効になっていません。Team と Ultra プランで利用できます。設定の請求からアップグレードしてください。"
+msgstr "{account} ではクラウドワークスペースが有効になっていません。すべての有料プランで利用できます。設定の請求からアップグレードしてください。"
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "クラウドワークスペースはご利用のプランに含まれていません。"
@@ -5249,8 +5249,8 @@ msgstr "クラウドワークスペースはこの変数を無視します。エ
 msgid "Cloud workspaces need a paid plan."
 msgstr "クラウドワークスペースには有料プランが必要です。"
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "クラウドワークスペースには Team または Ultra プランが必要です。起動するには設定の請求からアップグレードしてください。"
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "クラウドワークスペースには有料プランが必要です。起動するには設定の請求からアップグレードしてください。"
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
@@ -11026,8 +11026,8 @@ msgstr "含まれる"
 msgid "Included in Enterprise"
 msgstr "Enterpriseに含まれます"
 
-msgid "Included with Team and Ultra."
-msgstr "Team と Ultra に含まれています。"
+msgid "Included with every paid plan."
+msgstr "すべての有料プランに含まれています。"
 
 msgid "Included with the plan"
 msgstr "プランに含まれる分"
@@ -18562,8 +18562,8 @@ msgstr "Microsoft Teamsのテナントでメッセージが投稿されたとき
 msgid "Run automations when Sentry issues change."
 msgstr "Sentryのissueが変化したときにオートメーションを実行します。"
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "ノートパソコンを閉じても動き続けるParadevのクラウドワークスペースで、コーディングエージェントを実行しましょう。ワークスペースごとに1台のマシンを使います。Team と Ultra に含まれています。"
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "ノートパソコンを閉じても動き続けるParadevのクラウドワークスペースで、コーディングエージェントを実行しましょう。ワークスペースごとに1台のマシンを使います。すべての有料プランに含まれています。"
 
 msgid "Run commands and navigate the application."
 msgstr "コマンドを実行し、アプリ内を移動します。"
@@ -20744,8 +20744,8 @@ msgstr "やり直す"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "エージェントを自動で起動: Sentry のエラー、Linear の課題、GitHub のプルリクエスト、またはエージェント自身が設定するスケジュールをきっかけに。"
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースでエージェントを起動できます。Team プランと Ultra プランに含まれます。"
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースでエージェントを起動できます。すべての有料プランに含まれます。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "スケジュール、ツールのイベント、またはWebhookでエージェントを起動します。実行ごとに、確認できるワークスペースが開きます。"

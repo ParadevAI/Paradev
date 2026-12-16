@@ -5205,7 +5205,7 @@ msgstr "Workspace đám mây được lưu trữ từ danh sách đám mây."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Không gian làm việc trên đám mây chưa được bật cho {account}. Tính năng này có trong gói Team và Ultra: nâng cấp trong Cài đặt, Thanh toán."
+msgstr "Không gian làm việc trên đám mây chưa được bật cho {account}. Tính năng này có trong mọi gói trả phí: nâng cấp trong Cài đặt, Thanh toán."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Gói của bạn không bao gồm không gian làm việc đám mây."
@@ -5249,8 +5249,8 @@ msgstr "Workspace đám mây bỏ qua biến này. Thay vào đó, các agent đ
 msgid "Cloud workspaces need a paid plan."
 msgstr "Workspace đám mây cần gói trả phí."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Không gian làm việc trên đám mây cần gói Team hoặc Ultra. Nâng cấp trong Cài đặt, Thanh toán để khởi động."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Không gian làm việc trên đám mây cần gói trả phí. Nâng cấp trong Cài đặt, Thanh toán để khởi động."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoản riêng của nó. Hãy thêm các agent bạn dùng. Bạn có thể thêm sau trong Cài đặt → Agent."
@@ -11026,8 +11026,8 @@ msgstr "Có"
 msgid "Included in Enterprise"
 msgstr "Có trong Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Có trong gói Team và Ultra."
+msgid "Included with every paid plan."
+msgstr "Có trong mọi gói trả phí."
 
 msgid "Included with the plan"
 msgstr "Đã gồm trong gói"
@@ -18562,8 +18562,8 @@ msgstr "Chạy tự động hóa khi có tin nhắn được đăng hoặc kênh
 msgid "Run automations when Sentry issues change."
 msgstr "Chạy tự động hóa khi issue Sentry thay đổi."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm việc khi laptop của bạn đã gập, mỗi workspace một máy riêng. Có trong gói Team và Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm việc khi laptop của bạn đã gập, mỗi workspace một máy riêng. Có trong mọi gói trả phí."
 
 msgid "Run commands and navigate the application."
 msgstr "Chạy lệnh và điều hướng trong ứng dụng."
@@ -20744,8 +20744,8 @@ msgstr "Bắt đầu lại"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Tự động khởi chạy agent: từ một lỗi Sentry, một issue Linear, một pull request GitHub, hoặc theo lịch do chính agent đặt ra."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Khởi chạy agent trong không gian làm việc đám mây, vẫn tiếp tục chạy khi bạn gập laptop. Có trong gói Team và Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Khởi chạy agent trong không gian làm việc đám mây, vẫn tiếp tục chạy khi bạn gập laptop. Có trong mọi gói trả phí."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Khởi chạy agent theo lịch, theo sự kiện trong công cụ của bạn hoặc qua webhook. Mỗi lượt chạy mở một workspace để bạn xem lại."

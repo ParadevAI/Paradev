@@ -5205,7 +5205,7 @@ msgstr "Les espaces de travail cloud s'archivent depuis la liste cloud."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Les espaces de travail cloud ne sont pas activés pour {account}. Ils sont inclus dans les forfaits Team et Ultra : passez à un forfait supérieur dans Paramètres, Facturation."
+msgstr "Les espaces de travail cloud ne sont pas activés pour {account}. Ils sont inclus dans tous les forfaits payants : passez à un forfait supérieur dans Paramètres, Facturation."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Les espaces de travail cloud ne sont pas inclus dans votre forfait."
@@ -5249,8 +5249,8 @@ msgstr "Les espaces de travail cloud ignorent cette variable. Les agents se conn
 msgid "Cloud workspaces need a paid plan."
 msgstr "Les espaces de travail cloud nécessitent un forfait payant."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Les espaces de travail cloud nécessitent le forfait Team ou Ultra. Passez à un forfait supérieur dans Paramètres, Facturation pour en démarrer un."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Les espaces de travail cloud nécessitent un forfait payant. Passez à un forfait supérieur dans Paramètres, Facturation pour en démarrer un."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Les espaces de travail cloud exécutent chaque agent avec son propre compte. Ajoutez les agents que vous utilisez. Vous pourrez en ajouter d'autres plus tard dans Réglages → Agents."
@@ -11026,8 +11026,8 @@ msgstr "Inclus"
 msgid "Included in Enterprise"
 msgstr "Inclus dans Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Inclus dans Team et Ultra."
+msgid "Included with every paid plan."
+msgstr "Inclus dans tous les forfaits payants."
 
 msgid "Included with the plan"
 msgstr "Inclus dans l'offre"
@@ -18562,8 +18562,8 @@ msgstr "Exécutez des automatisations lorsque des messages sont publiés ou des 
 msgid "Run automations when Sentry issues change."
 msgstr "Exécutez des automatisations quand les issues Sentry changent."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Lancez des agents de code dans des espaces de travail cloud Paradev qui tournent portable fermé, une machine par espace de travail. Inclus dans Team et Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Lancez des agents de code dans des espaces de travail cloud Paradev qui tournent portable fermé, une machine par espace de travail. Inclus dans tous les forfaits payants."
 
 msgid "Run commands and navigate the application."
 msgstr "Exécuter des commandes et naviguer dans l'application."
@@ -20744,8 +20744,8 @@ msgstr "Recommencer"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Démarrez des agents automatiquement : à partir d’une erreur Sentry, d’un ticket Linear, d’une pull request GitHub ou d’une planification que l’agent définit lui-même."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Lancez des agents dans des espaces de travail cloud qui continuent de tourner quand votre ordinateur portable est fermé. Inclus dans les forfaits Team et Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Lancez des agents dans des espaces de travail cloud qui continuent de tourner quand votre ordinateur portable est fermé. Inclus dans tous les forfaits payants."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Lancez un agent selon un planning, sur un événement de vos outils ou via un webhook. Chaque exécution ouvre un espace de travail que vous pouvez relire."

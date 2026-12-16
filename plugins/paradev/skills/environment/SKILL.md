@@ -180,7 +180,7 @@ When the config's `[install]` works on the box, build the environment from it:
 paradev environments rebuild <environment-id> --wait
 ```
 
-A build checks out the repositories on a fresh box, runs `[install]`, and saves the result as the snapshot new workspaces start from. It exits 1 with the error when the build fails; read the full history with `paradev environments builds <environment-id>`, fix the config, store it again, and rebuild. Builds come with the Team and Ultra plans. If the server refuses for the plan, save the setup box instead, before step 6 archives it: `paradev environments replace <environment-id> --workspace <workspace-id> --yes`. A save is not limited by plan. If the environment's `sourceKind` is already `fork`, ask the user before you replace its snapshot, and replace it right after you check. Rebuild after each change to `[install]` rather than once at the end, so a later failure loses little.
+A build checks out the repositories on a fresh box, runs `[install]`, and saves the result as the snapshot new workspaces start from. It exits 1 with the error when the build fails; read the full history with `paradev environments builds <environment-id>`, fix the config, store it again, and rebuild. Builds come with every paid plan. If the server refuses for the plan, save the setup box instead, before step 6 archives it: `paradev environments replace <environment-id> --workspace <workspace-id> --yes`. A save is not limited by plan. If the environment's `sourceKind` is already `fork`, ask the user before you replace its snapshot, and replace it right after you check. Rebuild after each change to `[install]` rather than once at the end, so a later failure loses little.
 
 ## 6. Finish
 

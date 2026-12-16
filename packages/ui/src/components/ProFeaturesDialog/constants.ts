@@ -109,7 +109,7 @@ export const PRO_FEATURES: ProFeature[] = [
 		}),
 		description: msg({
 			message:
-				"Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans.",
+				"Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan.",
 		}),
 		icon: HiOutlineCloud,
 		iconColor: "text-sky-500",

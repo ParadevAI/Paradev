@@ -5205,7 +5205,7 @@ msgstr "Workspace cloud diarsipkan dari daftar cloud."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Workspace cloud tidak diaktifkan untuk {account}. Workspace cloud tersedia di paket Team dan Ultra: upgrade di Pengaturan, Penagihan."
+msgstr "Workspace cloud tidak diaktifkan untuk {account}. Workspace cloud tersedia di semua paket berbayar: upgrade di Pengaturan, Penagihan."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Ruang kerja cloud tidak termasuk dalam paket Anda."
@@ -5249,8 +5249,8 @@ msgstr "Workspace cloud mengabaikan variabel ini. Agen masuk melalui Pengaturan 
 msgid "Cloud workspaces need a paid plan."
 msgstr "Workspace cloud memerlukan paket berbayar."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Workspace cloud memerlukan paket Team atau Ultra. Upgrade di Pengaturan, Penagihan untuk memulainya."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Workspace cloud memerlukan paket berbayar. Upgrade di Pengaturan, Penagihan untuk memulainya."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Workspace cloud menjalankan setiap agen dengan akunnya sendiri. Tambahkan agen yang Anda gunakan. Anda bisa menambahkan lainnya nanti di Pengaturan → Agen."
@@ -11026,8 +11026,8 @@ msgstr "Termasuk"
 msgid "Included in Enterprise"
 msgstr "Termasuk di Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Termasuk dalam Team dan Ultra."
+msgid "Included with every paid plan."
+msgstr "Termasuk dalam semua paket berbayar."
 
 msgid "Included with the plan"
 msgstr "Termasuk dalam paket"
@@ -18562,8 +18562,8 @@ msgstr "Jalankan otomatisasi saat pesan diposting atau channel dibuat di tenant 
 msgid "Run automations when Sentry issues change."
 msgstr "Jalankan otomatisasi saat issue Sentry berubah."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Jalankan agen coding di workspace cloud Paradev yang tetap bekerja saat laptop Anda tertutup, dengan satu mesin per workspace. Termasuk dalam Team dan Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Jalankan agen coding di workspace cloud Paradev yang tetap bekerja saat laptop Anda tertutup, dengan satu mesin per workspace. Termasuk dalam semua paket berbayar."
 
 msgid "Run commands and navigate the application."
 msgstr "Jalankan perintah dan navigasi aplikasi."
@@ -20744,8 +20744,8 @@ msgstr "Mulai lagi"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Mulai agen secara otomatis: dari error Sentry, isu Linear, pull request GitHub, atau jadwal yang diatur sendiri oleh agen."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Jalankan agen di workspace cloud yang tetap berjalan saat laptop Anda ditutup. Termasuk dalam paket Team dan Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Jalankan agen di workspace cloud yang tetap berjalan saat laptop Anda ditutup. Termasuk dalam semua paket berbayar."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Mulai agen dari jadwal, peristiwa di alat Anda, atau webhook. Setiap run membuka workspace yang bisa Anda tinjau."
