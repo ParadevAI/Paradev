@@ -85,11 +85,16 @@ async function boxFilePaths(
 	].filter(isAgentFile);
 }
 
-/** Reads the Dev's files through the box host after a step that had the box up, and returns how they differ from the copy. */
+/**
+ * Reads the Dev's files through the box host after a step that had the box up, and returns how they differ from the copy.
+ * A box with no files, or without the copy's AGENTS.md, may have an unmounted Drive: that sync deletes nothing.
+ */
 export async function changedAgentFiles(input: {
+	devId: string;
 	box: AgentFilesBox;
 	copy: AgentFile[];
 	agentDir?: string;
+	warn?: (line: string) => void;
 }): Promise<AgentFileChange[]> {
 	const agentDir = input.agentDir ?? AGENT_DIR;
 	const paths = await boxFilePaths(input.box, agentDir);
@@ -111,10 +116,18 @@ export async function changedAgentFiles(input: {
 		if (file?.content === content) continue;
 		changes.push({ path, content, version: file?.version ?? NEW_FILE });
 	}
-	for (const file of input.copy) {
-		if (!inBox.has(file.path))
-			changes.push({ path: file.path, content: null, version: file.version });
+	const removed = input.copy.filter((file) => !inBox.has(file.path));
+	if (removed.length === 0) return changes;
+	const unmounted =
+		inBox.size === 0 || (copied.has("AGENTS.md") && !inBox.has("AGENTS.md"));
+	if (unmounted) {
+		(input.warn ?? console.warn)(
+			`[chats] Dev ${input.devId}: the box has ${inBox.size === 0 ? "no agent files" : "no AGENTS.md"} under ${agentDir}; nothing is deleted from the copy in this sync`,
+		);
+		return changes;
 	}
+	for (const file of removed)
+		changes.push({ path: file.path, content: null, version: file.version });
 	return changes;
 }
 

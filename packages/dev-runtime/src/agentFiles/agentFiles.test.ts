@@ -38,6 +38,8 @@ function fakeBox(files: Record<string, string>) {
 	return { box, calls };
 }
 
+const DEV = "dev-1";
+
 const copy: AgentFile[] = [
 	{ path: "AGENTS.md", content: "Track bills.", version: 3 },
 	{ path: "rules/chat-1.md", content: "- Be short.", version: 1 },
@@ -55,7 +57,7 @@ describe("changedAgentFiles", () => {
 			"/agent/skills/budget/run.sh": "echo",
 			"/agent/mcp.json": "{}",
 		});
-		expect(await changedAgentFiles({ box, copy })).toEqual([
+		expect(await changedAgentFiles({ devId: DEV, box, copy })).toEqual([
 			{ path: "AGENTS.md", content: "Track bills and rent.", version: 3 },
 			{ path: "rules/chat-2.md", content: "- Euros.", version: 0 },
 			{
@@ -65,6 +67,53 @@ describe("changedAgentFiles", () => {
 			},
 			{ path: "memory/you.md", content: null, version: 2 },
 		]);
+	});
+});
+
+describe("changedAgentFiles on a box that may not have its Drive", () => {
+	test("an empty listing deletes nothing and warns once", async () => {
+		const warnings: string[] = [];
+		const { box } = fakeBox({});
+		expect(
+			await changedAgentFiles({
+				devId: DEV,
+				box,
+				copy,
+				warn: (line) => warnings.push(line),
+			}),
+		).toEqual([]);
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0]).toContain(DEV);
+	});
+
+	test("a missing AGENTS.md with other files present deletes nothing", async () => {
+		const { box } = fakeBox({
+			"/agent/rules/chat-1.md": "- Be shorter.",
+			"/agent/rules/chat-2.md": "- Euros.",
+		});
+		expect(
+			await changedAgentFiles({ devId: DEV, box, copy, warn: () => {} }),
+		).toEqual([
+			{ path: "rules/chat-1.md", content: "- Be shorter.", version: 1 },
+			{ path: "rules/chat-2.md", content: "- Euros.", version: 0 },
+		]);
+	});
+
+	test("one deleted rule file with AGENTS.md present is removed", async () => {
+		const warnings: string[] = [];
+		const { box } = fakeBox({
+			"/agent/AGENTS.md": "Track bills.",
+			"/agent/memory/you.md": "- Mornings.",
+		});
+		expect(
+			await changedAgentFiles({
+				devId: DEV,
+				box,
+				copy,
+				warn: (line) => warnings.push(line),
+			}),
+		).toEqual([{ path: "rules/chat-1.md", content: null, version: 1 }]);
+		expect(warnings).toEqual([]);
 	});
 });
 

@@ -79,10 +79,17 @@ export async function syncAgentFiles(
 	agentId: string,
 	box: AgentFilesBox,
 ): Promise<void> {
+	let warned = false;
+	const warnOnce = (line: string) => {
+		if (!warned) console.warn(line);
+		warned = true;
+	};
 	for (let attempt = 1; ; attempt++) {
 		const changes = await changedAgentFiles({
+			devId: agentId,
 			box,
 			copy: await readAgentFiles(agentId),
+			warn: warnOnce,
 		});
 		try {
 			return await saveAgentFileChanges(agentId, changes);
