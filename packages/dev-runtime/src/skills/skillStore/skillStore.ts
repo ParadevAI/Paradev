@@ -2,7 +2,6 @@ import { unpackPluginBundle } from "@superset/shared/plugins/bundle";
 import { PLATFORM_SKILLS } from "../platformSkills/platformSkills.ts";
 import { type StoredSkill, skillsIn } from "../skillFile/skillFile.ts";
 
-/** The bundle store has no bundle for the plugin at that version. */
 export class MissingPluginBundle extends Error {
 	constructor(
 		readonly plugin: string,

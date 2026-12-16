@@ -21,10 +21,7 @@ async function stored(
 	return store.pluginSkills({ plugin: entry.plugin, version: entry.version });
 }
 
-/**
- * The `load_skill` tool: a skill's SKILL.md from the store, at the version in the turn's index, with the folder its
- * files are in. It reads the store only, so loading a skill never starts the box.
- */
+/** Reads the store only, at the version in the turn's index, so loading a skill never starts the box. */
 export function loadSkillExtension(options: {
 	index: SkillEntry[];
 	store: SkillStore;

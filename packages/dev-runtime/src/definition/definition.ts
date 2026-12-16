@@ -9,17 +9,15 @@ import type { SkillEntry } from "../skills/skillIndex/index.ts";
 
 export type DevKind = "personal" | "group" | "custom" | "added";
 
-/** An app the Dev may use in a turn, as `turnApps()` gives it. */
+/** The same shape as the API's `turnApps()` result. */
 export interface TurnApp {
 	name: string;
 	displayName: string;
 	description: string;
-	/** Where the app's tools are served, under the API's routes for boxes. */
 	path: string;
 	accounts: string[];
 }
 
-/** What the prompt is built from, apart from the Dev's files, which a reader gives. */
 export interface PromptInputs {
 	identity: DevIdentity | null;
 	agentDir: string;
@@ -30,13 +28,12 @@ export interface PromptInputs {
 
 export interface DevDefinition {
 	devId: string;
-	/** `id` is a gateway model, or `auto` to pick a tier per turn; each tier's first model answers, the rest are its fallbacks. */
+	/** `id` is a gateway model, or `auto` to pick a tier per turn. A tier's first model answers; the others are fallbacks. */
 	model: { id: string; tiers: RouterTiers };
 	instructions: PromptInputs;
 	apps: TurnApp[];
 	skills: SkillEntry[];
 	limits: { stepBudgetMs: number; dailyTokens: number };
-	/** What happens before an app tool marked `destructiveHint` runs. */
 	approvals: { destructiveHint: "allow" | "ask-owner" };
 	boxEnv: { HOME: string; PATH: string };
 }
@@ -45,9 +42,7 @@ export interface DevDefinitionInput {
 	devId: string;
 	chatId: string;
 	dev: { kind: DevKind; name: string; description: string };
-	/** The group a group's or added Dev serves; null when it is gone. */
 	groupName: string | null;
-	/** A personal or custom Dev's owner, by display name; null when there is none. */
 	ownerName: string | null;
 	ownerOneToOne: boolean;
 	devAsk: boolean;
@@ -94,7 +89,7 @@ function identityOf(input: DevDefinitionInput): DevIdentity | null {
 	};
 }
 
-/** One turn's definition of the Dev. A group's or added Dev has no apps and no plugin skills. */
+/** A group's or added Dev has no apps and no plugin skills. */
 export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 	const noApps = hasNoApps(input.dev.kind);
 	return {

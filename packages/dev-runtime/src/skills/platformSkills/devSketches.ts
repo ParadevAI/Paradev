@@ -1,7 +1,3 @@
-/**
- * The platform's skill for drawing sketches. It is Dev's, not the owner's: a box gets it from here, so an edit in the
- * box never sticks.
- */
 export const DEV_SKETCHES_SKILL = `---
 name: dev-sketches
 description: How to draw Dev sketches (charts, comparisons, plans, diagrams, tools) that read at a glance in the chat and feel native on iPhone, iPad and the Mac. Read it before you sketch, or write or change a saved sketch.

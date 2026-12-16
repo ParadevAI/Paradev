@@ -153,7 +153,6 @@ function sketchesOverHttp(apiUrl: string, chatId: string): PostSketch {
 	};
 }
 
-/** The chat tools' actions for one chat, over the API's `/cli/*` routes. */
 export function chatActionsOverHttp(
 	apiUrl: string,
 	chatId: string,

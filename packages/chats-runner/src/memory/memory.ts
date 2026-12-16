@@ -8,7 +8,6 @@ import {
 import { dirname, join } from "node:path";
 import { REPLY_NOTE } from "@superset/dev-runtime/prompt";
 
-/** The prompt's reader for the Dev's folder on this box's disk. */
 export const readAgentFile = (path: string): string | null =>
 	existsSync(path) ? readFileSync(path, "utf8") : null;
 

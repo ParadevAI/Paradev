@@ -9,7 +9,6 @@ export interface SkillEntry {
 	/** The plugin's released version; null for the platform's own skills and the Dev's. */
 	version: string | null;
 	source: "platform" | "plugin" | "dev";
-	/** The plugin the skill comes from, when `source` is "plugin". */
 	plugin?: string;
 }
 
@@ -21,7 +20,6 @@ export interface SkillEntry {
  */
 export async function buildSkillIndex(input: {
 	store: SkillStore;
-	/** The owner's plugins the Dev may use, at their released version. */
 	plugins: { name: string; version: string }[];
 	onMissingBundle?: (plugin: { name: string; version: string }) => void;
 }): Promise<SkillEntry[]> {
@@ -74,10 +72,8 @@ export async function buildSkillIndex(input: {
 	);
 }
 
-/** Where a skill's files are in the box. */
 export const skillFolder = (name: string) => `~/.agents/skills/${name}`;
 
-/** The prompt's list of the turn's skills; empty when it has none. */
 export function skillsPrompt(index: SkillEntry[]): string[] {
 	if (index.length === 0) return [];
 	return [
