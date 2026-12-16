@@ -147,6 +147,7 @@ export interface CreateAppResult {
 	launchSandboxAgent: () => Promise<void>;
 	resumeCrashedAgents: () => Promise<void>;
 	recordUnfinishedChats: () => void;
+	closeChats: (workspaceId: string) => Promise<void>;
 	readLinkedPullRequests: () => Promise<
 		{ repository: string; number: number; linkedAt: number }[]
 	>;
@@ -755,6 +756,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				);
 			}
 		},
+		closeChats: runtime.closeChats,
 		readLinkedPullRequests: () => pullRequestRuntime.listLinkedPullRequests(),
 		onPullRequestLinked: (listener) =>
 			pullRequestRuntime.onPullRequestLinked(listener),

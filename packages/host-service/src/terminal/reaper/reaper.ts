@@ -261,6 +261,36 @@ function isWorkspaceStillArchived(
 	);
 }
 
+/** Stops the chat agents of workspaces archived past the grace, as delete
+ * does. Their sessions are kept, so a chat resumes when it is opened again. */
+export async function closeArchivedChats(
+	db: HostDb,
+	{
+		archivedWorkspaces,
+		now,
+		closeChats,
+		graceMs = ARCHIVE_SUSPEND_GRACE_MS,
+	}: {
+		archivedWorkspaces: Map<string, number>;
+		now: number;
+		closeChats: (workspaceId: string) => Promise<void>;
+		graceMs?: number;
+	},
+): Promise<void> {
+	for (const [workspaceId, archivedAt] of archivedWorkspaces) {
+		if (now - archivedAt < graceMs) continue;
+		if (!isWorkspaceStillArchived(db, workspaceId, archivedAt)) continue;
+		try {
+			await closeChats(workspaceId);
+		} catch (err) {
+			console.warn("[host-service] terminal reaper: closing chats failed", {
+				workspaceId,
+				err,
+			});
+		}
+	}
+}
+
 /** User-archived workspaces whose sessions are this sweep's to suspend. A
  * tombstoned row's sessions belong to destroy, which hard-disposes them. */
 export function loadArchivedWorkspaces(db: HostDb): Map<string, number> {
@@ -570,6 +600,7 @@ async function reapOrphanedSessions(
 export function startTerminalReaper(
 	db: HostDb,
 	eventBus?: EventBus,
+	{ closeChats }: { closeChats?: (workspaceId: string) => Promise<void> } = {},
 ): () => void {
 	const rowlessPendingSecondPass = new Set<string>();
 	const missingObservations = new MissingTerminalObservations();
@@ -601,6 +632,18 @@ export function startTerminalReaper(
 			.catch((err) => {
 				missingObservations.reset();
 				console.warn("[host-service] terminal reaper failed:", err);
+			})
+			.then(() =>
+				closeChats
+					? closeArchivedChats(db, {
+							archivedWorkspaces: loadArchivedWorkspaces(db),
+							now: Date.now(),
+							closeChats,
+						})
+					: undefined,
+			)
+			.catch((err) => {
+				console.warn("[host-service] terminal reaper: archived chats:", err);
 			})
 			.finally(() => {
 				running = false;

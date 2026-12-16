@@ -15,6 +15,7 @@ import {
 import { markTerminalSessionSuspended } from "../terminal.ts";
 import {
 	ARCHIVE_SUSPEND_GRACE_MS,
+	closeArchivedChats,
 	loadArchivedWorkspaces,
 	PORT_SCAN_WARMUP_DELAYS_MS,
 	planArchivedSuspends,
@@ -805,6 +806,61 @@ describe("loadArchivedWorkspaces", () => {
 		expect([...loadArchivedWorkspaces(db as unknown as HostDb)]).toEqual([
 			["user", 5],
 		]);
+	});
+});
+
+describe("closeArchivedChats", () => {
+	it("closes chats only in workspaces still archived past the grace", async () => {
+		const NOW = 1_000_000_000;
+		const PAST_GRACE = NOW - ARCHIVE_SUSPEND_GRACE_MS - 1;
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema });
+		migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+		const base = {
+			projectId: null,
+			branch: "b",
+			name: "b",
+			type: "session" as const,
+			archiveReason: "user" as const,
+		};
+		db.insert(schema.workspaces)
+			.values([
+				{
+					...base,
+					id: "due",
+					worktreePath: "/tmp/due",
+					archivedAt: PAST_GRACE,
+				},
+				{
+					...base,
+					id: "recent",
+					worktreePath: "/tmp/recent",
+					archivedAt: NOW - 1_000,
+				},
+				{
+					...base,
+					id: "unarchived",
+					worktreePath: "/tmp/unarchived",
+					archivedAt: null,
+					archiveReason: null,
+				},
+			])
+			.run();
+		const closed: string[] = [];
+
+		await closeArchivedChats(db as unknown as HostDb, {
+			archivedWorkspaces: new Map([
+				["due", PAST_GRACE],
+				["recent", NOW - 1_000],
+				["unarchived", PAST_GRACE],
+			]),
+			now: NOW,
+			closeChats: async (workspaceId) => {
+				closed.push(workspaceId);
+			},
+		});
+
+		expect(closed).toEqual(["due"]);
 	});
 });
 
