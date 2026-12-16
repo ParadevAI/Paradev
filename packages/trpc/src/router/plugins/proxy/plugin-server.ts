@@ -27,6 +27,14 @@ import {
 	PluginTargetError,
 	targetKey,
 } from "./resolve-target";
+import {
+	type AuthErrorCode,
+	type ErrorSource,
+	resultErrorCode,
+	resultOutcome,
+	taggedErrorResult,
+	thrownOutcome,
+} from "./tool-outcome";
 import { forgetUpstreamTools, upstreamTools } from "./upstream-catalog";
 import { callUpstream, upstreamClient } from "./upstream-client";
 import type { UpstreamSessions } from "./upstream-sessions";
@@ -48,17 +56,12 @@ export type ObserveToolCall = (call: {
 	tool: string;
 	outcome: PluginToolOutcome;
 	durationMs: number;
+	errorCode?: string;
 }) => void;
 
 type CallToolHandler = Parameters<
 	typeof Server.prototype.setRequestHandler<typeof CallToolRequestSchema>
 >[1];
-
-const outcomes = new WeakMap<object, PluginToolOutcome>();
-
-function callOutcome(result: CallToolResult): PluginToolOutcome {
-	return outcomes.get(result) ?? (result.isError ? "error" : "ok");
-}
 
 function handleToolCalls(
 	server: Server,
@@ -68,20 +71,21 @@ function handleToolCalls(
 	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		const tool = request.params.name;
 		const startedAt = performance.now();
-		const report = (outcome: PluginToolOutcome) =>
+		const report = (outcome: PluginToolOutcome, errorCode?: string) =>
 			observe?.({
 				tool,
 				outcome,
 				durationMs: Math.round(performance.now() - startedAt),
+				...(errorCode ? { errorCode } : {}),
 			});
 		let result: CallToolResult;
 		try {
 			result = (await handler(request, extra)) as CallToolResult;
 		} catch (error) {
-			report("error");
+			report(thrownOutcome(error));
 			throw error;
 		}
-		report(callOutcome(result));
+		report(resultOutcome(result), resultErrorCode(result));
 		return result;
 	});
 }
@@ -94,21 +98,22 @@ function connectRequiredResult(
 	request: PluginConnectRequest,
 	text: string,
 ): CallToolResult {
-	const result: CallToolResult = errorResult(text);
+	const result = authResult(
+		text,
+		request.reason === "rejected" ? "credential_rejected" : "needs_auth",
+	);
 	if (tool === "authenticate") {
 		result.structuredContent = pluginConnectStructuredContent(request);
 	}
-	outcomes.set(
-		result,
-		request.reason === "rejected" ? "credential_rejected" : "needs_auth",
-	);
 	return result;
 }
 
+function authResult(text: string, code: AuthErrorCode): CallToolResult {
+	return taggedErrorResult(text, "auth", code);
+}
+
 function rejectedResult(text: string): CallToolResult {
-	const result = errorResult(text);
-	outcomes.set(result, "credential_rejected");
-	return result;
+	return authResult(text, "credential_rejected");
 }
 
 function needsAuthServer(
@@ -165,7 +170,8 @@ function firstPartyServer(
 			accountNames(target),
 			toolProperties(target.build.getTools(), request.params.name),
 		);
-		if (!checked.ok) return errorResult(checked.message);
+		if (!checked.ok)
+			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
 			return await withRenewal(target, recordRejection, (held) =>
 				held.build.callTool(
@@ -210,7 +216,8 @@ function remoteServer(
 				? await vendorProperties(target, request.params.name)
 				: new Set(),
 		);
-		if (!checked.ok) return errorResult(checked.message);
+		if (!checked.ok)
+			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
 			return await withRenewal(target, recordRejection, (held) =>
 				callUpstream(
@@ -353,8 +360,12 @@ async function withRenewal<T extends ConnectedTarget, R>(
 	}
 }
 
-function errorResult(text: string): CallToolResult {
-	return { isError: true, content: [{ type: "text" as const, text }] };
+function errorResult(
+	text: string,
+	source: Exclude<ErrorSource, "auth">,
+	code: string,
+): CallToolResult {
+	return taggedErrorResult(text, source, code);
 }
 
 function multiServer(
@@ -532,7 +543,8 @@ function multiServer(
 			request.params.arguments ?? {},
 			layout?.argName ?? accountArgName(target.hosted?.getTools() ?? []),
 		);
-		if (!choice.ok) return errorResult(choice.message);
+		if (!choice.ok)
+			return errorResult(choice.message, "tool", "invalid_account_argument");
 
 		const account = target.accounts.find(
 			(candidate) => candidate.connectionId === choice.connectionId,
@@ -545,6 +557,8 @@ function multiServer(
 			if (!(error instanceof PluginTargetError)) throw error;
 			return errorResult(
 				`${target.connectorLabel} could not be reached for ${label}: ${error.message}`,
+				"proxy",
+				"target_unresolved",
 			);
 		}
 
@@ -564,6 +578,8 @@ function multiServer(
 		if (resolved.kind === "multi") {
 			return errorResult(
 				`${label} did not resolve to a single ${target.connectorLabel} account.`,
+				"proxy",
+				"account_unresolved",
 			);
 		}
 		const offering = layout?.accountsByTool.get(request.params.name);
@@ -574,6 +590,8 @@ function multiServer(
 				.join(", ");
 			return errorResult(
 				`${label} does not offer ${request.params.name}. Accounts that do: ${names}.`,
+				"tool",
+				"tool_not_offered",
 			);
 		}
 

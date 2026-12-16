@@ -14,7 +14,9 @@ export type PluginToolOutcome =
 	| "ok"
 	| "needs_auth"
 	| "credential_rejected"
-	| "error";
+	| "proxy_error"
+	| "vendor_error"
+	| "tool_error";
 
 const INSTALL_FAILURE_REASONS = new Map([
 	["serverError.plugins.unknownPlugin", "unknown_plugin"],
@@ -259,6 +261,7 @@ export function pluginToolCallObserver(call: {
 		tool: string;
 		outcome: PluginToolOutcome;
 		durationMs: number;
+		errorCode?: string;
 	}): void => sendPluginToolCalled({ ...call, ...result });
 }
 
@@ -270,6 +273,7 @@ function sendPluginToolCalled({
 	tool,
 	outcome,
 	durationMs,
+	errorCode,
 	caller,
 }: {
 	userId: string;
@@ -279,6 +283,7 @@ function sendPluginToolCalled({
 	tool: string;
 	outcome: PluginToolOutcome;
 	durationMs: number;
+	errorCode?: string;
 	caller: PluginToolCaller;
 }): void {
 	sendPluginEvent({
@@ -292,6 +297,7 @@ function sendPluginToolCalled({
 			outcome,
 			duration_ms: durationMs,
 			caller,
+			...(errorCode ? { error_code: errorCode } : {}),
 			...(outcome === "ok"
 				? { $set_once: { first_plugin_tool_call_at: new Date().toISOString() } }
 				: {}),
