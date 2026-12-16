@@ -164,9 +164,13 @@ async function move(box: string, limitMs: number): Promise<Moved> {
 	);
 	const deadline = Date.now() + limitMs;
 	for (;;) {
-		const done = (await mustRun(box, `cat ${TMP}/move.done || true`)).trim();
+		const done = (
+			await mustRun(box, `cat ${TMP}/move.done || true`, { safeToRepeat: true })
+		).trim();
 		if (done) {
-			const log = (await mustRun(box, `cat ${TMP}/move.log`)).trim();
+			const log = (
+				await mustRun(box, `cat ${TMP}/move.log`, { safeToRepeat: true })
+			).trim();
 			if (done !== "0")
 				throw new Error(`move exited ${done}: ${log.slice(-800)}`);
 			return JSON.parse(log.split("\n").at(-1) ?? "") as Moved;

@@ -92,7 +92,7 @@ export function ProjectSectionHeader({
 					ph-label="project-header-new-workspace"
 					variant="ghost"
 					size="icon"
-					className="size-6"
+					className="-mr-[5px] size-6"
 					hitSlop={8}
 					onPress={onNewWorkspace}
 				>

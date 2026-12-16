@@ -307,8 +307,8 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "acct_1Example", label: "Tegon" });
 	});
 
-	test("neon_mcp reads the first organization from a text array", async () => {
-		const organizations = [{ id: "org-cold-bar", name: "Tegon" }];
+	test("neon_mcp reads the first organization from the data list", async () => {
+		const organizations = { data: [{ id: "org-cold-bar", name: "Tegon" }] };
 		const calls: { method?: string; name?: string }[] = [];
 		globalThis.fetch = (async (_url: string, init: RequestInit) => {
 			const body = init.body

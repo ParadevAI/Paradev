@@ -1,4 +1,7 @@
+import type { SelectConnection } from "@superset/db/schema";
+import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
 import { waitUntil } from "@vercel/functions";
+import { env } from "../env";
 import { isI18nErrorCause } from "../i18n-error";
 import {
 	type CloudCreateOrigin,
@@ -107,6 +110,17 @@ export function pluginActivationTracking(
 			capture("plugin_uninstalled", uninstall);
 		},
 
+		enabledSet(change: {
+			plugin: string;
+			marketplace: string;
+			enabled: boolean;
+		}) {
+			capture(change.enabled ? "plugin_enabled" : "plugin_disabled", {
+				plugin: change.plugin,
+				marketplace: change.marketplace,
+			});
+		},
+
 		failed(
 			event: "plugin_install_failed" | "plugin_uninstall_failed",
 			plugin: { plugin: string; marketplace: string | undefined },
@@ -170,13 +184,92 @@ export function sendPluginConnectFailed({
 	});
 }
 
-export function sendPluginToolCalled({
+export type PluginDisconnectCause =
+	| "refresh_refused"
+	| "no_refresh_token"
+	| "client_forgotten"
+	| "vendor_rejected";
+
+export interface TokenRefusal {
+	status: number;
+	oauthError: string | undefined;
+	description: string | undefined;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function sendPluginDisconnected(
+	connection: Pick<
+		SelectConnection,
+		| "connector"
+		| "connectedByUserId"
+		| "organizationId"
+		| "authMethod"
+		| "oauthClientId"
+		| "tokenExpiresAt"
+		| "createdAt"
+	>,
+	{
+		reason,
+		cause,
+		refusal,
+	}: { reason: string; cause?: PluginDisconnectCause; refusal?: TokenRefusal },
+): void {
+	const now = Date.now();
+	sendPluginEvent({
+		userId: connection.connectedByUserId,
+		organizationId: connection.organizationId,
+		event: "plugin_disconnected",
+		properties: {
+			connector: connection.connector,
+			auth_method: connection.authMethod,
+			reason,
+			cause: cause ?? null,
+			oauth_error: refusal?.oauthError ?? null,
+			oauth_error_description: refusal?.description ?? null,
+			token_endpoint_status: refusal?.status ?? null,
+			token_valid: connection.tokenExpiresAt
+				? connection.tokenExpiresAt.getTime() > now
+				: null,
+			connection_age_days: Math.floor(
+				(now - connection.createdAt.getTime()) / DAY_MS,
+			),
+			client_recorded: connection.oauthClientId !== null,
+			api_host: new URL(getBrowserApiUrl(env)).host,
+		},
+	});
+}
+
+export type PluginToolCaller =
+	| "api-key"
+	| "oauth"
+	| "sandbox"
+	| "dev"
+	| "slack"
+	| "page";
+
+export function pluginToolCallObserver(call: {
+	userId: string;
+	organizationId: string | null;
+	plugin: string;
+	marketplace: string;
+	caller: PluginToolCaller;
+}) {
+	return (result: {
+		tool: string;
+		outcome: PluginToolOutcome;
+		durationMs: number;
+	}): void => sendPluginToolCalled({ ...call, ...result });
+}
+
+function sendPluginToolCalled({
 	userId,
 	organizationId,
 	plugin,
 	marketplace,
 	tool,
 	outcome,
+	durationMs,
 	caller,
 }: {
 	userId: string;
@@ -185,7 +278,8 @@ export function sendPluginToolCalled({
 	marketplace: string;
 	tool: string;
 	outcome: PluginToolOutcome;
-	caller: string;
+	durationMs: number;
+	caller: PluginToolCaller;
 }): void {
 	sendPluginEvent({
 		userId,
@@ -196,6 +290,7 @@ export function sendPluginToolCalled({
 			marketplace,
 			tool,
 			outcome,
+			duration_ms: durationMs,
 			caller,
 			...(outcome === "ok"
 				? { $set_once: { first_plugin_tool_call_at: new Date().toISOString() } }

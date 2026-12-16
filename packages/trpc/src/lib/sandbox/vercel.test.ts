@@ -9,6 +9,17 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
+import { execFileSync } from "node:child_process";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import * as Sentry from "@sentry/core";
 import {
 	LEGACY_SAZABI_SENTRY_DSN,
@@ -43,6 +54,7 @@ import {
 	stopIdleSandbox,
 	stopQuiesced,
 	stopSandbox,
+	stripClaudeSettingsCredentials,
 	topUpSandboxSession,
 	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
@@ -147,6 +159,7 @@ describe("findSandboxSession", () => {
 				crashed: false,
 				timedOut: false,
 				hitSessionCap: false,
+				stopping: false,
 			},
 		});
 	});
@@ -854,8 +867,76 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/home/.gitconfig",
 		"/mnt/superset-drive/workspace/.env",
 		"/mnt/superset-drive/home/.codex/auth.json",
+		"/mnt/superset-drive/home/.claude/.credentials.json",
+		"/mnt/superset-drive/home/.claude/projects",
+		"/mnt/superset-drive/home/.claude/sessions",
+		"/mnt/superset-drive/home/.claude/session-env",
+		"/mnt/superset-drive/home/.claude/file-history",
+		"/mnt/superset-drive/home/.claude/shell-snapshots",
+		"/mnt/superset-drive/home/.claude/todos",
+		"/mnt/superset-drive/home/.claude/paste-cache",
+		"/mnt/superset-drive/home/.claude/tasks",
+		"/mnt/superset-drive/home/.claude/plans",
+		"/mnt/superset-drive/home/.claude/transcripts",
+		"/mnt/superset-drive/home/.claude/backups",
+		"/mnt/superset-drive/home/.claude/history.jsonl",
+		"/mnt/superset-drive/home/.claude.json",
+		"/mnt/superset-drive/state/home-seeded",
+		"/mnt/superset-drive/home/.codex/sessions",
+		"/mnt/superset-drive/home/.codex/history.jsonl",
+		"/mnt/superset-drive/home/.local/share/opencode",
+		"/mnt/superset-drive/home/.pi/agent/sessions",
+		"/mnt/superset-drive/home/.zsh_history",
+		"/mnt/superset-drive/home/.bash_history",
 		"/mnt/superset-drive/owner",
 	]);
+});
+
+describe("stripClaudeSettingsCredentials", () => {
+	const strip = (settings: string | null): string | null => {
+		const home = mkdtempSync(join(tmpdir(), "claude-settings-"));
+		const file = join(home, ".claude", "settings.json");
+		if (settings !== null) {
+			mkdirSync(join(home, ".claude"));
+			writeFileSync(file, settings);
+		}
+		execFileSync("sh", ["-c", stripClaudeSettingsCredentials(home)]);
+		const left = existsSync(file) ? readFileSync(file, "utf8") : null;
+		rmSync(home, { recursive: true, force: true });
+		return left;
+	};
+
+	test("drops credential keys from env and keeps the rest", () => {
+		const left = strip(
+			JSON.stringify({
+				env: {
+					ANTHROPIC_API_KEY: "k",
+					ANTHROPIC_AUTH_TOKEN: "t",
+					CLAUDE_CODE_OAUTH_TOKEN: "o",
+					FOO: "1",
+				},
+				hooks: { Stop: [] },
+			}),
+		);
+		expect(JSON.parse(left ?? "null")).toEqual({
+			env: { FOO: "1" },
+			hooks: { Stop: [] },
+		});
+	});
+
+	test("leaves a file without env as it was", () => {
+		expect(
+			JSON.parse(strip(JSON.stringify({ model: "opus" })) ?? "null"),
+		).toEqual({ model: "opus" });
+	});
+
+	test("removes a file it cannot parse", () => {
+		expect(strip("{ not json")).toBeNull();
+	});
+
+	test("does nothing when there is no file", () => {
+		expect(strip(null)).toBeNull();
+	});
 });
 
 describe("forkDetachedDrive", () => {
@@ -1050,6 +1131,24 @@ describe("wakeSandbox", () => {
 				resumedSession: { sessionId: "sess_new", expiresAt: box.expiresAt },
 			},
 		]);
+	});
+
+	test("a box read running gets the current agent tools drive before a call can resume it", async () => {
+		running = true;
+		calls.length = 0;
+		const patches: Array<{ mounts?: Record<string, unknown> }> = [];
+		const update = box.update;
+		box.update = async (patch?: { mounts?: Record<string, unknown> }) => {
+			patches.push(patch ?? {});
+			calls.push("update");
+		};
+		try {
+			await wake();
+		} finally {
+			box.update = update;
+		}
+		expect(calls.slice(0, 2)).toEqual(["update", "extendTimeout"]);
+		expect(patches[0]?.mounts?.["/opt/agents"]).toBeDefined();
 	});
 
 	test("a box read stopped runs beforeResume once, before its own resume", async () => {

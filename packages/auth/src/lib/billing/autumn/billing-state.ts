@@ -7,6 +7,7 @@ import {
 import { type CloudUsage, cloudUsageFromBalances } from "./cloud-usage";
 import type { getAutumnCustomer } from "./customer";
 import {
+	cloudAccessFromFlags,
 	gatedMachineSizesFromFlags,
 	paidPlanIdFromFlags,
 	tierFromFlags,
@@ -44,6 +45,7 @@ export interface OrganizationBilling {
 	paymentState: PaymentState;
 	cloudUsage: CloudUsage | null;
 	planTier: string;
+	cloudAccess: boolean;
 	gatedMachineSizes: MachineSize[];
 	environmentLimit: EnvironmentLimit;
 	/** Members the current plan allows; null for no cap. */
@@ -167,6 +169,7 @@ export function billingFromCustomer(
 			seatCount(customer, paidPlanId),
 		),
 		planTier: planTierOf(paid?.plan?.metadata, tier),
+		cloudAccess: cloudAccessFromFlags(customer.flags),
 		gatedMachineSizes: gatedMachineSizesFromFlags(customer.flags),
 		environmentLimit:
 			environmentLimitFromBalances(customer.balances) ??

@@ -59,7 +59,7 @@ stub(pluginsProxy, {
 			"@modelcontextprotocol/sdk/types.js"
 		);
 		const server = new Server(
-			{ name: target.plugin, version: "1.0.0" },
+			{ name: target.plugin, marketplace: "superset", version: "1.0.0" },
 			{ capabilities: { tools: {} } },
 		);
 		server.setRequestHandler(
@@ -137,7 +137,14 @@ const connectPlugins = (
 ) => {
 	resolveTarget.mockImplementation(async ({ plugin }) => {
 		const match = targets.find((target) => target.plugin === plugin);
-		return match ?? { kind: "needs-auth", plugin, version: "0.0.0" };
+		return (
+			match ?? {
+				kind: "needs-auth",
+				plugin,
+				marketplace: "superset",
+				version: "0.0.0",
+			}
+		);
 	});
 };
 const textResult = (value: unknown) => ({
@@ -759,7 +766,12 @@ describe("plugin tools", () => {
 	test("a failure resolving plugin connections leaves the run with Paradev tools only", async () => {
 		resolveTarget.mockImplementation(async ({ plugin }) => {
 			if (plugin === "linear") throw new Error("ambiguous install");
-			return { kind: "needs-auth", plugin, version: "0.0.0" };
+			return {
+				kind: "needs-auth",
+				plugin,
+				marketplace: "superset",
+				version: "0.0.0",
+			};
 		});
 		const result = await runSlackAgent({
 			...params,

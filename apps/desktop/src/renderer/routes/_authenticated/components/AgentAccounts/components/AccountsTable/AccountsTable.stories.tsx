@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AccountsTable } from "./AccountsTable";
 
 const personalAccount: UsageAccount = {
@@ -110,7 +110,6 @@ const signedOutAccount: UsageAccount = {
 };
 
 const rowActions = {
-	onMakeDefault: () => {},
 	onReconnect: () => {},
 	onSwitchSignIn: null,
 	onRemove: () => {},
@@ -119,26 +118,33 @@ const rowActions = {
 	isRefreshing: false,
 };
 
-export const SwitchAndReconnect: Story = {
+export const ReorderAndReconnect: Story = {
 	args: {
 		accounts: [workAccount, personalAccount, signedOutAccount],
 		actionsFor: () => rowActions,
+		onReorder: fn(),
 	},
-	play: async ({ canvasElement }) => {
+	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getAllByRole("button", { name: "Make default" }),
-		).toHaveLength(1);
+		await expect(canvas.queryByText("Default")).toBeNull();
 		await expect(
 			canvas.getAllByRole("button", { name: "Reconnect" }),
 		).toHaveLength(1);
-		const defaultRow = canvas.getByText("Default").closest("[tabindex]");
-		if (!defaultRow) throw new Error("Expected the default account row");
-		await expect(
-			within(defaultRow as HTMLElement).queryByRole("button", {
-				name: "Make default",
-			}),
-		).toBeNull();
+		const handles = canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		});
+		await expect(handles).toHaveLength(3);
+		handles[0]?.focus();
+		await userEvent.keyboard(" ");
+		await userEvent.keyboard("{ArrowDown}");
+		await userEvent.keyboard(" ");
+		await waitFor(() =>
+			expect(args.onReorder).toHaveBeenCalledWith([
+				expect.objectContaining({ accountKey: personalAccount.accountKey }),
+				expect.objectContaining({ accountKey: workAccount.accountKey }),
+				expect.objectContaining({ accountKey: signedOutAccount.accountKey }),
+			]),
+		);
 	},
 };
 
@@ -203,5 +209,92 @@ export const MissingQuota: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("—")).toBeVisible();
 		await expect(canvas.getByText("Usage unavailable")).toBeVisible();
+	},
+};
+
+const routerAccount: UsageAccount = {
+	...workAccount,
+	accountKey: "router:cloud",
+	sourceLabel: "…BAAA",
+	label: "cloud",
+	selection: null,
+	isDefault: false,
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 63, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 101,
+			resetsAt: null,
+		},
+	],
+};
+
+const routerAccountWithoutEmail: UsageAccount = {
+	...routerAccount,
+	accountKey: "router:personal",
+	sourceLabel: "…QAAA",
+	label: "personal",
+	email: null,
+	plan: null,
+	isDefault: true,
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+	],
+};
+
+/** Router accounts: an email with the typed name under it, or the typed name alone. The credential hint is in the details. Over the limit reads 100%. */
+export const RouterAccounts: Story = {
+	args: {
+		accounts: [routerAccount, routerAccountWithoutEmail, personalAccount],
+		focusedAccountKey: routerAccount.accountKey,
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("max · cloud")).toBeVisible();
+		await expect(canvas.getAllByText("…BAAA")).toHaveLength(1);
+		await expect(canvas.queryByText("…QAAA")).toBeNull();
+		await expect(canvas.getByText("personal")).toBeVisible();
+		await expect(canvas.getAllByText("Local")).toHaveLength(1);
+		await expect(canvas.getAllByText("Managed")).toHaveLength(2);
+		await expect(canvas.queryByText("101%")).toBeNull();
+	},
+};
+
+const codexAccount: UsageAccount = {
+	...personalAccount,
+	agent: "codex",
+	accountKey: "codex-personal",
+	sourceLabel: "~/.codex",
+	plan: "plus",
+	windows: [
+		{ id: "five_hour", label: "5 hours", usedPercent: 12, resetsAt: null },
+		{ id: "seven_day", label: "Weekly", usedPercent: 40, resetsAt: null },
+	],
+};
+
+/** The Agents settings list: one table across providers, with each row's own agent icon. */
+export const MixedAgents: Story = {
+	args: {
+		agent: undefined,
+		accounts: [personalAccount, codexAccount],
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("2 accounts")).toBeVisible();
+		await expect(canvas.getByText("plus · ~/.codex")).toBeVisible();
+	},
+};
+
+export const MixedAgentsEmpty: Story = {
+	args: { agent: undefined, accounts: [] },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"No accounts on this host. Add one and usage appears here.",
+			),
+		).toBeVisible();
 	},
 };

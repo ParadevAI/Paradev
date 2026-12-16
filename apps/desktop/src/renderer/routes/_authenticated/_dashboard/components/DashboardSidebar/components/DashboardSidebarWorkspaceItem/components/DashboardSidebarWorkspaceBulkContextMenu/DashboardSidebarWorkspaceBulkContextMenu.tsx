@@ -18,11 +18,10 @@ import {
 	LuFolderPlus,
 	LuFolderSymlink,
 	LuPin,
-	LuTrash2,
 	LuX,
 } from "react-icons/lu";
+import { useBulkWorkspaceArchiveActions } from "../../../../hooks/useBulkWorkspaceArchiveActions";
 import { useBulkWorkspaceMoveActions } from "../../../../hooks/useBulkWorkspaceMoveActions";
-import { useBulkWorkspaceRemoveActions } from "../../../../hooks/useBulkWorkspaceRemoveActions";
 import { useDashboardSidebarHoverActions } from "../../../../providers/DashboardSidebarHoverProvider";
 import { useDashboardSidebarSelection } from "../../../../providers/DashboardSidebarSelectionProvider";
 import { useSidebarWorkspacesReadActions } from "../../../../providers/DashboardSidebarWorkspaceStatusProvider";
@@ -52,8 +51,8 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 		workspacesById: scope?.workspacesById ?? new Map(),
 		sectionIdByWorkspaceId: scope?.sectionIdByWorkspaceId ?? new Map(),
 	});
-	const { archivableCount, archiveSelection, deletableCount, requestDelete } =
-		useBulkWorkspaceRemoveActions(selectedWorkspaces);
+	const { archivableCount, archiveSelection } =
+		useBulkWorkspaceArchiveActions(selectedWorkspaces);
 	const { hasUnread, markRead, markUnread } = useSidebarWorkspacesReadActions();
 	const [isAnyUnread, setIsAnyUnread] = useState(false);
 
@@ -129,26 +128,13 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 					</ContextMenuItem>
 				)}
 				<ContextMenuSeparator />
-				{deletableCount > 0 && (
-					<ContextMenuItem
-						onSelect={requestDelete}
-						className="text-destructive focus:text-destructive"
-					>
-						<LuTrash2 className="size-4 mr-2 text-destructive" />
-						<Plural
-							value={deletableCount}
-							one="Delete # Workspace"
-							other="Delete # Workspaces"
-						/>
-					</ContextMenuItem>
-				)}
 				{archivableCount > 0 && (
 					<ContextMenuItem onSelect={archiveSelection}>
 						<LuArchive className="size-4 mr-2" />
 						<Plural
 							value={archivableCount}
-							one="Archive # Cloud Workspace"
-							other="Archive # Cloud Workspaces"
+							one="Archive # Workspace"
+							other="Archive # Workspaces"
 						/>
 					</ContextMenuItem>
 				)}

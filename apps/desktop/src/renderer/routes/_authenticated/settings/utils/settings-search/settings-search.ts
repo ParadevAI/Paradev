@@ -978,7 +978,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_ENABLED,
-		section: "agents",
+		section: "terminal",
 		title: "Enabled agents",
 		description: "Control which agents appear in workspace launchers",
 		keywords: [
@@ -998,13 +998,17 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_COMMANDS,
-		section: "agents",
+		section: "terminal",
 		title: "Agent commands",
 		description: "Configure no-prompt and prompt launch commands",
 		keywords: [
 			"agents",
 			"commands",
 			"prompt command",
+			"hooks",
+			"resume",
+			"fork",
+			"prompt transport",
 			"terminal",
 			"claude",
 			"codex",
@@ -1037,7 +1041,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_TASK_PROMPTS,
-		section: "agents",
+		section: "terminal",
 		title: "Task prompt templates",
 		description: "Configure task prompt templates for agent launches",
 		keywords: [

@@ -62,7 +62,7 @@ export async function recordBootEnd(
 		reason,
 	}: { sessionId: string | null; reason: CloudWorkspaceBootEndReason },
 ): Promise<void> {
-	await db
+	const stopped = await db
 		.update(cloudWorkspaceBoots)
 		.set({ endReason: reason })
 		.where(
@@ -78,9 +78,24 @@ export async function recordBootEnd(
 						),
 			),
 		)
-		.catch((error) =>
-			Sentry.captureException(error, { tags: controlTags(scope) }),
+		.returning({
+			id: cloudWorkspaceBoots.id,
+			startedAt: cloudWorkspaceBoots.startedAt,
+		})
+		.catch((error) => {
+			Sentry.captureException(error, { tags: controlTags(scope) });
+			return [];
+		});
+	for (const boot of stopped) {
+		logControl(
+			"boot.stopped",
+			{ ...scope, bootId: boot.id },
+			{
+				"end.reason": reason,
+				"boot.age_ms": Date.now() - boot.startedAt.getTime(),
+			},
 		);
+	}
 }
 
 const MAX_BOOT_PHASES = 64;
@@ -136,7 +151,8 @@ export async function recordBoxStopped(
 ): Promise<void> {
 	await recordBootEnd(scope, stopped);
 	await recordSandboxAsleep(scope.cloudWorkspaceId, {
-		sessionId: stopped.sessionId,
+		...stopped,
+		bootId: scope.bootId,
 	});
 }
 
@@ -168,16 +184,20 @@ export async function recordStopSeen(
 /** `sessionId` is the session the caller saw stopped, read before or at the stop. */
 export async function recordSandboxAsleep(
 	cloudWorkspaceId: string,
-	{ sessionId }: { sessionId: string | null },
+	stopped: {
+		sessionId: string | null;
+		bootId?: string | null;
+		reason?: CloudWorkspaceBootEndReason;
+	},
 ): Promise<void> {
-	await markAsleep(cloudWorkspaceId, sessionId).catch((error) =>
+	await markAsleep(cloudWorkspaceId, stopped).catch((error) =>
 		reportSleepWriteFailure(cloudWorkspaceId, error),
 	);
 }
 
 async function markAsleep(
 	cloudWorkspaceId: string,
-	sessionId: string | null,
+	{ sessionId, bootId, reason }: Parameters<typeof recordSandboxAsleep>[1],
 ): Promise<void> {
 	const recorded = {
 		sandboxExpiresAt: sql`now()`,
@@ -197,10 +217,11 @@ async function markAsleep(
 		.returning({ organizationId: cloudWorkspaces.organizationId });
 	if (slept) {
 		nudge(slept.organizationId, "cloud_workspaces");
-		logControl("workspace.asleep", {
-			cloudWorkspaceId,
-			organizationId: slept.organizationId,
-		});
+		logControl(
+			"workspace.asleep",
+			{ cloudWorkspaceId, organizationId: slept.organizationId, bootId },
+			reason ? { "end.reason": reason } : {},
+		);
 		return;
 	}
 	await db

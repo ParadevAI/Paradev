@@ -41,6 +41,8 @@ import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHos
 import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
+import { authClient } from "renderer/lib/auth-client";
+import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -58,6 +60,7 @@ import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
+import { setupNotice } from "../../utils/setupNotice";
 import { splitOutbox } from "../../utils/splitOutbox";
 import { type StartFailure, startFailure } from "../../utils/startFailure";
 import { unrunPrompt } from "../../utils/unrunPrompt";
@@ -70,13 +73,13 @@ import {
 } from "../Composer";
 import { EnvironmentSetupNotice } from "../EnvironmentSetupNotice";
 import { SessionHeader } from "../SessionHeader";
-import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
 import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "../Transcript/providers/SessionModeProvider";
 import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
+import type { AccountSwitch, SwitchAccount } from "../UsageAccountMenu";
 import {
 	type DrawerExit,
 	WorkDrawer,
@@ -84,13 +87,10 @@ import {
 } from "../WorkDrawer";
 import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
+import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
-import {
-	type SwitchAccount,
-	type SwitchableAgent,
-	UsageLimitNotice,
-} from "./components/UsageLimitNotice";
+import { UsageLimitNotice } from "./components/UsageLimitNotice";
 import { useAgentSignIn } from "./hooks/useAgentSignIn";
 import { useFailureRecovery } from "./hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
@@ -383,6 +383,8 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
+	const workspaceEnvironment = useWorkspaceEnvironment(workspaceId);
+	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
 		useMemo(
@@ -691,31 +693,28 @@ export function SessionView({
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const sending = outbox.some((entry) => entry.state === "inflight");
+	const accountSwitch = useMemo<AccountSwitch | undefined>(() => {
+		const preset = harness ? presetForAnyHarness(harness) : undefined;
+		if (preset !== "claude" && preset !== "codex") return undefined;
+		return {
+			agent: preset,
+			hostUrl,
+			workspaceId,
+			sessionAccount,
+			onSwitch: sending ? undefined : onSwitchAccount,
+		};
+	}, [harness, hostUrl, workspaceId, sessionAccount, onSwitchAccount, sending]);
 	const usageLimit = useMemo(() => {
 		if (!limit) return undefined;
-		const preset = harness ? presetForAnyHarness(harness) : undefined;
-		const agent: SwitchableAgent | undefined =
-			preset === "claude" ? "claude" : preset === "codex" ? "codex" : undefined;
 		return {
 			limit,
 			respond: respondToUsageLimit,
 			modelLabel: limit.model
 				? modelDisplayName(limit.model, configOptions ?? [])
 				: undefined,
-			agent,
-			hostUrl,
-			sessionAccount,
-			onSwitchAccount,
 		};
-	}, [
-		limit,
-		respondToUsageLimit,
-		harness,
-		configOptions,
-		hostUrl,
-		onSwitchAccount,
-		sessionAccount,
-	]);
+	}, [limit, respondToUsageLimit, configOptions]);
 
 	const heldQueued = held?.queued;
 	const heldLaunched = held?.launched;
@@ -744,6 +743,7 @@ export function SessionView({
 		useAgentSignIn(presetId);
 	const { failureActions, onSetConfigOption, onModelPickerOpenChange } =
 		useFailureRecovery({
+			accountSwitch,
 			blocked:
 				!loaded ||
 				booting ||
@@ -766,6 +766,17 @@ export function SessionView({
 	const composerQueue = held ? undefined : promptQueue;
 	const drawerQueue = subagent.target === undefined ? composerQueue : undefined;
 
+	const shownSetupNotice =
+		subagent.target === undefined
+			? setupNotice(workspaceEnvironment, authSession?.user?.id, {
+					targetEnvironmentId: setupEnvironment,
+					turnRunning: runningTurnId !== null,
+					waitsForUser: approvals.length > 0,
+					hasMessages:
+						!loaded || timeline.length > 0 || transcriptOutbox.length > 0,
+				})
+			: null;
+
 	const subagentNotice = subagent.target && (
 		<SubagentNotice
 			agentLabel={agentLabel}
@@ -777,14 +788,14 @@ export function SessionView({
 	);
 	const usageLimitNotice = usageLimit && !held && (
 		<UsageLimitNotice
-			agent={usageLimit.agent}
-			hostUrl={usageLimit.hostUrl}
+			accountSwitch={accountSwitch}
 			limit={usageLimit.limit}
 			modelLabel={usageLimit.modelLabel}
 			onRespond={usageLimit.respond}
-			onSwitchAccount={usageLimit.onSwitchAccount}
-			sessionAccount={usageLimit.sessionAccount}
 		/>
+	);
+	const setupRunningNotice = shownSetupNotice === "running" && (
+		<SetupRunningNotice />
 	);
 
 	// w-full because the pane lays its children out in a row: without it this
@@ -817,9 +828,6 @@ export function SessionView({
 						left={headerLeft}
 						session={session.snapshot.session}
 					/>
-				)}
-				{setupEnvironment && (
-					<SetupSessionHeader environmentId={setupEnvironment} />
 				)}
 				{session.history !== "loaded" && (
 					<HistoryNotice
@@ -898,7 +906,7 @@ export function SessionView({
 						terminalId={terminalId}
 					/>
 				)}
-				{subagent.target === undefined && (
+				{shownSetupNotice === "offer" && (
 					<EnvironmentSetupNotice
 						workspaceId={workspaceId}
 						onSetUp={insertSetupPrompt}
@@ -921,6 +929,7 @@ export function SessionView({
 							</>
 						) : undefined
 					}
+					status={setupRunningNotice || undefined}
 					onExit={returnToComposer}
 					paneRef={paneRef}
 					queue={drawerQueue}

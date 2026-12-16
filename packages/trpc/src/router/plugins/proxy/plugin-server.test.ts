@@ -48,6 +48,7 @@ function hostedTarget(connectionId: string, calls: Call[]): PluginTarget {
 	return {
 		kind: "first-party",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connectionId,
 		secrets: {
@@ -70,6 +71,7 @@ function expiredTarget(): PluginTarget {
 	return {
 		kind: "needs-auth",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connector: "google",
 		connectorLabel: "Google",
@@ -120,6 +122,7 @@ function multiTarget(
 	return {
 		kind: "multi",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: `1.0.${++layoutsBuilt}`,
 		connector: "google",
 		connectorLabel: "Google",
@@ -404,6 +407,7 @@ describe("a vendor rejecting the credential mid-session", () => {
 		return {
 			kind: "first-party",
 			plugin: "gmail",
+			marketplace: "superset",
 			version: "1.0.0",
 			connectionId,
 			secrets: {
@@ -520,7 +524,11 @@ describe("a plugin with no usable connection", () => {
 				],
 			});
 			expect(observed).toEqual([
-				{ tool: "authenticate", outcome: "needs_auth" },
+				{
+					tool: "authenticate",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+				},
 			]);
 		} finally {
 			await close();
@@ -568,7 +576,13 @@ describe("a vendor tool with an output schema", () => {
 			expect(JSON.stringify(result.content)).toContain(
 				"https://api.superset.test/api/connectors/google/connect",
 			);
-			expect(observed).toEqual([{ tool: "send_email", outcome: "needs_auth" }]);
+			expect(observed).toEqual([
+				{
+					tool: "send_email",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+				},
+			]);
 		} finally {
 			await close();
 		}
@@ -736,6 +750,7 @@ describe("a vendor that keeps state per MCP session", () => {
 			resumedWith: [] as (string | null)[],
 			refuseNextResumed: undefined as Response | undefined,
 			refuseAll: undefined as number | undefined,
+			refuseToken: undefined as string | undefined,
 		};
 
 		const open = async () => {
@@ -774,8 +789,11 @@ describe("a vendor that keeps state per MCP session", () => {
 			init?: RequestInit,
 		) => {
 			const request = new Request(url, init);
-			if (vendor.refuseAll)
-				return new Response(null, { status: vendor.refuseAll });
+			if (
+				vendor.refuseAll ||
+				request.headers.get("authorization") === vendor.refuseToken
+			)
+				return new Response(null, { status: vendor.refuseAll ?? 401 });
 			const id = request.headers.get("mcp-session-id");
 			if (!id) return (await open()).handleRequest(request);
 			const transport = live.get(id);
@@ -806,6 +824,7 @@ describe("a vendor that keeps state per MCP session", () => {
 	const remote: PluginTarget = {
 		kind: "remote",
 		plugin: "posthog",
+		marketplace: "superset",
 		version: "1.0.0",
 		url: VENDOR_URL,
 		headers: {},
@@ -918,6 +937,53 @@ describe("a vendor that keeps state per MCP session", () => {
 		await callOnce(sessions, "project_get", {}, rejected);
 
 		expect(rejected).toEqual(["id-posthog"]);
+	});
+
+	test("a refused token is renewed and the call runs again, nothing recorded", async () => {
+		const vendor = stubVendor();
+		vendor.refuseToken = "Bearer old";
+		const rejected: string[] = [];
+		const { client, close } = await connect(
+			{
+				...remote,
+				headers: { Authorization: "Bearer old" },
+				renew: async () => ({
+					...remote,
+					headers: { Authorization: "Bearer new" },
+				}),
+			},
+			rejected,
+		);
+
+		try {
+			const result = await client.callTool({ name: "project_get" });
+
+			expect(JSON.stringify(result.content)).toContain("Default");
+			expect(rejected).toEqual([]);
+		} finally {
+			await close();
+		}
+	});
+
+	test("a renewed token the vendor refuses again is recorded once", async () => {
+		const vendor = stubVendor();
+		vendor.refuseAll = 401;
+		const rejected: string[] = [];
+		const { client, close } = await connect(
+			{ ...remote, renew: async () => remote },
+			rejected,
+		);
+
+		try {
+			const result = await client.callTool({ name: "project_get" });
+
+			expect(JSON.stringify(result.content)).toContain(
+				"Ask the user to reconnect it",
+			);
+			expect(rejected).toEqual(["id-posthog"]);
+		} finally {
+			await close();
+		}
 	});
 
 	test("a failed resumed call does not extend the session", async () => {

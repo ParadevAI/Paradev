@@ -27,6 +27,7 @@ function family(
 		pack: gbMinutesPerSeat ? { gbMinutes: 1000, price: 1 } : null,
 		environments,
 		maxSeats: null,
+		largestMachineSize: { pro: "large", team: "xlarge", ultra: "2xlarge" }[key],
 	};
 }
 mock.module("@/app/[lang]/pricing/utils/fetchPlanCatalog", () => ({
@@ -76,7 +77,7 @@ test("pricing Markdown compares the cloud rows from the catalog", async () => {
 	expect(body).toContain("### Cloud workspaces\n");
 	expect(body).toContain("| | Free | Pro | Team | Ultra | Enterprise |");
 	expect(body).toContain(
-		"| Cloud GB-hours per seat each month | No | No | 1,200 | 4,000 | Custom |\n| Cloud environments | No | No | 5 | 10 | Custom |\n| Extra GB-hours, bought as needed | No | No | $0.06 per GB-hour | $0.06 per GB-hour | Custom |",
+		"| Cloud GB-hours per seat each month | No | No | 1,200 | 4,000 | Custom |\n| Cloud environments | No | No | 5 | 10 | Custom |\n| Largest machine | No | 8 vCPU · 16 GB | 16 vCPU · 32 GB | 32 vCPU · 64 GB | Custom |\n| Extra GB-hours, bought as needed | No | No | $0.06 per GB-hour | $0.06 per GB-hour | Custom |",
 	);
 });
 

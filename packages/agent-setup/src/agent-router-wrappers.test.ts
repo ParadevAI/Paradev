@@ -61,6 +61,34 @@ function launch(
 }
 
 describe("buildClaudeRouterBlock", () => {
+	it("only loads the selected host token for a direct local launch", () => {
+		const dir = mkdtempSync(join(BIN_DIR, ".claude-paradev-"));
+		writeFileSync(join(dir, ".paradev-setup-token"), "sk-ant-oat01-test");
+		const env = { CLAUDE_CONFIG_DIR: dir };
+		expect(launch(env).OAUTH).toBe("sk-ant-oat01-test");
+		expect(
+			launch({ ...env, SUPERSET_HOME_DIR: home("https://router.test") }).OAUTH,
+		).toBe("");
+		expect(launch({ ...env, SUPERSET_SANDBOX_WORKSPACE_ID: "box" }).OAUTH).toBe(
+			"",
+		);
+		expect(
+			launch({ ...env, ANTHROPIC_BASE_URL: "https://other.test" }).OAUTH,
+		).toBe("");
+	});
+
+	it("drops an inherited host token when a nested launch selects another profile", () => {
+		const inherited = {
+			CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-parent",
+			SUPERSET_LOCAL_CLAUDE_TOKEN_SET: "1",
+			CLAUDE_CONFIG_DIR: join(BIN_DIR, ".claude-2"),
+		};
+		expect(launch(inherited).OAUTH).toBe("");
+		expect(launch({ CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-own" }).OAUTH).toBe(
+			"sk-ant-oat01-own",
+		);
+	});
+
 	it("sends Claude Code through the router with a refreshing token helper", () => {
 		const result = launch({
 			SUPERSET_HOME_DIR: home("https://router.test"),

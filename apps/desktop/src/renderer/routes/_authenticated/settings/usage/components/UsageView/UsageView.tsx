@@ -5,7 +5,6 @@ import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
-import { useState } from "react";
 import { LuEye, LuEyeOff, LuRefreshCw } from "react-icons/lu";
 import {
 	getPresetIcon,
@@ -13,14 +12,15 @@ import {
 } from "renderer/assets/app-icons/preset-icons";
 import { AgentAccounts } from "renderer/routes/_authenticated/components/AgentAccounts";
 import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
-import { useAgentAccountRows } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useAgentAccountRows";
-import { routerAccountId } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
 import {
 	isManagedAgent,
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { LeaderboardCard } from "../LeaderboardCard";
 import { UsageHistorySection } from "../UsageHistorySection";
 
@@ -34,11 +34,11 @@ export function UsageView({
 	focusedAgent?: string;
 }) {
 	const { quotaQuery, routerQuery, accounts, refresh, isRefreshing } =
-		useAgentAccountRows(hostUrl);
+		useAgentAccounts(hostUrl);
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isDark = useIsDarkTheme();
-	const [hideEmails, setHideEmails] = useState(false);
+	const { hideEmails, toggleEmails } = useUsageEmails();
 	const { activeHostUrl } = useLocalHostService();
 	const managesAccounts = hostUrl !== null && hostUrl === activeHostUrl;
 
@@ -56,7 +56,7 @@ export function UsageView({
 					size="sm"
 					className="h-6 gap-1 px-1.5 text-[10px] text-muted-foreground"
 					aria-pressed={hideEmails}
-					onClick={() => setHideEmails((hidden) => !hidden)}
+					onClick={toggleEmails}
 				>
 					{hideEmails ? (
 						<LuEye className="size-3" />
@@ -107,7 +107,6 @@ export function UsageView({
 						<AgentAccounts
 							key={`${agent}:${activeHostUrl}`}
 							agent={agent}
-							cloudEnabled={cloudEnabled}
 							heading={heading}
 							hideEmails={hideEmails}
 							focusedAccountKey={focused}

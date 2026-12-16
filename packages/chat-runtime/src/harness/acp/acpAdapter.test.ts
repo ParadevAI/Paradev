@@ -26,7 +26,8 @@ class FakeAcpAgent {
 	 * session does. */
 	loadFails = false;
 	/** Answer session/load with this error instead. */
-	loadError: { code: number; message: string } | null = null;
+	loadError: { code: number; message: string; data?: unknown } | null = null;
+	forkLoadError: { code: number; message: string } | null = null;
 	/** Answer nothing, as an agent stuck on a login prompt does. */
 	silent = false;
 	/** What the agent answers `initialize` with; older agents answer 1. */
@@ -68,7 +69,7 @@ class FakeAcpAgent {
 	 * rate-limited Claude does. */
 	promptFailure: {
 		updates: Record<string, unknown>[];
-		error: { code: number; message: string };
+		error: { code: number; message: string; data?: unknown };
 	} | null = null;
 	/** Answer session/prompt once the message is inserted, as a v2 agent does. */
 	insertOnPrompt = false;
@@ -319,6 +320,12 @@ class FakeAcpAgent {
 		return this.sent.find((f) => f.id === 9001);
 	}
 
+	private loadErrorFor(frame: { params?: Record<string, unknown> }) {
+		return frame.params?.sessionId === "sess-forked"
+			? this.forkLoadError
+			: this.loadError;
+	}
+
 	private onSend(line: string): void {
 		const frame = JSON.parse(line) as {
 			id?: number;
@@ -400,8 +407,12 @@ class FakeAcpAgent {
 				}
 			} else if (frame.method === "session/fork") {
 				this.respond(frame.id as number, { sessionId: "sess-forked" });
-			} else if (resumes && this.loadError) {
-				this.deliver({ jsonrpc: "2.0", id: frame.id, error: this.loadError });
+			} else if (resumes && this.loadErrorFor(frame)) {
+				this.deliver({
+					jsonrpc: "2.0",
+					id: frame.id,
+					error: this.loadErrorFor(frame),
+				});
 			} else if (resumes && this.loadFails) {
 				this.deliver({
 					jsonrpc: "2.0",
@@ -720,6 +731,94 @@ describe("AcpAdapter", () => {
 		const turns = events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
 		expect(turns.at(-1)?.status).toBe("failed");
 		expect(turns.at(-1)?.error?.kind).toBe("usage_limit");
+		await adapter.dispose();
+	});
+
+	it("a turn refused before any usage reports the limit from the error's own data", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [],
+			error: {
+				code: -32603,
+				message: "Internal error: Come back later.",
+				data: {
+					errorKind: "rate_limit",
+					rateLimit: {
+						status: "rejected",
+						resetsAt: 1795557600,
+						rateLimitType: "seven_day_overage_included",
+						isUsingOverage: false,
+					},
+				},
+			},
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		const limit = sessionsOf(events)
+			.flatMap((session) => (session.usageLimit ? [session.usageLimit] : []))
+			.at(-1);
+		expect(limit?.resetsAtMs).toBe(1795557600_000);
+		expect(limit?.window).toBe("seven_day_overage_included");
+		const turns = events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		expect(turns.at(-1)?.error?.kind).toBe("usage_limit");
+		await adapter.dispose();
+	});
+
+	it("a refusal the Claude agent reports with no window is a limit by the CLI's wording, and a passing rate limit is not", async () => {
+		const failed = async (message: string) => {
+			const agent = new FakeAcpAgent();
+			agent.promptFailure = {
+				updates: [],
+				error: { code: -32603, message, data: { errorKind: "rate_limit" } },
+			};
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			adapter.prompt([{ type: "text", text: "go" }]);
+			await flush(20);
+			await adapter.dispose();
+			return {
+				limit: sessionsOf(events)
+					.flatMap((session) =>
+						session.usageLimit ? [session.usageLimit] : [],
+					)
+					.at(-1),
+				kind: events.flatMap((e) => (e.kind === "turn" ? [e.turn] : [])).at(-1)
+					?.error?.kind,
+			};
+		};
+		const refused = await failed(
+			"Internal error: You've hit your Fable limit · resets Nov 24 at 2pm (America/Los_Angeles).",
+		);
+		expect(refused.kind).toBe("usage_limit");
+		expect(refused.limit).toEqual({ hitAtMs: 1 });
+		const passing = await failed(
+			"Internal error: API Error: 429 Too many requests, slow down.",
+		);
+		expect(passing.limit).toBeUndefined();
+		expect(passing.kind).not.toBe("usage_limit");
+	});
+
+	it("a quota refusal is a limit even when its words do not say so", async () => {
+		const agent = new FakeAcpAgent();
+		const words = "This API key's project budget is used up.";
+		agent.promptFailure = {
+			updates: [],
+			error: { code: -32003, message: words, data: { poolId: "codex" } },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.error?.kind).toBe("usage_limit");
+		expect(turn?.error?.message).toBe(words);
+		expect(
+			sessionsOf(events).some((session) => session.usageLimit !== undefined),
+		).toBe(true);
 		await adapter.dispose();
 	});
 
@@ -7901,6 +8000,160 @@ describe("AcpAdapter when the agent fails", () => {
 
 			await adapter.dispose();
 		}
+	});
+
+	it("names the agent's reason when a bare Internal error stops a resume", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const reason =
+			"Cannot change this thread's model provider from `openai` to `paradev-router` on resume";
+		agent.loadError = {
+			code: -32603,
+			message: "Internal error",
+			data: { details: reason },
+		};
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(40);
+
+		const notice = itemsOf(events).find((i) => i.kind === "notice");
+		expect(textOf(notice)).toBe(
+			`Could not reopen this conversation. session/load: ${reason}`,
+		);
+
+		await adapter.dispose();
+	});
+
+	it("continues a chat in a fork when its model provider is no longer the one in use", async () => {
+		for (const [data, notice] of [
+			[
+				{
+					reason: "model_provider_mismatch",
+					modelProvider: "openai",
+					currentModelProvider: "paradev-router",
+				},
+				'This chat was on model provider "openai", and the agent now uses "paradev-router".',
+			],
+			[
+				{
+					reason: "model_provider_not_configured",
+					modelProvider: "paradev-router",
+				},
+				'This chat was on model provider "paradev-router", which is no longer set up.',
+			],
+		] as const) {
+			const agent = new FakeAcpAgent();
+			agent.loadError = {
+				code: -32600,
+				message: "Invalid request",
+				data: { ...data, sessionId: "sess-1" },
+			};
+			const { adapter, events } = startAdapter(agent, "sess-1");
+			await flush(40);
+
+			expect(
+				agent.sent.map((f) => [
+					f.method,
+					(f.params as { sessionId?: string } | undefined)?.sessionId,
+				]),
+			).toEqual([
+				["initialize", undefined],
+				["session/resume", "sess-1"],
+				["session/fork", "sess-1"],
+				["session/resume", "sess-forked"],
+			]);
+			const session = sessionsOf(events).at(-1);
+			expect(session?.status).toBe("idle");
+			expect(session?.harnessSessionId).toBe("sess-forked");
+			const items = itemsOf(events);
+			expect(items.map(textOf)).toContain("On it.");
+			expect(items.at(-1)?.kind).toBe("notice");
+			expect(textOf(items.at(-1))).toBe(
+				`${notice} It continues in a copy of the conversation. The original is unchanged.`,
+			);
+
+			await adapter.dispose();
+		}
+	});
+
+	it("says a quietly reopened chat continues in a copy", async () => {
+		const agent = new FakeAcpAgent();
+		agent.loadError = {
+			code: -32600,
+			message: "Invalid request",
+			data: {
+				reason: "model_provider_mismatch",
+				modelProvider: "openai",
+				currentModelProvider: "paradev-router",
+			},
+		};
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		await flush(40);
+
+		expect(itemsOf(events).map((i) => i.kind)).toEqual(["notice"]);
+		expect(sessionsOf(events).at(-1)?.harnessSessionId).toBe("sess-forked");
+
+		await adapter.dispose();
+	});
+
+	it("keeps the copy as the chat's session when it cannot be opened", async () => {
+		const agent = new FakeAcpAgent();
+		agent.loadError = {
+			code: -32600,
+			message: "Invalid request",
+			data: {
+				reason: "model_provider_not_configured",
+				modelProvider: "paradev-router",
+			},
+		};
+		agent.forkLoadError = {
+			code: -32002,
+			message: "Resource not found: sess-forked",
+		};
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(40);
+
+		const sessions = sessionsOf(events);
+		expect(sessions.map((s) => s.harnessSessionId)).toContain("sess-forked");
+		expect(sessions.at(-1)?.status).toBe("dead");
+		expect(textOf(itemsOf(events).find((i) => i.kind === "notice"))).toBe(
+			"Could not reopen this conversation. session/resume: Resource not found: sess-forked",
+		);
+
+		await adapter.dispose();
+	});
+
+	it("keeps a resume dead after a provider change when the agent cannot fork", async () => {
+		const agent = new FakeAcpAgent();
+		agent.sessionCapabilities = null;
+		agent.loadError = {
+			code: -32600,
+			message: "Invalid request",
+			data: {
+				reason: "model_provider_mismatch",
+				modelProvider: "openai",
+				currentModelProvider: "paradev-router",
+			},
+		};
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(40);
+
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/fork");
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+
+		await adapter.dispose();
 	});
 
 	it("opens a new session when the agent does not know the session id", async () => {

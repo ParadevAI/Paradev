@@ -15,6 +15,7 @@ import {
 	ConnectorUnavailableError,
 	ensureFreshConnection,
 	NEEDS_REAUTH,
+	renewRejectedConnection,
 	UnrefreshableConnectionError,
 } from "../../../lib/connectors/refresh";
 import {
@@ -51,8 +52,11 @@ export class PluginNotInstalledError extends PluginTargetError {
 
 export interface TargetIdentity {
 	plugin: string;
+	marketplace: string;
 	version: string;
 }
+
+type RenewTarget = () => Promise<PluginTarget | null>;
 
 export type PluginTarget = TargetIdentity &
 	(
@@ -72,6 +76,7 @@ export type PluginTarget = TargetIdentity &
 				connectionId: string;
 				account?: AccountRef;
 				storedAccessToken?: string;
+				renew?: RenewTarget;
 		  }
 		| {
 				kind: "multi";
@@ -242,6 +247,7 @@ export async function resolveTarget(
 
 	const identity: TargetIdentity = {
 		plugin: install.manifest.name,
+		marketplace: install.marketplace,
 		version: install.manifest.version,
 	};
 	const slug = install.connector;
@@ -307,14 +313,49 @@ export async function resolveTarget(
 		};
 	}
 
-	let secrets: ConnectionSecrets;
-	let authMethod: string | null;
-	let storedAccessToken: string;
+	const connected = async (
+		held: SelectConnection,
+		renew?: RenewTarget,
+	): Promise<PluginTarget> => {
+		const secrets = await connectionSecrets(held);
+		const connection = {
+			...identity,
+			connectionId: row.id,
+			account: accountRef(row),
+			storedAccessToken: held.accessToken,
+		};
+		// No `renew` here: a hosted tool can make several vendor calls, so running
+		// it again after a refusal part-way could repeat the earlier ones.
+		if (local) {
+			return { ...connection, kind: "first-party", build: local, secrets };
+		}
+
+		const binding = remoteBinding(
+			install,
+			slug,
+			{ config: { access_token: secrets.accessToken, ...secrets.config } },
+			held.authMethod,
+		);
+		if (!binding) {
+			throw new PluginTargetError(
+				`"${request.plugin}" declares no mcp url and has no first-party server.`,
+				501,
+			);
+		}
+		return {
+			...connection,
+			kind: "remote",
+			...binding,
+			...(renew ? { renew } : {}),
+		};
+	};
+
 	try {
 		const fresh = await ensureFreshConnection(row);
-		authMethod = fresh.authMethod;
-		storedAccessToken = fresh.accessToken;
-		secrets = await connectionSecrets(fresh);
+		return await connected(fresh, async () => {
+			const renewed = await renewRejectedConnection(fresh);
+			return renewed ? await connected(renewed) : null;
+		});
 	} catch (error) {
 		if (error instanceof UnrefreshableConnectionError) {
 			return {
@@ -335,36 +376,4 @@ export async function resolveTarget(
 		}
 		throw error;
 	}
-
-	if (local) {
-		return {
-			...identity,
-			kind: "first-party",
-			build: local,
-			secrets,
-			connectionId: row.id,
-			account: accountRef(row),
-			storedAccessToken,
-		};
-	}
-
-	const scope: TemplateScope = {
-		config: { access_token: secrets.accessToken, ...secrets.config },
-	};
-	const binding = remoteBinding(install, slug, scope, authMethod);
-	if (!binding) {
-		throw new PluginTargetError(
-			`"${request.plugin}" declares no mcp url and has no first-party server.`,
-			501,
-		);
-	}
-
-	return {
-		...identity,
-		kind: "remote",
-		...binding,
-		connectionId: row.id,
-		account: accountRef(row),
-		storedAccessToken,
-	};
 }

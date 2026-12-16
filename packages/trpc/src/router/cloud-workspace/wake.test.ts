@@ -17,6 +17,7 @@ import {
 	restartCloudWorkspace,
 	wakeAfterStop,
 	wakeCloudWorkspace,
+	wakeFailureFields,
 } from "./wake";
 
 type Row = Parameters<typeof wakeCloudWorkspace>[0];
@@ -48,7 +49,7 @@ describe("restartCloudWorkspace", () => {
 			id: string,
 			stopped: { sessionId: string | null },
 		) => {
-			recordedAsleep.push([id, stopped]);
+			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		},
 		recordBootEnd: async () => {},
 	});
@@ -145,7 +146,7 @@ describe("wakeAfterStop", () => {
 			id: string,
 			stopped: { sessionId: string | null },
 		) => {
-			recordedAsleep.push([id, stopped]);
+			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		},
 		recordBootEnd: async (
 			scope: { cloudWorkspaceId: string },
@@ -379,7 +380,7 @@ describe("a refused wake", () => {
 			id: string,
 			stopped: { sessionId: string | null },
 		) => {
-			recordedAsleep.push([id, stopped]);
+			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		},
 	});
 	beforeEach(() => {
@@ -574,6 +575,11 @@ describe("a drive-layout wake", () => {
 			return { sessionId: null };
 		},
 	});
+	stub(sandboxSleep, {
+		recordBootEnd: async (_scope: unknown, ended: { reason: string }) => {
+			calls.push(`end ${ended.reason}`);
+		},
+	});
 	stub(meter, {
 		settleWorkspaceNow: async () => {
 			calls.push("settle");
@@ -764,11 +770,12 @@ describe("a drive-layout wake", () => {
 		expect(calls).toEqual(["boot ws-box again"]);
 	});
 
-	test("a box that crashed is stopped first, then replaced like a stopped one", async () => {
+	test("a box that crashed is stopped and its boot ended as crashed, then replaced like a stopped one", async () => {
 		box = "crashed";
 		await wakeCloudWorkspace({ ...ROW, status: "awake" }, ACCESS);
 		expect(calls).toEqual([
 			"stop ws-box",
+			"end crashed",
 			"settle",
 			"authorize",
 			"move",
@@ -928,5 +935,31 @@ describe("a wake that fails while another wake may be under way", () => {
 			'("cloud_workspace_boots"."cloud_workspace_id" = $1 and "cloud_workspace_boots"."stopped_at" is null and "cloud_workspace_boots"."vercel_session_id" is null and "cloud_workspace_boots"."id" <> $2 and "cloud_workspace_boots"."started_at" > now() - interval \'60 seconds\')',
 		);
 		expect(bootsWhere?.params).toEqual([ROW.id, "boot_lost"]);
+	});
+});
+
+describe("wakeFailureFields", () => {
+	test("a box that never answered names the last boot phase it reached", () => {
+		const error = new sandbox.SandboxNotReadyError("sbx_1", [
+			{ phase: "boot.start", at: 1_000 },
+			{ phase: "host.exec", at: 4_200 },
+		]);
+		expect(wakeFailureFields(error)).toEqual({
+			"failure.reason": "host_not_ready",
+			"failure.last_phase": "host.exec",
+		});
+	});
+
+	test("any other error gives its name, code and status, never its message", () => {
+		const error = Object.assign(new TypeError("fetch failed: secret"), {
+			code: "ECONNRESET",
+			status: 502,
+		});
+		expect(wakeFailureFields(error)).toEqual({
+			"failure.reason": "TypeError",
+			"failure.code": "ECONNRESET",
+			"failure.status": 502,
+		});
+		expect(wakeFailureFields("boom")).toEqual({ "failure.reason": "unknown" });
 	});
 });

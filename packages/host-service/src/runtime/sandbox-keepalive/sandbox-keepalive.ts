@@ -10,6 +10,24 @@ const MAX_QUIET_TURN_MS = 4 * 60 * 60_000;
 /** One kind of use that keeps the box running. */
 export type BusyCheck = (now: number) => boolean | Promise<boolean>;
 
+async function kindsInUse(
+	checks: Record<string, BusyCheck>,
+	now: number,
+): Promise<string[]> {
+	const kinds: string[] = [];
+	for (const [kind, check] of Object.entries(checks)) {
+		try {
+			if (await check(now)) kinds.push(kind);
+		} catch (error) {
+			console.warn(
+				`[sandbox-keepalive] ${kind} check failed:`,
+				error instanceof Error ? error.message : error,
+			);
+		}
+	}
+	return kinds;
+}
+
 export function agentTurnInProgress(
 	bindings: () => TerminalAgentBinding[],
 ): BusyCheck {
@@ -30,8 +48,11 @@ export function agentTurnInProgress(
  * at once.
  */
 export function startSandboxKeepalive(args: {
-	keepalive: (pingsEveryMs: number) => Promise<unknown>;
-	busy: BusyCheck[];
+	keepalive: (ping: {
+		pingsEveryMs: number;
+		busy: string[];
+	}) => Promise<unknown>;
+	busy: Record<string, BusyCheck>;
 	tickMs?: number;
 	pingEveryMs?: number;
 }): { noteClientRequest: () => void; stop: () => void } {
@@ -39,23 +60,20 @@ export function startSandboxKeepalive(args: {
 	let lastPingAt = Number.NEGATIVE_INFINITY;
 	let lastRequestAt = Number.NEGATIVE_INFINITY;
 	let ticking = false;
-	const busy: BusyCheck[] = [
-		(now) => now - lastRequestAt < pingEveryMs,
+	const checks: Record<string, BusyCheck> = {
+		client_request: (now) => now - lastRequestAt < pingEveryMs,
 		...args.busy,
-	];
+	};
 
 	const tick = async () => {
 		const now = Date.now();
 		if (ticking || now - lastPingAt < pingEveryMs) return;
 		ticking = true;
 		try {
-			for (const check of busy) {
-				if (await check(now)) {
-					await args.keepalive(pingEveryMs);
-					lastPingAt = now;
-					return;
-				}
-			}
+			const busy = await kindsInUse(checks, now);
+			if (busy.length === 0) return;
+			await args.keepalive({ pingsEveryMs: pingEveryMs, busy });
+			lastPingAt = now;
 		} catch (error) {
 			console.warn(
 				"[sandbox-keepalive] failed:",

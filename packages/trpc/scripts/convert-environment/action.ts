@@ -1,4 +1,5 @@
 import { DRIVE_VERSION } from "@superset/db/schema";
+import type { RegionDrives } from "../../src/lib/sandbox/overlay-root";
 
 export type ActionKind = "SKIP" | "REFUSE" | "CONVERT" | "VERSION";
 
@@ -8,13 +9,24 @@ export interface ActionInput {
 	sourceRef: string;
 	version: number;
 	region: string;
-	regionHasDrives: boolean;
+	regionDrives: RegionDrives;
 	liveTemplateOfGolden: boolean;
 	/** A build started less than the stale window ago is still running. */
 	buildRunning: boolean;
 	/** Any earlier build left a template drive that is not deleted. */
 	anyLiveTemplate: boolean;
 	goldenPresent: boolean;
+}
+
+export function regionDrivesRefusal(
+	region: string,
+	drives: RegionDrives,
+): string | null {
+	if ("lookupFailed" in drives)
+		return `agents drive lookup for ${region} failed: ${drives.lookupFailed}`;
+	return drives.found
+		? null
+		: `${region} has no agents drive for today's bundle`;
 }
 
 /** Decided by what the environment forks; its version matters only for one that forks nothing. */
@@ -29,12 +41,8 @@ export function decideAction(input: ActionInput): {
 	if (input.sourceKind === "image" && input.version >= DRIVE_VERSION) {
 		return { kind: "SKIP", reason: "never built and already on drives" };
 	}
-	if (!input.regionHasDrives) {
-		return {
-			kind: "REFUSE",
-			reason: `${input.region} has no agents drive for today's bundle`,
-		};
-	}
+	const noDrives = regionDrivesRefusal(input.region, input.regionDrives);
+	if (noDrives) return { kind: "REFUSE", reason: noDrives };
 	if (input.sourceKind === "image") {
 		if (input.buildRunning)
 			return { kind: "REFUSE", reason: "a build is running" };

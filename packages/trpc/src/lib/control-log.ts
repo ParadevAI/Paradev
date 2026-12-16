@@ -9,10 +9,13 @@ export type ControlEvent =
 	| "boot.refused"
 	| "boot.authorized"
 	| "boot.released"
+	| "boot.stopped"
 	| "meter.cap_reached"
 	| "meter.cap_stopped"
 	| "workspace.asleep"
 	| "workspace.awake"
+	| "workspace.kept_awake"
+	| "wake.requested"
 	| "wake.failed"
 	| "wake.superseded"
 	| "wake.completed"
@@ -143,8 +146,8 @@ export function logControl(
 		...attributes,
 	};
 	Sentry.logger[level](event, fields);
-	// Only a deployment sends: a test or a local API has no line worth keeping.
-	if (env.VERCEL_ENV !== "production" && env.VERCEL_ENV !== "preview") return;
+	// The intake takes only production's key: any other API would be refused.
+	if (env.VERCEL_ENV !== "production") return;
 	waitUntil(
 		sendControlLine(
 			controlLogBatch({

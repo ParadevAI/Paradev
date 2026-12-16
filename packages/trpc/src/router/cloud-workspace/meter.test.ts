@@ -178,7 +178,7 @@ stub(sandboxSleep, {
 		id: string,
 		stopped: { sessionId: string | null },
 	) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 	},
 	recordBootEnd: async (
 		scope: { cloudWorkspaceId: string },
@@ -314,6 +314,7 @@ beforeEach(() => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	renewalAllowed = true;
 	remaining = 0;
@@ -575,6 +576,32 @@ describe("settleBoot", () => {
 		expect(endReasonOf(writes.at(-1))).toBe(
 			`case when "cloud_workspace_boots"."end_reason" is null or "cloud_workspace_boots"."end_reason" = 'idle' then 'session_limit' else "cloud_workspace_boots"."end_reason" end []`,
 		);
+	});
+
+	test("a session still stopping is billed through its stop request but not closed", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1")).toBe("skipped");
+		expect(usageRows()).toMatchObject([{ feature: "box_gb_minutes" }]);
+		expect(writes).toContainEqual(
+			expect.objectContaining({ finalizedThrough: new Date(NOW - MINUTE) }),
+		);
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
+		expect(delayedSettles).toEqual([]);
+	});
+
+	test("a session still stopping is billed and closed at once when the caller drops the box", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1", { final: true })).toBe("closed");
+		expect(usageRows()).not.toEqual([]);
+		expect(delayedSettles).toEqual([]);
 	});
 
 	test("a session Vercel failed or aborted closes as crashed", async () => {
@@ -918,6 +945,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -930,6 +958,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });

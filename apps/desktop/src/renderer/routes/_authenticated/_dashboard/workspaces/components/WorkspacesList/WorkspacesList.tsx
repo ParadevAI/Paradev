@@ -23,7 +23,9 @@ import {
 	LuTerminal,
 } from "react-icons/lu";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
+import { ArchivedRetentionNote } from "renderer/routes/_authenticated/_dashboard/workspaces/components/ArchivedRetentionNote";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
+import { DeleteArchivedWorkspacesButton } from "renderer/routes/_authenticated/_dashboard/workspaces/components/DeleteArchivedWorkspacesButton";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useCurrentViewFilters } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useCurrentViewFilters";
@@ -308,31 +310,52 @@ function SectionHeader({
 	const Chevron = isCollapsed ? LuChevronRight : LuChevronDown;
 
 	return (
-		// The toggle is inert for the current workspace's section (it never
-		// hides), so it is disabled instead of letting clicks appear to do nothing.
-		<button
-			type="button"
-			onClick={onToggle}
-			disabled={containsCurrent}
-			title={
-				containsCurrent
-					? t({ message: "Can't collapse the current workspace's section" })
-					: undefined
-			}
-			aria-expanded={!isCollapsed}
-			className="relative flex w-full items-center gap-1.5 border-b border-border/60 bg-muted/70 px-6 py-1.5 text-left outline-none backdrop-blur transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
-		>
-			<Chevron className="absolute left-1.5 size-2.5 shrink-0 text-muted-foreground/60" />
-			<span aria-hidden className="flex w-3 shrink-0 items-center">
-				<SectionGlyph section={section} />
-			</span>
-			<h3 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-				<SectionLabel section={section} />
-			</h3>
-			<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
-				{section.workspaces.length}
-			</span>
-		</button>
+		<div className="relative flex w-full items-center border-b border-border/60 bg-muted/70 backdrop-blur">
+			{/* The toggle is inert for the current workspace's section (it never
+			hides), so it is disabled instead of letting clicks appear to do nothing. */}
+			<button
+				type="button"
+				onClick={onToggle}
+				disabled={containsCurrent}
+				title={
+					containsCurrent
+						? t({ message: "Can't collapse the current workspace's section" })
+						: undefined
+				}
+				aria-expanded={!isCollapsed}
+				className="relative flex min-w-0 flex-1 items-center gap-1.5 px-6 py-1.5 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
+			>
+				<Chevron className="absolute left-1.5 size-2.5 shrink-0 text-muted-foreground/60" />
+				<span aria-hidden className="flex w-3 shrink-0 items-center">
+					<SectionGlyph section={section} />
+				</span>
+				<h3 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+					<SectionLabel section={section} />
+				</h3>
+				<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
+					{section.workspaces.length}
+				</span>
+				{isArchivedSection(section) && !isCollapsed ? (
+					<ArchivedRetentionNote
+						workspaces={section.workspaces}
+						className="min-w-0 truncate text-muted-foreground/70 before:content-['·_']"
+					/>
+				) : null}
+			</button>
+			{isArchivedSection(section) ? (
+				<DeleteArchivedWorkspacesButton
+					workspaces={section.workspaces}
+					className="mr-3"
+				/>
+			) : null}
+		</div>
+	);
+}
+
+function isArchivedSection(section: WorkspaceSection): boolean {
+	return (
+		section.key === GROUP_KEY_ARCHIVED ||
+		(section.groupBy === "status" && section.key === "archived")
 	);
 }
 

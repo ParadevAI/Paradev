@@ -1,6 +1,7 @@
 import { MIN_HOST_SERVICE_VERSION } from "@superset/shared/host-version";
 import { useQuery } from "@tanstack/react-query";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
+import { hostStartedAt } from "../../utils/hostJustStarted";
 
 const HOST_INFO_STALE_MS = 30_000;
 
@@ -9,6 +10,7 @@ export interface HostCompatibility {
 	incompatible: boolean;
 	hostVersion: string | null;
 	minVersion: string;
+	startedAt: number | null;
 }
 
 /**
@@ -39,6 +41,7 @@ export function useHostCompatibility(
 			!meetsMinimum(hostVersion, MIN_HOST_SERVICE_VERSION),
 		hostVersion,
 		minVersion: MIN_HOST_SERVICE_VERSION,
+		startedAt: hostStartedAt(query.data?.uptime, query.dataUpdatedAt),
 	};
 }
 

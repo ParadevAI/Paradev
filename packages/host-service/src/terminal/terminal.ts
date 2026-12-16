@@ -14,6 +14,10 @@ import {
 	sanitizePromptForPty,
 } from "@superset/shared/agent-prompt-launch";
 import {
+	SUPERSET_RELAYED_HEADER,
+	SUPERSET_RELAYED_QUERY_PARAM,
+} from "@superset/shared/host-routing";
+import {
 	boundTranscriptText,
 	buildBoundedTerminalSessionTranscript,
 	TERMINAL_HANDOFF_MAX_CHARS,
@@ -60,6 +64,12 @@ import { markTerminalAgentBindingEnded } from "../terminal-agents/persistence.ts
 import type { TerminalAgentStore } from "../terminal-agents/store.ts";
 import type { TerminalAgentBinding } from "../terminal-agents/types.ts";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account.ts";
+import { isUserArchived } from "../workspaces/archive-state.ts";
+import { unarchiveLocalWorkspace } from "../workspaces/local-workspace-store.ts";
+import {
+	getTerminalWorkspaceMismatchError,
+	planTerminalAttach,
+} from "./attach-plan.ts";
 import {
 	DaemonClient,
 	type Signal as DaemonSignal,
@@ -81,6 +91,7 @@ import {
 	TerminalLifecycleOperations,
 	terminalLifecycleState,
 } from "./lifecycle/lifecycle.ts";
+import { isRemoteUser } from "./remote-user.ts";
 import { repaintNudgeIntermediateSize } from "./repaint-nudge.ts";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
 import {
@@ -833,6 +844,12 @@ export function __resetSessionsForTesting(): void {
 export function isLiveTerminalSession(terminalId: string): boolean {
 	const session = sessions.get(terminalId);
 	return session !== undefined && !session.exited;
+}
+
+/** A renderer currently holds an open socket to this session. */
+export function isTerminalSessionAttached(terminalId: string): boolean {
+	const session = sessions.get(terminalId);
+	return session !== undefined && pruneAndCountOpenSockets(session) > 0;
 }
 
 /**
@@ -2838,10 +2855,24 @@ export async function disposeSessionAndWait(
 	);
 }
 
-async function disposeSessionUnlocked(
+interface KillSessionRuntimeResult {
+	/** The in-memory session that was torn down, if one existed. */
+	session: TerminalSession | undefined;
+	closeResult: DaemonCloseResult;
+}
+
+/**
+ * Kill a session's pty and tear down every piece of in-memory bookkeeping —
+ * sockets, daemon callbacks, mode tracker, the `sessions` entry, the port
+ * scanner registration. Falls back to closing the daemon-side session
+ * directly when nothing is in memory (an `active` row from a previous
+ * host-service process). Deliberately does NOT touch the `terminal_sessions`
+ * row: dispose marks it `disposed` (never comes back) and suspend marks it
+ * `suspended` (respawns on the next attach), and only they know which.
+ */
+async function killSessionRuntime(
 	terminalId: string,
-	db: HostDb,
-): Promise<DisposeSessionResult> {
+): Promise<KillSessionRuntimeResult> {
 	const session = sessions.get(terminalId);
 	let closePromise: Promise<DaemonCloseResult> | null = null;
 
@@ -2896,6 +2927,15 @@ async function disposeSessionUnlocked(
 		? await closePromise
 		: { attempted: false, succeeded: true };
 
+	return { session, closeResult };
+}
+
+async function disposeSessionUnlocked(
+	terminalId: string,
+	db: HostDb,
+): Promise<DisposeSessionResult> {
+	const { session, closeResult } = await killSessionRuntime(terminalId);
+
 	if (closeResult.succeeded) {
 		const endedAt = Date.now();
 		db.update(terminalSessions)
@@ -2924,6 +2964,95 @@ async function disposeSessionUnlocked(
 		daemonCloseAttempted: closeResult.attempted,
 		daemonCloseSucceeded: closeResult.succeeded,
 	};
+}
+
+/**
+ * Durable half of a suspend: flip an `active` row to `suspended` and end its
+ * agent binding as "terminal-exited" in one transaction. Only `active` rows
+ * flip — a pty that exited on its own in the meantime keeps `exited`.
+ *
+ * `suspended` is what keeps the row restorable: the reaper's stale-active
+ * sweep only touches `active` rows, so it can never flip this one to
+ * `exited` (which would dead-end the next attach with session-gone), and
+ * `resolveSessionForAttach` sends a `suspended` row straight to the respawn
+ * path. The binding is ended, never deleted: a surviving `agentSessionId`
+ * with `endReason === "terminal-exited"` is exactly what offers the agent
+ * for resume when the shell comes back. Returns whether the row flipped.
+ */
+export function markTerminalSessionSuspended(
+	db: HostDb,
+	terminalId: string,
+	endedAt: number = Date.now(),
+): boolean {
+	return db.transaction((tx) => {
+		const flipped = tx
+			.update(terminalSessions)
+			.set({ status: "suspended", endedAt })
+			.where(
+				and(
+					eq(terminalSessions.id, terminalId),
+					eq(terminalSessions.status, "active"),
+					isNull(terminalSessions.disposeRequestedAt),
+				),
+			)
+			.returning({ id: terminalSessions.id })
+			.all();
+		if (flipped.length === 0) return false;
+		markTerminalAgentBindingEnded(tx, terminalId, "terminal-exited", endedAt);
+		return true;
+	});
+}
+
+/**
+ * Suspend a session whose workspace has been archived past the undo grace:
+ * kill the pty and mark the row `suspended` so the shell respawns (with the
+ * "Session Contents Restored" notice and its agent offered for resume) when
+ * the workspace is unarchived and reopened. Unlike dispose this stamps no
+ * dispose intent and the row is only marked after a confirmed kill — a
+ * failed kill leaves it `active` so the next reaper pass retries.
+ */
+export function suspendSessionAndWait(
+	terminalId: string,
+	db: HostDb,
+	stillWanted: () => boolean = () => true,
+	owner?: { workspaceId: string; eventBus?: EventBus },
+): Promise<{ terminalId: string; suspended: boolean }> {
+	return lifecycleOperations.run(terminalId, () =>
+		stillWanted()
+			? suspendSessionUnlocked(terminalId, db, owner)
+			: Promise.resolve({ terminalId, suspended: false }),
+	);
+}
+
+async function suspendSessionUnlocked(
+	terminalId: string,
+	db: HostDb,
+	owner: { workspaceId: string; eventBus?: EventBus } | undefined,
+): Promise<{ terminalId: string; suspended: boolean }> {
+	const { session, closeResult } = await killSessionRuntime(terminalId);
+	if (!closeResult.succeeded) return { terminalId, suspended: false };
+
+	const endedAt = Date.now();
+	const suspended = markTerminalSessionSuspended(db, terminalId, endedAt);
+
+	// Same reasoning as dispose: the daemon callbacks are gone, so onExit will
+	// never announce this pty's death — tell any refetching reader now. A
+	// session never adopted after a restart has no in-memory entry, so the
+	// caller's owner carries the workspace and bus.
+	const eventBus = session?.eventBus ?? owner?.eventBus;
+	const workspaceId = session?.workspaceId ?? owner?.workspaceId;
+	if (suspended && !session?.exited && eventBus && workspaceId) {
+		eventBus.broadcastTerminalLifecycle({
+			workspaceId,
+			terminalId,
+			eventType: "exit",
+			exitCode: 0,
+			signal: 0,
+			occurredAt: endedAt,
+		});
+	}
+
+	return { terminalId, suspended };
 }
 
 /**
@@ -3022,6 +3151,7 @@ interface CreateTerminalSessionOptions {
 	 * above a brand-new shell.
 	 */
 	restoredNotice?: boolean;
+	createdByRemoteUser?: boolean;
 }
 
 function resolveTerminalCwd(
@@ -3038,22 +3168,6 @@ function resolveTerminalCwd(
 		: cwdOverride;
 	const resolvedPath = join(worktreePath, relativePath);
 	return existsSync(resolvedPath) ? resolvedPath : worktreePath;
-}
-
-function getTerminalWorkspaceMismatchError({
-	terminalId,
-	ownerWorkspaceId,
-	requestedWorkspaceId,
-}: {
-	terminalId: string;
-	ownerWorkspaceId: string | null | undefined;
-	requestedWorkspaceId: string;
-}): string | null {
-	if (!ownerWorkspaceId || ownerWorkspaceId === requestedWorkspaceId) {
-		return null;
-	}
-
-	return `Terminal session "${terminalId}" belongs to workspace "${ownerWorkspaceId}", not "${requestedWorkspaceId}".`;
 }
 
 type CreateSessionError = TerminalSessionError;
@@ -3113,6 +3227,7 @@ async function createTerminalSessionUnlocked({
 	rows: requestedRows,
 	adoptOnly = false,
 	restoredNotice = false,
+	createdByRemoteUser = false,
 }: CreateTerminalSessionOptions): Promise<
 	TerminalSession | CreateSessionError
 > {
@@ -3175,6 +3290,28 @@ async function createTerminalSessionUnlocked({
 		};
 	}
 
+	// Opening a new, listed terminal in an archived workspace (CLI, MCP, an
+	// automation) means someone is using it again: bring it back. Otherwise
+	// the shell would run hidden and the reaper's archived-suspend pass would
+	// kill it on its next tick. Adoption and unlisted (teardown) sessions are
+	// not "use" and leave the stamp alone. No `api` here, so this path emits
+	// no analytics; every user-facing unarchive goes through the router.
+	const reactivateIfArchived = () => {
+		if (!adoptOnly && listed && eventBus !== undefined) {
+			const current = db.query.workspaces
+				.findFirst({ where: eq(workspaces.id, workspaceId) })
+				.sync();
+			if (current && isUserArchived(current)) {
+				unarchiveLocalWorkspace(
+					{ db, eventBus },
+					workspaceId,
+					"terminal-create",
+				);
+			}
+		}
+	};
+	reactivateIfArchived();
+
 	// Derive root path from the workspace's project. Session workspaces
 	// (null projectId) have no main repo; the session dir is the only root.
 	let rootPath = "";
@@ -3220,6 +3357,7 @@ async function createTerminalSessionUnlocked({
 			workspacePath: workspace.worktreePath,
 			rootPath,
 			hostAgentHookUrl: getHostAgentHookUrl(),
+			createdByRemoteUser,
 		}),
 		// Usage-tab default account: provider CLIs typed or preset-launched in
 		// this terminal run on the selected login. Baked at spawn as the fast
@@ -3331,6 +3469,8 @@ async function createTerminalSessionUnlocked({
 	}
 	const pty: DaemonPty = makeDaemonPty(daemon, terminalId, openResult.pid);
 
+	// An archive can land while the daemon opens the pty; check again here.
+	if (!isAdopted) reactivateIfArchived();
 	const createdAt = Date.now();
 
 	db.insert(terminalSessions)
@@ -3656,6 +3796,9 @@ export function registerWorkspaceTerminalRoute({
 			cwd: body.cwd,
 			cols: body.cols,
 			rows: body.rows,
+			createdByRemoteUser: isRemoteUser(
+				c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
+			),
 		});
 
 		if ("error" in result) {
@@ -3723,6 +3866,9 @@ export function registerWorkspaceTerminalRoute({
 			// never queues behind Chromium's 6-per-origin HTTP socket pool.
 			const createRequested = c.req.query("create") === "1";
 			const requestedThemeType = parseThemeType(c.req.query("themeType"));
+			const createdByRemoteUser = isRemoteUser(
+				c.req.query(SUPERSET_RELAYED_QUERY_PARAM) !== "1",
+			);
 			let requestedColors: TerminalColors | undefined;
 			try {
 				requestedColors = terminalColorsSchema.parse(
@@ -3811,6 +3957,7 @@ export function registerWorkspaceTerminalRoute({
 							colors: requestedColors,
 							db,
 							eventBus,
+							createdByRemoteUser,
 						});
 					}
 					return {
@@ -3818,55 +3965,47 @@ export function registerWorkspaceTerminalRoute({
 						code: "session-gone",
 					};
 				}
-				if (terminalLifecycleState(record) === "disposed") {
-					return {
-						error: `Terminal session "${terminalId}" is disposed.`,
-						code: "session-gone",
-					};
-				}
-				if (terminalLifecycleState(record) === "exited") {
-					return {
-						error: `Terminal session "${terminalId}" has exited.`,
-						code: "session-gone",
-					};
-				}
-				if (!record.originWorkspaceId) {
-					return {
-						error: `Terminal session "${terminalId}" is missing a workspace.`,
-					};
-				}
-				if (requestedWorkspaceId) {
-					const mismatchError = getTerminalWorkspaceMismatchError({
-						terminalId,
-						ownerWorkspaceId: record.originWorkspaceId,
-						requestedWorkspaceId,
-					});
-					if (mismatchError) return { error: mismatchError };
-				}
-
-				// Prefer adoption: if the daemon still owns the PTY across a
-				// host-service restart, we keep the live shell + ring buffer.
-				const adopted = await createTerminalSessionInternal({
+				const plan = planTerminalAttach({
 					terminalId,
-					workspaceId: record.originWorkspaceId,
-					themeType: requestedThemeType,
-					colors: requestedColors,
-					db,
-					eventBus,
-					adoptOnly: true,
+					record,
+					requestedWorkspaceId,
 				});
-				if (!("error" in adopted)) return adopted;
-				// Daemon unreachable ≠ PTY lost: the shell may still be alive behind
-				// the stall, so don't end agent bindings or respawn — let the
-				// renderer retry until the daemon answers.
-				if (adopted.kind !== "SESSION_NOT_ACTIVE") return adopted;
+				if (plan.kind === "session-gone") {
+					return { error: plan.error, code: "session-gone" };
+				}
+				if (plan.kind === "error") return { error: plan.error };
 
-				// Active row but daemon no longer owns the PTY (laptop sleep,
-				// daemon restart, machine reboot). Respawn rather than dead-end
-				// the pane — the renderer's xterm scrollback stays painted above.
-				// Any agent bound to the old PTY died with it without a goodbye;
-				// mark its binding ended so it surfaces as a resume candidate.
-				console.log(`[terminal] respawning lost session ${terminalId}`);
+				if (plan.kind === "adopt") {
+					// Prefer adoption: if the daemon still owns the PTY across a
+					// host-service restart, we keep the live shell + ring buffer.
+					const adopted = await createTerminalSessionInternal({
+						terminalId,
+						workspaceId: plan.workspaceId,
+						themeType: requestedThemeType,
+						colors: requestedColors,
+						db,
+						eventBus,
+						adoptOnly: true,
+					});
+					if (!("error" in adopted)) return adopted;
+					// Daemon unreachable ≠ PTY lost: the shell may still be alive
+					// behind the stall, so don't end agent bindings or respawn —
+					// let the renderer retry until the daemon answers.
+					if (adopted.kind !== "SESSION_NOT_ACTIVE") return adopted;
+					// Active row but daemon no longer owns the PTY (laptop sleep,
+					// daemon restart, machine reboot).
+					console.log(`[terminal] respawning lost session ${terminalId}`);
+				} else {
+					// The reaper killed this pty because its workspace was archived;
+					// there is nothing to adopt.
+					console.log(`[terminal] respawning suspended session ${terminalId}`);
+				}
+
+				// Respawn rather than dead-end the pane — the renderer's xterm
+				// scrollback stays painted above. Any agent bound to the old PTY
+				// died with it without a goodbye; mark its binding ended so it
+				// surfaces as a resume candidate (a no-op for a suspended row,
+				// whose binding was ended at suspend time).
 				try {
 					markTerminalAgentBindingEnded(db, terminalId, "terminal-exited");
 				} catch (error) {
@@ -3877,12 +4016,13 @@ export function registerWorkspaceTerminalRoute({
 				}
 				return createTerminalSessionInternal({
 					terminalId,
-					workspaceId: record.originWorkspaceId,
+					workspaceId: plan.workspaceId,
 					themeType: requestedThemeType,
 					colors: requestedColors,
 					db,
 					eventBus,
 					restoredNotice: true,
+					createdByRemoteUser,
 				});
 			};
 

@@ -7,23 +7,29 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import type { Ref } from "react";
-import { LuCheck, LuChevronDown, LuEllipsis } from "react-icons/lu";
+import type { HTMLAttributes, Ref } from "react";
+import { LuChevronDown, LuEllipsis, LuGripVertical } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
+import {
+	agentAccountName,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import {
 	formatResetIn,
 	formatResetLabel,
 } from "renderer/utils/usage/formatResetIn";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
-import { routerAccountId } from "../../../../utils/routerUsageAccounts";
-import { bindingWindow, type QuotaColumn } from "../../utils/quotaColumns";
+import {
+	bindingWindow,
+	type QuotaColumn,
+	shortWindowLabel,
+} from "../../utils/quotaColumns";
 import { rowButton } from "../../utils/rowButton";
 import { AccountDetails } from "./components/AccountDetails";
 import { QuotaMeter } from "./components/QuotaMeter";
 
 export interface AccountRowActions {
-	onMakeDefault: () => void;
 	onReconnect: (() => void) | null;
 	onSwitchSignIn: (() => void) | null;
 	onRemove: (() => void) | null;
@@ -43,6 +49,7 @@ export function AccountRow({
 	actions,
 	focusRef,
 	showLocalTag,
+	dragHandle,
 }: {
 	account: UsageAccount;
 	columns: QuotaColumn[];
@@ -55,6 +62,8 @@ export function AccountRow({
 	actions?: AccountRowActions;
 	focusRef?: Ref<HTMLDivElement>;
 	showLocalTag: boolean;
+	/** Present when the row can be dragged to a new place in the order. */
+	dragHandle?: HTMLAttributes<HTMLButtonElement>;
 }) {
 	const { t } = useLingui();
 	const now = useNow(60_000);
@@ -62,7 +71,14 @@ export function AccountRow({
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
 	const button = rowButton(account, actions);
-	const subtitle = [account.plan, account.sourceLabel].filter(Boolean);
+	const hidden = (text: string | null | undefined) =>
+		hideEmails && text?.includes("@") === true;
+	const name = agentAccountName(account) ?? QUOTA_AGENT_LABELS[account.agent];
+	const subtitle = [
+		account.plan,
+		account.email && !hidden(account.label) ? account.label : null,
+		routerAccountId(account) === null ? account.sourceLabel : null,
+	].filter(Boolean);
 	const statusLabel =
 		account.credentialKind === "api_key"
 			? t({ message: "Billed per token" })
@@ -78,16 +94,23 @@ export function AccountRow({
 		<div
 			ref={focusRef}
 			tabIndex={-1}
-			className={cn(
-				"border-t outline-none first:border-t-0",
-				account.isDefault && "bg-muted/40",
-			)}
+			className="border-t outline-none first:border-t-0"
 		>
 			<div
 				className="grid items-center gap-3 px-3 py-2"
 				style={{ gridTemplateColumns: gridTemplate }}
 			>
 				<div className="flex min-w-0 items-center gap-2.5">
+					{dragHandle && (
+						<button
+							type="button"
+							{...dragHandle}
+							aria-label={t({ message: `Move ${name} in the order` })}
+							className="-ml-1.5 -mr-1 flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing"
+						>
+							<LuGripVertical className="size-3.5" />
+						</button>
+					)}
 					<span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-muted/50">
 						{icon && <img src={icon} alt="" className="size-4" />}
 					</span>
@@ -96,38 +119,28 @@ export function AccountRow({
 							<span
 								className={cn(
 									"truncate text-xs font-medium",
-									hideEmails && account.email && "select-none blur-[5px]",
+									hidden(name) && "select-none blur-[5px]",
 								)}
 							>
-								{hideEmails && account.email ? (
-									<Trans>Email hidden</Trans>
-								) : (
-									(account.email ??
-									account.label ??
-									QUOTA_AGENT_LABELS[account.agent])
-								)}
+								{hidden(name) ? <Trans>Email hidden</Trans> : name}
 							</span>
-							{account.isDefault && (
-								<span
-									className="inline-flex shrink-0 items-center gap-0.5 rounded bg-emerald-500/10 px-1 text-[9px] font-medium uppercase tracking-wide text-emerald-600 dark:text-emerald-400"
-									title={t({
-										message:
-											"New agent launches use this account. Relaunch a running agent to switch it.",
-									})}
-								>
-									<LuCheck className="size-2.5" strokeWidth={3} />
-									<Trans>Default</Trans>
-								</span>
-							)}
-							{showLocalTag && routerAccountId(account) === null && (
+							{showLocalTag && (
 								<span
 									className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
-									title={t({
-										message:
-											"Signed in on this machine only. Add the account to use it in cloud workspaces.",
-									})}
+									title={
+										routerAccountId(account)
+											? undefined
+											: t({
+													message:
+														"Signed in on this machine only. Add the account to use it in cloud workspaces.",
+												})
+									}
 								>
-									<Trans>Local</Trans>
+									{routerAccountId(account) ? (
+										<Trans>Managed</Trans>
+									) : (
+										<Trans>Local</Trans>
+									)}
 								</span>
 							)}
 							{account.credentialKind === "api_key" && (
@@ -145,11 +158,19 @@ export function AccountRow({
 				{showsQuota && columns.length > 0 ? (
 					<>
 						{columns.map((column) => {
-							const window = account.windows.find(
-								(candidate) => candidate.id === column.id,
-							);
+							const window =
+								column.position === undefined
+									? account.windows.find(
+											(candidate) => candidate.id === column.id,
+										)
+									: account.windows[column.position];
 							return (
 								<div key={column.id}>
+									{window && column.position !== undefined && (
+										<div className="truncate text-[9px] leading-tight text-muted-foreground">
+											{shortWindowLabel(window)}
+										</div>
+									)}
 									{window ? (
 										<QuotaMeter usedPercent={window.usedPercent} />
 									) : (
@@ -185,19 +206,6 @@ export function AccountRow({
 				)}
 
 				<div className="flex items-center justify-end gap-1">
-					{actions && button === "make-default" && (
-						<Button
-							variant="outline"
-							size="sm"
-							className="h-6 min-w-0 px-2 text-[11px]"
-							disabled={actions.isSwitching}
-							onClick={actions.onMakeDefault}
-						>
-							<span className="truncate">
-								<Trans>Make default</Trans>
-							</span>
-						</Button>
-					)}
 					{actions?.onReconnect && button === "reconnect" && (
 						<Button
 							variant="outline"

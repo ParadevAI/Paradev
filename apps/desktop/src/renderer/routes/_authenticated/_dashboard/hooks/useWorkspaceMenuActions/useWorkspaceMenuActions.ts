@@ -8,10 +8,11 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
+import type { ArchiveWorkspaceSource } from "renderer/lib/workspaces/useArchiveWorkspaceFlow";
 import { DASHBOARD_SIDEBAR_PULL_REQUEST_QUERY_KEY_PREFIX } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarData/derivePullRequestQueryTargets";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
+import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
 import { useNotificationStore } from "renderer/stores/notifications";
 import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
 
@@ -54,14 +55,12 @@ export function useWorkspaceMenuActions({
 		markTerminalsSeen();
 	};
 
-	// The delete dialog is globally mounted (archive-first tombstoning drops
-	// the sidebar row the moment the destroy starts, which would unmount a
-	// row-local dialog mid-flight).
-	const requestDelete = () => {
-		useDeleteWorkspaceIntent.getState().request({
-			workspaceId,
-			workspaceName: workspaceName || branch,
-		});
+	// Globally mounted: the row leaves the sidebar the moment the archive
+	// starts, which would unmount a row-local handler mid-flight.
+	const requestArchive = (source: ArchiveWorkspaceSource) => {
+		useArchiveWorkspaceIntent
+			.getState()
+			.request({ workspaceIds: [workspaceId], source });
 	};
 
 	const handleRemoveFromSidebar = () => {
@@ -216,6 +215,6 @@ export function useWorkspaceMenuActions({
 		handleRemoveFromSidebar,
 		handleRemovePullRequest,
 		handleToggleUnread,
-		requestDelete,
+		requestArchive,
 	};
 }

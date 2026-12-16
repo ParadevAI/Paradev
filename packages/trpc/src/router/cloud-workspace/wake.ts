@@ -23,6 +23,7 @@ import {
 	describeSandbox,
 	provisionOnDrive,
 	SandboxCrashedError,
+	SandboxNotReadyError,
 	SandboxUnavailableError,
 	scheduleRulesRefresh,
 	stopAndSnapshot,
@@ -42,6 +43,7 @@ import {
 import { nextSandboxNameFor } from "./provision";
 import { recordSandboxAwake } from "./sandbox-expiry";
 import {
+	recordBootEnd,
 	recordBootTrace,
 	recordBoxStopped,
 	recordSandboxAsleep,
@@ -116,6 +118,23 @@ export async function wakeCloudWorkspace(
  * A box another wake is making for this row: its boot is open and has no session yet.
  * A wake waits for that box instead of making its own boot and billing lock.
  */
+export function wakeFailureFields(
+	error: unknown,
+): Record<string, string | number> {
+	if (error instanceof SandboxNotReadyError) {
+		return {
+			"failure.reason": "host_not_ready",
+			...(error.lastPhase ? { "failure.last_phase": error.lastPhase } : {}),
+		};
+	}
+	const { name, code, status } = (error ?? {}) as Record<string, unknown>;
+	return {
+		"failure.reason": typeof name === "string" ? name : "unknown",
+		...(typeof code === "string" ? { "failure.code": code } : {}),
+		...(typeof status === "number" ? { "failure.status": status } : {}),
+	};
+}
+
 async function joinBootUnderWay(
 	row: CloudWorkspaceRow,
 ): Promise<CloudWorkspaceRow> {
@@ -277,7 +296,13 @@ async function wake(
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;
 			logControl("wake.crash_verdict", scope, error.verdict, "warn");
-			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
+			if (!adoptSignIns) {
+				const stopped = await stopSandbox(row.providerSandboxId);
+				await recordBootEnd(scope, {
+					sessionId: stopped.sessionId,
+					reason: "crashed",
+				});
+			}
 			return null;
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
@@ -326,7 +351,7 @@ async function wake(
 			logControl(
 				"wake.failed",
 				scope,
-				{ ms: systemClock.now() - wakeStartedAt },
+				{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
 				"error",
 			);
 		}
@@ -345,8 +370,14 @@ async function wake(
 				const stopped = await stopSandbox(row.providerSandboxId);
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
+					reason: "usage_limit",
 				});
-				logControl("meter.cap_stopped", scope, { source: "wake" }, "warn");
+				logControl(
+					"meter.cap_stopped",
+					scope,
+					{ source: "wake", "end.reason": "usage_limit" },
+					"warn",
+				);
 			} catch (stopError) {
 				Sentry.captureException(stopError, { tags: controlTags(scope) });
 			}
@@ -364,7 +395,12 @@ async function wake(
 			logControl("wake.superseded", scope, { ms });
 			return other;
 		}
-		logControl("wake.failed", scope, { ms }, "error");
+		logControl(
+			"wake.failed",
+			scope,
+			{ ms, ...wakeFailureFields(race.error) },
+			"error",
+		);
 		throw race.error;
 	}
 	if (!woken) return null;

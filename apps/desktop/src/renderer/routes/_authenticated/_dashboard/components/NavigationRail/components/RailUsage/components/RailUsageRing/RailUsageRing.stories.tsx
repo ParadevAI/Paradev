@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { useThemeStore } from "renderer/stores/theme";
 import { darkTheme } from "shared/themes";
@@ -32,6 +33,23 @@ const weekly = {
 	resetsAt: new Date(NOW + 4 * 24 * HOUR_MS),
 };
 
+const workAccount = {
+	agent: "claude",
+	credentialKind: "subscription",
+	accountKey: "system",
+	sourceLabel: "~/.claude",
+	email: "work@example.com",
+	plan: "Max",
+	status: "ok",
+	statusDetail: null,
+	windows: [fiveHour, weekly],
+	creditsBalance: null,
+	extraUsage: null,
+	selection: null,
+	isDefault: true,
+	fetchedAt: new Date(NOW),
+} satisfies UsageAccount;
+
 const meta = {
 	component: RailUsageRing,
 	beforeEach: () => freezeTime(new Date(NOW)),
@@ -46,7 +64,9 @@ const meta = {
 				plan: null,
 				windows: [window],
 			},
+			name: null,
 			rings: [window],
+			others: [],
 		},
 	},
 	decorators: [
@@ -77,32 +97,99 @@ export const Pdev: Story = {
 export const TwoRingsWithAccount: Story = {
 	args: {
 		entry: {
+			account: workAccount,
+			name: "work@example.com",
+			rings: [fiveHour, weekly],
+			others: [],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const ring = within(canvasElement).getByRole("button", {
+			name: "Claude Code · work@example.com quota used: 5-hour 82%, Weekly 40%. Open usage settings",
+		});
+		await userEvent.hover(ring);
+		const page = within(canvasElement.ownerDocument.body);
+		const email = await page.findByText("work@example.com");
+		await waitFor(() => expect(email).toBeVisible());
+	},
+};
+
+/** A provider with several accounts lists each of them in the card. */
+export const SeveralAccounts: Story = {
+	args: {
+		entry: {
+			account: workAccount,
+			name: "work@example.com",
+			rings: [fiveHour, weekly],
+			others: [
+				{
+					account: {
+						...workAccount,
+						accountKey: "router:personal",
+						email: "personal@example.com",
+						plan: "Pro",
+						isDefault: false,
+						windows: [{ ...weekly, usedPercent: 7 }],
+					},
+					name: "personal@example.com",
+				},
+			],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(within(canvasElement).getByRole("button"));
+		const page = within(canvasElement.ownerDocument.body);
+		const other = await page.findByText("personal@example.com");
+		await waitFor(() => expect(other).toBeVisible());
+		expect(page.getByText("work@example.com")).toBeVisible();
+		expect(page.getByText("7%")).toBeVisible();
+	},
+};
+
+/** An account without an email shows the name the person typed. */
+export const AccountWithoutEmail: Story = {
+	args: {
+		entry: {
 			account: {
 				agent: "claude",
 				credentialKind: "subscription",
-				accountKey: "system",
-				sourceLabel: "~/.claude",
-				email: "work@example.com",
-				plan: "Max",
+				accountKey: "router:personal",
+				sourceLabel: "…QAAA",
+				label: "personal",
+				email: null,
+				plan: null,
 				status: "ok",
 				statusDetail: null,
-				windows: [fiveHour, weekly],
+				windows: [
+					weekly,
+					{
+						...weekly,
+						id: "weekly_scoped:Fable",
+						label: "Weekly · Fable",
+						usedPercent: 101,
+					},
+				],
 				creditsBalance: null,
 				extraUsage: null,
 				selection: null,
 				isDefault: true,
 				fetchedAt: new Date(NOW),
 			},
-			rings: [fiveHour, weekly],
+			name: "personal",
+			rings: [weekly],
+			others: [],
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const ring = within(canvasElement).getByRole("button", {
-			name: "Claude Code quota used: 5-hour 82%, Weekly 40%. Open usage settings",
-		});
-		await userEvent.hover(ring);
+		await userEvent.hover(
+			within(canvasElement).getByRole("button", {
+				name: /Claude Code · personal/,
+			}),
+		);
 		const page = within(canvasElement.ownerDocument.body);
-		const email = await page.findByText("work@example.com");
-		await waitFor(() => expect(email).toBeVisible());
+		const name = await page.findByText("personal");
+		await waitFor(() => expect(name).toBeVisible());
+		await expect(page.getByText("100%")).toBeVisible();
+		await expect(page.queryByText("101%")).toBeNull();
 	},
 };

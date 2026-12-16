@@ -764,6 +764,7 @@ points you at `paradev start`.
 		{ flag: "--project <nameOrId>", description: "Filter by project name (case-insensitive) or id." },
 		{ flag: "--search <text>", description: "Substring match against workspace name or branch. Alias: -s." },
 		{ flag: "--tag <tag>", description: "Filter to workspaces carrying this tag (case-insensitive)." },
+		{ flag: "--archived", description: "List archived workspaces instead. Restore one with `workspaces unarchive`." },
 	]}
 	output={`Array<{
   id: string;
@@ -799,7 +800,7 @@ project id when the host does not know the project's name.
 		{ flag: "--host <id>", description: "Target host machineId, or `cloud`. Mutually exclusive with `--local`. Without either, creates in the cloud if your account has cloud workspaces, else on this machine." },
 		{ flag: "--local", description: "Target this machine. Mutually exclusive with `--host`." },
 		{ flag: "--environment <id>", description: "Environment a cloud workspace starts from. Required when more than one environment has repositories; run without it to list their IDs." },
-		{ flag: "--machine-size <size>", description: "Machine size of a cloud workspace: `small`, `medium` (default), `large`, or `xlarge` and `2xlarge` where your organization has them. See [machine sizes](/cloud-workspaces#machine-sizes)." },
+		{ flag: "--machine-size <size>", description: "Machine size of a cloud workspace: `small`, `medium`, `large` (default), or `xlarge` and `2xlarge` where your organization has them. See [machine sizes](/cloud-workspaces#machine-sizes)." },
 		{ flag: "--agent <preset|uuid|superset>", description: "Agent to spawn after creation. It opens as a chat when your chat setting is on and the agent supports chat, and as a terminal otherwise." },
 		{ flag: "--prompt <text>", description: "Initial prompt. Required when `--agent` is set." },
 		{ flag: "--model <id>", description: "Model for the spawned agent. Supported values depend on the agent; omit to use its default." },
@@ -870,15 +871,18 @@ paradev workspaces create --project prj_… --name "perf-spike" --branch perf/sp
 	output={`{ deleted: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
 >
 Archive one or more workspaces. Without `--host` or `--local`, this targets
-cloud workspaces if your account has them, else this machine. The old name
-`delete` remains an alias.
+cloud workspaces if your account has them, else this machine. Restore one with
+`workspaces unarchive`, and see them with `workspaces list --archived`.
 
 - **Cloud workspace:** the sandbox stops within a minute and is deleted after
   7 days. A restore within those 7 days keeps its disk; after that, the
   workspace starts again from a fresh sandbox.
-- **Worktree workspace on a host:** its folder is removed, with any uncommitted
-  changes. Its branch stays, so a restore brings back only committed work. A
-  workspace that shares the project's own checkout keeps that folder.
+- **Workspace on a host:** nothing on disk changes. The workspace leaves the
+  sidebar, the same as Archive in the desktop app. The host deletes it 15 days
+  later and keeps its branch. Uncommitted changes, but not gitignored files,
+  are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
+  project repo. A workspace that holds a nested repository, and a session with
+  unsaved work, stay archived. To remove one now, use `workspaces delete`.
 
 `deleted` lists the archived IDs; the field keeps its old name so existing
 scripts still work. Each ID is reported on its own: unknown IDs land in
@@ -888,6 +892,27 @@ still runs. The command exits non-zero if either list is not empty.
 ```bash
 paradev workspaces archive ws_a ws_b ws_c
 ```
+</Command>
+
+<Command
+	name="paradev workspaces delete <id...>"
+	args={[
+		{ name: "id", required: true, variadic: true, description: "Workspace IDs to delete." },
+	]}
+	options={[
+		{ flag: "--host <id>", description: "Host the workspaces live on, or `cloud`." },
+		{ flag: "--local", description: "Target this machine." },
+	]}
+	output={`{ deleted: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
+>
+Delete workspaces on a host now. The project's teardown runs, then the
+worktree folder is removed with any uncommitted changes. Its branch stays. A
+deleted workspace cannot be restored. A teardown failure does not stop the
+delete; it is reported in `warnings`. A workspace that shares the project's own
+checkout keeps that folder.
+
+Cloud workspaces have no permanent delete: this archives them, the same as
+`workspaces archive`. The output is the same as `workspaces archive`.
 </Command>
 
 <Command
@@ -914,12 +939,27 @@ process.
 <Command
 	name="paradev workspaces unarchive <id>"
 	args={[
-		{ name: "id", required: true, description: "Cloud workspace ID." },
+		{ name: "id", required: true, description: "Workspace ID." },
+	]}
+	options={[
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`." },
+		{ flag: "--local", description: "The workspace is on this machine." },
 	]}
 	output={`{ id: string; unarchived: boolean }`}
 >
-Restore an archived cloud workspace. Alias: `restore`. Within 7 days of
-archiving it keeps its disk; after that it starts fresh from its environment.
+Restore an archived workspace. Alias: `restore`. A cloud workspace keeps its
+disk within 7 days of archiving; after that it starts fresh from its
+environment. A workspace archived from the desktop on a host comes back to the
+sidebar as it was. A host deletes a workspace 15 days after it was archived.
+To get back its uncommitted changes after that, run
+`git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>`
+in the project repo. The saved changes stay in the repo until you delete the
+ref with `git update-ref -d refs/paradev/archived/<workspace-id>`.
+
+```bash
+paradev workspaces list --local --archived
+paradev workspaces unarchive --local 0d6a1f6e-…
+```
 </Command>
 
 <Command

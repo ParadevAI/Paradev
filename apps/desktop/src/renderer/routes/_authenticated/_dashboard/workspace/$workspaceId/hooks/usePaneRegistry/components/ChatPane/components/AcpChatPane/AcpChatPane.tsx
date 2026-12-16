@@ -643,15 +643,24 @@ export function AcpChatPane({
 		[harness, sessionId, carryUnsentPrompts, start, wiring.transport],
 	);
 	const switchAccount = useCallback(
-		async (setAccount: () => Promise<unknown>) => {
+		async (
+			setAccount: () => Promise<unknown>,
+			options?: { stoppedByLimit?: boolean },
+		) => {
 			if (!harness || !sessionId || recoveryInFlight.current) return;
 			recoveryInFlight.current = true;
 			setSwitchingAccount(true);
+			let accountChanged = false;
 			try {
 				const queued = await closeChatForAccountSwitch({
 					transport: wiring.transport,
 					sessionId,
-					setAccount,
+					stoppedByLimit: options?.stoppedByLimit === true,
+					hasPanePrompts: () => waiting.current.length > 0,
+					setAccount: async () => {
+						await setAccount();
+						accountChanged = true;
+					},
 				});
 				if (!mounted.current) return;
 				setTransferredFrom(sessionId);
@@ -661,7 +670,11 @@ export function AcpChatPane({
 			} catch (error) {
 				recoveryInFlight.current = false;
 				console.error("[acp-chat] account switch failed", error);
-				toast.error(t({ message: "Couldn't stop the chat" }));
+				toast.error(
+					accountChanged
+						? t({ message: "Couldn't stop the chat" })
+						: t({ message: "Couldn't switch the account" }),
+				);
 			} finally {
 				if (mounted.current) setSwitchingAccount(false);
 			}

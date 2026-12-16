@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { HostDb } from "../../../db";
 import type { EventBus } from "../../../events";
 import { reconcileMissingTerminalSessions } from "../../../terminal/reaper/reaper";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import {
 	createTerminalSessionInternal,
 	disposeSessionAndWait,
@@ -663,6 +664,7 @@ export const terminalAgentsRouter = router({
 						? { initialCommand: input.initialCommand }
 						: {}),
 					...(input.cwd ? { cwd: input.cwd } : {}),
+					createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 				});
 
 				if ("error" in created) {

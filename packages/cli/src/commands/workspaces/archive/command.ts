@@ -1,18 +1,15 @@
 import { boolean, positional, string } from "@superset/cli-framework";
 import { ToolError } from "@superset/tools";
-import {
-	isArchiveReport,
-	workspacesDelete,
-} from "@superset/tools/operations/workspaces/delete";
+import { workspacesArchive } from "@superset/tools/operations/workspaces/archive";
+import { isArchiveReport } from "@superset/tools/operations/workspaces/delete";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
-import { reportArchive } from "./reportArchive";
+import { reportBatch } from "../reportBatch";
 
 export default command({
 	description:
-		"Archive workspaces by ID: cloud workspaces by default if your account has them, else on this machine; --local or --host picks a host. A cloud sandbox stops within a minute and is deleted after 7 days; a restore before then keeps its disk. On a host, a worktree's folder is removed with any uncommitted changes; its branch stays, so a restore brings back only committed work",
-	aliases: ["delete"],
+		"Archive workspaces by ID: cloud workspaces by default if your account has them, else on this machine; --local or --host picks a host. A cloud sandbox stops within a minute and is deleted after 7 days; a restore before then keeps its disk. On a host nothing on disk changes: the workspace leaves the sidebar, and the host deletes it 15 days later, keeping its branch and saving uncommitted changes (not gitignored files) to refs/paradev/archived/<workspace-id>; a session with unsaved work stays archived. workspaces unarchive restores either kind; workspaces delete removes a host workspace now",
 	args: [positional("ids").required().variadic().desc("Workspace IDs")],
 	options: {
 		host: string().desc("Host the workspaces live on, or `cloud`"),
@@ -30,14 +27,14 @@ export default command({
 		);
 		try {
 			const { data } = await runOperation(
-				workspacesDelete,
+				workspacesArchive,
 				{ hostId, ids: args.ids as string[] },
 				tools,
 			);
-			return reportArchive(data, hostId);
+			return reportBatch(data, hostId, "Archived");
 		} catch (error) {
 			if (error instanceof ToolError && isArchiveReport(error.data)) {
-				return reportArchive(error.data, hostId);
+				return reportBatch(error.data, hostId, "Archived");
 			}
 			throw error;
 		}

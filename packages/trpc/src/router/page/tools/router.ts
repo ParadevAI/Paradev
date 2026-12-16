@@ -8,13 +8,14 @@ import { Redis } from "@upstash/redis";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../../env";
+import { pluginToolCallObserver } from "../../../lib/plugin-activation";
 import { personProcedure, userError } from "../../../trpc";
 import {
 	type PluginManifest,
 	pluginNeedsConnection,
 	supersetExtension,
 } from "../../plugins/manifest";
-import { resolveTarget } from "../../plugins/proxy";
+import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
 import { callPageTool, pageToolAccess, pinForGrant } from "./call-page-tool";
@@ -137,7 +138,20 @@ export const pageToolRouter = {
 						return grant ?? null;
 					},
 					resolveTarget,
-					callTool: callPluginTool,
+					callTool: (target, tool, args) =>
+						callPluginTool(target, tool, args, (resolved) =>
+							buildPluginServer(resolved, {
+								observe: ctx.client?.telemetryOff
+									? undefined
+									: pluginToolCallObserver({
+											userId,
+											organizationId,
+											plugin: resolved.plugin,
+											marketplace: resolved.marketplace,
+											caller: "page",
+										}),
+							}),
+						),
 					pluginInfo: installedPluginInfo,
 					pinGrant: async (pageId, viewerId, plugin, connectionId) => {
 						const saved = await db

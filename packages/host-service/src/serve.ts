@@ -133,6 +133,7 @@ async function main(): Promise<void> {
 		onPullRequestLinked,
 		terminalAgentStore,
 		agentJobs,
+		eventBus,
 	} = createApp({
 		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
@@ -201,7 +202,7 @@ async function main(): Promise<void> {
 		);
 		recordBootStamp("host.listening");
 
-		startTerminalReaper(db);
+		startTerminalReaper(db, eventBus);
 		startVitalsLog();
 		startLeaderboardPublisher({
 			participation: () => api.leaderboard.participating.query(),
@@ -254,12 +255,11 @@ async function main(): Promise<void> {
 				});
 			}
 			keepalive = startSandboxKeepalive({
-				keepalive: (pingsEveryMs) =>
-					api.sandbox.keepalive.mutate({ pingsEveryMs }),
-				busy: [
-					agentTurnInProgress(() => terminalAgentStore.list()),
-					() => agentJobs.hasRunning(),
-				],
+				keepalive: (ping) => api.sandbox.keepalive.mutate(ping),
+				busy: {
+					agent_turn: agentTurnInProgress(() => terminalAgentStore.list()),
+					agent_job: () => agentJobs.hasRunning(),
+				},
 			});
 			startSandboxPullRequestReporter({
 				read: readLinkedPullRequests,

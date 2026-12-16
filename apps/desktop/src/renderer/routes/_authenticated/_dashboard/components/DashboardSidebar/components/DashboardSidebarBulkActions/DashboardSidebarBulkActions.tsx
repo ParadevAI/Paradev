@@ -14,12 +14,11 @@ import {
 	LuFolderInput,
 	LuFolderPlus,
 	LuPin,
-	LuTrash2,
 	LuUngroup,
 	LuX,
 } from "react-icons/lu";
+import { useBulkWorkspaceArchiveActions } from "../../hooks/useBulkWorkspaceArchiveActions";
 import { useBulkWorkspaceMoveActions } from "../../hooks/useBulkWorkspaceMoveActions";
-import { useBulkWorkspaceRemoveActions } from "../../hooks/useBulkWorkspaceRemoveActions";
 import { SESSIONS_CONTAINER } from "../../hooks/useSidebarDnd";
 import {
 	shouldSelectAllWorkspaces,
@@ -90,8 +89,8 @@ export function DashboardSidebarBulkActions({
 		sectionIdByWorkspaceId,
 	});
 
-	const { archivableCount, archiveSelection, deletableCount, requestDelete } =
-		useBulkWorkspaceRemoveActions(selectedWorkspaces);
+	const { archivableCount, archiveSelection } =
+		useBulkWorkspaceArchiveActions(selectedWorkspaces);
 
 	const hasSelection = selectedWorkspaces.length > 0;
 	useEffect(() => {
@@ -257,26 +256,6 @@ export function DashboardSidebarBulkActions({
 						</TooltipContent>
 					</Tooltip>
 
-					{deletableCount > 0 && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={requestDelete}
-									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-									aria-label={t({
-										message: "Delete selected workspaces",
-									})}
-								>
-									<LuTrash2 className="size-3.5" />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">
-								<Trans>Delete</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)}
-
 					{archivableCount > 0 && (
 						<Tooltip delayDuration={300}>
 							<TooltipTrigger asChild>
@@ -285,7 +264,7 @@ export function DashboardSidebarBulkActions({
 									onClick={archiveSelection}
 									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
 									aria-label={t({
-										message: "Archive selected cloud workspaces",
+										message: "Archive selected workspaces",
 									})}
 								>
 									<LuArchive className="size-3.5" />

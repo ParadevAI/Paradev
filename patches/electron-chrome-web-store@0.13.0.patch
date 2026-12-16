@@ -446,3 +446,16 @@ index d69cbe1c84b1336b2d1d8782b0a6103aa6a55ef7..664fff0cc961c9d4e5d936ab6d52a2ee
 +    beforeUpdate?: BeforeUpdate;
 +}): Promise<void>;
  export declare function initUpdater(state: WebStoreState): Promise<void>;
+diff --git a/package.json b/package.json
+index d15e5e522b743c1002fd197af424459a28ae3783..739f971eca59a56c850021e4977a3c60a71d33a2 100644
+--- a/package.json
++++ b/package.json
+@@ -36,7 +36,7 @@
+   },
+   "dependencies": {
+     "@types/chrome": "^0.0.287",
+-    "adm-zip": "^0.5.16",
++    "adm-zip": "^0.6.1",
+     "debug": "^4.3.7",
+     "pbf": "^4.0.1"
+   }

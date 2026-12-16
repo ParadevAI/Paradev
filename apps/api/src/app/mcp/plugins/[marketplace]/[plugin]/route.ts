@@ -4,7 +4,7 @@ import {
 	type McpContext,
 	resolveMcpContext,
 } from "@superset/mcp";
-import { sendPluginToolCalled } from "@superset/trpc/plugin-activation";
+import { pluginToolCallObserver } from "@superset/trpc/plugin-activation";
 import {
 	AmbiguousConnectionError,
 	AmbiguousPluginError,
@@ -162,16 +162,13 @@ async function handle(
 		}
 		server = await buildPluginServer(target, {
 			sessions,
-			observe: ({ tool, outcome }) =>
-				sendPluginToolCalled({
-					userId: ctx.userId,
-					organizationId: ctx.organizationId,
-					plugin: target.plugin,
-					marketplace,
-					tool,
-					outcome,
-					caller: ctx.source,
-				}),
+			observe: pluginToolCallObserver({
+				userId: ctx.userId,
+				organizationId: ctx.organizationId,
+				plugin: target.plugin,
+				marketplace,
+				caller: ctx.source,
+			}),
 		});
 	} catch (error) {
 		if (error instanceof PluginTargetError) {

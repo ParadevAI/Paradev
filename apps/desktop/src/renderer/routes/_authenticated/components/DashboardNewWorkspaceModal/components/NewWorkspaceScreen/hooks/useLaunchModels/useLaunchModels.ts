@@ -14,6 +14,7 @@ import {
 import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { launchPresetIdOf } from "../../utils/launchPresetIdOf";
+import { defaultModelEfforts } from "./utils/defaultModelEfforts";
 import { overlayRouterModels } from "./utils/overlayRouterModels";
 
 /**
@@ -141,11 +142,24 @@ export function useLaunchModels({
 		if (catalogKey) load.current?.();
 	}, [catalogKey]);
 
+	const surface = modelAgents.find(
+		(agent) => agent.id === selectedAgent,
+	)?.surface;
+	const modelEfforts = discovered?.models.find(
+		(entry) => entry.id === selectedModel,
+	)?.efforts;
+
 	return {
 		catalogs,
-		catalogEfforts: discovered?.models.find(
-			(entry) => entry.id === selectedModel,
-		)?.efforts,
+		surface,
+		catalogEfforts: modelEfforts?.length
+			? modelEfforts
+			: defaultModelEfforts({
+					presetId: selectedPresetId,
+					surface,
+					catalog: discovered,
+					launchModel: modelForLaunch,
+				}),
 		defaultEffortLabel: discovered?.defaultEffort?.label,
 		modelSupport,
 		selectedModel,

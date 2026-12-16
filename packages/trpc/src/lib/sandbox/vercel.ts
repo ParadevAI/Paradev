@@ -514,6 +514,8 @@ export type WakeClock = typeof systemClock;
 
 /** The boot's phases only: the lines between the stamps are step output. */
 export class SandboxNotReadyError extends Error {
+	readonly lastPhase: string | null;
+
 	constructor(providerSandboxId: string, bootStamps: BootStamp[] | null) {
 		const start = bootStamps?.[0]?.at ?? 0;
 		const reached = bootStamps
@@ -525,6 +527,7 @@ export class SandboxNotReadyError extends Error {
 			`host-service in ${providerSandboxId} did not answer in time; the boot reached ${reached}`,
 		);
 		this.name = "SandboxNotReadyError";
+		this.lastPhase = bootStamps?.at(-1)?.phase ?? null;
 	}
 }
 
@@ -908,17 +911,25 @@ export async function wakeSandbox(args: {
 				),
 			);
 		}
-		if (!wasRunning) {
-			const agentsDrive = sandboxAgentToolsDrive(
-				sandbox.region,
-				args.claim.identity.SUPERSET_BUNDLE_SHA,
-			);
+		const agentsDrive = sandboxAgentToolsDrive(
+			sandbox.region,
+			args.claim.identity.SUPERSET_BUNDLE_SHA,
+		);
+		// A box read running may have stopped already, and a call below then resumes it on these mounts.
+		if (
+			!wasRunning ||
+			sandbox.mounts?.[SANDBOX_PATHS.agents]?.drive !== agentsDrive
+		) {
 			await providerStep("update mounts", () =>
 				sandbox.update({
 					mounts: { ...sandbox.mounts, ...agentsMount(agentsDrive) },
 				}),
 			).catch((error) => {
-				throw agentToolsUnavailable(agentsDrive, error);
+				if (!wasRunning) throw agentToolsUnavailable(agentsDrive, error);
+				console.warn(
+					`[sandbox] mounts update failed for ${args.providerSandboxId}`,
+					error,
+				);
 			});
 		}
 		if (!wasRunning && args.beforeResume) {
@@ -1078,13 +1089,58 @@ export const INHERITED_IDENTITY = [
 	`${SANDBOX_PATHS.workspace}/.env`,
 	CODEX_AUTH_PATH,
 	CODEX_SYSTEM_CONFIG_PATH,
+	// The saver's chats, shell history and MCP sign-ins; an organization environment would hand them to every member.
+	`${SANDBOX_PATHS.home}/.claude/.credentials.json`,
+	...[
+		"projects",
+		"sessions",
+		"session-env",
+		"file-history",
+		"shell-snapshots",
+		"todos",
+		"paste-cache",
+		"tasks",
+		"plans",
+		"transcripts",
+		"backups",
+		"history.jsonl",
+	].map((name) => `${SANDBOX_PATHS.home}/.claude/${name}`),
+	// Holds the saver's userID and machineID; boot seeds a clean one only while home-seeded does not list it.
+	`${SANDBOX_PATHS.home}/.claude.json`,
+	`${SANDBOX_PATHS.state}/home-seeded`,
+	`${SANDBOX_PATHS.home}/.codex/sessions`,
+	`${SANDBOX_PATHS.home}/.codex/history.jsonl`,
+	`${SANDBOX_PATHS.home}/.local/share/opencode`,
+	`${SANDBOX_PATHS.home}/.pi/agent/sessions`,
+	`${SANDBOX_PATHS.home}/.zsh_history`,
+	`${SANDBOX_PATHS.home}/.bash_history`,
 ];
+
+const CLAUDE_SETTINGS_CREDENTIAL_KEYS = [
+	"ANTHROPIC_API_KEY",
+	"ANTHROPIC_AUTH_TOKEN",
+	"CLAUDE_CODE_OAUTH_TOKEN",
+];
+
+/** Drops credential keys from a Claude settings.json in place, keeping its owner so agent-setup can still merge hooks; a file jq cannot parse is removed. */
+export function stripClaudeSettingsCredentials(home: string): string {
+	const keys = CLAUDE_SETTINGS_CREDENTIAL_KEYS.map((key) => `.${key}`).join(
+		",",
+	);
+	const filter = `if (.env | type) == "object" then .env |= del(${keys}) else . end`;
+	return `(f='${home}/.claude/settings.json'; if [ -f "$f" ]; then if jq '${filter}' "$f" > "$f.scrub" 2>/dev/null; then cat "$f.scrub" > "$f"; else rm -f "$f"; fi; rm -f "$f.scrub"; fi)`;
+}
 
 /** Removes what a box wrote for the workspace it was, so a fork starts clean. */
 export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
 	await sandbox.runCommand({
 		cmd: "rm",
 		args: ["-rf", ...INHERITED_IDENTITY],
+		sudo: true,
+	});
+	await sandbox.runCommand({
+		cmd: "sh",
+		args: ["-c", stripClaudeSettingsCredentials(SANDBOX_PATHS.home)],
 		sudo: true,
 	});
 }
@@ -1157,7 +1213,7 @@ export async function scrubTemplateDrive(args: {
 		});
 		await runAsRoot(
 			args.box,
-			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} && sync`,
+			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} && ${stripClaudeSettingsCredentials(SANDBOX_PATHS.driveHome)} && sync`,
 		);
 		await stopBuildBox(args.box);
 	} finally {
@@ -1596,6 +1652,8 @@ export interface BoxSession {
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
 	hitSessionCap: boolean;
+	/** Vercel sets `stopReason` only once the session has stopped. */
+	stopping: boolean;
 }
 
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
@@ -1603,6 +1661,7 @@ const LONGEST_EXTENSION_MS = keepaliveWindowMs();
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
 const CRASHED_STATUSES = new Set(["failed", "aborted"]);
+const STOPPING_STATUSES = new Set(["stopping", "snapshotting"]);
 const SESSION_PAGE_SIZE = 20;
 
 export function sessionEndedAt(session: {
@@ -1652,6 +1711,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		hitSessionCap:
 			session.stopReason === "timeout" &&
 			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
+		stopping: STOPPING_STATUSES.has(session.status),
 	};
 }
 

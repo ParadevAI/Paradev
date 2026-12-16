@@ -29,7 +29,7 @@ import {
 	terminalColorsSchema,
 } from "@superset/shared/terminal-colors";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { trackAgentLaunched } from "../../../agent-launch-analytics";
 import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
@@ -42,6 +42,7 @@ import {
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
 	TerminalAgentBinding,
@@ -56,6 +57,11 @@ import {
 import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { sendToAgent } from "../../../terminal-agents/send-to-agent";
 import type { HostServiceContext } from "../../../types";
+import {
+	isUserArchived,
+	notTombstoned,
+} from "../../../workspaces/archive-state";
+import { unarchiveLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { protectedProcedure, router } from "../../index";
 import { listRouterModels } from "../agent-router/models";
 import {
@@ -505,6 +511,19 @@ async function routerLists(
  * wait-for-setup gate, which chains this command behind the setup commands in
  * the setup terminal. Throws NOT_FOUND for unknown agents or attachments.
  */
+/** A chat launch that falls back to a terminal drops an effort only its chat runtime offered. */
+function terminalEffort(
+	presetId: string,
+	input: Pick<AgentRunInput, "agent" | "effort" | "surface">,
+): string | undefined {
+	if (input.surface !== "chat" || !input.effort) return input.effort;
+	if (getAgentEffortSupport(presetId)) return input.effort;
+	console.warn(
+		`[agent-launch] dropped effort "${input.effort}" for ${input.agent}: its terminal command takes no effort`,
+	);
+	return undefined;
+}
+
 export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
@@ -524,11 +543,12 @@ export function buildTerminalAgentLaunch(
 		config.command,
 	);
 	const reported = reportedEfforts(db, config.id, input.model);
+	const effort = terminalEffort(launchPresetId, input);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
-		input.effort,
+		effort,
 		input.model,
 		reported,
 	);
@@ -564,12 +584,12 @@ export function buildTerminalAgentLaunch(
 	const modelArgs = buildAgentModelArgs(
 		launchPresetId,
 		input.model,
-		input.effort,
+		effort,
 		reported,
 	);
 	const effortArgs = buildAgentEffortArgs(
 		launchPresetId,
-		input.effort,
+		effort,
 		input.model,
 		reported,
 	);
@@ -643,7 +663,7 @@ export function trackTerminalAgentLaunched(
 async function runTerminalAgent(
 	ctx: Pick<
 		HostServiceContext,
-		"api" | "db" | "eventBus" | "terminalAgentStore"
+		"api" | "db" | "eventBus" | "terminalAgentStore" | "isLocalCaller"
 	>,
 	input: AgentRunInput,
 	terminalId: string = crypto.randomUUID(),
@@ -660,6 +680,7 @@ async function runTerminalAgent(
 		eventBus: ctx.eventBus,
 		initialCommand: fullCommand,
 		colors: input.colors,
+		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 	});
 
 	if ("error" in result) {
@@ -959,10 +980,7 @@ export async function runAgentInWorkspace(
 			// the filter an archived workspace still resolves, and the failure
 			// surfaces one layer deeper as a worktree-path error that carries
 			// no workspace id (#6521).
-			where: and(
-				eq(workspaces.id, input.workspaceId),
-				isNull(workspaces.archivedAt),
-			),
+			where: and(eq(workspaces.id, input.workspaceId), notTombstoned),
 		})
 		.sync();
 	if (!workspace) {
@@ -976,17 +994,37 @@ export async function runAgentInWorkspace(
 	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
-	if (continued) return continued;
+	if (continued) {
+		reactivateWorkspace(ctx, workspace);
+		return continued;
+	}
 
 	await validateChatLaunchOptions(ctx, input, {
 		workspaceId: input.workspaceId,
 	});
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
-	return (
-		launchChatAgent(ctx, input, workspace.worktreePath, launch.terminalId) ??
-		runTerminalAgent(ctx, input, launch.terminalId)
+	const chat = launchChatAgent(
+		ctx,
+		input,
+		workspace.worktreePath,
+		launch.terminalId,
 	);
+	if (chat) {
+		reactivateWorkspace(ctx, workspace);
+		return chat;
+	}
+	return runTerminalAgent(ctx, input, launch.terminalId);
+}
+
+/** New agent work brings a user-archived workspace back, so it never runs hidden. */
+function reactivateWorkspace(
+	ctx: HostServiceContext,
+	workspace: Parameters<typeof isUserArchived>[0] & { id: string },
+): void {
+	if (isUserArchived(workspace)) {
+		unarchiveLocalWorkspace(ctx, workspace.id, "terminal-create");
+	}
 }
 
 export const agentsRouter = router({

@@ -79,8 +79,10 @@ Accounts in Paradev's router come first. They are stored once per person in the 
 When the person has a working router account for an agent, host-service writes the router URL to
 `$SUPERSET_HOME_DIR/state/agent-router-<agent>-<organizationId>` and the wrapper sends that agent's
 calls to the router, which tries the person's accounts in order. This includes an agent config with
-its own key or config dir. If the person makes a local login the default,
-`state/agent-local-default-<agent>` exists and the wrapper skips the router. The local profiles below
+its own key or config dir. The person orders their accounts in Settings → Agents, and
+`$SUPERSET_HOME_DIR/state/account-order` holds that order for every agent. When the first usable
+account of an agent in it is a local login, `state/agent-local-default-<agent>` exists and the
+wrapper skips the router. The local profiles below
 are the fallback when there is no router account. Your own `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`
 always wins. Claude Code shows a notice that claude.ai connectors are off while it uses an API key
 helper.

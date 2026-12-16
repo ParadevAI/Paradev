@@ -61,6 +61,8 @@ type AccessDecision = "allowed" | "denied" | "error";
 type Access<T> = ({ access: "allowed" } & T) | { access: "denied" | "error" };
 interface PendingDial {
 	sentTo: string;
+	hostId: string;
+	sentAt: number;
 	resolve: (result: PrepareStreamResult) => void;
 	timer: ReturnType<typeof setTimeout>;
 }
@@ -132,11 +134,10 @@ export class HostTunnel extends Server<RelayEnv> {
 		const arrived = new Promise<PrepareStreamResult>((resolve) => {
 			this.pendingDials.set(ticket, {
 				sentTo: host.id,
+				hostId: hostIdOf(host) ?? this.name,
+				sentAt: Date.now(),
 				resolve,
-				timer: setTimeout(
-					() => this.answerDial(ticket, "timeout"),
-					DIAL_TIMEOUT_MS,
-				),
+				timer: setTimeout(() => this.timeOutDial(ticket), DIAL_TIMEOUT_MS),
 			});
 		});
 		this.sendDial(host, {
@@ -235,9 +236,37 @@ export class HostTunnel extends Server<RelayEnv> {
 				connectedAt,
 			} satisfies ConnState);
 			// Last-write-wins: the new socket evicts any old one.
-			for (const other of this.getConnections(HOST_TAG)) {
-				if (other.id !== conn.id)
-					retireHost(other, RELAY_CLOSE.replaced, "Replaced by new tunnel");
+			const replaced = [...this.getConnections(HOST_TAG)].filter(
+				(other) => other.id !== conn.id,
+			);
+			const previous = replaced
+				.map((other) => other.state as ConnState | undefined)
+				.find((state) => state?.kind === "host" && !state.retired);
+			let failedDials = 0;
+			for (const other of replaced) {
+				failedDials += this.retire(
+					other,
+					RELAY_CLOSE.replaced,
+					"Replaced by new tunnel",
+					"dial-failed",
+				);
+			}
+			if (previous?.kind === "host") {
+				const lastHostSeenAt =
+					await this.ctx.storage.get<number>("lastHostSeenAt");
+				console.log({
+					message: "[relay] host replaced",
+					hostId,
+					colo,
+					previousColo: previous.colo ?? null,
+					previousConnectedMs:
+						previous.connectedAt === undefined
+							? null
+							: connectedAt - previous.connectedAt,
+					sinceLastSeenMs:
+						lastHostSeenAt === undefined ? null : connectedAt - lastHostSeenAt,
+					failedDials,
+				});
 			}
 			await this.ctx.storage.put("lastHostSeenAt", Date.now());
 			await this.ctx.storage.setAlarm(Date.now() + LIVENESS_SWEEP_MS);
@@ -452,7 +481,12 @@ export class HostTunnel extends Server<RelayEnv> {
 			console.log(
 				`[relay] host stale, closing: ${state?.kind === "host" ? state.hostId : this.name}`,
 			);
-			retireHost(host, RELAY_CLOSE.staleHost, "No keepalive from host");
+			this.retire(
+				host,
+				RELAY_CLOSE.staleHost,
+				"No keepalive from host",
+				"no-host",
+			);
 			return;
 		}
 
@@ -475,6 +509,37 @@ export class HostTunnel extends Server<RelayEnv> {
 			return;
 		}
 		this.httpExchanges.fail(ticket);
+	}
+
+	// A retired socket's close never arrives on a silent path, so the dials
+	// sent to it are failed here instead of at DIAL_TIMEOUT_MS.
+	private retire(
+		conn: Connection,
+		code: number,
+		reason: string,
+		answer: PrepareStreamResult,
+	): number {
+		retireHost(conn, code, reason);
+		let failed = 0;
+		for (const [ticket, dial] of this.pendingDials) {
+			if (dial.sentTo !== conn.id) continue;
+			this.answerDial(ticket, answer);
+			failed++;
+		}
+		this.httpExchanges.failUndialed(conn.id);
+		return failed;
+	}
+
+	private timeOutDial(ticket: string): void {
+		const dial = this.pendingDials.get(ticket);
+		if (!dial) return;
+		console.log({
+			message: "[relay] dial timed out",
+			hostId: dial.hostId,
+			sentToLiveHost: this.hostConn()?.id === dial.sentTo,
+			ageMs: Date.now() - dial.sentAt,
+		});
+		this.answerDial(ticket, "timeout");
 	}
 
 	private answerDial(ticket: string, result: PrepareStreamResult): void {
@@ -506,6 +571,11 @@ export class HostTunnel extends Server<RelayEnv> {
 	private sendDial(host: Connection, dial: StreamDial): void {
 		host.send(JSON.stringify(dial));
 	}
+}
+
+function hostIdOf(conn: Connection): string | null {
+	const state = conn.state as ConnState | undefined;
+	return state?.kind === "host" ? state.hostId : null;
 }
 
 function retireHost(conn: Connection, code: number, reason: string): void {

@@ -14,6 +14,7 @@ import {
 import { env } from "../../src/env";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
 import { createOwnScratch } from "./names";
+import { patientFetch } from "./network";
 
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
 export const SCRATCH_TIMEOUT_MS = 2 * 60 * 60 * 1000;
@@ -24,10 +25,13 @@ const EXTEND_RETRY_LEFT_MS = 10 * 60 * 1000;
 
 export class SessionResumed extends Error {}
 
+const sandboxFetch = patientFetch();
+
 export const credentials = () => ({
 	token: env.VERCEL_SANDBOX_TOKEN,
 	teamId: env.VERCEL_SANDBOX_TEAM_ID,
 	projectId: env.VERCEL_SANDBOX_PROJECT_ID,
+	fetch: sandboxFetch,
 });
 
 /**
@@ -163,14 +167,18 @@ export function createScratch(args: {
 	);
 }
 
-export async function mustRun(name: string, script: string): Promise<string> {
+/** `safeToRepeat` starts it detached, so a request a network drop cut off may be sent again. */
+export async function mustRun(
+	name: string,
+	script: string,
+	{ safeToRepeat = false } = {},
+): Promise<string> {
 	const sandbox = await box(name);
 	await keepAlive(sandbox);
-	const done = await sandbox.runCommand({
-		cmd: "bash",
-		args: ["-c", script],
-		sudo: true,
-	});
+	const command = { cmd: "bash", args: ["-c", script], sudo: true };
+	const done = safeToRepeat
+		? await (await sandbox.runCommand({ ...command, detached: true })).wait()
+		: await sandbox.runCommand(command);
 	if (done.exitCode !== 0) {
 		throw new Error(
 			`${name} exited ${done.exitCode}: ${(await done.stderr()).slice(-800)}`,

@@ -449,7 +449,10 @@ bug shows only in release.
 
 **What it changes** (`ios/helpers/image/RNSImageLoadingHelper.mm`): a
 `file://` source (a bundled asset in a release build) also loads synchronously
-through `+[RCTConvert UIImage:]`, like a packager asset in debug.
+through `+[RCTConvert UIImage:]`, like a packager asset in debug. Each image
+read this way is kept in an `NSCache` keyed by URL, scale and template mode:
+every header update rebuilds every menu and its images, and in debug each read
+is a synchronous request to Metro on the main thread.
 
 **Guard test:** `apps/mobile/react-native-screens-menu-image-patch.test.ts`.
 

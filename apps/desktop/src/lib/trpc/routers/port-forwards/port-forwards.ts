@@ -4,7 +4,6 @@ import {
 	portForwardManager,
 	setForwardReportOrganization,
 	setHostToken,
-	setRelayToken,
 } from "main/lib/port-forward";
 import type { PortForward } from "shared/types";
 import { z } from "zod";
@@ -12,12 +11,6 @@ import { publicProcedure, router } from "../..";
 
 export const createPortForwardsRouter = () => {
 	return router({
-		setRelayToken: publicProcedure
-			.input(z.object({ token: z.string().nullable() }))
-			.mutation(({ input }) => {
-				setRelayToken(input.token);
-			}),
-
 		setHostToken: publicProcedure
 			.input(z.object({ hostUrl: z.string(), token: z.string().nullable() }))
 			.mutation(({ input }) => {
