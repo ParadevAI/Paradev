@@ -6,7 +6,6 @@ import {
 	createAgentSession,
 	createMcpExtension,
 	createToolSearchExtension,
-	DefaultResourceLoader,
 	type ExtensionAPI,
 	type ExtensionUIContext,
 	type InlineExtension,
@@ -17,7 +16,12 @@ import {
 	SettingsManager,
 	type StartedJob,
 } from "@paradev/harness/embed";
-import type { Api, AssistantMessage, Model } from "@paradev/harness/embed/ai";
+import {
+	type Api,
+	type AssistantMessage,
+	isContextOverflow,
+	type Model,
+} from "@paradev/harness/embed/ai";
 import {
 	mayHaveRunText,
 	replayRule,
@@ -35,6 +39,12 @@ import {
 } from "../chatTools/index.ts";
 import type { DevDefinition } from "../definition/index.ts";
 import {
+	DEFAULT_ROLLOVER,
+	type RolloverLimits,
+	type RolloverReason,
+	rolloverReason,
+} from "../rollover/index.ts";
+import {
 	createStepWriter,
 	type SessionLog,
 	type TurnEnd,
@@ -46,6 +56,10 @@ import {
 } from "../skills/index.ts";
 import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
+import { StepLoader } from "./utils/stepLoader/index.ts";
+import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
+
+export type { ModelUsage };
 
 export type { StartedJob };
 
@@ -96,6 +110,8 @@ export interface TurnStepInput {
 	 * not fail a step.
 	 */
 	onUsage?: (models: ModelUsage[]) => Promise<void>;
+	/** When the session is due for a fresh one; DEFAULT_ROLLOVER unless a test lowers it. */
+	rollover?: RolloverLimits;
 	/** pi's local folder. Nothing is written in it; a new empty folder when not given. */
 	workDir?: string;
 	now?: () => number;
@@ -106,28 +122,13 @@ export interface TurnStepResult {
 	usage: { inputTokens: number; outputTokens: number };
 	/** The step's spending, one entry per model that answered. */
 	models: ModelUsage[];
+	/** Why the session should be closed for a fresh one now that the turn ended; null while it goes on. */
+	rollover: RolloverReason | null;
 	error?: string;
 }
 
 const BOX_TOOLS = ["read", "write", "edit", "ls", "grep", "find", "bash"];
 const SHELL_TOOLS = ["bash_background", "bash_output", "kill_shell", "monitor"];
-
-class StepLoader extends DefaultResourceLoader {
-	constructor(
-		options: ConstructorParameters<typeof DefaultResourceLoader>[0],
-		private readonly prompt: TurnStepInput["prompt"],
-	) {
-		super(options);
-	}
-
-	override getSystemPrompt() {
-		return this.prompt.preamble();
-	}
-
-	override getAppendSystemPrompt() {
-		return this.prompt.sections();
-	}
-}
 
 function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 	const annotations = session?.getToolDefinition(call.name)?.annotations;
@@ -135,45 +136,6 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		? "it stopped before it gave a result. It only reads, or has the same effect when called again, so call it again if you still need it."
 		: mayHaveRunText(call.id);
 }
-
-/** What one model spent in a step; `inputTokens` counts the cached input too, as chats.model_usage does. */
-export interface ModelUsage {
-	model: string;
-	inputTokens: number;
-	outputTokens: number;
-	cacheReadTokens: number;
-	cacheWriteTokens: number;
-}
-
-function stepUsage(entries: unknown[]): ModelUsage[] {
-	const byModel = new Map<string, ModelUsage>();
-	for (const entry of entries as {
-		type: string;
-		message?: AssistantMessage;
-	}[]) {
-		if (entry.type !== "message" || entry.message?.role !== "assistant")
-			continue;
-		const { model, usage } = entry.message;
-		const spent = byModel.get(model) ?? {
-			model,
-			inputTokens: 0,
-			outputTokens: 0,
-			cacheReadTokens: 0,
-			cacheWriteTokens: 0,
-		};
-		spent.inputTokens += usage.input + usage.cacheRead + usage.cacheWrite;
-		spent.outputTokens += usage.output;
-		spent.cacheReadTokens += usage.cacheRead;
-		spent.cacheWriteTokens += usage.cacheWrite;
-		byModel.set(model, spent);
-	}
-	return [...byModel.values()];
-}
-
-const total = (models: ModelUsage[]) => ({
-	inputTokens: models.reduce((sum, m) => sum + m.inputTokens, 0),
-	outputTokens: models.reduce((sum, m) => sum + m.outputTokens, 0),
-});
 
 const CHAT_POSTS = new Set(["reply", "send_update"]);
 
@@ -240,7 +202,7 @@ export async function runTurnStep(
 
 	if (await input.isSuperseded?.()) {
 		await end("superseded");
-		return { state: "superseded", usage: noUsage, models: [] };
+		return { state: "superseded", usage: noUsage, models: [], rollover: null };
 	}
 	if (await overDailyCap()) {
 		await end("failed", DAILY_LIMIT_MESSAGE);
@@ -248,6 +210,7 @@ export async function runTurnStep(
 			state: "failed",
 			usage: noUsage,
 			models: [],
+			rollover: null,
 			error: DAILY_LIMIT_MESSAGE,
 		};
 	}
@@ -432,26 +395,41 @@ export async function runTurnStep(
 			.find(
 				(message): message is AssistantMessage => message.role === "assistant",
 			);
-		if (last?.stopReason === "error") {
-			const error = last.errorMessage ?? "The model failed";
-			await end("failed", error);
-			return { state: "failed", usage, models, error };
-		}
-		if (superseded) {
-			await end("superseded");
-			return { state: "superseded", usage, models };
-		}
-		if (capped) {
-			await end("failed", DAILY_LIMIT_MESSAGE);
-			return { state: "failed", usage, models, error: DAILY_LIMIT_MESSAGE };
-		}
-		if (asked) {
-			await end("asked");
-			return { state: "asked", usage, models };
-		}
-		if (budget.ended) return { state: "continue", usage, models };
-		await end("done");
-		return { state: "done", usage, models };
+		const contextWindow = input.model.model.contextWindow;
+		const rollover = rolloverReason(
+			{
+				tokens: session.getContextUsage()?.tokens ?? null,
+				contextWindow,
+				compactions: sessionManager
+					.getBranch()
+					.filter((entry) => entry.type === "compaction").length,
+				overflow:
+					last?.stopReason === "error" &&
+					isContextOverflow(last, contextWindow),
+			},
+			input.rollover ?? DEFAULT_ROLLOVER,
+		);
+		const ended = async (
+			state: Exclude<StepState, "continue">,
+			error?: string,
+		): Promise<TurnStepResult> => {
+			await end(state, error);
+			return {
+				state,
+				usage,
+				models,
+				rollover: state === "superseded" ? null : rollover,
+				...(error ? { error } : {}),
+			};
+		};
+		if (last?.stopReason === "error")
+			return ended("failed", last.errorMessage ?? "The model failed");
+		if (superseded) return ended("superseded");
+		if (capped) return ended("failed", DAILY_LIMIT_MESSAGE);
+		if (asked) return ended("asked");
+		if (budget.ended)
+			return { state: "continue", usage, models, rollover: null };
+		return ended("done");
 	} finally {
 		turnAbort.abort();
 		const spent =
