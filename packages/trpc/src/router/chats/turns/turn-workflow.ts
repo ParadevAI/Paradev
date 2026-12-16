@@ -10,15 +10,13 @@ import {
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow, type TurnOutcome } from "./flow";
+import { jobToken } from "./job-events";
 import { checkJob, endJob, type JobState, runJobWatch } from "./job-watch";
 import { chatsTurnRuntime } from "./runtime";
 
 /** Hook tokens: the API resumes a waiting run by its turn's id. */
 export const settledToken = (turnId: string) => `chats-turn-settled:${turnId}`;
 export const freeToken = (turnId: string) => `chats-turn-free:${turnId}`;
-/** The box's event for a background job resumes its watcher. */
-export const jobToken = (agentId: string, jobId: string) =>
-	`chats-job:${agentId}:${jobId}`;
 
 function runtime(): TurnDeps {
 	const deps = chatsTurnRuntime();
@@ -117,6 +115,7 @@ export async function jobWatchWorkflow(
 	jobId: string,
 ): Promise<JobState> {
 	"use workflow";
+	// Every accepted event, an exit or a matched line, resumes it after the job's row is written.
 	const events = createHook<unknown>({ token: jobToken(agentId, jobId) });
 	const eventIterator = events[Symbol.asyncIterator]();
 	// One pending wait on the hook at a time: a wait that lost to the backoff keeps the next event.
