@@ -550,6 +550,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "gitlab",
+		version: "1.0.0",
+		description: "Work with projects, merge requests, and pipelines",
+		interface: { displayName: "GitLab", category: "Developer tools" },
+		mcpServers: {
+			gitlab: { type: "http", url: "https://gitlab.com/api/v4/mcp" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Continuously improve your AI agents",

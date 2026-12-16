@@ -6,6 +6,7 @@ import { PLUGIN_SVGS } from "./artwork";
 const PLUGIN_IMAGES: Record<string, number> = {
 	axiom: require("@/assets/plugins/axiom.png"),
 	circleback: require("@/assets/plugins/circleback.png"),
+	gitlab: require("@/assets/plugins/gitlab.png"),
 	granola: require("@/assets/plugins/granola.png"),
 	neon: require("@/assets/plugins/neon.png"),
 	superset: require("@/assets/agents/superset.png"),
