@@ -1541,10 +1541,6 @@
 						"account": {
 							"id": "$.data[0].attributes.organization_id",
 							"label": "$.data[0].attributes.name"
-						},
-						"user": {
-							"id": "$.data[0].id",
-							"label": "$.data[0].attributes.name"
 						}
 					},
 					"bind": {
@@ -1574,10 +1570,6 @@
 						},
 						"account": {
 							"id": "$.data[0].attributes.organization_id",
-							"label": "$.data[0].attributes.name"
-						},
-						"user": {
-							"id": "$.data[0].id",
 							"label": "$.data[0].attributes.name"
 						}
 					},

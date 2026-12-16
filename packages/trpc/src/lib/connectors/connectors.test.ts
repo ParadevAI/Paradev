@@ -573,21 +573,22 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
-	test("betterstack_mcp reads the first team after OAuth and with an API token", async () => {
+	test("betterstack_mcp reads the organization of the first team from Better Stack's documented teams list", async () => {
+		const teamList = (organizationId: string, name: string) => ({
+			data: [
+				{
+					id: "t123",
+					type: "team",
+					attributes: { name, organization_id: organizationId },
+				},
+			],
+			pagination: {},
+		});
 		const connector = requireConnector("betterstack_mcp");
-		for (const method of connector.methods) {
-			const calls = respond({
-				data: [
-					{
-						id: "t123",
-						type: "team",
-						attributes: { name: "Platform team", organization_id: "123" },
-					},
-				],
-				pagination: {},
-			});
 
-			const identity = await probeIdentity(
+		for (const method of connector.methods) {
+			const calls = respond(teamList("123", "Platform team"));
+			const first = await probeIdentity(
 				"betterstack_mcp",
 				method,
 				"betterstack-test",
@@ -600,8 +601,17 @@ describe("probeIdentity", () => {
 					auth: "Bearer betterstack-test",
 				},
 			]);
-			expect(identity.account).toEqual({ id: "123", label: "Platform team" });
-			expect(identity.user).toEqual({ id: "t123", label: "Platform team" });
+			expect(first.account).toEqual({ id: "123", label: "Platform team" });
+			expect(first.user).toBeNull();
+
+			respond(teamList("456", "Payments team"));
+			const second = await probeIdentity(
+				"betterstack_mcp",
+				method,
+				"betterstack-other",
+			);
+			expect(second.account.id).toBe("456");
+			expect(second.account.id).not.toBe(first.account.id);
 		}
 	});
 
