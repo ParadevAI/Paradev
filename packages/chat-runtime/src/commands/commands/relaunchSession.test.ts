@@ -36,20 +36,26 @@ const COMPLETED: Turns[number] = [
 	{ kind: "session", session: { status: "idle" } },
 ];
 
+const DIES_AT_START: Turns = [];
+
 function startChat(...turnsOfLaunch: Turns[]) {
 	const launches: { options: HarnessFactoryOptions; agent: FakeHarness }[] = [];
 	const harnesses: HarnessRegistry = new Map([
 		[
 			FAKE_HARNESS,
 			(options) => {
+				const turns = turnsOfLaunch[launches.length] ?? [];
 				const agent = new FakeHarness({
 					start: [
 						{
 							kind: "session",
-							session: { status: "idle", harnessSessionId: "agent-1" },
+							session:
+								turns === DIES_AT_START
+									? { status: "dead" }
+									: { status: "idle", harnessSessionId: "agent-1" },
 						},
 					],
-					turns: turnsOfLaunch[launches.length] ?? [],
+					turns,
 				});
 				launches.push({ options, agent });
 				return agent;
@@ -124,6 +130,31 @@ describe("relaunching a chat's agent", () => {
 		await waitFor(() => launches[1]?.agent.prompted.length === 1);
 
 		expect(launches[1]?.agent.prompted).toEqual([text("second")]);
+		await runtime.dispose();
+	});
+
+	test("a queued prompt waits for the next agent when the new one does not start", async () => {
+		const { runtime, sessionId, launches } = startChat(
+			[REFUSED],
+			DIES_AT_START,
+			[COMPLETED],
+		);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+
+		expect(await runtime.commands.relaunchSession(sessionId)).toBe(true);
+		await waitFor(() => state(runtime, sessionId)?.status === "dead");
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		await waitFor(() => launches[2]?.agent.prompted.length === 1);
+
+		expect(launches[2]?.agent.prompted).toEqual([text("second")]);
 		await runtime.dispose();
 	});
 
