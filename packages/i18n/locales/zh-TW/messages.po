@@ -15497,6 +15497,9 @@ msgctxt "amount"
 msgid "Other"
 msgstr "其他"
 
+msgid "Other agents on this computer"
+msgstr "此電腦上的其他代理程式"
+
 msgid "Other amount"
 msgstr "其他金額"
 
@@ -22223,6 +22226,9 @@ msgstr "主題"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "磁碟空間不足，無法安裝 {name}。請釋出一些空間後再試一次。"
+
+msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
+msgstr "這些代理程式使用各自的登入。Paradev 會顯示它們的用量與限制。"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它們透過基礎分支相連，因此每一個都會合併到它下面的那一個。GitHub 堆疊可一步合併全部。"

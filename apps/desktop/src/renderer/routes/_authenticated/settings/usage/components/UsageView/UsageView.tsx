@@ -41,9 +41,7 @@ export function UsageView({
 	const { hideEmails, toggleEmails } = useUsageEmails();
 	const { activeHostUrl } = useLocalHostService();
 	const managesAccounts = hostUrl !== null && hostUrl === activeHostUrl;
-	const listedAgents = visibleQuotaAgents(accounts).filter(
-		(agent) => !(managesAccounts && isManagedAgent(agent)),
-	);
+	const listedAgents = managesAccounts ? [] : visibleQuotaAgents(accounts);
 
 	const isBusy = quotaQuery.isFetching || isRefreshing;
 

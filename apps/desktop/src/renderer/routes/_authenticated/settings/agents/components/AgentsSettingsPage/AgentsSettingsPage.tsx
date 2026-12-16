@@ -21,6 +21,7 @@ import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentA
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { AgentInstallRow } from "./components/AgentInstallRow";
+import { OtherAgentLogins } from "./components/OtherAgentLogins";
 
 export function AgentsSettingsPage({
 	focusedAccountKey,
@@ -46,7 +47,11 @@ export function AgentsSettingsPage({
 			? [{ agent: "agy" as const, ...agy }]
 			: []),
 	];
-	const { orderedAccounts } = useAgentAccounts(activeHostUrl);
+	const {
+		orderedAccounts,
+		accounts: hostAccounts,
+		quotaQuery,
+	} = useAgentAccounts(activeHostUrl);
 	const { setOrder } = useSetAccountOrder(activeHostUrl, restartRunning.offer);
 	const providerOf = (account: AgentAccount) =>
 		providers.find((provider) => provider.agent === account.agent);
@@ -123,6 +128,12 @@ export function AgentsSettingsPage({
 					}}
 				/>
 			</section>
+
+			<OtherAgentLogins
+				accounts={hostAccounts}
+				isPending={quotaQuery.isPending}
+				focusedAccountKey={focusedAccountKey}
+			/>
 
 			<section className="space-y-4">
 				<AgentInstallRow agent="claude" />

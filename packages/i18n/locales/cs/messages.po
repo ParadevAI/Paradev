@@ -15497,6 +15497,9 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Jiná"
 
+msgid "Other agents on this computer"
+msgstr "Další agenti na tomto počítači"
+
 msgid "Other amount"
 msgstr "Jiná částka"
 
@@ -22223,6 +22226,9 @@ msgstr "Motivy"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Na disku není dost volného místa pro instalaci {name}. Uvolněte místo a zkuste to znovu."
+
+msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
+msgstr "Tito agenti používají vlastní přihlášení. Paradev zobrazuje jejich využití a limity."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Jsou propojeny základní větví, takže se každý sloučí do toho pod ním. Stack na GitHubu je sloučí v jednom kroku."

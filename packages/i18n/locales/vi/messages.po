@@ -15497,6 +15497,9 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Khác"
 
+msgid "Other agents on this computer"
+msgstr "Các agent khác trên máy tính này"
+
 msgid "Other amount"
 msgstr "Số tiền khác"
 
@@ -22223,6 +22226,9 @@ msgstr "Chủ đề"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Không đủ dung lượng ổ đĩa trống để cài đặt {name}. Hãy giải phóng bớt dung lượng rồi thử lại."
+
+msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
+msgstr "Các agent này dùng thông tin đăng nhập riêng. Paradev hiển thị mức sử dụng và giới hạn của chúng."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Chúng được liên kết qua nhánh gốc, nên mỗi cái được merge vào cái bên dưới nó. Stack của GitHub merge tất cả trong một bước."

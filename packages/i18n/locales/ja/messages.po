@@ -15497,6 +15497,9 @@ msgctxt "amount"
 msgid "Other"
 msgstr "その他"
 
+msgid "Other agents on this computer"
+msgstr "このコンピューター上のその他のエージェント"
+
 msgid "Other amount"
 msgstr "その他の金額"
 
@@ -22223,6 +22226,9 @@ msgstr "テーマ"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "{name} をインストールするための空きディスク容量が足りません。空き容量を確保して、もう一度お試しください。"
+
+msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
+msgstr "これらのエージェントは独自のサインインを使用します。Paradev は使用量と上限を表示します。"
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "これらはベースブランチでつながっているため、それぞれが 1 つ下のものにマージされます。GitHub スタックなら 1 回でまとめてマージできます。"

@@ -15497,6 +15497,9 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Lainnya"
 
+msgid "Other agents on this computer"
+msgstr "Agen lain di komputer ini"
+
 msgid "Other amount"
 msgstr "Jumlah lain"
 
@@ -22223,6 +22226,9 @@ msgstr "Tema"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Ruang disk tidak cukup untuk memasang {name}. Kosongkan sebagian ruang, lalu coba lagi."
+
+msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
+msgstr "Agen ini memakai proses masuk sendiri. Paradev menampilkan penggunaan dan batasnya."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Ini terhubung melalui branch dasar, jadi masing-masing di-merge ke yang di bawahnya. Stack GitHub me-merge semuanya dalam satu langkah."

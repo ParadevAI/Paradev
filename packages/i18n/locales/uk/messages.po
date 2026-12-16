@@ -15491,6 +15491,9 @@ msgctxt "amount"
 msgid "Other"
 msgstr "Інша"
 
+msgid "Other agents on this computer"
+msgstr "Інші агенти на цьому комп'ютері"
+
 msgid "Other amount"
 msgstr "Інша сума"
 
@@ -22217,6 +22220,9 @@ msgstr "Теми"
 
 msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
 msgstr "Недостатньо вільного місця на диску, щоб установити {name}. Звільніть місце й спробуйте ще раз."
+
+msgid "These agents keep their own sign-in. Paradev shows their usage and limits."
+msgstr "Ці агенти використовують власний вхід. Paradev показує їхнє використання та ліміти."
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Вони пов'язані базовою гілкою, тож кожен зливається в той, що нижче. Стек GitHub зливає їх за один крок."

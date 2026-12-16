@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { z } from "zod";
@@ -11,6 +11,15 @@ export const Route = createFileRoute("/_authenticated/settings/usage/")({
 		accountKey: z.string().optional(),
 		agent: z.string().optional(),
 	}),
+	beforeLoad: ({ search }) => {
+		if (!search.workspaceId && search.accountKey) {
+			throw redirect({
+				to: "/settings/agents",
+				search: { accountKey: search.accountKey },
+				replace: true,
+			});
+		}
+	},
 	component: UsagePage,
 });
 
