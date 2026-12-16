@@ -21,14 +21,28 @@ function same(a: string, b: string): boolean {
 	return words(a).join("-") === words(b).join("-");
 }
 
+/**
+ * A plain id may take a model the agent offers only as a variant (`fable` →
+ * `fable[1m]`), because that is the only way the agent runs it. A variant
+ * never falls back to the plain model.
+ */
 export function startOptionId(
 	choices: readonly Choice[],
 	wanted: string,
 ): string | undefined {
 	if (choices.some((choice) => choice.id === wanted)) return wanted;
-	const candidates = choices.filter(
-		(choice) => variant(choice.id) === variant(wanted),
+	const sameVariant = matchOption(
+		choices.filter((choice) => variant(choice.id) === variant(wanted)),
+		wanted,
 	);
+	if (sameVariant || variant(wanted)) return sameVariant;
+	return matchOption(choices, wanted);
+}
+
+function matchOption(
+	candidates: readonly Choice[],
+	wanted: string,
+): string | undefined {
 	const spelled = candidates.filter(
 		(choice) => same(choice.id, wanted) || same(choice.label, wanted),
 	);

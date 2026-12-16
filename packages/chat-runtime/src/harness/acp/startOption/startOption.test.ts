@@ -131,6 +131,22 @@ describe("startOptionId never takes a sibling model", () => {
 		).toBeUndefined();
 	});
 
+	test("a plain id takes the variant when the agent offers only that", () => {
+		const fable1m = [
+			{ id: "default", label: "Default (recommended)" },
+			{ id: "opus", label: "Opus" },
+			{ id: "fable[1m]", label: "Fable (1M context)" },
+		];
+		expect(startOptionId(fable1m, "fable")).toBe("fable[1m]");
+		expect(
+			startOptionId(
+				[{ id: "claude-fable-5-2[1m]", label: "Fable 5.2 (1M context)" }],
+				"fable",
+			),
+		).toBe("claude-fable-5-2[1m]");
+		expect(startOptionId(fable1m, "sonnet")).toBeUndefined();
+	});
+
 	test("a label with only a version names no model", () => {
 		expect(
 			startOptionId([{ id: "x", label: "5.5" }], "claude-opus-5-5"),
