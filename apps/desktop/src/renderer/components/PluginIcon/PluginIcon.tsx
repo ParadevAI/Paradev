@@ -3,7 +3,7 @@ import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
-import { LuBookOpen, LuDrama, LuPuzzle } from "react-icons/lu";
+import { LuDrama, LuPuzzle } from "react-icons/lu";
 import {
 	SiCloudflare,
 	SiGooglechrome,
@@ -37,6 +37,7 @@ import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
+import { Context7Icon } from "./components/Context7Icon";
 import { FirecrawlIcon } from "./components/FirecrawlIcon";
 import { InngestIcon } from "./components/InngestIcon";
 import { PeecIcon } from "./components/PeecIcon";
@@ -92,7 +93,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
 	traceroot: { icon: TraceRootIcon },
-	context7: { icon: LuBookOpen },
+	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },
