@@ -1,4 +1,6 @@
 import { Trans } from "@lingui/react/macro";
+import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -23,6 +25,8 @@ export function HostAccountsView({
 }) {
 	const { quotaQuery, routerQuery, accounts, refresh, isRefreshing } =
 		useAgentAccounts(hostUrl);
+	const cloudEnabled =
+		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isDark = useIsDarkTheme();
 	const { hideEmails } = useUsageEmails();
 	const isBusy = quotaQuery.isFetching || isRefreshing;
@@ -73,9 +77,10 @@ export function HostAccountsView({
 							hideEmails={hideEmails}
 							showLocalTag={
 								isManagedAgent(agent) &&
-								agentAccounts.some(
-									(account) => routerAccountId(account) !== null,
-								)
+								(cloudEnabled ||
+									agentAccounts.some(
+										(account) => routerAccountId(account) !== null,
+									))
 							}
 							focusedAccountKey={focusedAccountKey}
 						/>
