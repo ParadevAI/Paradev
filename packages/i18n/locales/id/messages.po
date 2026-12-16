@@ -10965,6 +10965,9 @@ msgstr "di {0}"
 msgid "in a terminal on this host."
 msgstr "di terminal pada host ini."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "Di proyek yang sudah ada, klik tombol plus, pilih Cloud, lalu masukkan prompt."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Di jendela Apple, klik Instal. Prosesnya beberapa menit, dan halaman ini diperbarui setelah selesai."
 
@@ -11273,6 +11276,9 @@ msgstr "Sela"
 
 msgid "Intro call"
 msgstr "Panggilan perkenalan"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Memperkenalkan Paradev Cloud"
 
 msgid "Invalid"
 msgstr "Tidak valid"
@@ -15739,6 +15745,9 @@ msgstr "Paradev hanya bisa memasang {name} di Mac. Pasang sendiri, lalu klik Per
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Dengan Paradev Cloud, agen pemrograman Anda tetap bekerja meski laptop sudah ditutup."
+
 msgid "Paradev cloud workspaces"
 msgstr "Workspace cloud Paradev"
 
@@ -16002,6 +16011,9 @@ msgstr "Jeda"
 
 msgid "Pause automation"
 msgstr "Jeda otomatisasi"
+
+msgid "Pause demo"
+msgstr "Jeda demo"
 
 msgid "Pause the animation"
 msgstr "Jeda animasi"
@@ -16293,6 +16305,9 @@ msgstr "Putar {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Bunyikan suara saat tugas selesai"
 
+msgid "Play demo"
+msgstr "Putar demo"
+
 msgid "Play the animation"
 msgstr "Putar animasi"
 
@@ -16499,6 +16514,9 @@ msgstr "Pratinjau pemberitahuan: memblokir (pembaruan diperlukan)"
 
 msgid "Preview notice: info"
 msgstr "Pratinjau pemberitahuan: info"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Pratinjau pemberitahuan: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Pratinjau pemberitahuan: pengumuman pasca-pembaruan"
@@ -18556,6 +18574,9 @@ msgstr "Jalankan 10+ agen coding paralel di mesin Anda."
 msgid "Run again"
 msgstr "Jalankan lagi"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Jalankan agen secara paralel di mesin terpisah"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Jalankan agen secara paralel, masing-masing di branch-nya sendiri. Tinjau hasil kerja mereka dengan diff bawaan, pemeriksaan PR, dan tinjauan oleh agen, lalu merge tanpa meninggalkan aplikasi."
 
@@ -18885,6 +18906,9 @@ msgstr "Jadwalkan otomatisasi harian yang mentriase issue Linear baru jam 9 pagi
 
 msgid "Schedule meetings"
 msgstr "Jadwalkan rapat"
+
+msgid "Schedule overnight automations"
+msgstr "Jadwalkan otomatisasi untuk malam hari"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Agen terjadwal dan terpicu event (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhook) dengan templat siap pakai."
@@ -20783,6 +20807,9 @@ msgstr "Mulai menjelajah"
 
 msgid "Start building in two."
 msgstr "Mulai membangun dalam dua."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Mulai tugas cloud dari ponsel atau laptop"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "Mulai agen coding, ikuti secara langsung, dan tinjau diff dari iPhone, iPad, atau ponsel Android Anda. Tersedia di App Store dan Google Play."

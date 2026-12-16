@@ -10965,6 +10965,9 @@ msgstr "trong {0}"
 msgid "in a terminal on this host."
 msgstr "trong một terminal trên host này."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "Trong một dự án hiện có, nhấp vào nút dấu cộng, chọn Cloud rồi nhập prompt."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Trong cửa sổ của Apple, bấm Cài đặt. Quá trình mất vài phút và trang này sẽ cập nhật khi xong."
 
@@ -11273,6 +11276,9 @@ msgstr "Ngắt lời"
 
 msgid "Intro call"
 msgstr "Cuộc gọi giới thiệu"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Giới thiệu Paradev Cloud"
 
 msgid "Invalid"
 msgstr "Không hợp lệ"
@@ -15739,6 +15745,9 @@ msgstr "Paradev chỉ cài được {name} trên máy Mac. Hãy tự cài đặt
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Với Paradev Cloud, các agent lập trình vẫn tiếp tục làm việc sau khi bạn gập laptop."
+
 msgid "Paradev cloud workspaces"
 msgstr "Không gian làm việc đám mây của Paradev"
 
@@ -16002,6 +16011,9 @@ msgstr "Tạm dừng"
 
 msgid "Pause automation"
 msgstr "Tạm dừng tự động hóa"
+
+msgid "Pause demo"
+msgstr "Tạm dừng bản demo"
 
 msgid "Pause the animation"
 msgstr "Tạm dừng hoạt ảnh"
@@ -16293,6 +16305,9 @@ msgstr "Phát {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Phát âm thanh khi tác vụ hoàn tất"
 
+msgid "Play demo"
+msgstr "Phát bản demo"
+
 msgid "Play the animation"
 msgstr "Phát hoạt ảnh"
 
@@ -16499,6 +16514,9 @@ msgstr "Xem trước thông báo: chặn (bắt buộc cập nhật)"
 
 msgid "Preview notice: info"
 msgstr "Xem trước thông báo: thông tin"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Xem trước thông báo: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Xem trước thông báo: thông báo sau cập nhật"
@@ -18556,6 +18574,9 @@ msgstr "Chạy hơn 10 agent lập trình song song trên máy của bạn."
 msgid "Run again"
 msgstr "Chạy lại"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Chạy song song các agent trên các máy riêng biệt"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Chạy các agent song song, mỗi agent trên nhánh riêng. Xem lại công việc của chúng bằng diff tích hợp, kiểm tra PR và đánh giá bởi agent, rồi merge mà không cần rời ứng dụng."
 
@@ -18885,6 +18906,9 @@ msgstr "Lên lịch một tự động hóa hằng ngày phân loại issue Line
 
 msgid "Schedule meetings"
 msgstr "Lên lịch cuộc họp"
+
+msgid "Schedule overnight automations"
+msgstr "Lên lịch tự động hóa vào ban đêm"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Agent chạy theo lịch và theo sự kiện (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhook) kèm mẫu dựng sẵn."
@@ -20783,6 +20807,9 @@ msgstr "Bắt đầu duyệt web"
 
 msgid "Start building in two."
 msgstr "Bắt đầu xây dựng trong hai bước."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Bắt đầu tác vụ trên đám mây từ điện thoại hoặc laptop"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "Khởi chạy agent lập trình, theo dõi trực tiếp và xem xét diff từ iPhone, iPad hoặc điện thoại Android. Có trên App Store và Google Play."

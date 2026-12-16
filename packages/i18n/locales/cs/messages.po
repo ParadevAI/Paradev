@@ -10965,6 +10965,9 @@ msgstr "v {0}"
 msgid "in a terminal on this host."
 msgstr "v terminálu na tomto hostu."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "Ve stávajícím projektu klikněte na tlačítko plus, vyberte Cloud a zadejte prompt."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "V okně od Applu klikněte na Instalovat. Trvá to pár minut a tato stránka se po dokončení aktualizuje."
 
@@ -11273,6 +11276,9 @@ msgstr "Přerušit"
 
 msgid "Intro call"
 msgstr "Úvodní hovor"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Představujeme Paradev Cloud"
 
 msgid "Invalid"
 msgstr "Neplatné"
@@ -15739,6 +15745,9 @@ msgstr "Paradev umí nainstalovat {name} jen na Macu. Nainstalujte ho ručně a 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "V Paradev Cloud vaši kódovací agenti pokračují v práci i po zavření notebooku."
+
 msgid "Paradev cloud workspaces"
 msgstr "Cloudové pracovní prostory Paradev"
 
@@ -16002,6 +16011,9 @@ msgstr "Pozastavit"
 
 msgid "Pause automation"
 msgstr "Pozastavit automatizaci"
+
+msgid "Pause demo"
+msgstr "Pozastavit ukázku"
 
 msgid "Pause the animation"
 msgstr "Pozastavit animaci"
@@ -16293,6 +16305,9 @@ msgstr "Přehrát {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Přehrát zvuk po dokončení úkolů"
 
+msgid "Play demo"
+msgstr "Přehrát ukázku"
+
 msgid "Play the animation"
 msgstr "Přehrát animaci"
 
@@ -16499,6 +16514,9 @@ msgstr "Náhled oznámení: blokující (vyžadována aktualizace)"
 
 msgid "Preview notice: info"
 msgstr "Náhled oznámení: informace"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Náhled oznámení: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Náhled oznámení: oznámení po aktualizaci"
@@ -18556,6 +18574,9 @@ msgstr "Spusťte na svém stroji 10+ paralelních programovacích agentů."
 msgid "Run again"
 msgstr "Spustit znovu"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Spouštějte agenty souběžně na samostatných strojích"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Spouštějte agenty paralelně, každého ve vlastní větvi. Kontrolujte jejich práci pomocí vestavěných diffů, kontrol PR a revize agenty a pak slučujte, aniž byste opustili aplikaci."
 
@@ -18885,6 +18906,9 @@ msgstr "Naplánuj denní automatizaci, která v 9:00 roztřídí nové issues v 
 
 msgid "Schedule meetings"
 msgstr "Plánování schůzek"
+
+msgid "Schedule overnight automations"
+msgstr "Naplánujte automatizace na noc"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Agenti spouštění podle plánu i událostmi (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooky) s hotovými šablonami."
@@ -20783,6 +20807,9 @@ msgstr "Začněte prohlížet"
 
 msgid "Start building in two."
 msgstr "Začněte stavět ve dvou."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Spouštějte cloudové úlohy z telefonu nebo notebooku"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "Spouštějte kódovací agenty, sledujte je živě a kontrolujte diff z iPhonu, iPadu nebo telefonu s Androidem. K dispozici v App Storu a na Google Play."

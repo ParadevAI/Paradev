@@ -10959,6 +10959,9 @@ msgstr "у {0}"
 msgid "in a terminal on this host."
 msgstr "у терміналі на цьому хості."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "У наявному проєкті натисніть кнопку з плюсом, виберіть «Хмара» й введіть промпт."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "У вікні Apple натисніть «Встановити». Це займе кілька хвилин, а сторінка оновиться, коли все буде готово."
 
@@ -11267,6 +11270,9 @@ msgstr "Перервати"
 
 msgid "Intro call"
 msgstr "Інтро-дзвінок"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Представляємо Paradev Cloud"
 
 msgid "Invalid"
 msgstr "Недійсне"
@@ -15733,6 +15739,9 @@ msgstr "Paradev може встановити {name} лише на Mac. Вста
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "З Paradev Cloud ваші кодинг-агенти продовжують працювати, навіть коли ви закриваєте ноутбук."
+
 msgid "Paradev cloud workspaces"
 msgstr "Хмарні робочі простори Paradev"
 
@@ -15996,6 +16005,9 @@ msgstr "Призупинити"
 
 msgid "Pause automation"
 msgstr "Призупинити автоматизацію"
+
+msgid "Pause demo"
+msgstr "Призупинити демонстрацію"
 
 msgid "Pause the animation"
 msgstr "Призупинити анімацію"
@@ -16287,6 +16299,9 @@ msgstr "Відтворити {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Відтворювати звук після завершення завдань"
 
+msgid "Play demo"
+msgstr "Відтворити демонстрацію"
+
 msgid "Play the animation"
 msgstr "Відтворити анімацію"
 
@@ -16493,6 +16508,9 @@ msgstr "Попередній перегляд повідомлення: блок
 
 msgid "Preview notice: info"
 msgstr "Попередній перегляд повідомлення: інформація"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Попередній перегляд повідомлення: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Попередній перегляд повідомлення: оголошення після оновлення"
@@ -18550,6 +18568,9 @@ msgstr "Запускайте 10+ паралельних кодинг-агент�
 msgid "Run again"
 msgstr "Запустити знову"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Запускати агентів паралельно на окремих машинах"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Запускайте агентів паралельно, кожного у власній гілці. Перевіряйте їхню роботу за допомогою вбудованих дифів, перевірок PR і рев’ю від агентів, а потім зливайте зміни, не виходячи із застосунку."
 
@@ -18879,6 +18900,9 @@ msgstr "Налаштуй щоденну автоматизацію, яка о 9:
 
 msgid "Schedule meetings"
 msgstr "Планування зустрічей"
+
+msgid "Schedule overnight automations"
+msgstr "Планувати автоматизації на ніч"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Агенти за розкладом і за подіями (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, вебхуки) з готовими шаблонами."
@@ -20777,6 +20801,9 @@ msgstr "Почати перегляд"
 
 msgid "Start building in two."
 msgstr "Почніть створювати за два."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Запускати хмарні завдання з телефона чи ноутбука"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "Запускайте кодинг-агентів, стежте за ними наживо й переглядайте diff з iPhone, iPad або телефона з Android. Доступно в App Store і Google Play."

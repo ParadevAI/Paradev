@@ -10965,6 +10965,9 @@ msgstr "in {0}"
 msgid "in a terminal on this host."
 msgstr "in un terminale su questo host."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "In un progetto esistente, fai clic sul pulsante più, seleziona Cloud e inserisci un prompt."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Nella finestra di Apple, fai clic su Installa. Ci vogliono alcuni minuti e questa pagina si aggiorna al termine."
 
@@ -11273,6 +11276,9 @@ msgstr "Interrompi"
 
 msgid "Intro call"
 msgstr "Chiamata conoscitiva"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Ti presentiamo Paradev Cloud"
 
 msgid "Invalid"
 msgstr "Non valido"
@@ -15739,6 +15745,9 @@ msgstr "Paradev può installare {name} solo su un Mac. Installalo tu, poi fai cl
 msgid "Paradev CLI"
 msgstr "CLI di Paradev"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Con Paradev Cloud i tuoi agenti di programmazione continuano a lavorare anche quando chiudi il portatile."
+
 msgid "Paradev cloud workspaces"
 msgstr "Spazi di lavoro cloud di Paradev"
 
@@ -16002,6 +16011,9 @@ msgstr "Metti in pausa"
 
 msgid "Pause automation"
 msgstr "Metti in pausa l'automazione"
+
+msgid "Pause demo"
+msgstr "Metti in pausa la demo"
 
 msgid "Pause the animation"
 msgstr "Metti in pausa l'animazione"
@@ -16293,6 +16305,9 @@ msgstr "Riproduci {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Riproduci un suono al completamento dei task"
 
+msgid "Play demo"
+msgstr "Riproduci la demo"
+
 msgid "Play the animation"
 msgstr "Riproduci l'animazione"
 
@@ -16499,6 +16514,9 @@ msgstr "Anteprima avviso: bloccante (aggiornamento richiesto)"
 
 msgid "Preview notice: info"
 msgstr "Anteprima avviso: informazione"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Anteprima avviso: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Anteprima avviso: annuncio post-aggiornamento"
@@ -18556,6 +18574,9 @@ msgstr "Esegui più di 10 agenti di programmazione in parallelo sulla tua macchi
 msgid "Run again"
 msgstr "Esegui di nuovo"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Esegui gli agenti in parallelo su macchine separate"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Esegui agenti in parallelo, ciascuno sul proprio branch. Rivedi il loro lavoro con diff integrati, controlli delle PR e revisione da parte di agenti, poi fai il merge senza uscire dall’app."
 
@@ -18885,6 +18906,9 @@ msgstr "Pianifica un'automazione giornaliera che smista le nuove issue Linear al
 
 msgid "Schedule meetings"
 msgstr "Pianifica riunioni"
+
+msgid "Schedule overnight automations"
+msgstr "Pianifica le automazioni per la notte"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Agenti pianificati e attivati da eventi (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhook) con modelli pronti all'uso."
@@ -20783,6 +20807,9 @@ msgstr "Inizia a navigare"
 
 msgid "Start building in two."
 msgstr "Inizia a costruire in due."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Avvia attività nel cloud dal telefono o dal portatile"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "Avvia gli agenti di coding, seguili in tempo reale e rivedi il diff dal tuo iPhone, iPad o telefono Android. Disponibile sull'App Store e su Google Play."
