@@ -106,6 +106,7 @@ import {
 	toQuestion,
 	toUser,
 } from "./views";
+import { watchSessionLog } from "./watchSessionLog";
 
 const RECENT_MESSAGES = 200;
 const TITLE_MAX = 60;
@@ -866,6 +867,8 @@ export const chatsRouter = {
 			}
 			return ticket;
 		}),
+
+	watchSessionLog,
 
 	/** A task in a chat, from the task form. Its card is the message it returns. */
 	createTask: chatsProcedure
