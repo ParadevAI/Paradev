@@ -652,8 +652,8 @@ async function recordActiveCpu(boot: Boot, window: UsageWindow) {
  * Bills a boot's GB-minutes since its last settle against its current lock,
  * then takes the next lock while the box runs, or closes the boot once it
  * stopped. A refused renewal stops the box at the spend cap. A session Vercel
- * is still stopping has no stop reason or CPU yet, so it is settled again
- * later, unless the caller is about to drop or replace the box (`final`).
+ * is still stopping has no stop reason or CPU yet, so its close is left to the
+ * next settle, unless the caller is about to drop or replace the box (`final`).
  */
 export async function settleBoot(
 	bootId: string,
@@ -726,11 +726,6 @@ export async function settleBoot(
 			return "closed";
 		}
 		const { session } = found;
-		if (session.stopping && !final) {
-			await clearLease(bootId);
-			await queueSettle(bootId, UNATTACHED_RETRY_S);
-			return "skipped";
-		}
 		const user = workspace?.createdByUserId
 			? {
 					id: workspace.createdByUserId,
@@ -757,6 +752,10 @@ export async function settleBoot(
 			})
 			.where(eq(cloudWorkspaceBoots.id, bootId));
 
+		if (session.stopping && !final) {
+			await clearLease(bootId);
+			return "skipped";
+		}
 		if (session.endedAt !== null) {
 			const cpuUnwritten = session.activeCpuMs
 				? await recordActiveCpu(boot, {
