@@ -22229,6 +22229,14 @@ msgstr "Redenering"
 msgid "Thinking about the approach"
 msgstr "Nadenken over de aanpak"
 
+#. placeholder {0}: Math.floor(thinkingSeconds / 60)
+#. placeholder {1}: thinkingSeconds % 60
+msgid "Thinking for {0}m {1}s"
+msgstr "Denkt na sinds {0} min {1} s"
+
+msgid "Thinking for {thinkingSeconds}s"
+msgstr "Denkt na sinds {thinkingSeconds} s"
+
 msgid "Thinking..."
 msgstr "Denken..."
 

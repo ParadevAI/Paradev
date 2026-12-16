@@ -330,6 +330,38 @@ describe("transcriptRows", () => {
 		expect(held("answered")).toMatchObject({ running: true, waiting: false });
 	});
 
+	test("a running turn with nothing in flight has been thinking since its last step ended", () => {
+		const read = (status: ToolCall["status"]): ToolCall => ({
+			id: "c1",
+			kind: "tool_call",
+			title: "Read src/cart.ts",
+			toolKind: "read",
+			toolName: "Read",
+			status,
+			content: [],
+			startedAtMs: 3,
+			...(status === "running" ? {} : { completedAtMs: 9 }),
+		});
+		const working = (status: ToolCall["status"]) =>
+			transcriptRows(
+				[
+					{
+						turnId: "t1",
+						turn: { id: "t1", status: "running", startedAtMs: 2 },
+						entries: [
+							{ kind: "item", item: prompt },
+							{ kind: "item", item: read(status) },
+						],
+					},
+				],
+				[],
+				new Set(),
+				find,
+			).find((row) => row.kind === "working");
+		expect(working("completed")).toMatchObject({ thinkingSinceMs: 9 });
+		expect(working("running")).not.toHaveProperty("thinkingSinceMs");
+	});
+
 	test("thinking between tool calls folds into one run, and a lone call stays a row", () => {
 		const thought = (id: string, startedAtMs: number) => ({
 			id,
