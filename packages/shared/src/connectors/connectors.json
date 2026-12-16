@@ -1520,6 +1520,75 @@
 				}
 			]
 		},
+		"betterstack_mcp": {
+			"displayName": "Better Stack",
+			"icon": "betterstack",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.betterstack.com",
+					"scopes": ["read", "write"],
+					"identity": {
+						"url": "https://betterstack.com/api/v4/teams",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data[0].attributes.organization_id",
+							"label": "$.data[0].attributes.name"
+						},
+						"user": {
+							"id": "$.data[0].id",
+							"label": "$.data[0].attributes.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Better Stack API token",
+							"description": "Better Stack → API tokens → Global API tokens",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://betterstack.com/api/v4/teams",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data[0].attributes.organization_id",
+							"label": "$.data[0].attributes.name"
+						},
+						"user": {
+							"id": "$.data[0].id",
+							"label": "$.data[0].attributes.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",

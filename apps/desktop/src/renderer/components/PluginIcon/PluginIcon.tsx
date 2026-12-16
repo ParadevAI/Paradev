@@ -25,6 +25,7 @@ import {
 import airtableIconUrl from "renderer/assets/icons/airtable-icon.png";
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
+import betterstackIconUrl from "renderer/assets/icons/betterstack-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
@@ -64,6 +65,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	airtable: airtableIconUrl,
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
+	betterstack: betterstackIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,

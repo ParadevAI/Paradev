@@ -346,6 +346,16 @@
 			"category": "productivity",
 			"source": "./plugins/airtable",
 			"version": "1.0.1"
+		},
+		{
+			"name": "betterstack",
+			"description": "Investigate incidents, logs, metrics, traces and errors in Better Stack, and manage uptime monitors, on-call schedules and status pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/betterstack",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

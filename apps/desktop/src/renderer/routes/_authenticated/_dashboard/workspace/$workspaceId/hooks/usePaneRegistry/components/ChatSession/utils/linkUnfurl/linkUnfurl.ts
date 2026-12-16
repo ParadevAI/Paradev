@@ -42,6 +42,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)planetscale\.com$/, "planetscale"],
 	[/(^|\.)traceroot\.ai$/, "traceroot"],
 	[/(^|\.)axiom\.co$/, "axiom"],
+	[/(^|\.)betterstack\.com$/, "betterstack"],
 	[/(^|\.)gitlab\.com$/, "gitlab"],
 	[/(^|\.)apify\.com$/, "apify"],
 	[/(^|\.)cloudflare\.com$/, "cloudflare"],
