@@ -1,20 +1,20 @@
 import { db } from "@superset/db/client";
 import { chatsTurns } from "@superset/db/schema";
 import { copyReader } from "@superset/dev-runtime/agentFiles";
-import { appsPrompt, turnAppServers } from "@superset/dev-runtime/apps";
+import { turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
+import { stepPrompt, turnInput } from "@superset/dev-runtime/prompt/step";
+import type {
+	RolloverLimits,
+	RolloverReason,
+} from "@superset/dev-runtime/rollover";
 import {
-	identityLine,
-	memoryPrompt,
-	orientationPrompt,
-	ownerNotesPrompt,
-	turnInput,
-} from "@superset/dev-runtime/prompt";
-import {
+	type ModelUsage,
 	runTurnStep,
 	type StepState,
 	type TurnStepModel,
+	writeHandoverNote,
 } from "@superset/dev-runtime/runTurnStep";
 import type { SessionLog } from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
@@ -35,7 +35,7 @@ import {
 	type TurnDeps,
 } from "./engine";
 import { insertJob, jobSink } from "./job-sink";
-import { openSession } from "./sessions";
+import { openSession, rollOverSession } from "./sessions";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -47,6 +47,8 @@ export interface FunctionTurnDeps {
 	apiUrl: string;
 	/** The step budget; the Dev's definition says it when absent. */
 	budgetMs?: number;
+	/** When a session is closed for a fresh one; DEFAULT_ROLLOVER unless a test lowers it. */
+	rollover?: RolloverLimits;
 	/** Reads a plugin's files. For tests. */
 	readPlugin?: PluginReader;
 }
@@ -59,32 +61,6 @@ async function isSuperseded(turnId: string) {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
 	return turn?.superseded ?? true;
-}
-
-function stepPrompt(
-	definition: DevDefinition,
-	read: ReturnType<typeof copyReader>,
-) {
-	const { identity, agentDir, chatId, ownerOneToOne, devAsk } =
-		definition.instructions;
-	return {
-		preamble: () =>
-			[
-				identityLine(identity),
-				...(identity ? [orientationPrompt(identity, agentDir)] : []),
-				...ownerNotesPrompt({ agentDir, identity, ownerOneToOne, read }),
-			].join("\n\n"),
-		sections: () => [
-			...memoryPrompt({
-				agentDir,
-				groupId: chatId,
-				ownerOneToOne,
-				devAsk,
-				read,
-			}),
-			...appsPrompt(definition.apps),
-		],
-	};
 }
 
 /**
@@ -166,17 +142,43 @@ export async function runFunctionStep(
 				})
 			: undefined;
 
+	const record = async (models: ModelUsage[]) => {
+		await Promise.all(
+			models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
+		);
+	};
+	const prompt = stepPrompt(definition, copyReader(copy));
+	const rollOver = async (reason: RolloverReason) => {
+		const handover =
+			reason === "overflow"
+				? { note: null, models: [] }
+				: await writeHandoverNote({
+						sessionId: session.id,
+						entries: (await sessionLog.read()).map((row) => row.entry),
+						model: await fn.model(definition),
+						prompt,
+					});
+		await record(handover.models);
+		await rollOverSession(
+			{ ...session, agentId: turn.agentId, groupId: turn.groupId },
+			handover.note,
+			now(),
+		);
+	};
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
 			step,
 			attempt,
-			input: turnInput(started.text, started.chat, { fresh }),
+			input: turnInput(started.text, started.chat, {
+				fresh,
+				handover: fresh ? session.handover : null,
+			}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
 		},
 		session: { id: session.id },
 		definition,
-		prompt: stepPrompt(definition, copyReader(copy)),
+		prompt,
 		sessionLog,
 		boxHost,
 		chatActions: stepChatActions(claims),
@@ -190,14 +192,11 @@ export async function runFunctionStep(
 			{ insert: insertJob, watch: deps.turnRuns.watchJob },
 			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
 		),
+		onUsage: record,
+		...(fn.rollover ? { rollover: fn.rollover } : {}),
 		now: () => now().getTime(),
 	});
 
-	await Promise.all(
-		result.models.map(({ model, ...usage }) =>
-			recordUsage(claims, model, usage),
-		),
-	);
 	if (boxUp) {
 		await syncAgentFiles(turn.agentId, boxHost).catch((error: unknown) =>
 			console.error(
@@ -206,6 +205,15 @@ export async function runFunctionStep(
 			),
 		);
 	}
+	if (result.rollover) {
+		await rollOver(result.rollover).catch((error: unknown) =>
+			console.error(
+				`[chats] turn ${turnId}: the session was not rolled over:`,
+				error,
+			),
+		);
+	}
+
 	await db
 		.update(chatsTurns)
 		.set({ steps: step + 1 })
