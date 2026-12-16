@@ -67,7 +67,6 @@ export function signBoxToken(
 
 const EXEC_TOKEN_TTL_S = 10 * 60;
 
-/** A token a box accepts for `exec` calls from outside it: any session, this box only. */
 export async function signExecToken(
 	keys: BoxKeys,
 	input: { boxId: string; now?: number },
