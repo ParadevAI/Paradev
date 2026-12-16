@@ -23,6 +23,7 @@ import {
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
+import cloudflareIconUrl from "renderer/assets/icons/cloudflare-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
 import gitlabIconUrl from "renderer/assets/icons/gitlab-icon.png";
@@ -59,6 +60,7 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 const IMAGE_ICONS: Record<string, string> = {
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
+	cloudflare: cloudflareIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
