@@ -11852,6 +11852,9 @@ msgstr "退出并删除"
 msgid "Leave comment mode"
 msgstr "退出评论模式"
 
+msgid "Leave empty to use the default name."
+msgstr "留空则使用默认名称。"
+
 msgid "Leave group"
 msgstr "退出群组"
 
@@ -17793,6 +17796,9 @@ msgstr "重命名工作区"
 msgid "Rename..."
 msgstr "重命名..."
 
+msgid "Rename…"
+msgstr "重命名…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "正在将分支重命名为{newName}..."
 
@@ -23539,6 +23545,9 @@ msgstr "请在 {sourceName} 上更新 Paradev，才能从这部手机移动它�
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "请在该设备上更新 Paradev。应用内更新需要受支持的独立安装和已发布的应用版本。"
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "请更新此电脑上的 Paradev 以重命名账户。"
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "请更新此主机上的 Paradev，以编辑其工作区配置。"

@@ -112,6 +112,7 @@ const signedOutAccount: UsageAccount = {
 const rowActions = {
 	onReconnect: () => {},
 	onSwitchSignIn: null,
+	onRename: null,
 	onRemove: () => {},
 	onRefresh: () => {},
 	isSwitching: false,
@@ -145,6 +146,24 @@ export const ReorderAndReconnect: Story = {
 				expect.objectContaining({ accountKey: signedOutAccount.accountKey }),
 			]),
 		);
+	},
+};
+
+const onRename = fn();
+
+export const RenameFromMenu: Story = {
+	args: {
+		accounts: [workAccount],
+		actionsFor: () => ({ ...rowActions, onRename }),
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Account actions" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", { name: "Rename…" }),
+		);
+		await expect(onRename).toHaveBeenCalledTimes(1);
 	},
 };
 

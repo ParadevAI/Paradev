@@ -11852,6 +11852,9 @@ msgstr "Odejít a smazat"
 msgid "Leave comment mode"
 msgstr "Opustit režim komentářů"
 
+msgid "Leave empty to use the default name."
+msgstr "Ponechte prázdné pro výchozí název."
+
 msgid "Leave group"
 msgstr "Opustit skupinu"
 
@@ -17793,6 +17796,9 @@ msgstr "Přejmenovat pracovní prostor"
 msgid "Rename..."
 msgstr "Přejmenovat..."
 
+msgid "Rename…"
+msgstr "Přejmenovat…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Přejmenovávám větev na {newName}..."
 
@@ -23539,6 +23545,9 @@ msgstr "Aktualizujte Paradev na {sourceName}, abyste mohli jeho pracovní prosto
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Aktualizujte Paradev na daném zařízení. Aktualizace z aplikace vyžadují podporovanou samostatnou instalaci a vydanou verzi aplikace."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Pro přejmenování účtů aktualizujte Paradev na tomto počítači."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Pro úpravu konfigurace pracovního prostoru aktualizujte Paradev na tomto hostiteli."

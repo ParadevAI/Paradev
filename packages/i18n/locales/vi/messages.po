@@ -11852,6 +11852,9 @@ msgstr "Rời và xóa"
 msgid "Leave comment mode"
 msgstr "Thoát chế độ bình luận"
 
+msgid "Leave empty to use the default name."
+msgstr "Để trống để dùng tên mặc định."
+
 msgid "Leave group"
 msgstr "Rời nhóm"
 
@@ -17793,6 +17796,9 @@ msgstr "Đổi tên workspace"
 msgid "Rename..."
 msgstr "Đổi tên..."
 
+msgid "Rename…"
+msgstr "Đổi tên…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Đang đổi tên nhánh thành {newName}..."
 
@@ -23539,6 +23545,9 @@ msgstr "Cập nhật Paradev trên {sourceName} để chuyển các không gian 
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Cập nhật Paradev trên thiết bị đó. Cập nhật từ ứng dụng yêu cầu bản cài đặt độc lập được hỗ trợ và phiên bản ứng dụng đã phát hành."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Cập nhật Paradev trên máy tính này để đổi tên tài khoản."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Hãy cập nhật Paradev trên máy chủ này để chỉnh sửa cấu hình workspace."

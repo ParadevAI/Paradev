@@ -11852,6 +11852,9 @@ msgstr "Austreten und löschen"
 msgid "Leave comment mode"
 msgstr "Kommentarmodus verlassen"
 
+msgid "Leave empty to use the default name."
+msgstr "Leer lassen, um den Standardnamen zu verwenden."
+
 msgid "Leave group"
 msgstr "Gruppe verlassen"
 
@@ -17793,6 +17796,9 @@ msgstr "Arbeitsbereich umbenennen"
 msgid "Rename..."
 msgstr "Umbenennen..."
 
+msgid "Rename…"
+msgstr "Umbenennen…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Branch wird in {newName} umbenannt..."
 
@@ -23539,6 +23545,9 @@ msgstr "Aktualisiere Paradev auf {sourceName}, um seine Workspaces von diesem Te
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Aktualisiere Paradev auf diesem Gerät. Updates aus der App erfordern eine unterstützte eigenständige Installation und eine veröffentlichte App-Version."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Aktualisiere Paradev auf diesem Computer, um Konten umzubenennen."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Aktualisiere Paradev auf diesem Host, um die Arbeitsbereich-Konfiguration zu bearbeiten."

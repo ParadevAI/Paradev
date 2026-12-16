@@ -11852,6 +11852,9 @@ msgstr "Keluar dan hapus"
 msgid "Leave comment mode"
 msgstr "Keluar dari mode komentar"
 
+msgid "Leave empty to use the default name."
+msgstr "Biarkan kosong untuk memakai nama bawaan."
+
 msgid "Leave group"
 msgstr "Keluar dari grup"
 
@@ -17793,6 +17796,9 @@ msgstr "Ganti nama workspace"
 msgid "Rename..."
 msgstr "Ganti nama..."
 
+msgid "Rename…"
+msgstr "Ganti nama…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Mengganti nama branch menjadi {newName}..."
 
@@ -23539,6 +23545,9 @@ msgstr "Perbarui Paradev di {sourceName} untuk memindahkan workspace-nya dari po
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Perbarui Paradev di perangkat tersebut. Pembaruan dari aplikasi memerlukan instalasi mandiri yang didukung dan versi aplikasi yang telah dirilis."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Perbarui Paradev di komputer ini untuk mengganti nama akun."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Perbarui Paradev di host ini untuk mengedit konfigurasi workspace-nya."

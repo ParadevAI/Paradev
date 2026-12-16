@@ -33,6 +33,7 @@ import { QuotaMeter } from "./components/QuotaMeter";
 export interface AccountRowActions {
 	onReconnect: (() => void) | null;
 	onSwitchSignIn: (() => void) | null;
+	onRename: (() => void) | null;
 	onRemove: (() => void) | null;
 	onRefresh: () => void;
 	isSwitching: boolean;
@@ -246,6 +247,11 @@ export function AccountRow({
 								>
 									<Trans>Refresh usage</Trans>
 								</DropdownMenuItem>
+								{actions.onRename && (
+									<DropdownMenuItem onClick={actions.onRename}>
+										<Trans>Rename…</Trans>
+									</DropdownMenuItem>
+								)}
 								{actions.onSwitchSignIn && button !== "reconnect" && (
 									<DropdownMenuItem onClick={actions.onSwitchSignIn}>
 										<Trans>Switch sign-in…</Trans>

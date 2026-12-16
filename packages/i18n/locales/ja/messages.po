@@ -11852,6 +11852,9 @@ msgstr "退出して削除"
 msgid "Leave comment mode"
 msgstr "コメントモードを終了"
 
+msgid "Leave empty to use the default name."
+msgstr "空欄にするとデフォルトの名前を使います。"
+
 msgid "Leave group"
 msgstr "グループを退出"
 
@@ -17793,6 +17796,9 @@ msgstr "ワークスペースの名前を変更"
 msgid "Rename..."
 msgstr "名前を変更..."
 
+msgid "Rename…"
+msgstr "名前を変更…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "ブランチ名を{newName}に変更中..."
 
@@ -23539,6 +23545,9 @@ msgstr "このスマートフォンからワークスペースを移動するに
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "そのデバイスで Paradev を更新してください。アプリ内からの更新には、対応するスタンドアロンインストールとリリース済みのアプリバージョンが必要です。"
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "アカウント名を変更するには、このコンピューターの Paradev を更新してください。"
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "ワークスペースの設定を編集するには、このホストの Paradev を更新してください。"

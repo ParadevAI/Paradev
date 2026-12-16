@@ -21,6 +21,7 @@ import type { AddAccountMethod } from "../../components/AddAccountSheet";
 import { AddApiKeyDialog } from "../../components/AddApiKeyDialog";
 import { ChatgptSignInDialog } from "../../components/ChatgptSignInDialog";
 import { RemoveAccountDialog } from "../../components/RemoveAccountDialog";
+import { RenameAccountDialog } from "../../components/RenameAccountDialog";
 import {
 	type AccountAgent,
 	isManagedAgent,
@@ -46,6 +47,7 @@ export function useAgentAccountActions(
 		null,
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
+	const [renameTarget, setRenameTarget] = useState<UsageAccount | null>(null);
 	const reconnect = useReconnectRouterAccount(hostUrl);
 
 	const managedAgent = isManagedAgent(agent) ? agent : null;
@@ -167,6 +169,7 @@ export function useAgentAccountActions(
 						: login
 							? () => openSwitchSignIn(login)
 							: null,
+				onRename: () => setRenameTarget(account),
 				onRemove: () => setRemoveTarget(account),
 				onRefresh: () => {
 					if (login) refresh();
@@ -181,6 +184,7 @@ export function useAgentAccountActions(
 		return {
 			onReconnect: managedAgent ? () => openSwitchSignIn(account) : null,
 			onSwitchSignIn: () => openSwitchSignIn(account),
+			onRename: null,
 			onRemove:
 				account.selection !== null ? () => setRemoveTarget(account) : null,
 			onRefresh: refresh,
@@ -224,6 +228,19 @@ export function useAgentAccountActions(
 				}}
 			/>
 
+			{hostUrl && (
+				<RenameAccountDialog
+					hostUrl={hostUrl}
+					account={renameTarget}
+					onOpenChange={(open) => {
+						if (!open) setRenameTarget(null);
+					}}
+					onRenamed={() => {
+						setRenameTarget(null);
+						void routerQuery.invalidate();
+					}}
+				/>
+			)}
 			{hostUrl && agent === "codex" && (
 				<ChatgptSignInDialog
 					hostUrl={hostUrl}

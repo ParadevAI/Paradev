@@ -11852,6 +11852,9 @@ msgstr "Sair e apagar"
 msgid "Leave comment mode"
 msgstr "Sair do modo de comentários"
 
+msgid "Leave empty to use the default name."
+msgstr "Deixe em branco para usar o nome padrão."
+
 msgid "Leave group"
 msgstr "Sair do grupo"
 
@@ -17793,6 +17796,9 @@ msgstr "Renomear área de trabalho"
 msgid "Rename..."
 msgstr "Renomear..."
 
+msgid "Rename…"
+msgstr "Renomear…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Renomeando a branch para {newName}..."
 
@@ -23539,6 +23545,9 @@ msgstr "Atualize o Paradev em {sourceName} para mover os workspaces dele a parti
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Atualize o Paradev nesse dispositivo. As atualizações pelo aplicativo exigem uma instalação independente compatível e uma versão publicada do aplicativo."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Atualize o Paradev neste computador para renomear contas."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Atualize o Paradev neste host para editar a configuração da área de trabalho."

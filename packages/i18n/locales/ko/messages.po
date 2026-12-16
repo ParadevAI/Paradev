@@ -11852,6 +11852,9 @@ msgstr "나가고 삭제"
 msgid "Leave comment mode"
 msgstr "댓글 모드 나가기"
 
+msgid "Leave empty to use the default name."
+msgstr "비워 두면 기본 이름을 사용합니다."
+
 msgid "Leave group"
 msgstr "그룹 나가기"
 
@@ -17793,6 +17796,9 @@ msgstr "워크스페이스 이름 변경"
 msgid "Rename..."
 msgstr "이름 변경..."
 
+msgid "Rename…"
+msgstr "이름 변경…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "브랜치 이름을 {newName}(으)로 변경하는 중..."
 
@@ -23539,6 +23545,9 @@ msgstr "이 휴대폰에서 워크스페이스를 이동하려면 {sourceName}�
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "해당 기기에서 Paradev를 업데이트하세요. 앱 내 업데이트에는 지원되는 독립 실행형 설치와 정식으로 출시된 앱 버전이 필요합니다."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "계정 이름을 변경하려면 이 컴퓨터의 Paradev를 업데이트하세요."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "워크스페이스 설정을 편집하려면 이 호스트의 Paradev를 업데이트하세요."

@@ -11852,6 +11852,9 @@ msgstr "Ayrıl ve sil"
 msgid "Leave comment mode"
 msgstr "Yorum modundan çık"
 
+msgid "Leave empty to use the default name."
+msgstr "Varsayılan adı kullanmak için boş bırakın."
+
 msgid "Leave group"
 msgstr "Gruptan ayrıl"
 
@@ -17793,6 +17796,9 @@ msgstr "Çalışma alanını yeniden adlandır"
 msgid "Rename..."
 msgstr "Yeniden adlandır..."
 
+msgid "Rename…"
+msgstr "Yeniden adlandır…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Dal {newName} olarak yeniden adlandırılıyor..."
 
@@ -23539,6 +23545,9 @@ msgstr "Çalışma alanlarını bu telefondan taşımak için {sourceName} üzer
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Paradev’i o cihazda güncelleyin. Uygulama içinden güncelleme için desteklenen bağımsız bir kurulum ve yayımlanmış bir uygulama sürümü gerekir."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Hesapları yeniden adlandırmak için bu bilgisayardaki Paradev'i güncelleyin."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Çalışma alanı yapılandırmasını düzenlemek için bu ana bilgisayardaki Paradev'i güncelleyin."

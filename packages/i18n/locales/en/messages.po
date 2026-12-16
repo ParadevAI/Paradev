@@ -11852,6 +11852,9 @@ msgstr "Leave and delete"
 msgid "Leave comment mode"
 msgstr "Leave comment mode"
 
+msgid "Leave empty to use the default name."
+msgstr "Leave empty to use the default name."
+
 msgid "Leave group"
 msgstr "Leave group"
 
@@ -17793,6 +17796,9 @@ msgstr "Rename workspace"
 msgid "Rename..."
 msgstr "Rename..."
 
+msgid "Rename…"
+msgstr "Rename…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Renaming branch to {newName}..."
 
@@ -23539,6 +23545,9 @@ msgstr "Update Paradev on {sourceName} to move its workspaces from this phone."
 
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
+
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Update Paradev on this computer to rename accounts."
 
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Update Paradev on this host to edit its workspace config."
