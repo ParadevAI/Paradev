@@ -183,6 +183,37 @@ test("a running sandbox whose runner does not answer is replaced, as is one that
 	]);
 });
 
+test("a wake that finds its name taken by another wake's box uses that box", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	let looks = 0;
+	let clock = 0;
+	const late = boxes(
+		{
+			...fake,
+			api: {
+				...fake.api,
+				get: async (name) => (looks++ === 0 ? null : fake.api.get(name)),
+				async create(made) {
+					if (fake.sandboxes.has(made.name)) throw new Error("name taken");
+					return fake.api.create(made);
+				},
+			},
+		},
+		{
+			now: () => clock,
+			sleep: async (ms) => {
+				clock += ms;
+			},
+		},
+	);
+
+	expect((await wake(late, "box_2")).id).toBe("box_1");
+	expect(fake.log.filter((line) => line.startsWith("create"))).toEqual([
+		`create dev-box-${AGENT}`,
+	]);
+});
+
 test("a box that never ends is not deleted", async () => {
 	const fake = fakeApi();
 	let clock = 0;
