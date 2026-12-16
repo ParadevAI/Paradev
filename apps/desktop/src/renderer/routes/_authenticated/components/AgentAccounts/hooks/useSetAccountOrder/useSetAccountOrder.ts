@@ -35,14 +35,16 @@ export function useSetAccountOrder(
 			reordered: ManagedAgent[];
 		}) => {
 			if (!hostUrl) throw new Error("No host connection.");
-			await getHostServiceClientByUrl(hostUrl).usage.setAccountOrder.mutate({
-				order,
-			});
+			const { applied } = await getHostServiceClientByUrl(
+				hostUrl,
+			).usage.setAccountOrder.mutate({ order });
 			const running = await queryClient
 				.fetchQuery({ ...runningAgentsQuery(hostUrl), staleTime: 0 })
 				.catch(() => null);
 			const agents = reordered.filter((agent) => running?.[agent]);
 			return {
+				// A host older than this field does not send it.
+				applied: applied !== false,
 				agents,
 				runningCount: agents.reduce(
 					(sum, agent) => sum + (running?.[agent] ?? 0),
@@ -50,7 +52,8 @@ export function useSetAccountOrder(
 				),
 			};
 		},
-		onSuccess: ({ agents, runningCount }) =>
+		onSuccess: ({ applied, agents, runningCount }) => {
+			if (!applied) return;
 			toast.success(
 				t({ message: "New agents use your accounts in this order." }),
 				{
@@ -59,7 +62,8 @@ export function useSetAccountOrder(
 					}),
 					...offerRestart?.(agents, runningCount),
 				},
-			),
+			);
+		},
 		onError: (error) => toast.error(errorMessage(error)),
 		onSettled: () =>
 			Promise.all([

@@ -72,6 +72,7 @@ import {
 	stopBackgroundTaskInputSchema,
 	type UndoTurnFilesInput,
 	type UpdateQueuedPromptInput,
+	type UserContent,
 	undoTurnFilesInputSchema,
 	updateQueuedPromptInputSchema,
 } from "@superset/chat/protocol";
@@ -486,6 +487,14 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		if (live.queuedCount > 0 && !usageLimit) return null;
 		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
 	};
+	const heldForRelaunch = new Map<string, UserContent[][]>();
+	const promptHeldForRelaunch = (sessionId: string): void => {
+		const prompts = heldForRelaunch.get(sessionId);
+		if (!prompts) return;
+		options.live.require(sessionId).promptOnceStarted(prompts, [], () => {
+			heldForRelaunch.delete(sessionId);
+		});
+	};
 	const openOnAgentSession = (
 		input: z.output<typeof createSessionCommandSchema>,
 	): ChatSessionRow[] => {
@@ -508,6 +517,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const wasLive = options.live.get(sessionId) !== null;
 		options.sessions.markClosed(sessionId, { byUser: userClosed });
 		replays.delete(sessionId);
+		heldForRelaunch.delete(sessionId);
 		subagentItems.forget(sessionId);
 		for (const category of SELECTION_CATEGORIES) {
 			savedPicks.delete(`${sessionId}:${category}`);
@@ -896,6 +906,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				resume: { harnessSessionId: input.harnessSessionId, quiet: true },
 				terminalId: input.terminalId,
 			});
+			promptHeldForRelaunch(input.sessionId);
 			return { sessionId: input.sessionId, epoch: opened.epoch };
 		},
 
@@ -1168,7 +1179,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
 			await options.live.dispose(sessionId);
-			if (options.sessions.get(sessionId)?.closedAt) return false;
+			if (options.sessions.get(sessionId)?.closedAt) {
+				options.journal.announce(sessionId);
+				return false;
+			}
+			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
 			commands.continueSession({
 				sessionId,
 				cwd,
@@ -1176,14 +1191,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				agentConfigId: live.agentConfigId,
 				terminalId: live.terminalId,
 			});
-			if (limited) {
+			if (limited && queued.length === 0) {
 				options.live
 					.require(sessionId)
-					.promptOnceStarted(
-						queued.length > 0
-							? queued
-							: [[{ type: "text", text: CONTINUE_PROMPT }]],
-					);
+					.promptOnceStarted([[{ type: "text", text: CONTINUE_PROMPT }]]);
 			}
 			return true;
 		},
@@ -1192,6 +1203,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			const closed = await options.live.disposeScope(scopeId);
 			for (const sessionId of closed) {
 				replays.delete(sessionId);
+				heldForRelaunch.delete(sessionId);
 				subagentItems.forget(sessionId);
 				options.journal.announce(sessionId);
 			}
