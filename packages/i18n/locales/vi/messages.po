@@ -2516,6 +2516,9 @@ msgstr "So với main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent configs"
+msgstr "Cấu hình agent"
+
 msgid "Agent Configs"
 msgstr "Cấu hình agent"
 
@@ -23818,6 +23821,9 @@ msgstr "Đã dùng"
 
 msgid "Used in URLs and APIs."
 msgstr "Dùng trong URL và API."
+
+msgid "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
+msgstr "Dùng trên thiết bị này. Terminal dùng mọi trường. Phiên chat chỉ dùng các biến môi trường đặt trước lệnh, ví dụ <0>KEY=value claude</0>."
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "Dùng để nhân bản một phiên trước đó mà không thay đổi nó. Đặt <0>{sessionId}</0> vào vị trí của ID nguồn, hoặc để trống nếu agent không thể fork phiên."

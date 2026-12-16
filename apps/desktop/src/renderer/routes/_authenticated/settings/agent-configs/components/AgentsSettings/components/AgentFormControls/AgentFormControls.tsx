@@ -87,7 +87,16 @@ export function AgentLaunchFields({
 	// into the message and then read back as an ICU argument with no value.
 	const sessionId = FORK_SESSION_ID_TOKEN;
 	return (
-		<Section title={t({ message: "Launch" })}>
+		<Section
+			title={t({ message: "Launch" })}
+			description={
+				<Trans>
+					Used on this device. Terminals use every field. Chat sessions use only
+					the environment variables before the command, for example{" "}
+					<code>KEY=value claude</code>.
+				</Trans>
+			}
+		>
 			<StackedField
 				label={t({
 					message: "Command",
@@ -195,14 +204,19 @@ export function AgentLaunchFields({
 
 export function Section({
 	title,
+	description,
 	children,
 }: {
 	title: string;
+	description?: React.ReactNode;
 	children?: React.ReactNode;
 }) {
 	return (
 		<section className="space-y-3">
 			<h3 className="text-sm font-medium">{title}</h3>
+			{description && (
+				<p className="text-xs text-muted-foreground -mt-2">{description}</p>
+			)}
 			{children ? <div className="space-y-5">{children}</div> : null}
 		</section>
 	);

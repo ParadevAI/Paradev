@@ -65,7 +65,6 @@ export const SETTING_ITEM_ID = {
 	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
 	AGENTS_COMMANDS: "agents-commands",
-	AGENTS_TASK_PROMPTS: "agents-task-prompts",
 
 	TERMINAL_PRESETS: "terminal-presets",
 	TERMINAL_QUICK_ADD: "terminal-quick-add",
@@ -978,7 +977,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_ENABLED,
-		section: "terminal",
+		section: "agentConfigs",
 		title: "Enabled agents",
 		description: "Control which agents appear in workspace launchers",
 		keywords: [
@@ -998,12 +997,15 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_COMMANDS,
-		section: "terminal",
+		section: "agentConfigs",
 		title: "Agent commands",
 		description: "Configure no-prompt and prompt launch commands",
 		keywords: [
 			"agents",
+			"config",
 			"commands",
+			"environment variables",
+			"env",
 			"prompt command",
 			"hooks",
 			"resume",
@@ -1037,22 +1039,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"google",
 			"kiro",
 			"aws",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.AGENTS_TASK_PROMPTS,
-		section: "terminal",
-		title: "Task prompt templates",
-		description: "Configure task prompt templates for agent launches",
-		keywords: [
-			"agents",
-			"task prompt",
-			"template",
-			"variables",
-			"prompt",
-			"task",
-			"superset chat",
-			"launch",
 		],
 	},
 	{

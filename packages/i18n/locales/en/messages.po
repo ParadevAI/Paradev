@@ -2516,6 +2516,9 @@ msgstr "Against Main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent configs"
+msgstr "Agent configs"
+
 msgid "Agent Configs"
 msgstr "Agent Configs"
 
@@ -23818,6 +23821,9 @@ msgstr "Used"
 
 msgid "Used in URLs and APIs."
 msgstr "Used in URLs and APIs."
+
+msgid "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
+msgstr "Used on this device. Terminals use every field. Chat sessions use only the environment variables before the command, for example <0>KEY=value claude</0>."
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."

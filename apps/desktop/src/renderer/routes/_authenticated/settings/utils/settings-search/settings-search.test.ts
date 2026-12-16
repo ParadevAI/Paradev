@@ -202,3 +202,21 @@ describe("settings search - coding agent install", () => {
 		).toContain(SETTING_ITEM_ID.AGENTS_INSTALL);
 	});
 });
+
+describe("settings search - agent configs", () => {
+	it("offers the section and finds agent launch settings there, not in Terminal", () => {
+		expect(getOfferedSections(false).has("agentConfigs")).toBe(true);
+		expect(
+			getVisibleItemsForSection({
+				section: "agentConfigs",
+				searchQuery: "prompt transport",
+			}),
+		).toEqual([SETTING_ITEM_ID.AGENTS_COMMANDS]);
+		expect(
+			getVisibleItemsForSection({
+				section: "terminal",
+				searchQuery: "prompt transport",
+			}),
+		).toEqual([]);
+	});
+});

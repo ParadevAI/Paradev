@@ -25,6 +25,7 @@ import {
 	HiOutlineSquares2X2,
 	HiOutlineUser,
 	HiOutlineUserGroup,
+	HiOutlineWrenchScrewdriver,
 } from "react-icons/hi2";
 import { LuGitBranch, LuKeyboard, LuLink } from "react-icons/lu";
 import type { SettingsSection } from "renderer/stores/settings-state";
@@ -43,6 +44,7 @@ export type SettingsRoute =
 	| "/settings/browser"
 	| "/settings/git"
 	| "/settings/agents"
+	| "/settings/agent-configs"
 	| "/settings/terminal"
 	| "/settings/files"
 	| "/settings/experimental"
@@ -124,6 +126,16 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineCpuChip,
 				keywords: ["accounts", "sign in", "subscription", "api key"],
+				fullWidth: true,
+			},
+			{
+				id: "/settings/agent-configs",
+				section: "agentConfigs",
+				label: msg({
+					message: "Agent configs",
+				}),
+				icon: HiOutlineWrenchScrewdriver,
+				keywords: ["agent settings", "launch command", "environment", "env"],
 				fullWidth: true,
 			},
 			{

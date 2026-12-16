@@ -26,6 +26,7 @@ export const ENFORCED_DIRS: readonly string[] = [
 	// settings — everything except `project/` ($projectId), the v1 counterpart
 	// of v2-project that dies with the v1 sunset.
 	"apps/desktop/src/renderer/routes/_authenticated/settings/account",
+	"apps/desktop/src/renderer/routes/_authenticated/settings/agent-configs",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/agents",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/api-keys",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/appearance",

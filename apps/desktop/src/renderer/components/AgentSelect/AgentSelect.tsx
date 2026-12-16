@@ -75,8 +75,7 @@ export function AgentSelect<T extends string>({
 			onBeforeConfigureAgents?.();
 			clearSettingsSearch("");
 			void navigate({
-				to: "/settings/terminal",
-				search: { configureAgents: true },
+				to: "/settings/agent-configs",
 			});
 			return;
 		}
