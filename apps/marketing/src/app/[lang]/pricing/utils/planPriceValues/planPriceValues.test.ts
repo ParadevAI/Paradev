@@ -91,13 +91,13 @@ describe("planPriceValues", () => {
 			environments: "10",
 		});
 		expect(values.byFamily.pro).toMatchObject({
-			gbHours: null,
-			hours: null,
-			environments: null,
+			gbHours: "320",
+			hours: "40",
+			environments: "10",
 		});
-		expect(values.allowanceItems).toHaveLength(2);
+		expect(values.allowanceItems).toHaveLength(3);
 		expect(values.allowanceItems.some((item) => item.startsWith("Pro:"))).toBe(
-			false,
+			true,
 		);
 		expect(values.maxDiscount).toBe("20%");
 		expect(values.fromPrice).toBe("$16");
@@ -124,7 +124,7 @@ describe("planPriceValues", () => {
 					: candidate,
 			);
 		const catalog = planCatalogFromAutumn([
-			...withPack(plan("pro", 20, "month", pro, 19200)),
+			...withPack(plan("pro", 20, "month", pro)),
 			...withPack(plan("team", 60, "month", team, 72000)),
 			...withPack(plan("ultra", 200, "month", ultra, 240000)),
 		]);

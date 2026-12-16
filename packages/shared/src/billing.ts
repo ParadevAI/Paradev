@@ -618,7 +618,9 @@ export function planCatalogFromAutumn(
 			family.gbMinutesPerSeat === null ? null : family.gbMinutesPerSeat / 60;
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
-		family.environments ??= environmentLimit(plan);
+		family.environments ??=
+			environmentLimit(plan) ??
+			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
 		family.largestMachineSize ??= largestMachineSize(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
