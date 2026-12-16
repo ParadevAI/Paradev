@@ -41,7 +41,8 @@ export async function GET(request: Request) {
 		// This flow asks for bot scopes only, so `access_token` is the workspace
 		// bot token. It is stored in both places: `config.bot_token` is where
 		// everything that posts as the app reads it, and the access token is
-		// what a connector-shaped caller binds.
+		// what plugin tools act with. A member who connected through the plugin
+		// holds their user token there, and plugin tools must keep acting as them.
 		const botToken = tokenData.access_token;
 		const connector = requireConnector("slack");
 		const result = await upsertConnection({
@@ -70,6 +71,8 @@ export async function GET(request: Request) {
 				},
 			},
 			state: { provider: "slack" },
+			keepAccessToken: (current) =>
+				current.accessToken !== current.config.bot_token,
 		});
 		if (result.conflict) {
 			const owner = result.conflict.ownerEmail
