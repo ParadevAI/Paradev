@@ -95,6 +95,12 @@ export function AgentsSettingsPage({
 			</header>
 
 			<section className="space-y-2">
+				<UsageRingsToggle
+					accounts={hostAccounts}
+					hostUrl={activeHostUrl}
+					loading={quotaQuery.isLoading || routerQuery.isLoading}
+					hideEmails={hideEmails}
+				/>
 				{providers.some((provider) => provider.loadFailed) && (
 					<p className="text-xs text-muted-foreground">
 						<Trans>Can't load your Paradev accounts right now.</Trans>
@@ -128,12 +134,6 @@ export function AgentsSettingsPage({
 						}}
 					/>
 				)}
-				<UsageRingsToggle
-					accounts={hostAccounts}
-					hostUrl={activeHostUrl}
-					loading={quotaQuery.isLoading || routerQuery.isLoading}
-					hideEmails={hideEmails}
-				/>
 				{restartRunning.dialog}
 				{providers.map((provider) => (
 					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>
