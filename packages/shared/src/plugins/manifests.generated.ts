@@ -1502,6 +1502,48 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"zapier": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "zapier",
+		"version": "1.0.4",
+		"description": "Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"zapier",
+			"automation",
+			"workflows",
+			"zaps",
+			"integrations"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Zapier",
+					"category": "Productivity",
+					"icon": "zapier"
+				},
+				"connector": {
+					"slug": "zapier_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.zapier.com/api/v1/connect"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "run-zapier-actions",
+				"description": "Do work in other apps through Zapier — find the right action, check which app connection it uses, read before you write, and get approval before anything that sends, creates, or changes data. Use when the user asks to send a message, create a record, look something up, or automate a step in an app that Paradev has no plugin for, or mentions Zapier or a Zap."
+			}
+		]
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

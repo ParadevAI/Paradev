@@ -795,6 +795,51 @@ describe("probeIdentity", () => {
 		expect(first).not.toBe(second);
 	});
 
+	test("zapier_mcp asks Zapier's userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "12345", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"zapier_mcp",
+			connectorMethod(requireConnector("zapier_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://mcp.zapier.com/api/v1/oauth/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "12345", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "12345", label: "h@tegon.ai" });
+	});
+
+	test("zapier_mcp keys each account by the OIDC userinfo sub", async () => {
+		const oidcCoreExample = {
+			sub: "248289761001",
+			name: "Jane Doe",
+			given_name: "Jane",
+			family_name: "Doe",
+			preferred_username: "j.doe",
+			email: "janedoe@example.com",
+			picture: "http://example.com/janedoe/me.jpg",
+		};
+		const method = connectorMethod(requireConnector("zapier_mcp"));
+
+		respond(oidcCoreExample);
+		const jane = await probeIdentity("zapier_mcp", method, "token-a");
+		respond({ ...oidcCoreExample, sub: "90342.ASDFJWFA", email: undefined });
+		const other = await probeIdentity("zapier_mcp", method, "token-b");
+
+		expect(jane.account).toEqual({
+			id: "248289761001",
+			label: "janedoe@example.com",
+		});
+		expect(other.account?.id).toBe("90342.ASDFJWFA");
+		expect(other.account?.id).not.toBe(jane.account?.id);
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
