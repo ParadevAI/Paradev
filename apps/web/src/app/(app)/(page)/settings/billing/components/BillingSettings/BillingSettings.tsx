@@ -125,11 +125,13 @@ export function BillingSettings({
 					</a>
 				}
 				plansLink={
-					<PageLink>
-						<Link href="/settings/billing/plans">
-							<Trans>All plans</Trans>
-						</Link>
-					</PageLink>
+					plan === "enterprise" ? null : (
+						<PageLink>
+							<Link href="/settings/billing/plans">
+								<Trans>All plans</Trans>
+							</Link>
+						</PageLink>
+					)
 				}
 			/>
 

@@ -160,11 +160,13 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					</button>
 				}
 				plansLink={
-					<PageLink>
-						<Link to="/settings/billing/plans">
-							<Trans>All plans</Trans>
-						</Link>
-					</PageLink>
+					plan === "enterprise" ? null : (
+						<PageLink>
+							<Link to="/settings/billing/plans">
+								<Trans>All plans</Trans>
+							</Link>
+						</PageLink>
+					)
 				}
 			/>
 			{isPaymentFailing && (

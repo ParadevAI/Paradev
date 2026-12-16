@@ -12,6 +12,7 @@ import {
 	PlanComparison,
 } from "@superset/ui/plan-comparison";
 import { useState } from "react";
+import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
@@ -118,6 +119,10 @@ export function PlansOverview() {
 			returnUrl: env.NEXT_PUBLIC_WEB_URL,
 		});
 	};
+
+	if (planResolved && plan === "enterprise") {
+		return <Redirect to="/settings/billing" replace />;
+	}
 
 	return (
 		<div className="p-6 max-w-4xl w-full">
