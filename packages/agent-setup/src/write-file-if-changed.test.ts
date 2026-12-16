@@ -35,6 +35,19 @@ describe("writeFileIfChanged", () => {
 		expect(fs.statSync(target).mtimeMs).toBe(before);
 	});
 
+	it("writes and compares binary content byte for byte", () => {
+		const target = path.join(TEST_DIR, "icon.png");
+		const bytes = Buffer.from([0x00, 0xff, 0xfe, 0x80, 0xc3]);
+		const replacement = Buffer.from([0x00, 0xff, 0xfe, 0x80, 0xc4]);
+
+		expect(writeFileIfChanged(target, bytes, 0o644)).toBe(true);
+		expect(writeFileIfChanged(target, bytes, 0o644)).toBe(false);
+		expect(fs.readFileSync(target)).toEqual(bytes);
+
+		expect(writeFileIfChanged(target, replacement, 0o644)).toBe(true);
+		expect(fs.readFileSync(target)).toEqual(replacement);
+	});
+
 	it("replaces changed content atomically via rename", () => {
 		const target = path.join(TEST_DIR, "rcfile");
 		writeFileIfChanged(target, "old", 0o644);
