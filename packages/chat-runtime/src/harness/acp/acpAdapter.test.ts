@@ -1988,6 +1988,36 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("keeps a thought out of the reply that has the same message id", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "count" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_thought_chunk",
+			messageId: "msg_7",
+			content: { type: "text", text: "Checking the recurrence." },
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			messageId: "msg_7",
+			content: { type: "text", text: "153" },
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+
+		const items = itemsOf(events);
+		expect(
+			items.filter((item) => item.kind === "agent_message").at(-1),
+		).toMatchObject({ text: "153" });
+		expect(
+			items.filter((item) => item.kind === "reasoning").at(-1),
+		).toMatchObject({ text: "Checking the recurrence." });
+		await adapter.dispose();
+	});
+
 	it("surfaces the agent's own slash commands", async () => {
 		const agent = new FakeAcpAgent();
 		const adapter = new AcpAdapter({
