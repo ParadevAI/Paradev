@@ -124,6 +124,8 @@ export interface TurnStepResult {
 	models: ModelUsage[];
 	/** Why the session should be closed for a fresh one now that the turn ended; null while it goes on. */
 	rollover: RolloverReason | null;
+	/** The model's final text when the turn ended done or asked: an ask's answer, a task's note. */
+	answer?: string;
 	error?: string;
 }
 
@@ -146,6 +148,12 @@ async function chatPostNote(chat: ChatActions, call: InterruptedCall) {
 		? `it was posted (message ${found.messageId}). Do not post it again.`
 		: "it was not posted.";
 }
+
+const finalText = (message: AssistantMessage) =>
+	message.content
+		.flatMap((part) => (part.type === "text" ? [part.text] : []))
+		.join("")
+		.trim();
 
 const TURN_END_STATUS: Record<
 	Exclude<StepState, "continue">,
@@ -419,6 +427,9 @@ export async function runTurnStep(
 				usage,
 				models,
 				rollover: state === "superseded" ? null : rollover,
+				...((state === "done" || state === "asked") && last
+					? { answer: finalText(last) }
+					: {}),
 				...(error ? { error } : {}),
 			};
 		};

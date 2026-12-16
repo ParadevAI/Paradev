@@ -1387,12 +1387,13 @@ export async function boxForFunctionTurn(turnId: string, boxId: string) {
 export async function settleFunctionTurn(
 	deps: TurnDeps,
 	turnId: string,
-	result: { error?: string },
+	result: { error?: string; answer?: string },
 ): Promise<void> {
 	await db
 		.update(chatsTurns)
 		.set({
 			settledAt: nowOf(deps),
+			answer: result.answer ?? null,
 			...(result.error ? { error: shortReason(result.error) } : {}),
 		})
 		.where(
