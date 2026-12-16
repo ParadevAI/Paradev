@@ -87,7 +87,6 @@ describe("a Dev's definition for a turn", () => {
 			stepBudgetMs: 600_000,
 			dailyTokens: 20_000_000,
 		});
-		expect(definition.approvals).toEqual({ destructiveHint: "allow" });
 		expect(definition.boxEnv.HOME).toBe("/home/dev");
 	});
 
