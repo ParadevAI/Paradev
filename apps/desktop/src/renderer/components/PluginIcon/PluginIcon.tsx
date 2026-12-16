@@ -27,6 +27,7 @@ import airtableIconUrl from "renderer/assets/icons/airtable-icon.png";
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
+import clickupIconUrl from "renderer/assets/icons/clickup-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
 import gitlabIconUrl from "renderer/assets/icons/gitlab-icon.png";
@@ -71,6 +72,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	slack: slackIconUrl,
 	neon: neonIconUrl,
 	circleback: circlebackIconUrl,
+	clickup: clickupIconUrl,
 	gmail: gmailIconUrl,
 	stripe: stripeIconUrl,
 	ynab: ynabIconUrl,

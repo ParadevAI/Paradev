@@ -840,6 +840,28 @@ describe("probeIdentity", () => {
 		expect(other.account?.id).not.toBe(jane.account?.id);
 	});
 
+	test("clickup_mcp reads the signed-in user from ClickUp's /v2/user", async () => {
+		const calls = respond({
+			user: { id: 183, username: "Harshith", email: "h@tegon.ai" },
+		});
+
+		const identity = await probeIdentity(
+			"clickup_mcp",
+			connectorMethod(requireConnector("clickup_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.clickup.com/api/v2/user",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "183", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "183", label: "Harshith" });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",

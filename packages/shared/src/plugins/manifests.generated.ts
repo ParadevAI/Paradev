@@ -1544,6 +1544,44 @@ export const FIRST_PARTY_MANIFESTS = {
 			}
 		]
 	} as const,
+	"clickup": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "clickup",
+		"version": "1.0.0",
+		"description": "Plan and track work in ClickUp: find, create and update tasks, log time, write docs and comments, and send chat messages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"clickup",
+			"tasks",
+			"project-management",
+			"docs",
+			"time-tracking",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "ClickUp",
+					"category": "Productivity",
+					"icon": "clickup"
+				},
+				"connector": {
+					"slug": "clickup_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.clickup.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

@@ -670,6 +670,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "clickup",
+		version: "1.0.0",
+		description: "Manage tasks, docs, and chat",
+		interface: { displayName: "ClickUp", category: "Productivity" },
+		mcpServers: {
+			clickup: { type: "http", url: "https://mcp.clickup.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",
