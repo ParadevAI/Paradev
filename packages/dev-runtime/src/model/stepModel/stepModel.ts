@@ -1,0 +1,121 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ModelRuntime } from "@paradev/harness/embed";
+import {
+	type FauxResponseStep,
+	fauxAssistantMessage,
+	fauxProvider,
+	fauxToolCall,
+	isContextOverflow,
+} from "@paradev/harness/embed/ai";
+import type { TurnStepModel } from "../../runTurnStep/runTurnStep.ts";
+import {
+	DEFAULT_MODEL,
+	GATEWAY,
+	type RouterTiers,
+} from "../defaults/defaults.ts";
+import { AUTO, routerModel } from "../modelRouter/modelRouter.ts";
+
+/** A turn's step answers itself: posts `updates` updates, one per tool round, then replies with `reply(prompt)`. */
+export interface StepScript {
+	reply: (prompt: string) => string;
+	updates?: number;
+}
+
+export interface StepModelConfig {
+	/** Gateway model id, or `auto` to route each turn between `tiers`. */
+	modelId?: string;
+	tiers: RouterTiers;
+	/** The AI Gateway key. Null with a `script`. */
+	gatewayKey: string | null;
+	/** No network and no tokens: a scripted model. */
+	script?: StepScript;
+	log?: (line: string) => void;
+}
+
+type FauxContext = Parameters<
+	Extract<FauxResponseStep, (...args: never[]) => unknown>
+>[0];
+
+const STEP_NOTES = ["(The last step of this turn", "This session stopped"];
+
+const textOf = (content: unknown) =>
+	typeof content === "string"
+		? content
+		: Array.isArray(content)
+			? content
+					.map((c: { type: string; text?: string }) =>
+						c.type === "text" ? c.text : "",
+					)
+					.join("")
+			: "";
+
+function scripted(script: StepScript, context: FauxContext) {
+	const messages = context.messages;
+	const start = messages.findLastIndex(
+		(m) =>
+			m.role === "user" &&
+			!STEP_NOTES.some((note) => textOf(m.content).startsWith(note)),
+	);
+	const prompt = start >= 0 ? textOf(messages[start]!.content) : "";
+	const calls = messages
+		.slice(start + 1)
+		.flatMap((m) =>
+			m.role === "assistant"
+				? m.content.flatMap((c) => (c.type === "toolCall" ? [c.name] : []))
+				: [],
+		);
+	if (calls.includes("reply")) return fauxAssistantMessage("");
+	const updates = calls.filter((name) => name === "send_update").length;
+	if (updates < (script.updates ?? 0))
+		return fauxAssistantMessage(
+			[fauxToolCall("send_update", { text: `Working (${updates + 1})` })],
+			{ stopReason: "toolUse" },
+		);
+	return fauxAssistantMessage(
+		[fauxToolCall("reply", { text: script.reply(prompt) })],
+		{ stopReason: "toolUse" },
+	);
+}
+
+/**
+ * The model of a turn's step in the API, on the embed's pi, so the step loads one copy of pi. It calls the AI
+ * Gateway with the API's key; the step meters what it spent.
+ */
+export async function createStepModel(
+	config: StepModelConfig,
+): Promise<TurnStepModel> {
+	const runtime = await ModelRuntime.create({
+		authPath: join(tmpdir(), "dev-step", "auth.json"),
+		modelsPath: null,
+		refreshOnCreate: false,
+	});
+	const { script } = config;
+	if (script) {
+		const faux = fauxProvider();
+		const step: FauxResponseStep = (context) => {
+			faux.appendResponses([step]);
+			return scripted(script, context);
+		};
+		faux.setResponses([step]);
+		runtime.registerNativeProvider(faux.provider);
+		return { runtime, model: faux.getModel() };
+	}
+	if (!config.gatewayKey) throw new Error("No model key is configured");
+	await runtime.setRuntimeApiKey(GATEWAY, config.gatewayKey);
+	if (config.modelId === AUTO) {
+		runtime.registerVirtualModel(
+			routerModel({
+				tiers: config.tiers,
+				model: (id) => runtime.getModel(GATEWAY, id),
+				classify: null,
+				isContextOverflow,
+				log: config.log,
+			}) as never,
+		);
+		return { runtime, model: runtime.getModel("dev", AUTO)! };
+	}
+	const model = runtime.getModel(GATEWAY, config.modelId ?? DEFAULT_MODEL);
+	if (!model) throw new Error(`Unknown gateway model ${config.modelId}`);
+	return { runtime, model };
+}

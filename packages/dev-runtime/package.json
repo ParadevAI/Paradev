@@ -29,6 +29,10 @@
 			"types": "./src/model/index.ts",
 			"default": "./src/model/index.ts"
 		},
+		"./model/step": {
+			"types": "./src/model/stepModel/index.ts",
+			"default": "./src/model/stepModel/index.ts"
+		},
 		"./model/usage": {
 			"types": "./src/model/usage/index.ts",
 			"default": "./src/model/usage/index.ts"
