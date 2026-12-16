@@ -7300,6 +7300,9 @@ msgstr "Zakres niestandardowy…"
 msgid "Custom themes"
 msgstr "Własne motywy"
 
+msgid "Customize"
+msgstr "Dostosuj"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Dostosuj wygląd Paradev na swoim urządzeniu"
 
@@ -16781,6 +16784,9 @@ msgstr "Właściwości"
 msgid "Provide either id or slug"
 msgstr "Podaj id albo slug"
 
+msgid "Providers"
+msgstr "Dostawcy"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Przygotowywanie"
@@ -19948,6 +19954,9 @@ msgstr "Pokaż mniej plików"
 msgid "Show file tree"
 msgstr "Pokaż drzewo plików"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Pokaż na dole paska bocznego, ile limitu wykorzystał każdy dostawca modeli"
+
 msgid "Show in bar"
 msgstr "Pokaż na pasku"
 
@@ -20001,6 +20010,9 @@ msgstr "Pokaż listę pull requestów"
 
 msgid "Show pull request preview"
 msgstr "Pokaż podgląd pull requesta"
+
+msgid "Show quota rings on sidebar"
+msgstr "Pokaż pierścienie limitów na pasku bocznym"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Pokaż rozwiązane ({resolvedCount})"

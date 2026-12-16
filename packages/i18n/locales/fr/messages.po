@@ -7300,6 +7300,9 @@ msgstr "Plage personnalisée…"
 msgid "Custom themes"
 msgstr "Thèmes personnalisés"
 
+msgid "Customize"
+msgstr "Personnaliser"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Personnalisez l'apparence de Paradev sur votre appareil"
 
@@ -16781,6 +16784,9 @@ msgstr "Propriétés"
 msgid "Provide either id or slug"
 msgstr "Fournissez soit un id, soit un slug"
 
+msgid "Providers"
+msgstr "Fournisseurs"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Provisionnement"
@@ -19948,6 +19954,9 @@ msgstr "Afficher moins de fichiers"
 msgid "Show file tree"
 msgstr "Afficher l'arborescence des fichiers"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Afficher en bas de la barre latérale le quota utilisé par chaque fournisseur de modèles"
+
 msgid "Show in bar"
 msgstr "Afficher dans la barre"
 
@@ -20001,6 +20010,9 @@ msgstr "Afficher la liste des pull requests"
 
 msgid "Show pull request preview"
 msgstr "Afficher l'aperçu de la pull request"
+
+msgid "Show quota rings on sidebar"
+msgstr "Afficher les anneaux de quota dans la barre latérale"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Afficher les commentaires résolus ({resolvedCount})"

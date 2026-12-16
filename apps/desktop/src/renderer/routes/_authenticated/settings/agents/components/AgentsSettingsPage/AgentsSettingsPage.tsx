@@ -24,6 +24,7 @@ import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAcc
 import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { AccountsToolbar } from "../AccountsToolbar";
 import { AgentInstallRow } from "./components/AgentInstallRow";
+import { UsageRingsToggle } from "./components/UsageRingsToggle";
 
 export function AgentsSettingsPage({
 	focusedAccountKey,
@@ -53,6 +54,7 @@ export function AgentsSettingsPage({
 		orderedAccounts,
 		accounts: hostAccounts,
 		quotaQuery,
+		routerQuery,
 		refresh,
 		isRefreshing,
 	} = useAgentAccounts(activeHostUrl);
@@ -126,6 +128,12 @@ export function AgentsSettingsPage({
 						}}
 					/>
 				)}
+				<UsageRingsToggle
+					accounts={hostAccounts}
+					hostUrl={activeHostUrl}
+					loading={quotaQuery.isLoading || routerQuery.isLoading}
+					hideEmails={hideEmails}
+				/>
 				{restartRunning.dialog}
 				{providers.map((provider) => (
 					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>

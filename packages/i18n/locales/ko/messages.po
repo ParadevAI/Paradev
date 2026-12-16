@@ -7300,6 +7300,9 @@ msgstr "사용자 지정 범위…"
 msgid "Custom themes"
 msgstr "사용자 지정 테마"
 
+msgid "Customize"
+msgstr "사용자 지정"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "기기에서 Paradev가 보이는 방식을 설정합니다"
 
@@ -16781,6 +16784,9 @@ msgstr "속성"
 msgid "Provide either id or slug"
 msgstr "id 또는 슬러그 중 하나를 제공하세요"
 
+msgid "Providers"
+msgstr "제공업체"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "준비 중"
@@ -19948,6 +19954,9 @@ msgstr "파일 적게 보기"
 msgid "Show file tree"
 msgstr "파일 트리 표시"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "각 모델 제공자가 사용한 할당량을 사이드바 하단에 표시합니다"
+
 msgid "Show in bar"
 msgstr "바에 표시"
 
@@ -20001,6 +20010,9 @@ msgstr "풀 리퀘스트 목록 표시"
 
 msgid "Show pull request preview"
 msgstr "풀 리퀘스트 미리보기 표시"
+
+msgid "Show quota rings on sidebar"
+msgstr "사이드바에 할당량 링 표시"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "해결된 항목 표시 ({resolvedCount})"

@@ -7300,6 +7300,9 @@ msgstr "Eigener Zeitraum…"
 msgid "Custom themes"
 msgstr "Eigene Themes"
 
+msgid "Customize"
+msgstr "Anpassen"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Passe an, wie Paradev auf deinem Gerät aussieht"
 
@@ -16781,6 +16784,9 @@ msgstr "Eigenschaften"
 msgid "Provide either id or slug"
 msgstr "Gib entweder id oder slug an"
 
+msgid "Providers"
+msgstr "Anbieter"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Wird bereitgestellt"
@@ -19948,6 +19954,9 @@ msgstr "Weniger Dateien anzeigen"
 msgid "Show file tree"
 msgstr "Dateibaum anzeigen"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Unten in der Seitenleiste anzeigen, wie viel Kontingent jeder Modellanbieter verbraucht hat"
+
 msgid "Show in bar"
 msgstr "In der Leiste anzeigen"
 
@@ -20001,6 +20010,9 @@ msgstr "Pull-Request-Liste anzeigen"
 
 msgid "Show pull request preview"
 msgstr "Pull-Request-Vorschau anzeigen"
+
+msgid "Show quota rings on sidebar"
+msgstr "Kontingentringe in der Seitenleiste anzeigen"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Aufgelöste anzeigen ({resolvedCount})"

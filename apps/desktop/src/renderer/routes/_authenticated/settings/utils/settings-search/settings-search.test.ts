@@ -82,6 +82,14 @@ describe("settings search - hosts", () => {
 	});
 });
 
+it("finds the sidebar quota rings in Agents", () => {
+	const ids = getVisibleItemsForSection({
+		section: "agents",
+		searchQuery: "sidebar",
+	});
+	expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
+});
+
 describe("settings search - auto save", () => {
 	it('lists Auto Save when searching "onFocusChange"', () => {
 		const ids = getVisibleItemsForSection({

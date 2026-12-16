@@ -7300,6 +7300,9 @@ msgstr "カスタム範囲…"
 msgid "Custom themes"
 msgstr "カスタムテーマ"
 
+msgid "Customize"
+msgstr "カスタマイズ"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "デバイスでのParadevの見た目をカスタマイズ"
 
@@ -16781,6 +16784,9 @@ msgstr "プロパティ"
 msgid "Provide either id or slug"
 msgstr "idまたはslugのいずれかを指定してください"
 
+msgid "Providers"
+msgstr "プロバイダー"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "準備中"
@@ -19948,6 +19954,9 @@ msgstr "表示するファイルを減らす"
 msgid "Show file tree"
 msgstr "ファイルツリーを表示"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "各モデルプロバイダーが使用したクォータをサイドバーの下部に表示します"
+
 msgid "Show in bar"
 msgstr "バーに表示"
 
@@ -20001,6 +20010,9 @@ msgstr "プルリクエスト一覧を表示"
 
 msgid "Show pull request preview"
 msgstr "プルリクエストのプレビューを表示"
+
+msgid "Show quota rings on sidebar"
+msgstr "サイドバーにクォータリングを表示"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "解決済みを表示 ({resolvedCount})"
