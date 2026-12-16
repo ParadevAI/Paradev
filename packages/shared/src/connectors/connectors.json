@@ -1740,18 +1740,16 @@
 					"authorization_url": "https://mcp.clickup.com/mcp",
 					"scopes": ["read", "write"],
 					"identity": {
-						"url": "https://api.clickup.com/api/v2/user",
-						"method": "GET",
-						"headers": {
-							"Authorization": "Bearer ${config.access_token}"
-						},
+						"mcp": "https://mcp.clickup.com/mcp",
+						"tool": "clickup_get_user",
+						"arguments": {},
 						"account": {
-							"id": "$.user.id",
-							"label": "$.user.email"
+							"id": "$.id",
+							"label": "$.email"
 						},
 						"user": {
-							"id": "$.user.id",
-							"label": "$.user.username"
+							"id": "$.id",
+							"label": "$.username"
 						}
 					},
 					"bind": {

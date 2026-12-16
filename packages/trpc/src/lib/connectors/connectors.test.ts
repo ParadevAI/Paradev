@@ -840,10 +840,48 @@ describe("probeIdentity", () => {
 		expect(other.account?.id).not.toBe(jane.account?.id);
 	});
 
-	test("clickup_mcp reads the signed-in user from ClickUp's /v2/user", async () => {
-		const calls = respond({
-			user: { id: 183, username: "Harshith", email: "h@tegon.ai" },
-		});
+	test("clickup_mcp asks the MCP server's clickup_get_user tool", async () => {
+		const signedIn = {
+			id: 183,
+			username: "Harshith",
+			email: "h@tegon.ai",
+			timezone: "Asia/Kolkata",
+			current_time: "2026-12-16T15:00:00+05:30",
+		};
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			params?: { name?: string; arguments?: unknown };
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string; arguments?: unknown };
+					})
+				: {};
+			calls.push({
+				url: String(url),
+				method: body.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				params: body.params,
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? { content: [{ type: "text", text: JSON.stringify(signedIn) }] }
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
 
 		const identity = await probeIdentity(
 			"clickup_mcp",
@@ -851,13 +889,12 @@ describe("probeIdentity", () => {
 			"oauth-test",
 		);
 
-		expect(calls).toEqual([
-			{
-				url: "https://api.clickup.com/api/v2/user",
-				method: "GET",
-				auth: "Bearer oauth-test",
-			},
-		]);
+		expect(calls[2]).toEqual({
+			url: "https://mcp.clickup.com/mcp",
+			method: "tools/call",
+			auth: "Bearer oauth-test",
+			params: { name: "clickup_get_user", arguments: {} },
+		});
 		expect(identity.account).toEqual({ id: "183", label: "h@tegon.ai" });
 		expect(identity.user).toEqual({ id: "183", label: "Harshith" });
 	});

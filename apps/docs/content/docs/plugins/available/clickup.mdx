@@ -19,3 +19,5 @@ Each tool runs as you, with your ClickUp permissions. If you are in more than on
 | OAuth 2.0 | You sign in to ClickUp in your browser. ClickUp reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. ClickUp does not accept API keys or personal tokens for its MCP server.
+
+ClickUp's sign-in server does not list refresh tokens as supported. Without a refresh token, Paradev cannot renew the connection when ClickUp's access token expires, and the tools stop working. If this occurs, connect ClickUp again from the plugin's page.
