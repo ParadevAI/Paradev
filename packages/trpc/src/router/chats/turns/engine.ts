@@ -36,7 +36,7 @@ import {
 } from "../tasks/task-turn";
 import { messageView, sharedFiles, toQuestion, toUser } from "../views";
 import { devPlugins, mayUseParadev, turnApps } from "./app-access";
-import { type BoxKeys, signBoxCredential } from "./box-tokens";
+import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
@@ -386,11 +386,54 @@ async function identityEnv(agent: AgentRow): Promise<Record<string, string>> {
 	};
 }
 
+/** How a caller outside the box reaches it. `token` has scope `exec` and is good until `expiresAt` (ms). */
+export interface BoxAccess {
+	boxId: string;
+	url: string;
+	token: string;
+	expiresAt: number;
+}
+
+/** Box starts in flight in this process, per provider and Dev. */
+const boxStarts = new WeakMap<BoxProvider, Map<string, Promise<Box>>>();
+
+/**
+ * Makes sure the Dev's box is up and healthy, and says how to call it; starts
+ * no turn. Callers at the same moment share one start in this process; across
+ * processes the provider finds the box another start made under the same name.
+ * `onStart` runs only for the caller that starts the box.
+ */
+export async function ensureBox(
+	deps: TurnDeps,
+	boxKey: string,
+	opts: { onStart?: () => Promise<void> } = {},
+): Promise<BoxAccess> {
+	let starts = boxStarts.get(deps.boxes);
+	if (!starts) {
+		starts = new Map();
+		boxStarts.set(deps.boxes, starts);
+	}
+	let start = starts.get(boxKey);
+	if (!start) {
+		const own = liveBox(deps, boxKey, opts.onStart).finally(() => {
+			if (starts.get(boxKey) === own) starts.delete(boxKey);
+		});
+		starts.set(boxKey, own);
+		start = own;
+	}
+	const box = await start;
+	const { token, expiresAt } = await signExecToken(await deps.boxKeys(), {
+		boxId: box.id,
+		now: nowOf(deps).getTime(),
+	});
+	return { boxId: box.id, url: box.url, token, expiresAt };
+}
+
 /** The Dev's box, woken with a new id when it is stopped. */
-async function ensureBox(
+async function liveBox(
 	deps: TurnDeps,
 	agentId: string,
-	groupId: string,
+	onStart?: () => Promise<void>,
 ): Promise<Box> {
 	const running = await deps.boxes.status(agentId);
 	// A box whose session would end during the turn is replaced before it.
@@ -399,7 +442,7 @@ async function ensureBox(
 		running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
 	if (running && !expiring) return running;
 	if (expiring) await deps.boxes.stop(agentId);
-	await setStatus(agentId, groupId, "waking");
+	await onStart?.();
 	const [agent] = await db
 		.select()
 		.from(chatsAgents)
@@ -448,9 +491,11 @@ export async function wakeForTurn(
 ): Promise<boolean> {
 	const turn = await findTurn(turnId);
 	if (!turn) return false;
-	let box: Box;
+	let box: BoxAccess;
 	try {
-		box = await ensureBox(deps, turn.agentId, turn.groupId);
+		box = await ensureBox(deps, turn.agentId, {
+			onStart: () => setStatus(turn.agentId, turn.groupId, "waking"),
+		});
 	} catch (error) {
 		console.error(`[chats] turn ${turnId}: the box did not start:`, error);
 		await db
@@ -461,9 +506,9 @@ export async function wakeForTurn(
 	}
 	await db
 		.update(chatsTurns)
-		.set({ boxId: box.id })
+		.set({ boxId: box.boxId })
 		.where(eq(chatsTurns.id, turnId));
-	await setStatus(turn.agentId, turn.groupId, "running", { boxId: box.id });
+	await setStatus(turn.agentId, turn.groupId, "running", { boxId: box.boxId });
 	publishChats(chatsGroupChannel(turn.groupId), {
 		type: "turn.started",
 		...turnEvent(turn),

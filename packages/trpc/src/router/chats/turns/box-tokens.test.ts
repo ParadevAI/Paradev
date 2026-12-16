@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
+import { jwtVerify } from "jose";
 import {
 	generateBoxKeys,
 	signBoxCredential,
 	signBoxToken,
+	signExecToken,
 	verifyBoxCredential,
 } from "./box-tokens";
 
@@ -27,5 +29,22 @@ test("a token meant for a box is not a credential for the API", async () => {
 		scope: "control",
 		sessionId: "chat-1",
 	});
+	expect(await verifyBoxCredential(keys, token)).toBeNull();
+});
+
+test("an exec token is for one box until its stated end, and is not a credential for the API", async () => {
+	const keys = await generateBoxKeys();
+	const now = Date.UTC(2026, 11, 16, 12);
+	const { token, expiresAt } = await signExecToken(keys, {
+		boxId: "box-1",
+		now,
+	});
+	const { payload } = await jwtVerify(token, keys.publicKey, {
+		audience: "box-1",
+		currentDate: new Date(now),
+	});
+	expect(payload.scope).toBe("exec");
+	expect((payload.exp ?? 0) * 1000).toBe(expiresAt);
+	expect(expiresAt).toBeGreaterThan(now);
 	expect(await verifyBoxCredential(keys, token)).toBeNull();
 });
