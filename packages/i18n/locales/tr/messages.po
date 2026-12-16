@@ -14570,6 +14570,9 @@ msgstr "100'den fazla kodlama ajanını paralel çalıştıran {0} uygulamasın�
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} resmi belgeleri. Bilgisayarınızda 100'den fazla kodlama ajanını paralel çalıştırmayı öğrenin."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Resmî kota · her 5 dakikada bir yenilenir"
+
 msgid "offline"
 msgstr "çevrimdışı"
 

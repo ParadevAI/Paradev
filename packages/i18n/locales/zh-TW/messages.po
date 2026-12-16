@@ -14570,6 +14570,9 @@ msgstr "{0} 官方文件。這款應用程式可並行運行 100 多個編程代
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} 官方文件。瞭解如何在您的設備上並行運行 100 多個編程代理。"
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "官方配額 · 每5分鐘重新整理"
+
 msgid "offline"
 msgstr "離線"
 

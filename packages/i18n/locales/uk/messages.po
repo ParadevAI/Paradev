@@ -14564,6 +14564,9 @@ msgstr "Офіційна документація {0}, застосунку дл
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Офіційна документація {0}. Дізнайтеся, як паралельно запускати 100+ кодинг-агентів на своєму комп'ютері."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Офіційна квота · оновлюється кожні 5 хв"
+
 msgid "offline"
 msgstr "офлайн"
 

@@ -14570,6 +14570,9 @@ msgstr "100以上のコーディングエージェントを並列実行できる
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0}の公式ドキュメント。端末上で100以上のコーディングエージェントを並列実行する方法をご紹介します。"
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "公式クォータ · 5分ごとに更新"
+
 msgid "offline"
 msgstr "オフライン"
 

@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
@@ -12,9 +12,13 @@ export function AccountsToolbar({
 	isBusy: boolean;
 	onRefresh: () => void;
 }) {
+	const { t } = useLingui();
 	const { hideEmails, toggleEmails } = useUsageEmails();
 	return (
 		<div className="flex items-center gap-1">
+			<span className="mr-1 text-[10px] text-muted-foreground">
+				<Trans>Official quota · refreshes every 5 min</Trans>
+			</span>
 			<Button
 				variant="ghost"
 				size="sm"
@@ -34,6 +38,7 @@ export function AccountsToolbar({
 				size="icon"
 				className="size-7"
 				disabled={isBusy}
+				aria-label={t({ message: "Refresh" })}
 				onClick={onRefresh}
 			>
 				<SpinningIcon

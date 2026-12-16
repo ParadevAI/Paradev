@@ -14570,6 +14570,9 @@ msgstr "Offizielle Dokumentation zu {0}, der App für mehr als 100 parallele Cod
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Offizielle Dokumentation zu {0}. Erfahre, wie du mehr als 100 Coding-Agenten parallel auf deinem Rechner ausführst."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Offizielles Kontingent · aktualisiert sich alle 5 Min."
+
 msgid "offline"
 msgstr "offline"
 

@@ -14570,6 +14570,9 @@ msgstr "{0} 官方文档。这款应用可并行运行 100 多个编程代理。
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} 官方文档。了解如何在您的设备上并行运行 100 多个编程代理。"
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "官方配额 · 每5分钟刷新"
+
 msgid "offline"
 msgstr "离线"
 

@@ -14570,6 +14570,9 @@ msgstr "Oficjalna dokumentacja {0}, aplikacji do równoległego uruchamiania pon
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Oficjalna dokumentacja {0}. Dowiedz się, jak uruchamiać ponad 100 agentów programistycznych równolegle na swoim komputerze."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Oficjalny limit · odświeżany co 5 min"
+
 msgid "offline"
 msgstr "offline"
 

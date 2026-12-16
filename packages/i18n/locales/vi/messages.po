@@ -14570,6 +14570,9 @@ msgstr "Tài liệu chính thức của {0}, ứng dụng chạy song song hơn 
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Tài liệu chính thức của {0}. Tìm hiểu cách chạy song song hơn 100 tác tử lập trình trên máy của bạn."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Hạn mức chính thức · làm mới mỗi 5 phút"
+
 msgid "offline"
 msgstr "ngoại tuyến"
 

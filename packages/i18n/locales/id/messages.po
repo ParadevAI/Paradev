@@ -14570,6 +14570,9 @@ msgstr "Dokumentasi resmi {0}, aplikasi untuk menjalankan lebih dari 100 agen pe
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Dokumentasi resmi {0}. Pelajari cara menjalankan lebih dari 100 agen pemrograman secara paralel di perangkat Anda."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Kuota resmi · disegarkan tiap 5 menit"
+
 msgid "offline"
 msgstr "offline"
 

@@ -14570,6 +14570,9 @@ msgstr "Oficiální dokumentace {0}, aplikace pro paralelní spouštění více 
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "Oficiální dokumentace {0}. Naučte se na svém počítači paralelně spouštět více než 100 programovacích agentů."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "Oficiální kvóta · obnovuje se každých 5 min"
+
 msgid "offline"
 msgstr "offline"
 

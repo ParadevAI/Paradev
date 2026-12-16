@@ -14570,6 +14570,9 @@ msgstr "100개 이상의 코딩 에이전트를 병렬로 실행하는 앱, {0}�
 msgid "Official documentation for {0}. Learn how to run 100+ coding agents in parallel on your machine."
 msgstr "{0} 공식 문서입니다. 기기에서 100개 이상의 코딩 에이전트를 병렬로 실행하는 방법을 알아보세요."
 
+msgid "Official quota · refreshes every 5 min"
+msgstr "공식 할당량 · 5분마다 갱신"
+
 msgid "offline"
 msgstr "오프라인"
 
