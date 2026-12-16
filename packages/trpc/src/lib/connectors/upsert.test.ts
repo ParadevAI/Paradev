@@ -125,10 +125,42 @@ describe("upsertConnection over a Slack plugin connection", () => {
 		};
 		await webConnect();
 		expect(updateSet.accessToken).toBe("xoxp-user");
+		expect(updateSet.authMethod).toBeUndefined();
 		expect(updateSet.config).toEqual({ bot_token: "xoxb-new" });
 
 		liveRow = { ...liveRow, accessToken: "xoxb-old" };
 		await webConnect();
 		expect(updateSet.accessToken).toBe("xoxb-new");
+	});
+});
+
+describe("upsertConnection over a connection made with another method", () => {
+	test("an OAuth reconnect over an API key row stores oauth2 with its tokens, so refresh runs", async () => {
+		otherOrgRows = [];
+		liveRow = null;
+
+		await upsertConnection({
+			connector: requireConnector("cloudflare_mcp"),
+			slug: "cloudflare_mcp",
+			authMethod: "oauth2",
+			organizationId: "org-mine",
+			userId: "user-1",
+			tokens: {
+				accessToken: "oauth-access",
+				refreshToken: "oauth-refresh",
+				expiresAt: new Date("2026-12-16T11:00:00Z"),
+				scopes: null,
+				stored: {},
+				raw: {},
+			},
+			identity: {
+				account: { id: "user:0123abcd", label: "h@tegon.ai" },
+				user: { id: "user:0123abcd", label: "h@tegon.ai" },
+			},
+		});
+
+		expect(updateSet.authMethod).toBe("oauth2");
+		expect(updateSet.accessToken).toBe("oauth-access");
+		expect(updateSet.refreshToken).toBe("oauth-refresh");
 	});
 });
