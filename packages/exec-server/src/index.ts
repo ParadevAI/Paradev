@@ -1,3 +1,8 @@
+export {
+	type ConformanceOptions,
+	type ConformanceReport,
+	runConformance,
+} from "./conformance";
 export { ExecError, type ExecErrorCode } from "./errors";
 export {
 	absolutePath,

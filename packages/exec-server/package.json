@@ -12,7 +12,11 @@
 			"types": "./src/protocol/index.ts",
 			"default": "./src/protocol/index.ts"
 		},
-		"./protocol/exec-v1.schema.json": "./src/protocol/exec-v1.schema.json"
+		"./protocol/exec-v1.schema.json": "./src/protocol/exec-v1.schema.json",
+		"./conformance": {
+			"types": "./src/conformance/index.ts",
+			"default": "./src/conformance/index.ts"
+		}
 	},
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
