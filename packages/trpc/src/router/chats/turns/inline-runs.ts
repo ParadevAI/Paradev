@@ -9,7 +9,12 @@ import {
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow } from "./flow";
+import { runFunctionStep } from "./function-turn";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
+import { turnRuntime } from "./loop-outside";
+
+/** In this process a step is never retried: each runs once, as the Workflow's first attempt. */
+const FIRST_ATTEMPT = 1;
 
 /** A wake-up that is kept when it fires before anyone waits for it. */
 function signal() {
@@ -69,6 +74,8 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			const deps = getDeps();
 			const run = runTurnFlow(turnId, {
 				claim: (id) => claimTurn(deps, id),
+				runtime: (id) => turnRuntime(id),
+				step: (id, step) => runFunctionStep(deps, id, step, FIRST_ATTEMPT),
 				wake: (id) => wakeForTurn(deps, id),
 				start: (id) => startTurn(deps, id),
 				isSettled: (id) => isTurnSettled(id),

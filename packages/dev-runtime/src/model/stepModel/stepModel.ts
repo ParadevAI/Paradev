@@ -52,11 +52,15 @@ const textOf = (content: unknown) =>
 
 function scripted(script: StepScript, context: FauxContext) {
 	const messages = context.messages;
-	const start = messages.findLastIndex(
-		(m) =>
-			m.role === "user" &&
-			!STEP_NOTES.some((note) => textOf(m.content).startsWith(note)),
-	);
+	let start = messages.length - 1;
+	while (
+		start >= 0 &&
+		(messages[start]!.role !== "user" ||
+			STEP_NOTES.some((note) =>
+				textOf(messages[start]!.content).startsWith(note),
+			))
+	)
+		start--;
 	const prompt = start >= 0 ? textOf(messages[start]!.content) : "";
 	const calls = messages
 		.slice(start + 1)

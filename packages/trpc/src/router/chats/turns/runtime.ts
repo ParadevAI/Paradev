@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { DevDefinition } from "@superset/dev-runtime/definition";
+import { createStepModel } from "@superset/dev-runtime/model/step";
 import { env } from "../../../env";
 import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
 import { armMissedTasks, rearmTasks } from "../tasks/chat-tasks";
@@ -10,10 +12,12 @@ import { type BoxKeys, generateBoxKeys, loadBoxKeys } from "./box-tokens";
 import { recoverAfterRestart } from "./cleanup";
 import { dockerBoxes } from "./docker-boxes";
 import { postDevMessage, settleTurn, type TurnDeps } from "./engine";
+import type { FunctionTurnDeps } from "./function-turn";
 import { gatewayKey } from "./gateway-key";
 import { httpRunner } from "./http-runner";
 import { inlineTurnRuns } from "./inline-runs";
-import { memoryBoxes, scriptedRunner } from "./scripted";
+import { memoryBoxes, scriptedReply, scriptedRunner } from "./scripted";
+import { memorySessionLogs, realtimeSessionLogs } from "./session-logs";
 import { gatewaySpeakUp } from "./speak-up";
 import { vercelBoxes } from "./vercel-boxes";
 import { workflowTaskRuns, workflowTurnRuns } from "./workflow-runs";
@@ -67,6 +71,42 @@ function processBoxKeys(): Promise<BoxKeys> {
 	return state.keys;
 }
 
+/** A function turn's model: the scripted one with no key, else the AI Gateway with the API's key. */
+async function stepModel(definition: DevDefinition, scripted: boolean) {
+	if (scripted) {
+		return createStepModel({
+			tiers: definition.model.tiers,
+			gatewayKey: null,
+			script: { reply: scriptedReply },
+		});
+	}
+	return createStepModel({
+		modelId: definition.model.id,
+		tiers: definition.model.tiers,
+		gatewayKey: (await gatewayKey()) ?? null,
+	});
+}
+
+/**
+ * What function turns run on. Runs held in this process keep their sessions'
+ * logs here; durable runs keep them on the realtime service.
+ */
+function functionTurns(opts: {
+	inProcess: boolean;
+	scripted: boolean;
+}): FunctionTurnDeps {
+	return {
+		sessionLog: opts.inProcess
+			? memorySessionLogs()
+			: realtimeSessionLogs({
+					realtimeUrl: env.REALTIME_URL,
+					secret: env.AGENT_SESSION_SECRET,
+				}),
+		model: (definition) => stepModel(definition, opts.scripted),
+		apiUrl: env.NEXT_PUBLIC_API_URL,
+	};
+}
+
 /** Development's runtime: turns run in this process against a scripted model. */
 function scriptedRuntime(): TurnDeps {
 	const deps: TurnDeps = {
@@ -84,6 +124,7 @@ function scriptedRuntime(): TurnDeps {
 		fauxModel: true,
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
+		functionTurns: functionTurns({ inProcess: true, scripted: true }),
 	};
 	return deps;
 }
@@ -120,6 +161,10 @@ function dockerRuntime(): TurnDeps {
 			: undefined,
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
+		functionTurns: functionTurns({
+			inProcess: !durable,
+			scripted: !env.VERCEL_AI_GATEWAY_KEY,
+		}),
 	};
 	return deps;
 }
@@ -178,6 +223,7 @@ function vercelRuntime(): TurnDeps | null {
 		speakUp: gatewaySpeakUp(gatewayKey),
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
+		functionTurns: functionTurns({ inProcess: false, scripted: false }),
 	};
 }
 

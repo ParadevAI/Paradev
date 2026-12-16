@@ -100,7 +100,7 @@ const settlement = z.object({
 		.optional(),
 });
 
-const devText = z.object({
+export const devText = z.object({
 	text: z
 		.string()
 		.max(TEXT_MAX)
@@ -117,7 +117,7 @@ function parsed(text: string): unknown {
 }
 
 /** A personal or custom Dev's owner is charged; a group's Dev charges whoever started the turn. */
-async function payer(claims: BoxClaims) {
+async function payer(claims: Pick<BoxClaims, "agentId" | "userId">) {
 	const [agent] = await db
 		.select({
 			ownerUserId: chatsAgents.ownerUserId,
@@ -133,8 +133,8 @@ async function payer(claims: BoxClaims) {
 		: null;
 }
 
-async function recordUsage(
-	claims: BoxClaims,
+export async function recordUsage(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
 	model: string,
 	usage: ReturnType<typeof toUsage>,
 ) {
@@ -148,11 +148,14 @@ async function recordUsage(
 	});
 }
 
-/** Whether the person charged for this turn has spent the day's tokens. */
-async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
+/** The model tokens the person charged for this turn spent since 00:00 UTC; 0 when nobody is charged. */
+export async function spentToday(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
+	now: Date = new Date(),
+): Promise<number> {
 	const charged = await payer(claims);
-	if (!charged?.userId) return false;
-	const dayStart = new Date(deps.now?.() ?? new Date());
+	if (!charged?.userId) return 0;
+	const dayStart = new Date(now);
 	dayStart.setUTCHours(0, 0, 0, 0);
 	const [spent] = await db
 		.select({
@@ -165,8 +168,14 @@ async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
 				gte(chatsModelUsage.createdAt, dayStart),
 			),
 		);
+	return Number(spent?.tokens ?? 0);
+}
+
+/** Whether the person charged for this turn has spent the day's tokens. */
+async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
 	return (
-		Number(spent?.tokens ?? 0) >= (deps.dailyTokenLimit ?? DAILY_TOKEN_LIMIT)
+		(await spentToday(claims, deps.now?.())) >=
+		(deps.dailyTokenLimit ?? DAILY_TOKEN_LIMIT)
 	);
 }
 

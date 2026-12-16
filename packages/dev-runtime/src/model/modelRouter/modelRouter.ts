@@ -105,7 +105,8 @@ interface RouterOptions {
 }
 
 function lastUserText(messages: readonly Message[]): string {
-	const content = messages.findLast((m) => m.role === "user")?.content ?? "";
+	const content =
+		[...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 	if (typeof content === "string") return content;
 	return content
 		.flatMap((part) => (part.type === "text" ? [part.text] : []))

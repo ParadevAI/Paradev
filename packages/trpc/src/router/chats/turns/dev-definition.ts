@@ -7,7 +7,10 @@ import {
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
-import { copySkillFiles } from "@superset/dev-runtime/agentFiles";
+import {
+	type AgentFile,
+	copySkillFiles,
+} from "@superset/dev-runtime/agentFiles";
 import {
 	buildDevDefinition,
 	type DevDefinition,
@@ -19,6 +22,7 @@ import {
 	type OrganizationBundle,
 	type PluginReader,
 	type PluginRef,
+	type SkillStore,
 } from "@superset/dev-runtime/skills";
 import {
 	DEFAULT_MARKETPLACE,
@@ -139,14 +143,28 @@ async function devAsk(
 	return row !== undefined;
 }
 
+interface ResolveDeps {
+	/** Reads a plugin's files; the shipped trees and the organization's stored bundles unless a test gives another. */
+	readPlugin?: PluginReader;
+	dailyTokens?: number;
+}
+
 export async function resolveDev(
 	input: { devId: string; turnId: string },
-	deps: {
-		/** Reads a plugin's files; the shipped trees and the organization's stored bundles unless a test gives another. */
-		readPlugin?: PluginReader;
-		dailyTokens?: number;
-	} = {},
+	deps: ResolveDeps = {},
 ): Promise<DevDefinition> {
+	return (await resolveTurnDev(input, deps)).definition;
+}
+
+/** The Dev's definition for a turn, with the skill store its skills load from and the copy of its files. */
+export async function resolveTurnDev(
+	input: { devId: string; turnId: string },
+	deps: ResolveDeps = {},
+): Promise<{
+	definition: DevDefinition;
+	store: SkillStore;
+	copy: AgentFile[];
+}> {
 	const [turn] = await db
 		.select({
 			agentId: chatsTurns.agentId,
@@ -205,7 +223,7 @@ export async function resolveDev(
 				),
 		}),
 	]);
-	return buildDevDefinition({
+	const definition = buildDevDefinition({
 		devId: agent.id,
 		chatId: turn.groupId,
 		dev: {
@@ -221,4 +239,5 @@ export async function resolveDev(
 		skills,
 		dailyTokens: deps.dailyTokens ?? DAILY_TOKEN_LIMIT,
 	});
+	return { definition, store, copy };
 }

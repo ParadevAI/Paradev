@@ -47,6 +47,8 @@ import {
 import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
 
+export type { StartedJob };
+
 export type StepState = "continue" | "done" | "asked" | "superseded" | "failed";
 
 export const RESUME_TEXT =
@@ -419,9 +421,11 @@ export async function runTurnStep(
 
 		const models = stepUsage(sessionManager.getEntries().slice(started));
 		const usage = total(models);
-		const last = session.messages.findLast(
-			(message): message is AssistantMessage => message.role === "assistant",
-		);
+		const last = [...session.messages]
+			.reverse()
+			.find(
+				(message): message is AssistantMessage => message.role === "assistant",
+			);
 		if (last?.stopReason === "error") {
 			const error = last.errorMessage ?? "The model failed";
 			await end("failed", error);
