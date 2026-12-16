@@ -13,7 +13,7 @@ import { isMissingPath } from "../path-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
-export const ARCHIVED_WORKSPACE_RETENTION_DAYS = 15;
+export const ARCHIVED_WORKSPACE_RETENTION_DAYS = 7;
 
 interface ArchivedRow {
 	id: string;

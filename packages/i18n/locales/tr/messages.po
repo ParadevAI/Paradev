@@ -338,10 +338,6 @@ msgstr "{0, plural, one {Başka sahibi olmayan # host, çalışma alanlarıyla b
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {# çalışma alanı silindi} other {# çalışma alanı silindi}}"
 
-#. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {15 gün içinde silinecek.} other {15 gün içinde silinecekler.}}"
-
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Başka sahibi olmayan # host'u çalışma alanlarıyla birlikte siler} other {Başka sahibi olmayan # host'u çalışma alanlarıyla birlikte siler}}"
@@ -7640,8 +7636,8 @@ msgstr "{deletedWhen} silindi · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} silindi"
 
-msgid "Deleted 15 days after archiving"
-msgstr "Arşivlendikten 15 gün sonra silinir"
+msgid "Deleted 7 days after archiving"
+msgstr "Arşivlendikten 7 gün sonra silinir"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24670,8 +24666,8 @@ msgstr "Çalışma alanı worktree'si kullanılamıyor"
 msgid "Workspaces"
 msgstr "Çalışma alanları"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten 15 gün sonra silinir"
+msgid "Workspaces on your devices are deleted 7 days after archiving"
+msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten 7 gün sonra silinir"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Bu ortamdan başlatılan çalışma alanları artık bunu almayacak."
