@@ -39,7 +39,6 @@ import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
-import tavilyIconUrl from "renderer/assets/icons/tavily-icon.png";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
@@ -50,6 +49,7 @@ import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
+import { TavilyIcon } from "./components/TavilyIcon";
 import { TraceRootIcon } from "./components/TraceRootIcon";
 import { WisprIcon } from "./components/WisprIcon";
 import { ZapierIcon } from "./components/ZapierIcon";
@@ -77,7 +77,6 @@ const IMAGE_ICONS: Record<string, string> = {
 	clickup: clickupIconUrl,
 	gmail: gmailIconUrl,
 	stripe: stripeIconUrl,
-	tavily: tavilyIconUrl,
 	ynab: ynabIconUrl,
 	granola: granolaIconUrl,
 	monday: mondayIconUrl,
@@ -105,6 +104,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	tavily: { icon: TavilyIcon },
 	traceroot: { icon: TraceRootIcon },
 	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
