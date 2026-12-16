@@ -1,9 +1,10 @@
 import { db } from "@superset/db/client";
-import { chatsJobs } from "@superset/db/schema";
+import { chatsJobs, chatsTurns } from "@superset/db/schema";
 import type { BoxHost } from "@superset/dev-runtime/boxHost";
 import { and, eq } from "drizzle-orm";
 import { execIfUp } from "./box-exec";
-import type { TurnDeps } from "./engine";
+import { enqueueNoticeTurn, type TurnDeps } from "./engine";
+import { formatTime } from "./turn-header";
 
 /**
  * How long the watcher waits for the box's event before it asks the box. The
@@ -111,11 +112,44 @@ export async function checkJob(
 	return "ended";
 }
 
-/** A job ended: the Dev may be idle now. */
+/** What the Dev is told when one of its jobs ends. */
+export function jobNotice(job: JobRow): string {
+	const how =
+		job.status === "lost"
+			? "was lost: its box stopped or restarted before it ended, so its exit code is unknown"
+			: job.exitCode === null
+				? `ended (${job.status}) with no exit code`
+				: `exited with code ${job.exitCode}`;
+	return [
+		`Your ${job.kind} job "${job.id}", started ${formatTime(job.startedAt)}, ${how}.`,
+		`Its output: process/read with process id "${job.id}".`,
+	].join("\n");
+}
+
+/**
+ * A job ended: the Dev hears of it in a notice turn in the job's chat. A job that was killed on purpose brings no notice.
+ */
 export async function endJob(
 	deps: TurnDeps,
 	agentId: string,
-	_jobId: string,
+	jobId: string,
 ): Promise<void> {
+	const job = await findJob(agentId, jobId);
+	if (!job) return;
+	if (job.status !== "killed") {
+		const [turn] = job.turnId
+			? await db
+					.select({ userId: chatsTurns.userId })
+					.from(chatsTurns)
+					.where(eq(chatsTurns.id, job.turnId))
+			: [];
+		await enqueueNoticeTurn(
+			deps,
+			{ agentId, groupId: job.groupId, userId: turn?.userId ?? null },
+			jobNotice(job),
+		).catch((error: unknown) =>
+			console.error(`[chats] job ${jobId} of ${agentId}: no notice:`, error),
+		);
+	}
 	await deps.turnRuns.idleStop(agentId);
 }

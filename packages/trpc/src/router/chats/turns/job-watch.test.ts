@@ -4,7 +4,7 @@ import type { chatsJobs } from "@superset/db/schema";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import type { TurnDeps } from "./engine";
-import { checkJob, runJobWatch } from "./job-watch";
+import { checkJob, jobNotice, runJobWatch } from "./job-watch";
 import { memoryBoxes } from "./scripted";
 
 type JobRow = typeof chatsJobs.$inferSelect;
@@ -109,4 +109,13 @@ test("a job the box lists as done is closed with its exit code", async () => {
 
 	expect(asked).toEqual(["/exec/v1/process/list"]);
 	expect(closed).toMatchObject([{ status: "exited", exitCode: 3 }]);
+});
+
+test("a job's notice names it, says how it ended, and where its output is", () => {
+	expect(jobNotice(job({ status: "exited", exitCode: 0 }))).toBe(
+		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nIts output: process/read with process id "build_1".',
+	);
+	expect(jobNotice(job({ status: "lost" }))).toContain(
+		"was lost: its box stopped or restarted before it ended",
+	);
 });
