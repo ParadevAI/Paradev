@@ -26,6 +26,8 @@ const { generateBoxKeys } = await import("./box-tokens");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
+type StepScript = import("@superset/dev-runtime/model/step").StepScript;
+type RolloverLimits = import("@superset/dev-runtime/rollover").RolloverLimits;
 type TurnStart = import("./boxes").TurnStart;
 
 const ORG = crypto.randomUUID();
@@ -48,7 +50,14 @@ let deps: TurnDeps;
 const woken: string[] = [];
 const started: TurnStart[] = [];
 
-function testDeps(budgetMs: number | undefined, updates: number): TurnDeps {
+function testDeps(
+	budgetMs: number | undefined,
+	updates: number,
+	options: {
+		script?: Partial<StepScript>;
+		rollover?: RolloverLimits;
+	} = {},
+): TurnDeps {
 	const boxes = memoryBoxes();
 	return {
 		boxes: {
@@ -77,10 +86,15 @@ function testDeps(budgetMs: number | undefined, updates: number): TurnDeps {
 				createStepModel({
 					tiers: definition.model.tiers,
 					gatewayKey: null,
-					script: { reply: () => "hi from a step", updates },
+					script: {
+						reply: () => "hi from a step",
+						updates,
+						...options.script,
+					},
 				}),
 			apiUrl: "http://api.test",
 			budgetMs,
+			...(options.rollover ? { rollover: options.rollover } : {}),
 		},
 	};
 }
@@ -215,4 +229,41 @@ test("a box turn still wakes the box and goes to the runner", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn?.runtime).toBe("box");
+});
+
+test("past the limit the session hands over, and the next turn starts from the note", async () => {
+	flagOn = true;
+	const note = "Handover: the owner likes green tea.";
+	deps = testDeps(undefined, 0, {
+		script: {
+			reply: (prompt) =>
+				prompt.includes(note) ? "You like green tea." : "Noted.",
+			handover: note,
+		},
+		rollover: { tokens: 1, windowShare: 1, compactions: 99 },
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "I like green tea" });
+	await runs.idle();
+	await owner.chats.sendMessage({ groupId, text: "What do I like?" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: I like green tea",
+		"dev: Noted.",
+		"person: What do I like?",
+		"dev: You like green tea.",
+	]);
+	const sessions = await db
+		.select()
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId))
+		.orderBy(asc(chatsSessions.generation));
+	expect(
+		sessions.map((s) => [s.generation, s.archivedAt !== null, s.handover]),
+	).toEqual([
+		[0, true, null],
+		[1, true, note],
+		[2, false, note],
+	]);
 });

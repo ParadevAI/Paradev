@@ -41,6 +41,10 @@
 			"types": "./src/prompt/index.ts",
 			"default": "./src/prompt/index.ts"
 		},
+		"./prompt/step": {
+			"types": "./src/prompt/stepPrompt/index.ts",
+			"default": "./src/prompt/stepPrompt/index.ts"
+		},
 		"./rollover": {
 			"types": "./src/rollover/index.ts",
 			"default": "./src/rollover/index.ts"

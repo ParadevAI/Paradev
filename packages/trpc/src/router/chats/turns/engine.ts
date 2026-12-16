@@ -43,6 +43,7 @@ import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
+import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
 import { type Flags, runtimeForDev } from "./loop-outside";
 import {
@@ -207,7 +208,11 @@ export async function enqueueTurn(
 					isNotNull(chatsTurns.messageId),
 				),
 			)
-			.returning({ id: chatsTurns.id, status: chatsTurns.status });
+			.returning({
+				id: chatsTurns.id,
+				status: chatsTurns.status,
+				runtime: chatsTurns.runtime,
+			});
 		const [turn] = await tx
 			.insert(chatsTurns)
 			.values({ ...request, runtime })
@@ -222,6 +227,18 @@ export async function enqueueTurn(
 				: deps.turnRuns.free(turn.id),
 		),
 	);
+	if (
+		replaced.some(
+			(turn) => turn.status === "running" && turn.runtime === "function",
+		)
+	) {
+		await stopFunctionTurnProcesses(deps, request).catch((error: unknown) =>
+			console.error(
+				`[chats] the replaced turn of ${request.agentId} kept its commands:`,
+				error,
+			),
+		);
+	}
 	await startRun(deps, turnId);
 }
 
