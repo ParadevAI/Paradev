@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ModelRuntime } from "@paradev/harness/embed";
@@ -9,7 +9,8 @@ import {
 	fauxProvider,
 	fauxToolCall,
 } from "@paradev/harness/embed/ai";
-import type { BoxHost } from "../boxHost/index.ts";
+import { createExecServer, execServerHandler } from "@superset/exec-server";
+import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
 import type { ChatActions } from "../chatTools/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
 import type {
@@ -17,7 +18,12 @@ import type {
 	SessionLog,
 	TranscriptRow,
 } from "../sessionLog/index.ts";
-import { runTurnStep, type TurnStepInput } from "./runTurnStep.ts";
+import {
+	DAILY_LIMIT_MESSAGE,
+	RESUME_TEXT,
+	runTurnStep,
+	type TurnStepInput,
+} from "./runTurnStep.ts";
 
 const root = mkdtempSync(join(tmpdir(), "run-turn-step-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -131,6 +137,26 @@ function fakeBox() {
 	return { box, calls };
 }
 
+/** The box host over an exec-server in this process, with `cwd` as the box's working folder. */
+function execServerBox(cwd: string) {
+	const server = createExecServer({
+		root: mkdtempSync(join(root, "jobs-")),
+		cwd,
+	});
+	const handler = execServerHandler(server, () => true);
+	const box = createBoxHost({
+		boxKey: "dev-1",
+		ensureBox: async () => ({
+			boxId: "box-1",
+			url: "http://box.test",
+			token: "exec-token",
+			expiresAt: Number.MAX_SAFE_INTEGER,
+		}),
+		fetch: (url, init) => handler(new Request(url, init)),
+	});
+	return { box, server };
+}
+
 async function scriptedModel(responses: FauxResponseStep[]) {
 	const runtime = await ModelRuntime.create({
 		authPath: join(root, "auth.json"),
@@ -142,6 +168,9 @@ async function scriptedModel(responses: FauxResponseStep[]) {
 	runtime.registerNativeProvider(faux.provider);
 	return { runtime, model: faux.getModel(), faux };
 }
+
+const contextText = (context: { messages: unknown[] }) =>
+	JSON.stringify(context.messages);
 
 function definition(boxCwd: string, dailyTokens = 1_000) {
 	const built = buildDevDefinition({
@@ -182,6 +211,167 @@ function stepInput(
 		...overrides,
 	};
 }
+
+describe("runTurnStep", () => {
+	test("a reply turn ends done, with the reply posted and the turn's end in the log", async () => {
+		const { log, appends, rows } = memoryLog();
+		const { box, calls } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("reply", { text: "Hi Alice" })], {
+				stopReason: "toolUse",
+			}),
+			fauxAssistantMessage(""),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.replies).toEqual(["Hi Alice"]);
+		expect(calls).toEqual([]);
+		expect(appends[0]?.turnStart).toEqual({ startedAtMs: 1_000 });
+		expect(appends.at(-1)?.turnEnd).toMatchObject({
+			id: "turn-1",
+			status: "completed",
+		});
+		const roles = rows.map(
+			(row) => (row.entry as { message?: { role: string } }).message?.role,
+		);
+		expect(roles.filter(Boolean)).toEqual([
+			"system",
+			"user",
+			"assistant",
+			"toolResult",
+			"assistant",
+		]);
+	});
+
+	test("a 1 ms budget ends the step after one tool round as continue, and the next step goes on", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			(context) => {
+				expect(contextText(context)).toContain(RESUME_TEXT);
+				return fauxAssistantMessage([fauxToolCall("reply", { text: "Done" })], {
+					stopReason: "toolUse",
+				});
+			},
+			fauxAssistantMessage(""),
+		]);
+		let clock = 0;
+		const first = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				budgetMs: 1,
+				now: () => clock++,
+			}),
+		);
+		expect(first.state).toBe("continue");
+		expect(chat.replies).toEqual([]);
+		expect(appends.some((append) => append.turnEnd)).toBe(false);
+
+		const second = await runTurnStep(
+			stepInput(
+				{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+				{ step: 1 },
+			),
+		);
+		expect(second.state).toBe("done");
+		expect(chat.replies).toEqual(["Done"]);
+	});
+
+	test("a step that throws after a command ran, retried, runs the command once", async () => {
+		const boxCwd = mkdtempSync(join(root, "box-"));
+		const { box, server } = execServerBox(boxCwd);
+		const { log } = memoryLog({
+			failOnce: (input) =>
+				(input.transcript ?? []).some(
+					(entry) =>
+						(entry as { message?: { role: string } }).message?.role ===
+						"toolResult",
+				),
+		});
+		const chat = fakeChat();
+		let note = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("bash", { command: "echo ran >> count.txt" })],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage([fauxToolCall("reply", { text: "Lost" })], {
+				stopReason: "toolUse",
+			}),
+			(context) => {
+				note = contextText(context);
+				return fauxAssistantMessage(
+					[fauxToolCall("reply", { text: "It ran" })],
+					{ stopReason: "toolUse" },
+				);
+			},
+			fauxAssistantMessage(""),
+		]);
+		const input = stepInput({
+			sessionLog: log,
+			boxHost: box,
+			chatActions: chat.actions,
+			model,
+			definition: definition(boxCwd),
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		const retried = await runTurnStep({
+			...input,
+			turn: { ...input.turn, attempt: 1 },
+		});
+		server.stopAll();
+		expect(retried.state).toBe("done");
+		expect(note).toContain("done, exit code 0");
+		expect(chat.replies).toEqual(["It ran"]);
+		expect(readFileSync(join(boxCwd, "count.txt"), "utf8")).toBe("ran\n");
+	});
+
+	test("a call over the daily cap ends the turn with today's message", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage("not asked"),
+		]);
+		let spent = 0;
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				spentToday: async () => {
+					const today = spent;
+					spent = 1_000;
+					return today;
+				},
+			}),
+		);
+		expect(result).toMatchObject({
+			state: "failed",
+			error: DAILY_LIMIT_MESSAGE,
+		});
+		expect(model.faux.getPendingResponseCount()).toBe(1);
+		expect(appends.at(-1)?.turnEnd).toMatchObject({
+			status: "failed",
+			error: { message: DAILY_LIMIT_MESSAGE },
+		});
+	});
+});
 
 describe("every box tool goes through the box", () => {
 	test("read, write, edit, bash, grep, find and ls reach the box and leave the step's folder empty", async () => {
