@@ -517,6 +517,42 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("prisma_mcp gives each Prisma workspace its own account id", async () => {
+		const documentedMe = {
+			data: {
+				user: { id: "string", email: "user@example.com", name: "string" },
+				workspace: { id: "string", name: "string" },
+				credential: { type: "oauth", id: "string", name: "string" },
+			},
+		};
+		const otherMe = {
+			data: {
+				...documentedMe.data,
+				user: { id: "usr_02", email: "o@tegon.ai", name: "O" },
+				workspace: { id: "wksp_02", name: "Other" },
+			},
+		};
+		const probe = async (payload: unknown) => {
+			respond(payload);
+			return probeIdentity(
+				"prisma_mcp",
+				connectorMethod(requireConnector("prisma_mcp")),
+				"oauth-test",
+			);
+		};
+
+		const documented = await probe(documentedMe);
+		const other = await probe(otherMe);
+
+		expect(documented.account).toEqual({ id: "string", label: "string" });
+		expect(documented.user).toEqual({
+			id: "string",
+			label: "user@example.com",
+		});
+		expect(other.account).toEqual({ id: "wksp_02", label: "Other" });
+		expect(other.account.id).not.toBe(documented.account.id);
+	});
+
 	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
 		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
 
