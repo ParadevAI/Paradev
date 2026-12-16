@@ -109,6 +109,7 @@ export function useAgentAccountActions(
 			credentialKind: account.credentialKind,
 			managed,
 			reconnecting,
+			isDefault: account.isDefault,
 			localSetupToken: account.localSetupToken,
 			selection: account.selection,
 			label: managed
@@ -179,7 +180,7 @@ export function useAgentAccountActions(
 			};
 		}
 		return {
-			onReconnect: managedAgent ? () => openSwitchSignIn(account) : null,
+			onReconnect: managedAgent ? () => openSwitchSignIn(account, true) : null,
 			onSwitchSignIn: () => openSwitchSignIn(account),
 			onRemove:
 				account.selection !== null ? () => setRemoveTarget(account) : null,

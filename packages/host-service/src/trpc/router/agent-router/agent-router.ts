@@ -60,27 +60,28 @@ async function syncAfterChange(target: RouterCaller): Promise<RouterAccount[]> {
 async function syncAfterAdd(
 	target: RouterCaller,
 	{ agent, id }: RouterAccount,
+	keepDefault: boolean,
 ): Promise<void> {
 	const accounts = await syncAfterChange(target);
 	const isFirst =
 		accounts.filter((account) => account.agent === agent).length === 1;
-	if (isFirst && agent !== "pdev") {
+	if (isFirst && !keepDefault && agent !== "pdev") {
 		await clearLocalDefault(agent);
 		moveAccountToFront(agent, routerOrderKey(id));
 	}
 }
 
-async function added(
-	ctx: Parameters<typeof caller>[0],
+export async function addRouterAccount(
+	target: RouterCaller,
 	body: Record<string, unknown>,
+	{ keepDefault = false }: { keepDefault?: boolean } = {},
 ): Promise<{ account: RouterAccount }> {
-	const target = caller(ctx);
 	const result = await callRouter<{ account: RouterAccount }>(
 		target,
 		"/v1/accounts",
 		{ method: "POST", body },
 	);
-	await syncAfterAdd(target, result.account);
+	await syncAfterAdd(target, result.account, keepDefault);
 	return result;
 }
 
@@ -139,15 +140,20 @@ export const agentRouterRouter = router({
 			z.object({
 				token: z.string().min(1),
 				label: z.string().max(100).nullish(),
+				keepDefault: z.boolean().optional(),
 			}),
 		)
 		.mutation(({ ctx, input }) =>
-			added(ctx, {
-				agent: "claude",
-				kind: "subscription",
-				token: input.token,
-				label: input.label ?? null,
-			}),
+			addRouterAccount(
+				caller(ctx),
+				{
+					agent: "claude",
+					kind: "subscription",
+					token: input.token,
+					label: input.label ?? null,
+				},
+				{ keepDefault: input.keepDefault },
+			),
 		),
 
 	addApiKey: protectedProcedure
@@ -159,7 +165,7 @@ export const agentRouterRouter = router({
 			}),
 		)
 		.mutation(({ ctx, input }) =>
-			added(ctx, {
+			addRouterAccount(caller(ctx), {
 				agent: input.agent,
 				kind: "api_key",
 				key: input.key,
@@ -188,7 +194,8 @@ export const agentRouterRouter = router({
 			>(target, `/v1/accounts/codex/device/${encodeURIComponent(input.id)}`, {
 				method: "POST",
 			});
-			if (result.status === "done") await syncAfterAdd(target, result.account);
+			if (result.status === "done")
+				await syncAfterAdd(target, result.account, false);
 			return result;
 		}),
 

@@ -25,6 +25,14 @@ export function SignInMethod({
 						key={option}
 						className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 has-checked:border-primary has-checked:bg-muted/40 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:ring-2"
 					>
+						<input
+							type="radio"
+							name={group}
+							checked={value === option}
+							disabled={disabledOptions.includes(option)}
+							onChange={() => onChange(option)}
+							className="mt-0.5 accent-primary dark:scheme-dark"
+						/>
 						<Icon className="mt-0.5 size-4 shrink-0" />
 						<span className="flex-1 text-sm font-medium">
 							{option === "subscription" ? (
@@ -40,14 +48,6 @@ export function SignInMethod({
 								)}
 							</span>
 						</span>
-						<input
-							type="radio"
-							name={group}
-							checked={value === option}
-							disabled={disabledOptions.includes(option)}
-							onChange={() => onChange(option)}
-							className="mt-1 accent-primary dark:scheme-dark"
-						/>
 					</label>
 				);
 			})}

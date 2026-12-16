@@ -6290,6 +6290,9 @@ msgstr "GitHub 接続を読み込めませんでした"
 msgid "Could not load your machines"
 msgstr "マシンを読み込めませんでした"
 
+msgid "Could not make {label} the default."
+msgstr "{label}をデフォルトにできませんでした。"
+
 msgid "Could not mark ready"
 msgstr "レビュー可能にできませんでした"
 
@@ -6373,6 +6376,10 @@ msgstr "アクセスを削除できませんでした"
 
 msgid "Could not remove repository"
 msgstr "リポジトリを削除できませんでした"
+
+#. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "古い{0}のログインを削除できませんでした。一覧から削除してください。"
 
 msgid "Could not rename the session"
 msgstr "セッションの名前を変更できませんでした"
@@ -13174,6 +13181,11 @@ msgstr "「{name}」を {group} へ移動しました"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} を {destination} に移動しました"
+
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "{0}を管理対象ストレージに移し、{1}にあるローカルプロファイルを削除します。"
 
 msgid "Moving {name} to {destination}"
 msgstr "{name} を {destination} に移動しています"

@@ -6290,6 +6290,9 @@ msgstr "Impossible de charger votre connexion GitHub"
 msgid "Could not load your machines"
 msgstr "Impossible de charger vos machines"
 
+msgid "Could not make {label} the default."
+msgstr "Impossible de définir {label} par défaut."
+
 msgid "Could not mark ready"
 msgstr "Impossible de marquer comme prête"
 
@@ -6373,6 +6376,10 @@ msgstr "Impossible de retirer l’accès"
 
 msgid "Could not remove repository"
 msgstr "Impossible de supprimer le dépôt"
+
+#. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "Impossible de retirer l’ancienne connexion {0}. Retirez-la de la liste."
 
 msgid "Could not rename the session"
 msgstr "Impossible de renommer la session"
@@ -13174,6 +13181,11 @@ msgstr "« {name} » déplacée vers {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} a été déplacé vers {destination}"
+
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "Déplace {0} vers le stockage géré et supprime son profil local dans {1}."
 
 msgid "Moving {name} to {destination}"
 msgstr "Déplacement de {name} vers {destination}"

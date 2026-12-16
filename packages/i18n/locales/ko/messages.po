@@ -6290,6 +6290,9 @@ msgstr "GitHub 연결을 불러오지 못했습니다"
 msgid "Could not load your machines"
 msgstr "머신을 불러오지 못했습니다"
 
+msgid "Could not make {label} the default."
+msgstr "{label}을(를) 기본값으로 설정하지 못했습니다."
+
 msgid "Could not mark ready"
 msgstr "준비됨으로 표시할 수 없습니다"
 
@@ -6373,6 +6376,10 @@ msgstr "접근 권한을 제거할 수 없습니다"
 
 msgid "Could not remove repository"
 msgstr "리포지토리를 제거할 수 없습니다"
+
+#. placeholder {0}: switchTarget?.label
+msgid "Could not remove the old {0} login. Remove it from the list."
+msgstr "이전 {0} 로그인을 제거하지 못했습니다. 목록에서 제거하세요."
 
 msgid "Could not rename the session"
 msgstr "세션 이름을 변경할 수 없습니다"
@@ -13174,6 +13181,11 @@ msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮겼습니다"
+
+#. placeholder {0}: movesToManaged.label
+#. placeholder {1}: movesToManaged.selection
+msgid "Moves {0} to managed storage and deletes its local profile at {1}."
+msgstr "{0}을(를) 관리형 저장소로 옮기고 {1}에 있는 로컬 프로필을 삭제합니다."
 
 msgid "Moving {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮기는 중"
