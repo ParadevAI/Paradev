@@ -17,15 +17,8 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { LuRefreshCw } from "react-icons/lu";
+import { LuRefreshCw, LuRotateCw } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -43,26 +36,24 @@ export function AccountsTable({
 	agent,
 	accounts,
 	isPending = false,
-	addOptions,
-	addDisabled = false,
 	hideEmails = false,
 	focusedAccountKey,
 	actionsFor,
 	showLocalTag = false,
 	onReorder,
+	runningAgents,
 }: {
 	/** Omit for a list that mixes agents. */
 	agent?: QuotaAgent;
 	accounts: AgentAccount[];
 	isPending?: boolean;
-	addOptions?: { label: string; onSelect: () => void }[];
-	addDisabled?: boolean;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
 	actionsFor?: (account: AgentAccount) => AccountRowActions | undefined;
 	showLocalTag?: boolean;
 	/** Rows can be dragged when this is set. It gets the accounts in their new order. */
 	onReorder?: (accounts: AgentAccount[]) => Promise<unknown>;
+	runningAgents?: { count: number; onRestart: () => void };
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -91,6 +82,7 @@ export function AccountsTable({
 		}),
 	);
 	const sortable = !!onReorder && accounts.length > 1;
+	const runningCount = runningAgents?.count ?? 0;
 	const onDragEnd = ({ active, over }: DragEndEvent) => {
 		if (!over || active.id === over.id) return;
 		const from = ordered.findIndex((a) => a.accountKey === active.id);
@@ -144,27 +136,21 @@ export function AccountsTable({
 						}),
 					})}
 				</span>
-				{addOptions && (
-					<DropdownMenu modal={false}>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-6"
-								disabled={addDisabled}
-								aria-label={t({ message: "Add account" })}
-							>
-								<Plus className="size-3.5" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							{addOptions.map((option) => (
-								<DropdownMenuItem key={option.label} onClick={option.onSelect}>
-									{option.label}
-								</DropdownMenuItem>
-							))}
-						</DropdownMenuContent>
-					</DropdownMenu>
+				{runningAgents && runningCount > 0 && (
+					<Button
+						variant="ghost"
+						size="sm"
+						className="ml-auto h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
+						onClick={runningAgents.onRestart}
+					>
+						<LuRotateCw className="size-3" />
+						{t({
+							message: plural(runningCount, {
+								one: "Restart # running agent",
+								other: "Restart # running agents",
+							}),
+						})}
+					</Button>
 				)}
 			</div>
 

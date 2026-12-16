@@ -378,6 +378,10 @@ msgstr "{0, plural, one {# automatisation mise en pause.} other {# automatisatio
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Met en pause # automatisation} other {Met en pause # automatisations}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Redémarrer # agent en cours ?} other {Redémarrer # agents en cours ?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {# automatisation restaurée. Celles en pause restent en pause.} other {# automatisations restaurées. Celles en pause restent en pause.}}"
@@ -1492,8 +1496,14 @@ msgstr "{received} sur {total}"
 msgid "{remaining} tokens left"
 msgstr "{remaining} tokens restants"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {# agent redémarré.} other {# agents redémarrés.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Modifications annulées sur # fichier.} other {Modifications annulées sur # fichiers.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Redémarrer # agent en cours} other {Redémarrer # agents en cours}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} sur # membre} other {{seatsUsed} sur # membres}}"
@@ -2107,9 +2117,6 @@ msgstr "Compte en attente de suppression"
 msgid "Account usage: {percent} used"
 msgstr "Utilisation du compte : {percent} utilisé"
 
-msgid "Accounts"
-msgstr "Comptes"
-
 msgid "Achievements"
 msgstr "Distinctions"
 
@@ -2223,6 +2230,9 @@ msgstr "Ajouter un compte"
 msgid "Add accounts"
 msgstr "Ajouter des comptes"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Ajoutez des comptes, connectez-vous et définissez l'ordre utilisé par les nouveaux agents. Chaque compte affiche son utilisation et ses limites."
+
 msgid "Add address or domain…"
 msgstr "Ajouter une adresse ou un domaine…"
 
@@ -2238,8 +2248,8 @@ msgstr "Ajouter des agents…"
 msgid "Add an account for {agentLabel}"
 msgstr "Ajouter un compte {agentLabel}"
 
-msgid "Add an account in Usage settings"
-msgstr "Ajouter un compte dans les paramètres d'utilisation"
+msgid "Add an account in settings"
+msgstr "Ajouter un compte dans les paramètres"
 
 msgid "add an agent"
 msgstr "ajouter un agent"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude s'exécute désormais dans l'espace de travail component-showcase."
 
-msgid "Claude subscription"
-msgstr "Abonnement Claude"
-
 msgid "Clean up stale TODOs…"
 msgstr "Nettoie les TODO obsolètes…"
 
@@ -5257,9 +5264,6 @@ msgstr "Les espaces de travail cloud exécutent chaque agent avec son propre com
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Les espaces de travail cloud utilisent ce compte lorsqu'ils exécutent {agentLabel}."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Les espaces de travail cloud utilisent vos clés dans cet ordre."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Cofondateur et CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "par ex. Ingénierie"
 msgid "e.g. My cloud reviews"
 msgstr "p. ex. Mes revues cloud"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Chaque agent redémarre sur le premier compte de votre ordre qui peut prendre du travail. Sa conversation continue. Dans un terminal, un tour en cours s'arrête. Une discussion en plein travail n'est pas redémarrée."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Chaque pièce jointe fait au maximum {0} Mo."
@@ -8373,6 +8380,9 @@ msgstr "Chaque exécution démarre une nouvelle conversation avec l'agent"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Chaque siège ajoute les heures de son forfait à une réserve unique partagée par toute votre équipe :"
+
+msgid "Each session resumes where it left off."
+msgstr "Chaque session reprend là où elle s'était arrêtée."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Chaque compétence est un fichier SKILL.md qu’un agent de code charge quand une tâche en a besoin. Les agents les trouvent toutes dans l’index de découverte."
@@ -18135,6 +18145,9 @@ msgstr "Redémarrage de {what}"
 msgid "Restarting a workspace"
 msgstr "Redémarrage d’un espace de travail"
 
+msgid "Restarting agents…"
+msgstr "Redémarrage des agents…"
+
 msgid "Restarting host services…"
 msgstr "Redémarrage des services de l'hôte…"
 
@@ -23709,9 +23722,6 @@ msgstr "Limite d'utilisation atteinte"
 msgid "Usage sections"
 msgstr "Sections d'utilisation"
 
-msgid "Usage settings"
-msgstr "Paramètres d'utilisation"
-
 msgid "Usage unavailable"
 msgstr "Utilisation indisponible"
 
@@ -25021,6 +25031,9 @@ msgstr "Votre compte est géré par votre organisation. Contactez votre administ
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Votre compte n’est pas membre de l’organisation de ce lien."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Vos comptes sont dans Paramètres → Agents"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Votre agent peut ouvrir n'importe quelle page et la parcourir avec les commandes superset browser. Il utilise le volet que vous regardez, donc vous voyez chaque étape."

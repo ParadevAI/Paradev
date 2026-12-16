@@ -378,6 +378,10 @@ msgstr "{0, plural, one {Wstrzymano # automatyzację.} few {Wstrzymano # automat
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Wstrzymuje # automatyzację} few {Wstrzymuje # automatyzacje} many {Wstrzymuje # automatyzacji} other {Wstrzymuje # automatyzacji}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Uruchomić ponownie # działającego agenta?} few {Uruchomić ponownie # działających agentów?} many {Uruchomić ponownie # działających agentów?} other {Uruchomić ponownie # działającego agenta?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {Przywrócono # automatyzację. Wstrzymane pozostają wstrzymane.} few {Przywrócono # automatyzacje. Wstrzymane pozostają wstrzymane.} many {Przywrócono # automatyzacji. Wstrzymane pozostają wstrzymane.} other {Przywrócono # automatyzacji. Wstrzymane pozostają wstrzymane.}}"
@@ -1492,8 +1496,14 @@ msgstr "{received} z {total}"
 msgid "{remaining} tokens left"
 msgstr "Pozostałe tokeny: {remaining}"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {Uruchomiono ponownie # agenta.} few {Uruchomiono ponownie # agentów.} many {Uruchomiono ponownie # agentów.} other {Uruchomiono ponownie # agenta.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Cofnięto zmiany w # pliku.} few {Cofnięto zmiany w # plikach.} many {Cofnięto zmiany w # plikach.} other {Cofnięto zmiany w # pliku.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Uruchom ponownie # działającego agenta} few {Uruchom ponownie # działających agentów} many {Uruchom ponownie # działających agentów} other {Uruchom ponownie # działającego agenta}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # członka} few {{seatsUsed} z # członków} many {{seatsUsed} z # członków} other {{seatsUsed} z # członka}}"
@@ -2107,9 +2117,6 @@ msgstr "Konto oczekuje na usunięcie"
 msgid "Account usage: {percent} used"
 msgstr "Użycie konta: wykorzystano {percent}"
 
-msgid "Accounts"
-msgstr "Konta"
-
 msgid "Achievements"
 msgstr "Osiągnięcia"
 
@@ -2223,6 +2230,9 @@ msgstr "Dodaj konto"
 msgid "Add accounts"
 msgstr "Dodaj konta"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Dodawaj konta, loguj się i ustawiaj kolejność, z której korzystają nowi agenci. Każde konto pokazuje swoje użycie i limity."
+
 msgid "Add address or domain…"
 msgstr "Dodaj adres lub domenę…"
 
@@ -2238,8 +2248,8 @@ msgstr "Dodaj agentów…"
 msgid "Add an account for {agentLabel}"
 msgstr "Dodaj konto {agentLabel}"
 
-msgid "Add an account in Usage settings"
-msgstr "Dodaj konto w ustawieniach użycia"
+msgid "Add an account in settings"
+msgstr "Dodaj konto w ustawieniach"
 
 msgid "add an agent"
 msgstr "dodać agenta"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude działa teraz w obszarze roboczym component-showcase."
 
-msgid "Claude subscription"
-msgstr "Subskrypcja Claude"
-
 msgid "Clean up stale TODOs…"
 msgstr "Uporządkuj nieaktualne TODO…"
 
@@ -5257,9 +5264,6 @@ msgstr "Chmurowe obszary robocze uruchamiają każdego agenta na jego własnym k
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Chmurowe obszary robocze używają tego konta, gdy uruchamiają {agentLabel}."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Chmurowe obszary robocze używają Twoich kluczy w tej kolejności."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Współzałożyciel i CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "np. Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "np. Moje recenzje w chmurze"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Każdy agent uruchomi się ponownie na pierwszym koncie w Twojej kolejności, które może przyjąć pracę. Jego rozmowa będzie kontynuowana. W terminalu trwająca tura zostanie przerwana. Czat, który właśnie pracuje, nie zostanie uruchomiony ponownie."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Każdy załącznik może mieć maksymalnie {0} MB."
@@ -8373,6 +8380,9 @@ msgstr "Każde uruchomienie zaczyna nową rozmowę z agentem"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Każde miejsce dodaje godziny swojego planu do jednej puli wspólnej dla całego zespołu:"
+
+msgid "Each session resumes where it left off."
+msgstr "Każda sesja wznowi się tam, gdzie została przerwana."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Każda umiejętność to plik SKILL.md, który agent kodujący wczytuje, gdy zadanie tego wymaga. Agenci znajdą je wszystkie w indeksie wykrywania."
@@ -18135,6 +18145,9 @@ msgstr "Ponowne uruchamianie {what}"
 msgid "Restarting a workspace"
 msgstr "Ponowne uruchamianie obszaru roboczego"
 
+msgid "Restarting agents…"
+msgstr "Ponowne uruchamianie agentów…"
+
 msgid "Restarting host services…"
 msgstr "Restartowanie usług hosta…"
 
@@ -23709,9 +23722,6 @@ msgstr "Osiągnięto limit użycia"
 msgid "Usage sections"
 msgstr "Sekcje zużycia"
 
-msgid "Usage settings"
-msgstr "Ustawienia użycia"
-
 msgid "Usage unavailable"
 msgstr "Użycie niedostępne"
 
@@ -25021,6 +25031,9 @@ msgstr "Twoim kontem zarządza organizacja. Skontaktuj się z administratorem, a
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Twoje konto nie jest członkiem organizacji, do której prowadzi ten link."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Twoje konta są w Ustawienia → Agenci"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent może otworzyć dowolną stronę i przejść przez nią za pomocą poleceń superset browser. Używa panelu, który oglądasz, więc widzisz każdy krok."

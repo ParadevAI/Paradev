@@ -378,6 +378,10 @@ msgstr "{0, plural, one {# automatisering gepauzeerd.} other {# automatiseringen
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Pauzeert # automatisering} other {Pauzeert # automatiseringen}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {# actieve agent herstarten?} other {# actieve agents herstarten?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {# automatisering hersteld. Gepauzeerde blijven gepauzeerd.} other {# automatiseringen hersteld. Gepauzeerde blijven gepauzeerd.}}"
@@ -1492,8 +1496,14 @@ msgstr "{received} van {total}"
 msgid "{remaining} tokens left"
 msgstr "Nog {remaining} tokens over"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {# agent herstart.} other {# agents herstart.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.} other {Wijzigingen in # bestanden ongedaan gemaakt.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {# actieve agent herstarten} other {# actieve agents herstarten}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van # leden}}"
@@ -2107,9 +2117,6 @@ msgstr "Account wordt verwijderd"
 msgid "Account usage: {percent} used"
 msgstr "Accountgebruik: {percent} gebruikt"
 
-msgid "Accounts"
-msgstr "Accounts"
-
 msgid "Achievements"
 msgstr "Prestaties"
 
@@ -2223,6 +2230,9 @@ msgstr "Account toevoegen"
 msgid "Add accounts"
 msgstr "Accounts toevoegen"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Voeg accounts toe, log in en stel de volgorde in die nieuwe agents gebruiken. Elk account toont zijn gebruik en limieten."
+
 msgid "Add address or domain…"
 msgstr "Adres of domein toevoegen…"
 
@@ -2238,8 +2248,8 @@ msgstr "Agents toevoegen…"
 msgid "Add an account for {agentLabel}"
 msgstr "Een {agentLabel}-account toevoegen"
 
-msgid "Add an account in Usage settings"
-msgstr "Een account toevoegen in de gebruiksinstellingen"
+msgid "Add an account in settings"
+msgstr "Een account toevoegen in de instellingen"
 
 msgid "add an agent"
 msgstr "een agent toevoegen"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude draait nu in werkruimte component-showcase."
 
-msgid "Claude subscription"
-msgstr "Claude-abonnement"
-
 msgid "Clean up stale TODOs…"
 msgstr "Ruim verouderde TODO's op…"
 
@@ -5257,9 +5264,6 @@ msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudwerkruimtes gebruiken dit account wanneer ze {agentLabel} draaien."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Cloudwerkruimtes gebruiken je sleutels in deze volgorde."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Medeoprichter en CTO, TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "bijv. Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "bijv. Mijn cloudreviews"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Elke agent start opnieuw op het eerste account in je volgorde dat werk kan aannemen. Het gesprek gaat verder. In een terminal stopt een beurt die bezig is. Een chat die aan het werk is, wordt niet opnieuw gestart."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Elke bijlage is maximaal {0} MB."
@@ -8373,6 +8380,9 @@ msgstr "Elke run start een nieuw gesprek met de agent"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Elke gebruiker voegt de uren van zijn abonnement toe aan één pool die je hele team deelt:"
+
+msgid "Each session resumes where it left off."
+msgstr "Elke sessie gaat verder waar die gebleven was."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Elke skill is een SKILL.md-bestand dat een coding agent laadt wanneer een taak erom vraagt. Agents vinden ze allemaal in de discovery-index."
@@ -18135,6 +18145,9 @@ msgstr "{what} wordt opnieuw gestart"
 msgid "Restarting a workspace"
 msgstr "Werkruimte wordt opnieuw gestart"
 
+msgid "Restarting agents…"
+msgstr "Agents herstarten…"
+
 msgid "Restarting host services…"
 msgstr "Hostservices herstarten…"
 
@@ -23709,9 +23722,6 @@ msgstr "Gebruikslimiet bereikt"
 msgid "Usage sections"
 msgstr "Onderdelen van gebruik"
 
-msgid "Usage settings"
-msgstr "Gebruiksinstellingen"
-
 msgid "Usage unavailable"
 msgstr "Gebruik niet beschikbaar"
 
@@ -25021,6 +25031,9 @@ msgstr "Je account wordt beheerd door je organisatie. Neem contact op met je beh
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Je account is geen lid van de organisatie van deze link."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Je accounts staan in Instellingen → Agents"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."

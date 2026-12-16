@@ -178,7 +178,7 @@ export function TurnFailureCard({
 					disabled: false,
 					onClick: () =>
 						void router?.navigate({
-							to: "/settings/usage",
+							to: "/settings/agents",
 							search: workspaceId ? { workspaceId } : {},
 						}),
 				},

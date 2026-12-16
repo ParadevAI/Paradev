@@ -10,7 +10,6 @@ import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
-import { AgentAccounts } from "renderer/routes/_authenticated/components/AgentAccounts";
 import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
 import {
 	isManagedAgent,
@@ -23,6 +22,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { LeaderboardCard } from "../LeaderboardCard";
 import { UsageHistorySection } from "../UsageHistorySection";
+import { ManageAccountsNotice } from "./components/ManageAccountsNotice";
 
 export function UsageView({
 	hostUrl,
@@ -41,51 +41,61 @@ export function UsageView({
 	const { hideEmails, toggleEmails } = useUsageEmails();
 	const { activeHostUrl } = useLocalHostService();
 	const managesAccounts = hostUrl !== null && hostUrl === activeHostUrl;
+	const listedAgents = visibleQuotaAgents(accounts).filter(
+		(agent) => !(managesAccounts && isManagedAgent(agent)),
+	);
 
 	const isBusy = quotaQuery.isFetching || isRefreshing;
 
 	return (
 		<div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-3 px-6 py-4">
 			<LeaderboardCard hostUrl={hostUrl} />
-			<div className="flex items-center gap-2">
-				<span className="ml-auto text-[10px] text-muted-foreground">
-					<Trans>Official quota · refreshes every 5 min</Trans>
-				</span>
-				<Button
-					variant="ghost"
-					size="sm"
-					className="h-6 gap-1 px-1.5 text-[10px] text-muted-foreground"
-					aria-pressed={hideEmails}
-					onClick={toggleEmails}
-				>
-					{hideEmails ? (
-						<LuEye className="size-3" />
-					) : (
-						<LuEyeOff className="size-3" />
-					)}
-					{hideEmails ? <Trans>Show emails</Trans> : <Trans>Hide emails</Trans>}
-				</Button>
-				<Button
-					variant="ghost"
-					size="icon"
-					className="size-6"
-					disabled={isBusy || !hostUrl}
-					onClick={refresh}
-				>
-					<SpinningIcon
-						icon={LuRefreshCw}
-						className={cn("size-3", isBusy && "animate-spin")}
-					/>
-				</Button>
-			</div>
+			{managesAccounts && <ManageAccountsNotice />}
+			{listedAgents.length > 0 && (
+				<div className="flex items-center gap-2">
+					<span className="ml-auto text-[10px] text-muted-foreground">
+						<Trans>Official quota · refreshes every 5 min</Trans>
+					</span>
+					<Button
+						variant="ghost"
+						size="sm"
+						className="h-6 gap-1 px-1.5 text-[10px] text-muted-foreground"
+						aria-pressed={hideEmails}
+						onClick={toggleEmails}
+					>
+						{hideEmails ? (
+							<LuEye className="size-3" />
+						) : (
+							<LuEyeOff className="size-3" />
+						)}
+						{hideEmails ? (
+							<Trans>Show emails</Trans>
+						) : (
+							<Trans>Hide emails</Trans>
+						)}
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon"
+						className="size-6"
+						disabled={isBusy || !hostUrl}
+						onClick={refresh}
+					>
+						<SpinningIcon
+							icon={LuRefreshCw}
+							className={cn("size-3", isBusy && "animate-spin")}
+						/>
+					</Button>
+				</div>
+			)}
 
-			{routerQuery.isError && (
+			{!managesAccounts && routerQuery.isError && (
 				<p className="text-xs text-muted-foreground">
 					<Trans>Can't load your Paradev accounts right now.</Trans>
 				</p>
 			)}
 
-			{visibleQuotaAgents(accounts).map((agent) => {
+			{listedAgents.map((agent) => {
 				const icon = getPresetIcon(agent, isDark);
 				const agentAccounts = accounts.filter(
 					(account) => account.agent === agent,
@@ -94,29 +104,13 @@ export function UsageView({
 					!focusedAgent || focusedAgent === agent
 						? focusedAccountKey
 						: undefined;
-				const heading = (
-					<>
-						{icon && <img src={icon} alt="" className="size-3.5" />}
-						<span className="text-xs font-medium">
-							{QUOTA_AGENT_LABELS[agent]}
-						</span>
-					</>
-				);
-				if (isManagedAgent(agent) && managesAccounts) {
-					return (
-						<AgentAccounts
-							key={`${agent}:${activeHostUrl}`}
-							agent={agent}
-							heading={heading}
-							hideEmails={hideEmails}
-							focusedAccountKey={focused}
-						/>
-					);
-				}
 				return (
 					<section key={agent} className="space-y-2">
 						<div className="flex items-center gap-1.5">
-							{heading}
+							{icon && <img src={icon} alt="" className="size-3.5" />}
+							<span className="text-xs font-medium">
+								{QUOTA_AGENT_LABELS[agent]}
+							</span>
 							{isManagedAgent(agent) && (
 								<Link
 									to="/settings/agents/$agentId"

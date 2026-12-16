@@ -378,6 +378,10 @@ msgstr "{0, plural, other {已暂停 # 个自动化。}}"
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, other {暂停 # 个自动化}}"
 
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, other {要重启 # 个正在运行的智能体吗？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
 msgstr "{0, plural, one {已恢复 # 个自动化。已暂停的仍保持暂停。} other {已恢复 # 个自动化。已暂停的仍保持暂停。}}"
@@ -1492,8 +1496,14 @@ msgstr "{received}/{total}"
 msgid "{remaining} tokens left"
 msgstr "剩余 {remaining} 个 token"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, other {已重启 # 个智能体。}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, other {重启 # 个正在运行的智能体}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
@@ -2107,9 +2117,6 @@ msgstr "账户待删除"
 msgid "Account usage: {percent} used"
 msgstr "账户用量：已使用 {percent}"
 
-msgid "Accounts"
-msgstr "账户"
-
 msgid "Achievements"
 msgstr "成就"
 
@@ -2223,6 +2230,9 @@ msgstr "添加账户"
 msgid "Add accounts"
 msgstr "添加账号"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "添加账户、登录，并设置新智能体使用的顺序。每个账户都会显示其用量和限额。"
+
 msgid "Add address or domain…"
 msgstr "添加地址或域名…"
 
@@ -2238,8 +2248,8 @@ msgstr "添加智能体…"
 msgid "Add an account for {agentLabel}"
 msgstr "添加 {agentLabel} 账号"
 
-msgid "Add an account in Usage settings"
-msgstr "在用量设置中添加账号"
+msgid "Add an account in settings"
+msgstr "在设置中添加账号"
 
 msgid "add an agent"
 msgstr "添加智能体"
@@ -4811,9 +4821,6 @@ msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kir
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude已在工作区component-showcase中运行。"
 
-msgid "Claude subscription"
-msgstr "Claude 订阅"
-
 msgid "Clean up stale TODOs…"
 msgstr "清理过期的TODO…"
 
@@ -5257,9 +5264,6 @@ msgstr "云工作区使用每个代理自己的账号运行它。添加你使用
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "云工作区运行 {agentLabel} 时会使用此账号。"
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "云工作区按此顺序使用你的密钥。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "联合创始人兼 CTO，TrainLoop (YC W25)"
@@ -8355,6 +8359,9 @@ msgstr "例如：工程"
 msgid "e.g. My cloud reviews"
 msgstr "例如：我的云端评审"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "每个智能体会在你的顺序中第一个可接收任务的账户上重新启动。对话会继续。在终端中，正在进行的一轮会停止。正在工作的聊天不会重新启动。"
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "每个附件最大为{0} MB。"
@@ -8373,6 +8380,9 @@ msgstr "每次运行都与智能体开始新的对话"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "每个席位会把其套餐的时长加入整个团队共享的一个时长池："
+
+msgid "Each session resumes where it left off."
+msgstr "每个会话都会从中断处继续。"
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "每个技能都是一个 SKILL.md 文件，编码代理会在任务需要时加载它。代理可以在发现索引中找到全部技能。"
@@ -18135,6 +18145,9 @@ msgstr "正在重启 {what}"
 msgid "Restarting a workspace"
 msgstr "正在重启工作区"
 
+msgid "Restarting agents…"
+msgstr "正在重启智能体…"
+
 msgid "Restarting host services…"
 msgstr "正在重启主机服务…"
 
@@ -23709,9 +23722,6 @@ msgstr "已达到使用上限"
 msgid "Usage sections"
 msgstr "用量分区"
 
-msgid "Usage settings"
-msgstr "用量设置"
-
 msgid "Usage unavailable"
 msgstr "用量不可用"
 
@@ -25021,6 +25031,9 @@ msgstr "你的账户由你所在的组织管理。请联系管理员来创建新
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "你的账号不是该链接所属组织的成员。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "你的账户在“设置 → 智能体”中"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的智能体可以用 superset browser 命令打开任意页面并逐步操作。它使用你正在看的窗格，所以每一步你都能看到。"
