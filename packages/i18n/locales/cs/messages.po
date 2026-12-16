@@ -8733,8 +8733,8 @@ msgstr "Všechny cíle táhnou k dalšímu stupni. Měřeno za posledních 30 dn
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Všechny otevřené pull requesty až po #{prNumber} se v pořadí zařadí do fronty slučování pro {base}. GitHub je sloučí, až přijdou na řadu a projdou kontrolami."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Každý placený plán zahrnuje Paradev Mobile a automatizace. Plány s cloudovými pracovními prostory dávají týmu jeden sdílený fond GB-hodin."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Každý placený plán zahrnuje Paradev Mobile, automatizace a cloudové pracovní prostory. Tým sdílí jeden fond GB-hodin."
 
 msgid "Every publish is a version"
 msgstr "Každé zveřejnění je verze"
@@ -10115,9 +10115,6 @@ msgstr "Získat mobilní aplikaci"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Desktopová aplikace Paradev pro macOS a Linux, CLI a aplikace pro iOS a Android, s instalačními soubory posledních vydání desktopové aplikace."
-
-msgid "Get the Team plan"
-msgstr "Pořídit tarif Team"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Dostane pozvánku do {organizationName}"
@@ -21464,9 +21461,6 @@ msgstr "tým"
 msgid "Team"
 msgstr "Tým"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Přehled aktivity týmu"
 
@@ -21475,9 +21469,6 @@ msgstr "Týmová spolupráce"
 
 msgid "Team Collaboration"
 msgstr "Týmová spolupráce"
-
-msgid "Team Features"
-msgstr "Funkce Team"
 
 msgid "Team members"
 msgstr "Členové týmu"

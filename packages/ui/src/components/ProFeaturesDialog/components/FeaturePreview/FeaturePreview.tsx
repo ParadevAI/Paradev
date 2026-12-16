@@ -98,11 +98,7 @@ export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 						{i18n._(selectedFeature.title)}
 					</span>
 					<Badge variant="default">
-						{selectedFeature.plan === "team" ? (
-							<Trans>TEAM</Trans>
-						) : (
-							<Trans>PRO</Trans>
-						)}
+						<Trans>PRO</Trans>
 					</Badge>
 					{selectedFeature.comingSoon && (
 						<Badge variant="secondary" className="text-[10px]">

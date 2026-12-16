@@ -19,8 +19,6 @@ export interface ProFeature {
 	iconColor: string;
 	gradientColors: readonly [string, string, string, string];
 	comingSoon?: boolean;
-	/** The plan that includes it, when Pro alone does not. */
-	plan?: "team";
 }
 
 export const PRO_FEATURES: ProFeature[] = [
@@ -114,6 +112,5 @@ export const PRO_FEATURES: ProFeature[] = [
 		icon: HiOutlineCloud,
 		iconColor: "text-sky-500",
 		gradientColors: ["#0369a1", "#075985", "#0c4a6e", "#1a1a2e"],
-		plan: "team",
 	},
 ];

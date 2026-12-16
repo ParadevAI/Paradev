@@ -8733,8 +8733,8 @@ msgstr "모든 목표가 다음 단계를 향해 제 몫을 하고 있습니다.
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber}까지 열린 모든 풀 리퀘스트가 순서대로 {base}의 머지 대기열에 들어갑니다. 차례가 되고 검사를 통과하면 GitHub가 머지합니다."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "모든 유료 플랜에는 Paradev Mobile과 자동화가 포함됩니다. 클라우드 워크스페이스가 있는 플랜은 팀이 함께 쓰는 GB 시간 풀을 제공합니다."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "모든 유료 플랜에는 Paradev Mobile, 자동화, 클라우드 워크스페이스가 포함됩니다. 팀이 하나의 GB 시간 풀을 함께 씁니다."
 
 msgid "Every publish is a version"
 msgstr "게시할 때마다 버전이 됩니다"
@@ -10115,9 +10115,6 @@ msgstr "모바일 앱 받기"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "macOS 및 Linux용 Paradev 데스크톱 앱, CLI, iOS 및 Android 앱을 받으세요. 최근 데스크톱 릴리스의 설치 파일도 제공합니다."
-
-msgid "Get the Team plan"
-msgstr "Team 요금제 시작하기"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} 가입 초대를 받습니다"
@@ -21464,9 +21461,6 @@ msgstr "팀"
 msgid "Team"
 msgstr "팀"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "팀 활동 피드"
 
@@ -21475,9 +21469,6 @@ msgstr "팀 협업"
 
 msgid "Team Collaboration"
 msgstr "팀 협업"
-
-msgid "Team Features"
-msgstr "Team 기능"
 
 msgid "Team members"
 msgstr "팀 멤버"
