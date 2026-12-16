@@ -13,16 +13,15 @@ import {
 } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { HANDOVER_REQUEST } from "../../rollover/rollover.ts";
+import { DEFAULT_MODEL, type RouterTiers } from "../defaults/defaults.ts";
 import {
 	AUTO,
-	type RouterTiers,
 	routerModel,
 	routerTiersFromEnv,
 } from "../modelRouter/modelRouter.ts";
 import { budgetApp } from "./fauxApps.ts";
 
 const GATEWAY = "vercel-ai-gateway";
-const DEFAULT_MODEL = "anthropic/claude-sonnet-5.5";
 /** The classifier `auto` asks how much work a turn is. */
 const JEV = "typesafe-ai/jev";
 

@@ -9,6 +9,10 @@
 			"types": "./src/chatTools/index.ts",
 			"default": "./src/chatTools/index.ts"
 		},
+		"./definition": {
+			"types": "./src/definition/index.ts",
+			"default": "./src/definition/index.ts"
+		},
 		"./model": {
 			"types": "./src/model/index.ts",
 			"default": "./src/model/index.ts"
@@ -34,6 +38,7 @@
 		"@agentclientprotocol/sdk": "1.8.0",
 		"@earendil-works/pi-ai": "1.8.0",
 		"@earendil-works/pi-coding-agent": "1.8.0",
+		"@superset/chats-core": "workspace:*",
 		"typebox": "1.3.27"
 	},
 	"devDependencies": {

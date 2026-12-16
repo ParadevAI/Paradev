@@ -12,20 +12,15 @@ import type {
 	VirtualModelDefinition,
 } from "@earendil-works/pi-coding-agent";
 
-const TIERS = ["fast", "medium", "strong"] as const;
-export type Tier = (typeof TIERS)[number];
-
-/** Gateway model ids per tier: the first answers, the rest are fallbacks in order when it fails. */
-export type RouterTiers = Record<Tier, string[]>;
+import {
+	DEFAULT_TIERS,
+	type RouterTiers,
+	TIERS,
+	type Tier,
+} from "../defaults/defaults.ts";
 
 /** `DEV_MODEL` value that routes each turn between the tiers instead of pinning one model. */
 export const AUTO = "auto";
-
-const DEFAULT_TIERS: RouterTiers = {
-	fast: ["anthropic/claude-haiku-5.5"],
-	medium: ["anthropic/claude-sonnet-5.5"],
-	strong: ["anthropic/claude-opus-5.5"],
-};
 
 const TIER_ENV: Record<Tier, string> = {
 	fast: "DEV_MODELS_FAST",

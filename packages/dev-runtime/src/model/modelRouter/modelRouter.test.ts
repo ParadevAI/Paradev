@@ -18,11 +18,10 @@ import {
 	SessionManager,
 	SettingsManager,
 } from "@earendil-works/pi-coding-agent";
+import type { RouterTiers, Tier } from "../defaults/defaults.ts";
 import {
-	type RouterTiers,
 	routerModel,
 	routerTiersFromEnv,
-	type Tier,
 	unknownModels,
 } from "./modelRouter.ts";
 
