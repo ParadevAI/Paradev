@@ -11,8 +11,10 @@ const KINDS: Record<string, ToolKind> = {
 	find: "search",
 };
 
+export const toolKind = (name: string): ToolKind => KINDS[name] ?? "other";
+
 /** `_meta` key on a tool call: the tool's name, so a client can draw one tool its own way (a sketch being drawn). */
-const TOOL_META = "dev/tool";
+export const TOOL_META = "dev/tool";
 
 /**
  * Tools whose call opens as soon as the model starts writing it, not when it runs: a sketch's arguments are a whole
@@ -36,7 +38,7 @@ function subagentTitle(args: Record<string, unknown> | undefined): string {
 	return `subagent ${String(args?.agent ?? "")}`.trim();
 }
 
-function toolTitle(
+export function toolTitle(
 	name: string,
 	args: Record<string, unknown> | undefined,
 ): string {
@@ -108,7 +110,7 @@ export function toAcpUpdates(event: AgentSessionEvent): SessionUpdate[] {
 					sessionUpdate: "tool_call",
 					toolCallId: event.toolCallId,
 					title: toolTitle(event.toolName, event.args),
-					kind: KINDS[event.toolName] ?? "other",
+					kind: toolKind(event.toolName),
 					status: "in_progress",
 					rawInput: event.args,
 					_meta: { [TOOL_META]: event.toolName },
