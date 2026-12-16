@@ -2,6 +2,7 @@ export {
 	AgentJobNotFoundError,
 	AgentJobRunner,
 	type AgentJobRunnerOptions,
+	type JobNotifier,
 	type JobOutput,
 	jobIdForCall,
 	type StartJobInput,

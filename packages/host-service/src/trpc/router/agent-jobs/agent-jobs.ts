@@ -5,6 +5,7 @@ import {
 	ExecError,
 	getMetadataAt,
 	MAX_READ_BYTES,
+	processStartParams,
 	readDirectoryAt,
 	readFileAt,
 	writeFileAt,
@@ -87,6 +88,8 @@ export const agentJobsRouter = router({
 					.positive()
 					.max(24 * 60 * 60 * 1000)
 					.optional(),
+				env: processStartParams.shape.env,
+				notify: processStartParams.shape.notify,
 			}),
 		)
 		.mutation(({ ctx, input }) => {
