@@ -416,14 +416,18 @@ fi
 # Omarchy selects an account, then searches PATH again for the same command.
 case "$REAL_BIN" in
   */omarchy/agent-accounts/bin/*)
-    IFS=: read -r -a _superset_dirs <<< "$PATH"
+    _superset_rest="$PATH:"
     _superset_path=""
-    for _superset_dir in "\${_superset_dirs[@]}"; do
+    _superset_sep=""
+    while [ -n "$_superset_rest" ]; do
+      _superset_dir="\${_superset_rest%%:*}"
+      _superset_rest="\${_superset_rest#*:}"
       case "\${_superset_dir%/}" in
         ${wrapperBinDirCasePattern()}) continue ;;
       esac
-      [ "$_superset_dir/${binaryName}" -ef "$0" ] && continue
-      _superset_path+="\${_superset_path:+:}$_superset_dir"
+      [ "\${_superset_dir:-.}/${binaryName}" -ef "$0" ] && continue
+      _superset_path+="$_superset_sep$_superset_dir"
+      _superset_sep=":"
     done
     export PATH="$_superset_path"
     ;;

@@ -762,6 +762,7 @@ describe("agent-wrappers copilot", () => {
 export CODEX_HOME="$HOME/selected"
 target=$(type -aP codex | grep -vF /omarchy/agent-accounts/bin/ | head -1)
 [ "$target" = "${real}/codex" ] || exit 42
+[ "\${PATH%:}" != "$PATH" ] || exit 43
 exec "$target" "$@"
 `,
 			{ mode: 0o755 },
@@ -780,7 +781,7 @@ echo "$CODEX_HOME $SUPERSET_AGENT_ID $SUPERSET_WRAPPER_DEPTH_codex"
 			{
 				env: {
 					HOME: TEST_HOME_DIR,
-					PATH: `${TEST_BIN_DIR}:${dispatcher}:${TEST_BIN_DIR}:${real}:/usr/bin:/bin`,
+					PATH: `${TEST_BIN_DIR}:${dispatcher}:${TEST_BIN_DIR}:/unused\nentry:${real}:/usr/bin:/bin:`,
 				},
 				encoding: "utf-8",
 			},
