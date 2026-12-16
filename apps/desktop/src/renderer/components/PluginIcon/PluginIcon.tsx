@@ -24,7 +24,6 @@ import {
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
-import context7IconUrl from "renderer/assets/icons/context7-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
 import gitlabIconUrl from "renderer/assets/icons/gitlab-icon.png";
@@ -38,6 +37,7 @@ import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
+import { Context7Icon } from "./components/Context7Icon";
 import { FirecrawlIcon } from "./components/FirecrawlIcon";
 import { InngestIcon } from "./components/InngestIcon";
 import { PeecIcon } from "./components/PeecIcon";
@@ -61,7 +61,6 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 const IMAGE_ICONS: Record<string, string> = {
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
-	context7: context7IconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
@@ -94,6 +93,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
 	traceroot: { icon: TraceRootIcon },
+	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },

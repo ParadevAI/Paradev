@@ -19,6 +19,7 @@ import {
 } from "react-icons/si";
 import { AhrefsIcon } from "../src/renderer/components/PluginIcon/components/AhrefsIcon";
 import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/AutumnIcon";
+import { Context7Icon } from "../src/renderer/components/PluginIcon/components/Context7Icon";
 import { FirecrawlIcon } from "../src/renderer/components/PluginIcon/components/FirecrawlIcon";
 import { InngestIcon } from "../src/renderer/components/PluginIcon/components/InngestIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
@@ -47,6 +48,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
 	traceroot: { icon: TraceRootIcon },
+	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },
