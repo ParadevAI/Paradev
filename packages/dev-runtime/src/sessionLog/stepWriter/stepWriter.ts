@@ -7,7 +7,6 @@ import {
 } from "../sessionLog/sessionLog.ts";
 
 export interface StepWriter {
-	/** Takes one pi event; at each model answer it writes what it has. */
 	event(event: AgentSessionEvent): Promise<void>;
 	/** Writes what it has now: call it when the step ends. */
 	flush(): Promise<void>;

@@ -71,7 +71,6 @@ async function devAsk(
 	return row !== undefined;
 }
 
-/** The Dev's definition for one of its turns, from the database. */
 export async function resolveDev(
 	input: { devId: string; turnId: string },
 	deps: {
