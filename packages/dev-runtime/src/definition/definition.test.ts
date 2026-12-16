@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { PluginRef } from "../skills/pluginReader/index.ts";
 import {
 	buildSkillIndex,
 	type SkillEntry,
@@ -130,14 +131,16 @@ describe("a Dev's definition for a turn", () => {
 	});
 
 	test("a Dev whose plugin has no bundle at its version keeps the plugin's tools, without its skills", async () => {
-		const missing: { name: string; version: string }[] = [];
+		const missing: PluginRef[] = [];
 		const skills = await buildSkillIndex({
 			store: createSkillStore({
 				platform: [],
-				readPluginBundle: async () => null,
+				readPlugin: async () => null,
 				devFiles: {},
 			}),
-			plugins: [{ name: "github", version: "1.0.4" }],
+			plugins: [
+				{ name: "github", marketplace: "organization-o1", version: "1.0.4" },
+			],
 			onMissingBundle: (plugin) => missing.push(plugin),
 		});
 		const definition = buildDevDefinition(
@@ -145,6 +148,8 @@ describe("a Dev's definition for a turn", () => {
 		);
 		expect(definition.apps).toEqual([GITHUB]);
 		expect(definition.skills).toEqual([]);
-		expect(missing).toEqual([{ name: "github", version: "1.0.4" }]);
+		expect(missing).toEqual([
+			{ name: "github", marketplace: "organization-o1", version: "1.0.4" },
+		]);
 	});
 });

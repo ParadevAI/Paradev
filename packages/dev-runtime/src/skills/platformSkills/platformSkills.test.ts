@@ -39,7 +39,7 @@ test("the sketches skill says what a Dev needs to draw one", () => {
 
 test("the sketches skill stays in the store but a function turn's index does not list it", async () => {
 	const store = createSkillStore({
-		readPluginBundle: async () => null,
+		readPlugin: async () => null,
 		devFiles: {},
 	});
 	expect(store.platformSkills().map((skill) => skill.name)).toEqual([

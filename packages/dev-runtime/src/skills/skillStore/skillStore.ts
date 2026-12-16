@@ -1,8 +1,5 @@
-import {
-	type PluginTree,
-	unpackPluginBundle,
-} from "@superset/shared/plugins/bundle";
 import { PLATFORM_SKILLS } from "../platformSkills/platformSkills.ts";
+import type { PluginReader, ReadPlugin } from "../pluginReader/pluginReader.ts";
 import { type StoredSkill, skillsIn } from "../skillFile/skillFile.ts";
 
 export class MissingPluginBundle extends Error {
@@ -20,41 +17,50 @@ export interface SkillTree {
 	executable: Set<string>;
 }
 
+export interface PluginSkillsInput {
+	plugin: string;
+	marketplace: string;
+	version: string;
+}
+
 /** Where a turn's skills come from. Nothing here reaches the box. */
 export interface SkillStore {
 	platformSkills(): StoredSkill[];
-	pluginSkills(input: {
-		plugin: string;
+	/** A plugin's skills, and the version they are at, which wins over the installed one. */
+	pluginSkills(input: PluginSkillsInput): Promise<{
 		version: string;
-	}): Promise<StoredSkill[]>;
-	/** The files of one plugin skill's folder, at one version. */
-	pluginSkillTree(input: {
-		plugin: string;
-		version: string;
-		folder: string;
-	}): Promise<SkillTree>;
+		skills: StoredSkill[];
+	}>;
+	/** The files of one plugin skill's folder. */
+	pluginSkillTree(
+		input: PluginSkillsInput & { folder: string },
+	): Promise<SkillTree>;
 	devSkills(): StoredSkill[];
 }
 
 export function createSkillStore(input: {
 	/** The platform's skills; PLATFORM_SKILLS unless a test gives others. */
 	platform?: StoredSkill[];
-	/** A plugin's packed bundle at one version from the bundle store; null when there is none. */
-	readPluginBundle(plugin: string, version: string): Promise<Uint8Array | null>;
+	/** Reads a plugin's files, as createPluginReader does. */
+	readPlugin: PluginReader;
 	/** The database copy of the Dev's own `/agent/skills`, by path under `/agent`. */
 	devFiles: Record<string, string>;
 }): SkillStore {
-	const trees = new Map<string, Promise<PluginTree>>();
-	const readPlugin = async (plugin: string, version: string) => {
-		const bundle = await input.readPluginBundle(plugin, version);
-		if (!bundle) throw new MissingPluginBundle(plugin, version);
-		return unpackPluginBundle(bundle);
+	const trees = new Map<string, Promise<ReadPlugin>>();
+	const readPlugin = async ({
+		plugin,
+		marketplace,
+		version,
+	}: PluginSkillsInput) => {
+		const read = await input.readPlugin({ name: plugin, marketplace, version });
+		if (!read) throw new MissingPluginBundle(plugin, version);
+		return read;
 	};
-	const pluginTree = (plugin: string, version: string) => {
-		const key = `${plugin}@${version}`;
+	const pluginTree = (plugin: PluginSkillsInput) => {
+		const key = `${plugin.marketplace}/${plugin.plugin}@${plugin.version}`;
 		let tree = trees.get(key);
 		if (!tree) {
-			tree = readPlugin(plugin, version);
+			tree = readPlugin(plugin);
 			tree.catch(() => trees.delete(key));
 			trees.set(key, tree);
 		}
@@ -62,17 +68,18 @@ export function createSkillStore(input: {
 	};
 	return {
 		platformSkills: () => input.platform ?? PLATFORM_SKILLS,
-		async pluginSkills({ plugin, version }) {
+		async pluginSkills(plugin) {
+			const { version, tree } = await pluginTree(plugin);
 			const decoder = new TextDecoder();
-			return skillsIn(
-				[...(await pluginTree(plugin, version)).files].map(([path, data]) => [
-					path,
-					decoder.decode(data),
-				]),
-			);
+			return {
+				version,
+				skills: skillsIn(
+					[...tree.files].map(([path, data]) => [path, decoder.decode(data)]),
+				),
+			};
 		},
-		async pluginSkillTree({ plugin, version, folder }) {
-			const tree = await pluginTree(plugin, version);
+		async pluginSkillTree({ folder, ...plugin }) {
+			const { tree } = await pluginTree(plugin);
 			const prefix = `skills/${folder}/`;
 			const skill: SkillTree = { files: new Map(), executable: new Set() };
 			for (const [path, data] of tree.files) {
@@ -83,7 +90,7 @@ export function createSkillStore(input: {
 			}
 			if (!skill.files.has("SKILL.md"))
 				throw new Error(
-					`The ${plugin} plugin has no skill folder ${folder} at version ${version}`,
+					`The ${plugin.plugin} plugin has no skill folder ${folder} at version ${plugin.version}`,
 				);
 			return skill;
 		},

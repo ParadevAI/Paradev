@@ -16,9 +16,14 @@ async function stored(
 ): Promise<StoredSkill[]> {
 	if (entry.source === "platform") return store.platformSkills();
 	if (entry.source === "dev") return store.devSkills();
-	if (!entry.plugin || !entry.version)
+	if (!entry.plugin || !entry.marketplace || !entry.version)
 		throw new Error(`The skill ${entry.name} names no plugin version`);
-	return store.pluginSkills({ plugin: entry.plugin, version: entry.version });
+	const { skills } = await store.pluginSkills({
+		plugin: entry.plugin,
+		marketplace: entry.marketplace,
+		version: entry.version,
+	});
+	return skills;
 }
 
 /** Reads the store only, at the version in the turn's index, so loading a skill never starts the box. */

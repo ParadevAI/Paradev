@@ -12,20 +12,23 @@ test("the index lists platform, then plugin, then the Dev's own skills, each nam
 				text: "",
 			},
 		],
-		readPluginBundle: async () => null,
+		readPlugin: async () => null,
 		devFiles: {},
 	});
 	const index = await buildSkillIndex({
 		store: {
 			...store,
-			pluginSkills: async () => [
-				{
-					name: "ci-triage",
-					folder: "ci-triage",
-					description: "Triage CI.",
-					text: "",
-				},
-			],
+			pluginSkills: async () => ({
+				version: "1.0.4",
+				skills: [
+					{
+						name: "ci-triage",
+						folder: "ci-triage",
+						description: "Triage CI.",
+						text: "",
+					},
+				],
+			}),
 			devSkills: () => [
 				{
 					name: "dev-sketches",
@@ -41,7 +44,7 @@ test("the index lists platform, then plugin, then the Dev's own skills, each nam
 				},
 			],
 		},
-		plugins: [{ name: "github", version: "1.0.4" }],
+		plugins: [{ name: "github", marketplace: "superset", version: "1.0.4" }],
 	});
 	expect(index).toEqual([
 		{
@@ -56,6 +59,7 @@ test("the index lists platform, then plugin, then the Dev's own skills, each nam
 			version: "1.0.4",
 			source: "plugin",
 			plugin: "github",
+			marketplace: "superset",
 		},
 		{
 			name: "standup",

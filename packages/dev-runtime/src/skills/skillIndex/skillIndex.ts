@@ -1,3 +1,4 @@
+import type { PluginRef } from "../pluginReader/pluginReader.ts";
 import {
 	MissingPluginBundle,
 	type SkillStore,
@@ -10,6 +11,7 @@ export interface SkillEntry {
 	version: string | null;
 	source: "platform" | "plugin" | "dev";
 	plugin?: string;
+	marketplace?: string;
 }
 
 /**
@@ -20,29 +22,35 @@ export interface SkillEntry {
  */
 export async function buildSkillIndex(input: {
 	store: SkillStore;
-	plugins: { name: string; version: string }[];
-	onMissingBundle?: (plugin: { name: string; version: string }) => void;
+	plugins: PluginRef[];
+	onMissingBundle?: (plugin: PluginRef) => void;
 }): Promise<SkillEntry[]> {
-	const skillsOf = (plugin: { name: string; version: string }) =>
+	const skillsOf = (plugin: PluginRef) =>
 		input.store
-			.pluginSkills({ plugin: plugin.name, version: plugin.version })
+			.pluginSkills({
+				plugin: plugin.name,
+				marketplace: plugin.marketplace,
+				version: plugin.version,
+			})
 			.catch((error: unknown) => {
 				if (!(error instanceof MissingPluginBundle)) throw error;
 				input.onMissingBundle?.(plugin);
-				return [];
+				return { version: plugin.version, skills: [] };
 			});
 	const plugins = await Promise.all(
-		input.plugins.map(async (plugin) =>
-			(await skillsOf(plugin)).map(
+		input.plugins.map(async (plugin) => {
+			const { version, skills } = await skillsOf(plugin);
+			return skills.map(
 				(skill): SkillEntry => ({
 					name: skill.name,
 					description: skill.description,
-					version: plugin.version,
+					version,
 					source: "plugin",
 					plugin: plugin.name,
+					marketplace: plugin.marketplace,
 				}),
-			),
-		),
+			);
+		}),
 	);
 	const entries: SkillEntry[] = [
 		...input.store

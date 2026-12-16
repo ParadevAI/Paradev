@@ -3,7 +3,10 @@ import type {
 	ExtensionAPI,
 	ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import { packPluginBundle } from "@superset/shared/plugins/bundle";
+import {
+	packPluginBundle,
+	unpackPluginBundle,
+} from "@superset/shared/plugins/bundle";
 import { buildSkillIndex, type SkillEntry } from "../skillIndex/skillIndex.ts";
 import { createSkillStore, type SkillStore } from "../skillStore/skillStore.ts";
 import { loadSkillExtension } from "./loadSkill.ts";
@@ -63,8 +66,8 @@ describe("load_skill", () => {
 					text: skillMd("dev-sketches", "Draw it."),
 				},
 			],
-			readPluginBundle: async () => {
-				throw new Error("the bundle store was called");
+			readPlugin: async () => {
+				throw new Error("the plugin reader was called");
 			},
 			devFiles: {},
 		});
@@ -88,7 +91,7 @@ describe("load_skill", () => {
 					text: "",
 				},
 			],
-			readPluginBundle: async () => null,
+			readPlugin: async () => null,
 			devFiles: {},
 		});
 		const index = await buildSkillIndex({ store, plugins: [] });
@@ -105,15 +108,18 @@ describe("load_skill", () => {
 		const read: string[] = [];
 		const store = createSkillStore({
 			platform: [],
-			readPluginBundle: async (plugin, version) => {
-				read.push(`${plugin}@${version}`);
-				return bundles[version] ?? null;
+			readPlugin: async ({ name, version }) => {
+				read.push(`${name}@${version}`);
+				const packed = bundles[version];
+				return packed ? { version, tree: unpackPluginBundle(packed) } : null;
 			},
 			devFiles: {},
 		});
 		const index = await buildSkillIndex({
 			store,
-			plugins: [{ name: "github", version: "1.0.0" }],
+			plugins: [
+				{ name: "github", marketplace: "organization-o1", version: "1.0.0" },
+			],
 		});
 		const result = await loadSkill(index, store)("ci-triage");
 		expect(result.text).toContain("Version one.");

@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { db } from "@superset/db/client";
 import {
 	chatsAgents,
@@ -12,15 +13,80 @@ import {
 } from "@superset/dev-runtime/definition";
 import {
 	buildSkillIndex,
+	createPluginReader,
 	createSkillStore,
+	type OrganizationBundle,
+	type PluginReader,
+	type PluginRef,
 } from "@superset/dev-runtime/skills";
-import { firstPartyManifest } from "@superset/shared/plugins";
+import {
+	DEFAULT_MARKETPLACE,
+	firstPartyManifest,
+	organizationMarketplace,
+} from "@superset/shared/plugins";
 import { and, eq } from "drizzle-orm";
 import { env } from "../../../env";
+import {
+	accessiblePlugin,
+	memberRole,
+	organizationBundleKey,
+} from "../../../lib/organization-plugins";
+import { getObject } from "../../../lib/r2";
+import { creatorPlugins } from "../../../lib/sandbox/plugins";
 import { findListing } from "../registry/registry";
 import { toUser } from "../views";
 import { devPlugins, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
+
+/** The first-party plugin trees that ship with the API build, from apps/api's folder. */
+const SHIPPED_PLUGINS_DIR = join(process.cwd(), "../../plugins");
+
+/** The stored bundle of an organization plugin the owner may use, as plugins.organization.bundle serves it. */
+function organizationBundleReader(organizationId: string, ownerUserId: string) {
+	return async (plugin: PluginRef): Promise<OrganizationBundle | null> => {
+		if (plugin.marketplace !== organizationMarketplace(organizationId))
+			return null;
+		const role = await memberRole(ownerUserId, organizationId);
+		const row = await accessiblePlugin(organizationId, role, plugin.name);
+		if (!row) return null;
+		const object = await getObject(
+			organizationBundleKey(organizationId, row.contentHash),
+		);
+		if (!object) return null;
+		return {
+			version: row.version,
+			contentHash: row.contentHash,
+			bundle: new Uint8Array(await object.arrayBuffer()),
+		};
+	};
+}
+
+/** The Dev's plugins as its owner installed them, the list a cloud box gets; a first-party one not installed is at its shipped version. */
+async function installedDevPlugins(
+	names: string[],
+	ownerUserId: string | null,
+	organizationId: string,
+): Promise<PluginRef[]> {
+	if (names.length === 0) return [];
+	const installs = await creatorPlugins(ownerUserId, organizationId);
+	return names.flatMap((name): PluginRef[] => {
+		const install = installs.find((plugin) => plugin.name === name);
+		if (install)
+			return install.enabled
+				? [
+						{
+							name,
+							marketplace: install.marketplace,
+							version: install.version,
+						},
+					]
+				: [];
+		const manifest = firstPartyManifest(name);
+		return manifest
+			? [{ name, marketplace: DEFAULT_MARKETPLACE, version: manifest.version }]
+			: [];
+	});
+}
 
 /** The same rule as the engine's: the turn is in a 1:1 between the Dev and its owner. */
 async function ownerOneToOne(
@@ -74,13 +140,10 @@ async function devAsk(
 export async function resolveDev(
 	input: { devId: string; turnId: string },
 	deps: {
-		/** A plugin's packed bundle at one version from the bundle store; null when there is none. */
-		readPluginBundle(
-			plugin: string,
-			version: string,
-		): Promise<Uint8Array | null>;
+		/** Reads a plugin's files; the shipped trees and the organization's stored bundles unless a test gives another. */
+		readPlugin?: PluginReader;
 		dailyTokens?: number;
-	},
+	} = {},
 ): Promise<DevDefinition> {
 	const [turn] = await db
 		.select({
@@ -110,13 +173,21 @@ export async function resolveDev(
 			: [];
 	const listing = agent.listingSlug ? findListing(agent.listingSlug) : null;
 	const store = createSkillStore({
-		readPluginBundle: deps.readPluginBundle,
+		readPlugin:
+			deps.readPlugin ??
+			createPluginReader({
+				shippedDir: SHIPPED_PLUGINS_DIR,
+				readOrganizationBundle: agent.ownerUserId
+					? organizationBundleReader(agent.organizationId, agent.ownerUserId)
+					: async () => null,
+			}),
 		devFiles: listing?.skills ?? {},
 	});
-	const plugins = devPlugins(agent).flatMap((name) => {
-		const manifest = firstPartyManifest(name);
-		return manifest ? [{ name, version: manifest.version }] : [];
-	});
+	const plugins = await installedDevPlugins(
+		devPlugins(agent),
+		agent.ownerUserId,
+		agent.organizationId,
+	);
 	const [isOwnerOneToOne, isDevAsk, skills] = await Promise.all([
 		ownerOneToOne(agent.id, turn.groupId, turn.parentTurnId),
 		devAsk(agent.id, turn.groupId, turn.parentTurnId),
