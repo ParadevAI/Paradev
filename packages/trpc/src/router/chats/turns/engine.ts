@@ -28,6 +28,7 @@ import {
 	sql,
 } from "drizzle-orm";
 import { env } from "../../../env";
+import { posthog } from "../../../lib/analytics";
 import { publishChats } from "../publish";
 import {
 	markTaskStarted,
@@ -40,6 +41,7 @@ import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
+import { type Flags, runtimeForDev } from "./loop-outside";
 import {
 	loadRoster,
 	mentionableDevs,
@@ -108,6 +110,8 @@ export interface TurnDeps {
 	/** New Devs and new groups' Devs open their chats with a hello. */
 	greets: boolean;
 	idleTimeoutMs: number;
+	/** Where a queued turn's runtime comes from; PostHog unless a test gives others. */
+	flags?: Flags;
 	now?: () => Date;
 }
 
@@ -176,6 +180,7 @@ export async function enqueueTurn(
 	deps: TurnDeps,
 	request: TurnRequest,
 ): Promise<void> {
+	const runtime = await runtimeForDev(deps.flags ?? posthog, request.agentId);
 	const { turnId, replaced } = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
@@ -196,7 +201,7 @@ export async function enqueueTurn(
 			.returning({ id: chatsTurns.id, status: chatsTurns.status });
 		const [turn] = await tx
 			.insert(chatsTurns)
-			.values(request)
+			.values({ ...request, runtime })
 			.returning({ id: chatsTurns.id });
 		if (!turn) throw new Error("The turn was not stored");
 		return { turnId: turn.id, replaced };
