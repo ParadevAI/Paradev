@@ -5,7 +5,7 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import type { ChatContext } from "@superset/dev-runtime/prompt";
 import type { Rollover } from "@superset/dev-runtime/rollover";
-import { toAcpUpdates } from "../pi/event-map.ts";
+import { toAcpUpdates } from "@superset/dev-runtime/sessionLog";
 import type { TurnPlugin } from "../plugins/plugins.ts";
 import {
 	sameRun,

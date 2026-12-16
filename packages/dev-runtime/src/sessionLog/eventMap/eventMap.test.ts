@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
-import { toAcpUpdates } from "./event-map.ts";
+import { toAcpUpdates } from "./eventMap.ts";
 
 const update = (assistantMessageEvent: unknown) =>
 	({

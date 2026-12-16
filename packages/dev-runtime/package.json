@@ -28,6 +28,10 @@
 		"./rollover": {
 			"types": "./src/rollover/index.ts",
 			"default": "./src/rollover/index.ts"
+		},
+		"./sessionLog": {
+			"types": "./src/sessionLog/index.ts",
+			"default": "./src/sessionLog/index.ts"
 		}
 	},
 	"scripts": {
