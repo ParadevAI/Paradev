@@ -1,0 +1,16 @@
+{
+	"name": "@superset/dev-runtime",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"description": "The core of a Dev's turn, shared by the box runner and the API.",
+	"scripts": {
+		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
+		"test": "bun test"
+	},
+	"devDependencies": {
+		"@superset/typescript": "workspace:*",
+		"bun-types": "1.4.3",
+		"typescript": "7.0.2"
+	}
+}

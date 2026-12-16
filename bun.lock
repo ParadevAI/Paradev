@@ -1087,6 +1087,15 @@
         "typescript": "7.0.2",
       },
     },
+    "packages/dev-runtime": {
+      "name": "@superset/dev-runtime",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@superset/typescript": "workspace:*",
+        "bun-types": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
     "packages/email": {
       "name": "@superset/email",
       "version": "0.1.0",
@@ -3405,6 +3414,8 @@
     "@superset/db": ["@superset/db@workspace:packages/db"],
 
     "@superset/desktop": ["@superset/desktop@workspace:apps/desktop"],
+
+    "@superset/dev-runtime": ["@superset/dev-runtime@workspace:packages/dev-runtime"],
 
     "@superset/docs": ["@superset/docs@workspace:apps/docs"],
 
