@@ -7300,6 +7300,9 @@ msgstr "Rentang kustom…"
 msgid "Custom themes"
 msgstr "Tema kustom"
 
+msgid "Customize"
+msgstr "Sesuaikan"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Sesuaikan tampilan Paradev di perangkat Anda"
 
@@ -16781,6 +16784,9 @@ msgstr "Properti"
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
 
+msgid "Providers"
+msgstr "Penyedia"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Sedang disiapkan"
@@ -19948,6 +19954,9 @@ msgstr "Tampilkan lebih sedikit file"
 msgid "Show file tree"
 msgstr "Tampilkan pohon file"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Tampilkan berapa banyak kuota yang telah dipakai setiap penyedia model, di bagian bawah bilah samping"
+
 msgid "Show in bar"
 msgstr "Tampilkan di bilah"
 
@@ -20001,6 +20010,9 @@ msgstr "Tampilkan daftar pull request"
 
 msgid "Show pull request preview"
 msgstr "Tampilkan pratinjau pull request"
+
+msgid "Show quota rings on sidebar"
+msgstr "Tampilkan cincin kuota di bilah samping"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Tampilkan yang terselesaikan ({resolvedCount})"

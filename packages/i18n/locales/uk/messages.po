@@ -7294,6 +7294,9 @@ msgstr "Власний діапазон…"
 msgid "Custom themes"
 msgstr "Власні теми"
 
+msgid "Customize"
+msgstr "Налаштувати"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Налаштуйте вигляд Paradev на своєму пристрої"
 
@@ -16775,6 +16778,9 @@ msgstr "Властивості"
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
 
+msgid "Providers"
+msgstr "Постачальники"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Підготовка"
@@ -19942,6 +19948,9 @@ msgstr "Показати менше файлів"
 msgid "Show file tree"
 msgstr "Показати дерево файлів"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Показувати внизу бічної панелі, скільки ліміту використав кожен постачальник моделей"
+
 msgid "Show in bar"
 msgstr "Показати на панелі"
 
@@ -19995,6 +20004,9 @@ msgstr "Показати список пул-реквестів"
 
 msgid "Show pull request preview"
 msgstr "Показати попередній перегляд пул-реквесту"
+
+msgid "Show quota rings on sidebar"
+msgstr "Показувати кільця лімітів на бічній панелі"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Показати вирішені ({resolvedCount})"

@@ -7300,6 +7300,9 @@ msgstr "自訂範圍…"
 msgid "Custom themes"
 msgstr "自訂主題"
 
+msgid "Customize"
+msgstr "自訂"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "自訂Paradev在你裝置上的外觀"
 
@@ -16781,6 +16784,9 @@ msgstr "屬性"
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
 
+msgid "Providers"
+msgstr "供應商"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "正在準備"
@@ -19948,6 +19954,9 @@ msgstr "顯示較少檔案"
 msgid "Show file tree"
 msgstr "顯示檔案樹"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "在側邊欄底部顯示每個模型供應商已用的配額"
+
 msgid "Show in bar"
 msgstr "在工具列顯示"
 
@@ -20001,6 +20010,9 @@ msgstr "顯示拉取請求列表"
 
 msgid "Show pull request preview"
 msgstr "顯示拉取請求預覽"
+
+msgid "Show quota rings on sidebar"
+msgstr "在側邊欄顯示配額圓環"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "顯示已解決 ({resolvedCount})"

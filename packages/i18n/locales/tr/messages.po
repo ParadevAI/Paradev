@@ -7300,6 +7300,9 @@ msgstr "Özel aralık…"
 msgid "Custom themes"
 msgstr "Özel temalar"
 
+msgid "Customize"
+msgstr "Özelleştir"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Paradev'in cihazınızda nasıl göründüğünü özelleştirin"
 
@@ -16781,6 +16784,9 @@ msgstr "Özellikler"
 msgid "Provide either id or slug"
 msgstr "id veya slug değerlerinden birini sağlayın"
 
+msgid "Providers"
+msgstr "Sağlayıcılar"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Hazırlanıyor"
@@ -19948,6 +19954,9 @@ msgstr "Daha az dosya göster"
 msgid "Show file tree"
 msgstr "Dosya ağacını göster"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Her model sağlayıcısının ne kadar kota kullandığını kenar çubuğunun altında göster"
+
 msgid "Show in bar"
 msgstr "Çubukta göster"
 
@@ -20001,6 +20010,9 @@ msgstr "Pull request listesini göster"
 
 msgid "Show pull request preview"
 msgstr "Pull request önizlemesini göster"
+
+msgid "Show quota rings on sidebar"
+msgstr "Kota halkalarını kenar çubuğunda göster"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Çözülenleri göster ({resolvedCount})"
