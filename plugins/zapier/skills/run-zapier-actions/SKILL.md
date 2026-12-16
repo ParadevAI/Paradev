@@ -19,6 +19,7 @@ If these tools are missing, the server is in managed mode. Follow
 Run `inspect_zapier_actions` first. If an enabled action does the task, use it.
 Only when none fits, search with `discover_zapier_actions` and enable the one
 match with `enable_zapier_action`. Do not enable actions "in case they help".
+Enabling one read or search action for a lookup in step 3 is not speculative.
 
 ## 2. Confirm the account
 
@@ -31,13 +32,21 @@ link from `manage_zapier_connections` and stop until they connect it.
 
 Resolve every id, channel, and recipient with `execute_zapier_read_action`
 before a write. "Post in #launch" needs the channel that exists, not a guess at
-its name.
+its name. The target must come from an enabled read or search action. If none
+is enabled for the app, enable one suitable read action for this lookup. If
+none can be enabled, stop and tell the user why.
+
+If the lookup runs but cannot resolve a recipient (for example, a new email
+address), you can use an exact address the user gave, after the user confirms
+it.
 
 ## 4. Get approval for each write
 
 Before `execute_zapier_write_action`, show the user the app, the account, and
-the exact field values, and wait for a clear yes. One approval covers one
-write. After the write, report what Zapier returned (the id or link of what it
+the exact field values, and wait for a clear yes. A field locked at
+mcp.zapier.com sends its configured value instead of yours, so the user must
+confirm the action's configured values, including any locked recipient. If they
+cannot, do not write. One approval covers one write. After the write, report what Zapier returned (the id or link of what it
 made), not only "done".
 
 ## Managed mode
@@ -57,9 +66,11 @@ values. No tool lets you list or change these settings.
    resolve an id, channel, or recipient, use it. If not, ask the user for the
    exact value. Do not guess.
 4. **Get approval for each write.** Show the user the app, the account they
-   confirmed, and the exact field values. Tell them that a field locked at
-   mcp.zapier.com can send another value. Wait for a clear yes, then call the
-   enabled action's own tool. One approval covers one write.
+   confirmed, and the exact field values. A field locked at mcp.zapier.com
+   sends its configured value instead of yours, so the user must confirm the
+   action's configured values, including any locked recipient. If they cannot,
+   do not write. Wait for a clear yes, then call the enabled action's own tool.
+   One approval covers one write.
 
 If you cannot confirm the account or a target, stop and ask the user before
 any write.
