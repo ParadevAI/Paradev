@@ -267,7 +267,7 @@ export async function forkWorkspaceDrive(
 }
 
 const DRIVE_DETACH_POLL_MS = 200;
-// A stop of a quiesced box lets go of its drive after about 37 s.
+// A stop lets go of its drive after about 8 s; one that meets a box still frozen, after about 40 s.
 const DRIVE_DETACH_TIMEOUT_MS = 60_000;
 
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
@@ -1555,8 +1555,8 @@ export function idleStopAt(expiresAt: Date): Date {
 
 /**
  * Stops a box whose idle stop has passed. Null when it is not running, or
- * when it was extended before or during the quiesce: an open never meets a
- * stopped box.
+ * when it was extended before or during the checkpoint: an open never meets
+ * a stopped box.
  */
 export async function stopIdleSandbox(
 	providerSandboxId: string,
@@ -1568,20 +1568,9 @@ export async function stopIdleSandbox(
 		idleStopAt(box.expiresAt as Date).getTime() <= clock.now();
 	const sandbox = await getSandbox(providerSandboxId);
 	if (!idle(sandbox)) return null;
-	const session = sandbox.currentSession();
-	await quiesce(session, "freeze", providerSandboxId);
-	const stillIdle = await getSandbox(providerSandboxId).then(
-		idle,
-		async (error) => {
-			await quiesce(session, "thaw", providerSandboxId);
-			throw error;
-		},
-	);
-	if (!stillIdle) {
-		await quiesce(session, "thaw", providerSandboxId);
-		return null;
-	}
-	await stopAfterFreeze(sandbox, session);
+	await checkpoint(sandbox.currentSession(), providerSandboxId);
+	if (!idle(await getSandbox(providerSandboxId))) return null;
+	await sandbox.stop();
 	return { sessionId: sessionIdOf(sandbox) };
 }
 
@@ -1617,27 +1606,26 @@ async function quiesce(
 	}
 }
 
-/** Every stop we send: quiesce the drive, stop, and thaw again when the stop fails. */
+/**
+ * A freeze makes ext4 empty its journal. The thaw comes before the stop: a
+ * stop of a frozen box under write load holds the drive for about 40 s.
+ */
+async function checkpoint(
+	session: QuiesceSession,
+	name: string,
+	deadline = quiesceDeadline,
+): Promise<void> {
+	await quiesce(session, "freeze", name, deadline);
+	await quiesce(session, "thaw", name, deadline);
+}
+
+/** Every stop we send: checkpoint the drive, then stop. */
 export async function stopQuiesced(
 	sandbox: Pick<NonResumingSandbox, "name" | "currentSession" | "stop">,
 	deadline = quiesceDeadline,
 ): Promise<void> {
-	const session = sandbox.currentSession();
-	await quiesce(session, "freeze", sandbox.name, deadline);
-	await stopAfterFreeze(sandbox, session, deadline);
-}
-
-async function stopAfterFreeze(
-	sandbox: Pick<NonResumingSandbox, "name" | "stop">,
-	session: QuiesceSession,
-	deadline = quiesceDeadline,
-): Promise<void> {
-	try {
-		await sandbox.stop();
-	} catch (error) {
-		await quiesce(session, "thaw", sandbox.name, deadline);
-		throw error;
-	}
+	await checkpoint(sandbox.currentSession(), sandbox.name, deadline);
+	await sandbox.stop();
 }
 
 export interface BoxSession {
