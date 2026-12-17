@@ -38,10 +38,14 @@ export interface QuietTurn {
 	turnId: string;
 }
 
-/** What drives the live state: the sync store's signals (realtime events, bootstraps) and box stream updates. */
+/**
+ * What drives the live state: the sync store's signals (realtime events, bootstraps), box stream updates, and a
+ * function turn's whole stream as its session log has it so far.
+ */
 export type LiveAction =
 	| SyncSignal
-	| { type: "update"; turnId: string; update: SessionUpdate };
+	| { type: "update"; turnId: string; update: SessionUpdate }
+	| { type: "stream"; turnId: string; stream: TurnStream };
 
 export const EMPTY_LIVE: LiveTurns = { active: [], finished: [], quiet: [] };
 
@@ -232,14 +236,14 @@ export function liveTurnsReducer(
 				(t) => resting.has(t.devId) && t.since <= action.requestedAt,
 			);
 		}
-		case "update": {
+		case "update":
+		case "stream": {
 			const turn = state.active.find((t) => t.turnId === action.turnId);
 			if (!turn) return state;
-			const stream = applySessionUpdate(
-				turn.stream,
-				action.turnId,
-				action.update,
-			);
+			const stream =
+				action.type === "stream"
+					? action.stream
+					: applySessionUpdate(turn.stream, action.turnId, action.update);
 			return stream === turn.stream
 				? state
 				: {

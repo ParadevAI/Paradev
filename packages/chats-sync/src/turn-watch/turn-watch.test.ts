@@ -234,4 +234,36 @@ describe("which turns are watched", () => {
 		await Bun.sleep(5);
 		expect(tickets).toBe(2);
 	});
+
+	test("a turn no box serves (a function turn) is followed by the fallback until it ends", async () => {
+		const box = fakeBox();
+		let tickets = 0;
+		const followed: string[] = [];
+		const stopped: string[] = [];
+		const shown: [string, number][] = [];
+		const watches = createTurnWatches({
+			ticket: async () => {
+				tickets++;
+				throw new Error("That Dev isn't working right now");
+			},
+			onUpdate: () => {},
+			fallback: (watched, onStream) => {
+				followed.push(watched.turnId);
+				onStream({ inTurn: true, blocks: [{ kind: "text", text: "hi" }] });
+				return () => stopped.push(watched.turnId);
+			},
+			onStream: (turnId, stream) => shown.push([turnId, stream.blocks.length]),
+			WebSocket: box.WebSocket,
+		});
+		watches.update([turn("t1", "g1")], "g1");
+		await until(() => followed.length === 1);
+		watches.update([turn("t1", "g1")], "g1");
+		expect({ tickets, followed, shown }).toEqual({
+			tickets: 2,
+			followed: ["t1"],
+			shown: [["t1", 1]],
+		});
+		watches.update([], "g1");
+		expect(stopped).toEqual(["t1"]);
+	});
 });

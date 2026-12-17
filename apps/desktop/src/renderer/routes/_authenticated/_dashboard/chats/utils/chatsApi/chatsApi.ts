@@ -7,6 +7,7 @@ import {
 } from "@superset/chats-sync";
 import type { AppRouter } from "@superset/trpc";
 import { type createTRPCProxyClient, TRPCClientError } from "@trpc/client";
+import type { SessionLogTicket } from "../sessionLogFollower";
 
 type ApiClient = ReturnType<typeof createTRPCProxyClient<AppRouter>>;
 
@@ -47,7 +48,13 @@ export type ChatsApi = Pick<
 	| "startTask"
 	| "commentOnTask"
 	| "taskActivity"
->;
+> & {
+	/** A read ticket for a Dev's session log in a chat, where its function turns write; null when it has none. */
+	watchSessionLog: (
+		devId: string,
+		groupId: string,
+	) => Promise<SessionLogTicket | null>;
+};
 
 /**
  * The sync layer retries a failed request only when it never reached the API,
@@ -153,6 +160,8 @@ export function createChatsApi(
 			) as ReturnType<ChatsApi["installListing"]>,
 		watchToken: (devId, groupId) =>
 			call(chats.watchToken.mutate({ devId, groupId })),
+		watchSessionLog: (devId, groupId) =>
+			call(chats.watchSessionLog.mutate({ devId, groupId })),
 		messageDetails: (messageId) =>
 			call(chats.messageDetails.query({ messageId })) as ReturnType<
 				ChatsApi["messageDetails"]

@@ -181,6 +181,22 @@ describe("live turns", () => {
 		expect(state.active[0]!.stream.blocks).toEqual([]);
 	});
 
+	test("a function turn's stream from its session log replaces what it shows; a turn not running takes none", () => {
+		const stream = {
+			inTurn: true,
+			blocks: [{ kind: "text" as const, text: "Reading the issue" }],
+		};
+		const running = play([
+			started("jun", "t1"),
+			{ type: "stream", turnId: "t1", stream },
+			{ type: "stream", turnId: "t9", stream },
+		]);
+		expect(running.active).toMatchObject([{ turnId: "t1", stream }]);
+		expect(play([ended("jun", "t1")], running).finished).toMatchObject([
+			{ turnId: "t1", stream },
+		]);
+	});
+
 	test("idle or stopped ends a turn even when turn.ended was missed; a turn with nothing streamed isn't kept", () => {
 		const state = play([status("jun", "waking"), status("jun", "stopped")]);
 		expect(state).toEqual(EMPTY_LIVE);
