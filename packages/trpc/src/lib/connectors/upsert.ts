@@ -2,18 +2,22 @@ import { db, dbWs } from "@superset/db/client";
 import {
 	connections,
 	type IntegrationConfig,
+	organizationPlugins,
+	pages,
 	pageToolGrants,
+	pluginInstalls,
 	type SelectConnection,
 	users,
 } from "@superset/db/schema";
 import type { Connector } from "@superset/shared/connectors";
-import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
 import {
 	decryptOptional,
 	decryptSecret,
 	encryptOptional,
 	encryptSecret,
 } from "../../router/plugins/crypto";
+import { installConnector } from "../../router/plugins/manifest";
 import { identifiesAccount } from "./account-identity";
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
 import { userConnection } from "./lookup";
@@ -214,9 +218,12 @@ export async function upsertConnection(input: {
 				connector.methods.find((method) => method.type === input.authMethod),
 			)
 		) {
-			await tx
-				.delete(pageToolGrants)
-				.where(eq(pageToolGrants.connectionId, row.id));
+			await dropPageGrants(tx, {
+				organizationId,
+				userId,
+				connector: slug,
+				connectionId: row.id,
+			});
 		}
 
 		if (ownerKind === "user") {
@@ -232,6 +239,54 @@ export async function upsertConnection(input: {
 
 		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
+}
+
+async function dropPageGrants(
+	tx: ConnectorTx,
+	grant: {
+		organizationId: string;
+		userId: string;
+		connector: string;
+		connectionId: string;
+	},
+): Promise<void> {
+	const installs = await tx
+		.select({
+			pluginName: pluginInstalls.pluginName,
+			marketplace: pluginInstalls.marketplace,
+			manifest: sql<unknown>`coalesce(${organizationPlugins.manifest}, ${pluginInstalls.manifest})`,
+		})
+		.from(pluginInstalls)
+		.leftJoin(
+			organizationPlugins,
+			eq(organizationPlugins.id, pluginInstalls.organizationPluginId),
+		)
+		.where(eq(pluginInstalls.userId, grant.userId));
+	const plugins = [
+		...new Set(
+			installs
+				.filter((install) => installConnector(install) === grant.connector)
+				.map((install) => install.pluginName),
+		),
+	];
+
+	await tx
+		.delete(pageToolGrants)
+		.where(
+			and(
+				eq(pageToolGrants.userId, grant.userId),
+				or(
+					eq(pageToolGrants.connectionId, grant.connectionId),
+					plugins.length
+						? and(
+								isNull(pageToolGrants.connectionId),
+								inArray(pageToolGrants.plugin, plugins),
+								sql`${pageToolGrants.pageId} in (select ${pages.id} from ${pages} where ${pages.organizationId} = ${grant.organizationId})`,
+							)
+						: undefined,
+				),
+			),
+		);
 }
 
 async function liveRowTokens(
