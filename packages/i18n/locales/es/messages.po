@@ -5174,6 +5174,9 @@ msgstr "Los entornos en la nube obtienen tus repositorios de GitHub. Conecta est
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-horas en la nube por puesto al mes"
 
+msgid "Cloud is already set up."
+msgstr "La nube ya está configurada."
+
 msgid "Cloud sandboxes"
 msgstr "Sandboxes en la nube"
 
@@ -18651,9 +18654,6 @@ msgstr "Ejecuta según una programación o con eventos, bajo demanda, pausa, rea
 msgid "Run on any machine"
 msgstr "En cualquier máquina"
 
-msgid "Run on this computer"
-msgstr "Ejecutar en este equipo"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Ejecuta agentes de código en paralelo con Paradev"
 
@@ -19713,6 +19713,9 @@ msgstr "Configurar un host por SSH"
 msgid "Set up an automation"
 msgstr "Configura una automatización"
 
+msgid "Set up cloud"
+msgstr "Configura la nube"
+
 msgid "Set up Environment"
 msgstr "Configurar entorno"
 
@@ -20470,6 +20473,9 @@ msgstr "Posponer"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "de modo que un borde en dos lados del cuadrado rotado siempre queda hacia fuera."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Para que los espacios de trabajo en la nube puedan descargar tus repositorios."
 
 msgid "So how did we get here?"
 msgstr "¿Y cómo hemos llegado hasta aquí?"
@@ -21311,9 +21317,6 @@ msgstr "Cambiar de espacio de trabajo"
 msgid "Switch Workspace"
 msgstr "Cambiar de espacio de trabajo"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Se cambió a este equipo. Pulsa Enviar para ejecutar tu prompt aquí."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Cambia a {nextPlanName} el {0}"
@@ -21711,6 +21714,9 @@ msgstr "Esa ejecución se pierde y no se reintenta. Usa Ejecutar ahora para lanz
 
 msgid "The 2026 bet"
 msgstr "La apuesta de 2026"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "La cuenta que usa cada agente cuando se ejecuta en la nube."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "La cuenta alcanzó su límite de uso o de gasto, así que esta solicitud se detuvo. Espera a que se restablezca el límite, pide a tu proveedor o administrador que lo aumente o cambia a otra cuenta."
@@ -23790,9 +23796,6 @@ msgstr "Uso: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Usar “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Usar {builtInAgentLabel} en su lugar"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Usa una ruta relativa al espacio de trabajo o una carpeta absoluta."
 
@@ -24342,6 +24345,9 @@ msgstr "Hola de nuevo"
 
 msgid "Welcome to {appName}"
 msgstr "Te damos la bienvenida a {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Te damos la bienvenida a la nube"
 
 msgid "Welcome to Paradev"
 msgstr "Te damos la bienvenida a Paradev"
@@ -25201,14 +25207,14 @@ msgstr "Tu plan no incluye entornos en la nube."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Tu plan no incluye entornos en la nube. Mejora tu plan en Configuración, Facturación para crear uno."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Tu plan ahora incluye espacios de trabajo en la nube. Los agentes se ejecutan en una máquina en la nube, así que siguen trabajando aunque este ordenador esté apagado."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Tu plan cambia a {planName} el {startDate}. Hoy no se cobra nada."
 
 msgid "Your prompt"
 msgstr "Tu prompt"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Tu prompt se enviará cuando termines."
 
 msgid "Your rank"
 msgstr "Tu puesto"

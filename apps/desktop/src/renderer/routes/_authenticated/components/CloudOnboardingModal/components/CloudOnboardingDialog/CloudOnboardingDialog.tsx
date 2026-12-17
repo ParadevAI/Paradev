@@ -6,7 +6,7 @@ import { StepIndicator } from "./components/StepIndicator";
 
 interface CloudOnboardingDialogProps {
 	onClose: () => void;
-	/** Only the steps still to do; finished ones are left out. */
+	/** Steps opened by the app include the ones already done. */
 	steps: readonly CloudOnboardingStep[];
 	currentStep: CloudOnboardingStep | null;
 	children: ReactNode;

@@ -3,6 +3,7 @@ import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
 import { track } from "renderer/lib/analytics";
 import type {
 	AddedAgentAccount,
+	CloudOnboardingScreen,
 	CloudOnboardingStep,
 } from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 import {
@@ -19,8 +20,8 @@ import { launchOnboardingSteps } from "./utils/launchOnboardingSteps";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 import { recheckOnboardingRequirements } from "./utils/recheckOnboardingRequirements";
 
-/** Opened with no prompt: on app start, or when the plan gains cloud during a session. */
-export type CloudOnboardingOpenTrigger = "launch" | "upgrade";
+/** Opened with no prompt: on app start, when the plan gains cloud, or from the getting-started card. */
+export type CloudOnboardingOpenTrigger = "launch" | "upgrade" | "checklist";
 
 /** `send`: holding a cloud send. */
 export type CloudOnboardingTrigger = CloudOnboardingOpenTrigger | "send";
@@ -47,6 +48,8 @@ export function useCloudOnboardingGate({
 	const accounts = useCloudAccountAgents({ enabled });
 	const [open, setOpen] = useState<{
 		steps: CloudOnboardingStep[];
+		/** The steps that were not done when it opened. */
+		missing: CloudOnboardingStep[];
 		firstTime: boolean;
 		agentId: string;
 		trigger: CloudOnboardingTrigger;
@@ -132,6 +135,7 @@ export function useCloudOnboardingGate({
 				openOnboarding: (steps) =>
 					setOpen({
 						steps,
+						missing: steps,
 						firstTime: onboarded === false,
 						agentId,
 						trigger: "send",
@@ -147,31 +151,57 @@ export function useCloudOnboardingGate({
 			agentId: string,
 			trigger: CloudOnboardingOpenTrigger,
 		): "wait" | "open" | "none" => {
-			const steps = launchOnboardingSteps(
-				decide(agentId, { firstTime: true }),
-				{
-					accountsFailed: accounts.isError,
-				},
-			);
-			if (typeof steps === "string") return steps;
-			reportStarted(steps, trigger);
-			setOpen({ steps, firstTime: true, agentId, trigger });
+			const decision = decide(agentId, { firstTime: true });
+			const steps = launchOnboardingSteps(decision, {
+				accountsFailed: accounts.isError,
+				userAsked: trigger === "checklist",
+			});
+			if (steps === "wait") {
+				if (
+					accounts.isError &&
+					organizationId &&
+					firstThisSession(`${organizationId}:waiting`)
+				) {
+					track("cloud_onboarding_waiting", {
+						reason: "accounts_failed",
+						trigger,
+						...groups,
+					});
+				}
+				return "wait";
+			}
+			if (steps === "none") {
+				markOnboarded();
+				return "none";
+			}
+			const missing = decision.kind === "steps" ? decision.steps : steps;
+			reportStarted(missing, trigger);
+			setOpen({ steps, missing, firstTime: true, agentId, trigger });
 			return "open";
 		},
-		[decide, accounts.isError, reportStarted],
+		[
+			decide,
+			accounts.isError,
+			organizationId,
+			groups,
+			markOnboarded,
+			reportStarted,
+		],
 	);
 
 	const firstTime = open?.firstTime ?? false;
+	const missing = open?.missing;
 	const stepShown = useCallback(
-		(step: CloudOnboardingStep) => {
+		(step: CloudOnboardingScreen) => {
 			if (firstTime) {
 				trackProOnboardingView(
-					step === "account" ? "agent" : "github",
+					step === "account" ? "agent" : step,
 					organizationId,
+					step === "welcome" ? {} : { already_done: !missing?.includes(step) },
 				);
 			}
 		},
-		[firstTime, organizationId],
+		[firstTime, missing, organizationId],
 	);
 	const stepDone = useCallback(() => {
 		if (firstTime) recheckOnboardingRequirements("onboarding");
@@ -189,7 +219,7 @@ export function useCloudOnboardingGate({
 	}, [open, markOnboarded]);
 	const cancel = useCallback(
 		(
-			step: CloudOnboardingStep | null,
+			step: CloudOnboardingScreen | null,
 			{ dontShowAgain = false }: { dontShowAgain?: boolean } = {},
 		) => {
 			if (open?.firstTime) {

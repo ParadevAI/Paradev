@@ -16,6 +16,10 @@ let githubUser: { connection: unknown; available: boolean } | undefined = {
 	available: true,
 };
 let tried = 0;
+let cloudOnboarded: boolean | undefined = false;
+const requestOpen = mock(
+	(_request: { organizationId: string; trigger: string }) => {},
+);
 const navigate = mock(async (_options: { to: string }) => {});
 const gateFeature = mock((_feature: string, start: () => Promise<void>) => {
 	if (allowed) return start();
@@ -43,6 +47,23 @@ mock.module("renderer/lib/cloud-trpc", () => ({
 		githubUser: { get: { useQuery: () => ({ data: githubUser }) } },
 	},
 }));
+mock.module("renderer/hooks/useCloudOnboarded", () => ({
+	useCloudOnboarded: () => ({
+		onboarded: cloudOnboarded,
+		markOnboarded: () => {},
+	}),
+}));
+mock.module("renderer/hooks/useActiveOrganizationId", () => ({
+	useActiveOrganizationId: () => "org-1",
+}));
+mock.module(
+	"renderer/routes/_authenticated/stores/cloudOnboardingStore",
+	() => ({
+		useCloudOnboardingStore: (
+			select: (state: { requestOpen: typeof requestOpen }) => unknown,
+		) => select({ requestOpen }),
+	}),
+);
 mock.module("renderer/stores/getting-started", () => ({
 	useGettingStartedStore: () => ({
 		tried,
@@ -78,6 +99,8 @@ beforeEach(() => {
 	automations = [];
 	githubUser = { connection: null, available: true };
 	tried = 0;
+	cloudOnboarded = false;
+	requestOpen.mockClear();
 	navigate.mockClear();
 	gateFeature.mockClear();
 });
@@ -121,6 +144,20 @@ describe("Pro getting-started card", () => {
 			});
 		}
 		expect(props().completed).toBe(0);
+		props().onStart(4);
+		expect(gateFeature).toHaveBeenLastCalledWith(
+			GATED_FEATURES.CLOUD_WORKSPACES,
+			expect.any(Function),
+		);
+		expect(requestOpen).toHaveBeenLastCalledWith({
+			organizationId: "org-1",
+			trigger: "checklist",
+		});
+	});
+	test("ticks Set up cloud once cloud onboarding is done", () => {
+		cloudOnboarded = true;
+		renderToStaticMarkup(<Probe />);
+		expect(props().completed).toBe(16);
 	});
 	test("tracks live remote and automation state independently of old stored progress", () => {
 		tried = 6;
@@ -129,14 +166,16 @@ describe("Pro getting-started card", () => {
 		remoteEnabled = true;
 		automations = [{ id: "automation" }];
 		githubUser = { connection: { login: "ada" }, available: true };
+		cloudOnboarded = true;
 		renderToStaticMarkup(<Probe />);
-		expect(props().completed).toBe(14);
+		expect(props().completed).toBe(30);
 		tried = 1;
 		renderToStaticMarkup(<Probe />);
 		expect(card).toBeNull();
 		githubUser = { connection: null, available: true };
 		remoteEnabled = false;
 		automations = [];
+		cloudOnboarded = false;
 		renderToStaticMarkup(<Probe />);
 		expect(props().completed).toBe(1);
 	});
@@ -152,6 +191,7 @@ describe("Pro getting-started card", () => {
 		remoteEnabled = true;
 		automations = [{ id: "automation" }];
 		githubUser = { connection: { login: "ada" }, available: true };
+		cloudOnboarded = true;
 		renderToStaticMarkup(<Probe />);
 		expect(card).not.toBeNull();
 		tried = 1;
@@ -167,6 +207,7 @@ describe("Pro getting-started card", () => {
 		remoteEnabled = true;
 		automations = [{ id: "automation" }];
 		githubUser = { connection: { login: "ada" }, available: true };
+		cloudOnboarded = true;
 		tried = 1;
 		renderToStaticMarkup(<Probe />);
 		expect(card).not.toBeNull();
@@ -175,6 +216,7 @@ describe("Pro getting-started card", () => {
 		remoteEnabled = undefined;
 		automations = undefined;
 		githubUser = undefined;
+		cloudOnboarded = undefined;
 		renderToStaticMarkup(<Probe />);
 		expect(props().completed).toBe(0);
 	});

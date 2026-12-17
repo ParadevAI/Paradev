@@ -15,7 +15,7 @@ import {
 	DeviceCodePanel,
 } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
-import { WaysOut } from "./components/WaysOut";
+import { WelcomeStep } from "./components/WelcomeStep";
 import type { CloudOnboardingStep } from "./types";
 
 useThemeStore.setState({ activeTheme: darkTheme });
@@ -26,26 +26,15 @@ const CLAUDE_ADDED = { claude: "ada@example.com" };
 function Modal({
 	steps,
 	currentStep,
-	fromLaunch = false,
 	children,
 }: {
 	steps: CloudOnboardingStep[];
 	currentStep: CloudOnboardingStep | null;
-	fromLaunch?: boolean;
 	children: ReactNode;
 }) {
 	return (
 		<CloudOnboardingDialog
 			currentStep={currentStep}
-			footer={
-				fromLaunch ? null : (
-					<WaysOut
-						builtInAgentLabel={currentStep === "account" ? "pdev" : null}
-						onRunOnThisComputer={fn()}
-						onUseBuiltInAgent={fn()}
-					/>
-				)
-			}
 			onClose={fn()}
 			steps={steps}
 		>
@@ -72,12 +61,14 @@ function AccountList({
 	pdevEnabled,
 	pickedAgentId = "claude",
 	loadError = null,
+	fromLaunch = false,
 }: {
 	steps: CloudOnboardingStep[];
 	cloudAccounts?: Record<string, string>;
 	pdevEnabled?: boolean;
 	pickedAgentId?: string;
 	loadError?: string | null;
+	fromLaunch?: boolean;
 }) {
 	return (
 		<Modal currentStep="account" steps={steps}>
@@ -87,6 +78,7 @@ function AccountList({
 				onContinue={fn()}
 				onOpenAgent={fn()}
 				onRetry={fn()}
+				onSkip={fromLaunch ? fn() : undefined}
 				pickedAgentId={pickedAgentId}
 			/>
 		</Modal>
@@ -150,7 +142,7 @@ export const A1ConnectGitHub: Story = {
 
 export const C1OpenedOnLaunch: Story = {
 	render: () => (
-		<Modal currentStep="github" fromLaunch steps={ALL_STEPS}>
+		<Modal currentStep="github" steps={ALL_STEPS}>
 			<ConnectGitHubStep
 				accountAvailable
 				accountLogin={null}
@@ -167,6 +159,39 @@ export const C1OpenedOnLaunch: Story = {
 		await waitFor(() => expect(skip).toBeVisible());
 		await expect(page.queryByText("Run on this computer")).toBeNull();
 	},
+};
+
+export const C2Welcome: Story = {
+	render: () => (
+		<Modal currentStep={null} steps={ALL_STEPS}>
+			<WelcomeStep onGetStarted={fn()} onSkip={fn()} />
+		</Modal>
+	),
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const start = await page.findByRole("button", { name: "Get started" });
+		await waitFor(() => expect(start).toBeVisible());
+		await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
+	},
+};
+
+export const C3LaunchGitHubAlreadyConnected: Story = {
+	render: () => (
+		<Modal currentStep="github" steps={ALL_STEPS}>
+			<ConnectGitHubStep
+				accountAvailable
+				accountLogin="ada"
+				appAccountLogin="acme"
+				isLoading={false}
+				onContinue={fn()}
+				onSkip={fn()}
+			/>
+		</Modal>
+	),
+};
+
+export const C4LaunchAccountList: Story = {
+	render: () => <AccountList fromLaunch steps={ALL_STEPS} />,
 };
 
 export const A2GitHubConnected: Story = {

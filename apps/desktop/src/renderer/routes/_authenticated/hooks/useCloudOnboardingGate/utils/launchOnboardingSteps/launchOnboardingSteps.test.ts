@@ -8,10 +8,10 @@ describe("launchOnboardingSteps", () => {
 		).toBe("wait");
 	});
 
-	test("opens the steps that are left", () => {
+	test("opens every step, also the ones already done", () => {
 		expect(
 			launchOnboardingSteps(
-				{ kind: "steps", steps: ["github", "account"] },
+				{ kind: "steps", steps: ["account"] },
 				{ accountsFailed: false },
 			),
 		).toEqual(["github", "account"]);
@@ -36,5 +36,14 @@ describe("launchOnboardingSteps", () => {
 		expect(
 			launchOnboardingSteps({ kind: "nothing-left" }, { accountsFailed: true }),
 		).toBe("wait");
+	});
+
+	test("opens every step when the person asked and the agent accounts did not load", () => {
+		expect(
+			launchOnboardingSteps(
+				{ kind: "nothing-left" },
+				{ accountsFailed: true, userAsked: true },
+			),
+		).toEqual(["github", "account"]);
 	});
 });

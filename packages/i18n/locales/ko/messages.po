@@ -5174,6 +5174,9 @@ msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합�
 msgid "Cloud GB-hours per seat each month"
 msgstr "좌석당 매월 클라우드 GB 시간"
 
+msgid "Cloud is already set up."
+msgstr "클라우드가 이미 설정되어 있습니다."
+
 msgid "Cloud sandboxes"
 msgstr "클라우드 샌드박스"
 
@@ -18651,9 +18654,6 @@ msgstr "일정이나 이벤트로 실행, 필요할 때 실행, 일시 중지, �
 msgid "Run on any machine"
 msgstr "어떤 머신에서든 실행"
 
-msgid "Run on this computer"
-msgstr "이 컴퓨터에서 실행"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev로 병렬 코딩 에이전트 실행"
 
@@ -19713,6 +19713,9 @@ msgstr "SSH로 호스트 설정"
 msgid "Set up an automation"
 msgstr "자동화 설정하기"
 
+msgid "Set up cloud"
+msgstr "클라우드 설정하기"
+
 msgid "Set up Environment"
 msgstr "환경 설정"
 
@@ -20470,6 +20473,9 @@ msgstr "다시 알림"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "회전된 정사각형의 두 변에 있는 테두리가 항상 바깥을 향합니다."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "클라우드 워크스페이스가 저장소를 체크아웃할 수 있도록 합니다."
 
 msgid "So how did we get here?"
 msgstr "어떻게 여기까지 왔을까요?"
@@ -21311,9 +21317,6 @@ msgstr "워크스페이스 전환"
 msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "이 컴퓨터로 전환했습니다. 보내기를 눌러 여기에서 프롬프트를 실행하세요."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0}에 {nextPlanName}(으)로 전환됩니다"
@@ -21711,6 +21714,9 @@ msgstr "해당 실행은 건너뛰며 재시도하지 않습니다. 나중에 �
 
 msgid "The 2026 bet"
 msgstr "2026년의 베팅"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "각 에이전트가 클라우드에서 실행될 때 사용하는 계정입니다."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "계정이 사용량 또는 지출 한도에 도달하여 이 요청이 중지되었습니다. 한도가 재설정될 때까지 기다리거나, 제공업체 또는 관리자에게 한도를 높여 달라고 요청하거나, 다른 계정으로 전환하세요."
@@ -23790,9 +23796,6 @@ msgstr "사용법: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” 사용"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "대신 {builtInAgentLabel} 사용"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
 
@@ -24342,6 +24345,9 @@ msgstr "다시 오신 것을 환영합니다"
 
 msgid "Welcome to {appName}"
 msgstr "{appName}에 오신 것을 환영합니다"
+
+msgid "Welcome to cloud"
+msgstr "클라우드에 오신 것을 환영합니다"
 
 msgid "Welcome to Paradev"
 msgstr "Paradev에 오신 것을 환영합니다"
@@ -25201,14 +25207,14 @@ msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니다. 환경을 만들려면 설정, 결제에서 업그레이드하세요."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "이제 요금제에 클라우드 워크스페이스가 포함됩니다. 에이전트는 클라우드의 머신에서 실행되므로 이 컴퓨터가 꺼져 있어도 계속 작업합니다."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "{startDate}에 플랜이 {planName}(으)로 바뀝니다. 오늘은 결제되지 않습니다."
 
 msgid "Your prompt"
 msgstr "입력한 프롬프트"
-
-msgid "Your prompt is sent when you finish."
-msgstr "완료하면 프롬프트가 전송됩니다."
 
 msgid "Your rank"
 msgstr "내 순위"

@@ -1,10 +1,12 @@
+import { useLingui } from "@lingui/react/macro";
+import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { authClient } from "renderer/lib/auth-client";
 import {
 	CloudOnboardingModal,
-	type CloudOnboardingStep,
+	type CloudOnboardingScreen,
 } from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 import { useCloudOnboardingGate } from "renderer/routes/_authenticated/hooks/useCloudOnboardingGate";
 import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
@@ -16,6 +18,7 @@ import { dismissCloudOnboarding } from "renderer/routes/_authenticated/utils/clo
  * finishing it moves the person, to the new workspace screen for their first task.
  */
 export function CloudOnboardingLauncher() {
+	const { t } = useLingui();
 	const navigate = useNavigate();
 	const organizationId = useActiveOrganizationId();
 	const { data: session } = authClient.useSession();
@@ -43,21 +46,24 @@ export function CloudOnboardingLauncher() {
 		if (!agentId) return;
 		const next = onboarding.openOnLaunch(agentId, request.trigger);
 		if (next === "wait") return;
+		if (next === "none" && request.trigger === "checklist") {
+			toast(t({ message: "Cloud is already set up." }));
+		}
 		setShowedGitHub(false);
 		clearRequest();
-	}, [request, pending, agentId, onboarding.openOnLaunch, clearRequest]);
+	}, [request, pending, agentId, onboarding.openOnLaunch, clearRequest, t]);
 
 	const handleStepShown = useCallback(
-		(step: CloudOnboardingStep) => {
+		(step: CloudOnboardingScreen) => {
 			if (step === "github") setShowedGitHub(true);
 			onboarding.stepShown(step);
 		},
 		[onboarding.stepShown],
 	);
 
-	const startFirstTask = (pickedAgentId: string | null) => {
+	const startFirstTask = () => {
 		onboarding.finish();
-		handOffFirstTask({ agentId: pickedAgentId, showedGitHub });
+		handOffFirstTask({ agentId: null, showedGitHub });
 		void navigate({ to: "/new-workspace" });
 	};
 
@@ -74,11 +80,9 @@ export function CloudOnboardingLauncher() {
 				dismissCloudOnboarding(userId);
 				onboarding.cancel(step, { dontShowAgain: true });
 			}}
-			onFinished={() => startFirstTask(null)}
-			onRunOnThisComputer={(step) => onboarding.cancel(step)}
+			onFinished={startFirstTask}
 			onStepDone={onboarding.stepDone}
 			onStepShown={handleStepShown}
-			onUseAgent={startFirstTask}
 			organizationId={organizationId}
 			steps={onboarding.steps}
 		/>

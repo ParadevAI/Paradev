@@ -33,6 +33,8 @@ interface AgentAccountStepProps {
 	onContinue: () => void;
 	/** Leaves onboarding that the app opened on its own. */
 	onSkip?: () => void;
+	/** Opens the add form for the picked agent when it has no account, instead of the list. */
+	opensPickedAgent?: boolean;
 }
 
 export function AgentAccountStep({
@@ -40,6 +42,7 @@ export function AgentAccountStep({
 	onAccountAdded,
 	onContinue,
 	onSkip,
+	opensPickedAgent = true,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
 	const {
@@ -50,7 +53,7 @@ export function AgentAccountStep({
 	} = useCloudAccountAgents();
 	const { activeHostUrl } = useLocalHostService();
 	const [openAgentId, setOpenAgentId] = useState<string | null>(() => {
-		if (loadFailed) return null;
+		if (loadFailed || !opensPickedAgent) return null;
 		const picked = agents.find((agent) => agent.id === agentId);
 		return picked && !isCloudAgentReady(picked) ? picked.id : null;
 	});

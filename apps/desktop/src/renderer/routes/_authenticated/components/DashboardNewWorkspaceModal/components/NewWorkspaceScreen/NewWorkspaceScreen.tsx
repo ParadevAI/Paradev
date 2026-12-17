@@ -53,7 +53,7 @@ import { useGitHubMentionProviders } from "renderer/routes/_authenticated/compon
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import {
 	CloudOnboardingModal,
-	type CloudOnboardingStep,
+	type CloudOnboardingScreen,
 } from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
 import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
@@ -407,7 +407,7 @@ export function NewWorkspaceScreen({
 	const [firstTaskFromOnboarding, setFirstTaskFromOnboarding] = useState(false);
 	const [onboardingShowedGitHub, setOnboardingShowedGitHub] = useState(false);
 	const handleOnboardingStepShown = useCallback(
-		(step: CloudOnboardingStep) => {
+		(step: CloudOnboardingScreen) => {
 			if (step === "github") setOnboardingShowedGitHub(true);
 			onboarding.stepShown(step);
 		},
@@ -1131,22 +1131,6 @@ export function NewWorkspaceScreen({
 					);
 				}}
 				onFinished={() => {
-					onboarding.finish();
-					setSendAfterOnboarding(true);
-				}}
-				onRunOnThisComputer={(step) => {
-					onboarding.cancel(step);
-					handleSelectHostId(machineId);
-					toast(
-						t({
-							message:
-								"Switched to this computer. Press send to run your prompt here.",
-						}),
-					);
-				}}
-				onUseAgent={(agentId) => {
-					setSelectedAgent(agentId);
-					setPickedUnderCloud(true);
 					onboarding.finish();
 					setSendAfterOnboarding(true);
 				}}

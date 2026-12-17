@@ -5174,6 +5174,9 @@ msgstr "クラウド環境は GitHub からリポジトリをチェックアウ�
 msgid "Cloud GB-hours per seat each month"
 msgstr "1席あたりの毎月のクラウド GB 時間"
 
+msgid "Cloud is already set up."
+msgstr "クラウドはすでに設定されています。"
+
 msgid "Cloud sandboxes"
 msgstr "クラウドサンドボックス"
 
@@ -18651,9 +18654,6 @@ msgstr "スケジュールやイベントで実行、オンデマンド実行、
 msgid "Run on any machine"
 msgstr "どのマシンでも実行"
 
-msgid "Run on this computer"
-msgstr "このコンピューターで実行"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev で並列コーディングエージェントを実行"
 
@@ -19713,6 +19713,9 @@ msgstr "SSH でホストを設定"
 msgid "Set up an automation"
 msgstr "自動化を設定する"
 
+msgid "Set up cloud"
+msgstr "クラウドを設定する"
+
 msgid "Set up Environment"
 msgstr "環境をセットアップ"
 
@@ -20470,6 +20473,9 @@ msgstr "スヌーズ"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "回転した正方形の2辺の枠線が常に外側を向きます。"
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "クラウドワークスペースがリポジトリをチェックアウトできるようにします。"
 
 msgid "So how did we get here?"
 msgstr "ここまでどう来たのか?"
@@ -21311,9 +21317,6 @@ msgstr "ワークスペースを切り替え"
 msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "このコンピューターに切り替えました。送信を押すと、ここでプロンプトを実行します。"
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0} に {nextPlanName} に切り替わります"
@@ -21711,6 +21714,9 @@ msgstr "その実行はスキップされ、再試行されません。あとで
 
 msgid "The 2026 bet"
 msgstr "2026年の賭け"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "各エージェントがクラウドで実行するときに使うアカウントです。"
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "アカウントが使用量または支出の上限に達したため、このリクエストは停止しました。上限のリセットを待つか、プロバイダーまたは管理者に上限の引き上げを依頼するか、別のアカウントに切り替えてください。"
@@ -23790,9 +23796,6 @@ msgstr "使い方: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "「{0}」を使用"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "代わりに {builtInAgentLabel} を使用"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "ワークスペースからの相対パスか絶対パスのフォルダを指定します。"
 
@@ -24342,6 +24345,9 @@ msgstr "おかえりなさい"
 
 msgid "Welcome to {appName}"
 msgstr "{appName}へようこそ"
+
+msgid "Welcome to cloud"
+msgstr "クラウドへようこそ"
 
 msgid "Welcome to Paradev"
 msgstr "Paradevへようこそ"
@@ -25201,14 +25207,14 @@ msgstr "ご利用のプランにはクラウド環境が含まれていません
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "ご利用のプランにはクラウド環境が含まれていません。作成するには、設定の請求からアップグレードしてください。"
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "ご利用のプランにクラウドワークスペースが含まれるようになりました。エージェントはクラウド上のマシンで実行されるため、このコンピューターの電源が切れていても作業を続けます。"
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "{startDate} にプランが {planName} に変わります。本日の請求はありません。"
 
 msgid "Your prompt"
 msgstr "入力したプロンプト"
-
-msgid "Your prompt is sent when you finish."
-msgstr "完了するとプロンプトが送信されます。"
 
 msgid "Your rank"
 msgstr "あなたのランク"

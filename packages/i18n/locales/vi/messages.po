@@ -5174,6 +5174,9 @@ msgstr "Environment đám mây lấy các repository của bạn từ GitHub. H�
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-giờ đám mây cho mỗi người dùng mỗi tháng"
 
+msgid "Cloud is already set up."
+msgstr "Cloud đã được thiết lập."
+
 msgid "Cloud sandboxes"
 msgstr "Sandbox trên cloud"
 
@@ -18651,9 +18654,6 @@ msgstr "Chạy theo lịch hoặc theo sự kiện, chạy khi cần, tạm dừ
 msgid "Run on any machine"
 msgstr "Chạy trên mọi máy"
 
-msgid "Run on this computer"
-msgstr "Chạy trên máy tính này"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Chạy song song các coding agent với Paradev"
 
@@ -19713,6 +19713,9 @@ msgstr "Thiết lập host qua SSH"
 msgid "Set up an automation"
 msgstr "Thiết lập tự động hóa"
 
+msgid "Set up cloud"
+msgstr "Thiết lập cloud"
+
 msgid "Set up Environment"
 msgstr "Thiết lập môi trường"
 
@@ -20470,6 +20473,9 @@ msgstr "Tạm hoãn"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "nên viền ở hai cạnh của hình vuông đã xoay luôn hướng ra ngoài."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Để không gian làm việc đám mây có thể lấy kho mã của bạn."
 
 msgid "So how did we get here?"
 msgstr "Vậy chúng tôi đã đến đây bằng cách nào?"
@@ -21311,9 +21317,6 @@ msgstr "Chuyển workspace"
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Đã chuyển sang máy tính này. Nhấn Gửi để chạy prompt của bạn tại đây."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Chuyển sang {nextPlanName} vào {0}"
@@ -21711,6 +21714,9 @@ msgstr "Lượt chạy đó bị bỏ lỡ và không được thử lại. Dùn
 
 msgid "The 2026 bet"
 msgstr "Canh bạc 2026"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Tài khoản mà mỗi agent dùng khi chạy trên đám mây."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu nên yêu cầu này đã dừng. Hãy chờ giới hạn được đặt lại, nhờ nhà cung cấp hoặc quản trị viên tăng giới hạn, hoặc chuyển sang tài khoản khác."
@@ -23790,9 +23796,6 @@ msgstr "Cách dùng: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Dùng “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Dùng {builtInAgentLabel} thay thế"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư mục tuyệt đối."
 
@@ -24342,6 +24345,9 @@ msgstr "Chào mừng trở lại"
 
 msgid "Welcome to {appName}"
 msgstr "Chào mừng đến với {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Chào mừng đến với cloud"
 
 msgid "Welcome to Paradev"
 msgstr "Chào mừng đến với Paradev"
@@ -25201,14 +25207,14 @@ msgstr "Gói của bạn không bao gồm môi trường đám mây."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Gói của bạn không bao gồm môi trường đám mây. Nâng cấp trong Cài đặt, Thanh toán để tạo môi trường."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Gói của bạn giờ đã bao gồm không gian làm việc đám mây. Agent chạy trên một máy trong đám mây, nên vẫn tiếp tục làm việc khi máy tính này tắt."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Gói của bạn chuyển sang {planName} vào {startDate}. Hôm nay không bị tính phí."
 
 msgid "Your prompt"
 msgstr "Prompt của bạn"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Prompt của bạn sẽ được gửi khi bạn hoàn tất."
 
 msgid "Your rank"
 msgstr "Thứ hạng của bạn"

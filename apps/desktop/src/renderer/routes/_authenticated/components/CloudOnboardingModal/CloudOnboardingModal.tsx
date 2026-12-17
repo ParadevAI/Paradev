@@ -1,30 +1,30 @@
 import { useEffect, useState } from "react";
 import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
-import { useCloudAccountAgents } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import { AgentAccountStep } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
-import { WaysOut } from "./components/WaysOut";
-import type { AddedAgentAccount, CloudOnboardingStep } from "./types";
+import { WelcomeStep } from "./components/WelcomeStep";
+import type {
+	AddedAgentAccount,
+	CloudOnboardingScreen,
+	CloudOnboardingStep,
+} from "./types";
 
 interface CloudOnboardingModalProps {
 	/** The agent picked for the send; it must be set up to continue. */
 	agentId: string;
 	organizationId: string;
-	/** Only the steps still to do, in order. */
 	steps: readonly CloudOnboardingStep[];
 	/** Closed without finishing: nothing is sent and onboarding is not done. */
-	onCancel: (step: CloudOnboardingStep | null) => void;
+	onCancel: (step: CloudOnboardingScreen | null) => void;
 	onStepDone: (step: CloudOnboardingStep) => void;
 	onAccountAdded: (account: AddedAgentAccount) => void;
 	onFinished: () => void;
-	onRunOnThisComputer: (step: CloudOnboardingStep | null) => void;
-	onUseAgent: (agentId: string) => void;
-	onStepShown?: (step: CloudOnboardingStep) => void;
-	/** Opened by the app on start or upgrade rather than holding a send. */
+	onStepShown?: (step: CloudOnboardingScreen) => void;
+	/** Opened by the app on start or upgrade rather than holding a send; starts on a welcome screen. */
 	fromLaunch?: boolean;
 	/** Shown beside Continue when the app opened onboarding on its own. */
-	onSkip?: (step: CloudOnboardingStep | null) => void;
+	onSkip?: (step: CloudOnboardingScreen | null) => void;
 }
 
 export function CloudOnboardingModal({
@@ -35,23 +35,20 @@ export function CloudOnboardingModal({
 	onStepDone,
 	onAccountAdded,
 	onFinished,
-	onRunOnThisComputer,
-	onUseAgent,
 	onStepShown,
 	fromLaunch = false,
 	onSkip,
 }: CloudOnboardingModalProps) {
+	const [showWelcome, setShowWelcome] = useState(fromLaunch);
 	const [stepIndex, setStepIndex] = useState(0);
-	const step = steps[stepIndex] ?? null;
+	const step = showWelcome ? null : (steps[stepIndex] ?? null);
+	const screen: CloudOnboardingScreen | null = showWelcome ? "welcome" : step;
 	useEffect(() => {
-		if (step) onStepShown?.(step);
-	}, [step, onStepShown]);
+		if (screen) onStepShown?.(screen);
+	}, [screen, onStepShown]);
 	const github = useGitHubConnection(organizationId, step === "github");
-	const { agents } = useCloudAccountAgents();
-	const builtInAgent =
-		step === "account" ? agents.find((agent) => agent.builtIn) : undefined;
 
-	const skip = fromLaunch && onSkip ? () => onSkip(step) : undefined;
+	const skip = fromLaunch && onSkip ? () => onSkip(screen) : undefined;
 
 	const next = () => {
 		if (step) onStepDone(step);
@@ -62,20 +59,12 @@ export function CloudOnboardingModal({
 	return (
 		<CloudOnboardingDialog
 			currentStep={step}
-			footer={
-				fromLaunch ? null : (
-					<WaysOut
-						builtInAgentLabel={builtInAgent?.label ?? null}
-						onRunOnThisComputer={() => onRunOnThisComputer(step)}
-						onUseBuiltInAgent={() =>
-							builtInAgent && onUseAgent(builtInAgent.id)
-						}
-					/>
-				)
-			}
-			onClose={() => onCancel(step)}
+			onClose={() => onCancel(screen)}
 			steps={steps}
 		>
+			{showWelcome && (
+				<WelcomeStep onGetStarted={() => setShowWelcome(false)} onSkip={skip} />
+			)}
 			{step === "github" && (
 				<ConnectGitHubStep
 					accountAvailable={github.accountAvailable}
@@ -92,6 +81,7 @@ export function CloudOnboardingModal({
 					onAccountAdded={onAccountAdded}
 					onContinue={next}
 					onSkip={skip}
+					opensPickedAgent={!fromLaunch}
 				/>
 			)}
 		</CloudOnboardingDialog>
