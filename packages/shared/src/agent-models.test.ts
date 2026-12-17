@@ -374,6 +374,23 @@ describe("resolveAgentLaunchPresetId", () => {
 		expect(resolveAgentLaunchPresetId("pi", "OMP.EXE --foo")).toBe("omp");
 		expect(resolveAgentLaunchPresetId("pi", "pi --foo")).toBe("pi");
 	});
+
+	it("recognizes custom agents targeting claude or codex executables", () => {
+		expect(
+			resolveAgentLaunchPresetId(
+				"custom",
+				"claude --settings ~/.config/commandclaude/settings.json",
+			),
+		).toBe("claude");
+		expect(
+			resolveAgentLaunchPresetId("custom:work", "/opt/homebrew/bin/codex"),
+		).toBe("codex");
+		expect(
+			resolveAgentLaunchPresetId("custom", "C:\\Tools\\CLAUDE.EXE"),
+		).toBe("claude");
+		expect(resolveAgentLaunchPresetId("custom", "my-agent")).toBe("custom");
+		expect(resolveAgentLaunchPresetId("pi", "claude")).toBe("pi");
+	});
 });
 
 describe("getAgentEffortSupport", () => {

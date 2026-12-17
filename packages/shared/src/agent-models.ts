@@ -792,10 +792,17 @@ export function resolveAgentLaunchPresetId(
 ): string {
 	const [commandToken = ""] = command.trim().split(/\s+/);
 	const commandParts = commandToken.split(/[\\/]/);
-	const executable = (
-		commandParts[commandParts.length - 1] ?? ""
-	).toLowerCase();
-	return executable === "omp" || executable === "omp.exe" ? "omp" : presetId;
+	const executable = (commandParts[commandParts.length - 1] ?? "")
+		.toLowerCase()
+		.replace(/\.exe$/, "");
+	if (executable === "omp") return "omp";
+	if (
+		presetId.startsWith("custom") &&
+		(executable === "claude" || executable === "codex")
+	) {
+		return executable;
+	}
+	return presetId;
 }
 
 export function getAgentModelSupport(
