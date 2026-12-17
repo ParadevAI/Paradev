@@ -2,8 +2,8 @@ export interface OnboardingRequirements {
 	github: boolean;
 	environment: boolean;
 	agent: boolean;
-	/** Missing from an API older than the field. */
-	eligible?: boolean;
+	/** Null when the API could not check; missing from an API older than the field. */
+	eligible?: boolean | null;
 }
 
 /**

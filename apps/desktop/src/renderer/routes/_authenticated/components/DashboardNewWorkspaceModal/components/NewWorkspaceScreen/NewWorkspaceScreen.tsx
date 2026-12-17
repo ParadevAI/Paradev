@@ -88,7 +88,10 @@ import {
 	MODE_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
-import { CloudOnboardingModal } from "./components/CloudOnboardingModal";
+import {
+	CloudOnboardingModal,
+	type CloudOnboardingStep,
+} from "./components/CloudOnboardingModal";
 import { CloudSetupHint } from "./components/CloudSetupHint";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
@@ -179,8 +182,9 @@ export function NewWorkspaceScreen({
 	const setLastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastHostId,
 	);
+	const [onboardingHostId, setOnboardingHostId] = useState<string | null>(null);
 	const hostId = resolveLaunchHost({
-		intentHostId: preSelectedHostId,
+		intentHostId: preSelectedHostId ?? onboardingHostId,
 		savedHostId: lastHostId,
 		machineId,
 	});
@@ -194,7 +198,7 @@ export function NewWorkspaceScreen({
 	useConsumeHostIntent({
 		isOpen,
 		intentHostId: preSelectedHostId,
-		saveHost: setLastHostId,
+		saveHost: preSelectedOnboarding ? setOnboardingHostId : setLastHostId,
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
@@ -402,6 +406,14 @@ export function NewWorkspaceScreen({
 		forLaunch: preSelectedOnboarding !== null,
 	});
 	const [firstTaskFromOnboarding, setFirstTaskFromOnboarding] = useState(false);
+	const [onboardingShowedGitHub, setOnboardingShowedGitHub] = useState(false);
+	const handleOnboardingStepShown = useCallback(
+		(step: CloudOnboardingStep) => {
+			if (step === "github") setOnboardingShowedGitHub(true);
+			onboarding.stepShown(step);
+		},
+		[onboarding.stepShown],
+	);
 	const startFirstTask = useCallback(() => {
 		setFirstTaskFromOnboarding(true);
 		trackProOnboardingView("start", activeOrganizationId);
@@ -510,7 +522,10 @@ export function NewWorkspaceScreen({
 	);
 
 	const handleSelectHostId = useCallback(
-		(next: string | null) => setLastHostId(next),
+		(next: string | null) => {
+			setOnboardingHostId(null);
+			setLastHostId(next);
+		},
 		[setLastHostId],
 	);
 	const handleSelectProject = useCallback(
@@ -934,7 +949,10 @@ export function NewWorkspaceScreen({
 					ignoreDraft,
 					fromOnboarding,
 				});
-				if (started) setPendingSetup(null);
+				if (started) {
+					setPendingSetup(null);
+					if (fromOnboarding) setFirstTaskFromOnboarding(false);
+				}
 			} catch (error) {
 				toast.error(
 					errorMessage(error, t({ message: "Could not create environment" })),
@@ -1013,7 +1031,6 @@ export function NewWorkspaceScreen({
 				}
 				return;
 			}
-			if (fromOnboarding) setFirstTaskFromOnboarding(false);
 			if (setupPlan) {
 				void runEnvironmentSetup({
 					cloudPrompt: withEnvironmentSetupSkill,
@@ -1022,7 +1039,9 @@ export function NewWorkspaceScreen({
 				});
 				return;
 			}
-			void createWorkspace({ fromOnboarding });
+			void createWorkspace({ fromOnboarding }).then((started) => {
+				if (started && fromOnboarding) setFirstTaskFromOnboarding(false);
+			});
 		},
 		[
 			activeHostUrl,
@@ -1058,7 +1077,10 @@ export function NewWorkspaceScreen({
 		const next = onboarding.openOnLaunch(selectedAgent, preSelectedOnboarding);
 		if (next === "wait") return;
 		clearOnboardingIntent();
-		if (next === "none") startFirstTask();
+		if (next === "none") {
+			dismissCloudOnboarding();
+			startFirstTask();
+		}
 	}, [
 		isOpen,
 		preSelectedOnboarding,
@@ -1151,7 +1173,7 @@ export function NewWorkspaceScreen({
 					else setSendAfterOnboarding(true);
 				}}
 				onStepDone={onboarding.stepDone}
-				onStepShown={onboarding.stepShown}
+				onStepShown={handleOnboardingStepShown}
 				organizationId={activeOrganizationId}
 				steps={onboarding.steps}
 			/>
@@ -1288,8 +1310,12 @@ export function NewWorkspaceScreen({
 						}
 					}}
 					agent={selectedAgent !== "none" ? selectedAgent : undefined}
-					onStarted={dialogSendsDraft ? closeAndResetDraft : closeModal}
+					onStarted={() => {
+						if (dialogFromOnboarding) setFirstTaskFromOnboarding(false);
+						(dialogSendsDraft ? closeAndResetDraft : closeModal)();
+					}}
 					fromOnboarding={dialogFromOnboarding}
+					githubStepPassed={dialogFromOnboarding && onboardingShowedGitHub}
 					setupPrompt={
 						dialogSendsDraft && !isPromptEmpty
 							? (environmentUrl) =>

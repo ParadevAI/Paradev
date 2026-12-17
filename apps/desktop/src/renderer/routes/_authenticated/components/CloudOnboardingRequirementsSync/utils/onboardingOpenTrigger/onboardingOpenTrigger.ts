@@ -1,7 +1,7 @@
 import {
 	type OnboardingRequirements,
 	shouldOpenOnLaunch,
-} from "../shouldOpenOnLaunch";
+} from "./utils/shouldOpenOnLaunch";
 
 /**
  * `launch` on the first answer after the app starts. `upgrade` when the active
