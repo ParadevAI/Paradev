@@ -21,12 +21,13 @@ import {
 } from "@superset/dev-runtime/runTurnStep";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { and, count, eq, isNotNull, sql } from "drizzle-orm";
-import { recordUsage, spentToday } from "./box-api";
+import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { resolveTurnDev } from "./dev-definition";
 import { enqueueNoticeTurn, ensureBox, type TurnDeps } from "./engine";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
+import { stepChecks } from "./step-checks";
 
 /** Helpers of one Dev that may work at once, across its chats. */
 export const MAX_RUNNING_HELPERS = 4;
@@ -248,20 +249,32 @@ export function helperActions(
 	};
 }
 
-/** Whether the helper's job still runs and its session is kept: a deleted chat, Dev or parent session stops it. */
-async function helperWorks(run: Pick<HelperRun, "agentId" | "sessionId">) {
-	const [job] = await db
-		.select({ id: chatsJobs.id })
-		.from(chatsJobs)
-		.innerJoin(chatsSessions, sql`${chatsSessions.id}::text = ${chatsJobs.id}`)
-		.where(
-			and(
-				eq(chatsJobs.agentId, run.agentId),
-				eq(chatsJobs.id, run.sessionId),
-				eq(chatsJobs.status, "running"),
-			),
-		);
-	return job !== undefined;
+/**
+ * Whether the helper's job still runs and its session is kept (a deleted
+ * chat, Dev or parent session stops it), and what its payer spent today.
+ */
+function helperChecks(
+	run: Pick<HelperRun, "agentId" | "sessionId">,
+	claims: BoxClaims,
+	now: () => Date,
+) {
+	return stepChecks(async () => {
+		const [job] = await db
+			.select({ spent: spentTodaySql(claims, now()) })
+			.from(chatsJobs)
+			.innerJoin(
+				chatsSessions,
+				sql`${chatsSessions.id}::text = ${chatsJobs.id}`,
+			)
+			.where(
+				and(
+					eq(chatsJobs.agentId, run.agentId),
+					eq(chatsJobs.id, run.sessionId),
+					eq(chatsJobs.status, "running"),
+				),
+			);
+		return { superseded: !job, spent: Number(job?.spent ?? 0) };
+	});
 }
 
 const NOT_HERE = "helpers don't run in this deployment";
@@ -279,7 +292,6 @@ export async function runHelperStep(
 ): Promise<HelperStepResult> {
 	const fn = deps.functionTurns;
 	if (!fn) return { state: "failed", error: NOT_HERE };
-	if (!(await helperWorks(run))) return { state: "superseded" };
 	const claims: BoxClaims = {
 		agentId: run.agentId,
 		groupId: run.groupId,
@@ -287,6 +299,8 @@ export async function runHelperStep(
 		turnId: run.parentTurnId,
 	};
 	const now = () => nowOf(deps);
+	const checks = helperChecks(run, claims, now);
+	if (await checks.isSuperseded()) return { state: "superseded" };
 	const ensureHelperBox = (key: string) => ensureBox(deps, key);
 	const readHost = createBoxHost({
 		boxKey: run.agentId,
@@ -359,8 +373,7 @@ export async function runHelperStep(
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
 		skills: store,
-		isSuperseded: async () => !(await helperWorks(run)),
-		spentToday: () => spentToday(claims, now()),
+		...checks,
 		onUsage: async (models: ModelUsage[]) => {
 			await Promise.all(
 				models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),

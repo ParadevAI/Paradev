@@ -140,6 +140,16 @@ export async function recordUsage(
 	});
 }
 
+/** `spentToday` as a value to select beside others. */
+export function spentTodaySql(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
+	now: Date,
+): SQL<string> {
+	const dayStart = new Date(now);
+	dayStart.setUTCHours(0, 0, 0, 0);
+	return sql<string>`(select coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0) from ${chatsModelUsage} where ${chatsModelUsage.userId} = ${payerId(claims)} and ${chatsModelUsage.createdAt} >= ${dayStart})`;
+}
+
 /** The model tokens the person charged for this turn spent since 00:00 UTC; 0 when nobody is charged. */
 export async function spentToday(
 	claims: Pick<BoxClaims, "agentId" | "userId">,

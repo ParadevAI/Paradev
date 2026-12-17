@@ -26,7 +26,7 @@ import type { SessionLog } from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { recordUsage, spentToday } from "./box-api";
+import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
@@ -43,6 +43,7 @@ import {
 import { helperActions } from "./helpers";
 import { insertJob, jobSink } from "./job-sink";
 import { openSession, rollOverSession } from "./sessions";
+import { stepChecks } from "./step-checks";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -68,13 +69,20 @@ const NOTHING_TO_RUN = "there was nothing to run";
 /** As much of one of the Dev's files as a prompt takes. */
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
 
-async function isSuperseded(turnId: string) {
-	const [turn] = await db
-		.select({ superseded: chatsTurns.superseded })
-		.from(chatsTurns)
-		.where(eq(chatsTurns.id, turnId));
-	return turn?.superseded ?? true;
-}
+const turnChecks = (turnId: string, claims: BoxClaims, now: () => Date) =>
+	stepChecks(async () => {
+		const [turn] = await db
+			.select({
+				superseded: chatsTurns.superseded,
+				spent: spentTodaySql(claims, now()),
+			})
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, turnId));
+		return {
+			superseded: turn?.superseded ?? true,
+			spent: Number(turn?.spent ?? 0),
+		};
+	});
 
 /**
  * One step of a function turn, as a Workflow step: checks for a newer
@@ -241,8 +249,7 @@ export async function runFunctionStep(
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
 		skills: store,
-		isSuperseded: () => isSuperseded(turnId),
-		spentToday: () => spentToday(claims, now()),
+		...turnChecks(turnId, claims, now),
 		onJobStarted: jobSink(
 			{ insert: insertJob, watch: deps.turnRuns.watchJob },
 			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
