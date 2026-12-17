@@ -21,8 +21,10 @@ const CREATE_KEY = getMutationKey(cloudTrpc.cloudWorkspace.create);
  */
 const PROVISIONING_POLL_MS = 1_000;
 
+const NO_CLOUD_WORKSPACES: CloudWorkspaceRow[] = [];
+
 interface CloudWorkspacesValue {
-	/** Undefined until the list has been fetched; empty when it never will be. */
+	/** Undefined until the list has been fetched; empty when it never will be, or when the fetch failed with nothing to show. */
 	workspaces: CloudWorkspaceRow[] | undefined;
 	organizationId: string | null;
 	/** False until the server has answered; a copy restored from disk is stale. */
@@ -91,16 +93,20 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		pruneListed();
 		return mutations.subscribe(pruneListed);
 	}, [queryClient, query.data]);
+	const listed =
+		query.isError && query.data === undefined
+			? NO_CLOUD_WORKSPACES
+			: query.data;
 	const workspaces = useMemo(
 		() =>
 			withCreatingCloudWorkspaces(
 				archiving.length === 0
-					? query.data
-					: query.data?.filter((row) => !archiving.includes(row.id)),
+					? listed
+					: listed?.filter((row) => !archiving.includes(row.id)),
 				creating,
 				organizationId,
 			),
-		[query.data, archiving, creating, organizationId],
+		[listed, archiving, creating, organizationId],
 	);
 
 	return {
