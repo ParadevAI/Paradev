@@ -1,0 +1,59 @@
+import { expect, test } from "bun:test";
+import { PGlite } from "@electric-sql/pglite";
+import { db } from "@superset/db/client";
+import { drizzle } from "drizzle-orm/pglite";
+import { stub } from "../../../test/stub";
+import { recordBootEnd } from "./sandbox-sleep";
+
+const pg = new PGlite();
+const local = drizzle({ client: pg, casing: "snake_case" });
+stub(db, { update: local.update.bind(local) });
+
+const WS = "c0000000-0000-4000-8000-000000000001";
+const scope = { cloudWorkspaceId: WS, organizationId: "org" };
+
+async function reasonsAfter(
+	boots: string,
+	sessionId: string | null,
+): Promise<Record<string, string | null>> {
+	await pg.exec(`
+		DROP TABLE IF EXISTS cloud_workspace_boots;
+		CREATE TABLE cloud_workspace_boots (id text, cloud_workspace_id text, vercel_session_id text, started_at timestamptz DEFAULT now(), stopped_at timestamptz, end_reason text, updated_at timestamptz);
+		INSERT INTO cloud_workspace_boots (id, cloud_workspace_id, vercel_session_id, stopped_at, end_reason) VALUES ${boots};
+	`);
+	await recordBootEnd(scope, { sessionId, reason: "user" });
+	const { rows } = await pg.query<{ id: string; end_reason: string | null }>(
+		"SELECT id, end_reason FROM cloud_workspace_boots",
+	);
+	return Object.fromEntries(rows.map((row) => [row.id, row.end_reason]));
+}
+
+test("a reason that comes after a wake's settle closed the boot as unknown replaces it, and the wake's own boot stays open", async () => {
+	expect(
+		await reasonsAfter(
+			`('stopped', '${WS}', 'sess_1', now(), 'unknown'), ('waking', '${WS}', NULL, NULL, NULL)`,
+			"sess_1",
+		),
+	).toEqual({ stopped: "user", waking: null });
+});
+
+test("the first reason wins, a boot with no session yet takes one only when no boot has the session, and another workspace's boots are left alone", async () => {
+	expect(
+		await reasonsAfter(
+			`('stopped', '${WS}', 'sess_1', now(), 'idle'), ('waking', '${WS}', NULL, NULL, NULL)`,
+			"sess_1",
+		),
+	).toEqual({ stopped: "idle", waking: null });
+	expect(
+		await reasonsAfter(
+			`('unattached', '${WS}', NULL, NULL, NULL), ('other', 'c0000000-0000-4000-8000-000000000002', NULL, NULL, NULL)`,
+			"sess_1",
+		),
+	).toEqual({ unattached: "user", other: null });
+	expect(
+		await reasonsAfter(
+			`('open', '${WS}', 'sess_1', NULL, NULL), ('closed', '${WS}', 'sess_0', now(), 'unknown')`,
+			null,
+		),
+	).toEqual({ open: "user", closed: "unknown" });
+});

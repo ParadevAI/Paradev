@@ -50,11 +50,18 @@ export function stillStoppedSession(sessionId: string | null): SQL | undefined {
 }
 
 /**
- * Why the box stopped, on the open boot of `sessionId` (any open boot when
- * null). It also lands on a boot of a concurrent wake that has not attached
- * yet. The first stop site to write wins; at close the meter keeps it, unless
- * Vercel marked the session failed or aborted, which is `crashed`.
+ * Why the box stopped, on the boot of `sessionId` (any open boot when null).
+ * A stop takes seconds and its reason comes after it: by then a wake's settle
+ * may have closed that boot as `unknown`, which the reason replaces. A boot
+ * with no session yet takes it only when no boot has this session. The first
+ * stop site to write wins; at close the meter keeps it, unless Vercel marked
+ * the session failed or aborted, which is `crashed`.
  */
+const openWithNoReason = and(
+	isNull(cloudWorkspaceBoots.stoppedAt),
+	isNull(cloudWorkspaceBoots.endReason),
+);
+
 export async function recordBootEnd(
 	scope: ControlScope,
 	{
@@ -68,13 +75,21 @@ export async function recordBootEnd(
 		.where(
 			and(
 				eq(cloudWorkspaceBoots.cloudWorkspaceId, scope.cloudWorkspaceId),
-				isNull(cloudWorkspaceBoots.stoppedAt),
-				isNull(cloudWorkspaceBoots.endReason),
 				sessionId === null
-					? undefined
+					? openWithNoReason
 					: or(
-							isNull(cloudWorkspaceBoots.vercelSessionId),
-							eq(cloudWorkspaceBoots.vercelSessionId, sessionId),
+							and(
+								eq(cloudWorkspaceBoots.vercelSessionId, sessionId),
+								or(
+									isNull(cloudWorkspaceBoots.endReason),
+									eq(cloudWorkspaceBoots.endReason, "unknown"),
+								),
+							),
+							and(
+								isNull(cloudWorkspaceBoots.vercelSessionId),
+								openWithNoReason,
+								sql`not exists (select 1 from ${cloudWorkspaceBoots} as other where other.cloud_workspace_id = ${scope.cloudWorkspaceId} and other.vercel_session_id = ${sessionId})`,
+							),
 						),
 			),
 		)
