@@ -56,6 +56,19 @@ describe("the owner's instructions (AGENTS.md)", () => {
 		);
 	});
 
+	test("a background session of the owner's 1:1 follows them and is told not to change them", () => {
+		const [section] = ownerNotesPrompt({
+			agentDir,
+			read,
+			identity: alice,
+			ownerOneToOne: true,
+			background: true,
+		});
+		expect(section).toContain("don't change this file here");
+		expect(section).not.toContain("the only place you change it");
+		expect(section).toEndWith("- Remind her about bills every Friday.");
+	});
+
 	test("anywhere else they're followed but never changed", () => {
 		const [section] = ownerNotesPrompt({
 			agentDir,

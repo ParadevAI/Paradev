@@ -24,6 +24,8 @@ export interface PromptInputs {
 	chatId: string;
 	ownerOneToOne: boolean;
 	devAsk: boolean;
+	/** A trigger's own session: it reads the owner's instructions but never changes them. */
+	background?: boolean;
 }
 
 export interface DevDefinition {
@@ -45,6 +47,7 @@ export interface DevDefinitionInput {
 	ownerName: string | null;
 	ownerOneToOne: boolean;
 	devAsk: boolean;
+	background?: boolean;
 	apps: TurnApp[];
 	/** The turn's skill index, from buildSkillIndex. */
 	skills: SkillEntry[];
@@ -107,6 +110,7 @@ export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 			chatId: input.chatId,
 			ownerOneToOne: input.ownerOneToOne,
 			devAsk: input.devAsk,
+			...(input.background ? { background: true } : {}),
 		},
 		apps: noApps ? [] : input.apps,
 		skills: noApps

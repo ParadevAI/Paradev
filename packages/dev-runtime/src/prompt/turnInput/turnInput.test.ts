@@ -32,6 +32,20 @@ describe("a turn's input", () => {
 		);
 	});
 
+	test("batches a background session handled since the last turn come after the unseen messages", () => {
+		const input = turnInput(
+			TEXT,
+			{
+				...chat([["- bob: or a hotel", false]], ROSTER),
+				background: ["- Task updates: 2 events. Answered both on the task."],
+			},
+			{ fresh: false, roster: ROSTER },
+		);
+		expect(input.split("\n\n").slice(-1)[0]).toBe(
+			"Handled in your background sessions here since your last turn (not in your history above):\n- Task updates: 2 events. Answered both on the task.",
+		);
+	});
+
 	test("a chat's very first message has no history to miss: no note, just who's here", () => {
 		expect(turnInput(TEXT, chat([]), { fresh: true })).toBe(
 			`${TEXT}\n\n${ROSTER_BLOCK}`,
