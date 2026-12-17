@@ -196,11 +196,13 @@ function findInPage(spec: FindSpec): Found {
 	const resolveTarget = (root: ParentNode, target: string): Element[] => {
 		const m = /^([a-z]+)(~?=)([\s\S]*)$/.exec(target);
 		if (!m) {
+			let all: NodeListOf<Element>;
 			try {
-				return [...root.querySelectorAll(target)].filter(visible);
+				all = root.querySelectorAll(target);
 			} catch {
 				throw new Error(`"${target}" is not a valid CSS selector`);
 			}
+			return [...all].filter(visible);
 		}
 		const kind = m[1] ?? "";
 		const want = m[3] ?? "";
@@ -817,23 +819,29 @@ async function runStep(
 		});
 		await mouse(cdp, "mouseMoved", from, false);
 		await mouse(cdp, "mousePressed", from, true);
-		for (let i = 1; i <= 12; i++) {
-			const at = {
-				x: from.x + ((to.x - from.x) * i) / 12,
-				y: from.y + ((to.y - from.y) * i) / 12,
-			};
-			await mouse(cdp, "mouseMoved", at, true);
-			await sleep(16);
+		let moved: boolean;
+		try {
+			for (let i = 1; i <= 12; i++) {
+				const at = {
+					x: from.x + ((to.x - from.x) * i) / 12,
+					y: from.y + ((to.y - from.y) * i) / 12,
+				};
+				await mouse(cdp, "mouseMoved", at, true);
+				await sleep(16);
+			}
+			await sleep(120);
+			const now = await cdp.find({
+				target: step.to,
+				within: step.within,
+				nth: step.toNth,
+			});
+			moved =
+				!now.ok || Math.abs(now.x - to.x) >= 1 || Math.abs(now.y - to.y) >= 1;
+		} catch (error) {
+			await mouse(cdp, "mouseReleased", to, false).catch(() => undefined);
+			throw error;
 		}
-		await sleep(120);
-		const now = await cdp.find({
-			target: step.to,
-			within: step.within,
-			nth: step.toNth,
-		});
 		await mouse(cdp, "mouseReleased", to, false);
-		const moved =
-			!now.ok || Math.abs(now.x - to.x) >= 1 || Math.abs(now.y - to.y) >= 1;
 		return moved
 			? `drag ${step.drag} to ${step.to}. ${step.to} moved during the drag, so the release was at its first position: check the result`
 			: `drag ${step.drag} to ${step.to}`;
