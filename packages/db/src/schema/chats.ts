@@ -711,6 +711,32 @@ export const chatsJobs = chatsSchema.table(
 		endedAt: timestamp("ended_at", { withTimezone: true }),
 		/** When a helper's run took the job; a helper job that stays running without it lost its run. */
 		claimedAt: timestamp("claimed_at", { withTimezone: true }),
+		/** The session that started it: its notices go to that session's chat. */
+		sessionId: uuid("session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		/** The few words the Dev gave it, for its notices and `list_agents`. */
+		description: text("description"),
+		/** A helper's type: researcher, planner, writer or reviewer. */
+		agentType: text("agent_type"),
+		/** False while a helper works for the turn that waits for it; its end then goes to that turn, not to a notice. */
+		background: boolean("background").notNull().default(true),
+		/** The turn whose next step takes this helper's result. */
+		waitingTurnId: uuid("waiting_turn_id").references(() => chatsTurns.id, {
+			onDelete: "set null",
+		}),
+		/** A helper's last message, or why it failed. */
+		result: text("result"),
+		/** A helper run's model calls. */
+		steps: integer("steps"),
+		/** How long it may run. */
+		lifeMs: integer("life_ms"),
+		/** Why the API stopped it: `limit` (its time ran out) or `flooded` (a monitor sent too many notices). */
+		stopReason: text("stop_reason"),
+		/** A monitor's notices in the hour from `noticesSince`. */
+		notices: integer("notices").notNull().default(0),
+		noticesSince: timestamp("notices_since", { withTimezone: true }),
 	},
 	(t) => [
 		primaryKey({ columns: [t.agentId, t.id] }),
@@ -719,6 +745,30 @@ export const chatsJobs = chatsSchema.table(
 			.where(sql`${t.status} = 'running'`),
 		index("jobs_group_idx").on(t.groupId),
 		index("jobs_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
+		index("jobs_waiting_turn_idx")
+			.on(t.waitingTurnId)
+			.where(sql`${t.waitingTurnId} is not null`),
+	],
+);
+
+/** A message the Dev sent a helper while it worked, read before its next model request. */
+export const chatsHelperMessages = chatsSchema.table(
+	"helper_messages",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		sessionId: uuid("session_id")
+			.notNull()
+			.references((): AnyPgColumn => chatsSessions.id, {
+				onDelete: "cascade",
+			}),
+		text: text("text").notNull(),
+		createdAt: createdAt(),
+		readAt: timestamp("read_at", { withTimezone: true }),
+	},
+	(t) => [
+		index("helper_messages_unread_idx")
+			.on(t.sessionId, t.createdAt)
+			.where(sql`${t.readAt} is null`),
 	],
 );
 

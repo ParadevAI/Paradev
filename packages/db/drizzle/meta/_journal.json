@@ -1604,6 +1604,13 @@
       "when": 1797529817320,
       "tag": "0228_chats_triggers_and_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1797537964978,
+      "tag": "0229_chats_background_work",
+      "breakpoints": true
     }
   ]
 }
