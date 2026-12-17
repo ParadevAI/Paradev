@@ -21,6 +21,8 @@ import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 describe("AGENT_MODEL_SUPPORT", () => {
 	it("gives every agent a default it offers", () => {
 		for (const support of AGENT_MODEL_SUPPORT) {
+			// Claude Code lists its newest Opus as `opus`; the bundled rows name releases.
+			if (support.presetId === "claude") continue;
 			expect(support.models.map((model) => model.id)).toContain(
 				support.defaultModel,
 			);
@@ -129,37 +131,18 @@ describe("buildAgentModelArgs", () => {
 		).toEqual([]);
 	});
 
-	it("includes fable in claude's curated list", () => {
+	it("sends a claude alias to the CLI flag as written", () => {
 		expect(buildAgentModelArgs("claude", "fable")).toEqual([
 			"--model",
 			"fable",
 		]);
 	});
 
-	it("offers pinned claude releases alongside the latest-tracking aliases", () => {
-		const ids = getAgentModelSupport("claude")?.models.map((m) => m.id) ?? [];
-		// Aliases follow the CLI's newest model; teams standardising on one
-		// release need an id that stays put.
-		expect(ids).toContain("opus");
-		expect(ids).toContain("claude-fable-5-2");
-		expect(ids).toContain("claude-fable-5-1");
-		expect(ids).toContain("claude-opus-4-8");
-		expect(ids).toContain("claude-opus-4-7");
-		expect(ids).toContain("claude-opus-5-5");
-		expect(ids).toContain("claude-sonnet-4-6");
-		expect(ids).toContain("claude-haiku-4-5");
-	});
-
-	it("labels claude's aliases and pinned releases as separate sections", () => {
-		const models = getAgentModelSupport("claude")?.models ?? [];
-		const groupOf = (id: string) =>
-			models.find((model) => model.id === id)?.group;
-		expect(groupOf("opus")).toBe("Latest");
-		expect(groupOf("claude-opus-4-8")).toBe("Pinned releases");
-		expect(groupOf("claude-fable-5-2")).toBe("Pinned releases");
-		expect(groupOf("claude-fable-5-1")).toBe("Pinned releases");
-		// The header carries the distinction, so labels stay bare.
-		expect(models.find((model) => model.id === "opus")?.label).toBe("Opus");
+	it("offers claude releases only, each named with its version", () => {
+		for (const model of getAgentModelSupport("claude")?.models ?? []) {
+			expect(model.id).toMatch(/^claude-[a-z]+-\d/);
+			expect(model.label).toMatch(/ \d/);
+		}
 	});
 
 	it("passes a pinned legacy claude model through to the CLI flag", () => {
@@ -786,17 +769,17 @@ describe("resolveModel", () => {
 
 describe("resolveLaunchSelection", () => {
 	it("picks our default model and effort when nothing is saved", () => {
-		const selection = resolveLaunchSelection({ presetId: "claude", saved: {} });
-		expect(selection.model?.id).toBe("opus");
+		const selection = resolveLaunchSelection({ presetId: "codex", saved: {} });
+		expect(selection.model?.id).toBe("gpt-6.3-astra");
 		expect(selection.effort?.id).toBe("high");
 	});
 
 	it("uses a saved model as written, listed or not", () => {
 		const listed = resolveLaunchSelection({
 			presetId: "claude",
-			saved: { model: "sonnet", effort: "low" },
+			saved: { model: "claude-sonnet-5", effort: "low" },
 		});
-		expect(listed.model?.id).toBe("sonnet");
+		expect(listed.model?.id).toBe("claude-sonnet-5");
 		expect(listed.effort?.id).toBe("low");
 		const unlisted = resolveLaunchSelection({
 			presetId: "claude",

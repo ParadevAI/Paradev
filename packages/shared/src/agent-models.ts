@@ -37,9 +37,9 @@ export interface AgentModelOption {
 /**
  * Split a catalog into the picks a menu shows inline and the groups it keeps
  * a level down. Inline is everything up to and including the first group —
- * the aliases that track the newest release — and every later group gets a
- * row of its own that opens that group: a dozen pinned versions would bury
- * the four picks almost everyone wants.
+ * the newest release of each family — and every later group gets a row of
+ * its own that opens that group: a dozen earlier versions would bury the
+ * four picks almost everyone wants.
  */
 export function splitModelCatalog(models: readonly AgentModelOption[]): {
 	inline: AgentModelOption[];
@@ -71,7 +71,7 @@ export interface AgentModelSupport {
 	 */
 	modelEnv?: string;
 	models: AgentModelOption[];
-	/** The model a launch runs when the user has not picked one. One of `models`. */
+	/** The model a launch runs when the user has not picked one and the agent offers it. */
 	defaultModel: string;
 }
 
@@ -132,7 +132,7 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 ];
 
 const LATEST_GROUP = "Latest";
-const PINNED_GROUP = "Pinned releases";
+const EARLIER_GROUP = "Earlier releases";
 const CURSOR_ANTHROPIC_GROUP = "Anthropic";
 const CURSOR_OPENAI_GROUP = "OpenAI";
 const CURSOR_OTHER_GROUP = "Other";
@@ -143,27 +143,19 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		defaultModel: "opus",
 		modelFlag: "--model",
 		models: [
-			// Aliases track whatever the CLI considers newest in each family;
-			// the pinned ids stay on one model release, which is what teams
-			// standardising on a known model need. The group headers carry
-			// that distinction so the labels don't have to.
-			{ id: "fable", label: "Fable", group: LATEST_GROUP },
-			{ id: "opus", label: "Opus", group: LATEST_GROUP },
-			{ id: "sonnet", label: "Sonnet", group: LATEST_GROUP },
-			{ id: "haiku", label: "Haiku", group: LATEST_GROUP },
-			{ id: "claude-fable-5-2", label: "Fable 5.2", group: PINNED_GROUP },
-			{ id: "claude-fable-5-1", label: "Fable 5.1", group: PINNED_GROUP },
-			{ id: "claude-fable-5", label: "Fable 5", group: PINNED_GROUP },
-			{ id: "claude-opus-5-5", label: "Opus 5.5", group: PINNED_GROUP },
-			{ id: "claude-opus-5", label: "Opus 5", group: PINNED_GROUP },
-			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: PINNED_GROUP },
-			{ id: "claude-sonnet-5", label: "Sonnet 5", group: PINNED_GROUP },
-			{ id: "claude-opus-4-8", label: "Opus 4.8", group: PINNED_GROUP },
-			{ id: "claude-opus-4-7", label: "Opus 4.7", group: PINNED_GROUP },
-			{ id: "claude-opus-4-6", label: "Opus 4.6", group: PINNED_GROUP },
-			{ id: "claude-opus-4-5", label: "Opus 4.5", group: PINNED_GROUP },
-			{ id: "claude-sonnet-4-6", label: "Sonnet 4.6", group: PINNED_GROUP },
-			{ id: "claude-haiku-4-5", label: "Haiku 4.5", group: PINNED_GROUP },
+			{ id: "claude-fable-5-2", label: "Fable 5.2", group: LATEST_GROUP },
+			{ id: "claude-opus-5-5", label: "Opus 5.5", group: LATEST_GROUP },
+			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: LATEST_GROUP },
+			{ id: "claude-haiku-4-5", label: "Haiku 4.5", group: LATEST_GROUP },
+			{ id: "claude-fable-5-1", label: "Fable 5.1", group: EARLIER_GROUP },
+			{ id: "claude-fable-5", label: "Fable 5", group: EARLIER_GROUP },
+			{ id: "claude-opus-5", label: "Opus 5", group: EARLIER_GROUP },
+			{ id: "claude-sonnet-5", label: "Sonnet 5", group: EARLIER_GROUP },
+			{ id: "claude-opus-4-8", label: "Opus 4.8", group: EARLIER_GROUP },
+			{ id: "claude-opus-4-7", label: "Opus 4.7", group: EARLIER_GROUP },
+			{ id: "claude-opus-4-6", label: "Opus 4.6", group: EARLIER_GROUP },
+			{ id: "claude-opus-4-5", label: "Opus 4.5", group: EARLIER_GROUP },
+			{ id: "claude-sonnet-4-6", label: "Sonnet 4.6", group: EARLIER_GROUP },
 		],
 	},
 	{

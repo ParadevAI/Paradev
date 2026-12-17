@@ -14,14 +14,14 @@ import { SectionLabel } from "@/screens/(authenticated)/components/SectionLabel"
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 
 /**
- * An agent's launch settings on one screen: the model, with the older pinned
+ * An agent's launch settings on one screen: the model, with the earlier
  * releases a level down, and the reasoning effort under it. A pick sticks
  * immediately as the agent's remembered pick.
  */
 export function AgentOptionsScreen({
 	groupHref,
 }: {
-	/** Where a "Pinned releases ›" row goes — this stack's group screen. */
+	/** Where an "Earlier releases ›" row goes — this stack's group screen. */
 	groupHref: (params: {
 		presetId: string;
 		group: string;

@@ -7,7 +7,7 @@ import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 
 /**
- * One group of the model catalog — the pinned releases the main list keeps
+ * One group of the model catalog — the earlier releases the main list keeps
  * behind a row. Picking returns to that list with the pick shown on the row.
  */
 export function ModelGroupScreen() {

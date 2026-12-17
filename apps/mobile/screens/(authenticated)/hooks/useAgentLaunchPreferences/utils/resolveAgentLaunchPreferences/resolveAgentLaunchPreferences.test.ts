@@ -3,11 +3,11 @@ import { resolveAgentLaunchPreferences } from "./resolveAgentLaunchPreferences";
 
 test("nothing saved launches our default model and effort", () => {
 	const launch = resolveAgentLaunchPreferences({
-		presetId: "claude",
+		presetId: "codex",
 		modelByAgent: {},
 		effortByAgent: {},
 	});
-	expect(launch.model?.id).toBe("opus");
+	expect(launch.model?.id).toBe("gpt-6.3-astra");
 	expect(launch.effort?.id).toBe("high");
 });
 
