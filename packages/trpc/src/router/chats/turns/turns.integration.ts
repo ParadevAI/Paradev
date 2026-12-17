@@ -131,6 +131,7 @@ beforeEach(() => {
 			busy: async () => false,
 		},
 		turnRuns: runs,
+		flags: { isFeatureEnabled: async () => false },
 		boxKeys: () => keys,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
