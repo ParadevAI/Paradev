@@ -557,8 +557,7 @@ export function useAccessibleWorkspaces(
 		for (const bindings of bindingLists) {
 			for (const binding of bindings) {
 				const status = deriveTerminalAgentStatus({
-					lastEventType: binding.lastEventType,
-					lastEventAt: binding.lastEventAt,
+					binding,
 					lastSeenAt: terminalSeenAt[binding.terminalId],
 				});
 				const prev = byWorkspace.get(binding.workspaceId) ?? {
