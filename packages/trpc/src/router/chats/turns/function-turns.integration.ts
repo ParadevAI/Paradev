@@ -9,6 +9,7 @@ const { posthog } = await import("../../../lib/analytics");
 let flagOn = true;
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
 const {
+	chatsJobs,
 	chatsMessages,
 	chatsQuestions,
 	chatsSessions,
@@ -21,7 +22,7 @@ const { createExecServer, execServerHandler } = await import(
 	"@superset/exec-server"
 );
 const { createStepModel } = await import("@superset/dev-runtime/model/step");
-const { asc, eq, inArray } = await import("drizzle-orm");
+const { and, asc, eq, inArray, isNotNull } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
@@ -429,5 +430,92 @@ test("past the limit the session hands over, and the next turn starts from the n
 		[0, true, null],
 		[1, true, note],
 		[2, false, note],
+	]);
+});
+
+test("a helper reports twice, keeps history", async () => {
+	flagOn = true;
+	let helper = "";
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) => {
+				if (!prompt.startsWith("## New message")) return undefined;
+				if (prompt.includes("ask scout about bills"))
+					return {
+						name: "agent_message",
+						arguments: { id: helper, prompt: "And the bills?" },
+					};
+				if (prompt.includes("research the rent"))
+					return {
+						name: "agent_background",
+						arguments: { name: "scout", prompt: "Find the rent" },
+					};
+				return undefined;
+			},
+			reply: (prompt, earlier) => {
+				if (prompt.startsWith("## From the Dev\nFind the rent"))
+					return "Rent is 1200.";
+				if (prompt.startsWith("## From the Dev\nAnd the bills?"))
+					return earlier.some((text) => text.includes("Find the rent"))
+						? "Bills are 300; rent was 1200."
+						: "Bills are 300.";
+				const report = prompt.match(/<report>\n([\s\S]*?)\n<\/report>/);
+				return report ? `scout says: ${report[1]}` : "On it.";
+			},
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+
+	await owner.chats.sendMessage({ groupId, text: "research the rent" });
+	await runs.idle();
+	const helpers = await db
+		.select()
+		.from(chatsSessions)
+		.where(
+			and(
+				eq(chatsSessions.agentId, devId),
+				isNotNull(chatsSessions.parentSessionId),
+			),
+		);
+	expect(helpers).toHaveLength(1);
+	helper = helpers[0]?.id ?? "";
+	expect(helpers[0]).toMatchObject({ groupId, name: "scout" });
+	expect(await thread(groupId)).toEqual([
+		"person: research the rent",
+		"dev: On it.",
+		"dev: scout says: Rent is 1200.",
+	]);
+
+	await owner.chats.sendMessage({ groupId, text: "ask scout about bills" });
+	await runs.idle();
+	expect((await thread(groupId)).slice(3)).toEqual([
+		"person: ask scout about bills",
+		"dev: On it.",
+		"dev: scout says: Bills are 300; rent was 1200.",
+	]);
+	const [job] = await db
+		.select()
+		.from(chatsJobs)
+		.where(and(eq(chatsJobs.agentId, devId), eq(chatsJobs.id, helper)));
+	expect(job).toMatchObject({ kind: "helper", status: "exited", exitCode: 0 });
+	const chatSessions = await db
+		.select()
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId));
+	expect(chatSessions).toHaveLength(2);
+	expect(
+		chatSessions.find((session) => session.id !== helper)?.parentSessionId,
+	).toBeNull();
+	expect(helpers[0]?.parentSessionId).toBe(
+		chatSessions.find((session) => session.id !== helper)?.id,
+	);
+	expect(
+		(await turnsOf(devId)).map((turn) => [turn.status, turn.error]),
+	).toEqual([
+		["ended", null],
+		["ended", null],
+		["ended", null],
+		["ended", null],
 	]);
 });
