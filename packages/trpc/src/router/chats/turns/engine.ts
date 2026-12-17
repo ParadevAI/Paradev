@@ -30,6 +30,7 @@ import {
 	type SQL,
 	sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { env } from "../../../env";
 import { posthog } from "../../../lib/analytics";
 import { publishChats } from "../publish";
@@ -51,6 +52,7 @@ import { type Flags, runtimeForDev } from "./loop-outside";
 import {
 	loadRoster,
 	mentionableDevs,
+	type RosterDev,
 	resolveMentions,
 	writeMentionTokens,
 } from "./roster";
@@ -589,17 +591,13 @@ async function interrupted(
 	agentId: string,
 	message: typeof chatsMessages.$inferSelect,
 ) {
-	const [lastReply] = await db
-		.select({ createdAt: chatsMessages.createdAt })
-		.from(chatsMessages)
+	const reply = alias(chatsMessages, "last_reply");
+	const lastReplyAt = db
+		.select({ at: sql`max(${reply.createdAt})` })
+		.from(reply)
 		.where(
-			and(
-				eq(chatsMessages.groupId, message.groupId),
-				eq(chatsMessages.authorAgentId, agentId),
-			),
-		)
-		.orderBy(desc(chatsMessages.createdAt))
-		.limit(1);
+			and(eq(reply.groupId, message.groupId), eq(reply.authorAgentId, agentId)),
+		);
 	const rows = await db
 		.select({ text: chatsMessages.text, sender: users })
 		.from(chatsTurns)
@@ -612,9 +610,7 @@ async function interrupted(
 				eq(chatsTurns.superseded, true),
 				isNull(chatsTurns.taskId),
 				ne(chatsMessages.id, message.id),
-				lastReply
-					? gt(chatsMessages.createdAt, lastReply.createdAt)
-					: undefined,
+				sql`${chatsMessages.createdAt} > coalesce((${lastReplyAt}), '-infinity'::timestamptz)`,
 			),
 		)
 		.orderBy(asc(chatsMessages.createdAt));
@@ -655,23 +651,27 @@ async function spokeJustBefore(
  * or why it was picked, when, then the message with mentions as names. Null
  * when the message is gone.
  */
-async function messageTurnText(turn: TurnRow) {
+async function messageTurnText(
+	turn: TurnRow,
+	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
+) {
 	if (!turn.messageId) return null;
-	const [row] = await db
-		.select({ message: chatsMessages, author: users, chat: chatsGroups })
-		.from(chatsMessages)
-		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsMessages.groupId))
-		.leftJoin(users, eq(users.id, chatsMessages.authorId))
-		.where(eq(chatsMessages.id, turn.messageId));
-	if (!row) return null;
-	const [roster, people] = await Promise.all([
-		loadRoster(turn.groupId),
+	const [[row], roster, people] = await Promise.all([
+		db
+			.select({ message: chatsMessages, author: users, chat: chatsGroups })
+			.from(chatsMessages)
+			.innerJoin(chatsGroups, eq(chatsGroups.id, chatsMessages.groupId))
+			.leftJoin(users, eq(users.id, chatsMessages.authorId))
+			.where(eq(chatsMessages.id, turn.messageId)),
+		devs,
 		db
 			.select({ user: users })
 			.from(chatsGroupMembers)
 			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
 			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
 	]);
+	if (!row) return null;
+	const cutOff = interrupted(turn.agentId, row.message);
 	const names = new Map<string, string>([
 		...roster.map((dev) => [dev.id, dev.name] as const),
 		...people.map(({ user }) => [user.id, toUser(user).displayName] as const),
@@ -711,7 +711,7 @@ async function messageTurnText(turn: TurnRow) {
 		renderMentions(row.message.text, (ref) => names.get(ref.id) ?? "someone"),
 		(await sharedFiles([row.message])).get(row.message.fileId ?? ""),
 	);
-	const cut = await interrupted(turn.agentId, row.message);
+	const cut = await cutOff;
 	const unanswered = cut.length
 		? `\n\nYour turns for these earlier messages were cut off by newer ones before you replied. Answer them too, in the same reply:\n${cut
 				.map(
@@ -1224,9 +1224,12 @@ const LINE_MAX = 600;
  * first, each `seen` when an earlier turn of this Dev here started after it,
  * and who is in the chat.
  */
-async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
+async function turnChat(
+	turn: TurnRow,
+	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
+): Promise<TurnStart["chat"]> {
 	const [roster, [previous], rows] = await Promise.all([
-		loadRoster(turn.groupId),
+		devs,
 		db
 			.select({ startedAt: chatsTurns.startedAt })
 			.from(chatsTurns)
@@ -1302,9 +1305,13 @@ async function appsFor(agentId: string) {
 }
 
 /** What a turn says to the Dev: its message, task or prompt, and who it acts for. */
-async function turnText(deps: TurnDeps, turn: TurnRow) {
+async function turnText(
+	deps: TurnDeps,
+	turn: TurnRow,
+	devs?: Promise<RosterDev[]>,
+) {
 	return turn.messageId
-		? await messageTurnText(turn)
+		? await messageTurnText(turn, devs)
 		: turn.taskId
 			? await taskTurnText(turn.taskId, nowOf(deps))
 			: turn.prompt
@@ -1378,9 +1385,10 @@ export async function functionTurnInput(
 	if (turn.status !== "running") return null;
 	if (!opts.text)
 		return { turn, text: null, userId: turn.userId, chat: undefined };
+	const devs = loadRoster(turn.groupId);
 	const [prompt, chat] = await Promise.all([
-		turnText(deps, turn),
-		turnChat(turn),
+		turnText(deps, turn, devs),
+		turnChat(turn, devs),
 	]);
 	if (!prompt) return null;
 	return { turn, text: prompt.text, userId: prompt.userId, chat };
