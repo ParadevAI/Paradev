@@ -309,7 +309,7 @@ async function wake(
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
-		await settleWorkspaceNow(row.id);
+		await settleWorkspaceNow(row.id, { final: false });
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({

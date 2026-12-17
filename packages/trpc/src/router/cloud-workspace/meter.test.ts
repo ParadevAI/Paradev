@@ -24,6 +24,7 @@ import {
 	releaseBoot,
 	settleBoot,
 	settleOrganizationNow,
+	settleWorkspaceNow,
 } from "./meter";
 import * as reap from "./reap";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -590,7 +591,24 @@ describe("settleBoot", () => {
 			expect.objectContaining({ finalizedThrough: new Date(NOW - MINUTE) }),
 		);
 		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
-		expect(delayedSettles).toEqual([]);
+		expect(delayedSettles).toEqual([60]);
+	});
+
+	test("a wake replacing the box leaves a session still stopping open, and the queued settle closes it with its CPU", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		await settleWorkspaceNow("ws_1", { final: false });
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
+		expect(queuedSettles).toEqual(["boot_1"]);
+		session = { ...session, stopping: false, activeCpuMs: 90_000 };
+		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(writes.at(-1)).toMatchObject({
+			stoppedAt: new Date(NOW - MINUTE),
+			activeCpuMs: 90_000,
+		});
 	});
 
 	test("a session still stopping is billed and closed at once when the caller drops the box", async () => {
