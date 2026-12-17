@@ -51,7 +51,6 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
 	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
-	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
 	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 
@@ -89,7 +88,6 @@ export const SETTING_ITEM_ID = {
 		"experimental-wait-for-setup-before-agent",
 	EXPERIMENTAL_RESTART_ONBOARDING: "experimental-restart-onboarding",
 	EXPERIMENTAL_NEW_LAYOUT: "experimental-new-layout",
-	EXPERIMENTAL_NEW_WORKSPACE_PAGE: "experimental-new-workspace-page",
 
 	BILLING_OVERVIEW: "billing-overview",
 	BILLING_PLANS: "billing-plans",
@@ -123,6 +121,7 @@ export const SETTING_ITEM_ID = {
 	HOST_ALLOW_CLOUD_WORKSPACES: "host-allow-cloud-workspaces",
 	ENVIRONMENTS_LIST: "environments-list",
 	AGENT_ACCOUNTS: "agent-accounts",
+	USAGE_RAIL_RINGS: "usage-rail-rings",
 	CONNECTIONS: "connections",
 	ENVIRONMENTS_SECRETS: "environments-secrets",
 	HOST_INVITE_MEMBER: "host-invite-member",
@@ -598,20 +597,16 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.USAGE_TOKENS,
 		section: "usage",
 		title: "Token usage",
-		description: "Track per-account token usage, quotas, and model spend",
+		description: "Track token usage and model spend",
 		keywords: [
 			"usage",
 			"tokens",
 			"token",
 			"cost",
 			"spend",
-			"quota",
-			"limit",
-			"plan",
 			"model",
 			"models",
 			"claude",
-			"account",
 			"history",
 		],
 	},
@@ -853,25 +848,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"cli",
 			"self-hosted",
 			"devices",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.USAGE_RAIL_RINGS,
-		section: "usage",
-		title: "Show quota rings on sidebar",
-		description:
-			"Show how much quota each model provider has used, at the bottom of the sidebar",
-		keywords: [
-			"sidebar",
-			"rail",
-			"quota",
-			"rate limit",
-			"usage",
-			"ring",
-			"claude",
-			"codex",
-			"hide",
-			"show",
 		],
 	},
 	{
@@ -1471,25 +1447,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.EXPERIMENTAL_NEW_WORKSPACE_PAGE,
-		section: "experimental",
-		title: "New workspace page",
-		description:
-			"Use the redesigned New Workspace page: the prompt box in the middle, with project and branch pickers above it",
-		keywords: [
-			"experimental",
-			"new workspace",
-			"home",
-			"composer",
-			"prompt",
-			"redesign",
-			"layout",
-			"pickers",
-			"toggle",
-			"switch",
-		],
-	},
-	{
 		id: SETTING_ITEM_ID.EXPERIMENTAL_RESTART_ONBOARDING,
 		section: "experimental",
 		title: "Restart onboarding",
@@ -1851,16 +1808,43 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.AGENT_ACCOUNTS,
 		section: "agents",
 		title: "Agent accounts",
-		description: "Accounts agents sign in with, on this machine and in cloud",
+		description:
+			"Accounts agents sign in with, on this machine and in cloud, with their quotas",
 		keywords: [
 			"claude",
 			"codex",
+			"grok",
+			"antigravity",
+			"opencode",
+			"quota",
+			"limit",
+			"plan",
 			"subscription",
 			"api key",
 			"oauth",
 			"sign in",
 			"token",
 			"account",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.USAGE_RAIL_RINGS,
+		section: "agents",
+		title: "Show quota rings on sidebar",
+		description:
+			"Show how much quota each model provider has used, at the bottom of the sidebar",
+		keywords: [
+			"sidebar",
+			"rail",
+			"quota",
+			"rate limit",
+			"usage",
+			"rings",
+			"customize",
+			"claude",
+			"codex",
+			"hide",
+			"show",
 		],
 	},
 	{
@@ -2067,19 +2051,6 @@ export function getVisibleItemsForSection(params: {
 	return matched.map((item) => item.id);
 }
 
-/** Sections offered only with the cloud workspaces flag. */
-const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
-	"environments",
-	"connections",
-]);
-
-function isItemOffered(
-	item: { section: SettingsSection },
-	cloudWorkspaces: boolean,
-): boolean {
-	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
-}
-
 const NAV_ITEMS = new Map(
 	SETTINGS_SECTION_GROUPS.flatMap((group) => group.items).map((item) => [
 		item.section,
@@ -2106,12 +2077,6 @@ export function getVisibleMatchCountBySection(
 }
 
 /** Sections that contain at least one offered item. */
-export function getOfferedSections(
-	cloudWorkspaces: boolean,
-): Set<SettingsSection> {
-	const sections = new Set<SettingsSection>();
-	for (const item of SETTINGS_ITEMS) {
-		if (isItemOffered(item, cloudWorkspaces)) sections.add(item.section);
-	}
-	return sections;
+export function getOfferedSections(): Set<SettingsSection> {
+	return new Set(SETTINGS_ITEMS.map((item) => item.section));
 }

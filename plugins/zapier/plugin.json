@@ -1,0 +1,30 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "zapier",
+	"version": "1.0.4",
+	"description": "Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": ["zapier", "automation", "workflows", "zaps", "integrations"],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "Zapier",
+				"category": "Productivity",
+				"icon": "zapier"
+			},
+			"connector": {
+				"slug": "zapier_mcp"
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://mcp.zapier.com/api/v1/connect"
+			}
+		}
+	}
+}

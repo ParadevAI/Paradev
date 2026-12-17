@@ -877,9 +877,12 @@ cloud workspaces if your account has them, else this machine. Restore one with
 - **Cloud workspace:** the sandbox stops within a minute and is deleted after
   7 days. A restore within those 7 days keeps its disk; after that, the
   workspace starts again from a fresh sandbox.
-- **Workspace on a host:** nothing on disk changes. The workspace leaves the
-  sidebar, the same as Archive in the desktop app. The host deletes it 15 days
-  later and keeps its branch. Uncommitted changes, but not gitignored files,
+- **Workspace on a host:** the workspace leaves the sidebar, the same as
+  Archive in the desktop app. About a minute later its teardown runs and its
+  chats and terminals stop. A terminal still open in a window stops once it is
+  closed, and a workspace on the project's own checkout runs no teardown. The
+  host deletes it after its retention setting (3 days by default, in
+  Settings → Git & worktrees) and keeps its branch. Uncommitted changes, but not gitignored files,
   are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
   project repo. A workspace that holds a nested repository, and a session with
   unsaved work, stay archived. To remove one now, use `workspaces delete`.
@@ -949,8 +952,9 @@ process.
 >
 Restore an archived workspace. Alias: `restore`. A cloud workspace keeps its
 disk within 7 days of archiving; after that it starts fresh from its
-environment. A workspace archived from the desktop on a host comes back to the
-sidebar as it was. A host deletes a workspace 15 days after it was archived.
+environment. A workspace archived on a host comes back to the sidebar, and
+runs setup again if its teardown already ran. A host deletes a workspace after
+its retention setting (3 days by default).
 To get back its uncommitted changes after that, run
 `git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>`
 in the project repo. The saved changes stay in the repo until you delete the

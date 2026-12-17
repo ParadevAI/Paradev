@@ -9,7 +9,6 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import {
 	type AgentAccount,
 	agentAccountName,
-	replaceAgentOrder,
 	routerAccountId,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
@@ -22,25 +21,23 @@ import type { AddAccountMethod } from "../../components/AddAccountSheet";
 import { AddApiKeyDialog } from "../../components/AddApiKeyDialog";
 import { ChatgptSignInDialog } from "../../components/ChatgptSignInDialog";
 import { RemoveAccountDialog } from "../../components/RemoveAccountDialog";
+import { RenameAccountDialog } from "../../components/RenameAccountDialog";
 import {
 	type AccountAgent,
 	isManagedAgent,
 } from "../../utils/visibleQuotaAgents";
 import { useReconnectRouterAccount } from "../useReconnectRouterAccount";
 import { useRemoveUsageAccount } from "../useRemoveUsageAccount";
-import { useSetAccountOrder } from "../useSetAccountOrder";
+import type { OfferRestart } from "../useRestartRunningAgents";
 
-export function useAgentAccountActions(agent: AccountAgent) {
+export function useAgentAccountActions(
+	agent: AccountAgent,
+	offerRestart?: OfferRestart,
+) {
 	const { t } = useLingui();
 	const { activeHostUrl: hostUrl } = useLocalHostService();
-	const {
-		routerQuery,
-		quotaQuery,
-		accountsFor,
-		orderedAccounts,
-		refresh,
-		isRefreshing,
-	} = useAgentAccounts(hostUrl);
+	const { routerQuery, quotaQuery, accountsFor, refresh, isRefreshing } =
+		useAgentAccounts(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
@@ -50,6 +47,7 @@ export function useAgentAccountActions(agent: AccountAgent) {
 		null,
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
+	const [renameTarget, setRenameTarget] = useState<UsageAccount | null>(null);
 	const reconnect = useReconnectRouterAccount(hostUrl);
 
 	const managedAgent = isManagedAgent(agent) ? agent : null;
@@ -102,13 +100,10 @@ export function useAgentAccountActions(agent: AccountAgent) {
 				description: t({
 					message: "Relaunch running agents to switch them.",
 				}),
+				...(managedAgent && offerRestart?.([managedAgent])),
 			},
 		);
 	};
-
-	const { setOrder, isPending: isReordering } = useSetAccountOrder(hostUrl);
-	const reorder = (ordered: readonly AgentAccount[]) =>
-		setOrder(replaceAgentOrder(orderedAccounts, agent, ordered));
 
 	const openSwitchSignIn = (account: UsageAccount, reconnecting = false) => {
 		const managed = routerAccountId(account) !== null;
@@ -162,36 +157,6 @@ export function useAgentAccountActions(agent: AccountAgent) {
 		onRouterAccountAdded();
 	};
 
-	const addOptions: { label: string; onSelect: () => void }[] =
-		agent === "agy"
-			? [
-					{
-						label: t({ message: "API key" }),
-						onSelect: () => setApiKeyOpen(true),
-					},
-				]
-			: agent === "claude"
-				? [
-						{
-							label: t({ message: "Claude subscription" }),
-							onSelect: () => openAddAccount(),
-						},
-						{
-							label: t({ message: "API key" }),
-							onSelect: () => setApiKeyOpen(true),
-						},
-					]
-				: [
-						{
-							label: t({ message: "Sign in with ChatGPT" }),
-							onSelect: () => setChatgptOpen(true),
-						},
-						{
-							label: t({ message: "API key" }),
-							onSelect: () => setApiKeyOpen(true),
-						},
-					];
-
 	const actionsFor = (account: AgentAccount): AccountRowActions => {
 		const id = routerAccountId(account);
 		if (id) {
@@ -204,6 +169,7 @@ export function useAgentAccountActions(agent: AccountAgent) {
 						: login
 							? () => openSwitchSignIn(login)
 							: null,
+				onRename: () => setRenameTarget(account),
 				onRemove: () => setRemoveTarget(account),
 				onRefresh: () => {
 					if (login) refresh();
@@ -218,6 +184,7 @@ export function useAgentAccountActions(agent: AccountAgent) {
 		return {
 			onReconnect: managedAgent ? () => openSwitchSignIn(account) : null,
 			onSwitchSignIn: () => openSwitchSignIn(account),
+			onRename: null,
 			onRemove:
 				account.selection !== null ? () => setRemoveTarget(account) : null,
 			onRefresh: refresh,
@@ -261,6 +228,19 @@ export function useAgentAccountActions(agent: AccountAgent) {
 				}}
 			/>
 
+			{hostUrl && (
+				<RenameAccountDialog
+					hostUrl={hostUrl}
+					account={renameTarget}
+					onOpenChange={(open) => {
+						if (!open) setRenameTarget(null);
+					}}
+					onRenamed={() => {
+						setRenameTarget(null);
+						void routerQuery.invalidate();
+					}}
+				/>
+			)}
 			{hostUrl && agent === "codex" && (
 				<ChatgptSignInDialog
 					hostUrl={hostUrl}
@@ -306,10 +286,11 @@ export function useAgentAccountActions(agent: AccountAgent) {
 						routerQuery.isSuccess
 					}
 					hostUrl={hostUrl}
-					onAccountAdded={(storage) => {
+					onAccountAdded={(storage, newDefaultLabel) => {
 						refresh();
 						if (storage === "local") reconnect.cancel();
 						else onRouterAccountAdded();
+						if (newDefaultLabel) showMadeDefaultToast(newDefaultLabel);
 					}}
 				/>
 			)}
@@ -317,16 +298,11 @@ export function useAgentAccountActions(agent: AccountAgent) {
 	);
 
 	return {
-		accounts,
-		managedAgent,
 		isPending: quotaQuery.isPending,
 		loadFailed: routerQuery.isError,
-		addOptions,
 		startAdd,
 		addDisabled: !hostUrl,
 		actionsFor,
-		reorder,
-		isReordering,
 		dialogs,
 	};
 }

@@ -1,6 +1,6 @@
 {
-  "id": "fb5cbf59-b8ba-48f8-9261-4451491f9a32",
-  "prevId": "3d6fd970-1ec9-4350-9961-ca8d21c32a66",
+  "id": "804b743e-f97e-4543-acbe-889440511ef5",
+  "prevId": "f4739ac6-d029-4723-b362-25c025e50a81",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1297,6 +1297,27 @@
           "columns": [
             {
               "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "accounts_provider_id_account_id_idx": {
+          "name": "accounts_provider_id_account_id_idx",
+          "columns": [
+            {
+              "expression": "provider_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "account_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4525,74 +4546,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "chats.agent_files": {
-      "name": "agent_files",
-      "schema": "chats",
-      "columns": {
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "content": {
-          "name": "content",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "agent_files_agent_id_agents_id_fk": {
-          "name": "agent_files_agent_id_agents_id_fk",
-          "tableFrom": "agent_files",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "agent_files_agent_id_path_pk": {
-          "name": "agent_files_agent_id_path_pk",
-          "columns": [
-            "agent_id",
-            "path"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "chats.agent_reads": {
       "name": "agent_reads",
       "schema": "chats",
@@ -5845,12 +5798,6 @@
         "reply_to_id": {
           "name": "reply_to_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tool_call_id": {
-          "name": "tool_call_id",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -7416,21 +7363,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'queued'"
-        },
-        "runtime": {
-          "name": "runtime",
-          "type": "turn_runtime",
-          "typeSchema": "chats",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'box'"
-        },
-        "steps": {
-          "name": "steps",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
         },
         "superseded": {
           "name": "superseded",

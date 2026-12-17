@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
-/** A strip along the workspace's bottom edge, as on desktop: billing refused the cloud workspace, or its wake failed. */
+/** A strip along the workspace's bottom edge, as on desktop: billing refused the cloud workspace. */
 export function CloudWorkspaceBanner({
 	message,
 	retrying,

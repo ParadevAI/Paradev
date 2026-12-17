@@ -1,11 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useSession } from "@/lib/auth/client";
 import { posthog, registerSuperProperties } from "@/lib/posthog";
+import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 
 export function PostHogUserIdentifier() {
 	const { data: session } = useSession();
 	/** Who PostHog currently thinks this is, so neither call repeats itself. */
 	const identifiedUserId = useRef<string | null>(null);
+	const userId = session?.user?.id;
+	const { data: settings } = useQuery({
+		...userSettingsQuery,
+		enabled: !!userId,
+	});
+	const experimentalChat = settings?.experimentalChat;
 
 	useEffect(() => {
 		const user = session?.user;
@@ -24,6 +32,11 @@ export function PostHogUserIdentifier() {
 			registerSuperProperties();
 		}
 	}, [session]);
+
+	useEffect(() => {
+		if (!userId || experimentalChat === undefined) return;
+		posthog.setPersonProperties({ experimental_chat: experimentalChat });
+	}, [userId, experimentalChat]);
 
 	return null;
 }

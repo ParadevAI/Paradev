@@ -8,6 +8,7 @@ import { toast } from "@superset/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
@@ -26,6 +27,7 @@ import {
 } from "../../../components/WorktreeLocationPicker";
 import { useDefaultWorktreePath } from "../../../components/WorktreeLocationPicker/useDefaultWorktreePath";
 import { GitHubCliRow } from "../GitHubCliRow";
+import { ArchivedWorkspaceRetentionSelect } from "./components/ArchivedWorkspaceRetentionSelect";
 
 interface GitSettingsProps {
 	hostId: string | null;
@@ -97,6 +99,9 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 		enabled: isHostOnline,
 	});
 	const setWorktreeBaseDir = useSetWorktreeBaseDir(targetHostUrl);
+	const retention = useArchivedWorkspaceRetention(targetHostUrl, {
+		enabled: isHostOnline,
+	});
 	const defaultWorktreePath = useDefaultWorktreePath();
 
 	const branchPrefixQuery = useQuery({
@@ -257,6 +262,26 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 						onReset={() => setWorktreeBaseDir.mutate(null)}
 					/>
 				</SettingsRow>
+				{retention.supported && (
+					<SettingsRow
+						label={t({ message: "Delete archived workspaces" })}
+						hint={t({
+							message:
+								"Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept.",
+						})}
+					>
+						<ArchivedWorkspaceRetentionSelect
+							value={retention.days}
+							disabled={
+								!targetHostUrl ||
+								!isHostOnline ||
+								retention.isLoading ||
+								retention.isSaving
+							}
+							onChange={(days) => retention.setDays(days)}
+						/>
+					</SettingsRow>
+				)}
 			</section>
 		</div>
 	);

@@ -80,13 +80,21 @@ test("an outage keeps the last known plan as it was read, limits included", asyn
 	}
 });
 
-test("a plan cached before cloud access was stored reads it from its tier", async () => {
-	const { cloudAccess: _, ...cachedBefore } = { ...PRO, planTier: "team" };
+test.each([
+	["pro", true],
+	["free", false],
+])("a %s plan cached before cloud access was stored reads cloud access %p", async (planTier, cloudAccess) => {
+	const { cloudAccess: _, ...cachedBefore } = {
+		...PRO,
+		tier: planTier,
+		planTier,
+	};
 	const fetchSpy = autumnDownWithLastKnown(cachedBefore as OrganizationBilling);
 	try {
 		expect(
-			(await organizationBilling("org-outage-cached-before")).cloudAccess,
-		).toBe(true);
+			(await organizationBilling(`org-outage-cached-before-${planTier}`))
+				.cloudAccess,
+		).toBe(cloudAccess);
 	} finally {
 		fetchSpy.mockRestore();
 	}

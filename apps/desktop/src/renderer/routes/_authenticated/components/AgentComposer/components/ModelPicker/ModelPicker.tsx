@@ -25,10 +25,7 @@ import {
 	PILL_TRIGGER_CLASS,
 } from "../../constants";
 import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
-import {
-	currentLabel,
-	currentModelLabel,
-} from "../../utils/configOptionLabels";
+import { currentLabel } from "../../utils/configOptionLabels";
 import { fastOption, thinkingOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
@@ -116,17 +113,11 @@ export function ModelPicker({
 	const showsModels = Boolean(model) || canSwitchAgent;
 	const currentAgentLabel = currentAgent?.label;
 	const pillLabel =
-		currentModelLabel(model) ??
+		currentLabel(model) ??
 		model?.label ??
 		currentAgentLabel ??
 		settings[0]?.label;
-	const currentEffort = effort?.options.find(
-		(entry) => entry.id === effort.currentValue,
-	);
-	const currentEffortLabel =
-		currentEffort?.id === agentSwitcher?.defaultOptionId
-			? (currentEffort?.description ?? currentEffort?.label)
-			: currentEffort?.label;
+	const currentEffortLabel = currentLabel(effort);
 	const effortLabel =
 		currentEffortLabel === pillLabel ? undefined : currentEffortLabel;
 	const modelLabelHidden = Boolean(hideModelLabel && agentIcon);
@@ -188,7 +179,9 @@ export function ModelPicker({
 						/>
 					) : null}
 					<span
-						className={modelLabelHidden ? "sr-only" : "truncate"}
+						className={
+							modelLabelHidden ? "sr-only" : "truncate text-foreground"
+						}
 						data-footer-label={modelLabelHidden ? undefined : true}
 					>
 						{pillLabel}

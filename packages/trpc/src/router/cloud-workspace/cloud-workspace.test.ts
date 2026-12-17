@@ -458,7 +458,7 @@ describe("cloudWorkspace.sleep ends the boot", () => {
 		running = true;
 		await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "user" }],
+			[WORKSPACE_ID, { sessionId: "session_1", reason: "user", box: "box-1" }],
 		]);
 	});
 });
@@ -474,7 +474,7 @@ describe("an address read that finds the box stopped", () => {
 			Object.assign(ROW, { sandboxExpiresAt: undefined });
 		}
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle" }],
+			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle", box: "box-1" }],
 		]);
 	});
 

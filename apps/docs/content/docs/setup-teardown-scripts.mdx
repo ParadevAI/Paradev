@@ -24,7 +24,7 @@ Repositories set up before Paradev's rename keep this config in `.superset/`. Pa
 ## How It Works
 
 1. Create workspace → **setup** commands run in a terminal
-2. Delete workspace → **teardown** commands run
+2. Archive a workspace (after a minute) or delete it → **teardown** commands run. Restoring an archived workspace after that runs **setup** again. A workspace on the project's own checkout runs no teardown, because it would stop services the other workspaces there use
 3. Click the **Run** button → **run** commands execute in a dedicated pane
 
 Setup and teardown commands run sequentially in the workspace directory.

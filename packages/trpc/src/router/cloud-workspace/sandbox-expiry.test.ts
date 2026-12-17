@@ -351,7 +351,10 @@ describe("recordBootEnd", () => {
 
 describe("a stale record never marks a running box asleep", () => {
 	test("our stop writes asleep only while the row still records the session it stopped", async () => {
-		await recordSandboxAsleep("ws_1", { sessionId: "session_1" });
+		await recordSandboxAsleep("ws_1", {
+			sessionId: "session_1",
+			box: "ws-box",
+		});
 		expectAsleepGuardedBy("session_1");
 	});
 

@@ -28,19 +28,12 @@ export function FeatureSidebar({
 		];
 	}, [highlightedFeatureId]);
 
-	const forTeamPlan =
-		PRO_FEATURES.find((f) => f.id === highlightedFeatureId)?.plan === "team";
-
 	return (
 		<div className="flex w-full shrink-0 flex-col border-b bg-card md:w-[249px] md:border-r md:border-b-0">
 			<div className="px-5 pt-5 md:pb-2.5">
 				<DialogTitle asChild>
 					<h1 className="mb-0 text-lg font-bold text-foreground">
-						{forTeamPlan ? (
-							<Trans>Team Features</Trans>
-						) : (
-							<Trans>Pro Features</Trans>
-						)}
+						<Trans>Pro Features</Trans>
 					</h1>
 				</DialogTitle>
 			</div>

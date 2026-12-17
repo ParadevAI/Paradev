@@ -1,10 +1,12 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { projects, workspaces } from "../../db/schema";
+import type { HostDb } from "../../db";
+import { hostSettings, projects, workspaces } from "../../db/schema";
 import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
 import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../../types";
 import { userArchived } from "../../workspaces/archive-state";
+import { ARCHIVE_STOP_GRACE_MS } from "../archived-workspace-stop/archived-workspace-stop";
 import {
 	archivedChangesMessage,
 	archivedChangesRef,
@@ -13,7 +15,24 @@ import { isMissingPath } from "../path-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
-export const ARCHIVED_WORKSPACE_RETENTION_DAYS = 15;
+export const ARCHIVED_WORKSPACE_RETENTION_OPTIONS = [0, 3, 7] as const;
+export type ArchivedWorkspaceRetentionDays =
+	(typeof ARCHIVED_WORKSPACE_RETENTION_OPTIONS)[number];
+export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS: ArchivedWorkspaceRetentionDays = 3;
+
+export function getArchivedWorkspaceRetentionDays(
+	db: HostDb,
+): ArchivedWorkspaceRetentionDays {
+	const stored = db
+		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+		.from(hostSettings)
+		.where(eq(hostSettings.id, 1))
+		.get()?.days;
+	return (
+		ARCHIVED_WORKSPACE_RETENTION_OPTIONS.find((days) => days === stored) ??
+		DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS
+	);
+}
 
 interface ArchivedRow {
 	id: string;
@@ -23,8 +42,9 @@ interface ArchivedRow {
 export function selectExpiredArchivedWorkspaces(
 	rows: { id: string; archivedAt: number | null }[],
 	now: number,
+	retentionDays: number = DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
 ): ArchivedRow[] {
-	const cutoff = now - ARCHIVED_WORKSPACE_RETENTION_DAYS * DAY_MS;
+	const cutoff = now - Math.max(retentionDays * DAY_MS, ARCHIVE_STOP_GRACE_MS);
 	return rows.filter(
 		(row): row is ArchivedRow =>
 			row.archivedAt !== null && row.archivedAt <= cutoff,
@@ -74,9 +94,9 @@ export async function prepareArchivedWorkspaceForDelete(
 const runningHosts = new WeakSet<HostServiceContext>();
 
 /**
- * Deletes user-archived workspaces archived more than
- * ARCHIVED_WORKSPACE_RETENTION_DAYS ago. Keeps the branch and saves
- * uncommitted changes to `archivedChangesRef(workspaceId)` first.
+ * Deletes user-archived workspaces archived longer ago than the host's
+ * retention setting. Keeps the branch and saves uncommitted changes to
+ * `archivedChangesRef(workspaceId)` first.
  */
 export async function runArchivedWorkspaceCleanup(
 	ctx: HostServiceContext,
@@ -104,6 +124,7 @@ export async function runArchivedWorkspaceCleanup(
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			rows,
 			now,
+			getArchivedWorkspaceRetentionDays(ctx.db),
 		)) {
 			if (!(await prepare(ctx, id))) continue;
 			try {

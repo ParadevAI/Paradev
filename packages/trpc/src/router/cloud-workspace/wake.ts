@@ -155,6 +155,8 @@ async function joinBootUnderWay(
 }
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
+/** Deleting a box drops its session from Vercel's API; the admin cost mirror reads sessions every 10 minutes. */
+const COST_MIRROR_READ_MS = 20 * 60 * 1000;
 const WINNER_RECORD_MARGIN_MS = 15_000;
 
 async function otherWakeUnderWay(
@@ -307,7 +309,7 @@ async function wake(
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
-		await settleWorkspaceNow(row.id);
+		await settleWorkspaceNow(row.id, { final: false });
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({
@@ -318,7 +320,9 @@ async function wake(
 		});
 		if (name !== row.providerSandboxId) {
 			waitUntil(
-				deleteSandbox(row.providerSandboxId).catch((error) => {
+				deleteSandbox(row.providerSandboxId, {
+					keepEndedWithinMs: COST_MIRROR_READ_MS,
+				}).catch((error) => {
 					console.error(
 						`[cloud-workspace] could not delete ${row.providerSandboxId}`,
 						error,
@@ -371,6 +375,7 @@ async function wake(
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
 					reason: "usage_limit",
+					box: row.providerSandboxId,
 				});
 				logControl(
 					"meter.cap_stopped",
@@ -512,7 +517,9 @@ export async function wakeAfterStop(
 		{
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "restarted",
+			box: row.providerSandboxId,
 		},
+		{ sent: true },
 	);
 	await queueSettleWorkspace(row.id);
 	return wakeCloudWorkspace(row, { caller });

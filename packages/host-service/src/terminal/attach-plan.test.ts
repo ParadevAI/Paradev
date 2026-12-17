@@ -16,7 +16,7 @@ describe("planTerminalAttach", () => {
 	});
 
 	it("sends a suspended row straight to the respawn branch", () => {
-		// The reaper suspended this session because its workspace was
+		// This session was suspended because its workspace was
 		// archived; there is no pty to adopt, and the row must NOT read as
 		// session-gone or the pane dead-ends after unarchiving.
 		expect(

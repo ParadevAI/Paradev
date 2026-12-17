@@ -277,9 +277,9 @@ export const workspaceRouter = router({
 	/**
 	 * Reversible "Archive": stamps `archivedAt` with reason "user" so the
 	 * workspace leaves the sidebar, and nothing else — no worktree, branch,
-	 * or terminal work; the terminal reaper suspends its ptys once the undo
-	 * window has passed. Same columns as `destroy`'s tombstone, told apart
-	 * by the reason (see workspaces/archive-state.ts).
+	 * or terminal work; the archived-workspace stop suspends its ptys and
+	 * closes its chats once the undo window has passed. Same columns as `destroy`'s
+	 * tombstone, told apart by the reason (see workspaces/archive-state.ts).
 	 *
 	 * Refuses tombstoned rows (already deleted; nothing to put away).
 	 * Idempotent.

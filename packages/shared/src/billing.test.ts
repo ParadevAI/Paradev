@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	type AutumnCatalogPlan,
 	catalogPlansFrom,
+	DEFAULT_ENVIRONMENT_LIMIT,
 	defaultMachineSize,
 	familyForPlan,
 	finiteSeatLimit,
@@ -288,12 +289,16 @@ describe("planCatalogFromAutumn", () => {
 		expect(pro?.pack).toEqual({ gbMinutes: 1000, price: 1 });
 	});
 
-	test("Pro keeps its GB-minute grant but does not advertise cloud", () => {
+	test("every family advertises its cloud hours", () => {
 		const [pro, ultra] = lineup;
 		if (!pro || !ultra) throw new Error("lineup");
 		expect(pro.gbMinutesPerSeat).toBe(19200);
-		expect(pro.advertisedGbHoursPerSeat).toBeNull();
+		expect(pro.advertisedGbHoursPerSeat).toBe(320);
 		expect(ultra.advertisedGbHoursPerSeat).toBe(4000);
+	});
+
+	test("a cloud family without an environments item shows the default limit", () => {
+		expect(lineup[0]?.environments).toBe(DEFAULT_ENVIRONMENT_LIMIT);
 	});
 
 	test("a family takes its member cap from any of its plans", () => {

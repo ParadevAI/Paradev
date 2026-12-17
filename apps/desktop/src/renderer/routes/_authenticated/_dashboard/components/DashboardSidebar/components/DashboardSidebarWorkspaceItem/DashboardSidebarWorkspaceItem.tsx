@@ -121,6 +121,7 @@ export function DashboardSidebarWorkspaceItem({
 		isRenaming,
 		renameValue,
 		requestArchive,
+		requestDelete,
 		setRenameValue,
 		startRename,
 		submitRename,
@@ -314,6 +315,7 @@ export function DashboardSidebarWorkspaceItem({
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
 							onArchive={() => requestArchive("sidebar-menu")}
+							onDelete={requestDelete}
 							renderEnvironmentItems={renderEnvironmentItems}
 							onToggleUnread={handleToggleUnread}
 							onClearStatus={handleClearStatus}
@@ -407,6 +409,7 @@ export function DashboardSidebarWorkspaceItem({
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
 						onArchive={() => requestArchive("sidebar-menu")}
+						onDelete={requestDelete}
 						renderEnvironmentItems={renderEnvironmentItems}
 						onToggleUnread={handleToggleUnread}
 						onClearStatus={handleClearStatus}

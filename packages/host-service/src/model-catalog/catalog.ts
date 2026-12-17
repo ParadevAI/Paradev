@@ -5,17 +5,12 @@ import { homedir } from "node:os";
 import { promisify } from "node:util";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import { createAcpAdapter } from "@superset/chat-runtime";
-import type {
-	AgentModelCatalog,
-	CatalogModel,
-} from "@superset/shared/agent-models";
+import type { AgentModelCatalog } from "@superset/shared/agent-models";
 import {
 	type CliModelListingPresetId,
-	DEFAULT_ALIAS_MODEL_ID,
 	getAgentModelListing,
 	getAgentModelSupport,
 	resolveAgentLaunchPresetId,
-	runtimeDefaultOption,
 	uniqueModels,
 } from "@superset/shared/agent-models";
 import { eq } from "drizzle-orm";
@@ -115,15 +110,7 @@ async function context(
 	return { config, cwd, presetId, env, key, launch, options };
 }
 
-/** Pickers add their own "Default" choice, which omits the model override. */
-export function withoutDefaultAlias(models: CatalogModel[]): CatalogModel[] {
-	return models.filter((model) => model.id !== DEFAULT_ALIAS_MODEL_ID);
-}
-
-type Discovered = Pick<
-	AgentModelCatalog,
-	"models" | "defaultModel" | "defaultEffort" | "defaultEfforts"
->;
+type Discovered = Pick<AgentModelCatalog, "models" | "defaultModel">;
 type Context = Awaited<ReturnType<typeof context>>;
 
 function bundledCatalog(presetId: string): AgentModelCatalog {
@@ -133,23 +120,16 @@ function bundledCatalog(presetId: string): AgentModelCatalog {
 	};
 }
 
-function fromConfigOptions(options: SessionConfigOption[]): Discovered {
+export function fromConfigOptions(options: SessionConfigOption[]): Discovered {
 	const model = options.find((entry) => entry.category === "model");
-	const effort = options.find((entry) => entry.category === "thought_level");
 	if (!model) throw new NoModelListing();
+	const current = model.options.find(
+		(entry) => entry.id === model.currentValue,
+	);
 	return {
 		models: model.options,
-		defaultModel: runtimeDefaultOption(model.options, model.currentValue),
-		defaultEffort: effort
-			? runtimeDefaultOption(effort.options, effort.currentValue)
-			: undefined,
-		...(effort?.options.length
-			? {
-					defaultEfforts: effort.options.map(({ id, label }) => ({
-						id,
-						label,
-					})),
-				}
+		...(current
+			? { defaultModel: { id: current.id, label: current.label } }
 			: {}),
 	};
 }
@@ -275,7 +255,7 @@ export async function discoverAgentModels(
 				const found = await discover(db, ctx, input.surface, signal);
 				return {
 					...found,
-					models: withoutDefaultAlias(uniqueModels(found.models)),
+					models: uniqueModels(found.models),
 					availability: "reported",
 				};
 			} catch (error) {

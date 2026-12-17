@@ -3,8 +3,10 @@ import { UpdateRequiredPage } from "renderer/components/UpdateRequiredPage";
 import { env } from "renderer/env.renderer";
 import { useDesktopNotices } from "renderer/hooks/useDesktopNotices";
 import { BRAND_RENAME_NOTICE_ID } from "renderer/hooks/useDesktopNotices/utils/brandRenameNotice";
+import { isCloudAnnouncement } from "renderer/hooks/useDesktopNotices/utils/cloudAnnouncementNotice";
 import { useDesktopNoticePreviewStore } from "renderer/stores/desktop-notice-preview";
 import { BrandRenameDialog } from "./components/BrandRenameDialog";
+import { CloudAnnouncementDialog } from "./components/CloudAnnouncementDialog";
 import { NoticeDialog } from "./components/NoticeDialog";
 
 /**
@@ -38,14 +40,22 @@ export function DesktopNoticesGate({ children }: { children: ReactNode }) {
 		);
 	}
 
+	let dialog: ReactNode = null;
+	if (current) {
+		const onDismiss = () => dismiss(current.id);
+		if (current.id === BRAND_RENAME_NOTICE_ID) {
+			dialog = <BrandRenameDialog onDismiss={onDismiss} />;
+		} else if (isCloudAnnouncement(current)) {
+			dialog = <CloudAnnouncementDialog onDismiss={onDismiss} />;
+		} else {
+			dialog = <NoticeDialog notice={current} onDismiss={dismiss} />;
+		}
+	}
+
 	return (
 		<>
 			{children}
-			{current?.id === BRAND_RENAME_NOTICE_ID ? (
-				<BrandRenameDialog onDismiss={() => dismiss(current.id)} />
-			) : (
-				current && <NoticeDialog notice={current} onDismiss={dismiss} />
-			)}
+			{dialog}
 		</>
 	);
 }

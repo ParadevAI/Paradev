@@ -1,14 +1,12 @@
 import { acpHarnessForPreset } from "@superset/chat/core";
-import { type QueryClient, useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { useAcpChatEnabled } from "../useAcpChatEnabled";
 import {
 	type AgentLaunchPreferences,
-	effortAwaitingHost,
 	resolveAgentLaunchPreferences,
-	resolveHostLaunchPreferences,
 } from "./utils/resolveAgentLaunchPreferences";
 
 export type { AgentLaunchPreferences };
@@ -60,32 +58,20 @@ function agentModelCatalogQuery(target: {
 	};
 }
 
-/** The remembered model and effort for a launch on this host. */
-export function fetchAgentLaunchPreferences(
-	queryClient: QueryClient,
+/** The model and effort a launch of this agent sends now. */
+export function currentAgentLaunchPreferences(
 	config: LaunchConfig,
-	target: { hostUrl: string | null; surface: LaunchSurface },
-): Promise<AgentLaunchPreferences> {
+): AgentLaunchPreferences {
 	const { modelByAgent, effortByAgent } =
 		useNewSessionPreferencesStore.getState();
-	return resolveHostLaunchPreferences(
-		{
-			presetId: agentLaunchPresetId(config),
-			modelByAgent,
-			effortByAgent,
-			surface: target.surface,
-		},
-		async () => {
-			if (!target.hostUrl) return undefined;
-			const catalog = await queryClient.fetchQuery(
-				agentModelCatalogQuery({ ...target, agent: config.id }),
-			);
-			return catalog.models;
-		},
-	);
+	return resolveAgentLaunchPreferences({
+		presetId: agentLaunchPresetId(config),
+		modelByAgent,
+		effortByAgent,
+	});
 }
 
-/** "Opus · High" — what a launch adds to the agent's default; null for nothing. */
+/** "Opus · High": the model and effort a launch sends; null when it sends neither. */
 export function describeAgentLaunchPreferences({
 	model,
 	effort,
@@ -130,90 +116,41 @@ export function useAgentLaunchPreferences(
 		enabled:
 			(!target?.onlyForPick || hasPick) && !!target?.hostUrl && !!presetId,
 	});
-	const discoveredModels = catalog.data?.models;
-	const settled = catalog.isFetched;
-	const defaultModelLabel = catalog.data?.defaultModel?.label;
-	const defaultEffortLabel = catalog.data?.defaultEffort?.label;
+	const reported = catalog.data;
 	return useMemo(
-		() => ({
-			...resolveAgentLaunchPreferences({
+		() =>
+			resolveAgentLaunchPreferences({
 				presetId,
 				modelByAgent,
 				effortByAgent,
-				surface,
-				discoveredModels,
-				settled,
+				catalog: reported,
 			}),
-			defaultModelLabel,
-			defaultEffortLabel,
-		}),
-		[
-			presetId,
-			modelByAgent,
-			effortByAgent,
-			discoveredModels,
-			settled,
-			surface,
-			defaultModelLabel,
-			defaultEffortLabel,
-		],
+		[presetId, modelByAgent, effortByAgent, reported],
 	);
 }
 
-/** Describes what each agent launches with on this host, by config id. */
+/** Describes what each agent launches with, by config id. */
 export function useAgentLaunchDescriptions(
 	configs: readonly LaunchConfig[] | undefined,
-	hostUrl: string | null,
 ): Map<string, string> {
-	const chatEnabled = useAcpChatEnabled();
 	const modelByAgent = useNewSessionPreferencesStore(
 		(state) => state.modelByAgent,
 	);
 	const effortByAgent = useNewSessionPreferencesStore(
 		(state) => state.effortByAgent,
 	);
-	const launches = useMemo(
-		() =>
-			(configs ?? []).map((config) => ({
-				id: config.id,
-				saved: {
+	return useMemo(() => {
+		const descriptions = new Map<string, string>();
+		for (const config of configs ?? []) {
+			const description = describeAgentLaunchPreferences(
+				resolveAgentLaunchPreferences({
 					presetId: agentLaunchPresetId(config),
 					modelByAgent,
 					effortByAgent,
-					surface:
-						chatEnabled && acpHarnessForPreset(config.presetId)
-							? ("chat" as const)
-							: ("terminal" as const),
-				},
-			})),
-		[configs, modelByAgent, effortByAgent, chatEnabled],
-	);
-	const catalogs = useQueries({
-		queries: launches.map(({ id, saved }) => ({
-			...agentModelCatalogQuery({
-				hostUrl,
-				agent: id,
-				surface: saved.surface,
-			}),
-			enabled: !!hostUrl && !!effortAwaitingHost(saved),
-		})),
-		combine: (results) => results.map((result) => result.data?.models),
-	});
-	return useMemo(() => {
-		const descriptions = new Map<string, string>();
-		launches.forEach(({ id, saved }, index) => {
-			const discoveredModels = effortAwaitingHost(saved)
-				? catalogs[index]
-				: undefined;
-			const description = describeAgentLaunchPreferences(
-				resolveAgentLaunchPreferences({
-					...saved,
-					discoveredModels,
-					settled: discoveredModels !== undefined,
 				}),
 			);
-			if (description) descriptions.set(id, description);
-		});
+			if (description) descriptions.set(config.id, description);
+		}
 		return descriptions;
-	}, [launches, catalogs]);
+	}, [configs, modelByAgent, effortByAgent]);
 }

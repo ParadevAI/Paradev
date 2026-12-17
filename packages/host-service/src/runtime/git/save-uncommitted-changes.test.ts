@@ -270,3 +270,32 @@ test("refuses a submodule whose folder was removed", async () => {
 		}),
 	).rejects.toThrow(/nested repository/);
 });
+
+test("keeps the saved snapshot when the index copy fails", async () => {
+	wtGit("checkout", "-q", "--detach");
+	writeFileSync(join(worktree, "staged.txt"), "staged\n");
+	wtGit("add", "staged.txt");
+	const ref = archivedChangesRef("ws-1");
+	const first = await saveUncommittedChanges({
+		worktreePath: worktree,
+		gitEnv,
+		ref,
+		message: "snapshot",
+	});
+
+	await expect(
+		saveUncommittedChanges({
+			worktreePath: worktree,
+			gitEnv,
+			ref,
+			message: "snapshot",
+			copyIndex: () =>
+				Promise.reject(
+					Object.assign(new Error("permission denied"), { code: "EACCES" }),
+				),
+		}),
+	).rejects.toThrow("permission denied");
+
+	expect(git("rev-parse", ref)).toBe(first?.commit as string);
+	expect(git("show", `${ref}:staged.txt`)).toBe("staged");
+});

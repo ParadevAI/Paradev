@@ -40,8 +40,18 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)wisprflow\.ai$/, "wispr"],
 	[/(^|\.)ahrefs\.com$/, "ahrefs"],
 	[/(^|\.)planetscale\.com$/, "planetscale"],
+	[/(^|\.)clickhouse\.(cloud|com)$/, "clickhouse"],
 	[/(^|\.)traceroot\.ai$/, "traceroot"],
 	[/(^|\.)axiom\.co$/, "axiom"],
+	[/(^|\.)betterstack\.com$/, "betterstack"],
+	[/(^|\.)gitlab\.com$/, "gitlab"],
+	[/(^|\.)apify\.com$/, "apify"],
+	[/(^|\.)cloudflare\.com$/, "cloudflare"],
+	[/(^|\.)context7\.com$/, "context7"],
+	[/(^|\.)prisma\.io$/, "prisma"],
+	[/(^|\.)airtable\.com$/, "airtable"],
+	[/(^|\.)zapier\.com$/, "zapier"],
+	[/(^|\.)clickup\.com$/, "clickup"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

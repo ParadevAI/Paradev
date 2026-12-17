@@ -50,12 +50,15 @@ export function AllowanceCard({
 		metered,
 		ratePerGbHour,
 	);
-	const dollars = dollarsFor([
-		shown.used.usd,
-		...(shown.held ? [shown.held.usd] : []),
-		...(shown.over ? [shown.over.usd] : []),
-		...shown.lines.flatMap((line) => [line.used.usd, line.total.usd]),
-	]);
+	const dollars = dollarsFor(
+		[
+			shown.used.usd,
+			...(shown.held ? [shown.held.usd] : []),
+			...(shown.over ? [shown.over.usd] : []),
+			...shown.lines.flatMap((line) => [line.used.usd, line.total.usd]),
+		],
+		shown.held ? 100 : 1,
+	);
 	const used = dollars(shown.used.usd);
 	const held = shown.held ? dollars(shown.held.usd) : null;
 	const over = shown.over ? dollars(shown.over.usd) : null;

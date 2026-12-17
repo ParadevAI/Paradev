@@ -3,7 +3,11 @@ import { cursorSchema } from "@superset/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
-import { chatLaunchTarget, storedChatConfig } from "../agents/agents";
+import {
+	chatLaunchTarget,
+	reactivateWorkspace,
+	storedChatConfig,
+} from "../agents/agents";
 import { seedDefaultsIfEmpty } from "../settings/agent-configs";
 import {
 	conversationChat,
@@ -49,7 +53,11 @@ export const sessionsRouter = router({
 		}),
 	create: protectedProcedure
 		.input(createChatSessionSchema)
-		.mutation(({ ctx, input }) => createChatSessionInWorkspace(ctx, input)),
+		.mutation(async ({ ctx, input }) => {
+			const created = await createChatSessionInWorkspace(ctx, input);
+			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
+			return created;
+		}),
 	list: protectedProcedure
 		.input(
 			z.object({
@@ -124,6 +132,7 @@ export const sessionsRouter = router({
 				content: [{ type: "text", text: input.prompt }],
 				...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
 			});
+			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
 			return { ...result, steered };
 		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
@@ -139,6 +148,15 @@ export const sessionsRouter = router({
 	}),
 	resume: protectedProcedure
 		.input(sessionInput.extend({ commandId: z.string().uuid().optional() }))
+		.use(async ({ ctx, input, next }) => {
+			const result = await next();
+			if (result.ok)
+				reactivateWorkspace(
+					ctx,
+					requireSessionWorkspace(ctx, input.workspaceId),
+				);
+			return result;
+		})
 		.mutation(async ({ ctx, input }) => {
 			const { chat, session: named } = requireChatSession(
 				ctx,
