@@ -1580,6 +1580,7 @@ export async function finishTurn(
 ): Promise<TurnOutcome> {
 	const turn = await findTurn(turnId);
 	if (!turn) return { cancelled: true };
+	let last: TurnRow | undefined;
 	const inFunction = turn.runtime === "function";
 	const boxUp = inFunction
 		? (await deps.boxes.status(turn.agentId)) !== null
@@ -1600,7 +1601,7 @@ export async function finishTurn(
 				opts.error ??
 				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
 		const now = nowOf(deps);
-		const [, , ended] = await Promise.all([
+		const [, , [ended]] = await Promise.all([
 			boxUp
 				? setStatus(turn.agentId, turn.groupId, "idle", { lastActiveAt: now })
 				: setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null }),
@@ -1609,14 +1610,15 @@ export async function finishTurn(
 				.update(chatsTurns)
 				.set({ status: "ended", endedAt: now, error })
 				.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
-				.returning({ id: chatsTurns.id }),
+				.returning(),
 		]);
+		last = ended;
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.ended",
 			...turnEvent(turn),
 			...(error ? { error } : {}),
 		});
-		if (ended.length > 0 && turn.taskId) {
+		if (ended && turn.taskId) {
 			await markTaskTurnEnded(
 				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
 				{ error, superseded: turn.superseded, answer: turn.answer },
@@ -1627,11 +1629,12 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended.length > 0 && error && !turn.parentTurnId) {
+		if (ended && error && !turn.parentTurnId) {
 			await postNote(turn, error);
 		}
 	}
-	const [queued, last] = await Promise.all([
+	// Read after the turn is ended: a turn queued before then is freed here, one queued after finds the Dev free.
+	const [queued, latest] = await Promise.all([
 		db
 			.select({ id: chatsTurns.id })
 			.from(chatsTurns)
@@ -1641,11 +1644,11 @@ export async function finishTurn(
 					eq(chatsTurns.status, "queued"),
 				),
 			),
-		findTurn(turnId),
+		last ?? findTurn(turnId),
 	]);
 	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
 	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
-	return outcomeOf(last);
+	return outcomeOf(latest);
 }
 
 /** A line with no author, which clients show as a centred note. */
