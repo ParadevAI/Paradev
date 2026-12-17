@@ -21,6 +21,9 @@ const forcedFlags =
 		: new Set<string>();
 if (forcedFlags.size > 0) {
 	const read = posthog.isFeatureEnabled.bind(posthog);
-	posthog.isFeatureEnabled = (flag, ...rest) =>
-		forcedFlags.has(flag) ? Promise.resolve(true) : read(flag, ...rest);
+	// `flag` is on for everyone; `flag@<distinctId>` only for that id (an organization's, for organization flags).
+	posthog.isFeatureEnabled = (flag, distinctId, ...rest) =>
+		forcedFlags.has(flag) || forcedFlags.has(`${flag}@${distinctId}`)
+			? Promise.resolve(true)
+			: read(flag, distinctId, ...rest);
 }

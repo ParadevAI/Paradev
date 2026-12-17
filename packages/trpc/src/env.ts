@@ -46,7 +46,7 @@ export const env = createEnv({
 		POSTHOG_API_KEY: z.string(),
 		POSTHOG_API_HOST: z.string().url().default("https://us.posthog.com"),
 		POSTHOG_PROJECT_ID: z.string(),
-		// Development only: comma-separated PostHog flags read as on.
+		// Development only: comma-separated PostHog flags read as on, `flag@<distinctId>` for one id.
 		DEV_FEATURE_FLAGS: z.string().optional(),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1),
 		NEXT_PUBLIC_POSTHOG_HOST: z
