@@ -47,6 +47,9 @@ export type ChatsApi = Pick<
 	| "startTask"
 	| "commentOnTask"
 	| "taskActivity"
+	| "groupTriggers"
+	| "updateTrigger"
+	| "triggerEvents"
 >;
 
 /**
@@ -202,6 +205,11 @@ export function createChatsApi(
 		commentOnTask: (taskId, text) =>
 			call(chats.commentOnTask.mutate({ taskId, text })),
 		taskActivity: (taskId) => call(chats.taskActivity.query({ taskId })),
+		groupTriggers: (groupId) => call(chats.groupTriggers.query({ groupId })),
+		updateTrigger: (triggerId, patch) =>
+			call(chats.updateTrigger.mutate({ triggerId, patch })),
+		triggerEvents: (groupId, batchId) =>
+			call(chats.triggerEvents.query({ groupId, batchId })),
 		olderMessages: (groupId, beforeId, limit) =>
 			call(chats.olderMessages.query({ groupId, beforeId, limit })),
 		deleteMessage: async (messageId) => {
