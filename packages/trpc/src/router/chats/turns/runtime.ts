@@ -47,24 +47,29 @@ const DEV_KEYS_FILE = join(tmpdir(), "paradev-chats-box-keys.json");
  * the API still trust it. A deployment loads its pair from its environment.
  */
 async function developmentBoxKeys(): Promise<BoxKeys> {
-	try {
-		const saved = JSON.parse(await readFile(DEV_KEYS_FILE, "utf8")) as {
+	const saved = await readFile(DEV_KEYS_FILE, "utf8").catch(
+		(error: NodeJS.ErrnoException) => {
+			if (error.code === "ENOENT") return null;
+			throw error;
+		},
+	);
+	if (saved !== null) {
+		const { privateKey, publicKey } = JSON.parse(saved) as {
 			privateKey: string;
 			publicKey: string;
 		};
-		return await loadBoxKeys(saved.privateKey, saved.publicKey);
-	} catch {
-		const made = await generateBoxKeys();
-		await writeFile(
-			DEV_KEYS_FILE,
-			JSON.stringify({
-				privateKey: made.privateKeyText,
-				publicKey: made.publicKeyText,
-			}),
-			{ mode: 0o600 },
-		);
-		return made;
+		return await loadBoxKeys(privateKey, publicKey);
 	}
+	const made = await generateBoxKeys();
+	await writeFile(
+		DEV_KEYS_FILE,
+		JSON.stringify({
+			privateKey: made.privateKeyText,
+			publicKey: made.publicKeyText,
+		}),
+		{ mode: 0o600, flag: "wx" },
+	);
+	return made;
 }
 
 function processBoxKeys(): Promise<BoxKeys> {
