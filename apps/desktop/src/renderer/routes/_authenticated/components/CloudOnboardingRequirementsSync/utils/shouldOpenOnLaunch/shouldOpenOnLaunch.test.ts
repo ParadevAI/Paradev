@@ -11,15 +11,21 @@ describe("shouldOpenOnLaunch", () => {
 		).toBe(true);
 		expect(
 			shouldOpenOnLaunch(
-				{ ...ALL_MET, environment: false, eligible: true },
+				{ ...ALL_MET, agent: false, eligible: true },
 				{ dismissed: false },
 			),
 		).toBe(true);
 	});
 
-	test("stays closed when every step is met", () => {
+	test("stays closed when GitHub and an agent are set up, even with no environment", () => {
 		expect(
 			shouldOpenOnLaunch({ ...ALL_MET, eligible: true }, { dismissed: false }),
+		).toBe(false);
+		expect(
+			shouldOpenOnLaunch(
+				{ ...ALL_MET, environment: false, eligible: true },
+				{ dismissed: false },
+			),
 		).toBe(false);
 	});
 
