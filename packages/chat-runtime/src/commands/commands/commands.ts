@@ -1069,29 +1069,31 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
-			const live = options.live.require(parsed.sessionId);
-			const forkFrom = await live.forkSource();
-			if (!forkFrom) return null;
-			const source = options.sessions.get(parsed.sessionId);
-			if (!source) return null;
-			const harness = parsed.harness ?? source.harness;
-			const created = this.createSession({
-				commandId: parsed.commandId,
-				scopeId: source.scopeId,
-				cwd: parsed.cwd,
-				harness,
-				...(harness === source.harness ? sessionSelections(live.state) : {}),
-				...(harness === source.harness && source.agentConfigId
-					? { agentConfigId: source.agentConfigId }
-					: {}),
-				fork: { harnessSessionId: forkFrom },
-				...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+			return options.dedupe.run(`forkSession:${parsed.commandId}`, async () => {
+				const live = options.live.require(parsed.sessionId);
+				const source = options.sessions.get(parsed.sessionId);
+				if (!source) return null;
+				if (parsed.harness && parsed.harness !== source.harness) return null;
+				const forkFrom = await live.forkSource();
+				if (!forkFrom) return null;
+				const created = this.createSession({
+					commandId: randomUUID(),
+					scopeId: source.scopeId,
+					cwd: parsed.cwd,
+					harness: source.harness,
+					...sessionSelections(live.state),
+					...(source.agentConfigId
+						? { agentConfigId: source.agentConfigId }
+						: {}),
+					fork: { harnessSessionId: forkFrom },
+					...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+				});
+				if (await options.live.get(created.sessionId)?.whenStarted()) {
+					return created;
+				}
+				await discardFailedStart(created.sessionId);
+				throw new Error("Could not branch this conversation");
 			});
-			if (await options.live.get(created.sessionId)?.whenStarted()) {
-				return created;
-			}
-			await discardFailedStart(created.sessionId);
-			throw new Error("Could not branch this conversation");
 		},
 
 		/**
@@ -1147,7 +1149,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								: {}),
 						});
 					let forked = forkFrom !== null;
-					let created = open(parsed.commandId, forked);
+					let created = open(randomUUID(), forked);
 					if (
 						forked &&
 						!(await options.live.get(created.sessionId)?.whenStarted())

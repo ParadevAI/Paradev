@@ -47,6 +47,42 @@ function createSession(runtime: ChatRuntime, scopeId = "workspace-1") {
 	});
 }
 
+function failingForkRuntime() {
+	class FailingForkHarness extends FakeHarness {
+		override start(options: Parameters<FakeHarness["start"]>[0]) {
+			if (!options.fork) return super.start(options);
+			return (async function* () {
+				yield {
+					kind: "session" as const,
+					session: { status: "dead" as const },
+				};
+			})();
+		}
+		canFork() {
+			return true;
+		}
+	}
+	const runtime = createTestRuntime({
+		harnesses: new Map([
+			[
+				FAKE_HARNESS,
+				() =>
+					new FailingForkHarness({
+						...SCRIPT,
+						start: [
+							{
+								kind: "session",
+								session: { status: "idle", harnessSessionId: "agent-source" },
+							},
+						],
+					}),
+			],
+		]),
+	});
+	const source = createSession(runtime);
+	return { runtime, source };
+}
+
 describe("chat commands", () => {
 	test("createSession takes the caller's id when it is free, and a fresh one when it is taken", async () => {
 		const { runtime } = newRuntime();
@@ -887,38 +923,7 @@ describe("chat commands", () => {
 	});
 
 	test("forkSession removes a branch whose agent cannot open the copy, and says so", async () => {
-		class FailingForkHarness extends FakeHarness {
-			override start(options: Parameters<FakeHarness["start"]>[0]) {
-				if (!options.fork) return super.start(options);
-				return (async function* () {
-					yield {
-						kind: "session" as const,
-						session: { status: "dead" as const },
-					};
-				})();
-			}
-			canFork() {
-				return true;
-			}
-		}
-		const runtime = createTestRuntime({
-			harnesses: new Map([
-				[
-					FAKE_HARNESS,
-					() =>
-						new FailingForkHarness({
-							...SCRIPT,
-							start: [
-								{
-									kind: "session",
-									session: { status: "idle", harnessSessionId: "agent-source" },
-								},
-							],
-						}),
-				],
-			]),
-		});
-		const source = createSession(runtime);
+		const { runtime, source } = failingForkRuntime();
 
 		await expect(
 			runtime.commands.forkSession({
@@ -927,6 +932,46 @@ describe("chat commands", () => {
 				cwd: "/tmp/workspace",
 			}),
 		).rejects.toThrow("Could not branch this conversation");
+		expect(
+			runtime.commands.listSessions({}).map((session) => session.sessionId),
+		).toEqual([source.sessionId]);
+		await runtime.dispose();
+	});
+
+	test("forkSession never removes a chat it did not create, even with a reused command id", async () => {
+		const { runtime, source } = failingForkRuntime();
+		const commandId = randomUUID();
+		const other = runtime.commands.createSession({
+			commandId,
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await runtime.commands.closeSession({ sessionId: other.sessionId });
+
+		await expect(
+			runtime.commands.forkSession({
+				commandId,
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+			}),
+		).rejects.toThrow("Could not branch this conversation");
+		expect(
+			runtime.commands.listSessions({}).map((session) => session.sessionId),
+		).toContain(other.sessionId);
+		await runtime.dispose();
+	});
+
+	test("forkSession declines a branch into another agent", async () => {
+		const { runtime, source } = failingForkRuntime();
+		await expect(
+			runtime.commands.forkSession({
+				commandId: randomUUID(),
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+				harness: "another-agent",
+			}),
+		).resolves.toBeNull();
 		expect(
 			runtime.commands.listSessions({}).map((session) => session.sessionId),
 		).toEqual([source.sessionId]);
