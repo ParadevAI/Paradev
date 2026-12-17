@@ -2,14 +2,14 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ModelRuntime } from "@paradev/harness/embed";
+import { createExecServer, execServerHandler } from "@superset/exec-server";
+import { ModelRuntime } from "@superset_sh/harness/embed";
 import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxToolCall,
-} from "@paradev/harness/embed/ai";
-import { createExecServer, execServerHandler } from "@superset/exec-server";
+} from "@superset_sh/harness/embed/ai";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
 import type { ChatActions } from "../chatTools/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";

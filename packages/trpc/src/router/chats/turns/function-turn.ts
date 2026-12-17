@@ -12,6 +12,7 @@ import type {
 import {
 	type ModelUsage,
 	runTurnStep,
+	StepAppTransport,
 	type StepState,
 	type TurnStepModel,
 	writeHandoverNote,
@@ -132,6 +133,7 @@ export async function runFunctionStep(
 		definition.apps.length > 0
 			? turnAppServers({
 					apps: definition.apps,
+					transport: StepAppTransport,
 					apiUrl: fn.apiUrl,
 					chatId: turn.groupId,
 					turnToken: async () =>

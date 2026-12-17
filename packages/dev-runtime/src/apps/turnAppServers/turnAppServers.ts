@@ -1,8 +1,4 @@
-import type {
-	McpServerEntry,
-	McpTransportFactory,
-} from "@earendil-works/pi-coding-agent";
-import { StreamableHttpTransport } from "@earendil-works/pi-mcp";
+import type { McpServerEntry } from "@earendil-works/pi-coding-agent";
 import type { TurnApp } from "../../definition/index.ts";
 import {
 	apiBase,
@@ -40,6 +36,24 @@ export function turnTokenSource(
 	};
 }
 
+/** pi-mcp's StreamableHttpTransport, from the copy of pi that runs the session. */
+export type AppTransport<Auth, Transport> = new (options: {
+	url: string;
+	headers?: Record<string, string>;
+	authProvider?: Auth | undefined;
+	fetch: (url: string | URL, init?: RequestInit) => Promise<Response>;
+}) => Transport;
+
+export interface TurnAppServers<Auth, Transport> {
+	servers: McpServerEntry[];
+	createTransport: (
+		entry: McpServerEntry,
+		cwd: string,
+		authProvider: Auth | undefined,
+	) => Transport;
+	extension: ToolCallIds["extension"];
+}
+
 /** The tool and arguments of a `tools/call` request body. */
 function calledTool(
 	body: RequestInit["body"],
@@ -64,8 +78,9 @@ function calledTool(
  * Each request to the API names the chat and carries a turn token that is still valid, and a
  * tool call names its call id. `extension` is the pi extension that keeps those ids.
  */
-export function turnAppServers(input: {
+export function turnAppServers<Auth, Transport>(input: {
 	apps: TurnApp[];
+	transport: AppTransport<Auth, Transport>;
 	apiUrl: string;
 	chatId: string;
 	turnToken: () => Promise<TurnToken>;
@@ -73,11 +88,7 @@ export function turnAppServers(input: {
 	now?: () => number;
 	fetch?: typeof fetch;
 	calls?: ToolCallIds;
-}): {
-	servers: McpServerEntry[];
-	createTransport: McpTransportFactory;
-	extension: ToolCallIds["extension"];
-} {
+}): TurnAppServers<Auth, Transport> {
 	const calls = input.calls ?? toolCallIds();
 	const api = apiBase(input.apiUrl);
 	const token = turnTokenSource(input.turnToken, input);
@@ -93,13 +104,17 @@ export function turnAppServers(input: {
 			scope: "extension",
 		}),
 	);
-	const createTransport: McpTransportFactory = (entry, _cwd, authProvider) => {
+	const createTransport: TurnAppServers<Auth, Transport>["createTransport"] = (
+		entry,
+		_cwd,
+		authProvider,
+	) => {
 		if (!("url" in entry.config) || !entry.config.url.startsWith(api)) {
 			throw new Error(
 				`MCP server "${entry.name}": only the API's app routes run in a turn's step`,
 			);
 		}
-		return new StreamableHttpTransport({
+		return new input.transport({
 			url: entry.config.url,
 			headers: entry.config.headers,
 			authProvider,

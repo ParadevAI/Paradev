@@ -1101,6 +1101,7 @@
         "@superset/chats-core": "workspace:*",
         "@superset/exec-server": "workspace:*",
         "@superset/shared": "workspace:*",
+        "@superset_sh/harness": "0.3.0",
         "typebox": "1.3.27",
       },
       "devDependencies": {
@@ -3506,6 +3507,8 @@
     "@superset/workspace-client": ["@superset/workspace-client@workspace:packages/workspace-client"],
 
     "@superset/workspace-fs": ["@superset/workspace-fs@workspace:packages/workspace-fs"],
+
+    "@superset_sh/harness": ["@superset_sh/harness@0.3.0", "", { "dependencies": { "quickjs-wasi": "3.6.2", "typebox": "1.3.27" } }, "sha512-bxh6YbAP48oMp8Dlsn2NqvwQX3Pz0Hd3uD2DQbon+kaOJtmwurDshdqJGso0q3Z4J0TfCKHnRIVTEGVGWEwtXw=="],
 
     "@sveltejs/load-config": ["@sveltejs/load-config@0.2.3", "", {}, "sha512-VT3qmUb8pRV2QrZjd8iAmtg8lf4W0TIjZbvXtz5MKei/q96teWZgGJyyidJzOjzZzvdq616eSRVeMYIQChUTAQ=="],
 

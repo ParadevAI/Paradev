@@ -9,12 +9,12 @@ import {
 	ModelRuntime,
 	SessionManager,
 	SettingsManager,
-} from "@paradev/harness/embed";
+} from "@superset_sh/harness/embed";
 import {
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxToolCall,
-} from "@paradev/harness/embed/ai";
+} from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
 import { stepBudget } from "./stepBudget.ts";
 
