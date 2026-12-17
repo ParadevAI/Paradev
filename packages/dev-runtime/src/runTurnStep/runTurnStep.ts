@@ -244,11 +244,15 @@ export async function runTurnStep(
 		(await input.spentToday()) >= definition.limits.dailyTokens;
 	const noUsage = { inputTokens: 0, outputTokens: 0 };
 
-	if (await input.isSuperseded?.()) {
+	const [supersededAtStart, cappedAtStart] = await Promise.all([
+		input.isSuperseded?.(),
+		overDailyCap(),
+	]);
+	if (supersededAtStart) {
 		await end("superseded");
 		return { state: "superseded", usage: noUsage, models: [], rollover: null };
 	}
-	if (await overDailyCap()) {
+	if (cappedAtStart) {
 		await end("failed", DAILY_LIMIT_MESSAGE);
 		return {
 			state: "failed",
@@ -428,8 +432,12 @@ export async function runTurnStep(
 		let capped = false;
 		endAfterToolRound(session.agent, async () => {
 			if (logError || asked) return true;
-			superseded = (await input.isSuperseded?.()) ?? false;
-			capped = !superseded && (await overDailyCap());
+			const [isSuperseded, overCap] = await Promise.all([
+				input.isSuperseded?.(),
+				overDailyCap(),
+			]);
+			superseded = isSuperseded ?? false;
+			capped = !superseded && overCap;
 			return superseded || capped;
 		});
 
