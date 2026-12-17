@@ -24,11 +24,11 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
 import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
-import { CloudOnboardingRequirementsSync } from "renderer/routes/_authenticated/components/CloudOnboardingRequirementsSync";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
 import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish";
+import { Onboarding } from "renderer/routes/_authenticated/components/Onboarding";
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
 import { ParadevShellSync } from "renderer/routes/_authenticated/components/ParadevShellSync";
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
@@ -297,7 +297,7 @@ function AuthenticatedLayout() {
 										<>
 											<PostOnboardingSetup />
 											<OrganizationPluginSync />
-											<CloudOnboardingRequirementsSync />
+											<Onboarding />
 										</>
 									)}
 									<RealtimeNudges />

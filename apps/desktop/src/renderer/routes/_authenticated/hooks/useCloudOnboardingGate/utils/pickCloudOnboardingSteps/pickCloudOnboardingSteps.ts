@@ -1,4 +1,4 @@
-import type { CloudOnboardingStep } from "../../../../components/CloudOnboardingModal";
+import type { CloudOnboardingStep } from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 
 export type CloudOnboardingDecision =
 	| { kind: "onboarded" }

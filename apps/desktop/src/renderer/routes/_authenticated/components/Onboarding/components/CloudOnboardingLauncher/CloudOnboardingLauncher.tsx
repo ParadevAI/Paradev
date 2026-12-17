@@ -1,0 +1,86 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { authClient } from "renderer/lib/auth-client";
+import {
+	CloudOnboardingModal,
+	type CloudOnboardingStep,
+} from "renderer/routes/_authenticated/components/CloudOnboardingModal";
+import { useCloudOnboardingGate } from "renderer/routes/_authenticated/hooks/useCloudOnboardingGate";
+import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
+import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
+import { dismissCloudOnboarding } from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
+
+/**
+ * Opens cloud onboarding over the current page when the app asks for it. Only
+ * finishing it moves the person, to the new workspace screen for their first task.
+ */
+export function CloudOnboardingLauncher() {
+	const navigate = useNavigate();
+	const organizationId = useActiveOrganizationId();
+	const { data: session } = authClient.useSession();
+	const userId = session?.user?.id ?? null;
+	const request = useCloudOnboardingStore((s) => s.request);
+	const clearRequest = useCloudOnboardingStore((s) => s.clearRequest);
+	const handOffFirstTask = useCloudOnboardingStore((s) => s.handOffFirstTask);
+	const modalOpen = useCloudOnboardingStore((s) => s.open);
+	const pending = request !== null && request.organizationId === organizationId;
+	const active = pending || modalOpen;
+	const agentId = useDefaultCloudAgent({ enabled: active });
+	const onboarding = useCloudOnboardingGate({
+		enabled: active,
+		organizationId,
+		forLaunch: true,
+	});
+	const [showedGitHub, setShowedGitHub] = useState(false);
+
+	useEffect(() => {
+		if (!request) return;
+		if (!pending) {
+			clearRequest();
+			return;
+		}
+		if (!agentId) return;
+		const next = onboarding.openOnLaunch(agentId, request.trigger);
+		if (next === "wait") return;
+		setShowedGitHub(false);
+		clearRequest();
+	}, [request, pending, agentId, onboarding.openOnLaunch, clearRequest]);
+
+	const handleStepShown = useCallback(
+		(step: CloudOnboardingStep) => {
+			if (step === "github") setShowedGitHub(true);
+			onboarding.stepShown(step);
+		},
+		[onboarding.stepShown],
+	);
+
+	const startFirstTask = (pickedAgentId: string | null) => {
+		onboarding.finish();
+		handOffFirstTask({ agentId: pickedAgentId, showedGitHub });
+		void navigate({ to: "/new-workspace" });
+	};
+
+	if (!onboarding.steps || !onboarding.openAgentId || !organizationId) {
+		return null;
+	}
+	return (
+		<CloudOnboardingModal
+			agentId={onboarding.openAgentId}
+			fromLaunch
+			onAccountAdded={onboarding.accountAdded}
+			onCancel={(step) => onboarding.cancel(step)}
+			onDontShowAgain={(step) => {
+				dismissCloudOnboarding(userId);
+				onboarding.cancel(step, { dontShowAgain: true });
+			}}
+			onFinished={() => startFirstTask(null)}
+			onRunOnThisComputer={(step) => onboarding.cancel(step)}
+			onStepDone={onboarding.stepDone}
+			onStepShown={handleStepShown}
+			onUseAgent={startFirstTask}
+			organizationId={organizationId}
+			steps={onboarding.steps}
+		/>
+	);
+}

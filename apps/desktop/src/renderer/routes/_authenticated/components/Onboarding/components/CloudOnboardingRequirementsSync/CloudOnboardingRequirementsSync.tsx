@@ -1,11 +1,9 @@
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
-import { useCloudOnboardingOpenStore } from "renderer/routes/_authenticated/stores/cloudOnboardingOpenStore";
+import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
 import { cloudOnboardingChoice } from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
 import {
 	createRequirementsSyncState,
@@ -27,8 +25,8 @@ export function CloudOnboardingRequirementsSync() {
 	const organizationId = useActiveOrganizationId();
 	const { data: session } = authClient.useSession();
 	const userId = session?.user?.id ?? null;
-	const navigate = useNavigate();
-	const onboardingOpen = useCloudOnboardingOpenStore((s) => s.open);
+	const onboardingOpen = useCloudOnboardingStore((s) => s.open);
+	const requestOpen = useCloudOnboardingStore((s) => s.requestOpen);
 	const { data, dataUpdatedAt, refetch } =
 		cloudTrpc.onboarding.requirements.useQuery(
 			{ via: onboardingOpen ? "onboarding" : "product" },
@@ -75,13 +73,10 @@ export function CloudOnboardingRequirementsSync() {
 			.mutate({ key: open.claimKey })
 			.then((claimed) => {
 				if (!claimed) return;
-				void navigate({
-					to: "/new-workspace",
-					search: { host: CLOUD_HOST_ID, onboarding: open.trigger },
-				});
+				requestOpen({ organizationId, trigger: open.trigger });
 			})
 			.catch(() => {});
-	}, [data, dataUpdatedAt, organizationId, userId, navigate]);
+	}, [data, dataUpdatedAt, organizationId, userId, requestOpen]);
 
 	return null;
 }

@@ -51,22 +51,26 @@ import {
 import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import {
+	CloudOnboardingModal,
+	type CloudOnboardingStep,
+} from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
 import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
 import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
+import { useCloudOnboardingGate } from "renderer/routes/_authenticated/hooks/useCloudOnboardingGate";
 import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import {
-	dismissCloudOnboarding,
-	markFirstCloudTaskReached,
-} from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
+import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
+import { markFirstCloudTaskReached } from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
 import {
 	ENVIRONMENT_SETUP_PROMPT,
 	environmentSetupAgentPrompt,
 	withEnvironmentSetupSkill,
 } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { resolveCloudChoices } from "renderer/routes/_authenticated/utils/resolveCloudChoices";
+import { trackProOnboardingView } from "renderer/routes/_authenticated/utils/trackProOnboardingView";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import {
 	environmentBranchKey,
@@ -92,19 +96,11 @@ import {
 	MODE_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
-import {
-	CloudOnboardingModal,
-	type CloudOnboardingStep,
-} from "./components/CloudOnboardingModal";
 import { CloudSetupHint } from "./components/CloudSetupHint";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
-import {
-	type CloudOnboardingOpenTrigger,
-	useCloudOnboardingGate,
-} from "./hooks/useCloudOnboardingGate";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -129,7 +125,6 @@ import {
 	resolveLaunchProject,
 	toLaunchProject,
 } from "./utils/resolveLaunchProject";
-import { trackProOnboardingView } from "./utils/trackProOnboardingView";
 
 const NO_HIDDEN_MODES: ReadonlySet<string> = new Set();
 const DIRECT_MODE_ID = "direct";
@@ -143,8 +138,6 @@ interface NewWorkspaceScreenProps {
 	preSelectedSession?: boolean;
 	/** Open targeting this host instead of the remembered one. */
 	preSelectedHostId?: string | null;
-	/** Opened by the app to set up cloud: shows onboarding, then the first task. */
-	preSelectedOnboarding?: CloudOnboardingOpenTrigger | null;
 }
 
 /**
@@ -156,7 +149,6 @@ export function NewWorkspaceScreen({
 	preSelectedProjectId,
 	preSelectedSession = false,
 	preSelectedHostId = null,
-	preSelectedOnboarding = null,
 }: NewWorkspaceScreenProps) {
 	const { t } = useLingui();
 	const isParadevShell = useParadevShell();
@@ -189,6 +181,8 @@ export function NewWorkspaceScreen({
 		(state) => state.setLastHostId,
 	);
 	const [onboardingHostId, setOnboardingHostId] = useState<string | null>(null);
+	const firstTaskHandoff = useCloudOnboardingStore((s) => s.firstTask);
+	const takeFirstTask = useCloudOnboardingStore((s) => s.takeFirstTask);
 	const hostId = resolveLaunchHost({
 		intentHostId: preSelectedHostId ?? onboardingHostId,
 		savedHostId: lastHostId,
@@ -204,7 +198,7 @@ export function NewWorkspaceScreen({
 	useConsumeHostIntent({
 		isOpen,
 		intentHostId: preSelectedHostId,
-		saveHost: preSelectedOnboarding ? setOnboardingHostId : setLastHostId,
+		saveHost: setLastHostId,
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
@@ -409,7 +403,6 @@ export function NewWorkspaceScreen({
 	const onboarding = useCloudOnboardingGate({
 		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
-		forLaunch: preSelectedOnboarding !== null,
 	});
 	const [firstTaskFromOnboarding, setFirstTaskFromOnboarding] = useState(false);
 	const [onboardingShowedGitHub, setOnboardingShowedGitHub] = useState(false);
@@ -425,13 +418,6 @@ export function NewWorkspaceScreen({
 		setFirstTaskFromOnboarding(true);
 		trackProOnboardingView("start", activeOrganizationId);
 	}, [userId, activeOrganizationId]);
-	const clearOnboardingIntent = useCallback(() => {
-		void navigate({
-			to: "/new-workspace",
-			search: (prev) => ({ ...prev, onboarding: undefined }),
-			replace: true,
-		});
-	}, [navigate]);
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const [heldSend, setHeldSend] = useState<{
 		fromOnboarding: boolean;
@@ -1076,23 +1062,21 @@ export function NewWorkspaceScreen({
 	);
 
 	useEffect(() => {
-		if (!isOpen || !preSelectedOnboarding) return;
-		if (!isCloudHost || cloudNotOnPlan) {
-			clearOnboardingIntent();
-			return;
+		if (!isOpen || !firstTaskHandoff) return;
+		const handoff = takeFirstTask();
+		if (!handoff) return;
+		setOnboardingHostId(CLOUD_HOST_ID);
+		if (handoff.agentId) {
+			setSelectedAgent(handoff.agentId);
+			setPickedUnderCloud(true);
 		}
-		const next = onboarding.openOnLaunch(selectedAgent, preSelectedOnboarding);
-		if (next === "wait") return;
-		clearOnboardingIntent();
-		if (next === "none") startFirstTask();
+		setOnboardingShowedGitHub(handoff.showedGitHub);
+		startFirstTask();
 	}, [
 		isOpen,
-		preSelectedOnboarding,
-		isCloudHost,
-		cloudNotOnPlan,
-		onboarding.openOnLaunch,
-		selectedAgent,
-		clearOnboardingIntent,
+		firstTaskHandoff,
+		takeFirstTask,
+		setSelectedAgent,
 		startFirstTask,
 	]);
 
@@ -1132,17 +1116,13 @@ export function NewWorkspaceScreen({
 		handleSubmit,
 	]);
 
-	const onboardingFromLaunch =
-		onboarding.trigger !== null && onboarding.trigger !== "send";
 	const onboardingModal =
 		onboarding.steps && activeOrganizationId ? (
 			<CloudOnboardingModal
 				agentId={selectedAgent}
-				fromLaunch={onboardingFromLaunch}
 				onAccountAdded={onboarding.accountAdded}
 				onCancel={(step) => {
 					onboarding.cancel(step);
-					if (onboardingFromLaunch) return;
 					toast(
 						t({
 							message:
@@ -1150,14 +1130,9 @@ export function NewWorkspaceScreen({
 						}),
 					);
 				}}
-				onDontShowAgain={(step) => {
-					dismissCloudOnboarding(userId);
-					onboarding.cancel(step, { dontShowAgain: true });
-				}}
 				onFinished={() => {
 					onboarding.finish();
-					if (onboardingFromLaunch) startFirstTask();
-					else setSendAfterOnboarding(true);
+					setSendAfterOnboarding(true);
 				}}
 				onRunOnThisComputer={(step) => {
 					onboarding.cancel(step);
@@ -1173,8 +1148,7 @@ export function NewWorkspaceScreen({
 					setSelectedAgent(agentId);
 					setPickedUnderCloud(true);
 					onboarding.finish();
-					if (onboardingFromLaunch) startFirstTask();
-					else setSendAfterOnboarding(true);
+					setSendAfterOnboarding(true);
 				}}
 				onStepDone={onboarding.stepDone}
 				onStepShown={handleOnboardingStepShown}

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
 import { track } from "renderer/lib/analytics";
+import type {
+	AddedAgentAccount,
+	CloudOnboardingStep,
+} from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 import {
 	isCloudAgentReady,
 	useCloudAccountAgents,
 } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
-import { useCloudOnboardingOpenStore } from "renderer/routes/_authenticated/stores/cloudOnboardingOpenStore";
-import type {
-	AddedAgentAccount,
-	CloudOnboardingStep,
-} from "../../components/CloudOnboardingModal";
-import { trackProOnboardingView } from "../../utils/trackProOnboardingView";
+import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
+import { trackProOnboardingView } from "renderer/routes/_authenticated/utils/trackProOnboardingView";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { cloudOnboardingStarted } from "./utils/cloudOnboardingStarted";
 import { firstThisSession } from "./utils/firstThisSession";
@@ -51,10 +51,11 @@ export function useCloudOnboardingGate({
 		agentId: string;
 		trigger: CloudOnboardingTrigger;
 	} | null>(null);
-	const setOnboardingOpen = useCloudOnboardingOpenStore((s) => s.setOpen);
+	const setOnboardingOpen = useCloudOnboardingStore((s) => s.setOpen);
 	const isOpen = open !== null;
 	useEffect(() => {
-		setOnboardingOpen(isOpen);
+		if (!isOpen) return;
+		setOnboardingOpen(true);
 		return () => setOnboardingOpen(false);
 	}, [isOpen, setOnboardingOpen]);
 
@@ -214,7 +215,7 @@ export function useCloudOnboardingGate({
 		missingSteps,
 		agentLabel,
 		steps: open?.steps ?? null,
-		trigger: open?.trigger ?? null,
+		openAgentId: open?.agentId ?? null,
 		stepShown,
 		stepDone,
 		accountAdded,
