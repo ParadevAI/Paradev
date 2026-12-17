@@ -10,3 +10,17 @@ export const posthog = new PostHog(env.NEXT_PUBLIC_POSTHOG_KEY, {
 	flushInterval: 0,
 	featureFlagsRequestTimeoutMs: 10_000,
 });
+
+const forcedFlags =
+	env.NODE_ENV === "development"
+		? new Set(
+				env.DEV_FEATURE_FLAGS?.split(",")
+					.map((flag) => flag.trim())
+					.filter(Boolean),
+			)
+		: new Set<string>();
+if (forcedFlags.size > 0) {
+	const read = posthog.isFeatureEnabled.bind(posthog);
+	posthog.isFeatureEnabled = (flag, ...rest) =>
+		forcedFlags.has(flag) ? Promise.resolve(true) : read(flag, ...rest);
+}
