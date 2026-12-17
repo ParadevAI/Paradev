@@ -632,7 +632,10 @@ export const auth = betterAuth({
 				},
 
 				afterCreateOrganization: async ({ organization, user }) => {
-					if (process.env.NODE_ENV !== "development") {
+					if (
+						process.env.NODE_ENV !== "development" &&
+						process.env.VERCEL_ENV !== "preview"
+					) {
 						const customer = await stripeClient.customers.create({
 							name: organization.name,
 							email: user.email,
