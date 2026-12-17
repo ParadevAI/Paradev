@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@paradev/harness/embed/ai";
+import type { AssistantMessage } from "@superset_sh/harness/embed/ai";
 
 /** What one model spent in a step; `inputTokens` counts the cached input too, as chats.model_usage does. */
 export interface ModelUsage {

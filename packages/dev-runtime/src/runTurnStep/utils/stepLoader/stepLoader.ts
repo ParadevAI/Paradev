@@ -1,4 +1,4 @@
-import { DefaultResourceLoader } from "@paradev/harness/embed";
+import { DefaultResourceLoader } from "@superset_sh/harness/embed";
 
 /** A system prompt that is ours, read live: the preamble opens it and the sections follow. */
 export class StepLoader extends DefaultResourceLoader {

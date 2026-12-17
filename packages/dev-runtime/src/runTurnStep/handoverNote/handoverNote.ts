@@ -5,8 +5,8 @@ import {
 	createAgentSession,
 	SessionManager,
 	SettingsManager,
-} from "@paradev/harness/embed";
-import type { AssistantMessage } from "@paradev/harness/embed/ai";
+} from "@superset_sh/harness/embed";
+import type { AssistantMessage } from "@superset_sh/harness/embed/ai";
 import { HANDOVER_REQUEST } from "../../rollover/index.ts";
 import type { TurnStepModel } from "../runTurnStep.ts";
 import { StepLoader } from "../utils/stepLoader/index.ts";

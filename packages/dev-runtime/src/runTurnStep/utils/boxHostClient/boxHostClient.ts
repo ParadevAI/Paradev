@@ -1,5 +1,5 @@
-import { HostCallError, type HostClient } from "@paradev/harness/embed";
 import { ExecClientError } from "@superset/exec-server/client";
+import { HostCallError, type HostClient } from "@superset_sh/harness/embed";
 import type { BoxHost } from "../../../boxHost/index.ts";
 
 async function mapped<T>(call: Promise<T>): Promise<T> {

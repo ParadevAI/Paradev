@@ -10,23 +10,24 @@ import {
 	type ExtensionUIContext,
 	type InlineExtension,
 	type InterruptedCall,
+	type McpTransportFactory,
 	type ModelRuntime,
 	pdevEmbedResources,
 	SessionManager,
 	SettingsManager,
 	type StartedJob,
-} from "@paradev/harness/embed";
+} from "@superset_sh/harness/embed";
 import {
 	type Api,
 	type AssistantMessage,
 	isContextOverflow,
 	type Model,
-} from "@paradev/harness/embed/ai";
+} from "@superset_sh/harness/embed/ai";
 import {
 	connectCardExtension,
 	mayHaveRunText,
 	replayRule,
-	type turnAppServers,
+	type TurnAppServers,
 } from "../apps/index.ts";
 import type { BoxHost } from "../boxHost/index.ts";
 import {
@@ -75,6 +76,11 @@ export const RESUME_TEXT =
 export const DAILY_LIMIT_MESSAGE =
 	"Today's usage limit for Devs is reached. It resets at 00:00 UTC.";
 
+export type StepApps = TurnAppServers<
+	NonNullable<Parameters<McpTransportFactory>[2]>,
+	ReturnType<McpTransportFactory>
+>;
+
 export interface TurnStepModel {
 	runtime: ModelRuntime;
 	model: Model<Api>;
@@ -101,7 +107,7 @@ export interface TurnStepInput {
 	chatActions: StepChatActions;
 	model: TurnStepModel;
 	budgetMs?: number;
-	apps?: ReturnType<typeof turnAppServers>;
+	apps?: StepApps;
 	skills?: SkillStore;
 	/** Checked before each model request. */
 	isSuperseded?: () => Promise<boolean>;
@@ -313,10 +319,10 @@ export async function runTurnStep(
 			? [
 					createMcpExtension({
 						loadConfig: () => ({
-							servers: input.apps!.servers as never,
+							servers: input.apps!.servers,
 							errors: [],
 						}),
-						createTransport: input.apps.createTransport as never,
+						createTransport: input.apps.createTransport,
 						logPath: devNull,
 					}),
 					input.apps.extension,

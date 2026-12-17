@@ -1,13 +1,13 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ModelRuntime } from "@paradev/harness/embed";
+import { ModelRuntime } from "@superset_sh/harness/embed";
 import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxToolCall,
 	isContextOverflow,
-} from "@paradev/harness/embed/ai";
+} from "@superset_sh/harness/embed/ai";
 import { HANDOVER_REQUEST } from "../../rollover/index.ts";
 import type { TurnStepModel } from "../../runTurnStep/runTurnStep.ts";
 import {

@@ -2,19 +2,18 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ModelRuntime } from "@paradev/harness/embed";
+import { createExecServer, execServerHandler } from "@superset/exec-server";
+import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
+import { ModelRuntime } from "@superset_sh/harness/embed";
 import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxToolCall,
-} from "@paradev/harness/embed/ai";
-import { createExecServer, execServerHandler } from "@superset/exec-server";
-import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
+} from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
 import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
-
 import { buildDevDefinition } from "../definition/index.ts";
 import type {
 	AppendInput,

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { McpClient } from "@earendil-works/pi-mcp";
+import { McpClient, StreamableHttpTransport } from "@earendil-works/pi-mcp";
 import type { TurnApp } from "../../definition/index.ts";
 import { type ToolCallIds, toolCallIds } from "../toolCallIds/index.ts";
 import { turnAppServers } from "./turnAppServers.ts";
@@ -74,6 +74,7 @@ function appServers(opts: Options) {
 	let asked = 0;
 	return turnAppServers({
 		apps: [LINEAR],
+		transport: StreamableHttpTransport,
 		apiUrl: `http://127.0.0.1:${api.port}/api/chats/box/`,
 		chatId: "chat-1",
 		turnToken: async () => ({
