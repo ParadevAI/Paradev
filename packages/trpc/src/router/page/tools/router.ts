@@ -19,7 +19,12 @@ import {
 import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
-import { callPageTool, pageToolAccess, pinForGrant } from "./call-page-tool";
+import {
+	callPageTool,
+	pageToolAccess,
+	pinForGrant,
+	saveGrant,
+} from "./call-page-tool";
 import { callPluginTool } from "./call-plugin-tool";
 
 const name = z.string().min(1).max(MAX_PAGE_TOOL_NAME_LENGTH);
@@ -207,31 +212,32 @@ export const pageToolRouter = {
 				resolved && "storedAccessToken" in resolved
 					? resolved.storedAccessToken
 					: undefined;
-			await dbWs.transaction(async (tx) => {
-				if (
-					connectionId &&
-					storedAccessToken &&
-					!(await connectionStillHolds(tx, connectionId, storedAccessToken))
-				)
-					return;
-				await tx
-					.insert(pageToolGrants)
-					.values({
-						pageId: page.id,
-						userId,
-						plugin: input.plugin,
-						connectionId,
-					})
-					.onConflictDoUpdate({
-						target: [
-							pageToolGrants.pageId,
-							pageToolGrants.userId,
-							pageToolGrants.plugin,
-						],
-						set: { connectionId },
-					});
-			});
-			return { ok: true as const };
+			return dbWs.transaction((tx) =>
+				saveGrant(
+					async () =>
+						!connectionId ||
+						!storedAccessToken ||
+						connectionStillHolds(tx, connectionId, storedAccessToken),
+					async () => {
+						await tx
+							.insert(pageToolGrants)
+							.values({
+								pageId: page.id,
+								userId,
+								plugin: input.plugin,
+								connectionId,
+							})
+							.onConflictDoUpdate({
+								target: [
+									pageToolGrants.pageId,
+									pageToolGrants.userId,
+									pageToolGrants.plugin,
+								],
+								set: { connectionId },
+							});
+					},
+				),
+			);
 		}),
 
 	revokeTool: personProcedure

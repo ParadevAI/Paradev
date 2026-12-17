@@ -46,9 +46,14 @@ beforeEach(() => {
 	installs = [];
 });
 
-const installOf = (pluginName: string, connector: string) => ({
+const installOf = (
+	pluginName: string,
+	connector: string,
+	organizationId: string | null = null,
+) => ({
 	pluginName,
 	marketplace: "acme",
+	organizationId,
 	manifest: { extensions: { superset: { connector: { slug: connector } } } },
 });
 
@@ -208,6 +213,18 @@ describe("upsertConnection over a reconnect", () => {
 		installs = [
 			installOf("tavily", "tavily_mcp"),
 			installOf("notes", "notion_mcp"),
+		];
+		await connect("tavily_mcp");
+		expect(deletedGrantParams).toEqual([
+			["user-1", "conn-new", "tavily", "org-mine"],
+		]);
+	});
+
+	test("keeps unbound page grants for a plugin that uses another organization's connection", async () => {
+		inserted = false;
+		installs = [
+			installOf("tavily", "tavily_mcp", "org-mine"),
+			installOf("tavily-elsewhere", "tavily_mcp", "org-other"),
 		];
 		await connect("tavily_mcp");
 		expect(deletedGrantParams).toEqual([

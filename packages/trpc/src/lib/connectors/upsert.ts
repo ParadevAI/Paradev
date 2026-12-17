@@ -254,6 +254,7 @@ async function dropPageGrants(
 		.select({
 			pluginName: pluginInstalls.pluginName,
 			marketplace: pluginInstalls.marketplace,
+			organizationId: pluginInstalls.organizationId,
 			manifest: sql<unknown>`coalesce(${organizationPlugins.manifest}, ${pluginInstalls.manifest})`,
 		})
 		.from(pluginInstalls)
@@ -265,7 +266,12 @@ async function dropPageGrants(
 	const plugins = [
 		...new Set(
 			installs
-				.filter((install) => installConnector(install) === grant.connector)
+				.filter(
+					(install) =>
+						(install.organizationId ?? grant.organizationId) ===
+							grant.organizationId &&
+						installConnector(install) === grant.connector,
+				)
 				.map((install) => install.pluginName),
 		),
 	];
