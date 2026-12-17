@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."jobs" ADD COLUMN "claimed_at" timestamp with time zone;

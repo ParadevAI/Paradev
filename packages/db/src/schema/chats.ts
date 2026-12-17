@@ -703,6 +703,8 @@ export const chatsJobs = chatsSchema.table(
 			.notNull()
 			.defaultNow(),
 		endedAt: timestamp("ended_at", { withTimezone: true }),
+		/** When a helper's run took the job; a helper job that stays running without it lost its run. */
+		claimedAt: timestamp("claimed_at", { withTimezone: true }),
 	},
 	(t) => [
 		primaryKey({ columns: [t.agentId, t.id] }),

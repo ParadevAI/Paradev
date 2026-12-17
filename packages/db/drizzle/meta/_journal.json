@@ -1604,6 +1604,13 @@
       "when": 1797521481880,
       "tag": "0228_chats_helper_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1797526906520,
+      "tag": "0229_chats_helper_job_claim",
+      "breakpoints": true
     }
   ]
 }
