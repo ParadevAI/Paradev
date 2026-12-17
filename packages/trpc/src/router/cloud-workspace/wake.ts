@@ -517,6 +517,7 @@ export async function wakeAfterStop(
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "restarted",
 		},
+		{ sent: true },
 	);
 	await queueSettleWorkspace(row.id);
 	return wakeCloudWorkspace(row, { caller });
