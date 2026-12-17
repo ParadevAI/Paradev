@@ -1,11 +1,25 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import * as billing from "@superset/auth/billing";
 import { stub } from "../../../test/stub";
 import * as analytics from "../../lib/analytics";
 import * as how from "../analytics/onboarding-how";
 
 const COMPLETED = new Date("2026-11-15T00:00:00Z");
-const captured: { event: string; properties: Record<string, unknown> }[] = [];
+const captured: {
+	event: string;
+	timestamp?: Date;
+	properties: Record<string, unknown>;
+}[] = [];
 const recorded = new Set<string>();
+let cloudAccess = true;
+let workspaceCreated = false;
+stub(billing, {
+	organizationBilling: async () => ({
+		cloudAccess,
+		planTier: "pro",
+		autumnPlanId: "pro_v2",
+	}),
+});
 stub(analytics.posthog, {
 	capture: (event: (typeof captured)[number]) => {
 		captured.push(event);
@@ -20,6 +34,7 @@ stub(how, {
 					agent: { how: "self", completedAt: COMPLETED },
 				}
 			: null,
+	hasCloudWorkspace: async () => workspaceCreated,
 	recordRequirementMet: async (
 		_userId: string,
 		_orgId: string,
@@ -57,7 +72,12 @@ function callerIn(
 beforeEach(() => {
 	captured.length = 0;
 	recorded.clear();
+	cloudAccess = true;
+	workspaceCreated = false;
 });
+
+const stepEvents = () =>
+	captured.filter(({ event }) => event === "onboarding_requirement_met");
 
 describe("onboarding.requirements", () => {
 	test("returns which steps are met", async () => {
@@ -83,7 +103,7 @@ describe("onboarding.requirements", () => {
 		await onboarding.requirements();
 
 		expect(
-			captured.map(({ event, properties }) => ({
+			stepEvents().map(({ event, properties }) => ({
 				event,
 				step: properties.step,
 				how: properties.how,
@@ -103,7 +123,40 @@ describe("onboarding.requirements", () => {
 				via: "onboarding",
 			},
 		]);
-		expect(captured[0]?.properties.completed_at).toBe(COMPLETED.toISOString());
+		expect(stepEvents()[0]?.properties.completed_at).toBe(
+			COMPLETED.toISOString(),
+		);
+	});
+
+	test("sends eligibility once, before the steps", async () => {
+		const onboarding = callerIn("org-1");
+		await onboarding.requirements();
+		await onboarding.requirements();
+
+		const eligible = captured.filter(
+			({ event }) => event === "cloud_onboarding_eligible",
+		);
+		expect(eligible).toHaveLength(1);
+		expect(eligible[0]?.properties).toMatchObject({
+			plan_tier: "pro",
+			autumn_plan_id: "pro_v2",
+			steps_met: ["github", "agent"],
+		});
+		expect(eligible[0]?.timestamp?.getTime()).toBeLessThan(
+			stepEvents()[0]?.timestamp?.getTime() ?? 0,
+		);
+	});
+
+	test("is not eligible without cloud access or with a cloud workspace", async () => {
+		cloudAccess = false;
+		await callerIn("org-1").requirements();
+		cloudAccess = true;
+		workspaceCreated = true;
+		await callerIn("org-1").requirements();
+
+		expect(
+			captured.filter(({ event }) => event === "cloud_onboarding_eligible"),
+		).toEqual([]);
 	});
 
 	test("is null without an organization the person belongs to", async () => {

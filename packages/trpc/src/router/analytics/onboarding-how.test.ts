@@ -4,6 +4,7 @@ import { db } from "@superset/db/client";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
 import {
+	hasCloudWorkspace,
 	howMet,
 	metRequirement,
 	proRequirements,
@@ -22,7 +23,8 @@ stub(db, {
 beforeEach(async () => {
 	await pg.exec(`
 		DROP SCHEMA IF EXISTS auth CASCADE;
-		DROP TABLE IF EXISTS github_installations, environments, agent_credentials, user_onboarding;
+		DROP TABLE IF EXISTS github_installations, environments, agent_credentials, user_onboarding, cloud_workspaces;
+		CREATE TABLE cloud_workspaces (id text, organization_id text, created_by_user_id text);
 		CREATE SCHEMA auth;
 		CREATE TABLE auth.members (user_id text, organization_id text, created_at timestamptz);
 		CREATE TABLE github_installations (organization_id text, connected_by_user_id text, suspended boolean, created_at timestamptz);
@@ -118,6 +120,20 @@ describe("proRequirements", () => {
 
 	test("is null for someone outside the organization", async () => {
 		expect(await proRequirements("user-1", "org-2")).toBeNull();
+	});
+});
+
+describe("hasCloudWorkspace", () => {
+	test("only counts the person's own workspaces in that organization", async () => {
+		await pg.exec(`
+			INSERT INTO cloud_workspaces VALUES ('ws-1', 'org-1', 'user-2'), ('ws-2', 'org-2', 'user-1');
+		`);
+		expect(await hasCloudWorkspace("user-1", "org-1")).toBe(false);
+
+		await pg.exec(
+			`INSERT INTO cloud_workspaces VALUES ('ws-3', 'org-1', 'user-1');`,
+		);
+		expect(await hasCloudWorkspace("user-1", "org-1")).toBe(true);
 	});
 });
 
