@@ -3,7 +3,6 @@ import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
 	collapsedModelId,
 	collapseModelVariants,
-	DEFAULT_ALIAS_MODEL_ID,
 	filterModelCatalog,
 	type ModelMetadata,
 } from "@superset/shared/agent-models";
@@ -32,11 +31,10 @@ import type { AgentSwitcher } from "../../types";
 
 type Row = {
 	presetId: string;
-	id: string | null;
+	id: string;
 	label: string;
 	description?: string;
 	agentLabel?: string;
-	hint?: string;
 	metadata?: ModelMetadata;
 };
 
@@ -85,7 +83,7 @@ export function ModelPanel({
 		return () => cancelAnimationFrame(frame);
 	}, [searchRef]);
 
-	const rowKey = (row: Row) => `${row.presetId}:${row.id ?? ""}`;
+	const rowKey = (row: Row) => `${row.presetId}:${row.id}`;
 	const favoriteRowId = (favorite: FavoriteModel) =>
 		collapsedModelId(
 			agentSwitcher?.agents.find(
@@ -108,28 +106,14 @@ export function ModelPanel({
 			return model.options.map((option) => ({
 				...agent?.models.find((entry) => entry.id === option.id),
 				...option,
-				...(option.id === DEFAULT_ALIAS_MODEL_ID
-					? { label: t({ message: "Default" }), hint: option.description }
-					: {}),
-				...(option.id === agentSwitcher?.defaultOptionId
-					? { hint: agent?.defaultModelLabel }
-					: {}),
 				presetId,
 			}));
 		}
-		const models =
-			presetId === currentPresetId
-				? []
-				: collapseModelVariants(agent?.models ?? []);
-		return [
-			{
-				presetId,
-				id: null,
-				label: t({ message: "Default" }),
-				hint: agent?.defaultModelLabel,
-			},
-			...models.map((entry) => ({ ...entry, presetId })),
-		];
+		if (presetId === currentPresetId) return [];
+		return collapseModelVariants(agent?.models ?? []).map((entry) => ({
+			...entry,
+			presetId,
+		}));
 	};
 	const onFavoritesTab = tab === FAVORITES_TAB;
 	const tabAgent = agentSwitcher?.agents.find(
@@ -174,13 +158,10 @@ export function ModelPanel({
 		: rowsFor(tab);
 	const pickRow = (row: Row) => {
 		if (row.presetId === currentPresetId) {
-			if (row.id) onPick(row.id);
+			onPick(row.id);
 			return;
 		}
-		agentSwitcher?.onSwitch(
-			row.presetId,
-			row.id ? { id: row.id, label: row.label } : null,
-		);
+		agentSwitcher?.onSwitch(row.presetId, { id: row.id, label: row.label });
 	};
 
 	const providers = [
@@ -197,7 +178,7 @@ export function ModelPanel({
 					[
 						{
 							...row,
-							id: row.id ?? "default",
+							id: row.id,
 							label: `${row.label} ${row.agentLabel ?? ""}`,
 						},
 					],
@@ -292,8 +273,7 @@ export function ModelPanel({
 	const renderRow = (row: Row, index: number) => {
 		const favorited = isFavorite(row);
 		const selected =
-			row.presetId === currentPresetId &&
-			row.id === (model?.currentValue ?? null);
+			row.presetId === currentPresetId && row.id === model?.currentValue;
 		return (
 			<DropdownMenuItem
 				aria-current={selected ? "true" : undefined}
@@ -304,9 +284,6 @@ export function ModelPanel({
 			>
 				<span className="flex min-w-0 flex-1 items-baseline gap-1.5">
 					<span className="truncate">{row.label}</span>
-					{row.hint ? (
-						<span className="truncate text-muted-foreground">{row.hint}</span>
-					) : null}
 				</span>
 				{row.agentLabel ? (
 					<span className="max-w-24 shrink-0 truncate text-[11px] text-muted-foreground">
@@ -336,13 +313,11 @@ export function ModelPanel({
 					onClick={(event) => {
 						event.preventDefault();
 						event.stopPropagation();
-						if (row.id) {
-							const stored = favoritesOf(row);
-							for (const favorite of stored.length > 0
-								? stored
-								: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
-								toggle(favorite);
-							}
+						const stored = favoritesOf(row);
+						for (const favorite of stored.length > 0
+							? stored
+							: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
+							toggle(favorite);
 						}
 						searchRef.current?.focus();
 					}}

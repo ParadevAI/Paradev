@@ -80,7 +80,8 @@ export function useCreateCloudWorkspace() {
 			source,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
-			const { branch, environmentId, agent, model, effort, reuse } = request;
+			const { branch, environmentId, agent, model, effort, mode, reuse } =
+				request;
 			if (!organizationId) throw new Error("No active organization");
 			if (!environmentId) {
 				throw new Error(
@@ -137,6 +138,7 @@ export function useCreateCloudWorkspace() {
 							agent: launchAgent,
 							model: launchAgent ? (model ?? undefined) : undefined,
 							effort: launchAgent ? (effort ?? undefined) : undefined,
+							mode: launchAgent && chat ? (mode ?? undefined) : undefined,
 							agentTerminalId: chat ? terminalId : undefined,
 							agentSessionId: chat ? sessionId : undefined,
 							// Only with an agent to hand them to.

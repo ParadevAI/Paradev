@@ -6157,6 +6157,9 @@ msgstr "アクセスを変更できませんでした"
 msgid "Could not change the mode"
 msgstr "モードを変更できませんでした"
 
+msgid "Could not change the setting"
+msgstr "設定を変更できませんでした"
+
 msgid "Could not change the shared version"
 msgstr "共有バージョンを変更できませんでした"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "デフォルトブランチ"
-
-msgid "Default effort"
-msgstr "デフォルトのエフォート"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "このホストの新規ワークツリーワークスペースの既定の場所。"
@@ -12994,9 +12994,6 @@ msgstr "モデル"
 
 msgid "Model context usage"
 msgstr "モデルのコンテキスト使用量"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "選択中のエージェントに絞ったモデルピッカー"
 
 msgid "Model trends"
 msgstr "モデルの推移"

@@ -76,7 +76,6 @@ import {
 	spawnAcpTransport,
 } from "./rpcClient";
 import { messageIdOf, SessionStream } from "./sessionStream";
-import { startOptionId } from "./startOption";
 import type {
 	AcpConfigSelectOption,
 	AcpElicitationProperty,
@@ -232,6 +231,9 @@ export type AcpImageStoreContext = {
 
 const STARTUP_TIMEOUT_MS = 120_000;
 const START_OPTIONS_GRACE_MS = 1_000;
+const RUNTIME_DEFAULT_ALIAS = "default";
+/** Our name for an effort the agent labels differently. */
+const EFFORT_LABELS: Readonly<Record<string, string>> = { xhigh: "xHigh" };
 // claude-agent-acp reports the default or settings model for the fresh context these plan approvals start, whatever it runs.
 const CONTEXT_RESET_OPTION = /^exit-plan-clear-/;
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -304,6 +306,9 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
+	/** Selected for a new session that asks for no model or effort, when the agent lists it. */
+	defaultModelId?: string;
+	defaultEffortId?: string;
 	/**
 	 * The mark an agent puts in front of an error it writes as its reply. A turn
 	 * that ends by itself with no usage, no tool call and a reply that starts
@@ -930,7 +935,11 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 	}
 
-	setConfigOption(configId: string, value: string): Promise<boolean> {
+	setConfigOption(
+		configId: string,
+		value: string,
+		quiet = false,
+	): Promise<boolean> {
 		const client = this.client;
 		const sessionId = this.sessionId;
 		if (!client || !sessionId) return Promise.resolve(false);
@@ -952,13 +961,16 @@ export class AcpAdapter implements HarnessAdapter {
 		if (field && this.restoringPicks) delete this.restoringPicks[field];
 		const previousModeId =
 			configId === this.modeConfigId ? this.modeId : undefined;
-		this.configOptions = previous.map((option) =>
-			option.id === configId ? { ...option, currentValue: value } : option,
-		);
-		this.emitSession({
-			configOptions: this.configOptions,
-			...(configId === this.modeConfigId ? { modeId: value } : {}),
-		});
+		// A value the agent does not list shows only after the agent takes it.
+		if (changed?.options.some((entry) => entry.id === value)) {
+			this.configOptions = previous.map((option) =>
+				option.id === configId ? { ...option, currentValue: value } : option,
+			);
+			this.emitSession({
+				configOptions: this.configOptions,
+				...(configId === this.modeConfigId ? { modeId: value } : {}),
+			});
+		}
 		const isBoolean = this.booleanConfigIds.has(configId);
 		const request = client.request(
 			"session/set_config_option",
@@ -994,7 +1006,7 @@ export class AcpAdapter implements HarnessAdapter {
 					saved[field] === value
 				)
 					saved[field] = savedBefore;
-				this.emitNotice("error", error.message);
+				if (!quiet) this.emitNotice("error", error.message);
 			});
 		return request.then(
 			() => {
@@ -2456,6 +2468,8 @@ export class AcpAdapter implements HarnessAdapter {
 				];
 			}
 			if (option.type && option.type !== "select") return [];
+			const hidesAlias =
+				option.category === "model" || option.category === "thought_level";
 			return [
 				{
 					id,
@@ -2466,7 +2480,15 @@ export class AcpAdapter implements HarnessAdapter {
 						: {}),
 					options: flattenSelectOptions(option.options ?? [], (name) =>
 						this.optionLabel(name),
-					),
+					)
+						.filter(
+							(entry) => !(hidesAlias && entry.id === RUNTIME_DEFAULT_ALIAS),
+						)
+						.map((entry) =>
+							option.category === "thought_level"
+								? { ...entry, label: EFFORT_LABELS[entry.id] ?? entry.label }
+								: entry,
+						),
 				},
 			];
 		});
@@ -2541,38 +2563,62 @@ export class AcpAdapter implements HarnessAdapter {
 		return resumed ? undefined : this.options.defaultModeId;
 	}
 
-	/** Resolves to the value the agent took, or undefined when it took none. */
+	/**
+	 * Resolves to the value the agent took, or undefined when it took none.
+	 * A named model or effort the agent does not list goes to it unchanged.
+	 */
 	private applyStartSelection(
 		category: SelectionCategory,
 		wanted: string | undefined,
+		named = true,
 	): Promise<string | undefined> {
-		const option = this.configOptions.find(
-			(entry) => selectionCategoryOf(entry) === category,
-		);
+		const current = () =>
+			this.configOptions.find(
+				(entry) => selectionCategoryOf(entry) === category,
+			);
+		const option = current();
 		if (!wanted || !option) return Promise.resolve(undefined);
-		const value =
-			category === "mode" || category === "fast"
-				? option.options.some((entry) => entry.id === wanted)
-					? wanted
-					: undefined
-				: startOptionId(option.options, wanted);
-		if (!value) return Promise.resolve(undefined);
-		if (option.currentValue === value) return Promise.resolve(value);
-		return this.setConfigOption(option.id, value).then((taken) =>
-			taken ? value : undefined,
-		);
+		const listed = option.options.some((entry) => entry.id === wanted);
+		if (listed) {
+			if (option.currentValue === wanted) return Promise.resolve(wanted);
+			return this.setConfigOption(option.id, wanted).then((taken) =>
+				taken ? wanted : undefined,
+			);
+		}
+		if (!named || category === "mode" || category === "fast")
+			return Promise.resolve(undefined);
+		return this.setConfigOption(option.id, wanted, true).then((taken) => {
+			if (!taken) return undefined;
+			const reported = current();
+			return reported !== option && reported?.currentValue
+				? reported.currentValue
+				: wanted;
+		});
 	}
 
 	private applyConfigSelections(
 		wanted: ChatSelections,
+		defaults: Pick<ChatSelections, "modelId" | "effortId"> = {},
 	): Promise<ChatSelections> {
-		const model = this.applyStartSelection("model", wanted.modelId);
+		const model = wanted.modelId
+			? this.applyStartSelection("model", wanted.modelId)
+			: this.applyStartSelection("model", defaults.modelId, false);
 		// The effort levels on offer belong to the model, so they are only known once it is set.
-		const effort = model.then((modelId) =>
-			wanted.effortId && (modelId || !wanted.modelId)
-				? this.applyStartSelection("thought_level", wanted.effortId)
-				: undefined,
-		);
+		// `wanted` is read late: a pick made meanwhile removes its field.
+		const effort = model.then((modelId) => {
+			// A refused model leaves the agent on its own, so only our default effort fits.
+			const refused = Boolean(wanted.modelId) && !modelId;
+			const effortId = refused
+				? defaults.effortId
+				: (wanted.effortId ?? defaults.effortId);
+			return effortId
+				? this.applyStartSelection(
+						"thought_level",
+						effortId,
+						!refused && Boolean(wanted.effortId),
+					)
+				: undefined;
+		});
 		this.trackSelection(effort);
 		// Fast mode also belongs to the model. It waits for effort too: a refused
 		// setting rolls back every option to before it was sent.
@@ -2598,7 +2644,10 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	/** An agent may list its options after `session/new`; the first prompt waits a moment for them. */
-	private awaitStartOptions(wanted: ChatSelections): Promise<ChatSelections> {
+	private awaitStartOptions(
+		wanted: ChatSelections,
+		defaults: Pick<ChatSelections, "modelId" | "effortId"> = {},
+	): Promise<ChatSelections> {
 		const taken = new Promise<ChatSelections>((resolve) => {
 			const timer = setTimeout(
 				() => this.pendingStart?.apply(false),
@@ -2608,7 +2657,7 @@ export class AcpAdapter implements HarnessAdapter {
 				apply: (listed) => {
 					clearTimeout(timer);
 					this.pendingStart = null;
-					resolve(listed ? this.applyConfigSelections(wanted) : {});
+					resolve(listed ? this.applyConfigSelections(wanted, defaults) : {});
 				},
 			};
 		});
@@ -2622,6 +2671,12 @@ export class AcpAdapter implements HarnessAdapter {
 		resumed: boolean,
 	): void {
 		const modeId = this.startModeId(startOptions, resumed);
+		const defaults = resumed
+			? {}
+			: {
+					modelId: this.options.defaultModelId,
+					effortId: this.options.defaultEffortId,
+				};
 		const wanted: ChatSelections = {
 			...(startOptions.modelId ? { modelId: startOptions.modelId } : {}),
 			...(startOptions.effortId ? { effortId: startOptions.effortId } : {}),
@@ -2630,15 +2685,17 @@ export class AcpAdapter implements HarnessAdapter {
 		};
 		const configured: Promise<ChatSelections> =
 			this.configOptions.length > 0
-				? this.applyConfigSelections(wanted)
+				? this.applyConfigSelections(wanted, defaults)
 				: Object.keys(wanted).length > 0
-					? this.awaitStartOptions(wanted)
+					? this.awaitStartOptions(wanted, defaults)
 					: Promise.resolve({});
 		this.modelSetSinceStart = false;
 		const confirmed = configured.then((taken) => {
 			if (!this.modelSetSinceStart)
 				this.unavailableStartModel =
-					wanted.modelId && !taken.modelId ? wanted.modelId : undefined;
+					startOptions.modelId && !taken.modelId
+						? startOptions.modelId
+						: undefined;
 			return taken;
 		});
 		this.trackSelection(confirmed);

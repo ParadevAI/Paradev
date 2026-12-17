@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	Composer,
 	type ComposerHandle,
+	type ComposerMenuOption,
 	type ComposerModeOption,
 	type ComposerQuickKey,
 	type ComposerQuickKeysAction,
@@ -82,6 +83,11 @@ interface TerminalComposerProps {
 	modeOptions?: ComposerModeOption[];
 	selectedModeId?: string;
 	onModeSelect?: (modeId: string) => void;
+	/** The open chat's model with its agent's logo, then its permission mode. Each opens a sheet. */
+	selectedModel?: ComposerMenuOption;
+	onModelPress?: () => void;
+	launchOptions?: ComposerMenuOption[];
+	onLaunchOptionPress?: () => void;
 	canStop?: boolean;
 	onStop?: () => void;
 	/** Hand attachments over as they are, not as worktree paths. */
@@ -120,6 +126,10 @@ export const TerminalComposer = forwardRef<
 		modeOptions,
 		selectedModeId,
 		onModeSelect,
+		selectedModel,
+		onModelPress,
+		launchOptions,
+		onLaunchOptionPress,
 		canStop,
 		onStop,
 		sendsAttachments = false,
@@ -249,6 +259,10 @@ export const TerminalComposer = forwardRef<
 				modeOptions={modeOptions}
 				selectedModeId={selectedModeId}
 				onModeSelect={onModeSelect}
+				selectedModel={selectedModel}
+				onModelPress={onModelPress}
+				launchOptions={launchOptions}
+				onLaunchOptionPress={onLaunchOptionPress}
 				canStop={canStop}
 				onStop={onStop}
 				showAttachments={allowAttachments}

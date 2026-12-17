@@ -6157,6 +6157,9 @@ msgstr "Přístup se nepodařilo změnit"
 msgid "Could not change the mode"
 msgstr "Režim se nepodařilo změnit"
 
+msgid "Could not change the setting"
+msgstr "Nastavení se nepodařilo změnit"
+
 msgid "Could not change the shared version"
 msgstr "Sdílenou verzi se nepodařilo změnit"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Výchozí větev"
-
-msgid "Default effort"
-msgstr "Výchozí úsilí"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Výchozí umístění nových pracovních prostorů s worktree na tomto hostu."
@@ -12994,9 +12994,6 @@ msgstr "Model"
 
 msgid "Model context usage"
 msgstr "Využití kontextu modelu"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Výběr modelu omezený na vybraného agenta"
 
 msgid "Model trends"
 msgstr "Trendy modelů"

@@ -6157,6 +6157,9 @@ msgstr "Erişim değiştirilemedi"
 msgid "Could not change the mode"
 msgstr "Mod değiştirilemedi"
 
+msgid "Could not change the setting"
+msgstr "Ayar değiştirilemedi"
+
 msgid "Could not change the shared version"
 msgstr "Paylaşılan sürüm değiştirilemedi"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Varsayılan dal"
-
-msgid "Default effort"
-msgstr "Varsayılan çaba"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Bu host'taki yeni worktree çalışma alanları için varsayılan konum."
@@ -12994,9 +12994,6 @@ msgstr "Model"
 
 msgid "Model context usage"
 msgstr "Model bağlam kullanımı"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Seçili ajanla sınırlı model seçici"
 
 msgid "Model trends"
 msgstr "Model eğilimleri"

@@ -6157,6 +6157,9 @@ msgstr "无法更改访问权限"
 msgid "Could not change the mode"
 msgstr "无法更改模式"
 
+msgid "Could not change the setting"
+msgstr "无法更改设置"
+
 msgid "Could not change the shared version"
 msgstr "无法更改分享的版本"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "默认分支"
-
-msgid "Default effort"
-msgstr "默认推理强度"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "此主机上新建worktree工作区的默认位置。"
@@ -12994,9 +12994,6 @@ msgstr "模型"
 
 msgid "Model context usage"
 msgstr "模型上下文用量"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "限定在所选智能体范围内的模型选择器"
 
 msgid "Model trends"
 msgstr "模型趋势"

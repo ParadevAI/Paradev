@@ -6157,6 +6157,9 @@ msgstr "접근 권한을 변경할 수 없습니다"
 msgid "Could not change the mode"
 msgstr "모드를 변경할 수 없습니다"
 
+msgid "Could not change the setting"
+msgstr "설정을 변경할 수 없습니다"
+
 msgid "Could not change the shared version"
 msgstr "공유 버전을 변경할 수 없습니다"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "기본 브랜치"
-
-msgid "Default effort"
-msgstr "기본 강도"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "이 호스트에서 새 worktree 워크스페이스의 기본 위치입니다."
@@ -12994,9 +12994,6 @@ msgstr "모델"
 
 msgid "Model context usage"
 msgstr "모델 컨텍스트 사용량"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "선택한 에이전트로 범위가 한정된 모델 선택기"
 
 msgid "Model trends"
 msgstr "모델 추이"

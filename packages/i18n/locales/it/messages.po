@@ -6157,6 +6157,9 @@ msgstr "Impossibile modificare l’accesso"
 msgid "Could not change the mode"
 msgstr "Impossibile cambiare modalità"
 
+msgid "Could not change the setting"
+msgstr "Impossibile cambiare l'impostazione"
+
 msgid "Could not change the shared version"
 msgstr "Impossibile cambiare la versione condivisa"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Branch predefinito"
-
-msgid "Default effort"
-msgstr "Effort predefinito"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Posizione predefinita per i nuovi workspace worktree su questo host."
@@ -12994,9 +12994,6 @@ msgstr "Modello"
 
 msgid "Model context usage"
 msgstr "Utilizzo del contesto del modello"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Selettore di modello limitato all'agente selezionato"
 
 msgid "Model trends"
 msgstr "Tendenze dei modelli"

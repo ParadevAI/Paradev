@@ -14,6 +14,8 @@ export interface CloudCreateRequest {
 	agent: string | null;
 	model: string | null;
 	effort: string | null;
+	/** The permission mode a chat starts in. */
+	mode?: string | null;
 	attachmentFileIds: string[];
 	reuse?: { id: string; launch: PendingCloudLaunch };
 }

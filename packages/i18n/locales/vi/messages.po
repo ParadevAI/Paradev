@@ -6157,6 +6157,9 @@ msgstr "Không thể thay đổi quyền truy cập"
 msgid "Could not change the mode"
 msgstr "Không thể đổi chế độ"
 
+msgid "Could not change the setting"
+msgstr "Không thể đổi cài đặt"
+
 msgid "Could not change the shared version"
 msgstr "Không thể đổi phiên bản được chia sẻ"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Nhánh mặc định"
-
-msgid "Default effort"
-msgstr "Mức nỗ lực mặc định"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Vị trí mặc định cho workspace worktree mới trên host này."
@@ -12994,9 +12994,6 @@ msgstr "Mô hình"
 
 msgid "Model context usage"
 msgstr "Mức dùng ngữ cảnh của mô hình"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Bộ chọn mô hình giới hạn theo agent đang chọn"
 
 msgid "Model trends"
 msgstr "Xu hướng mô hình"
