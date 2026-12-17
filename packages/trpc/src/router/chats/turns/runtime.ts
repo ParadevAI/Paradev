@@ -1,4 +1,10 @@
-import { createHash } from "node:crypto";
+import {
+	createECDH,
+	createHash,
+	createHmac,
+	createPrivateKey,
+	createPublicKey,
+} from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -209,6 +215,30 @@ const pem = (value: string) =>
 const namespaceOf = (api: URL) =>
 	`${env.VERCEL_ENV ?? "local"}${createHash("sha256").update(api.host).digest("hex").slice(0, 8)}`;
 
+/** Previews have no box key secrets: one pair, derived from a secret they share. */
+function previewBoxKeys(secret: string) {
+	const d = createHmac("sha256", secret).update("chats-box-preview").digest();
+	const ecdh = createECDH("prime256v1");
+	ecdh.setPrivateKey(d);
+	const point = ecdh.getPublicKey();
+	const key = createPrivateKey({
+		key: {
+			kty: "EC",
+			crv: "P-256",
+			d: d.toString("base64url"),
+			x: point.subarray(1, 33).toString("base64url"),
+			y: point.subarray(33).toString("base64url"),
+		},
+		format: "jwk",
+	});
+	return {
+		privateKey: key.export({ type: "pkcs8", format: "pem" }).toString(),
+		publicKey: createPublicKey(key)
+			.export({ type: "spki", format: "pem" })
+			.toString(),
+	};
+}
+
 /**
  * A deployment's runtime: each Dev in a Vercel Sandbox with its Drive, turns
  * and tasks' times as workflow runs. Null until the deployment has the box
@@ -219,8 +249,12 @@ function vercelRuntime(): TurnDeps | null {
 		process.env.VERCEL_ENV === "preview"
 			? "paradev-dev-box:6acdb40414ef"
 			: env.CHATS_BOX_IMAGE;
-	const privateKey = env.CHATS_BOX_PRIVATE_KEY;
-	const publicKey = env.CHATS_BOX_PUBLIC_KEY;
+	const preview =
+		process.env.VERCEL_ENV === "preview"
+			? previewBoxKeys(env.AGENT_SESSION_SECRET)
+			: null;
+	const privateKey = preview?.privateKey ?? env.CHATS_BOX_PRIVATE_KEY;
+	const publicKey = preview?.publicKey ?? env.CHATS_BOX_PUBLIC_KEY;
 	if (!image || !privateKey || !publicKey) return null;
 	const api = new URL(env.SANDBOX_API_URL ?? env.NEXT_PUBLIC_API_URL);
 	api.pathname = CHATS_BOX_API_PATH;
