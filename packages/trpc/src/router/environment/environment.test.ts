@@ -8,6 +8,7 @@ import * as sandbox from "../../lib/sandbox";
 import * as environmentBuild from "../../lib/sandbox/environment-build";
 import { userError } from "../../trpc";
 import * as access from "../cloud-workspace/access";
+import * as sandboxSleep from "../cloud-workspace/sandbox-sleep";
 import * as wake from "../cloud-workspace/wake";
 import * as integration from "../integration/utils";
 import * as currentBundle from "./current-bundle";
@@ -257,6 +258,7 @@ describe("environment.promote onto an environment", () => {
 
 describe("environment.promote of a running workspace", () => {
 	const restarted: Array<[string, { sessionId: string | null }]> = [];
+	const endedBoots: unknown[] = [];
 	const order: string[] = [];
 	const inserted: unknown[] = [];
 	const updated: Record<string, unknown>[] = [];
@@ -303,6 +305,11 @@ describe("environment.promote of a running workspace", () => {
 	stub(environmentBuild, {
 		pruneGoldens: async (row: { id: string }) => {
 			pruned.push(row.id);
+		},
+	});
+	stub(sandboxSleep, {
+		recordBootEnd: async (_scope: unknown, ended: unknown) => {
+			endedBoots.push(ended);
 		},
 	});
 	stub(wake, {
@@ -465,6 +472,7 @@ describe("environment.promote of a running workspace", () => {
 		wokenDuringSave = true;
 		order.length = 0;
 		restarted.length = 0;
+		endedBoots.length = 0;
 		inserted.length = 0;
 		await expect(
 			caller.environment.promote({
@@ -474,6 +482,7 @@ describe("environment.promote of a running workspace", () => {
 		).rejects.toMatchObject({ code: "CONFLICT" });
 		expect(order).toEqual(["stop", "fork"]);
 		expect(restarted).toEqual([]);
+		expect(endedBoots).toEqual([{ sessionId: "sess_A", reason: "restarted" }]);
 		expect(inserted).toEqual([]);
 	});
 });

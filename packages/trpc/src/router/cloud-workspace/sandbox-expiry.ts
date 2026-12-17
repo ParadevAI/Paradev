@@ -191,7 +191,7 @@ export async function watchSandboxExpiry({
 		if (stopped) {
 			await recordBoxStopped(
 				scope,
-				{ ...stopped, reason: "idle" },
+				{ ...stopped, reason: "idle", box: row.providerSandboxId },
 				{ sent: true },
 			);
 			await queueSettleWorkspace(cloudWorkspaceId);
@@ -218,10 +218,11 @@ export async function watchSandboxExpiry({
 		);
 	}
 	const sessionId = live?.sessionId ?? row.sandboxSessionId;
+	const box = row.providerSandboxId;
 	if (live) {
-		await recordBoxStopped(scope, { sessionId, reason: "idle" });
+		await recordBoxStopped(scope, { sessionId, reason: "idle", box });
 	} else {
-		await recordSandboxAsleep(cloudWorkspaceId, { sessionId });
+		await recordSandboxAsleep(cloudWorkspaceId, { sessionId, box });
 	}
 	await queueSettleWorkspace(cloudWorkspaceId);
 	return "asleep";

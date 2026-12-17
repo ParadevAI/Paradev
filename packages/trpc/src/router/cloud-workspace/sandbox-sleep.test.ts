@@ -3,7 +3,11 @@ import { PGlite } from "@electric-sql/pglite";
 import { db } from "@superset/db/client";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
-import { recordBootEnd, recordStopSeen } from "./sandbox-sleep";
+import {
+	recordBootEnd,
+	recordBoxStopped,
+	recordStopSeen,
+} from "./sandbox-sleep";
 
 const pg = new PGlite();
 const local = drizzle({ client: pg, casing: "snake_case" });
@@ -20,7 +24,7 @@ async function reasonsAfter(
 ): Promise<Record<string, string | null>> {
 	await pg.exec(`
 		DROP TABLE IF EXISTS cloud_workspace_boots, cloud_workspaces;
-		CREATE TABLE cloud_workspaces (id text, organization_id text, status text, sandbox_expires_at timestamptz, sandbox_session_id text, updated_at timestamptz);
+		CREATE TABLE cloud_workspaces (id text, organization_id text, status text, provider_sandbox_id text, sandbox_expires_at timestamptz, sandbox_session_id text, updated_at timestamptz);
 		CREATE TABLE cloud_workspace_boots (id text, cloud_workspace_id text, vercel_session_id text, started_at timestamptz DEFAULT now(), stopped_at timestamptz, end_reason text, updated_at timestamptz);
 		INSERT INTO cloud_workspace_boots (id, cloud_workspace_id, vercel_session_id, stopped_at, end_reason) VALUES ${boots};
 	`);
@@ -68,9 +72,38 @@ test("a caller that found the box stopped does not name the reason of a boot the
 			"sess_1",
 			() =>
 				recordStopSeen(
-					{ id: WS, organizationId: "org", sandboxExpiresAt: new Date(0) },
+					{
+						id: WS,
+						organizationId: "org",
+						providerSandboxId: "ws-box",
+						sandboxExpiresAt: new Date(0),
+					},
 					{ sessionId: "sess_1" },
 				),
 		),
 	).toEqual({ stopped: "unknown" });
+});
+
+test("a stop that a wake overtook ends the boot it stopped, not the wake's new one, and leaves the row on the new box awake", async () => {
+	const ends = await reasonsAfter(
+		`('stopped', '${WS}', 'sess_1', now(), 'unknown'), ('waking', '${WS}', NULL, NULL, NULL)`,
+		"sess_1",
+		async () => {
+			await pg.exec(
+				`INSERT INTO cloud_workspaces (id, organization_id, status, provider_sandbox_id, sandbox_session_id) VALUES ('${WS}', 'org', 'awake', 'ws-new', 'sess_1')`,
+			);
+			await recordBoxStopped(
+				scope,
+				{ sessionId: "sess_1", reason: "idle", box: "ws-old" },
+				{ sent: true },
+			);
+		},
+	);
+	const { rows } = await pg.query<{ status: string }>(
+		"SELECT status FROM cloud_workspaces",
+	);
+	expect({ ends, status: rows[0]?.status }).toEqual({
+		ends: { stopped: "idle", waking: null },
+		status: "awake",
+	});
 });

@@ -166,7 +166,11 @@ export async function recordBootTrace(
  */
 export async function recordBoxStopped(
 	scope: ControlScope,
-	stopped: { sessionId: string | null; reason: CloudWorkspaceBootEndReason },
+	stopped: {
+		sessionId: string | null;
+		reason: CloudWorkspaceBootEndReason;
+		box: string;
+	},
 	options: { sent?: boolean } = {},
 ): Promise<void> {
 	await recordBootEnd(scope, stopped, options);
@@ -187,25 +191,32 @@ export async function recordStopSeen(
 	row: {
 		id: string;
 		organizationId: string;
+		providerSandboxId: string;
 		sandboxExpiresAt: Date | null;
 	},
 	{ sessionId }: { sessionId: string | null },
 ): Promise<void> {
+	const box = row.providerSandboxId;
 	if (row.sandboxExpiresAt && row.sandboxExpiresAt.getTime() <= Date.now()) {
 		await recordBoxStopped(
 			{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
-			{ sessionId, reason: "idle" },
+			{ sessionId, reason: "idle", box },
 		);
 		return;
 	}
-	await recordSandboxAsleep(row.id, { sessionId });
+	await recordSandboxAsleep(row.id, { sessionId, box });
 }
 
-/** `sessionId` is the session the caller saw stopped, read before or at the stop. */
+/**
+ * `sessionId` is the session the caller saw stopped, read before or at the
+ * stop, and `box` the box it read: a wake that moved the row to a new box
+ * meanwhile keeps the row awake.
+ */
 export async function recordSandboxAsleep(
 	cloudWorkspaceId: string,
 	stopped: {
 		sessionId: string | null;
+		box: string;
 		bootId?: string | null;
 		reason?: CloudWorkspaceBootEndReason;
 	},
@@ -217,7 +228,7 @@ export async function recordSandboxAsleep(
 
 async function markAsleep(
 	cloudWorkspaceId: string,
-	{ sessionId, bootId, reason }: Parameters<typeof recordSandboxAsleep>[1],
+	{ sessionId, box, bootId, reason }: Parameters<typeof recordSandboxAsleep>[1],
 ): Promise<void> {
 	const recorded = {
 		sandboxExpiresAt: sql`now()`,
@@ -231,6 +242,7 @@ async function markAsleep(
 			and(
 				eq(cloudWorkspaces.id, cloudWorkspaceId),
 				eq(cloudWorkspaces.status, "awake"),
+				eq(cloudWorkspaces.providerSandboxId, box),
 				stillStoppedSession(sessionId),
 			),
 		)
@@ -251,6 +263,7 @@ async function markAsleep(
 			and(
 				eq(cloudWorkspaces.id, cloudWorkspaceId),
 				ne(cloudWorkspaces.status, "awake"),
+				eq(cloudWorkspaces.providerSandboxId, box),
 				stillStoppedSession(sessionId),
 				or(
 					isNull(cloudWorkspaces.sandboxExpiresAt),

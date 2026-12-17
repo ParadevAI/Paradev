@@ -309,7 +309,7 @@ async function wake(
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
-		await settleWorkspaceNow(row.id);
+		await settleWorkspaceNow(row.id, { final: false });
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({
@@ -375,6 +375,7 @@ async function wake(
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
 					reason: "usage_limit",
+					box: row.providerSandboxId,
 				});
 				logControl(
 					"meter.cap_stopped",
@@ -516,6 +517,7 @@ export async function wakeAfterStop(
 		{
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "restarted",
+			box: row.providerSandboxId,
 		},
 		{ sent: true },
 	);

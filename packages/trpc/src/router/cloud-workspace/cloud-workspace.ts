@@ -849,6 +849,7 @@ export const cloudWorkspaceRouter = {
 					{
 						sessionId: stopped.sessionId ?? row.sandboxSessionId,
 						reason: "user",
+						box: row.providerSandboxId,
 					},
 					{ sent: true },
 				);

@@ -168,7 +168,7 @@ describe("wakeAfterStop", () => {
 		endedBoots.length = 0;
 		await wakeAfterStop(ROW, { sessionId: "sess_A" }, "cloudWorkspace.restart");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "sess_A", reason: "restarted" }],
+			["ws_1", { sessionId: "sess_A", reason: "restarted", box: "ws-box" }],
 		]);
 	});
 });
