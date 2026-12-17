@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Okamžitě"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "„Okamžitě“ smaže pracovní prostor minutu po archivaci. V tu minutu se spustí teardown a obnovení po něm znovu spustí setup. Necommitnuté změny se uloží a větve zůstanou."
+
 msgid "Impersonates someone"
 msgstr "Vydává se za někoho jiného"
 
@@ -21543,9 +21546,6 @@ msgstr "Teardown skončil s kódem {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Teardown se nepodařilo spustit"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "Teardown se spustí minutu po archivaci a při obnovení se znovu spustí setup. Necommitnuté změny se uloží a větve zůstanou."
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown ukončen signálem {signal}"
 
@@ -24735,8 +24735,8 @@ msgstr "Pracovní prostory"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "Pracovní prostory na vašich zařízeních se smažou minutu po archivaci"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "Pracovní prostory na vašich zařízeních se smažou po době nastavené v Nastavení"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Pracovní prostory na vašich zařízeních se smažou nějakou dobu po archivaci"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."

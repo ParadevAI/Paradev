@@ -40,14 +40,14 @@ describe("ArchivedRetentionText", () => {
 		);
 	});
 
-	test("points to Settings when another device's archives are listed", () => {
+	test("uses neutral wording when another device's archives are listed", () => {
 		expect(
 			render(
 				[archived("local-device", "user"), archived("remote-device", "user")],
 				3,
 			),
 		).toContain(
-			"Workspaces on your devices are deleted after the time set in Settings",
+			"Workspaces on your devices are deleted some time after archiving",
 		);
 	});
 

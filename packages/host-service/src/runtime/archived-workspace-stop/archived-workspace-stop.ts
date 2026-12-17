@@ -130,10 +130,11 @@ export interface ArchivedWorkspaceStopDeps {
 	db: HostDb;
 	eventBus?: EventBus;
 	closeChats: (workspaceId: string) => Promise<void>;
-	/** Null when the workspace has no teardown to run. */
+	/** Null when the workspace has no teardown to run. The teardown resolves
+	 * whether it succeeded. */
 	resolveTeardown?: (
 		workspaceId: string,
-	) => Promise<(() => Promise<void>) | null>;
+	) => Promise<(() => Promise<boolean>) | null>;
 	runSetup?: (workspaceId: string) => Promise<void>;
 	onStopped?: () => void;
 	listLiveSessions?: () => Promise<{ id: string }[]>;
@@ -201,12 +202,60 @@ async function suspendArchivedSession(
 	return stillArchived() ? "retry" : "unarchived";
 }
 
+const archiveTeardowns = new Map<string, Promise<boolean>>();
+
+/** Resolves once an archive teardown running for the workspace has ended. */
+export async function waitForArchiveTeardown(
+	workspaceId: string,
+): Promise<void> {
+	await archiveTeardowns.get(workspaceId);
+}
+
 interface StopPass {
 	teardown: (workspaceId: string, archivedAt: number) => Promise<void>;
 	chatsClosed: Map<string, number>;
 }
 
-/** Returns the workspaces now fully stopped. */
+/** Terminal ids to suspend per workspace, or null when the daemon could not
+ * be listed: the terminals then wait for the next sweep. */
+async function planTerminalStops(
+	deps: ArchivedWorkspaceStopDeps,
+	due: Map<string, number>,
+	now: number,
+): Promise<Map<string, string[]> | null> {
+	try {
+		const liveSessions = await (
+			deps.listLiveSessions ?? listLiveDaemonSessions
+		)();
+		const rowById = loadTerminalRows(
+			deps.db,
+			liveSessions.map((session) => session.id),
+		);
+		const { suspend } = planArchivedSuspends({
+			liveSessions,
+			rowById,
+			archivedWorkspaces: due,
+			now,
+			graceMs: deps.graceMs,
+		});
+		const byWorkspace = new Map<string, string[]>();
+		for (const terminalId of suspend) {
+			const workspaceId = rowById.get(terminalId)?.originWorkspaceId;
+			if (!workspaceId) continue;
+			byWorkspace.set(workspaceId, [
+				...(byWorkspace.get(workspaceId) ?? []),
+				terminalId,
+			]);
+		}
+		return byWorkspace;
+	} catch (err) {
+		console.warn("[archived-workspace-stop] listing terminals failed:", err);
+		return null;
+	}
+}
+
+/** Returns the workspaces now fully stopped. Each workspace stops on its own,
+ * so a slow teardown does not hold up the others. */
 async function stopArchivedWorkspaces(
 	deps: ArchivedWorkspaceStopDeps,
 	pass: StopPass,
@@ -221,41 +270,39 @@ async function stopArchivedWorkspaces(
 	);
 	if (due.size === 0) return [];
 
-	await runWithConcurrency([...due], SUSPEND_CONCURRENCY, ([id, archivedAt]) =>
-		pass.teardown(id, archivedAt),
-	);
-
-	const liveSessions = await (
-		deps.listLiveSessions ?? listLiveDaemonSessions
-	)();
-	const rowById = loadTerminalRows(
-		deps.db,
-		liveSessions.map((session) => session.id),
-	);
-	const plan = planArchivedSuspends({
-		liveSessions,
-		rowById,
-		archivedWorkspaces: due,
-		now,
-		graceMs,
-	});
+	const terminalStops = await planTerminalStops(deps, due, now);
 	let suspended = 0;
-	const unfinished = new Set<string>();
+	const stopped: string[] = [];
 	await runWithConcurrency(
-		plan.suspend,
+		[...due],
 		SUSPEND_CONCURRENCY,
-		async (terminalId) => {
-			const workspaceId = rowById.get(terminalId)?.originWorkspaceId;
-			const archivedAt = workspaceId ? due.get(workspaceId) : undefined;
-			if (!workspaceId || archivedAt === undefined) return;
-			const outcome = await suspendArchivedSession(
-				deps,
-				terminalId,
-				workspaceId,
-				archivedAt,
-			);
-			if (outcome === "suspended") suspended += 1;
-			else unfinished.add(workspaceId);
+		async ([workspaceId, archivedAt]) => {
+			await pass.teardown(workspaceId, archivedAt);
+			let terminalsDone = terminalStops !== null;
+			for (const terminalId of terminalStops?.get(workspaceId) ?? []) {
+				const outcome = await suspendArchivedSession(
+					deps,
+					terminalId,
+					workspaceId,
+					archivedAt,
+				);
+				if (outcome === "suspended") suspended += 1;
+				else terminalsDone = false;
+			}
+			if (!isWorkspaceStillArchived(deps.db, workspaceId, archivedAt)) return;
+			if (pass.chatsClosed.get(workspaceId) !== archivedAt) {
+				try {
+					await deps.closeChats(workspaceId);
+					pass.chatsClosed.set(workspaceId, archivedAt);
+				} catch (err) {
+					console.warn("[archived-workspace-stop] closing chats failed", {
+						workspaceId,
+						err,
+					});
+					return;
+				}
+			}
+			if (terminalsDone) stopped.push(workspaceId);
 		},
 	);
 	if (suspended > 0) {
@@ -264,34 +311,17 @@ async function stopArchivedWorkspaces(
 			suspended,
 		);
 	}
-
-	const stopped: string[] = [];
-	for (const [workspaceId, archivedAt] of due) {
-		if (!isWorkspaceStillArchived(deps.db, workspaceId, archivedAt)) continue;
-		if (pass.chatsClosed.get(workspaceId) !== archivedAt) {
-			try {
-				await deps.closeChats(workspaceId);
-				pass.chatsClosed.set(workspaceId, archivedAt);
-			} catch (err) {
-				console.warn("[archived-workspace-stop] closing chats failed", {
-					workspaceId,
-					err,
-				});
-				continue;
-			}
-		}
-		if (!unfinished.has(workspaceId)) stopped.push(workspaceId);
-	}
 	return stopped;
 }
 
 /**
  * Archive is a delete that waits. One grace after a user archive, the
  * workspace's teardown runs and its terminals (restorable) and chats stop;
- * the worktree stays until the retention cleanup. Unarchive after the
- * teardown runs setup again. A timer per archive stops it on time; a sweep at
- * start and every few minutes covers archives from before a restart and
- * retries what did not finish. Each archive is stopped once.
+ * the worktree stays until the retention cleanup. Unarchive after a teardown
+ * that succeeded runs setup again. A timer per archive stops it on time; a
+ * sweep at start and every few minutes covers archives from before a restart
+ * and retries what did not finish. Each archive is stopped, and its teardown
+ * tried, once.
  */
 export function startArchivedWorkspaceStop(
 	deps: ArchivedWorkspaceStopDeps,
@@ -302,62 +332,69 @@ export function startArchivedWorkspaceStop(
 	const pending = new Map<string, number>();
 	const stopped = new Map<string, number>();
 	const chatsClosed = new Map<string, number>();
-	const tearingDown = new Map<string, Promise<void>>();
+	const teardownTried = new Map<string, number>();
+
+	const teardownRan = (workspaceId: string) =>
+		db
+			.select({ teardownRanAt: workspaces.teardownRanAt })
+			.from(workspaces)
+			.where(eq(workspaces.id, workspaceId))
+			.get()?.teardownRanAt != null;
 
 	const teardown = async (workspaceId: string, archivedAt: number) => {
+		await waitForArchiveTeardown(workspaceId);
+		if (teardownTried.get(workspaceId) === archivedAt) return;
+		if (teardownRan(workspaceId)) return;
+		if (!isWorkspaceStillArchived(db, workspaceId, archivedAt)) return;
 		const runTeardown = await deps.resolveTeardown?.(workspaceId);
-		if (!runTeardown) return;
-		const marked = db
-			.update(workspaces)
-			.set({ teardownRanAt: Date.now() })
-			.where(
-				and(
-					eq(workspaces.id, workspaceId),
-					eq(workspaces.archivedAt, archivedAt),
-					userArchived,
-					isNull(workspaces.teardownRanAt),
-				),
-			)
-			.returning({ id: workspaces.id })
-			.all();
-		if (marked.length === 0) return;
+		if (!runTeardown || archiveTeardowns.has(workspaceId)) return;
+		if (!isWorkspaceStillArchived(db, workspaceId, archivedAt)) return;
+		teardownTried.set(workspaceId, archivedAt);
 		const running = runTeardown().catch((err) => {
 			console.warn("[archived-workspace-stop] teardown failed", {
 				workspaceId,
 				err,
 			});
+			return false;
 		});
-		tearingDown.set(workspaceId, running);
+		archiveTeardowns.set(workspaceId, running);
 		try {
-			await running;
+			if (await running) {
+				db.update(workspaces)
+					.set({ teardownRanAt: Date.now() })
+					.where(eq(workspaces.id, workspaceId))
+					.run();
+			}
 		} finally {
-			if (tearingDown.get(workspaceId) === running)
-				tearingDown.delete(workspaceId);
+			if (archiveTeardowns.get(workspaceId) === running)
+				archiveTeardowns.delete(workspaceId);
 		}
 	};
 
-	const restore = (workspaceId: string) => {
+	const restore = async (workspaceId: string) => {
+		await waitForArchiveTeardown(workspaceId);
 		const cleared = db
 			.update(workspaces)
 			.set({ teardownRanAt: null })
 			.where(
 				and(
 					eq(workspaces.id, workspaceId),
+					isNull(workspaces.archivedAt),
 					isNotNull(workspaces.teardownRanAt),
 				),
 			)
 			.returning({ id: workspaces.id })
 			.all();
-		if (cleared.length === 0 || !deps.runSetup) return;
-		const runSetup = deps.runSetup;
-		void (tearingDown.get(workspaceId) ?? Promise.resolve())
-			.then(() => runSetup(workspaceId))
-			.catch((err) => {
-				console.warn("[archived-workspace-stop] setup after restore failed", {
-					workspaceId,
-					err,
-				});
+		if (cleared.length === 0) return;
+		await deps.runSetup?.(workspaceId);
+	};
+	const startRestore = (workspaceId: string) => {
+		void restore(workspaceId).catch((err) => {
+			console.warn("[archived-workspace-stop] setup after restore failed", {
+				workspaceId,
+				err,
 			});
+		});
 	};
 
 	const run = async (batch: Map<string, number>, now: number) => {
@@ -420,7 +457,7 @@ export function startArchivedWorkspaceStop(
 				return;
 			}
 			forget(workspaceId);
-			if (workspace && workspace.archivedAt == null) restore(workspaceId);
+			if (workspace && workspace.archivedAt == null) startRestore(workspaceId);
 		},
 	);
 
@@ -428,6 +465,14 @@ export function startArchivedWorkspaceStop(
 	const sweep = () => {
 		if (sweeping) return;
 		sweeping = true;
+		const restored = db
+			.select({ id: workspaces.id })
+			.from(workspaces)
+			.where(
+				and(isNull(workspaces.archivedAt), isNotNull(workspaces.teardownRanAt)),
+			)
+			.all();
+		for (const { id } of restored) startRestore(id);
 		const archived = loadArchivedWorkspaces(db);
 		for (const id of [...stopped.keys()]) {
 			if (!archived.has(id)) stopped.delete(id);

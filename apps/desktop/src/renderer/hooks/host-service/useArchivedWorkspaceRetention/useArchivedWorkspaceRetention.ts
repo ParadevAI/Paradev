@@ -8,15 +8,18 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 export type ArchivedWorkspaceRetentionDays = 0 | 3 | 7;
 
 /** A host older than this setting has no procedure for it: `supported` is false. */
+const retentionQueryKey = (hostUrl: string | null) =>
+	["host-archived-workspace-retention", hostUrl] as const;
+
+/** A host older than this setting has no procedure for it: `supported` is false. */
 export function useArchivedWorkspaceRetention(
 	hostUrl: string | null,
 	{ enabled = true }: { enabled?: boolean } = {},
 ) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
-	const queryKey = ["host-archived-workspace-retention", hostUrl] as const;
 	const query = useQuery({
-		queryKey,
+		queryKey: retentionQueryKey(hostUrl),
 		enabled: !!hostUrl && enabled,
 		retry: (failureCount, error) =>
 			!isMissingProcedureError(error) && failureCount < 3,
@@ -28,13 +31,23 @@ export function useArchivedWorkspaceRetention(
 		},
 	});
 	const mutation = useMutation({
-		mutationFn: (days: ArchivedWorkspaceRetentionDays) => {
-			if (!hostUrl) throw new Error("Host service unavailable");
+		mutationFn: ({
+			hostUrl: target,
+			days,
+		}: {
+			hostUrl: string | null;
+			days: ArchivedWorkspaceRetentionDays;
+		}) => {
+			if (!target) throw new Error("Host service unavailable");
 			return getHostServiceClientByUrl(
-				hostUrl,
+				target,
 			).settings.archivedWorkspaceRetention.set.mutate({ days });
 		},
-		onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+		onSuccess: async (data, { hostUrl: target }) => {
+			// A read sent before the save must not land after it.
+			await queryClient.cancelQueries({ queryKey: retentionQueryKey(target) });
+			queryClient.setQueryData(retentionQueryKey(target), data);
+		},
 		onError: (err) =>
 			toast.error(
 				errorMessage(
@@ -50,7 +63,8 @@ export function useArchivedWorkspaceRetention(
 		days: query.data?.days ?? null,
 		supported: !isMissingProcedureError(query.error),
 		isLoading: query.isLoading,
-		setDays: mutation.mutate,
+		setDays: (days: ArchivedWorkspaceRetentionDays) =>
+			mutation.mutate({ hostUrl, days }),
 		isSaving: mutation.isPending,
 	};
 }

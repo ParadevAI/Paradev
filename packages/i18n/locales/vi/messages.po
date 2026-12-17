@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Ngay lập tức"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "\"Ngay lập tức\" xóa không gian làm việc sau một phút kể từ khi lưu trữ. Teardown chạy vào phút đó, và khôi phục sau đó sẽ chạy lại setup. Thay đổi chưa commit được lưu và các nhánh được giữ lại."
+
 msgid "Impersonates someone"
 msgstr "Mạo danh người khác"
 
@@ -21543,9 +21546,6 @@ msgstr "Teardown kết thúc với mã {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Teardown không khởi động được"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "Teardown chạy sau một phút kể từ khi lưu trữ, và setup chạy lại nếu bạn khôi phục. Thay đổi chưa commit được lưu và các nhánh được giữ lại."
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown bị kết thúc bởi tín hiệu {signal}"
 
@@ -24735,8 +24735,8 @@ msgstr "Workspace"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau một phút kể từ khi lưu trữ"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau khoảng thời gian đặt trong Cài đặt"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Không gian làm việc trên thiết bị của bạn bị xóa một thời gian sau khi lưu trữ"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Các workspace khởi động từ môi trường này sẽ không còn nhận được nó."

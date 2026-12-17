@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "立即"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "选择“立即”时，工作区会在归档 1 分钟后删除。清理脚本在这 1 分钟时运行，之后恢复会重新运行设置脚本。未提交的更改会被保存，分支会保留。"
+
 msgid "Impersonates someone"
 msgstr "冒充他人"
 
@@ -21543,9 +21546,6 @@ msgstr "清理脚本退出，代码为{exitCode}"
 msgid "Teardown failed to start"
 msgstr "清理脚本启动失败"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "归档 1 分钟后运行清理脚本，恢复时会重新运行设置脚本。未提交的更改会被保存，分支会保留。"
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "清理脚本被信号{signal}终止"
 
@@ -24735,8 +24735,8 @@ msgstr "工作区"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "你设备上的工作区在归档 1 分钟后删除"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "你设备上的工作区在设置中指定的时间后删除"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "你设备上的工作区在归档一段时间后删除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "从此环境启动的工作区将不再收到它。"

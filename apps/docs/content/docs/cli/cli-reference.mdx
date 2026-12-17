@@ -879,8 +879,10 @@ cloud workspaces if your account has them, else this machine. Restore one with
   workspace starts again from a fresh sandbox.
 - **Workspace on a host:** the workspace leaves the sidebar, the same as
   Archive in the desktop app. About a minute later its teardown runs and its
-  terminals and chats stop. The host deletes it after its retention setting
-  (3 days by default, in Settings → Git & worktrees) and keeps its branch. Uncommitted changes, but not gitignored files,
+  chats and terminals stop. A terminal still open in a window stops once it is
+  closed, and a workspace on the project's own checkout runs no teardown. The
+  host deletes it after its retention setting (3 days by default, in
+  Settings → Git & worktrees) and keeps its branch. Uncommitted changes, but not gitignored files,
   are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
   project repo. A workspace that holds a nested repository, and a session with
   unsaved work, stay archived. To remove one now, use `workspaces delete`.

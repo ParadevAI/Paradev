@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Imediatamente"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "\"Imediatamente\" exclui uma área de trabalho um minuto após o arquivamento. O teardown é executado nesse minuto, e restaurar depois disso executa o setup novamente. Alterações sem commit são salvas e as branches são mantidas."
+
 msgid "Impersonates someone"
 msgstr "Finge ser outra pessoa"
 
@@ -21543,9 +21546,6 @@ msgstr "O teardown terminou com o código {exitCode}"
 msgid "Teardown failed to start"
 msgstr "O teardown não conseguiu iniciar"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "O teardown é executado um minuto após o arquivamento, e o setup é executado novamente se você restaurar. Alterações sem commit são salvas e as branches são mantidas."
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "O teardown foi encerrado pelo sinal {signal}"
 
@@ -24735,8 +24735,8 @@ msgstr "Áreas de trabalho"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "Áreas de trabalho nos seus dispositivos são excluídas um minuto após o arquivamento"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "Áreas de trabalho nos seus dispositivos são excluídas após o tempo definido em Configurações"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Áreas de trabalho nos seus dispositivos são excluídas algum tempo após o arquivamento"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces iniciados a partir deste ambiente deixarão de recebê-la."

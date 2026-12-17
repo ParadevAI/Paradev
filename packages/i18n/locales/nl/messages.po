@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Meteen"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "‘Meteen’ verwijdert een werkruimte een minuut na het archiveren. Op dat moment draait teardown, en herstellen daarna draait setup opnieuw. Niet-gecommitte wijzigingen worden bewaard en branches blijven behouden."
+
 msgid "Impersonates someone"
 msgstr "Doet zich voor als iemand anders"
 
@@ -21543,9 +21546,6 @@ msgstr "Teardown is afgesloten met code {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Teardown kon niet starten"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "Teardown draait een minuut na het archiveren, en setup draait opnieuw als je herstelt. Niet-gecommitte wijzigingen worden bewaard en branches blijven behouden."
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown beëindigd door signaal {signal}"
 
@@ -24735,8 +24735,8 @@ msgstr "Werkruimtes"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "Werkruimten op je apparaten worden een minuut na het archiveren verwijderd"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "Werkruimten op je apparaten worden verwijderd na de tijd die in Instellingen is ingesteld"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Werkruimten op je apparaten worden enige tijd na het archiveren verwijderd"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces die vanuit deze omgeving starten, ontvangen deze niet meer."

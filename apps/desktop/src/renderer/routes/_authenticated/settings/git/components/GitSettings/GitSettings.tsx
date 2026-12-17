@@ -267,7 +267,7 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 						label={t({ message: "Delete archived workspaces" })}
 						hint={t({
 							message:
-								"Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept.",
+								"Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept.",
 						})}
 					>
 						<ArchivedWorkspaceRetentionSelect

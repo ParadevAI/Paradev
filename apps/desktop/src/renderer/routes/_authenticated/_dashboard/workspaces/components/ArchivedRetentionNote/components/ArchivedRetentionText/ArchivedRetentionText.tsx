@@ -4,7 +4,7 @@ import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dash
 
 interface ArchivedRetentionTextProps {
 	workspaces: AccessibleV2Workspace[];
-	/** This device's setting; null while unknown. */
+	/** This device's setting; null while unknown or on a host without it. */
 	retentionDays: number | null;
 	className?: string;
 }
@@ -32,7 +32,7 @@ export function ArchivedRetentionText({
 		<span className={cn("text-[11px] text-muted-foreground", className)}>
 			{days === null ? (
 				<Trans>
-					Workspaces on your devices are deleted after the time set in Settings
+					Workspaces on your devices are deleted some time after archiving
 				</Trans>
 			) : days === 0 ? (
 				hasCloudArchive ? (

@@ -11,7 +11,7 @@ import { resolveTeardownCommand } from "../teardown/teardown";
 export async function resolveArchiveTeardown(
 	ctx: HostServiceContext,
 	workspaceId: string,
-): Promise<(() => Promise<void>) | null> {
+): Promise<(() => Promise<boolean>) | null> {
 	const { local, project, sharesProjectCheckout } =
 		await isLocalCheckoutWorkspace(ctx, workspaceId);
 	if (!local || !project || sharesProjectCheckout) return null;
@@ -23,12 +23,12 @@ export async function resolveArchiveTeardown(
 	if (!resolveTeardownCommand(target)) return null;
 	return async () => {
 		const result = await runTeardown({ db: ctx.db, workspaceId, ...target });
-		if (result.status === "failed") {
-			console.warn("[archived-workspace-stop] teardown failed", {
-				workspaceId,
-				exitCode: result.exitCode,
-				timedOut: result.timedOut,
-			});
-		}
+		if (result.status !== "failed") return true;
+		console.warn("[archived-workspace-stop] teardown failed", {
+			workspaceId,
+			exitCode: result.exitCode,
+			timedOut: result.timedOut,
+		});
+		return false;
 	};
 }

@@ -13,6 +13,7 @@ import {
 	loadArchivedWorkspaces,
 	planArchivedSuspends,
 	startArchivedWorkspaceStop,
+	waitForArchiveTeardown,
 } from "./archived-workspace-stop.ts";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../../drizzle");
@@ -164,7 +165,13 @@ describe("startArchivedWorkspaceStop", () => {
 	type Listener = Parameters<EventBus["onWorkspaceChanged"]>[0];
 	type Deps = Partial<Parameters<typeof startArchivedWorkspaceStop>[0]>;
 
-	function setup({ archivedAt }: { archivedAt: number | null }) {
+	function setup({
+		archivedAt,
+		teardownRanAt: initialTeardownRanAt = null,
+	}: {
+		archivedAt: number | null;
+		teardownRanAt?: number | null;
+	}) {
 		const db = createTestDb();
 		db.insert(workspaces)
 			.values({
@@ -176,6 +183,7 @@ describe("startArchivedWorkspaceStop", () => {
 				type: "session",
 				archivedAt,
 				archiveReason: archivedAt === null ? null : "user",
+				teardownRanAt: initialTeardownRanAt,
 			})
 			.run();
 		db.insert(terminalSessions)
@@ -220,6 +228,26 @@ describe("startArchivedWorkspaceStop", () => {
 				.where(eq(terminalSessions.id, "term-1"))
 				.get()?.status;
 		const count = (entry: string) => log.filter((e) => e === entry).length;
+		const teardownRanAt = () =>
+			db
+				.select({ teardownRanAt: workspaces.teardownRanAt })
+				.from(workspaces)
+				.where(eq(workspaces.id, "ws-1"))
+				.get()?.teardownRanAt ?? null;
+		const addArchivedWorkspace = (id: string, archivedAt: number) =>
+			db
+				.insert(workspaces)
+				.values({
+					id,
+					projectId: null,
+					worktreePath: `/tmp/${id}`,
+					branch: id,
+					name: id,
+					type: "session",
+					archivedAt,
+					archiveReason: "user",
+				})
+				.run();
 
 		return {
 			start: (graceMs: number, sweepIntervalMs = 60_000, deps: Deps = {}) =>
@@ -231,6 +259,7 @@ describe("startArchivedWorkspaceStop", () => {
 					},
 					resolveTeardown: async (workspaceId) => async () => {
 						log.push(`teardown:${workspaceId}`);
+						return true;
 					},
 					runSetup: async (workspaceId) => {
 						log.push(`setup:${workspaceId}`);
@@ -243,6 +272,8 @@ describe("startArchivedWorkspaceStop", () => {
 				}),
 			setArchivedAt,
 			terminalStatus,
+			teardownRanAt,
+			addArchivedWorkspace,
 			log,
 			count,
 		};
@@ -301,11 +332,11 @@ describe("startArchivedWorkspaceStop", () => {
 		let finishTeardown = () => {};
 		const stop = ws.start(10, 60_000, {
 			resolveTeardown: async () => () =>
-				new Promise<void>((resolve) => {
+				new Promise<boolean>((resolve) => {
 					ws.log.push("teardown:start");
 					finishTeardown = () => {
 						ws.log.push("teardown:end");
-						resolve();
+						resolve(true);
 					};
 				}),
 		});
@@ -320,6 +351,129 @@ describe("startArchivedWorkspaceStop", () => {
 
 		expect(ws.log).toEqual(["teardown:start", "teardown:end", "setup:ws-1"]);
 		expect(ws.terminalStatus()).toBe("active");
+	});
+
+	it("a restore runs no setup when the workspace is archived again before the teardown ends", async () => {
+		const ws = setup({ archivedAt: null });
+		let finishTeardown = () => {};
+		const stop = ws.start(10, 60_000, {
+			resolveTeardown: async () => () =>
+				new Promise<boolean>((resolve) => {
+					ws.log.push("teardown:start");
+					finishTeardown = () => resolve(true);
+				}),
+		});
+
+		const archivedAt = Date.now();
+		ws.setArchivedAt(archivedAt);
+		await waitFor(() => ws.count("teardown:start") > 0);
+		ws.setArchivedAt(null);
+		ws.setArchivedAt(archivedAt + 1);
+		finishTeardown();
+		await Bun.sleep(30);
+		stop();
+
+		expect(ws.count("setup:ws-1")).toBe(0);
+		expect(ws.teardownRanAt()).not.toBeNull();
+	});
+
+	it("a failed teardown is not recorded and not run again, so a restore runs no setup", async () => {
+		const ws = setup({ archivedAt: null });
+		let attempts = 0;
+		const stop = ws.start(10, 15, {
+			resolveTeardown: async () => async () => {
+				attempts += 1;
+				return false;
+			},
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		await Bun.sleep(60);
+		ws.setArchivedAt(null);
+		await Bun.sleep(30);
+		stop();
+
+		expect(attempts).toBe(1);
+		expect(ws.teardownRanAt()).toBeNull();
+		expect(ws.count("setup:ws-1")).toBe(0);
+	});
+
+	it("waitForArchiveTeardown resolves once the running teardown ends", async () => {
+		const ws = setup({ archivedAt: null });
+		let finishTeardown = () => {};
+		const stop = ws.start(10, 60_000, {
+			resolveTeardown: async () => () =>
+				new Promise<boolean>((resolve) => {
+					ws.log.push("teardown:start");
+					finishTeardown = () => resolve(true);
+				}),
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => ws.count("teardown:start") > 0);
+		let waited = false;
+		const waiting = waitForArchiveTeardown("ws-1").then(() => {
+			waited = true;
+		});
+		await Bun.sleep(20);
+		expect(waited).toBe(false);
+		finishTeardown();
+		await waiting;
+		stop();
+
+		expect(ws.teardownRanAt()).not.toBeNull();
+	});
+
+	it("a slow teardown does not hold up another workspace's stop", async () => {
+		const ws = setup({ archivedAt: Date.now() - 1_000 });
+		ws.addArchivedWorkspace("ws-2", Date.now() - 1_000);
+		let finishTeardown = () => {};
+		const stop = ws.start(10, 60_000, {
+			resolveTeardown: async (workspaceId) =>
+				workspaceId === "ws-1"
+					? () =>
+							new Promise<boolean>((resolve) => {
+								finishTeardown = () => resolve(true);
+							})
+					: null,
+		});
+
+		await waitFor(() => ws.count("close:ws-2") > 0);
+		expect(ws.count("close:ws-1")).toBe(0);
+		finishTeardown();
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		stop();
+	});
+
+	it("closes the chats when listing terminals fails, and retries the terminals", async () => {
+		const ws = setup({ archivedAt: null });
+		let daemonUp = false;
+		const stop = ws.start(10, 15, {
+			listLiveSessions: async () => {
+				if (!daemonUp) throw new Error("daemon unavailable");
+				return ws.terminalStatus() === "active" ? [{ id: "term-1" }] : [];
+			},
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		expect(ws.terminalStatus()).toBe("active");
+		daemonUp = true;
+		await waitFor(() => ws.terminalStatus() === "suspended");
+		stop();
+
+		expect(ws.count("close:ws-1")).toBe(1);
+	});
+
+	it("the sweep runs setup for a workspace unarchived after its teardown while nothing listened", async () => {
+		const ws = setup({ archivedAt: null, teardownRanAt: Date.now() - 5_000 });
+		const stop = ws.start(10);
+
+		await waitFor(() => ws.count("setup:ws-1") > 0);
+		stop();
+
+		expect(ws.teardownRanAt()).toBeNull();
 	});
 
 	it("an unarchive runs no setup when the workspace had no teardown to run", async () => {

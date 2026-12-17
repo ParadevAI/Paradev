@@ -10852,6 +10852,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Одразу"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "«Одразу» видаляє робочий простір через хвилину після архівування. У цю хвилину запускається очищення, а відновлення після нього знову запускає налаштування. Незакомічені зміни зберігаються, гілки залишаються."
+
 msgid "Impersonates someone"
 msgstr "Видає себе за іншу особу"
 
@@ -21537,9 +21540,6 @@ msgstr "Очищення завершилося з кодом {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Не вдалося запустити очищення"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "Очищення запускається через хвилину після архівування, а під час відновлення знову запускається налаштування. Незакомічені зміни зберігаються, гілки залишаються."
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "Очищення перервано сигналом {signal}"
 
@@ -24729,8 +24729,8 @@ msgstr "Робочі простори"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "Робочі простори на ваших пристроях видаляються через хвилину після архівування"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "Робочі простори на ваших пристроях видаляються після часу, заданого в Налаштуваннях"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Робочі простори на ваших пристроях видаляються через деякий час після архівування"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."

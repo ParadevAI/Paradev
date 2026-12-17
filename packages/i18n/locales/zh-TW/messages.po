@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "立即"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "選擇「立即」時，工作區會在封存 1 分鐘後刪除。清理指令碼會在這 1 分鐘時執行，之後還原會重新執行設定指令碼。未提交的更改會被儲存，分支會保留。"
+
 msgid "Impersonates someone"
 msgstr "冒充他人"
 
@@ -21543,9 +21546,6 @@ msgstr "清理指令碼退出，程式碼為{exitCode}"
 msgid "Teardown failed to start"
 msgstr "清理指令碼啟動失敗"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "封存 1 分鐘後會執行清理指令碼，還原時會重新執行設定指令碼。未提交的更改會被儲存，分支會保留。"
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "清理指令碼被訊號{signal}終止"
 
@@ -24735,8 +24735,8 @@ msgstr "工作區"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "你裝置上的工作區在封存 1 分鐘後刪除"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "你裝置上的工作區在設定中指定的時間後刪除"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "你裝置上的工作區在封存一段時間後刪除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "從此環境啟動的工作區將不再收到它。"

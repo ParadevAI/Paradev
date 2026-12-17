@@ -5,6 +5,7 @@ import {
 	getArchivedWorkspaceRetentionDays,
 } from "../../../runtime/archived-workspace-cleanup";
 import { protectedProcedure, router } from "../../index";
+import { getHostWorktreeBaseDir } from "./worktree-location";
 
 const HOST_SETTINGS_ID = 1;
 
@@ -24,6 +25,8 @@ export const archivedWorkspaceRetentionRouter = router({
 	set: protectedProcedure
 		.input(z.object({ days: retentionDays }))
 		.mutation(({ ctx, input }) => {
+			// Creates the row with the v1 worktree location when there is none.
+			getHostWorktreeBaseDir(ctx);
 			ctx.db
 				.insert(hostSettings)
 				.values({

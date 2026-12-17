@@ -10858,6 +10858,9 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "즉시"
 
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "'즉시'를 선택하면 보관 후 1분이 지나 워크스페이스가 삭제됩니다. 그때 정리 스크립트가 실행되며, 그 후 복원하면 설정 스크립트가 다시 실행됩니다. 커밋되지 않은 변경 사항은 저장되고 브랜치는 유지됩니다."
+
 msgid "Impersonates someone"
 msgstr "타인 사칭"
 
@@ -21543,9 +21546,6 @@ msgstr "정리 스크립트가 코드 {exitCode}(으)로 종료되었습니다"
 msgid "Teardown failed to start"
 msgstr "정리 스크립트를 시작하지 못했습니다"
 
-msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
-msgstr "보관 후 1분이 지나면 정리 스크립트가 실행되고, 복원하면 설정 스크립트가 다시 실행됩니다. 커밋되지 않은 변경 사항은 저장되고 브랜치는 유지됩니다."
-
 msgid "Teardown terminated by signal {signal}"
 msgstr "정리 스크립트가 시그널 {signal}(으)로 종료되었습니다"
 
@@ -24735,8 +24735,8 @@ msgstr "워크스페이스"
 msgid "Workspaces on your devices are deleted a minute after archiving"
 msgstr "내 기기의 워크스페이스는 보관 후 1분이 지나면 삭제됩니다"
 
-msgid "Workspaces on your devices are deleted after the time set in Settings"
-msgstr "내 기기의 워크스페이스는 설정에서 지정한 기간이 지나면 삭제됩니다"
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나면 삭제됩니다"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."
