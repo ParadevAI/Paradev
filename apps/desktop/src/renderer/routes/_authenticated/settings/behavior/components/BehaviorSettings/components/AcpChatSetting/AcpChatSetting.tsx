@@ -14,10 +14,10 @@ export function AcpChatSetting() {
 	const savedEnabled = useAcpChatEnabled();
 	const utils = cloudTrpc.useUtils();
 	const updateSettings = cloudTrpc.userSettings.update.useMutation({
-		onSuccess: (settings) => {
+		onSuccess: (settings, { experimentalChat }) => {
 			utils.userSettings.get.setData(undefined, settings);
 			track("chat_mode_toggled", {
-				enabled: settings.experimentalChat,
+				enabled: experimentalChat,
 				surface: "settings",
 			});
 		},

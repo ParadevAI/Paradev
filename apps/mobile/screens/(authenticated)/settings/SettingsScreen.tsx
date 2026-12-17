@@ -70,10 +70,10 @@ export function SettingsScreen() {
 	const updateChatSetting = useMutation({
 		mutationFn: (enabled: boolean) =>
 			apiClient.userSettings.update.mutate({ experimentalChat: enabled }),
-		onSuccess: (settings) => {
+		onSuccess: (settings, enabled) => {
 			queryClient.setQueryData(USER_SETTINGS_QUERY_KEY, settings);
 			posthog.capture("chat_mode_toggled", {
-				enabled: settings.experimentalChat,
+				enabled,
 				surface: "settings",
 			});
 		},
