@@ -39,6 +39,7 @@ import { usePresetChoice } from "renderer/hooks/usePresetChoice";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { track } from "renderer/lib/analytics";
+import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
@@ -56,7 +57,10 @@ import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/component
 import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { dismissCloudOnboarding } from "renderer/routes/_authenticated/utils/cloudOnboardingDismissed";
+import {
+	dismissCloudOnboarding,
+	markFirstCloudTaskReached,
+} from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
 import {
 	ENVIRONMENT_SETUP_PROMPT,
 	environmentSetupAgentPrompt,
@@ -172,6 +176,8 @@ export function NewWorkspaceScreen({
 	const { activeHostUrl, machineId } = hostService;
 	const relayUrl = useRelayUrl();
 	const activeOrganizationId = useActiveOrganizationId();
+	const { data: session } = authClient.useSession();
+	const userId = session?.user?.id ?? null;
 
 	const setLastProjectId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectId,
@@ -415,9 +421,10 @@ export function NewWorkspaceScreen({
 		[onboarding.stepShown],
 	);
 	const startFirstTask = useCallback(() => {
+		markFirstCloudTaskReached(userId);
 		setFirstTaskFromOnboarding(true);
 		trackProOnboardingView("start", activeOrganizationId);
-	}, [activeOrganizationId]);
+	}, [userId, activeOrganizationId]);
 	const clearOnboardingIntent = useCallback(() => {
 		void navigate({
 			to: "/new-workspace",
@@ -1077,10 +1084,7 @@ export function NewWorkspaceScreen({
 		const next = onboarding.openOnLaunch(selectedAgent, preSelectedOnboarding);
 		if (next === "wait") return;
 		clearOnboardingIntent();
-		if (next === "none") {
-			dismissCloudOnboarding();
-			startFirstTask();
-		}
+		if (next === "none") startFirstTask();
 	}, [
 		isOpen,
 		preSelectedOnboarding,
@@ -1147,7 +1151,7 @@ export function NewWorkspaceScreen({
 					);
 				}}
 				onDontShowAgain={(step) => {
-					dismissCloudOnboarding();
+					dismissCloudOnboarding(userId);
 					onboarding.cancel(step, { dontShowAgain: true });
 				}}
 				onFinished={() => {

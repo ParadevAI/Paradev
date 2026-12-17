@@ -2,16 +2,19 @@ import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useCloudOnboardingOpenStore } from "renderer/routes/_authenticated/stores/cloudOnboardingOpenStore";
-import { isCloudOnboardingDismissed } from "renderer/routes/_authenticated/utils/cloudOnboardingDismissed";
-import { onboardingOpenTrigger } from "./utils/onboardingOpenTrigger";
+import { cloudOnboardingChoice } from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
+import {
+	createRequirementsSyncState,
+	handleRequirementsAnswer,
+} from "./utils/handleRequirementsAnswer";
 
 const RECHECK_AFTER_MS = 5 * 60_000;
 
-let launchChecked = false;
-const eligibleByOrganization = new Map<string, boolean>();
+const syncState = createRequirementsSyncState();
 
 /**
  * Asks the API which cloud onboarding steps are met, on start, on window
@@ -22,6 +25,8 @@ const eligibleByOrganization = new Map<string, boolean>();
  */
 export function CloudOnboardingRequirementsSync() {
 	const organizationId = useActiveOrganizationId();
+	const { data: session } = authClient.useSession();
+	const userId = session?.user?.id ?? null;
 	const navigate = useNavigate();
 	const onboardingOpen = useCloudOnboardingOpenStore((s) => s.open);
 	const { data, dataUpdatedAt, refetch } =
@@ -42,10 +47,9 @@ export function CloudOnboardingRequirementsSync() {
 		: null;
 
 	// The `via` switch shows another cache entry, which can be older than the last answer.
-	const handledUpTo = useRef(0);
 	useEffect(() => {
 		if (!organizationId) return;
-		handledUpTo.current = Date.now();
+		syncState.handledUpTo = Date.now();
 		void refetch();
 	}, [organizationId, refetch]);
 
@@ -57,33 +61,27 @@ export function CloudOnboardingRequirementsSync() {
 	}, [planKey, organizationId, refetch]);
 
 	useEffect(() => {
-		if (!organizationId || dataUpdatedAt <= handledUpTo.current) return;
-		handledUpTo.current = dataUpdatedAt;
-		if (typeof data?.eligible !== "boolean") return;
-		const trigger = onboardingOpenTrigger({
+		if (!organizationId || !userId) return;
+		const choice = cloudOnboardingChoice(userId);
+		const open = handleRequirementsAnswer(syncState, {
+			organizationId,
 			requirements: data,
-			firstAnswer: !launchChecked,
-			wasEligible: eligibleByOrganization.get(organizationId) ?? null,
-			dismissed: isCloudOnboardingDismissed(),
+			answeredAt: dataUpdatedAt,
+			dismissed: choice.dismissed === true,
+			reachedFirstTask: choice.reachedFirstTask === true,
 		});
-		launchChecked = true;
-		eligibleByOrganization.set(organizationId, data.eligible);
-		if (!trigger) return;
-		const key =
-			trigger === "launch"
-				? "cloud-onboarding-launch"
-				: `cloud-onboarding-upgrade:${organizationId}`;
+		if (!open) return;
 		void electronTrpcClient.appRun.claimOnce
-			.mutate({ key })
+			.mutate({ key: open.claimKey })
 			.then((claimed) => {
 				if (!claimed) return;
 				void navigate({
 					to: "/new-workspace",
-					search: { host: CLOUD_HOST_ID, onboarding: trigger },
+					search: { host: CLOUD_HOST_ID, onboarding: open.trigger },
 				});
 			})
 			.catch(() => {});
-	}, [data, dataUpdatedAt, organizationId, navigate]);
+	}, [data, dataUpdatedAt, organizationId, userId, navigate]);
 
 	return null;
 }

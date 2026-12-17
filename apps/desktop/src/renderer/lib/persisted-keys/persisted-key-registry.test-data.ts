@@ -8,8 +8,8 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 > = [
 	["src/renderer/stores/getting-started/store.ts", ["pro-getting-started-v1"]],
 	[
-		"src/renderer/routes/_authenticated/utils/cloudOnboardingDismissed/cloudOnboardingDismissed.ts",
-		["cloud-onboarding-dismissed-v1"],
+		"src/renderer/routes/_authenticated/utils/cloudOnboardingChoices/cloudOnboardingChoices.ts",
+		["cloud-onboarding-choices-v1"],
 	],
 	[
 		"src/renderer/routes/_authenticated/providers/CollectionsProvider/collections.ts",

@@ -1,7 +1,8 @@
+/** The steps are null when the person is not eligible. */
 export interface OnboardingRequirements {
-	github: boolean;
-	environment: boolean;
-	agent: boolean;
+	github: boolean | null;
+	environment: boolean | null;
+	agent: boolean | null;
 	/** Null when the API could not check; missing from an API older than the field. */
 	eligible?: boolean | null;
 }

@@ -15,6 +15,7 @@ import { trackProOnboardingView } from "../../utils/trackProOnboardingView";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { cloudOnboardingStarted } from "./utils/cloudOnboardingStarted";
 import { firstThisSession } from "./utils/firstThisSession";
+import { launchOnboardingSteps } from "./utils/launchOnboardingSteps";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 import { recheckOnboardingRequirements } from "./utils/recheckOnboardingRequirements";
 
@@ -145,13 +146,13 @@ export function useCloudOnboardingGate({
 			agentId: string,
 			trigger: CloudOnboardingOpenTrigger,
 		): "wait" | "open" | "none" => {
-			const decision = decide(agentId, { firstTime: true });
-			if (decision.kind === "loading") return "wait";
-			if (decision.kind !== "steps") return "none";
-			const steps = accounts.isError
-				? decision.steps.filter((step) => step !== "account")
-				: decision.steps;
-			if (steps.length === 0) return "none";
+			const steps = launchOnboardingSteps(
+				decide(agentId, { firstTime: true }),
+				{
+					accountsFailed: accounts.isError,
+				},
+			);
+			if (typeof steps === "string") return steps;
 			reportStarted(steps, trigger);
 			setOpen({ steps, firstTime: true, agentId, trigger });
 			return "open";

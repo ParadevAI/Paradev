@@ -16,6 +16,7 @@ describe("onboardingOpenTrigger", () => {
 				firstAnswer: true,
 				wasEligible: null,
 				dismissed: false,
+				reachedFirstTask: false,
 			}),
 		).toBe("launch");
 	});
@@ -27,6 +28,7 @@ describe("onboardingOpenTrigger", () => {
 				firstAnswer: false,
 				wasEligible: false,
 				dismissed: false,
+				reachedFirstTask: false,
 			}),
 		).toBe("upgrade");
 	});
@@ -38,6 +40,7 @@ describe("onboardingOpenTrigger", () => {
 				firstAnswer: false,
 				wasEligible: true,
 				dismissed: false,
+				reachedFirstTask: false,
 			}),
 		).toBe(null);
 	});
@@ -49,6 +52,7 @@ describe("onboardingOpenTrigger", () => {
 				firstAnswer: false,
 				wasEligible: null,
 				dismissed: false,
+				reachedFirstTask: false,
 			}),
 		).toBe(null);
 	});
@@ -60,6 +64,7 @@ describe("onboardingOpenTrigger", () => {
 				firstAnswer: false,
 				wasEligible: false,
 				dismissed: true,
+				reachedFirstTask: false,
 			}),
 		).toBe(null);
 		expect(
@@ -68,7 +73,29 @@ describe("onboardingOpenTrigger", () => {
 				firstAnswer: false,
 				wasEligible: false,
 				dismissed: false,
+				reachedFirstTask: false,
 			}),
 		).toBe(null);
+	});
+
+	test("does not open on start after the first task, but still opens after an upgrade", () => {
+		expect(
+			onboardingOpenTrigger({
+				requirements: NEEDS_SETUP,
+				firstAnswer: true,
+				wasEligible: null,
+				dismissed: false,
+				reachedFirstTask: true,
+			}),
+		).toBe(null);
+		expect(
+			onboardingOpenTrigger({
+				requirements: NEEDS_SETUP,
+				firstAnswer: false,
+				wasEligible: false,
+				dismissed: false,
+				reachedFirstTask: true,
+			}),
+		).toBe("upgrade");
 	});
 });
