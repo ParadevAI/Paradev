@@ -589,7 +589,7 @@ const INTERRUPTED_MAX = 5;
  */
 async function interrupted(
 	agentId: string,
-	message: typeof chatsMessages.$inferSelect,
+	message: { id: string; groupId: string },
 ) {
 	const reply = alias(chatsMessages, "last_reply");
 	const lastReplyAt = db
@@ -656,7 +656,7 @@ async function messageTurnText(
 	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
 ) {
 	if (!turn.messageId) return null;
-	const [[row], roster, people] = await Promise.all([
+	const [[row], roster, people, cut] = await Promise.all([
 		db
 			.select({ message: chatsMessages, author: users, chat: chatsGroups })
 			.from(chatsMessages)
@@ -669,9 +669,9 @@ async function messageTurnText(
 			.from(chatsGroupMembers)
 			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
 			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
+		interrupted(turn.agentId, { id: turn.messageId, groupId: turn.groupId }),
 	]);
 	if (!row) return null;
-	const cutOff = interrupted(turn.agentId, row.message);
 	const names = new Map<string, string>([
 		...roster.map((dev) => [dev.id, dev.name] as const),
 		...people.map(({ user }) => [user.id, toUser(user).displayName] as const),
@@ -711,7 +711,6 @@ async function messageTurnText(
 		renderMentions(row.message.text, (ref) => names.get(ref.id) ?? "someone"),
 		(await sharedFiles([row.message])).get(row.message.fileId ?? ""),
 	);
-	const cut = await cutOff;
 	const unanswered = cut.length
 		? `\n\nYour turns for these earlier messages were cut off by newer ones before you replied. Answer them too, in the same reply:\n${cut
 				.map(
