@@ -746,23 +746,3 @@ export const chatsSessions = chatsSchema.table(
 		index("sessions_group_idx").on(t.groupId),
 	],
 );
-
-/**
- * The database copy of an agent's AGENTS.md, rules, memory and skills files,
- * so a prompt can read them with no box. A write must give the version it read.
- */
-export const chatsAgentFiles = chatsSchema.table(
-	"agent_files",
-	{
-		agentId: uuid("agent_id")
-			.notNull()
-			.references(() => chatsAgents.id, { onDelete: "cascade" }),
-		path: text("path").notNull(),
-		content: text("content").notNull(),
-		version: integer("version").notNull().default(1),
-		updatedAt: timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow(),
-	},
-	(t) => [primaryKey({ columns: [t.agentId, t.path] })],
-);

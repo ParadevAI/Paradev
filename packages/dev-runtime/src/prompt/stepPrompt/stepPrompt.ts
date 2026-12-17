@@ -10,7 +10,7 @@ import { PLATFORM_PROMPT } from "../platform/index.ts";
 
 /**
  * A turn step's system prompt, in the box runner's order: who the Dev is and its owner's instructions, then the
- * chat's rules and memory, its apps, and the platform's part last. `read` reads the copy of the Dev's files.
+ * chat's rules and memory, its apps, and the platform's part last. `read` reads the Dev's files.
  */
 export function stepPrompt(definition: DevDefinition, read: ReadAgentFile) {
 	const { identity, agentDir, chatId, ownerOneToOne, devAsk } =

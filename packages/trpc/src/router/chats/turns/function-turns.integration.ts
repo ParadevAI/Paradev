@@ -14,6 +14,9 @@ const {
 	organizations,
 	users,
 } = await import("@superset/db/schema");
+const { AGENT_FILE_PATTERNS } = await import(
+	"@superset/dev-runtime/agentFiles"
+);
 const { createStepModel } = await import("@superset/dev-runtime/model/step");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
@@ -50,6 +53,7 @@ let runs: ReturnType<typeof inlineTurnRuns>;
 let deps: TurnDeps;
 const woken: string[] = [];
 const started: TurnStart[] = [];
+const read: { agentId: string; paths: string[] }[] = [];
 
 function testDeps(
 	budgetMs: number | undefined,
@@ -66,6 +70,10 @@ function testDeps(
 			wake: (agentId, opts) => {
 				woken.push(agentId);
 				return boxes.wake(agentId, opts);
+			},
+			readFiles: (agentId, paths, maxBytes) => {
+				read.push({ agentId, paths });
+				return boxes.readFiles(agentId, paths, maxBytes);
 			},
 		},
 		runner: {
@@ -144,6 +152,7 @@ beforeAll(async () => {
 beforeEach(() => {
 	woken.length = 0;
 	started.length = 0;
+	read.length = 0;
 	runs = inlineTurnRuns(() => deps);
 });
 
@@ -154,7 +163,7 @@ afterAll(async () => {
 	await dbWs.$client.end?.().catch(() => {});
 });
 
-test("a function turn replies in one step on the chat's open session, and no box starts", async () => {
+test("a function turn replies in one step on the chat's open session, reading the Dev's files with no box start", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
 	setChatsTurnRuntime(deps);
@@ -165,6 +174,7 @@ test("a function turn replies in one step on the chat's open session, and no box
 		"person: hello",
 		"dev: hi from a step",
 	]);
+	expect(read).toEqual([{ agentId: devId, paths: AGENT_FILE_PATTERNS }]);
 	expect(woken).toEqual([]);
 	expect(started).toEqual([]);
 	const [turn] = await db

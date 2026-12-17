@@ -32,7 +32,9 @@ export interface BoxProvider {
 	removeFiles(agentId: string, paths: string[]): Promise<void>;
 	/**
 	 * Text files from the Dev's folder, by path there: the text, cut at
-	 * `maxBytes`, or null for one that is not there. The box may be running or stopped.
+	 * `maxBytes`, or null for one that is not there. `*` matches within a
+	 * name, and a pattern gives only the files it matches. The box may be
+	 * running or stopped.
 	 */
 	readFiles(
 		agentId: string,

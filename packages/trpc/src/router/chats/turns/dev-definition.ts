@@ -8,8 +8,10 @@ import {
 	users,
 } from "@superset/db/schema";
 import {
+	AGENT_FILE_PATTERNS,
 	type AgentFile,
-	copySkillFiles,
+	agentFiles,
+	agentSkillFiles,
 } from "@superset/dev-runtime/agentFiles";
 import {
 	buildDevDefinition,
@@ -40,9 +42,12 @@ import { getObject } from "../../../lib/r2";
 import { creatorPlugins } from "../../../lib/sandbox/plugins";
 import { findListing } from "../registry/registry";
 import { toUser } from "../views";
-import { readAgentFiles } from "./agent-files";
 import { devPlugins, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
+import type { BoxProvider } from "./boxes";
+
+/** As much of one of the Dev's files as a prompt takes. */
+const AGENT_FILE_MAX_BYTES = 64 * 1024;
 
 /** The first-party plugin trees that ship with the API build, from apps/api's folder. */
 const SHIPPED_PLUGINS_DIR = join(process.cwd(), "../../plugins");
@@ -144,26 +149,21 @@ async function devAsk(
 }
 
 interface ResolveDeps {
+	/** Where the Dev's files are read from: its folder, through the box or without it. */
+	boxes: Pick<BoxProvider, "readFiles">;
 	/** Reads a plugin's files; the shipped trees and the organization's stored bundles unless a test gives another. */
 	readPlugin?: PluginReader;
 	dailyTokens?: number;
 }
 
-export async function resolveDev(
-	input: { devId: string; turnId: string },
-	deps: ResolveDeps = {},
-): Promise<DevDefinition> {
-	return (await resolveTurnDev(input, deps)).definition;
-}
-
-/** The Dev's definition for a turn, with the skill store its skills load from and the copy of its files. */
+/** The Dev's definition for a turn, with the skill store its skills load from and the Dev's files. */
 export async function resolveTurnDev(
 	input: { devId: string; turnId: string },
-	deps: ResolveDeps = {},
+	deps: ResolveDeps,
 ): Promise<{
 	definition: DevDefinition;
 	store: SkillStore;
-	copy: AgentFile[];
+	files: AgentFile[];
 }> {
 	const [turn] = await db
 		.select({
@@ -176,13 +176,15 @@ export async function resolveTurnDev(
 	if (!turn || turn.agentId !== input.devId) {
 		throw new Error(`turn ${input.turnId} is not a turn of ${input.devId}`);
 	}
-	const [[row], copy] = await Promise.all([
+	const [[row], files] = await Promise.all([
 		db
 			.select({ agent: chatsAgents, owner: users })
 			.from(chatsAgents)
 			.leftJoin(users, eq(users.id, chatsAgents.ownerUserId))
 			.where(eq(chatsAgents.id, input.devId)),
-		readAgentFiles(input.devId),
+		deps.boxes
+			.readFiles(input.devId, AGENT_FILE_PATTERNS, AGENT_FILE_MAX_BYTES)
+			.then(agentFiles),
 	]);
 	if (!row) throw new Error(`the Dev ${input.devId} is gone`);
 	const { agent } = row;
@@ -204,7 +206,7 @@ export async function resolveTurnDev(
 					? organizationBundleReader(agent.organizationId, agent.ownerUserId)
 					: async () => null,
 			}),
-		devFiles: { ...listing?.skills, ...copySkillFiles(copy) },
+		devFiles: { ...listing?.skills, ...agentSkillFiles(files) },
 	});
 	const plugins = await installedDevPlugins(
 		devPlugins(agent),
@@ -239,5 +241,5 @@ export async function resolveTurnDev(
 		skills,
 		dailyTokens: deps.dailyTokens ?? DAILY_TOKEN_LIMIT,
 	});
-	return { definition, store, copy };
+	return { definition, store, files };
 }

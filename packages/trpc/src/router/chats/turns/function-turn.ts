@@ -1,6 +1,6 @@
 import { db } from "@superset/db/client";
 import { chatsTurns } from "@superset/db/schema";
-import { copyReader } from "@superset/dev-runtime/agentFiles";
+import { agentFileReader } from "@superset/dev-runtime/agentFiles";
 import { turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
@@ -21,7 +21,6 @@ import type { SessionLog } from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { syncAgentFiles } from "./agent-files";
 import { recordUsage, spentToday } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
@@ -69,9 +68,8 @@ async function isSuperseded(turnId: string) {
 
 /**
  * One step of a function turn, as a Workflow step: checks for a newer
- * message, then runs runTurnStep on the chat's open session. The box starts
- * only when a tool needs it; after a step that had it up, the copy of the
- * Dev's files follows the box.
+ * message, then runs runTurnStep on the chat's open session. The Dev's files
+ * are read from its folder; the box starts only when a tool needs it.
  */
 export async function runFunctionStep(
 	deps: TurnDeps,
@@ -104,9 +102,9 @@ export async function runFunctionStep(
 	const session = await openSession(turn.agentId, turn.groupId);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = (await sessionLog.read()).length === 0;
-	const { definition, store, copy } = await resolveTurnDev(
+	const { definition, store, files } = await resolveTurnDev(
 		{ devId: turn.agentId, turnId },
-		{ readPlugin: fn.readPlugin },
+		{ boxes: deps.boxes, readPlugin: fn.readPlugin },
 	);
 
 	let boxUp = false;
@@ -152,7 +150,7 @@ export async function runFunctionStep(
 			models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
 		);
 	};
-	const prompt = stepPrompt(definition, copyReader(copy));
+	const prompt = stepPrompt(definition, agentFileReader(files));
 	const rollOver = async (reason: RolloverReason) => {
 		const handover =
 			reason === "overflow"
@@ -203,14 +201,6 @@ export async function runFunctionStep(
 		now: () => now().getTime(),
 	});
 
-	if (boxUp) {
-		await syncAgentFiles(turn.agentId, boxHost).catch((error: unknown) =>
-			console.error(
-				`[chats] turn ${turnId}: the Dev's files were not copied:`,
-				error,
-			),
-		);
-	}
 	if (result.rollover) {
 		await rollOver(result.rollover).catch((error: unknown) =>
 			console.error(
