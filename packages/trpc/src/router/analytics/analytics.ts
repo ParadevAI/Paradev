@@ -3,7 +3,13 @@ import { z } from "zod";
 
 import { posthog } from "../../lib/analytics";
 import { personProcedure } from "../../trpc";
-import { ONBOARDING_REQUIREMENT_MET, onboardingHow } from "./onboarding-how";
+import {
+	isProOnboardingStep,
+	metRequirement,
+	ONBOARDING_REQUIREMENT_MET,
+	type OnboardingHow,
+	recordRequirementMet,
+} from "./onboarding-how";
 
 export const analyticsRouter = {
 	captureEvent: personProcedure
@@ -18,27 +24,40 @@ export const analyticsRouter = {
 			const augmented = ctx.session.session as typeof ctx.session.session & {
 				plan?: string | null;
 			};
-			const how =
-				input.event === ONBOARDING_REQUIREMENT_MET && ctx.activeOrganizationId
-					? await onboardingHow(
-							ctx.session.user.id,
-							ctx.activeOrganizationId,
-							input.properties?.step,
-						).catch(() => null)
-					: null;
+			const userId = ctx.session.user.id;
+			const organizationId = ctx.activeOrganizationId;
+			const step = input.properties?.step;
+			let how: OnboardingHow | null = null;
+			if (
+				input.event === ONBOARDING_REQUIREMENT_MET &&
+				organizationId &&
+				isProOnboardingStep(step)
+			) {
+				const met = await metRequirement(userId, organizationId, step).catch(
+					() => null,
+				);
+				if (met) {
+					const first = await recordRequirementMet(
+						userId,
+						organizationId,
+						step,
+						met.completedAt,
+					).catch(() => true);
+					if (!first) return { ok: true };
+					how = met.how;
+				}
+			}
 			posthog.capture({
-				distinctId: ctx.session.user.id,
+				distinctId: userId,
 				event: input.event,
 				properties: {
 					...(input.properties ?? {}),
 					...(how ? { how } : {}),
 					source: input.source,
 					plan: augmented.plan ?? null,
-					active_organization_id: ctx.activeOrganizationId,
+					active_organization_id: organizationId,
 				},
-				groups: ctx.activeOrganizationId
-					? { organization: ctx.activeOrganizationId }
-					: undefined,
+				groups: organizationId ? { organization: organizationId } : undefined,
 			});
 			return { ok: true };
 		}),

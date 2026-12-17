@@ -1,14 +1,28 @@
 import { db } from "@superset/db/client";
 import {
+	agentCredentials,
 	environments,
 	githubInstallations,
 	members,
+	PRO_ONBOARDING_STEPS,
+	type ProOnboardingStep,
+	userOnboarding,
 } from "@superset/db/schema";
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 
 export const ONBOARDING_REQUIREMENT_MET = "onboarding_requirement_met";
+export const REQUIREMENTS_VERSION = 1;
 
 export type OnboardingHow = "self" | "teammate" | "existing";
+
+export interface MetRequirement {
+	how: OnboardingHow;
+	completedAt: Date;
+}
+
+export function isProOnboardingStep(step: unknown): step is ProOnboardingStep {
+	return PRO_ONBOARDING_STEPS.some((candidate) => candidate === step);
+}
 
 export function howMet({
 	userId,
@@ -28,7 +42,7 @@ export function howMet({
 async function firstDone(
 	userId: string,
 	organizationId: string,
-	step: string,
+	step: ProOnboardingStep,
 ): Promise<{ doneBy: string | null; doneAt: Date } | null> {
 	if (step === "github") {
 		const [row] = await db
@@ -68,17 +82,19 @@ async function firstDone(
 			.limit(1);
 		return row ?? null;
 	}
-	return null;
+	const [row] = await db
+		.select({ doneAt: agentCredentials.createdAt })
+		.from(agentCredentials)
+		.where(eq(agentCredentials.userId, userId))
+		.orderBy(asc(agentCredentials.createdAt))
+		.limit(1);
+	return row ? { doneBy: userId, doneAt: row.doneAt } : null;
 }
 
-/** Null when the step is not met, or the person is not in the organization. */
-export async function onboardingHow(
+async function joinedAt(
 	userId: string,
 	organizationId: string,
-	step: unknown,
-): Promise<OnboardingHow | null> {
-	if (step === "agent") return "self";
-	if (typeof step !== "string") return null;
+): Promise<Date | null> {
 	const [member] = await db
 		.select({ joinedAt: members.createdAt })
 		.from(members)
@@ -89,7 +105,63 @@ export async function onboardingHow(
 			),
 		)
 		.limit(1);
-	if (!member) return null;
+	return member?.joinedAt ?? null;
+}
+
+async function stepMet(
+	userId: string,
+	organizationId: string,
+	step: ProOnboardingStep,
+	joined: Date,
+): Promise<MetRequirement | null> {
 	const done = await firstDone(userId, organizationId, step);
-	return done ? howMet({ userId, ...done, joinedAt: member.joinedAt }) : null;
+	if (!done) return null;
+	return {
+		how: howMet({ userId, ...done, joinedAt: joined }),
+		completedAt: done.doneAt > joined ? done.doneAt : joined,
+	};
+}
+
+/** Each pro step's state, or null when the person is not in the organization. */
+export async function proRequirements(
+	userId: string,
+	organizationId: string,
+): Promise<Record<ProOnboardingStep, MetRequirement | null> | null> {
+	const joined = await joinedAt(userId, organizationId);
+	if (!joined) return null;
+	const [github, environment, agent] = await Promise.all(
+		PRO_ONBOARDING_STEPS.map((step) =>
+			stepMet(userId, organizationId, step, joined),
+		),
+	);
+	return {
+		github: github ?? null,
+		environment: environment ?? null,
+		agent: agent ?? null,
+	};
+}
+
+/** Null when the step is not met, or the person is not in the organization. */
+export async function metRequirement(
+	userId: string,
+	organizationId: string,
+	step: ProOnboardingStep,
+): Promise<MetRequirement | null> {
+	const joined = await joinedAt(userId, organizationId);
+	return joined ? stepMet(userId, organizationId, step, joined) : null;
+}
+
+/** True only for the first call per person, organization and step. */
+export async function recordRequirementMet(
+	userId: string,
+	organizationId: string,
+	step: ProOnboardingStep,
+	completedAt: Date,
+): Promise<boolean> {
+	const inserted = await db
+		.insert(userOnboarding)
+		.values({ userId, organizationId, flow: "pro", step, completedAt })
+		.onConflictDoNothing()
+		.returning({ step: userOnboarding.step });
+	return inserted.length > 0;
 }
