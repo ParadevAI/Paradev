@@ -17,6 +17,7 @@ import {
 	LocalGitCredentialProvider,
 	PskHostAuthProvider,
 	resolveBrowserBridgeFromEnv,
+	startArchivedWorkspaceStop,
 	startRouterAccountSync,
 	startTerminalReaper,
 	startVitalsLog,
@@ -114,6 +115,7 @@ async function main(): Promise<void> {
 		injectWebSocket,
 		api,
 		db,
+		eventBus,
 		dispose,
 		recordUnfinishedChats,
 		closeChats,
@@ -151,7 +153,8 @@ async function main(): Promise<void> {
 			installProcessSafetyNet();
 
 			// Orphan reaping + port detection for terminals no renderer has attached.
-			startTerminalReaper(db, undefined, { closeChats });
+			startTerminalReaper(db);
+			startArchivedWorkspaceStop({ db, eventBus, closeChats });
 			startVitalsLog();
 
 			if (env.ORGANIZATION_ID) {

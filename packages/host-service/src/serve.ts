@@ -16,6 +16,7 @@ import {
 import { LocalGitCredentialProvider } from "./providers/git";
 import { PskHostAuthProvider } from "./providers/host-auth";
 import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning";
+import { startArchivedWorkspaceStop } from "./runtime/archived-workspace-stop";
 import {
 	processStartedAt,
 	recordBootStamp,
@@ -203,7 +204,8 @@ async function main(): Promise<void> {
 		);
 		recordBootStamp("host.listening");
 
-		startTerminalReaper(db, eventBus, { closeChats });
+		startTerminalReaper(db);
+		startArchivedWorkspaceStop({ db, eventBus, closeChats });
 		startVitalsLog();
 		startLeaderboardPublisher({
 			participation: () => api.leaderboard.participating.query(),

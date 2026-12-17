@@ -552,8 +552,9 @@ export function restoreLocalWorkspaceTombstone(
 /**
  * Reversible user-facing "Archive": stamps `archivedAt` with reason "user"
  * so the row leaves the sidebar and every live list, while the worktree,
- * branch, and terminal sessions stay exactly as they are (the reaper
- * suspends the terminals and closes the chats after a grace period). Not a
+ * branch, and terminal sessions stay exactly as they are (the archived-
+ * workspace stop suspends the terminals and closes the chats after a grace
+ * period). Not a
  * tombstone — `tombstoneLocalWorkspace` is the destroy commit point and broadcasts
  * `deleted`; this broadcasts a normal `updated` so clients move the row
  * between lists instead of dropping it. Idempotent: an already-archived row

@@ -3292,8 +3292,7 @@ async function createTerminalSessionUnlocked({
 
 	// Opening a new, listed terminal in an archived workspace (CLI, MCP, an
 	// automation) means someone is using it again: bring it back. Otherwise
-	// the shell would run hidden and the reaper's archived-suspend pass would
-	// kill it on its next tick. Adoption and unlisted (teardown) sessions are
+	// the shell would run hidden. Adoption and unlisted (teardown) sessions are
 	// not "use" and leave the stamp alone. No `api` here, so this path emits
 	// no analytics; every user-facing unarchive goes through the router.
 	const reactivateIfArchived = () => {
@@ -3996,7 +3995,7 @@ export function registerWorkspaceTerminalRoute({
 					// daemon restart, machine reboot).
 					console.log(`[terminal] respawning lost session ${terminalId}`);
 				} else {
-					// The reaper killed this pty because its workspace was archived;
+					// This pty was suspended because its workspace was archived;
 					// there is nothing to adopt.
 					console.log(`[terminal] respawning suspended session ${terminalId}`);
 				}
