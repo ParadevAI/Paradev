@@ -280,7 +280,14 @@ export const cloudWorkspaceRouter = {
 		)
 		.query(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
-			await assertCloudAccess(ctx, input.organizationId);
+			// Desktop 2.0.19 and older wait for this list before they place
+			// any workspace in the sidebar, and wait forever on a refusal.
+			if (ctx.client?.product === "desktop") {
+				const { enabled } = await cloudAccess(ctx, input.organizationId);
+				if (!enabled) return [];
+			} else {
+				await assertCloudAccess(ctx, input.organizationId);
+			}
 			const rows = await db
 				.select({
 					workspace: cloudWorkspaces,

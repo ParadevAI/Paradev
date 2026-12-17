@@ -39,6 +39,7 @@ let boxVcpus = 8;
 let restartedWith: string[] = [];
 
 const ENVIRONMENT_ID = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
+const NO_CLOUD_ORG_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 let inserted: unknown[] = [];
 let updated: unknown[] = [];
 const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
@@ -106,7 +107,9 @@ stub(guards, {
 		enabled: organizationId === "org-1",
 		account: "",
 	}),
-	assertCloudAccess: async () => {},
+	assertCloudAccess: async (_ctx: unknown, organizationId: string) => {
+		if (organizationId === NO_CLOUD_ORG_ID) throw new Error("not enabled");
+	},
 });
 stub(access, { canOpenWorkspace: async () => true });
 stub(plan, {
@@ -249,6 +252,21 @@ const caller = createCallerFactory(
 		sandboxCaller: null,
 	}),
 );
+
+const callerAs = (client: string) =>
+	createCallerFactory(
+		createTRPCRouter({ cloudWorkspace: cloudWorkspaceRouter }),
+	)(
+		createTRPCContext({
+			session: {
+				user: { id: "user-1", email: "user@example.com" },
+				session: { activeOrganizationId: NO_CLOUD_ORG_ID },
+			} as never,
+			auth: {} as never,
+			headers: new Headers({ "x-superset-client": client }),
+			sandboxCaller: null,
+		}),
+	);
 
 beforeEach(() => {
 	peakDescribing = 0;
@@ -582,5 +600,24 @@ describe("cloudWorkspace.tickets", () => {
 		expect(tickets.map((ticket) => ticket.id)).toEqual([WORKSPACE_ID]);
 		expect(mintedTargets).toEqual([undefined]);
 		expect(peakDescribing).toBe(0);
+	});
+});
+
+describe("cloudWorkspace.list for an organization without cloud access", () => {
+	test("answers desktop with an empty list", async () => {
+		const rows = await callerAs("desktop/2.0.19").cloudWorkspace.list({
+			organizationId: NO_CLOUD_ORG_ID,
+		});
+		expect(rows).toEqual([]);
+	});
+
+	test("still refuses every other client", async () => {
+		for (const client of ["cli/2.0.19", "mobile/1.3.0", "sdk/0.0.1"]) {
+			await expect(
+				callerAs(client).cloudWorkspace.list({
+					organizationId: NO_CLOUD_ORG_ID,
+				}),
+			).rejects.toThrow("not enabled");
+		}
 	});
 });
