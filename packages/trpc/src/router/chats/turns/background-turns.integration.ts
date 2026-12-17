@@ -16,13 +16,13 @@ const {
 	chatsMessages,
 	chatsQuestions,
 	chatsSessions,
-	chatsTasks,
 	chatsTriggerBatches,
 	chatsTriggerEvents,
 	chatsTriggers,
 	chatsTurns,
 	members,
 	organizations,
+	tasks,
 	users,
 } = await import("@superset/db/schema");
 const { createExecServer, execServerHandler } = await import(
@@ -453,22 +453,34 @@ test("a Dev whose turns run in its box still wakes for a comment with a turn of 
 
 test("reopening (as marking done) makes an event only when the task's description has a link or the trigger has instructions", async () => {
 	const { groupId, devId } = await newDev();
-	const plain = await newTask(groupId, devId);
-	const linked = await newTask(
-		groupId,
-		devId,
-		"Spec: https://example.com/spec",
-	);
+	const taskId = await newTask(groupId, devId);
 	useRecordedRuns();
-	for (const taskId of [plain, linked]) {
+	const reopen = async () => {
 		const found = await findChatTask(taskId);
 		if (!found || !(await setTaskStatus(found, "done", null)))
 			throw new Error("the task was not marked done");
-	}
-	await owner.chats.updateTask({ taskId: plain, patch: { status: "todo" } });
-	await owner.chats.updateTask({ taskId: linked, patch: { status: "todo" } });
+		await owner.chats.updateTask({ taskId, patch: { status: "todo" } });
+	};
+	await reopen();
+	expect(await eventsOf(devId)).toEqual([]);
+	await db
+		.update(chatsTriggers)
+		.set({ instructions: "Tell me when a task is reopened." })
+		.where(eq(chatsTriggers.agentId, devId));
+	await reopen();
+	expect(await eventsOf(devId)).toHaveLength(1);
+	await db
+		.update(chatsTriggers)
+		.set({ instructions: "" })
+		.where(eq(chatsTriggers.agentId, devId));
+	await db
+		.update(tasks)
+		.set({ description: "See https://example.com/report" })
+		.where(eq(tasks.id, taskId));
+	await reopen();
 	expect(await eventsOf(devId)).toMatchObject([
-		{ taskId: linked, title: 'Ana reopened "Ship the report"' },
+		{ taskId, title: 'Ana reopened "Ship the report"' },
+		{ taskId, title: 'Ana reopened "Ship the report"' },
 	]);
 });
 
