@@ -250,6 +250,7 @@ export async function runFunctionStep(
 			},
 			handover.note,
 			now(),
+			deps,
 		);
 	};
 	await Promise.all([begun, naming]);

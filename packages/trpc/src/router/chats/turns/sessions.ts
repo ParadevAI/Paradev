@@ -1,6 +1,8 @@
 import { db, dbWs } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { endHelpersOf } from "./cleanup";
+import type { TurnDeps } from "./engine";
 
 /** The chat's own session, or a trigger's own session in it; never a helper's. */
 export const sessionOf = (
@@ -78,7 +80,8 @@ export async function openSession(
 /**
  * Closes a Dev's session in a chat for a fresh one: archives it and opens the
  * next generation with the note it wrote. A session another step already
- * closed stays as it is.
+ * closed stays as it is. A trigger's closed session ends the helpers it
+ * started, whose notices nothing would read.
  */
 export async function rollOverSession(
 	session: {
@@ -90,8 +93,9 @@ export async function rollOverSession(
 	},
 	handover: string | null,
 	now: Date = new Date(),
+	deps: TurnDeps | null = null,
 ): Promise<boolean> {
-	return dbWs.transaction(async (tx) => {
+	const rolled = await dbWs.transaction(async (tx) => {
 		const archived = await tx
 			.update(chatsSessions)
 			.set({ archivedAt: now })
@@ -109,4 +113,6 @@ export async function rollOverSession(
 		});
 		return true;
 	});
+	if (rolled && session.triggerId) await endHelpersOf(deps, [session.id]);
+	return rolled;
 }

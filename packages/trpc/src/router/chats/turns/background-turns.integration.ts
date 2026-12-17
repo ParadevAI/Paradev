@@ -13,6 +13,7 @@ stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
 const {
 	chatsAgents,
 	chatsGroupMembers,
+	chatsJobs,
 	chatsMessages,
 	chatsQuestions,
 	chatsSessions,
@@ -38,6 +39,7 @@ const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { generateBoxKeys } = await import("./box-tokens");
+const { openSession, rollOverSession } = await import("./sessions");
 const { claimTurn, enqueueTurn, finishTurn, functionTurnInput } = await import(
 	"./engine"
 );
@@ -844,4 +846,47 @@ test("an answer to a question a background turn asked starts a turn in that trig
 		.where(eq(chatsTriggers.agentId, devId));
 	expect(answerTurn?.triggerId).toBe(trigger?.id ?? "");
 	expect(answerTurn?.prompt).toStartWith("## Answer to your question");
+});
+
+test("closing a trigger's session for a fresh one ends the helpers it started", async () => {
+	const { groupId, devId } = await newDev();
+	useRecordedRuns();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const session = await openSession(devId, groupId, trigger.id);
+	const [helper] = await db
+		.insert(chatsSessions)
+		.values({
+			agentId: devId,
+			groupId,
+			parentSessionId: session.id,
+			name: "scout",
+		})
+		.returning({ id: chatsSessions.id });
+	const helperId = helper?.id ?? "";
+	await db.insert(chatsJobs).values({
+		id: helperId,
+		agentId: devId,
+		groupId,
+		kind: "helper",
+	});
+
+	await rollOverSession(
+		{ ...session, agentId: devId, groupId, triggerId: trigger.id },
+		null,
+		new Date(),
+		deps,
+	);
+
+	const [left, [job]] = await Promise.all([
+		db
+			.select({ id: chatsSessions.id })
+			.from(chatsSessions)
+			.where(eq(chatsSessions.id, helperId)),
+		db
+			.select({ status: chatsJobs.status })
+			.from(chatsJobs)
+			.where(and(eq(chatsJobs.agentId, devId), eq(chatsJobs.id, helperId))),
+	]);
+	expect(left).toHaveLength(0);
+	expect(job?.status).toBe("killed");
 });
