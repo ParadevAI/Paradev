@@ -4,7 +4,7 @@
 (* and Vercel's own timeout ends it Backstop ticks after that.           *)
 EXTENDS Integers, FiniteSets
 
-CONSTANTS MaxT, Timeout, Backstop, CAS, MaxGen, SameBox
+CONSTANTS MaxT, Timeout, Backstop, CAS, MaxGen
 
 VARIABLES
   status,      \* cloud_workspaces.status
@@ -21,10 +21,9 @@ VARIABLES
   snapGen,     \* the session id the reconcile's listing carried
   layout,      \* the row names a drive: its stopped box is never resumed, a wake names a new one
   name,        \* which box the row names: a layout wake's move names a new one
-  stopName,    \* the box our stop stopped
-  staleSleep   \* a stop wrote asleep on a row a wake had moved to a new box
+  stopName     \* the box our stop stopped
 
-vars == <<status, expiresAt, now, box, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen, layout, name, stopName, staleSleep>>
+vars == <<status, expiresAt, now, box, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen, layout, name, stopName>>
 
 Live == status \in {"awake", "asleep"}
 
@@ -36,19 +35,19 @@ Init ==
   /\ box = "none" /\ boxExpires = 0 /\ watch = {} /\ inflight = {}
   /\ snap = "none" /\ closed = 0 /\ stopSeen = -1 /\ gen = 0 /\ snapGen = 0
   /\ layout \in BOOLEAN
-  /\ name = 0 /\ stopName = -1 /\ staleSleep = FALSE
+  /\ name = 0 /\ stopName = -1
 
 \* --- time, and things Vercel does on its own -------------------------
 Tick ==
   /\ now < MaxT
   /\ now' = now + 1
   /\ IF box = "running" /\ now + 1 >= boxExpires THEN box' = "stopped" ELSE UNCHANGED box
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
 
 Crash ==
   /\ box = "running"
   /\ box' = "stopped"
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
 
 \* --- provision: the box comes up, then the row is marked awake --------
 ProvisionDone ==
@@ -56,14 +55,14 @@ ProvisionDone ==
   /\ box' = "running" /\ boxExpires' = now + Session /\ gen' = gen + 1
   /\ status' = "awake" /\ expiresAt' = now + Session /\ closed' = 0
   /\ watch' = watch \cup {now + Timeout}
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, now, inflight, snap, stopSeen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, now, inflight, snap, stopSeen, snapGen>>
 
 \* --- wake: resume on Vercel, then recordSandboxAwake ------------------
 WakeResume ==
   /\ ~layout /\ Live /\ box = "stopped" /\ "wake" \notin inflight
   /\ box' = "running" /\ boxExpires' = now + Session /\ gen' = gen + 1 /\ closed' = 0
   /\ inflight' = inflight \cup {"wake"}
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, watch, snap, stopSeen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, watch, snap, stopSeen, snapGen>>
 
 \* --- layout wake: the row moves to a new box name, then that box is made --
 \* "none" is the row's box before it exists. The move is a compare-and-set
@@ -72,24 +71,24 @@ WakeMove ==
   /\ layout /\ Live /\ box = "stopped" /\ "wake" \notin inflight
   /\ box' = "none" /\ name' = name + 1
   /\ inflight' = inflight \cup {"wake"}
-  /\ UNCHANGED <<stopName, staleSleep, layout, status, expiresAt, now, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<stopName, layout, status, expiresAt, now, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
 
 \* A wake that finds the row's box missing makes it by that name.
 WakeFindGone ==
   /\ layout /\ Live /\ box = "none" /\ "wake" \notin inflight
   /\ inflight' = inflight \cup {"wake"}
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
 
 WakeCreate ==
   /\ "wake" \in inflight /\ box = "none"
   /\ box' = "running" /\ boxExpires' = now + Session /\ gen' = gen + 1 /\ closed' = 0
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, watch, inflight, snap, stopSeen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, watch, inflight, snap, stopSeen, snapGen>>
 
 \* The wake failed between the move and the create.
 WakeAbandon ==
   /\ "wake" \in inflight /\ box = "none"
   /\ inflight' = inflight \ {"wake"}
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
 
 WakeRecord ==
   /\ "wake" \in inflight /\ box /= "none"
@@ -98,20 +97,20 @@ WakeRecord ==
        /\ status' = "awake" /\ expiresAt' = boxExpires
        /\ watch' = watch \cup {IdleAt(boxExpires)}
      ELSE UNCHANGED <<status, expiresAt, watch>>   \* archived meanwhile: the guard refuses
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, now, box, boxExpires, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, now, box, boxExpires, snap, closed, stopSeen, gen, snapGen>>
 
 \* --- keepalive top-up: extend on Vercel, then write the new expiry ----
 TopUpExtend ==
   /\ status = "awake" /\ box = "running" /\ "topup" \notin inflight
   /\ boxExpires' = now + Session
   /\ inflight' = inflight \cup {"topup"}
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, box, watch, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, box, watch, snap, closed, stopSeen, gen, snapGen>>
 
 TopUpRecord ==
   /\ "topup" \in inflight
   /\ inflight' = inflight \ {"topup"}
   /\ IF Live THEN expiresAt' = boxExpires ELSE UNCHANGED expiresAt
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen>>
 
 \* --- our own stop (sleep, restart, spend cap): stop, then record ------
 StopBox ==
@@ -119,16 +118,15 @@ StopBox ==
   /\ box' = "stopped"
   /\ inflight' = inflight \cup {"stop"}
   /\ stopSeen' = gen /\ stopName' = name
-  /\ UNCHANGED <<name, staleSleep, layout, status, expiresAt, now, boxExpires, watch, snap, closed, gen, snapGen>>
+  /\ UNCHANGED <<name, layout, status, expiresAt, now, boxExpires, watch, snap, closed, gen, snapGen>>
 
 StopRecord ==
   /\ "stop" \in inflight
   /\ inflight' = inflight \ {"stop"}
   /\ IF status = "awake" /\ (~CAS \/ gen = stopSeen)   \* CAS: only if no new session started since
-        /\ (~SameBox \/ name = stopName)                \* and the row still names the box it stopped
+        /\ name = stopName                              \* and the row still names the box it stopped
        THEN status' = "asleep" /\ expiresAt' = now /\ closed' = closed + 1
-            /\ staleSleep' = (name /= stopName)
-       ELSE UNCHANGED <<status, expiresAt, closed, staleSleep>>
+       ELSE UNCHANGED <<status, expiresAt, closed>>
   /\ UNCHANGED <<name, stopName, layout, now, box, boxExpires, watch, snap, stopSeen, gen, snapGen>>
 
 \* --- the expiry watch: fires at or after its time, maybe twice --------
@@ -157,31 +155,31 @@ WatchFire ==
             /\ IF status = "awake" THEN status' = "asleep" /\ closed' = closed + 1
                ELSE UNCHANGED <<status, closed>>
             /\ UNCHANGED <<expiresAt, box, inflight, stopSeen, stopName>>
-    /\ UNCHANGED <<name, staleSleep, layout, now, boxExpires, snap, gen, snapGen>>
+    /\ UNCHANGED <<name, layout, now, boxExpires, snap, gen, snapGen>>
 
 \* --- the 30-min reconcile: list (a snapshot), then act on it ----------
 ReconcileList ==
   /\ snap = "none" /\ box /= "none"
   /\ snap' = box /\ snapGen' = gen
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, box, boxExpires, watch, inflight, closed, stopSeen, gen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, box, boxExpires, watch, inflight, closed, stopSeen, gen>>
 
 ReconcileApply ==
   /\ snap /= "none"
   /\ snap' = "none"
   /\ IF snap = "stopped" /\ status = "awake" /\ (~CAS \/ gen = snapGen) THEN status' = "asleep" /\ closed' = closed + 1
      ELSE UNCHANGED <<status, closed>>
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, expiresAt, now, box, boxExpires, watch, inflight, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, expiresAt, now, box, boxExpires, watch, inflight, stopSeen, gen, snapGen>>
 
 \* --- archive, then the reap --------------------------------------------
 Archive ==
   /\ status \in {"provisioning", "awake", "asleep", "failed"}
   /\ status' = "archived"
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, expiresAt, now, box, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, expiresAt, now, box, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
 
 Reap ==
   /\ status = "archived" /\ box = "running"
   /\ box' = "stopped"
-  /\ UNCHANGED <<name, stopName, staleSleep, layout, status, expiresAt, now, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
+  /\ UNCHANGED <<name, stopName, layout, status, expiresAt, now, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
 
 Done == now = MaxT /\ UNCHANGED vars
 
@@ -201,9 +199,6 @@ Bound == gen <= MaxGen /\ closed <= 2 /\ Cardinality(watch) <= 3
 \* A row never says asleep while its box runs, unless a wake is mid-flight.
 NeverAsleepWhileRunning ==
   (status = "asleep" /\ box = "running") => "wake" \in inflight
-
-\* Our stop never writes asleep on a row a wake moved to a new box after it.
-NeverAsleepOverMovedBox == ~staleSleep
 
 \* A boot row is closed at most once.
 ClosedOnce == closed <= 1

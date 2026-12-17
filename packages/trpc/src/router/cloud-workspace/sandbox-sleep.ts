@@ -6,17 +6,7 @@ import {
 	cloudWorkspaceBoots,
 	cloudWorkspaces,
 } from "@superset/db/schema";
-import {
-	and,
-	eq,
-	gt,
-	inArray,
-	isNull,
-	ne,
-	or,
-	type SQL,
-	sql,
-} from "drizzle-orm";
+import { and, eq, gt, isNull, ne, or, type SQL, sql } from "drizzle-orm";
 import {
 	type ControlScope,
 	controlTags,
@@ -60,8 +50,7 @@ export function stillStoppedSession(sessionId: string | null): SQL | undefined {
 }
 
 /**
- * Why the box stopped, on the boots the caller read before its stop
- * (`bootIds`), else on the boot of `sessionId` (any open boot when null).
+ * Why the box stopped, on the boot of `sessionId` (any open boot when null).
  * A stop takes seconds and its reason comes after it: by then a wake's settle
  * may have closed that boot as `unknown`. The caller that `sent` the stop
  * replaces that; one that found the box stopped does not. A boot with no
@@ -74,79 +63,38 @@ const openWithNoReason = and(
 	isNull(cloudWorkspaceBoots.endReason),
 );
 
-/**
- * The boots a stop ends, read before the stop is sent. A wake that finds the
- * box stopping makes a new boot, and the stop's reason must not land on it.
- */
-export async function bootsToEnd(
-	cloudWorkspaceId: string,
-): Promise<string[] | null> {
-	return db
-		.select({ id: cloudWorkspaceBoots.id })
-		.from(cloudWorkspaceBoots)
-		.where(
-			and(
-				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
-				isNull(cloudWorkspaceBoots.stoppedAt),
-			),
-		)
-		.then(
-			(rows) => rows.map((row) => row.id),
-			(error) => {
-				Sentry.captureException(error, {
-					tags: { "cloud_workspace.id": cloudWorkspaceId },
-				});
-				return null;
-			},
-		);
-}
-
 export async function recordBootEnd(
 	scope: ControlScope,
 	{
 		sessionId,
 		reason,
-		bootIds = null,
-	}: {
-		sessionId: string | null;
-		reason: CloudWorkspaceBootEndReason;
-		bootIds?: string[] | null;
-	},
+	}: { sessionId: string | null; reason: CloudWorkspaceBootEndReason },
 	{ sent = false }: { sent?: boolean } = {},
 ): Promise<void> {
-	if (bootIds?.length === 0) return;
 	const stopped = await db
 		.update(cloudWorkspaceBoots)
 		.set({ endReason: reason })
 		.where(
 			and(
 				eq(cloudWorkspaceBoots.cloudWorkspaceId, scope.cloudWorkspaceId),
-				bootIds
-					? and(
-							inArray(cloudWorkspaceBoots.id, bootIds),
-							or(
-								isNull(cloudWorkspaceBoots.endReason),
-								sent ? eq(cloudWorkspaceBoots.endReason, "unknown") : undefined,
-							),
-						)
-					: sessionId === null
-						? openWithNoReason
-						: or(
-								and(
-									eq(cloudWorkspaceBoots.vercelSessionId, sessionId),
-									or(
-										isNull(cloudWorkspaceBoots.endReason),
-										sent
-											? eq(cloudWorkspaceBoots.endReason, "unknown")
-											: undefined,
-									),
-								),
-								and(
-									isNull(cloudWorkspaceBoots.vercelSessionId),
-									openWithNoReason,
-									sql`not exists (select 1 from ${cloudWorkspaceBoots} as other where other.cloud_workspace_id = ${scope.cloudWorkspaceId} and other.vercel_session_id = ${sessionId})`,
+				sessionId === null
+					? openWithNoReason
+					: or(
+							and(
+								eq(cloudWorkspaceBoots.vercelSessionId, sessionId),
+								or(
+									isNull(cloudWorkspaceBoots.endReason),
+									sent
+										? eq(cloudWorkspaceBoots.endReason, "unknown")
+										: undefined,
 								),
 							),
+							and(
+								isNull(cloudWorkspaceBoots.vercelSessionId),
+								openWithNoReason,
+								sql`not exists (select 1 from ${cloudWorkspaceBoots} as other where other.cloud_workspace_id = ${scope.cloudWorkspaceId} and other.vercel_session_id = ${sessionId})`,
+							),
+						),
 			),
 		)
 		.returning({
@@ -221,8 +169,7 @@ export async function recordBoxStopped(
 	stopped: {
 		sessionId: string | null;
 		reason: CloudWorkspaceBootEndReason;
-		bootIds?: string[] | null;
-		box?: string;
+		box: string;
 	},
 	options: { sent?: boolean } = {},
 ): Promise<void> {
@@ -244,32 +191,34 @@ export async function recordStopSeen(
 	row: {
 		id: string;
 		organizationId: string;
+		providerSandboxId: string;
 		sandboxExpiresAt: Date | null;
 	},
 	{ sessionId }: { sessionId: string | null },
 ): Promise<void> {
+	const box = row.providerSandboxId;
 	if (row.sandboxExpiresAt && row.sandboxExpiresAt.getTime() <= Date.now()) {
 		await recordBoxStopped(
 			{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
-			{ sessionId, reason: "idle" },
+			{ sessionId, reason: "idle", box },
 		);
 		return;
 	}
-	await recordSandboxAsleep(row.id, { sessionId });
+	await recordSandboxAsleep(row.id, { sessionId, box });
 }
 
 /**
  * `sessionId` is the session the caller saw stopped, read before or at the
- * stop. `box` is the box it stopped: a wake that moved the row to a new box
+ * stop, and `box` the box it read: a wake that moved the row to a new box
  * meanwhile keeps the row awake.
  */
 export async function recordSandboxAsleep(
 	cloudWorkspaceId: string,
 	stopped: {
 		sessionId: string | null;
+		box: string;
 		bootId?: string | null;
 		reason?: CloudWorkspaceBootEndReason;
-		box?: string;
 	},
 ): Promise<void> {
 	await markAsleep(cloudWorkspaceId, stopped).catch((error) =>
@@ -279,9 +228,8 @@ export async function recordSandboxAsleep(
 
 async function markAsleep(
 	cloudWorkspaceId: string,
-	{ sessionId, bootId, reason, box }: Parameters<typeof recordSandboxAsleep>[1],
+	{ sessionId, box, bootId, reason }: Parameters<typeof recordSandboxAsleep>[1],
 ): Promise<void> {
-	const sameBox = box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined;
 	const recorded = {
 		sandboxExpiresAt: sql`now()`,
 		...(sessionId ? { sandboxSessionId: sessionId } : {}),
@@ -294,8 +242,8 @@ async function markAsleep(
 			and(
 				eq(cloudWorkspaces.id, cloudWorkspaceId),
 				eq(cloudWorkspaces.status, "awake"),
+				eq(cloudWorkspaces.providerSandboxId, box),
 				stillStoppedSession(sessionId),
-				sameBox,
 			),
 		)
 		.returning({ organizationId: cloudWorkspaces.organizationId });
@@ -315,8 +263,8 @@ async function markAsleep(
 			and(
 				eq(cloudWorkspaces.id, cloudWorkspaceId),
 				ne(cloudWorkspaces.status, "awake"),
+				eq(cloudWorkspaces.providerSandboxId, box),
 				stillStoppedSession(sessionId),
-				sameBox,
 				or(
 					isNull(cloudWorkspaces.sandboxExpiresAt),
 					gt(cloudWorkspaces.sandboxExpiresAt, sql`now()`),

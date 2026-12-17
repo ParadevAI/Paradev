@@ -637,7 +637,10 @@ describe("settleBoot", () => {
 		renewalAllowed = false;
 		await settleBoot("boot_1");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+			[
+				"ws_1",
+				{ sessionId: "session_1", reason: "usage_limit", box: "ws-box" },
+			],
 		]);
 	});
 
@@ -1071,7 +1074,10 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		listed = [resumed(null)];
 		await reconcile();
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+			[
+				"ws_1",
+				{ sessionId: "session_1", reason: "usage_limit", box: "ws-box" },
+			],
 		]);
 	});
 
@@ -1226,7 +1232,7 @@ describe("settleOrganizationNow", () => {
 		boot = { ...boot, providerSandboxId: "ws-box" };
 		await settleOrganizationNow("org_1");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "archived" }],
+			["ws_1", { sessionId: "session_1", reason: "archived", box: "ws-box" }],
 		]);
 	});
 });

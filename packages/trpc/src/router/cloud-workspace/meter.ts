@@ -815,6 +815,7 @@ export async function settleBoot(
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
+			box: workspace.providerSandboxId,
 		});
 		logControl(
 			"meter.cap_stopped",
@@ -921,6 +922,7 @@ export async function settleOrganizationNow(
 								{
 									sessionId: stopped.sessionId ?? vercelSessionId,
 									reason: "archived",
+									box: providerSandboxId,
 								},
 							),
 						)
@@ -1074,6 +1076,7 @@ async function adoptRunningBoxes(
 			await recordBoxStopped(scope, {
 				sessionId: stopped.sessionId ?? session.id,
 				reason: "usage_limit",
+				box: workspace.providerSandboxId,
 			});
 			logControl(
 				"meter.cap_stopped",

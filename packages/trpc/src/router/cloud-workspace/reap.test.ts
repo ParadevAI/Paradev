@@ -150,7 +150,10 @@ describe("queueReap", () => {
 		endedBoots = [];
 		await queueReap(input, BOX);
 		expect(endedBoots).toEqual([
-			[input.cloudWorkspaceId, { sessionId: "session_1", reason: "archived" }],
+			[
+				input.cloudWorkspaceId,
+				{ sessionId: "session_1", reason: "archived", box: "ws-box" },
+			],
 		]);
 	});
 });
@@ -179,7 +182,10 @@ describe("reapArchivedCloudWorkspace", () => {
 	test("the stop stage ends the stopped session's boot as archived", async () => {
 		await reapArchivedCloudWorkspace({ ...input, stage: "stop" });
 		expect(endedBoots).toEqual([
-			[input.cloudWorkspaceId, { sessionId: "session_1", reason: "archived" }],
+			[
+				input.cloudWorkspaceId,
+				{ sessionId: "session_1", reason: "archived", box: "ws-box" },
+			],
 		]);
 	});
 

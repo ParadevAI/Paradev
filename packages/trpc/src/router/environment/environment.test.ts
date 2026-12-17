@@ -257,9 +257,7 @@ describe("environment.promote onto an environment", () => {
 });
 
 describe("environment.promote of a running workspace", () => {
-	const restarted: Array<
-		[string, { sessionId: string | null; bootIds?: string[] | null }]
-	> = [];
+	const restarted: Array<[string, { sessionId: string | null }]> = [];
 	const endedBoots: unknown[] = [];
 	const order: string[] = [];
 	const inserted: unknown[] = [];
@@ -310,7 +308,6 @@ describe("environment.promote of a running workspace", () => {
 		},
 	});
 	stub(sandboxSleep, {
-		bootsToEnd: async () => ["boot_A"],
 		recordBootEnd: async (_scope: unknown, ended: unknown) => {
 			endedBoots.push(ended);
 		},
@@ -396,9 +393,7 @@ describe("environment.promote of a running workspace", () => {
 			cloudWorkspaceId: WORKSPACE_ID,
 			name: "Saved",
 		});
-		expect(restarted).toEqual([
-			[WORKSPACE_ID, { sessionId: "sess_A", bootIds: ["boot_A"] }],
-		]);
+		expect(restarted).toEqual([[WORKSPACE_ID, { sessionId: "sess_A" }]]);
 		expect(inserted).toContainEqual(
 			expect.objectContaining({
 				name: "Saved",
@@ -487,9 +482,7 @@ describe("environment.promote of a running workspace", () => {
 		).rejects.toMatchObject({ code: "CONFLICT" });
 		expect(order).toEqual(["stop", "fork"]);
 		expect(restarted).toEqual([]);
-		expect(endedBoots).toEqual([
-			{ sessionId: "sess_A", reason: "restarted", bootIds: ["boot_A"] },
-		]);
+		expect(endedBoots).toEqual([{ sessionId: "sess_A", reason: "restarted" }]);
 		expect(inserted).toEqual([]);
 	});
 });

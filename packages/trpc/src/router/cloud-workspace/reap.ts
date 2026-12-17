@@ -101,6 +101,7 @@ export async function reapArchivedCloudWorkspace(
 		{
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "archived",
+			box: row.providerSandboxId,
 		},
 	);
 	await queueSettleWorkspace(row.id);
@@ -167,6 +168,7 @@ export async function queueReap(
 			{
 				sessionId: stopped.sessionId ?? box.sandboxSessionId,
 				reason: "archived",
+				box: box.providerSandboxId,
 			},
 		);
 	});

@@ -72,7 +72,12 @@ test("a caller that found the box stopped does not name the reason of a boot the
 			"sess_1",
 			() =>
 				recordStopSeen(
-					{ id: WS, organizationId: "org", sandboxExpiresAt: new Date(0) },
+					{
+						id: WS,
+						organizationId: "org",
+						providerSandboxId: "ws-box",
+						sandboxExpiresAt: new Date(0),
+					},
 					{ sessionId: "sess_1" },
 				),
 		),
@@ -82,19 +87,14 @@ test("a caller that found the box stopped does not name the reason of a boot the
 test("a stop that a wake overtook ends the boot it stopped, not the wake's new one, and leaves the row on the new box awake", async () => {
 	const ends = await reasonsAfter(
 		`('stopped', '${WS}', 'sess_1', now(), 'unknown'), ('waking', '${WS}', NULL, NULL, NULL)`,
-		null,
+		"sess_1",
 		async () => {
 			await pg.exec(
 				`INSERT INTO cloud_workspaces (id, organization_id, status, provider_sandbox_id, sandbox_session_id) VALUES ('${WS}', 'org', 'awake', 'ws-new', 'sess_1')`,
 			);
 			await recordBoxStopped(
 				scope,
-				{
-					sessionId: null,
-					reason: "idle",
-					bootIds: ["stopped"],
-					box: "ws-old",
-				},
+				{ sessionId: "sess_1", reason: "idle", box: "ws-old" },
 				{ sent: true },
 			);
 		},
