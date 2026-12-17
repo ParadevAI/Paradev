@@ -20,6 +20,7 @@ let reads: Array<Record<string, unknown> | null> = [];
 let updates: Array<Record<string, unknown>> = [];
 let swaps: boolean[] = [];
 let written: Array<Record<string, unknown>> = [];
+let updateConditions: unknown[][] = [];
 let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
@@ -85,7 +86,10 @@ const updateChain = {
 		updates.push(values);
 		return updateChain;
 	},
-	where: () => updateResult,
+	where: (condition: SQL) => {
+		updateConditions.push(dialect.sqlToQuery(condition).params);
+		return updateResult;
+	},
 };
 
 stub(db, {
@@ -194,6 +198,7 @@ beforeEach(() => {
 	deletedClientParams = [];
 	swaps = [];
 	written = [];
+	updateConditions = [];
 	limits = [];
 	rows = [];
 	reads = [];
@@ -338,6 +343,23 @@ describe("an access token the vendor refused before it expired", () => {
 	});
 });
 
+describe("a refresh that a reconnect overtakes", () => {
+	test("writes only over the access token it read, even with no expiry to compare", async () => {
+		stored = connection({ tokenExpiresAt: null });
+		response = {
+			status: 200,
+			ok: true,
+			body: { access_token: "refreshed", refresh_token: "next" },
+		};
+
+		await renewRejectedConnection(connection({ tokenExpiresAt: null }));
+		expect(written).toEqual([
+			expect.objectContaining({ accessToken: "refreshed" }),
+		]);
+		expect(updateConditions.at(-1)).toContain("old-access");
+	});
+});
+
 describe("a fixed client's refresh", () => {
 	test("names no resource", async () => {
 		response = { ok: true, status: 200, body: { access_token: "new-access" } };
@@ -452,16 +474,18 @@ describe("a refresh race the server let both sides win", () => {
 			tokenExpiresAt: new Date(Date.now() + 28_800_000),
 		});
 
-	test("keeps our tokens when the winner stored the one the server superseded", async () => {
-		grant = { previous: "refresh", current: "winner" };
-		reads = [connection(), winnerRow("winner")];
+	test("keeps a reconnect's grant when its refresh token is refused, not the old grant's tokens", async () => {
+		grant = { previous: "refresh", current: "old-grant" };
+		const reconnected = winnerRow("new-grant");
+		reads = [connection(), reconnected];
 		swaps = [false];
 
-		await ensureFreshConnection(connection());
-		expect(grant.current).toBe("rotated-1");
-		expect(written).toEqual([
-			expect.objectContaining({ refreshToken: "rotated-1" }),
+		expect(await ensureFreshConnection(connection())).toBe(reconnected);
+		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
+			"refresh",
+			"new-grant",
 		]);
+		expect(written).toEqual([]);
 	});
 
 	test("logs the check that finds ours live apart from a refused refresh", async () => {
@@ -481,18 +505,30 @@ describe("a refresh race the server let both sides win", () => {
 	});
 
 	test("checks again when a third process stores before our reconciliation", async () => {
-		grant = { previous: "refresh", current: "b" };
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			tokenRequests.push(new URLSearchParams(String(init?.body)));
+			issued += 1;
+			return Response.json({
+				access_token: `access-${issued}`,
+				refresh_token: `rotated-${issued}`,
+				expires_in: 28800,
+			});
+		}) as typeof fetch;
 		reads = [connection(), winnerRow("a"), winnerRow("b")];
 		swaps = [false, false];
 
 		await ensureFreshConnection(connection());
-		expect(grant.current).toBe("rotated-1");
+		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
+			"refresh",
+			"a",
+			"b",
+		]);
 		expect(written).toEqual([
-			expect.objectContaining({ refreshToken: "rotated-1" }),
+			expect.objectContaining({ refreshToken: "rotated-3" }),
 		]);
 	});
 
-	test("carries a reconciliation's tokens forward when its store loses", async () => {
+	test("does not carry a checked rotation onto a row that changed again", async () => {
 		grant = { previous: "refresh", current: "rotated-0" };
 		const redeemOursFirst = globalThis.fetch;
 		let first = true;
@@ -504,14 +540,12 @@ describe("a refresh race the server let both sides win", () => {
 			}
 			return response;
 		}) as typeof fetch;
-		reads = [connection(), winnerRow("a"), winnerRow("d")];
+		const latest = winnerRow("d");
+		reads = [connection(), winnerRow("a"), latest];
 		swaps = [false, false];
 
-		await ensureFreshConnection(connection());
-		expect(grant.current).toBe("rotated-2");
-		expect(written).toEqual([
-			expect.objectContaining({ refreshToken: "rotated-2" }),
-		]);
+		expect(await ensureFreshConnection(connection())).toBe(latest);
+		expect(written).toEqual([]);
 	});
 
 	test("rotates the winner's token when it is the live one", async () => {

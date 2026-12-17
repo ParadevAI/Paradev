@@ -2,10 +2,11 @@ import { db, dbWs } from "@superset/db/client";
 import {
 	connections,
 	type IntegrationConfig,
+	pageToolGrants,
 	type SelectConnection,
 	users,
 } from "@superset/db/schema";
-import type { Connector } from "@superset/shared/connectors";
+import type { Connector, ConnectorMethod } from "@superset/shared/connectors";
 import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import {
 	decryptOptional,
@@ -204,6 +205,19 @@ export async function upsertConnection(input: {
 		if (!row)
 			return { conflict: { ownerEmail: null, ownerOrganizationId: null } };
 
+		const grantReplaced =
+			!row.inserted && tokensOnUpdate.accessToken === accessToken;
+		if (
+			grantReplaced &&
+			!identifiesAccount(
+				connector.methods.find((method) => method.type === input.authMethod),
+			)
+		) {
+			await tx
+				.delete(pageToolGrants)
+				.where(eq(pageToolGrants.connectionId, row.id));
+		}
+
 		if (ownerKind === "user") {
 			await pinTriggersToExistingAccount({
 				organizationId,
@@ -217,6 +231,17 @@ export async function upsertConnection(input: {
 
 		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
+}
+
+/** RFC 6749 `token_type` names the kind of token, so it cannot tell two accounts apart. */
+function identifiesAccount(method: ConnectorMethod | undefined): boolean {
+	const probe = method?.identity;
+	return (
+		!probe ||
+		"url" in probe ||
+		"mcp" in probe ||
+		probe.account.id !== "$.token_type"
+	);
 }
 
 async function liveRowTokens(

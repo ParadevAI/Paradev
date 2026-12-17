@@ -229,7 +229,11 @@ async function refresh(
 
 	const refreshToken = await decryptOptional(current.refreshToken);
 	if (!refreshToken) {
-		await markNeedsReauth(current.id, { cause: "no_refresh_token" });
+		await markNeedsReauth(
+			current.id,
+			{ cause: "no_refresh_token" },
+			current.accessToken,
+		);
 		throw new UnrefreshableConnectionError(current.connector);
 	}
 
@@ -309,14 +313,12 @@ async function refresh(
 	// Zero rows means another process refreshed between our read and our write.
 	const winner = await readConnection(current.id);
 	if (!winner) return current;
-	return await reconcile(winner, endpoints, redemption.tokens, refreshToken);
+	return await reconcile(winner, endpoints);
 }
 
 async function reconcile(
 	winner: SelectConnection,
 	endpoints: ResolvedEndpoints,
-	ours: IssuedTokens,
-	ourRedeemedToken: string,
 ): Promise<SelectConnection> {
 	const winnerToken = await decryptOptional(winner.refreshToken);
 	if (!winnerToken) return winner;
@@ -328,19 +330,15 @@ async function reconcile(
 		if (error instanceof ConnectorUnavailableError) return winner;
 		throw error;
 	}
-	const [held, heldRedeemedToken] =
-		check.kind === "issued"
-			? [check.tokens, winnerToken]
-			: [ours, ourRedeemedToken];
-	const kept =
-		check.kind === "issued" || check.oauthError === "invalid_grant"
-			? await store(winner, held, heldRedeemedToken)
-			: undefined;
+	// The winner may be a new grant from a reconnect, not a sibling refresh of
+	// ours, so our tokens never replace the grant it holds.
+	if (check.kind !== "issued") return winner;
+	const kept = await store(winner, check.tokens, winnerToken);
 	if (kept) return kept;
 
 	const latest = await readConnection(winner.id);
 	if (!latest || latest.refreshToken === winner.refreshToken) return winner;
-	return await reconcile(latest, endpoints, held, heldRedeemedToken);
+	return await reconcile(latest, endpoints);
 }
 
 type IssuedTokens = Record<string, unknown> & { access_token: string };
@@ -457,6 +455,7 @@ async function store(
 					isNull(connections.disconnectedAt),
 					eq(connections.disconnectReason, NEEDS_REAUTH),
 				),
+				eq(connections.accessToken, base.accessToken),
 				base.tokenExpiresAt
 					? eq(connections.tokenExpiresAt, base.tokenExpiresAt)
 					: isNull(connections.tokenExpiresAt),

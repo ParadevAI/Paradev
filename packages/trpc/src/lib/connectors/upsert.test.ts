@@ -1,5 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
 import * as triggerPins from "./trigger-pins";
@@ -21,19 +23,37 @@ const liveRowChain = {
 };
 
 let updateSet: Record<string, unknown> = {};
+let inserted = true;
+let deletedGrantParams: unknown[][] = [];
 const insertChain = {
 	values: () => insertChain,
 	onConflictDoUpdate: ({ set }: { set: Record<string, unknown> }) => {
 		updateSet = set;
 		return insertChain;
 	},
-	returning: () => Promise.resolve([{ id: "conn-new", inserted: true }]),
+	returning: () => Promise.resolve([{ id: "conn-new", inserted }]),
 };
+
+const dialect = new PgDialect();
+
+beforeEach(() => {
+	inserted = true;
+	deletedGrantParams = [];
+});
 
 stub(db, { select: () => selectChain });
 stub(dbWs, {
 	transaction: (run: (tx: unknown) => unknown) =>
-		run({ insert: () => insertChain, select: () => liveRowChain }),
+		run({
+			insert: () => insertChain,
+			select: () => liveRowChain,
+			delete: () => ({
+				where: (condition: SQL) => {
+					deletedGrantParams.push(dialect.sqlToQuery(condition).params);
+					return Promise.resolve();
+				},
+			}),
+		}),
 });
 stub(crypto, {
 	encryptSecret: (value: string) => Promise.resolve(value),
@@ -162,5 +182,19 @@ describe("upsertConnection over a connection made with another method", () => {
 		expect(updateSet.authMethod).toBe("oauth2");
 		expect(updateSet.accessToken).toBe("oauth-access");
 		expect(updateSet.refreshToken).toBe("oauth-refresh");
+	});
+});
+
+describe("upsertConnection over a reconnect", () => {
+	test("drops page grants pinned to a row whose identity cannot tell accounts apart", async () => {
+		inserted = false;
+		await connect("tavily_mcp");
+		expect(deletedGrantParams).toEqual([["conn-new"]]);
+	});
+
+	test("keeps page grants when the identity names the account", async () => {
+		inserted = false;
+		await connect("notion_mcp");
+		expect(deletedGrantParams).toEqual([]);
 	});
 });
