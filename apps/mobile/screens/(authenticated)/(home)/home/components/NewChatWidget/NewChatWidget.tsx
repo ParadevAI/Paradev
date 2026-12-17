@@ -4,7 +4,7 @@ import { errorMessage } from "@superset/i18n/errors";
 import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
+import { type Href, useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
@@ -29,6 +29,7 @@ import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCrea
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
+import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useStartMode } from "@/screens/(authenticated)/hooks/useStartMode";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
@@ -66,6 +67,11 @@ export function NewChatWidget({
 	// Whether the composer was open when a sheet took first responder, so it is
 	// restored only when it actually was.
 	const wasExpanded = useRef(false);
+	const reopenComposerOnReturn = useReopenComposerOnReturn(composerRef);
+	const pushSheet = (href: Href) => {
+		if (wasExpanded.current) reopenComposerOnReturn();
+		router.push(href);
+	};
 	const draft = useComposerDraft(HOME_DRAFT_KEY);
 	const openAttachmentsSheet = useAttachmentsSheet(HOME_DRAFT_KEY);
 	const addPasted = usePasteAttachments(HOME_DRAFT_KEY);
@@ -399,13 +405,13 @@ export function NewChatWidget({
 				if (!launchPresetId) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (optionId === "mode") {
-					router.push({
+					pushSheet({
 						pathname: "/(authenticated)/(home)/new-session/permissions",
 						params: { presetId: launchPresetId },
 					});
 					return;
 				}
-				router.push({
+				pushSheet({
 					pathname: "/(authenticated)/(home)/new-session/model",
 					params: {
 						presetId: launchPresetId,
@@ -443,7 +449,7 @@ export function NewChatWidget({
 			}}
 			onModelPress={() => {
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-				router.push({
+				pushSheet({
 					pathname: "/(authenticated)/(home)/new-session/agent",
 					params: { machineId: selectedTarget?.machineId ?? "" },
 				});
@@ -452,16 +458,16 @@ export function NewChatWidget({
 				if (id === "project" && cloudOnlyScope) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (id === "environment") {
-					router.push("/(authenticated)/(home)/new-session/environment");
+					pushSheet("/(authenticated)/(home)/new-session/environment");
 				} else if (id === "project") {
 					if (targets.length > 0) {
-						router.push({
+						pushSheet({
 							pathname: "/(authenticated)/(home)/new-session/project",
 							params: { selectedKey: selectedTarget?.key ?? "" },
 						});
 					}
 				} else if (selectedTarget?.projectId) {
-					router.push({
+					pushSheet({
 						pathname: "/(authenticated)/(home)/new-session/branch",
 						params: {
 							projectId: selectedTarget.projectId,

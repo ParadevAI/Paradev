@@ -102,6 +102,7 @@ import {
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
 import {
 	useComposerDraftsStore,
@@ -1279,6 +1280,7 @@ export function WorkspaceScreen() {
 	const [composerActive, setComposerActive] = useState(false);
 	const [typingInTerminal, setTypingInTerminal] = useState<string | null>(null);
 	const composerRef = useRef<ComposerHandle>(null);
+	const reopenComposerOnReturn = useReopenComposerOnReturn(composerRef);
 	const shareAnchorRef = useRef<ViewInstance>(null);
 	const [select, setSelect] = useState<TerminalSelectState>({
 		active: false,
@@ -2086,11 +2088,13 @@ export function WorkspaceScreen() {
 					onStop={stopChat}
 					selectedModel={chatSettings.selectedModel}
 					onModelPress={() => {
+						if (composerActive) reopenComposerOnReturn();
 						composerRef.current?.blur();
 						chatSettings.onModelPress();
 					}}
 					launchOptions={chatSettings.launchOptions}
 					onLaunchOptionPress={() => {
+						if (composerActive) reopenComposerOnReturn();
 						composerRef.current?.blur();
 						chatSettings.onLaunchOptionPress();
 					}}
