@@ -427,9 +427,18 @@ export function NewChatWidget({
 			onChipPress={(id) => {
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (id === "place") {
-					pushSheet("/(authenticated)/(home)/new-session/place");
+					pushSheet({
+						pathname: "/(authenticated)/(home)/new-session/place",
+						params: { placeId: place?.id ?? "" },
+					});
 				} else if (id === "project") {
-					pushSheet("/(authenticated)/(home)/new-session/project");
+					pushSheet({
+						pathname: "/(authenticated)/(home)/new-session/project",
+						params: {
+							placeId: place?.id ?? "",
+							selectedKey: selectedTarget?.key ?? "",
+						},
+					});
 				} else if (id === "environment") {
 					pushSheet({
 						pathname: "/(authenticated)/(home)/new-session/environment",

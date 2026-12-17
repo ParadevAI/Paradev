@@ -50,8 +50,13 @@ export interface NewChatTarget {
 /**
  * Where a new session runs and on what: the place the user picked, and that
  * place's projects. Only the picked place is asked for its projects.
+ * A sheet passes the composer's place as `shownPlaceId`: it has no
+ * workspaces to work out the same default from.
  */
-export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
+export function useNewChatTargets(
+	workspaces: HostWorkspaceItem[] = [],
+	shownPlaceId: string | null = null,
+): {
 	places: NewChatPlace[];
 	place: NewChatPlace | null;
 	targets: NewChatTarget[];
@@ -62,7 +67,8 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 	const { t } = useLingui();
 	const { hosts, query: hostsQuery } = useOrgHosts();
 	const scope = useScopeSelection();
-	const placeId = useNewSessionPreferencesStore((state) => state.placeId);
+	const savedPlaceId = useNewSessionPreferencesStore((state) => state.placeId);
+	const placeId = shownPlaceId ?? savedPlaceId;
 	const projectByPlace = useNewSessionPreferencesStore(
 		(state) => state.projectByPlace,
 	);
@@ -158,7 +164,7 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 				).map((project) => target(project.id, project.name, project.iconUrl)),
 			];
 		}
-		if (!projectsQuery.data) return [];
+		if (!place.isOnline || !projectsQuery.data) return [];
 		return [
 			noProject,
 			...projectsQuery.data

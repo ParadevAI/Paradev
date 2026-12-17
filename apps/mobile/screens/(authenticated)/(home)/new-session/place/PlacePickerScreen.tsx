@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLingui } from "@lingui/react/macro";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
@@ -22,7 +22,11 @@ export function PlacePickerScreen() {
 	const router = useRouter();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
-	const { places, place: selected } = useNewChatTargets();
+	const params = useLocalSearchParams<{ placeId?: string }>();
+	const { places, place: selected } = useNewChatTargets(
+		[],
+		params.placeId || null,
+	);
 	const setPlaceId = useNewSessionPreferencesStore((state) => state.setPlaceId);
 
 	const select = (place: NewChatPlace) => {

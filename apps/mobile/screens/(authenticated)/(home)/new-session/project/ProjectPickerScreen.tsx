@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Box } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { ProjectAvatar } from "@/screens/(authenticated)/(home)/filter/components/ProjectAvatar";
 import {
+	CLOUD_TARGET_ID,
 	type NewChatTarget,
 	useNewChatTargets,
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
@@ -21,13 +22,24 @@ export function ProjectPickerScreen() {
 	const router = useRouter();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
-	const { targets, selectedTarget } = useNewChatTargets();
+	const params = useLocalSearchParams<{
+		placeId?: string;
+		selectedKey?: string;
+	}>();
+	const { targets, selectedTarget } = useNewChatTargets(
+		[],
+		params.placeId || null,
+	);
+	const selectedKey = params.selectedKey || selectedTarget?.key;
 	const setProject = useNewSessionPreferencesStore((state) => state.setProject);
 
 	const select = (target: NewChatTarget) => {
 		setProject(target.machineId, target.projectId);
 		posthog.capture("new_session_project_selected", {
-			project_id: target.projectId,
+			project_id:
+				target.kind === "cloud" && target.projectId !== null
+					? CLOUD_TARGET_ID
+					: target.projectId,
 			target_kind: target.kind,
 		});
 		router.back();
@@ -57,7 +69,7 @@ export function ProjectPickerScreen() {
 			>
 				{target.projectName}
 			</Text>
-			{target.key === selectedTarget?.key ? (
+			{target.key === selectedKey ? (
 				<Ionicons name="checkmark-circle" size={18} color={theme.primary} />
 			) : null}
 		</Pressable>
