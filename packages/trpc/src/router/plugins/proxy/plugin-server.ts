@@ -35,6 +35,8 @@ import {
 	resultOutcome,
 	taggedErrorResult,
 	thrownOutcome,
+	thrownTag,
+	upstreamFailure,
 } from "./tool-outcome";
 import { forgetUpstreamTools, upstreamTools } from "./upstream-catalog";
 import { callUpstream, upstreamClient } from "./upstream-client";
@@ -83,7 +85,8 @@ function handleToolCalls(
 		try {
 			result = (await handler(request, extra)) as CallToolResult;
 		} catch (error) {
-			report(extra.signal.aborted ? "cancelled" : thrownOutcome(error));
+			if (extra.signal.aborted) report("cancelled");
+			else report(thrownOutcome(error), thrownTag(error)?.code);
 			throw error;
 		}
 		if (extra.signal.aborted) report("cancelled");
@@ -230,10 +233,12 @@ function remoteServer(
 				),
 			);
 		} catch (error) {
-			if (!credentialRejected(error)) throw error;
-			return rejectedResult(
-				`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
-			);
+			if (credentialRejected(error))
+				return rejectedResult(
+					`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
+				);
+			if (extra.signal.aborted) throw error;
+			return upstreamFailure(target.plugin, error);
 		}
 	});
 	return server;
@@ -610,7 +615,10 @@ function multiServer(
 					: callUpstream(held, params, extra.signal, sessions),
 			);
 		} catch (error) {
-			if (!credentialRejected(error)) throw error;
+			if (!credentialRejected(error)) {
+				if (extra.signal.aborted) throw error;
+				return upstreamFailure(target.plugin, error);
+			}
 			layouts.delete(layoutKey(target));
 			const after = await target.resolve(choice.connectionId).catch(() => null);
 			const reconnectUrl =

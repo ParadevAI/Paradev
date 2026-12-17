@@ -8,6 +8,8 @@ import {
 	resultOutcome,
 	taggedErrorResult,
 	thrownOutcome,
+	thrownTag,
+	upstreamFailure,
 } from "./tool-outcome";
 
 describe("thrownOutcome", () => {
@@ -48,6 +50,60 @@ describe("thrownOutcome", () => {
 		["a network failure", new TypeError("fetch failed"), "proxy_error"],
 	] as const)("%s is %s", (_, error, outcome) => {
 		expect(thrownOutcome(error)).toBe(outcome);
+	});
+});
+
+describe("thrownTag", () => {
+	test.each([
+		[new StreamableHTTPError(502, "Bad Gateway"), "vendor", "http_502"],
+		[
+			new StreamableHTTPError(
+				400,
+				'Error POSTing to endpoint: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params"},"id":1}',
+			),
+			"vendor",
+			"jsonrpc_-32602",
+		],
+		[new StreamableHTTPError(429, "Too Many Requests"), "vendor", "http_429"],
+		[
+			new StreamableHTTPError(-1, "Unexpected content type: text/html"),
+			"vendor",
+			"unexpected_response",
+		],
+		[new McpError(ErrorCode.InternalError, "boom"), "vendor", "jsonrpc_-32603"],
+		[
+			new McpError(ErrorCode.RequestTimeout, "timed out"),
+			"proxy",
+			"upstream_timeout",
+		],
+		[
+			new McpError(ErrorCode.ConnectionClosed, "closed"),
+			"proxy",
+			"connection_closed",
+		],
+		[new TypeError("fetch failed"), "proxy", "no_answer"],
+	] as const)("%s is %s / %s", (error, source, code) => {
+		expect(thrownTag(error)).toEqual({ source, code });
+	});
+
+	test("an error that is not about the vendor has no tag and is thrown on", () => {
+		const bug = new Error("cannot read properties of undefined");
+		expect(thrownTag(bug)).toBeNull();
+		expect(() => upstreamFailure("linear", bug)).toThrow(bug);
+	});
+
+	test("a vendor failure becomes a result the proxy tagged", () => {
+		const failure = upstreamFailure(
+			"notion",
+			new McpError(ErrorCode.RequestTimeout, "timed out"),
+		);
+		expect(failure.isError).toBe(true);
+		expect(failure._meta).toEqual({
+			[ERROR_META_KEY]: { source: "proxy", code: "upstream_timeout" },
+		});
+		expect(JSON.stringify(failure.content)).toContain("Could not reach notion");
+		expect(resultOutcome(failure)).toBe("proxy_error");
+		expect(resultErrorCode(failure)).toBe("upstream_timeout");
 	});
 });
 
