@@ -144,6 +144,9 @@ export const hostSettings = sqliteTable("host_settings", {
 	// inject (CLAUDE_CONFIG_DIR / CODEX_HOME). Null = the system default login.
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
+	// Days a user-archived workspace is kept before it is deleted; 0 deletes it
+	// once it has stopped. Null = the default.
+	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
 });
 
 export const pullRequests = sqliteTable(
@@ -286,6 +289,9 @@ export const workspaces = sqliteTable(
 		// terminals stay, and Unarchive clears both columns again).
 		archivedAt: integer("archived_at"),
 		archiveReason: text("archive_reason").$type<ArchiveReason>(),
+		// Set when a user archive ran the teardown; Unarchive then runs setup
+		// again and clears it, and delete does not run teardown a second time.
+		teardownRanAt: integer("teardown_ran_at"),
 	},
 	(table) => [
 		index("workspaces_project_id_idx").on(table.projectId),

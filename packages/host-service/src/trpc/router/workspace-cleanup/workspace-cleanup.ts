@@ -454,9 +454,11 @@ async function runDestroy(
 			// blocking failure throws, the catch below un-archives, and the
 			// globally-mounted dialog re-opens with a force-retry.
 			// A teardown script on the shared checkout would stop services every
-			// other local workspace on it is using.
+			// other local workspace on it is using. An archive may have run it
+			// already.
 			if (
 				input.teardownMode !== "skip" &&
+				local?.teardownRanAt == null &&
 				!filesBelongElsewhere &&
 				local &&
 				project

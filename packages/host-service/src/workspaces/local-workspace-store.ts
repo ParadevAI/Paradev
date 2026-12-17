@@ -540,6 +540,7 @@ export function restoreLocalWorkspaceTombstone(
 			.set({
 				archivedAt: previous.archivedAt,
 				archiveReason: previous.archiveReason,
+				...(previous.archivedAt == null ? { teardownRanAt: null } : {}),
 				updatedAt: Date.now(),
 			})
 			.where(eq(workspaces.id, id))

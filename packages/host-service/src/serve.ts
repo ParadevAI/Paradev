@@ -16,7 +16,6 @@ import {
 import { LocalGitCredentialProvider } from "./providers/git";
 import { PskHostAuthProvider } from "./providers/host-auth";
 import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning";
-import { startArchivedWorkspaceStop } from "./runtime/archived-workspace-stop";
 import {
 	processStartedAt,
 	recordBootStamp,
@@ -134,8 +133,6 @@ async function main(): Promise<void> {
 		onPullRequestLinked,
 		terminalAgentStore,
 		agentJobs,
-		eventBus,
-		closeChats,
 	} = createApp({
 		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
@@ -205,7 +202,6 @@ async function main(): Promise<void> {
 		recordBootStamp("host.listening");
 
 		startTerminalReaper(db);
-		startArchivedWorkspaceStop({ db, eventBus, closeChats });
 		startVitalsLog();
 		startLeaderboardPublisher({
 			participation: () => api.leaderboard.participating.query(),

@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { HostDb } from "../../db/index.ts";
 import { terminalSessions, workspaces } from "../../db/schema.ts";
 import type { EventBus } from "../../events/index.ts";
@@ -130,7 +130,18 @@ export interface ArchivedWorkspaceStopDeps {
 	db: HostDb;
 	eventBus?: EventBus;
 	closeChats: (workspaceId: string) => Promise<void>;
+	/** Null when the workspace has no teardown to run. */
+	resolveTeardown?: (
+		workspaceId: string,
+	) => Promise<(() => Promise<void>) | null>;
+	runSetup?: (workspaceId: string) => Promise<void>;
+	onStopped?: () => void;
 	listLiveSessions?: () => Promise<{ id: string }[]>;
+	suspendSession?: (
+		terminalId: string,
+		workspaceId: string,
+		stillWanted: () => boolean,
+	) => Promise<{ suspended: boolean }>;
 	graceMs?: number;
 	sweepIntervalMs?: number;
 }
@@ -156,39 +167,49 @@ function loadTerminalRows(db: HostDb, ids: string[]): Map<string, TerminalRow> {
 	return new Map(rows.map((row) => [row.id, row]));
 }
 
-/** A renderer that still shows the terminal, or an unarchive since the plan,
- * keeps it running. */
+/** A terminal still on screen, or a kill that did not happen, is retried by
+ * the next sweep. */
 async function suspendArchivedSession(
 	deps: ArchivedWorkspaceStopDeps,
 	terminalId: string,
 	workspaceId: string,
 	archivedAt: number,
-): Promise<"suspended" | "skipped" | "failed"> {
+): Promise<"suspended" | "unarchived" | "retry"> {
+	const stillArchived = () =>
+		isWorkspaceStillArchived(deps.db, workspaceId, archivedAt);
 	const stillWanted = () =>
-		isWorkspaceStillArchived(deps.db, workspaceId, archivedAt) &&
-		!isTerminalSessionAttached(terminalId);
-	if (!stillWanted()) return "skipped";
+		stillArchived() && !isTerminalSessionAttached(terminalId);
+	const suspend =
+		deps.suspendSession ??
+		((id: string, workspace: string, wanted: () => boolean) =>
+			suspendSessionAndWait(id, deps.db, wanted, {
+				workspaceId: workspace,
+				eventBus: deps.eventBus,
+			}));
 	try {
-		const result = await suspendSessionAndWait(
-			terminalId,
-			deps.db,
-			stillWanted,
-			{ workspaceId, eventBus: deps.eventBus },
-		);
-		return result.suspended ? "suspended" : "skipped";
+		if (
+			stillWanted() &&
+			(await suspend(terminalId, workspaceId, stillWanted)).suspended
+		)
+			return "suspended";
 	} catch (err) {
 		console.warn("[archived-workspace-stop] suspend failed", {
 			terminalId,
 			err,
 		});
-		return "failed";
 	}
+	return stillArchived() ? "retry" : "unarchived";
 }
 
-/** Returns the workspaces now fully stopped; one with a failure is left for
- * the next sweep. */
+interface StopPass {
+	teardown: (workspaceId: string, archivedAt: number) => Promise<void>;
+	chatsClosed: Map<string, number>;
+}
+
+/** Returns the workspaces now fully stopped. */
 async function stopArchivedWorkspaces(
 	deps: ArchivedWorkspaceStopDeps,
+	pass: StopPass,
 	archivedWorkspaces: Map<string, number>,
 	now: number,
 ): Promise<string[]> {
@@ -199,6 +220,10 @@ async function stopArchivedWorkspaces(
 		),
 	);
 	if (due.size === 0) return [];
+
+	await runWithConcurrency([...due], SUSPEND_CONCURRENCY, ([id, archivedAt]) =>
+		pass.teardown(id, archivedAt),
+	);
 
 	const liveSessions = await (
 		deps.listLiveSessions ?? listLiveDaemonSessions
@@ -215,7 +240,7 @@ async function stopArchivedWorkspaces(
 		graceMs,
 	});
 	let suspended = 0;
-	const failed = new Set<string>();
+	const unfinished = new Set<string>();
 	await runWithConcurrency(
 		plan.suspend,
 		SUSPEND_CONCURRENCY,
@@ -230,7 +255,7 @@ async function stopArchivedWorkspaces(
 				archivedAt,
 			);
 			if (outcome === "suspended") suspended += 1;
-			if (outcome === "failed") failed.add(workspaceId);
+			else unfinished.add(workspaceId);
 		},
 	);
 	if (suspended > 0) {
@@ -243,67 +268,141 @@ async function stopArchivedWorkspaces(
 	const stopped: string[] = [];
 	for (const [workspaceId, archivedAt] of due) {
 		if (!isWorkspaceStillArchived(deps.db, workspaceId, archivedAt)) continue;
-		try {
-			await deps.closeChats(workspaceId);
-			if (!failed.has(workspaceId)) stopped.push(workspaceId);
-		} catch (err) {
-			console.warn("[archived-workspace-stop] closing chats failed", {
-				workspaceId,
-				err,
-			});
+		if (pass.chatsClosed.get(workspaceId) !== archivedAt) {
+			try {
+				await deps.closeChats(workspaceId);
+				pass.chatsClosed.set(workspaceId, archivedAt);
+			} catch (err) {
+				console.warn("[archived-workspace-stop] closing chats failed", {
+					workspaceId,
+					err,
+				});
+				continue;
+			}
 		}
+		if (!unfinished.has(workspaceId)) stopped.push(workspaceId);
 	}
 	return stopped;
 }
 
 /**
- * Archive is a delete that waits: once the grace has passed, a user-archived
- * workspace's terminals are suspended (restorable) and its chats closed, as
- * delete would, while its worktree stays until the 7-day cleanup. A timer per
- * archive stops it on time; a sweep at start and every few minutes covers
- * archives from before a restart and stops that failed. Each archive is
- * stopped once: a chat someone keeps using in an archived workspace (sending
- * does not unarchive) is not closed again.
+ * Archive is a delete that waits. One grace after a user archive, the
+ * workspace's teardown runs and its terminals (restorable) and chats stop;
+ * the worktree stays until the retention cleanup. Unarchive after the
+ * teardown runs setup again. A timer per archive stops it on time; a sweep at
+ * start and every few minutes covers archives from before a restart and
+ * retries what did not finish. Each archive is stopped once.
  */
 export function startArchivedWorkspaceStop(
 	deps: ArchivedWorkspaceStopDeps,
 ): () => void {
+	const { db } = deps;
 	const graceMs = deps.graceMs ?? ARCHIVE_STOP_GRACE_MS;
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
-	const scheduledArchivedAt = new Map<string, number>();
-	const stoppedArchivedAt = new Map<string, number>();
-	const stop = async (archivedWorkspaces: Map<string, number>, now: number) => {
+	const pending = new Map<string, number>();
+	const stopped = new Map<string, number>();
+	const chatsClosed = new Map<string, number>();
+	const tearingDown = new Map<string, Promise<void>>();
+
+	const teardown = async (workspaceId: string, archivedAt: number) => {
+		const runTeardown = await deps.resolveTeardown?.(workspaceId);
+		if (!runTeardown) return;
+		const marked = db
+			.update(workspaces)
+			.set({ teardownRanAt: Date.now() })
+			.where(
+				and(
+					eq(workspaces.id, workspaceId),
+					eq(workspaces.archivedAt, archivedAt),
+					userArchived,
+					isNull(workspaces.teardownRanAt),
+				),
+			)
+			.returning({ id: workspaces.id })
+			.all();
+		if (marked.length === 0) return;
+		const running = runTeardown().catch((err) => {
+			console.warn("[archived-workspace-stop] teardown failed", {
+				workspaceId,
+				err,
+			});
+		});
+		tearingDown.set(workspaceId, running);
 		try {
-			const stopped = await stopArchivedWorkspaces(
-				deps,
-				archivedWorkspaces,
-				now,
-			);
-			for (const workspaceId of stopped) {
-				const archivedAt = archivedWorkspaces.get(workspaceId);
-				if (archivedAt !== undefined)
-					stoppedArchivedAt.set(workspaceId, archivedAt);
-			}
-		} catch (err) {
-			console.warn("[archived-workspace-stop] stop failed:", err);
+			await running;
+		} finally {
+			if (tearingDown.get(workspaceId) === running)
+				tearingDown.delete(workspaceId);
 		}
 	};
 
-	const cancel = (workspaceId: string) => {
+	const restore = (workspaceId: string) => {
+		const cleared = db
+			.update(workspaces)
+			.set({ teardownRanAt: null })
+			.where(
+				and(
+					eq(workspaces.id, workspaceId),
+					isNotNull(workspaces.teardownRanAt),
+				),
+			)
+			.returning({ id: workspaces.id })
+			.all();
+		if (cleared.length === 0 || !deps.runSetup) return;
+		const runSetup = deps.runSetup;
+		void (tearingDown.get(workspaceId) ?? Promise.resolve())
+			.then(() => runSetup(workspaceId))
+			.catch((err) => {
+				console.warn("[archived-workspace-stop] setup after restore failed", {
+					workspaceId,
+					err,
+				});
+			});
+	};
+
+	const run = async (batch: Map<string, number>, now: number) => {
+		for (const [id, archivedAt] of batch) pending.set(id, archivedAt);
+		let stoppedNow: string[] = [];
+		try {
+			stoppedNow = await stopArchivedWorkspaces(
+				deps,
+				{ teardown, chatsClosed },
+				batch,
+				now,
+			);
+		} catch (err) {
+			console.warn("[archived-workspace-stop] stop failed:", err);
+		}
+		for (const [id, archivedAt] of batch) {
+			if (pending.get(id) !== archivedAt) continue;
+			pending.delete(id);
+			if (stoppedNow.includes(id)) stopped.set(id, archivedAt);
+		}
+		if (stoppedNow.length > 0) deps.onStopped?.();
+	};
+
+	const clearTimer = (workspaceId: string) => {
 		clearTimeout(timers.get(workspaceId));
 		timers.delete(workspaceId);
-		scheduledArchivedAt.delete(workspaceId);
-		stoppedArchivedAt.delete(workspaceId);
 	};
+	const forget = (workspaceId: string) => {
+		clearTimer(workspaceId);
+		pending.delete(workspaceId);
+		stopped.delete(workspaceId);
+		chatsClosed.delete(workspaceId);
+	};
+	const isHandled = (workspaceId: string, archivedAt: number) =>
+		pending.get(workspaceId) === archivedAt ||
+		stopped.get(workspaceId) === archivedAt;
 	const schedule = (workspaceId: string, archivedAt: number) => {
-		if (scheduledArchivedAt.get(workspaceId) === archivedAt) return;
-		cancel(workspaceId);
-		scheduledArchivedAt.set(workspaceId, archivedAt);
+		if (isHandled(workspaceId, archivedAt)) return;
+		forget(workspaceId);
+		pending.set(workspaceId, archivedAt);
 		const dueAt = archivedAt + graceMs;
 		const timer = setTimeout(
 			() => {
 				timers.delete(workspaceId);
-				void stop(
+				void run(
 					new Map([[workspaceId, archivedAt]]),
 					Math.max(Date.now(), dueAt),
 				);
@@ -313,13 +412,15 @@ export function startArchivedWorkspaceStop(
 		timer.unref?.();
 		timers.set(workspaceId, timer);
 	};
+
 	const unsubscribe = deps.eventBus?.onWorkspaceChanged(
 		({ workspaceId, workspace }) => {
 			if (workspace?.archivedAt != null && isUserArchived(workspace)) {
 				schedule(workspaceId, workspace.archivedAt);
-			} else {
-				cancel(workspaceId);
+				return;
 			}
+			forget(workspaceId);
+			if (workspace && workspace.archivedAt == null) restore(workspaceId);
 		},
 	);
 
@@ -327,13 +428,22 @@ export function startArchivedWorkspaceStop(
 	const sweep = () => {
 		if (sweeping) return;
 		sweeping = true;
-		const archived = loadArchivedWorkspaces(deps.db);
-		for (const [workspaceId, archivedAt] of stoppedArchivedAt) {
-			if (archived.get(workspaceId) === archivedAt)
-				archived.delete(workspaceId);
-			else stoppedArchivedAt.delete(workspaceId);
+		const archived = loadArchivedWorkspaces(db);
+		for (const id of [...stopped.keys()]) {
+			if (!archived.has(id)) stopped.delete(id);
 		}
-		void stop(archived, Date.now()).finally(() => {
+		const now = Date.now();
+		const due = new Map<string, number>();
+		for (const [id, archivedAt] of archived) {
+			if (isHandled(id, archivedAt)) continue;
+			if (now - archivedAt < graceMs) {
+				schedule(id, archivedAt);
+				continue;
+			}
+			clearTimer(id);
+			due.set(id, archivedAt);
+		}
+		void run(due, now).finally(() => {
 			sweeping = false;
 		});
 	};
@@ -348,8 +458,8 @@ export function startArchivedWorkspaceStop(
 		clearInterval(interval);
 		for (const timer of timers.values()) clearTimeout(timer);
 		timers.clear();
-		scheduledArchivedAt.clear();
-		stoppedArchivedAt.clear();
+		pending.clear();
+		stopped.clear();
 		unsubscribe?.();
 	};
 }

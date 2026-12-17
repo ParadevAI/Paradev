@@ -6,7 +6,7 @@ import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
-		"Restore an archived workspace (see workspaces list --archived): a cloud workspace by default if your account has them, else one on this machine; --local or --host picks a host. A cloud workspace keeps its disk within 7 days of archiving; a host workspace archived from the desktop comes back as it was",
+		"Restore an archived workspace (see workspaces list --archived): a cloud workspace by default if your account has them, else one on this machine; --local or --host picks a host. A cloud workspace keeps its disk within 7 days of archiving; a host workspace comes back to the sidebar and runs setup again if its teardown already ran",
 	aliases: ["restore"],
 	args: [positional("id").required().desc("Workspace ID")],
 	options: {

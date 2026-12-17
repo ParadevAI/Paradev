@@ -3009,7 +3009,7 @@ export function markTerminalSessionSuspended(
  * "Session Contents Restored" notice and its agent offered for resume) when
  * the workspace is unarchived and reopened. Unlike dispose this stamps no
  * dispose intent and the row is only marked after a confirmed kill — a
- * failed kill leaves it `active` so the next reaper pass retries.
+ * failed kill leaves it `active` so the next archived-workspace sweep retries.
  */
 export function suspendSessionAndWait(
 	terminalId: string,

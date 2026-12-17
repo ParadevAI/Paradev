@@ -162,14 +162,9 @@ describe("loadArchivedWorkspaces", () => {
 
 describe("startArchivedWorkspaceStop", () => {
 	type Listener = Parameters<EventBus["onWorkspaceChanged"]>[0];
+	type Deps = Partial<Parameters<typeof startArchivedWorkspaceStop>[0]>;
 
-	function setup({
-		archivedAt,
-		failedCloses = 0,
-	}: {
-		archivedAt: number | null;
-		failedCloses?: number;
-	}) {
+	function setup({ archivedAt }: { archivedAt: number | null }) {
 		const db = createTestDb();
 		db.insert(workspaces)
 			.values({
@@ -199,7 +194,7 @@ describe("startArchivedWorkspaceStop", () => {
 			},
 			broadcastTerminalLifecycle: () => {},
 		} as unknown as EventBus;
-		const closed: string[] = [];
+		const log: string[] = [];
 
 		const setArchivedAt = (next: number | null) => {
 			db.update(workspaces)
@@ -224,23 +219,32 @@ describe("startArchivedWorkspaceStop", () => {
 				.from(terminalSessions)
 				.where(eq(terminalSessions.id, "term-1"))
 				.get()?.status;
+		const count = (entry: string) => log.filter((e) => e === entry).length;
 
 		return {
-			start: (graceMs: number, sweepIntervalMs = 60_000) =>
+			start: (graceMs: number, sweepIntervalMs = 60_000, deps: Deps = {}) =>
 				startArchivedWorkspaceStop({
 					db,
 					eventBus,
 					closeChats: async (workspaceId) => {
-						closed.push(workspaceId);
-						if (closed.length <= failedCloses) throw new Error("close failed");
+						log.push(`close:${workspaceId}`);
 					},
-					listLiveSessions: async () => [{ id: "term-1" }],
+					resolveTeardown: async (workspaceId) => async () => {
+						log.push(`teardown:${workspaceId}`);
+					},
+					runSetup: async (workspaceId) => {
+						log.push(`setup:${workspaceId}`);
+					},
+					listLiveSessions: async () =>
+						terminalStatus() === "active" ? [{ id: "term-1" }] : [],
 					graceMs,
 					sweepIntervalMs,
+					...deps,
 				}),
 			setArchivedAt,
 			terminalStatus,
-			closed,
+			log,
+			count,
 		};
 	}
 
@@ -252,19 +256,19 @@ describe("startArchivedWorkspaceStop", () => {
 		}
 	}
 
-	it("stops the terminals and chats one grace after the archive, without a sweep", async () => {
+	it("tears down, then stops the terminals and chats, one grace after the archive", async () => {
 		const ws = setup({ archivedAt: null });
 		const stop = ws.start(10);
 
 		ws.setArchivedAt(Date.now());
-		await waitFor(() => ws.closed.length > 0);
+		await waitFor(() => ws.count("close:ws-1") > 0);
 		stop();
 
-		expect(ws.closed).toEqual(["ws-1"]);
+		expect(ws.log).toEqual(["teardown:ws-1", "close:ws-1"]);
 		expect(ws.terminalStatus()).toBe("suspended");
 	});
 
-	it("an unarchive inside the grace keeps the terminals and chats", async () => {
+	it("an unarchive inside the grace keeps everything and runs no setup", async () => {
 		const ws = setup({ archivedAt: null });
 		const stop = ws.start(30);
 
@@ -273,8 +277,62 @@ describe("startArchivedWorkspaceStop", () => {
 		await Bun.sleep(90);
 		stop();
 
-		expect(ws.closed).toEqual([]);
+		expect(ws.log).toEqual([]);
 		expect(ws.terminalStatus()).toBe("active");
+	});
+
+	it("an unarchive after the teardown runs setup once", async () => {
+		const ws = setup({ archivedAt: null });
+		const stop = ws.start(10);
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		ws.setArchivedAt(null);
+		ws.setArchivedAt(null);
+		await waitFor(() => ws.count("setup:ws-1") > 0);
+		await Bun.sleep(30);
+		stop();
+
+		expect(ws.count("setup:ws-1")).toBe(1);
+	});
+
+	it("an unarchive during the teardown runs setup after the teardown ends", async () => {
+		const ws = setup({ archivedAt: null });
+		let finishTeardown = () => {};
+		const stop = ws.start(10, 60_000, {
+			resolveTeardown: async () => () =>
+				new Promise<void>((resolve) => {
+					ws.log.push("teardown:start");
+					finishTeardown = () => {
+						ws.log.push("teardown:end");
+						resolve();
+					};
+				}),
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => ws.count("teardown:start") > 0);
+		ws.setArchivedAt(null);
+		await Bun.sleep(20);
+		finishTeardown();
+		await waitFor(() => ws.count("setup:ws-1") > 0);
+		stop();
+
+		expect(ws.log).toEqual(["teardown:start", "teardown:end", "setup:ws-1"]);
+		expect(ws.terminalStatus()).toBe("active");
+	});
+
+	it("an unarchive runs no setup when the workspace had no teardown to run", async () => {
+		const ws = setup({ archivedAt: null });
+		const stop = ws.start(10, 60_000, { resolveTeardown: async () => null });
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		ws.setArchivedAt(null);
+		await Bun.sleep(30);
+		stop();
+
+		expect(ws.log).toEqual(["close:ws-1"]);
 	});
 
 	it("a later change to a workspace it has stopped does not stop it again", async () => {
@@ -283,12 +341,26 @@ describe("startArchivedWorkspaceStop", () => {
 
 		const archivedAt = Date.now();
 		ws.setArchivedAt(archivedAt);
-		await waitFor(() => ws.closed.length > 0);
+		await waitFor(() => ws.count("close:ws-1") > 0);
 		ws.setArchivedAt(archivedAt);
 		await Bun.sleep(50);
 		stop();
 
-		expect(ws.closed).toEqual(["ws-1"]);
+		expect(ws.count("close:ws-1")).toBe(1);
+		expect(ws.count("teardown:ws-1")).toBe(1);
+	});
+
+	it("after a restart, a change to a workspace the start sweep stopped does not stop it again", async () => {
+		const archivedAt = Date.now() - 1_000;
+		const ws = setup({ archivedAt });
+		const stop = ws.start(10);
+
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		ws.setArchivedAt(archivedAt);
+		await Bun.sleep(50);
+		stop();
+
+		expect(ws.count("close:ws-1")).toBe(1);
 	});
 
 	it("the sweep stops each archive once, so a chat used after the stop keeps running", async () => {
@@ -296,33 +368,104 @@ describe("startArchivedWorkspaceStop", () => {
 		const stop = ws.start(10, 15);
 
 		ws.setArchivedAt(Date.now());
-		await waitFor(() => ws.closed.length > 0);
+		await waitFor(() => ws.count("close:ws-1") > 0);
 		await Bun.sleep(80);
 		stop();
 
-		expect(ws.closed).toEqual(["ws-1"]);
+		expect(ws.count("close:ws-1")).toBe(1);
+		expect(ws.count("teardown:ws-1")).toBe(1);
 	});
 
-	it("the sweep retries an archive whose stop failed, then leaves it", async () => {
-		const ws = setup({ archivedAt: null, failedCloses: 1 });
-		const stop = ws.start(10, 15);
+	it("the sweep leaves a workspace whose timer stop is still running", async () => {
+		const ws = setup({ archivedAt: null });
+		const stop = ws.start(10, 5, {
+			listLiveSessions: async () => {
+				await Bun.sleep(40);
+				return [{ id: "term-1" }];
+			},
+		});
 
 		ws.setArchivedAt(Date.now());
-		await waitFor(() => ws.closed.length > 1);
+		await waitFor(() => ws.count("close:ws-1") > 0);
 		await Bun.sleep(80);
 		stop();
 
-		expect(ws.closed).toEqual(["ws-1", "ws-1"]);
+		expect(ws.count("close:ws-1")).toBe(1);
+	});
+
+	it("the sweep retries a terminal whose kill did not happen, then leaves it", async () => {
+		const ws = setup({ archivedAt: null });
+		const attempts: string[] = [];
+		const stop = ws.start(10, 15, {
+			suspendSession: async (terminalId) => {
+				attempts.push(terminalId);
+				return { suspended: attempts.length > 1 };
+			},
+			listLiveSessions: async () =>
+				attempts.length > 1 ? [] : [{ id: "term-1" }],
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => attempts.length > 1);
+		await Bun.sleep(80);
+		stop();
+
+		expect(attempts).toEqual(["term-1", "term-1"]);
+		expect(ws.count("teardown:ws-1")).toBe(1);
+	});
+
+	it("the sweep retries an archive whose chat close failed, then leaves it", async () => {
+		const ws = setup({ archivedAt: null });
+		let closes = 0;
+		const stop = ws.start(10, 15, {
+			closeChats: async () => {
+				closes += 1;
+				if (closes === 1) throw new Error("close failed");
+			},
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => closes > 1);
+		await Bun.sleep(80);
+		stop();
+
+		expect(closes).toBe(2);
 	});
 
 	it("stops workspaces archived before the host started", async () => {
 		const ws = setup({ archivedAt: Date.now() - 1_000 });
 		const stop = ws.start(10);
 
-		await waitFor(() => ws.closed.length > 0);
+		await waitFor(() => ws.count("close:ws-1") > 0);
 		stop();
 
-		expect(ws.closed).toEqual(["ws-1"]);
+		expect(ws.log).toEqual(["teardown:ws-1", "close:ws-1"]);
 		expect(ws.terminalStatus()).toBe("suspended");
+	});
+
+	it("an archive made just before the host started stops at its grace, not at the next sweep", async () => {
+		const ws = setup({ archivedAt: Date.now() });
+		const stop = ws.start(30);
+
+		await waitFor(() => ws.count("close:ws-1") > 0);
+		stop();
+
+		expect(ws.terminalStatus()).toBe("suspended");
+	});
+
+	it("tells the caller once a workspace has stopped", async () => {
+		const ws = setup({ archivedAt: null });
+		let stopped = 0;
+		const stop = ws.start(10, 60_000, {
+			onStopped: () => {
+				stopped += 1;
+			},
+		});
+
+		ws.setArchivedAt(Date.now());
+		await waitFor(() => stopped > 0);
+		stop();
+
+		expect(stopped).toBe(1);
 	});
 });

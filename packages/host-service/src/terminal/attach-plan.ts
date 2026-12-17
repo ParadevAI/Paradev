@@ -13,7 +13,7 @@ import {
  *
  *   - disposed / exited → `session-gone`: a deliberate kill or a pty death
  *                         the row already recorded; never revive.
- *   - suspended         → `respawn`: the reaper killed the pty because the
+ *   - suspended         → `respawn`: the pty was killed because the
  *                         workspace was archived; there is nothing to adopt,
  *                         so open a fresh shell under the same id with the
  *                         "Session Contents Restored" notice. The row upsert
