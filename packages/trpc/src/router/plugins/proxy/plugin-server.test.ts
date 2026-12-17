@@ -928,7 +928,10 @@ describe("a vendor that keeps state per MCP session", () => {
 			url: string,
 			init?: RequestInit,
 		) => {
-			if (vendor.unreachable) throw new TypeError("fetch failed");
+			if (vendor.unreachable)
+				throw new TypeError("fetch failed", {
+					cause: new Error("connect ECONNREFUSED"),
+				});
 			const request = new Request(url, init);
 			if (
 				vendor.refuseAll ||

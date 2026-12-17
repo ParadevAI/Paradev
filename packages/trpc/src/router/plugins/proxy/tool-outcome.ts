@@ -39,6 +39,8 @@ const NO_ANSWER_CODES: Record<number, string> = {
 
 type ThrownTag = { source: "proxy" | "vendor"; code: string };
 
+const REASON_LIMIT = 500;
+
 /** The SDK puts the vendor's response body in the message, after a prefix. */
 function jsonRpcErrorCode(message: string): number | undefined {
 	const start = message.indexOf("{");
@@ -90,7 +92,11 @@ export function upstreamFailure(
 ): CallToolResult {
 	const tag = thrownTag(error);
 	if (!tag) throw error;
-	const reason = error instanceof Error ? error.message : String(error);
+	const message = error instanceof Error ? error.message : String(error);
+	const reason =
+		message.length > REASON_LIMIT
+			? `${message.slice(0, REASON_LIMIT)}…`
+			: message;
 	return taggedErrorResult(
 		tag.source === "vendor"
 			? `${plugin} failed to run the tool: ${reason}`
@@ -143,9 +149,9 @@ export function keepTag<T extends CallToolResult>(
 	return to;
 }
 
-/** fetch rejects with a TypeError when no response arrives, and with these names on abort or timeout. */
+/** fetch rejects with a TypeError whose cause is the network error when no response arrives, and with these names on abort or timeout. A TypeError with no cause is a bug of ours. */
 const noAnswer = (error: unknown) =>
-	error instanceof TypeError ||
+	(error instanceof TypeError && error.cause !== undefined) ||
 	(error instanceof Error &&
 		(error.name === "AbortError" || error.name === "TimeoutError"));
 

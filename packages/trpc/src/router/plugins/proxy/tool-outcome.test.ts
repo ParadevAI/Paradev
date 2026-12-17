@@ -12,6 +12,10 @@ import {
 	upstreamFailure,
 } from "./tool-outcome";
 
+const FETCH_FAILED = new TypeError("fetch failed", {
+	cause: new Error("connect ECONNREFUSED 10.0.0.1:443"),
+});
+
 describe("thrownOutcome", () => {
 	test.each([
 		[
@@ -47,7 +51,7 @@ describe("thrownOutcome", () => {
 			new StreamableHTTPError(429, "Too Many Requests"),
 			"vendor_error",
 		],
-		["a network failure", new TypeError("fetch failed"), "proxy_error"],
+		["a network failure", FETCH_FAILED, "proxy_error"],
 	] as const)("%s is %s", (_, error, outcome) => {
 		expect(thrownOutcome(error)).toBe(outcome);
 	});
@@ -81,15 +85,27 @@ describe("thrownTag", () => {
 			"proxy",
 			"connection_closed",
 		],
-		[new TypeError("fetch failed"), "proxy", "no_answer"],
+		[FETCH_FAILED, "proxy", "no_answer"],
 	] as const)("%s is %s / %s", (error, source, code) => {
 		expect(thrownTag(error)).toEqual({ source, code });
 	});
 
-	test("an error that is not about the vendor has no tag and is thrown on", () => {
-		const bug = new Error("cannot read properties of undefined");
+	test.each([
+		new Error("boom"),
+		new TypeError("Cannot read properties of undefined (reading 'id')"),
+	])("an error of ours (%s) has no tag and is thrown on", (bug) => {
 		expect(thrownTag(bug)).toBeNull();
 		expect(() => upstreamFailure("linear", bug)).toThrow(bug);
+	});
+
+	test("a long vendor answer is cut in the result", () => {
+		const failure = upstreamFailure(
+			"notion",
+			new StreamableHTTPError(502, `<html>${"x".repeat(20_000)}</html>`),
+		);
+		const text = (failure.content[0] as { text: string }).text;
+		expect(text.length).toBeLessThan(600);
+		expect(text.endsWith("…")).toBe(true);
 	});
 
 	test("a vendor failure becomes a result the proxy tagged", () => {
@@ -155,7 +171,7 @@ describe("resultOutcome", () => {
 	});
 
 	test("no answer from our plugin's vendor is our error", () => {
-		const failure = caughtToolFailure(new TypeError("fetch failed"));
+		const failure = caughtToolFailure(FETCH_FAILED);
 		expect(resultOutcome(failure)).toBe("proxy_error");
 		expect(resultErrorCode(failure)).toBe("no_answer");
 		expect(
