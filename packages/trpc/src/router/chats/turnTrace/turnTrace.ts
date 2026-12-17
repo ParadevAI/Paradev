@@ -42,6 +42,7 @@ export async function turnSessions(turn: Turn) {
 			and(
 				eq(chatsSessions.agentId, turn.agentId),
 				eq(chatsSessions.groupId, turn.groupId),
+				isNull(chatsSessions.parentSessionId),
 				lte(chatsSessions.createdAt, turn.endedAt ?? new Date()),
 				or(
 					isNull(chatsSessions.archivedAt),

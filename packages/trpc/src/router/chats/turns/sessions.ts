@@ -2,7 +2,7 @@ import { db, dbWs } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
-/** The Dev's open session in a chat, or null; never makes one. */
+/** The Dev's open chat session in a chat, or null; never makes one. A helper's session is not one. */
 export async function openRow(agentId: string, groupId: string) {
 	const [open] = await db
 		.select({
@@ -16,6 +16,7 @@ export async function openRow(agentId: string, groupId: string) {
 				eq(chatsSessions.agentId, agentId),
 				eq(chatsSessions.groupId, groupId),
 				isNull(chatsSessions.archivedAt),
+				isNull(chatsSessions.parentSessionId),
 			),
 		);
 	return open ?? null;
@@ -39,6 +40,7 @@ export async function openSession(
 			and(
 				eq(chatsSessions.agentId, agentId),
 				eq(chatsSessions.groupId, groupId),
+				isNull(chatsSessions.parentSessionId),
 			),
 		)
 		.orderBy(desc(chatsSessions.generation))

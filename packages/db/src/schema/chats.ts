@@ -715,8 +715,9 @@ export const chatsJobs = chatsSchema.table(
 );
 
 /**
- * An agent's session in a group; its id keys the session log. One is open per
- * agent and group: a rollover archives it and opens the next generation.
+ * An agent's session in a group; its id keys the session log. One chat session
+ * is open per agent and group: a rollover archives it and opens the next
+ * generation. A helper's session names the session that started it.
  */
 export const chatsSessions = chatsSchema.table(
 	"sessions",
@@ -731,18 +732,25 @@ export const chatsSessions = chatsSchema.table(
 		generation: integer("generation").notNull().default(0),
 		/** The note the archived generation left for the next one. */
 		handover: text("handover"),
+		parentSessionId: uuid("parent_session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		/** A helper's short name, given by the agent that started it. */
+		name: text("name"),
 		createdAt: createdAt(),
 		archivedAt: timestamp("archived_at", { withTimezone: true }),
 	},
 	(t) => [
 		uniqueIndex("sessions_one_open_idx")
 			.on(t.agentId, t.groupId)
-			.where(sql`${t.archivedAt} is null`),
-		uniqueIndex("sessions_agent_group_generation_idx").on(
-			t.agentId,
-			t.groupId,
-			t.generation,
-		),
+			.where(sql`${t.archivedAt} is null and ${t.parentSessionId} is null`),
+		uniqueIndex("sessions_agent_group_generation_idx")
+			.on(t.agentId, t.groupId, t.generation)
+			.where(sql`${t.parentSessionId} is null`),
 		index("sessions_group_idx").on(t.groupId),
+		index("sessions_parent_idx")
+			.on(t.parentSessionId)
+			.where(sql`${t.parentSessionId} is not null`),
 	],
 );

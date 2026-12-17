@@ -53,6 +53,7 @@ export async function findSessionLogAccess(query: {
 				eq(chatsSessions.groupId, chatsGroupMembers.groupId),
 				eq(chatsSessions.agentId, query.devId),
 				isNull(chatsSessions.archivedAt),
+				isNull(chatsSessions.parentSessionId),
 			),
 		)
 		.where(
