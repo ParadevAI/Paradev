@@ -15,8 +15,9 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import {
 	applyWorkspaceChangedEvent,
-	createWorkspaceRemovalSubscriptions,
+	createWorkspaceRemovalHub,
 	deriveHostWorkspacesQueryTargets,
+	feedsRemovalTracker,
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceItem,
 	type HostWorkspaceRow,
@@ -38,6 +39,10 @@ import {
 export type { HostWorkspaceItem } from "./useHostWorkspaces.utils";
 
 const WORKSPACES_FALLBACK_REFETCH_INTERVAL_MS = 30_000;
+
+const windowWorkspaceRemovals = createWorkspaceRemovalHub((onRemoval) =>
+	createWorkspaceRemovalTracker({ onRemoval }),
+);
 
 export interface HostWorkspacesCacheOps {
 	/** Resolve the URL to reach the host owning `hostId` (null = unreachable). */
@@ -102,9 +107,10 @@ export interface UseHostWorkspacesResult {
 	hostsSettled: boolean;
 	cache: HostWorkspacesCacheOps;
 	/**
-	 * Workspaces a non-sandbox host deleted or the user archived, from this
-	 * instance's answers and events after the first subscription. Optional
-	 * only so fixtures can omit it; `useHostWorkspacesSource` always sets it.
+	 * Workspaces a non-sandbox host deleted or the user archived, from the
+	 * answers and events of every instance in the window after the first
+	 * subscription. Optional only so fixtures can omit it;
+	 * `useHostWorkspacesSource` always sets it.
 	 */
 	subscribeWorkspaceRemovals?: (
 		listener: (removal: WorkspaceRemoval) => void,
@@ -209,11 +215,7 @@ export function useHostWorkspacesSource(
 		};
 	}, [targets, snapshots]);
 
-	const [removals] = useState(() =>
-		createWorkspaceRemovalSubscriptions((onRemoval) =>
-			createWorkspaceRemovalTracker({ onRemoval }),
-		),
-	);
+	const removals = windowWorkspaceRemovals.connect();
 
 	const queries = useQueries({
 		queries: targets.map((target) => ({
@@ -246,7 +248,7 @@ export function useHostWorkspacesSource(
 				const rows = target.isSandbox
 					? served.map((row) => ({ ...row, hostId: target.machineId }))
 					: served;
-				if (!target.isSandbox) {
+				if (feedsRemovalTracker(target)) {
 					removals.applyAnswer(toRemovalTrackerTarget(target), rows);
 				}
 				saveHostWorkspacesSnapshot(
@@ -322,11 +324,13 @@ export function useHostWorkspacesSource(
 				"workspace:changed",
 				"*",
 				(workspaceId, event) => {
-					removals.applyEvent(
-						toRemovalTrackerTarget(target),
-						workspaceId,
-						event,
-					);
+					if (feedsRemovalTracker(target)) {
+						removals.applyEvent(
+							toRemovalTrackerTarget(target),
+							workspaceId,
+							event,
+						);
+					}
 					queryClient.setQueryData<HostWorkspaceRow[] | undefined>(
 						getHostWorkspacesQueryKey(target),
 						(rows) => {

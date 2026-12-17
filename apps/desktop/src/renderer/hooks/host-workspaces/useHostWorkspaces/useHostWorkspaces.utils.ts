@@ -129,6 +129,9 @@ export function toRemovalTrackerTarget({
 
 type WorkspaceRemovalListener = (removal: WorkspaceRemoval) => void;
 
+const logListenerError = (error: unknown) =>
+	console.error("[workspaceRemovals] listener failed:", error);
+
 /**
  * Feeds a removal tracker only while something listens: the first subscribe
  * creates it, the last unsubscribe disposes it, and with no listener the
@@ -138,7 +141,7 @@ export function createWorkspaceRemovalSubscriptions(
 	createTracker: (
 		onRemoval: WorkspaceRemovalListener,
 	) => WorkspaceRemovalTracker,
-	_reportListenerError?: (error: unknown) => void,
+	reportListenerError: (error: unknown) => void = logListenerError,
 ): Pick<WorkspaceRemovalTracker, "applyAnswer" | "applyEvent"> & {
 	subscribe: (listener: WorkspaceRemovalListener) => () => void;
 } {
@@ -148,7 +151,13 @@ export function createWorkspaceRemovalSubscriptions(
 		subscribe(listener) {
 			listeners.add(listener);
 			tracker ??= createTracker((removal) => {
-				for (const notify of listeners) notify(removal);
+				for (const notify of listeners) {
+					try {
+						notify(removal);
+					} catch (error) {
+						reportListenerError(error);
+					}
+				}
 			});
 			return () => {
 				listeners.delete(listener);
@@ -163,20 +172,23 @@ export function createWorkspaceRemovalSubscriptions(
 	};
 }
 
+/**
+ * Every source instance of a window connects to the same subscriptions, so an
+ * answer fetched by a subscriber-less instance still reaches the listeners.
+ */
 export function createWorkspaceRemovalHub(
 	createTracker: (
 		onRemoval: WorkspaceRemovalListener,
 	) => WorkspaceRemovalTracker,
 ) {
-	return {
-		connect: () => createWorkspaceRemovalSubscriptions(createTracker),
-	};
+	const shared = createWorkspaceRemovalSubscriptions(createTracker);
+	return { connect: () => shared };
 }
 
 export function feedsRemovalTracker(
-	_target: Pick<HostWorkspacesQueryTarget, "isSandbox">,
+	target: Pick<HostWorkspacesQueryTarget, "isSandbox">,
 ): boolean {
-	return true;
+	return !target.isSandbox;
 }
 
 /**

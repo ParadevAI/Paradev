@@ -20,6 +20,7 @@ export function WorkspaceRemovalCleanup() {
 						terminalRuntimeRegistry.release(terminalId),
 					getRow: (workspaceId) =>
 						collectionsRef.current.workspaceLocalState.get(workspaceId),
+					log: console.info,
 				}),
 			),
 		[subscribeWorkspaceRemovals],

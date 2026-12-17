@@ -210,7 +210,7 @@ describe("workspaceRemovalTracker", () => {
 				t.applyAnswer(OTHER_MACHINE, [live("ws-x")]);
 			},
 		],
-	])("another machine's %s does not remove a workspace this machine lists", (_name, run) => {
+	])("another machine's %s keeps a listed workspace", (_name, run) => {
 		const { tracker, removals, passGrace } = setup();
 		run(tracker);
 		passGrace();

@@ -62,6 +62,7 @@ export interface WorkspaceRemovalTracker {
 }
 
 interface TrackedWorkspace {
+	machineId: string;
 	confirmed: boolean;
 	archived: boolean;
 	removedReported: boolean;
@@ -72,17 +73,22 @@ interface TrackedWorkspace {
 	} | null;
 }
 
+const isListed = (tracked: TrackedWorkspace | undefined) =>
+	tracked?.confirmed === true && tracked.pending?.kind !== "removed";
+
 /**
  * Removal precedence: a deletion (event or answer) cancels a pending archive
  * and reports `removed`, also after an `archived` report, so terminals are
  * released. A `created`/`updated` event, or an answer listing the id, cancels
  * a pending deletion; if it lists a live id as user-archived, that id reports
  * `archived`. An id first seen already archived is a baseline, not an archive.
+ * A deletion never removes an id that another machine lists.
  */
 export function createWorkspaceRemovalTracker({
 	onRemoval,
 	timer = realTimer,
 	graceMs = WORKSPACE_REMOVAL_GRACE_MS,
+	archiveGraceMs = WORKSPACE_ARCHIVE_GRACE_MS,
 }: {
 	onRemoval: (removal: WorkspaceRemoval) => void;
 	timer?: RemovalTrackerTimer;
@@ -101,13 +107,25 @@ export function createWorkspaceRemovalTracker({
 		return workspaces;
 	};
 
+	const listedByAnotherMachine = (machineId: string, workspaceId: string) => {
+		for (const workspaces of keys.values()) {
+			const tracked = workspaces.get(workspaceId);
+			if (isListed(tracked) && tracked?.machineId !== machineId) {
+				return true;
+			}
+		}
+		return false;
+	};
+
 	const trackedIn = (
 		workspaces: Map<string, TrackedWorkspace>,
+		target: RemovalTrackerTarget,
 		workspaceId: string,
 	) => {
 		let tracked = workspaces.get(workspaceId);
 		if (!tracked) {
 			tracked = {
+				machineId: target.machineId,
 				confirmed: false,
 				archived: false,
 				removedReported: false,
@@ -137,14 +155,15 @@ export function createWorkspaceRemovalTracker({
 		kind: WorkspaceRemoval["kind"],
 		fromEvent: boolean,
 	) => {
+		const delayMs = kind === "removed" ? graceMs : archiveGraceMs;
 		const handle = timer.setTimeout(() => {
-			if (kind === "removed") {
-				reportRemoved(tracked, workspaceId);
-				return;
-			}
 			tracked.pending = null;
-			onRemoval({ workspaceId, kind });
-		}, graceMs);
+			if (kind === "archived") {
+				onRemoval({ workspaceId, kind });
+			} else if (!listedByAnotherMachine(tracked.machineId, workspaceId)) {
+				reportRemoved(tracked, workspaceId);
+			}
+		}, delayMs);
 		tracked.pending = { kind, handle, fromEvent };
 	};
 
@@ -171,18 +190,17 @@ export function createWorkspaceRemovalTracker({
 		tracked.removedReported = false;
 	};
 
-	const removedByAnswer = (
+	/** Null when the answer drops every one of two or more confirmed ids. */
+	const droppedByAnswer = (
 		workspaces: Map<string, TrackedWorkspace>,
 		rows: readonly RemovalTrackerAnswerRow[],
 	) => {
 		const listed = new Set(rows.map((row) => row.id));
-		const confirmed = [...workspaces].filter(
-			([, t]) => t.confirmed && t.pending?.kind !== "removed",
-		);
+		const confirmed = [...workspaces].filter(([, t]) => isListed(t));
 		const dropped = confirmed.filter(([id]) => !listed.has(id));
 		const dropsEveryone =
 			confirmed.length >= 2 && dropped.length === confirmed.length;
-		return dropsEveryone ? [] : dropped;
+		return dropsEveryone ? null : dropped;
 	};
 
 	const markListed = (
@@ -198,17 +216,22 @@ export function createWorkspaceRemovalTracker({
 	return {
 		applyAnswer(target, rows) {
 			const workspaces = workspacesOf(target);
-			const dropped = removedByAnswer(workspaces, rows);
+			const dropped = droppedByAnswer(workspaces, rows);
+			if (!dropped) return;
 			for (const [workspaceId, tracked] of dropped) {
+				if (listedByAnotherMachine(target.machineId, workspaceId)) continue;
 				cancelPending(tracked);
 				reportRemoved(tracked, workspaceId);
 			}
-			for (const row of rows) markListed(trackedIn(workspaces, row.id), row);
+			for (const row of rows) {
+				markListed(trackedIn(workspaces, target, row.id), row);
+			}
 		},
 
 		applyEvent(target, workspaceId, event) {
-			const tracked = trackedIn(workspacesOf(target), workspaceId);
+			const tracked = trackedIn(workspacesOf(target), target, workspaceId);
 			if (event.eventType === "deleted") {
+				if (listedByAnotherMachine(target.machineId, workspaceId)) return;
 				markDeleted(tracked, workspaceId);
 				return;
 			}

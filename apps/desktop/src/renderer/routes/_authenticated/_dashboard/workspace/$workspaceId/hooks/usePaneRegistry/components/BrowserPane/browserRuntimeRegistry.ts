@@ -1003,11 +1003,12 @@ export class BrowserRuntimeRegistryImpl {
 		return this.entries.get(paneId)?.workspaceId ?? null;
 	}
 
-	destroyWorkspace(workspaceId: string): void {
+	destroyWorkspace(workspaceId: string): number {
 		const paneIds = [...this.entries]
 			.filter(([, entry]) => entry.workspaceId === workspaceId)
 			.map(([paneId]) => paneId);
 		for (const paneId of paneIds) this.destroy(paneId);
+		return paneIds.length;
 	}
 
 	private touch(paneId: string): void {

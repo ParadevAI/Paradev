@@ -590,9 +590,7 @@ describe("createWorkspaceRemovalSubscriptions", () => {
 		);
 		try {
 			removals.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
-			expect(() =>
-				removals.applyAnswer(HOST, [liveRow("ws-2")]),
-			).not.toThrow();
+			expect(() => removals.applyAnswer(HOST, [liveRow("ws-2")])).not.toThrow();
 			expect(received).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
 			expect(errors).toEqual([failure]);
 		} finally {
@@ -645,11 +643,12 @@ describe("createWorkspaceRemovalHub", () => {
 });
 
 describe("feedsRemovalTracker", () => {
-	it.each([
+	const cases: Array<[string, { isSandbox?: boolean }, boolean]> = [
 		["a sandbox target", { isSandbox: true }, false],
 		["a host target", { isSandbox: false }, true],
 		["a host target without the sandbox flag", {}, true],
-	])("%s", (_name, target, expected) => {
+	];
+	it.each(cases)("%s", (_name, target, expected) => {
 		expect(feedsRemovalTracker(target)).toBe(expected);
 	});
 });
