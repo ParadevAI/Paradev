@@ -178,6 +178,7 @@ const toTurnDetails = (turn: typeof chatsTurns.$inferSelect) => ({
 	id: turn.id,
 	devId: turn.agentId,
 	groupId: turn.groupId,
+	runtime: turn.runtime,
 	parentTurnId: turn.parentTurnId,
 	status: turn.status,
 	error: turn.error,
