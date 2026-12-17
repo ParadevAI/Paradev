@@ -18620,6 +18620,9 @@ msgstr "запустить задачи GitHub в рабочих областя�
 msgid "Run now"
 msgstr "Запустить сейчас"
 
+msgid "Run on"
+msgstr "Запустить на"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Запуск по расписанию или по событиям, запуск по требованию, пауза, возобновление и чтение логов."
 

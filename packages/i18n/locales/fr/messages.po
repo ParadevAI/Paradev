@@ -18620,6 +18620,9 @@ msgstr "exécuter les issues dans des espaces de travail"
 msgid "Run now"
 msgstr "Exécuter maintenant"
 
+msgid "Run on"
+msgstr "Exécuter sur"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Exécution planifiée ou sur événement, à la demande, pause, reprise et lecture des journaux."
 

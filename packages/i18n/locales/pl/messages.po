@@ -18620,6 +18620,9 @@ msgstr "uruchomić zgłoszeń w obszarach roboczych"
 msgid "Run now"
 msgstr "Uruchom teraz"
 
+msgid "Run on"
+msgstr "Uruchom na"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Uruchamiaj według harmonogramu lub zdarzeń, na żądanie, wstrzymuj, wznawiaj i czytaj logi."
 

@@ -13,6 +13,12 @@ test("a box that stays unreachable past the stuck time says so", () => {
 	).toBe("unreachable");
 });
 
+test("a failed wake says so at once, and a failed workspace still comes first", () => {
+	const wake = { unreachable: false, stuck: false, wakeFailed: true };
+	expect(cloudWaitView({ status: "asleep", ...wake })).toBe("unreachable");
+	expect(cloudWaitView({ status: "failed", ...wake })).toBe("failed");
+});
+
 test("a failed workspace whose files are gone gets its own view before the generic failed one", () => {
 	const failed = (failureReason: string | null) =>
 		cloudWaitView({

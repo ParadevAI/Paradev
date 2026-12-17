@@ -4,20 +4,17 @@ import { errorMessage } from "@superset/i18n/errors";
 import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
+import { type Href, useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
-import { useSession } from "@/lib/auth/client";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
-import { apiClient } from "@/lib/trpc/client";
 import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
 import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
-import { useWorkspaceScope } from "@/screens/(authenticated)/(home)/hooks/useWorkspaceScope";
 import {
 	agentLaunchPresetId,
 	useAgentLaunchPreferences,
@@ -29,6 +26,7 @@ import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCrea
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
+import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useStartMode } from "@/screens/(authenticated)/hooks/useStartMode";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
@@ -66,6 +64,11 @@ export function NewChatWidget({
 	// Whether the composer was open when a sheet took first responder, so it is
 	// restored only when it actually was.
 	const wasExpanded = useRef(false);
+	const reopenComposerOnReturn = useReopenComposerOnReturn(composerRef);
+	const pushSheet = (href: Href) => {
+		if (wasExpanded.current) reopenComposerOnReturn();
+		router.push(href);
+	};
 	const draft = useComposerDraft(HOME_DRAFT_KEY);
 	const openAttachmentsSheet = useAttachmentsSheet(HOME_DRAFT_KEY);
 	const addPasted = usePasteAttachments(HOME_DRAFT_KEY);
@@ -84,51 +87,35 @@ export function NewChatWidget({
 	}, [refused]);
 
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
-	const targetKey = useNewSessionPreferencesStore((state) => state.targetKey);
 	const baseBranch = useNewSessionPreferencesStore((state) => state.baseBranch);
 	const setBaseBranch = useNewSessionPreferencesStore(
 		(state) => state.setBaseBranch,
 	);
 
 	const {
-		targets,
-		defaultTarget,
+		place,
+		selectedTarget,
 		isResolving: targetsResolving,
 	} = useNewChatTargets(workspaces);
-	const selectedTarget =
-		targets.find((target) => target.key === targetKey) ?? defaultTarget;
 	const awaitingTarget = !selectedTarget && targetsResolving;
-	const isCloudTarget = selectedTarget?.kind === "cloud";
+	const isCloudTarget = place?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const cloudOnlyScope = useWorkspaceScope() === "cloud";
-	const { environment: selectedEnvironment, repository: cloudRepository } =
-		useCloudCreateSelection();
+	const { environment: selectedEnvironment } = useCloudCreateSelection(
+		isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
+	);
 
-	const { data: session } = useSession();
-	const organizationId = session?.session?.activeOrganizationId ?? null;
 	const { data: branchData } = useQuery({
 		queryKey: [
-			isCloudTarget ? "cloud-branches" : "host-service",
+			"host-service",
 			"branches",
 			selectedTarget?.hostUrl ?? null,
 			selectedTarget?.projectId ?? null,
-			cloudRepository?.id ?? null,
 			"",
 		],
-		enabled:
-			selectedTarget !== null &&
-			!isSessionTarget &&
-			(!isCloudTarget || !!organizationId),
+		enabled: selectedTarget !== null && !isSessionTarget && !isCloudTarget,
 		networkMode: "always" as const,
 		queryFn: async () => {
 			if (!selectedTarget?.projectId) return null;
-			if (selectedTarget.kind === "cloud") {
-				if (!organizationId || !cloudRepository) return null;
-				return apiClient.cloudWorkspace.listBranches.query({
-					organizationId,
-					repositoryId: cloudRepository.id,
-				});
-			}
 			return getHostServiceClientByUrl(
 				selectedTarget.hostUrl,
 			).workspaceCreation.searchBranches.query({
@@ -189,9 +176,10 @@ export function NewChatWidget({
 	];
 	// Null until the branch list resolves. The previous fallback was the literal
 	// string "default", which reads as a branch name and is not one.
-	const branchLabel = isSessionTarget
-		? null
-		: (baseBranch ?? branchData?.defaultBranch ?? null);
+	const branchLabel =
+		isSessionTarget || isCloudTarget
+			? null
+			: (baseBranch ?? branchData?.defaultBranch ?? null);
 
 	// Only a request made after mount counts: the store keeps the last nonce,
 	// and a remount that read it as "positive" would focus without anyone
@@ -271,9 +259,9 @@ export function NewChatWidget({
 		});
 		if (!selectedTarget) {
 			Alert.alert(
-				t({
-					message: "No project available",
-				}),
+				place && !place.isOnline
+					? t({ message: "Host is not online" })
+					: t({ message: "No project available" }),
 			);
 			return;
 		}
@@ -298,7 +286,7 @@ export function NewChatWidget({
 		if (selectedTarget.kind === "cloud") {
 			await createCloudWorkspace
 				.mutateAsync({
-					branch: baseBranch ?? branchData?.defaultBranch ?? null,
+					branch: null,
 					environmentId: selectedEnvironment?.id ?? null,
 					agent: effectiveAgentId,
 					model,
@@ -328,35 +316,23 @@ export function NewChatWidget({
 			.catch(() => {});
 	};
 
-	// Under Cloud there is no project to show: a sandbox has no real project
-	// structure yet, so the chip is the place itself. The repo it clones comes
-	// from the environment.
 	const headerChips = [
-		...(awaitingTarget
-			? []
-			: [
-					isCloudTarget
-						? {
-								id: "project",
-								label: t({ message: "Cloud" }),
-							}
-						: {
-								id: "project",
-								label:
-									selectedTarget?.projectName ?? t({ message: "No project" }),
-								avatar: !isSessionTarget,
-								iconUri: selectedTarget?.projectIconUrl ?? undefined,
-							},
-				]),
-		...(isCloudTarget
+		...(place ? [{ id: "place", label: place.name }] : []),
+		...(selectedTarget
+			? [
+					{
+						id: "project",
+						label: selectedTarget.projectName,
+						avatar: !isSessionTarget,
+						iconUri: selectedTarget.projectIconUrl ?? undefined,
+					},
+				]
+			: []),
+		...(selectedTarget && isCloudTarget
 			? [
 					{
 						id: "environment",
-						label:
-							selectedEnvironment?.name ??
-							t({
-								message: "Environment",
-							}),
+						label: selectedEnvironment?.name ?? t({ message: "Environment" }),
 					},
 				]
 			: []),
@@ -399,13 +375,13 @@ export function NewChatWidget({
 				if (!launchPresetId) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (optionId === "mode") {
-					router.push({
+					pushSheet({
 						pathname: "/(authenticated)/(home)/new-session/permissions",
 						params: { presetId: launchPresetId },
 					});
 					return;
 				}
-				router.push({
+				pushSheet({
 					pathname: "/(authenticated)/(home)/new-session/model",
 					params: {
 						presetId: launchPresetId,
@@ -443,25 +419,24 @@ export function NewChatWidget({
 			}}
 			onModelPress={() => {
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-				router.push({
+				pushSheet({
 					pathname: "/(authenticated)/(home)/new-session/agent",
 					params: { machineId: selectedTarget?.machineId ?? "" },
 				});
 			}}
 			onChipPress={(id) => {
-				if (id === "project" && cloudOnlyScope) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-				if (id === "environment") {
-					router.push("/(authenticated)/(home)/new-session/environment");
+				if (id === "place") {
+					pushSheet("/(authenticated)/(home)/new-session/place");
 				} else if (id === "project") {
-					if (targets.length > 0) {
-						router.push({
-							pathname: "/(authenticated)/(home)/new-session/project",
-							params: { selectedKey: selectedTarget?.key ?? "" },
-						});
-					}
+					pushSheet("/(authenticated)/(home)/new-session/project");
+				} else if (id === "environment") {
+					pushSheet({
+						pathname: "/(authenticated)/(home)/new-session/environment",
+						params: { projectId: selectedTarget?.projectId ?? "" },
+					});
 				} else if (selectedTarget?.projectId) {
-					router.push({
+					pushSheet({
 						pathname: "/(authenticated)/(home)/new-session/branch",
 						params: {
 							projectId: selectedTarget.projectId,

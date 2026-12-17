@@ -18620,6 +18620,9 @@ msgstr "chạy issue trong workspace"
 msgid "Run now"
 msgstr "Chạy ngay"
 
+msgid "Run on"
+msgstr "Chạy trên"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Chạy theo lịch hoặc theo sự kiện, chạy khi cần, tạm dừng, tiếp tục và đọc log."
 

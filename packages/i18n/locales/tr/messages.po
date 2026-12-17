@@ -18620,6 +18620,9 @@ msgstr "issue'ları çalışma alanlarında çalıştırma"
 msgid "Run now"
 msgstr "Şimdi çalıştır"
 
+msgid "Run on"
+msgstr "Çalıştırılacak yer"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Zamanlamayla veya olaylarla çalıştırın, isteğe bağlı çalıştırın, duraklatın, sürdürün ve günlükleri okuyun."
 

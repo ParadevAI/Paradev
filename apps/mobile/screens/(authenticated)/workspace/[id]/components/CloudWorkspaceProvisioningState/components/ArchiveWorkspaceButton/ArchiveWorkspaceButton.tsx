@@ -1,26 +1,17 @@
-import { Trans, useLingui } from "@lingui/react/macro";
-import { Alert } from "react-native";
+import { Trans } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
+import { useArchiveAndLeave } from "../../../../hooks/useArchiveAndLeave";
 
 export function ArchiveWorkspaceButton({
 	workspaceId,
 }: {
 	workspaceId: string;
 }) {
-	const { t } = useLingui();
-	const { archive } = useCloudWorkspaceActions();
+	const archiveAndLeave = useArchiveAndLeave();
 
 	return (
-		<Button
-			variant="secondary"
-			onPress={() =>
-				void archive(workspaceId).catch(() =>
-					Alert.alert(t({ message: "Archive failed" })),
-				)
-			}
-		>
+		<Button variant="secondary" onPress={() => archiveAndLeave(workspaceId)}>
 			<Text>
 				<Trans>Archive workspace</Trans>
 			</Text>

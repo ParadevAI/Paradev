@@ -18620,6 +18620,9 @@ msgstr "issueをワークスペースで実行する"
 msgid "Run now"
 msgstr "今すぐ実行"
 
+msgid "Run on"
+msgstr "実行場所"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "スケジュールやイベントで実行、オンデマンド実行、一時停止、再開、ログの確認。"
 

@@ -4,15 +4,20 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 export const DEFAULT_AGENT_ID = "claude";
 
+/** The key a place or a cloud project map uses for "No project". */
+export const NO_PROJECT_KEY = "none";
+
 interface NewSessionPreferencesStore {
 	/** Host agent config id (e.g. "claude", "codex") the next session launches. */
 	agentId: string;
-	/** "projectId:machineId" of the last used target. */
-	targetKey: string | null;
+	/** The machine the next session runs on, or `CLOUD_TARGET_ID`. Null until picked. */
+	placeId: string | null;
+	/** The project last picked in each place. */
+	projectByPlace: Record<string, string>;
 	/** Draft base branch for the next session; null = default branch. */
 	baseBranch: string | null;
-	/** Cloud only. Null until picked; create falls back to the first. */
-	environmentId: string | null;
+	/** Cloud only: the environment last picked for each project. */
+	environmentByProject: Record<string, string>;
 	/**
 	 * Last-picked model, effort and permission mode per launch preset
 	 * ("claude", "codex", …). No entry means our default. Keyed by preset rather than
@@ -25,9 +30,10 @@ interface NewSessionPreferencesStore {
 	/** False until AsyncStorage has answered — the saved picks aren't here yet. */
 	hasHydrated: boolean;
 	setAgentId: (agentId: string) => void;
-	setTargetKey: (targetKey: string) => void;
+	setPlaceId: (placeId: string) => void;
+	setProject: (placeId: string, projectId: string | null) => void;
 	setBaseBranch: (baseBranch: string | null) => void;
-	setEnvironmentId: (environmentId: string) => void;
+	setEnvironment: (projectId: string | null, environmentId: string) => void;
 	setModel: (presetId: string, model: string) => void;
 	setEffort: (presetId: string, effort: string) => void;
 	setMode: (presetId: string, mode: string) => void;
@@ -38,19 +44,33 @@ export const useNewSessionPreferencesStore =
 		persist(
 			(set) => ({
 				agentId: DEFAULT_AGENT_ID,
-				targetKey: null,
+				placeId: null,
+				projectByPlace: {},
 				baseBranch: null,
-				environmentId: null,
+				environmentByProject: {},
 				modelByAgent: {},
 				effortByAgent: {},
 				modeByAgent: {},
 				hasHydrated: false,
 				setAgentId: (agentId) => set({ agentId }),
-				setTargetKey: (targetKey) => set({ targetKey, baseBranch: null }),
+				setPlaceId: (placeId) => set({ placeId, baseBranch: null }),
+				setProject: (placeId, projectId) =>
+					set((state) => ({
+						placeId,
+						baseBranch: null,
+						projectByPlace: {
+							...state.projectByPlace,
+							[placeId]: projectId ?? NO_PROJECT_KEY,
+						},
+					})),
 				setBaseBranch: (baseBranch) => set({ baseBranch }),
-				// A picked branch belongs to the repository it was listed from.
-				setEnvironmentId: (environmentId) =>
-					set({ environmentId, baseBranch: null }),
+				setEnvironment: (projectId, environmentId) =>
+					set((state) => ({
+						environmentByProject: {
+							...state.environmentByProject,
+							[projectId ?? NO_PROJECT_KEY]: environmentId,
+						},
+					})),
 				setModel: (presetId, model) =>
 					set((state) => ({
 						modelByAgent: { ...state.modelByAgent, [presetId]: model },
@@ -69,8 +89,9 @@ export const useNewSessionPreferencesStore =
 				storage: createJSONStorage(() => AsyncStorage),
 				partialize: (state) => ({
 					agentId: state.agentId,
-					targetKey: state.targetKey,
-					environmentId: state.environmentId,
+					placeId: state.placeId,
+					projectByPlace: state.projectByPlace,
+					environmentByProject: state.environmentByProject,
 					modelByAgent: state.modelByAgent,
 					effortByAgent: state.effortByAgent,
 					modeByAgent: state.modeByAgent,

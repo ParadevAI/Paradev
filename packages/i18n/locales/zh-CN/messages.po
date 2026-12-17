@@ -18620,6 +18620,9 @@ msgstr "在工作区中运行议题"
 msgid "Run now"
 msgstr "立即运行"
 
+msgid "Run on"
+msgstr "运行位置"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "按计划或事件运行、按需运行、暂停、恢复并查看日志。"
 

@@ -18620,6 +18620,9 @@ msgstr "run issues in workspaces"
 msgid "Run now"
 msgstr "Run now"
 
+msgid "Run on"
+msgstr "Run on"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 
