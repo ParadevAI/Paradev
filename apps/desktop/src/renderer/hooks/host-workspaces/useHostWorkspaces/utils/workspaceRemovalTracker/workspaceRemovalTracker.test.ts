@@ -165,9 +165,11 @@ describe("workspaceRemovalTracker", () => {
 	describe("a confirmed id that turns user-archived reports archived after the window", () => {
 		it.each([
 			[
-				"by an updated event",
-				(t: WorkspaceRemovalTracker) =>
-					t.applyEvent(HOST, "ws-a", updatedArchived),
+				"by repeated updated events",
+				(t: WorkspaceRemovalTracker) => {
+					t.applyEvent(HOST, "ws-a", updatedArchived);
+					t.applyEvent(HOST, "ws-a", updatedArchived);
+				},
 			],
 			[
 				"by an answer",
