@@ -159,7 +159,7 @@ function publishWatch(
 /**
  * Runs just after a box's idle stop, a little before Vercel's timeout. An
  * extension since then moved it, so the watch follows it; a box still running
- * past it is quiesced and stopped here; a provider read confirms the stop
+ * past it is checkpointed and stopped here; a provider read confirms the stop
  * before clients and the meter are told.
  */
 export async function watchSandboxExpiry({

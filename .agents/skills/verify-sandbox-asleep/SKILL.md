@@ -112,7 +112,7 @@ configs, and set the sync commit to the commit that holds the change.
     the recorded expiry. The reconcile and an address read record nothing for a `pending` box.
   - The model treats `WatchFire`'s provider read and its write as one step. The code reads, then
     writes; the same session guard covers the gap.
-  - The idle stop's check and stop are one step in the model. The code reads the box, quiesces it,
+  - The idle stop's check and stop are one step in the model. The code reads the box, checkpoints it,
     reads it again and stops it only if it was not extended meanwhile; an extension after that
     second read meets a box that is stopping, as it does after any `StopBox`. Its confirm watch
     fires about 5 s after the stop in the code, and at any later time in the model.
