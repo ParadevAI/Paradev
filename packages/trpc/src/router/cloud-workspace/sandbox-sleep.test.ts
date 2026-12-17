@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { db } from "@superset/db/client";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
-import { recordBootEnd } from "./sandbox-sleep";
+import { recordBootEnd, recordStopSeen } from "./sandbox-sleep";
 
 const pg = new PGlite();
 const local = drizzle({ client: pg, casing: "snake_case" });
@@ -15,13 +15,15 @@ const scope = { cloudWorkspaceId: WS, organizationId: "org" };
 async function reasonsAfter(
 	boots: string,
 	sessionId: string | null,
+	record = () => recordBootEnd(scope, { sessionId, reason: "user" }),
 ): Promise<Record<string, string | null>> {
 	await pg.exec(`
-		DROP TABLE IF EXISTS cloud_workspace_boots;
+		DROP TABLE IF EXISTS cloud_workspace_boots, cloud_workspaces;
+		CREATE TABLE cloud_workspaces (id text, organization_id text, status text, sandbox_expires_at timestamptz, sandbox_session_id text, updated_at timestamptz);
 		CREATE TABLE cloud_workspace_boots (id text, cloud_workspace_id text, vercel_session_id text, started_at timestamptz DEFAULT now(), stopped_at timestamptz, end_reason text, updated_at timestamptz);
 		INSERT INTO cloud_workspace_boots (id, cloud_workspace_id, vercel_session_id, stopped_at, end_reason) VALUES ${boots};
 	`);
-	await recordBootEnd(scope, { sessionId, reason: "user" });
+	await record();
 	const { rows } = await pg.query<{ id: string; end_reason: string | null }>(
 		"SELECT id, end_reason FROM cloud_workspace_boots",
 	);
@@ -56,4 +58,18 @@ test("the first reason wins, a boot with no session yet takes one only when no b
 			null,
 		),
 	).toEqual({ open: "user", closed: "unknown" });
+});
+
+test("a stop only seen in a read does not name the reason of a boot the meter closed as unknown", async () => {
+	expect(
+		await reasonsAfter(
+			`('stopped', '${WS}', 'sess_1', now(), 'unknown')`,
+			"sess_1",
+			() =>
+				recordStopSeen(
+					{ id: WS, organizationId: "org", sandboxExpiresAt: new Date(0) },
+					{ sessionId: "sess_1" },
+				),
+		),
+	).toEqual({ stopped: "unknown" });
 });
