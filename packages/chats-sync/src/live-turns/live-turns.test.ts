@@ -365,16 +365,28 @@ describe("trigger turns", () => {
 		expect(state.active).toMatchObject([{ devId: "wren", turnId: "t2" }]);
 	});
 
-	test("a message turn after it shows as usual, even if its end was missed", () => {
-		const state = play([
+	test("a message turn beside it shows as usual, and the trigger turn stays quiet after it", () => {
+		const beside = play([
 			quietStart("jun", "t1"),
 			status("jun", "running"),
 			started("jun", "t2"),
 		]);
-		expect(state.quiet).toEqual([]);
-		expect(state.active).toMatchObject([
+		expect(beside.active).toMatchObject([
 			{ devId: "jun", turnId: "t2", phase: "running" },
 		]);
+		const after = play([ended("jun", "t2"), status("jun", "running")], beside);
+		expect(after.active).toEqual([]);
+	});
+
+	test("two at once stay quiet until both end", () => {
+		const state = play([
+			quietStart("jun", "t1"),
+			quietStart("jun", "t3"),
+			quietEnd("jun", "t3"),
+			status("jun", "running"),
+		]);
+		expect(state.active).toEqual([]);
+		expect(state.quiet).toMatchObject([{ turnId: "t1" }]);
 	});
 
 	test("the box going idle forgets it", () => {

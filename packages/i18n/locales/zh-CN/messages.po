@@ -1131,6 +1131,15 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
 
+msgid "{handled, plural, one {# event handled} other {# events handled}}"
+msgstr "{handled, plural, other {已处理 # 个事件}}"
+
+msgid "{handledLabel} · handling {handling} more…"
+msgstr "{handledLabel} · 还在处理 {handling} 个…"
+
+msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
+msgstr "{handling, plural, other {正在处理 # 个新事件…}}"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隐藏} other {#行已隐藏}}"
 

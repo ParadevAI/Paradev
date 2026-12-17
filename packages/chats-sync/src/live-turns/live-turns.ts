@@ -92,7 +92,7 @@ function upsert(
 	};
 }
 
-/** Drops the trigger turns of a Dev in a group: one turn runs per Dev, so whatever comes next isn't one of them. */
+/** Drops the trigger turns of a Dev in a group, once its box is at rest. */
 function unquiet(state: LiveTurns, devId: string, groupId: string): LiveTurns {
 	const quiet = state.quiet.filter((q) => !same(q, devId, groupId));
 	return quiet.length === state.quiet.length ? state : { ...state, quiet };
@@ -100,7 +100,7 @@ function unquiet(state: LiveTurns, devId: string, groupId: string): LiveTurns {
 
 /**
  * A trigger turn starting: the "waking" row its box brought up (before the server could say whose turn it was) goes
- * without a trace, and the turn is remembered as quiet until it ends.
+ * without a trace, and the turn is remembered as quiet until it ends. A Dev's trigger turns can run at once.
  */
 function startQuiet(
 	state: LiveTurns,
@@ -113,10 +113,7 @@ function startQuiet(
 	return {
 		...state,
 		active,
-		quiet: [
-			...unquiet(state, devId, groupId).quiet,
-			{ devId, groupId, turnId },
-		],
+		quiet: [...state.quiet, { devId, groupId, turnId }],
 	};
 }
 
@@ -166,7 +163,8 @@ function applyEvent(
 		case "turn.started": {
 			const { devId, groupId, turnId, parentTurnId, triggerId } = event;
 			if (triggerId) return startQuiet(state, { devId, groupId, turnId });
-			return upsert(unquiet(state, devId, groupId), devId, groupId, (t) => ({
+			// A trigger turn runs beside the chat's, so it stays quiet: its steps still report the box running.
+			return upsert(state, devId, groupId, (t) => ({
 				...(t ?? fresh(devId, groupId, at)),
 				// A new turn (a newer message restarted it) starts with an empty stream.
 				...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
