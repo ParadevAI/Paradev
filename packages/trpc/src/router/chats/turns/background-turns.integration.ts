@@ -243,25 +243,25 @@ async function newTurn(
 	return turn;
 }
 
+/** Waiting events of the trigger, one insert for all of them, a millisecond apart. */
 async function addEvents(
 	trigger: Awaited<ReturnType<typeof taskTrigger>>,
 	count: number,
 	options: { taskId?: string; from?: Date } = {},
 ) {
 	const from = options.from ?? new Date();
-	for (let index = 0; index < count; index++) {
-		await recordEvent(
-			trigger,
-			{
-				deliveryId: crypto.randomUUID(),
-				taskId: options.taskId ?? null,
-				title: `Event ${index + 1}`,
-				payload: { n: index + 1 },
-				byUserId: OWNER,
-			},
-			new Date(from.getTime() + index),
-		);
-	}
+	await db.insert(chatsTriggerEvents).values(
+		Array.from({ length: count }, (_, index) => ({
+			triggerId: trigger.id,
+			agentId: trigger.agentId,
+			deliveryId: crypto.randomUUID(),
+			taskId: options.taskId ?? null,
+			title: `Event ${index + 1}`,
+			payload: { n: index + 1 },
+			byUserId: OWNER,
+			receivedAt: new Date(from.getTime() + index),
+		})),
+	);
 }
 
 beforeAll(async () => {
