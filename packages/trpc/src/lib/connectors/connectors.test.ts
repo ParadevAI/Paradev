@@ -899,6 +899,63 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "183", label: "Harshith" });
 	});
 
+	test("clickup_mcp reads a distinct numeric user id from structuredContent", async () => {
+		const signedIn = (id: number, username: string, email: string) => ({
+			id,
+			username,
+			email,
+			initials: "TU",
+			color: "#7b68ee",
+			timezone: "UTC",
+			week_start_day: "sunday",
+			current_time: "2026-01-01T09:00:00+00:00",
+			current_time_utc: "2026-01-01T09:00:00Z",
+			utc_offset: "+00:00",
+			day_of_week: "Thursday",
+		});
+		const probeWith = (user: ReturnType<typeof signedIn>) => {
+			globalThis.fetch = (async (_url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as { id?: number; method?: string })
+					: {};
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent: user,
+								content: [{ type: "text", text: JSON.stringify(user) }],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{
+						status: 200,
+						headers: { "Content-Type": "application/json" },
+					},
+				);
+			}) as unknown as typeof fetch;
+			return probeIdentity(
+				"clickup_mcp",
+				connectorMethod(requireConnector("clickup_mcp")),
+				"oauth-test",
+			);
+		};
+
+		const first = await probeWith(
+			signedIn(1001, "Test User One", "one@example.com"),
+		);
+		const second = await probeWith(
+			signedIn(2002, "Test User Two", "two@example.com"),
+		);
+
+		expect(first.account).toEqual({ id: "1001", label: "one@example.com" });
+		expect(first.user).toEqual({ id: "1001", label: "Test User One" });
+		expect(second.account).toEqual({ id: "2002", label: "two@example.com" });
+		expect(second.account.id).not.toBe(first.account.id);
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
