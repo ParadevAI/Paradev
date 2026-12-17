@@ -153,10 +153,9 @@ export async function spentToday(
 	claims: Pick<BoxClaims, "agentId" | "userId">,
 	now: Date = new Date(),
 ): Promise<number> {
-	const charged = await payer(claims);
-	if (!charged?.userId) return 0;
 	const dayStart = new Date(now);
 	dayStart.setUTCHours(0, 0, 0, 0);
+	const charged = sql`(select coalesce(${chatsAgents.ownerUserId}, ${claims.userId}::uuid) from ${chatsAgents} where ${chatsAgents.id} = ${claims.agentId})`;
 	const [spent] = await db
 		.select({
 			tokens: sql<string>`coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0)`,
@@ -164,7 +163,7 @@ export async function spentToday(
 		.from(chatsModelUsage)
 		.where(
 			and(
-				eq(chatsModelUsage.userId, charged.userId),
+				eq(chatsModelUsage.userId, charged),
 				gte(chatsModelUsage.createdAt, dayStart),
 			),
 		);
