@@ -338,8 +338,17 @@ export function HomeScreen() {
 	const { items: listItems, showOfflinePlaceholder, cloudPending } = homeList;
 
 	const composerWorkspaces = useMemo(
-		() => [...workspaces, ...cloudItems],
-		[workspaces, cloudItems],
+		() => [
+			...workspaces,
+			...cloudItems.map((item) => ({
+				...item,
+				projectId:
+					(cloudRepos.status === "success"
+						? cloudRepos.byWorkspace.get(item.id)?.fullName.toLowerCase()
+						: undefined) ?? item.projectId,
+			})),
+		],
+		[workspaces, cloudItems, cloudRepos],
 	);
 	const projectsById = useMemo(
 		() => new Map(projects.map((project) => [project.id, project])),

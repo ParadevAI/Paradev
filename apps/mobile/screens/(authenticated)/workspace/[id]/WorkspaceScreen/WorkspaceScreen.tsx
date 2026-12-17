@@ -1878,6 +1878,7 @@ export function WorkspaceScreen() {
 								unreachable={sandboxUnreachable}
 								wakeFailed
 								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
 							/>
 						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
 							<ChatPane
@@ -2003,6 +2004,7 @@ export function WorkspaceScreen() {
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
 								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
 								quiet={chatPath}
 							/>
 						) : isResolving ||

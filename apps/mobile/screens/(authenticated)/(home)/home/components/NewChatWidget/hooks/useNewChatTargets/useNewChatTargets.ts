@@ -100,7 +100,7 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 		[workspaces],
 	);
 
-	const placesKnown = hydrated && hostsQuery.isSuccess;
+	const placesKnown = hydrated && !hostsQuery.isPending;
 	const place = useMemo(() => {
 		if (!placesKnown) return null;
 		return (
