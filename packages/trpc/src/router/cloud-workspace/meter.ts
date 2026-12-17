@@ -720,7 +720,8 @@ export async function settleBoot(
 			: null;
 		if (!found?.session) {
 			Sentry.captureMessage(
-				`[cloud-workspace/meter] boot ${bootId} lost its sandbox; unsettled minutes released`,
+				"[cloud-workspace/meter] boot lost its sandbox; unsettled minutes released",
+				{ tags: bootTags(boot) },
 			);
 			await releaseBoot(bootId, "sandbox_lost");
 			return "closed";
