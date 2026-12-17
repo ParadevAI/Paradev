@@ -49,6 +49,7 @@ class FakeAcpAgent {
 	newSessionModes: Record<string, unknown> | null = null;
 	/** Refuse session/new with this message. */
 	newSessionError: string | null = null;
+	forkError: string | null = null;
 	/** Reported while a session loads, as an agent restoring its saved options does. */
 	loadConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** Hold mode and option answers until `releaseSelections`. */
@@ -406,6 +407,12 @@ class FakeAcpAgent {
 				} else {
 					this.respond(frame.id as number, this.selectionReply);
 				}
+			} else if (frame.method === "session/fork" && this.forkError) {
+				this.deliver({
+					jsonrpc: "2.0",
+					id: frame.id,
+					error: { code: -32602, message: this.forkError },
+				});
 			} else if (frame.method === "session/fork") {
 				this.respond(frame.id as number, { sessionId: "sess-forked" });
 			} else if (resumes && this.loadErrorFor(frame)) {
@@ -1878,7 +1885,7 @@ describe("AcpAdapter", () => {
 		}
 	});
 
-	it("forks when the agent says it can, and declines when it does not", async () => {
+	it("starts a fork by copying the session in its own process, then opening the copy", async () => {
 		const forking = new FakeAcpAgent();
 		const adapter = new AcpAdapter({
 			command: "fake",
@@ -1886,9 +1893,30 @@ describe("AcpAdapter", () => {
 			now: () => 1,
 			mintId: () => "x",
 		});
-		void collect(adapter.start({ cwd: "/work" }), []);
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
 		await flush(40);
-		expect(await adapter.fork()).toBe("sess-forked");
+		expect(adapter.canFork()).toBe(true);
+		const methods = forking.sent.map((f) => f.method);
+		expect(methods).not.toContain("session/new");
+		const forkFrame = forking.sent.find((f) => f.method === "session/fork");
+		expect(forkFrame?.params).toMatchObject({ sessionId: "sess-source" });
+		const opened = forking.sent.find(
+			(f) => f.method === "session/load" || f.method === "session/resume",
+		);
+		expect(opened?.params).toMatchObject({ sessionId: "sess-forked" });
+		expect(methods.indexOf(opened?.method ?? "")).toBeGreaterThan(
+			methods.indexOf("session/fork"),
+		);
+		expect(sessionsOf(events).at(-1)).toMatchObject({
+			harnessSessionId: "sess-forked",
+		});
 		await adapter.dispose();
 
 		// An agent that advertises no fork capability is never asked.
@@ -1900,46 +1928,21 @@ describe("AcpAdapter", () => {
 			now: () => 1,
 			mintId: () => "x",
 		});
-		void collect(second.start({ cwd: "/work" }), []);
+		const secondEvents: AdapterEvent[] = [];
+		void collect(
+			second.start({ cwd: "/work", fork: { harnessSessionId: "sess-source" } }),
+			secondEvents,
+		);
 		await flush(40);
-		expect(await second.fork()).toBeNull();
+		expect(second.canFork()).toBe(false);
 		expect(plain.sent.map((f) => f.method)).not.toContain("session/fork");
+		expect(sessionsOf(secondEvents).map((session) => session.status)).toContain(
+			"dead",
+		);
 		await second.dispose();
 	});
 
-	it("forks at a message only for an agent known to honour the cut, and resumes it quietly", async () => {
-		const cutting = new FakeAcpAgent();
-		const adapter = new AcpAdapter({
-			command: "fake",
-			createTransport: (_opts, handlers) => cutting.transport(handlers),
-			now: () => 1,
-			mintId: () => "x",
-			forkAtMessage: true,
-		});
-		void collect(adapter.start({ cwd: "/work" }), []);
-		await flush(40);
-		expect(await adapter.fork({ upToMessageId: "msg_1" })).toBe("sess-forked");
-		const forkFrame = cutting.sent.find((f) => f.method === "session/fork");
-		expect(
-			(forkFrame?.params as { _meta?: unknown } | undefined)?._meta,
-		).toEqual({
-			jetbrains: { air: { fork: { version: 1, messageId: "msg_1" } } },
-		});
-		await adapter.dispose();
-
-		const ignoring = new FakeAcpAgent();
-		const unsure = new AcpAdapter({
-			command: "fake",
-			createTransport: (_opts, handlers) => ignoring.transport(handlers),
-			now: () => 1,
-			mintId: () => "x",
-		});
-		void collect(unsure.start({ cwd: "/work" }), []);
-		await flush(40);
-		expect(await unsure.fork({ upToMessageId: "msg_1" })).toBeNull();
-		expect(ignoring.sent.map((f) => f.method)).not.toContain("session/fork");
-		await unsure.dispose();
-
+	it("forks at a message only for an agent known to honour the cut, and opens it quietly", async () => {
 		const replayed = new FakeAcpAgent();
 		replayed.replayUpdates = [
 			{
@@ -1953,25 +1956,126 @@ describe("AcpAdapter", () => {
 				content: { type: "text", text: ", continued" },
 			},
 		];
-		const quiet = new AcpAdapter({
+		const adapter = new AcpAdapter({
 			command: "fake",
 			createTransport: (_opts, handlers) => replayed.transport(handlers),
 			now: () => 1,
 			mintId: () => "x",
+			forkAtMessage: true,
 		});
-		const quietEvents: AdapterEvent[] = [];
+		const events: AdapterEvent[] = [];
 		void collect(
-			quiet.start({
+			adapter.start({
 				cwd: "/work",
-				resume: { harnessSessionId: "sess-forked", quiet: true },
+				fork: {
+					harnessSessionId: "sess-source",
+					cut: { upToMessageId: "msg_1" },
+					quiet: true,
+				},
 			}),
-			quietEvents,
+			events,
 		);
 		await flush(40);
-		expect(replayed.sent.map((f) => f.method)).toContain("session/resume");
-		expect(itemsOf(quietEvents)).toEqual([]);
-		expect(quietEvents.filter((event) => event.kind === "delta")).toEqual([]);
-		await quiet.dispose();
+		expect(adapter.canFork({ upToMessageId: "msg_1" })).toBe(true);
+		const forkFrame = replayed.sent.find((f) => f.method === "session/fork");
+		expect(
+			(forkFrame?.params as { _meta?: unknown } | undefined)?._meta,
+		).toEqual({
+			jetbrains: { air: { fork: { version: 1, messageId: "msg_1" } } },
+		});
+		expect(itemsOf(events)).toEqual([]);
+		expect(events.filter((event) => event.kind === "delta")).toEqual([]);
+		await adapter.dispose();
+
+		const ignoring = new FakeAcpAgent();
+		const unsure = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => ignoring.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const unsureEvents: AdapterEvent[] = [];
+		void collect(
+			unsure.start({
+				cwd: "/work",
+				fork: {
+					harnessSessionId: "sess-source",
+					cut: { upToMessageId: "msg_1" },
+				},
+			}),
+			unsureEvents,
+		);
+		await flush(40);
+		expect(unsure.canFork()).toBe(true);
+		expect(unsure.canFork({ upToMessageId: "msg_1" })).toBe(false);
+		expect(ignoring.sent.map((f) => f.method)).not.toContain("session/fork");
+		expect(sessionsOf(unsureEvents).map((session) => session.status)).toContain(
+			"dead",
+		);
+		await unsure.dispose();
+	});
+
+	it("ends a fork the agent refuses with a notice, not a new conversation", async () => {
+		const refusing = new FakeAcpAgent();
+		refusing.forkError = "Fork point message msg_9 was not found";
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => refusing.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
+		await flush(40);
+		const methods = refusing.sent.map((f) => f.method);
+		expect(methods).not.toContain("session/new");
+		expect(methods).not.toContain("session/load");
+		expect(sessionsOf(events).map((session) => session.status)).toContain(
+			"dead",
+		);
+		expect(JSON.stringify(itemsOf(events))).toContain(
+			"Could not branch this conversation",
+		);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["a sign-in error from the fork", { forkError: "Authentication required" }],
+		[
+			"a copy the agent cannot find",
+			{
+				forkLoadError: {
+					code: -32002,
+					message: "Resource not found: sess-forked",
+				},
+			},
+		],
+	])("ends a fork on %s instead of starting another chat", async (_, failure) => {
+		const agent = Object.assign(new FakeAcpAgent(), failure);
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
+		await flush(40);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/new");
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+		await adapter.dispose();
 	});
 
 	it("keeps the agent's id on the messages it streams", async () => {
