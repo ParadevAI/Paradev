@@ -195,24 +195,22 @@ async function newDev() {
 	return { groupId: group.id, devId: dev.id };
 }
 
-/** A task of the Dev in its chat; its own task turn has run and ended. */
+/** A task of the Dev in its chat. Its own task turn is ended without running: a turn costs seconds here. */
 async function newTask(
 	groupId: string,
 	devId: string,
 	description = "",
 ): Promise<string> {
-	const runs = useInlineRuns();
-	await owner.chats.createTask({
+	useRecordedRuns();
+	const { task } = await owner.chats.createTask({
 		groupId,
 		task: { title: "Ship the report", assignee: devId, description },
 	});
-	await runs.idle();
-	const [task] = await db
-		.select({ id: chatsTasks.taskId })
-		.from(chatsTasks)
-		.where(eq(chatsTasks.groupId, groupId))
-		.orderBy(asc(chatsTasks.createdAt));
 	if (!task) throw new Error("the task was not stored");
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.taskId, task.id));
 	return task.id;
 }
 
@@ -356,9 +354,7 @@ test("a person's comment on a function Dev's task runs in the Task updates trigg
 		.select()
 		.from(chatsSessions)
 		.where(eq(chatsSessions.agentId, devId));
-	expect(sessions.map((session) => session.triggerId).sort()).toEqual(
-		[null, trigger.id].sort(),
-	);
+	expect(sessions.map((session) => session.triggerId)).toEqual([trigger.id]);
 	const posted = await db
 		.select()
 		.from(chatsMessages)
