@@ -143,6 +143,7 @@ export function pluginActivationTracking(
 export function sendPluginConnected({
 	userId,
 	organizationId,
+	connectionId,
 	plugin,
 	connector,
 	authMethod,
@@ -150,6 +151,7 @@ export function sendPluginConnected({
 }: {
 	userId: string;
 	organizationId: string;
+	connectionId: string;
 	plugin: string | null;
 	connector: string;
 	authMethod: string;
@@ -160,6 +162,7 @@ export function sendPluginConnected({
 		organizationId,
 		event: "plugin_connected",
 		properties: {
+			connection_id: connectionId,
 			plugin,
 			connector,
 			auth_method: authMethod,
@@ -204,6 +207,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function sendPluginDisconnected(
 	connection: Pick<
 		SelectConnection,
+		| "id"
 		| "connector"
 		| "connectedByUserId"
 		| "organizationId"
@@ -224,6 +228,7 @@ export function sendPluginDisconnected(
 		organizationId: connection.organizationId,
 		event: "plugin_disconnected",
 		properties: {
+			connection_id: connection.id,
 			connector: connection.connector,
 			auth_method: connection.authMethod,
 			reason,
@@ -263,6 +268,7 @@ export function pluginToolCallObserver(call: {
 		outcome: PluginToolOutcome;
 		durationMs: number;
 		errorCode?: string;
+		connectionId?: string;
 	}): void => sendPluginToolCalled({ ...call, ...result });
 }
 
@@ -275,6 +281,7 @@ function sendPluginToolCalled({
 	outcome,
 	durationMs,
 	errorCode,
+	connectionId,
 	caller,
 }: {
 	userId: string;
@@ -285,6 +292,7 @@ function sendPluginToolCalled({
 	outcome: PluginToolOutcome;
 	durationMs: number;
 	errorCode?: string;
+	connectionId?: string;
 	caller: PluginToolCaller;
 }): void {
 	sendPluginEvent({
@@ -299,6 +307,7 @@ function sendPluginToolCalled({
 			duration_ms: durationMs,
 			caller,
 			...(errorCode ? { error_code: errorCode } : {}),
+			...(connectionId ? { connection_id: connectionId } : {}),
 			...(outcome === "ok"
 				? { $set_once: { first_plugin_tool_call_at: new Date().toISOString() } }
 				: {}),
