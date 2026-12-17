@@ -33,6 +33,7 @@ import { EventQueue } from "../eventQueue";
 import { classifyTurnFailure } from "../turnFailure";
 import type {
 	AdapterEvent,
+	ForkCut,
 	HarnessAdapter,
 	HarnessStartOptions,
 	ResolveAttachment,
@@ -665,7 +666,8 @@ export class AcpAdapter implements HarnessAdapter {
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
 		this.cwd = startOptions.cwd;
-		this.resuming = startOptions.resume !== undefined;
+		this.resuming =
+			startOptions.resume !== undefined || startOptions.fork !== undefined;
 		void this.bootstrap(startOptions);
 		return this.queue.iterable();
 	}
@@ -1102,21 +1104,35 @@ export class AcpAdapter implements HarnessAdapter {
 		return [...this.subagents].find(([, run]) => run.item.id === taskId)?.[0];
 	}
 
-	/**
-	 * session/fork is unstable but reachable on v1, and both shipped adapters
-	 * advertise it. The agent copies its own session; the caller decides what to
-	 * attach to the id that comes back.
-	 */
-	async fork(cut?: { upToMessageId: string }): Promise<string | null> {
-		if (!this.client || !this.sessionId) return null;
-		if (!this.supportsSessionCapability("fork")) return null;
-		if (cut && !this.options.forkAtMessage) return null;
-		return this.requestFork(
-			this.client,
-			this.sessionId,
-			this.requestTimeoutMs(),
-			cut,
-		);
+	/** session/fork is unstable but reachable on v1, and both shipped adapters advertise it. */
+	canFork(cut?: ForkCut): boolean {
+		if (!this.supportsSessionCapability("fork")) return false;
+		return !cut || this.options.forkAtMessage === true;
+	}
+
+	private async startFork(
+		client: AcpRpcClient,
+		fork: NonNullable<HarnessStartOptions["fork"]>,
+		timeoutMs: number,
+	): Promise<{ harnessSessionId: string; quiet?: boolean }> {
+		if (!this.canFork(fork.cut)) {
+			throw new Error("This agent can't branch a conversation.");
+		}
+		try {
+			const forkId = await this.requestFork(
+				client,
+				fork.harnessSessionId,
+				timeoutMs,
+				fork.cut,
+			);
+			if (!forkId) throw new Error("session/fork returned no session id");
+			this.emitSession({ harnessSessionId: forkId });
+			return { harnessSessionId: forkId, quiet: fork.quiet };
+		} catch (error) {
+			throw new Error(
+				`Could not branch this conversation. ${failedRequestMessage(error)}`,
+			);
+		}
 	}
 
 	private async requestFork(
@@ -1291,14 +1307,17 @@ export class AcpAdapter implements HarnessAdapter {
 			const startupTimeoutMs =
 				this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS;
 
+			const resume = startOptions.fork
+				? await this.startFork(client, startOptions.fork, startupTimeoutMs)
+				: startOptions.resume;
 			let response: unknown;
 			let resumed = false;
-			let reopenedSessionId = startOptions.resume?.harnessSessionId ?? null;
+			let reopenedSessionId = resume?.harnessSessionId ?? null;
 			let forkedFrom: ProviderChange | null = null;
-			if (startOptions.resume) {
+			if (resume) {
 				this.replaying = true;
-				this.quietReplay = startOptions.resume.quiet === true;
-				this.loadingSessionId = startOptions.resume.harnessSessionId;
+				this.quietReplay = resume.quiet === true;
+				this.loadingSessionId = resume.harnessSessionId;
 				const resumeMethod =
 					this.negotiatedVersion >= 2 ? "session/resume" : "session/load";
 				const reopen = (sessionId: string) =>
@@ -1315,7 +1334,7 @@ export class AcpAdapter implements HarnessAdapter {
 						startupTimeoutMs,
 					);
 				try {
-					response = await reopen(startOptions.resume.harnessSessionId);
+					response = await reopen(resume.harnessSessionId);
 					resumed = true;
 				} catch (loadError) {
 					console.warn(`[acp] ${resumeMethod} failed`, loadError);
@@ -1324,7 +1343,7 @@ export class AcpAdapter implements HarnessAdapter {
 						try {
 							const forkId = await this.requestFork(
 								client,
-								startOptions.resume.harnessSessionId,
+								resume.harnessSessionId,
 								startupTimeoutMs,
 							);
 							if (!forkId)

@@ -26,6 +26,7 @@ import type { SessionCheckpoints } from "../../checkpoints";
 import type {
 	AdapterEvent,
 	DiscoverNativeSessionsInput,
+	ForkCut,
 	HarnessAdapter,
 	HarnessStartOptions,
 } from "../../harness";
@@ -701,10 +702,17 @@ export class LiveSession {
 		);
 	}
 
-	/** An agent has no session to copy until it has started. */
-	async fork(cut?: { upToMessageId: string }): Promise<string | null> {
-		if (!this.options.adapter.fork || !(await this.started)) return null;
-		return this.options.adapter.fork(cut);
+	/** False when the agent died before it reported any other status. */
+	whenStarted(): Promise<boolean> {
+		return this.started;
+	}
+
+	/** Null when this agent cannot branch the session. */
+	async forkSource(cut?: ForkCut): Promise<string | null> {
+		if (!(await this.started)) return null;
+		const harnessSessionId = this.sessionState.harnessSessionId;
+		if (!harnessSessionId || !this.options.adapter.canFork?.(cut)) return null;
+		return harnessSessionId;
 	}
 
 	/** `error` says why the agent went away, when the user did not stop it. */
