@@ -20,7 +20,7 @@ export type TurnOutcome =
 
 /** A claim: the turn runs now, waits for its Dev, or is over. */
 export type Claim =
-	| { kind: "run" }
+	| { kind: "run"; runtime?: TurnRuntime | null }
 	| { kind: "wait" }
 	| { kind: "done"; outcome: TurnOutcome };
 
@@ -66,13 +66,13 @@ export async function runTurnFlow(
 		untilFree,
 		untilSettled,
 	} = flow;
-	for (;;) {
-		const claimed = await claim(turnId);
-		if (claimed.kind === "done") return claimed.outcome;
-		if (claimed.kind === "run") break;
+	let claimed = await claim(turnId);
+	while (claimed.kind === "wait") {
 		await untilFree(FREE_RECHECK_MS);
+		claimed = await claim(turnId);
 	}
-	if ((await runtime(turnId)) === "function") {
+	if (claimed.kind === "done") return claimed.outcome;
+	if ((claimed.runtime ?? (await runtime(turnId))) === "function") {
 		for (let next = 0; next < MAX_STEPS; next++) {
 			let state: StepState;
 			try {

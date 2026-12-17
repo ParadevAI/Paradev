@@ -344,7 +344,8 @@ export async function claimTurn(
 		if (!turn || turn.status === "ended") {
 			return { kind: "done", outcome: { cancelled: true } };
 		}
-		if (turn.status === "running") return { kind: "run" };
+		if (turn.status === "running")
+			return { kind: "run", runtime: turn.runtime };
 		await tx
 			.select({ id: chatsAgents.id })
 			.from(chatsAgents)
@@ -390,7 +391,7 @@ export async function claimTurn(
 			.update(chatsTurns)
 			.set({ status: "running", startedAt: now })
 			.where(eq(chatsTurns.id, turnId));
-		return { kind: "run" };
+		return { kind: "run", runtime: turn.runtime };
 	});
 }
 
