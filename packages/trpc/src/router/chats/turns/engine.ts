@@ -27,6 +27,7 @@ import {
 	isNull,
 	lt,
 	ne,
+	type SQL,
 	sql,
 } from "drizzle-orm";
 import { env } from "../../../env";
@@ -1453,13 +1454,23 @@ export async function postDevMessage(
 		return false;
 	}
 	if (turn.taskId && input.endsTurn) return "task";
-	const [devs, people] = await Promise.all([
+	const posted = (match: SQL) =>
+		db
+			.select({ id: chatsMessages.id })
+			.from(chatsMessages)
+			.where(and(eq(chatsMessages.turnId, turn.id), match))
+			.limit(1)
+			.then(([row]) => row !== undefined);
+	const [devs, people, postedByCall] = await Promise.all([
 		loadRoster(turn.groupId),
 		db
 			.select({ user: users })
 			.from(chatsGroupMembers)
 			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
 			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
+		input.toolCallId
+			? posted(eq(chatsMessages.toolCallId, input.toolCallId))
+			: null,
 	]);
 	const text = writeMentionTokens(input.text, {
 		devs,
@@ -1468,19 +1479,7 @@ export async function postDevMessage(
 			name: toUser(user).displayName,
 		})),
 	});
-	const [repeat] = await db
-		.select({ id: chatsMessages.id })
-		.from(chatsMessages)
-		.where(
-			and(
-				eq(chatsMessages.turnId, turn.id),
-				input.toolCallId
-					? eq(chatsMessages.toolCallId, input.toolCallId)
-					: eq(chatsMessages.text, text),
-			),
-		)
-		.limit(1);
-	if (repeat) return true;
+	if (postedByCall ?? (await posted(eq(chatsMessages.text, text)))) return true;
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
@@ -1584,24 +1583,22 @@ export async function finishTurn(
 				opts.error ??
 				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
 		const now = nowOf(deps);
-		if (boxUp) {
-			await setStatus(turn.agentId, turn.groupId, "idle", {
-				lastActiveAt: now,
-			});
-		} else {
-			await setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null });
-		}
+		const [, , ended] = await Promise.all([
+			boxUp
+				? setStatus(turn.agentId, turn.groupId, "idle", { lastActiveAt: now })
+				: setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null }),
+			closeTurnQuestions(turnId),
+			db
+				.update(chatsTurns)
+				.set({ status: "ended", endedAt: now, error })
+				.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
+				.returning({ id: chatsTurns.id }),
+		]);
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.ended",
 			...turnEvent(turn),
 			...(error ? { error } : {}),
 		});
-		await closeTurnQuestions(turnId);
-		const ended = await db
-			.update(chatsTurns)
-			.set({ status: "ended", endedAt: now, error })
-			.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
-			.returning({ id: chatsTurns.id });
 		if (ended.length > 0 && turn.taskId) {
 			await markTaskTurnEnded(
 				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
@@ -1617,18 +1614,21 @@ export async function finishTurn(
 			await postNote(turn, error);
 		}
 	}
-	const queued = await db
-		.select({ id: chatsTurns.id })
-		.from(chatsTurns)
-		.where(
-			and(
-				eq(chatsTurns.agentId, turn.agentId),
-				eq(chatsTurns.status, "queued"),
+	const [queued, last] = await Promise.all([
+		db
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.agentId, turn.agentId),
+					eq(chatsTurns.status, "queued"),
+				),
 			),
-		);
+		findTurn(turnId),
+	]);
 	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
 	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
-	return outcomeOf(await findTurn(turnId));
+	return outcomeOf(last);
 }
 
 /** A line with no author, which clients show as a centred note. */

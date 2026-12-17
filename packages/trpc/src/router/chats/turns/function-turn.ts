@@ -247,17 +247,21 @@ export async function runFunctionStep(
 		);
 	}
 
-	await db
-		.update(chatsTurns)
-		.set({ steps: step + 1 })
-		.where(eq(chatsTurns.id, turnId));
-	if (result.state === "failed")
-		await settleFunctionTurn(deps, turnId, {
-			error: result.error ?? "the step failed",
-		});
-	if (result.state === "done" || result.state === "asked")
-		await settleFunctionTurn(deps, turnId, {
-			...(result.answer ? { answer: result.answer } : {}),
-		});
+	await Promise.all([
+		db
+			.update(chatsTurns)
+			.set({ steps: step + 1 })
+			.where(eq(chatsTurns.id, turnId)),
+		result.state === "failed"
+			? settleFunctionTurn(deps, turnId, {
+					error: result.error ?? "the step failed",
+				})
+			: null,
+		result.state === "done" || result.state === "asked"
+			? settleFunctionTurn(deps, turnId, {
+					...(result.answer ? { answer: result.answer } : {}),
+				})
+			: null,
+	]);
 	return result.state;
 }

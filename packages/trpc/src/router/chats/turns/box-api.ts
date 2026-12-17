@@ -7,7 +7,7 @@ import {
 	usageFromStream,
 } from "@superset/dev-runtime/model/usage";
 import { waitUntil } from "@vercel/functions";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	chatTaskDetail,
@@ -116,32 +116,24 @@ function parsed(text: string): unknown {
 	}
 }
 
+const ofDev = (claims: Pick<BoxClaims, "agentId">, column: SQL) =>
+	sql`(select ${column} from ${chatsAgents} where ${chatsAgents.id} = ${claims.agentId})`;
+
 /** A personal or custom Dev's owner is charged; a group's Dev charges whoever started the turn. */
-async function payer(claims: Pick<BoxClaims, "agentId" | "userId">) {
-	const [agent] = await db
-		.select({
-			ownerUserId: chatsAgents.ownerUserId,
-			organizationId: chatsAgents.organizationId,
-		})
-		.from(chatsAgents)
-		.where(eq(chatsAgents.id, claims.agentId));
-	return agent
-		? {
-				organizationId: agent.organizationId,
-				userId: agent.ownerUserId ?? claims.userId,
-			}
-		: null;
-}
+const payerId = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
+	ofDev(
+		claims,
+		sql`coalesce(${chatsAgents.ownerUserId}, ${claims.userId}::uuid)`,
+	);
 
 export async function recordUsage(
 	claims: Pick<BoxClaims, "agentId" | "userId">,
 	model: string,
 	usage: ReturnType<typeof toUsage>,
 ) {
-	const charged = await payer(claims);
-	if (!charged) return;
 	await db.insert(chatsModelUsage).values({
-		...charged,
+		organizationId: ofDev(claims, sql`${chatsAgents.organizationId}`),
+		userId: payerId(claims),
 		agentId: claims.agentId,
 		model,
 		...usage,
@@ -155,7 +147,6 @@ export async function spentToday(
 ): Promise<number> {
 	const dayStart = new Date(now);
 	dayStart.setUTCHours(0, 0, 0, 0);
-	const charged = sql`(select coalesce(${chatsAgents.ownerUserId}, ${claims.userId}::uuid) from ${chatsAgents} where ${chatsAgents.id} = ${claims.agentId})`;
 	const [spent] = await db
 		.select({
 			tokens: sql<string>`coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0)`,
@@ -163,7 +154,7 @@ export async function spentToday(
 		.from(chatsModelUsage)
 		.where(
 			and(
-				eq(chatsModelUsage.userId, charged),
+				eq(chatsModelUsage.userId, payerId(claims)),
 				gte(chatsModelUsage.createdAt, dayStart),
 			),
 		);
