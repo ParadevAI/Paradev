@@ -41,6 +41,7 @@ import {
 } from "./engine";
 import { insertJob, jobSink } from "./job-sink";
 import { openSession, rollOverSession } from "./sessions";
+import { reportTriggerEvents } from "./trigger-turns";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -64,6 +65,14 @@ const NOT_HERE = "function turns don't run in this deployment";
 
 /** As much of one of the Dev's files as a prompt takes. */
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
+
+async function isTriggerTurn(turnId: string) {
+	const [turn] = await db
+		.select({ triggerId: chatsTurns.triggerId })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turnId));
+	return Boolean(turn?.triggerId);
+}
 
 async function isSuperseded(turnId: string) {
 	const [turn] = await db
@@ -92,12 +101,17 @@ export async function runFunctionStep(
 	if (await isSuperseded(turnId)) return "superseded";
 	const started = await functionTurnInput(deps, turnId);
 	if (!started) {
+		if (await isTriggerTurn(turnId)) {
+			await settleFunctionTurn(deps, turnId, {});
+			return "done";
+		}
 		await settleFunctionTurn(deps, turnId, {
 			error: "there was nothing to run",
 		});
 		return "failed";
 	}
 	const { turn } = started;
+	const background = turn.triggerId !== null;
 	if (step === 0) await beginFunctionTurn(turn, started.userId);
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
@@ -106,7 +120,7 @@ export async function runFunctionStep(
 		turnId,
 	};
 	const now = () => deps.now?.() ?? new Date();
-	const session = await openSession(turn.agentId, turn.groupId);
+	const session = await openSession(turn.agentId, turn.groupId, turn.triggerId);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = (await sessionLog.read()).length === 0;
 	let boxUp = false;
@@ -136,7 +150,11 @@ export async function runFunctionStep(
 	const boxHost = createBoxHost({
 		boxKey: turn.agentId,
 		ensureBox: ensureTurnBox,
-		env: { ...definition.boxEnv, DEV_GROUP_ID: turn.groupId },
+		env: {
+			...definition.boxEnv,
+			DEV_GROUP_ID: turn.groupId,
+			DEV_TURN_ID: turnId,
+		},
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 		prepare: async (client) => {
@@ -183,7 +201,12 @@ export async function runFunctionStep(
 					});
 		await record(handover.models);
 		await rollOverSession(
-			{ ...session, agentId: turn.agentId, groupId: turn.groupId },
+			{
+				...session,
+				agentId: turn.agentId,
+				groupId: turn.groupId,
+				triggerId: turn.triggerId,
+			},
 			handover.note,
 			now(),
 		);
@@ -198,14 +221,23 @@ export async function runFunctionStep(
 				handover: fresh ? session.handover : null,
 			}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
-			...(isNoticeTurn(turn) ? { kind: "notice" as const } : {}),
+			...(background
+				? { kind: "background" as const }
+				: isNoticeTurn(turn)
+					? { kind: "notice" as const }
+					: {}),
 		},
 		session: { id: session.id },
 		definition,
 		prompt,
 		sessionLog,
 		boxHost,
-		chatActions: stepChatActions(claims),
+		chatActions: background
+			? {
+					...stepChatActions(claims),
+					reportEvents: (events) => reportTriggerEvents(claims, events),
+				}
+			: stepChatActions(claims),
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),

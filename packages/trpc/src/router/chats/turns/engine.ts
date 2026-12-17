@@ -29,6 +29,7 @@ import {
 	ne,
 	sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { env } from "../../../env";
 import { posthog } from "../../../lib/analytics";
 import { publishChats } from "../publish";
@@ -52,6 +53,13 @@ import {
 	resolveMentions,
 	writeMentionTokens,
 } from "./roster";
+import {
+	endTriggerTurn,
+	eventsTurnText,
+	finishedBatchLines,
+	queueHeldTaskEvents,
+	takeBatch,
+} from "./trigger-turns";
 import { formatTime, turnHeader } from "./turn-header";
 
 /** A request to run a Dev in a group because of a message. */
@@ -75,6 +83,8 @@ export interface TurnRuns {
 	free(turnId: string): Promise<void>;
 	/** Watches a background job in the Dev's box until it ends. One run per job. */
 	watchJob(agentId: string, jobId: string): Promise<void>;
+	/** At `at`, queues a turn for the trigger's events that still wait (its one late retry). */
+	retryTrigger(triggerId: string, at: Date): Promise<void>;
 }
 
 /** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
@@ -179,6 +189,7 @@ const turnEvent = (turn: TurnRow) => ({
 	groupId: turn.groupId,
 	turnId: turn.id,
 	...(turn.parentTurnId ? { parentTurnId: turn.parentTurnId } : {}),
+	...(turn.triggerId ? { triggerId: turn.triggerId } : {}),
 });
 
 /**
@@ -251,7 +262,7 @@ export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
 export class TurnNotStarted extends Error {}
 
 /** Starts a queued turn's run. A turn that gets none is ended: left queued, nothing would ever end it. */
-async function startRun(deps: TurnDeps, turnId: string) {
+export async function startRun(deps: TurnDeps, turnId: string) {
 	try {
 		return await deps.turnRuns.start(turnId);
 	} catch (failure) {
@@ -273,7 +284,15 @@ async function startRun(deps: TurnDeps, turnId: string) {
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
 			}
-			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
+			if (turn.triggerId) {
+				await endTriggerTurn(deps, turn.id).catch((failure: unknown) =>
+					console.error(
+						`[chats] turn ${turn.id}: its events were not given back:`,
+						failure,
+					),
+				);
+			} else if (!turn.parentTurnId)
+				await postNote(turn, error).catch(() => {});
 		}
 		throw new TurnNotStarted(error, { cause: failure });
 	}
@@ -322,14 +341,37 @@ export async function enqueueTaskTurn(
 }
 
 /**
- * Step 1: take the Dev if it is free. One turn runs per Dev at a time: the
- * Dev's row lock serializes claims, and a running turn of the Dev anywhere
- * makes this one wait. A superseded turn, or one that waited too long, ends here.
+ * Step 1: take the turn's session if it is free. A function turn waits only
+ * for a running turn in its own session: the Dev's chat session or one
+ * trigger's. A box turn waits for a running turn of the Dev anywhere. The
+ * Dev's row lock serializes claims. A superseded turn, or one that waited
+ * too long, ends here.
  */
 export async function claimTurn(
 	deps: TurnDeps,
 	turnId: string,
 ): Promise<Claim> {
+	const claim = await claimInTransaction(deps, turnId);
+	if (claim.kind === "done" && "busy" in claim.outcome) {
+		const [turn] = await db
+			.select({ triggerId: chatsTurns.triggerId })
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, turnId));
+		if (turn?.triggerId) await endTriggerTurn(deps, turnId);
+	}
+	return claim;
+}
+
+/** The same session: the chat's (no trigger) or one trigger's. */
+const sameSession = (turn: TurnRow) =>
+	and(
+		eq(chatsTurns.groupId, turn.groupId),
+		turn.triggerId
+			? eq(chatsTurns.triggerId, turn.triggerId)
+			: isNull(chatsTurns.triggerId),
+	);
+
+function claimInTransaction(deps: TurnDeps, turnId: string) {
 	return dbWs.transaction(async (tx): Promise<Claim> => {
 		const [turn] = await tx
 			.select()
@@ -365,6 +407,7 @@ export async function claimTurn(
 					eq(chatsTurns.status, "running"),
 					ne(chatsTurns.id, turnId),
 					gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
+					turn.runtime === "function" ? sameSession(turn) : undefined,
 				),
 			)
 			.limit(1);
@@ -1069,10 +1112,18 @@ export async function enqueueAnswerTurn(
 	by: { id: string; name: string },
 ): Promise<void> {
 	if (!question.agentId) return;
-	const header = `${turnHeader("Answer to your question", [
+	const [asking] = question.turnId
+		? await db
+				.select({ triggerId: chatsTurns.triggerId })
+				.from(chatsTurns)
+				.where(eq(chatsTurns.id, question.turnId))
+		: [];
+	const triggerId = asking?.triggerId ?? null;
+	const title = turnHeader("Answer to your question", [
 		["From", by.name],
 		["Time", formatTime(question.answeredAt ?? question.createdAt)],
-	])}\n${REPLY_HINT}`;
+	]);
+	const header = triggerId ? title : `${title}\n${REPLY_HINT}`;
 	const said =
 		question.kind === "form"
 			? `${by.name} answered your questions:\n${formAnswered(question)}`
@@ -1092,6 +1143,7 @@ export async function enqueueAnswerTurn(
 			userId: by.id,
 			prompt: `${header}\n\n${said}`,
 			runtime,
+			triggerId,
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");
@@ -1215,10 +1267,14 @@ export async function chatForDev(groupId: string, limit: number) {
 const RECENT_MESSAGES = 20;
 const LINE_MAX = 600;
 
+const postingTurns = alias(chatsTurns, "posting_turn");
+
 /**
  * The chat around a turn: the latest messages before the turn's own, oldest
- * first, each `seen` when an earlier turn of this Dev here started after it,
- * and who is in the chat.
+ * first, and who is in the chat. A message is `seen` when an earlier turn
+ * in this turn's session started after it, or when this session posted it:
+ * what another session of the Dev posted is new here. A chat-session turn
+ * also gets a line per batch a background session finished since.
  */
 async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 	const [roster, [previous], rows] = await Promise.all([
@@ -1229,7 +1285,7 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 			.where(
 				and(
 					eq(chatsTurns.agentId, turn.agentId),
-					eq(chatsTurns.groupId, turn.groupId),
+					sameSession(turn),
 					ne(chatsTurns.id, turn.id),
 					isNotNull(chatsTurns.startedAt),
 				),
@@ -1237,10 +1293,16 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 			.orderBy(desc(chatsTurns.startedAt))
 			.limit(1),
 		db
-			.select({ message: chatsMessages, author: users, agent: chatsAgents })
+			.select({
+				message: chatsMessages,
+				author: users,
+				agent: chatsAgents,
+				postedIn: postingTurns.triggerId,
+			})
 			.from(chatsMessages)
 			.leftJoin(users, eq(users.id, chatsMessages.authorId))
 			.leftJoin(chatsAgents, eq(chatsAgents.id, chatsMessages.authorAgentId))
+			.leftJoin(postingTurns, eq(postingTurns.id, chatsMessages.turnId))
 			.where(
 				and(
 					eq(chatsMessages.groupId, turn.groupId),
@@ -1252,8 +1314,14 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 	]);
 	const names = new Map(roster.map((dev) => [dev.id, dev.name]));
 	const seenBefore = previous?.startedAt ?? null;
-	const recentFiles = await sharedFiles(rows.map(({ message }) => message));
+	const [recentFiles, background] = await Promise.all([
+		sharedFiles(rows.map(({ message }) => message)),
+		!turn.triggerId && seenBefore
+			? finishedBatchLines(turn, seenBefore)
+			: Promise.resolve([]),
+	]);
 	return {
+		...(background.length ? { background } : {}),
 		roster: roster
 			.map(
 				(dev) =>
@@ -1266,7 +1334,7 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 					].join(", ")})`,
 			)
 			.join("\n"),
-		recent: rows.reverse().map(({ message, author, agent }) => {
+		recent: rows.reverse().map(({ message, author, agent, postedIn }) => {
 			const who = agent?.name ?? (author ? toUser(author).displayName : "note");
 			const said = textWithFile(
 				renderMentions(message.text, (ref) => names.get(ref.id) ?? "someone"),
@@ -1274,9 +1342,9 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 			);
 			return {
 				line: `- ${who}: ${said.length > LINE_MAX ? `${said.slice(0, LINE_MAX - 1)}…` : said}`,
-				// What the Dev itself posted, it has seen: its session wrote it.
 				seen:
-					message.authorAgentId === turn.agentId ||
+					(message.authorAgentId === turn.agentId &&
+						(postedIn ?? null) === turn.triggerId) ||
 					(seenBefore !== null && message.createdAt < seenBefore),
 			};
 		}),
@@ -1297,8 +1365,17 @@ async function appsFor(agentId: string) {
 	);
 }
 
-/** What a turn says to the Dev: its message, task or prompt, and who it acts for. */
+/** What a turn says to the Dev: its message, task, prompt or trigger's events, and who it acts for. */
 async function turnText(deps: TurnDeps, turn: TurnRow) {
+	if (turn.triggerId && turn.prompt === null) {
+		const taken = await takeBatch(turn);
+		return taken
+			? {
+					text: await eventsTurnText(taken, nowOf(deps)),
+					userId: turn.userId,
+				}
+			: null;
+	}
 	return turn.messageId
 		? await messageTurnText(turn)
 		: turn.taskId
@@ -1384,11 +1461,15 @@ export async function beginFunctionTurn(
 ): Promise<void> {
 	await db.update(chatsTurns).set({ userId }).where(eq(chatsTurns.id, turn.id));
 	if (turn.taskId) await markTaskStarted(turn.taskId, turn.agentId);
+	const started = () =>
+		publishChats(chatsGroupChannel(turn.groupId), {
+			type: "turn.started",
+			...turnEvent(turn),
+		});
+	// A client keeps a trigger turn quiet only when it hears of it before the Dev's status.
+	if (turn.triggerId) started();
 	await setStatus(turn.agentId, turn.groupId, "running");
-	publishChats(chatsGroupChannel(turn.groupId), {
-		type: "turn.started",
-		...turnEvent(turn),
-	});
+	if (!turn.triggerId) started();
 	await markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
 		console.error(`[chats] turn ${turn.id}: the read was not stored:`, error),
 	);
@@ -1578,11 +1659,22 @@ export async function finishTurn(
 				opts.error ??
 				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
 		const now = nowOf(deps);
-		if (boxUp) {
+		const [other] = await db
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.agentId, turn.agentId),
+					eq(chatsTurns.status, "running"),
+					ne(chatsTurns.id, turnId),
+				),
+			)
+			.limit(1);
+		if (!other && boxUp) {
 			await setStatus(turn.agentId, turn.groupId, "idle", {
 				lastActiveAt: now,
 			});
-		} else {
+		} else if (!other) {
 			await setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null });
 		}
 		publishChats(chatsGroupChannel(turn.groupId), {
@@ -1607,8 +1699,24 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended.length > 0 && error && !turn.parentTurnId) {
+		if (ended.length > 0 && error && !turn.parentTurnId && !turn.triggerId) {
 			await postNote(turn, error);
+		}
+		if (ended.length > 0 && turn.triggerId) {
+			await endTriggerTurn(deps, turnId).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: its batch was not ended:`,
+					failure,
+				),
+			);
+		}
+		if (ended.length > 0 && turn.taskId) {
+			await queueHeldTaskEvents(deps, turn.taskId).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: held task events were not queued:`,
+					failure,
+				),
+			);
 		}
 	}
 	const queued = await db

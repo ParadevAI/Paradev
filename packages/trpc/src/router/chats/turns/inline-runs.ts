@@ -12,6 +12,7 @@ import { runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
+import { fireTriggerRetry } from "./trigger-turns";
 
 /** In this process a step is never retried: each runs once, as the Workflow's first attempt. */
 const FIRST_ATTEMPT = 1;
@@ -111,6 +112,21 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			}).catch((error: unknown) =>
 				console.error(`[chats] job ${jobId} of ${agentId} failed:`, error),
 			);
+		},
+		async retryTrigger(triggerId, at) {
+			const deps = getDeps();
+			const timer = setTimeout(
+				() => {
+					void fireTriggerRetry(deps, triggerId).catch((error: unknown) =>
+						console.error(
+							`[chats] trigger ${triggerId}: the retry failed:`,
+							error,
+						),
+					);
+				},
+				Math.max(0, at.getTime() - Date.now()),
+			);
+			(timer as { unref?: () => void }).unref?.();
 		},
 		async settled(turnId) {
 			of(turnId).settled.fire();

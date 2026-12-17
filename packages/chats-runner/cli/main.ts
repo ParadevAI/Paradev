@@ -6,11 +6,16 @@ import { basename, extname, join } from "node:path";
 
 const api = (process.env.DEV_API_URL ?? "").replace(/\/+$/, "");
 const chat = process.env.DEV_GROUP_ID ?? "";
+const turn = process.env.DEV_TURN_ID;
+const chatHeaders: Record<string, string> = {
+	"x-dev-chat": chat,
+	...(turn ? { "x-dev-turn-id": turn } : {}),
+};
 
 async function call(path: string, body?: unknown): Promise<unknown> {
 	const response = await fetch(`${api}${path}`, {
 		method: body === undefined ? "GET" : "POST",
-		headers: { "x-dev-chat": chat, "content-type": "application/json" },
+		headers: { ...chatHeaders, "content-type": "application/json" },
 		...(body === undefined ? {} : { body: JSON.stringify(body) }),
 	});
 	const said = (await response.json().catch(() => ({}))) as {
@@ -188,7 +193,7 @@ const FILES_DIR = join(process.env.DEV_AGENT_DIR ?? "/agent", "files");
 async function raw(path: string, init?: RequestInit): Promise<Response> {
 	const response = await fetch(`${api}${path}`, {
 		...init,
-		headers: { "x-dev-chat": chat, ...init?.headers },
+		headers: { ...chatHeaders, ...init?.headers },
 	});
 	if (!response.ok) {
 		const said = (await response.json().catch(() => ({}))) as {

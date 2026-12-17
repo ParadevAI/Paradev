@@ -7,6 +7,7 @@ import {
 	jobWatchWorkflow,
 	settledToken,
 	taskRunWorkflow,
+	triggerRetryWorkflow,
 	turnWorkflow,
 } from "./turn-workflow";
 
@@ -31,6 +32,9 @@ export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
 		free: (turnId) => resumeIfWaiting(freeToken(turnId)),
 		async watchJob(agentId, jobId) {
 			await start(jobWatchWorkflow, [agentId, jobId]);
+		},
+		async retryTrigger(triggerId, at) {
+			await start(triggerRetryWorkflow, [triggerId, at.toISOString()]);
 		},
 	};
 }
