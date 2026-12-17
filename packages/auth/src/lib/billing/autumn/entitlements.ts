@@ -1,5 +1,6 @@
 import type { MachineSize, PlanTier } from "@superset/shared/billing";
 import {
+	CLOUD_ACCESS_FEATURE_ID,
 	ENTERPRISE_ACCESS_FEATURE_ID,
 	MACHINE_SIZE_FEATURE_IDS,
 	PRO_ACCESS_FEATURE_ID,
@@ -19,6 +20,10 @@ export function paidPlanIdFromFlags(flags: Flags): string | null {
 		flags?.[PRO_ACCESS_FEATURE_ID]?.planId ??
 		null
 	);
+}
+
+export function cloudAccessFromFlags(flags: Flags): boolean {
+	return Boolean(flags?.[CLOUD_ACCESS_FEATURE_ID]);
 }
 
 export function gatedMachineSizesFromFlags(flags: Flags): MachineSize[] {

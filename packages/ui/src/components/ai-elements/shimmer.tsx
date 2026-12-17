@@ -48,7 +48,8 @@ const ShimmerComponent = ({
 		onAnimationStart={snapStartedAnimationToStepGrid}
 		style={
 			{
-				"--spread": `${(children?.length ?? 0) * spread}px`,
+				// The ±75% sweep in motion.css clears a band of a quarter of the box. A wider band shows the box edge as a hard line.
+				"--spread": `min(${(children?.length ?? 0) * spread}px, 25%)`,
 				...stepTiming(duration),
 			} as CSSProperties
 		}

@@ -4,15 +4,10 @@ import {
 	pickCloudOnboardingSteps,
 } from "./pickCloudOnboardingSteps";
 
-const CONNECTED = {
-	appInstalled: true,
-	accountConnected: true,
-	accountAvailable: true,
-};
 const READY = {
 	onboarded: false,
-	github: CONNECTED,
-	hasAgentAccount: true,
+	githubAppInstalled: true,
+	accountsFailed: false,
 	isAgentReady: true,
 };
 
@@ -21,8 +16,8 @@ describe("pickCloudOnboardingSteps", () => {
 		expect(
 			pickCloudOnboardingSteps({
 				onboarded: true,
-				github: undefined,
-				hasAgentAccount: undefined,
+				githubAppInstalled: undefined,
+				accountsFailed: false,
 				isAgentReady: true,
 			}),
 		).toEqual({ kind: "onboarded" });
@@ -44,48 +39,49 @@ describe("pickCloudOnboardingSteps", () => {
 
 	test("waits while any check is still loading", () => {
 		expect(
-			pickCloudOnboardingSteps({ ...READY, hasAgentAccount: undefined }),
+			pickCloudOnboardingSteps({ ...READY, isAgentReady: undefined }),
 		).toEqual({ kind: "loading" });
 		expect(
 			pickCloudOnboardingSteps({ ...READY, onboarded: undefined }),
 		).toEqual({ kind: "loading" });
+		expect(
+			pickCloudOnboardingSteps({ ...READY, githubAppInstalled: undefined }),
+		).toEqual({ kind: "loading" });
 	});
 
-	test("a person who already has everything skips the modal", () => {
+	test("a person whose picked agent is ready skips the modal", () => {
 		expect(pickCloudOnboardingSteps(READY)).toEqual({ kind: "nothing-left" });
 	});
 
 	test("a new person gets every step, in order", () => {
 		expect(
 			pickCloudOnboardingSteps({
-				onboarded: false,
-				github: {
-					appInstalled: false,
-					accountConnected: false,
-					accountAvailable: true,
-				},
-				hasAgentAccount: false,
+				...READY,
+				githubAppInstalled: false,
 				isAgentReady: false,
 			}),
 		).toEqual({ kind: "steps", steps: ["github", "account"] });
 	});
 
-	test("a teammate in a set-up organization only adds accounts", () => {
-		expect(
-			pickCloudOnboardingSteps({ ...READY, hasAgentAccount: false }),
-		).toEqual({ kind: "steps", steps: ["account"] });
+	test("a teammate in a set-up organization only adds the picked agent", () => {
+		expect(pickCloudOnboardingSteps({ ...READY, isAgentReady: false })).toEqual(
+			{ kind: "steps", steps: ["account"] },
+		);
 	});
 
-	test("asks for the personal account only where it can be connected", () => {
-		const withoutAccount = { ...CONNECTED, accountConnected: false };
+	test("a built-in agent such as pdev needs no account step", () => {
 		expect(
-			pickCloudOnboardingSteps({ ...READY, github: withoutAccount }),
+			pickCloudOnboardingSteps({ ...READY, githubAppInstalled: false }),
 		).toEqual({ kind: "steps", steps: ["github"] });
+	});
+
+	test("a failed account load shows the account step with the error", () => {
 		expect(
 			pickCloudOnboardingSteps({
 				...READY,
-				github: { ...withoutAccount, accountAvailable: false },
+				accountsFailed: true,
+				isAgentReady: undefined,
 			}),
-		).toEqual({ kind: "nothing-left" });
+		).toEqual({ kind: "steps", steps: ["account"] });
 	});
 });

@@ -73,7 +73,7 @@ export function useNavigateAwayFromWorkspace() {
 			const target = resolveWorkspaceRemovalNavigationTarget({
 				activeWorkspaceId,
 				removedWorkspaceId: workspaceId,
-				// The cloud section renders above the sessions and projects.
+				// The cloud section renders above the projects and sessions.
 				orderedWorkspaceIds: [
 					...cloudWorkspaceIds,
 					...getFlattenedWorkspaceIds(

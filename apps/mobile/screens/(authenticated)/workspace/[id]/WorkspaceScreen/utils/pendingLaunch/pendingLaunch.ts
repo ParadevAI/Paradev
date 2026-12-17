@@ -1,5 +1,6 @@
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces/stores/pendingCloudCreatesStore";
 import { usePendingPromptsStore } from "../../../stores/pendingPromptsStore";
+import { promptsText } from "../promptsText";
 
 // Counted from create: the box boots, then waits up to 2 minutes for its env and checkout.
 export const LAUNCH_BACKSTOP_MS = 5 * 60_000;
@@ -40,13 +41,9 @@ export function dropLaunch(
 	creates.put(workspaceId, { row: null, launch: null });
 	if (!launch || end === "chat") return "";
 	const prompts = usePendingPromptsStore.getState();
-	const followUps = (prompts.bySession[launch.sessionId] ?? []).map((prompt) =>
-		prompt
-			.flatMap((part) => (part.type === "text" ? [part.text] : []))
-			.join(""),
-	);
+	const followUps = promptsText(prompts.bySession[launch.sessionId] ?? []);
 	prompts.clear(launch.sessionId);
-	return [end === "lost" ? launch.prompt : "", ...followUps]
+	return [end === "lost" ? launch.prompt : "", followUps]
 		.filter(Boolean)
 		.join("\n\n");
 }

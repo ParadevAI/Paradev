@@ -981,10 +981,11 @@ it("logs an agent id a hook made up as custom", () => {
 	store.markTerminalExited("t1");
 	expect(log.mock.calls).toEqual([
 		[
-			"[terminal-agents] agent ended (agent, reason, ms):",
+			"[terminal-agents] agent ended (agent, reason, ms, last event):",
 			"custom",
 			"terminal-exited",
 			expect.any(Number),
+			"Start",
 		],
 	]);
 	log.mockRestore();

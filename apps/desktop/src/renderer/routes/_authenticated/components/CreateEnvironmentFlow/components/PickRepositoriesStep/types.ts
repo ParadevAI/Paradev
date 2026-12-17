@@ -4,3 +4,9 @@ export interface GitHubInstallationOption {
 	accountLogin: string;
 	accountType: string;
 }
+
+export interface PickedRepository {
+	id: string;
+	name: string;
+	fullName: string;
+}

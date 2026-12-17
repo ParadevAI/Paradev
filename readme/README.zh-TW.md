@@ -374,7 +374,7 @@ Paradev 將每個分支放在各自的 worktree 中,並依工作區分組顯示�
 <summary>我能在遠端機器或雲端執行編碼代理程式,並在筆電上審查變更嗎?</summary>
 <br />
 
-可以。透過 Paradev 遠端存取(Pro 方案),你可以在筆電上開啟託管在另一台機器(例如 Mac mini 或伺服器)上的工作區。雲端工作區(Team 和 Ultra 方案)會讓每個工作區在各自的雲端機器上執行,因此闔上筆電後,代理程式仍會繼續工作。[遠端存取文件](https://docs.paradev.com/remote-access)
+可以。透過 Paradev 遠端存取(Pro 方案),你可以在筆電上開啟託管在另一台機器(例如 Mac mini 或伺服器)上的工作區。雲端工作區(付費方案)會讓每個工作區在各自的雲端機器上執行,因此闔上筆電後,代理程式仍會繼續工作。[遠端存取文件](https://docs.paradev.com/remote-access)
 
 </details>
 

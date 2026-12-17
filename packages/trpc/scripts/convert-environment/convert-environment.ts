@@ -12,12 +12,20 @@ import { parseArgs } from "node:util";
 import { DRIVE_VERSION, FIRST_VERSION } from "@superset/db/schema";
 import { sandboxTemplateDrive } from "@superset/shared/sandbox/contract";
 import { restoreGolden } from "../../src/lib/sandbox/environment-build";
+import { regionDrives } from "../../src/lib/sandbox/overlay-root";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
 import { decideAction } from "./action";
-import { assertProject } from "./box";
+import { assertTargets } from "./box";
 import { forkDrive, Refusal, testRun } from "./convert";
 import { newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
-import { convertedFrom, loadEnvironment, recordConversion } from "./record";
+import { retryDatabaseConnects } from "./network";
+import {
+	convertedFrom,
+	loadEnvironment,
+	recordConversion,
+	recordImageVersion,
+	revertImageVersion,
+} from "./record";
 import {
 	type Cleaned,
 	cleanedLine,
@@ -44,27 +52,23 @@ const result = (line: string, code: number) => {
 	return code;
 };
 
-async function assertTargets(): Promise<void> {
-	if (!flags.project || !flags.database) {
-		throw new Error("--project and --database are required");
-	}
-	const host = new URL(process.env.DATABASE_URL ?? "").hostname;
-	const endpoint = host.split(".")[0]?.replace(/-pooler$/, "");
-	if (endpoint !== flags.database) {
-		throw new Error(
-			`DATABASE_URL is endpoint ${endpoint}, not ${flags.database}`,
-		);
-	}
-	log(
-		`project ${flags.project} (${await assertProject(flags.project)})  database ${endpoint}`,
-	);
-}
-
 async function revert(id: string): Promise<number> {
 	const { environment: env } = await loadEnvironment(id);
 	log(
 		`revert ${id.slice(0, 8)} "${env.name}"  version ${env.version}  ${env.sourceRef}`,
 	);
+	if (env.sourceKind === "image") {
+		if (env.version < DRIVE_VERSION)
+			return result("SKIP (already version 1)", 0);
+		const reverted = await revertImageVersion(env);
+		if (reverted === "not ours")
+			return result("REFUSE (this script did not change its version)", 2);
+		if (reverted === "build running")
+			return result("REFUSE (a build is running)", 2);
+		return reverted === "reverted"
+			? result("REVERTED to version 1", 0)
+			: result("CHANGED meanwhile, nothing written", 1);
+	}
 	if (!env.sourceRef.startsWith("tpl-")) {
 		return result("SKIP (not on a template drive)", 0);
 	}
@@ -90,6 +94,8 @@ async function convert(id: string, apply: boolean): Promise<number> {
 	const {
 		environment: env,
 		liveTemplateOfGolden,
+		anyLiveTemplate,
+		buildRunning,
 		primaryRepository,
 	} = await loadEnvironment(id);
 	log(
@@ -103,20 +109,26 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		archived: env.archivedAt !== null,
 		sourceKind: env.sourceKind,
 		sourceRef: env.sourceRef,
+		version: env.version,
 		region: env.region,
+		regionDrives: await regionDrives(env.region),
 		liveTemplateOfGolden,
+		buildRunning,
+		anyLiveTemplate,
 		goldenPresent:
 			Boolean(golden?.currentSnapshotId) || golden?.status === "stopped",
 	});
 	log(`  action    ${action.kind} (${action.reason})`);
+	if (action.kind === "VERSION") {
+		if (!apply) return result("PASS (test run: nothing recorded)", 0);
+		return (await recordImageVersion({ environment: env, runId }))
+			? result(`PASS, recorded: version ${DRIVE_VERSION}, no box`, 0)
+			: result("CHANGED meanwhile, nothing recorded", 1);
+	}
 	if (action.kind !== "CONVERT") {
 		const code = action.kind === "SKIP" ? 0 : 2;
 		return result(`${action.kind} (nothing made, nothing recorded)`, code);
 	}
-	if (!primaryRepository) {
-		return result("REFUSE (no primary repository for the check box)", 2);
-	}
-
 	const run = new Run(runPrefix(env.id, runId));
 	let verdict = "FAIL";
 	let stoppedBy: string | null = null;
@@ -156,8 +168,10 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		const { moved, checks, drive } = await testRun({
 			environment: env,
 			run,
-			repositoryUrl: `https://github.com/${primaryRepository.fullName}`,
-			branch: primaryRepository.defaultBranch,
+			repositoryUrl: primaryRepository
+				? `https://github.com/${primaryRepository.fullName}`
+				: null,
+			branch: primaryRepository?.defaultBranch ?? "main",
 			log,
 		});
 		const { diff } = moved;
@@ -169,6 +183,10 @@ async function convert(id: string, apply: boolean): Promise<number> {
 			`  checks    ${checks.map((check) => `${check.name} ${check.pass ? "PASS" : "FAIL"} ${check.detail}`.trim()).join("  ")}`,
 		);
 		log(`  conflicts ${diff.conflicts.length}  ${diff.conflicts.join("  ")}`);
+		if (diff.accountsMerged.length)
+			log(`  accounts  merged ${diff.accountsMerged.join(" ")}`);
+		if (diff.goldenTrees.length)
+			log(`  trees     from the golden ${diff.goldenTrees.join(" ")}`);
 		verdict = !checks.every((check) => check.pass)
 			? "FAIL"
 			: diff.conflicts.length
@@ -222,7 +240,8 @@ async function main(): Promise<number> {
 	) {
 		throw new Error("--revert takes no --apply, and --sweep no other flag");
 	}
-	await assertTargets();
+	retryDatabaseConnects();
+	log(await assertTargets(flags.project, flags.database));
 	if (flags.sweep) {
 		const cleaned = await deleteScratch("conv-", SWEEP_AGE_MS);
 		log(`sweep     ${cleanedLine(cleaned)}`);

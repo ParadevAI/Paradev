@@ -24,6 +24,7 @@ import mastracodeIcon from "./mastracode.svg";
 import mastracodeWhiteIcon from "./mastracode-white.svg";
 import museIcon from "./muse.svg";
 import museWhiteIcon from "./muse-white.svg";
+import ompIcon from "./omp.svg";
 import opencodeIcon from "./opencode.svg";
 import opencodeWhiteIcon from "./opencode-white.svg";
 import pdevIcon from "./pdev.svg";
@@ -56,7 +57,7 @@ export const PRESET_ICONS: Record<string, PresetIconSet> = {
 	hermes: { light: hermesIcon, dark: hermesWhiteIcon },
 	kimi: { light: kimiIcon, dark: kimiWhiteIcon },
 	kiro: { light: kiroIcon, dark: kiroIcon },
-	omp: { light: piIcon, dark: piWhiteIcon },
+	omp: { light: ompIcon, dark: ompIcon },
 	pdev: { light: pdevIcon, dark: pdevWhiteIcon },
 	pi: { light: piIcon, dark: piWhiteIcon },
 	polygraph: { light: polygraphIcon, dark: polygraphWhiteIcon },
@@ -117,6 +118,7 @@ export {
 	mastracodeWhiteIcon,
 	museIcon,
 	museWhiteIcon,
+	ompIcon,
 	opencodeIcon,
 	opencodeWhiteIcon,
 	piIcon,

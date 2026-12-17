@@ -10,7 +10,12 @@ describe("listCloudAccountAgents", () => {
 					agent.builtIn,
 				]),
 			);
-		expect(builtIn(true)).toEqual({ claude: false, codex: false, pdev: true });
-		expect(builtIn(false)).toEqual({ claude: false, codex: false });
+		expect(builtIn(true)).toEqual({
+			claude: false,
+			codex: false,
+			agy: false,
+			pdev: true,
+		});
+		expect(builtIn(false)).toEqual({ claude: false, codex: false, agy: false });
 	});
 });

@@ -2996,6 +2996,42 @@
 				}
 			]
 		},
+		"plugins request-connection": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "marketplace",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "plugin",
+					"required": true
+				}
+			]
+		},
+		"plugins search": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "limit",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"default": 8,
+					"int": true
+				}
+			],
+			"args": [
+				{
+					"name": "query",
+					"required": true
+				}
+			]
+		},
 		"plugins sync": {
 			"runnable": true,
 			"options": [
@@ -3669,6 +3705,13 @@
 					"aliases": [],
 					"type": "boolean",
 					"required": false
+				},
+				{
+					"name": "mode",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["queue", "steer"]
 				},
 				{
 					"name": "prompt",
@@ -4558,7 +4601,6 @@
 		},
 		"workspaces archive": {
 			"runnable": true,
-			"aliases": ["delete"],
 			"options": [
 				{
 					"name": "host",
@@ -4710,6 +4752,30 @@
 			],
 			"args": []
 		},
+		"workspaces delete": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "ids",
+					"required": true,
+					"variadic": true
+				}
+			]
+		},
 		"workspaces description": {
 			"runnable": false,
 			"options": [],
@@ -4764,6 +4830,12 @@
 		"workspaces list": {
 			"runnable": true,
 			"options": [
+				{
+					"name": "archived",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
 				{
 					"name": "host",
 					"aliases": [],
@@ -4938,7 +5010,20 @@
 		"workspaces unarchive": {
 			"runnable": true,
 			"aliases": ["restore"],
-			"options": [],
+			"options": [
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
 			"args": [
 				{
 					"name": "id",

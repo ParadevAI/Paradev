@@ -7,23 +7,17 @@ export type CloudOnboardingDecision =
 	| { kind: "nothing-left" }
 	| { kind: "steps"; steps: CloudOnboardingStep[] };
 
-interface GitHubState {
-	appInstalled: boolean;
-	accountConnected: boolean;
-	/** False when the server cannot connect personal accounts at all. */
-	accountAvailable: boolean;
-}
-
 /** Undefined inputs are still loading. */
 export function pickCloudOnboardingSteps({
 	onboarded,
-	github,
-	hasAgentAccount,
+	githubAppInstalled,
+	accountsFailed,
 	isAgentReady,
 }: {
 	onboarded: boolean | undefined;
-	github: GitHubState | undefined;
-	hasAgentAccount: boolean | undefined;
+	githubAppInstalled: boolean | undefined;
+	/** The account list did not load; the account step shows the error. */
+	accountsFailed: boolean;
 	/** Whether the agent picked for this send can run in the cloud. */
 	isAgentReady: boolean | undefined;
 }): CloudOnboardingDecision {
@@ -35,19 +29,13 @@ export function pickCloudOnboardingSteps({
 	}
 	if (
 		onboarded === undefined ||
-		github === undefined ||
-		hasAgentAccount === undefined ||
-		isAgentReady === undefined
+		githubAppInstalled === undefined ||
+		(!accountsFailed && isAgentReady === undefined)
 	) {
 		return { kind: "loading" };
 	}
 	const steps: CloudOnboardingStep[] = [];
-	if (
-		!github.appInstalled ||
-		(github.accountAvailable && !github.accountConnected)
-	) {
-		steps.push("github");
-	}
-	if (!hasAgentAccount || !isAgentReady) steps.push("account");
+	if (!githubAppInstalled) steps.push("github");
+	if (accountsFailed || !isAgentReady) steps.push("account");
 	return steps.length > 0 ? { kind: "steps", steps } : { kind: "nothing-left" };
 }

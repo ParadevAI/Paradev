@@ -9,6 +9,8 @@ import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { track } from "renderer/lib/analytics";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { PROTOCOL_SCHEME } from "shared/constants";
+import { checkoutUrls } from "./utils/checkoutUrls";
 
 interface UpgradeOptions {
 	planId: string;
@@ -72,16 +74,28 @@ export function useBillingActions() {
 			error: rawErrorMessage(error),
 		});
 
+	const checkoutUrlsFor = (organizationId: string, planId: string) =>
+		checkoutUrls({
+			webUrl: env.NEXT_PUBLIC_WEB_URL,
+			protocol: PROTOCOL_SCHEME,
+			organizationId,
+			planId,
+		});
+
 	const attachConfirmed = async (options: UpgradeOptions) => {
 		if (!activeOrgId) return;
+		const { successUrl, cancelUrl } = checkoutUrlsFor(
+			activeOrgId,
+			options.planId,
+		);
 		await authClient.$fetch<{ paymentUrl: string | null }>("/autumn/attach", {
 			method: "POST",
 			body: {
 				organizationId: activeOrgId,
 				planId: options.planId,
 				currentPlanId: activePlan?.autumnPlanId ?? null,
-				successUrl: `${env.NEXT_PUBLIC_WEB_URL}/settings/billing?success=true`,
-				cancelUrl: env.NEXT_PUBLIC_WEB_URL,
+				successUrl,
+				cancelUrl,
 				confirmed: true,
 			},
 			onSuccess: (ctx) => {
@@ -119,7 +133,7 @@ export function useBillingActions() {
 		const checkoutProperties = checkoutPropertiesFor(options);
 		track("checkout_started", checkoutProperties);
 
-		const successUrl = `${env.NEXT_PUBLIC_WEB_URL}/settings/billing?success=true`;
+		const { successUrl, cancelUrl } = checkoutUrlsFor(activeOrgId, planId);
 
 		setIsUpgrading(true);
 		try {
@@ -149,7 +163,7 @@ export function useBillingActions() {
 					annual,
 					seats,
 					successUrl,
-					cancelUrl: env.NEXT_PUBLIC_WEB_URL,
+					cancelUrl,
 					...(returnUrl !== undefined && { returnUrl }),
 					disableRedirect: true,
 				},

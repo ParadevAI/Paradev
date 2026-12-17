@@ -17,6 +17,9 @@ export default command({
 			.alias("s")
 			.desc("Search by workspace name or branch substring"),
 		tag: string().desc("Filter to workspaces carrying this tag"),
+		archived: boolean().desc(
+			"List archived workspaces instead; restore one with workspaces unarchive",
+		),
 	},
 	// `display` gets the data alone, and the two listings are different rows;
 	// `status` is the cloud-only column, so it tells them apart.
@@ -54,6 +57,7 @@ export default command({
 				project: options.project ?? undefined,
 				search: options.search || undefined,
 				tag: options.tag ?? undefined,
+				archived: options.archived ?? undefined,
 			},
 			tools,
 		);

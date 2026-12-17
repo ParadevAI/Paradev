@@ -65,7 +65,9 @@ export async function workspaceHost(args: {
 	if (!isLiveStatus(cloud.status)) {
 		throw new Error(`The cloud workspace is ${cloud.status}`);
 	}
-	const { hostTarget } = await wakeCloudWorkspace(cloud);
+	const { hostTarget } = await wakeCloudWorkspace(cloud, {
+		caller: "chatMove.workspaceHost",
+	});
 	const headers = {
 		authorization: `Bearer ${await sandboxHostSecretFor(cloud.id)}`,
 		[SUPERSET_USER_ID_HEADER]: args.userId,

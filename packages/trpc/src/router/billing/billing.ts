@@ -1,25 +1,24 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
 import {
-	type BillingCatalog,
-	billingCatalog,
+	allAutumnPlans,
 	type CloudUsage,
 	type CreditsUsd,
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
-	seatItem,
 } from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
-	invoicePurchase,
+	type AutumnCatalogPlan,
+	BOX_GB_MINUTES_FEATURE_ID,
 	isActiveSubscriptionStatus,
-	seatProductPlanNames,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
+import type { ListInvoicesList, ListInvoicesStatus } from "autumn-js";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
 import { z } from "zod";
@@ -113,7 +112,7 @@ const EMPTY_ACTIVE_PLAN = {
 	scheduledSeatLimit: null as number | null,
 };
 
-function isUnpaid(invoice: Stripe.Invoice): boolean {
+function isUnpaid(invoice: { status: string | null }): boolean {
 	return invoice.status === "open" || invoice.status === "uncollectible";
 }
 
@@ -121,9 +120,12 @@ function isUnpaid(invoice: Stripe.Invoice): boolean {
  * Drafts are not owed yet and voided invoices never will be; everything else
  * — paid, open, uncollectible — is part of the customer's billing history.
  */
-function isBillableInvoice(invoice: Stripe.Invoice): boolean {
-	return invoice.status === "paid" || isUnpaid(invoice);
-}
+const BILLABLE_INVOICE_STATUSES: ListInvoicesStatus[] = [
+	"paid",
+	"open",
+	"uncollectible",
+];
+const MAX_INVOICE_PAGES_PER_READ = 10;
 
 function toInvoiceSummary(
 	invoice: Stripe.Invoice,
@@ -146,13 +148,73 @@ function toInvoiceSummary(
 	};
 }
 
-async function invoiceCatalog(): Promise<BillingCatalog> {
-	const none = { plans: [], creditProductId: null };
-	if (!billingUsesAutumn) return none;
-	return billingCatalog().catch((error) => {
-		console.error("[billing/invoices] plan catalog unavailable", error);
-		return none;
-	});
+const toCents = (amount: number) => Math.round(amount * 100);
+
+function toInvoiceRow(
+	invoice: ListInvoicesList,
+	plans: AutumnCatalogPlan[],
+	includeHostedUrl: boolean,
+) {
+	const total = toCents(invoice.total);
+	const amountPaid = toCents(invoice.amountPaid ?? 0);
+	const items = invoice.items ?? [];
+	const isCreditPurchase =
+		items.length > 0 &&
+		items.every((item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID);
+	return {
+		id: invoice.stripeId,
+		date: Math.floor(invoice.createdAt / 1000),
+		status: invoice.status,
+		isUnpaid: isUnpaid(invoice),
+		amountPaid,
+		amountDue: isUnpaid(invoice) ? total - amountPaid : 0,
+		total,
+		currency: invoice.currency,
+		hostedInvoiceUrl: includeHostedUrl
+			? (invoice.hostedInvoiceUrl ?? null)
+			: null,
+		dueDate: null,
+		isCreditPurchase,
+		planName:
+			plans.find((plan) => plan.id === invoice.planIds[0])?.name ?? null,
+	};
+}
+
+export function toInvoiceRows(
+	invoices: ListInvoicesList[],
+	plans: AutumnCatalogPlan[],
+	options: { includeHostedUrl: boolean; since: Date },
+) {
+	return invoices
+		.filter((invoice) => invoice.createdAt >= options.since.getTime())
+		.filter(
+			(invoice) => invoice.total !== 0 || (invoice.items ?? []).length > 0,
+		)
+		.sort((a, b) => b.createdAt - a.createdAt)
+		.map((invoice) => toInvoiceRow(invoice, plans, options.includeHostedUrl));
+}
+
+async function autumnInvoices(
+	customerId: string,
+	since: Date,
+): Promise<ListInvoicesList[]> {
+	const invoices: ListInvoicesList[] = [];
+	let startCursor = "";
+	for (let page = 0; page < MAX_INVOICE_PAGES_PER_READ; page++) {
+		const { list, nextCursor } = await autumnClient.invoices.list({
+			customerId,
+			startCursor,
+			limit: 100,
+			status: BILLABLE_INVOICE_STATUSES,
+		});
+		invoices.push(...list);
+		const reachedSince = list.some(
+			(invoice) => invoice.createdAt < since.getTime(),
+		);
+		if (!nextCursor || reachedSince) break;
+		startCursor = nextCursor;
+	}
+	return invoices;
 }
 
 async function adminCloudUsage(
@@ -163,77 +225,6 @@ async function adminCloudUsage(
 	if (!(await requireActiveOrgRole(ctx)).isAdmin) return null;
 	if (!billingUsesAutumn) return null;
 	return (await organizationBilling(activeOrgId)).cloudUsage ?? null;
-}
-
-/** Cloud usage is billed by a metered item on the same subscription as the seats. */
-async function upcomingRenewal(organizationId: string) {
-	const [row, other] = await db.query.subscriptions.findMany({
-		where: and(
-			eq(subscriptions.referenceId, organizationId),
-			inArray(subscriptions.status, ACTIVE_SUBSCRIPTION_STATUSES),
-		),
-		columns: { stripeSubscriptionId: true },
-		limit: 2,
-	});
-	if (!row?.stripeSubscriptionId || other) return null;
-	if (billingUsesAutumn) {
-		const billing = await organizationBilling(organizationId);
-		if (billing.scheduledPlanId || billing.cancelAt) return null;
-	}
-	try {
-		const subscription = await stripeClient.subscriptions.retrieve(
-			row.stripeSubscriptionId,
-		);
-		const seats = seatItem(subscription);
-		if (
-			!seats ||
-			seats.price.recurring?.usage_type === "metered" ||
-			subscription.status !== "active" ||
-			subscription.cancel_at ||
-			subscription.cancel_at_period_end ||
-			subscription.schedule
-		) {
-			return null;
-		}
-		const meteredItems = new Set(
-			subscription.items.data
-				.filter((item) => item.price.recurring?.usage_type === "metered")
-				.map((item) => item.id),
-		);
-		const preview = await stripeClient.invoices.createPreview({
-			subscription: subscription.id,
-		});
-		const isSeatRenewal = (line: Stripe.InvoiceLineItem) => {
-			const details = line.parent?.subscription_item_details;
-			return (
-				details?.subscription_item === seats.id &&
-				!details.proration &&
-				line.period.start === seats.current_period_end
-			);
-		};
-		const isUnusedMeter = (line: Stripe.InvoiceLineItem) => {
-			const item = line.parent?.subscription_item_details?.subscription_item;
-			return !!item && meteredItems.has(item) && line.amount === 0;
-		};
-		const lines = preview.lines.data;
-		if (
-			preview.lines.has_more ||
-			preview.starting_balance !== 0 ||
-			!lines.some(isSeatRenewal) ||
-			!lines.every((line) => isSeatRenewal(line) || isUnusedMeter(line))
-		) {
-			return null;
-		}
-		return {
-			amountDue: preview.amount_due,
-			currency: preview.currency,
-			date: new Date(seats.current_period_end * 1000),
-			plusUsage: meteredItems.size > 0,
-		};
-	} catch (error) {
-		console.error("[billing/upcomingCharge] Preview failed:", error);
-		return null;
-	}
 }
 
 async function isBillingOwner(userId: string, organizationId: string) {
@@ -359,12 +350,6 @@ export const billingRouter = {
 			return cloudUsage && creditQuoteOf(cloudUsage, input.usd);
 		}),
 
-	upcomingCharge: personProcedure.query(async ({ ctx }) => {
-		const { organizationId, isAdmin } = await requireActiveOrgRole(ctx);
-		if (!isAdmin) return null;
-		return upcomingRenewal(organizationId);
-	}),
-
 	environmentUsage: personProcedure.query(
 		async ({ ctx }): Promise<{ used: number; limit: number | null } | null> => {
 			const activeOrgId = ctx.activeOrganizationId;
@@ -395,33 +380,20 @@ export const billingRouter = {
 			columns: { stripeCustomerId: true },
 		});
 
-		if (!organization?.stripeCustomerId) {
+		if (!billingUsesAutumn || !organization?.stripeCustomerId) {
 			return [];
 		}
 
-		const twelveMonthsAgo = subtractMonthsClamped(new Date(), 12);
-
-		const [invoiceList, isOwner, catalog] = await Promise.all([
-			stripeClient.invoices.list({
-				customer: organization.stripeCustomerId,
-				limit: 100,
-				created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
-			}),
+		const since = subtractMonthsClamped(new Date(), 12);
+		const [invoices, isOwner, plans] = await Promise.all([
+			autumnInvoices(activeOrgId, since),
 			isBillingOwner(ctx.session.user.id, activeOrgId),
-			invoiceCatalog(),
+			allAutumnPlans().catch((error) => {
+				console.error("[billing/invoices] plan list unavailable", error);
+				return [];
+			}),
 		]);
-		const seatPlanNames = seatProductPlanNames(catalog.plans);
-		return invoiceList.data
-			.filter(isBillableInvoice)
-			.sort((a, b) => b.created - a.created)
-			.map((invoice) => ({
-				...toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
-				purchase: invoicePurchase(
-					invoice,
-					seatPlanNames,
-					catalog.creditProductId,
-				),
-			}));
+		return toInvoiceRows(invoices, plans, { includeHostedUrl: isOwner, since });
 	}),
 
 	/**

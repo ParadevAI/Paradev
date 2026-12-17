@@ -171,9 +171,11 @@ export type PromptInputHandle = {
 /**
  * `stacked` puts the toolbar on a row under the text; `inline` is a single
  * pill with the attach button and send controls beside the text, and the
- * toolbar slots are not rendered.
+ * toolbar slots are not rendered; `field` is a form field styled like
+ * `Input`, with no send button and no toolbar slots: Enter adds a line and
+ * ⌘↩ submits.
  */
-export type PromptInputLayout = "stacked" | "inline";
+export type PromptInputLayout = "stacked" | "inline" | "field";
 
 export type PromptInputProps = {
 	ref?: Ref<PromptInputHandle>;

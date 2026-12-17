@@ -75,6 +75,7 @@ import { useDefaultBrowserUrl } from "./hooks/useDefaultBrowserUrl";
 import { useDefaultContextMenuActions } from "./hooks/useDefaultContextMenuActions";
 import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
+import { useDirtyTabCloseGuard } from "./hooks/useDirtyTabCloseGuard";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
 import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
@@ -89,7 +90,6 @@ import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
-import { useTabCloseGuard } from "./hooks/useTabCloseGuard";
 import { useTabSessionNames } from "./hooks/useTabSessionNames";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
@@ -479,6 +479,7 @@ function WorkspaceContent() {
 		launcher,
 		store,
 		linkedStores: linkedPaneStores,
+		revealLinkedStores: openRightSidebar,
 		onOpenSubagent: openSubagentPane,
 		onSearch: handleQuickOpen,
 		rightStore: isRightPaneAreaEnabled ? rightStore : undefined,
@@ -566,8 +567,8 @@ function WorkspaceContent() {
 	});
 
 	const defaultPaneActions = useDefaultPaneActions({ launcher });
-	const onBeforeCloseTab = useTabCloseGuard(store);
-	const onBeforeCloseRightTab = useTabCloseGuard(rightStore);
+	const onBeforeCloseTab = useDirtyTabCloseGuard(store);
+	const onBeforeCloseRightTab = useDirtyTabCloseGuard(rightStore);
 	const activeAreaRef = useRef<PaneArea>("center");
 	const [focusedArea, setFocusedArea] = useState<PaneArea>("center");
 	const isRightAreaFocused =

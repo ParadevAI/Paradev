@@ -17,7 +17,6 @@ type Organizations = Outputs["user"]["myOrganizations"];
 export type BillingCloudUsage = Outputs["billing"]["cloudUsage"];
 type BillingDetailsData = Outputs["billing"]["details"];
 type Invoices = Outputs["billing"]["invoices"];
-type UpcomingCharge = Outputs["billing"]["upcomingCharge"];
 
 const GB_HOUR_PRICE = { amount: 0.06, interval: "month", billingUnits: 60 };
 const GB_HOUR_PACK = { amount: 0.06, interval: "one_off", billingUnits: 60 };
@@ -250,13 +249,6 @@ export const TEAM_YEARLY_PLAN = {
 	billingInterval: "year",
 } as ActivePlan;
 
-export const TEAM_UPCOMING_CHARGE: UpcomingCharge = {
-	amountDue: 24000,
-	currency: "usd",
-	date: PERIOD_END,
-	plusUsage: true,
-};
-
 export const PRO_PLAN = {
 	...TEAM_PLAN,
 	autumnPlanId: "pro_monthly",
@@ -356,11 +348,14 @@ export const INVOICES = [
 		isUnpaid: true,
 		amountPaid: 0,
 		amountDue: 12_000,
+		total: 12_000,
 		currency: "usd",
 		hostedInvoiceUrl: "https://example.com/invoice",
 		dueDate: null,
+		isCreditPurchase: false,
+		planName: "Team",
 	},
-] as Invoices;
+] satisfies Invoices;
 
 /** Answers `billing.creditQuote` as the server does for the $0.06 pack of 60 GB-minutes. */
 export function answerCreditQuote(input: unknown) {

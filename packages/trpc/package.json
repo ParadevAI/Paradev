@@ -104,6 +104,10 @@
 			"types": "./src/router/leaderboard/schema.ts",
 			"default": "./src/router/leaderboard/schema.ts"
 		},
+		"./leaderboard-publish-batches": {
+			"types": "./src/router/leaderboard/publish-batches.ts",
+			"default": "./src/router/leaderboard/publish-batches.ts"
+		},
 		"./leaderboard-periods": {
 			"types": "./src/router/leaderboard/periods.ts",
 			"default": "./src/router/leaderboard/periods.ts"
@@ -148,6 +152,10 @@
 			"types": "./src/lib/sandbox/environment-build/index.ts",
 			"default": "./src/lib/sandbox/environment-build/index.ts"
 		},
+		"./cloud-workspace-drive-check": {
+			"types": "./src/router/cloud-workspace/drive-check.ts",
+			"default": "./src/router/cloud-workspace/drive-check.ts"
+		},
 		"./cloud-workspace-retention": {
 			"types": "./src/router/cloud-workspace/retention.ts",
 			"default": "./src/router/cloud-workspace/retention.ts"
@@ -180,6 +188,10 @@
 			"types": "./src/lib/posthog-persons.ts",
 			"default": "./src/lib/posthog-persons.ts"
 		},
+		"./plugin-activation": {
+			"types": "./src/lib/plugin-activation.ts",
+			"default": "./src/lib/plugin-activation.ts"
+		},
 		"./plugins-proxy": {
 			"types": "./src/router/plugins/proxy/index.ts",
 			"default": "./src/router/plugins/proxy/index.ts"
@@ -196,13 +208,14 @@
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "0.78.0",
-		"@aws-sdk/client-s3": "3.899.0",
-		"@aws-sdk/s3-request-presigner": "3.899.0",
-		"@azure/msal-node": "5.5.0",
+		"@aws-sdk/client-s3": "3.1150.0",
+		"@aws-sdk/s3-request-presigner": "3.1150.0",
+		"@azure/msal-node": "7.2.4",
 		"@googleapis/gmail": "18.0.0",
 		"@linear/sdk": "68.1.1",
 		"@microsoft/microsoft-graph-client": "3.0.7",
 		"@modelcontextprotocol/sdk": "1.32.0",
+		"@neondatabase/serverless": "1.0.2",
 		"@notionhq/client": "5.25.2",
 		"@octokit/app": "16.1.2",
 		"@octokit/core": "7.0.8",
@@ -236,7 +249,7 @@
 		"resend": "6.18.0",
 		"semver": "7.7.4",
 		"superjson": "2.2.6",
-		"undici": "7.30.0",
+		"undici": "7.30.5",
 		"workflow": "5.5.0",
 		"zod": "4.6.6"
 	},

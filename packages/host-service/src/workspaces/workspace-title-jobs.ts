@@ -16,6 +16,7 @@ interface TitleJobs {
 	queue: TitleJob[];
 	active: Map<TitleJob, Promise<void>>;
 	commits: Map<TitleJob, Promise<void>>;
+	timers: Map<string, ReturnType<typeof setTimeout>>;
 	closed: boolean;
 }
 
@@ -30,6 +31,7 @@ function getJobs(db: HostDb): TitleJobs {
 			queue: [],
 			active: new Map(),
 			commits: new Map(),
+			timers: new Map(),
 			closed: false,
 		};
 		jobsByDatabase.set(db, jobs);
@@ -41,6 +43,8 @@ export function cancelWorkspaceTitleJob(db: HostDb, workspaceId: string): void {
 	const jobs = jobsByDatabase.get(db);
 	if (!jobs) return;
 	const job = jobs.pending.get(workspaceId);
+	clearTimeout(jobs.timers.get(workspaceId));
+	jobs.timers.delete(workspaceId);
 	jobs.pending.delete(workspaceId);
 	jobs.followUps.delete(workspaceId);
 	jobs.queue = jobs.queue.filter(
@@ -94,6 +98,8 @@ export async function disposeWorkspaceTitleJobs(
 	jobs.pending.clear();
 	jobs.followUps.clear();
 	jobs.queue = [];
+	for (const timer of jobs.timers.values()) clearTimeout(timer);
+	jobs.timers.clear();
 	for (const job of cancelled) job.controller.abort();
 	await Promise.allSettled(jobs.commits.values());
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -107,6 +113,24 @@ export async function disposeWorkspaceTitleJobs(
 	} finally {
 		clearTimeout(timer);
 	}
+}
+
+/** Runs `run` after the delay unless the workspace's naming is cancelled first. */
+export function deferWorkspaceTitleJob(
+	db: HostDb,
+	workspaceId: string,
+	delayMs: number,
+	run: () => void,
+): void {
+	const jobs = getJobs(db);
+	if (jobs.closed) return;
+	clearTimeout(jobs.timers.get(workspaceId));
+	const timer = setTimeout(() => {
+		jobs.timers.delete(workspaceId);
+		run();
+	}, delayMs);
+	timer.unref?.();
+	jobs.timers.set(workspaceId, timer);
 }
 
 /** A job queued while one is pending for the workspace runs after it, latest wins. */

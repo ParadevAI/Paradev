@@ -171,7 +171,7 @@ export function getCustomRingtoneInfo(): CustomRingtoneInfo | null {
 		id: CUSTOM_RINGTONE_ID,
 		name: metadata.name?.trim() || "Custom Audio",
 		description: "Imported from your local machine",
-		emoji: "SFX",
+		emoji: "🎧",
 	};
 }
 
@@ -214,7 +214,7 @@ export async function importCustomRingtoneFromPath(
 			id: CUSTOM_RINGTONE_ID,
 			name: displayName,
 			description: "Imported from your local machine",
-			emoji: "SFX",
+			emoji: "🎧",
 		};
 	}
 
@@ -251,6 +251,6 @@ export async function importCustomRingtoneFromPath(
 		id: CUSTOM_RINGTONE_ID,
 		name: displayName,
 		description: "Imported from your local machine",
-		emoji: "SFX",
+		emoji: "🎧",
 	};
 }

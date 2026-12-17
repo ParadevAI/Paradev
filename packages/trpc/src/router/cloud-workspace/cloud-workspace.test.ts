@@ -34,6 +34,7 @@ const ROW = {
 };
 
 let running = false;
+let starting = false;
 let boxVcpus = 8;
 let restartedWith: string[] = [];
 
@@ -130,7 +131,7 @@ stub(sandboxSleep, {
 		id: string,
 		stopped: { sessionId: string | null },
 	) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 	},
 	recordBootEnd: async (
 		scope: { cloudWorkspaceId: string },
@@ -169,6 +170,7 @@ stub(sandbox, {
 		return {
 			hostTarget: "https://box-1.example",
 			running,
+			starting,
 			vcpus: boxVcpus,
 			expiresAt: running ? new Date(Date.now() + 60_000) : null,
 			sessionId: "session_1",
@@ -252,6 +254,7 @@ beforeEach(() => {
 	peakDescribing = 0;
 	describeHeld = null;
 	running = false;
+	starting = false;
 	boxVcpus = 8;
 	restartedWith = [];
 	recordedAsleep = [];
@@ -455,7 +458,7 @@ describe("cloudWorkspace.sleep ends the boot", () => {
 		running = true;
 		await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "user" }],
+			[WORKSPACE_ID, { sessionId: "session_1", reason: "user", box: "box-1" }],
 		]);
 	});
 });
@@ -471,8 +474,20 @@ describe("an address read that finds the box stopped", () => {
 			Object.assign(ROW, { sandboxExpiresAt: undefined });
 		}
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle" }],
+			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle", box: "box-1" }],
 		]);
+	});
+
+	test("records nothing for a session that is still starting", async () => {
+		starting = true;
+		Object.assign(ROW, { sandboxExpiresAt: new Date(Date.now() - 60_000) });
+		try {
+			await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
+		} finally {
+			Object.assign(ROW, { sandboxExpiresAt: undefined });
+		}
+		expect(endedBoots).toEqual([]);
+		expect(recordedAsleep).toEqual([]);
 	});
 });
 

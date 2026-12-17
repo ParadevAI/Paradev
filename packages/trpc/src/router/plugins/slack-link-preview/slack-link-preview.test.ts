@@ -9,6 +9,7 @@ import {
 const READY = {
 	kind: "first-party",
 	plugin: "slack",
+	marketplace: "superset",
 	version: "1.2.3",
 	connectionId: "c1",
 	build: FIRST_PARTY_SERVERS.slack,
@@ -125,7 +126,13 @@ describe("loadSlackLinkPreview", () => {
 
 	test("only the user's own hosted Slack connection is used", async () => {
 		for (const target of [
-			{ kind: "needs-auth", connector: "slack", connectUrl: "x" },
+			{
+				kind: "needs-auth",
+				connector: "slack",
+				connectorLabel: "Slack",
+				connectUrl: "x",
+				cause: "not_connected",
+			},
 			{
 				kind: "remote",
 				url: "https://example.com/mcp",

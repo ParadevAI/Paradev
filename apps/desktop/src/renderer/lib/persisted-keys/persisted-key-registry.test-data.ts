@@ -63,6 +63,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["pending-chat-stops-v1"],
 	],
 	[
+		"src/renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/closingTerminals/closingTerminals.ts",
+		["closing-terminals-v1"],
+	],
+	[
 		"src/renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore/workspacesFilterStore.ts",
 		["v2-workspaces-view"],
 	],
@@ -97,6 +101,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	[
 		"src/renderer/routes/_authenticated/_dashboard/components/NavigationRail/stores/railPinsStore/railPinsStore.ts",
 		["rail-pins"],
+	],
+	[
+		"src/renderer/stores/sidebar-lane-order/sidebar-lane-order.ts",
+		["sidebar-lane-order"],
 	],
 	[
 		"src/renderer/stores/sidebar-sections-collapse.ts",
@@ -170,6 +178,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["pull-requests-split-view-state"],
 	],
 	[
+		"src/renderer/routes/_authenticated/_dashboard/chats/$chatId/components/TaskPanel/stores/taskPanelWidthStore/taskPanelWidthStore.ts",
+		["chat-task-panel-width"],
+	],
+	[
 		"src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx",
 		["active_organization_id"],
 	],
@@ -190,16 +202,12 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["chatLastAgent"],
 	],
 	[
-		"src/renderer/hooks/useAgentModelPreference/useAgentModelPreference.ts",
-		["lastSelectedV2WorkspaceCreateModelByPreset"],
-	],
-	[
-		"src/renderer/hooks/useAgentEffortPreference/useAgentEffortPreference.ts",
-		["lastSelectedV2WorkspaceCreateEffortByPreset"],
-	],
-	[
-		"src/renderer/hooks/useAgentModePreference/useAgentModePreference.ts",
-		["lastSelectedV2WorkspaceCreateModeByPreset"],
+		"src/renderer/hooks/usePresetChoice/usePresetChoice.ts",
+		[
+			"lastSelectedV2WorkspaceCreateModelByPreset",
+			"lastSelectedV2WorkspaceCreateEffortByPreset",
+			"lastSelectedV2WorkspaceCreateModeByPreset",
+		],
 	],
 	[
 		"src/renderer/hooks/useAgentLaunchPreferences/useAgentLaunchPreferences.ts",

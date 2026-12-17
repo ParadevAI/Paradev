@@ -246,18 +246,9 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
-					name="workspace/[id]/sessions"
-					options={sheetScreenOptions({
-						sheetAllowedDetents: sheetDetents([0.5]),
-						sheetGrabberVisible: true,
-						...sheetHeaderOptions,
-						title: t({ message: "Sessions" }),
-					})}
-				/>
-				<Stack.Screen
 					name="workspace/[id]/new-session"
 					options={sheetScreenOptions({
-						sheetAllowedDetents: sheetDetents([0.5]),
+						sheetAllowedDetents: sheetDetents([0.75]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 						title: t({
@@ -269,6 +260,22 @@ export default function AuthenticatedLayout() {
 					name="workspace/[id]/queued"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/chat-settings"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/chat-permissions"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.4]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 					})}

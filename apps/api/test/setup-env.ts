@@ -16,6 +16,7 @@ process.env.GH_WEBHOOK_SECRET ??= "test-secret";
 process.env.NEXT_PUBLIC_MARKETING_URL ??= "https://marketing.test";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
 process.env.DATABASE_URL_UNPOOLED ??= process.env.DATABASE_URL;
+process.env.REALTIME_URL ??= "https://realtime.test";
 
 // apps/api reads `env` once at import, so the values tests assert on are fixed
 // here and not left to a developer's shell or .env.

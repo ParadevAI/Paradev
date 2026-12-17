@@ -488,3 +488,48 @@ export function useMarkSidebarWorkspaceTerminalsSeen(
 		}
 	}, [store, workspaceId, markTerminalSeen, markWorkspaceSeen]);
 }
+
+/** Read actions for many workspaces. They read the store at call time, so the caller does not subscribe to each status. */
+export function useSidebarWorkspacesReadActions() {
+	const store = useSidebarWorkspaceStatusStore();
+	const setManualUnread = useNotificationStore(
+		(state) => state.setManualUnread,
+	);
+	const clearManualUnread = useNotificationStore(
+		(state) => state.clearManualUnread,
+	);
+	const markTerminalSeen = useNotificationStore(
+		(state) => state.markTerminalSeen,
+	);
+	const markWorkspaceSeen = useNotificationStore(
+		(state) => state.markWorkspaceSeen,
+	);
+	return useMemo(
+		() => ({
+			hasUnread: (workspaceIds: readonly string[]) =>
+				workspaceIds.some((workspaceId) => store.get(workspaceId).isUnread),
+			markRead: (workspaceIds: readonly string[]) => {
+				for (const workspaceId of workspaceIds) {
+					clearManualUnread(workspaceId);
+					const entry = store.get(workspaceId);
+					for (const binding of entry.bindings.values()) {
+						markTerminalSeen(binding.terminalId, binding.lastEventAt);
+					}
+					if (entry.reportedAt !== null) {
+						markWorkspaceSeen(workspaceId, entry.reportedAt);
+					}
+				}
+			},
+			markUnread: (workspaceIds: readonly string[]) => {
+				for (const workspaceId of workspaceIds) setManualUnread(workspaceId);
+			},
+		}),
+		[
+			store,
+			setManualUnread,
+			clearManualUnread,
+			markTerminalSeen,
+			markWorkspaceSeen,
+		],
+	);
+}

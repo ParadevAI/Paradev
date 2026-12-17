@@ -45,7 +45,7 @@ async function moveCloudWorkspace(
  * `failCloudWorkspace` moves a row to `failed`.
  */
 export function transitionCloudWorkspace(
-	args: Move & { to: Exclude<CloudWorkspaceStatus, "failed"> },
+	args: Move & { to: Exclude<CloudWorkspaceStatus, "failed">; box?: string },
 ): Promise<boolean> {
 	return moveCloudWorkspace(
 		args.to === "archived"

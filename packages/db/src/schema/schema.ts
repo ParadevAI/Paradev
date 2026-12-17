@@ -1925,6 +1925,11 @@ export const chatSessions = pgTable(
 		index("chat_sessions_org_idx").on(table.organizationId),
 		index("chat_sessions_created_by_idx").on(table.createdBy),
 		index("chat_sessions_last_active_idx").on(table.lastActiveAt),
+		index("chat_sessions_creator_workspace_active_idx").on(
+			table.createdBy,
+			table.v2WorkspaceId,
+			table.lastActiveAt.desc(),
+		),
 	],
 );
 

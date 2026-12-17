@@ -48,9 +48,7 @@ export function ScriptField({
 				})}
 				className={cn(
 					"relative rounded-md border transition-colors",
-					isDragOver
-						? "ring-2 ring-primary/40 border-primary/60"
-						: "border-input",
+					isDragOver ? "border-primary/60" : "border-input",
 				)}
 				onDragOver={(e) => {
 					e.preventDefault();

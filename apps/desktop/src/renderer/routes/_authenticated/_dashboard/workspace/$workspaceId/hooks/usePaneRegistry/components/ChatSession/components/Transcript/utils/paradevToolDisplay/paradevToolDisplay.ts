@@ -124,6 +124,10 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Updating workspace", context: "Paradev tool" }),
 		settled: msg({ message: "Updated workspace", context: "Paradev tool" }),
 	},
+	workspaces_archive: {
+		running: msg({ message: "Archiving workspace", context: "Paradev tool" }),
+		settled: msg({ message: "Archived workspace", context: "Paradev tool" }),
+	},
 	workspaces_delete: {
 		running: msg({ message: "Deleting workspace", context: "Paradev tool" }),
 		settled: msg({ message: "Deleted workspace", context: "Paradev tool" }),
@@ -170,6 +174,14 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 	terminals_close: {
 		running: msg({ message: "Closing terminal", context: "Paradev tool" }),
 		settled: msg({ message: "Closed terminal", context: "Paradev tool" }),
+	},
+	plugins_search: {
+		running: msg({ message: "Searching plugins", context: "Paradev tool" }),
+		settled: msg({ message: "Searched plugins", context: "Paradev tool" }),
+	},
+	plugins_request_connection: {
+		running: msg({ message: "Checking plugin", context: "Paradev tool" }),
+		settled: msg({ message: "Checked plugin", context: "Paradev tool" }),
 	},
 	pages_list: {
 		running: msg({ message: "Listing pages", context: "Paradev tool" }),

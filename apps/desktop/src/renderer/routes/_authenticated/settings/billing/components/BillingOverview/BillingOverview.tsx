@@ -76,10 +76,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const contact = () => openUrl.mutate(COMPANY.MAIL_TO);
-	const { data: nextCharge } = cloudTrpc.billing.upcomingCharge.useQuery(
-		undefined,
-		{ enabled: plan === "pro" },
-	);
 	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
 		enabled: isOwner,
 	});
@@ -116,7 +112,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		: offer
 			? { kind: "upgrade", planName: offer.family.name }
 			: null;
-	const showUpgradeCard = isOwner && !!offer;
+	const showUpgradeCard = isOwner && !!offer && !isPaymentFailing;
 	const canSeeInvoices =
 		currentMember?.role === "owner" || currentMember?.role === "admin";
 
@@ -164,11 +160,13 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					</button>
 				}
 				plansLink={
-					<PageLink>
-						<Link to="/settings/billing/plans">
-							<Trans>All plans</Trans>
-						</Link>
-					</PageLink>
+					plan === "enterprise" ? null : (
+						<PageLink>
+							<Link to="/settings/billing/plans">
+								<Trans>All plans</Trans>
+							</Link>
+						</PageLink>
+					)
 				}
 			/>
 			{isPaymentFailing && (
@@ -202,7 +200,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						nextPlanName={nextPlanName}
 						switchAt={activePlan?.scheduledAt}
 						catalogPlan={current?.plan}
-						nextCharge={nextCharge}
 						seats={usage?.seats ?? null}
 						members={members?.length ?? null}
 					>

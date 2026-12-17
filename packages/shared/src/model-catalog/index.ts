@@ -42,11 +42,11 @@ export type AgentModelCatalog = {
 	models: CatalogModel[];
 	/** "reported" when the agent listed these itself; "unknown" for the bundled list. */
 	availability: "reported" | "unknown";
-	/** The model a launch without a model override runs on, when the runtime says. */
+	/** The listed model the agent runs with no pick, when its runtime says. */
 	defaultModel?: { id: string; label: string };
-	/** The reasoning effort a launch without an effort override runs at. */
+	/** @deprecated Always unset. Kept in the output for released clients. */
 	defaultEffort?: { id: string; label: string };
-	/** The effort levels the default model accepts, when the runtime says. */
+	/** @deprecated Always unset. Kept in the output for released clients. */
 	defaultEfforts?: CatalogEffort[];
 };
 
@@ -96,22 +96,6 @@ export function filterModelCatalog(
 	});
 }
 
-/** The id a runtime uses for "whatever model the agent picks itself". */
-export const DEFAULT_ALIAS_MODEL_ID = "default";
-
-export function runtimeDefaultOption(
-	models: readonly Omit<CatalogModel, "metadata">[],
-	currentId: string | undefined,
-): AgentModelCatalog["defaultModel"] {
-	const current = models.find((model) => model.id === currentId);
-	if (!current) return undefined;
-	if (current.id !== DEFAULT_ALIAS_MODEL_ID)
-		return { id: current.id, label: current.label };
-	return current.description
-		? { id: current.id, label: current.description }
-		: undefined;
-}
-
 export function uniqueModels(models: readonly CatalogModel[]): CatalogModel[] {
 	const seen = new Set<string>();
 	return models.filter((model) => {
@@ -126,19 +110,6 @@ export function uniqueModels(models: readonly CatalogModel[]): CatalogModel[] {
 		seen.add(model.id);
 		return true;
 	});
-}
-
-/** The family and level a per-level model id belongs to, when the catalog folds it into one. */
-export function findModelLevel(
-	models: readonly CatalogModel[],
-	id: string,
-): { model: CatalogModel; effort: CatalogEffort } | undefined {
-	if (models.some((model) => model.id === id)) return undefined;
-	for (const model of models) {
-		const effort = model.efforts?.find((option) => option.model === id);
-		if (effort) return { model, effort };
-	}
-	return undefined;
 }
 
 type VariantModel = { id: string; label: string; variant?: CatalogVariant };

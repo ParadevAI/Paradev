@@ -15,13 +15,6 @@ function unbrokenDate(date: Date) {
 	return formatDate(date).replaceAll(" ", "\u00a0");
 }
 
-interface NextCharge {
-	amountDue: number;
-	currency: string;
-	date: Date;
-	plusUsage: boolean;
-}
-
 interface CurrentPlanProps {
 	plan: PlanTier;
 	planName?: string | null;
@@ -30,7 +23,6 @@ interface CurrentPlanProps {
 	nextPlanName?: string | null;
 	switchAt?: Date | null;
 	catalogPlan?: CatalogPlan | null;
-	nextCharge?: NextCharge | null;
 	seats?: number | null;
 	members?: number | null;
 	children?: ReactNode;
@@ -44,13 +36,12 @@ export function CurrentPlan({
 	nextPlanName,
 	switchAt,
 	catalogPlan,
-	nextCharge,
 	seats,
 	members,
 	children,
 }: CurrentPlanProps) {
 	const { t, i18n } = useLingui();
-	const { formatCurrency, formatPrice } = useFormat();
+	const { formatCurrency } = useFormat();
 	const planLabel =
 		planName ??
 		{
@@ -58,12 +49,6 @@ export function CurrentPlan({
 			pro: t({ message: "Pro" }),
 			enterprise: t({ message: "Enterprise" }),
 		}[plan];
-	const charge =
-		plan === "pro" && nextCharge
-			? formatPrice(nextCharge.amountDue, nextCharge.currency, {
-					minimumFractionDigits: nextCharge.amountDue % 100 === 0 ? 0 : 2,
-				})
-			: null;
 	const hint =
 		nextPlanName && switchAt
 			? t({
@@ -71,17 +56,9 @@ export function CurrentPlan({
 				})
 			: cancelAt
 				? t({ message: `Cancels on ${unbrokenDate(cancelAt)}` })
-				: charge && nextCharge
-					? nextCharge.plusUsage
-						? t({
-								message: `Renews at ${charge} plus usage on ${unbrokenDate(nextCharge.date)}`,
-							})
-						: t({
-								message: `Renews at ${charge} on ${unbrokenDate(nextCharge.date)}`,
-							})
-					: plan !== "free" && periodEnd
-						? t({ message: `Renews on ${unbrokenDate(periodEnd)}` })
-						: null;
+				: plan !== "free" && periodEnd
+					? t({ message: `Renews on ${unbrokenDate(periodEnd)}` })
+					: null;
 	const price =
 		plan === "pro" && catalogPlan
 			? formatCurrency(catalogPlan.seatPrice, PLAN_PRICE_CURRENCY, {

@@ -76,7 +76,7 @@ export async function resolveTurnHost(turn: {
 
 	let hostTarget: string;
 	try {
-		({ hostTarget } = await wakeCloudWorkspace(row));
+		({ hostTarget } = await wakeCloudWorkspace(row, { caller: "agent.turn" }));
 	} catch (error) {
 		if (!(error instanceof SandboxUnavailableError)) throw error;
 		await markSandboxUnavailable(row, error);

@@ -183,15 +183,10 @@ export interface CatalogPrice {
 	billingUnits?: number | null;
 }
 
-export interface AutumnProcessors {
-	stripe?: { product_id?: string | null } | null;
-}
-
 export interface AutumnCatalogPlan {
 	id: string;
 	name: string;
 	metadata?: Record<string, unknown> | null;
-	stripeProductId?: string | null;
 	price?: CatalogPrice | null;
 	licenses?: Array<{ licensePlanId: string }> | null;
 	items: Array<{
@@ -205,7 +200,6 @@ export interface AutumnRestPlan {
 	id: string;
 	name: string;
 	metadata?: Record<string, unknown> | null;
-	processors?: AutumnProcessors | null;
 	price?: { amount?: number | null; interval?: string | null } | null;
 	licenses?: Array<{ license_plan_id: string }> | null;
 	items: Array<{
@@ -224,7 +218,6 @@ export function fromAutumnRest(plan: AutumnRestPlan): AutumnCatalogPlan {
 		id: plan.id,
 		name: plan.name,
 		metadata: plan.metadata,
-		stripeProductId: plan.processors?.stripe?.product_id ?? null,
 		price: plan.price
 			? { amount: plan.price.amount, interval: plan.price.interval }
 			: null,
@@ -268,6 +261,8 @@ export interface PlanFamily {
 	pack: GbHourPack | null;
 	environments: number | null;
 	maxSeats: number | null;
+	/** Absent in a catalog cached before plans carried machine sizes. */
+	largestMachineSize?: MachineSize;
 }
 
 /** A one-off purchase of cloud GB-minutes that never expires. */
@@ -359,107 +354,6 @@ export function seatPriceOf(
 		: plan.items.find((item) => item.featureId === "seats")?.price;
 }
 
-export interface InvoiceLines {
-	billing_reason: string | null;
-	parent?: { subscription_details?: unknown } | null;
-	lines: {
-		has_more: boolean;
-		data: Array<{
-			amount: number;
-			quantity: number | null;
-			period?: { start: number; end: number } | null;
-			parent?: { type: string } | null;
-			pricing?: { price_details?: { product: string } | null } | null;
-		}>;
-	};
-}
-
-export type InvoicePurchase =
-	| { kind: "plan"; planName: string; seats: number }
-	| { kind: "credits" };
-
-export function seatProductPlanNames(
-	plans: AutumnCatalogPlan[],
-): Map<string, string> {
-	const familyNames = new Map(
-		planCatalogFromAutumn(plans).map((family) => [family.family, family.name]),
-	);
-	const names = new Map<string, string>();
-	for (const plan of plans) {
-		const family = plan.metadata?.[PLAN_METADATA.family];
-		const name =
-			typeof family === "string" ? familyNames.get(family) : undefined;
-		const license = seatLicensePlan(plan, plans);
-		const product = license
-			? license.stripeProductId
-			: seatPriceOf(plan, plans) && plan.stripeProductId;
-		if (name && product && !names.has(product)) names.set(product, name);
-	}
-	return names;
-}
-
-/**
- * Only subscription invoices carry the seat count as a line quantity; Autumn's
- * one-off invoice for a mid-period seat change does not.
- */
-function planPurchase(
-	invoice: InvoiceLines,
-	seatPlanNames: Map<string, string>,
-): InvoicePurchase | null {
-	if (!invoice.billing_reason?.startsWith("subscription")) return null;
-	if (invoice.lines.has_more) return null;
-	const seatLines = invoice.lines.data.flatMap((line) => {
-		const product = line.pricing?.price_details?.product;
-		const planName = product ? seatPlanNames.get(product) : undefined;
-		return planName === undefined || line.amount < 0
-			? []
-			: [{ planName, seats: line.quantity }];
-	});
-	const planNames = new Set(seatLines.map((line) => line.planName));
-	const seatCounts = new Set(seatLines.map((line) => line.seats));
-	const [planName] = planNames;
-	const [seats] = seatCounts;
-	if (planNames.size !== 1 || seatCounts.size !== 1 || !planName || !seats) {
-		return null;
-	}
-	return { kind: "plan", planName, seats };
-}
-
-/**
- * Autumn bills a bought pack and an auto top-up alike: a one-off invoice item
- * for an instant, on the GB-minutes product, which also carries the metered
- * overage prices billed over a period on a subscription.
- */
-function isCreditPurchase(
-	invoice: InvoiceLines,
-	creditProductId: string | null,
-): boolean {
-	return (
-		creditProductId !== null &&
-		invoice.billing_reason === "manual" &&
-		!invoice.parent?.subscription_details &&
-		!invoice.lines.has_more &&
-		invoice.lines.data.length > 0 &&
-		invoice.lines.data.every(
-			(line) =>
-				line.pricing?.price_details?.product === creditProductId &&
-				line.parent?.type === "invoice_item_details" &&
-				line.period != null &&
-				line.period.start === line.period.end &&
-				line.amount > 0,
-		)
-	);
-}
-
-export function invoicePurchase(
-	invoice: InvoiceLines,
-	seatPlanNames: Map<string, string>,
-	creditProductId: string | null,
-): InvoicePurchase | null {
-	if (isCreditPurchase(invoice, creditProductId)) return { kind: "credits" };
-	return planPurchase(invoice, seatPlanNames);
-}
-
 function catalogPlan(
 	plan: AutumnCatalogPlan,
 	plans: AutumnCatalogPlan[],
@@ -485,6 +379,15 @@ function gbMinutesPerSeat(
 			(item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID,
 		)?.included,
 	);
+}
+
+function largestMachineSize(plan: AutumnCatalogPlan): MachineSize | undefined {
+	const gated = (
+		Object.entries(MACHINE_SIZE_FEATURE_IDS) as [MachineSize, string][]
+	).flatMap(([size, featureId]) =>
+		plan.items.some((item) => item.featureId === featureId) ? [size] : [],
+	);
+	return offeredMachineSizes(gated).at(-1);
 }
 
 function environmentLimit(plan: AutumnCatalogPlan): number | null {
@@ -676,9 +579,6 @@ export function gbHourPackPricePerGbHour(pack: GbHourPack): number {
 	return (pack.price * 60) / pack.gbMinutes;
 }
 
-/** Pro seats still carry a GB-minute grant in Autumn, but only Team and up are sold with cloud. */
-const FAMILIES_WITHOUT_ADVERTISED_CLOUD: readonly string[] = ["pro"];
-
 /** The purchasable lineup, one entry per family, ordered for display. */
 export function planCatalogFromAutumn(
 	plans: AutumnCatalogPlan[],
@@ -715,13 +615,13 @@ export function planCatalogFromAutumn(
 		);
 		family.gbMinutesPerSeat ??= gbMinutesPerSeat(plan, plans);
 		family.advertisedGbHoursPerSeat =
-			family.gbMinutesPerSeat === null ||
-			FAMILIES_WITHOUT_ADVERTISED_CLOUD.includes(key)
-				? null
-				: family.gbMinutesPerSeat / 60;
+			family.gbMinutesPerSeat === null ? null : family.gbMinutesPerSeat / 60;
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
-		family.environments ??= environmentLimit(plan);
+		family.environments ??=
+			environmentLimit(plan) ??
+			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
+		family.largestMachineSize ??= largestMachineSize(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
 	}
@@ -858,13 +758,19 @@ export const MACHINE_SIZES = Object.keys(MACHINE_SIZE_VCPUS) as [
 	...MachineSize[],
 ];
 export const machineSizeSchema = z.enum(MACHINE_SIZES);
+export const MACHINE_SIZE_FEATURE_IDS = {
+	xlarge: "machine_size_xlarge",
+	"2xlarge": "machine_size_2xlarge",
+} as const;
 /** Every organization can run these; the rest need an Autumn feature each. */
 export const OPEN_MACHINE_SIZES: readonly MachineSize[] = [
 	"small",
 	"medium",
 	"large",
 ];
-export const DEFAULT_MACHINE_SIZE: MachineSize = "medium";
+export const DEFAULT_MACHINE_SIZE: MachineSize = "large";
+/** Plan hours are quoted on this size. */
+export const ADVERTISED_MACHINE_SIZE: MachineSize = "medium";
 /** The size of a workspace with no stored size: it was made before sizes existed. */
 export const LEGACY_MACHINE_SIZE: MachineSize = "large";
 

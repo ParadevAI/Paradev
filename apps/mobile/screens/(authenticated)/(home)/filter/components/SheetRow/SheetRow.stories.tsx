@@ -71,14 +71,12 @@ export const PickOneList: Story = {
 			<SheetRow
 				icon={<HostStatusDot isOnline />}
 				label="Kiet's MacBook Pro"
-				subtitle="12 workspaces"
 				checked
 				onPress={action("pick host")}
 			/>
 			<SheetRow
 				icon={<HostStatusDot isOnline={false} />}
 				label="Office Mac mini"
-				subtitle="Offline, seen yesterday"
 				checked={false}
 				onPress={action("pick host")}
 			/>
@@ -91,7 +89,6 @@ export const PickOneList: Story = {
 					/>
 				}
 				label="Cloud"
-				subtitle="5 workspaces"
 				checked={false}
 				onPress={action("pick cloud")}
 				isLast

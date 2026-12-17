@@ -28,6 +28,7 @@ import { homedir, platform, userInfo } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { resolveAmbientCodexHome } from "@superset/agent-setup";
+import { localClaudeLabel } from "./local-claude-token";
 
 const execFileAsync = promisify(execFile);
 
@@ -47,6 +48,7 @@ const MAX_MARKER_BYTES = 64;
 export type ProfileCredentialKind = "subscription" | "api_key";
 
 export interface ClaudeProfile {
+	setupTokenLabel?: string;
 	/** Absolute config dir path (the CLAUDE_CONFIG_DIR value's expansion). */
 	configDir: string;
 	/** `~`-relative label for display. */
@@ -171,13 +173,15 @@ export async function discoverClaudeProfiles(
 	for (const candidate of candidates ?? (await candidateDirectories())) {
 		if (Date.now() - started > SCAN_TIME_BUDGET_MS) break;
 		if (excluded.has(candidate)) continue;
-		const [identity, apiFingerprint] = await Promise.all([
+		const [identity, apiFingerprint, setupTokenLabel] = await Promise.all([
 			readClaudeIdentity(candidate),
 			readApiBillingFingerprint(candidate, "claude"),
+			localClaudeLabel(candidate),
 		]);
-		if (!identity && !apiFingerprint) continue;
+		if (!identity && !apiFingerprint && !setupTokenLabel) continue;
 		profiles.push({
 			configDir: candidate,
+			...(setupTokenLabel ? { setupTokenLabel } : {}),
 			sourceLabel: tildeLabel(candidate),
 			email: identity?.email ?? null,
 			credentialKind: apiFingerprint ? "api_key" : "subscription",

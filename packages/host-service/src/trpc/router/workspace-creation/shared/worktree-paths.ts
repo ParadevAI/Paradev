@@ -1,4 +1,5 @@
 import { realpathSync } from "node:fs";
+import { lstat, mkdir, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import {
 	basename,
@@ -136,14 +137,14 @@ export function isInsideProjectWorktreesRoot(
 
 function normalizePath(p: string): string {
 	try {
-		return realpathSync(p);
+		return realpathSync.native(p);
 	} catch {
 		// A dangling or unreadable leaf still has a real parent. Canonicalise
 		// that so the leaf compares against the same prefix as a base that
 		// sits behind a symlink (macOS `/var` → `/private/var`).
 		const abs = resolve(p);
 		try {
-			return join(realpathSync(dirname(abs)), basename(abs));
+			return join(realpathSync.native(dirname(abs)), basename(abs));
 		} catch {
 			return abs;
 		}
@@ -167,4 +168,27 @@ export function safeResolveWorktreePath(
 		});
 	}
 	return worktreePath;
+}
+
+export async function prepareWorktreePath(path: string): Promise<string> {
+	const parent = dirname(path);
+	await mkdir(parent, { recursive: true });
+	return resolveWorktreePathCase(join(await realpath(parent), basename(path)));
+}
+
+export async function resolveWorktreePathCase(path: string): Promise<string> {
+	const actual = await realpath(path).catch(() => path);
+	if (actual === path || actual.toLowerCase() !== path.toLowerCase()) {
+		return path;
+	}
+
+	for (
+		let prefix = path;
+		prefix !== dirname(prefix);
+		prefix = dirname(prefix)
+	) {
+		const entry = await lstat(prefix).catch(() => null);
+		if (!entry || entry.isSymbolicLink()) return path;
+	}
+	return actual;
 }

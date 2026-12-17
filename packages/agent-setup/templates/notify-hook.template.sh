@@ -143,14 +143,63 @@ elif [ "$SUPERSET_ENV" = "development" ] || [ "$NODE_ENV" = "development" ]; the
   DEBUG_HOOKS_ENABLED="1"
 fi
 
-if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
-  echo "[notify-hook] event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID" >&2
-fi
-
 debug_log() {
   [ "$DEBUG_HOOKS_ENABLED" = "1" ] || return 0
   printf '%s [notify-hook] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date)" "$*" >> "${SUPERSET_HOOK_DEBUG_LOG:-/tmp/superset-agent-hooks.log}" 2>/dev/null || true
 }
+
+# Codex 0.177 fires PreToolUse, then rejects request_user_input outside Plan mode
+# unless default_mode_request_user_input is on. Default turns omit turn_context's mode.
+codex_collaboration_mode() {
+  grep -F "$1" "$TRANSCRIPT_PATH" 2>/dev/null | tail -n 1 \
+    | grep -oE '"collaboration_mode":\{"mode":"[a-z_]+"' | head -n 1 | grep -oE '"[a-z_]+"$' | tr -d '"'
+}
+codex_config_enables_default_mode_questions() {
+  awk -v profile="$SUPERSET_CODEX_PROFILE" '
+    /^[[:space:]]*#/ { next }
+    { line = $0; gsub(/[[:space:]"]/, "", line) }
+    line ~ /^\[/ { table = line; gsub(/^\[+|\]+$/, "", table); next }
+    table == "" && line ~ /^profile=/ { if (profile == "") { profile = line; sub(/^profile=/, "", profile); sub(/#.*/, "", profile) } next }
+    line ~ /(^|[.{,])default_mode_request_user_input=true([,}#]|$)/ {
+      key = line; sub(/default_mode_request_user_input=true.*/, "", key); sub(/=\{.*/, ".", key)
+      found[++n] = (table == "" ? "" : table ".") key
+    }
+    END {
+      for (i = 1; i <= n; i++) if (found[i] == "features." || (profile != "" && found[i] == "profiles." profile ".features.")) exit 0
+      exit 1
+    }
+  ' "$1" 2>/dev/null
+}
+codex_default_mode_questions_enabled() {
+  case "$SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS" in
+    1) return 0 ;;
+    0) return 1 ;;
+  esac
+  codex_config_enables_default_mode_questions "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
+  codex_config_enables_default_mode_questions "${SUPERSET_CODEX_SYSTEM_CONFIG:-/etc/codex/config.toml}" && return 0
+  CODEX_DIR=$(json_field cwd)
+  while [ -n "$CODEX_DIR" ]; do
+    codex_config_enables_default_mode_questions "$CODEX_DIR/.codex/config.toml" && return 0
+    [ "$CODEX_DIR" = "/" ] && break
+    CODEX_DIR=$(dirname "$CODEX_DIR")
+  done
+  return 1
+}
+if [ "$AGENT_ID" = "codex" ] && [ "$EVENT_TYPE" = "PreToolUse" ] && [ -f "$TRANSCRIPT_PATH" ] \
+  && [ "$(json_field tool_name)" = "request_user_input" ]; then
+  COLLABORATION_MODE=$(codex_collaboration_mode '"type":"turn_context"')
+  [ -n "$COLLABORATION_MODE" ] || COLLABORATION_MODE=$(codex_collaboration_mode '"type":"thread_settings_applied"')
+  if [ "$COLLABORATION_MODE" = "default" ] && ! codex_default_mode_questions_enabled; then
+    DROP_MESSAGE="dropped request_user_input that Codex rejects in $COLLABORATION_MODE mode terminalId=$SUPERSET_TERMINAL_ID"
+    [ "$DEBUG_HOOKS_ENABLED" = "1" ] && echo "[notify-hook] $DROP_MESSAGE" >&2
+    debug_log "$DROP_MESSAGE"
+    exit 0
+  fi
+fi
+
+if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
+  echo "[notify-hook] event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID" >&2
+fi
 
 json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'

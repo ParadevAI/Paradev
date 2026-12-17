@@ -21,10 +21,14 @@ export function PluginSources() {
 	const utils = cloudTrpc.useUtils();
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const [isPolling, setIsPolling] = useState(false);
-	const { data: sources, isPending } =
-		cloudTrpc.plugins.organization.sources.list.useQuery(undefined, {
-			refetchInterval: isPolling ? 2_000 : false,
-		});
+	const {
+		data: sources,
+		isPending,
+		isError,
+		error,
+	} = cloudTrpc.plugins.organization.sources.list.useQuery(undefined, {
+		refetchInterval: isPolling ? 2_000 : false,
+	});
 
 	const refresh = () =>
 		Promise.all([
@@ -124,6 +128,13 @@ export function PluginSources() {
 						</div>
 					))}
 				</div>
+			) : isError && !sources ? (
+				<div className="rounded-md border border-dashed border-border py-10 text-center text-sm text-destructive">
+					<Trans>Could not load repositories.</Trans>
+					<p className="mt-1 text-xs text-muted-foreground">
+						{errorMessage(error)}
+					</p>
+				</div>
 			) : !sources?.length ? (
 				<div className="rounded-md border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
 					<Trans>No repositories yet.</Trans>
@@ -150,22 +161,26 @@ export function PluginSources() {
 									<div className="truncate text-sm font-medium">
 										{source.repo}
 									</div>
-									<div className="mt-0.5 truncate text-xs text-muted-foreground">
-										<Trans>
-											Ref {ref} · Path {path}
-										</Trans>
-										{" · "}
-										{syncedAgo ? (
-											<Trans>Synced {syncedAgo}</Trans>
-										) : (
-											<Trans>Not synced yet</Trans>
-										)}
-										{syncsAs && (
-											<>
-												{" · "}
-												<Trans>Syncs as @{syncsAs}</Trans>
-											</>
-										)}
+									<div className="mt-0.5 flex min-w-0 text-xs text-muted-foreground">
+										<span className="min-w-0 shrink-[9999] truncate">
+											<Trans>
+												Ref {ref} · Path {path}
+											</Trans>
+										</span>
+										<span className="min-w-0 truncate whitespace-pre">
+											{" · "}
+											{syncedAgo ? (
+												<Trans>Synced {syncedAgo}</Trans>
+											) : (
+												<Trans>Not synced yet</Trans>
+											)}
+											{syncsAs && (
+												<>
+													{" · "}
+													<Trans>Syncs as @{syncsAs}</Trans>
+												</>
+											)}
+										</span>
 									</div>
 									{errors.length > 0 && (
 										<ul className="mt-2 space-y-0.5 text-xs text-destructive">

@@ -11,10 +11,12 @@ export {
 export {
 	type CurrentGolden,
 	currentGolden,
+	IMAGE_VERSION_MARK,
 	markGoldenDeleted,
 	newWorkspaceTemplate,
 	recordReplacedGolden,
 	recordTemplateSave,
 	restoreGolden,
+	shownInHistory,
 	undeletedGoldens,
 } from "./store";

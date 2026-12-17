@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "superset-gate",
+	"name": "gate",
 	"main": "src/index.ts",
 	"workers_dev": false,
 	// One hostname per workspace and port. Needs a proxied `*.sandbox` DNS

@@ -1,3 +1,4 @@
+import { caughtToolFailure } from "../../../proxy/tool-outcome";
 import { failure } from "../api";
 import type { Handler, ToolResult } from "../types";
 import { draftHandlers } from "./drafts";
@@ -28,8 +29,6 @@ export async function callTool(
 		return await handler(args, accessToken);
 	} catch (error) {
 		if ((error as { code?: unknown }).code === 401) throw error;
-		return failure(
-			`Error: ${error instanceof Error ? error.message : String(error)}`,
-		);
+		return caughtToolFailure(error);
 	}
 }

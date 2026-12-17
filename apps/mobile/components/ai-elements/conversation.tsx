@@ -46,6 +46,7 @@ export type ConversationProps<ItemT> = Omit<
 	className?: string;
 	contentContainerClassName?: string;
 	children?: React.ReactNode;
+	onTiming?: (event: string) => void;
 };
 
 export const Conversation = <ItemT,>({

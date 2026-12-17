@@ -14,33 +14,23 @@ interface NewSessionPreferencesStore {
 	/** Cloud only. Null until picked; create falls back to the first. */
 	environmentId: string | null;
 	/**
-	 * Last-picked model and effort per launch preset ("claude", "codex", …).
-	 * No entry means the agent's own default: nothing is sent at launch. Keyed
-	 * by preset rather than host config id so a pick survives host switches,
-	 * same as the desktop's per-preset maps.
+	 * Last-picked model, effort and permission mode per launch preset
+	 * ("claude", "codex", …). No entry means our default. Keyed by preset rather than
+	 * host config id so a pick survives host switches, same as the desktop's
+	 * per-preset maps.
 	 */
 	modelByAgent: Record<string, string>;
 	effortByAgent: Record<string, string>;
+	modeByAgent: Record<string, string>;
 	/** False until AsyncStorage has answered — the saved picks aren't here yet. */
 	hasHydrated: boolean;
 	setAgentId: (agentId: string) => void;
 	setTargetKey: (targetKey: string) => void;
 	setBaseBranch: (baseBranch: string | null) => void;
 	setEnvironmentId: (environmentId: string) => void;
-	/** Null clears the pick back to the agent default. */
-	setModel: (presetId: string, model: string | null) => void;
-	setEffort: (presetId: string, effort: string | null) => void;
-}
-
-function withPick(
-	picks: Record<string, string>,
-	presetId: string,
-	pick: string | null,
-): Record<string, string> {
-	const rest = Object.fromEntries(
-		Object.entries(picks).filter(([key]) => key !== presetId),
-	);
-	return pick ? { ...rest, [presetId]: pick } : rest;
+	setModel: (presetId: string, model: string) => void;
+	setEffort: (presetId: string, effort: string) => void;
+	setMode: (presetId: string, mode: string) => void;
 }
 
 export const useNewSessionPreferencesStore =
@@ -53,6 +43,7 @@ export const useNewSessionPreferencesStore =
 				environmentId: null,
 				modelByAgent: {},
 				effortByAgent: {},
+				modeByAgent: {},
 				hasHydrated: false,
 				setAgentId: (agentId) => set({ agentId }),
 				setTargetKey: (targetKey) => set({ targetKey, baseBranch: null }),
@@ -62,11 +53,15 @@ export const useNewSessionPreferencesStore =
 					set({ environmentId, baseBranch: null }),
 				setModel: (presetId, model) =>
 					set((state) => ({
-						modelByAgent: withPick(state.modelByAgent, presetId, model),
+						modelByAgent: { ...state.modelByAgent, [presetId]: model },
 					})),
 				setEffort: (presetId, effort) =>
 					set((state) => ({
-						effortByAgent: withPick(state.effortByAgent, presetId, effort),
+						effortByAgent: { ...state.effortByAgent, [presetId]: effort },
+					})),
+				setMode: (presetId, mode) =>
+					set((state) => ({
+						modeByAgent: { ...state.modeByAgent, [presetId]: mode },
 					})),
 			}),
 			{
@@ -78,6 +73,7 @@ export const useNewSessionPreferencesStore =
 					environmentId: state.environmentId,
 					modelByAgent: state.modelByAgent,
 					effortByAgent: state.effortByAgent,
+					modeByAgent: state.modeByAgent,
 				}),
 				// Same async-rehydration window as the filter store: until this
 				// flips, the composer would fall back to a default target instead

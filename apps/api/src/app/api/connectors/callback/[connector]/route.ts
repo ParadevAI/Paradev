@@ -9,6 +9,10 @@ import {
 	upsertConnection,
 } from "@superset/trpc/connectors";
 import { decryptSecret } from "@superset/trpc/integrations/plugins";
+import {
+	sendPluginConnected,
+	sendPluginConnectFailed,
+} from "@superset/trpc/plugin-activation";
 
 import { env } from "@/env";
 import { connectorStateCookie } from "@/lib/integrations/oauthFlow";
@@ -57,7 +61,19 @@ export async function GET(
 		? `${env.NEXT_PUBLIC_WEB_URL}/plugins/${encodeURIComponent(carried.plugin)}`
 		: connectUrl;
 	const web = (query: string) => callback.exit(`${returnUrl}${query}`);
+	let saved = false;
+	const failed = (reason: string, query = reason) => {
+		if (saved) return web(`?error=${query}`);
+		sendPluginConnectFailed({
+			userId: callback.userId,
+			organizationId: callback.organizationId,
+			connector: slug,
+			reason,
+		});
+		return web(`?error=${query}`);
+	};
 
+	let failure = "token_exchange_failed";
 	try {
 		const codeVerifier = carried?.codeVerifier
 			? await decryptSecret(carried.codeVerifier)
@@ -72,6 +88,7 @@ export async function GET(
 			clientId: carried?.clientId ?? null,
 		});
 
+		failure = "identity_probe_failed";
 		const identity = await probeIdentity(
 			slug,
 			method,
@@ -85,6 +102,7 @@ export async function GET(
 			throw error;
 		});
 
+		failure = "save_failed";
 		const result = await upsertConnection({
 			connector,
 			slug,
@@ -99,13 +117,22 @@ export async function GET(
 			const owner = result.conflict.ownerEmail
 				? `&owner=${encodeURIComponent(result.conflict.ownerEmail)}`
 				: "";
-			return web(`?error=account_already_linked${owner}`);
+			return failed("account_already_linked", `account_already_linked${owner}`);
 		}
+		saved = true;
+		sendPluginConnected({
+			userId: callback.userId,
+			organizationId: callback.organizationId,
+			plugin: carried?.plugin ?? null,
+			connector: slug,
+			authMethod: method.type,
+			isReconnect: result.isReconnect,
+		});
 		// Gmail triggers need a mailbox watch, which nothing else creates.
 		if (slug === "google") await enqueueWatchSetup(result.connectionId);
 	} catch (error) {
 		console.error(`[connectors/${slug}] callback failed:`, error);
-		return web("?error=token_exchange_failed");
+		return failed(failure, "token_exchange_failed");
 	}
 
 	return web("?connected=1");

@@ -374,7 +374,7 @@ Paradev 将每个分支放在各自的 worktree 中,并按工作区分组显示�
 <summary>我能在远程机器或云端运行编码智能体,并在笔记本电脑上审查更改吗?</summary>
 <br />
 
-可以。借助 Paradev 远程访问(Pro 套餐),你可以在笔记本电脑上打开托管在另一台机器(例如 Mac mini 或服务器)上的工作区。云工作区(Team 和 Ultra 套餐)让每个工作区运行在各自的云端机器上,因此合上笔记本电脑后,智能体仍会继续工作。[远程访问文档](https://docs.paradev.com/remote-access)
+可以。借助 Paradev 远程访问(Pro 套餐),你可以在笔记本电脑上打开托管在另一台机器(例如 Mac mini 或服务器)上的工作区。云工作区(付费套餐)让每个工作区运行在各自的云端机器上,因此合上笔记本电脑后,智能体仍会继续工作。[远程访问文档](https://docs.paradev.com/remote-access)
 
 </details>
 

@@ -1,6 +1,8 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { supportsCloudAgentChat } from "@superset/shared/cloud-agent-launch";
+import { sandboxHostUrl } from "@superset/shared/sandbox/open";
+import type { RouterOutputs } from "@superset/trpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { usePathname, useRouter } from "expo-router";
@@ -13,6 +15,7 @@ import {
 	getCloudWorkspacesQueryKey,
 	usePendingCloudCreatesStore,
 } from "@/hooks/useCloudWorkspaces";
+import { gateOriginQuery } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import {
 	billingRefusalKey,
@@ -20,9 +23,10 @@ import {
 	transportFailureKind,
 } from "@/lib/errors";
 import { posthog } from "@/lib/posthog";
+import { holdSandboxHost, setSandboxTicket } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
-import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
@@ -30,12 +34,18 @@ import {
 	afterFailedCreate,
 	attemptCloudCreate,
 } from "./utils/attemptCloudCreate";
+import { knownAcpChatEnabled } from "./utils/knownAcpChatEnabled";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
 	onCreated?: () => void;
+	/** Where the create started, for analytics. */
+	source?: CreateSource;
 }
+
+type CreateSource = "mobile_composer" | "mobile_files_gone";
+type GateOrigin = RouterOutputs["cloudWorkspace"]["gateOrigin"];
 
 export function useCreateCloudWorkspace() {
 	const router = useRouter();
@@ -43,16 +53,19 @@ export function useCreateCloudWorkspace() {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
 	const { canManagePlan, openBillingSettings } = useUpgrade();
-	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const pathname = usePathname();
 	const pathnameRef = useRef(pathname);
 	pathnameRef.current = pathname;
 	const captureFailure = useCallback(
-		(error: unknown, branch: string | null) =>
+		(
+			error: unknown,
+			branch: string | null,
+			source: CreateSource = "mobile_composer",
+		) =>
 			posthog.capture("workspace_create_failed", {
 				organization_id: organizationId,
 				host_kind: "cloud",
-				source: "mobile_composer",
+				source,
 				base_branch: branch,
 				// Stable English, never the display copy.
 				failure_kind: transportFailureKind(error) ?? "server",
@@ -64,9 +77,11 @@ export function useCreateCloudWorkspace() {
 		mutationFn: async ({
 			message,
 			onCreated,
+			source,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
-			const { branch, environmentId, agent, model, effort, reuse } = request;
+			const { branch, environmentId, agent, model, effort, mode, reuse } =
+				request;
 			if (!organizationId) throw new Error("No active organization");
 			if (!environmentId) {
 				throw new Error(
@@ -77,8 +92,14 @@ export function useCreateCloudWorkspace() {
 			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
 			const chat =
-				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled());
+				supportsCloudAgentChat(launchAgent) &&
+				knownAcpChatEnabled(queryClient, userSettingsQuery);
 			const key = getCloudWorkspacesQueryKey(organizationId);
+			// Never in front of the create: without a known origin, this create is not held.
+			const gate = queryClient.getQueryData<GateOrigin>(
+				gateOriginQuery.queryKey,
+			);
+			if (!gate) void queryClient.prefetchQuery(gateOriginQuery);
 			const result = await attemptCloudCreate({
 				prompt,
 				reuse,
@@ -97,15 +118,6 @@ export function useCreateCloudWorkspace() {
 					usePendingCloudCreatesStore
 						.getState()
 						.put(id, { row, launch, failure: null });
-					// Seed the list before navigating, or the workspace screen flashes
-					// "not found" for one refetch round trip.
-					queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(
-						key,
-						(rows) => [
-							row,
-							...(rows ?? []).filter((listed) => listed.id !== id),
-						],
-					);
 					if (!reuse) {
 						router.push(
 							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}`,
@@ -113,25 +125,36 @@ export function useCreateCloudWorkspace() {
 					}
 					return launch;
 				},
-				create: ({ id, sessionId, terminalId }) =>
-					apiClient.cloudWorkspace.create.mutate({
-						organizationId,
-						environmentId,
-						id,
-						prompt: prompt || undefined,
-						// Omitted when unresolved: the server falls back to the repo's
-						// actual default branch, which the client must not guess.
-						branch: branch ?? undefined,
-						agent: launchAgent,
-						model: launchAgent ? (model ?? undefined) : undefined,
-						effort: launchAgent ? (effort ?? undefined) : undefined,
-						agentTerminalId: chat ? terminalId : undefined,
-						agentSessionId: chat ? sessionId : undefined,
-						// Only with an agent to hand them to.
-						...(launchAgent && request.attachmentFileIds.length > 0
-							? { attachmentFileIds: request.attachmentFileIds }
-							: {}),
-					}),
+				create: ({ id, sessionId, terminalId }) => {
+					const created = apiClient.cloudWorkspace.create
+						.mutate({
+							organizationId,
+							environmentId,
+							id,
+							prompt: prompt || undefined,
+							// Omitted when unresolved: the server falls back to the repo's
+							// actual default branch, which the client must not guess.
+							branch: branch ?? undefined,
+							agent: launchAgent,
+							model: launchAgent ? (model ?? undefined) : undefined,
+							effort: launchAgent ? (effort ?? undefined) : undefined,
+							mode: launchAgent && chat ? (mode ?? undefined) : undefined,
+							agentTerminalId: chat ? terminalId : undefined,
+							agentSessionId: chat ? sessionId : undefined,
+							// Only with an agent to hand them to.
+							...(launchAgent && request.attachmentFileIds.length > 0
+								? { attachmentFileIds: request.attachmentFileIds }
+								: {}),
+						})
+						.then((row) => {
+							if (row.ticket)
+								setSandboxTicket(row.ticket.url, row.ticket.token);
+							return row;
+						});
+					if (gate)
+						holdSandboxHost(id, sandboxHostUrl(gate.origin, id), created);
+					return created;
+				},
 				recordedPrompt: (id) =>
 					apiClient.cloudWorkspace.list
 						.query({ organizationId })
@@ -166,7 +189,7 @@ export function useCreateCloudWorkspace() {
 					.getState()
 					.put(HOME_DRAFT_KEY, { draft: text });
 			if (!after.stay || !launch) throw error;
-			captureFailure(error, branch);
+			captureFailure(error, branch, source);
 			usePendingCloudCreatesStore.getState().put(id, {
 				draft: text,
 				failure: {
@@ -184,7 +207,7 @@ export function useCreateCloudWorkspace() {
 		},
 		onSuccess: (
 			created,
-			{ branch, agent, model, effort, message, onCreated },
+			{ branch, agent, model, effort, message, onCreated, source },
 		) => {
 			onCreated?.();
 			if (!created) return;
@@ -194,20 +217,20 @@ export function useCreateCloudWorkspace() {
 				workspace_id: id,
 				organization_id: organizationId,
 				host_kind: "cloud",
-				source: "mobile_composer",
+				source: source ?? "mobile_composer",
 				base_branch: branch,
 				agent: agent && message.text.trim() ? agent : null,
 				model,
 				effort,
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
-			usePendingCloudCreatesStore.getState().put(id, { row: null });
+			usePendingCloudCreatesStore.getState().put(id, { created: true });
 			void queryClient.invalidateQueries({
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});
 		},
-		onError: (error, { branch }) => {
-			captureFailure(error, branch);
+		onError: (error, { branch, source }) => {
+			captureFailure(error, branch, source);
 			const refusal = billingRefusalKey(error) !== null;
 			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
 			Alert.alert(

@@ -67,10 +67,6 @@ export function BillingSettings({
 	} = useBillingActions({ activeOrganizationId, activePlan, plan });
 	const trpc = useTRPC();
 	const { data: usage } = useQuery(trpc.billing.cloudUsage.queryOptions());
-	const { data: nextCharge } = useQuery({
-		...trpc.billing.upcomingCharge.queryOptions(),
-		enabled: plan === "pro",
-	});
 	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
@@ -84,7 +80,7 @@ export function BillingSettings({
 		: offer
 			? { kind: "upgrade", planName: offer.family.name }
 			: null;
-	const showUpgradeCard = isOwner && !!offer;
+	const showUpgradeCard = isOwner && !!offer && !isPaymentFailing;
 
 	const startUpgrade = async () => {
 		const seats = membersQuery.data?.length;
@@ -129,11 +125,13 @@ export function BillingSettings({
 					</a>
 				}
 				plansLink={
-					<PageLink>
-						<Link href="/settings/billing/plans">
-							<Trans>All plans</Trans>
-						</Link>
-					</PageLink>
+					plan === "enterprise" ? null : (
+						<PageLink>
+							<Link href="/settings/billing/plans">
+								<Trans>All plans</Trans>
+							</Link>
+						</PageLink>
+					)
 				}
 			/>
 
@@ -166,7 +164,6 @@ export function BillingSettings({
 				nextPlanName={nextPlanName}
 				switchAt={activePlan?.scheduledAt}
 				catalogPlan={currentPlan}
-				nextCharge={nextCharge}
 				seats={usage?.seats ?? null}
 				members={membersQuery.data?.length ?? null}
 			>

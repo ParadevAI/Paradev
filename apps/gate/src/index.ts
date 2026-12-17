@@ -33,63 +33,122 @@ const CORS_HEADERS: Record<string, string> = {
 	"access-control-expose-headers": SANDBOX_GATE_READDRESSED_HEADER,
 };
 
+// Chromium keeps a 410 without cache-control as fresh forever, so an asleep box's answer would outlive the box.
+const ERROR_HEADERS: Record<string, string> = {
+	...CORS_HEADERS,
+	"cache-control": "no-store",
+};
+
 function ticketFrom(request: Request, url: URL): string | null {
 	const header = request.headers.get("authorization");
 	if (header?.startsWith("Bearer ")) return header.slice(7);
 	return url.searchParams.get(SANDBOX_GATE_TICKET_PARAM);
 }
 
-function refused(): Response {
-	return new Response(null, { status: 401, headers: CORS_HEADERS });
+type RefusalReason = "bad_ticket" | "wrong_host";
+
+interface LogContext {
+	workspaceId: string;
+	userId: string;
+	port: number;
+}
+
+function refused(
+	reason: RefusalReason,
+	context?: Partial<LogContext>,
+): Response {
+	console.warn({ event: "gate.refused", reason, ...context });
+	return new Response(null, { status: 401, headers: ERROR_HEADERS });
+}
+
+function errorText(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+function logLevel(status: number): "error" | "warn" | "log" {
+	if (status >= 500) return "error";
+	if (status === 401 || status === 403) return "warn";
+	return "log";
 }
 
 const API_TIMEOUT_MS = 75_000;
 
-const LATENCY_SAMPLE_RATE = 0.01;
+const LOG_SAMPLE_RATE = 0.01;
 
 const TRPC_PREFIX = "/trpc/";
 
 function answer(status: number): Response {
-	return new Response(null, { status, headers: CORS_HEADERS });
+	return new Response(null, { status, headers: ERROR_HEADERS });
 }
 
 /** A new address, or what to answer instead; null when the API has no say (an unknown row, an error). */
 async function askApi(
 	env: SandboxGateEnv,
 	ticket: string,
+	context: LogContext,
 ): Promise<{ target: string } | Response | null> {
-	const response = await fetch(
-		new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
-		{
-			method: "POST",
-			headers: {
-				authorization: `Bearer ${await sandboxGateApiKey(env.SANDBOX_GATE_SECRET)}`,
-				"content-type": "application/json",
+	let response: Response;
+	try {
+		response = await fetch(
+			new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
+			{
+				method: "POST",
+				headers: {
+					authorization: `Bearer ${await sandboxGateApiKey(env.SANDBOX_GATE_SECRET)}`,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ ticket }),
+				signal: AbortSignal.timeout(API_TIMEOUT_MS),
 			},
-			body: JSON.stringify({ ticket }),
-			signal: AbortSignal.timeout(API_TIMEOUT_MS),
-		},
-	).catch(() => null);
-	if (response?.ok) {
+		);
+	} catch (error) {
+		console.error({
+			event: "gate.api_failed",
+			...context,
+			error: errorText(error),
+		});
+		return null;
+	}
+	if (response.ok) {
 		const body = (await response.json().catch(() => null)) as {
 			target?: unknown;
 		} | null;
-		return typeof body?.target === "string" ? { target: body.target } : null;
+		if (typeof body?.target === "string") return { target: body.target };
+		console.error({
+			event: "gate.api_failed",
+			...context,
+			status: response.status,
+			error: "no target in response",
+		});
+		return null;
 	}
-	if (response?.status === 403) return refused();
+	if (response.status === 403) {
+		console.warn({ event: "gate.api_refused", ...context });
+		return answer(401);
+	}
 	if (
-		response?.status === SANDBOX_STOPPED_STATUS ||
-		response?.status === SANDBOX_PROVISIONING_STATUS
+		response.status === SANDBOX_STOPPED_STATUS ||
+		response.status === SANDBOX_PROVISIONING_STATUS
 	) {
 		return answer(response.status);
 	}
+	if (response.status === 404) {
+		console.warn({ event: "gate.unknown_workspace", ...context });
+		return null;
+	}
+	console.error({
+		event: "gate.api_failed",
+		...context,
+		status: response.status,
+	});
 	return null;
 }
 
-function withCors(response: Response): Response {
+function forBrowser(response: Response): Response {
 	if (response.webSocket) return response;
 	const out = new Response(response.body, response);
-	for (const [name, value] of Object.entries(CORS_HEADERS)) {
+	const headers = response.status >= 400 ? ERROR_HEADERS : CORS_HEADERS;
+	for (const [name, value] of Object.entries(headers)) {
 		if (!out.headers.has(name)) out.headers.set(name, value);
 	}
 	return out;
@@ -107,7 +166,16 @@ export default {
 		const claims = ticket
 			? await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket)
 			: null;
-		if (!ticket || !claims) return refused();
+		if (!ticket) return answer(401);
+		if (!claims) {
+			if (Math.random() < LOG_SAMPLE_RATE) return refused("bad_ticket");
+			return answer(401);
+		}
+		const context: LogContext = {
+			workspaceId: claims.workspaceId,
+			userId: claims.userId,
+			port: claims.port,
+		};
 		// Every workspace is its own origin, so a ticket must not open one
 		// workspace's hostname onto another's sandbox.
 		if (env.SANDBOX_GATE_DOMAIN) {
@@ -117,7 +185,7 @@ export default {
 				bound.workspaceId !== claims.workspaceId ||
 				bound.port !== claims.port
 			) {
-				return refused();
+				return refused("wrong_host", context);
 			}
 		}
 
@@ -132,7 +200,7 @@ export default {
 		const asksApi = claims.port === SANDBOX_PORTS.hostService;
 		const webSocket =
 			request.headers.get("upgrade")?.toLowerCase() === "websocket";
-		const sampled = Math.random() < LATENCY_SAMPLE_RATE;
+		const sampled = Math.random() < LOG_SAMPLE_RATE;
 		let attempts = 0;
 		const forward = async (target: string) => {
 			const upstream = new URL(`${url.pathname}${url.search}`, target);
@@ -147,56 +215,79 @@ export default {
 				redirect: "manual",
 			});
 			attempts += 1;
-			if (sampled || (webSocket && response.status === 101)) {
-				const answeredAt = Date.now();
-				console.log({
-					message: "[gate] box response",
-					ms: answeredAt - receivedAt,
-					boxMs: answeredAt - sentAt,
-					status: response.status,
-					method: request.method,
-					webSocket,
-					colo: request.cf?.colo ?? null,
-					country: request.cf?.country ?? null,
-					workspaceId: claims.workspaceId,
-					userId: claims.userId,
-					port: claims.port,
-					...(asksApi &&
-						!webSocket &&
-						url.pathname.startsWith(TRPC_PREFIX) && {
-							procedure: url.pathname.slice(TRPC_PREFIX.length),
-						}),
-					attempt: attempts,
-				});
+			return { response, sentAt, attempt: attempts };
+		};
+		type Sent = Awaited<ReturnType<typeof forward>>;
+		const report = (
+			{ response, sentAt, attempt }: Sent,
+			level: "error" | "warn" | "log",
+		) => {
+			const answeredAt = Date.now();
+			console[level]({
+				event: "gate.box_response",
+				message: "[gate] box response",
+				ms: answeredAt - receivedAt,
+				boxMs: answeredAt - sentAt,
+				status: response.status,
+				method: request.method,
+				webSocket,
+				colo: request.cf?.colo ?? null,
+				country: request.cf?.country ?? null,
+				workspaceId: claims.workspaceId,
+				userId: claims.userId,
+				port: claims.port,
+				...(asksApi &&
+					!webSocket &&
+					url.pathname.startsWith(TRPC_PREFIX) && {
+						procedure: url.pathname.slice(TRPC_PREFIX.length),
+					}),
+				attempt,
+			});
+		};
+		const answerWith = (sent: Sent) => {
+			const level = logLevel(sent.response.status);
+			if (
+				sampled ||
+				level !== "log" ||
+				sent.attempt > 1 ||
+				(webSocket && sent.response.status === 101)
+			) {
+				report(sent, level);
 			}
-			return response;
+			return forBrowser(sent.response);
 		};
 
 		if (!claims.target) {
-			const current = asksApi ? await askApi(env, ticket) : null;
-			if (!current) return answer(502);
+			const current = asksApi ? await askApi(env, ticket, context) : null;
+			if (!current) {
+				if (!asksApi) console.error({ event: "gate.no_target", ...context });
+				return answer(502);
+			}
 			if (current instanceof Response) return current;
-			return withCors(await forward(current.target));
+			return answerWith(await forward(current.target));
 		}
-		const response = await forward(claims.target);
+		const first = await forward(claims.target);
+		const { response } = first;
 		if (
 			!asksApi ||
 			!replayable ||
 			(response.status !== 410 && response.status !== 502)
 		) {
-			return withCors(response);
+			return answerWith(first);
 		}
-		const current = await askApi(env, ticket);
+		const current = await askApi(env, ticket, context);
 		if (current instanceof Response) {
-			if (current.status !== SANDBOX_STOPPED_STATUS) return withCors(response);
+			if (current.status !== SANDBOX_STOPPED_STATUS) return answerWith(first);
+			report(first, "log");
 			await response.body?.cancel();
 			return current;
 		}
 		if (!current || current.target === claims.target) {
-			return withCors(response);
+			return answerWith(first);
 		}
+		report(first, "log");
 		await response.body?.cancel();
-		const replayed = withCors(await forward(current.target));
+		const replayed = answerWith(await forward(current.target));
 		if (!replayed.webSocket) {
 			replayed.headers.set(SANDBOX_GATE_READDRESSED_HEADER, "1");
 		}

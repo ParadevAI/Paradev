@@ -98,6 +98,7 @@ export const sessionsRouter = router({
 			sessionInput.extend({
 				prompt: z.string().min(1),
 				commandId: z.string().uuid().optional(),
+				mode: z.enum(["queue", "steer"]).optional(),
 			}),
 		)
 		.mutation(({ ctx, input }) => {
@@ -113,12 +114,17 @@ export const sessionsRouter = router({
 						"This chat session is stopped. Resume it before sending a prompt.",
 				});
 			const commandId = input.commandId ?? crypto.randomUUID();
-			return chat.commands.prompt({
+			const turn =
+				input.mode === "steer" ? chat.live.get(input.sessionId)?.turn : null;
+			const steered = turn?.status === "running";
+			const result = chat.commands.prompt({
 				commandId,
 				sessionId: input.sessionId,
 				clientId: sessionsClientId(commandId),
 				content: [{ type: "text", text: input.prompt }],
+				...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
 			});
+			return { ...result, steered };
 		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
 		const { chat } = requireChatSession(

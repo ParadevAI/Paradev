@@ -45,6 +45,12 @@ function logReason(error: unknown): string {
 		: BUILD_ERRORS.stoppedUnexpectedly;
 }
 
+function templateFailure(error: unknown): string {
+	return error instanceof BuildStop && error.message !== error.logReason
+		? `${BUILD_ERRORS.templateFailed}:\n${error.message}`
+		: BUILD_ERRORS.templateFailed;
+}
+
 /**
  * Builds an environment's golden from `[install]` and makes it the one new
  * workspaces start from. The box does the long work; each step only starts
@@ -101,7 +107,7 @@ export async function environmentBuildWorkflow(
 	async function buildTemplate(
 		templateDrive: string,
 		templateFrom: string | null,
-	): Promise<boolean> {
+	): Promise<true | string> {
 		try {
 			const box = await createTemplateBox(buildId, templateDrive, templateFrom);
 			await enterLayout(box);
@@ -115,17 +121,20 @@ export async function environmentBuildWorkflow(
 			await dropTemplate(buildId, templateDrive, logReason(error)).catch(
 				() => {},
 			);
-			return false;
+			return templateFailure(error);
 		}
 	}
 
-	let template: Promise<boolean | null> | null = null;
+	let template: Promise<true | string | null> | null = null;
 	let templateDrive: string | null = null;
 	try {
 		const begun = await beginBuild(buildId);
 		if (begun === null) return "skipped";
 		const { sourceRef } = begun;
 		templateDrive = begun.templateDrive;
+		if (begun.templateRequired && !templateDrive) {
+			throw new BuildStop(BUILD_ERRORS.noTemplateToBuildOn);
+		}
 		if (templateDrive) {
 			template = Promise.race([
 				buildTemplate(templateDrive, begun.templateFrom),
@@ -141,14 +150,18 @@ export async function environmentBuildWorkflow(
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		const sealed = await (template ?? false);
+		const sealed = await template;
 		if (sealed === null && templateDrive) {
 			await dropTemplate(buildId, templateDrive, BUILD_LIMIT_MESSAGE).catch(
 				() => {},
 			);
 		}
-		const kept = sealed === true ? templateDrive : null;
-		if (!(await activateBuild(buildId, sourceRef, kept))) {
+		if (templateDrive && sealed !== true) {
+			throw sealed === null
+				? new BuildStop(BUILD_LIMIT_MESSAGE)
+				: new BuildStop(BUILD_ERRORS.templateFailed, sealed);
+		}
+		if (!(await activateBuild(buildId, sourceRef, templateDrive))) {
 			throw new BuildStop(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {

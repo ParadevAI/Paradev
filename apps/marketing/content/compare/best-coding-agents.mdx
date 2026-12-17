@@ -66,7 +66,7 @@ Most agents can now split a task across subagents. Fewer can isolate separate ta
 | Agent | Subagents | Built-in worktrees | Cloud or remote runs | Headless mode |
 |---|---|---|---|---|
 | Claude Code | Yes, plus `/batch` and agent view | Yes | Cloud sessions, Remote Control | `claude -p` |
-| Codex CLI | Yes | Yes | `codex cloud` | `codex exec` |
+| Codex CLI | Yes | Yes | `codex --cloud` | `codex exec` |
 | Antigravity CLI | Async subagents, agent teams on paid plans | Per subagent | Remote Control | `agy -p` |
 | Copilot CLI | `/fleet`, custom agents | Not documented | Cloud agent, `--cloud` sandboxes (preview) | `copilot -p` |
 | Cursor CLI | Yes | `--worktree` | Cloud Agents | `agent -p` |
@@ -236,4 +236,4 @@ Yes. Give each agent its own Git worktree so they do not edit the same files. Pa
 
 ### Does Paradev charge for model usage?
 
-No. Paradev runs each agent on your own subscription or API key and never proxies model calls. Paradev has a free tier, Pro at {{price:pro}} per user per month, and Team ({{price:team}}) and Ultra ({{price:ultra}}) plans. Cloud workspaces come with the Team and Ultra plans.
+No. Paradev runs each agent on your own subscription or API key and never proxies model calls. Paradev has a free tier, Pro at {{price:pro}} per user per month, and Team ({{price:team}}) and Ultra ({{price:ultra}}) plans. Cloud workspaces come with every paid plan.

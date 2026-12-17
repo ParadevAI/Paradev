@@ -1,37 +1,39 @@
 ---
 title: Usage
-description: Subscription quota meters, token-cost analytics, machine resources, and multi-account switching on the Usage page, plus the leaderboard history you can publish.
+description: Token-cost analytics and machine resources on the Usage page, subscription quota and multiple accounts in Settings → Agents, plus the leaderboard history you can publish.
 ---
 
 ## Overview
 
-The **Usage** page (gauge icon in the sidebar) tracks what your agents consume on this machine: signed-in agent accounts, their session logs, and local processes. Remote hosts aren't aggregated. A pill toggle switches between **Token usage** and **Machine resources**.
-
-![The Usage page: quota meters per account and token-cost analytics](/images/usage.png)
+The **Usage** page (gauge icon in the sidebar) tracks what your agents consume on this machine: their session logs and local processes. Agent accounts and their quota are in **Settings → Agents**; the Usage page links there. Remote hosts aren't aggregated. A pill toggle switches between **Token usage** and **Machine resources**.
 
 ## Quota Meters
 
-The top of **Token usage** shows official subscription quota for every Claude Code and Codex login on this host, and for Grok, Antigravity, and OpenCode logins, refreshed every 5 minutes (use the refresh button to force it). Each account card shows the email, plan, and one meter per quota window, e.g. **Session (5h)** and **Weekly** for Claude, with the fill percentage and time until reset.
+**Settings → Agents** shows official subscription quota for every account in one table: managed Claude Code, Codex, and Antigravity accounts, and local Claude Code, Codex, Grok, Antigravity, and OpenCode logins. Quota refreshes every 5 minutes; use the refresh button in the table's top bar to force it, and **Hide emails** to hide account emails. Each row shows the account, plan, and one meter per quota window, e.g. **Session (5h)** and **Weekly** for Claude, with the fill percentage and time until reset.
 
 Paradev reads quota from the providers' usage endpoints using the agent credentials stored on your host. Some plans (org-managed, education) don't expose limits.
 
 ## Multiple Accounts
 
-Run different agents on different subscriptions from one machine:
+Run different agents on different subscriptions from one machine. Manage accounts in **Settings → Agents**.
 
-![Two Claude Code accounts with quota meters, one marked as the default](/images/usage-accounts.png)
-
-- **Add account** creates a second profile. Pick a profile name and billing type, then complete Claude Code or Codex sign-in in the terminal inside the dialog. Click a login URL to open your system browser. Paradev detects a successful sign-in automatically. For a remote host, copy the shown command and run it in a terminal on that host.
-- **Make default** picks which account new agent launches use. When a provider has several accounts, the cards read as a radio group with the default checked. Switching reaches terminals you already have open too: a running agent keeps its account until you relaunch it.
+- **Add account** opens a sheet. Pick a provider (Claude Code or Codex, plus Antigravity when you have cloud workspaces), sign in with a **Subscription** or an **API key**, and choose **Token storage**: **Managed** works on this machine and in cloud workspaces, **Local** is stored only on this host. Antigravity takes a Managed API key only. Click **Continue** to start the sign-in.
+- **Order**: Settings → Agents lists every account of every provider in one list. Drag a row to change the order. A new agent launch uses the first of its provider's accounts that can take work, and skips a local login that is signed out or at its limit.
+- **Restart running agents**: a running agent keeps the account it started on. After you change the order, Paradev offers to restart running Claude Code and Codex agents, terminals and chats, on the first account in the order. The **Restart N running agents** button above the list does the same at any time. Each conversation continues; a terminal turn in progress stops, and a chat that is at work is not restarted.
+- **Usage limit**: when a chat stops at a usage limit, **Switch account** on the limit card lists the same accounts. After a switch, the chat continues with its queued messages.
 - Your setup comes along: skills, plugins, MCP servers, and settings are shared across accounts, and for Claude Code there's one conversation history: `--resume` shows the same sessions whichever account is active.
-- Logins, credentials, and account identity stay per account. The **…** menu on a card offers **Switch sign-in…** (re-login that profile to a different account) and, for secondary profiles, **Remove…**, which deletes that profile and its credentials, never your shared setup or history. The system-default login can't be removed.
-- If a sign-in expires, the card shows the exact login command to run, with click-to-copy.
+- Logins, credentials, and account identity stay per account. The **…** menu on a row offers **Refresh usage**, **Rename…** (Paradev-managed accounts only; an empty name restores the default), **Switch sign-in…** (re-login that profile to a different account) and **Remove…**, which deletes that profile and its credentials, never your shared setup or history.
+- If a sign-in expires, the row shows the exact login command to run, with click-to-copy.
 
-A profile is a config directory the CLI is pointed at (`CLAUDE_CONFIG_DIR` / `CODEX_HOME`). Paradev's agent wrappers re-resolve the default each time the agent starts in a Paradev terminal, so switching also works for agents you launch by hand. A value you export yourself always wins.
+A local profile is a config directory the CLI is pointed at (`CLAUDE_CONFIG_DIR` / `CODEX_HOME`). Paradev's agent wrappers re-resolve the account each time the agent starts in a Paradev terminal, so the order also applies to agents you launch by hand. A value you export yourself always wins.
+
+## Sidebar Quota Rings
+
+The bottom of the sidebar shows quota rings for the first two providers with readable subscription quota, one account each: the default account, or else the first. Hover a ring for each account's limits. Click an account to open it in **Settings → Agents**, or use **Manage accounts in Settings → Agents**.
 
 ## Token Costs
 
-Below the meters, the **Token usage** chart estimates spend from the agents' local session logs, priced at API list rates. It covers Claude Code, Codex, OpenCode, Grok, Cursor Agent, Copilot, Devin, Muse Code, Pi, Oh My Pi, Antigravity, fx, and Hermes; see [Supported Agents](/supported-agents). Subscription usage isn't billed per token (the page shows **Cost to you: $0**); the estimate is what the same work would cost at API rates, plus how much caching saved.
+The **Token usage** chart estimates spend from the agents' local session logs, priced at API list rates. It covers Claude Code, Codex, OpenCode, Grok, Cursor Agent, Copilot, Devin, Muse Code, Pi, Oh My Pi, Antigravity, fx, and Hermes; see [Supported Agents](/supported-agents). Subscription usage isn't billed per token (the page shows **Cost to you: $0**); the estimate is what the same work would cost at API rates, plus how much caching saved.
 
 - Toggle **Cost** / **Tokens** and pick a **7d** / **30d** / **90d** range
 - Per-agent split; click an agent to show or hide it in the chart; click a day for that day's breakdown

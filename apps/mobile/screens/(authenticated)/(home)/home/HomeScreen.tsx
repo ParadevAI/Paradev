@@ -53,6 +53,7 @@ import {
 	HomeListItemView,
 } from "./components/HomeListItemView";
 import { HostOfflineView } from "./components/HostOfflineView";
+import { MarkdownWarmup } from "./components/MarkdownWarmup";
 import { NewChatWidget } from "./components/NewChatWidget";
 import { targetKeyFor } from "./components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./components/NewChatWidget/stores/newSessionPreferencesStore";
@@ -68,7 +69,6 @@ import { useHostsTerminals } from "./hooks/useHostTerminals";
 import { useRefreshHostsPresence } from "./hooks/useRefreshHostsPresence";
 import { useRowPullRequests } from "./hooks/useRowPullRequests";
 import { useTagFolderActions } from "./hooks/useTagFolderActions";
-import { useVisibleDiffStats } from "./hooks/useVisibleDiffStats";
 import { useCollapsedProjectsStore } from "./stores/collapsedProjectsStore";
 import { useComposerFocusStore } from "./stores/composerFocusStore";
 import {
@@ -76,18 +76,12 @@ import {
 	useWorkspacesFilterStore,
 } from "./stores/workspacesFilterStore";
 import type { HomeListItem } from "./types";
+import { CLOUD_PLACE_ID } from "./utils/buildCloudSection";
 import { buildHomeList, type HomeListLabels } from "./utils/buildHomeList";
-import { CLOUD_PLACE_ID } from "./utils/buildPlacesList";
 import { homeListItemKey } from "./utils/homeListItemKey";
+import { ALL_PLACES_ID } from "./utils/mergeProjectSections";
 import { PINNED_PLACE_ID } from "./utils/pinnedSection";
 import { type GridRow, gridRowKey, toGridRows } from "./utils/toGridRows";
-
-const VIEWABILITY_CONFIG = {
-	itemVisiblePercentThreshold: 50,
-	minimumViewTime: 250,
-};
-
-const MAX_VISIBLE_DIFF_STATS = 20;
 
 const NAVIGATION_BAR_HEIGHT = 44;
 
@@ -112,7 +106,6 @@ export function HomeScreen() {
 	const voiceEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.MOBILE_VOICE_MODE));
 	const sort = useWorkspacesFilterStore((store) => store.sort);
 	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
-	const [visibleIds, setVisibleIds] = useState<string[]>([]);
 	const [refreshing, setRefreshing] = useState(false);
 	// seq gives each notice its own identity: a repeat copy while "Copied" is
 	// still up remounts HeaderNotice, restarting its timer.
@@ -159,7 +152,6 @@ export function HomeScreen() {
 	const cloudScope = scope === "cloud";
 	const multiScope = scope === "multi";
 	const cloudInMulti = multiScope && cloudSelected;
-	const [needsMeActive, setNeedsMeActive] = useState(false);
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
 	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
 	// The Lock Screen card mirrors these rows, so they stay live under a pushed screen.
@@ -258,6 +250,7 @@ export function HomeScreen() {
 			...orgHosts.map((host) => host.machineId),
 			CLOUD_PLACE_ID,
 			PINNED_PLACE_ID,
+			ALL_PLACES_ID,
 		]);
 	}, [collapseHydrated, hostsQuery.isSuccess, orgHosts, prunePlaces]);
 
@@ -293,16 +286,8 @@ export function HomeScreen() {
 	const labels = useMemo<HomeListLabels>(
 		() => ({
 			noProject: t({ message: "No project" }),
-			cloud: t({ message: "Cloud" }),
 			pinned: t({ message: "Pinned" }),
-			needsInput: t({ message: "Needs input" }),
-			readyForReview: t({ message: "Ready for review" }),
-			working: t({ message: "Working" }),
-			hostFailed: t({ message: "Could not reach the workspace host" }),
-			hostEmpty: t({ message: "No workspaces on this host yet" }),
-			nothingSaved: t({ message: "No saved workspaces" }),
-			cloudNoMatch: t({ message: "No cloud workspaces match these filters" }),
-			cloudEmpty: t({ message: "No cloud workspaces yet" }),
+			empty: t({ message: "No workspaces yet" }),
 		}),
 		[t],
 	);
@@ -323,10 +308,8 @@ export function HomeScreen() {
 				})),
 				cloudRows: cloudListRows,
 				cloudRepos,
-				cloudHasRows: activeCloud.length > 0,
 				cloudInPlaces: cloudInMulti,
 				archived: showArchived,
-				needsMeActive,
 				sort,
 				pinnedAt,
 				collapsed: collapseHydrated ? collapsed : null,
@@ -344,10 +327,8 @@ export function HomeScreen() {
 			tagSettingsByHost,
 			cloudListRows,
 			cloudRepos,
-			activeCloud.length,
 			cloudInMulti,
 			showArchived,
-			needsMeActive,
 			sort,
 			pinnedAt,
 			collapseHydrated,
@@ -357,64 +338,36 @@ export function HomeScreen() {
 			labels,
 		],
 	);
-	const {
-		items: listItems,
-		needsMeTotal,
-		needsMeHidden,
-		showOfflinePlaceholder,
-		cloudPending,
-	} = homeList;
-	useEffect(() => {
-		if (needsMeHidden) setNeedsMeActive(false);
-	}, [needsMeHidden]);
-	const needsMeOn = needsMeActive && !needsMeHidden;
+	const { items: listItems, showOfflinePlaceholder, cloudPending } = homeList;
 
 	const composerWorkspaces = useMemo(
 		() => [...workspaces, ...cloudItems],
 		[workspaces, cloudItems],
 	);
-	const workspacesById = useMemo(
-		() =>
-			new Map(composerWorkspaces.map((workspace) => [workspace.id, workspace])),
-		[composerWorkspaces],
+	const projectsById = useMemo(
+		() => new Map(projects.map((project) => [project.id, project])),
+		[projects],
 	);
-
-	const resolveAnyHostUrl = useCallback(
-		(hostId: string) =>
-			cache.resolveHostUrl(hostId) ?? cloudCache.resolveHostUrl(hostId),
-		[cache, cloudCache],
+	const projectAvatar = useCallback(
+		(workspace: HostWorkspaceItem) => {
+			const project = workspace.projectId
+				? projectsById.get(workspace.projectId)
+				: undefined;
+			return project ? { name: project.name, iconUrl: project.iconUrl } : null;
+		},
+		[projectsById],
 	);
-	const diffStats = useVisibleDiffStats({
-		visibleIds,
-		workspacesById,
-		resolveHostUrl: resolveAnyHostUrl,
-	});
+	const cloudRepoFullName = useCallback(
+		(workspaceId: string) =>
+			cloudRepos.status === "success"
+				? (cloudRepos.byWorkspace.get(workspaceId)?.fullName ?? null)
+				: null,
+		[cloudRepos],
+	);
 	const { hostPullRequest, cloudPullRequest } = useRowPullRequests({
 		projects,
 		items: listItems,
 	});
-
-	const onViewableItemsChanged = useCallback(
-		({
-			viewableItems,
-		}: {
-			viewableItems: Array<{ item: HomeListEntry; isViewable: boolean }>;
-		}) => {
-			setVisibleIds(
-				viewableItems
-					.filter((viewable) => viewable.isViewable)
-					.flatMap((viewable) =>
-						viewable.item.kind === "gridRow"
-							? viewable.item.cells
-							: [viewable.item],
-					)
-					.filter((item) => item.kind === "workspace")
-					.slice(0, MAX_VISIBLE_DIFF_STATS)
-					.map((item) => item.workspace.id),
-			);
-		},
-		[],
-	);
 
 	const refreshHostData = useCallback(() => {
 		void queryClient.invalidateQueries({
@@ -423,7 +376,6 @@ export function HomeScreen() {
 		void queryClient.invalidateQueries({
 			queryKey: ["host-terminals", "list"],
 		});
-		void queryClient.invalidateQueries({ queryKey: ["diff-stats"] });
 	}, [queryClient]);
 
 	// Only on RE-focus: the first is the mount, where these queries already
@@ -444,7 +396,6 @@ export function HomeScreen() {
 		await queryClient
 			.refetchQueries({ queryKey: ["host-service", "workspaces", "list"] })
 			.catch(() => {});
-		void queryClient.invalidateQueries({ queryKey: ["diff-stats"] });
 		void queryClient.invalidateQueries({ queryKey: ["cloud"] });
 		await refreshPresence().catch(() => {});
 		setRefreshing(false);
@@ -455,7 +406,8 @@ export function HomeScreen() {
 			cache,
 			cloudCache,
 			viewerId,
-			diffStats,
+			projectAvatar,
+			cloudRepoFullName,
 			attentionByWorkspace,
 			terminalsByWorkspace,
 			hostPullRequest,
@@ -474,7 +426,8 @@ export function HomeScreen() {
 			cache,
 			cloudCache,
 			viewerId,
-			diffStats,
+			projectAvatar,
+			cloudRepoFullName,
 			attentionByWorkspace,
 			terminalsByWorkspace,
 			hostPullRequest,
@@ -546,18 +499,6 @@ export function HomeScreen() {
 					: (selectedHost?.isOnline ?? false)
 			}
 			sortLabel={showArchived ? null : sortLabel}
-			needsMe={
-				needsMeHidden
-					? null
-					: {
-							count: needsMeTotal,
-							active: needsMeOn,
-							onPress: () => {
-								void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-								setNeedsMeActive((active) => !active);
-							},
-						}
-			}
 			onPressScope={() => {
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				router.push("/(authenticated)/(home)/filter/scope");
@@ -571,6 +512,7 @@ export function HomeScreen() {
 
 	return (
 		<>
+			<MarkdownWarmup />
 			<ForwardSwipe
 				enabled={lastWorkspaceId !== null}
 				onSwipeBegin={() => {
@@ -697,8 +639,6 @@ export function HomeScreen() {
 							scopeBar
 						)
 					}
-					viewabilityConfig={VIEWABILITY_CONFIG}
-					onViewableItemsChanged={onViewableItemsChanged}
 					refreshControl={
 						<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 					}
@@ -708,23 +648,21 @@ export function HomeScreen() {
 								<Text className="text-center text-muted-foreground text-[14px]">
 									{showArchived
 										? t({ message: "No archived workspaces" })
-										: !needsMeOn && cloudScope && activeCloud.length > 0
+										: cloudScope && activeCloud.length > 0
 											? t({
 													message: "No cloud workspaces match these filters",
 												})
-											: needsMeOn
-												? t({ message: "Nothing needs you right now" })
-												: cloudScope
+											: cloudScope
+												? t({
+														message: "No cloud workspaces yet",
+													})
+												: selectedHostEmptyState === "failed"
 													? t({
-															message: "No cloud workspaces yet",
+															message: "Could not reach the workspace host",
 														})
-													: selectedHostEmptyState === "failed"
-														? t({
-																message: "Could not reach the workspace host",
-															})
-														: t({
-																message: "No projects on this host yet",
-															})}
+													: t({
+															message: "No projects on this host yet",
+														})}
 								</Text>
 							</View>
 						) : (

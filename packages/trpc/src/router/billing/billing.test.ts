@@ -1,111 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import * as autumnBilling from "@superset/auth/billing";
-import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
+import type { ListInvoicesItem, ListInvoicesList } from "autumn-js";
 import { stub } from "../../../test/stub";
 
 const ORGANIZATION_ID = "a0000000-0000-4000-8000-000000000001";
 let role: "owner" | "admin" | "member" | null = null;
 let billingReads = 0;
-let previews = 0;
-
-const RENEWAL = 1_797_580_800;
-const NEXT_MONTH = 1_795_000_000;
-const SEATS = {
-	id: "si_seats",
-	current_period_end: RENEWAL,
-	price: { recurring: { usage_type: "licensed" } },
-};
-const USAGE = {
-	id: "si_usage",
-	current_period_end: NEXT_MONTH,
-	price: { recurring: { usage_type: "metered" } },
-};
-
-function liveSubscription(
-	changes: Record<string, unknown> = {},
-	items: unknown[] = [SEATS, USAGE],
-) {
-	return {
-		id: "sub_0",
-		status: "active",
-		cancel_at: null,
-		cancel_at_period_end: false,
-		schedule: null,
-		items: { data: items },
-		...changes,
-	};
-}
-
-function line(
-	item: string,
-	amount: number,
-	periodStart: number,
-	proration = false,
-) {
-	return {
-		amount,
-		period: { start: periodStart },
-		parent: {
-			subscription_item_details: { subscription_item: item, proration },
-		},
-	};
-}
-
-function invoice(amountDue: number, lines: unknown[], startingBalance = 0) {
-	return {
-		amount_due: amountDue,
-		starting_balance: startingBalance,
-		currency: "usd",
-		lines: { has_more: false, data: lines },
-	};
-}
-
-const SEAT_RENEWAL = invoice(24000, [
-	line("si_seats", 24000, RENEWAL),
-	line("si_usage", 0, NEXT_MONTH),
-]);
-
-let liveRows = 1;
-let subscription: unknown = liveSubscription();
-let preview: unknown = SEAT_RENEWAL;
 
 stub(db.query.members, {
 	findFirst: async () => (role ? { role } : undefined),
 });
 stub(db.query.organizations, {
 	findFirst: async () => ({ stripeCustomerId: "cus_test" }),
-});
-stub(stripeClient.invoices, {
-	list: async () => ({
-		data: [
-			{
-				id: "in_test",
-				created: 1_700_000_000,
-				status: "open",
-				amount_paid: 0,
-				amount_due: 2000,
-				amount_remaining: 2000,
-				currency: "usd",
-				hosted_invoice_url: "https://invoice.example.com/in_test",
-				due_date: null,
-			},
-		],
-	}),
-	createPreview: async () => {
-		previews += 1;
-		if (preview instanceof Error) throw preview;
-		return preview;
-	},
-});
-stub(stripeClient.subscriptions, {
-	retrieve: async () => subscription,
-});
-stub(db.query.subscriptions, {
-	findMany: async () =>
-		Array.from({ length: liveRows }, (_, index) => ({
-			stripeSubscriptionId: `sub_${index}`,
-		})),
 });
 stub(autumnBilling, {
 	organizationBilling: async () => {
@@ -114,7 +21,7 @@ stub(autumnBilling, {
 	},
 });
 
-const { billingRouter } = await import("./billing");
+const { billingRouter, toInvoiceRows } = await import("./billing");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -148,122 +55,98 @@ describe("billing.cloudUsage", () => {
 	});
 });
 
-describe("billing.invoices", () => {
-	test("only an owner gets the hosted invoice link", async () => {
-		role = "member";
-		const [forMember] = await caller.billing.invoices();
-		expect(forMember?.hostedInvoiceUrl).toBeNull();
-		expect(forMember?.amountDue).toBe(2000);
-
-		role = "owner";
-		const [forOwner] = await caller.billing.invoices();
-		expect(forOwner?.hostedInvoiceUrl).toBe(
-			"https://invoice.example.com/in_test",
-		);
+describe("toInvoiceRows", () => {
+	const plans = [
+		{ id: "pro_annual", name: "Pro (annual)", items: [] },
+		{ id: "enterprise_acme", name: "Enterprise", items: [] },
+	];
+	const item = (
+		featureId: string | null,
+		quantity: number | null,
+	): ListInvoicesItem => ({
+		id: `item_${featureId}`,
+		description: "",
+		periodStart: null,
+		periodEnd: null,
+		planId: "pro_annual",
+		featureId,
+		featureName: null,
+		quantity,
+		amount: 0,
+		entities: [],
 	});
-});
-
-describe("billing.upcomingCharge", () => {
-	test("a member gets no amount, and Stripe is not asked", async () => {
-		role = "member";
-		previews = 0;
-		expect(await caller.billing.upcomingCharge()).toBeNull();
-		expect(previews).toBe(0);
-	});
-
-	const cases: {
-		name: string;
-		rows?: number;
-		subscription?: unknown;
-		preview?: unknown;
-		expected: Awaited<ReturnType<typeof caller.billing.upcomingCharge>>;
-	}[] = [
+	const invoice: ListInvoicesList = {
+		id: "inv_test",
+		stripeId: "in_test",
+		processorType: "stripe",
+		customerId: "org_test",
+		entityId: null,
+		planIds: ["pro_annual"],
+		status: "paid",
+		total: 360,
+		amountPaid: 360,
+		refundedAmount: 0,
+		currency: "usd",
+		createdAt: 1_700_000_000_000,
+		hostedInvoiceUrl: "https://invoice.example.com/in_test",
+		items: [item(null, 6)],
+	};
+	const rows = (
+		overrides: Partial<ListInvoicesList>,
+		includeHostedUrl = true,
+	) =>
+		toInvoiceRows([{ ...invoice, ...overrides }], plans, {
+			includeHostedUrl,
+			since: new Date(0),
+		});
+	const row = (expected: object) => [
 		{
-			name: "monthly seats before any usage: amount plus usage",
-			expected: {
-				amountDue: 24000,
-				currency: "usd",
-				date: new Date(RENEWAL * 1000),
-				plusUsage: true,
-			},
-		},
-		{
-			name: "no metered item: the whole amount",
-			subscription: liveSubscription({}, [SEATS]),
-			preview: invoice(24000, [line("si_seats", 24000, RENEWAL)]),
-			expected: {
-				amountDue: 24000,
-				currency: "usd",
-				date: new Date(RENEWAL * 1000),
-				plusUsage: false,
-			},
-		},
-		{
-			name: "annual seats with monthly usage: next invoice is usage only",
-			preview: invoice(0, [line("si_usage", 0, NEXT_MONTH)]),
-			expected: null,
-		},
-		{
-			name: "usage already on the invoice",
-			preview: invoice(24360, [
-				line("si_seats", 24000, RENEWAL),
-				line("si_usage", 360, NEXT_MONTH),
-			]),
-			expected: null,
-		},
-		{
-			name: "pending proration line",
-			preview: invoice(26000, [
-				line("si_seats", 24000, RENEWAL),
-				line("si_seats", 2000, NEXT_MONTH, true),
-				line("si_usage", 0, NEXT_MONTH),
-			]),
-			expected: null,
-		},
-		{
-			name: "customer credit balance",
-			preview: invoice(
-				20000,
-				[line("si_seats", 24000, RENEWAL), line("si_usage", 0, NEXT_MONTH)],
-				-4000,
-			),
-			expected: null,
-		},
-		{
-			name: "cancel_at",
-			subscription: liveSubscription({ cancel_at: RENEWAL }),
-			expected: null,
-		},
-		{
-			name: "cancel_at_period_end",
-			subscription: liveSubscription({ cancel_at_period_end: true }),
-			expected: null,
-		},
-		{
-			name: "schedule",
-			subscription: liveSubscription({ schedule: "sub_sched_test" }),
-			expected: null,
-		},
-		{
-			name: "past_due",
-			subscription: liveSubscription({ status: "past_due" }),
-			expected: null,
-		},
-		{ name: "two live subscriptions", rows: 2, expected: null },
-		{
-			name: "preview error",
-			preview: new Error("Stripe down"),
-			expected: null,
+			id: "in_test",
+			date: 1_700_000_000,
+			isUnpaid: false,
+			amountDue: 0,
+			isCreditPurchase: false,
+			planName: "Pro (annual)",
+			hostedInvoiceUrl: "https://invoice.example.com/in_test",
+			...expected,
 		},
 	];
 
-	for (const testCase of cases) {
-		test(testCase.name, async () => {
-			role = "admin";
-			liveRows = testCase.rows ?? 1;
-			subscription = testCase.subscription ?? liveSubscription();
-			preview = testCase.preview ?? SEAT_RENEWAL;
-			expect(await caller.billing.upcomingCharge()).toEqual(testCase.expected);
-		});
-	}
+	test.each<[string, Partial<ListInvoicesList>, object[]]>([
+		["plan renewal", {}, row({ total: 36_000, amountPaid: 36_000 })],
+		[
+			"credit invoice",
+			{ total: -189.53, amountPaid: 0 },
+			row({ total: -18_953, amountPaid: 0 }),
+		],
+		["$0 invoice", { total: 0, amountPaid: 0 }, row({ total: 0 })],
+		["$0 invoice with no items", { total: 0, amountPaid: 0, items: [] }, []],
+		[
+			"credit pack",
+			{ total: 60, amountPaid: 60, items: [item("box_gb_minutes", 1)] },
+			row({ total: 6_000, isCreditPurchase: true }),
+		],
+		[
+			"renewal with a GB-minutes item",
+			{ items: [item("box_gb_minutes", 0), item(null, 6)] },
+			row({ total: 36_000 }),
+		],
+		[
+			"open invoice",
+			{ status: "open", total: 60, amountPaid: 0 },
+			row({ isUnpaid: true, amountDue: 6_000, total: 6_000 }),
+		],
+		[
+			"enterprise plan",
+			{ planIds: ["enterprise_acme"] },
+			row({ planName: "Enterprise" }),
+		],
+		["unknown plan", { planIds: ["custom_gone"] }, row({ planName: null })],
+	])("%s", (_, overrides, expected) => {
+		expect(rows(overrides)).toMatchObject(expected);
+	});
+
+	test("only an owner gets the hosted invoice link", () => {
+		expect(rows({}, false)).toMatchObject(row({ hostedInvoiceUrl: null }));
+	});
 });

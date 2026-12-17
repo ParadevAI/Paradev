@@ -2,9 +2,15 @@ import { expect, test } from "bun:test";
 import { PGlite } from "@electric-sql/pglite";
 import { db, dbWs } from "@superset/db/client";
 import { environmentBuilds } from "@superset/db/schema";
+import { getTableConfig } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../../test/stub";
-import { newWorkspaceTemplate, succeedBuild } from "./store";
+import {
+	finishedBuilds,
+	IMAGE_VERSION_MARK,
+	newWorkspaceTemplate,
+	succeedBuild,
+} from "./store";
 
 const buildWrites: Record<string, unknown>[] = [];
 const chain = (table?: unknown): unknown =>
@@ -70,4 +76,20 @@ test("a restored older golden, or a saved template drive, takes its own build's 
 	expect(await templateOf("envb-1")).toBe("tpl-1");
 	expect(await templateOf("tpl-6")).toBe("tpl-6");
 	expect(await templateOf("env-internal-release")).toBe("tpl-2");
+});
+
+test("the converter's image version marker is not a finished build, so it cannot lift a daily build pause", async () => {
+	const columns = getTableConfig(environmentBuilds)
+		.columns.map((column) => `${column.name} text`)
+		.join(", ");
+	await pg.exec(`
+		DROP TABLE IF EXISTS environment_builds;
+		CREATE TABLE environment_builds (${columns});
+		INSERT INTO environment_builds (id, environment_id, status, workflow_run_id, started_at) VALUES
+			('failed-1', 'env', 'failed', 'wrun_1', '2026-12-01T00:00:00Z'),
+			('failed-2', 'env', 'failed', NULL, '2026-12-02T00:00:00Z'),
+			('marker', 'env', 'succeeded', '${IMAGE_VERSION_MARK} run=abc123', '2026-12-03T00:00:00Z');
+	`);
+	const finished = await finishedBuilds("env", 3);
+	expect(finished.map((build) => build.id)).toEqual(["failed-2", "failed-1"]);
 });

@@ -720,3 +720,162 @@ describe("replacing a chat keeps its mode", () => {
 		await runtime.dispose();
 	});
 });
+
+test("a chat a host restart stopped is reopened under its own id and title, not replaced", async () => {
+	const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+	const { harnesses } = fakeHarnessRegistry({
+		start: [
+			{
+				kind: "session",
+				session: {
+					status: "idle",
+					harnessSessionId: "agent-1",
+					title: "Fix the login",
+				},
+			},
+		],
+		turns: [],
+	});
+	const open = () =>
+		createChatRuntime({ dataDir, openDatabase: createBunChatDb, harnesses });
+	const before = open();
+	const chat = before.commands.createSession({
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		terminalId: "launch-1",
+	});
+	await waitFor(
+		() => before.sessions.get(chat.sessionId)?.title === "Fix the login",
+	);
+	const after = open();
+
+	await after.commands.closeSession({ sessionId: chat.sessionId });
+	const reopened = after.commands.createSession({
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		resume: { harnessSessionId: "agent-1", replacesSessionId: chat.sessionId },
+	});
+
+	expect(reopened.sessionId).toBe(chat.sessionId);
+	expect(after.sessions.list()).toHaveLength(1);
+	expect(after.sessions.get(chat.sessionId)).toMatchObject({
+		closedAt: null,
+		title: "Fix the login",
+		launchTerminalId: "launch-1",
+	});
+	await after.dispose();
+	await before.dispose();
+});
+
+test("a launch started again after the host restarted gets the chat it already made, running", async () => {
+	const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+	const { harnesses } = fakeHarnessRegistry({
+		start: [
+			{
+				kind: "session",
+				session: { status: "idle", harnessSessionId: "agent-1" },
+			},
+		],
+		turns: [
+			[
+				{ kind: "turn", turn: turn("t1") },
+				{ kind: "turn", turn: turn("t1", { status: "completed" }) },
+			],
+		],
+	});
+	const launch = {
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		terminalId: "launch-1",
+		reuseLaunchChat: true,
+	};
+	const before = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		harnesses,
+	});
+	const made = before.commands.createSession(launch);
+	await waitFor(
+		() => before.sessions.get(made.sessionId)?.harnessSessionId === "agent-1",
+	);
+	const after = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		harnesses,
+	});
+
+	const again = after.commands.createSession(launch);
+	expect(again.sessionId).toBe(made.sessionId);
+	expect(after.sessions.list()).toHaveLength(1);
+	await waitFor(() => after.live.get(again.sessionId)?.state.status === "idle");
+	after.commands.prompt({
+		commandId: randomUUID(),
+		sessionId: again.sessionId,
+		clientId: "client-1",
+		content: [{ type: "text", text: "build it" }],
+	});
+	await waitFor(
+		() => after.live.get(again.sessionId)?.turn?.status === "completed",
+	);
+
+	await after.dispose();
+	await before.dispose();
+});
+
+describe("a launch started again", () => {
+	const launch = () => ({
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		terminalId: "launch-2",
+		reuseLaunchChat: true,
+	});
+
+	test("gets the chat it already runs, without a second agent", async () => {
+		const { harnesses, adapters } = fakeHarnessRegistry({ turns: [] });
+		const runtime = createTestRuntime({ harnesses });
+		const made = runtime.commands.createSession(launch());
+
+		expect(runtime.commands.createSession(launch()).sessionId).toBe(
+			made.sessionId,
+		);
+		expect(adapters).toHaveLength(1);
+		await runtime.dispose();
+	});
+
+	test("makes a new chat when the one it made was closed", async () => {
+		const { harnesses } = fakeHarnessRegistry({ turns: [] });
+		const runtime = createTestRuntime({ harnesses });
+		const made = runtime.commands.createSession(launch());
+		await runtime.commands.closeSession({ sessionId: made.sessionId });
+
+		expect(runtime.commands.createSession(launch()).sessionId).not.toBe(
+			made.sessionId,
+		);
+		await runtime.dispose();
+	});
+
+	test("after a restart before its agent started, makes a new chat and closes the old one", async () => {
+		const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+		const { harnesses } = fakeHarnessRegistry({ turns: [] });
+		const open = () =>
+			createChatRuntime({ dataDir, openDatabase: createBunChatDb, harnesses });
+		const before = open();
+		const orphan = before.commands.createSession(launch());
+		const after = open();
+
+		const made = after.commands.createSession(launch());
+		expect(made.sessionId).not.toBe(orphan.sessionId);
+		expect(after.sessions.get(orphan.sessionId)?.closedAt).toBeTruthy();
+
+		await after.dispose();
+		await before.dispose();
+	});
+});

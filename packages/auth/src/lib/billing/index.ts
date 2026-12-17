@@ -1,7 +1,6 @@
 export type { OrganizationBilling, PaymentState } from "./autumn/billing-state";
 export {
-	type BillingCatalog,
-	billingCatalog,
+	allAutumnPlans,
 	catalogAutumnPlans,
 	listRatePerGbHour,
 } from "./autumn/catalog";

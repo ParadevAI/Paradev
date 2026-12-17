@@ -70,6 +70,7 @@ class PaneViews extends EventEmitter {
 		const view = new WebContentsView({
 			webPreferences: {
 				partition: BROWSER_PARTITION,
+				focusOnNavigation: false,
 				sandbox: true,
 				contextIsolation: true,
 				nodeIntegration: false,

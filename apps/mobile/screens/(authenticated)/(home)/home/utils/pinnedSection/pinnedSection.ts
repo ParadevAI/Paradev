@@ -1,6 +1,5 @@
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
-import { placeDetail } from "@/screens/(authenticated)/(home)/utils/placeDetail";
 import type { TerminalAttention } from "../../hooks/useHostTerminals/attention";
 import type { HomeListItem } from "../../types";
 import { strongestAttention } from "../strongestAttention";
@@ -21,40 +20,27 @@ export type PinnedEntry =
 			id: string;
 			kind: "host";
 			workspace: HostWorkspaceItem;
-			projectName: string;
-			hostName: string;
 			offline: boolean;
 	  }
 	| {
 			id: string;
 			kind: "cloud";
 			row: CloudWorkspaceRow;
-			repoName: string | null;
 	  };
 
-/** Pinned rows out of their project, so their detail names where they live. */
-export function pinnedRows(
-	entries: readonly PinnedEntry[],
-	cloudName: string,
-): HomeListItem[] {
+export function pinnedRows(entries: readonly PinnedEntry[]): HomeListItem[] {
 	return entries.map((entry) =>
 		entry.kind === "host"
 			? {
 					kind: "workspace",
 					workspace: entry.workspace,
-					detail: placeDetail({
-						projectName: entry.projectName,
-						placeName: entry.hostName,
-					}),
 					offline: entry.offline,
+					outsideProject: true,
 				}
 			: {
 					kind: "cloudRow",
 					row: entry.row,
-					detail: placeDetail({
-						projectName: entry.repoName,
-						placeName: cloudName,
-					}),
+					outsideProject: true,
 				},
 	);
 }

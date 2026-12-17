@@ -89,8 +89,8 @@ export function PlanList({
 				</div>
 				<div className="mt-1 text-sm text-muted-foreground">
 					<Trans>
-						Every paid plan includes Paradev Mobile and automations. Plans with
-						cloud workspaces give your team one shared pool of GB-hours.
+						Every paid plan includes Paradev Mobile, automations and cloud
+						workspaces. Your team shares one pool of GB-hours.
 					</Trans>
 				</div>
 			</div>
@@ -142,7 +142,7 @@ export function PlanList({
 								"flex items-center justify-between gap-4 p-4",
 								family.family === highlightedFamily &&
 									!isCurrent &&
-									"bg-accent/60 ring-2 ring-inset ring-primary",
+									"bg-accent/60",
 							)}
 						>
 							<div className="min-w-0">

@@ -93,10 +93,9 @@ export function formatCurrency(
 export function formatPrice(
 	amountInCents: number,
 	currency: string,
-	options?: Intl.NumberFormatOptions,
 	locale = getActiveLocale(),
 ): string {
-	return formatCurrency(amountInCents / 100, currency, options, locale);
+	return formatCurrency(amountInCents / 100, currency, undefined, locale);
 }
 
 export function formatDate(

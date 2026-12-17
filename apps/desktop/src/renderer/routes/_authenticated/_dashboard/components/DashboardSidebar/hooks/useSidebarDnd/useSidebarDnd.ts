@@ -1,5 +1,6 @@
 import {
 	type Activators,
+	type ClientRect,
 	type CollisionDetection,
 	closestCenter,
 	type DragEndEvent,
@@ -36,6 +37,11 @@ import {
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { laneProjectIdForScope } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import {
+	SIDEBAR_LANES,
+	type SidebarLaneKey,
+	useSidebarLaneOrderStore,
+} from "renderer/stores/sidebar-lane-order";
+import {
 	useWorkspaceTransactionsStore,
 	type WorkspaceTransactionSnapshot,
 } from "renderer/stores/workspace-creates";
@@ -49,6 +55,7 @@ import type {
 } from "../../types";
 import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
 import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
+import { crossGroupDropIndex } from "./projectDrop";
 import {
 	buildTopLevelUnits,
 	closestUnitCenter,
@@ -61,6 +68,7 @@ import {
 const WS = "ws::";
 const SEC = "sec::";
 const DROP_ZONE = "dropzone::";
+const LANE = "lane::";
 
 const wsId = (id: string) => `${WS}${id}`;
 const secId = (id: string) => `${SEC}${id}`;
@@ -74,6 +82,24 @@ export const parseId = (id: UniqueIdentifier) => {
 		return { type: "section" as const, realId: s.slice(SEC.length) };
 	return null;
 };
+
+export const laneId = (lane: SidebarLaneKey) => `${LANE}${lane}`;
+const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
+	const s = String(id);
+	if (!s.startsWith(LANE)) return null;
+	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
+};
+
+export function laneRectAfterTravel(
+	laneRect: ClientRect,
+	travel: number,
+): ClientRect {
+	return {
+		...laneRect,
+		top: laneRect.top + travel,
+		bottom: laneRect.bottom + travel,
+	};
+}
 
 const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
 	new Set(
@@ -92,6 +118,20 @@ const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
 
 export const PINNED_CONTAINER = "pinned";
 export const SESSIONS_CONTAINER = "sessions";
+
+const PROJECT_GROUP = "pgroup::";
+const UNGROUPED = "default";
+/** Drop target of a project section header; null is the default Projects list. */
+export const projectGroupDropId = (groupId: string | null) =>
+	`${PROJECT_GROUP}${groupId ?? UNGROUPED}`;
+const parseProjectGroupDropId = (
+	id: UniqueIdentifier,
+): { groupId: string | null } | null => {
+	const s = String(id);
+	if (!s.startsWith(PROJECT_GROUP)) return null;
+	const groupId = s.slice(PROJECT_GROUP.length);
+	return { groupId: groupId === UNGROUPED ? null : groupId };
+};
 
 export const dropZoneId = (container: string) => `${DROP_ZONE}${container}`;
 const parseDropZoneId = (id: UniqueIdentifier): string | null => {
@@ -323,7 +363,10 @@ function parseFlatItems(
 
 // ── Context ──────────────────────────────────────────────────────────
 
+type SidebarDndItemType = "lane" | "project" | "workspace" | "section";
+
 type SidebarDndActiveItem =
+	| { type: "lane"; lane: SidebarLaneKey }
 	| { type: "project"; project: DashboardSidebarProject }
 	| {
 			type: "workspace";
@@ -348,7 +391,7 @@ interface DashboardSidebarDndValue {
 	/** Sorting strategy for a container's SortableContext (see the hook). */
 	getContainerSortingStrategy: (containerId: string) => SortingStrategy;
 	activeId: UniqueIdentifier | null;
-	activeType: "project" | "workspace" | "section" | null;
+	activeType: SidebarDndItemType | null;
 	/** Container currently holding the active workspace/section, if any. */
 	activeContainer: string | null;
 	/** Real id of the section being dragged, if the active item is a section. */
@@ -422,7 +465,14 @@ interface UseSidebarDndOptions {
 	pinnedWorkspaces: DashboardSidebarPinnedWorkspace[];
 	/** The Sessions lane, shaped like a project's children (rows + folders). */
 	sessionChildren: DashboardSidebarProjectChild[];
-	onReorderProjects: (projectIds: string[]) => void;
+	/**
+	 * `moved` names the dragged project and the section it landed in, when the
+	 * drop resolved one: a project it was dropped over, or a section header.
+	 */
+	onReorderProjects: (
+		projectIds: string[],
+		moved: { projectId: string; groupId: string | null },
+	) => void;
 	/**
 	 * True while a filter hides projects: the rendered project list is a
 	 * subset of the manual order, so committing a drop would rewrite tabOrder
@@ -543,8 +593,9 @@ export function useSidebarDnd({
 	);
 
 	const typeOf = useCallback(
-		(id: UniqueIdentifier): "project" | "workspace" | "section" | null => {
+		(id: UniqueIdentifier): SidebarDndItemType | null => {
 			const s = String(id);
+			if (s.startsWith(LANE)) return "lane";
 			if (s.startsWith(WS)) return "workspace";
 			if (s.startsWith(SEC)) return "section";
 			if (projectIds.has(s)) return "project";
@@ -701,6 +752,10 @@ export function useSidebarDnd({
 
 	const activeItem = useMemo<SidebarDndActiveItem | null>(() => {
 		if (!activeId) return null;
+		if (activeType === "lane") {
+			const lane = parseLaneId(activeId);
+			return lane ? { type: "lane", lane } : null;
+		}
 		if (activeType === "project") {
 			const project = projectsById.get(String(activeId));
 			return project ? { type: "project", project } : null;
@@ -834,11 +889,36 @@ export function useSidebarDnd({
 		(args) => {
 			const type = typeOf(args.active.id);
 
+			if (type === "lane") {
+				// The lanes fold at pickup, which moves every header away from
+				// the pointer (more so when the scroller clamps). Measure from
+				// where the dragged lane now sits plus the distance dragged, so
+				// a drop without travel is always a drop in place.
+				const laneArgs = {
+					...args,
+					droppableContainers: args.droppableContainers.filter(
+						(container) => parseLaneId(container.id) !== null,
+					),
+				};
+				const laneRect = args.droppableRects.get(args.active.id);
+				const pickupRect = args.active.rect.current.initial;
+				if (!laneRect || !pickupRect) return closestCenter(laneArgs);
+				return closestCenter({
+					...laneArgs,
+					collisionRect: laneRectAfterTravel(
+						laneRect,
+						args.collisionRect.top - pickupRect.top,
+					),
+				});
+			}
+
 			if (type === "project") {
 				return closestCenter({
 					...args,
-					droppableContainers: args.droppableContainers.filter((container) =>
-						projectIds.has(String(container.id)),
+					droppableContainers: args.droppableContainers.filter(
+						(container) =>
+							projectIds.has(String(container.id)) ||
+							parseProjectGroupDropId(container.id) !== null,
 					),
 				});
 			}
@@ -988,7 +1068,9 @@ export function useSidebarDnd({
 			setDragBlockSync([]);
 			// Dragging a row outside the selection moves that row only, so the
 			// checkmarks must not stay on rows this drag leaves behind.
-			if (selected.length > 0) clearSelection();
+			if (selected.length > 0 && parseLaneId(active.id) === null) {
+				clearSelection();
+			}
 		},
 		[setDragBlockSync, clearSelection],
 	);
@@ -1073,13 +1155,60 @@ export function useSidebarDnd({
 				return;
 			}
 
+			if (type === "lane") {
+				const lane = parseLaneId(active.id);
+				const target = parseLaneId(over.id);
+				if (lane && target && lane !== target) {
+					useSidebarLaneOrderStore.getState().moveLane(lane, target);
+				}
+				return;
+			}
+
 			if (type === "project") {
+				const projectId = String(active.id);
+				const order = projects.map((project) => project.id);
+				const oldIndex = order.indexOf(projectId);
+				if (oldIndex === -1) return;
+				const header = parseProjectGroupDropId(over.id);
+				if (header) {
+					// A header drop puts the project first in that section.
+					const firstInGroup = projects.findIndex(
+						(project) =>
+							project.id !== projectId && project.groupId === header.groupId,
+					);
+					onReorderProjects(
+						firstInGroup === -1
+							? order
+							: arrayMove(
+									order,
+									oldIndex,
+									firstInGroup > oldIndex ? firstInGroup - 1 : firstInGroup,
+								),
+						{ projectId, groupId: header.groupId },
+					);
+					return;
+				}
 				if (active.id !== over.id && projectIds.has(String(over.id))) {
-					const order = projects.map((project) => project.id);
-					const oldIndex = order.indexOf(String(active.id));
 					const newIndex = order.indexOf(String(over.id));
-					if (oldIndex !== -1 && newIndex !== -1) {
-						onReorderProjects(arrayMove(order, oldIndex, newIndex));
+					if (newIndex !== -1) {
+						const groupId = projects[newIndex]?.groupId ?? null;
+						const isSameGroup =
+							(projects[oldIndex]?.groupId ?? null) === groupId;
+						const dragged = active.rect.current.translated;
+						const isBelowTarget =
+							dragged !== null &&
+							dragged.top + dragged.height / 2 >
+								over.rect.top + over.rect.height / 2;
+						onReorderProjects(
+							arrayMove(
+								order,
+								oldIndex,
+								isSameGroup
+									? newIndex
+									: crossGroupDropIndex({ oldIndex, newIndex, isBelowTarget }),
+							),
+							{ projectId, groupId },
+						);
 					}
 				}
 				return;

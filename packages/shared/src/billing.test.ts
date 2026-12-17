@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	type AutumnCatalogPlan,
 	catalogPlansFrom,
+	DEFAULT_ENVIRONMENT_LIMIT,
 	defaultMachineSize,
 	familyForPlan,
 	finiteSeatLimit,
@@ -10,8 +11,6 @@ import {
 	gbHourPurchase,
 	gbHourPurchaseForUsd,
 	gbHourRatesOf,
-	type InvoiceLines,
-	invoicePurchase,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
 	machineSpec,
@@ -28,7 +27,6 @@ import {
 	resolveCurrentPlan,
 	seatPriceOf,
 	seatPricePerMonth,
-	seatProductPlanNames,
 	subscriptionIsYearly,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
@@ -254,6 +252,28 @@ const lineup = planCatalogFromAutumn([
 ]);
 
 describe("planCatalogFromAutumn", () => {
+	test("reads the largest machine size from the plan's size features", () => {
+		const [pro, team] = planCatalogFromAutumn([
+			seatLicense("pro_seat", 20, "month", 19200),
+			seatLicense("team_seat", 60, "month", 72000),
+			parentPlan("pro_v2", "pro_seat", {
+				self_serve: true,
+				family: "pro",
+				display_order: 1,
+			}),
+			{
+				...parentPlan("team", "team_seat", {
+					self_serve: true,
+					family: "team",
+					display_order: 2,
+				}),
+				items: [{ featureId: "machine_size_xlarge" }],
+			},
+		]);
+		expect(pro?.largestMachineSize).toBe("large");
+		expect(team?.largestMachineSize).toBe("xlarge");
+	});
+
 	test("prices each family from its seat license and orders by display_order", () => {
 		expect(lineup.map((family) => family.family)).toEqual(["pro", "ultra"]);
 		const [pro] = lineup;
@@ -269,12 +289,16 @@ describe("planCatalogFromAutumn", () => {
 		expect(pro?.pack).toEqual({ gbMinutes: 1000, price: 1 });
 	});
 
-	test("Pro keeps its GB-minute grant but does not advertise cloud", () => {
+	test("every family advertises its cloud hours", () => {
 		const [pro, ultra] = lineup;
 		if (!pro || !ultra) throw new Error("lineup");
 		expect(pro.gbMinutesPerSeat).toBe(19200);
-		expect(pro.advertisedGbHoursPerSeat).toBeNull();
+		expect(pro.advertisedGbHoursPerSeat).toBe(320);
 		expect(ultra.advertisedGbHoursPerSeat).toBe(4000);
+	});
+
+	test("a cloud family without an environments item shows the default limit", () => {
+		expect(lineup[0]?.environments).toBe(DEFAULT_ENVIRONMENT_LIMIT);
 	});
 
 	test("a family takes its member cap from any of its plans", () => {
@@ -434,9 +458,9 @@ describe("machine sizes", () => {
 		]);
 	});
 
-	test("the default is medium when offered, else the smallest offered size", () => {
-		expect(defaultMachineSize(["small", "medium", "large"])).toBe("medium");
-		expect(defaultMachineSize(["large", "xlarge"])).toBe("large");
+	test("the default is large when offered, else the smallest offered size", () => {
+		expect(defaultMachineSize(["small", "medium", "large"])).toBe("large");
+		expect(defaultMachineSize(["small", "medium"])).toBe("small");
 	});
 
 	test("memory scales with vCPUs", () => {
@@ -634,134 +658,5 @@ describe("subscriptionIsYearly", () => {
 			}),
 		).toBe(false);
 		expect(subscriptionIsYearly({})).toBeNull();
-	});
-});
-
-describe("invoicePurchase", () => {
-	const plans: AutumnCatalogPlan[] = [
-		{
-			...seatLicense("team_seat", 30, "month", 0),
-			stripeProductId: "prod_seat",
-		},
-		{
-			...parentPlan("team", "team_seat", { self_serve: true, family: "team" }),
-			name: "Team",
-			stripeProductId: "prod_team",
-		},
-		seatLicense("pro_seat", 20, "month", 0),
-		{
-			...parentPlan("pro_v2", "pro_seat", { self_serve: true, family: "pro" }),
-			name: "Pro",
-		},
-		{
-			id: "pro",
-			name: "Pro (legacy)",
-			metadata: { family: "pro" },
-			stripeProductId: "prod_pro_legacy",
-			items: [{ featureId: "seats", price: { amount: 20, interval: "month" } }],
-		},
-	];
-	const seatPlanNames = seatProductPlanNames(plans);
-	const instant = { start: 1_700_000_000, end: 1_700_000_000 };
-	const month = { start: 1_700_000_000, end: 1_702_592_000 };
-	type Line = InvoiceLines["lines"]["data"][number];
-	const line = (product: string, fields: Partial<Line>): Line => ({
-		amount: 0,
-		quantity: 1,
-		period: month,
-		parent: { type: "subscription_item_details" },
-		pricing: { price_details: { product } },
-		...fields,
-	});
-	const invoice = (
-		billing_reason: string,
-		data: Line[],
-		subscription = true,
-	): InvoiceLines => ({
-		billing_reason,
-		parent: subscription ? { subscription_details: {} } : null,
-		lines: { has_more: false, data },
-	});
-	const topUp = line("prod_credits", {
-		amount: 600,
-		quantity: 6,
-		period: instant,
-		parent: { type: "invoice_item_details" },
-	});
-
-	test("a subscription cycle names the plan and its seats, past a $0 metered line", () => {
-		const cycle = invoice("subscription_cycle", [
-			line("prod_seat", { amount: 27_000, quantity: 9 }),
-			line("prod_credits", { amount: 0, quantity: 0 }),
-		]);
-		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
-			kind: "plan",
-			planName: "Team",
-			seats: 9,
-		});
-	});
-
-	test("a negative Unused line does not count as seats", () => {
-		const update = invoice("subscription_update", [
-			line("prod_seat", { amount: -3_000, quantity: 1 }),
-			line("prod_seat", { amount: 6_000, quantity: 2 }),
-		]);
-		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toEqual({
-			kind: "plan",
-			planName: "Team",
-			seats: 2,
-		});
-	});
-
-	test("a manual seat change does not carry the seat count, so it has no label", () => {
-		const seatChange = invoice("manual", [
-			line("prod_seat", {
-				amount: 1_500,
-				parent: { type: "invoice_item_details" },
-			}),
-		]);
-		expect(
-			invoicePurchase(seatChange, seatPlanNames, "prod_credits"),
-		).toBeNull();
-	});
-
-	test("a one-off GB-minutes invoice is a credit purchase", () => {
-		const purchase = invoice("manual", [topUp], false);
-		expect(invoicePurchase(purchase, seatPlanNames, "prod_credits")).toEqual({
-			kind: "credits",
-		});
-	});
-
-	test("without the credit product id a top-up has no label", () => {
-		const purchase = invoice("manual", [topUp], false);
-		expect(invoicePurchase(purchase, seatPlanNames, null)).toBeNull();
-	});
-
-	test("a legacy plan bills its seats on its own product", () => {
-		const cycle = invoice("subscription_cycle", [
-			line("prod_pro_legacy", { amount: 6_000, quantity: 3 }),
-		]);
-		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
-			kind: "plan",
-			planName: "Pro",
-			seats: 3,
-		});
-	});
-
-	test("two seat counts on one invoice give no label", () => {
-		const update = invoice("subscription_update", [
-			line("prod_seat", { amount: 3_000, quantity: 1 }),
-			line("prod_seat", { amount: 6_000, quantity: 2 }),
-		]);
-		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
-	});
-
-	test("a top-up beside another product has no label", () => {
-		const mixed = invoice(
-			"manual",
-			[topUp, line("prod_other", { amount: 500, period: instant })],
-			false,
-		);
-		expect(invoicePurchase(mixed, seatPlanNames, "prod_credits")).toBeNull();
 	});
 });

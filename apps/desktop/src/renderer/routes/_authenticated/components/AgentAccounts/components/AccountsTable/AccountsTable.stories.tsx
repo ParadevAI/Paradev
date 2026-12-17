@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AccountsTable } from "./AccountsTable";
 
 const personalAccount: UsageAccount = {
@@ -46,6 +46,25 @@ const workAccount: UsageAccount = {
 	isDefault: true,
 };
 
+const weeklyOnlyAccount: UsageAccount = {
+	...workAccount,
+	windows: [
+		{
+			id: "seven_day",
+			label: "Weekly",
+			usedPercent: 14,
+			resetsAt: new Date("2026-11-05T15:00:00Z"),
+		},
+	],
+};
+
+const staleAccount: UsageAccount = {
+	...personalAccount,
+	status: "token_stale",
+	statusDetail: "Refreshes when Claude Code next runs.",
+	windows: [],
+};
+
 const meta = {
 	component: AccountsTable,
 	args: {
@@ -65,17 +84,325 @@ export const LastAccountFocused: Story = {
 			expanded: true,
 		});
 		const row = toggle.closest("[tabindex]");
-		const table = row?.parentElement;
-		if (!row || !table) throw new Error("Expected the expanded account row");
+		if (!row) throw new Error("Expected the expanded account row");
 
-		const rowStyle = getComputedStyle(row);
-		const tableStyle = getComputedStyle(table);
-		await expect(parseFloat(rowStyle.borderBottomLeftRadius)).toBe(
-			parseFloat(tableStyle.borderBottomLeftRadius) -
-				parseFloat(tableStyle.borderBottomWidth),
+		await expect(document.activeElement).toBe(row);
+		await expect(getComputedStyle(row).boxShadow).toBe("none");
+	},
+};
+
+export const StaleLogin: Story = {
+	args: { accounts: [weeklyOnlyAccount, staleAccount] },
+	play: async ({ canvasElement }) => {
+		const status = within(canvasElement).getByText("Refreshes on next run");
+		await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
+		await expect(within(canvasElement).getByText("7d used")).toBeVisible();
+		await expect(within(canvasElement).getByText("14%")).toBeVisible();
+	},
+};
+
+const signedOutAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "signed-out",
+	email: "alex@old.example",
+	status: "signed_out",
+	windows: [],
+};
+
+const rowActions = {
+	onReconnect: () => {},
+	onSwitchSignIn: null,
+	onRename: null,
+	onRemove: () => {},
+	onRefresh: () => {},
+	isSwitching: false,
+	isRefreshing: false,
+};
+
+export const ReorderAndReconnect: Story = {
+	args: {
+		accounts: [workAccount, personalAccount, signedOutAccount],
+		actionsFor: () => rowActions,
+		onReorder: fn(),
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByText("Default")).toBeNull();
+		await expect(
+			canvas.getAllByRole("button", { name: "Reconnect" }),
+		).toHaveLength(1);
+		const handles = canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		});
+		await expect(handles).toHaveLength(3);
+		handles[0]?.focus();
+		await userEvent.keyboard(" ");
+		await userEvent.keyboard("{ArrowDown}");
+		await userEvent.keyboard(" ");
+		await waitFor(() =>
+			expect(args.onReorder).toHaveBeenCalledWith([
+				expect.objectContaining({ accountKey: personalAccount.accountKey }),
+				expect.objectContaining({ accountKey: workAccount.accountKey }),
+				expect.objectContaining({ accountKey: signedOutAccount.accountKey }),
+			]),
 		);
-		await expect(rowStyle.borderBottomRightRadius).toBe(
-			rowStyle.borderBottomLeftRadius,
+	},
+};
+
+const onRename = fn();
+
+export const RenameFromMenu: Story = {
+	args: {
+		accounts: [workAccount],
+		actionsFor: () => ({ ...rowActions, onRename }),
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Account actions" }),
 		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", { name: "Rename…" }),
+		);
+		await expect(onRename).toHaveBeenCalledTimes(1);
+	},
+};
+
+const unusedAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "unused",
+	email: "alex@fresh.example",
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 0, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 0,
+			resetsAt: null,
+		},
+	],
+};
+
+const nearlySpentAccount: UsageAccount = {
+	...workAccount,
+	accountKey: "nearly-spent",
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 94, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 95,
+			resetsAt: null,
+		},
+	],
+};
+
+export const UnusedAndNearlySpent: Story = {
+	args: {
+		accounts: [unusedAccount, nearlySpentAccount],
+		focusedAccountKey: nearlySpentAccount.accountKey,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("0%")).toHaveLength(2);
+		await expect(canvas.getAllByText("94%")).toHaveLength(2);
+	},
+};
+
+export const RunningAgents: Story = {
+	args: {
+		accounts: [workAccount, personalAccount],
+		runningAgents: { count: 30, onRestart: fn() },
+	},
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: "Restart 30 running agents",
+			}),
+		);
+		await expect(args.runningAgents?.onRestart).toHaveBeenCalledTimes(1);
+	},
+};
+
+const unavailableAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "unavailable",
+	email: "alex@offline.example",
+	status: "unavailable",
+	windows: [],
+};
+
+export const MissingQuota: Story = {
+	args: {
+		accounts: [
+			workAccount,
+			{ ...weeklyOnlyAccount, accountKey: "weekly-only", isDefault: false },
+			unavailableAccount,
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("—")).toBeVisible();
+		await expect(canvas.getByText("Usage unavailable")).toBeVisible();
+	},
+};
+
+const routerAccount: UsageAccount = {
+	...workAccount,
+	accountKey: "router:cloud",
+	sourceLabel: "…BAAA",
+	label: "cloud",
+	selection: null,
+	isDefault: false,
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 63, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 101,
+			resetsAt: null,
+		},
+	],
+};
+
+const routerAccountWithoutEmail: UsageAccount = {
+	...routerAccount,
+	accountKey: "router:personal",
+	sourceLabel: "…QAAA",
+	label: "personal",
+	email: null,
+	plan: null,
+	isDefault: true,
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+	],
+};
+
+/** Router accounts: an email with the typed name under it, or the typed name alone. The credential hint is in the details. Over the limit reads 100%. */
+export const RouterAccounts: Story = {
+	args: {
+		accounts: [routerAccount, routerAccountWithoutEmail, personalAccount],
+		focusedAccountKey: routerAccount.accountKey,
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("max · cloud")).toBeVisible();
+		await expect(canvas.getAllByText("…BAAA")).toHaveLength(1);
+		await expect(canvas.queryByText("…QAAA")).toBeNull();
+		await expect(canvas.getByText("personal")).toBeVisible();
+		await expect(canvas.getAllByText("Local")).toHaveLength(1);
+		await expect(canvas.getAllByText("Managed")).toHaveLength(2);
+		await expect(canvas.queryByText("101%")).toBeNull();
+	},
+};
+
+const codexAccount: UsageAccount = {
+	...personalAccount,
+	agent: "codex",
+	accountKey: "codex-personal",
+	sourceLabel: "~/.codex",
+	plan: "plus",
+	windows: [
+		{ id: "five_hour", label: "5 hours", usedPercent: 12, resetsAt: null },
+		{ id: "seven_day", label: "Weekly", usedPercent: 40, resetsAt: null },
+	],
+};
+
+/** The Agents settings list: one table across providers, with each row's own agent icon. */
+export const MixedAgents: Story = {
+	args: {
+		agent: undefined,
+		accounts: [personalAccount, codexAccount],
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("2 accounts")).toBeVisible();
+		await expect(canvas.getByText("plus · ~/.codex")).toBeVisible();
+	},
+};
+
+export const MixedAgentsEmpty: Story = {
+	args: { agent: undefined, accounts: [] },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"No accounts on this host. Add one and usage appears here.",
+			),
+		).toBeVisible();
+	},
+};
+
+const grokLogin: UsageAccount = {
+	...personalAccount,
+	agent: "grok",
+	accountKey: "~/.grok/auth.json",
+	sourceLabel: "~/.grok",
+	email: "kiet@example.com",
+	plan: null,
+	status: "token_stale",
+	windows: [],
+};
+
+const agyLogin: UsageAccount = {
+	...personalAccount,
+	agent: "agy",
+	accountKey: "agy-cli",
+	sourceLabel: "Antigravity CLI",
+	email: null,
+	plan: null,
+	windows: [
+		{
+			id: "session-gemini",
+			label: "Session — Gemini",
+			usedPercent: 0,
+			resetsAt: null,
+		},
+		{
+			id: "weekly-gemini",
+			label: "Weekly — Gemini",
+			usedPercent: 4,
+			resetsAt: null,
+		},
+	],
+};
+
+const opencodeAnthropic: UsageAccount = {
+	...personalAccount,
+	agent: "opencode",
+	accountKey: "~/.local/share/opencode/auth.json#anthropic",
+	sourceLabel: "~/.local/share/opencode · Anthropic",
+	email: null,
+	plan: null,
+	status: "token_stale",
+	windows: [],
+};
+
+const opencodeOpenai: UsageAccount = {
+	...opencodeAnthropic,
+	accountKey: "~/.local/share/opencode/auth.json#openai",
+	sourceLabel: "~/.local/share/opencode · OpenAI",
+};
+
+export const UnorderedAccountsAfterOrdered: Story = {
+	args: {
+		agent: undefined,
+		accounts: [workAccount, personalAccount],
+		unorderedAccounts: [grokLogin, agyLogin, opencodeAnthropic, opencodeOpenai],
+		onReorder: fn(),
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("6 accounts")).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", { name: /^Move .* in the order$/ }),
+		).toHaveLength(2);
+		await expect(canvas.getByText("kiet@example.com")).toBeVisible();
+		await expect(canvas.getByText("Antigravity CLI")).toBeVisible();
+		await expect(
+			canvas.getAllByText(/^~\/\.local\/share\/opencode · /),
+		).toHaveLength(2);
+		await expect(canvas.getAllByText("Local")).toHaveLength(6);
 	},
 };
