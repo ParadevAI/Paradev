@@ -1,5 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
 import * as triggerPins from "./trigger-pins";
@@ -14,26 +16,60 @@ const selectChain = {
 };
 
 let liveRow: Record<string, unknown> | null = null;
-const liveRowChain = {
-	from: () => liveRowChain,
-	where: () => liveRowChain,
-	for: () => Promise.resolve(liveRow ? [liveRow] : []),
+let installs: Array<Record<string, unknown>> = [];
+const txSelectChain = {
+	from: () => txSelectChain,
+	leftJoin: () => txSelectChain,
+	where: () =>
+		Object.assign(Promise.resolve(installs), {
+			for: () => Promise.resolve(liveRow ? [liveRow] : []),
+		}),
 };
 
 let updateSet: Record<string, unknown> = {};
+let inserted = true;
+let deletedGrantParams: unknown[][] = [];
 const insertChain = {
 	values: () => insertChain,
 	onConflictDoUpdate: ({ set }: { set: Record<string, unknown> }) => {
 		updateSet = set;
 		return insertChain;
 	},
-	returning: () => Promise.resolve([{ id: "conn-new", inserted: true }]),
+	returning: () => Promise.resolve([{ id: "conn-new", inserted }]),
 };
+
+const dialect = new PgDialect();
+
+beforeEach(() => {
+	inserted = true;
+	deletedGrantParams = [];
+	installs = [];
+});
+
+const installOf = (
+	pluginName: string,
+	connector: string,
+	organizationId: string | null = null,
+) => ({
+	pluginName,
+	marketplace: "acme",
+	organizationId,
+	manifest: { extensions: { superset: { connector: { slug: connector } } } },
+});
 
 stub(db, { select: () => selectChain });
 stub(dbWs, {
 	transaction: (run: (tx: unknown) => unknown) =>
-		run({ insert: () => insertChain, select: () => liveRowChain }),
+		run({
+			insert: () => insertChain,
+			select: () => txSelectChain,
+			delete: () => ({
+				where: (condition: SQL) => {
+					deletedGrantParams.push(dialect.sqlToQuery(condition).params);
+					return Promise.resolve();
+				},
+			}),
+		}),
 });
 stub(crypto, {
 	encryptSecret: (value: string) => Promise.resolve(value),
@@ -162,5 +198,43 @@ describe("upsertConnection over a connection made with another method", () => {
 		expect(updateSet.authMethod).toBe("oauth2");
 		expect(updateSet.accessToken).toBe("oauth-access");
 		expect(updateSet.refreshToken).toBe("oauth-refresh");
+	});
+});
+
+describe("upsertConnection over a reconnect", () => {
+	test("drops the user's page grants pinned to a row whose identity cannot tell accounts apart", async () => {
+		inserted = false;
+		await connect("tavily_mcp");
+		expect(deletedGrantParams).toEqual([["user-1", "conn-new"]]);
+	});
+
+	test("also drops the user's unbound page grants for plugins on that connector, in this organization", async () => {
+		inserted = false;
+		installs = [
+			installOf("tavily", "tavily_mcp"),
+			installOf("notes", "notion_mcp"),
+		];
+		await connect("tavily_mcp");
+		expect(deletedGrantParams).toEqual([
+			["user-1", "conn-new", "tavily", "org-mine"],
+		]);
+	});
+
+	test("keeps unbound page grants for a plugin that uses another organization's connection", async () => {
+		inserted = false;
+		installs = [
+			installOf("tavily", "tavily_mcp", "org-mine"),
+			installOf("tavily-elsewhere", "tavily_mcp", "org-other"),
+		];
+		await connect("tavily_mcp");
+		expect(deletedGrantParams).toEqual([
+			["user-1", "conn-new", "tavily", "org-mine"],
+		]);
+	});
+
+	test("keeps page grants when the identity names the account", async () => {
+		inserted = false;
+		await connect("notion_mcp");
+		expect(deletedGrantParams).toEqual([]);
 	});
 });

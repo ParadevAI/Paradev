@@ -49,6 +49,7 @@ import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
+import { TavilyIcon } from "./components/TavilyIcon";
 import { TraceRootIcon } from "./components/TraceRootIcon";
 import { WisprIcon } from "./components/WisprIcon";
 import { ZapierIcon } from "./components/ZapierIcon";
@@ -103,6 +104,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	tavily: { icon: TavilyIcon },
 	traceroot: { icon: TraceRootIcon },
 	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },

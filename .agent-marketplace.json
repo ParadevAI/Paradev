@@ -386,6 +386,16 @@
 			"category": "data & apis",
 			"source": "./plugins/clickhouse",
 			"version": "1.0.0"
+		},
+		{
+			"name": "tavily",
+			"description": "Tavily plugin.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/tavily",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

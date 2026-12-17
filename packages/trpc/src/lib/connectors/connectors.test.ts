@@ -1328,6 +1328,38 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "Bearer", label: null });
 	});
 
+	test("tavily_mcp keeps one account id for every Tavily grant, as its token response names no account", async () => {
+		const tokenResponse = (accessToken: string) => ({
+			access_token: accessToken,
+			refresh_token: `${accessToken}-refresh`,
+			token_type: "Bearer",
+			expires_in: 86400,
+			scope: "openid offline_access",
+		});
+		const method = connectorMethod(requireConnector("tavily_mcp"));
+
+		const first = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-first",
+			undefined,
+			tokenResponse("tavily-first"),
+		);
+		const reconnect = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-second",
+			undefined,
+			tokenResponse("tavily-second"),
+		);
+
+		expect(first).toEqual({
+			account: { id: "Bearer", label: null },
+			user: { id: "Bearer", label: null },
+		});
+		expect(reconnect).toEqual(first);
+	});
+
 	test("stripe survives an account with no name", async () => {
 		globalThis.fetch = (async (_url: string, init: RequestInit) => {
 			const body = init.body

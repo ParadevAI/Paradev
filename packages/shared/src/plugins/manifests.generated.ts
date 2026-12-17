@@ -1619,6 +1619,49 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"tavily": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "tavily",
+		"version": "1.0.0",
+		"description": "Search the web with Tavily: get current search results, extract page content, crawl and map sites, and run deep research.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"tavily",
+			"search",
+			"web",
+			"crawl",
+			"extract",
+			"research"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Tavily",
+					"category": "Data & APIs",
+					"icon": "tavily"
+				},
+				"connector": {
+					"slug": "tavily_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.tavily.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

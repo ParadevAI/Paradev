@@ -13,6 +13,7 @@
 		"apify",
 		"prisma",
 		"clickhouse",
+		"tavily",
 		"resend",
 		"sazabi",
 		"inngest",

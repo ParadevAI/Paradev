@@ -20,6 +20,7 @@ let reads: Array<Record<string, unknown> | null> = [];
 let updates: Array<Record<string, unknown>> = [];
 let swaps: boolean[] = [];
 let written: Array<Record<string, unknown>> = [];
+let updateConditions: unknown[][] = [];
 let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
@@ -85,7 +86,10 @@ const updateChain = {
 		updates.push(values);
 		return updateChain;
 	},
-	where: () => updateResult,
+	where: (condition: SQL) => {
+		updateConditions.push(dialect.sqlToQuery(condition).params);
+		return updateResult;
+	},
 };
 
 stub(db, {
@@ -194,6 +198,7 @@ beforeEach(() => {
 	deletedClientParams = [];
 	swaps = [];
 	written = [];
+	updateConditions = [];
 	limits = [];
 	rows = [];
 	reads = [];
@@ -534,6 +539,72 @@ describe("a refresh race the server let both sides win", () => {
 		expect(written).toEqual([
 			expect.objectContaining({ refreshToken: grant.current }),
 		]);
+	});
+});
+
+describe("a refresh that a reconnect overtakes, for an identity that cannot tell accounts apart", () => {
+	const tavily = (overrides: Record<string, unknown> = {}) =>
+		connection({
+			connector: "tavily_mcp",
+			oauthClientId: "tavily-client",
+			...overrides,
+		});
+
+	beforeEach(() => {
+		oauthClients = [
+			{
+				issuer: ISSUER,
+				redirectUri: redirectUriFor("tavily_mcp"),
+				clientId: "tavily-client",
+				clientSecret: null,
+				clientSecretExpiresAt: null,
+				tokenEndpointAuthMethod: "none",
+				scopes: ["openid", "offline_access"],
+			},
+		];
+	});
+
+	test("writes only over the access token it read, even with no expiry to compare", async () => {
+		stored = tavily({ tokenExpiresAt: null });
+		response = {
+			status: 200,
+			ok: true,
+			body: { access_token: "refreshed", refresh_token: "next" },
+		};
+
+		await renewRejectedConnection(tavily({ tokenExpiresAt: null }));
+		expect(written).toEqual([
+			expect.objectContaining({ accessToken: "refreshed" }),
+		]);
+		expect(updateConditions.at(-1)).toContain("old-access");
+	});
+
+	test("keeps the reconnect's grant when its refresh token is refused, not the old grant's tokens", async () => {
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			if (sent.get("refresh_token") !== "refresh")
+				return Response.json({ error: "invalid_grant" }, { status: 400 });
+			return Response.json({
+				access_token: "old-grant-access",
+				refresh_token: "old-grant-refresh",
+				expires_in: 28800,
+			});
+		}) as typeof fetch;
+		const reconnected = tavily({
+			accessToken: "new-grant-access",
+			refreshToken: "new-grant",
+			tokenExpiresAt: new Date(Date.now() + 28_800_000),
+		});
+		reads = [tavily(), reconnected];
+		swaps = [false];
+
+		expect(await ensureFreshConnection(tavily())).toBe(reconnected);
+		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
+			"refresh",
+			"new-grant",
+		]);
+		expect(written).toEqual([]);
 	});
 });
 

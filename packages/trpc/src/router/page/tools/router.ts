@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { pages, pageToolGrants, pluginInstalls } from "@superset/db/schema";
 import { MAX_PAGE_TOOL_NAME_LENGTH } from "@superset/shared/page-tools";
 import { firstPartyManifest, getPluginByName } from "@superset/shared/plugins";
@@ -8,6 +8,7 @@ import { Redis } from "@upstash/redis";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../../env";
+import { connectionStillHolds } from "../../../lib/connectors/account-identity";
 import { pluginToolCallObserver } from "../../../lib/plugin-activation";
 import { personProcedure, userError } from "../../../trpc";
 import {
@@ -18,7 +19,12 @@ import {
 import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
-import { callPageTool, pageToolAccess, pinForGrant } from "./call-page-tool";
+import {
+	callPageTool,
+	pageToolAccess,
+	pinForGrant,
+	saveGrant,
+} from "./call-page-tool";
 import { callPluginTool } from "./call-plugin-tool";
 
 const name = z.string().min(1).max(MAX_PAGE_TOOL_NAME_LENGTH);
@@ -192,33 +198,46 @@ export const pageToolRouter = {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await readablePage(input.pageId, organizationId, userId);
+			const resolved = input.connectionId
+				? null
+				: await resolveTarget({
+						userId,
+						organizationId,
+						plugin: input.plugin,
+						connectionId: null,
+					}).catch(() => null);
 			const connectionId =
-				input.connectionId ??
-				(await resolveTarget({
-					userId,
-					organizationId,
-					plugin: input.plugin,
-					connectionId: null,
-				})
-					.then(pinForGrant)
-					.catch(() => null));
-			await db
-				.insert(pageToolGrants)
-				.values({
-					pageId: page.id,
-					userId,
-					plugin: input.plugin,
-					connectionId,
-				})
-				.onConflictDoUpdate({
-					target: [
-						pageToolGrants.pageId,
-						pageToolGrants.userId,
-						pageToolGrants.plugin,
-					],
-					set: { connectionId },
-				});
-			return { ok: true as const };
+				input.connectionId ?? (resolved ? pinForGrant(resolved) : null);
+			const storedAccessToken =
+				resolved && "storedAccessToken" in resolved
+					? resolved.storedAccessToken
+					: undefined;
+			return dbWs.transaction((tx) =>
+				saveGrant(
+					async () =>
+						!connectionId ||
+						!storedAccessToken ||
+						connectionStillHolds(tx, connectionId, storedAccessToken),
+					async () => {
+						await tx
+							.insert(pageToolGrants)
+							.values({
+								pageId: page.id,
+								userId,
+								plugin: input.plugin,
+								connectionId,
+							})
+							.onConflictDoUpdate({
+								target: [
+									pageToolGrants.pageId,
+									pageToolGrants.userId,
+									pageToolGrants.plugin,
+								],
+								set: { connectionId },
+							});
+					},
+				),
+			);
 		}),
 
 	revokeTool: personProcedure
