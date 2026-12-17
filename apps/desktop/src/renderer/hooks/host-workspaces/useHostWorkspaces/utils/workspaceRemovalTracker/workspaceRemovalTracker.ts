@@ -4,6 +4,7 @@ import {
 } from "../../useHostWorkspaces.utils";
 
 export const WORKSPACE_REMOVAL_GRACE_MS = 5_000;
+export const WORKSPACE_ARCHIVE_GRACE_MS = 60_000;
 
 /**
  * The `workspace.list` query key of one host target. Callers never pass a
@@ -86,6 +87,7 @@ export function createWorkspaceRemovalTracker({
 	onRemoval: (removal: WorkspaceRemoval) => void;
 	timer?: RemovalTrackerTimer;
 	graceMs?: number;
+	archiveGraceMs?: number;
 }): WorkspaceRemovalTracker {
 	const keys = new Map<string, Map<string, TrackedWorkspace>>();
 

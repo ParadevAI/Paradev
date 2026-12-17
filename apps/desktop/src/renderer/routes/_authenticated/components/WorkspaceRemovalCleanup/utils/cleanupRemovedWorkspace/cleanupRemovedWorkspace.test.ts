@@ -81,6 +81,7 @@ function setup() {
 	const rowA = rowWithTerminals("ws-a", ["term-1", "term-2"]);
 	const rowABefore = structuredClone(rowA);
 	const released: string[] = [];
+	const logged: unknown[] = [];
 	const tracker = createWorkspaceRemovalTracker({
 		timer,
 		graceMs: WORKSPACE_REMOVAL_GRACE_MS,
@@ -89,9 +90,10 @@ function setup() {
 				browserRegistry: registry,
 				releaseTerminal: (terminalId) => released.push(terminalId),
 				getRow: (workspaceId) => (workspaceId === "ws-a" ? rowA : undefined),
+				log: (_message, details) => logged.push(details),
 			}),
 	});
-	return { tracker, passGrace, released, rowA, rowABefore };
+	return { tracker, passGrace, released, logged, rowA, rowABefore };
 }
 
 const live = (id: string) => ({ id, archivedAt: null, archiveReason: null });
@@ -140,6 +142,21 @@ describe("cleanupRemovedWorkspace", () => {
 		expect(unregistered.sort()).toEqual(["p1", "p3"]);
 		expect(released).toEqual([]);
 		expect(rowA).toEqual(rowABefore);
+	});
+
+	test("logs each removal once with the workspace, kind and destroyed-pane count", () => {
+		const { tracker, passGrace, logged } = setup();
+		tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+		tracker.applyEvent(HOST, "ws-a", {
+			eventType: "updated",
+			workspace: { archivedAt: 1_700_000_000_000, archiveReason: "user" },
+		});
+		passGrace();
+		tracker.applyAnswer(HOST, [live("ws-a")]);
+		expect(logged).toEqual([
+			{ workspaceId: "ws-a", kind: "archived", destroyedPanes: 2 },
+			{ workspaceId: "ws-b", kind: "removed", destroyedPanes: 1 },
+		]);
 	});
 
 	test("a removed workspace with no local row releases no terminal", () => {

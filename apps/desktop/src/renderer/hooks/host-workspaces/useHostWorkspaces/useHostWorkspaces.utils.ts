@@ -138,6 +138,7 @@ export function createWorkspaceRemovalSubscriptions(
 	createTracker: (
 		onRemoval: WorkspaceRemovalListener,
 	) => WorkspaceRemovalTracker,
+	_reportListenerError?: (error: unknown) => void,
 ): Pick<WorkspaceRemovalTracker, "applyAnswer" | "applyEvent"> & {
 	subscribe: (listener: WorkspaceRemovalListener) => () => void;
 } {
@@ -160,6 +161,22 @@ export function createWorkspaceRemovalSubscriptions(
 		applyEvent: (target, workspaceId, event) =>
 			tracker?.applyEvent(target, workspaceId, event),
 	};
+}
+
+export function createWorkspaceRemovalHub(
+	createTracker: (
+		onRemoval: WorkspaceRemovalListener,
+	) => WorkspaceRemovalTracker,
+) {
+	return {
+		connect: () => createWorkspaceRemovalSubscriptions(createTracker),
+	};
+}
+
+export function feedsRemovalTracker(
+	_target: Pick<HostWorkspacesQueryTarget, "isSandbox">,
+): boolean {
+	return true;
 }
 
 /**

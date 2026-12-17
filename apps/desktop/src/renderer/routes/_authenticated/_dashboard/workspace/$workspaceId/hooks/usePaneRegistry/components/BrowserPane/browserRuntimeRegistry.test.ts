@@ -798,7 +798,7 @@ describe("browserRuntimeRegistry.destroyWorkspace", () => {
 		);
 		await settle();
 		try {
-			browserRuntimeRegistry.destroyWorkspace("destroy-ws-a");
+			expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-a")).toBe(2);
 			expect(unregisteredPaneIds(before).sort()).toEqual([
 				"destroy-bg",
 				"destroy-layout",
@@ -814,19 +814,15 @@ describe("browserRuntimeRegistry.destroyWorkspace", () => {
 
 	test("does nothing for a workspace with no panes, or when called again", () => {
 		const before = unregister.mock.calls.length;
-		expect(() =>
-			browserRuntimeRegistry.destroyWorkspace("destroy-ws-empty"),
-		).not.toThrow();
+		expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-empty")).toBe(0);
 		browserRuntimeRegistry.openBackground(
 			"destroy-once",
 			"https://example.com",
 			"destroy-ws-c",
 			() => {},
 		);
-		browserRuntimeRegistry.destroyWorkspace("destroy-ws-c");
-		expect(() =>
-			browserRuntimeRegistry.destroyWorkspace("destroy-ws-c"),
-		).not.toThrow();
+		expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-c")).toBe(1);
+		expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-c")).toBe(0);
 		expect(unregisteredPaneIds(before)).toEqual(["destroy-once"]);
 	});
 });

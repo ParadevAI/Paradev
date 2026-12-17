@@ -4,6 +4,7 @@ import {
 	type RemovalTrackerAnswerRow,
 	type RemovalTrackerEvent,
 	type RemovalTrackerTimer,
+	WORKSPACE_ARCHIVE_GRACE_MS,
 	WORKSPACE_REMOVAL_GRACE_MS,
 	type WorkspaceRemoval,
 	type WorkspaceRemovalTracker,
@@ -11,6 +12,7 @@ import {
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
 const OTHER_HOST = { organizationId: "org-2", machineId: "machine-1" };
+const OTHER_MACHINE = { organizationId: "org-1", machineId: "machine-2" };
 
 function createFakeTimer() {
 	let now = 0;
@@ -44,7 +46,7 @@ function setup() {
 		onRemoval: (removal) => removals.push(removal),
 		timer: clock.timer,
 	});
-	const passGrace = () => clock.advance(WORKSPACE_REMOVAL_GRACE_MS);
+	const passGrace = () => clock.advance(WORKSPACE_ARCHIVE_GRACE_MS);
 	return { tracker, removals, clock, passGrace };
 }
 
@@ -147,6 +149,72 @@ describe("workspaceRemovalTracker", () => {
 			tracker.applyAnswer(HOST, [live("ws-a")]);
 			expect(removals).toEqual([removed("ws-b")]);
 		});
+
+		it("an ignored answer confirms none of its rows, so alternating answers never remove", () => {
+			const { tracker, removals, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyAnswer(HOST, [live("ws-c"), live("ws-d")]);
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyAnswer(HOST, [live("ws-c"), live("ws-d")]);
+			passGrace();
+			expect(removals).toEqual([]);
+		});
+	});
+
+	describe("an archive waits 60 s, a deletion 5 s", () => {
+		it("reports a deletion at 5 s and an archive only at 60 s", () => {
+			const { tracker, removals, clock } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyEvent(HOST, "ws-a", updatedArchived);
+			tracker.applyEvent(HOST, "ws-b", deleted);
+
+			clock.advance(5_000);
+			expect(removals).toEqual([removed("ws-b")]);
+			clock.advance(54_999);
+			expect(removals).toEqual([removed("ws-b")]);
+			clock.advance(1);
+			expect(removals).toEqual([removed("ws-b"), archived("ws-a")]);
+		});
+
+		it("an unarchive at 30 s cancels the archive", () => {
+			const { tracker, removals, clock } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a")]);
+			tracker.applyEvent(HOST, "ws-a", updatedArchived);
+			clock.advance(30_000);
+			tracker.applyEvent(HOST, "ws-a", updatedLive);
+			clock.advance(60_000);
+			expect(removals).toEqual([]);
+		});
+	});
+
+	it.each([
+		[
+			"a deleted event",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyAnswer(HOST, [live("ws-a")]);
+				t.applyEvent(OTHER_MACHINE, "ws-a", deleted);
+			},
+		],
+		[
+			"a deleted event before the owner lists it",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyEvent(OTHER_MACHINE, "ws-a", deleted);
+				t.applyAnswer(HOST, [live("ws-a")]);
+			},
+		],
+		[
+			"an answer that drops it",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyAnswer(HOST, [live("ws-a")]);
+				t.applyAnswer(OTHER_MACHINE, [live("ws-a"), live("ws-x")]);
+				t.applyAnswer(OTHER_MACHINE, [live("ws-x")]);
+			},
+		],
+	])("another machine's %s does not remove a workspace this machine lists", (_name, run) => {
+		const { tracker, removals, passGrace } = setup();
+		run(tracker);
+		passGrace();
+		expect(removals).toEqual([]);
 	});
 
 	it("leaves a pending deleted timer to the window unless an answer lists the id", () => {
@@ -188,7 +256,7 @@ describe("workspaceRemovalTracker", () => {
 			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
 			archive(tracker);
 
-			clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+			clock.advance(WORKSPACE_ARCHIVE_GRACE_MS - 1);
 			expect(removals).toEqual([]);
 			clock.advance(1);
 			expect(removals).toEqual([archived("ws-a")]);
