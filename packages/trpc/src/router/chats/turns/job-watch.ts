@@ -4,47 +4,21 @@ import type { BoxHost } from "@superset/dev-runtime/boxHost";
 import { and, eq } from "drizzle-orm";
 import { execIfUp } from "./box-exec";
 import { enqueueNoticeTurn, type TurnDeps } from "./engine";
+import type { JobState } from "./job-watch-flow";
 import { formatTime } from "./turn-header";
 
-/**
- * How long the watcher waits for the box's event before it asks the box. The
- * last wait repeats, so a job whose event is lost is found within it.
- */
-export const JOB_BACKOFF_MS = [
-	10_000, 20_000, 40_000, 80_000, 160_000, 240_000,
-] as const;
-
-const backoffAt = (index: number) =>
-	JOB_BACKOFF_MS[Math.min(index, JOB_BACKOFF_MS.length - 1)] as number;
+export {
+	JOB_BACKOFF_MS,
+	type JobState,
+	type JobWatchFlow,
+	runJobWatch,
+} from "./job-watch-flow";
 
 type JobRow = typeof chatsJobs.$inferSelect;
 type JobStatus = JobRow["status"];
 type BoxProcess = Awaited<
 	ReturnType<BoxHost["processList"]>
 >["processes"][number];
-
-/** Where a job is: still running, ended (its row says how), or its row is gone with its Dev or chat. */
-export type JobState = "running" | "ended" | "gone";
-
-export interface JobWatchFlow {
-	/** True when the box's event came, false after `ms`. */
-	untilEvent(ms: number): Promise<boolean>;
-	check(): Promise<JobState>;
-	end(): Promise<void>;
-}
-
-/** One job, from its start to its end: wait for the event or the backoff, then check. */
-export async function runJobWatch(flow: JobWatchFlow): Promise<JobState> {
-	// Called unbound: a workflow step called as a method has its `this` serialized as an argument.
-	const { untilEvent, check, end } = flow;
-	for (let attempt = 0; ; attempt++) {
-		await untilEvent(backoffAt(attempt));
-		const state = await check();
-		if (state === "running") continue;
-		if (state === "ended") await end();
-		return state;
-	}
-}
 
 const statusOf = (status: BoxProcess["status"]): JobStatus => {
 	if (status === "running" || status === "killed" || status === "lost") {
@@ -112,17 +86,61 @@ export async function checkJob(
 	return "ended";
 }
 
-/** What the Dev is told when one of its jobs ends. */
-export function jobNotice(job: JobRow): string {
+const OUTPUT_TAIL_CHARS = 2000;
+const OUTPUT_READS = 8;
+
+/** The end of a job's output, read from its box; null when the box is down or does not answer. */
+export async function jobOutputTail(
+	deps: TurnDeps,
+	agentId: string,
+	jobId: string,
+): Promise<string | null> {
+	try {
+		const exec = await execIfUp(deps, agentId);
+		if (!exec) return null;
+		const { processes } = await exec.processList({ status: "all" });
+		const found = processes.find((process) => process.processId === jobId);
+		if (!found) return null;
+		let tail = "";
+		let fromOffset = 0;
+		for (let read = 0; read < OUTPUT_READS; read++) {
+			const out = await exec.processRead({
+				sessionId: found.sessionId,
+				processId: jobId,
+				fromOffset,
+				waitMs: 0,
+			});
+			tail = (tail + out.chunk).slice(-OUTPUT_TAIL_CHARS);
+			if (out.chunk === "" || out.nextOffset === fromOffset) break;
+			fromOffset = out.nextOffset;
+		}
+		return tail;
+	} catch (error) {
+		console.error(`[chats] job ${jobId} of ${agentId}: no output:`, error);
+		return null;
+	}
+}
+
+/** What the Dev is told when one of its jobs ends, with the end of its output when it was read. */
+export function jobNotice(
+	job: JobRow,
+	outputTail: string | null = null,
+): string {
 	const how =
 		job.status === "lost"
 			? "was lost: its box stopped or restarted before it ended, so its exit code is unknown"
 			: job.exitCode === null
 				? `ended (${job.status}) with no exit code`
 				: `exited with code ${job.exitCode}`;
+	const output =
+		outputTail === null
+			? `Its output: process/read with process id "${job.id}".`
+			: outputTail.trim() === ""
+				? "It wrote no output."
+				: `The end of its output:\n<output>\n${outputTail.trimEnd()}\n</output>`;
 	return [
 		`Your ${job.kind} job "${job.id}", started ${formatTime(job.startedAt)}, ${how}.`,
-		`Its output: process/read with process id "${job.id}".`,
+		output,
 	].join("\n");
 }
 
@@ -151,7 +169,7 @@ export async function endJob(
 		await enqueueNoticeTurn(
 			deps,
 			{ agentId, groupId: job.groupId, userId: turn?.userId ?? null },
-			jobNotice(job),
+			jobNotice(job, await jobOutputTail(deps, agentId, jobId)),
 		).catch((error: unknown) =>
 			console.error(`[chats] job ${jobId} of ${agentId}: no notice:`, error),
 		);

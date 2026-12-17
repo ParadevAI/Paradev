@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
 import { createStepModel } from "@superset/dev-runtime/model/step";
+import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { env } from "../../../env";
 import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
 import { armMissedTasks, rearmTasks } from "../tasks/chat-tasks";
@@ -46,24 +47,29 @@ const DEV_KEYS_FILE = join(tmpdir(), "paradev-chats-box-keys.json");
  * the API still trust it. A deployment loads its pair from its environment.
  */
 async function developmentBoxKeys(): Promise<BoxKeys> {
-	try {
-		const saved = JSON.parse(await readFile(DEV_KEYS_FILE, "utf8")) as {
+	const saved = await readFile(DEV_KEYS_FILE, "utf8").catch(
+		(error: NodeJS.ErrnoException) => {
+			if (error.code === "ENOENT") return null;
+			throw error;
+		},
+	);
+	if (saved !== null) {
+		const { privateKey, publicKey } = JSON.parse(saved) as {
 			privateKey: string;
 			publicKey: string;
 		};
-		return await loadBoxKeys(saved.privateKey, saved.publicKey);
-	} catch {
-		const made = await generateBoxKeys();
-		await writeFile(
-			DEV_KEYS_FILE,
-			JSON.stringify({
-				privateKey: made.privateKeyText,
-				publicKey: made.publicKeyText,
-			}),
-			{ mode: 0o600 },
-		);
-		return made;
+		return await loadBoxKeys(privateKey, publicKey);
 	}
+	const made = await generateBoxKeys();
+	await writeFile(
+		DEV_KEYS_FILE,
+		JSON.stringify({
+			privateKey: made.privateKeyText,
+			publicKey: made.publicKeyText,
+		}),
+		{ mode: 0o600, flag: "wx" },
+	);
+	return made;
 }
 
 function processBoxKeys(): Promise<BoxKeys> {
@@ -71,9 +77,22 @@ function processBoxKeys(): Promise<BoxKeys> {
 	return state.keys;
 }
 
-/** A function turn's model: the scripted one with no key, else the AI Gateway with the API's key. */
-async function stepModel(definition: DevDefinition, scripted: boolean) {
-	if (scripted) {
+type StepModelKind = "scripted" | "dev" | "gateway";
+
+/**
+ * A function turn's model. With no key: the scripted reply where there is no
+ * box, else the keyless dev model, which runs tools in the box. With a key:
+ * the AI Gateway.
+ */
+async function stepModel(definition: DevDefinition, kind: StepModelKind) {
+	if (kind === "dev") {
+		return createStepModel({
+			tiers: definition.model.tiers,
+			gatewayKey: null,
+			faux: { agentDir: join(tmpdir(), "dev-step-faux") },
+		});
+	}
+	if (kind === "scripted") {
 		return createStepModel({
 			tiers: definition.model.tiers,
 			gatewayKey: null,
@@ -93,17 +112,21 @@ async function stepModel(definition: DevDefinition, scripted: boolean) {
  */
 function functionTurns(opts: {
 	inProcess: boolean;
-	scripted: boolean;
+	model: StepModelKind;
+	rolloverTokens?: number;
 }): FunctionTurnDeps {
 	return {
+		...(opts.rolloverTokens
+			? { rollover: { ...DEFAULT_ROLLOVER, tokens: opts.rolloverTokens } }
+			: {}),
 		...(opts.inProcess
 			? memorySessionLogs()
 			: realtimeSessionLogs({
 					realtimeUrl: env.REALTIME_URL,
 					secret: env.AGENT_SESSION_SECRET,
 				})),
-		model: (definition) => stepModel(definition, opts.scripted),
-		apiUrl: env.NEXT_PUBLIC_API_URL,
+		model: (definition) => stepModel(definition, opts.model),
+		apiUrl: new URL(CHATS_BOX_API_PATH, env.NEXT_PUBLIC_API_URL).toString(),
 	};
 }
 
@@ -124,7 +147,7 @@ function scriptedRuntime(): TurnDeps {
 		fauxModel: true,
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
-		functionTurns: functionTurns({ inProcess: true, scripted: true }),
+		functionTurns: functionTurns({ inProcess: true, model: "scripted" }),
 	};
 	return deps;
 }
@@ -163,7 +186,8 @@ function dockerRuntime(): TurnDeps {
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
 		functionTurns: functionTurns({
 			inProcess: !durable,
-			scripted: !env.VERCEL_AI_GATEWAY_KEY,
+			model: env.VERCEL_AI_GATEWAY_KEY ? "gateway" : "dev",
+			rolloverTokens: env.DEV_ROLLOVER_TOKENS,
 		}),
 	};
 	return deps;
@@ -223,7 +247,7 @@ function vercelRuntime(): TurnDeps | null {
 		speakUp: gatewaySpeakUp(gatewayKey),
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
-		functionTurns: functionTurns({ inProcess: false, scripted: false }),
+		functionTurns: functionTurns({ inProcess: false, model: "gateway" }),
 	};
 }
 

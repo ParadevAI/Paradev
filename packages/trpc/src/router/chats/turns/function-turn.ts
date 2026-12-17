@@ -118,7 +118,7 @@ export async function runFunctionStep(
 			boxUp = true;
 			return access;
 		},
-		env: definition.boxEnv,
+		env: { ...definition.boxEnv, DEV_GROUP_ID: turn.groupId },
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 		prepare: async (client) => {

@@ -25,6 +25,7 @@ import {
 	routerTiersFromEnv,
 } from "../modelRouter/modelRouter.ts";
 import { budgetApp } from "./fauxApps.ts";
+import { isFunctionStep, toolPathStep } from "./fauxToolPaths.ts";
 
 /** The classifier `auto` asks how much work a turn is. */
 const JEV = "typesafe-ai/jev";
@@ -72,10 +73,7 @@ export async function createSessionModel(
 	if (config.faux) {
 		const faux = fauxProvider({ tokensPerSecond: FAUX_TOKENS_PER_SECOND });
 		faux.setResponses([
-			replying(
-				devScript(config.agentDir ?? process.cwd()),
-				faux.appendResponses,
-			),
+			devModelSteps(config.agentDir ?? process.cwd(), faux.appendResponses),
 		]);
 		runtime.registerNativeProvider(faux.provider);
 		return { runtime, model: faux.getModel() };
@@ -113,6 +111,14 @@ export async function createSessionModel(
 	return { runtime, model };
 }
 
+/** The keyless dev model as a faux provider's first step: a box's sessions and a function turn's steps both run it. */
+export function devModelSteps(
+	agentDir: string,
+	append: (steps: FauxResponseStep[]) => void,
+): FauxResponseStep {
+	return replying(devScript(agentDir), append);
+}
+
 /** Slow enough that a person watching the stream sees it arrive, fast enough that tests stay quick. */
 const FAUX_TOKENS_PER_SECOND = 20;
 /** Put this in a message to make the dev model fail, to see how the app shows a failed turn. */
@@ -140,7 +146,7 @@ const textOf = (content: unknown) =>
 /** The turn's prompt and the results of the tools run since, oldest first. */
 function turnSoFar(context: FauxContext) {
 	const messages = context.messages;
-	const start = messages.findLastIndex((m) => m.role === "user");
+	const start = messages.map((m) => m.role).lastIndexOf("user");
 	const prompt = start >= 0 ? textOf(messages[start]!.content) : "";
 	const results = messages
 		.slice(start + 1)
@@ -308,6 +314,8 @@ function devScript(cwd: string): DevStep {
 				fauxText("My person is free on Saturday morning."),
 			]);
 		}
+		const path = toolPathStep(context, message, results);
+		if (path) return path;
 		const asked = new RegExp(`\\bask (?:(${UUID})\\b|([^\\s:]+):)`, "i").exec(
 			message,
 		);
@@ -369,7 +377,8 @@ function devScript(cwd: string): DevStep {
 		if (/\b(?:update|improve|change)\b[^.?!]*\bbudget app\b/i.test(message))
 			return updateBudget(results, cwd);
 		const name = process.env.DEV_NAME ?? "Dev";
-		if (results.length === 0) {
+		// A function turn's input already holds the chat, and reading it again would start the box.
+		if (results.length === 0 && !isFunctionStep(context)) {
 			return fauxAssistantMessage(
 				[
 					fauxThinking("A new message. I'll read the chat first, then answer."),

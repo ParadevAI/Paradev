@@ -5,11 +5,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { BoxRequestError, boxDev } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
+import { jobToken } from "./job-token";
 import { resumeIfWaiting } from "./workflow-runs";
-
-/** The hook a job's watcher waits on. */
-export const jobToken = (agentId: string, jobId: string) =>
-	`chats-job:${agentId}:${jobId}`;
 
 export const jobEventBody = z.discriminatedUnion("event", [
 	z.object({

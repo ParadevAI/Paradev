@@ -115,6 +115,12 @@ test("a job's notice names it, says how it ended, and where its output is", () =
 	expect(jobNotice(job({ status: "exited", exitCode: 0 }))).toBe(
 		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nIts output: process/read with process id "build_1".',
 	);
+	expect(jobNotice(job({ status: "exited", exitCode: 0 }), "done\n")).toBe(
+		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nThe end of its output:\n<output>\ndone\n</output>',
+	);
+	expect(jobNotice(job({ status: "exited", exitCode: 0 }), "")).toContain(
+		"It wrote no output.",
+	);
 	expect(jobNotice(job({ status: "lost" }))).toContain(
 		"was lost: its box stopped or restarted before it ended",
 	);
