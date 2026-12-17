@@ -188,6 +188,26 @@ export async function hasCloudWorkspace(
 	return row !== undefined;
 }
 
+export async function hasRecordedStep(
+	userId: string,
+	organizationId: string,
+	step: ProOnboardingStep | typeof ELIGIBLE_STEP,
+): Promise<boolean> {
+	const [row] = await db
+		.select({ step: userOnboarding.step })
+		.from(userOnboarding)
+		.where(
+			and(
+				eq(userOnboarding.userId, userId),
+				eq(userOnboarding.organizationId, organizationId),
+				eq(userOnboarding.flow, "pro"),
+				eq(userOnboarding.step, step),
+			),
+		)
+		.limit(1);
+	return row !== undefined;
+}
+
 /** True only for the first call per person, organization and step. */
 export async function recordRequirementMet(
 	userId: string,

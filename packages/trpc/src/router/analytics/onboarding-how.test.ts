@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
 import {
 	hasCloudWorkspace,
+	hasRecordedStep,
 	howMet,
 	metRequirement,
 	proRequirements,
@@ -148,5 +149,17 @@ describe("recordRequirementMet", () => {
 		expect(
 			await recordRequirementMet("user-1", "org-1", "github", JOINED),
 		).toBe(true);
+	});
+});
+
+describe("hasRecordedStep", () => {
+	test("only finds the step of that person and organization", async () => {
+		await recordRequirementMet("user-1", "org-2", "eligible", JOINED);
+		await recordRequirementMet("user-2", "org-1", "eligible", JOINED);
+		expect(await hasRecordedStep("user-1", "org-1", "eligible")).toBe(false);
+
+		await recordRequirementMet("user-1", "org-1", "eligible", JOINED);
+		expect(await hasRecordedStep("user-1", "org-1", "eligible")).toBe(true);
+		expect(await hasRecordedStep("user-1", "org-1", "github")).toBe(false);
 	});
 });

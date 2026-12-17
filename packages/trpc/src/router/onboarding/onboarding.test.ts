@@ -19,6 +19,8 @@ const recorded = new Set<string>();
 let cloudAccess = true;
 let workspaceCreated = false;
 let workspaceLookupFails = false;
+let environmentMet = false;
+let requirementLookups = 0;
 stub(billing, {
 	organizationBilling: async () => ({
 		cloudAccess,
@@ -35,19 +37,25 @@ stub(analytics.posthog, {
 	},
 });
 stub(how, {
-	proRequirements: async (_userId: string, organizationId: string) =>
-		organizationId === "org-1"
+	proRequirements: async (_userId: string, organizationId: string) => {
+		requirementLookups += 1;
+		return organizationId === "org-1"
 			? {
 					github: { how: "teammate", completedAt: COMPLETED },
-					environment: null,
+					environment: environmentMet
+						? { how: "self", completedAt: COMPLETED }
+						: null,
 					agent: { how: "self", completedAt: COMPLETED },
 				}
-			: null,
+			: null;
+	},
 	hasCloudWorkspace: async () => {
 		if (workspaceLookupFails) throw new Error("database unavailable");
 		return workspaceCreated;
 	},
 	metRequirement: async () => ({ how: "self", completedAt: COMPLETED }),
+	hasRecordedStep: async (_userId: string, _orgId: string, step: string) =>
+		recorded.has(step),
 	recordRequirementMet: async (
 		_userId: string,
 		_orgId: string,
@@ -93,6 +101,8 @@ beforeEach(() => {
 	cloudAccess = true;
 	workspaceCreated = false;
 	workspaceLookupFails = false;
+	environmentMet = false;
+	requirementLookups = 0;
 });
 
 const stepEvents = () =>
@@ -239,5 +249,28 @@ describe("onboarding.requirements", () => {
 	test("is null without an organization the person belongs to", async () => {
 		expect(await callerIn(null).onboarding.requirements()).toBeNull();
 		expect(await callerIn("org-2").onboarding.requirements()).toBeNull();
+	});
+
+	test("still sends a step met together with the first cloud workspace", async () => {
+		const { onboarding } = callerIn("org-1");
+		await onboarding.requirements();
+		environmentMet = true;
+		workspaceCreated = true;
+		const result = await onboarding.requirements();
+
+		expect(result?.eligible).toBe(false);
+		expect(stepEvents().map(({ properties }) => properties.step)).toEqual([
+			"github",
+			"agent",
+			"environment",
+		]);
+	});
+
+	test("does not look up the steps for someone who is not eligible", async () => {
+		cloudAccess = false;
+		const result = await callerIn("org-1").onboarding.requirements();
+
+		expect(result?.eligible).toBe(false);
+		expect(requirementLookups).toBe(0);
 	});
 });
