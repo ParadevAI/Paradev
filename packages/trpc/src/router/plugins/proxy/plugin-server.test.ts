@@ -694,6 +694,7 @@ describe("a vendor tool with an output schema", () => {
 					outcome: "needs_auth",
 					durationMs: expect.any(Number),
 					errorCode: "needs_auth",
+					connectionId: "id-personal",
 				},
 			]);
 		} finally {
@@ -1147,6 +1148,32 @@ describe("a vendor that keeps state per MCP session", () => {
 		).toEqual([
 			{ outcome: "vendor_error", errorCode: "http_502" },
 			{ outcome: "proxy_error", errorCode: "no_answer" },
+		]);
+	});
+
+	test("a call names the connection it ran under, whether or not it failed", async () => {
+		const vendor = stubVendor();
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const call = async () => {
+			const { client, close } = await connect(remote, [], undefined, (one) =>
+				observed.push(one),
+			);
+			try {
+				return await client.callTool({ name: "project_get" });
+			} finally {
+				await close();
+			}
+		};
+
+		await call();
+		vendor.refuseAll = 502;
+		await call();
+
+		expect(
+			observed.map(({ outcome, connectionId }) => ({ outcome, connectionId })),
+		).toEqual([
+			{ outcome: "ok", connectionId: "id-posthog" },
+			{ outcome: "vendor_error", connectionId: "id-posthog" },
 		]);
 	});
 

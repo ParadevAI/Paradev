@@ -60,11 +60,17 @@ export type ObserveToolCall = (call: {
 	outcome: PluginToolOutcome;
 	durationMs: number;
 	errorCode?: string;
+	connectionId?: string;
 }) => void;
 
-type CallToolHandler = Parameters<
+type SdkCallToolHandler = Parameters<
 	typeof Server.prototype.setRequestHandler<typeof CallToolRequestSchema>
 >[1];
+type CallToolHandler = (
+	request: Parameters<SdkCallToolHandler>[0],
+	extra: Parameters<SdkCallToolHandler>[1],
+	runsUnder: (connectionId: string) => void,
+) => Promise<CallToolResult>;
 
 function handleToolCalls(
 	server: Server,
@@ -74,16 +80,20 @@ function handleToolCalls(
 	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		const tool = request.params.name;
 		const startedAt = performance.now();
+		let connectionId: string | undefined;
 		const report = (outcome: PluginToolOutcome, errorCode?: string) =>
 			observe?.({
 				tool,
 				outcome,
 				durationMs: Math.round(performance.now() - startedAt),
 				...(errorCode ? { errorCode } : {}),
+				...(connectionId ? { connectionId } : {}),
 			});
 		let result: CallToolResult;
 		try {
-			result = (await handler(request, extra)) as CallToolResult;
+			result = await handler(request, extra, (id) => {
+				connectionId = id;
+			});
 		} catch (error) {
 			if (extra.signal.aborted) report("cancelled");
 			else report(thrownOutcome(error), thrownTag(error)?.code);
@@ -169,7 +179,8 @@ function firstPartyServer(
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: target.build.getTools(),
 	}));
-	handleToolCalls(server, observe, async (request) => {
+	handleToolCalls(server, observe, async (request, _extra, runsUnder) => {
+		runsUnder(target.connectionId);
 		const checked = withoutStaleAccountArgument(
 			request.params.arguments ?? {},
 			accountNames(target),
@@ -212,7 +223,8 @@ function remoteServer(
 			tools: await upstreamTools(held.connectionId, held.plugin, held),
 		})),
 	);
-	handleToolCalls(server, observe, async (request, extra) => {
+	handleToolCalls(server, observe, async (request, extra, runsUnder) => {
+		runsUnder(target.connectionId);
 		const args = request.params.arguments ?? {};
 		const checked = withoutStaleAccountArgument(
 			args,
@@ -524,7 +536,7 @@ function multiServer(
 		}
 	};
 
-	handleToolCalls(server, observe, async (request, extra) => {
+	handleToolCalls(server, observe, async (request, extra, runsUnder) => {
 		const layout = await layoutForCall();
 		if (
 			layout?.accountsByTool.size === 0 &&
@@ -552,6 +564,7 @@ function multiServer(
 		);
 		if (!choice.ok)
 			return errorResult(choice.message, "tool", "invalid_account_argument");
+		runsUnder(choice.connectionId);
 
 		const account = target.accounts.find(
 			(candidate) => candidate.connectionId === choice.connectionId,
