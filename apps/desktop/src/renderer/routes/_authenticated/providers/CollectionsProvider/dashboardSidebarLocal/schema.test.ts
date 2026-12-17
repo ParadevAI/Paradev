@@ -47,6 +47,19 @@ describe("healUserPreferences", () => {
 		expect(healed.terminalPresetsInitialized).toBe(true);
 	});
 
+	it("opens unversioned null plain file links in a pane and keeps a chosen Do nothing", () => {
+		const fileLinks = {
+			plain: null,
+			shift: null,
+			meta: "pane",
+			metaShift: "external",
+		} as const;
+		expect(healUserPreferences({ fileLinks }).fileLinks.plain).toBe("pane");
+		expect(
+			healUserPreferences({ fileLinks, fileLinksVersion: 2 }).fileLinks.plain,
+		).toBeNull();
+	});
+
 	it("reproduces the original crash shape: missing sidebarFileLinks entirely", () => {
 		// Shape of rows persisted before sidebarFileLinks was added in e8067e196.
 		const stored = {
