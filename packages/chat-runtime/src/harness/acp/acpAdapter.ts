@@ -1360,7 +1360,7 @@ export class AcpAdapter implements HarnessAdapter {
 						}
 						forkedFrom = providerChange;
 						resumed = true;
-					} else if (!sessionMissing(loadError)) {
+					} else if (startOptions.fork || !sessionMissing(loadError)) {
 						// A session that was started but never prompted has no transcript,
 						// so the agent answers "not found". Any other failure keeps the
 						// conversation, and a new session would hide it from the agent.
@@ -1453,7 +1453,7 @@ export class AcpAdapter implements HarnessAdapter {
 				await this.runTurn(content, turnId);
 		} catch (error) {
 			const failure = this.turnError(error);
-			if (failure.kind === "auth") {
+			if (failure.kind === "auth" && !startOptions.fork) {
 				this.signedOut = failure;
 				const early = this.takeEarlyTurn();
 				if (early) this.failTurn(early.id, failure);

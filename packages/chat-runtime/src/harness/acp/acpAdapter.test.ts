@@ -2045,6 +2045,39 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it.each([
+		["a sign-in error from the fork", { forkError: "Authentication required" }],
+		[
+			"a copy the agent cannot find",
+			{
+				forkLoadError: {
+					code: -32002,
+					message: "Resource not found: sess-forked",
+				},
+			},
+		],
+	])("ends a fork on %s instead of starting another chat", async (_, failure) => {
+		const agent = Object.assign(new FakeAcpAgent(), failure);
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
+		await flush(40);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/new");
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+		await adapter.dispose();
+	});
+
 	it("keeps the agent's id on the messages it streams", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);

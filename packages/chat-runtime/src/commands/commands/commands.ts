@@ -536,6 +536,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		}
 	};
 
+	const discardFailedStart = async (sessionId: string): Promise<void> => {
+		await closeChat(sessionId).catch(() => undefined);
+		options.journal.discard(sessionId);
+	};
+
 	const retireStopped = (
 		sharing: readonly ChatSessionRow[],
 		keptSessionId: string,
@@ -1085,9 +1090,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			if (await options.live.get(created.sessionId)?.whenStarted()) {
 				return created;
 			}
-			await this.closeSession({ sessionId: created.sessionId }).catch(
-				() => undefined,
-			);
+			await discardFailedStart(created.sessionId);
 			throw new Error("Could not branch this conversation");
 		},
 
@@ -1152,9 +1155,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						console.warn(
 							"[chat-runtime] could not fork the agent at the rewind point",
 						);
-						await this.closeSession({ sessionId: created.sessionId }).catch(
-							() => undefined,
-						);
+						await discardFailedStart(created.sessionId);
 						forked = false;
 						created = open(randomUUID(), false);
 					}

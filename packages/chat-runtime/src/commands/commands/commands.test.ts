@@ -886,7 +886,7 @@ describe("chat commands", () => {
 		await runtime.dispose();
 	});
 
-	test("forkSession closes a branch whose agent cannot open the copy, and says so", async () => {
+	test("forkSession removes a branch whose agent cannot open the copy, and says so", async () => {
 		class FailingForkHarness extends FakeHarness {
 			override start(options: Parameters<FakeHarness["start"]>[0]) {
 				if (!options.fork) return super.start(options);
@@ -928,11 +928,8 @@ describe("chat commands", () => {
 			}),
 		).rejects.toThrow("Could not branch this conversation");
 		expect(
-			runtime.commands
-				.listSessions({})
-				.filter((session) => session.sessionId !== source.sessionId)
-				.every((session) => !runtime.live.get(session.sessionId)),
-		).toBe(true);
+			runtime.commands.listSessions({}).map((session) => session.sessionId),
+		).toEqual([source.sessionId]);
 		await runtime.dispose();
 	});
 
