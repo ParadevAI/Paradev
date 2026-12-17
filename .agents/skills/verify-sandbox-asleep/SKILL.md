@@ -13,11 +13,12 @@ interleaving of those writers inside small bounds. Run it before you change any 
 ```bash
 .agents/skills/verify-sandbox-asleep/run.sh                     # must print "No error has been found"
 .agents/skills/verify-sandbox-asleep/run.sh Asleep-broken.cfg   # must fail NeverAsleepWhileRunning
+.agents/skills/verify-sandbox-asleep/run.sh Asleep-moved-box.cfg # must fail NeverAsleepOverMovedBox
 ```
 
 `run.sh` needs Java 17 or later and downloads `tla2tools.jar` once into `~/.cache/tla`. It runs
 one TLC worker, so a failure always prints the shortest trace. A pass takes about 60 s and finds
-5,091,258 distinct states at depth 32. The rows without a drive (`layout = FALSE`) are 1,923,207 of
+5,129,632 distinct states at depth 32. The rows without a drive (`layout = FALSE`) are 1,923,207 of
 them.
 
 ## The rules
@@ -28,6 +29,9 @@ them.
 - **AwakeMeansRunning**: a row says `awake` over a stopped box only while a stop is being
   recorded, a watch message is queued, or the reconcile is mid-sweep. Harm if broken: a stopped
   box shows as awake and nothing corrects it.
+- **NeverAsleepOverMovedBox**: our stop writes asleep only while the row still names the box it
+  stopped. Harm if broken: a wake that found the box stopping and moved the row to a new box is
+  marked asleep over its running box, and the stop's boot end lands on the wake's new boot.
 - **ClosedOnce** (defined, not checked): a boot row is closed at most once. Harm if broken: the
   meter bills one session twice.
 
@@ -43,7 +47,7 @@ Synced with commit `c350c826`. Paths are under `packages/trpc/src/`.
 | `WakeFindGone` | a row with a drive whose box `wakeSandbox` finds gone (`SandboxUnavailableError`): the same settle and authorize, then `nameBox` with the row's own name, a write that changes nothing but is refused when the row no longer names that box, then `provisionOnDrive` makes the box by that name. A box another wake is still creating reads gone too; its name is taken, so the create waits for that box and boots it |
 | `WakeAbandon` | any failure between the move and the create: a drive that stays attached past the wait, a failed create. A refused `authorizeBoot` comes before the move and writes nothing. |
 | `TopUpExtend` / `TopUpRecord` | `sandbox.keepalive` in `router/sandbox/sandbox.ts`: `topUpSandboxSession`, then `recordSandboxAwake` |
-| `StopBox` / `StopRecord` | `stopAndSnapshot` or `stopSandbox`, then `recordSandboxAsleep` in `router/cloud-workspace/sandbox-sleep.ts` (most sites call it through `recordBoxStopped`, which first writes the boot's end reason, a write the model leaves out), from `cloudWorkspace.sleep` (`cloud-workspace.ts`), `restartCloudWorkspace` and `wakeAfterStop` (`wake.ts`; `environment.promote` calls `wakeAfterStop` after the snapshot in `promoteSandboxToEnvironment` stopped the source, so `StopBox` there is the snapshot), a refused `wakeCloudWorkspace` whose own call resumed the box (it records that session awake first, a `WakeRecord`, then stops it; a refusal for a box another wake resumed stops nothing), and the spend-cap stops in `meter.ts` (`settleBoot`, `settleOrganizationNow`, the refused adopt in `adoptRunningBoxes`) |
+| `StopBox` / `StopRecord` | `stopAndSnapshot` or `stopSandbox`, then `recordSandboxAsleep` in `router/cloud-workspace/sandbox-sleep.ts`, which the sites that pass `box` refuse once the row names another box (most sites call it through `recordBoxStopped`, which first writes the boot's end reason, a write the model leaves out), from `cloudWorkspace.sleep` (`cloud-workspace.ts`), `restartCloudWorkspace` and `wakeAfterStop` (`wake.ts`; `environment.promote` calls `wakeAfterStop` after the snapshot in `promoteSandboxToEnvironment` stopped the source, so `StopBox` there is the snapshot), a refused `wakeCloudWorkspace` whose own call resumed the box (it records that session awake first, a `WakeRecord`, then stops it; a refusal for a box another wake resumed stops nothing), and the spend-cap stops in `meter.ts` (`settleBoot`, `settleOrganizationNow`, the refused adopt in `adoptRunningBoxes`) |
 | `WatchFire` | `watchSandboxExpiry` in `sandbox-expiry.ts`, queued by `queueWatch` through `publishCloudWorkspaceJob` (`jobs.ts`), served by `apps/api/src/app/api/cloud-workspaces/sandbox-expiry/route.ts`. It fires at the idle stop, `Backstop` before Vercel's timeout. A box still running past it goes through `stopIdleSandbox` in `lib/sandbox/vercel.ts`, then `recordBoxStopped`, then `queueConfirmWatch`: the idle branch is a `StopBox` whose message stays queued |
 | `ReconcileList` / `ReconcileApply` | `reconcileCloudWorkspaces` in `sandbox-expiry.ts`: `listActiveWorkspaceSandboxes`, then `syncSandboxExpiries` against each listing's `currentSessionId`; a stopped listing goes through `recordStopSeen` in `sandbox-sleep.ts` (`recordSandboxAsleep`, with the end reason first when the recorded expiry has passed) |
 | `Archive` | `archiveCloudWorkspace` in `router/cloud-workspace/archive.ts`: the transition to `archived`, then `queueReap`. Called by `cloudWorkspace.delete` and, for a member purged from an organization that stays, by `releaseDepartingMemberCloud` in `lib/organization-teardown/` |

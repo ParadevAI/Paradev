@@ -43,6 +43,7 @@ import {
 import { nextSandboxNameFor } from "./provision";
 import { recordSandboxAwake } from "./sandbox-expiry";
 import {
+	bootsToEnd,
 	recordBootEnd,
 	recordBootTrace,
 	recordBoxStopped,
@@ -496,19 +497,17 @@ export async function restartCloudWorkspace(
 		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
 	);
 	if (!box?.running) return wakeCloudWorkspace(row, { caller });
-	return wakeAfterStop(
-		row,
-		await stopAndSnapshot(row.providerSandboxId, {
-			waitForSnapshot: !row.workspaceDrive,
-		}),
-		caller,
-	);
+	const bootIds = await bootsToEnd(row.id);
+	const stopped = await stopAndSnapshot(row.providerSandboxId, {
+		waitForSnapshot: !row.workspaceDrive,
+	});
+	return wakeAfterStop(row, { ...stopped, bootIds }, caller);
 }
 
 /** Starts a box again after the caller ended its session, as a metered wake. */
 export async function wakeAfterStop(
 	row: CloudWorkspaceRow,
-	stopped: { sessionId: string | null },
+	stopped: { sessionId: string | null; bootIds?: string[] | null },
 	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
 	await recordBoxStopped(
@@ -516,6 +515,8 @@ export async function wakeAfterStop(
 		{
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "restarted",
+			bootIds: stopped.bootIds,
+			box: row.providerSandboxId,
 		},
 		{ sent: true },
 	);

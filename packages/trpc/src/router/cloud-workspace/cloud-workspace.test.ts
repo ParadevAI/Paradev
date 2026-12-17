@@ -127,6 +127,7 @@ stub(meter, {
 let recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
 let endedBoots: unknown[] = [];
 stub(sandboxSleep, {
+	bootsToEnd: async () => ["boot_1"],
 	recordSandboxAsleep: async (
 		id: string,
 		stopped: { sessionId: string | null },
@@ -458,7 +459,15 @@ describe("cloudWorkspace.sleep ends the boot", () => {
 		running = true;
 		await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "user" }],
+			[
+				WORKSPACE_ID,
+				{
+					sessionId: "session_1",
+					reason: "user",
+					bootIds: ["boot_1"],
+					box: ROW.providerSandboxId,
+				},
+			],
 		]);
 	});
 });

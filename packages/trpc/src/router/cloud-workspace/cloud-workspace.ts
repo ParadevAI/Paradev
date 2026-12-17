@@ -79,7 +79,7 @@ import { nextSandboxNameFor } from "./provision";
 import { listPullRequests } from "./pull-requests";
 import { cloudWorkspaceRecordRouter } from "./record";
 import { recordSandboxAwake } from "./sandbox-expiry";
-import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
+import { bootsToEnd, recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
 import { cloudWorkspaceSharingRouter } from "./sharing";
 import {
 	machineSizeNotAvailable,
@@ -841,6 +841,7 @@ export const cloudWorkspaceRouter = {
 				"cloudWorkspace.sleep",
 			);
 			if (running) {
+				const bootIds = await bootsToEnd(row.id);
 				const stopped = await stopAndSnapshot(row.providerSandboxId, {
 					waitForSnapshot: !row.workspaceDrive,
 				});
@@ -849,6 +850,8 @@ export const cloudWorkspaceRouter = {
 					{
 						sessionId: stopped.sessionId ?? row.sandboxSessionId,
 						reason: "user",
+						bootIds,
+						box: row.providerSandboxId,
 					},
 					{ sent: true },
 				);

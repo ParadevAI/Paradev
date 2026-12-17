@@ -60,7 +60,7 @@ import {
 import { personProcedure, userError } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
 import { isLiveStatus } from "../cloud-workspace/live";
-import { recordBootEnd } from "../cloud-workspace/sandbox-sleep";
+import { bootsToEnd, recordBootEnd } from "../cloud-workspace/sandbox-sleep";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
 import { verifyOrgAdmin } from "../integration/utils";
@@ -654,7 +654,9 @@ export const environmentRouter = {
 			const limit = target
 				? null
 				: await assertEnvironmentCapacity(workspace.organizationId);
-			const restart = async (stopped: { sessionId: string | null } | null) => {
+			const restart = async (
+				stopped: { sessionId: string | null; bootIds: string[] | null } | null,
+			) => {
 				if (!stopped) return;
 				const wakeUnlessMoved = async () => {
 					const [current] = await db
@@ -680,7 +682,9 @@ export const environmentRouter = {
 				});
 			};
 			const buildId = crypto.randomUUID();
-			const stopped = await stopForDriveFork(workspace.providerSandboxId);
+			const bootIds = await bootsToEnd(workspace.id);
+			const box = await stopForDriveFork(workspace.providerSandboxId);
+			const stopped = box && { ...box, bootIds };
 			if (stopped) {
 				await recordBootEnd(
 					{
@@ -690,6 +694,7 @@ export const environmentRouter = {
 					{
 						sessionId: stopped.sessionId ?? workspace.sandboxSessionId,
 						reason: "restarted",
+						bootIds,
 					},
 					{ sent: true },
 				);

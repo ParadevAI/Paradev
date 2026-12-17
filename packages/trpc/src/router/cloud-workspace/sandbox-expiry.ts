@@ -15,6 +15,7 @@ import {
 import { publishCloudWorkspaceJob } from "./jobs";
 import { queueSettleWorkspace, reconcileCloudWorkspaceUsage } from "./meter";
 import {
+	bootsToEnd,
 	keepUpdatedAt,
 	recordBoxStopped,
 	recordSandboxAsleep,
@@ -187,11 +188,12 @@ export async function watchSandboxExpiry({
 		});
 	let live = await read();
 	if (live?.expiresAt && idleStopAt(live.expiresAt).getTime() <= Date.now()) {
+		const bootIds = await bootsToEnd(cloudWorkspaceId);
 		const stopped = await stopIdleSandbox(row.providerSandboxId);
 		if (stopped) {
 			await recordBoxStopped(
 				scope,
-				{ ...stopped, reason: "idle" },
+				{ ...stopped, reason: "idle", bootIds, box: row.providerSandboxId },
 				{ sent: true },
 			);
 			await queueSettleWorkspace(cloudWorkspaceId);
