@@ -1043,6 +1043,12 @@ msgstr "{current} dari {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} dari {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Dihapus # hari setelah diarsipkan} other {Dihapus # hari setelah diarsipkan}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Ruang kerja di perangkat Anda dihapus # hari setelah diarsipkan} other {Ruang kerja di perangkat Anda dihapus # hari setelah diarsipkan}}"
+
 msgid "{days} at {time}"
 msgstr "{days} pukul {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Gabungkan ruang kerja v1 ke proyek v2 terkait yang telah diimpor."
 
 msgid "After"
 msgstr "Sesudah"
+
+msgid "After 3 days"
+msgstr "Setelah 3 hari"
+
+msgid "After 7 days"
+msgstr "Setelah 7 hari"
 
 msgid "After delay (3s)"
 msgstr "Setelah penundaan (3 dtk)"
@@ -7500,6 +7512,9 @@ msgstr "Tetap hapus"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
 
+msgid "Delete archived workspaces"
+msgstr "Hapus ruang kerja yang diarsipkan"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Hapus perintah {0}"
@@ -7643,8 +7658,8 @@ msgstr "Dihapus {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Menghapus {name}"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Dihapus 7 hari setelah diarsipkan"
+msgid "Deleted a minute after archiving"
+msgstr "Dihapus satu menit setelah diarsipkan"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Gagal memperbarui tim. Silakan coba lagi."
 msgid "Failed to update URL"
 msgstr "Gagal memperbarui URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Gagal mengubah kapan ruang kerja yang diarsipkan dihapus"
+
 msgid "Failed to update workspace"
 msgstr "Gagal memperbarui workspace"
 
@@ -10835,6 +10853,13 @@ msgstr "Pratinjau gambar {0}. Zoom dengan plus dan minus, geser dengan tombol pa
 
 msgid "Images"
 msgstr "Gambar"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Segera"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "\"Segera\" menghapus ruang kerja satu menit setelah diarsipkan. Teardown berjalan pada menit itu, dan memulihkannya setelah itu menjalankan setup lagi. Perubahan yang belum di-commit disimpan dan branch dipertahankan."
 
 msgid "Impersonates someone"
 msgstr "Menyamar sebagai orang lain"
@@ -24700,8 +24725,11 @@ msgstr "Worktree workspace tidak tersedia"
 msgid "Workspaces"
 msgstr "Workspace"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Ruang kerja di perangkat Anda dihapus 7 hari setelah diarsipkan"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Ruang kerja di perangkat Anda dihapus satu menit setelah diarsipkan"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Ruang kerja di perangkat Anda dihapus beberapa waktu setelah diarsipkan"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."

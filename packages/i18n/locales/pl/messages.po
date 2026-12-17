@@ -1043,6 +1043,12 @@ msgstr "{current} z {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} z {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Usuwane # dzień po archiwizacji} few {Usuwane # dni po archiwizacji} many {Usuwane # dni po archiwizacji} other {Usuwane # dnia po archiwizacji}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Obszary robocze na Twoich urządzeniach są usuwane # dzień po archiwizacji} few {Obszary robocze na Twoich urządzeniach są usuwane # dni po archiwizacji} many {Obszary robocze na Twoich urządzeniach są usuwane # dni po archiwizacji} other {Obszary robocze na Twoich urządzeniach są usuwane # dnia po archiwizacji}}"
+
 msgid "{days} at {time}"
 msgstr "{days} o {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Przypisz obszary robocze v1 do odpowiednich zaimportowanych projektów v
 
 msgid "After"
 msgstr "Po"
+
+msgid "After 3 days"
+msgstr "Po 3 dniach"
+
+msgid "After 7 days"
+msgstr "Po 7 dniach"
 
 msgid "After delay (3s)"
 msgstr "Po opóźnieniu (3 s)"
@@ -7500,6 +7512,9 @@ msgstr "Usuń mimo to"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "„Usuń mimo to” całkowicie pominie skrypt sprzątający."
 
+msgid "Delete archived workspaces"
+msgstr "Usuwaj zarchiwizowane obszary robocze"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Usuń polecenie {0}"
@@ -7643,8 +7658,8 @@ msgstr "Usunięto {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Usunięto {name}"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Usuwane 7 dni po archiwizacji"
+msgid "Deleted a minute after archiving"
+msgstr "Usuwane minutę po archiwizacji"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Nie udało się zaktualizować zespołu. Spróbuj ponownie."
 msgid "Failed to update URL"
 msgstr "Nie udało się zaktualizować adresu URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Nie udało się zmienić, kiedy usuwane są zarchiwizowane obszary robocze"
+
 msgid "Failed to update workspace"
 msgstr "Nie udało się zaktualizować obszaru roboczego"
 
@@ -10835,6 +10853,13 @@ msgstr "Podgląd obrazu {0}. Powiększaj plusem i minusem, przesuwaj strzałkami
 
 msgid "Images"
 msgstr "Obrazy"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Od razu"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "„Od razu” usuwa obszar roboczy minutę po archiwizacji. W tej minucie uruchamia się sprzątanie, a przywrócenie po nim ponownie uruchamia konfigurację. Niezacommitowane zmiany są zapisywane, a gałęzie zostają."
 
 msgid "Impersonates someone"
 msgstr "Podszywa się pod kogoś"
@@ -24700,8 +24725,11 @@ msgstr "Worktree obszaru roboczego niedostępny"
 msgid "Workspaces"
 msgstr "Obszary robocze"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Obszary robocze na Twoich urządzeniach są usuwane 7 dni po archiwizacji"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Obszary robocze na Twoich urządzeniach są usuwane minutę po archiwizacji"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Obszary robocze na Twoich urządzeniach są usuwane jakiś czas po archiwizacji"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace'y uruchamiane z tego środowiska przestaną ją otrzymywać."

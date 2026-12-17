@@ -1043,6 +1043,12 @@ msgstr "{total}+ 件中 {current} 件目"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {アーカイブから#日後に削除されます} other {アーカイブから#日後に削除されます}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます}}"
+
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "v1ワークスペースをインポート済みのv2プロジェクト�
 
 msgid "After"
 msgstr "変更後"
+
+msgid "After 3 days"
+msgstr "3日後"
+
+msgid "After 7 days"
+msgstr "7日後"
 
 msgid "After delay (3s)"
 msgstr "遅延後（3秒）"
@@ -7500,6 +7512,9 @@ msgstr "それでも削除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「それでも削除」はティアダウンスクリプトを完全にスキップします。"
 
+msgid "Delete archived workspaces"
+msgstr "アーカイブしたワークスペースを削除"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "コマンド{0}を削除"
@@ -7643,8 +7658,8 @@ msgstr "{deletedWhen}に削除 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}を削除しました"
 
-msgid "Deleted 7 days after archiving"
-msgstr "アーカイブから7日後に削除されます"
+msgid "Deleted a minute after archiving"
+msgstr "アーカイブから1分後に削除されます"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "チームを更新できませんでした。もう一度お試しくだ
 msgid "Failed to update URL"
 msgstr "URLの更新に失敗しました"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "アーカイブしたワークスペースを削除するタイミングを変更できませんでした"
+
 msgid "Failed to update workspace"
 msgstr "ワークスペースを更新できませんでした"
 
@@ -10835,6 +10853,13 @@ msgstr "{0}の画像プレビュー。プラスとマイナスでズーム、矢
 
 msgid "Images"
 msgstr "画像"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "すぐに"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "「すぐに」を選ぶと、アーカイブから1分後にワークスペースが削除されます。その時点でティアダウンが実行され、その後に復元するとセットアップが再度実行されます。コミットされていない変更は保存され、ブランチは残ります。"
 
 msgid "Impersonates someone"
 msgstr "他人へのなりすまし"
@@ -24700,8 +24725,11 @@ msgstr "ワークスペースのworktreeを利用できません"
 msgid "Workspaces"
 msgstr "ワークスペース"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "お使いのデバイス上のワークスペースはアーカイブから7日後に削除されます"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "お使いのデバイス上のワークスペースはアーカイブから1分後に削除されます"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "お使いのデバイス上のワークスペースはアーカイブからしばらくすると削除されます"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"

@@ -1,44 +1,21 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { HostDb } from "../../db/index.ts";
-import {
-	terminalAgentBindings,
-	terminalSessions,
-	workspaces,
-} from "../../db/schema.ts";
-import type { EventBus } from "../../events/index.ts";
+import { terminalAgentBindings, terminalSessions } from "../../db/schema.ts";
 import { chatPortTerminalIds, portManager } from "../../ports/port-manager.ts";
 import { markTerminalAgentBindingEnded } from "../../terminal-agents/persistence.ts";
-import {
-	isUserArchived,
-	userArchived,
-} from "../../workspaces/archive-state.ts";
 import { getDaemonClient } from "../daemon-client-singleton.ts";
 import {
 	MissingTerminalObservations,
 	terminalLifecycleState,
 } from "../lifecycle/lifecycle.ts";
-import {
-	disposeSessionAndWait,
-	isLiveTerminalSession,
-	isTerminalSessionAttached,
-	suspendSessionAndWait,
-} from "../terminal.ts";
+import { disposeSessionAndWait, isLiveTerminalSession } from "../terminal.ts";
 
 interface ReapResult {
 	reaped: number;
 	failed: number;
-	suspended: number;
 }
 
 export const REAP_INTERVAL_MS = 5 * 60 * 1000;
-
-/**
- * How long an archived workspace's terminals keep running before the reaper
- * suspends them. Comfortably longer than the renderer's undo toast (8s), so
- * an Undo inside the toast always gets the very same processes back;
- * anything later gets a respawned shell with scrollback.
- */
-export const ARCHIVE_SUSPEND_GRACE_MS = 60_000;
 
 /**
  * A host-service restart begins with an empty port scanner while the detached
@@ -54,7 +31,7 @@ export const PORT_SCAN_WARMUP_DELAYS_MS = [
 	2_000, 5_000, 10_000, 20_000, 45_000, 90_000,
 ];
 
-interface TerminalRow {
+export interface TerminalRow {
 	status: string;
 	originWorkspaceId: string | null;
 	disposeRequestedAt?: number | null;
@@ -174,106 +151,6 @@ export function planPortScanSync({
 	}
 
 	return { register, unregister };
-}
-
-/**
- * Live sessions to suspend because their workspace has been archived past the
- * grace window. Pure so the policy is unit testable.
- *
- * Dispose supersedes suspend: a row `shouldReapRow` already condemns is the
- * orphan pass's job. Only `active` rows qualify — an `exited` row has no pty
- * to kill and a `suspended` one is already done. A session created after
- * the archive is deliberate new use (a CLI or automation opened it; creation
- * also unarchives) and is never suspended by an older archive. Idempotent
- * for free: a suspended session's pty is dead, so it is absent from the next
- * pass's `liveSessions`; no separate "already suspended" marker is needed.
- */
-export function planArchivedSuspends({
-	liveSessions,
-	rowById,
-	archivedWorkspaces,
-	now,
-	graceMs = ARCHIVE_SUSPEND_GRACE_MS,
-}: {
-	liveSessions: { id: string }[];
-	rowById: Map<string, TerminalRow>;
-	/** workspaceId → archivedAt (epoch ms) for every user-archived row; a
-	 * tombstone's sessions belong to destroy and are never listed here. */
-	archivedWorkspaces: Map<string, number>;
-	now: number;
-	graceMs?: number;
-}): { suspend: string[] } {
-	const suspend: string[] = [];
-	if (archivedWorkspaces.size === 0) return { suspend };
-	for (const session of liveSessions) {
-		const row = rowById.get(session.id);
-		if (!row || !row.originWorkspaceId) continue;
-		if (row.status !== "active" || shouldReapRow(row)) continue;
-		const archivedAt = archivedWorkspaces.get(row.originWorkspaceId);
-		if (archivedAt == null) continue;
-		if (now - archivedAt < graceMs) continue;
-		if (row.createdAt != null && row.createdAt > archivedAt) continue;
-		suspend.push(session.id);
-	}
-	return { suspend };
-}
-
-const SUSPEND_CONCURRENCY = 4;
-
-async function runWithConcurrency<T>(
-	items: readonly T[],
-	limit: number,
-	run: (item: T) => Promise<void>,
-): Promise<void> {
-	let next = 0;
-	const workers = Array.from(
-		{ length: Math.min(limit, items.length) },
-		async () => {
-			while (next < items.length) {
-				const item = items[next++] as T;
-				await run(item);
-			}
-		},
-	);
-	await Promise.all(workers);
-}
-
-/** Re-read one workspace's state right before a kill: an unarchive, or an
- * unarchive and a new archive, that lands mid-pass must win over the plan
- * computed at the start of the pass. */
-function isWorkspaceStillArchived(
-	db: HostDb,
-	workspaceId: string,
-	plannedArchivedAt: number,
-): boolean {
-	const row = db
-		.select({
-			archivedAt: workspaces.archivedAt,
-			archiveReason: workspaces.archiveReason,
-		})
-		.from(workspaces)
-		.where(eq(workspaces.id, workspaceId))
-		.get();
-	return (
-		row !== undefined &&
-		isUserArchived(row) &&
-		row.archivedAt === plannedArchivedAt
-	);
-}
-
-/** User-archived workspaces whose sessions are this sweep's to suspend. A
- * tombstoned row's sessions belong to destroy, which hard-disposes them. */
-export function loadArchivedWorkspaces(db: HostDb): Map<string, number> {
-	const rows = db
-		.select({ id: workspaces.id, archivedAt: workspaces.archivedAt })
-		.from(workspaces)
-		.where(userArchived)
-		.all();
-	const byId = new Map<string, number>();
-	for (const row of rows) {
-		if (row.archivedAt != null) byId.set(row.id, row.archivedAt);
-	}
-	return byId;
 }
 
 function loadTerminalRowsById(db: HostDb): Map<string, TerminalRow> {
@@ -432,7 +309,6 @@ async function reapOrphanedSessions(
 	rowlessPendingSecondPass: Set<string>,
 	missingObservations: MissingTerminalObservations,
 	observeMissing: boolean,
-	eventBus: EventBus | undefined,
 ): Promise<ReapResult> {
 	// Sync the port scanner before the empty-list short-circuit below so an idle
 	// daemon still drops stale scans.
@@ -469,7 +345,7 @@ async function reapOrphanedSessions(
 
 	if (liveSessions.length === 0) {
 		rowlessPendingSecondPass.clear();
-		return { reaped: 0, failed: 0, suspended: 0 };
+		return { reaped: 0, failed: 0 };
 	}
 
 	const orphans: { id: string; rowless: boolean }[] = [];
@@ -511,66 +387,10 @@ async function reapOrphanedSessions(
 	rowlessPendingSecondPass.clear();
 	for (const id of stillRowless) rowlessPendingSecondPass.add(id);
 
-	// Archived workspaces: after the orphan pass (dispose supersedes suspend)
-	// so a session condemned above is never suspended instead. Best-effort —
-	// a failure here must not fail the reap.
-	let suspended = 0;
-	try {
-		const archivedWorkspaces = loadArchivedWorkspaces(db);
-		const plan = planArchivedSuspends({
-			liveSessions,
-			rowById,
-			archivedWorkspaces,
-			now: Date.now(),
-		});
-		// A bulk archive can hand one tick dozens of suspends, each a daemon
-		// round-trip with a 5s ceiling; a few at a time keeps a stalled daemon
-		// from turning the pass into minutes without flooding it.
-		await runWithConcurrency(
-			plan.suspend,
-			SUSPEND_CONCURRENCY,
-			async (terminalId) => {
-				// The plan is a snapshot; by the time this runs the user may have
-				// unarchived and reopened the workspace. Skip anything that is no
-				// longer archived or that a renderer is attached to right now.
-				const workspaceId = rowById.get(terminalId)?.originWorkspaceId;
-				const plannedArchivedAt =
-					workspaceId && archivedWorkspaces.get(workspaceId);
-				if (!workspaceId || !plannedArchivedAt) return;
-				const stillWanted = () =>
-					isWorkspaceStillArchived(db, workspaceId, plannedArchivedAt) &&
-					!isTerminalSessionAttached(terminalId);
-				if (!stillWanted()) return;
-				try {
-					const result = await suspendSessionAndWait(
-						terminalId,
-						db,
-						stillWanted,
-						{ workspaceId, eventBus },
-					);
-					if (result.suspended) suspended += 1;
-				} catch (err) {
-					console.warn("[host-service] terminal reaper: suspend failed", {
-						terminalId,
-						err,
-					});
-				}
-			},
-		);
-	} catch (err) {
-		console.warn(
-			"[host-service] terminal reaper: archived-suspend pass failed:",
-			err,
-		);
-	}
-
-	return { reaped, failed, suspended };
+	return { reaped, failed };
 }
 
-export function startTerminalReaper(
-	db: HostDb,
-	eventBus?: EventBus,
-): () => void {
+export function startTerminalReaper(db: HostDb): () => void {
 	const rowlessPendingSecondPass = new Set<string>();
 	const missingObservations = new MissingTerminalObservations();
 	let running = false;
@@ -582,7 +402,6 @@ export function startTerminalReaper(
 			rowlessPendingSecondPass,
 			missingObservations,
 			observeMissing,
-			eventBus,
 		)
 			.then((result) => {
 				if (result.reaped > 0 || result.failed > 0) {
@@ -590,11 +409,6 @@ export function startTerminalReaper(
 						"[host-service] terminal reaper (reaped, failed):",
 						result.reaped,
 						result.failed,
-					);
-				}
-				if (result.suspended > 0) {
-					console.log(
-						`[host-service] terminal reaper: suspended ${result.suspended} session(s) of archived workspaces`,
 					);
 				}
 			})

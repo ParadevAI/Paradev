@@ -185,6 +185,50 @@ describe("sessions router", () => {
 		expect(continued.sessionId).toBe(created.sessionId);
 		expect(launches).toHaveLength(2);
 	});
+	test("creating, sending to or resuming a chat in an archived workspace unarchives it", async () => {
+		(ctx as unknown as { eventBus: unknown }).eventBus = {
+			broadcastWorkspaceChanged: () => {},
+		};
+		const archive = () =>
+			db
+				.update(schema.workspaces)
+				.set({ archivedAt: Date.now(), archiveReason: "user" })
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.run();
+		const isArchived = () =>
+			db
+				.select({ archivedAt: schema.workspaces.archivedAt })
+				.from(schema.workspaces)
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.get()?.archivedAt != null;
+
+		archive();
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		expect(isArchived()).toBe(false);
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+
+		archive();
+		await caller.send({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+			prompt: "hello",
+		});
+		expect(isArchived()).toBe(false);
+
+		await runtime.live.get(created.sessionId)?.dispose();
+		archive();
+		await caller.resume({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+		expect(isArchived()).toBe(false);
+	});
+
 	test("rejects unsupported agents without terminal fallback", async () => {
 		expect(await caller.capabilities({ agent: "unsupported" })).toEqual({
 			supported: false,

@@ -44,6 +44,10 @@ import {
 	runArchivedWorkspaceCleanup,
 } from "./runtime/archived-workspace-cleanup";
 import { runArchivedWorkspaceReconcile } from "./runtime/archived-workspace-reconcile";
+import {
+	resolveArchiveTeardown,
+	startArchivedWorkspaceStop,
+} from "./runtime/archived-workspace-stop";
 import { registerBrowserCdpRoute } from "./runtime/browser-bridge/browser-cdp-route";
 import { WorkspaceFilesystemManager } from "./runtime/filesystem";
 import type { GitCredentialProvider } from "./runtime/git";
@@ -83,6 +87,7 @@ import {
 	resumeSessionDepsFor,
 } from "./trpc/router/terminal-agents/terminal-agents";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
+import { startSetupTerminalIfPresent } from "./trpc/router/workspace-creation/shared/setup-terminal";
 import {
 	execGh as defaultExecGh,
 	type ExecGh,
@@ -464,6 +469,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
 				);
 	archiveCleanupTimer?.unref?.();
+	let stopArchivedWorkspaceStop: (() => void) | null = null;
+	let disposed = false;
 
 	void (async () => {
 		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
@@ -490,6 +497,24 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			console.warn("[host-service] account provisioning failed:", err);
 		});
 		await runArchiveCleanup();
+		if (disposed) return;
+		stopArchivedWorkspaceStop = startArchivedWorkspaceStop({
+			db,
+			eventBus,
+			closeChats: runtime.closeChats,
+			resolveTeardown: (workspaceId) =>
+				resolveArchiveTeardown(cleanupContext, workspaceId),
+			runSetup: async (workspaceId) => {
+				const { warning } = await startSetupTerminalIfPresent({
+					ctx: cleanupContext,
+					workspaceId,
+				});
+				if (warning) {
+					console.warn("[host-service] setup after unarchive:", warning);
+				}
+			},
+			onStopped: () => void runArchiveCleanup(),
+		});
 	})();
 
 	const wsAuth: MiddlewareHandler = async (c, next) => {
@@ -633,6 +658,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);
 		if (archiveCleanupTimer) clearInterval(archiveCleanupTimer);
+		disposed = true;
+		stopArchivedWorkspaceStop?.();
 		await disposeWorkspaceTitleJobs(db);
 		// Each step is best-effort and isolated: a throw in one cleanup must
 		// not skip the others, otherwise a flaky `.stop()` could leak the

@@ -1043,6 +1043,12 @@ msgstr "{total}+개 중 {current}번째"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} 중 {currentPage}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {보관 후 #일이 지나면 삭제됩니다} other {보관 후 #일이 지나면 삭제됩니다}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다}}"
+
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "v1 작업 공간을 가져온 해당 v2 프로젝트에 연결합니다.
 
 msgid "After"
 msgstr "변경 후"
+
+msgid "After 3 days"
+msgstr "3일 후"
+
+msgid "After 7 days"
+msgstr "7일 후"
 
 msgid "After delay (3s)"
 msgstr "지연 후(3초)"
@@ -7500,6 +7512,9 @@ msgstr "그래도 삭제"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "그래도 삭제하면 정리 스크립트를 완전히 건너뜁니다."
 
+msgid "Delete archived workspaces"
+msgstr "보관한 워크스페이스 삭제"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "명령 {0} 삭제"
@@ -7643,8 +7658,8 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
 
-msgid "Deleted 7 days after archiving"
-msgstr "보관 후 7일이 지나면 삭제됩니다"
+msgid "Deleted a minute after archiving"
+msgstr "보관 후 1분이 지나면 삭제됩니다"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "팀을 변경하지 못했습니다. 다시 시도해 주세요."
 msgid "Failed to update URL"
 msgstr "URL을 업데이트하지 못했습니다"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "보관한 워크스페이스의 삭제 시점을 변경하지 못했습니다"
+
 msgid "Failed to update workspace"
 msgstr "워크스페이스를 업데이트하지 못했습니다"
 
@@ -10835,6 +10853,13 @@ msgstr "{0}의 이미지 미리 보기입니다. 플러스와 마이너스로 �
 
 msgid "Images"
 msgstr "이미지"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "즉시"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "'즉시'를 선택하면 보관 후 1분이 지나 워크스페이스가 삭제됩니다. 그때 정리 스크립트가 실행되며, 그 후 복원하면 설정 스크립트가 다시 실행됩니다. 커밋되지 않은 변경 사항은 저장되고 브랜치는 유지됩니다."
 
 msgid "Impersonates someone"
 msgstr "타인 사칭"
@@ -24700,8 +24725,11 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 msgid "Workspaces"
 msgstr "워크스페이스"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 7일이 지나면 삭제됩니다"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "내 기기의 워크스페이스는 보관 후 1분이 지나면 삭제됩니다"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나면 삭제됩니다"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."

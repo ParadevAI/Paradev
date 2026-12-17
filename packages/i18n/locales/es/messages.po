@@ -1043,6 +1043,12 @@ msgstr "{current} de {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} de {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Se eliminan # día después de archivarlos} other {Se eliminan # días después de archivarlos}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Los espacios de trabajo de tus dispositivos se eliminan # día después de archivarlos} other {Los espacios de trabajo de tus dispositivos se eliminan # días después de archivarlos}}"
+
 msgid "{days} at {time}"
 msgstr "{days} a las {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Asocia los espacios de trabajo v1 a su proyecto v2 importado."
 
 msgid "After"
 msgstr "Después"
+
+msgid "After 3 days"
+msgstr "A los 3 días"
+
+msgid "After 7 days"
+msgstr "A los 7 días"
 
 msgid "After delay (3s)"
 msgstr "Después de un retraso (3s)"
@@ -7500,6 +7512,9 @@ msgstr "Eliminar de todos modos"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Eliminar de todos modos omitirá por completo el script de limpieza."
 
+msgid "Delete archived workspaces"
+msgstr "Eliminar espacios de trabajo archivados"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Eliminar el comando {0}"
@@ -7643,8 +7658,8 @@ msgstr "Eliminado {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} eliminado"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Se eliminan 7 días después de archivarlos"
+msgid "Deleted a minute after archiving"
+msgstr "Se eliminan un minuto después de archivarlos"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "No se pudo actualizar el equipo. Inténtalo de nuevo."
 msgid "Failed to update URL"
 msgstr "No se pudo actualizar la URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "No se pudo cambiar cuándo se eliminan los espacios de trabajo archivados"
+
 msgid "Failed to update workspace"
 msgstr "No se pudo actualizar el espacio de trabajo"
 
@@ -10835,6 +10853,13 @@ msgstr "Vista previa de la imagen de {0}. Haz zoom con más y menos, desplázate
 
 msgid "Images"
 msgstr "Imágenes"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Inmediatamente"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "«Inmediatamente» elimina un espacio de trabajo un minuto después de archivarlo. En ese minuto se ejecuta la limpieza, y restaurarlo después vuelve a ejecutar la configuración. Los cambios sin commit se guardan y las ramas se conservan."
 
 msgid "Impersonates someone"
 msgstr "Suplanta a alguien"
@@ -24700,8 +24725,11 @@ msgstr "El worktree del espacio de trabajo no está disponible"
 msgid "Workspaces"
 msgstr "Espacios de trabajo"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Los espacios de trabajo de tus dispositivos se eliminan 7 días después de archivarlos"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Los espacios de trabajo de tus dispositivos se eliminan un minuto después de archivarlos"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Los espacios de trabajo de tus dispositivos se eliminan un tiempo después de archivarlos"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Los espacios de trabajo iniciados desde este entorno dejarán de recibirla."

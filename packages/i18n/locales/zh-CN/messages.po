@@ -1043,6 +1043,12 @@ msgstr "第 {current} 项，共 {total}+ 项"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {归档 # 天后删除} other {归档 # 天后删除}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {你设备上的工作区在归档 # 天后删除} other {你设备上的工作区在归档 # 天后删除}}"
+
 msgid "{days} at {time}"
 msgstr "{days}{time}"
 
@@ -2516,6 +2522,12 @@ msgstr "将 v1 工作区迁入已导入的对应 v2 项目。"
 
 msgid "After"
 msgstr "变更后"
+
+msgid "After 3 days"
+msgstr "3 天后"
+
+msgid "After 7 days"
+msgstr "7 天后"
 
 msgid "After delay (3s)"
 msgstr "延迟后（3 秒）"
@@ -7500,6 +7512,9 @@ msgstr "仍然删除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然删除」将完全跳过清理脚本。"
 
+msgid "Delete archived workspaces"
+msgstr "删除已归档的工作区"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "删除命令{0}"
@@ -7643,8 +7658,8 @@ msgstr "{deletedWhen}删除 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "已删除{name}"
 
-msgid "Deleted 7 days after archiving"
-msgstr "归档 7 天后删除"
+msgid "Deleted a minute after archiving"
+msgstr "归档 1 分钟后删除"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "更新团队失败。请重试。"
 msgid "Failed to update URL"
 msgstr "更新URL失败"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "无法更改已归档工作区的删除时间"
+
 msgid "Failed to update workspace"
 msgstr "更新工作区失败"
 
@@ -10835,6 +10853,13 @@ msgstr "{0}的图片预览。用加号和减号缩放，用方向键平移，按
 
 msgid "Images"
 msgstr "图片"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "立即"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "选择“立即”时，工作区会在归档 1 分钟后删除。清理脚本在这 1 分钟时运行，之后恢复会重新运行设置脚本。未提交的更改会被保存，分支会保留。"
 
 msgid "Impersonates someone"
 msgstr "冒充他人"
@@ -24700,8 +24725,11 @@ msgstr "工作区worktree不可用"
 msgid "Workspaces"
 msgstr "工作区"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "你设备上的工作区在归档 7 天后删除"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "你设备上的工作区在归档 1 分钟后删除"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "你设备上的工作区在归档一段时间后删除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "从此环境启动的工作区将不再收到它。"

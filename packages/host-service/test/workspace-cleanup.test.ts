@@ -37,6 +37,7 @@ type WorkspaceRow = {
 	pullRequestId?: string | null;
 	archivedAt?: number | null;
 	archiveReason?: "user" | "merged" | "deleted" | null;
+	teardownRanAt?: number | null;
 };
 type ProjectRow = {
 	id: string;
@@ -1435,6 +1436,41 @@ describe("workspace.delete (CLI/SDK/MCP surface)", () => {
 		const result = await caller.delete({ id: "5a17058b" });
 
 		expect(result).toMatchObject({ success: true, found: false });
+	});
+
+	test("a delete skips the teardown the archive already ran", async () => {
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-torn-down-"));
+		const worktreePath = join(repo, "worktree");
+		mkdirSync(worktreePath);
+		const steps: string[] = [];
+		cleanupTeardownOps.runTeardown = async () => {
+			steps.push("teardown");
+			return { status: "ok" };
+		};
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath,
+					branch: "feature",
+					teardownRanAt: 1,
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree: async () => {
+					steps.push("remove worktree");
+					rmSync(worktreePath, { recursive: true, force: true });
+					return { stillRegistered: false };
+				},
+			});
+
+			await workspaceRouter.createCaller(ctx).delete({ id: "ws-1" });
+
+			expect(steps).toEqual(["remove worktree"]);
+		} finally {
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(repo, { recursive: true, force: true });
+		}
 	});
 
 	test("teardown runs while the worktree exists, and its failure is reported", async () => {

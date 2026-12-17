@@ -892,7 +892,7 @@ export async function runAgentInWorkspace(
 }
 
 /** New agent work brings a user-archived workspace back, so it never runs hidden. */
-function reactivateWorkspace(
+export function reactivateWorkspace(
 	ctx: HostServiceContext,
 	workspace: Parameters<typeof isUserArchived>[0] & { id: string },
 ): void {

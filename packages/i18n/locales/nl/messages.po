@@ -1043,6 +1043,12 @@ msgstr "{current} van {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} van {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Worden # dag na het archiveren verwijderd} other {Worden # dagen na het archiveren verwijderd}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Werkruimten op je apparaten worden # dag na het archiveren verwijderd} other {Werkruimten op je apparaten worden # dagen na het archiveren verwijderd}}"
+
 msgid "{days} at {time}"
 msgstr "{days} om {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Koppel v1-werkruimten aan hun geïmporteerde v2-project."
 
 msgid "After"
 msgstr "Na"
+
+msgid "After 3 days"
+msgstr "Na 3 dagen"
+
+msgid "After 7 days"
+msgstr "Na 7 dagen"
 
 msgid "After delay (3s)"
 msgstr "Na vertraging (3 s)"
@@ -7500,6 +7512,9 @@ msgstr "Toch verwijderen"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Met Toch verwijderen wordt het teardown-script volledig overgeslagen."
 
+msgid "Delete archived workspaces"
+msgstr "Gearchiveerde werkruimten verwijderen"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Commando {0} verwijderen"
@@ -7643,8 +7658,8 @@ msgstr "Verwijderd {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} verwijderd"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Worden 7 dagen na het archiveren verwijderd"
+msgid "Deleted a minute after archiving"
+msgstr "Worden een minuut na het archiveren verwijderd"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Bijwerken van team mislukt. Probeer het opnieuw."
 msgid "Failed to update URL"
 msgstr "Bijwerken van URL mislukt"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Kan niet wijzigen wanneer gearchiveerde werkruimten worden verwijderd"
+
 msgid "Failed to update workspace"
 msgstr "Workspace bijwerken mislukt"
 
@@ -10835,6 +10853,13 @@ msgstr "Voorbeeld van afbeelding {0}. Zoom met plus en min, verschuif met de pij
 
 msgid "Images"
 msgstr "Afbeeldingen"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Meteen"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "‘Meteen’ verwijdert een werkruimte een minuut na het archiveren. Op dat moment draait teardown, en herstellen daarna draait setup opnieuw. Niet-gecommitte wijzigingen worden bewaard en branches blijven behouden."
 
 msgid "Impersonates someone"
 msgstr "Doet zich voor als iemand anders"
@@ -24700,8 +24725,11 @@ msgstr "Worktree van werkruimte niet beschikbaar"
 msgid "Workspaces"
 msgstr "Werkruimtes"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Werkruimten op je apparaten worden 7 dagen na het archiveren verwijderd"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Werkruimten op je apparaten worden een minuut na het archiveren verwijderd"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Werkruimten op je apparaten worden enige tijd na het archiveren verwijderd"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces die vanuit deze omgeving starten, ontvangen deze niet meer."

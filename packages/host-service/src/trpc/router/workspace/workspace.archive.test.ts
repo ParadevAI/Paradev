@@ -291,6 +291,25 @@ describe("tombstone over a user archive", () => {
 		expect(row?.archiveReason).toBeNull();
 	});
 
+	it("the teardown marker survives a failed delete of an archive, and a restore to live clears it", async () => {
+		const harness = createHarness();
+		const { caller, db } = harness;
+		const ctx = { db, eventBus: harness.eventBus };
+		await caller.archive({ workspaceId: WORKSPACE_ID, source: "sidebar" });
+		db.update(schema.workspaces)
+			.set({ teardownRanAt: 1 })
+			.where(eq(schema.workspaces.id, WORKSPACE_ID))
+			.run();
+
+		const archived = tombstoneLocalWorkspace(ctx, WORKSPACE_ID, "deleted");
+		restoreLocalWorkspaceTombstone(ctx, WORKSPACE_ID, archived ?? LIVE);
+		expect(readWorkspace(db, WORKSPACE_ID)?.teardownRanAt).toBe(1);
+
+		tombstoneLocalWorkspace(ctx, WORKSPACE_ID, "deleted");
+		restoreLocalWorkspaceTombstone(ctx, WORKSPACE_ID, LIVE);
+		expect(readWorkspace(db, WORKSPACE_ID)?.teardownRanAt).toBeNull();
+	});
+
 	it("a retried delete of an existing tombstone that fails revives it live (retryable)", () => {
 		const harness = createHarness();
 		const { db } = harness;

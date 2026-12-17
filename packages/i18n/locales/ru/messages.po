@@ -1043,6 +1043,12 @@ msgstr "{current} из {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} из {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Удаляются через # день после архивации} few {Удаляются через # дня после архивации} many {Удаляются через # дней после архивации} other {Удаляются через # дня после архивации}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Рабочие области на ваших устройствах удаляются через # день после архивации} few {Рабочие области на ваших устройствах удаляются через # дня после архивации} many {Рабочие области на ваших устройствах удаляются через # дней после архивации} other {Рабочие области на ваших устройствах удаляются через # дня после архивации}}"
+
 msgid "{days} at {time}"
 msgstr "{days} в {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Перенесите рабочие пространства v1 в со�
 
 msgid "After"
 msgstr "После"
+
+msgid "After 3 days"
+msgstr "Через 3 дня"
+
+msgid "After 7 days"
+msgstr "Через 7 дней"
 
 msgid "After delay (3s)"
 msgstr "После задержки (3 с)"
@@ -7500,6 +7512,9 @@ msgstr "Всё равно удалить"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "«Всё равно удалить» полностью пропустит скрипт очистки."
 
+msgid "Delete archived workspaces"
+msgstr "Удалять архивированные рабочие области"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Удалить команду {0}"
@@ -7643,8 +7658,8 @@ msgstr "Удалён {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} удалён"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Удаляются через 7 дней после архивации"
+msgid "Deleted a minute after archiving"
+msgstr "Удаляются через минуту после архивации"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Не удалось обновить команду. Попробуйт�
 msgid "Failed to update URL"
 msgstr "Не удалось обновить URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Не удалось изменить, когда удаляются архивированные рабочие области"
+
 msgid "Failed to update workspace"
 msgstr "Не удалось обновить рабочее пространство"
 
@@ -10835,6 +10853,13 @@ msgstr "Предпросмотр изображения {0}. Масштаб — 
 
 msgid "Images"
 msgstr "Изображения"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Сразу"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "«Сразу» удаляет рабочую область через минуту после архивации. В эту минуту запускается очистка, а восстановление после неё снова запускает настройку. Незакоммиченные изменения сохраняются, ветки остаются."
 
 msgid "Impersonates someone"
 msgstr "Выдаёт себя за другого"
@@ -24700,8 +24725,11 @@ msgstr "Worktree рабочей области недоступен"
 msgid "Workspaces"
 msgstr "Рабочие области"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Рабочие области на ваших устройствах удаляются через 7 дней после архивации"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Рабочие области на ваших устройствах удаляются через минуту после архивации"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Рабочие области на ваших устройствах удаляются через некоторое время после архивации"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Рабочие пространства, запущенные из этого окружения, перестанут её получать."

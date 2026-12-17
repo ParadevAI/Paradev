@@ -17,7 +17,7 @@ export const workspacesUnarchive = defineOperation({
 	cli: ["workspaces", "unarchive"],
 	title: "Restore workspace",
 	description:
-		"Restore an archived workspace (see workspaces_list with archived). Without hostId it is a cloud workspace removed with workspaces_delete: within 7 days of archiving it keeps its disk; after that it starts fresh from its environment. With hostId it is a workspace archived from the desktop on that host, which returns to the sidebar as it was; one that workspaces_delete removed from a host cannot be restored. `unarchived: false` means it was not archived.",
+		"Restore an archived workspace (see workspaces_list with archived). Without hostId it is a cloud workspace removed with workspaces_delete: within 7 days of archiving it keeps its disk; after that it starts fresh from its environment. With hostId it is a workspace archived from the desktop on that host, which returns to the sidebar and runs setup again if its teardown already ran; one that workspaces_delete removed from a host cannot be restored. `unarchived: false` means it was not archived.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,
