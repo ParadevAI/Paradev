@@ -68,6 +68,13 @@ export function extractPaneIds(
 	return ids;
 }
 
+export function getTerminalRuntimeId(pane: Pane<unknown>): string | null {
+	if (pane.kind !== "terminal") return null;
+	if (!pane.data || typeof pane.data !== "object") return null;
+	const data = pane.data as { terminalId?: unknown };
+	return typeof data.terminalId === "string" ? data.terminalId : null;
+}
+
 export function getRemovedPaneLocations({
 	previousLocations,
 	currentLocations,

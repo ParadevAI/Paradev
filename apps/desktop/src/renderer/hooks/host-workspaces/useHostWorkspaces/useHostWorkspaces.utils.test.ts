@@ -7,7 +7,12 @@ import {
 	mergeHostWorkspaces,
 	splitArchivedWorkspaces,
 	toHostWorkspaceItem,
+	toRemovalTrackerTarget,
 } from "./useHostWorkspaces.utils";
+import {
+	createWorkspaceRemovalTracker,
+	type WorkspaceRemoval,
+} from "./utils/workspaceRemovalTracker";
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
 
@@ -447,5 +452,37 @@ describe("toHostWorkspaceItem archive stamp", () => {
 		);
 		expect(item.archivedAt).toBeNull();
 		expect(item.archiveReason).toBeNull();
+	});
+});
+
+describe("toRemovalTrackerTarget", () => {
+	it("keys the same workspace id by organization and machine, not by host URL", () => {
+		const removals: WorkspaceRemoval[] = [];
+		const tracker = createWorkspaceRemovalTracker({
+			onRemoval: (removal) => removals.push(removal),
+		});
+		const row = (id: string) => ({ id, archivedAt: null, archiveReason: null });
+		const local = { ...HOST, hostUrl: "http://127.0.0.1:1", isLocal: true };
+		const movedPort = { ...local, hostUrl: "http://127.0.0.1:2" };
+		const otherOrg = { ...local, organizationId: "org-2" };
+		try {
+			tracker.applyAnswer(toRemovalTrackerTarget(local), [
+				row("ws-1"),
+				row("ws-2"),
+			]);
+			tracker.applyAnswer(toRemovalTrackerTarget(otherOrg), [
+				row("ws-1"),
+				row("ws-2"),
+			]);
+			tracker.applyAnswer(toRemovalTrackerTarget(movedPort), [row("ws-2")]);
+			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+			tracker.applyAnswer(toRemovalTrackerTarget(otherOrg), [
+				row("ws-1"),
+				row("ws-2"),
+			]);
+			expect(removals).toHaveLength(1);
+		} finally {
+			tracker.dispose();
+		}
 	});
 });

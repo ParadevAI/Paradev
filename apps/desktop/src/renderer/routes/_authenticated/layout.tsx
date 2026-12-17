@@ -45,6 +45,7 @@ import {
 	V2FlipWelcome,
 } from "renderer/routes/_authenticated/components/V1FlipNotice";
 import { V1ImportModal } from "renderer/routes/_authenticated/components/V1ImportModal";
+import { WorkspaceRemovalCleanup } from "renderer/routes/_authenticated/components/WorkspaceRemovalCleanup";
 import { useForwardedHotkeys } from "renderer/routes/_authenticated/hooks/useForwardedHotkeys";
 import { useZoomHotkeys } from "renderer/routes/_authenticated/hooks/useZoomHotkeys";
 import { useSettingsStore } from "renderer/stores/settings-state";
@@ -279,6 +280,7 @@ function AuthenticatedLayout() {
 					    include them as hosts. */}
 					<SandboxAccessProvider>
 						<HostWorkspacesProvider>
+							<WorkspaceRemovalCleanup />
 							<TagFolderWorkspacesProvider>
 								<WorkerPoolContextProvider
 									poolOptions={PIERRE_POOL_OPTIONS}

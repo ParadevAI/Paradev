@@ -115,6 +115,14 @@ export function getHostWorkspacesQueryKey(
 	] as const;
 }
 
+/** The removal tracker's key: the same host identity as the query key. */
+export function toRemovalTrackerTarget({
+	organizationId,
+	machineId,
+}: Pick<HostWorkspacesQueryTarget, "machineId" | "organizationId">) {
+	return { organizationId, machineId };
+}
+
 /**
  * One target per known host: the local host always (direct URL), remote
  * hosts via relay when online, and a null-URL placeholder when offline.
