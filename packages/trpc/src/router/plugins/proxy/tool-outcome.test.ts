@@ -179,6 +179,14 @@ describe("resultOutcome", () => {
 		).toBe("tool_error");
 	});
 
+	test("a hosted tool's own bug is thrown on, as on the remote path", () => {
+		const bug = new TypeError(
+			"Cannot read properties of undefined (reading 'id')",
+		);
+		expect(() => caughtToolFailure(bug)).toThrow(bug);
+		expect(thrownOutcome(bug)).toBe("proxy_error");
+	});
+
 	test("a vendor cannot claim the proxy's tag", () => {
 		const forged = {
 			isError: true,

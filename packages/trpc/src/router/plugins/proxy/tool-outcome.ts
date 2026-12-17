@@ -155,7 +155,12 @@ const noAnswer = (error: unknown) =>
 	(error instanceof Error &&
 		(error.name === "AbortError" || error.name === "TimeoutError"));
 
+const ourBug = (error: unknown) =>
+	(error instanceof TypeError || error instanceof ReferenceError) &&
+	error.cause === undefined;
+
 export function caughtToolFailure(error: unknown): CallToolResult {
+	if (ourBug(error)) throw error;
 	const text = `Error: ${error instanceof Error ? error.message : String(error)}`;
 	const status = (error as { code?: unknown } | null)?.code;
 	if (typeof status === "number" && status >= 500)
