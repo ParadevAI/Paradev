@@ -1,14 +1,7 @@
 import { join } from "node:path";
+import type { HostClient } from "@superset_sh/harness/embed";
 import { AGENT_DIR } from "../definition/definition.ts";
 import type { ReadAgentFile } from "../prompt/memory/memory.ts";
-
-/** The Dev's files a prompt reads, by path under the agent folder; `*` matches within one name. */
-export const AGENT_FILE_PATTERNS = [
-	"AGENTS.md",
-	"rules/*.md",
-	"memory/*.md",
-	"skills/*/SKILL.md",
-];
 
 /** One of the Dev's files, by its path under the agent folder. */
 export interface AgentFile {
@@ -16,24 +9,92 @@ export interface AgentFile {
 	content: string;
 }
 
-const MARKDOWN = /^[^/]+\.md$/;
+export type AgentFilesHost = Pick<HostClient, "stat" | "readFile" | "readdir">;
 
-export function isAgentFile(path: string): boolean {
-	const parts = path.split("/");
-	if (parts.length === 1) return path === "AGENTS.md";
-	if (parts.length === 2)
-		return (
-			(parts[0] === "rules" || parts[0] === "memory") &&
-			MARKDOWN.test(parts[1] ?? "")
-		);
-	return parts.length === 3 && parts[0] === "skills" && parts[2] === "SKILL.md";
+/** exec/v1 reads a file whole or not at all, so a larger file is left out rather than read to be cut. */
+export const LARGEST_AGENT_FILE_READ = 1024 * 1024;
+
+type Entry = { name: string; isDirectory: boolean };
+
+const MARKDOWN = /^.+\.md$/;
+
+const byName = (a: Entry, b: Entry) => (a.name < b.name ? -1 : 1);
+
+function isMissing(error: unknown): boolean {
+	return (
+		error instanceof Error && "code" in error && error.code === "NOT_FOUND"
+	);
 }
 
-/** The Dev's files among what a read of its folder found: by path, null for one that is not there. */
-export function agentFiles(read: Record<string, string | null>): AgentFile[] {
-	return Object.entries(read).flatMap(([path, content]) =>
-		content !== null && isAgentFile(path) ? [{ path, content }] : [],
+async function list(host: AgentFilesHost, path: string): Promise<Entry[]> {
+	try {
+		return (await host.readdir({ path })).sort(byName);
+	} catch (error) {
+		if (isMissing(error)) return [];
+		throw error;
+	}
+}
+
+async function readText(
+	host: AgentFilesHost,
+	path: string,
+	maxBytes: number,
+): Promise<string | null> {
+	const info = await host.stat({ path });
+	if (!info.exists || !info.isFile) return null;
+	if (info.size > LARGEST_AGENT_FILE_READ) {
+		console.warn(
+			`[dev-runtime] ${path} is ${info.size} bytes, over ${LARGEST_AGENT_FILE_READ}: left out of the prompt`,
+		);
+		return null;
+	}
+	try {
+		const { base64 } = await host.readFile({ path });
+		return Buffer.from(base64, "base64").subarray(0, maxBytes).toString("utf8");
+	} catch (error) {
+		if (isMissing(error)) return null;
+		throw error;
+	}
+}
+
+/**
+ * The Dev's files a prompt reads, from its folder on the host: `AGENTS.md`, `rules/<name>.md`, `memory/<name>.md`
+ * and `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder that is not there is left out.
+ */
+export async function readAgentFiles(
+	host: AgentFilesHost,
+	opts: { agentDir?: string; maxBytes: number },
+): Promise<AgentFile[]> {
+	const agentDir = opts.agentDir ?? AGENT_DIR;
+	const top = await list(host, agentDir);
+	const has = (name: string, isDirectory: boolean) =>
+		top.some(
+			(entry) => entry.name === name && entry.isDirectory === isDirectory,
+		);
+	const inFolder = (name: string) =>
+		has(name, true) ? list(host, join(agentDir, name)) : Promise.resolve([]);
+	const [rules, memory, skills] = await Promise.all(
+		["rules", "memory", "skills"].map(inFolder),
 	);
+	const markdown = (folder: string, entries: Entry[] = []) =>
+		entries
+			.filter((entry) => !entry.isDirectory && MARKDOWN.test(entry.name))
+			.map((entry) => `${folder}/${entry.name}`);
+	const paths = [
+		...(has("AGENTS.md", false) ? ["AGENTS.md"] : []),
+		...markdown("rules", rules),
+		...markdown("memory", memory),
+		...(skills ?? [])
+			.filter((entry) => entry.isDirectory)
+			.map((entry) => `skills/${entry.name}/SKILL.md`),
+	];
+	const read = await Promise.all(
+		paths.map(async (path) => {
+			const content = await readText(host, join(agentDir, path), opts.maxBytes);
+			return content === null ? [] : [{ path, content }];
+		}),
+	);
+	return read.flat();
 }
 
 /** The files as the prompt reads them: by full path in the agent folder. */

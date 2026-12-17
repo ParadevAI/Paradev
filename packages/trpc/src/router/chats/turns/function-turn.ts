@@ -1,6 +1,9 @@
 import { db } from "@superset/db/client";
 import { chatsTurns } from "@superset/db/schema";
-import { agentFileReader } from "@superset/dev-runtime/agentFiles";
+import {
+	agentFileReader,
+	readAgentFiles,
+} from "@superset/dev-runtime/agentFiles";
 import { turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
@@ -10,6 +13,7 @@ import type {
 	RolloverReason,
 } from "@superset/dev-runtime/rollover";
 import {
+	boxHostClient,
 	type ModelUsage,
 	runTurnStep,
 	StepAppTransport,
@@ -26,7 +30,6 @@ import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
 import { resolveTurnDev } from "./dev-definition";
-import { boxFolder } from "./dev-folder";
 import {
 	beginFunctionTurn,
 	boxForFunctionTurn,
@@ -58,6 +61,9 @@ export interface FunctionTurnDeps {
 }
 
 const NOT_HERE = "function turns don't run in this deployment";
+
+/** As much of one of the Dev's files as a prompt takes. */
+const AGENT_FILE_MAX_BYTES = 64 * 1024;
 
 async function isSuperseded(turnId: string) {
 	const [turn] = await db
@@ -110,14 +116,19 @@ export async function runFunctionStep(
 		boxUp = true;
 		return access;
 	};
+	const readHost = createBoxHost({
+		boxKey: turn.agentId,
+		ensureBox: ensureTurnBox,
+		fetch: deps.execFetch,
+		now: () => now().getTime(),
+	});
 	const { definition, store, files } = await resolveTurnDev(
 		{ devId: turn.agentId, turnId },
 		{
-			folder: boxFolder({
-				agentId: turn.agentId,
-				ensureBox: ensureTurnBox,
-				boxes: deps.boxes,
-			}),
+			readFiles: () =>
+				readAgentFiles(boxHostClient(readHost, session.id), {
+					maxBytes: AGENT_FILE_MAX_BYTES,
+				}),
 			readPlugin: fn.readPlugin,
 		},
 	);

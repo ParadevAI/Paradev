@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { stub } from "../../../../test/stub";
 
 const { db, dbWs } = await import("@superset/db/client");
@@ -14,8 +17,8 @@ const {
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { AGENT_FILE_PATTERNS } = await import(
-	"@superset/dev-runtime/agentFiles"
+const { createExecServer, execServerHandler } = await import(
+	"@superset/exec-server"
 );
 const { createStepModel } = await import("@superset/dev-runtime/model/step");
 const { asc, eq, inArray } = await import("drizzle-orm");
@@ -53,7 +56,46 @@ let runs: ReturnType<typeof inlineTurnRuns>;
 let deps: TurnDeps;
 const woken: string[] = [];
 const started: TurnStart[] = [];
-const read: { agentId: string; paths: string[] }[] = [];
+const execCalls: string[] = [];
+
+const folder = mkdtempSync(join(tmpdir(), "function-turns-"));
+const agentFiles = {
+	"AGENTS.md": "Track bills and rent.",
+	"memory/you.md": "- Mornings.",
+	"skills/budget/SKILL.md":
+		"---\nname: budget\ndescription: Keeps the budget.\n---\nAdd it up.",
+};
+for (const [path, content] of Object.entries(agentFiles)) {
+	const full = join(folder, "agent", path);
+	mkdirSync(dirname(full), { recursive: true });
+	writeFileSync(full, content);
+}
+const execServer = execServerHandler(
+	createExecServer({ root: join(folder, "jobs"), cwd: folder }),
+	() => true,
+);
+const FILE_READS = ["fs/readDirectory", "fs/getMetadata", "fs/readFile"];
+
+/** The box's exec/v1 server, with a temp folder for `/agent`; it takes only file reads under `/agent`. */
+const execFetch: NonNullable<TurnDeps["execFetch"]> = async (url, init) => {
+	const method = url.slice(url.indexOf("exec/v1/") + "exec/v1/".length);
+	const params = JSON.parse(String(init.body)) as { path?: string };
+	execCalls.push(`${method} ${params.path ?? ""}`);
+	const path = params.path?.replace(/^\/agent(?=\/|$)/, join(folder, "agent"));
+	if (!FILE_READS.includes(method) || path === params.path) {
+		return Response.json(
+			{ error: { code: "FORBIDDEN", message: `not in this test: ${method}` } },
+			{ status: 403 },
+		);
+	}
+	return execServer(
+		new Request(new URL(url, "http://box.test"), {
+			method: "POST",
+			headers: init.headers,
+			body: JSON.stringify({ ...params, path }),
+		}),
+	);
+};
 
 function testDeps(
 	budgetMs: number | undefined,
@@ -71,10 +113,6 @@ function testDeps(
 				woken.push(agentId);
 				return boxes.wake(agentId, opts);
 			},
-			readFiles: (agentId, paths, maxBytes) => {
-				read.push({ agentId, paths });
-				return boxes.readFiles(agentId, paths, maxBytes);
-			},
 		},
 		runner: {
 			start: async (_box, turn) => {
@@ -85,6 +123,7 @@ function testDeps(
 		},
 		turnRuns: runs,
 		boxKeys: () => keys,
+		execFetch,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
 		greets: false,
@@ -152,7 +191,7 @@ beforeAll(async () => {
 beforeEach(() => {
 	woken.length = 0;
 	started.length = 0;
-	read.length = 0;
+	execCalls.length = 0;
 	runs = inlineTurnRuns(() => deps);
 });
 
@@ -161,6 +200,7 @@ afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
 	await dbWs.$client.end?.().catch(() => {});
+	rmSync(folder, { recursive: true, force: true });
 });
 
 test("a function turn starts the box, reads the Dev's files, and replies in one step on the chat's open session", async () => {
@@ -174,8 +214,17 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		"person: hello",
 		"dev: hi from a step",
 	]);
-	expect(read).toEqual([{ agentId: devId, paths: AGENT_FILE_PATTERNS }]);
 	expect(woken).toEqual([devId]);
+	expect(
+		execCalls.filter((call) => call.startsWith("fs/readFile ")).sort(),
+	).toEqual([
+		"fs/readFile /agent/AGENTS.md",
+		"fs/readFile /agent/memory/you.md",
+		"fs/readFile /agent/skills/budget/SKILL.md",
+	]);
+	expect(
+		[...new Set(execCalls.map((call) => call.split(" ")[0]))].sort(),
+	).toEqual([...FILE_READS].sort());
 	expect(started).toEqual([]);
 	const [turn] = await db
 		.select()
