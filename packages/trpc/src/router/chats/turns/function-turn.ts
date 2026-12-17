@@ -117,8 +117,7 @@ export async function runFunctionStep(
 		turnId,
 	};
 	const now = () => deps.now?.() ?? new Date();
-	const session = await openSession(turn.agentId, turn.groupId);
-	const sessionLog = fn.sessionLog(session.id);
+	const opened = openSession(turn.agentId, turn.groupId);
 	let namedBox = turn.boxId;
 	const ensureTurnBox = async (key: string) => {
 		const access = await ensureBox(deps, key);
@@ -134,19 +133,21 @@ export async function runFunctionStep(
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
-	const [logged, { definition, store, files }] = await Promise.all([
-		sessionLog.read(),
+	const [session, logged, { definition, store, files }] = await Promise.all([
+		opened,
+		opened.then((row) => fn.sessionLog(row.id).read()),
 		resolveTurnDev(
 			{ devId: turn.agentId, turnId, turn },
 			{
-				readFiles: () =>
-					readAgentFiles(boxHostClient(readHost, session.id), {
+				readFiles: async () =>
+					readAgentFiles(boxHostClient(readHost, (await opened).id), {
 						maxBytes: AGENT_FILE_MAX_BYTES,
 					}),
 				readPlugin: fn.readPlugin,
 			},
 		),
 	]);
+	const sessionLog = fn.sessionLog(session.id);
 	const fresh = logged.length === 0;
 	const resumed = logged.some((row) => row.stepKey.startsWith(`${turnId}:`));
 	const input =
