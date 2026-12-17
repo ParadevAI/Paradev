@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ModelRuntime } from "@superset_sh/harness/embed";
 import {
+	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxText,
@@ -15,6 +16,8 @@ import type { EvalTurn, ScriptedReply } from "../evalCase/index.ts";
 export interface EvalModel {
 	/** The model a turn's steps run on. */
 	turn(turn: EvalTurn): TurnStepModel;
+	/** The model helpers working in the background after `turn` run on. */
+	helpers(turn: EvalTurn): TurnStepModel;
 	/** The model a closing session writes its handover note with, after `turn`. */
 	handover(turn: EvalTurn): TurnStepModel;
 	/** What is wrong with how the model was used in the turn, e.g. scripted answers left unused. */
@@ -22,7 +25,7 @@ export interface EvalModel {
 	close(): void;
 }
 
-function answer(reply: ScriptedReply) {
+function message(reply: ScriptedReply) {
 	const parts = [
 		...(reply.text ? [fauxText(reply.text)] : []),
 		...(reply.calls ?? []).map((call) =>
@@ -32,6 +35,20 @@ function answer(reply: ScriptedReply) {
 	return fauxAssistantMessage(parts, {
 		stopReason: reply.calls?.length ? "toolUse" : "stop",
 	});
+}
+
+/** An answer that, given `sees`, first checks the context it answers. */
+function answerer(missed: string[]) {
+	return (reply: ScriptedReply): FauxResponseStep =>
+		reply.sees
+			? (context) => {
+					const seen = JSON.stringify(context.messages);
+					for (const part of reply.sees ?? [])
+						if (!seen.includes(JSON.stringify(part).slice(1, -1)))
+							missed.push(`the model did not see ${JSON.stringify(part)}`);
+					return message(reply);
+				}
+			: message(reply);
 }
 
 /** The case's own answers, in order: no network and no tokens. */
@@ -46,9 +63,15 @@ export async function scriptedModel(): Promise<EvalModel> {
 	runtime.registerNativeProvider(faux.provider);
 	const model = { runtime, model: faux.getModel() };
 	const left = () => faux.getPendingResponseCount();
+	const missed: string[] = [];
+	const answer = answerer(missed);
 	return {
 		turn(turn) {
 			faux.setResponses(turn.model.map(answer));
+			return model;
+		},
+		helpers(turn) {
+			faux.setResponses((turn.helpers ?? []).map(answer));
 			return model;
 		},
 		handover(turn) {
@@ -58,11 +81,15 @@ export async function scriptedModel(): Promise<EvalModel> {
 			return model;
 		},
 		problems() {
-			return left() > 0
-				? [
-						`${left()} scripted answer(s) were not used: the turn ended early, or the script is out of step`,
-					]
-				: [];
+			const found = [
+				...missed.splice(0),
+				...(left() > 0
+					? [
+							`${left()} scripted answer(s) were not used: the turn ended early, or the script is out of step`,
+						]
+					: []),
+			];
+			return found;
 		},
 		close() {
 			rmSync(dir, { recursive: true, force: true });

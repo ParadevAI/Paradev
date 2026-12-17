@@ -13,6 +13,7 @@ import { dirname, join, relative } from "node:path";
 import {
 	createExecServer,
 	execServerHandler,
+	type JobNotifier,
 	PROTOCOL_VERSION,
 } from "@superset/exec-server";
 import { type BoxHost, createBoxHost } from "../../../boxHost/index.ts";
@@ -28,6 +29,10 @@ export interface EvalBox {
 	agentDir: string;
 	/** The box user's home. */
 	home: string;
+	/** Where the box keeps its processes' output. */
+	jobsDir: string;
+	/** Where helpers' scratch folders go, `/tmp` in a real box. */
+	tmpDir: string;
 	/**
 	 * A box host; `prepare` runs on its first call, as on a new box connection. Calls are kept in `calls` unless
 	 * `recorded` is false, as for the runner's own reads of the Dev's files.
@@ -58,24 +63,36 @@ function walk(dir: string, root: string, out: Record<string, string>) {
 }
 
 /** A box served by the real exec/v1 handler on a temp folder, called in this process: no sockets. */
-export function createEvalBox(files: Record<string, EvalFile>): EvalBox {
+export function createEvalBox(
+	files: Record<string, EvalFile>,
+	notifier?: JobNotifier,
+): EvalBox {
 	const root = mkdtempSync(join(tmpdir(), "dev-eval-"));
 	const agentDir = join(root, "agent");
 	const home = join(root, "home");
+	const tmpDir = join(root, "tmp");
+	const jobsDir = join(root, "jobs");
 	mkdirSync(agentDir);
 	mkdirSync(home);
+	mkdirSync(tmpDir);
 	for (const [path, file] of Object.entries(files)) {
 		const target = join(agentDir, path);
 		mkdirSync(dirname(target), { recursive: true });
 		writeFileSync(target, typeof file === "string" ? file : file.text);
 		if (typeof file !== "string") chmodSync(target, 0o755);
 	}
-	const server = createExecServer({ root: join(root, "jobs"), cwd: agentDir });
+	const server = createExecServer({
+		root: jobsDir,
+		cwd: agentDir,
+		...(notifier ? { notifier } : {}),
+	});
 	const handler = execServerHandler(server, () => true);
 	const calls: BoxCall[] = [];
 	return {
 		agentDir,
 		home,
+		jobsDir,
+		tmpDir,
 		calls,
 		host: ({ env, prepare, recorded = true }) =>
 			createBoxHost({

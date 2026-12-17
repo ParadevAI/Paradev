@@ -13,6 +13,14 @@
 			"types": "./src/apps/index.ts",
 			"default": "./src/apps/index.ts"
 		},
+		"./background": {
+			"types": "./src/background/index.ts",
+			"default": "./src/background/index.ts"
+		},
+		"./backgroundTools": {
+			"types": "./src/backgroundTools/index.ts",
+			"default": "./src/backgroundTools/index.ts"
+		},
 		"./boxHost": {
 			"types": "./src/boxHost/index.ts",
 			"default": "./src/boxHost/index.ts"
@@ -24,10 +32,6 @@
 		"./definition": {
 			"types": "./src/definition/index.ts",
 			"default": "./src/definition/index.ts"
-		},
-		"./helperTools": {
-			"types": "./src/helperTools/index.ts",
-			"default": "./src/helperTools/index.ts"
 		},
 		"./model": {
 			"types": "./src/model/index.ts",
@@ -68,6 +72,14 @@
 		"./stepBudget": {
 			"types": "./src/stepBudget/index.ts",
 			"default": "./src/stepBudget/index.ts"
+		},
+		"./subagentTools": {
+			"types": "./src/subagentTools/index.ts",
+			"default": "./src/subagentTools/index.ts"
+		},
+		"./subagents": {
+			"types": "./src/subagents/index.ts",
+			"default": "./src/subagents/index.ts"
 		}
 	},
 	"scripts": {

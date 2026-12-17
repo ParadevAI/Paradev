@@ -1,19 +1,25 @@
 import { randomUUID } from "node:crypto";
-import type { StartedJob } from "@superset_sh/harness/embed";
+import { join } from "node:path";
 import {
 	agentFileReader,
 	agentSkillFiles,
 	readAgentFiles,
 } from "../../agentFiles/index.ts";
 import { turnAppServers } from "../../apps/index.ts";
-import { buildDevDefinition } from "../../definition/index.ts";
+import type { TaskRecord } from "../../background/index.ts";
+import {
+	buildDevDefinition,
+	type DevDefinition,
+} from "../../definition/index.ts";
 import { stepPrompt, turnInput } from "../../prompt/stepPrompt/index.ts";
 import type { RolloverReason } from "../../rollover/index.ts";
 import {
 	boxHostClient,
+	RESUME_TEXT,
 	runTurnStep,
 	StepAppTransport,
 	type StepState,
+	type TurnStepModel,
 	type TurnStepResult,
 	writeHandoverNote,
 } from "../../runTurnStep/index.ts";
@@ -23,13 +29,22 @@ import {
 	skillsPrompt,
 	syncBoxSkills,
 } from "../../skills/index.ts";
-import type { EvalCase } from "../evalCase/index.ts";
+import {
+	agentTypeNamed,
+	rolePrompt,
+	waitedInput,
+} from "../../subagents/index.ts";
+import type { EvalCase, EvalTurn } from "../evalCase/index.ts";
 import type { EvalModel } from "../scriptedModel/index.ts";
 import {
 	EVAL_API_URL,
 	evalAppRoutes,
 	turnAppOf,
 } from "../utils/evalApps/index.ts";
+import {
+	createEvalBackground,
+	type HelperStep,
+} from "../utils/evalBackground/index.ts";
 import { type BoxCall, createEvalBox } from "../utils/evalBox/index.ts";
 import { type ChatRecord, createEvalChat } from "../utils/evalChat/index.ts";
 import { memoryLog } from "../utils/memoryLog/index.ts";
@@ -52,7 +67,10 @@ export interface EvalTurnRun {
 	calls: ToolCallRecord[];
 	chat: ChatRecord;
 	box: BoxCall[];
-	jobs: StartedJob[];
+	/** Background work recorded in the turn. */
+	started: TaskRecord[];
+	/** What helpers were told in or after the turn. */
+	helperSaw: string[];
 	/** The Dev's folder after the turn. */
 	files: Record<string, string>;
 	rollover: RolloverReason | null;
@@ -132,7 +150,15 @@ export async function runEval(
 ): Promise<EvalRun> {
 	const { dev } = evalCase;
 	const maxSteps = options.maxSteps ?? 5;
-	const box = createEvalBox(dev.files);
+	const forward = {
+		notifier: null as
+			| null
+			| ReturnType<typeof createEvalBackground>["notifier"],
+	};
+	const box = createEvalBox(dev.files, {
+		exited: (event) => forward.notifier?.exited(event),
+		matched: (event) => forward.notifier?.matched(event),
+	});
 	const chat = createEvalChat();
 	const apps = dev.apps ?? [];
 	const routes = evalAppRoutes(apps);
@@ -144,21 +170,117 @@ export async function runEval(
 	let session = freshSession();
 	let handover: string | null = null;
 	const turns: EvalTurnRun[] = [];
+	const background = createEvalBackground({
+		jobsDir: box.jobsDir,
+		now: Date.now,
+		readOutput: async (sessionId, jobId) => {
+			const host = boxHostClient(box.host({ env, recorded: false }), sessionId);
+			let output = "";
+			let offset = 0;
+			for (;;) {
+				const read = await host.output({
+					sessionId,
+					jobId,
+					fromOffset: offset,
+					waitMs: 0,
+				});
+				output += read.chunk;
+				if (read.chunk === "") return output;
+				offset = read.nextOffset;
+			}
+		},
+	});
+	forward.notifier = background.notifier;
+	const kill = (sessionId: string) => async (jobId: string) => {
+		await boxHostClient(box.host({ env, recorded: false }), sessionId).kill({
+			sessionId,
+			jobId,
+		});
+	};
+	const helperFolders = {
+		scratch: join(box.tmpDir, "dev-agents", chatId),
+		read: [join(box.agentDir, "apps"), join(box.agentDir, "skills")],
+	};
+	let definition: DevDefinition | undefined;
+	const helperSaw = () =>
+		[...background.helpers.values()].flatMap((helper) =>
+			helper.log.rows.flatMap((row) => {
+				const entry = row.entry as {
+					type?: string;
+					message?: { role?: string; content?: unknown };
+				};
+				if (entry.type !== "message" || entry.message?.role !== "user")
+					return [];
+				const content = entry.message.content;
+				return [
+					typeof content === "string"
+						? content
+						: (content as { text?: string }[])
+								.map((part) => part.text ?? "")
+								.join(""),
+				];
+			}),
+		);
+	const helperStep =
+		(model: TurnStepModel, turn: EvalTurn) => (step: HelperStep) => {
+			const type = agentTypeNamed(step.helper.record.agentType ?? "");
+			if (!type || !definition) throw new Error("no helper type or Dev");
+			return runTurnStep({
+				turn: {
+					id: step.turnId,
+					step: step.step,
+					attempt: 0,
+					input: step.input,
+					startedAtMs: step.startedAtMs,
+					kind: "notice",
+				},
+				session: { id: step.helper.record.id },
+				definition,
+				prompt: {
+					preamble: () => rolePrompt(type, helperFolders),
+					sections: () => [],
+				},
+				sessionLog: step.helper.log.log,
+				boxHost: box.host({ env }),
+				helper: { type, folders: helperFolders },
+				model,
+				...(turn.helperStepBudgetMs === undefined
+					? {}
+					: { budgetMs: turn.helperStepBudgetMs }),
+				steering: step.steering,
+				isSuperseded: step.isSuperseded,
+				runLimits: {
+					modelCalls: step.budget.steps,
+					untilMs: step.startedAtMs + step.budget.timeMs,
+				},
+				now,
+			});
+		};
 
 	try {
 		for (const [index, turn] of evalCase.turns.entries()) {
 			const turnId = `turn-${index + 1}`;
-			const jobs: StartedJob[] = [];
 			const steps: StepState[] = [];
 			const problems: string[] = [];
 			const rowsBefore = session.rows.length;
 			const boxBefore = box.calls.length;
+			const recordsBefore = (
+				await background.host(session.id, kill(session.id)).inChat()
+			).length;
+			const sawBefore = helperSaw().length;
 			const fresh = session.rows.length === 0;
+			const notice = turn.notice ? await background.nextNotice(3_000) : null;
+			if (turn.notice && notice === null)
+				problems.push("no background notice came for this turn");
 			const input = turnInput(
-				`## New message\n${dev.ownerName}: ${turn.says}`,
+				turn.notice
+					? `## Background notice\n\n${notice ?? ""}`
+					: `## New message\n${dev.ownerName}: ${turn.says}`,
 				{ recent: [], roster: `- ${dev.ownerName} (owner)` },
 				{ fresh, handover: fresh ? handover : null },
 			);
+			const kind = turn.notice ? "notice" : turn.kind;
+			let resumeInput: string | undefined;
 			const startedAtMs = now();
 			let result: TurnStepResult | undefined;
 			let error: string | undefined;
@@ -191,7 +313,7 @@ export async function runEval(
 					skills: await buildSkillIndex({ store, plugins: [] }),
 					dailyTokens: DAILY_TOKENS,
 				});
-				const definition = {
+				definition = {
 					...built,
 					instructions: { ...built.instructions, agentDir: box.agentDir },
 				};
@@ -206,12 +328,13 @@ export async function runEval(
 						...skillsPrompt(definition.skills),
 					].join("\n\n");
 				const sessionId = session.id;
+				const skills = definition.skills;
 				const boxHost = box.host({
 					env,
 					prepare: (client) =>
 						syncBoxSkills({
 							client,
-							skills: definition.skills,
+							skills,
 							store,
 							sessionId,
 							paths: { home: box.home, drive: box.agentDir },
@@ -224,8 +347,9 @@ export async function runEval(
 							step,
 							attempt: 0,
 							input,
+							...(resumeInput ? { resumeInput } : {}),
 							startedAtMs,
-							...(turn.kind ? { kind: turn.kind } : {}),
+							...(kind ? { kind } : {}),
 						},
 						session: { id: session.id },
 						definition,
@@ -253,9 +377,10 @@ export async function runEval(
 								}
 							: {}),
 						skills: store,
-						onJobStarted: (job) => {
-							jobs.push(job);
-						},
+						background: background.host(session.id, kill(session.id)),
+						subagents: background.subagents(session.id, turnId),
+						jobsDir: box.jobsDir,
+						commandLimits: { minMs: 50 },
 						...(evalCase.rollover ? { rollover: evalCase.rollover } : {}),
 						now,
 					});
@@ -265,11 +390,31 @@ export async function runEval(
 					break;
 				}
 				steps.push(result.state);
+				if (result.state === "waiting") {
+					await background.runHelpers(
+						{ waitingTurnId: turnId },
+						helperStep(model, turn),
+					);
+					resumeInput = waitedInput(background.takeWaited(turnId));
+					continue;
+				}
+				resumeInput = RESUME_TEXT;
 				if (result.state !== "continue") break;
 			}
 			if (steps.at(-1) === "continue")
 				problems.push(`the turn was still going after ${maxSteps} steps`);
 			problems.push(...options.model.problems(turn));
+			if (turn.helpers) {
+				const helperModel = options.model.helpers(turn);
+				await background.runHelpers(
+					"background",
+					helperStep(helperModel, turn),
+					turn.helperSteps,
+				);
+				problems.push(
+					...options.model.problems(turn).map((p) => `helpers: ${p}`),
+				);
+			}
 
 			const entries = session.rows.slice(rowsBefore).map((row) => row.entry);
 			let note: string | null = null;
@@ -303,7 +448,10 @@ export async function runEval(
 				calls: toolCallsOf(entries),
 				chat: chat.take(),
 				box: box.calls.slice(boxBefore),
-				jobs,
+				started: (await background.host(session.id, kill(session.id)).inChat())
+					.slice(0, -recordsBefore || undefined)
+					.reverse(),
+				helperSaw: helperSaw().slice(sawBefore),
 				files: box.files(),
 				rollover,
 				handover: note,

@@ -103,13 +103,18 @@ function turnFailures(expect: TurnExpect, run: EvalTurnRun): string[] {
 	)
 		fail("connect cards", expect.connectCards, run.chat.connectCards);
 	if (expect.jobs) {
-		const started = run.jobs.map((job) => job.command);
+		const started = run.started.map((job) => job.description);
 		if (
 			started.length !== expect.jobs.length ||
-			!inOrder(started, expect.jobs, (command, part) => command.includes(part))
+			!inOrder(started, expect.jobs, (description, part) =>
+				description.includes(part),
+			)
 		)
 			fail("jobs", expect.jobs, started);
 	}
+	if (expect.helperSaw && !includesAll(run.helperSaw, expect.helperSaw))
+		fail("helper saw", expect.helperSaw, run.helperSaw);
+
 	if (expect.rollover !== undefined && run.rollover !== expect.rollover)
 		fail("rollover", expect.rollover, run.rollover);
 	return failures;

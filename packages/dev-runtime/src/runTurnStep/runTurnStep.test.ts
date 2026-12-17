@@ -13,6 +13,7 @@ import {
 } from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
 import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
+import type { BackgroundHost } from "../background/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
 import type {
@@ -20,6 +21,7 @@ import type {
 	SessionLog,
 	TranscriptRow,
 } from "../sessionLog/index.ts";
+import { AGENT_TYPES } from "../subagents/index.ts";
 import {
 	DAILY_LIMIT_MESSAGE,
 	type ModelUsage,
@@ -33,6 +35,14 @@ const root = mkdtempSync(join(tmpdir(), "run-turn-step-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const SESSION_ID = "0b6c1f7e-3a52-4d0e-9a51-8f1f6d6b2c11";
+
+const noBackground: BackgroundHost = {
+	start: async () => {},
+	stop: async () => undefined,
+	get: async () => undefined,
+	inChat: async () => [],
+	running: async () => 0,
+};
 
 function memoryLog(
 	options: { failOnce?: (input: AppendInput) => boolean } = {},
@@ -427,7 +437,7 @@ describe("runTurnStep", () => {
 		expect(offered).not.toContain('"name":"report_events"');
 	});
 
-	test("a Dev's step offers agent_background and agent_message", async () => {
+	test("a Dev's step offers agent, send_message and bash with the background; monitor, task_stop and list_agents load by search", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
 		let offered = "";
@@ -442,18 +452,28 @@ describe("runTurnStep", () => {
 				sessionLog: log,
 				boxHost: box,
 				chatActions: fakeChat().actions,
-				helpers: {
+				subagents: {
 					start: async () => ({ id: "helper-1" }),
-					message: async () => {},
+					message: async () => "queued",
 				},
+				background: noBackground,
 				model,
 			}),
 		);
-		expect(offered).toContain('"name":"agent_background"');
-		expect(offered).toContain('"name":"agent_message"');
+		for (const name of ["agent", "send_message", "bash", "tool_search"])
+			expect(offered).toContain(`"name":"${name}"`);
+		expect(offered).toContain("run_in_background");
+		for (const name of [
+			"monitor",
+			"task_stop",
+			"list_agents",
+			"bash_background",
+			"agent_background",
+		])
+			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
-	test("a helper's step has box tools but no chat, helper or background tools, and its final text is its answer", async () => {
+	test("a helper's step has its type's tools and no bash, chat or agent tools, and its final text is its answer", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
 		let offered = "";
@@ -467,20 +487,28 @@ describe("runTurnStep", () => {
 			stepInput({
 				sessionLog: log,
 				boxHost: box,
-				backgroundJobs: false,
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "writer")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
+				},
+				prompt: { preamble: () => "You are a writer.", sections: () => [] },
 				model,
 			}),
 		);
 		expect(result).toMatchObject({ state: "done", answer: "Rent is 1200." });
-		expect(offered).toContain('"name":"bash"');
+		expect(offered).toContain('"preamble":"You are a writer."');
+		for (const name of ["read", "ls", "grep", "write", "edit"])
+			expect(offered).toContain(`"name":"${name}"`);
 		for (const name of [
+			"bash",
+			"find",
+			"dev",
 			"reply",
 			"send_update",
 			"question",
-			"agent_background",
-			"agent_message",
-			"bash_background",
+			"agent",
 			"monitor",
+			"load_skill",
 		])
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});

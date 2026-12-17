@@ -88,15 +88,19 @@ function answered(answer: FormAnswer): string {
  * cards), so it's answered with one tap; several, or one taking several answers, go on one card as a form (`askForm`),
  * answered together.
  */
-export function questionExtension(askForm: ChatUi["askForm"]) {
+export function questionExtension(
+	askForm: ChatUi["askForm"],
+	opts: { waits?: boolean } = {},
+) {
+	const waits = opts.waits ?? true;
 	return (pi: ExtensionAPI) => {
 		pi.registerTool({
 			name: "question",
 			label: "Question",
-			description:
-				"Ask people in this chat with options to pick from (and, by default, Other… to type an answer): one question, or up to 4 that belong together on one card, each taking one answer or several (`multiSelect`). Waits about a minute for the answers and returns them; later answers start a new turn.",
-			promptSnippet:
-				"Ask the chat one or more questions with options and wait for the answers",
+			description: `Ask people in this chat with options to pick from (and, by default, Other… to type an answer): one question, or up to 4 that belong together on one card, each taking one answer or several (\`multiSelect\`). ${waits ? "Waits about a minute for the answers and returns them; later answers start a new turn." : "Posts the card and ends your turn; their answers start a new turn."}`,
+			promptSnippet: waits
+				? "Ask the chat one or more questions with options and wait for the answers"
+				: "Ask the chat one or more questions with options; the answers come in a new turn",
 			parameters: QuestionParams,
 			executionMode: "sequential",
 			async execute(_toolCallId, params, signal, _onUpdate, ctx) {

@@ -1,0 +1,97 @@
+import { describe, expect, test } from "bun:test";
+import {
+	commandEnd,
+	jobLogPath,
+	monitorEnd,
+	monitorEvent,
+	noticeText,
+} from "./background.ts";
+
+describe("background notices", () => {
+	test("are Claude Code's envelope, escaped, with only the fields given", () => {
+		expect(
+			noticeText(
+				{ id: "res-1", kind: "agent" },
+				{
+					status: "completed",
+					summary: 'Agent "flights" finished',
+					result: "<b>12th</b> & cheapest",
+					usage: "3 steps, 20 s",
+				},
+			),
+		).toBe(
+			[
+				"[Background notice: work you started ended. This is the system, not a message from anyone in the chat.]",
+				"<task-notification>",
+				"<task-id>res-1</task-id>",
+				"<task-type>agent</task-type>",
+				"<status>completed</status>",
+				'<summary>Agent "flights" finished</summary>',
+				"<result>&lt;b&gt;12th&lt;/b&gt; &amp; cheapest</result>",
+				"<usage>3 steps, 20 s</usage>",
+				"</task-notification>",
+			].join("\n"),
+		);
+	});
+
+	test("a command's end says how it ended, with its output file and last lines", () => {
+		const base = {
+			description: "the build",
+			lifeMs: 30 * 60_000,
+			outputFile: "/agent/.exec/jobs/s/j.log",
+			output: "a\nb\n",
+		};
+		expect(commandEnd({ ...base, exitCode: 0, how: "exited" })).toEqual({
+			status: "completed",
+			summary: 'Command "the build" exited with code 0',
+			outputFile: base.outputFile,
+			result: "a\nb",
+		});
+		expect(commandEnd({ ...base, exitCode: 2, how: "exited" }).status).toBe(
+			"failed",
+		);
+		expect(
+			commandEnd({ ...base, exitCode: null, how: "expired" }).summary,
+		).toBe('Command "the build" was stopped after its 30 min limit');
+		expect(
+			commandEnd({ ...base, exitCode: null, how: "lost", output: "" }),
+		).toMatchObject({ status: "lost", result: "(no output)" });
+	});
+
+	test("a monitor's lines are an event; its end says why it stopped", () => {
+		expect(monitorEvent("deploys", ["one", "two"])).toEqual({
+			status: "event",
+			summary: 'Monitor "deploys" saw 2 new lines',
+			result: "one\ntwo",
+		});
+		const base = {
+			description: "deploys",
+			lifeMs: 5 * 60_000,
+			perHour: 30,
+			outputFile: "f",
+			output: "",
+		};
+		expect(monitorEnd({ ...base, exitCode: null, how: "expired" })).toEqual({
+			status: "completed",
+			summary:
+				'Monitor "deploys" ended after 5 min; start it again if you still need it',
+			outputFile: "f",
+		});
+		expect(
+			monitorEnd({ ...base, exitCode: null, how: "flooded" }),
+		).toMatchObject({
+			status: "failed",
+			summary:
+				'Monitor "deploys" was stopped: more than 30 notices in an hour. Narrow what it prints before starting it again',
+		});
+		expect(monitorEnd({ ...base, exitCode: 4, how: "exited" }).summary).toBe(
+			`Monitor "deploys"'s command exited with code 4`,
+		);
+	});
+
+	test("a job's output file is its exec/v1 log", () => {
+		expect(jobLogPath("/agent/.exec/jobs/", "s1", "j_1")).toBe(
+			"/agent/.exec/jobs/s1/j_1.log",
+		);
+	});
+});

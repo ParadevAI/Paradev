@@ -8,6 +8,7 @@ import {
 	createToolSearchExtension,
 	type ExtensionAPI,
 	type ExtensionUIContext,
+	type HostClient,
 	type InlineExtension,
 	type InterruptedCall,
 	type McpTransportFactory,
@@ -15,7 +16,7 @@ import {
 	pdevEmbedResources,
 	SessionManager,
 	SettingsManager,
-	type StartedJob,
+	type ToolDefinition,
 } from "@superset_sh/harness/embed";
 import {
 	type Api,
@@ -29,6 +30,12 @@ import {
 	replayRule,
 	type TurnAppServers,
 } from "../apps/index.ts";
+import { type BackgroundHost, jobLogPath } from "../background/index.ts";
+import {
+	BACKGROUND_TOOLS,
+	backgroundTools,
+	type CommandLimits,
+} from "../backgroundTools/index.ts";
 import type { BoxHost } from "../boxHost/index.ts";
 import {
 	type ChatActions,
@@ -41,12 +48,6 @@ import {
 	updateExtension,
 } from "../chatTools/index.ts";
 import type { DevDefinition } from "../definition/index.ts";
-import {
-	HELPER_TOOLS,
-	type HelperActions,
-	helperExtension,
-	helperStartNote,
-} from "../helperTools/index.ts";
 import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
@@ -64,6 +65,19 @@ import {
 	skillsPrompt,
 } from "../skills/index.ts";
 import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
+import {
+	type AgentType,
+	agentStartNote,
+	createSubagents,
+	SUBAGENT_TOOLS,
+	type SubagentActions,
+} from "../subagents/index.ts";
+import {
+	devTool,
+	FILE_TOOLS,
+	fileTools,
+	type SubagentFolders,
+} from "../subagentTools/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
 import { readOnlyFilesExtension } from "./utils/readOnlyFiles/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
@@ -71,14 +85,21 @@ import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
 
 export type { ModelUsage };
 
-export type { HelperActions, StartedJob };
+export type { SubagentActions };
 
 /** The chat tools a step offers: no sketches; event reports only in a background turn. */
 export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents"> & {
 	reportEvents?: ReportEvents;
 };
 
-export type StepState = "continue" | "done" | "asked" | "superseded" | "failed";
+/** `waiting`: the step started agents kept in the turn; the turn waits for them, then goes on. */
+export type StepState =
+	| "continue"
+	| "waiting"
+	| "done"
+	| "asked"
+	| "superseded"
+	| "failed";
 
 export const RESUME_TEXT =
 	"(The last step of this turn stopped before the turn ended. Go on from where it stopped.)";
@@ -103,8 +124,10 @@ export interface TurnStepInput {
 		step: number;
 		/** The step's attempt, part of every step key. */
 		attempt: number;
-		/** The prompt or the notice. A step that goes on from an earlier one sends RESUME_TEXT instead. */
+		/** The prompt or the notice. A step that goes on from an earlier one sends `resumeInput` instead. */
 		input: string;
+		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents. */
+		resumeInput?: string;
 		startedAtMs: number;
 		/**
 		 * Nobody waits on a notice turn. A background turn handles a trigger's events in its own session: it never
@@ -120,10 +143,21 @@ export interface TurnStepInput {
 	boxHost: BoxHost;
 	/** The chat tools; a helper, absent here, has none and asks no one. */
 	chatActions?: StepChatActions;
-	/** `agent_background` and `agent_message`; a helper starts none. */
-	helpers?: HelperActions;
-	/** Background shells and monitors; a helper runs none. */
-	backgroundJobs?: boolean;
+	/** `agent`, `send_message` and `list_agents`; a helper starts none. */
+	subagents?: SubagentActions;
+	/** The chat's background work: `bash` with the background, `monitor` and `task_stop`. A helper has none. */
+	background?: BackgroundHost;
+	/** Whether this turn may move work to the background; not in a background (trigger) turn by default. */
+	canBackground?: boolean;
+	/** Where the box keeps its processes' output; `<agentDir>/.exec/jobs` by default. */
+	jobsDir?: string;
+	commandLimits?: Partial<CommandLimits>;
+	/** A helper's run: its type's tools in its folders, and no bash. */
+	helper?: { type: AgentType; folders: SubagentFolders };
+	/** Messages sent to the session while it works, read before each model request. */
+	steering?: () => Promise<string[]>;
+	/** A run that stops early: after this many model calls in its turn, or at this time. */
+	runLimits?: { modelCalls: number; untilMs: number };
 	model: TurnStepModel;
 	budgetMs?: number;
 	apps?: StepApps;
@@ -132,7 +166,6 @@ export interface TurnStepInput {
 	isSuperseded?: () => Promise<boolean>;
 	/** The tokens the person charged for this turn spent today; checked before each model request. */
 	spentToday?: () => Promise<number>;
-	onJobStarted?: (job: StartedJob) => void | Promise<void>;
 	/**
 	 * What the step's models spent, once, when the step returns or throws. A failure here is logged: metering does
 	 * not fail a step.
@@ -155,10 +188,22 @@ export interface TurnStepResult {
 	/** The model's final text when the turn ended done or asked: an ask's answer, a task's note. */
 	answer?: string;
 	error?: string;
+	/** The agents a `waiting` step started or messaged in the turn. */
+	waiting?: string[];
+	/** The model requests the step made. */
+	modelCalls: number;
 }
 
 const BOX_TOOLS = ["read", "write", "edit", "ls", "grep", "find", "bash"];
-const SHELL_TOOLS = ["bash_background", "bash_output", "kill_shell", "monitor"];
+
+/** A name in the tool list is active from the start; a pattern only allows it, so a deferred tool loads by search. */
+const allowOnly = (name: string) => `${name}*`;
+const DEFERRED_BACKGROUND_TOOLS = BACKGROUND_TOOLS.filter(
+	(name) => name !== "bash",
+).map(allowOnly);
+const DIRECT_SUBAGENT_TOOLS = SUBAGENT_TOOLS.map((name) =>
+	name === "list_agents" ? allowOnly(name) : name,
+);
 const CHAT_TOOLS = ["reply", "send_update", "question"];
 
 const chatTools = (chat: StepChatActions, background: boolean) =>
@@ -202,6 +247,11 @@ async function chatPostNote(
 		: "it was not posted.";
 }
 
+const isAssistant = (entry: unknown) =>
+	(entry as { type?: string; message?: { role?: string } }).type ===
+		"message" &&
+	(entry as { message?: { role?: string } }).message?.role === "assistant";
+
 const finalText = (message: AssistantMessage) =>
 	message.content
 		.flatMap((part) => (part.type === "text" ? [part.text] : []))
@@ -209,7 +259,7 @@ const finalText = (message: AssistantMessage) =>
 		.trim();
 
 const TURN_END_STATUS: Record<
-	Exclude<StepState, "continue">,
+	Exclude<StepState, "continue" | "waiting">,
 	TurnEnd["status"]
 > = {
 	done: "completed",
@@ -245,7 +295,10 @@ export async function runTurnStep(
 			return entries;
 		},
 	});
-	const end = async (state: Exclude<StepState, "continue">, error?: string) => {
+	const end = async (
+		state: Exclude<StepState, "continue" | "waiting">,
+		error?: string,
+	) => {
 		await writer.flush({
 			turnEnd: {
 				id: turn.id,
@@ -267,7 +320,13 @@ export async function runTurnStep(
 	]);
 	if (supersededAtStart) {
 		await end("superseded");
-		return { state: "superseded", usage: noUsage, models: [], rollover: null };
+		return {
+			state: "superseded",
+			usage: noUsage,
+			models: [],
+			rollover: null,
+			modelCalls: 0,
+		};
 	}
 	if (cappedAtStart) {
 		await end("failed", DAILY_LIMIT_MESSAGE);
@@ -277,6 +336,7 @@ export async function runTurnStep(
 			models: [],
 			rollover: null,
 			error: DAILY_LIMIT_MESSAGE,
+			modelCalls: 0,
 		};
 	}
 
@@ -334,26 +394,66 @@ export async function runTurnStep(
 	const personWaiting = turn.kind !== "notice" && turn.kind !== "background";
 	const background = turn.kind === "background";
 	const chat = input.chatActions;
-	const backgroundJobs = !background && (input.backgroundJobs ?? true);
-	const withSkills = input.skills !== undefined && definition.skills.length > 0;
+	const helper = input.helper;
+	const canBackground = input.canBackground ?? !background;
+	const withSkills =
+		!helper && input.skills !== undefined && definition.skills.length > 0;
+	const box: HostClient = boxHostClient(input.boxHost, input.session.id);
+	const waiting: string[] = [];
+	const customTools: ToolDefinition[] = helper
+		? [
+				...fileTools(
+					box,
+					input.session.id,
+					helper.folders,
+					helper.type.tools.filter((name) => FILE_TOOLS.includes(name)),
+				),
+				...(helper.type.tools.includes("dev")
+					? [devTool(box, input.session.id)]
+					: []),
+			]
+		: input.background
+			? backgroundTools({
+					box,
+					sessionId: input.session.id,
+					background: input.background,
+					canBackground,
+					outputFile: (jobId) =>
+						jobLogPath(
+							input.jobsDir ??
+								join(definition.instructions.agentDir, ".exec", "jobs"),
+							input.session.id,
+							jobId,
+						),
+					...(input.commandLimits ? { limits: input.commandLimits } : {}),
+				})
+			: [];
+	const subagents =
+		!helper && input.subagents && input.background
+			? createSubagents({
+					actions: input.subagents,
+					background: input.background,
+					canBackground,
+					waitFor: (id) => {
+						if (!waiting.includes(id)) waiting.push(id);
+					},
+				})
+			: undefined;
+	const deferredTools =
+		input.apps !== undefined || subagents !== undefined || !!input.background;
 	const extensions: InlineExtension[] = [
 		...(pdevEmbedResources({
-			host: boxHostClient(input.boxHost, input.session.id),
-			cwd: definition.instructions.agentDir,
+			host: box,
+			cwd: helper ? helper.folders.scratch : definition.instructions.agentDir,
 			checkInterruptedCall: (call) =>
 				call.name.startsWith("mcp__")
 					? appCallNote(session, call)
 					: CHAT_POSTS.has(call.name)
 						? chatPostNote(input.chatActions, call)
-						: call.name === "agent_background"
-							? helperStartNote(input.helpers, call.id)
+						: call.name === "agent"
+							? agentStartNote(input.subagents, call.id)
 							: undefined,
-			durableShells: backgroundJobs && {
-				monitor: true,
-				followInProcess: false,
-				hostNotify: true,
-				...(input.onJobStarted ? { onStarted: input.onJobStarted } : {}),
-			},
+			durableShells: false,
 			agentsMd: false,
 			askUserQuestion: false,
 			helperAgents: false,
@@ -376,10 +476,10 @@ export async function runTurnStep(
 							: []
 						: [replyExtension(chat)]),
 					updateExtension(chat),
-					questionExtension(ui.askForm),
+					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
-		...(input.helpers ? [helperExtension(input.helpers)] : []),
+		...(subagents ? [subagents.extension] : []),
 		...(withSkills
 			? [loadSkillExtension({ index: definition.skills, store: input.skills! })]
 			: []),
@@ -400,9 +500,9 @@ export async function runTurnStep(
 							asked = true;
 						},
 					}),
-					createToolSearchExtension(),
 				]
 			: []),
+		...(deferredTools ? [createToolSearchExtension()] : []),
 	] as InlineExtension[];
 
 	try {
@@ -442,16 +542,30 @@ export async function runTurnStep(
 			resourceLoader,
 			sessionManager,
 			settingsManager,
-			tools: [
-				...BOX_TOOLS,
-				...(backgroundJobs ? SHELL_TOOLS : []),
-				...(chat ? chatTools(chat, background) : []),
-				...(input.helpers ? HELPER_TOOLS : []),
-				...(withSkills ? ["load_skill"] : []),
-				...(input.apps ? ["tool_search", "mcp__*"] : []),
-			],
+			customTools,
+			tools: helper
+				? [
+						...customTools.map((tool) => tool.name),
+						...(input.apps ? ["tool_search", "mcp__*"] : []),
+					]
+				: [
+						...BOX_TOOLS,
+						...(input.background ? DEFERRED_BACKGROUND_TOOLS : []),
+						...(chat ? chatTools(chat, background) : []),
+						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
+						...(withSkills ? ["load_skill"] : []),
+						...(deferredTools ? ["tool_search"] : []),
+						...(input.apps ? ["mcp__*"] : []),
+					],
 		}));
 		started = sessionManager.getEntries().length;
+		const callsBefore = rows.filter(
+			(row) => row.stepKey.startsWith(`${turn.id}:`) && isAssistant(row.entry),
+		).length;
+		const callsNow = () =>
+			(sessionManager?.getEntries().slice(started ?? 0) ?? []).filter(
+				isAssistant,
+			).length;
 
 		const budget = stepBudget(session.agent, {
 			budgetMs: input.budgetMs ?? definition.limits.stepBudgetMs,
@@ -459,8 +573,18 @@ export async function runTurnStep(
 		});
 		let superseded = false;
 		let capped = false;
+		let limited: string | null = null;
+		const runLimits = input.runLimits;
 		endAfterToolRound(session.agent, async () => {
-			if (logError || asked) return true;
+			if (logError || asked || waiting.length > 0) return true;
+			if (runLimits && callsBefore + callsNow() >= runLimits.modelCalls) {
+				limited = `Stopped after ${runLimits.modelCalls} steps`;
+				return true;
+			}
+			if (runLimits && now() >= runLimits.untilMs) {
+				limited = `Stopped after ${Math.round((runLimits.untilMs - turn.startedAtMs) / 60_000)} min`;
+				return true;
+			}
 			const [isSuperseded, overCap] = await Promise.all([
 				input.isSuperseded?.(),
 				overDailyCap(),
@@ -470,6 +594,23 @@ export async function runTurnStep(
 			return superseded || capped;
 		});
 
+		const steering = input.steering;
+		if (steering) {
+			const agent = session.agent as unknown as {
+				finishTurn?: (turn: unknown, signal?: AbortSignal) => unknown;
+			};
+			const inner = agent.finishTurn;
+			const live = session;
+			agent.finishTurn = async (done, signal) => {
+				const decision = await inner?.call(agent, done, signal);
+				if ((decision as { action?: string } | undefined)?.action === "end")
+					return decision;
+				const unread = await steering();
+				if (unread.length > 0) await live.steer(unread.join("\n\n"));
+				return decision;
+			};
+		}
+
 		await session.bindExtensions({
 			uiContext: ui as unknown as ExtensionUIContext,
 			mode: "rpc",
@@ -477,7 +618,13 @@ export async function runTurnStep(
 		if (turn.step === 0 && !resumed)
 			await writer.flush({ turnStart: { startedAtMs: turn.startedAtMs } });
 
-		await session.prompt(resumed ? RESUME_TEXT : turn.input);
+		const unreadAtStart = steering ? await steering() : [];
+		await session.prompt(
+			[
+				resumed ? (turn.resumeInput ?? RESUME_TEXT) : turn.input,
+				...unreadAtStart,
+			].join("\n\n"),
+		);
 		await writer.flush();
 		if (logError) throw logError;
 
@@ -503,7 +650,7 @@ export async function runTurnStep(
 			input.rollover ?? DEFAULT_ROLLOVER,
 		);
 		const ended = async (
-			state: Exclude<StepState, "continue">,
+			state: Exclude<StepState, "continue" | "waiting">,
 			error?: string,
 		): Promise<TurnStepResult> => {
 			await end(state, error);
@@ -511,6 +658,7 @@ export async function runTurnStep(
 				state,
 				usage,
 				models,
+				modelCalls: callsNow(),
 				rollover: state === "superseded" ? null : rollover,
 				...((state === "done" || state === "asked") && last
 					? { answer: finalText(last) }
@@ -523,8 +671,24 @@ export async function runTurnStep(
 		if (superseded) return ended("superseded");
 		if (capped) return ended("failed", DAILY_LIMIT_MESSAGE);
 		if (asked) return ended("asked");
+		if (limited) return ended("failed", limited);
+		if (waiting.length > 0)
+			return {
+				state: "waiting",
+				usage,
+				models,
+				rollover: null,
+				waiting,
+				modelCalls: callsNow(),
+			};
 		if (budget.ended)
-			return { state: "continue", usage, models, rollover: null };
+			return {
+				state: "continue",
+				usage,
+				models,
+				rollover: null,
+				modelCalls: callsNow(),
+			};
 		return ended("done");
 	} finally {
 		turnAbort.abort();

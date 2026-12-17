@@ -41,6 +41,8 @@ export interface ScriptedCall {
 export interface ScriptedReply {
 	text?: string;
 	calls?: ScriptedCall[];
+	/** Text the model's context must include when it gives this answer; a miss is a problem. */
+	sees?: string[];
 }
 
 /** A text check: the text includes each of these, in this order. */
@@ -71,8 +73,10 @@ export interface TurnExpect {
 	questions?: TextCheck;
 	/** Connect cards shown, by the app's label. */
 	connectCards?: string[];
-	/** Background commands that became jobs, each matched by a part of its command. */
+	/** Background work recorded in the turn (commands, monitors, agents), each matched by a part of its description. */
 	jobs?: string[];
+	/** What helpers were told in or after this turn (their tasks, messages and resumes), in order. */
+	helperSaw?: TextCheck;
 	/** The session was rolled over after the turn, for this reason. */
 	rollover?: RolloverReason | null;
 	/** The note the closing session wrote includes this. */
@@ -86,6 +90,14 @@ export interface TurnExpect {
 export interface EvalTurn {
 	/** What the person (the owner) says. */
 	says: string;
+	/** A notice turn on the oldest background notice instead of `says`; it fails when none comes. */
+	notice?: true;
+	/** The scripted model's answers for helpers working in the background after this turn. */
+	helpers?: ScriptedReply[];
+	/** How many steps each background helper takes after this turn; all it needs when absent. */
+	helperSteps?: number;
+	/** A helper's step budget, as `stepBudgetMs` is the Dev's. */
+	helperStepBudgetMs?: number;
 	/** A notice turn: nobody waits on it. */
 	kind?: "message" | "notice";
 	/** Under the Dev's 10-minute default, a step ends after the tool round that passes it. The runner's clock moves 1 ms per read. */
