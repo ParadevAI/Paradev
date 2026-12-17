@@ -112,11 +112,13 @@ export async function runFunctionStep(
 	const now = () => deps.now?.() ?? new Date();
 	const session = await openSession(turn.agentId, turn.groupId);
 	const sessionLog = fn.sessionLog(session.id);
-	let boxUp = false;
+	let namedBox = turn.boxId;
 	const ensureTurnBox = async (key: string) => {
 		const access = await ensureBox(deps, key);
-		if (!boxUp) await boxForFunctionTurn(turnId, access.boxId);
-		boxUp = true;
+		if (namedBox !== access.boxId) {
+			namedBox = access.boxId;
+			await boxForFunctionTurn(turn, access.boxId);
+		}
 		return access;
 	};
 	const readHost = createBoxHost({

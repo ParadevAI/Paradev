@@ -1402,14 +1402,14 @@ export async function beginFunctionTurn(
 }
 
 /** A function turn's step started the Dev's box: the turn and the Dev name it. */
-export async function boxForFunctionTurn(turnId: string, boxId: string) {
-	const [turn] = await db
-		.update(chatsTurns)
-		.set({ boxId })
-		.where(eq(chatsTurns.id, turnId))
-		.returning();
-	if (!turn) return;
-	await setStatus(turn.agentId, turn.groupId, "running", { boxId });
+export async function boxForFunctionTurn(
+	turn: Pick<TurnRow, "id" | "agentId" | "groupId">,
+	boxId: string,
+) {
+	await Promise.all([
+		db.update(chatsTurns).set({ boxId }).where(eq(chatsTurns.id, turn.id)),
+		setStatus(turn.agentId, turn.groupId, "running", { boxId }),
+	]);
 }
 
 /** A function turn's last step: how it ended, as the runner's callback records it for a box turn. */
