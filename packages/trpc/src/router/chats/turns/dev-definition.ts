@@ -44,7 +44,7 @@ import { findListing } from "../registry/registry";
 import { toUser } from "../views";
 import { devPlugins, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
-import type { BoxProvider } from "./boxes";
+import type { DevFolder } from "./dev-folder";
 
 /** As much of one of the Dev's files as a prompt takes. */
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
@@ -149,8 +149,7 @@ async function devAsk(
 }
 
 interface ResolveDeps {
-	/** Where the Dev's files are read from: its folder, through the box or without it. */
-	boxes: Pick<BoxProvider, "readFiles">;
+	folder: DevFolder;
 	/** Reads a plugin's files; the shipped trees and the organization's stored bundles unless a test gives another. */
 	readPlugin?: PluginReader;
 	dailyTokens?: number;
@@ -182,8 +181,8 @@ export async function resolveTurnDev(
 			.from(chatsAgents)
 			.leftJoin(users, eq(users.id, chatsAgents.ownerUserId))
 			.where(eq(chatsAgents.id, input.devId)),
-		deps.boxes
-			.readFiles(input.devId, AGENT_FILE_PATTERNS, AGENT_FILE_MAX_BYTES)
+		deps.folder
+			.readFiles(AGENT_FILE_PATTERNS, AGENT_FILE_MAX_BYTES)
 			.then(agentFiles),
 	]);
 	if (!row) throw new Error(`the Dev ${input.devId} is gone`);

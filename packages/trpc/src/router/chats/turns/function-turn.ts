@@ -26,6 +26,7 @@ import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
 import { resolveTurnDev } from "./dev-definition";
+import { boxFolder } from "./dev-folder";
 import {
 	beginFunctionTurn,
 	boxForFunctionTurn,
@@ -69,7 +70,7 @@ async function isSuperseded(turnId: string) {
 /**
  * One step of a function turn, as a Workflow step: checks for a newer
  * message, then runs runTurnStep on the chat's open session. The Dev's files
- * are read from its folder; the box starts only when a tool needs it.
+ * are read from its folder through the box, so each step starts the box.
  */
 export async function runFunctionStep(
 	deps: TurnDeps,
@@ -102,20 +103,28 @@ export async function runFunctionStep(
 	const session = await openSession(turn.agentId, turn.groupId);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = (await sessionLog.read()).length === 0;
+	let boxUp = false;
+	const ensureTurnBox = async (key: string) => {
+		const access = await ensureBox(deps, key);
+		if (!boxUp) await boxForFunctionTurn(turnId, access.boxId);
+		boxUp = true;
+		return access;
+	};
 	const { definition, store, files } = await resolveTurnDev(
 		{ devId: turn.agentId, turnId },
-		{ boxes: deps.boxes, readPlugin: fn.readPlugin },
+		{
+			folder: boxFolder({
+				agentId: turn.agentId,
+				ensureBox: ensureTurnBox,
+				boxes: deps.boxes,
+			}),
+			readPlugin: fn.readPlugin,
+		},
 	);
 
-	let boxUp = false;
 	const boxHost = createBoxHost({
 		boxKey: turn.agentId,
-		ensureBox: async (key) => {
-			const access = await ensureBox(deps, key);
-			if (!boxUp) await boxForFunctionTurn(turnId, access.boxId);
-			boxUp = true;
-			return access;
-		},
+		ensureBox: ensureTurnBox,
 		env: { ...definition.boxEnv, DEV_GROUP_ID: turn.groupId },
 		fetch: deps.execFetch,
 		now: () => now().getTime(),

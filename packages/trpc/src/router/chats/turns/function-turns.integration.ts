@@ -163,7 +163,7 @@ afterAll(async () => {
 	await dbWs.$client.end?.().catch(() => {});
 });
 
-test("a function turn replies in one step on the chat's open session, reading the Dev's files with no box start", async () => {
+test("a function turn starts the box, reads the Dev's files, and replies in one step on the chat's open session", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
 	setChatsTurnRuntime(deps);
@@ -175,7 +175,7 @@ test("a function turn replies in one step on the chat's open session, reading th
 		"dev: hi from a step",
 	]);
 	expect(read).toEqual([{ agentId: devId, paths: AGENT_FILE_PATTERNS }]);
-	expect(woken).toEqual([]);
+	expect(woken).toEqual([devId]);
 	expect(started).toEqual([]);
 	const [turn] = await db
 		.select()
@@ -186,7 +186,7 @@ test("a function turn replies in one step on the chat's open session, reading th
 		status: "ended",
 		steps: 1,
 		error: null,
-		boxId: null,
+		boxId: expect.stringMatching(/^box_/),
 	});
 	const sessions = await db
 		.select()
