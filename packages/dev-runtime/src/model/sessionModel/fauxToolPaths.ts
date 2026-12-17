@@ -57,9 +57,53 @@ const reply = (text: string) => call("reply", { text });
 export const hasTool = (context: ToolContext, name: string) =>
 	toolNames(context).has(name);
 
-/** A function turn's step: its shell jobs are `bash_background`, a box session's are `bash` in the background. */
+/** A function turn's step: only it has the API's `agent` tool. */
 export const isFunctionStep = (context: ToolContext) =>
-	hasTool(context, "bash_background");
+	hasTool(context, "agent");
+
+const userTexts = (context: ToolContext) =>
+	(context.messages as { role: string; content?: unknown }[])
+		.filter((m) => m.role === "user")
+		.map((m) =>
+			typeof m.content === "string"
+				? m.content
+				: Array.isArray(m.content)
+					? (m.content as { text?: string }[]).map((b) => b.text ?? "").join("")
+					: "",
+		);
+
+/** How many model calls a `slowly` helper makes before it answers, each streaming a long thought. */
+const SLOW_ROUNDS = 5;
+const SLOW_THOUGHT =
+	"I'll look through the folder once more before I answer. ".repeat(7);
+
+/**
+ * A helper's run: its first input is `Task: …`, a later one is its Dev's message to it.
+ * A task with `slowly` works for a while first, so its Dev can reach or stop it while it works.
+ * It answers with its task and the last thing its Dev told it.
+ */
+export function helperStep(context: ToolContext): AssistantMessage | undefined {
+	const users = userTexts(context);
+	if (!users[0]?.startsWith("Task: ")) return undefined;
+	const task = firstLine(users[0].slice("Task: ".length));
+	const sinceLast = (context.messages as { role: string }[])
+		.slice(
+			(context.messages as { role: string }[])
+				.map((m) => m.role)
+				.lastIndexOf("user") + 1,
+		)
+		.filter((m) => m.role === "assistant").length;
+	if (/\bslowly\b/i.test(task) && sinceLast < SLOW_ROUNDS)
+		return fauxAssistantMessage(
+			[
+				{ type: "thinking", thinking: SLOW_THOUGHT },
+				fauxToolCall("ls", { path: "." }),
+			],
+			{ stopReason: "toolUse" },
+		);
+	const heard = users.length > 1 ? lastLine(users.at(-1)!) : "";
+	return say(`Done: ${task}${heard ? ` (heard: ${heard})` : ""}`);
+}
 
 const firstLine = (text: string) =>
 	text
@@ -93,6 +137,10 @@ function instructions(parts: string[]) {
  * - `in the background: <command>`: starts it as a background job and replies; its notice turn replies with the end.
  * - `ask me: <question>`: a question card; the answer's turn replies with what was chosen.
  * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
+ * - `start helper <name>: <task>`: starts a helper in the background (`agent`); `list helpers` calls `list_agents`;
+ *   `tell <name>: <message>` calls `send_message`; `stop <id or name>` calls `task_stop`.
+ * - `watch: <command>`: watches it with `monitor`.
+ * - `run with timeout <ms>: <command>`: runs it with `bash` and that timeout.
  * Undefined for any other message.
  */
 export function toolPathStep(
@@ -171,12 +219,43 @@ export function toolPathStep(
 		return say(`Paradev answered: ${results[1]!.trim().slice(0, 300)}`);
 	}
 	const background = /^in the background: (.+)$/m.exec(message)?.[1];
-	if (background) {
-		if (n > 0) return say("Started it in the background.");
-		return isFunctionStep(context)
-			? call("bash_background", { command: background })
-			: call("bash", { command: background, run_in_background: true });
-	}
+	if (background)
+		return n === 0
+			? call("bash", { command: background, run_in_background: true })
+			: say(`Started it in the background. ${firstLine(results[0]!)}`);
+	const timed = /^run with timeout (\d+): (.+)$/m.exec(message);
+	if (timed)
+		return n === 0
+			? call("bash", { command: timed[2], timeout: Number(timed[1]) })
+			: say(`Output: ${results[0]!.trim()}`);
+	const helper = /^start helper ([\w-]+): (.+)$/m.exec(message);
+	if (helper)
+		return n === 0
+			? call("agent", {
+					description: helper[2]!.split(" ").slice(0, 4).join(" "),
+					prompt: helper[2],
+					name: helper[1],
+				})
+			: say(`Started helper ${helper[1]}: ${firstLine(results[0]!)}`);
+	if (/^list helpers$/m.test(message))
+		return n === 0
+			? call("list_agents", {})
+			: say(`Helpers: ${results[0]!.trim().slice(0, 400)}`);
+	const tell = /^tell ([\w-]+): (.+)$/m.exec(message);
+	if (tell)
+		return n === 0
+			? call("send_message", { to: tell[1], message: tell[2] })
+			: say(`Told ${tell[1]}: ${firstLine(results[0]!)}`);
+	const stop = /^stop (\S+)$/m.exec(message)?.[1];
+	if (stop)
+		return n === 0
+			? call("task_stop", { task_id: stop })
+			: say(`Stopped ${stop}: ${firstLine(results[0]!)}`);
+	const watch = /^watch: (.+)$/m.exec(message)?.[1];
+	if (watch)
+		return n === 0
+			? call("monitor", { description: "the watched command", command: watch })
+			: say(`Watching it: ${firstLine(results[0]!)}`);
 	const question = /^ask me: (.+)$/m.exec(message)?.[1];
 	if (question)
 		return n === 0
