@@ -154,28 +154,37 @@ describe("onboarding.requirements", () => {
 			autumn_plan_id: "pro_v2",
 			steps_met: ["github", "agent"],
 		});
-		expect(groupsIdentified).toEqual([
-			{
-				groupType: "organization",
-				groupKey: "org-1",
-				properties: { plan_tier: "pro", autumn_plan_id: "pro_v2" },
-			},
-		]);
+		expect(groupsIdentified[0]).toEqual({
+			groupType: "organization",
+			groupKey: "org-1",
+			properties: { plan_tier: "pro", autumn_plan_id: "pro_v2" },
+		});
 		expect(eligible[0]?.timestamp?.getTime()).toBeLessThan(
 			stepEvents()[0]?.timestamp?.getTime() ?? 0,
 		);
 	});
 
-	test("is not eligible without cloud access or with a cloud workspace", async () => {
+	test("is not eligible without cloud access or with a cloud workspace, and sends nothing", async () => {
 		cloudAccess = false;
 		expect((await callerIn("org-1").requirements())?.eligible).toBe(false);
 		cloudAccess = true;
 		workspaceCreated = true;
 		expect((await callerIn("org-1").requirements())?.eligible).toBe(false);
 
-		expect(
-			captured.filter(({ event }) => event === "cloud_onboarding_eligible"),
-		).toEqual([]);
+		expect(captured).toEqual([]);
+		expect(recorded.size).toBe(0);
+	});
+
+	test("sends the steps met earlier once the person becomes eligible", async () => {
+		cloudAccess = false;
+		await callerIn("org-1").requirements();
+		cloudAccess = true;
+		await callerIn("org-1").requirements();
+
+		expect(stepEvents().map(({ properties }) => properties.step)).toEqual([
+			"github",
+			"agent",
+		]);
 	});
 
 	test("is null without an organization the person belongs to", async () => {

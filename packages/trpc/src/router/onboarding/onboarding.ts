@@ -56,7 +56,8 @@ export const onboardingRouter = {
 	 * no cloud workspace yet.
 	 * Unless the client turned telemetry off, it also sends, once each:
 	 * `cloud_onboarding_eligible` when the organization has cloud and the person
-	 * has no cloud workspace yet, and `onboarding_requirement_met` per met step.
+	 * has no cloud workspace yet, and, while they are, `onboarding_requirement_met`
+	 * per met step. A step met before that is sent once they become eligible.
 	 */
 	requirements: personProcedure
 		.input(
@@ -110,6 +111,9 @@ export const onboardingRouter = {
 						},
 						groups,
 					});
+				}
+
+				if (eligible) {
 					posthog.groupIdentify({
 						groupType: "organization",
 						groupKey: organizationId,
@@ -118,32 +122,36 @@ export const onboardingRouter = {
 							autumn_plan_id: eligible.autumnPlanId,
 						},
 					});
+					await Promise.all(
+						PRO_ONBOARDING_STEPS.map(async (step) => {
+							const met = requirements[step];
+							if (!met) return;
+							if (
+								!(await firstTime(
+									userId,
+									organizationId,
+									step,
+									met.completedAt,
+								))
+							)
+								return;
+							posthog.capture({
+								distinctId: userId,
+								event: ONBOARDING_REQUIREMENT_MET,
+								timestamp: now,
+								properties: {
+									...common,
+									step,
+									how: met.how,
+									via: input?.via ?? "product",
+									requirements_version: REQUIREMENTS_VERSION,
+									completed_at: met.completedAt.toISOString(),
+								},
+								groups,
+							});
+						}),
+					);
 				}
-
-				await Promise.all(
-					PRO_ONBOARDING_STEPS.map(async (step) => {
-						const met = requirements[step];
-						if (!met) return;
-						if (
-							!(await firstTime(userId, organizationId, step, met.completedAt))
-						)
-							return;
-						posthog.capture({
-							distinctId: userId,
-							event: ONBOARDING_REQUIREMENT_MET,
-							timestamp: now,
-							properties: {
-								...common,
-								step,
-								how: met.how,
-								via: input?.via ?? "product",
-								requirements_version: REQUIREMENTS_VERSION,
-								completed_at: met.completedAt.toISOString(),
-							},
-							groups,
-						});
-					}),
-				);
 			}
 
 			return {

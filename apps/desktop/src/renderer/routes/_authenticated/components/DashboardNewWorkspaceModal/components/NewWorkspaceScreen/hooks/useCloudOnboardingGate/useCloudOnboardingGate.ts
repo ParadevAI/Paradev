@@ -157,10 +157,13 @@ export function useCloudOnboardingGate({
 	const stepShown = useCallback(
 		(step: CloudOnboardingStep) => {
 			if (firstTime) {
-				trackProOnboardingView(step === "account" ? "agent" : "github");
+				trackProOnboardingView(
+					step === "account" ? "agent" : "github",
+					organizationId,
+				);
 			}
 		},
-		[firstTime],
+		[firstTime, organizationId],
 	);
 	const stepDone = useCallback(() => {
 		if (firstTime) recheckOnboardingRequirements("onboarding");
