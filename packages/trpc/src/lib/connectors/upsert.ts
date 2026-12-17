@@ -6,7 +6,7 @@ import {
 	type SelectConnection,
 	users,
 } from "@superset/db/schema";
-import type { Connector, ConnectorMethod } from "@superset/shared/connectors";
+import type { Connector } from "@superset/shared/connectors";
 import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import {
 	decryptOptional,
@@ -14,6 +14,7 @@ import {
 	encryptOptional,
 	encryptSecret,
 } from "../../router/plugins/crypto";
+import { identifiesAccount } from "./account-identity";
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
 import { userConnection } from "./lookup";
 import {
@@ -231,17 +232,6 @@ export async function upsertConnection(input: {
 
 		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
-}
-
-/** RFC 6749 `token_type` names the kind of token, so it cannot tell two accounts apart. */
-function identifiesAccount(method: ConnectorMethod | undefined): boolean {
-	const probe = method?.identity;
-	return (
-		!probe ||
-		"url" in probe ||
-		"mcp" in probe ||
-		probe.account.id !== "$.token_type"
-	);
 }
 
 async function liveRowTokens(

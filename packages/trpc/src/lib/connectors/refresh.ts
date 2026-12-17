@@ -13,6 +13,7 @@ import {
 	sendPluginDisconnected,
 	type TokenRefusal,
 } from "../plugin-activation";
+import { identifiesAccount } from "./account-identity";
 import {
 	type ClientFor,
 	ForgottenClientError,
@@ -313,12 +314,26 @@ async function refresh(
 	// Zero rows means another process refreshed between our read and our write.
 	const winner = await readConnection(current.id);
 	if (!winner) return current;
-	return await reconcile(winner, endpoints);
+	const ours = identifiesAccount(method)
+		? { tokens: redemption.tokens, redeemedToken: refreshToken }
+		: null;
+	return await reconcile(winner, endpoints, ours);
 }
 
+interface HeldTokens {
+	tokens: IssuedTokens;
+	redeemedToken: string;
+}
+
+/**
+ * `ours` is null when the connector's identity cannot tell accounts apart: the
+ * winner may then be a reconnect's new grant on the same row, which our tokens
+ * must never replace.
+ */
 async function reconcile(
 	winner: SelectConnection,
 	endpoints: ResolvedEndpoints,
+	ours: HeldTokens | null,
 ): Promise<SelectConnection> {
 	const winnerToken = await decryptOptional(winner.refreshToken);
 	if (!winnerToken) return winner;
@@ -330,15 +345,20 @@ async function reconcile(
 		if (error instanceof ConnectorUnavailableError) return winner;
 		throw error;
 	}
-	// The winner may be a new grant from a reconnect, not a sibling refresh of
-	// ours, so our tokens never replace the grant it holds.
-	if (check.kind !== "issued") return winner;
-	const kept = await store(winner, check.tokens, winnerToken);
+	const held =
+		check.kind === "issued"
+			? { tokens: check.tokens, redeemedToken: winnerToken }
+			: ours;
+	if (!held) return winner;
+	const kept =
+		check.kind === "issued" || check.oauthError === "invalid_grant"
+			? await store(winner, held.tokens, held.redeemedToken)
+			: undefined;
 	if (kept) return kept;
 
 	const latest = await readConnection(winner.id);
 	if (!latest || latest.refreshToken === winner.refreshToken) return winner;
-	return await reconcile(latest, endpoints);
+	return await reconcile(latest, endpoints, ours && held);
 }
 
 type IssuedTokens = Record<string, unknown> & { access_token: string };

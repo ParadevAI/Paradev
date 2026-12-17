@@ -343,23 +343,6 @@ describe("an access token the vendor refused before it expired", () => {
 	});
 });
 
-describe("a refresh that a reconnect overtakes", () => {
-	test("writes only over the access token it read, even with no expiry to compare", async () => {
-		stored = connection({ tokenExpiresAt: null });
-		response = {
-			status: 200,
-			ok: true,
-			body: { access_token: "refreshed", refresh_token: "next" },
-		};
-
-		await renewRejectedConnection(connection({ tokenExpiresAt: null }));
-		expect(written).toEqual([
-			expect.objectContaining({ accessToken: "refreshed" }),
-		]);
-		expect(updateConditions.at(-1)).toContain("old-access");
-	});
-});
-
 describe("a fixed client's refresh", () => {
 	test("names no resource", async () => {
 		response = { ok: true, status: 200, body: { access_token: "new-access" } };
@@ -474,18 +457,16 @@ describe("a refresh race the server let both sides win", () => {
 			tokenExpiresAt: new Date(Date.now() + 28_800_000),
 		});
 
-	test("keeps a reconnect's grant when its refresh token is refused, not the old grant's tokens", async () => {
-		grant = { previous: "refresh", current: "old-grant" };
-		const reconnected = winnerRow("new-grant");
-		reads = [connection(), reconnected];
+	test("keeps our tokens when the winner stored the one the server superseded", async () => {
+		grant = { previous: "refresh", current: "winner" };
+		reads = [connection(), winnerRow("winner")];
 		swaps = [false];
 
-		expect(await ensureFreshConnection(connection())).toBe(reconnected);
-		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
-			"refresh",
-			"new-grant",
+		await ensureFreshConnection(connection());
+		expect(grant.current).toBe("rotated-1");
+		expect(written).toEqual([
+			expect.objectContaining({ refreshToken: "rotated-1" }),
 		]);
-		expect(written).toEqual([]);
 	});
 
 	test("logs the check that finds ours live apart from a refused refresh", async () => {
@@ -505,30 +486,18 @@ describe("a refresh race the server let both sides win", () => {
 	});
 
 	test("checks again when a third process stores before our reconciliation", async () => {
-		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
-			tokenRequests.push(new URLSearchParams(String(init?.body)));
-			issued += 1;
-			return Response.json({
-				access_token: `access-${issued}`,
-				refresh_token: `rotated-${issued}`,
-				expires_in: 28800,
-			});
-		}) as typeof fetch;
+		grant = { previous: "refresh", current: "b" };
 		reads = [connection(), winnerRow("a"), winnerRow("b")];
 		swaps = [false, false];
 
 		await ensureFreshConnection(connection());
-		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
-			"refresh",
-			"a",
-			"b",
-		]);
+		expect(grant.current).toBe("rotated-1");
 		expect(written).toEqual([
-			expect.objectContaining({ refreshToken: "rotated-3" }),
+			expect.objectContaining({ refreshToken: "rotated-1" }),
 		]);
 	});
 
-	test("does not carry a checked rotation onto a row that changed again", async () => {
+	test("carries a reconciliation's tokens forward when its store loses", async () => {
 		grant = { previous: "refresh", current: "rotated-0" };
 		const redeemOursFirst = globalThis.fetch;
 		let first = true;
@@ -540,12 +509,14 @@ describe("a refresh race the server let both sides win", () => {
 			}
 			return response;
 		}) as typeof fetch;
-		const latest = winnerRow("d");
-		reads = [connection(), winnerRow("a"), latest];
+		reads = [connection(), winnerRow("a"), winnerRow("d")];
 		swaps = [false, false];
 
-		expect(await ensureFreshConnection(connection())).toBe(latest);
-		expect(written).toEqual([]);
+		await ensureFreshConnection(connection());
+		expect(grant.current).toBe("rotated-2");
+		expect(written).toEqual([
+			expect.objectContaining({ refreshToken: "rotated-2" }),
+		]);
 	});
 
 	test("rotates the winner's token when it is the live one", async () => {
@@ -568,6 +539,72 @@ describe("a refresh race the server let both sides win", () => {
 		expect(written).toEqual([
 			expect.objectContaining({ refreshToken: grant.current }),
 		]);
+	});
+});
+
+describe("a refresh that a reconnect overtakes, for an identity that cannot tell accounts apart", () => {
+	const tavily = (overrides: Record<string, unknown> = {}) =>
+		connection({
+			connector: "tavily_mcp",
+			oauthClientId: "tavily-client",
+			...overrides,
+		});
+
+	beforeEach(() => {
+		oauthClients = [
+			{
+				issuer: ISSUER,
+				redirectUri: redirectUriFor("tavily_mcp"),
+				clientId: "tavily-client",
+				clientSecret: null,
+				clientSecretExpiresAt: null,
+				tokenEndpointAuthMethod: "none",
+				scopes: ["openid", "offline_access"],
+			},
+		];
+	});
+
+	test("writes only over the access token it read, even with no expiry to compare", async () => {
+		stored = tavily({ tokenExpiresAt: null });
+		response = {
+			status: 200,
+			ok: true,
+			body: { access_token: "refreshed", refresh_token: "next" },
+		};
+
+		await renewRejectedConnection(tavily({ tokenExpiresAt: null }));
+		expect(written).toEqual([
+			expect.objectContaining({ accessToken: "refreshed" }),
+		]);
+		expect(updateConditions.at(-1)).toContain("old-access");
+	});
+
+	test("keeps the reconnect's grant when its refresh token is refused, not the old grant's tokens", async () => {
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			if (sent.get("refresh_token") !== "refresh")
+				return Response.json({ error: "invalid_grant" }, { status: 400 });
+			return Response.json({
+				access_token: "old-grant-access",
+				refresh_token: "old-grant-refresh",
+				expires_in: 28800,
+			});
+		}) as typeof fetch;
+		const reconnected = tavily({
+			accessToken: "new-grant-access",
+			refreshToken: "new-grant",
+			tokenExpiresAt: new Date(Date.now() + 28_800_000),
+		});
+		reads = [tavily(), reconnected];
+		swaps = [false];
+
+		expect(await ensureFreshConnection(tavily())).toBe(reconnected);
+		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
+			"refresh",
+			"new-grant",
+		]);
+		expect(written).toEqual([]);
 	});
 });
 
