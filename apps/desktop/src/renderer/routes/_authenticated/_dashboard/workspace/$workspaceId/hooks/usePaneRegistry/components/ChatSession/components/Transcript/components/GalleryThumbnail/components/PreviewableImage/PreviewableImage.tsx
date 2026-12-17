@@ -34,8 +34,9 @@ export function PreviewableImage({
 			onClick={onClick}
 			onDragEnd={clearDraggedFiles}
 			onDragStart={(event) => {
-				// react-dnd cancels a drag that carries no native type.
-				event.dataTransfer.setData("text/plain", filename);
+				// react-dnd cancels a drag that carries no native type; empty
+				// text gives a terminal or an input nothing to insert.
+				event.dataTransfer.setData("text/plain", "");
 				setDraggedFiles(event.dataTransfer, () => [
 					dataUrlFile(src, filename, mimeType),
 				]);
