@@ -1,9 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
 const { db, dbWs } = await import("@superset/db/client");
-const { chatsAgents, chatsGroups, chatsJobs, organizations } = await import(
-	"@superset/db/schema"
-);
+const { chatsAgents, chatsGroups, chatsJobs, organizations, users } =
+	await import("@superset/db/schema");
 const { and, eq } = await import("drizzle-orm");
 const { handleBoxRequest } = await import("./box-api");
 const { generateBoxKeys, signBoxCredential } = await import("./box-tokens");
@@ -14,6 +13,7 @@ const ORG = crypto.randomUUID();
 const GROUP = crypto.randomUUID();
 const DEV = crypto.randomUUID();
 const OTHER_DEV = crypto.randomUUID();
+const OWNER = crypto.randomUUID();
 const keys = await generateBoxKeys();
 const credentials = new Map<string, string>();
 const resumed: { token: string; event: JobEvent }[] = [];
@@ -71,6 +71,12 @@ beforeAll(async () => {
 	await db
 		.insert(organizations)
 		.values({ id: ORG, name: "Jobs Org", slug: `jobs-org-${Date.now()}` });
+	await db.insert(users).values({
+		id: OWNER,
+		name: "Owner",
+		email: `jobs-${Date.now()}@example.com`,
+		organizationIds: [ORG],
+	});
 	await db
 		.insert(chatsGroups)
 		.values({ id: GROUP, organizationId: ORG, kind: "group", title: "Jobs" });
@@ -80,6 +86,7 @@ beforeAll(async () => {
 			id,
 			organizationId: ORG,
 			kind: "custom",
+			ownerUserId: OWNER,
 			name: `Dev ${id.slice(0, 4)}`,
 			color: "#F2B23E",
 			boxId,
@@ -90,6 +97,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
+	await db.delete(users).where(eq(users.id, OWNER));
 	await dbWs.$client.end?.().catch(() => {});
 });
 
