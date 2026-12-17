@@ -418,6 +418,9 @@ export const Enterprise: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Enterprise plan")).toBeVisible();
+		await expect(
+			canvas.queryByRole("link", { name: "All plans" }),
+		).not.toBeInTheDocument();
 		await expect(await canvas.findByText("4 seats")).toBeVisible();
 		await expect(
 			canvas.queryByText("Managed by your organization admin."),

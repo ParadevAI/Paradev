@@ -57,7 +57,7 @@ interface AddAccountDialogProps {
 	hostUrl: string | null;
 	agent: ManagedAgent;
 	/** Called once when the new sign-in is detected, to refresh quota. */
-	onAccountAdded: (storage?: StorageChoice) => void;
+	onAccountAdded: (storage?: StorageChoice, newDefaultLabel?: string) => void;
 
 	switchTarget?: SwitchSignInTarget | null;
 	/** The choices made in the provider sheet, for a new account. */
@@ -242,7 +242,10 @@ export function AddAccountDialog({
 				if (switchTarget && !switchTarget.reconnecting)
 					await client.agentRouter.setDefault.mutate({ id: account.id });
 			}
-			onAccountAdded(storage);
+			const movedDefault =
+				!!switchTarget &&
+				(storage === "local" ? !replacedProfile : !switchTarget.reconnecting);
+			onAccountAdded(storage, movedDefault ? label : undefined);
 			setFoundLabel(label);
 		} catch (error) {
 			setCommandSucceeded(false);

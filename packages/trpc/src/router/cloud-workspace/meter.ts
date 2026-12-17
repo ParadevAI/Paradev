@@ -104,7 +104,7 @@ async function refusalError(refusal: Refusal, organizationId: string) {
 		return userError({
 			code: "FORBIDDEN",
 			message:
-				"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
+				"Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one.",
 			i18nKey: "serverError.cloudWorkspace.cloudNeedsPaidPlan",
 		});
 	}

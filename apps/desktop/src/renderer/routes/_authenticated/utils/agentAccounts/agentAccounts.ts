@@ -51,16 +51,6 @@ export function inAccountOrder<T extends UsageAccount>(
 		.map(({ row }) => row);
 }
 
-/** Every account with one agent's accounts put in a new order, in the places that agent's accounts already hold. */
-export function replaceAgentOrder<T extends UsageAccount>(
-	all: readonly T[],
-	agent: AccountAgent,
-	ordered: readonly T[],
-): T[] {
-	const next = [...ordered];
-	return all.map((row) => (row.agent === agent ? (next.shift() ?? row) : row));
-}
-
 /** The host's rule for sending an agent through the router. */
 export function isUsableRouterAccount({ status }: RouterAccount): boolean {
 	return status !== "expired" && status !== "revoked";

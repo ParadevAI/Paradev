@@ -374,7 +374,7 @@ Evet, Paradev CLI bir kabuk betiğinden veya başka bir ajandan çalışma alanl
 <summary>Kodlama ajanlarını uzak bir makinede veya bulutta çalıştırıp değişiklikleri dizüstü bilgisayarımdan inceleyebilir miyim?</summary>
 <br />
 
-Evet, Paradev uzak erişimi (Pro planı) ile Mac mini veya bir sunucu gibi başka bir makinede barındırılan çalışma alanlarını dizüstü bilgisayarınızdan açarsınız. Bulut çalışma alanları (Team ve Ultra planları) her çalışma alanını kendi bulut makinesinde çalıştırır, böylece dizüstü bilgisayarınız kapalıyken de ajanlar çalışmaya devam eder. [Uzak erişim belgeleri](https://docs.paradev.com/remote-access)
+Evet, Paradev uzak erişimi (Pro planı) ile Mac mini veya bir sunucu gibi başka bir makinede barındırılan çalışma alanlarını dizüstü bilgisayarınızdan açarsınız. Bulut çalışma alanları (ücretli planlar) her çalışma alanını kendi bulut makinesinde çalıştırır, böylece dizüstü bilgisayarınız kapalıyken de ajanlar çalışmaya devam eder. [Uzak erişim belgeleri](https://docs.paradev.com/remote-access)
 
 </details>
 

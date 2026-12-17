@@ -43,8 +43,13 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		// The adapter serves ACP v2 since 0.95, where steering is not yet
 		// supported and turns end differently. Chat is built and tested on v1.
 		adapterEnv: { CLAUDE_AGENT_ACP_PROTOCOL: "v1" },
-		// Claude Code withholds its Artifact tools from SDK sessions unless this is set.
-		envDefaults: { CLAUDE_CODE_ARTIFACT: "1" },
+		// Claude Code withholds its Artifact tools from SDK sessions unless
+		// CLAUDE_CODE_ARTIFACT is set. Current models send a thought with no text
+		// unless a summary is requested, so a long thought shows nothing.
+		envDefaults: {
+			CLAUDE_CODE_ARTIFACT: "1",
+			CLAUDE_CODE_THINKING_DISPLAY: "summarized",
+		},
 		protocolVersion: 1,
 		install:
 			process.platform === "win32"

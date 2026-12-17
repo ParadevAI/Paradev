@@ -12,8 +12,9 @@ import {
 	type PlanCardAction,
 	PlanComparison,
 } from "@superset/ui/plan-comparison";
+import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlanChangeDialog } from "../../../components/PlanChangeDialog";
 import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
@@ -36,6 +37,7 @@ export function PlansSettings({
 	const [manualYearly, setIsYearly] = useState(yearly);
 	const [pendingFamily, setPendingFamily] = useState<string | null>(null);
 	const latestUpgrade = useRef(0);
+	const router = useRouter();
 	const {
 		isLoading,
 		activeOrganizationId,
@@ -126,7 +128,12 @@ export function PlansSettings({
 		if (action === "upgrade" && family) await handleUpgrade(family);
 	};
 
-	if (isLoading) {
+	const hasNoPlansPage = !isLoading && plan === "enterprise";
+	useEffect(() => {
+		if (hasNoPlansPage) router.replace("/settings/billing");
+	}, [hasNoPlansPage, router]);
+
+	if (isLoading || hasNoPlansPage) {
 		return null;
 	}
 

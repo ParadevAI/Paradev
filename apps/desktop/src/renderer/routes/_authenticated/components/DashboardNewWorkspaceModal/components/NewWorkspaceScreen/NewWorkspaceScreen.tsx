@@ -14,7 +14,6 @@ import {
 } from "@superset/shared/agent-models";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
@@ -24,7 +23,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { HistoryIcon, Settings2Icon } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
@@ -199,7 +197,6 @@ export function NewWorkspaceScreen({
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const setLastProjectChoice = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectChoice,
 	);
@@ -399,11 +396,7 @@ export function NewWorkspaceScreen({
 	const resolvedEnvironment = cloudSelection.environment ?? undefined;
 	const cloudNotOnPlan = environmentsQuery.error?.data?.code === "FORBIDDEN";
 	const onboarding = useCloudOnboardingGate({
-		enabled:
-			isCloudHost &&
-			cloudEnabled !== false &&
-			!cloudNotOnPlan &&
-			!!activeOrganizationId,
+		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
 		hasEnvironment: environmentsQuery.isSuccess
 			? environmentsQuery.data.length > 0
@@ -422,7 +415,6 @@ export function NewWorkspaceScreen({
 		useState<PendingEnvironmentSetup | null>(null);
 	const needsEnvironment =
 		isCloudHost &&
-		cloudEnabled !== false &&
 		environmentsQuery.isSuccess &&
 		!isCloudTargetLoading &&
 		!resolvedEnvironment;
@@ -1031,7 +1023,7 @@ export function NewWorkspaceScreen({
 				return;
 			}
 			if (isCloudHost) {
-				if (cloudEnabled === false || cloudNotOnPlan) {
+				if (cloudNotOnPlan) {
 					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
 					return;
 				}
@@ -1079,7 +1071,6 @@ export function NewWorkspaceScreen({
 		[
 			activeHostUrl,
 			isCloudHost,
-			cloudEnabled,
 			cloudNotOnPlan,
 			onboarding.check,
 			onboarding.isWaiting,

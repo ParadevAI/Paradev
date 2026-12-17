@@ -1243,6 +1243,41 @@
 				}
 			]
 		},
+		"prisma_mcp": {
+			"displayName": "Prisma",
+			"icon": "prisma",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.prisma.io/mcp",
+					"scopes": ["workspace:admin", "offline_access"],
+					"identity": {
+						"url": "https://api.prisma.io/v1/me",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data.workspace.id",
+							"label": "$.data.workspace.name"
+						},
+						"user": {
+							"id": "$.data.user.id",
+							"label": "$.data.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"axiom_mcp": {
 			"displayName": "Axiom",
 			"icon": "axiom",
@@ -1257,6 +1292,315 @@
 					"scopes": ["openid", "profile", "email", "offline_access"],
 					"identity": {
 						"url": "https://authorization.axiom.co/oauth2/userinfo",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.sub",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"gitlab_mcp": {
+			"displayName": "GitLab",
+			"icon": "gitlab",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://gitlab.com/api/v4/mcp",
+					"scopes": ["mcp"],
+					"identity": {
+						"mcp": "https://gitlab.com/api/v4/mcp",
+						"tool": "get_user",
+						"arguments": { "me": true },
+						"account": {
+							"id": "$.id",
+							"label": "$.username"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"apify_mcp": {
+			"displayName": "Apify",
+			"icon": "apify",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.apify.com",
+					"scopes": ["openid", "profile", "email", "full_api_access"],
+					"identity": {
+						"url": "https://console-backend.apify.com/oauth/userinfo",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.sub",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Apify API token",
+							"placeholder": "apify_api_…",
+							"description": "Apify Console → Settings → API & Integrations → Create new token",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://api.apify.com/v2/users/me",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data.id",
+							"label": "$.data.username"
+						},
+						"user": {
+							"id": "$.data.id",
+							"label": "$.data.username"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"cloudflare_mcp": {
+			"displayName": "Cloudflare",
+			"icon": "cloudflare",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.cloudflare.com/mcp",
+					"scopes": ["user:read", "account:read", "offline_access"],
+					"identity": {
+						"mcp": "https://mcp.cloudflare.com/mcp",
+						"tool": "whoami",
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Cloudflare API token",
+							"description": "Cloudflare → My Profile → API Tokens → Create Token. The agent can only do what the token's permissions allow. A user token must include User → User Details: Read and Account Resources: Read. An account token must include Account Resources: Read. Tokens with Client IP Address Filtering do not work.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://mcp.cloudflare.com/mcp",
+						"tool": "whoami",
+						"account": {
+							"id": "$.id",
+							"label": "$.name"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"airtable_mcp": {
+			"displayName": "Airtable",
+			"icon": "airtable",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.airtable.com/mcp",
+					"scopes": [
+						"data.records:read",
+						"data.records:write",
+						"schema.bases:read",
+						"schema.bases:write",
+						"data.recordComments:read",
+						"data.recordComments:write",
+						"workspacesAndBases:read"
+					],
+					"identity": {
+						"url": "https://api.airtable.com/v0/meta/whoami",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.id"
+						},
+						"user": {
+							"id": "$.id"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"betterstack_mcp": {
+			"displayName": "Better Stack",
+			"icon": "betterstack",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.betterstack.com",
+					"scopes": ["read", "write"],
+					"identity": {
+						"url": "https://betterstack.com/api/v4/teams",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data[0].attributes.organization_id",
+							"label": "$.data[0].attributes.name"
+						},
+						"user": {
+							"id": "$.data[0].attributes.organization_id"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Better Stack API token",
+							"description": "Better Stack → API tokens → Global API tokens",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://betterstack.com/api/v4/teams",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data[0].attributes.organization_id",
+							"label": "$.data[0].attributes.name"
+						},
+						"user": {
+							"id": "$.data[0].attributes.organization_id"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"zapier_mcp": {
+			"displayName": "Zapier",
+			"icon": "zapier",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.zapier.com/api/v1/connect",
+					"scopes": ["openid", "profile", "email"],
+					"identity": {
+						"url": "https://mcp.zapier.com/api/v1/oauth/userinfo",
 						"method": "GET",
 						"headers": {
 							"Authorization": "Bearer ${config.access_token}"

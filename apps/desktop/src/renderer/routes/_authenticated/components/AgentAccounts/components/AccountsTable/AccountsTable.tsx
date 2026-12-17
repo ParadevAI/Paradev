@@ -17,15 +17,8 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { LuRefreshCw } from "react-icons/lu";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { LuRefreshCw, LuRotateCw } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -42,27 +35,29 @@ import { rowButton } from "./utils/rowButton";
 export function AccountsTable({
 	agent,
 	accounts,
+	unorderedAccounts = [],
 	isPending = false,
-	addOptions,
-	addDisabled = false,
 	hideEmails = false,
 	focusedAccountKey,
 	actionsFor,
 	showLocalTag = false,
 	onReorder,
+	runningAgents,
+	toolbar,
 }: {
 	/** Omit for a list that mixes agents. */
 	agent?: QuotaAgent;
 	accounts: AgentAccount[];
+	unorderedAccounts?: AgentAccount[];
 	isPending?: boolean;
-	addOptions?: { label: string; onSelect: () => void }[];
-	addDisabled?: boolean;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
 	actionsFor?: (account: AgentAccount) => AccountRowActions | undefined;
 	showLocalTag?: boolean;
 	/** Rows can be dragged when this is set. It gets the accounts in their new order. */
 	onReorder?: (accounts: AgentAccount[]) => Promise<unknown>;
+	runningAgents?: { count: number; onRestart: () => void };
+	toolbar?: ReactNode;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -71,7 +66,8 @@ export function AccountsTable({
 	const [expanded, setExpanded] = useState<ReadonlySet<string>>(
 		() => new Set(focusedAccountKey ? [focusedAccountKey] : []),
 	);
-	const columns = quotaColumns(accounts);
+	const columns = quotaColumns([...accounts, ...unorderedAccounts]);
+	const total = accounts.length + unorderedAccounts.length;
 	const savedOrder = accounts.map((account) => account.accountKey).join("\n");
 	const [moved, setMoved] = useState<{
 		from: string;
@@ -91,6 +87,7 @@ export function AccountsTable({
 		}),
 	);
 	const sortable = !!onReorder && accounts.length > 1;
+	const runningCount = runningAgents?.count ?? 0;
 	const onDragEnd = ({ active, over }: DragEndEvent) => {
 		if (!over || active.id === over.id) return;
 		const from = ordered.findIndex((a) => a.accountKey === active.id);
@@ -138,34 +135,31 @@ export function AccountsTable({
 			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
 				<span className="text-xs font-medium">
 					{t({
-						message: plural(accounts.length, {
+						message: plural(accounts.length + unorderedAccounts.length, {
 							one: "# account",
 							other: "# accounts",
 						}),
 					})}
 				</span>
-				{addOptions && (
-					<DropdownMenu modal={false}>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-6"
-								disabled={addDisabled}
-								aria-label={t({ message: "Add account" })}
-							>
-								<Plus className="size-3.5" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							{addOptions.map((option) => (
-								<DropdownMenuItem key={option.label} onClick={option.onSelect}>
-									{option.label}
-								</DropdownMenuItem>
-							))}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
+				<div className="ml-auto flex items-center gap-1">
+					{runningAgents && runningCount > 0 && (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
+							onClick={runningAgents.onRestart}
+						>
+							<LuRotateCw className="size-3" />
+							{t({
+								message: plural(runningCount, {
+									one: "Restart # running agent",
+									other: "Restart # running agents",
+								}),
+							})}
+						</Button>
+					)}
+					{toolbar}
+				</div>
 			</div>
 
 			{isPending ? (
@@ -173,7 +167,7 @@ export function AccountsTable({
 					<SpinningIcon icon={LuRefreshCw} className="size-3 animate-spin" />
 					<Trans>Reading usage…</Trans>
 				</div>
-			) : accounts.length === 0 ? (
+			) : total === 0 ? (
 				<div className="px-3 py-2.5 text-[11px] text-muted-foreground">
 					{agent ? (
 						<Trans>
@@ -244,6 +238,23 @@ export function AccountsTable({
 							})}
 						</SortableContext>
 					</DndContext>
+					{unorderedAccounts.map((account) => (
+						<AccountRow
+							key={account.accountKey}
+							account={account}
+							columns={columns}
+							gridTemplate={gridTemplate}
+							icon={getPresetIcon(account.agent, isDark)}
+							expanded={expanded.has(account.accountKey)}
+							onToggle={() => toggle(account.accountKey)}
+							hideEmails={hideEmails}
+							focusRef={
+								account.accountKey === focusedAccountKey ? focusRef : undefined
+							}
+							showLocalTag={showLocalTag}
+							alignWithDragHandle={sortable}
+						/>
+					))}
 				</>
 			)}
 		</div>

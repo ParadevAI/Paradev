@@ -1,0 +1,21 @@
+---
+title: Airtable
+seoTitle: Airtable Plugin
+description: "Read and update Airtable bases from your coding agent: find workspaces and bases, read schemas, list and edit records, and work with interface pages."
+---
+
+Read and update Airtable bases: find workspaces and bases, read schemas, list and edit records, and work with interface pages.
+
+## MCP Server
+
+Tools come from Airtable's own MCP server at `https://mcp.airtable.com/mcp`. Paradev proxies each call and adds your credentials. Airtable decides which tools the server offers. See [Airtable's MCP docs](https://support.airtable.com/docs/using-the-airtable-mcp-server) for the current list.
+
+The agent can only do what your Airtable permissions let you do. If you have read-only or commenter access to a base, the agent cannot create or change records in it.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Airtable in your browser and choose which workspaces and bases the agent can reach. Airtable reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. You can change the bases Paradev can reach, or revoke the connection, in Airtable under **Account → Integrations → Third-party integrations**. An Enterprise admin may have to allow the integration before you can connect.

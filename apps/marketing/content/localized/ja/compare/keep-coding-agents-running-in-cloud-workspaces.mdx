@@ -35,7 +35,7 @@ Paradevのクラウドワークスペース、Claude Codeのクラウドセッ�
 | **エージェント** | Claude CodeやCodexなど、サインインしたエージェント | Claude Code | Codex | Cursorのエージェント（Cursorが選んだモデル群で動作） |
 | **自分のサブスクリプションの利用** | **設定 → エージェント**で設定した自分のエージェントのサインイン | Claudeプランの使用量上限 | 通常のCodexの使用量上限 | 選択したモデルの料金で請求 |
 | **実行環境** | ワークスペースごとのクラウドサンドボックス | デフォルトではAnthropicが管理するVM | OpenAIが管理するコンピューター | クラウド上の分離されたVM |
-| **プラン** | ParadevのTeamまたはUltra | Pro、Max、Ultra、Team、一部のEnterpriseシート | 対象のPlus、Pro、Business、Enterprise、Healthcare、Educationアカウント | Premium以上、Teams、Enterprise、または従来の有料プラン |
+| **プラン** | Paradevのすべての有料プラン | Pro、Max、Ultra、Team、一部のEnterpriseシート | 対象のPlus、Pro、Business、Enterprise、Healthcare、Educationアカウント | Premium以上、Teams、Enterprise、または従来の有料プラン |
 | **アクセス元** | デスクトップ、iPhone、iPad、Android | ブラウザ、Claudeのモバイルアプリとデスクトップアプリ、ターミナル | Web、デスクトップアプリ、モバイル、Codex CLI、Slack | Web、デスクトップ、iOSアプリ、Slack、GitHub、Linear、API |
 
 出典：Paradevの[クラウドワークスペースのドキュメント](https://docs.paradev.com/cloud-workspaces)、Anthropicの[Claude Codeのクラウドのドキュメント](https://code.claude.com/docs/en/claude-code-on-the-web)、OpenAIの[Codex Cloudのドキュメント](https://learn.chatgpt.com/docs/cloud)と[プランに関する記事](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)、Cursorの[Cloud Agentsのドキュメント](https://docs.grok.com/build/agents-window/cloud-agent)。
@@ -59,7 +59,7 @@ Paradevなら使えます。**設定 → エージェント**でエージェン�
 
 ## Paradevのクラウドワークスペースを始めるには？
 
-まず3つのものが必要です。TeamまたはUltraプラン、**連携**でのGitHubの接続（Paradev GitHub Appに各リポジトリへのアクセス権を付与）、そして**設定 → エージェント**でのエージェントへのサインインです。
+まず3つのものが必要です。有料プラン、**連携**でのGitHubの接続（Paradev GitHub Appに各リポジトリへのアクセス権を付与）、そして**設定 → エージェント**でのエージェントへのサインインです。
 
 1. **環境を作成する。** **設定 → 環境**を開き、**新しい環境**をクリックします。環境には1〜20のGitHubリポジトリ、設定する変数、リージョンが含まれます。一度設定すれば、そこから必要なだけワークスペースを始められます。
 2. **ワークスペースを始める。** **⌘N**を押し、デバイスピッカーで**クラウド**を選び、プロジェクト、ベースブランチ、環境、マシンサイズを選びます。Paradevはベースブランチから新しい作業ブランチを作成します。
@@ -94,7 +94,7 @@ Paradevのクラウドワークスペースは、誰も表示しておらず、�
 - **Codex Cloud。** コンピューターがスリープしている間もタスクは作業を続けられます。タスクは、接続したGitHubまたはGitLabアカウントで利用できる任意のリポジトリを使えます。FreeプランとGoプランには含まれません。
 - **Cursor Cloud Agents。** ローカルマシンがオンラインである必要はなく、チームメイトはSlack、Linear、GitHubから同じエージェントを操作できます。FreeプランとPlusプランには含まれません。
 
-Paradev側のトレードオフは明快です。クラウドワークスペースにはTeamまたはUltraプランが必要で、クローンはGitHub経由で行います。その代わり、1つの環境で複数のエージェントを扱え、ワークスペースはノートパソコンや自分のホスト上のワークスペースと同じアプリにまとまります。
+Paradev側のトレードオフは明快です。クラウドワークスペースには有料プランが必要で、クローンはGitHub経由で行います。その代わり、1つの環境で複数のエージェントを扱え、ワークスペースはノートパソコンや自分のホスト上のワークスペースと同じアプリにまとまります。
 
 ## どれを選ぶべきですか？
 
@@ -122,7 +122,7 @@ Paradev側のトレードオフは明快です。クラウドワークスペー�
 
 ### クラウドワークスペースが含まれるParadevのプランは？
 
-TeamとUltraです。使用量は組織のクラウド使用量の上限に計上され、GB時間で計測されます。[料金](/pricing)をご覧ください。
+すべての有料プラン（Pro、Team、Ultra）です。使用量は組織のクラウド使用量の上限に計上され、GB時間で計測されます。[料金](/pricing)をご覧ください。
 
 ### スマートフォンからクラウドのエージェントを確認できますか？
 

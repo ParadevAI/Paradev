@@ -12,11 +12,11 @@ import { seedProject, seedWorkspace } from "../helpers/seed";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = 1_800_000_000_000;
 
-test("selectExpiredArchivedWorkspaces picks rows archived 15 or more days ago", () => {
+test("selectExpiredArchivedWorkspaces picks rows archived 7 or more days ago", () => {
 	const rows = [
-		{ id: "old", archivedAt: NOW - 16 * DAY_MS },
-		{ id: "edge", archivedAt: NOW - 15 * DAY_MS },
-		{ id: "new", archivedAt: NOW - 14 * DAY_MS },
+		{ id: "old", archivedAt: NOW - 8 * DAY_MS },
+		{ id: "edge", archivedAt: NOW - 7 * DAY_MS },
+		{ id: "new", archivedAt: NOW - 6 * DAY_MS },
 	];
 	expect(
 		selectExpiredArchivedWorkspaces(rows, NOW).map((row) => row.id),
@@ -78,7 +78,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 
 	test("deletes only expired user archives", async () => {
 		const expired = seedArchived("expired", NOW - 20 * DAY_MS, "user");
-		seedArchived("recent", NOW - 10 * DAY_MS, "user");
+		seedArchived("recent", NOW - 3 * DAY_MS, "user");
 		seedArchived("tombstone", NOW - 100 * DAY_MS, "deleted");
 		const { id: deletedProjectId } = seedProject(scenario.host, {
 			repoPath: "/repos/gone",

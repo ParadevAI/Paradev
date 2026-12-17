@@ -5,17 +5,18 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const CLOCK_SWEEP_SECONDS = 1;
+const PAUSE_BETWEEN_STEPS_SECONDS = 5;
 
-function elapsed(startedAtMs: number, completedAtMs: number | undefined) {
-	const end = completedAtMs ?? Date.now();
-	return Math.max(0, Math.floor((end - startedAtMs) / 1000));
+function secondsBetween(startMs: number, endMs: number) {
+	return Math.max(0, Math.floor((endMs - startMs) / 1000));
 }
 
 /**
  * The turn's one live line, at the end of the turn: it sweeps while the agent works
  * and stays afterwards as "Worked for 8s", so a finished turn still says what
  * it cost. It stops while the turn waits on the user or only on background
- * work. `onToggle` hangs the turn's work off it.
+ * work. While the agent shows nothing, it says for how long the agent has been
+ * thinking. `onToggle` hangs the turn's work off it.
  */
 export function WorkingFor({
 	background = false,
@@ -25,6 +26,7 @@ export function WorkingFor({
 	onToggle,
 	startedAtMs,
 	stopped = false,
+	thinkingSinceMs,
 	waiting = false,
 }: {
 	startedAtMs: number;
@@ -35,27 +37,38 @@ export function WorkingFor({
 	waiting?: boolean | undefined;
 	stopped?: boolean | undefined;
 	background?: boolean | undefined;
+	thinkingSinceMs?: number | undefined;
 }) {
 	const { t } = useLingui();
 	const running = completedAtMs === undefined;
 	const ticking = running && !waiting && !background;
-	const [seconds, setSeconds] = useState(() =>
-		elapsed(startedAtMs, completedAtMs),
-	);
+	const [nowMs, setNowMs] = useState(() => Date.now());
 
 	useEffect(() => {
-		setSeconds(elapsed(startedAtMs, completedAtMs));
 		if (!ticking) return;
-		const timer = setInterval(
-			() => setSeconds(elapsed(startedAtMs, undefined)),
-			1000,
-		);
+		setNowMs(Date.now());
+		const timer = setInterval(() => setNowMs(Date.now()), 1000);
 		return () => clearInterval(timer);
-	}, [startedAtMs, completedAtMs, ticking]);
+	}, [ticking]);
 
+	const seconds = secondsBetween(startedAtMs, completedAtMs ?? nowMs);
 	if (!running && seconds === 0 && !onToggle) return null;
 
-	const turnLabel = waiting
+	const thinkingSeconds =
+		ticking && thinkingSinceMs !== undefined
+			? secondsBetween(thinkingSinceMs, nowMs)
+			: undefined;
+	const nothingShownYet =
+		thinkingSinceMs !== undefined && thinkingSinceMs <= startedAtMs;
+	const thinkingLabel =
+		thinkingSeconds === undefined ||
+		(!nothingShownYet && thinkingSeconds < PAUSE_BETWEEN_STEPS_SECONDS)
+			? undefined
+			: thinkingSeconds < 60
+				? t`Thinking for ${thinkingSeconds}s`
+				: t`Thinking for ${Math.floor(thinkingSeconds / 60)}m ${thinkingSeconds % 60}s`;
+
+	const workLabel = waiting
 		? t({ message: "Needs input" })
 		: background
 			? t({ message: "Waiting on background work" })
@@ -70,6 +83,13 @@ export function WorkingFor({
 					: running
 						? t`Working for ${Math.floor(seconds / 60)}m ${seconds % 60}s`
 						: t`Worked for ${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+
+	const turnLabel =
+		thinkingLabel === undefined
+			? workLabel
+			: nothingShownYet
+				? thinkingLabel
+				: `${workLabel} · ${thinkingLabel}`;
 
 	const label = labelOverride ?? turnLabel;
 

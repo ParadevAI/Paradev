@@ -18,7 +18,7 @@ describe("ArchivedRetentionNote", () => {
 					workspaces={[archived("local-device", "user")]}
 				/>,
 			),
-		).toContain("Deleted 15 days after archiving");
+		).toContain("Deleted 7 days after archiving");
 	});
 
 	test("names local workspaces when cloud archives share the section", () => {
@@ -32,7 +32,7 @@ describe("ArchivedRetentionNote", () => {
 				/>,
 			),
 		).toContain(
-			"Workspaces on your devices are deleted 15 days after archiving",
+			"Workspaces on your devices are deleted 7 days after archiving",
 		);
 	});
 

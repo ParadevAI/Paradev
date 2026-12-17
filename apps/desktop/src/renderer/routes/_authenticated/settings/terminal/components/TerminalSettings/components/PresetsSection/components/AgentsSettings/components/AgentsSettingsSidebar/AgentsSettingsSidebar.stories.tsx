@@ -70,7 +70,7 @@ type Story = StoryObj<typeof meta>;
 export const Typical: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Codex" }));
+		await userEvent.click(canvas.getByRole("button", { name: /^Codex/ }));
 		await expect(args.onSelectAgent).toHaveBeenCalledWith(CONFIGS[1]?.id);
 	},
 };

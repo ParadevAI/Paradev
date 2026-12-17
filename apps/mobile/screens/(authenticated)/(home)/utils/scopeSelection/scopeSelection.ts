@@ -18,22 +18,16 @@ const byName = (a: SelectableHost, b: SelectableHost) =>
 	a.name.localeCompare(b.name);
 
 /** The All hosts shortcut: for an org small enough to tick every machine. */
-export function isAllHostsOffered(
-	hostCount: number,
-	cloudEnabled: boolean,
-): boolean {
-	return (
-		hostCount <= MAX_SELECTED_HOSTS && hostCount + (cloudEnabled ? 1 : 0) >= 2
-	);
+export function isAllHostsOffered(hostCount: number): boolean {
+	return hostCount >= 1 && hostCount <= MAX_SELECTED_HOSTS;
 }
 
 export function everythingSelection(
 	hosts: readonly SelectableHost[],
-	cloudEnabled: boolean,
 ): ScopeSelection {
 	return {
 		hosts: [...hosts].sort(byName).map((host) => host.machineId),
-		cloud: cloudEnabled,
+		cloud: true,
 	};
 }
 
@@ -43,14 +37,13 @@ export function everythingSelection(
  */
 export function defaultSelection(
 	hosts: readonly SelectableHost[],
-	cloudEnabled: boolean,
 	hostsAnswered: boolean,
 ): ScopeSelection {
 	if (hosts.length === 0) {
-		return { hosts: [], cloud: cloudEnabled && hostsAnswered };
+		return { hosts: [], cloud: hostsAnswered };
 	}
 	if (hosts.length <= MAX_SELECTED_HOSTS) {
-		return everythingSelection(hosts, cloudEnabled);
+		return everythingSelection(hosts);
 	}
 	const sorted = [...hosts].sort(byName);
 	const first = sorted.find((host) => host.isOnline) ?? sorted[0];
@@ -58,25 +51,23 @@ export function defaultSelection(
 }
 
 /**
- * The saved selection, minus machines that no longer exist and Cloud where
- * it is off. Nothing valid left means the default. A roster still pending is
- * not an answer, so the saved pick stands until it arrives.
+ * The saved selection, minus machines that no longer exist. Nothing valid
+ * left means the default. A roster still pending is not an answer, so the
+ * saved pick stands until it arrives.
  */
 export function resolveSelection({
 	saved,
 	hosts,
-	cloudEnabled,
 	hostsAnswered,
 }: {
 	saved: ScopeSelection | null;
 	hosts: readonly SelectableHost[];
-	cloudEnabled: boolean;
 	hostsAnswered: boolean;
 }): ScopeSelection {
 	if (saved && !hostsAnswered) {
 		return {
 			hosts: saved.hosts.slice(0, MAX_SELECTED_HOSTS),
-			cloud: saved.cloud && cloudEnabled,
+			cloud: saved.cloud,
 		};
 	}
 	if (saved) {
@@ -85,11 +76,11 @@ export function resolveSelection({
 			hosts: saved.hosts
 				.filter((machineId) => known.has(machineId))
 				.slice(0, MAX_SELECTED_HOSTS),
-			cloud: saved.cloud && cloudEnabled,
+			cloud: saved.cloud,
 		};
 		if (valid.hosts.length > 0 || valid.cloud) return valid;
 	}
-	return defaultSelection(hosts, cloudEnabled, hostsAnswered);
+	return defaultSelection(hosts, hostsAnswered);
 }
 
 const placeCount = (selection: ScopeSelection) =>
@@ -130,13 +121,9 @@ export function toggleCloud(selection: ScopeSelection): ScopeSelection {
 export function isEverything(
 	selection: ScopeSelection,
 	hosts: readonly SelectableHost[],
-	cloudEnabled: boolean,
 ): boolean {
 	const ticked = new Set(selection.hosts);
-	return (
-		hosts.every((host) => ticked.has(host.machineId)) &&
-		(selection.cloud || !cloudEnabled)
-	);
+	return hosts.every((host) => ticked.has(host.machineId)) && selection.cloud;
 }
 
 export function selectionScope(selection: ScopeSelection): WorkspaceScope {
@@ -154,14 +141,13 @@ export type SelectionLabel =
 export function selectionLabel(
 	selection: ScopeSelection,
 	hosts: readonly SelectableHost[],
-	cloudEnabled: boolean,
 ): SelectionLabel {
 	const scope = selectionScope(selection);
 	if (scope === "cloud") return { kind: "cloud" };
 	if (scope === "host") {
 		return { kind: "host", machineId: selection.hosts[0] ?? "" };
 	}
-	if (isEverything(selection, hosts, cloudEnabled)) return { kind: "all" };
+	if (isEverything(selection, hosts)) return { kind: "all" };
 	return { kind: "count", count: placeCount(selection) };
 }
 

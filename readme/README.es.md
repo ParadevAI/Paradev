@@ -374,7 +374,7 @@ Sí, la CLI de Paradev crea espacios de trabajo e inicia agentes en ellos desde 
 <summary>¿Puedo ejecutar agentes de código en una máquina remota o en la nube y revisar los cambios desde mi portátil?</summary>
 <br />
 
-Sí, con el acceso remoto de Paradev (plan Pro) abres desde tu portátil espacios de trabajo alojados en otra máquina, como un Mac mini o un servidor. Los espacios de trabajo en la nube (planes Team y Ultra) ejecutan cada espacio de trabajo en su propia máquina en la nube, así que los agentes siguen trabajando cuando cierras el portátil. [Documentación del acceso remoto](https://docs.paradev.com/remote-access)
+Sí, con el acceso remoto de Paradev (plan Pro) abres desde tu portátil espacios de trabajo alojados en otra máquina, como un Mac mini o un servidor. Los espacios de trabajo en la nube (planes de pago) ejecutan cada espacio de trabajo en su propia máquina en la nube, así que los agentes siguen trabajando cuando cierras el portátil. [Documentación del acceso remoto](https://docs.paradev.com/remote-access)
 
 </details>
 

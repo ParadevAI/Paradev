@@ -1,0 +1,35 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "prisma",
+	"version": "1.0.0",
+	"description": "Manage Prisma Postgres databases, run SQL, restore backups, and work with Prisma Compute deployments and Object Storage in a Prisma workspace.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": ["prisma", "postgres", "database", "sql", "orm", "compute"],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "Prisma",
+				"category": "Data & APIs",
+				"icon": "prisma"
+			},
+			"connector": {
+				"slug": "prisma_mcp"
+			},
+			"bind": {
+				"headers": {
+					"Authorization": "Bearer ${config.access_token}"
+				}
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://mcp.prisma.io/mcp"
+			}
+		}
+	}
+}

@@ -63,11 +63,13 @@ export async function saveUncommittedChanges({
 	gitEnv,
 	ref,
 	message,
+	copyIndex = copyFile,
 }: {
 	worktreePath: string;
 	gitEnv: Record<string, string>;
 	ref: string;
 	message: string;
+	copyIndex?: (from: string, to: string) => Promise<void>;
 }): Promise<{ commit: string } | null> {
 	const git = createUserSimpleGit(worktreePath, { env: gitEnv });
 	const head = await git
@@ -115,9 +117,12 @@ export async function saveUncommittedChanges({
 				GIT_INDEX_FILE: tempIndex,
 			},
 		});
-		const copied = await copyFile(indexPath, tempIndex).then(
+		const copied = await copyIndex(indexPath, tempIndex).then(
 			() => true,
-			() => false,
+			(err: NodeJS.ErrnoException) => {
+				if (err.code === "ENOENT") return false;
+				throw err;
+			},
 		);
 		if (!copied && head) await snapshotGit.raw(["read-tree", head]);
 		const indexTree = (await snapshotGit.raw(["write-tree"])).trim();
