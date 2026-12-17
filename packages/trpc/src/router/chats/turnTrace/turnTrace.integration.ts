@@ -80,6 +80,7 @@ test("a turn reads the sessions that were open while it ran", async () => {
 			id: crypto.randomUUID(),
 			agentId: DEV,
 			groupId: CHAT,
+			triggerId: null,
 			runtime: "function",
 			trace: null,
 			createdAt: at(9),
