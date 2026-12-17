@@ -10,6 +10,11 @@ const captured: {
 	timestamp?: Date;
 	properties: Record<string, unknown>;
 }[] = [];
+const groupsIdentified: {
+	groupType: string;
+	groupKey: string;
+	properties?: Record<string, unknown>;
+}[] = [];
 const recorded = new Set<string>();
 let cloudAccess = true;
 let workspaceCreated = false;
@@ -23,6 +28,9 @@ stub(billing, {
 stub(analytics.posthog, {
 	capture: (event: (typeof captured)[number]) => {
 		captured.push(event);
+	},
+	groupIdentify: (message: (typeof groupsIdentified)[number]) => {
+		groupsIdentified.push(message);
 	},
 });
 stub(how, {
@@ -71,6 +79,7 @@ function callerIn(
 
 beforeEach(() => {
 	captured.length = 0;
+	groupsIdentified.length = 0;
 	recorded.clear();
 	cloudAccess = true;
 	workspaceCreated = false;
@@ -96,6 +105,7 @@ describe("onboarding.requirements", () => {
 		}).requirements();
 
 		expect(captured).toEqual([]);
+		expect(groupsIdentified).toEqual([]);
 		expect(result?.eligible).toBe(true);
 	});
 
@@ -130,7 +140,7 @@ describe("onboarding.requirements", () => {
 		);
 	});
 
-	test("sends eligibility once, before the steps", async () => {
+	test("sends eligibility once, before the steps, and puts the plan on the organization", async () => {
 		const onboarding = callerIn("org-1");
 		await onboarding.requirements();
 		await onboarding.requirements();
@@ -144,6 +154,13 @@ describe("onboarding.requirements", () => {
 			autumn_plan_id: "pro_v2",
 			steps_met: ["github", "agent"],
 		});
+		expect(groupsIdentified).toEqual([
+			{
+				groupType: "organization",
+				groupKey: "org-1",
+				properties: { plan_tier: "pro", autumn_plan_id: "pro_v2" },
+			},
+		]);
 		expect(eligible[0]?.timestamp?.getTime()).toBeLessThan(
 			stepEvents()[0]?.timestamp?.getTime() ?? 0,
 		);

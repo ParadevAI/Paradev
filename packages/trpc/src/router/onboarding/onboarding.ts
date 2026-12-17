@@ -110,6 +110,14 @@ export const onboardingRouter = {
 						},
 						groups,
 					});
+					posthog.groupIdentify({
+						groupType: "organization",
+						groupKey: organizationId,
+						properties: {
+							plan_tier: eligible.planTier,
+							autumn_plan_id: eligible.autumnPlanId,
+						},
+					});
 				}
 
 				await Promise.all(
