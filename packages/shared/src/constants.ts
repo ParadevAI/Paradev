@@ -166,6 +166,12 @@ export const FEATURE_FLAGS = {
 	/** In-app channels in the desktop sidebar. */
 	CHANNELS: "channels",
 	/**
+	 * Experiment on the desktop New Workspace page. The `control` variant shows
+	 * the earlier page: heading in the middle, prompt box at the bottom. Any
+	 * other answer, unloaded and offline included, shows the redesigned page.
+	 */
+	NEW_WORKSPACE_PAGE: "new-workspace-page",
+	/**
 	 * Kill switch for stacked pull requests on the desktop: the stack read and
 	 * chip, stack merge, merge queue actions, and switching a workspace between
 	 * layers. On for everyone. Unloaded or offline means on, and so does a

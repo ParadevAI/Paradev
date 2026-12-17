@@ -16,6 +16,7 @@ import {
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,
@@ -23,7 +24,6 @@ import {
 } from "renderer/routes/_authenticated/components/FormPickerTrigger";
 import { OnlineDot } from "renderer/routes/_authenticated/components/OnlineDot";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { PickerChevron } from "../PickerChevron";
 import { CloudDeviceOption } from "./components/CloudDeviceOption";
 import { useWorkspaceHostOptions } from "./hooks/useWorkspaceHostOptions";
@@ -71,7 +71,7 @@ export function DevicePicker({
 }: DevicePickerProps) {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
-	const isNewPage = useNewWorkspacePageEnabled();
+	const isNewPage = useNewWorkspacePage();
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();
 	const isLocal = hostId === null || hostId === machineId;

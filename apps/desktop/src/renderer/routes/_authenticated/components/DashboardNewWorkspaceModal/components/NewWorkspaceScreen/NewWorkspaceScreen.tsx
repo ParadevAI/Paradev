@@ -33,6 +33,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferences";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { usePresetChoice } from "renderer/hooks/usePresetChoice";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
@@ -61,7 +62,6 @@ import {
 	withEnvironmentSetupSkill,
 } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { resolveCloudChoices } from "renderer/routes/_authenticated/utils/resolveCloudChoices";
-import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import {
 	environmentBranchKey,
@@ -145,7 +145,7 @@ export function NewWorkspaceScreen({
 }: NewWorkspaceScreenProps) {
 	const { t } = useLingui();
 	const isParadevShell = useParadevShell();
-	const isNewPage = useNewWorkspacePageEnabled();
+	const isNewPage = useNewWorkspacePage();
 	const navigate = useNavigate();
 	const [promptSeed, setPromptSeed] = useState(0);
 	const {
