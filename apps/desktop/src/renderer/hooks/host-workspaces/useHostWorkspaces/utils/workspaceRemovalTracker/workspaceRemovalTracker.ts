@@ -64,7 +64,11 @@ interface TrackedWorkspace {
 	confirmed: boolean;
 	archived: boolean;
 	removedReported: boolean;
-	pending: { kind: WorkspaceRemoval["kind"]; handle: unknown } | null;
+	pending: {
+		kind: WorkspaceRemoval["kind"];
+		handle: unknown;
+		fromEvent: boolean;
+	} | null;
 }
 
 /**
@@ -127,6 +131,7 @@ export function createWorkspaceRemovalTracker({
 		tracked: TrackedWorkspace,
 		workspaceId: string,
 		kind: WorkspaceRemoval["kind"],
+		fromEvent: boolean,
 	) => {
 		const handle = timer.setTimeout(() => {
 			if (kind === "removed") {
@@ -136,25 +141,28 @@ export function createWorkspaceRemovalTracker({
 			tracked.pending = null;
 			onRemoval({ workspaceId, kind });
 		}, graceMs);
-		tracked.pending = { kind, handle };
+		tracked.pending = { kind, handle, fromEvent };
 	};
 
 	const markDeleted = (tracked: TrackedWorkspace, workspaceId: string) => {
 		if (tracked.removedReported || tracked.pending?.kind === "removed") return;
 		cancelPending(tracked);
 		tracked.confirmed = false;
-		schedule(tracked, workspaceId, "removed");
+		schedule(tracked, workspaceId, "removed", true);
 	};
 
 	const markPresent = (
 		tracked: TrackedWorkspace,
 		workspaceId: string,
 		archived: boolean,
+		fromEvent: boolean,
 	) => {
 		if (tracked.pending?.kind === "removed") cancelPending(tracked);
 		const wasLive = tracked.confirmed && !tracked.archived;
 		if (!archived) cancelPending(tracked);
-		else if (wasLive) schedule(tracked, workspaceId, "archived");
+		else if (wasLive) {
+			schedule(tracked, workspaceId, "archived", fromEvent);
+		}
 		tracked.confirmed = true;
 		tracked.archived = archived;
 		tracked.removedReported = false;
@@ -176,8 +184,10 @@ export function createWorkspaceRemovalTracker({
 		tracked: TrackedWorkspace,
 		row: RemovalTrackerAnswerRow,
 	) => {
-		if (tracked.pending?.kind === "archived") return;
-		markPresent(tracked, row.id, isUserArchivedWorkspace(row));
+		if (tracked.pending?.kind === "archived" && tracked.pending.fromEvent) {
+			return;
+		}
+		markPresent(tracked, row.id, isUserArchivedWorkspace(row), false);
 	};
 
 	return {
@@ -206,7 +216,7 @@ export function createWorkspaceRemovalTracker({
 							archiveReason: snapshot.archiveReason ?? null,
 						})
 					: tracked.archived;
-			markPresent(tracked, workspaceId, archived);
+			markPresent(tracked, workspaceId, archived, true);
 		},
 
 		dispose() {

@@ -187,13 +187,37 @@ describe("workspaceRemovalTracker", () => {
 			expect(removals).toEqual([archived("ws-a")]);
 		});
 
-		it("an unarchive inside the window cancels it", () => {
+		it.each([
+			[
+				"an event unarchive cancels an event archive",
+				(t: WorkspaceRemovalTracker) => {
+					t.applyEvent(HOST, "ws-a", updatedArchived);
+					t.applyEvent(HOST, "ws-a", updatedLive);
+				},
+				[],
+			],
+			[
+				"an answer unarchive cancels an answer archive",
+				(t: WorkspaceRemovalTracker) => {
+					t.applyAnswer(HOST, [userArchived("ws-a")]);
+					t.applyAnswer(HOST, [live("ws-a")]);
+				},
+				[],
+			],
+			[
+				"an answer does not cancel an event archive",
+				(t: WorkspaceRemovalTracker) => {
+					t.applyEvent(HOST, "ws-a", updatedArchived);
+					t.applyAnswer(HOST, [live("ws-a")]);
+				},
+				[archived("ws-a")],
+			],
+		])("%s", (_name, run, expected) => {
 			const { tracker, removals, passGrace } = setup();
 			tracker.applyAnswer(HOST, [live("ws-a")]);
-			tracker.applyEvent(HOST, "ws-a", updatedArchived);
-			tracker.applyEvent(HOST, "ws-a", updatedLive);
+			run(tracker);
 			passGrace();
-			expect(removals).toEqual([]);
+			expect(removals).toEqual(expected);
 		});
 	});
 
