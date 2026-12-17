@@ -40,6 +40,12 @@ import {
 } from "../chatTools/index.ts";
 import type { DevDefinition } from "../definition/index.ts";
 import {
+	HELPER_TOOLS,
+	type HelperActions,
+	helperExtension,
+	helperStartNote,
+} from "../helperTools/index.ts";
+import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
 	type RolloverReason,
@@ -62,7 +68,7 @@ import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
 
 export type { ModelUsage };
 
-export type { StartedJob };
+export type { HelperActions, StartedJob };
 
 /** The chat tools a step offers: the API has no routes for sketches or event reports. */
 export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents">;
@@ -104,7 +110,12 @@ export interface TurnStepInput {
 	prompt: { preamble: () => string; sections: () => string[] };
 	sessionLog: SessionLog;
 	boxHost: BoxHost;
-	chatActions: StepChatActions;
+	/** The chat tools; a helper, absent here, has none and asks no one. */
+	chatActions?: StepChatActions;
+	/** `agent_background` and `agent_message`; a helper starts none. */
+	helpers?: HelperActions;
+	/** Background shells and monitors; a helper runs none. */
+	backgroundJobs?: boolean;
 	model: TurnStepModel;
 	budgetMs?: number;
 	apps?: StepApps;
@@ -140,6 +151,18 @@ export interface TurnStepResult {
 
 const BOX_TOOLS = ["read", "write", "edit", "ls", "grep", "find", "bash"];
 const SHELL_TOOLS = ["bash_background", "bash_output", "kill_shell", "monitor"];
+const CHAT_TOOLS = ["reply", "send_update", "question"];
+
+const asksNoOne = async (): Promise<never> => {
+	throw new Error("A helper asks no one");
+};
+const NO_QUESTIONS: QuestionApi = {
+	ask: asksNoOne,
+	wait: asksNoOne,
+	cancel: asksNoOne,
+	notify: asksNoOne,
+	release: asksNoOne,
+};
 
 function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 	const annotations = session?.getToolDefinition(call.name)?.annotations;
@@ -150,7 +173,11 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 
 const CHAT_POSTS = new Set(["reply", "send_update"]);
 
-async function chatPostNote(chat: StepChatActions, call: InterruptedCall) {
+async function chatPostNote(
+	chat: StepChatActions | undefined,
+	call: InterruptedCall,
+) {
+	if (!chat) return undefined;
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
 	return found
@@ -246,7 +273,7 @@ export async function runTurnStep(
 	};
 
 	let asked = false;
-	const api = input.chatActions.questions;
+	const api = input.chatActions?.questions ?? NO_QUESTIONS;
 	const questions: QuestionApi = {
 		ask: (card) => api.ask(card),
 		wait: (id, signal) => api.wait(id, signal),
@@ -285,6 +312,7 @@ export async function runTurnStep(
 
 	const personWaiting = turn.kind !== "notice";
 	const chat = input.chatActions;
+	const backgroundJobs = input.backgroundJobs ?? true;
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const extensions: InlineExtension[] = [
 		...(pdevEmbedResources({
@@ -295,8 +323,10 @@ export async function runTurnStep(
 					? appCallNote(session, call)
 					: CHAT_POSTS.has(call.name)
 						? chatPostNote(input.chatActions, call)
-						: undefined,
-			durableShells: {
+						: call.name === "agent_background"
+							? helperStartNote(input.helpers, call.id)
+							: undefined,
+			durableShells: backgroundJobs && {
 				monitor: true,
 				followInProcess: false,
 				hostNotify: true,
@@ -309,9 +339,14 @@ export async function runTurnStep(
 			claudeCompat: false,
 		}).extensionFactories ?? []),
 		logExtension,
-		replyExtension(chat),
-		updateExtension(chat),
-		questionExtension(ui.askForm),
+		...(chat
+			? [
+					replyExtension(chat),
+					updateExtension(chat),
+					questionExtension(ui.askForm),
+				]
+			: []),
+		...(input.helpers ? [helperExtension(input.helpers)] : []),
 		...(withSkills
 			? [loadSkillExtension({ index: definition.skills, store: input.skills! })]
 			: []),
@@ -327,7 +362,7 @@ export async function runTurnStep(
 					}),
 					input.apps.extension,
 					connectCardExtension({
-						connect: personWaiting ? chat.connect : undefined,
+						connect: personWaiting ? chat?.connect : undefined,
 						onAsked: () => {
 							asked = true;
 						},
@@ -376,10 +411,9 @@ export async function runTurnStep(
 			settingsManager,
 			tools: [
 				...BOX_TOOLS,
-				...SHELL_TOOLS,
-				"reply",
-				"send_update",
-				"question",
+				...(backgroundJobs ? SHELL_TOOLS : []),
+				...(chat ? CHAT_TOOLS : []),
+				...(input.helpers ? HELPER_TOOLS : []),
 				...(withSkills ? ["load_skill"] : []),
 				...(input.apps ? ["tool_search", "mcp__*"] : []),
 			],
