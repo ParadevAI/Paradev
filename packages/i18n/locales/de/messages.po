@@ -18620,6 +18620,9 @@ msgstr "Issues in Arbeitsbereichen ausführen"
 msgid "Run now"
 msgstr "Jetzt ausführen"
 
+msgid "Run on"
+msgstr "Ausführen auf"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Nach Zeitplan oder bei Ereignissen ausführen, bei Bedarf starten, pausieren, fortsetzen und Logs lesen."
 

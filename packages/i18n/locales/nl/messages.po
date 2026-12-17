@@ -18620,6 +18620,9 @@ msgstr "issues in werkruimtes uitvoeren"
 msgid "Run now"
 msgstr "Nu uitvoeren"
 
+msgid "Run on"
+msgstr "Uitvoeren op"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Draai volgens schema of bij gebeurtenissen, op aanvraag, pauzeer, hervat en lees logs."
 

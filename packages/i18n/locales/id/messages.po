@@ -18620,6 +18620,9 @@ msgstr "menjalankan issue di workspace"
 msgid "Run now"
 msgstr "Jalankan sekarang"
 
+msgid "Run on"
+msgstr "Jalankan di"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Jalankan sesuai jadwal atau saat ada event, sesuai permintaan, jeda, lanjutkan, dan baca log."
 

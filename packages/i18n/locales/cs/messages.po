@@ -18620,6 +18620,9 @@ msgstr "spustit issues v pracovních prostorech"
 msgid "Run now"
 msgstr "Spustit teď"
 
+msgid "Run on"
+msgstr "Spustit na"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Spouštění podle plánu nebo událostí, na vyžádání, pozastavení, obnovení a čtení logů."
 

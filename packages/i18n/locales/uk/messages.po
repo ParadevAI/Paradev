@@ -18614,6 +18614,9 @@ msgstr "запускати issues у робочих просторах"
 msgid "Run now"
 msgstr "Запустити зараз"
 
+msgid "Run on"
+msgstr "Запустити на"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Запуск за розкладом або за подіями, запуск на вимогу, пауза, відновлення й читання логів."
 

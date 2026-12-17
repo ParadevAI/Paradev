@@ -18620,6 +18620,9 @@ msgstr "워크스페이스에서 이슈를 실행할"
 msgid "Run now"
 msgstr "지금 실행"
 
+msgid "Run on"
+msgstr "실행 위치"
+
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "일정이나 이벤트로 실행, 필요할 때 실행, 일시 중지, 재개, 로그 확인."
 

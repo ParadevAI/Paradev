@@ -55,7 +55,6 @@ import {
 import { HostOfflineView } from "./components/HostOfflineView";
 import { MarkdownWarmup } from "./components/MarkdownWarmup";
 import { NewChatWidget } from "./components/NewChatWidget";
-import { targetKeyFor } from "./components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OrganizationHeaderButton } from "./components/OrganizationHeaderButton";
 import { ScopeBar } from "./components/ScopeBar";
@@ -132,9 +131,7 @@ export function HomeScreen() {
 	const sideInset = useMemo(() => listSideInset(listInset), [listInset]);
 	const queryClient = useQueryClient();
 	useAppReviewPrompt();
-	const setTargetKey = useNewSessionPreferencesStore(
-		(state) => state.setTargetKey,
-	);
+	const setProject = useNewSessionPreferencesStore((state) => state.setProject);
 	const requestComposerFocus = useComposerFocusStore(
 		(state) => state.requestFocus,
 	);
@@ -418,7 +415,7 @@ export function HomeScreen() {
 			onTogglePlace: togglePlace,
 			onToggleSection: toggleProject,
 			onNewWorkspace: (projectId, machineId) => {
-				setTargetKey(targetKeyFor(projectId, machineId));
+				setProject(machineId, projectId);
 				requestComposerFocus();
 			},
 		}),
@@ -437,7 +434,7 @@ export function HomeScreen() {
 			refreshPresence,
 			togglePlace,
 			toggleProject,
-			setTargetKey,
+			setProject,
 			requestComposerFocus,
 		],
 	);
