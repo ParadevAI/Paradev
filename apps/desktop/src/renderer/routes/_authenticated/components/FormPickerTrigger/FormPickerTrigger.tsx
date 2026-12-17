@@ -1,7 +1,7 @@
 import { cn } from "@superset/ui/utils";
 import type { ComponentProps } from "react";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { PILL_TRIGGER_CLASS } from "renderer/routes/_authenticated/components/AgentComposer/constants";
-import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 
 // Shared trigger for the top-of-modal pickers (Device / Project / Branch).
 // No background; uniform icon size, text size, and text color so the three
@@ -11,7 +11,7 @@ export function FormPickerTrigger({
 	type = "button",
 	...props
 }: ComponentProps<"button">) {
-	const isNewPage = useNewWorkspacePageEnabled();
+	const isNewPage = useNewWorkspacePage();
 	return (
 		<button
 			type={type}
