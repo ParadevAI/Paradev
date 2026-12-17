@@ -121,17 +121,25 @@ export async function runFunctionStep(
 	checks.readAhead();
 	const opened = openSession(turn.agentId, turn.groupId);
 	let namedBox = turn.boxId;
-	const ensureTurnBox = async (key: string) => {
+	let naming: Promise<void> = Promise.resolve();
+	const ensureNamedBox = async (key: string) => {
 		const access = await ensureBox(deps, key);
 		if (namedBox !== access.boxId) {
 			namedBox = access.boxId;
-			await boxForFunctionTurn(turn, access.boxId);
+			naming = boxForFunctionTurn(turn, access.boxId);
+			naming.catch(() => {});
 		}
 		return access;
 	};
+	const ensureTurnBox = async (key: string) => {
+		const access = await ensureNamedBox(key);
+		await naming;
+		return access;
+	};
+	// Reading the Dev's files needs no API call from the box, so it does not wait for the box's name.
 	const readHost = createBoxHost({
 		boxKey: turn.agentId,
-		ensureBox: ensureTurnBox,
+		ensureBox: ensureNamedBox,
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
@@ -217,7 +225,7 @@ export async function runFunctionStep(
 			now(),
 		);
 	};
-	await begun;
+	await Promise.all([begun, naming]);
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
