@@ -29,7 +29,7 @@ function toolNames(context: ToolContext) {
 	return names;
 }
 
-function systemText(context: ToolContext) {
+function systemParts(context: ToolContext) {
 	const sections = new Map<string, string>();
 	const parts: string[] = [];
 	for (const entry of systemEntries(context)) {
@@ -42,7 +42,7 @@ function systemText(context: ToolContext) {
 			if (text === null) sections.delete(name);
 			else sections.set(name, text);
 	}
-	return [...parts, ...sections.values()].join("\n\n");
+	return [...parts, ...sections.values()];
 }
 
 const call = (name: string, args: Record<string, unknown>) =>
@@ -73,11 +73,14 @@ const lastLine = (text: string) =>
 		.filter((line) => line.length > 0)
 		.at(-1) ?? "";
 
-function instructions(systemPrompt: string) {
-	const at = systemPrompt.search(/^## Your (?:owner's )?instructions/m);
-	if (at < 0) return null;
-	const section = systemPrompt.slice(at).split(/\n## /)[0] ?? "";
-	return lastLine(section.split("\n").slice(1).join("\n"));
+/** The last line of the prompt part that holds the instructions: their own headings are inside it. */
+function instructions(parts: string[]) {
+	const heading = /^## Your (?:owner's )?instructions/m;
+	const part = parts.find((text) => heading.test(text));
+	if (!part) return null;
+	return lastLine(
+		part.slice(part.search(heading)).split("\n").slice(1).join("\n"),
+	);
 }
 
 /**
@@ -135,7 +138,7 @@ export function toolPathStep(
 				})
 			: say(`Edited ${edit[1]}: ${firstLine(results[0]!)}`);
 	if (/\bwhat do your instructions say\b/i.test(message)) {
-		const line = instructions(systemText(context));
+		const line = instructions(systemParts(context));
 		return say(
 			line ? `My instructions end with: ${line}` : "I have no instructions.",
 		);
