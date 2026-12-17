@@ -1385,16 +1385,19 @@ export async function beginFunctionTurn(
 	turn: TurnRow,
 	userId: string | null,
 ): Promise<void> {
-	await db.update(chatsTurns).set({ userId }).where(eq(chatsTurns.id, turn.id));
-	if (turn.taskId) await markTaskStarted(turn.taskId, turn.agentId);
-	await setStatus(turn.agentId, turn.groupId, "running");
-	publishChats(chatsGroupChannel(turn.groupId), {
-		type: "turn.started",
-		...turnEvent(turn),
-	});
-	await markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
-		console.error(`[chats] turn ${turn.id}: the read was not stored:`, error),
-	);
+	await Promise.all([
+		db.update(chatsTurns).set({ userId }).where(eq(chatsTurns.id, turn.id)),
+		turn.taskId ? markTaskStarted(turn.taskId, turn.agentId) : null,
+		setStatus(turn.agentId, turn.groupId, "running").then(() =>
+			publishChats(chatsGroupChannel(turn.groupId), {
+				type: "turn.started",
+				...turnEvent(turn),
+			}),
+		),
+		markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
+			console.error(`[chats] turn ${turn.id}: the read was not stored:`, error),
+		),
+	]);
 }
 
 /** A function turn's step started the Dev's box: the turn and the Dev name it. */

@@ -158,18 +158,15 @@ export async function resolveTurnDev(
 	store: SkillStore;
 	files: AgentFile[];
 }> {
-	const [turn] = await db
-		.select({
-			agentId: chatsTurns.agentId,
-			groupId: chatsTurns.groupId,
-			parentTurnId: chatsTurns.parentTurnId,
-		})
-		.from(chatsTurns)
-		.where(eq(chatsTurns.id, input.turnId));
-	if (!turn || turn.agentId !== input.devId) {
-		throw new Error(`turn ${input.turnId} is not a turn of ${input.devId}`);
-	}
-	const [[row], files] = await Promise.all([
+	const [[turn], [row], files] = await Promise.all([
+		db
+			.select({
+				agentId: chatsTurns.agentId,
+				groupId: chatsTurns.groupId,
+				parentTurnId: chatsTurns.parentTurnId,
+			})
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, input.turnId)),
 		db
 			.select({ agent: chatsAgents, owner: users })
 			.from(chatsAgents)
@@ -177,16 +174,20 @@ export async function resolveTurnDev(
 			.where(eq(chatsAgents.id, input.devId)),
 		deps.readFiles(),
 	]);
+	if (!turn || turn.agentId !== input.devId) {
+		throw new Error(`turn ${input.turnId} is not a turn of ${input.devId}`);
+	}
 	if (!row) throw new Error(`the Dev ${input.devId} is gone`);
 	const { agent } = row;
 	const ownerName = row.owner ? toUser(row.owner).displayName : null;
-	const [group] =
+	const groupTitle =
 		(agent.kind === "group" || agent.kind === "added") && agent.groupId
-			? await db
+			? db
 					.select({ title: chatsGroups.title })
 					.from(chatsGroups)
 					.where(eq(chatsGroups.id, agent.groupId))
-			: [];
+					.then(([group]) => group?.title ?? null)
+			: null;
 	const listing = agent.listingSlug ? findListing(agent.listingSlug) : null;
 	const store = createSkillStore({
 		readPlugin:
@@ -199,22 +200,22 @@ export async function resolveTurnDev(
 			}),
 		devFiles: { ...listing?.skills, ...agentSkillFiles(files) },
 	});
-	const plugins = await installedDevPlugins(
-		devPlugins(agent),
-		agent.ownerUserId,
-		agent.organizationId,
-	);
-	const [isOwnerOneToOne, isDevAsk, skills] = await Promise.all([
+	const [isOwnerOneToOne, isDevAsk, skills, groupName] = await Promise.all([
 		ownerOneToOne(agent.id, turn.groupId, turn.parentTurnId),
 		devAsk(agent.id, turn.groupId, turn.parentTurnId),
 		buildSkillIndex({
 			store,
-			plugins,
+			plugins: await installedDevPlugins(
+				devPlugins(agent),
+				agent.ownerUserId,
+				agent.organizationId,
+			),
 			onMissingBundle: (plugin) =>
 				console.warn(
 					`[chats] Dev ${agent.id}: no bundle for the ${plugin.name} plugin at ${plugin.version}; its skills are left out of this turn`,
 				),
 		}),
+		groupTitle,
 	]);
 	const definition = buildDevDefinition({
 		devId: agent.id,
@@ -224,7 +225,7 @@ export async function resolveTurnDev(
 			name: agent.name,
 			description: agent.description,
 		},
-		groupName: group?.title ?? null,
+		groupName,
 		ownerName,
 		ownerOneToOne: isOwnerOneToOne,
 		devAsk: isDevAsk,

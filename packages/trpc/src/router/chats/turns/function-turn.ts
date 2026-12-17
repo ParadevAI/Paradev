@@ -90,8 +90,11 @@ export async function runFunctionStep(
 		await settleFunctionTurn(deps, turnId, { error: NOT_HERE });
 		return "failed";
 	}
-	if (await isSuperseded(turnId)) return "superseded";
-	const started = await functionTurnInput(deps, turnId);
+	const [superseded, started] = await Promise.all([
+		isSuperseded(turnId),
+		functionTurnInput(deps, turnId),
+	]);
+	if (superseded) return "superseded";
 	if (!started) {
 		await settleFunctionTurn(deps, turnId, {
 			error: "there was nothing to run",
@@ -99,7 +102,7 @@ export async function runFunctionStep(
 		return "failed";
 	}
 	const { turn } = started;
-	if (step === 0) await beginFunctionTurn(turn, started.userId);
+	const begun = step === 0 ? beginFunctionTurn(turn, started.userId) : null;
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
@@ -109,7 +112,6 @@ export async function runFunctionStep(
 	const now = () => deps.now?.() ?? new Date();
 	const session = await openSession(turn.agentId, turn.groupId);
 	const sessionLog = fn.sessionLog(session.id);
-	const fresh = (await sessionLog.read()).length === 0;
 	let boxUp = false;
 	const ensureTurnBox = async (key: string) => {
 		const access = await ensureBox(deps, key);
@@ -123,16 +125,20 @@ export async function runFunctionStep(
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
-	const { definition, store, files } = await resolveTurnDev(
-		{ devId: turn.agentId, turnId },
-		{
-			readFiles: () =>
-				readAgentFiles(boxHostClient(readHost, session.id), {
-					maxBytes: AGENT_FILE_MAX_BYTES,
-				}),
-			readPlugin: fn.readPlugin,
-		},
-	);
+	const [logged, { definition, store, files }] = await Promise.all([
+		sessionLog.read(),
+		resolveTurnDev(
+			{ devId: turn.agentId, turnId },
+			{
+				readFiles: () =>
+					readAgentFiles(boxHostClient(readHost, session.id), {
+						maxBytes: AGENT_FILE_MAX_BYTES,
+					}),
+				readPlugin: fn.readPlugin,
+			},
+		),
+	]);
+	const fresh = logged.length === 0;
 
 	const boxHost = createBoxHost({
 		boxKey: turn.agentId,
@@ -189,6 +195,7 @@ export async function runFunctionStep(
 			now(),
 		);
 	};
+	await begun;
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
