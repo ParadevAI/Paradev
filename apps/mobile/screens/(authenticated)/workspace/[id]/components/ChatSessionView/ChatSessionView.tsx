@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	composerAnswer,
-	launchConfigSelections,
 	promptSteer,
 	runningTurnId,
 	type SessionSnapshot,
@@ -72,7 +71,6 @@ import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
-const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
 
 export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
@@ -260,30 +258,13 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
-	const configOptions = session?.configOptions;
-	const agentStatus = session?.status;
 	useEffect(() => {
 		if (!hasPendingLaunch || launchStarted.current) return;
 		if (chat.status !== "ready") return;
-		const run = async (options: NonNullable<typeof configOptions>) => {
-			launchStarted.current = true;
-			const launch = usePendingChatLaunchStore.getState().take(sessionId);
-			if (!launch) return;
-			for (const selection of launchConfigSelections(options, launch)) {
-				await chat
-					.setConfigOption(selection.configId, selection.value)
-					.catch(() => {});
-			}
-			if (launch.content.length > 0) chat.sendPrompt(launch.content);
-		};
-		if (configOptions) {
-			void run(configOptions);
-			return;
-		}
-		if (agentStatus !== "idle") return;
-		const timer = setTimeout(() => void run([]), CONFIG_OPTIONS_GRACE_MS);
-		return () => clearTimeout(timer);
-	}, [hasPendingLaunch, chat, configOptions, agentStatus, sessionId]);
+		launchStarted.current = true;
+		const launch = usePendingChatLaunchStore.getState().take(sessionId);
+		if (launch && launch.content.length > 0) chat.sendPrompt(launch.content);
+	}, [hasPendingLaunch, chat, sessionId]);
 
 	const failAlert = useCallback(
 		(title: string) => (cause: unknown) => Alert.alert(title, errorCopy(cause)),
@@ -367,6 +348,19 @@ export const ChatSessionView = forwardRef<
 		[chat, confirmedModeId, failAlert, t],
 	);
 
+	const sessionConfigOptions = session?.configOptions;
+	const configOptions = useMemo(
+		() => sessionConfigOptions ?? [],
+		[sessionConfigOptions],
+	);
+	const selectConfigOption = useCallback(
+		(configId: string, value: string) =>
+			void chat
+				.setConfigOption(configId, value)
+				.catch(failAlert(t({ message: "Could not change the setting" }))),
+		[chat, failAlert, t],
+	);
+
 	const steerQueued = useCallback(
 		(itemId: string) =>
 			void chat
@@ -391,6 +385,7 @@ export const ChatSessionView = forwardRef<
 
 	const actions = {
 		selectMode,
+		selectConfigOption,
 		stop,
 		steerQueued,
 		removeQueued,
@@ -402,12 +397,15 @@ export const ChatSessionView = forwardRef<
 		useActiveChatStore.getState().publish(sessionId, {
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
+			configOptions,
 			running: turnId !== null,
 			queued,
 			queuePaused,
 			queuePausedByShutdown,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
+			selectConfigOption: (configId, value) =>
+				actionsRef.current.selectConfigOption(configId, value),
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
@@ -418,6 +416,7 @@ export const ChatSessionView = forwardRef<
 		modes,
 		pendingModeId,
 		confirmedModeId,
+		configOptions,
 		turnId,
 		queued,
 		queuePaused,

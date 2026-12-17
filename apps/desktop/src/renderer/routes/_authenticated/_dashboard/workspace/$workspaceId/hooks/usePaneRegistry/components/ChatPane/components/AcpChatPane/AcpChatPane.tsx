@@ -23,11 +23,16 @@ import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWor
 import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
 import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useHostChatPresets } from "renderer/hooks/useHostChatSupport";
+import { readPresetChoice } from "renderer/hooks/usePresetChoice";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	isCodingAgentId,
 	useAgentInstallRunning,
 } from "renderer/routes/_authenticated/components/CodingAgentSetup";
+import {
+	EFFORT_STORAGE_KEY,
+	MODEL_STORAGE_KEY,
+} from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/types";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
@@ -280,6 +285,13 @@ export function AcpChatPane({
 				const startModeId = resume
 					? modeId
 					: freshStartMode(modeId, savedModeId);
+				const fresh = !resume && agent;
+				const startModelId =
+					modelId ??
+					(fresh ? readPresetChoice(MODEL_STORAGE_KEY, agent.id) : null);
+				const startEffortId =
+					effortId ??
+					(fresh ? readPresetChoice(EFFORT_STORAGE_KEY, agent.id) : null);
 				const commandId = crypto.randomUUID();
 				const createdId = await sharedChatCreate(
 					createKey,
@@ -292,8 +304,8 @@ export function AcpChatPane({
 										workspaceId,
 										harness: resumeHarness,
 										terminalId,
-										...(modelId ? { modelId } : {}),
-										...(effortId ? { effortId } : {}),
+										...(startModelId ? { modelId: startModelId } : {}),
+										...(startEffortId ? { effortId: startEffortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
 										...(resume ? {} : { rememberSelections: true }),
 										...(resume
@@ -453,7 +465,6 @@ export function AcpChatPane({
 					loading: catalog?.loading,
 					onLoad: catalog?.load,
 					catalogKey: catalog?.key,
-					defaultModelLabel: catalog?.defaultModel?.label,
 					label: config?.label ?? presetId,
 					models:
 						catalog?.models ?? getAgentModelSupport(presetId)?.models ?? [],

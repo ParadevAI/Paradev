@@ -11,7 +11,7 @@ import {
 	USER_SETTINGS_QUERY_KEY,
 	useResolveAcpChatEnabled,
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
-import { fetchAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { currentAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
 import { startAgentChat } from "../../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
@@ -61,11 +61,7 @@ export function useLaunchSession({
 				? acpHarnessForPreset(preset?.presetId)
 				: undefined;
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
-			const launchFor = (config: AgentConfigSummary) =>
-				fetchAgentLaunchPreferences(queryClient, config, {
-					hostUrl,
-					surface: chatHarness ? "chat" : "terminal",
-				});
+			const launchFor = currentAgentLaunchPreferences;
 			let launched: LaunchedSession;
 			if (preset === null) {
 				if (!client) throw new Error(unreachable);
@@ -78,7 +74,7 @@ export function useLaunchSession({
 					workspaceId,
 					harness: chatHarness,
 					agentConfigId: preset.id,
-					launch: await launchFor(preset),
+					launch: launchFor(preset),
 					boxUrl: () =>
 						cloudId
 							? (sandboxHostUrlFor(cloudId) ?? undefined)
@@ -89,7 +85,7 @@ export function useLaunchSession({
 				launched = { terminalId, fresh: true };
 			} else {
 				if (!client) throw new Error(unreachable);
-				const { model, effort } = await launchFor(preset);
+				const { model, effort } = launchFor(preset);
 				const result = await client.agents.run.mutate({
 					workspaceId,
 					agent: preset.presetId,

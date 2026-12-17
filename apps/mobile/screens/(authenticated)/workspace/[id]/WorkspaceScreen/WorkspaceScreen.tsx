@@ -95,7 +95,7 @@ import {
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
-	fetchAgentLaunchPreferences,
+	currentAgentLaunchPreferences,
 	resolveAgentLaunchPreferences,
 	useAgentLaunchDescriptions,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
@@ -133,6 +133,7 @@ import {
 	type TerminalWebViewHandle,
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
+import { useChatComposerSettings } from "../hooks/useChatComposerSettings";
 import {
 	useScreenCommitLog,
 	useStateChangeLog,
@@ -662,10 +663,7 @@ export function WorkspaceScreen() {
 		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
-	const launchDescriptions = useAgentLaunchDescriptions(
-		agentConfigs.data,
-		hostUrl,
-	);
+	const launchDescriptions = useAgentLaunchDescriptions(agentConfigs.data);
 	const newSessionItems = useMemo(
 		() =>
 			newSessionMenuItems(agentConfigs.data, (config) =>
@@ -973,6 +971,11 @@ export function WorkspaceScreen() {
 	useScreenCommitLog(loadClock);
 	const activeChatId = chatOpen ? activeTerminalId : null;
 	const chatRunning = useActiveChatRunning(activeChatId);
+	const chatSettings = useChatComposerSettings({
+		workspaceId: id,
+		sessionId: activeChatId,
+		agentId: activeRow?.agentId,
+	});
 	const stopChat = useCallback(() => {
 		if (activeChatId) useActiveChatStore.getState().stop(activeChatId);
 	}, [activeChatId]);
@@ -1143,9 +1146,8 @@ export function WorkspaceScreen() {
 							presetId: agentLaunchPresetId(preset),
 							modelByAgent: prefs.modelByAgent,
 							effortByAgent: prefs.effortByAgent,
-							surface: "chat",
 						})
-					: { model: null, effort: null },
+					: { launchModel: null, launchEffort: null },
 				boxUrl: () =>
 					cloud
 						? (sandboxHostUrlFor(cloud.id) ?? undefined)
@@ -1450,18 +1452,17 @@ export function WorkspaceScreen() {
 						(await resolveAcpChatEnabled()) &&
 						acpHarnessForPreset(agent) !== undefined &&
 						hostStartsChats(hostVersion);
-					const { model, effort } = await fetchAgentLaunchPreferences(
-						queryClient,
+					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
 						preset ?? { id: agent, presetId: agent },
-						{ hostUrl, surface: chat ? "chat" : "terminal" },
 					);
 					const client = getHostServiceClientByUrl(hostUrl);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
 						agent,
 						prompt: text,
-						model: model?.id,
-						...(chat ? { surface: "chat" as const } : { effort: effort?.id }),
+						model: launchModel ?? undefined,
+						effort: launchEffort ?? undefined,
+						...(chat ? { surface: "chat" as const } : {}),
 					});
 					if (result.chatSessionId)
 						openDesktopChatTab(client, id, result.chatSessionId);
@@ -1559,7 +1560,6 @@ export function WorkspaceScreen() {
 			failedCreate,
 			createCloudWorkspace,
 			t,
-			queryClient,
 		],
 	);
 
@@ -2084,6 +2084,16 @@ export function WorkspaceScreen() {
 					sendsAttachments={chatShown}
 					canStop={chatOpen && chatRunning}
 					onStop={stopChat}
+					selectedModel={chatSettings.selectedModel}
+					onModelPress={() => {
+						composerRef.current?.blur();
+						chatSettings.onModelPress();
+					}}
+					launchOptions={chatSettings.launchOptions}
+					onLaunchOptionPress={() => {
+						composerRef.current?.blur();
+						chatSettings.onLaunchOptionPress();
+					}}
 				/>
 			) : null}
 			<ToolbarAnchor ref={shareAnchorRef} />

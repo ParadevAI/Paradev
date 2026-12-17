@@ -6157,6 +6157,9 @@ msgstr "Kan toegang niet wijzigen"
 msgid "Could not change the mode"
 msgstr "Kan de modus niet wijzigen"
 
+msgid "Could not change the setting"
+msgstr "Kan de instelling niet wijzigen"
+
 msgid "Could not change the shared version"
 msgstr "Kan de gedeelde versie niet wijzigen"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Standaardbranch"
-
-msgid "Default effort"
-msgstr "Standaard-effort"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Standaardlocatie voor nieuwe worktree-werkruimtes op deze host."
@@ -12994,9 +12994,6 @@ msgstr "Model"
 
 msgid "Model context usage"
 msgstr "Contextgebruik van model"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Modelkiezer beperkt tot de gekozen agent"
 
 msgid "Model trends"
 msgstr "Modeltrends"

@@ -6157,6 +6157,9 @@ msgstr "Не удалось изменить доступ"
 msgid "Could not change the mode"
 msgstr "Не удалось сменить режим"
 
+msgid "Could not change the setting"
+msgstr "Не удалось изменить настройку"
+
 msgid "Could not change the shared version"
 msgstr "Не удалось изменить общедоступную версию"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Ветка по умолчанию"
-
-msgid "Default effort"
-msgstr "Уровень усилий по умолчанию"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Расположение по умолчанию для новых рабочих областей с worktree на этом хосте."
@@ -12994,9 +12994,6 @@ msgstr "Модель"
 
 msgid "Model context usage"
 msgstr "Использование контекста модели"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Выбор модели в рамках выбранного агента"
 
 msgid "Model trends"
 msgstr "Динамика моделей"

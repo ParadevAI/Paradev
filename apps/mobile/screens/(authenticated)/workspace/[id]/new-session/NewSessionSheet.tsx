@@ -73,10 +73,7 @@ export function NewSessionSheet() {
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];
-	const launchDescriptions = useAgentLaunchDescriptions(
-		presetsQuery.data,
-		hostUrl,
-	);
+	const launchDescriptions = useAgentLaunchDescriptions(presetsQuery.data);
 
 	const { launch: launchSession, launchingKey: startingKey } = useLaunchSession(
 		{

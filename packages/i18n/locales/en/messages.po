@@ -6157,6 +6157,9 @@ msgstr "Could not change access"
 msgid "Could not change the mode"
 msgstr "Could not change the mode"
 
+msgid "Could not change the setting"
+msgstr "Could not change the setting"
+
 msgid "Could not change the shared version"
 msgstr "Could not change the shared version"
 
@@ -7414,9 +7417,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 
 msgid "Default branch"
 msgstr "Default branch"
-
-msgid "Default effort"
-msgstr "Default effort"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Default location for new worktree workspaces on this host."
@@ -12994,9 +12994,6 @@ msgstr "Model"
 
 msgid "Model context usage"
 msgstr "Model context usage"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Model picker scoped to the selected agent"
 
 msgid "Model trends"
 msgstr "Model trends"

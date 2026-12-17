@@ -59,8 +59,8 @@ export function useAskAgent({ workspaceId }: { workspaceId: string | null }) {
 					workspaceId: workspace.id,
 					agent: agentId,
 					prompt,
-					model: launch.model?.id ?? undefined,
-					effort: launch.effort?.id ?? undefined,
+					model: launch.launchModel ?? undefined,
+					effort: launch.launchEffort ?? undefined,
 				},
 			);
 			if (result.kind !== "terminal") {

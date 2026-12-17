@@ -202,16 +202,12 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["chatLastAgent"],
 	],
 	[
-		"src/renderer/hooks/useAgentModelPreference/useAgentModelPreference.ts",
-		["lastSelectedV2WorkspaceCreateModelByPreset"],
-	],
-	[
-		"src/renderer/hooks/useAgentEffortPreference/useAgentEffortPreference.ts",
-		["lastSelectedV2WorkspaceCreateEffortByPreset"],
-	],
-	[
-		"src/renderer/hooks/useAgentModePreference/useAgentModePreference.ts",
-		["lastSelectedV2WorkspaceCreateModeByPreset"],
+		"src/renderer/hooks/usePresetChoice/usePresetChoice.ts",
+		[
+			"lastSelectedV2WorkspaceCreateModelByPreset",
+			"lastSelectedV2WorkspaceCreateEffortByPreset",
+			"lastSelectedV2WorkspaceCreateModeByPreset",
+		],
 	],
 	[
 		"src/renderer/hooks/useAgentLaunchPreferences/useAgentLaunchPreferences.ts",

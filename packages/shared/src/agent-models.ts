@@ -1,6 +1,11 @@
 export * from "./model-catalog";
 
-import type { CatalogEffort, CatalogVariant } from "./model-catalog";
+import type {
+	AgentModelCatalog,
+	CatalogEffort,
+	CatalogModel,
+	CatalogVariant,
+} from "./model-catalog";
 /**
  * Bundled per-agent model, effort, and launch-mode fallbacks for the
  * workspace-create pickers.
@@ -66,6 +71,8 @@ export interface AgentModelSupport {
 	 */
 	modelEnv?: string;
 	models: AgentModelOption[];
+	/** The model a launch runs when the user has not picked one. One of `models`. */
+	defaultModel: string;
 }
 
 export interface SupersetChatModel extends AgentModelOption {
@@ -133,6 +140,7 @@ const CURSOR_OTHER_GROUP = "Other";
 export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	{
 		presetId: "claude",
+		defaultModel: "opus",
 		modelFlag: "--model",
 		models: [
 			// Aliases track whatever the CLI considers newest in each family;
@@ -160,6 +168,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "codex",
+		defaultModel: "gpt-6.3-astra",
 		modelFlag: "--model",
 		models: [
 			// Availability is account-dependent; ids and order follow Codex's
@@ -179,6 +188,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "gemini",
+		defaultModel: "gemini-3.1-pro-preview",
 		modelFlag: "--model",
 		models: [
 			{ id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
@@ -189,6 +199,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "agy",
+		defaultModel: "gemini-3.8-flash",
 		modelFlag: "--model",
 		models: [
 			// Family ids; `--effort` picks the level. The catalog is
@@ -208,6 +219,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "copilot",
+		defaultModel: "auto",
 		modelFlag: "--model",
 		models: [
 			{ id: "auto", label: "Auto" },
@@ -236,6 +248,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "cursor-agent",
+		defaultModel: "auto",
 		modelFlag: "--model",
 		models: [
 			// cursor-agent has no effort flag: every effort level is its own
@@ -334,6 +347,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "opencode",
+		defaultModel: "anthropic/claude-opus-5-5",
 		modelFlag: "--model",
 		models: [
 			// openai ids verified against `opencode models` (2026-08-05), which
@@ -366,6 +380,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "omp",
+		defaultModel: "anthropic/claude-opus-5-5",
 		modelFlag: "--model",
 		models: [
 			// OMP accepts configured role aliases as well as exact
@@ -397,6 +412,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "pdev",
+		defaultModel: "pdev/auto",
 		modelFlag: "--model",
 		models: [
 			{ id: "pdev/auto", label: "Auto" },
@@ -408,6 +424,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "vibe",
+		defaultModel: "mistral-medium-3.5",
 		modelFlag: null,
 		modelEnv: "VIBE_ACTIVE_MODEL",
 		models: [
@@ -418,10 +435,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	{
 		// Polygraph's picker selects the harness it launches, not a model: the
 		// selection rides `polygraph session start --agent <id>`. The launch
-		// plumbing is flag-agnostic, so it reuses this catalog. Unset
-		// ("Default") omits the flag and polygraph falls back to its own
-		// `--agent auto` resolution.
+		// plumbing is flag-agnostic, so it reuses this catalog.
 		presetId: "polygraph",
+		defaultModel: "claude",
 		modelFlag: "--agent",
 		models: [
 			{ id: "claude", label: "Claude" },
@@ -438,8 +454,6 @@ export interface AgentEffortOption extends AgentModelOption {
 	 * models, so the picker only offers it next to a model that has it.
 	 */
 	models?: readonly string[];
-	/** Only assume this level for a known model and a host that shares our bundled list. */
-	requiresKnownSupport?: boolean;
 }
 
 export interface AgentEffortSupport {
@@ -685,7 +699,6 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 				id: "persistent",
 				label: "Persistent",
 				models: ["gpt-6.3-astra"],
-				requiresKnownSupport: true,
 			},
 		],
 	},
@@ -806,7 +819,7 @@ export function getAgentModeSupport(
 /**
  * Efforts the given preset offers for `model` — the full curated list minus
  * any option the selected model rejects. An unset or unknown model keeps
- * levels that do not require a known model. Presets whose effort is a sibling
+ * the levels every model takes. Presets whose effort is a sibling
  * model id (`modelVariants`) offer only that model's ladder, and nothing when
  * the model is unset or has no ladder. `reported` (the levels the agent listed
  * for this model itself) replaces the bundled table when present.
@@ -833,50 +846,26 @@ export function getAgentEfforts(
 	return support.efforts.filter((effort) =>
 		selected
 			? !effort.models || effort.models.includes(selected)
-			: !effort.requiresKnownSupport,
+			: !effort.models,
 	);
-}
-
-export function getAgentPickerEfforts({
-	presetId,
-	model,
-	reported,
-	remoteTerminal,
-}: {
-	presetId: string | null;
-	model?: string | null;
-	reported?: CatalogEffort[];
-	remoteTerminal: boolean;
-}): CatalogEffort[] {
-	if (reported?.length) return reported;
-	if (!presetId || (model && !isCuratedAgentModel(presetId, model))) return [];
-	const efforts = getAgentEfforts(presetId, model ?? undefined);
-	// Older terminal hosts validate against their own bundled levels.
-	return remoteTerminal
-		? efforts.filter((effort) => !effort.requiresKnownSupport)
-		: efforts;
 }
 
 /**
  * Argv tokens that select `effort` for the given preset, e.g.
  * `["--effort", "high"]` (codex: `["-c", "model_reasoning_effort=high"]`).
- * Same degrade-to-default contract as `buildAgentModelArgs`: unknown presets,
- * effort ids outside the curated list, and efforts the selected model rejects
- * return `[]`. Presets without an effort flag (cursor-agent) also return `[]`:
- * their effort already rode the `--model` token from `buildAgentModelArgs`.
+ * The effort is sent as written: the agent decides if the model takes it.
+ * Presets without an effort flag (cursor-agent) return `[]`: their effort
+ * rode the `--model` token from `buildAgentModelArgs`.
  */
 export function buildAgentEffortArgs(
 	presetId: string,
 	effort: string | undefined,
-	model?: string,
 	reported?: readonly CatalogEffort[],
 ): string[] {
-	if (!effort) return [];
+	if (!effort || !isWellFormedOptionId(effort)) return [];
 	const support = getAgentEffortSupport(presetId);
 	if (!support?.effortFlag) return [];
 	if (reported?.find((option) => option.id === effort)?.model) return [];
-	const efforts = getAgentEfforts(presetId, model, reported);
-	if (!efforts.some((option) => option.id === effort)) return [];
 	return [support.effortFlag, `${support.effortValuePrefix ?? ""}${effort}`];
 }
 
@@ -894,22 +883,8 @@ export function buildAgentModeArgs(
 	return option ? [...option.args] : [];
 }
 
-/**
- * Whether `model` is an id the preset's launch accepts: a curated picker entry
- * or, for presets whose effort is a sibling model id, any of those siblings.
- * That keeps a preference saved before a sibling was folded into its family
- * (cursor-agent's old "Fable 5 xHigh" entry) launching, and lets CLI callers
- * pass any level id directly.
- */
-export function isCuratedAgentModel(presetId: string, model: string): boolean {
-	const support = getAgentModelSupport(presetId);
-	if (!support) return false;
-	if (support.models.some((option) => option.id === model)) return true;
-	const variants = getAgentEffortSupport(presetId)?.modelVariants;
-	if (!variants) return false;
-	return Object.values(variants).some((ladder) =>
-		Object.values(ladder).includes(model),
-	);
+export function isWellFormedOptionId(id: string): boolean {
+	return /^[^\s\p{Cc}]{1,200}$/u.test(id);
 }
 
 export type AgentModelListing =
@@ -944,29 +919,11 @@ export function getAgentModelListing(
 }
 
 /**
- * True for a bundled model, and for any well-formed id on an agent that lists
- * its own models: the CLI decides whether that id exists.
- */
-export function isLaunchableAgentModel(
-	presetId: string,
-	model: string,
-): boolean {
-	return (
-		isCuratedAgentModel(presetId, model) ||
-		(getAgentModelListing(presetId) !== undefined &&
-			/^[^\s\p{Cc}]{1,200}$/u.test(model))
-	);
-}
-
-/**
  * Argv tokens that select `model` for the given preset, e.g.
- * `["--model", "sonnet"]`. Returns `[]` for unknown presets, presets without
- * a CLI flag (superset chat), an unset model, or a model id that isn't in
- * the preset's curated list — callers can spread the result unconditionally
- * and a stale or arbitrary model id degrades to the CLI default instead of
- * a broken launch. When the preset's effort is a sibling model id
- * (cursor-agent), a curated `effort` swaps that id in; an effort the model
- * has no ladder for launches the model's default level.
+ * `["--model", "sonnet"]`. The id is sent as written, after any replacement
+ * line: the agent decides if it exists. Returns `[]` for presets without a
+ * model flag and for an unset model. When the preset's effort is a sibling
+ * model id (cursor-agent), `effort` swaps that id in.
  */
 export function buildAgentModelArgs(
 	presetId: string,
@@ -974,31 +931,129 @@ export function buildAgentModelArgs(
 	effort?: string,
 	reported?: readonly CatalogEffort[],
 ): string[] {
-	if (!model) return [];
+	if (!model || !isWellFormedOptionId(model)) return [];
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelFlag) return [];
-	if (!isLaunchableAgentModel(presetId, model)) return [];
+	const { modelId } = resolveModel(presetId, model);
 	const variant = !effort
 		? undefined
 		: reported?.length
 			? reported.find((option) => option.id === effort)?.model
-			: getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort];
-	return [support.modelFlag, variant ?? model];
+			: getAgentEffortSupport(presetId)?.modelVariants?.[modelId]?.[effort];
+	return [support.modelFlag, variant ?? modelId];
 }
 
-/**
- * Env vars that select `model` for env-based agents (Vibe has no `--model`
- * flag; the model rides `VIBE_ACTIVE_MODEL`). Same degrade-to-default contract
- * as `buildAgentModelArgs`: unknown presets, presets without `modelEnv`, an
- * unset model, or a model id outside the curated list return `{}`.
- */
+/** Env vars that select `model` for agents that take it from the environment (Vibe). */
 export function buildAgentModelEnv(
 	presetId: string,
 	model: string | undefined,
 ): Record<string, string> {
-	if (!model) return {};
+	if (!model || !isWellFormedOptionId(model)) return {};
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelEnv) return {};
-	if (!support.models.some((option) => option.id === model)) return {};
-	return { [support.modelEnv]: model };
+	return { [support.modelEnv]: resolveModel(presetId, model).modelId };
+}
+
+/** Retired model id to the id that replaces it, per agent. Lines are never removed. */
+export const MODEL_REPLACEMENTS: Readonly<
+	Record<string, Readonly<Record<string, string>>>
+> = {};
+
+/**
+ * The model id a launch sends for `requested`: the id unchanged, unless a
+ * replacement line names its successor. The agent decides if the id exists.
+ */
+export function resolveModel(
+	presetId: string,
+	requested: string,
+	replacements = MODEL_REPLACEMENTS,
+): { modelId: string; replacedFrom?: string } {
+	const lines = replacements[presetId] ?? {};
+	const seen = new Set([requested]);
+	let modelId = requested;
+	for (let next = lines[modelId]; next && !seen.has(next); next = lines[next]) {
+		seen.add(next);
+		modelId = next;
+	}
+	return modelId === requested
+		? { modelId }
+		: { modelId, replacedFrom: requested };
+}
+
+export const DEFAULT_EFFORT_ID = "high";
+
+export interface LaunchSelection {
+	/** The models on offer; undefined when the agent takes no model. */
+	models: CatalogModel[] | undefined;
+	model: CatalogModel | null;
+	efforts: CatalogEffort[];
+	effort: CatalogEffort | null;
+	/** The model the launch names. Null for an unsaved model the agent did not report: the host then decides. */
+	launchModel: string | null;
+	launchEffort: string | null;
+}
+
+/**
+ * The model and effort a launch runs. A saved model is used as written. With
+ * none saved: our default when the agent offers it, else the model the agent
+ * says it runs, else the first one offered.
+ */
+export function resolveLaunchSelection({
+	presetId,
+	saved,
+	catalog,
+}: {
+	presetId: string | null;
+	saved: { model?: string | null; effort?: string | null };
+	catalog?: Pick<AgentModelCatalog, "models" | "defaultModel"> &
+		Partial<Pick<AgentModelCatalog, "availability">>;
+}): LaunchSelection {
+	if (!presetId)
+		return {
+			models: undefined,
+			model: null,
+			efforts: [],
+			effort: null,
+			launchModel: null,
+			launchEffort: null,
+		};
+	const support = getAgentModelSupport(presetId);
+	const offered: CatalogModel[] | undefined = catalog?.models.length
+		? catalog.models
+		: support?.models;
+	const wanted = saved.model
+		? resolveModel(presetId, saved.model).modelId
+		: offered?.some((option) => option.id === support?.defaultModel)
+			? support?.defaultModel
+			: (catalog?.defaultModel?.id ?? offered?.[0]?.id);
+	const model =
+		offered?.find((option) => option.id === wanted) ??
+		(wanted && offered
+			? {
+					id: wanted,
+					label:
+						support?.models.find((option) => option.id === wanted)?.label ??
+						wanted,
+				}
+			: null);
+	const models =
+		model && offered && !offered.includes(model)
+			? [...offered, model]
+			: offered;
+	const efforts: CatalogEffort[] = model?.efforts?.length
+		? model.efforts
+		: getAgentEfforts(presetId, model?.id);
+	const effort =
+		efforts.find((option) => option.id === saved.effort) ??
+		efforts.find((option) => option.id === DEFAULT_EFFORT_ID) ??
+		null;
+	const named = Boolean(saved.model) || catalog?.availability === "reported";
+	return {
+		models,
+		model,
+		efforts,
+		effort,
+		launchModel: named ? (effort?.model ?? model?.id ?? null) : null,
+		launchEffort: effort && !effort.model ? effort.id : null,
+	};
 }
