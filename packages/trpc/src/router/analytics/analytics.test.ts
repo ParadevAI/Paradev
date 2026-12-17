@@ -5,15 +5,28 @@ import * as how from "./onboarding-how";
 
 const captured: { event: string; properties: Record<string, unknown> }[] = [];
 const howLookups: unknown[] = [];
+const recorded = new Set<string>();
+const unmet = new Set<string>();
 stub(analytics.posthog, {
 	capture: (event: (typeof captured)[number]) => {
 		captured.push(event);
 	},
 });
 stub(how, {
-	onboardingHow: async (_userId: string, _orgId: string, step: unknown) => {
+	metRequirement: async (_userId: string, _orgId: string, step: string) => {
 		howLookups.push(step);
-		return "teammate";
+		return unmet.has(step)
+			? null
+			: { how: "teammate", completedAt: new Date("2026-11-01") };
+	},
+	recordRequirementMet: async (
+		_userId: string,
+		_orgId: string,
+		step: string,
+	) => {
+		if (recorded.has(step)) return false;
+		recorded.add(step);
+		return true;
 	},
 });
 
@@ -38,6 +51,8 @@ const caller = createCallerFactory(
 beforeEach(() => {
 	captured.length = 0;
 	howLookups.length = 0;
+	recorded.clear();
+	unmet.clear();
 });
 
 describe("analytics.captureEvent", () => {
@@ -56,6 +71,30 @@ describe("analytics.captureEvent", () => {
 			how: "teammate",
 			source: "desktop",
 		});
+	});
+
+	test("sends each met requirement once", async () => {
+		const met = {
+			source: "desktop",
+			event: "onboarding_requirement_met",
+			properties: { flow: "pro", step: "github", via: "product" },
+		};
+		await caller.analytics.captureEvent(met);
+		await caller.analytics.captureEvent(met);
+
+		expect(captured).toHaveLength(1);
+	});
+
+	test("forwards a requirement the server cannot confirm, without how", async () => {
+		unmet.add("agent");
+		await caller.analytics.captureEvent({
+			source: "desktop",
+			event: "onboarding_requirement_met",
+			properties: { flow: "pro", step: "agent", via: "onboarding" },
+		});
+
+		expect(captured).toHaveLength(1);
+		expect(captured[0]?.properties).not.toHaveProperty("how");
 	});
 
 	test("looks nothing up for other events", async () => {
