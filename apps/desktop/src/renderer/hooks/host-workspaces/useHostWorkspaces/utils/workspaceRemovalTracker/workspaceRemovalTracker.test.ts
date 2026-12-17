@@ -176,6 +176,13 @@ describe("workspaceRemovalTracker", () => {
 				(t: WorkspaceRemovalTracker) =>
 					t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]),
 			],
+			[
+				"by an answer that revives a pending deletion",
+				(t: WorkspaceRemovalTracker) => {
+					t.applyEvent(HOST, "ws-a", deleted);
+					t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
+				},
+			],
 		])("%s", (_name, archive) => {
 			const { tracker, removals, clock } = setup();
 			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);

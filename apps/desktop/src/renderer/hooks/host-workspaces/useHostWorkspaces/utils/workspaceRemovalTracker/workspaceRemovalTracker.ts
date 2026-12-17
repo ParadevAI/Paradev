@@ -74,8 +74,9 @@ interface TrackedWorkspace {
 /**
  * Removal precedence: a deletion (event or answer) cancels a pending archive
  * and reports `removed`, also after an `archived` report, so terminals are
- * released. Any `created`/`updated` event cancels a pending deletion. An id
- * first seen already archived is a baseline, not an archive.
+ * released. A `created`/`updated` event, or an answer listing the id, cancels
+ * a pending deletion; if it lists a live id as user-archived, that id reports
+ * `archived`. An id first seen already archived is a baseline, not an archive.
  */
 export function createWorkspaceRemovalTracker({
 	onRemoval,
@@ -123,6 +124,7 @@ export function createWorkspaceRemovalTracker({
 
 	const reportRemoved = (tracked: TrackedWorkspace, workspaceId: string) => {
 		tracked.pending = null;
+		tracked.confirmed = false;
 		tracked.removedReported = true;
 		onRemoval({ workspaceId, kind: "removed" });
 	};
@@ -147,7 +149,6 @@ export function createWorkspaceRemovalTracker({
 	const markDeleted = (tracked: TrackedWorkspace, workspaceId: string) => {
 		if (tracked.removedReported || tracked.pending?.kind === "removed") return;
 		cancelPending(tracked);
-		tracked.confirmed = false;
 		schedule(tracked, workspaceId, "removed", true);
 	};
 
@@ -173,7 +174,9 @@ export function createWorkspaceRemovalTracker({
 		rows: readonly RemovalTrackerAnswerRow[],
 	) => {
 		const listed = new Set(rows.map((row) => row.id));
-		const confirmed = [...workspaces].filter(([, t]) => t.confirmed);
+		const confirmed = [...workspaces].filter(
+			([, t]) => t.confirmed && t.pending?.kind !== "removed",
+		);
 		const dropped = confirmed.filter(([id]) => !listed.has(id));
 		const dropsEveryone =
 			confirmed.length >= 2 && dropped.length === confirmed.length;
@@ -196,7 +199,6 @@ export function createWorkspaceRemovalTracker({
 			const dropped = removedByAnswer(workspaces, rows);
 			for (const [workspaceId, tracked] of dropped) {
 				cancelPending(tracked);
-				tracked.confirmed = false;
 				reportRemoved(tracked, workspaceId);
 			}
 			for (const row of rows) markListed(trackedIn(workspaces, row.id), row);
