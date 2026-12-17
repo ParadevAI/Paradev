@@ -160,26 +160,36 @@ export function createWorkspaceRemovalTracker({
 		tracked.removedReported = false;
 	};
 
+	const removedByAnswer = (
+		workspaces: Map<string, TrackedWorkspace>,
+		rows: readonly RemovalTrackerAnswerRow[],
+	) => {
+		const listed = new Set(rows.map((row) => row.id));
+		const confirmed = [...workspaces].filter(([, t]) => t.confirmed);
+		const dropped = confirmed.filter(([id]) => !listed.has(id));
+		const dropsEveryone =
+			confirmed.length >= 2 && dropped.length === confirmed.length;
+		return dropsEveryone ? [] : dropped;
+	};
+
+	const markListed = (
+		tracked: TrackedWorkspace,
+		row: RemovalTrackerAnswerRow,
+	) => {
+		if (tracked.pending?.kind === "archived") return;
+		markPresent(tracked, row.id, isUserArchivedWorkspace(row));
+	};
+
 	return {
 		applyAnswer(target, rows) {
 			const workspaces = workspacesOf(target);
-			const listed = new Set(rows.map((row) => row.id));
-			const confirmed = [...workspaces].filter(([, t]) => t.confirmed);
-			const dropped = confirmed.filter(([id]) => !listed.has(id));
-			const dropsEveryone =
-				confirmed.length >= 2 && dropped.length === confirmed.length;
-			if (!dropsEveryone) {
-				for (const [workspaceId, tracked] of dropped) {
-					cancelPending(tracked);
-					tracked.confirmed = false;
-					reportRemoved(tracked, workspaceId);
-				}
+			const dropped = removedByAnswer(workspaces, rows);
+			for (const [workspaceId, tracked] of dropped) {
+				cancelPending(tracked);
+				tracked.confirmed = false;
+				reportRemoved(tracked, workspaceId);
 			}
-			for (const row of rows) {
-				const tracked = trackedIn(workspaces, row.id);
-				if (tracked.pending?.kind === "archived") continue;
-				markPresent(tracked, row.id, isUserArchivedWorkspace(row));
-			}
+			for (const row of rows) markListed(trackedIn(workspaces, row.id), row);
 		},
 
 		applyEvent(target, workspaceId, event) {
