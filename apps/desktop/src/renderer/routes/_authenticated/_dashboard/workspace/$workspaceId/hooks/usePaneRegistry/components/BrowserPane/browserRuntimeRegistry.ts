@@ -1003,6 +1003,13 @@ export class BrowserRuntimeRegistryImpl {
 		return this.entries.get(paneId)?.workspaceId ?? null;
 	}
 
+	destroyWorkspace(workspaceId: string): void {
+		const paneIds = [...this.entries]
+			.filter(([, entry]) => entry.workspaceId === workspaceId)
+			.map(([paneId]) => paneId);
+		for (const paneId of paneIds) this.destroy(paneId);
+	}
+
 	private touch(paneId: string): void {
 		const entry = this.entries.get(paneId);
 		if (entry) entry.lastUsedAt = this.stamp();
