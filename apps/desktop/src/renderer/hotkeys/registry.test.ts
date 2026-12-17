@@ -98,6 +98,26 @@ describe("HOTKEYS_REGISTRY shape", () => {
 		}
 	});
 
+	it("gives OPEN_WORKSPACES a default no other action uses", () => {
+		// ⌘⇧H / Ctrl+Shift+Alt+H: a shell navigation chord must not shadow
+		// an existing default on any platform.
+		for (const platform of ["mac", "windows", "linux"] as const) {
+			const own = HOTKEYS_REGISTRY.OPEN_WORKSPACES.key[platform];
+			const ownChord = typeof own === "string" ? own : own?.chord;
+			expect(ownChord).toBeTruthy();
+			for (const { id, platform: other, binding } of allBindings()) {
+				if (id === "OPEN_WORKSPACES" || other !== platform) continue;
+				const chord =
+					typeof binding === "string"
+						? binding
+						: (binding as { chord?: string } | null)?.chord;
+				expect({ id, platform, chord }).not.toMatchObject({
+					chord: ownChord,
+				});
+			}
+		}
+	});
+
 	it("includes a canary letter, digit, and punctuation default in logical mode", () => {
 		// Sample three different terminal-token shapes so a partial regression
 		// (e.g. only digits revert to physical) gets caught here too.
