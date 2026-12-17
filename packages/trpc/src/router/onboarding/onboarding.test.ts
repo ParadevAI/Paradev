@@ -35,7 +35,10 @@ const { onboardingRouter } = await import("./onboarding");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
-function callerIn(activeOrganizationId: string | null) {
+function callerIn(
+	activeOrganizationId: string | null,
+	headers: Record<string, string> = {},
+) {
 	return createCallerFactory(
 		createTRPCRouter({ onboarding: onboardingRouter }),
 	)(
@@ -45,7 +48,7 @@ function callerIn(activeOrganizationId: string | null) {
 				session: { activeOrganizationId },
 			} as never,
 			auth: {} as never,
-			headers: new Headers(),
+			headers: new Headers(headers),
 			sandboxCaller: null,
 		}),
 	).onboarding;
@@ -57,19 +60,27 @@ beforeEach(() => {
 });
 
 describe("onboarding.requirements", () => {
-	test("returns which steps are met and sends nothing by default", async () => {
+	test("returns which steps are met", async () => {
 		expect(await callerIn("org-1").requirements()).toEqual({
 			github: true,
 			environment: false,
 			agent: true,
 		});
+	});
+
+	test("sends nothing when the client turned telemetry off", async () => {
+		await callerIn("org-1", {
+			"x-superset-client": "desktop/2.0.19",
+			"x-superset-telemetry": "off",
+		}).requirements();
+
 		expect(captured).toEqual([]);
 	});
 
 	test("sends each met step once", async () => {
 		const onboarding = callerIn("org-1");
-		await onboarding.requirements({ sendEvents: true, via: "onboarding" });
-		await onboarding.requirements({ sendEvents: true });
+		await onboarding.requirements({ via: "onboarding" });
+		await onboarding.requirements();
 
 		expect(
 			captured.map(({ event, properties }) => ({

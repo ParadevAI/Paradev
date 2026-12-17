@@ -10,30 +10,30 @@ import {
 	REQUIREMENTS_VERSION,
 	recordRequirementMet,
 } from "../analytics/onboarding-how";
+import { firstRouterAccountAt } from "../analytics/router-accounts";
 
 export const onboardingRouter = {
 	/**
 	 * Which pro onboarding steps the person has met in the active organization.
-	 * With `sendEvents`, also sends `onboarding_requirement_met` the first time
-	 * each step is seen met; callers pass it only when telemetry is on.
+	 * Also sends `onboarding_requirement_met` the first time each step is seen
+	 * met, unless the client turned telemetry off.
 	 */
 	requirements: personProcedure
 		.input(
 			z
-				.object({
-					via: z.enum(["onboarding", "product"]).optional(),
-					sendEvents: z.boolean().optional(),
-				})
+				.object({ via: z.enum(["onboarding", "product"]).optional() })
 				.optional(),
 		)
 		.query(async ({ ctx, input }) => {
 			const organizationId = ctx.activeOrganizationId;
 			if (!organizationId) return null;
 			const userId = ctx.session.user.id;
-			const requirements = await proRequirements(userId, organizationId);
+			const requirements = await proRequirements(userId, organizationId, () =>
+				firstRouterAccountAt(ctx.headers, organizationId),
+			);
 			if (!requirements) return null;
 
-			if (input?.sendEvents) {
+			if (!ctx.client?.telemetryOff) {
 				const plan =
 					(ctx.session.session as { plan?: string | null }).plan ?? null;
 				await Promise.all(
@@ -60,7 +60,7 @@ export const onboardingRouter = {
 								flow: "pro",
 								step,
 								how: met.how,
-								via: input.via ?? "product",
+								via: input?.via ?? "product",
 								requirements_version: REQUIREMENTS_VERSION,
 								completed_at: met.completedAt.toISOString(),
 								source: "api",

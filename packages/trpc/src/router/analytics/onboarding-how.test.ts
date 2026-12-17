@@ -83,6 +83,29 @@ describe("proRequirements", () => {
 		});
 	});
 
+	test("counts an agent account in the router, the earlier of both stores", async () => {
+		expect(
+			await metRequirement(
+				"user-1",
+				"org-1",
+				"agent",
+				async () => new Date("2026-11-20T00:00:00Z"),
+			),
+		).toEqual({ how: "self", completedAt: new Date("2026-11-20T00:00:00Z") });
+
+		await pg.exec(
+			`INSERT INTO agent_credentials VALUES ('user-1', '2026-11-12');`,
+		);
+		expect(
+			await metRequirement(
+				"user-1",
+				"org-1",
+				"agent",
+				async () => new Date("2026-11-20T00:00:00Z"),
+			),
+		).toEqual({ how: "self", completedAt: new Date("2026-11-12T00:00:00Z") });
+	});
+
 	test("ignores suspended installations and archived environments", async () => {
 		await pg.exec(`
 			INSERT INTO github_installations VALUES ('org-1', 'user-1', true, '2026-11-20');

@@ -39,10 +39,16 @@ export function howMet({
 	return doneAt < joinedAt ? "existing" : "teammate";
 }
 
+/** When the person first saved an agent account outside this database. */
+export type RouterAccountLookup = () => Promise<Date | null>;
+
+const noRouterAccount: RouterAccountLookup = async () => null;
+
 async function firstDone(
 	userId: string,
 	organizationId: string,
 	step: ProOnboardingStep,
+	routerAccountAt: RouterAccountLookup,
 ): Promise<{ doneBy: string | null; doneAt: Date } | null> {
 	if (step === "github") {
 		const [row] = await db
@@ -82,13 +88,19 @@ async function firstDone(
 			.limit(1);
 		return row ?? null;
 	}
-	const [row] = await db
-		.select({ doneAt: agentCredentials.createdAt })
-		.from(agentCredentials)
-		.where(eq(agentCredentials.userId, userId))
-		.orderBy(asc(agentCredentials.createdAt))
-		.limit(1);
-	return row ? { doneBy: userId, doneAt: row.doneAt } : null;
+	const [[row], routerAt] = await Promise.all([
+		db
+			.select({ doneAt: agentCredentials.createdAt })
+			.from(agentCredentials)
+			.where(eq(agentCredentials.userId, userId))
+			.orderBy(asc(agentCredentials.createdAt))
+			.limit(1),
+		routerAccountAt(),
+	]);
+	const times = [row?.doneAt, routerAt].filter((time) => time != null);
+	if (times.length === 0) return null;
+	const doneAt = new Date(Math.min(...times.map((time) => time.getTime())));
+	return { doneBy: userId, doneAt };
 }
 
 async function joinedAt(
@@ -113,8 +125,9 @@ async function stepMet(
 	organizationId: string,
 	step: ProOnboardingStep,
 	joined: Date,
+	routerAccountAt: RouterAccountLookup,
 ): Promise<MetRequirement | null> {
-	const done = await firstDone(userId, organizationId, step);
+	const done = await firstDone(userId, organizationId, step, routerAccountAt);
 	if (!done) return null;
 	return {
 		how: howMet({ userId, ...done, joinedAt: joined }),
@@ -126,12 +139,13 @@ async function stepMet(
 export async function proRequirements(
 	userId: string,
 	organizationId: string,
+	routerAccountAt: RouterAccountLookup = noRouterAccount,
 ): Promise<Record<ProOnboardingStep, MetRequirement | null> | null> {
 	const joined = await joinedAt(userId, organizationId);
 	if (!joined) return null;
 	const [github, environment, agent] = await Promise.all(
 		PRO_ONBOARDING_STEPS.map((step) =>
-			stepMet(userId, organizationId, step, joined),
+			stepMet(userId, organizationId, step, joined, routerAccountAt),
 		),
 	);
 	return {
@@ -146,9 +160,12 @@ export async function metRequirement(
 	userId: string,
 	organizationId: string,
 	step: ProOnboardingStep,
+	routerAccountAt: RouterAccountLookup = noRouterAccount,
 ): Promise<MetRequirement | null> {
 	const joined = await joinedAt(userId, organizationId);
-	return joined ? stepMet(userId, organizationId, step, joined) : null;
+	return joined
+		? stepMet(userId, organizationId, step, joined, routerAccountAt)
+		: null;
 }
 
 /** True only for the first call per person, organization and step. */
