@@ -838,12 +838,11 @@
 						"tool": "get_organizations",
 						"arguments": {},
 						"account": {
-							"id": "$.result[0].id",
+							"id": "$.access_token_claims.sub",
 							"label": "$.result[0].name"
 						},
 						"user": {
-							"id": "$.result[0].id",
-							"label": "$.result[0].name"
+							"id": "$.access_token_claims.sub"
 						}
 					},
 					"bind": {
