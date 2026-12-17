@@ -116,7 +116,7 @@ function functionTurns(opts: {
 					secret: env.AGENT_SESSION_SECRET,
 				})),
 		model: (definition) => stepModel(definition, opts.model),
-		apiUrl: env.NEXT_PUBLIC_API_URL,
+		apiUrl: new URL(CHATS_BOX_API_PATH, env.NEXT_PUBLIC_API_URL).toString(),
 	};
 }
 
