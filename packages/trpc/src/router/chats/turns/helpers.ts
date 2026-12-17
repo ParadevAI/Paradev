@@ -438,19 +438,23 @@ export async function endHelper(
 		.returning({ id: chatsJobs.id });
 	if (closed.length === 0 || "cancelled" in outcome) return;
 	const box = await deps.boxes.status(run.agentId);
-	await db
-		.update(chatsAgents)
-		.set({ lastActiveAt: now })
-		.where(eq(chatsAgents.id, run.agentId));
-	if (box) {
-		// A helper that woke the box of a Dev marked stopped leaves it idle, so the idle stop can stop it.
-		await db
+	await Promise.all([
+		db
 			.update(chatsAgents)
-			.set({ status: "idle", boxId: box.id })
-			.where(
-				and(eq(chatsAgents.id, run.agentId), eq(chatsAgents.status, "stopped")),
-			);
-	}
+			.set({ lastActiveAt: now })
+			.where(eq(chatsAgents.id, run.agentId)),
+		// A helper that woke the box of a Dev marked stopped leaves it idle, so the idle stop can stop it.
+		box &&
+			db
+				.update(chatsAgents)
+				.set({ status: "idle", boxId: box.id })
+				.where(
+					and(
+						eq(chatsAgents.id, run.agentId),
+						eq(chatsAgents.status, "stopped"),
+					),
+				),
+	]);
 	await enqueueNoticeTurn(
 		deps,
 		{ agentId: run.agentId, groupId: run.groupId, userId: run.userId },
