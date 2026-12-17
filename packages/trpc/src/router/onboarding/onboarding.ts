@@ -51,7 +51,9 @@ async function eligibleForCloudOnboarding(
 
 export const onboardingRouter = {
 	/**
-	 * Which pro onboarding steps the person has met in the active organization.
+	 * Which pro onboarding steps the person has met in the active organization,
+	 * and whether they should see it: the organization has cloud and they have
+	 * no cloud workspace yet.
 	 * Unless the client turned telemetry off, it also sends, once each:
 	 * `cloud_onboarding_eligible` when the organization has cloud and the person
 	 * has no cloud workspace yet, and `onboarding_requirement_met` per met step.
@@ -71,6 +73,14 @@ export const onboardingRouter = {
 			);
 			if (!requirements) return null;
 
+			const eligible = await eligibleForCloudOnboarding(
+				userId,
+				organizationId,
+			).catch((error) => {
+				console.error("[onboarding] could not check eligibility", error);
+				return null;
+			});
+
 			if (!ctx.client?.telemetryOff) {
 				const now = new Date();
 				const common = {
@@ -81,13 +91,6 @@ export const onboardingRouter = {
 				};
 				const groups = { organization: organizationId };
 
-				const eligible = await eligibleForCloudOnboarding(
-					userId,
-					organizationId,
-				).catch((error) => {
-					console.error("[onboarding] could not check eligibility", error);
-					return null;
-				});
 				if (
 					eligible &&
 					(await firstTime(userId, organizationId, ELIGIBLE_STEP, now))
@@ -139,6 +142,7 @@ export const onboardingRouter = {
 				github: requirements.github !== null,
 				environment: requirements.environment !== null,
 				agent: requirements.agent !== null,
+				eligible: eligible !== null,
 			};
 		}),
 } satisfies TRPCRouterRecord;

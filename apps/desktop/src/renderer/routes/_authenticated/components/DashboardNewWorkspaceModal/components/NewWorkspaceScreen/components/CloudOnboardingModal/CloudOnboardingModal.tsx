@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
 import { useCloudAccountAgents } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
@@ -20,6 +20,10 @@ interface CloudOnboardingModalProps {
 	onFinished: () => void;
 	onRunOnThisComputer: (step: CloudOnboardingStep | null) => void;
 	onUseAgent: (agentId: string) => void;
+	onStepShown?: (step: CloudOnboardingStep) => void;
+	/** Opened on app start rather than holding a send. */
+	fromLaunch?: boolean;
+	onDontShowAgain?: (step: CloudOnboardingStep | null) => void;
 }
 
 export function CloudOnboardingModal({
@@ -32,9 +36,15 @@ export function CloudOnboardingModal({
 	onFinished,
 	onRunOnThisComputer,
 	onUseAgent,
+	onStepShown,
+	fromLaunch = false,
+	onDontShowAgain,
 }: CloudOnboardingModalProps) {
 	const [stepIndex, setStepIndex] = useState(0);
 	const step = steps[stepIndex] ?? null;
+	useEffect(() => {
+		if (step) onStepShown?.(step);
+	}, [step, onStepShown]);
 	const github = useGitHubConnection(organizationId, step === "github");
 	const { agents } = useCloudAccountAgents();
 	const builtInAgent =
@@ -52,6 +62,8 @@ export function CloudOnboardingModal({
 			footer={
 				<WaysOut
 					builtInAgentLabel={builtInAgent?.label ?? null}
+					fromLaunch={fromLaunch}
+					onDontShowAgain={() => onDontShowAgain?.(step)}
 					onRunOnThisComputer={() => onRunOnThisComputer(step)}
 					onUseBuiltInAgent={() => builtInAgent && onUseAgent(builtInAgent.id)}
 				/>

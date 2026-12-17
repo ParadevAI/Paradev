@@ -8154,6 +8154,9 @@ msgstr "Hesabınız yok mu? <0>Kaydolun</0>"
 msgid "Don't Save"
 msgstr "Kaydetme"
 
+msgid "Don't show this again"
+msgstr "Bir daha gösterme"
+
 msgid "done"
 msgstr "bitti"
 
@@ -24490,6 +24493,9 @@ msgstr "Toplam bakiye (kota ve krediler) {threshold} altına düştüğünde {am
 
 msgid "When the whole balance falls below"
 msgstr "Toplam bakiye şunun altına düştüğünde"
+
+msgid "When you finish, give a cloud agent its first task."
+msgstr "Bitirdiğinizde bir bulut ajanına ilk görevini verin."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede açılacağı."

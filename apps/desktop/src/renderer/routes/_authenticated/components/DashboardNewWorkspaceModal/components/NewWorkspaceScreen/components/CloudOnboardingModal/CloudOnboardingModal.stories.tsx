@@ -26,10 +26,12 @@ const CLAUDE_ADDED = { claude: "ada@example.com" };
 function Modal({
 	steps,
 	currentStep,
+	fromLaunch = false,
 	children,
 }: {
 	steps: CloudOnboardingStep[];
 	currentStep: CloudOnboardingStep | null;
+	fromLaunch?: boolean;
 	children: ReactNode;
 }) {
 	return (
@@ -38,6 +40,8 @@ function Modal({
 			footer={
 				<WaysOut
 					builtInAgentLabel={currentStep === "account" ? "pdev" : null}
+					fromLaunch={fromLaunch}
+					onDontShowAgain={fn()}
 					onRunOnThisComputer={fn()}
 					onUseBuiltInAgent={fn()}
 				/>
@@ -133,6 +137,20 @@ type Story = StoryObj<typeof meta>;
 export const A1ConnectGitHub: Story = {
 	render: () => (
 		<Modal currentStep="github" steps={ALL_STEPS}>
+			<ConnectGitHubStep
+				accountAvailable
+				accountLogin={null}
+				appAccountLogin={null}
+				isLoading={false}
+				onContinue={fn()}
+			/>
+		</Modal>
+	),
+};
+
+export const C1OpenedOnLaunch: Story = {
+	render: () => (
+		<Modal currentStep="github" fromLaunch steps={ALL_STEPS}>
 			<ConnectGitHubStep
 				accountAvailable
 				accountLogin={null}

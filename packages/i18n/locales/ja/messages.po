@@ -8154,6 +8154,9 @@ msgstr "アカウントをお持ちでない場合は<0>サインアップ</0>"
 msgid "Don't Save"
 msgstr "保存しない"
 
+msgid "Don't show this again"
+msgstr "今後表示しない"
+
 msgid "done"
 msgstr "完了"
 
@@ -24490,6 +24493,9 @@ msgstr "残高全体（利用枠とクレジット）が {threshold} を下回�
 
 msgid "When the whole balance falls below"
 msgstr "残高全体が次を下回ったとき"
+
+msgid "When you finish, give a cloud agent its first task."
+msgstr "完了したら、クラウドエージェントに最初のタスクを渡しましょう。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"

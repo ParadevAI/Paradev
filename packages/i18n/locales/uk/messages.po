@@ -8148,6 +8148,9 @@ msgstr "Немає облікового запису? <0>Зареєструйт�
 msgid "Don't Save"
 msgstr "Не зберігати"
 
+msgid "Don't show this again"
+msgstr "Більше не показувати"
+
 msgid "done"
 msgstr "готово"
 
@@ -24484,6 +24487,9 @@ msgstr "Коли загальний баланс (включений обсяг 
 
 msgid "When the whole balance falls below"
 msgstr "Коли загальний баланс опуститься нижче"
+
+msgid "When you finish, give a cloud agent its first task."
+msgstr "Коли завершите, дайте хмарному агенту перше завдання."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Де відкриваються бейджі виявлених портів на бічній панелі, коли їх натиснути."

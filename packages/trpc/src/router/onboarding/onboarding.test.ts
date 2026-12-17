@@ -85,16 +85,18 @@ describe("onboarding.requirements", () => {
 			github: true,
 			environment: false,
 			agent: true,
+			eligible: true,
 		});
 	});
 
-	test("sends nothing when the client turned telemetry off", async () => {
-		await callerIn("org-1", {
+	test("sends nothing when the client turned telemetry off, and still says who is eligible", async () => {
+		const result = await callerIn("org-1", {
 			"x-superset-client": "desktop/2.0.19",
 			"x-superset-telemetry": "off",
 		}).requirements();
 
 		expect(captured).toEqual([]);
+		expect(result?.eligible).toBe(true);
 	});
 
 	test("sends each met step once", async () => {
@@ -149,10 +151,10 @@ describe("onboarding.requirements", () => {
 
 	test("is not eligible without cloud access or with a cloud workspace", async () => {
 		cloudAccess = false;
-		await callerIn("org-1").requirements();
+		expect((await callerIn("org-1").requirements())?.eligible).toBe(false);
 		cloudAccess = true;
 		workspaceCreated = true;
-		await callerIn("org-1").requirements();
+		expect((await callerIn("org-1").requirements())?.eligible).toBe(false);
 
 		expect(
 			captured.filter(({ event }) => event === "cloud_onboarding_eligible"),

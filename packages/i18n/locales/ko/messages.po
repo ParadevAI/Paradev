@@ -8154,6 +8154,9 @@ msgstr "계정이 없으신가요? <0>가입하기</0>"
 msgid "Don't Save"
 msgstr "저장 안 함"
 
+msgid "Don't show this again"
+msgstr "다시 표시 안 함"
+
 msgid "done"
 msgstr "완료"
 
@@ -24490,6 +24493,9 @@ msgstr "전체 잔액(제공량 및 크레딧)이 {threshold} 아래로 떨어�
 
 msgid "When the whole balance falls below"
 msgstr "전체 잔액이 다음 아래로 떨어질 때"
+
+msgid "When you finish, give a cloud agent its first task."
+msgstr "완료하면 클라우드 에이전트에게 첫 작업을 맡기세요."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 위치입니다."

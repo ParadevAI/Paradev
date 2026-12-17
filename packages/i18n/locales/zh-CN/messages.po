@@ -8154,6 +8154,9 @@ msgstr "还没有账户？<0>注册</0>"
 msgid "Don't Save"
 msgstr "不保存"
 
+msgid "Don't show this again"
+msgstr "不再显示"
+
 msgid "done"
 msgstr "已完成"
 
@@ -24490,6 +24493,9 @@ msgstr "当总余额（套餐额度和已购额度）低于 {threshold} 时，�
 
 msgid "When the whole balance falls below"
 msgstr "当总余额低于"
+
+msgid "When you finish, give a cloud agent its first task."
+msgstr "完成后，给云端智能体分配第一个任务。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "点击侧边栏中检测到的端口标记时打开的位置。"

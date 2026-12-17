@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
 import { track } from "renderer/lib/analytics";
 import {
@@ -6,116 +6,63 @@ import {
 	useCloudAccountAgents,
 } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
+import { useCloudOnboardingOpenStore } from "renderer/routes/_authenticated/stores/cloudOnboardingOpenStore";
 import type {
 	AddedAgentAccount,
 	CloudOnboardingStep,
 } from "../../components/CloudOnboardingModal";
-import {
-	alreadyMetRequirements,
-	type OnboardingRequirement,
-} from "./utils/alreadyMetRequirements";
+import { trackProOnboardingView } from "../../utils/trackProOnboardingView";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { cloudOnboardingStarted } from "./utils/cloudOnboardingStarted";
 import { firstThisSession } from "./utils/firstThisSession";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
-import { reportOnboardingRequirement } from "./utils/reportOnboardingRequirement";
-import { type RequirementState, viaWhenMet } from "./utils/viaWhenMet";
+import { recheckOnboardingRequirements } from "./utils/recheckOnboardingRequirements";
+
+/** `launch`: opened on app start with no prompt. `send`: holding a cloud send. */
+export type CloudOnboardingTrigger = "launch" | "send";
 
 /**
  * Holds a cloud send until the person finished onboarding and the picked agent
- * is set up. Keeps the steps of the open modal.
+ * is set up, or opens onboarding on its own when the app starts. Keeps the
+ * steps of the open modal.
  */
 export function useCloudOnboardingGate({
 	enabled,
 	organizationId,
-	hasEnvironment,
+	forLaunch = false,
 }: {
 	enabled: boolean;
 	organizationId: string | null;
-	hasEnvironment: boolean | undefined;
+	/** Checks the steps even for someone marked onboarded who has no cloud workspace. */
+	forLaunch?: boolean;
 }) {
 	const { onboarded, markOnboarded } = useCloudOnboarded({ enabled });
-	const checking = enabled && onboarded === false && !!organizationId;
+	const checking =
+		enabled && !!organizationId && (onboarded === false || forLaunch);
 	const github = useGitHubConnection(organizationId ?? "", checking);
 	const accounts = useCloudAccountAgents({ enabled });
 	const [open, setOpen] = useState<{
 		steps: CloudOnboardingStep[];
 		firstTime: boolean;
 		agentId: string;
-		organizationId: string | null;
+		trigger: CloudOnboardingTrigger;
 	} | null>(null);
-	const finishedIn = useRef<string | null>(null);
-	const environmentLoadingAtStartIn = useRef<string | null>(null);
+	const setOnboardingOpen = useCloudOnboardingOpenStore((s) => s.setOpen);
+	const isOpen = open !== null;
+	useEffect(() => {
+		setOnboardingOpen(isOpen);
+		return () => setOnboardingOpen(false);
+	}, [isOpen, setOnboardingOpen]);
 
-	const report = useCallback(
-		(
-			step: OnboardingRequirement,
-			properties: Parameters<typeof reportOnboardingRequirement>[1],
-		) => {
-			if (
-				organizationId &&
-				firstThisSession(`${organizationId}:requirement:${step}`)
-			) {
-				reportOnboardingRequirement(step, properties);
-			}
-		},
-		[organizationId],
-	);
 	const groups = useMemo(
 		() => (organizationId ? { $groups: { organization: organizationId } } : {}),
 		[organizationId],
 	);
 
 	const githubAppInstalled = github.isLoading ? undefined : github.appInstalled;
-	const hasAgentAccount = accounts.isError ? false : accounts.hasAccount;
-
-	const lastEnvironment = useRef<RequirementState>({
-		organizationId,
-		met: hasEnvironment,
-	});
-	useEffect(() => {
-		const previous = lastEnvironment.current;
-		const current = { organizationId, met: hasEnvironment };
-		const via = viaWhenMet({
-			previous,
-			current,
-			onboardingIn: finishedIn.current,
-			loadingAtStartIn: environmentLoadingAtStartIn.current,
-		});
-		if (via) report("environment", { via });
-		if (
-			hasEnvironment !== undefined ||
-			previous.organizationId !== organizationId
-		) {
-			lastEnvironment.current = current;
-		}
-	}, [organizationId, hasEnvironment, report]);
-
-	const onboardingOpenIn = open?.firstTime ? open.organizationId : null;
-	const lastGitHub = useRef<RequirementState>({
-		organizationId,
-		met: githubAppInstalled,
-	});
-	useEffect(() => {
-		const previous = lastGitHub.current;
-		const current = { organizationId, met: githubAppInstalled };
-		const via = viaWhenMet({
-			previous,
-			current,
-			onboardingIn: onboardingOpenIn,
-			loadingAtStartIn: null,
-		});
-		if (via) report("github", { via });
-		if (
-			githubAppInstalled !== undefined ||
-			previous.organizationId !== organizationId
-		) {
-			lastGitHub.current = current;
-		}
-	}, [organizationId, githubAppInstalled, onboardingOpenIn, report]);
 
 	const decide = useCallback(
-		(agentId: string) => {
+		(agentId: string, { firstTime = false } = {}) => {
 			const agent = accounts.agents.find(({ id }) => id === agentId);
 			const isAgentReady =
 				accounts.isError || !agent || isCloudAgentReady(agent)
@@ -124,7 +71,7 @@ export function useCloudOnboardingGate({
 						? undefined
 						: false;
 			return pickCloudOnboardingSteps({
-				onboarded,
+				onboarded: firstTime ? false : onboarded,
 				githubAppInstalled,
 				accountsFailed: accounts.isError && !agent?.builtIn,
 				isAgentReady,
@@ -161,29 +108,20 @@ export function useCloudOnboardingGate({
 		[accounts.agents],
 	);
 
+	const reportStarted = useCallback(
+		(steps: CloudOnboardingStep[], trigger: CloudOnboardingTrigger) => {
+			if (organizationId && firstThisSession(`${organizationId}:started`)) {
+				track("cloud_onboarding_started", { steps, trigger, ...groups });
+			}
+		},
+		[organizationId, groups],
+	);
+
 	const check = useCallback(
 		(agentId: string) => {
 			const decision = decide(agentId);
-			if (onboarded === false && decision.kind !== "loading") {
-				if (hasEnvironment === undefined) {
-					environmentLoadingAtStartIn.current = organizationId;
-				}
-				for (const step of alreadyMetRequirements({
-					appInstalled: githubAppInstalled ?? false,
-					hasAgentAccount: hasAgentAccount ?? false,
-					hasEnvironment,
-				})) {
-					report(step, { via: "product" });
-				}
-			}
 			const started = cloudOnboardingStarted(onboarded, decision);
-			if (
-				started &&
-				organizationId &&
-				firstThisSession(`${organizationId}:started`)
-			) {
-				track("cloud_onboarding_started", { ...started, ...groups });
-			}
+			if (started) reportStarted(started.steps, "send");
 			return applyCloudOnboardingDecision(decision, {
 				markOnboarded,
 				openOnboarding: (steps) =>
@@ -191,49 +129,64 @@ export function useCloudOnboardingGate({
 						steps,
 						firstTime: onboarded === false,
 						agentId,
-						organizationId,
+						trigger: "send",
 					}),
 			});
 		},
-		[
-			decide,
-			onboarded,
-			githubAppInstalled,
-			hasAgentAccount,
-			hasEnvironment,
-			markOnboarded,
-			organizationId,
-			groups,
-			report,
-		],
+		[decide, onboarded, markOnboarded, reportStarted],
+	);
+
+	/** `none`: nothing to set up, so the person goes straight to their first task. */
+	const openOnLaunch = useCallback(
+		(agentId: string): "wait" | "open" | "none" => {
+			const decision = decide(agentId, { firstTime: true });
+			if (decision.kind === "loading") return "wait";
+			if (decision.kind !== "steps") return "none";
+			const steps = accounts.isError
+				? decision.steps.filter((step) => step !== "account")
+				: decision.steps;
+			if (steps.length === 0) return "none";
+			reportStarted(steps, "launch");
+			setOpen({ steps, firstTime: true, agentId, trigger: "launch" });
+			return "open";
+		},
+		[decide, accounts.isError, reportStarted],
 	);
 
 	const firstTime = open?.firstTime ?? false;
-	const stepDone = useCallback(
+	const stepShown = useCallback(
 		(step: CloudOnboardingStep) => {
-			if (!firstTime) return;
-			if (step === "github") report("github", { via: "onboarding" });
-			else if (hasAgentAccount) report("agent", { via: "onboarding" });
+			if (firstTime) {
+				trackProOnboardingView(step === "account" ? "agent" : "github");
+			}
 		},
-		[firstTime, hasAgentAccount, report],
+		[firstTime],
 	);
+	const stepDone = useCallback(() => {
+		if (firstTime) recheckOnboardingRequirements("onboarding");
+	}, [firstTime]);
 	const accountAdded = useCallback(
-		({ agent, method }: AddedAgentAccount) => {
-			if (firstTime) report("agent", { via: "onboarding", agent, method });
+		(_account: AddedAgentAccount) => {
+			if (firstTime) recheckOnboardingRequirements("onboarding");
 		},
-		[firstTime, report],
+		[firstTime],
 	);
 	const finish = useCallback(() => {
-		if (open?.firstTime) finishedIn.current = open.organizationId;
+		if (open?.firstTime) recheckOnboardingRequirements("onboarding");
 		markOnboarded();
 		setOpen(null);
 	}, [open, markOnboarded]);
 	const cancel = useCallback(
-		(step: CloudOnboardingStep | null) => {
+		(
+			step: CloudOnboardingStep | null,
+			{ dontShowAgain = false }: { dontShowAgain?: boolean } = {},
+		) => {
 			if (open?.firstTime) {
 				track("onboarding_skipped", {
 					flow: "pro",
 					step: step === "account" ? "agent" : step,
+					trigger: open.trigger,
+					dont_show_again: dontShowAgain,
 					...(step === "account" ? { agent: open.agentId } : {}),
 					...groups,
 					$set: { pro_onboarding_used: false },
@@ -246,10 +199,13 @@ export function useCloudOnboardingGate({
 
 	return {
 		check,
+		openOnLaunch,
 		isWaiting,
 		missingSteps,
 		agentLabel,
 		steps: open?.steps ?? null,
+		trigger: open?.trigger ?? null,
+		stepShown,
 		stepDone,
 		accountAdded,
 		finish,
