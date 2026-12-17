@@ -1,5 +1,10 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsGroupAgents, chatsTurns } from "@superset/db/schema";
+import {
+	chatsAgents,
+	chatsGroupAgents,
+	chatsJobs,
+	chatsTurns,
+} from "@superset/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -181,9 +186,25 @@ async function findTurn(turnId: string): Promise<TurnRow | undefined> {
 	return turn;
 }
 
+async function helperWorks(agentId: string, helperId: string) {
+	const [job] = await db
+		.select({ id: chatsJobs.id })
+		.from(chatsJobs)
+		.where(
+			and(
+				eq(chatsJobs.agentId, agentId),
+				eq(chatsJobs.id, helperId),
+				eq(chatsJobs.kind, "helper"),
+				eq(chatsJobs.status, "running"),
+			),
+		);
+	return job !== undefined;
+}
+
 /**
  * The turn a request with a turn token acts in: the token's turn, while it
- * runs, in the token's chat only.
+ * runs, in the token's chat only. A helper's token acts in the turn that
+ * started the helper, while the helper works.
  */
 export async function tokenTurn(
 	keys: BoxKeys,
@@ -191,6 +212,7 @@ export async function tokenTurn(
 	opts: {
 		now?: Date;
 		findTurn?: (turnId: string) => Promise<TurnRow | undefined>;
+		helperWorks?: (agentId: string, helperId: string) => Promise<boolean>;
 	} = {},
 ): Promise<BoxClaims> {
 	const token = headers.get(TURN_TOKEN_HEADER);
@@ -218,7 +240,12 @@ export async function tokenTurn(
 	) {
 		throw new BoxRequestError(403, "forbidden", "No such turn in this chat");
 	}
-	if (turn.status !== "running") {
+	if (claims.helperId) {
+		const works = opts.helperWorks ?? helperWorks;
+		if (!(await works(claims.agentId, claims.helperId))) {
+			throw new BoxRequestError(403, "no_turn", "This helper has ended");
+		}
+	} else if (turn.status !== "running") {
 		throw new BoxRequestError(403, "no_turn", "This turn has ended");
 	}
 	return {

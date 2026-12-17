@@ -10,6 +10,8 @@ import {
 } from "./engine";
 import { runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
+import { runHelperFlow } from "./helper-flow";
+import { endHelper, runHelperStep } from "./helpers";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
 
@@ -111,6 +113,17 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			}).catch((error: unknown) =>
 				console.error(`[chats] job ${jobId} of ${agentId} failed:`, error),
 			);
+		},
+		async runHelper(run) {
+			const deps = getDeps();
+			const tracked = runHelperFlow({
+				step: (step) => runHelperStep(deps, run, step, FIRST_ATTEMPT),
+				end: (outcome) => endHelper(deps, run, outcome),
+			}).catch((error: unknown) =>
+				console.error(`[chats] helper ${run.sessionId} failed:`, error),
+			);
+			pending.add(tracked);
+			void tracked.finally(() => pending.delete(tracked));
 		},
 		async settled(turnId) {
 			of(turnId).settled.fire();

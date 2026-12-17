@@ -39,6 +39,7 @@ import {
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
+import { helperActions } from "./helpers";
 import { insertJob, jobSink } from "./job-sink";
 import { openSession, rollOverSession } from "./sessions";
 
@@ -206,6 +207,15 @@ export async function runFunctionStep(
 		sessionLog,
 		boxHost,
 		chatActions: stepChatActions(claims),
+		// Another Dev's question waits for this turn's answer, not for a notice.
+		...(turn.parentTurnId
+			? {}
+			: {
+					helpers: helperActions(deps, {
+						...claims,
+						sessionId: session.id,
+					}),
+				}),
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),

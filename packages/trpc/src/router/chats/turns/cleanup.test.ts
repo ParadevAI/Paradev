@@ -3,7 +3,7 @@ import { db } from "@superset/db/client";
 import { chatsJobs, chatsSessions } from "@superset/db/schema";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
-import { destroyDevs, releaseChat } from "./cleanup";
+import { destroyDevs, endHelpersOf, releaseChat } from "./cleanup";
 import type { TurnDeps } from "./engine";
 import type { FunctionTurnDeps } from "./function-turn";
 import { memoryBoxes } from "./scripted";
@@ -151,4 +151,14 @@ test("a log the realtime service does not delete leaves the rest of the cleanup 
 	await destroyDevs(deps, [AGENT], ["s-dm"]);
 
 	expect(destroy).toHaveBeenCalledWith(AGENT);
+});
+
+test("deleting a session alone ends the helpers it started and deletes their logs", async () => {
+	const { deps } = await depsWithBox(false);
+	chatSessionRows = [{ id: "s-helper" }];
+
+	await endHelpersOf(deps, ["s-parent"]);
+
+	expect(closed).toMatchObject([{ status: "killed" }]);
+	expect(deletedLogs).toEqual(["s-helper"]);
 });

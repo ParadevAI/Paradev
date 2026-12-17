@@ -45,6 +45,7 @@ import { textWithFile } from "./dev-files";
 import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
+import type { HelperRun } from "./helper-flow";
 import { type Flags, runtimeForDev } from "./loop-outside";
 import {
 	loadRoster,
@@ -75,6 +76,8 @@ export interface TurnRuns {
 	free(turnId: string): Promise<void>;
 	/** Watches a background job in the Dev's box until it ends. One run per job. */
 	watchJob(agentId: string, jobId: string): Promise<void>;
+	/** Runs one turn of a helper, beside the Dev's turns. One run per helper turn. */
+	runHelper(run: HelperRun): Promise<void>;
 }
 
 /** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
