@@ -309,7 +309,11 @@ export async function runHelperStep(
 		now: () => now().getTime(),
 	});
 	const { definition, store, files } = await resolveTurnDev(
-		{ devId: run.agentId, turnId: run.parentTurnId },
+		{
+			devId: run.agentId,
+			turnId: run.parentTurnId,
+			turn: { agentId: run.agentId, groupId: run.groupId, parentTurnId: null },
+		},
 		{
 			readFiles: () =>
 				readAgentFiles(boxHostClient(readHost, run.sessionId), {

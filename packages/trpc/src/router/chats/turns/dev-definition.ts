@@ -166,25 +166,36 @@ export async function resolveTurnDev(
 	store: SkillStore;
 	files: AgentFile[];
 }> {
-	const [turn, [row], files] = await Promise.all([
+	const turnRead =
 		input.turn ??
-			db
-				.select({
-					agentId: chatsTurns.agentId,
-					groupId: chatsTurns.groupId,
-					parentTurnId: chatsTurns.parentTurnId,
-				})
-				.from(chatsTurns)
-				.where(eq(chatsTurns.id, input.turnId))
-				.then(([found]) => found),
+		db
+			.select({
+				agentId: chatsTurns.agentId,
+				groupId: chatsTurns.groupId,
+				parentTurnId: chatsTurns.parentTurnId,
+			})
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, input.turnId))
+			.then(([found]) => found);
+	const asking = Promise.resolve(turnRead).then((found) =>
+		found
+			? Promise.all([
+					ownerOneToOne(input.devId, found.groupId, found.parentTurnId),
+					devAsk(input.devId, found.groupId, found.parentTurnId),
+				])
+			: null,
+	);
+	const [turn, [row], files, asks] = await Promise.all([
+		turnRead,
 		db
 			.select({ agent: chatsAgents, owner: users })
 			.from(chatsAgents)
 			.leftJoin(users, eq(users.id, chatsAgents.ownerUserId))
 			.where(eq(chatsAgents.id, input.devId)),
 		deps.readFiles(),
+		asking,
 	]);
-	if (!turn || turn.agentId !== input.devId) {
+	if (!turn || !asks || turn.agentId !== input.devId) {
 		throw new Error(`turn ${input.turnId} is not a turn of ${input.devId}`);
 	}
 	if (!row) throw new Error(`the Dev ${input.devId} is gone`);
@@ -210,9 +221,8 @@ export async function resolveTurnDev(
 			}),
 		devFiles: { ...listing?.skills, ...agentSkillFiles(files) },
 	});
-	const [isOwnerOneToOne, isDevAsk, skills, groupName] = await Promise.all([
-		ownerOneToOne(agent.id, turn.groupId, turn.parentTurnId),
-		devAsk(agent.id, turn.groupId, turn.parentTurnId),
+	const [isOwnerOneToOne, isDevAsk] = asks;
+	const [skills, groupName] = await Promise.all([
 		buildSkillIndex({
 			store,
 			plugins: await installedDevPlugins(
