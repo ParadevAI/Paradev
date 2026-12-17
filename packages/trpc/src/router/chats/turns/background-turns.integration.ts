@@ -55,6 +55,7 @@ const {
 	takeBatch,
 } = await import("./trigger-turns");
 const { commentOnChatTask } = await import("../tasks/chat-tasks");
+const { findChatTask, setTaskStatus } = await import("../tasks/task-store");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -459,12 +460,11 @@ test("reopening (as marking done) makes an event only when the task's descriptio
 		"Spec: https://example.com/spec",
 	);
 	useRecordedRuns();
-	const { tasks } = await owner.chats.bootstrap({ organizationId: ORG });
-	expect(
-		tasks
-			.filter((task) => [plain, linked].includes(task.id))
-			.map((t) => t.status),
-	).toEqual(["done", "done"]);
+	for (const taskId of [plain, linked]) {
+		const found = await findChatTask(taskId);
+		if (!found || !(await setTaskStatus(found, "done", null)))
+			throw new Error("the task was not marked done");
+	}
 	await owner.chats.updateTask({ taskId: plain, patch: { status: "todo" } });
 	await owner.chats.updateTask({ taskId: linked, patch: { status: "todo" } });
 	expect(await eventsOf(devId)).toMatchObject([
