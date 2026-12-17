@@ -1456,13 +1456,32 @@ export async function settleFunctionTurn(
  * marks its reply, which ends the turn's live view.
  */
 export async function postDevMessage(
-	claims: { turnId: string; agentId: string },
+	claims: { turnId: string; agentId: string; groupId: string },
 	input: { text: string; endsTurn: boolean; toolCallId?: string },
 ): Promise<boolean | "task"> {
-	const turn = await findTurn(claims.turnId);
+	const posted = (match: SQL) =>
+		db
+			.select({ id: chatsMessages.id })
+			.from(chatsMessages)
+			.where(and(eq(chatsMessages.turnId, claims.turnId), match))
+			.limit(1)
+			.then(([row]) => row !== undefined);
+	const [turn, devs, people, postedByCall] = await Promise.all([
+		findTurn(claims.turnId),
+		loadRoster(claims.groupId),
+		db
+			.select({ user: users })
+			.from(chatsGroupMembers)
+			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
+			.where(eq(chatsGroupMembers.groupId, claims.groupId)),
+		input.toolCallId
+			? posted(eq(chatsMessages.toolCallId, input.toolCallId))
+			: null,
+	]);
 	if (
 		!turn ||
 		turn.agentId !== claims.agentId ||
+		turn.groupId !== claims.groupId ||
 		turn.status !== "running" ||
 		turn.superseded ||
 		turn.parentTurnId
@@ -1470,24 +1489,6 @@ export async function postDevMessage(
 		return false;
 	}
 	if (turn.taskId && input.endsTurn) return "task";
-	const posted = (match: SQL) =>
-		db
-			.select({ id: chatsMessages.id })
-			.from(chatsMessages)
-			.where(and(eq(chatsMessages.turnId, turn.id), match))
-			.limit(1)
-			.then(([row]) => row !== undefined);
-	const [devs, people, postedByCall] = await Promise.all([
-		loadRoster(turn.groupId),
-		db
-			.select({ user: users })
-			.from(chatsGroupMembers)
-			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
-			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
-		input.toolCallId
-			? posted(eq(chatsMessages.toolCallId, input.toolCallId))
-			: null,
-	]);
 	const text = writeMentionTokens(input.text, {
 		devs,
 		people: people.map(({ user }) => ({
