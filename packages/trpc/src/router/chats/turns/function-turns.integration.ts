@@ -31,6 +31,7 @@ const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
+const { openSession } = await import("./sessions");
 const { generateBoxKeys } = await import("./box-tokens");
 const keys = generateBoxKeys();
 
@@ -77,14 +78,17 @@ const execServer = execServerHandler(
 	() => true,
 );
 const FILE_READS = ["fs/readDirectory", "fs/getMetadata", "fs/readFile"];
+const FILE_CALLS = [...FILE_READS, "fs/createDirectory"];
 
-/** The box's exec/v1 server, with a temp folder for `/agent`; it takes only file reads under `/agent`. */
+/** The box's exec/v1 server, with temp folders for `/agent` and helpers' scratch; it takes only file calls there. */
 const execFetch: NonNullable<TurnDeps["execFetch"]> = async (url, init) => {
 	const method = url.slice(url.indexOf("exec/v1/") + "exec/v1/".length);
 	const params = JSON.parse(String(init.body)) as { path?: string };
 	execCalls.push(`${method} ${params.path ?? ""}`);
-	const path = params.path?.replace(/^\/agent(?=\/|$)/, join(folder, "agent"));
-	if (!FILE_READS.includes(method) || path === params.path) {
+	const path = params.path
+		?.replace(/^\/agent(?=\/|$)/, join(folder, "agent"))
+		.replace(/^\/tmp\/dev-agents(?=\/|$)/, join(folder, "dev-agents"));
+	if (!FILE_CALLS.includes(method) || path === params.path) {
 		return Response.json(
 			{ error: { code: "FORBIDDEN", message: `not in this test: ${method}` } },
 			{ status: 403 },
@@ -434,37 +438,39 @@ test("past the limit the session hands over, and the next turn starts from the n
 	]);
 });
 
-test("a helper reports twice, keeps history", async () => {
+const resultOf = (prompt: string) =>
+	prompt.match(/<result>([\s\S]*?)<\/result>/)?.[1];
+
+const helperScript = (): Partial<StepScript> => ({
+	act: (prompt) => {
+		if (!prompt.startsWith("## New message")) return undefined;
+		if (prompt.includes("ask scout about bills"))
+			return {
+				name: "send_message",
+				arguments: { to: "scout", message: "And the bills?" },
+			};
+		if (prompt.includes("research the rent"))
+			return {
+				name: "agent",
+				arguments: {
+					description: "the rent",
+					prompt: "Find the rent",
+					name: "scout",
+				},
+			};
+		return undefined;
+	},
+	reply: (prompt) => {
+		if (prompt === "Task: Find the rent") return "Rent is 1200.";
+		if (prompt === "And the bills?") return "Bills are 300.";
+		const result = resultOf(prompt);
+		return result ? `scout says: ${result}` : "On it.";
+	},
+});
+
+test("a helper in the background ends with a notice its Dev reads in the chat's session", async () => {
 	flagOn = true;
-	let helper = "";
-	deps = testDeps(undefined, 0, {
-		script: {
-			act: (prompt) => {
-				if (!prompt.startsWith("## New message")) return undefined;
-				if (prompt.includes("ask scout about bills"))
-					return {
-						name: "agent_message",
-						arguments: { id: helper, prompt: "And the bills?" },
-					};
-				if (prompt.includes("research the rent"))
-					return {
-						name: "agent_background",
-						arguments: { name: "scout", prompt: "Find the rent" },
-					};
-				return undefined;
-			},
-			reply: (prompt, earlier) => {
-				if (prompt.startsWith("## From the Dev\nFind the rent"))
-					return "Rent is 1200.";
-				if (prompt.startsWith("## From the Dev\nAnd the bills?"))
-					return earlier.some((text) => text.includes("Find the rent"))
-						? "Bills are 300; rent was 1200."
-						: "Bills are 300.";
-				const report = prompt.match(/<report>\n([\s\S]*?)\n<\/report>/);
-				return report ? `scout says: ${report[1]}` : "On it.";
-			},
-		},
-	});
+	deps = testDeps(undefined, 0, { script: helperScript() });
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
 
@@ -480,45 +486,125 @@ test("a helper reports twice, keeps history", async () => {
 			),
 		);
 	expect(helpers).toHaveLength(1);
-	helper = helpers[0]?.id ?? "";
 	expect(helpers[0]).toMatchObject({ groupId, name: "scout" });
 	expect(await thread(groupId)).toEqual([
 		"person: research the rent",
 		"dev: On it.",
 		"dev: scout says: Rent is 1200.",
 	]);
-
-	await owner.chats.sendMessage({ groupId, text: "ask scout about bills" });
-	await runs.idle();
-	expect((await thread(groupId)).slice(3)).toEqual([
-		"person: ask scout about bills",
-		"dev: On it.",
-		"dev: scout says: Bills are 300; rent was 1200.",
-	]);
 	const [job] = await db
 		.select()
 		.from(chatsJobs)
-		.where(and(eq(chatsJobs.agentId, devId), eq(chatsJobs.id, helper)));
-	expect(job).toMatchObject({ kind: "helper", status: "exited", exitCode: 0 });
-	const chatSessions = await db
-		.select()
-		.from(chatsSessions)
-		.where(eq(chatsSessions.agentId, devId));
-	expect(chatSessions).toHaveLength(2);
-	expect(
-		chatSessions.find((session) => session.id !== helper)?.parentSessionId,
-	).toBeNull();
-	expect(helpers[0]?.parentSessionId).toBe(
-		chatSessions.find((session) => session.id !== helper)?.id,
-	);
+		.where(eq(chatsJobs.agentId, devId));
+	expect(job).toMatchObject({
+		id: helpers[0]?.id,
+		kind: "helper",
+		status: "exited",
+		exitCode: 0,
+		description: "the rent",
+		agentType: "researcher",
+		background: true,
+		result: "Rent is 1200.",
+		sessionId: helpers[0]?.parentSessionId,
+	});
 	expect(
 		(await turnsOf(devId)).map((turn) => [turn.status, turn.error]),
 	).toEqual([
 		["ended", null],
 		["ended", null],
-		["ended", null],
-		["ended", null],
 	]);
+});
+
+test("send_message to an ended helper starts its next run, which ends with another notice", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, { script: helperScript() });
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const parent = await openSession(devId, groupId, null);
+	const [helper] = await db
+		.insert(chatsSessions)
+		.values({
+			agentId: devId,
+			groupId,
+			parentSessionId: parent.id,
+			name: "scout",
+		})
+		.returning({ id: chatsSessions.id });
+	const id = helper?.id ?? "";
+	await db.insert(chatsJobs).values({
+		id,
+		agentId: devId,
+		groupId,
+		sessionId: parent.id,
+		kind: "helper",
+		status: "exited",
+		exitCode: 0,
+		description: "the rent",
+		agentType: "researcher",
+		result: "Rent is 1200.",
+	});
+
+	await owner.chats.sendMessage({ groupId, text: "ask scout about bills" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: ask scout about bills",
+		"dev: On it.",
+		"dev: scout says: Bills are 300.",
+	]);
+	const [job] = await db
+		.select()
+		.from(chatsJobs)
+		.where(and(eq(chatsJobs.agentId, devId), eq(chatsJobs.id, id)));
+	expect(job).toMatchObject({ status: "exited", result: "Bills are 300." });
+});
+
+test("an agent kept in the turn: the turn waits for it and its next step gets the result, with no notice", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) =>
+				prompt.startsWith("## New message")
+					? {
+							name: "agent",
+							arguments: {
+								description: "the plan",
+								prompt: "Plan the week",
+								subagent_type: "planner",
+								run_in_background: false,
+							},
+						}
+					: undefined,
+			reply: (prompt) => {
+				if (prompt === "Task: Plan the week") return "1. Pay rent.";
+				if (prompt.startsWith("(Agents you kept in this turn"))
+					return `Plan: ${prompt.split("\n\n")[1]}`;
+				return "unexpected";
+			},
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+
+	await owner.chats.sendMessage({ groupId, text: "plan my week" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: plan my week",
+		"dev: Plan: 1. Pay rent.",
+	]);
+	const turns = await turnsOf(devId);
+	expect(turns.map((turn) => [turn.status, turn.steps])).toEqual([
+		["ended", 2],
+	]);
+	const [job] = await db
+		.select()
+		.from(chatsJobs)
+		.where(eq(chatsJobs.agentId, devId));
+	expect(job).toMatchObject({
+		status: "exited",
+		background: false,
+		waitingTurnId: turns[0]?.id,
+		agentType: "planner",
+	});
 });
 
 test("a helper job no run took is lost after a short time, and the Dev tells the chat", async () => {
@@ -526,7 +612,7 @@ test("a helper job no run took is lost after a short time, and the Dev tells the
 	deps = testDeps(undefined, 0, {
 		script: {
 			reply: (prompt) =>
-				prompt.includes("failed: its work never started")
+				prompt.includes("didn't finish: its run never started")
 					? "scout never started."
 					: "hi",
 		},

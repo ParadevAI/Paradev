@@ -10,7 +10,12 @@ import {
 import { runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
 import { runHelperFlow } from "./helper-flow";
-import { endHelper, runHelperStep, stopIdleDev } from "./helpers";
+import {
+	endHelper,
+	runHelperStep,
+	stopIdleDev,
+	waitedHelpers,
+} from "./helpers";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
 import { fireTriggerRetry } from "./trigger-turns";
@@ -60,12 +65,16 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 } {
 	const signals = new Map<
 		string,
-		{ settled: ReturnType<typeof signal>; free: ReturnType<typeof signal> }
+		{
+			settled: ReturnType<typeof signal>;
+			free: ReturnType<typeof signal>;
+			agents: ReturnType<typeof signal>;
+		}
 	>();
 	const of = (turnId: string) => {
 		let entry = signals.get(turnId);
 		if (!entry) {
-			entry = { settled: signal(), free: signal() };
+			entry = { settled: signal(), free: signal(), agents: signal() };
 			signals.set(turnId, entry);
 		}
 		return entry;
@@ -74,10 +83,16 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 	return {
 		async start(turnId) {
 			const deps = getDeps();
+			of(turnId);
 			const run = runTurnFlow(turnId, {
 				claim: (id) => claimTurn(deps, id),
 				runtime: (id) => turnRuntime(id),
-				step: (id, step) => runFunctionStep(deps, id, step, FIRST_ATTEMPT),
+				step: (id, step, resumeInput) =>
+					runFunctionStep(deps, id, step, FIRST_ATTEMPT, resumeInput),
+				waited: (id, ids) => waitedHelpers(deps, id, ids),
+				untilAgents: async (ms) => {
+					await of(turnId).agents.wait(ms);
+				},
 				wake: (id) => wakeForTurn(deps, id),
 				start: (id) => startTurn(deps, id),
 				isSettled: (id) => isTurnSettled(id),
@@ -139,6 +154,9 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			);
 			pending.add(tracked);
 			void tracked.finally(() => pending.delete(tracked));
+		},
+		async agentsEnded(turnId) {
+			signals.get(turnId)?.agents.fire();
 		},
 		async settled(turnId) {
 			of(turnId).settled.fire();

@@ -129,6 +129,8 @@ function recordedRuns() {
 		settled: async () => {},
 		free: async () => {},
 		watchJob: async () => {},
+		runHelper: async () => {},
+		agentsEnded: async () => {},
 		async retryTrigger(triggerId, at) {
 			retries.push({ triggerId, at });
 		},

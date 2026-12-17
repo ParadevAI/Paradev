@@ -2,22 +2,16 @@ import { createHash } from "node:crypto";
 import { db, dbWs } from "@superset/db/client";
 import {
 	chatsAgents,
+	chatsHelperMessages,
 	chatsJobs,
 	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
-import {
-	agentFileReader,
-	readAgentFiles,
-} from "@superset/dev-runtime/agentFiles";
+import { readAgentFiles } from "@superset/dev-runtime/agentFiles";
 import { turnAppServers } from "@superset/dev-runtime/apps";
+import { noticeText } from "@superset/dev-runtime/background";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
-import {
-	type HelperActions,
-	helperInput,
-	helperPrompt,
-} from "@superset/dev-runtime/helperTools";
-import { stepPrompt } from "@superset/dev-runtime/prompt/step";
+import { AGENT_DIR } from "@superset/dev-runtime/definition";
 import {
 	boxHostClient,
 	type ModelUsage,
@@ -26,15 +20,18 @@ import {
 } from "@superset/dev-runtime/runTurnStep";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import {
-	and,
-	count,
-	eq,
-	inArray,
-	isNotNull,
-	isNull,
-	lt,
-	sql,
-} from "drizzle-orm";
+	type AgentRun,
+	agentEnd,
+	agentTypeNamed,
+	DEFAULT_LIMITS,
+	inTurnResult,
+	movedToBackground,
+	rolePrompt,
+	runBudget,
+	type SubagentActions,
+} from "@superset/dev-runtime/subagents";
+import type { SubagentFolders } from "@superset/dev-runtime/subagentTools";
+import { and, asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
@@ -42,6 +39,7 @@ import { resolveTurnDev } from "./dev-definition";
 import {
 	enqueueNoticeTurn,
 	ensureBox,
+	isTurnSettled,
 	runtimeForTurn,
 	stopIfIdle,
 	type TurnDeps,
@@ -49,14 +47,12 @@ import {
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
 import { stepChecks } from "./step-checks";
 
-/** Helpers of one Dev that may work at once, across its chats. */
-export const MAX_RUNNING_HELPERS = 4;
-/** As much of a helper's report as its notice carries. */
-export const NOTICE_REPORT_MAX = 4_000;
+/** Helpers of one Dev that may work in the background at once, across its chats. */
+export const MAX_BACKGROUND_HELPERS = DEFAULT_LIMITS.background;
+/** Helpers one turn may keep working in it at once. */
+export const MAX_IN_TURN_HELPERS = DEFAULT_LIMITS.concurrent;
 /** How long a helper's run has to take its job before the job counts as lost. */
 export const HELPER_CLAIM_MS = 2 * 60_000;
-
-const AGENT_FILE_MAX_BYTES = 64 * 1024;
 
 /** The Dev's turn that starts or messages a helper, in the session it runs in. */
 export interface HelperParent {
@@ -65,11 +61,16 @@ export interface HelperParent {
 	sessionId: string;
 	turnId: string;
 	userId: string | null;
+	/** Whether the turn may move work to the background: a chat's own turn. */
+	canBackground: boolean;
 }
+
+type JobRow = typeof chatsJobs.$inferSelect;
+type HelperTx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
 
 const nowOf = (deps: Pick<TurnDeps, "now">) => deps.now?.() ?? new Date();
 
-/** The same id for the same call, so a retried `agent_background` finds the helper it started. */
+/** The same id for the same call, so a retried `agent` finds the helper it started. */
 export function helperId(parentSessionId: string, toolCallId: string): string {
 	const hex = createHash("sha256")
 		.update(`${parentSessionId}:${toolCallId}`)
@@ -83,6 +84,12 @@ export function helperId(parentSessionId: string, toolCallId: string): string {
 	].join("-");
 }
 
+/** A helper's scratch folder and the Dev's folders it may read, in the box. */
+export const helperFolders = (groupId: string): SubagentFolders => ({
+	scratch: `/tmp/dev-agents/${groupId}`,
+	read: [`${AGENT_DIR}/apps`, `${AGENT_DIR}/skills`],
+});
+
 const runningHelpers = (agentId: string) =>
 	and(
 		eq(chatsJobs.agentId, agentId),
@@ -90,180 +97,182 @@ const runningHelpers = (agentId: string) =>
 		eq(chatsJobs.status, "running"),
 	);
 
-const FULL = `You have ${MAX_RUNNING_HELPERS} helpers working, the most at once. Wait for a notice from one of them, then start this one, or send this work to a helper that is done with agent_message.`;
+const FULL = `${MAX_BACKGROUND_HELPERS} agents are working in the background already. Don't retry: wait for one's notice, or do this yourself.`;
+const TURN_FULL = `${MAX_IN_TURN_HELPERS} agents are working in this turn already, the most at once. Start this one in the background, or after their results come.`;
 
-function refuse(claimed: "full" | "busy" | "missing", id: string) {
-	if (claimed === "full") return new Error(FULL);
-	if (claimed === "busy")
-		return new Error(
-			`The helper ${id} is still working on its last message. Its notice comes when it ends: send this then.`,
+/** Whether one more helper may work: the Dev's background helpers, or this turn's own. */
+async function hasRoom(
+	tx: HelperTx,
+	parent: HelperParent,
+	background: boolean,
+): Promise<string | null> {
+	const [working] = await tx
+		.select({ n: count() })
+		.from(chatsJobs)
+		.where(
+			and(
+				runningHelpers(parent.agentId),
+				background
+					? eq(chatsJobs.background, true)
+					: eq(chatsJobs.waitingTurnId, parent.turnId),
+			),
 		);
-	return new Error(`You have no helper ${id} in this chat.`);
+	const n = working?.n ?? 0;
+	if (background) return n >= MAX_BACKGROUND_HELPERS ? FULL : null;
+	return n >= MAX_IN_TURN_HELPERS ? TURN_FULL : null;
 }
+
+const lockDev = (tx: HelperTx, agentId: string) =>
+	tx
+		.select({ id: chatsAgents.id })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, agentId))
+		.for("update");
 
 /**
  * Starts a helper: its session and its running job, under the Dev's row lock
- * so the limit holds, then its turn's run. A retried call returns the helper
- * it started.
+ * so the limits hold, then its run. A retried call returns the helper it
+ * started.
  */
 export async function startHelper(
 	deps: TurnDeps,
 	parent: HelperParent,
-	input: { name: string; prompt: string; toolCallId: string },
+	input: Parameters<SubagentActions["start"]>[0],
 ): Promise<{ id: string }> {
 	const id = helperId(parent.sessionId, input.toolCallId);
 	let lost: LostHelper[] = [];
-	const claimed = await dbWs.transaction(
-		async (tx): Promise<"new" | "known" | "full"> => {
-			await tx
-				.select({ id: chatsAgents.id })
-				.from(chatsAgents)
-				.where(eq(chatsAgents.id, parent.agentId))
-				.for("update");
-			lost = await markLostHelpers(tx, parent.agentId, nowOf(deps));
-			const [known] = await tx
-				.select({ id: chatsSessions.id })
-				.from(chatsSessions)
-				.where(eq(chatsSessions.id, id));
-			if (known) return "known";
-			const [working] = await tx
-				.select({ n: count() })
-				.from(chatsJobs)
-				.where(runningHelpers(parent.agentId));
-			if ((working?.n ?? 0) >= MAX_RUNNING_HELPERS) return "full";
-			await tx.insert(chatsSessions).values({
-				id,
-				agentId: parent.agentId,
-				groupId: parent.groupId,
-				parentSessionId: parent.sessionId,
-				name: input.name,
-			});
-			await tx.insert(chatsJobs).values({
-				id,
-				agentId: parent.agentId,
-				groupId: parent.groupId,
-				turnId: parent.turnId,
-				kind: "helper",
-			});
-			return "new";
-		},
-	);
-	await noticeLostHelpers(deps, parent.agentId, lost);
-	if (claimed === "full") throw refuse(claimed, id);
-	if (claimed === "new") {
+	const claimed = await dbWs.transaction(async (tx) => {
+		await lockDev(tx, parent.agentId);
+		lost = await markLostHelpers(tx, parent.agentId, nowOf(deps));
+		const [known] = await tx
+			.select({ id: chatsSessions.id })
+			.from(chatsSessions)
+			.where(eq(chatsSessions.id, id));
+		if (known) return "known" as const;
+		const full = await hasRoom(tx, parent, input.background);
+		if (full) return full;
+		await tx.insert(chatsSessions).values({
+			id,
+			agentId: parent.agentId,
+			groupId: parent.groupId,
+			parentSessionId: parent.sessionId,
+			name: input.name ?? null,
+		});
+		await tx.insert(chatsJobs).values({
+			id,
+			agentId: parent.agentId,
+			groupId: parent.groupId,
+			turnId: parent.turnId,
+			sessionId: parent.sessionId,
+			kind: "helper",
+			description: input.description,
+			agentType: input.type,
+			background: input.background,
+			waitingTurnId: input.background ? null : parent.turnId,
+			startedAt: nowOf(deps),
+		});
+		return "new" as const;
+	});
+	await noticeLostHelpers(deps, lost);
+	if (claimed !== "new" && claimed !== "known") throw new Error(claimed);
+	if (claimed === "new")
 		await deps.turnRuns.runHelper(
-			helperRun(deps, parent, { id, name: input.name, prompt: input.prompt }),
+			helperRun(deps, parent, { id, type: input.type, prompt: input.prompt }),
 		);
-	}
 	return { id };
 }
 
 /**
- * Sends a helper of this Dev in this chat more work: its job runs again, under
- * the Dev's row lock, unless it still works or the Dev has the most helpers
- * working.
+ * Tells a helper of this Dev in this chat more. A working one reads it before
+ * its next step. An ended one takes it as its next run, with its history,
+ * under the Dev's row lock so the limits hold.
  */
 export async function messageHelper(
 	deps: TurnDeps,
 	parent: HelperParent,
-	input: { id: string; prompt: string },
-): Promise<void> {
-	const helper = await db
-		.select({ id: chatsSessions.id, name: chatsSessions.name })
-		.from(chatsSessions)
-		.where(
-			and(
-				eq(chatsSessions.id, input.id),
-				eq(chatsSessions.agentId, parent.agentId),
-				eq(chatsSessions.groupId, parent.groupId),
-				isNotNull(chatsSessions.parentSessionId),
-			),
-		)
-		.then(([row]) => row)
-		.catch(() => undefined);
-	if (!helper) throw refuse("missing", input.id);
+	input: Parameters<SubagentActions["message"]>[0],
+): Promise<"queued" | "started"> {
 	let lost: LostHelper[] = [];
-	const claimed = await dbWs.transaction(
-		async (tx): Promise<"new" | "busy" | "full"> => {
+	const claimed = await dbWs.transaction(async (tx) => {
+		await lockDev(tx, parent.agentId);
+		lost = await markLostHelpers(tx, parent.agentId, nowOf(deps));
+		const [job] = await tx
+			.select()
+			.from(chatsJobs)
+			.where(
+				and(
+					eq(chatsJobs.agentId, parent.agentId),
+					eq(chatsJobs.groupId, parent.groupId),
+					eq(chatsJobs.id, input.id),
+					eq(chatsJobs.kind, "helper"),
+				),
+			);
+		if (!job) return { refused: `No agent ${input.id} in this chat.` };
+		if (job.status === "running") {
 			await tx
-				.select({ id: chatsAgents.id })
-				.from(chatsAgents)
-				.where(eq(chatsAgents.id, parent.agentId))
-				.for("update");
-			lost = await markLostHelpers(tx, parent.agentId, nowOf(deps));
-			const [job] = await tx
-				.select({ status: chatsJobs.status })
-				.from(chatsJobs)
-				.where(
-					and(
-						eq(chatsJobs.agentId, parent.agentId),
-						eq(chatsJobs.id, helper.id),
-					),
-				);
-			if (job?.status === "running") return "busy";
-			const [working] = await tx
-				.select({ n: count() })
-				.from(chatsJobs)
-				.where(runningHelpers(parent.agentId));
-			if ((working?.n ?? 0) >= MAX_RUNNING_HELPERS) return "full";
-			const fields = {
+				.insert(chatsHelperMessages)
+				.values({ sessionId: job.id, text: input.message });
+			return { job, how: "queued" as const };
+		}
+		const full = await hasRoom(tx, parent, input.background);
+		if (full) return { refused: full };
+		await tx
+			.update(chatsJobs)
+			.set({
 				turnId: parent.turnId,
-				status: "running" as const,
+				status: "running",
 				exitCode: null,
+				result: null,
+				steps: null,
+				stopReason: null,
+				background: input.background,
+				waitingTurnId: input.background ? null : parent.turnId,
 				startedAt: nowOf(deps),
 				endedAt: null,
 				claimedAt: null,
-			};
-			await tx
-				.insert(chatsJobs)
-				.values({
-					id: helper.id,
-					agentId: parent.agentId,
-					groupId: parent.groupId,
-					kind: "helper",
-					...fields,
-				})
-				.onConflictDoUpdate({
-					target: [chatsJobs.agentId, chatsJobs.id],
-					set: fields,
-				});
-			return "new";
-		},
-	);
-	await noticeLostHelpers(deps, parent.agentId, lost);
-	if (claimed !== "new") throw refuse(claimed, helper.id);
-	await deps.turnRuns.runHelper(
-		helperRun(deps, parent, {
-			id: helper.id,
-			name: helper.name ?? "helper",
-			prompt: input.prompt,
-		}),
-	);
+			})
+			.where(
+				and(eq(chatsJobs.agentId, parent.agentId), eq(chatsJobs.id, job.id)),
+			);
+		return { job, how: "started" as const };
+	});
+	await noticeLostHelpers(deps, lost);
+	if ("refused" in claimed) throw new Error(claimed.refused);
+	if (claimed.how === "started")
+		await deps.turnRuns.runHelper(
+			helperRun(deps, parent, {
+				id: claimed.job.id,
+				type: claimed.job.agentType ?? "researcher",
+				prompt: input.message,
+			}),
+		);
+	return claimed.how;
 }
 
 function helperRun(
 	deps: TurnDeps,
 	parent: HelperParent,
-	helper: { id: string; name: string; prompt: string },
+	helper: { id: string; type: string; prompt: string },
 ): HelperRun {
 	return {
 		agentId: parent.agentId,
 		groupId: parent.groupId,
 		sessionId: helper.id,
-		name: helper.name,
+		type: helper.type,
 		turnId: crypto.randomUUID(),
 		parentTurnId: parent.turnId,
 		userId: parent.userId,
 		prompt: helper.prompt,
 		startedAt: nowOf(deps).toISOString(),
+		budget: runBudget(parent.canBackground),
 	};
 }
 
-/** The helper tools of a Dev's step. */
-export function helperActions(
+/** The agent tools of a Dev's step. */
+export function subagentActions(
 	deps: TurnDeps,
 	parent: HelperParent,
-): HelperActions {
+): SubagentActions {
 	return {
 		start: (input) => startHelper(deps, parent, input),
 		message: (input) => messageHelper(deps, parent, input),
@@ -306,6 +315,30 @@ function helperChecks(
 	});
 }
 
+/** The Dev's messages to a working helper that it has not read yet, oldest first; each is read once. */
+export async function readHelperMessages(
+	sessionId: string,
+	now: Date,
+): Promise<string[]> {
+	const read = await db
+		.update(chatsHelperMessages)
+		.set({ readAt: now })
+		.where(
+			and(
+				eq(chatsHelperMessages.sessionId, sessionId),
+				isNull(chatsHelperMessages.readAt),
+			),
+		)
+		.returning({
+			text: chatsHelperMessages.text,
+			createdAt: chatsHelperMessages.createdAt,
+		});
+	return read
+		.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+		.map((message) => message.text);
+}
+
+const AGENT_FILE_MAX_BYTES = 64 * 1024;
 const NOT_HERE = "helpers don't run in this deployment";
 
 /** The run's first step takes its job; a job marked lost meanwhile is not taken. A retried step takes it again. */
@@ -327,20 +360,19 @@ async function claimHelperJob(
 	return claimed.length > 0;
 }
 
-const LOST = "its work never started";
+const LOST = "its run never started";
 
-type HelperTx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
-type LostHelper = { id: string; groupId: string; turnId: string | null };
+type LostHelper = JobRow & { name: string | null };
 
 /** Marks lost the Dev's helper jobs that stayed running with no run to take them. */
-function markLostHelpers(
+async function markLostHelpers(
 	tx: HelperTx,
 	agentId: string,
 	now: Date,
 ): Promise<LostHelper[]> {
-	return tx
+	const lost = await tx
 		.update(chatsJobs)
-		.set({ status: "lost", endedAt: now })
+		.set({ status: "lost", endedAt: now, result: LOST })
 		.where(
 			and(
 				runningHelpers(agentId),
@@ -348,60 +380,92 @@ function markLostHelpers(
 				lt(chatsJobs.startedAt, new Date(now.getTime() - HELPER_CLAIM_MS)),
 			),
 		)
-		.returning({
-			id: chatsJobs.id,
-			groupId: chatsJobs.groupId,
-			turnId: chatsJobs.turnId,
-		});
+		.returning();
+	if (lost.length === 0) return [];
+	const names = await tx
+		.select({ id: chatsSessions.id, name: chatsSessions.name })
+		.from(chatsSessions)
+		.where(
+			inArray(
+				chatsSessions.id,
+				lost.map((job) => job.id),
+			),
+		);
+	return lost.map((job) => ({
+		...job,
+		name: names.find((row) => row.id === job.id)?.name ?? null,
+	}));
 }
 
-/** Tells the Dev, in a notice for each, that these helpers' work never started. */
+/** How a helper's run ended, from its closed job row. */
+export function agentRunOf(job: JobRow, name: string | null): AgentRun {
+	const status =
+		job.status === "killed"
+			? "stopped"
+			: job.status === "lost"
+				? "lost"
+				: job.exitCode === 0
+					? "completed"
+					: "failed";
+	const failed = status === "failed" || status === "lost";
+	return {
+		id: job.id,
+		...(name ? { name } : {}),
+		type: job.agentType ?? "researcher",
+		description: job.description ?? "helper",
+		status,
+		output: failed ? "" : (job.result ?? ""),
+		...(failed && job.result ? { error: job.result } : {}),
+		steps: job.steps ?? 0,
+		ms: (job.endedAt ?? job.startedAt).getTime() - job.startedAt.getTime(),
+	};
+}
+
+/** The person whose turn started a job, who is charged for its notice turn. */
+async function userOfTurn(turnId: string | null): Promise<string | null> {
+	if (!turnId) return null;
+	const [turn] = await db
+		.select({ userId: chatsTurns.userId })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turnId));
+	return turn?.userId ?? null;
+}
+
+/** A notice turn in the chat of the work's session, with Claude Code's `<task-notification>`. */
+export async function sendTaskNotice(
+	deps: TurnDeps,
+	job: Pick<JobRow, "id" | "agentId" | "groupId" | "turnId">,
+	text: string,
+	runtime?: ReturnType<typeof runtimeForTurn>,
+): Promise<void> {
+	await enqueueNoticeTurn(
+		deps,
+		{
+			agentId: job.agentId,
+			groupId: job.groupId,
+			userId: await userOfTurn(job.turnId),
+		},
+		text,
+		runtime,
+		null,
+	).catch((error: unknown) =>
+		console.error(`[chats] job ${job.id} of ${job.agentId}: no notice:`, error),
+	);
+}
+
+/** Tells the Dev, in a notice for each, that these helpers' runs never started. */
 async function noticeLostHelpers(
 	deps: TurnDeps,
-	agentId: string,
 	lost: LostHelper[],
 ): Promise<void> {
-	if (lost.length === 0) return;
-	const turnIds = lost.flatMap((job) => (job.turnId ? [job.turnId] : []));
-	const [sessions, turns] = await Promise.all([
-		db
-			.select({ id: chatsSessions.id, name: chatsSessions.name })
-			.from(chatsSessions)
-			.where(
-				inArray(
-					chatsSessions.id,
-					lost.map((job) => job.id),
-				),
-			),
-		turnIds.length > 0
-			? db
-					.select({ id: chatsTurns.id, userId: chatsTurns.userId })
-					.from(chatsTurns)
-					.where(inArray(chatsTurns.id, turnIds))
-			: [],
-	]);
 	await Promise.all(
 		lost.map((job) =>
-			enqueueNoticeTurn(
+			sendTaskNotice(
 				deps,
-				{
-					agentId,
-					groupId: job.groupId,
-					userId: turns.find((turn) => turn.id === job.turnId)?.userId ?? null,
-				},
-				helperNotice(
-					{
-						name:
-							sessions.find((session) => session.id === job.id)?.name ??
-							"helper",
-						sessionId: job.id,
-					},
-					{ error: LOST },
-				),
-			).catch((error: unknown) =>
-				console.error(
-					`[chats] helper ${job.id} of ${agentId}: no notice:`,
-					error,
+				job,
+				noticeText(
+					{ id: job.id, kind: "agent" },
+					agentEnd(agentRunOf(job, job.name)),
 				),
 			),
 		),
@@ -420,7 +484,7 @@ export async function endLostHelpers(
 	const lost = await dbWs.transaction((tx) =>
 		markLostHelpers(tx, agentId, nowOf(deps)),
 	);
-	await noticeLostHelpers(deps, agentId, lost);
+	await noticeLostHelpers(deps, lost);
 	return lost.length;
 }
 
@@ -434,9 +498,10 @@ export async function stopIdleDev(
 }
 
 /**
- * One step of a helper's turn: runTurnStep on the helper's session, on the
- * Dev's box, with the Dev's files, skills and apps but no chat tools, no
- * helpers and no background jobs. Its session never rolls over.
+ * One step of a helper's run: runTurnStep in helper mode on the helper's
+ * session, on the Dev's box. It has its type's role prompt and tools, never
+ * the Dev's prompt, chat or memory; only a researcher gets the Dev's apps.
+ * The Dev's messages sent while it works are read before each model call.
  */
 export async function runHelperStep(
 	deps: TurnDeps,
@@ -446,6 +511,8 @@ export async function runHelperStep(
 ): Promise<HelperStepResult> {
 	const fn = deps.functionTurns;
 	if (!fn) return { state: "failed", error: NOT_HERE };
+	const type = agentTypeNamed(run.type);
+	if (!type) return { state: "failed", error: `no helper type ${run.type}` };
 	const claims: BoxClaims = {
 		agentId: run.agentId,
 		groupId: run.groupId,
@@ -467,7 +534,7 @@ export async function runHelperStep(
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
-	const { definition, store, files } = await resolveTurnDev(
+	const { definition, store } = await resolveTurnDev(
 		{
 			devId: run.agentId,
 			turnId: run.parentTurnId,
@@ -486,13 +553,19 @@ export async function runHelperStep(
 			readPlugin: fn.readPlugin,
 		},
 	);
+	const folders = helperFolders(run.groupId);
 	const boxHost = createBoxHost({
 		boxKey: run.agentId,
 		ensureBox: ensureHelperBox,
-		env: { ...definition.boxEnv, DEV_GROUP_ID: run.groupId },
+		env: {
+			...definition.boxEnv,
+			DEV_GROUP_ID: run.groupId,
+			DEV_TURN_ID: run.parentTurnId,
+		},
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 		prepare: async (client) => {
+			await client.call("fs/createDirectory", { path: folders.scratch });
 			await syncBoxSkills({
 				client,
 				skills: definition.skills,
@@ -502,7 +575,7 @@ export async function runHelperStep(
 		},
 	});
 	const apps =
-		definition.apps.length > 0
+		type.tools.includes("mcp") && definition.apps.length > 0
 			? turnAppServers({
 					apps: definition.apps,
 					transport: StepAppTransport,
@@ -518,25 +591,27 @@ export async function runHelperStep(
 						}),
 				})
 			: undefined;
-	const devPrompt = stepPrompt(definition, agentFileReader(files));
+	const startedAtMs = new Date(run.startedAt).getTime();
 	const result = await runTurnStep({
 		turn: {
 			id: run.turnId,
 			step,
 			attempt,
-			input: helperInput(run.prompt),
-			startedAtMs: new Date(run.startedAt).getTime(),
+			input: run.prompt,
+			startedAtMs,
 			kind: "notice",
 		},
 		session: { id: run.sessionId },
 		definition,
-		prompt: {
-			preamble: devPrompt.preamble,
-			sections: () => [...devPrompt.sections(), helperPrompt(run.name)],
-		},
+		prompt: { preamble: () => rolePrompt(type, folders), sections: () => [] },
 		sessionLog: fn.sessionLog(run.sessionId),
 		boxHost,
-		backgroundJobs: false,
+		helper: { type, folders },
+		steering: () => readHelperMessages(run.sessionId, now()),
+		runLimits: {
+			modelCalls: run.budget.steps,
+			untilMs: startedAtMs + run.budget.timeMs,
+		},
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
@@ -551,34 +626,19 @@ export async function runHelperStep(
 		now: () => now().getTime(),
 	});
 	return {
-		state: result.state,
+		state: result.state === "waiting" ? "continue" : result.state,
+		modelCalls: result.modelCalls,
 		...(result.answer !== undefined ? { answer: result.answer } : {}),
 		...(result.error ? { error: result.error } : {}),
 	};
 }
 
-/** What the Dev hears in its chat when a helper's turn ends. */
-export function helperNotice(
-	run: Pick<HelperRun, "name" | "sessionId">,
-	outcome: { answer: string } | { error: string },
-): string {
-	const helper = `Your helper "${run.name}" (id ${run.sessionId})`;
-	const more = `Send it more work with agent_message and this id: it keeps what it did.`;
-	if ("error" in outcome) return `${helper} failed: ${outcome.error}.\n${more}`;
-	const answer = outcome.answer.trim();
-	const report =
-		answer === ""
-			? "It gave no report."
-			: answer.length > NOTICE_REPORT_MAX
-				? `Its report, cut to ${NOTICE_REPORT_MAX} characters:\n<report>\n${answer.slice(0, NOTICE_REPORT_MAX)}\n</report>`
-				: `Its report:\n<report>\n${answer}\n</report>`;
-	return `${helper} finished.\n${report}\n${more}`;
-}
-
 /**
- * A helper's turn ended: its job closes and the Dev hears of it in a notice
- * turn in the helper's chat. A helper ended from outside brings no notice.
- * The box the helper woke gets its idle stop.
+ * A helper's run ended: its job closes with its result. A helper the turn
+ * waits for wakes that turn, whose next step reads the result; one in the
+ * background, or whose turn is over, sends a notice to its chat. A helper
+ * stopped from outside sends nothing. The box the helper woke gets its idle
+ * stop.
  */
 export async function endHelper(
 	deps: TurnDeps,
@@ -586,11 +646,18 @@ export async function endHelper(
 	outcome: HelperOutcome,
 ): Promise<void> {
 	const now = nowOf(deps);
-	const closed = await db
+	const [closed] = await db
 		.update(chatsJobs)
 		.set({
 			status: "exited",
 			exitCode: "error" in outcome ? 1 : 0,
+			result:
+				"error" in outcome
+					? outcome.error
+					: "answer" in outcome
+						? outcome.answer
+						: null,
+			steps: outcome.steps ?? null,
 			endedAt: now,
 		})
 		.where(
@@ -600,8 +667,13 @@ export async function endHelper(
 				eq(chatsJobs.status, "running"),
 			),
 		)
-		.returning({ id: chatsJobs.id });
-	if (closed.length === 0 || "cancelled" in outcome) return;
+		.returning();
+	if (!closed || "cancelled" in outcome) return;
+	if (closed.waitingTurnId && !(await isTurnSettled(closed.waitingTurnId))) {
+		await deps.turnRuns.agentsEnded(closed.waitingTurnId);
+		return;
+	}
+	if (closed.waitingTurnId && !(await mayNotice(closed.waitingTurnId))) return;
 	const runtime = runtimeForTurn(deps, run.agentId);
 	runtime.catch(() => {});
 	const box = await deps.boxes.status(run.agentId);
@@ -622,16 +694,90 @@ export async function endHelper(
 					),
 				),
 	]);
-	await enqueueNoticeTurn(
+	const [session] = await db
+		.select({ name: chatsSessions.name })
+		.from(chatsSessions)
+		.where(eq(chatsSessions.id, run.sessionId));
+	await sendTaskNotice(
 		deps,
-		{ agentId: run.agentId, groupId: run.groupId, userId: run.userId },
-		helperNotice(run, outcome),
-		runtime,
-	).catch((error: unknown) =>
-		console.error(
-			`[chats] helper ${run.sessionId} of ${run.agentId}: no notice:`,
-			error,
+		closed,
+		noticeText(
+			{ id: closed.id, kind: "agent" },
+			agentEnd(agentRunOf(closed, session?.name ?? null)),
 		),
+		runtime,
 	);
 	if (box) await deps.turnRuns.idleStop(run.agentId);
+}
+
+/** Whether a turn's work may end in a notice: a chat's own turn, not a trigger's or another Dev's question. */
+async function mayNotice(turnId: string): Promise<boolean> {
+	const [turn] = await db
+		.select({
+			triggerId: chatsTurns.triggerId,
+			parentTurnId: chatsTurns.parentTurnId,
+		})
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turnId));
+	return Boolean(turn && !turn.triggerId && !turn.parentTurnId);
+}
+
+/**
+ * The helpers a turn waits for, once each has a result: null while one still
+ * works. In a turn that may move work to the background, a helper that
+ * worked past the auto-background time moves there, and its end comes as a
+ * notice. The parts are for the next step's input.
+ */
+export async function waitedHelpers(
+	deps: TurnDeps,
+	turnId: string,
+	ids: string[],
+): Promise<string[] | null> {
+	if (ids.length === 0) return [];
+	const now = nowOf(deps);
+	const read = () =>
+		db
+			.select({
+				row: chatsJobs,
+				name: chatsSessions.name,
+			})
+			.from(chatsJobs)
+			.leftJoin(chatsSessions, sql`${chatsSessions.id}::text = ${chatsJobs.id}`)
+			.where(and(eq(chatsJobs.kind, "helper"), inArray(chatsJobs.id, ids)))
+			.orderBy(asc(chatsJobs.startedAt));
+	const running = (await read()).filter(({ row }) => row.status === "running");
+	let moved: string[] = [];
+	if (running.length > 0) {
+		const due = running.every(
+			({ row }) =>
+				now.getTime() - row.startedAt.getTime() >=
+				DEFAULT_LIMITS.autoBackgroundMs,
+		);
+		if (!due || !(await mayNotice(turnId))) return null;
+		moved = (
+			await db
+				.update(chatsJobs)
+				.set({ background: true, waitingTurnId: null })
+				.where(
+					and(
+						eq(chatsJobs.kind, "helper"),
+						inArray(
+							chatsJobs.id,
+							running.map(({ row }) => row.id),
+						),
+						eq(chatsJobs.waitingTurnId, turnId),
+						eq(chatsJobs.status, "running"),
+					),
+				)
+				.returning({ id: chatsJobs.id })
+		).map((row) => row.id);
+	}
+	return (await read()).map(({ row, name }) =>
+		moved.includes(row.id)
+			? movedToBackground(
+					{ id: row.id, ...(name ? { name } : {}) },
+					now.getTime() - row.startedAt.getTime(),
+				)
+			: inTurnResult(agentRunOf(row, name)),
+	);
 }

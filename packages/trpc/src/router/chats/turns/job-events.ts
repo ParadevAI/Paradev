@@ -1,10 +1,15 @@
 import { db } from "@superset/db/client";
 import { chatsJobs } from "@superset/db/schema";
+import { monitorEvent, noticeText } from "@superset/dev-runtime/background";
+import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
 import { events, type ProcessStatus } from "@superset/exec-server/protocol";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { BoxRequestError, boxDev } from "./box-auth";
+import { execIfUp } from "./box-exec";
 import type { BoxKeys } from "./box-tokens";
+import type { TurnDeps } from "./engine";
+import { sendTaskNotice } from "./helpers";
 import { jobToken } from "./job-token";
 import { resumeIfWaiting } from "./workflow-runs";
 
@@ -26,7 +31,11 @@ export interface JobEventDeps {
 	/** Resumes the job's watcher with the event; no waiting run is not an error. */
 	resumeJob?: (token: string, event: JobEvent) => Promise<void>;
 	now?: () => Date;
+	/** Sends a monitor's lines as notices; without it a matched line only resumes the watcher. */
+	turns?: TurnDeps;
 }
+
+const HOUR_MS = 60 * 60_000;
 
 const endedStatus = (
 	status: ProcessStatus,
@@ -49,10 +58,7 @@ export async function jobEvent(
 		);
 	}
 	const job = and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.id, processId));
-	const [found] = await db
-		.select({ id: chatsJobs.id })
-		.from(chatsJobs)
-		.where(job);
+	const [found] = await db.select().from(chatsJobs).where(job);
 	if (!found) {
 		throw new BoxRequestError(404, "not_found", "This Dev has no such job");
 	}
@@ -62,10 +68,69 @@ export async function jobEvent(
 			.set({
 				status: endedStatus(body.params.status),
 				exitCode: body.params.exitCode,
+				...(body.params.status === "timed_out" ? { stopReason: "limit" } : {}),
 				endedAt: deps.now?.() ?? new Date(),
 			})
 			.where(and(job, eq(chatsJobs.status, "running")));
 	}
+	if (
+		body.event === "process/matched" &&
+		found.kind === "monitor" &&
+		found.status === "running" &&
+		deps.turns
+	)
+		await monitorLines(deps.turns, found, body.params.lines);
 	await (deps.resumeJob ?? resumeIfWaiting)(jobToken(agentId, processId), body);
 	return new Response(null, { status: 204 });
+}
+
+/**
+ * A monitor's new lines: a notice in its chat. Past its notices for an hour it
+ * is stopped instead, and its watcher sends the notice that says why.
+ */
+async function monitorLines(
+	deps: TurnDeps,
+	job: typeof chatsJobs.$inferSelect,
+	lines: string[],
+) {
+	const now = deps.now?.() ?? new Date();
+	const hourAgo = new Date(now.getTime() - HOUR_MS);
+	const fresh = sql`${chatsJobs.noticesSince} is null or ${chatsJobs.noticesSince} <= ${hourAgo.toISOString()}::timestamptz`;
+	const where = and(
+		eq(chatsJobs.agentId, job.agentId),
+		eq(chatsJobs.id, job.id),
+		eq(chatsJobs.status, "running"),
+	);
+	const [counted] = await db
+		.update(chatsJobs)
+		.set({
+			notices: sql`case when ${fresh} then 1 else ${chatsJobs.notices} + 1 end`,
+			noticesSince: sql`case when ${fresh} then ${now.toISOString()}::timestamptz else ${chatsJobs.noticesSince} end`,
+		})
+		.where(where)
+		.returning({ notices: chatsJobs.notices });
+	if (!counted) return;
+	if (counted.notices <= DEFAULT_COMMAND_LIMITS.monitorPerHour) {
+		await sendTaskNotice(
+			deps,
+			job,
+			noticeText(
+				{ id: job.id, kind: "monitor" },
+				monitorEvent(job.description ?? "monitor", lines),
+			),
+		);
+		return;
+	}
+	const [stopped] = await db
+		.update(chatsJobs)
+		.set({ status: "killed", stopReason: "flooded", endedAt: now })
+		.where(where)
+		.returning({ id: chatsJobs.id });
+	if (!stopped || !job.sessionId) return;
+	const exec = await execIfUp(deps, job.agentId);
+	await exec
+		?.processTerminate({ sessionId: job.sessionId, processId: job.id })
+		.catch((error: unknown) =>
+			console.error(`[chats] monitor ${job.id}: not stopped:`, error),
+		);
 }

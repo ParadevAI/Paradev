@@ -1,11 +1,19 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsJobs, chatsTurns } from "@superset/db/schema";
+import { chatsAgents, chatsJobs } from "@superset/db/schema";
+import {
+	commandEnd,
+	jobLogPath,
+	monitorEnd,
+	noticeText,
+} from "@superset/dev-runtime/background";
+import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
 import type { BoxHost } from "@superset/dev-runtime/boxHost";
 import { and, eq } from "drizzle-orm";
+import { BOX_JOBS_DIR } from "./background-host";
 import { execIfUp } from "./box-exec";
-import { enqueueNoticeTurn, type TurnDeps } from "./engine";
+import type { TurnDeps } from "./engine";
+import { sendTaskNotice } from "./helpers";
 import type { JobState } from "./job-watch-flow";
-import { formatTime } from "./turn-header";
 
 export {
 	JOB_BACKOFF_MS,
@@ -38,7 +46,11 @@ async function findJob(agentId: string, jobId: string) {
 async function closeJob(
 	deps: TurnDeps,
 	job: JobRow,
-	fields: { status: JobStatus; exitCode: number | null },
+	fields: {
+		status: JobStatus;
+		exitCode: number | null;
+		stopReason?: "limit";
+	},
 ) {
 	await db
 		.update(chatsJobs)
@@ -82,6 +94,7 @@ export async function checkJob(
 	await closeJob(deps, job, {
 		status: found ? statusOf(found.status) : "lost",
 		exitCode: found?.exitCode ?? null,
+		...(found?.status === "timed_out" ? { stopReason: "limit" as const } : {}),
 	});
 	return "ended";
 }
@@ -121,27 +134,33 @@ export async function jobOutputTail(
 	}
 }
 
-/** What the Dev is told when one of its jobs ends, with the end of its output when it was read. */
-export function jobNotice(
-	job: JobRow,
-	outputTail: string | null = null,
-): string {
+/** What the Dev is told when one of its commands or monitors ends, with the end of its output when it was read. */
+export function jobNotice(job: JobRow, output: string | null = null): string {
 	const how =
-		job.status === "lost"
-			? "was lost: its box stopped or restarted before it ended, so its exit code is unknown"
-			: job.exitCode === null
-				? `ended (${job.status}) with no exit code`
-				: `exited with code ${job.exitCode}`;
-	const output =
-		outputTail === null
-			? `Its output: process/read with process id "${job.id}".`
-			: outputTail.trim() === ""
-				? "It wrote no output."
-				: `The end of its output:\n<output>\n${outputTail.trimEnd()}\n</output>`;
-	return [
-		`Your ${job.kind} job "${job.id}", started ${formatTime(job.startedAt)}, ${how}.`,
-		output,
-	].join("\n");
+		job.stopReason === "flooded"
+			? ("flooded" as const)
+			: job.stopReason === "limit"
+				? ("expired" as const)
+				: job.status === "lost"
+					? ("lost" as const)
+					: ("exited" as const);
+	const base = {
+		description: job.description ?? job.kind,
+		exitCode: job.exitCode,
+		lifeMs: job.lifeMs ?? 0,
+		outputFile: jobLogPath(BOX_JOBS_DIR, job.sessionId ?? "", job.id),
+		output: output ?? "",
+	};
+	return noticeText(
+		{ id: job.id, kind: job.kind === "helper" ? "agent" : job.kind },
+		job.kind === "monitor"
+			? monitorEnd({
+					...base,
+					how,
+					perHour: DEFAULT_COMMAND_LIMITS.monitorPerHour,
+				})
+			: commandEnd({ ...base, how: how === "flooded" ? "exited" : how }),
+	);
 }
 
 /**
@@ -159,19 +178,11 @@ export async function endJob(
 		.update(chatsAgents)
 		.set({ lastActiveAt: job.endedAt ?? deps.now?.() ?? new Date() })
 		.where(eq(chatsAgents.id, agentId));
-	if (job.status !== "killed") {
-		const [turn] = job.turnId
-			? await db
-					.select({ userId: chatsTurns.userId })
-					.from(chatsTurns)
-					.where(eq(chatsTurns.id, job.turnId))
-			: [];
-		await enqueueNoticeTurn(
+	if (job.status !== "killed" || job.stopReason === "flooded") {
+		await sendTaskNotice(
 			deps,
-			{ agentId, groupId: job.groupId, userId: turn?.userId ?? null },
+			job,
 			jobNotice(job, await jobOutputTail(deps, agentId, jobId)),
-		).catch((error: unknown) =>
-			console.error(`[chats] job ${jobId} of ${agentId}: no notice:`, error),
 		);
 	}
 	await deps.turnRuns.idleStop(agentId);

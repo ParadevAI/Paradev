@@ -90,6 +90,8 @@ export interface TurnRuns {
 	retryTrigger(triggerId: string, at: Date): Promise<void>;
 	/** Runs one turn of a helper, beside the Dev's turns. One run per helper turn. */
 	runHelper(run: HelperRun): Promise<void>;
+	/** A helper the turn waits for ended: the turn should check its helpers again. */
+	agentsEnded(turnId: string): Promise<void>;
 }
 
 /** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
@@ -1054,6 +1056,8 @@ const boxBusy = (deps: TurnDeps, box: Box) =>
 	});
 
 const NOTICE_TITLE = "Background notice";
+const BACKGROUND_LEAD =
+	"Work you ran in the background ended (a system notice, not a message from anyone in the chat). Tell the chat what came of it if they're waiting on it; if it failed, say so and what you'll do.";
 
 /** A notice turn: nobody in the chat is waiting on it. */
 export const isNoticeTurn = (turn: Pick<TurnRow, "prompt">) =>
@@ -1068,6 +1072,7 @@ export async function enqueueNoticeTurn(
 	claims: { agentId: string; groupId: string; userId: string | null },
 	notices: string,
 	runtimeRead: Promise<TurnRuntime> = runtimeForTurn(deps, claims.agentId),
+	lead: string | null = BACKGROUND_LEAD,
 ): Promise<void> {
 	const header = `${turnHeader(NOTICE_TITLE, [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
 	const runtime = await runtimeRead;
@@ -1078,7 +1083,9 @@ export async function enqueueNoticeTurn(
 			agentId: claims.agentId,
 			groupId: claims.groupId,
 			userId: claims.userId,
-			prompt: `${header}\n\nWork you ran in the background ended (a system notice, not a message from anyone in the chat). Tell the chat what came of it if they're waiting on it; if it failed, say so and what you'll do.\n\n${notices}`,
+			prompt: [header, lead, notices]
+				.filter((part) => part !== null)
+				.join("\n\n"),
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The notice was not stored");

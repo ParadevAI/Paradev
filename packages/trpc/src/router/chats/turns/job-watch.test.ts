@@ -23,6 +23,17 @@ const job = (fields: Partial<JobRow> = {}): JobRow => ({
 	startedAt: STARTED,
 	endedAt: null,
 	claimedAt: null,
+	sessionId: "s1",
+	description: "the build",
+	agentType: null,
+	background: true,
+	waitingTurnId: null,
+	result: null,
+	steps: null,
+	lifeMs: 30 * 60_000,
+	stopReason: null,
+	notices: 0,
+	noticesSince: null,
 	...fields,
 });
 
@@ -112,17 +123,23 @@ test("a job the box lists as done is closed with its exit code", async () => {
 	expect(closed).toMatchObject([{ status: "exited", exitCode: 3 }]);
 });
 
-test("a job's notice names it, says how it ended, and where its output is", () => {
-	expect(jobNotice(job({ status: "exited", exitCode: 0 }))).toBe(
-		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nIts output: process/read with process id "build_1".',
+test("a job's notice is a task notification: how it ended, its output file and last lines", () => {
+	const done = jobNotice(job({ status: "exited", exitCode: 0 }), "a\nb\n");
+	expect(done).toContain(
+		"<task-id>build_1</task-id>\n<task-type>shell</task-type>",
 	);
-	expect(jobNotice(job({ status: "exited", exitCode: 0 }), "done\n")).toBe(
-		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nThe end of its output:\n<output>\ndone\n</output>',
+	expect(done).toContain(
+		'<summary>Command "the build" exited with code 0</summary>\n<output-file>/agent/.exec/jobs/s1/build_1.log</output-file>\n<result>a\nb</result>',
 	);
-	expect(jobNotice(job({ status: "exited", exitCode: 0 }), "")).toContain(
-		"It wrote no output.",
+	expect(
+		jobNotice(job({ status: "exited", exitCode: null, stopReason: "limit" })),
+	).toContain('Command "the build" was stopped after its 30 min limit');
+	expect(
+		jobNotice(
+			job({ kind: "monitor", status: "killed", stopReason: "flooded" }),
+		),
+	).toContain(
+		'Monitor "the build" was stopped: more than 30 notices in an hour',
 	);
-	expect(jobNotice(job({ status: "lost" }))).toContain(
-		"was lost: its box stopped or restarted before it ended",
-	);
+	expect(jobNotice(job({ status: "lost" }))).toContain("<status>lost</status>");
 });

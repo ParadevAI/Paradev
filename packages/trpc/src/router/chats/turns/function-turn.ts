@@ -26,6 +26,7 @@ import type { SessionLog } from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
+import { BOX_JOBS_DIR, backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
@@ -40,8 +41,8 @@ import {
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
-import { helperActions } from "./helpers";
-import { insertJob, jobSink } from "./job-sink";
+import type { StepResult } from "./flow";
+import { subagentActions } from "./helpers";
 import { openSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
 import { reportTriggerEvents } from "./trigger-turns";
@@ -103,23 +104,25 @@ export async function runFunctionStep(
 	turnId: string,
 	step: number,
 	attempt: number,
-): Promise<StepState> {
+	resumeInput?: string,
+): Promise<StepResult> {
+	const state = (value: StepState): StepResult => ({ state: value });
 	const fn = deps.functionTurns;
 	if (!fn) {
 		await settleFunctionTurn(deps, turnId, { error: NOT_HERE });
-		return "failed";
+		return state("failed");
 	}
 	const started = await functionTurnInput(deps, turnId, {
 		text: step === 0,
 	});
-	if (started === "superseded") return "superseded";
+	if (started === "superseded") return state("superseded");
 	if (!started) {
 		if (await isTriggerTurn(turnId)) {
 			await settleFunctionTurn(deps, turnId, {});
-			return "done";
+			return state("done");
 		}
 		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
-		return "failed";
+		return state("failed");
 	}
 	const { turn } = started;
 	const background = turn.triggerId !== null;
@@ -178,14 +181,14 @@ export async function runFunctionStep(
 		started.text !== null || resumed
 			? started
 			: await functionTurnInput(deps, turnId);
-	if (input === "superseded") return "superseded";
+	if (input === "superseded") return state("superseded");
 	if (!input) {
 		if (background) {
 			await settleFunctionTurn(deps, turnId, {});
-			return "done";
+			return state("done");
 		}
 		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
-		return "failed";
+		return state("failed");
 	}
 
 	const boxHost = createBoxHost({
@@ -254,6 +257,14 @@ export async function runFunctionStep(
 		);
 	};
 	await Promise.all([begun, naming]);
+	// A trigger's turn and another Dev's question have no chat turn to read a notice: their helpers work in the turn.
+	const canBackground = !background && !turn.parentTurnId;
+	const scope = {
+		agentId: turn.agentId,
+		groupId: turn.groupId,
+		turnId,
+		sessionId: session.id,
+	};
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
@@ -266,6 +277,7 @@ export async function runFunctionStep(
 							handover: fresh ? session.handover : null,
 						})
 					: RESUME_TEXT,
+			...(resumeInput ? { resumeInput } : {}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
 			...(background
 				? { kind: "background" as const }
@@ -284,25 +296,20 @@ export async function runFunctionStep(
 					reportEvents: (events) => reportTriggerEvents(claims, events),
 				}
 			: stepChatActions(claims),
-		// Another Dev's question waits for this turn's answer, not for a notice; a background turn's notices would land in the chat's session.
-		...(turn.parentTurnId || background
-			? {}
-			: {
-					helpers: helperActions(deps, {
-						...claims,
-						sessionId: session.id,
-					}),
-				}),
+		background: backgroundHost(deps, scope),
+		subagents: subagentActions(deps, {
+			...scope,
+			userId: started.userId,
+			canBackground,
+		}),
+		canBackground,
+		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
 		skills: store,
 		isSuperseded: checks.isSuperseded,
 		spentToday: checks.spentToday,
-		onJobStarted: jobSink(
-			{ insert: insertJob, watch: deps.turnRuns.watchJob },
-			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
-		),
 		onUsage: record,
 		...(fn.rollover ? { rollover: fn.rollover } : {}),
 		now: () => now().getTime(),
@@ -333,5 +340,7 @@ export async function runFunctionStep(
 				})
 			: null,
 	]);
-	return result.state;
+	return result.state === "waiting"
+		? { state: "waiting", waiting: result.waiting ?? [] }
+		: { state: result.state };
 }

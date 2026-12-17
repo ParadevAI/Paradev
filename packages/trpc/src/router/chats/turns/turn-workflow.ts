@@ -15,7 +15,12 @@ import {
 	type HelperRun,
 	runHelperFlow,
 } from "./helper-flow";
-import { endHelper, runHelperStep, stopIdleDev } from "./helpers";
+import {
+	endHelper,
+	runHelperStep,
+	stopIdleDev,
+	waitedHelpers,
+} from "./helpers";
 import { jobToken } from "./job-token";
 import { checkJob, endJob } from "./job-watch";
 import { type JobState, runJobWatch } from "./job-watch-flow";
@@ -26,6 +31,7 @@ import { fireTriggerRetry } from "./trigger-turns";
 /** Hook tokens: the API resumes a waiting run by its turn's id. */
 export const settledToken = (turnId: string) => `chats-turn-settled:${turnId}`;
 export const freeToken = (turnId: string) => `chats-turn-free:${turnId}`;
+export const agentsToken = (turnId: string) => `chats-turn-agents:${turnId}`;
 
 function runtime(): TurnDeps {
 	const deps = chatsTurnRuntime();
@@ -43,9 +49,24 @@ async function runtimeStep(turnId: string) {
 	return turnRuntime(turnId);
 }
 
-async function functionStep(turnId: string, step: number) {
+async function functionStep(
+	turnId: string,
+	step: number,
+	resumeInput?: string,
+) {
 	"use step";
-	return runFunctionStep(runtime(), turnId, step, getStepMetadata().attempt);
+	return runFunctionStep(
+		runtime(),
+		turnId,
+		step,
+		getStepMetadata().attempt,
+		resumeInput,
+	);
+}
+
+async function waitedStep(turnId: string, ids: string[]) {
+	"use step";
+	return waitedHelpers(runtime(), turnId, ids);
 }
 
 async function wakeStep(turnId: string) {
@@ -115,6 +136,9 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 	const settled = createHook<null>({ token: settledToken(turnId) });
 	const free = createHook<null>({ token: freeToken(turnId) });
 	const freeEvents = free[Symbol.asyncIterator]();
+	const agents = createHook<null>({ token: agentsToken(turnId) });
+	const agentEvents = agents[Symbol.asyncIterator]();
+	let nextAgents: Promise<unknown> | null = null;
 	// One pending wait on `free` at a time: a wait that lost to the re-check timer keeps the next event.
 	let nextFree: Promise<unknown> | null = null;
 	const settledOnce = settled.then(() => true);
@@ -122,6 +146,13 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 		claim: claimStep,
 		runtime: runtimeStep,
 		step: functionStep,
+		waited: waitedStep,
+		async untilAgents(ms) {
+			nextAgents ??= agentEvents.next().then(() => {
+				nextAgents = null;
+			});
+			await Promise.race([nextAgents, sleep(ms)]);
+		},
 		wake: wakeStep,
 		start: startStep,
 		isSettled: isSettledStep,

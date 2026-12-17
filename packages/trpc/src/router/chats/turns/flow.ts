@@ -1,4 +1,5 @@
 import type { StepState } from "@superset/dev-runtime/runTurnStep";
+import { waitedInput } from "@superset/dev-runtime/subagents";
 import type { TurnRuntime } from "./loop-outside";
 
 /** How long a turn may run before it is stopped. */
@@ -7,6 +8,8 @@ export const TURN_MAX_MS = 30 * 60_000;
 const FREE_RECHECK_MS = 5_000;
 /** A running turn is woken by the runner's callback; this re-check covers a callback whose wake-up got lost. */
 const SETTLED_RECHECK_MS = 60_000;
+/** A turn that waits for its helpers is woken when one ends; this re-check covers a lost wake-up and the move to the background. */
+export const AGENTS_RECHECK_MS = 30_000;
 /** A function turn's steps; at the step budget, these cover more than a turn's time. */
 export const MAX_STEPS = 12;
 /** A step that failed on every attempt. */
@@ -18,6 +21,12 @@ export type TurnOutcome =
 	| { error: string; busy?: true }
 	| { cancelled: true };
 
+/** A step's end; `waiting` names the helpers the turn waits for before its next step. */
+export interface StepResult {
+	state: StepState;
+	waiting?: string[];
+}
+
 /** A claim: the turn runs now, waits for its Dev, or is over. */
 export type Claim =
 	| { kind: "run"; runtime?: TurnRuntime | null }
@@ -28,8 +37,12 @@ export interface TurnFlow {
 	claim(turnId: string): Promise<Claim>;
 	/** What the turn runs on, from its row. */
 	runtime(turnId: string): Promise<TurnRuntime | null>;
-	/** One step of a function turn: `continue` until the turn ends. */
-	step(turnId: string, step: number): Promise<StepState>;
+	/** One step of a function turn: `continue` or `waiting` until the turn ends. */
+	step(turnId: string, step: number, resumeInput?: string): Promise<StepResult>;
+	/** The results of the helpers the turn waits for, or null while one still works. */
+	waited(turnId: string, ids: string[]): Promise<string[] | null>;
+	/** Resolves when a helper the turn waits for may have ended, or after `ms`. */
+	untilAgents(ms: number): Promise<void>;
 	wake(turnId: string): Promise<boolean>;
 	start(turnId: string): Promise<boolean>;
 	/** Whether the turn has settled or was superseded, by the database, for when a wake-up got lost. */
@@ -59,6 +72,8 @@ export async function runTurnFlow(
 		claim,
 		runtime,
 		step,
+		waited,
+		untilAgents,
 		wake,
 		start,
 		isSettled,
@@ -73,14 +88,29 @@ export async function runTurnFlow(
 	}
 	if (claimed.kind === "done") return claimed.outcome;
 	if ((claimed.runtime ?? (await runtime(turnId))) === "function") {
+		let resumeInput: string | undefined;
 		for (let next = 0; next < MAX_STEPS; next++) {
-			let state: StepState;
+			let result: StepResult;
 			try {
-				state = await step(turnId, next);
+				result = await step(turnId, next, resumeInput);
 			} catch {
 				return finish(turnId, { timedOut: false, error: STEP_FAILED });
 			}
-			if (state !== "continue") return finish(turnId, { timedOut: false });
+			resumeInput = undefined;
+			if (result.state === "waiting") {
+				const ids = result.waiting ?? [];
+				let parts = await waited(turnId, ids);
+				for (let waitedMs = 0; parts === null; waitedMs += AGENTS_RECHECK_MS) {
+					if (waitedMs >= TURN_MAX_MS)
+						return finish(turnId, { timedOut: true });
+					await untilAgents(AGENTS_RECHECK_MS);
+					parts = await waited(turnId, ids);
+				}
+				resumeInput = waitedInput(parts);
+				continue;
+			}
+			if (result.state !== "continue")
+				return finish(turnId, { timedOut: false });
 		}
 		return finish(turnId, { timedOut: true });
 	}

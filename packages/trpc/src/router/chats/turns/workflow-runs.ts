@@ -3,6 +3,7 @@ import type { TaskRuns, TurnRuns } from "./engine";
 import type { TurnOutcome } from "./flow";
 import {
 	agentRunWorkflow,
+	agentsToken,
 	freeToken,
 	idleStopWorkflow,
 	jobWatchWorkflow,
@@ -31,6 +32,7 @@ export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
 		},
 		settled: (turnId) => resumeIfWaiting(settledToken(turnId)),
 		free: (turnId) => resumeIfWaiting(freeToken(turnId)),
+		agentsEnded: (turnId) => resumeIfWaiting(agentsToken(turnId)),
 		async watchJob(agentId, jobId) {
 			await start(jobWatchWorkflow, [agentId, jobId]);
 		},
