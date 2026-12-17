@@ -11,8 +11,9 @@ import {
 } from "./engine";
 import { runTurnFlow, type TurnOutcome } from "./flow";
 import { runFunctionStep } from "./function-turn";
-import { jobToken } from "./job-events";
-import { checkJob, endJob, type JobState, runJobWatch } from "./job-watch";
+import { jobToken } from "./job-token";
+import { checkJob, endJob } from "./job-watch";
+import { type JobState, runJobWatch } from "./job-watch-flow";
 import { turnRuntime } from "./loop-outside";
 import { chatsTurnRuntime } from "./runtime";
 
