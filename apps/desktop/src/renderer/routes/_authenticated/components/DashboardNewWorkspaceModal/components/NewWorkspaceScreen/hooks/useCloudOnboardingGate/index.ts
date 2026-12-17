@@ -1,1 +1,4 @@
-export { useCloudOnboardingGate } from "./useCloudOnboardingGate";
+export {
+	type CloudOnboardingOpenTrigger,
+	useCloudOnboardingGate,
+} from "./useCloudOnboardingGate";

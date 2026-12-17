@@ -94,7 +94,10 @@ import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
-import { useCloudOnboardingGate } from "./hooks/useCloudOnboardingGate";
+import {
+	type CloudOnboardingOpenTrigger,
+	useCloudOnboardingGate,
+} from "./hooks/useCloudOnboardingGate";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -133,8 +136,8 @@ interface NewWorkspaceScreenProps {
 	preSelectedSession?: boolean;
 	/** Open targeting this host instead of the remembered one. */
 	preSelectedHostId?: string | null;
-	/** Opened by the app on start to set up cloud: shows onboarding, then the first task. */
-	preSelectedOnboarding?: boolean;
+	/** Opened by the app to set up cloud: shows onboarding, then the first task. */
+	preSelectedOnboarding?: CloudOnboardingOpenTrigger | null;
 }
 
 /**
@@ -146,7 +149,7 @@ export function NewWorkspaceScreen({
 	preSelectedProjectId,
 	preSelectedSession = false,
 	preSelectedHostId = null,
-	preSelectedOnboarding = false,
+	preSelectedOnboarding = null,
 }: NewWorkspaceScreenProps) {
 	const { t } = useLingui();
 	const isParadevShell = useParadevShell();
@@ -396,7 +399,7 @@ export function NewWorkspaceScreen({
 	const onboarding = useCloudOnboardingGate({
 		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
-		forLaunch: preSelectedOnboarding,
+		forLaunch: preSelectedOnboarding !== null,
 	});
 	const [firstTaskFromOnboarding, setFirstTaskFromOnboarding] = useState(false);
 	const startFirstTask = useCallback(() => {
@@ -1052,7 +1055,7 @@ export function NewWorkspaceScreen({
 			clearOnboardingIntent();
 			return;
 		}
-		const next = onboarding.openOnLaunch(selectedAgent);
+		const next = onboarding.openOnLaunch(selectedAgent, preSelectedOnboarding);
 		if (next === "wait") return;
 		clearOnboardingIntent();
 		if (next === "none") startFirstTask();
@@ -1103,7 +1106,8 @@ export function NewWorkspaceScreen({
 		handleSubmit,
 	]);
 
-	const onboardingFromLaunch = onboarding.trigger === "launch";
+	const onboardingFromLaunch =
+		onboarding.trigger !== null && onboarding.trigger !== "send";
 	const onboardingModal =
 		onboarding.steps && activeOrganizationId ? (
 			<CloudOnboardingModal

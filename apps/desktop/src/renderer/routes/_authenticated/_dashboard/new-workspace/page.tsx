@@ -12,13 +12,18 @@ export const Route = createFileRoute(
 		projectId?: string;
 		session?: boolean;
 		host?: string;
-		onboarding?: boolean;
+		onboarding?: "launch" | "upgrade";
 	} => ({
 		projectId:
 			typeof search.projectId === "string" ? search.projectId : undefined,
 		session: isTrueSearchParam(search.session) ? true : undefined,
 		host: typeof search.host === "string" ? search.host : undefined,
-		onboarding: isTrueSearchParam(search.onboarding) ? true : undefined,
+		onboarding:
+			search.onboarding === "upgrade"
+				? "upgrade"
+				: search.onboarding === "launch" || isTrueSearchParam(search.onboarding)
+					? "launch"
+					: undefined,
 	}),
 	component: NewWorkspacePage,
 });
@@ -36,7 +41,7 @@ function NewWorkspacePage() {
 				preSelectedProjectId={projectId ?? null}
 				preSelectedSession={session === true}
 				preSelectedHostId={host ?? null}
-				preSelectedOnboarding={onboarding === true}
+				preSelectedOnboarding={onboarding ?? null}
 			/>
 		</DashboardNewWorkspaceDraftProvider>
 	);
