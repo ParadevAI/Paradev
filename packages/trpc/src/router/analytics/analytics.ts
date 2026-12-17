@@ -10,6 +10,7 @@ import {
 	type OnboardingHow,
 	recordRequirementMet,
 } from "./onboarding-how";
+import { firstRouterAccountAt } from "./router-accounts";
 
 export const analyticsRouter = {
 	captureEvent: personProcedure
@@ -33,9 +34,9 @@ export const analyticsRouter = {
 				organizationId &&
 				isProOnboardingStep(step)
 			) {
-				const met = await metRequirement(userId, organizationId, step).catch(
-					() => null,
-				);
+				const met = await metRequirement(userId, organizationId, step, () =>
+					firstRouterAccountAt(ctx.headers, organizationId),
+				).catch(() => null);
 				if (met) {
 					const first = await recordRequirementMet(
 						userId,
