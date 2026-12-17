@@ -65,7 +65,8 @@ export function useNewChatTargets(
 	isResolving: boolean;
 } {
 	const { t } = useLingui();
-	const { hosts, query: hostsQuery } = useOrgHosts();
+	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
+	const presencePending = presenceStatus === "pending";
 	const scope = useScopeSelection();
 	const savedPlaceId = useNewSessionPreferencesStore((state) => state.placeId);
 	const placeId = shownPlaceId ?? savedPlaceId;
@@ -109,19 +110,20 @@ export function useNewChatTargets(
 	const placesKnown = hydrated && !hostsQuery.isPending;
 	const place = useMemo(() => {
 		if (!placesKnown) return null;
-		return (
-			places.find((candidate) => candidate.id === placeId) ??
-			pickDefaultPlace({
-				places,
-				inScope: new Set([
-					...scope.selection.hosts,
-					...(scope.cloud ? [CLOUD_TARGET_ID] : []),
-				]),
-				workspaces: recent,
-			})
-		);
+		const picked = places.find((candidate) => candidate.id === placeId);
+		if (picked) return picked;
+		if (presencePending) return null;
+		return pickDefaultPlace({
+			places,
+			inScope: new Set([
+				...scope.selection.hosts,
+				...(scope.cloud ? [CLOUD_TARGET_ID] : []),
+			]),
+			workspaces: recent,
+		});
 	}, [
 		placesKnown,
+		presencePending,
 		places,
 		placeId,
 		scope.selection.hosts,
@@ -194,6 +196,9 @@ export function useNewChatTargets(
 		place,
 		targets,
 		selectedTarget,
-		isResolving: !placesKnown || listPending,
+		isResolving:
+			!placesKnown ||
+			listPending ||
+			(presencePending && (place === null || !place.isOnline)),
 	};
 }
