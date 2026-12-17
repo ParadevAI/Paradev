@@ -70,7 +70,7 @@ export function CloudOnboardingLauncher() {
 			fromLaunch
 			onAccountAdded={onboarding.accountAdded}
 			onCancel={(step) => onboarding.cancel(step)}
-			onDontShowAgain={(step) => {
+			onSkip={(step) => {
 				dismissCloudOnboarding(userId);
 				onboarding.cancel(step, { dontShowAgain: true });
 			}}

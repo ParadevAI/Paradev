@@ -8154,9 +8154,6 @@ msgstr "Nemáte účet? <0>Zaregistrujte se</0>"
 msgid "Don't Save"
 msgstr "Neukládat"
 
-msgid "Don't show this again"
-msgstr "Už nezobrazovat"
-
 msgid "done"
 msgstr "hotovo"
 
@@ -24493,9 +24490,6 @@ msgstr "Když celkový zůstatek (zahrnuté využití a kredity) klesne pod {thr
 
 msgid "When the whole balance falls below"
 msgstr "Když celkový zůstatek klesne pod"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Až skončíte, zadejte cloudovému agentovi jeho první úkol."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí."

@@ -8154,9 +8154,6 @@ msgstr "Нет аккаунта? <0>Зарегистрируйтесь</0>"
 msgid "Don't Save"
 msgstr "Не сохранять"
 
-msgid "Don't show this again"
-msgstr "Больше не показывать"
-
 msgid "done"
 msgstr "готово"
 
@@ -24493,9 +24490,6 @@ msgstr "Когда общий баланс (включённый объём и �
 
 msgid "When the whole balance falls below"
 msgstr "Когда общий баланс опустится ниже"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Когда закончите, дайте облачному агенту первую задачу."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Куда ведут значки обнаруженных портов в боковой панели при клике."

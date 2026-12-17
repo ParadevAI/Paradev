@@ -8154,9 +8154,6 @@ msgstr "Nie masz konta? <0>Zarejestruj się</0>"
 msgid "Don't Save"
 msgstr "Nie zapisuj"
 
-msgid "Don't show this again"
-msgstr "Nie pokazuj ponownie"
-
 msgid "done"
 msgstr "gotowe"
 
@@ -24493,9 +24490,6 @@ msgstr "Gdy całe saldo (pula i kredyty) spadnie poniżej {threshold}, zostanie 
 
 msgid "When the whole balance falls below"
 msgstr "Gdy całe saldo spadnie poniżej"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Gdy skończysz, daj agentowi w chmurze pierwsze zadanie."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Gdzie otwierają się plakietki wykrytych portów na pasku bocznym po kliknięciu."

@@ -8154,9 +8154,6 @@ msgstr "Noch kein Konto? <0>Registrieren</0>"
 msgid "Don't Save"
 msgstr "Nicht speichern"
 
-msgid "Don't show this again"
-msgstr "Nicht mehr anzeigen"
-
 msgid "done"
 msgstr "fertig"
 
@@ -24493,9 +24490,6 @@ msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter {threshold} f�
 
 msgid "When the whole balance falls below"
 msgstr "Wenn das gesamte Guthaben unter diesen Wert fällt"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Wenn du fertig bist, gib einem Cloud-Agenten seine erste Aufgabe."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Wo Port-Badges in der Seitenleiste beim Klick geöffnet werden."

@@ -31,12 +31,15 @@ interface AgentAccountStepProps {
 	agentId: string;
 	onAccountAdded: (account: AddedAgentAccount) => void;
 	onContinue: () => void;
+	/** Leaves onboarding that the app opened on its own. */
+	onSkip?: () => void;
 }
 
 export function AgentAccountStep({
 	agentId,
 	onAccountAdded,
 	onContinue,
+	onSkip,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
 	const {
@@ -167,6 +170,7 @@ export function AgentAccountStep({
 				}
 				pickedAgentId={agentId}
 				onContinue={onContinue}
+				onSkip={onSkip}
 				onOpenAgent={setOpenAgentId}
 				onRetry={() => void invalidate()}
 			/>
@@ -221,6 +225,7 @@ export function AgentAccountStep({
 				}
 				closeAgent();
 			}}
+			onSkip={onSkip}
 			onSubmit={submit}
 			panel={panel}
 			sendsOnSave={openAgent.id === agentId}

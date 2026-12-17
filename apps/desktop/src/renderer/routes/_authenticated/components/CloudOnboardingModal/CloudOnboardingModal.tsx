@@ -21,9 +21,10 @@ interface CloudOnboardingModalProps {
 	onRunOnThisComputer: (step: CloudOnboardingStep | null) => void;
 	onUseAgent: (agentId: string) => void;
 	onStepShown?: (step: CloudOnboardingStep) => void;
-	/** Opened on app start rather than holding a send. */
+	/** Opened by the app on start or upgrade rather than holding a send. */
 	fromLaunch?: boolean;
-	onDontShowAgain?: (step: CloudOnboardingStep | null) => void;
+	/** Shown beside Continue when the app opened onboarding on its own. */
+	onSkip?: (step: CloudOnboardingStep | null) => void;
 }
 
 export function CloudOnboardingModal({
@@ -38,7 +39,7 @@ export function CloudOnboardingModal({
 	onUseAgent,
 	onStepShown,
 	fromLaunch = false,
-	onDontShowAgain,
+	onSkip,
 }: CloudOnboardingModalProps) {
 	const [stepIndex, setStepIndex] = useState(0);
 	const step = steps[stepIndex] ?? null;
@@ -50,6 +51,8 @@ export function CloudOnboardingModal({
 	const builtInAgent =
 		step === "account" ? agents.find((agent) => agent.builtIn) : undefined;
 
+	const skip = fromLaunch && onSkip ? () => onSkip(step) : undefined;
+
 	const next = () => {
 		if (step) onStepDone(step);
 		if (stepIndex + 1 < steps.length) setStepIndex(stepIndex + 1);
@@ -60,13 +63,15 @@ export function CloudOnboardingModal({
 		<CloudOnboardingDialog
 			currentStep={step}
 			footer={
-				<WaysOut
-					builtInAgentLabel={builtInAgent?.label ?? null}
-					fromLaunch={fromLaunch}
-					onDontShowAgain={() => onDontShowAgain?.(step)}
-					onRunOnThisComputer={() => onRunOnThisComputer(step)}
-					onUseBuiltInAgent={() => builtInAgent && onUseAgent(builtInAgent.id)}
-				/>
+				fromLaunch ? null : (
+					<WaysOut
+						builtInAgentLabel={builtInAgent?.label ?? null}
+						onRunOnThisComputer={() => onRunOnThisComputer(step)}
+						onUseBuiltInAgent={() =>
+							builtInAgent && onUseAgent(builtInAgent.id)
+						}
+					/>
+				)
 			}
 			onClose={() => onCancel(step)}
 			steps={steps}
@@ -78,6 +83,7 @@ export function CloudOnboardingModal({
 					appAccountLogin={github.activeInstallation?.accountLogin ?? null}
 					isLoading={github.isLoading}
 					onContinue={next}
+					onSkip={skip}
 				/>
 			)}
 			{step === "account" && (
@@ -85,6 +91,7 @@ export function CloudOnboardingModal({
 					agentId={agentId}
 					onAccountAdded={onAccountAdded}
 					onContinue={next}
+					onSkip={skip}
 				/>
 			)}
 		</CloudOnboardingDialog>

@@ -8154,9 +8154,6 @@ msgstr "Chưa có tài khoản? <0>Đăng ký</0>"
 msgid "Don't Save"
 msgstr "Không lưu"
 
-msgid "Don't show this again"
-msgstr "Không hiển thị lại"
-
 msgid "done"
 msgstr "xong"
 
@@ -24493,9 +24490,6 @@ msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới {thres
 
 msgid "When the whole balance falls below"
 msgstr "Khi tổng số dư xuống dưới"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Khi hoàn tất, hãy giao nhiệm vụ đầu tiên cho một agent trên cloud."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."

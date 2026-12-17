@@ -8154,9 +8154,6 @@ msgstr "Belum punya akun? <0>Daftar</0>"
 msgid "Don't Save"
 msgstr "Jangan Simpan"
 
-msgid "Don't show this again"
-msgstr "Jangan tampilkan lagi"
-
 msgid "done"
 msgstr "selesai"
 
@@ -24493,9 +24490,6 @@ msgstr "Saat saldo keseluruhan (jatah dan kredit) turun di bawah {threshold}, ta
 
 msgid "When the whole balance falls below"
 msgstr "Saat saldo keseluruhan turun di bawah"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Setelah selesai, berikan tugas pertama kepada agen cloud."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."

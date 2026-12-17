@@ -8154,9 +8154,6 @@ msgstr "Don't have an account? <0>Sign up</0>"
 msgid "Don't Save"
 msgstr "Don't Save"
 
-msgid "Don't show this again"
-msgstr "Don't show this again"
-
 msgid "done"
 msgstr "done"
 
@@ -24493,9 +24490,6 @@ msgstr "When the whole balance (allowance and credits) falls below {threshold}, 
 
 msgid "When the whole balance falls below"
 msgstr "When the whole balance falls below"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "When you finish, give a cloud agent its first task."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Where detected-port badges in the sidebar open when clicked."

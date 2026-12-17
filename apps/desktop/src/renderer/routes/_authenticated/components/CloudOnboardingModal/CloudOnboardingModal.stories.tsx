@@ -38,13 +38,13 @@ function Modal({
 		<CloudOnboardingDialog
 			currentStep={currentStep}
 			footer={
-				<WaysOut
-					builtInAgentLabel={currentStep === "account" ? "pdev" : null}
-					fromLaunch={fromLaunch}
-					onDontShowAgain={fn()}
-					onRunOnThisComputer={fn()}
-					onUseBuiltInAgent={fn()}
-				/>
+				fromLaunch ? null : (
+					<WaysOut
+						builtInAgentLabel={currentStep === "account" ? "pdev" : null}
+						onRunOnThisComputer={fn()}
+						onUseBuiltInAgent={fn()}
+					/>
+				)
 			}
 			onClose={fn()}
 			steps={steps}
@@ -157,9 +157,16 @@ export const C1OpenedOnLaunch: Story = {
 				appAccountLogin={null}
 				isLoading={false}
 				onContinue={fn()}
+				onSkip={fn()}
 			/>
 		</Modal>
 	),
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const skip = await page.findByRole("button", { name: "Skip" });
+		await waitFor(() => expect(skip).toBeVisible());
+		await expect(page.queryByText("Run on this computer")).toBeNull();
+	},
 };
 
 export const A2GitHubConnected: Story = {

@@ -18,6 +18,8 @@ interface AgentAccountListProps {
 	onOpenAgent: (agentId: string) => void;
 	onContinue: () => void;
 	onRetry?: () => void;
+	/** Leaves onboarding that the app opened on its own. */
+	onSkip?: () => void;
 }
 
 export function AgentAccountList({
@@ -27,6 +29,7 @@ export function AgentAccountList({
 	onOpenAgent,
 	onContinue,
 	onRetry,
+	onSkip,
 }: AgentAccountListProps) {
 	const addedCount = agents.filter(isCloudAgentReady).length;
 	const missingAgent = agents.find(
@@ -91,6 +94,11 @@ export function AgentAccountList({
 						<Trans>{addedCount} added</Trans>
 					)}
 				</span>
+				{onSkip && (
+					<Button onClick={onSkip} size="sm" variant="ghost">
+						<Trans>Skip</Trans>
+					</Button>
+				)}
 				<Button
 					disabled={!!loadError || addedCount === 0 || !!missingLabel}
 					onClick={onContinue}

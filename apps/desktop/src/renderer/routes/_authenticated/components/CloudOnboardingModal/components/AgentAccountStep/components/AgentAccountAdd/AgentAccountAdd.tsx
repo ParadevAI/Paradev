@@ -27,6 +27,7 @@ interface AgentAccountAddProps {
 	sendsOnSave?: boolean;
 	onSubmit: (method: AgentAccountMethod, value: string) => void;
 	onBack: () => void;
+	onSkip?: () => void;
 }
 
 export function AgentAccountAdd({
@@ -37,6 +38,7 @@ export function AgentAccountAdd({
 	sendsOnSave = false,
 	onSubmit,
 	onBack,
+	onSkip,
 }: AgentAccountAddProps) {
 	const { t } = useLingui();
 	const agentLabel = agent.label;
@@ -177,6 +179,16 @@ export function AgentAccountAdd({
 								</span>
 							)}
 						</span>
+						{onSkip && (
+							<Button
+								disabled={isSaving}
+								onClick={onSkip}
+								size="sm"
+								variant="ghost"
+							>
+								<Trans>Skip</Trans>
+							</Button>
+						)}
 						<Button
 							disabled={isSaving || (needsValue && !value.trim())}
 							onClick={() => onSubmit(method, value.trim())}

@@ -8154,9 +8154,6 @@ msgstr "還沒有帳戶？<0>註冊</0>"
 msgid "Don't Save"
 msgstr "不儲存"
 
-msgid "Don't show this again"
-msgstr "不再顯示"
-
 msgid "done"
 msgstr "已完成"
 
@@ -24493,9 +24490,6 @@ msgstr "當總餘額（方案額度和已購額度）低於 {threshold} 時，�
 
 msgid "When the whole balance falls below"
 msgstr "當總餘額低於"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "完成後，給雲端智慧體指派第一個任務。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"

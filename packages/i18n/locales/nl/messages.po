@@ -8154,9 +8154,6 @@ msgstr "Nog geen account? <0>Registreren</0>"
 msgid "Don't Save"
 msgstr "Niet opslaan"
 
-msgid "Don't show this again"
-msgstr "Niet meer tonen"
-
 msgid "done"
 msgstr "klaar"
 
@@ -24493,9 +24490,6 @@ msgstr "Wanneer het totale saldo (inbegrepen gebruik en tegoed) onder {threshold
 
 msgid "When the whole balance falls below"
 msgstr "Wanneer het totale saldo lager wordt dan"
-
-msgid "When you finish, give a cloud agent its first task."
-msgstr "Geef een cloudagent zijn eerste taak zodra je klaar bent."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Waar de badges van gedetecteerde poorten in de zijbalk openen bij een klik."
