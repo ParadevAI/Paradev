@@ -4,6 +4,7 @@ import {
 	type chatsTurnRuntime,
 	chatsTurns,
 } from "@superset/db/schema";
+import { organizations } from "@superset/db/schema/auth";
 import { eq } from "drizzle-orm";
 import { organizationFlagEnabled } from "../../../lib/feature-flags";
 
@@ -16,6 +17,13 @@ export async function runtimeForFlag(
 	flags: Flags,
 	organizationId: string,
 ): Promise<TurnRuntime> {
+	if (process.env.VERCEL_ENV === "preview") {
+		const [org] = await db
+			.select({ slug: organizations.slug })
+			.from(organizations)
+			.where(eq(organizations.id, organizationId));
+		if (org?.slug.startsWith("bench-fn-")) return "function";
+	}
 	return (await organizationFlagEnabled(
 		flags,
 		LOOP_OUTSIDE_FLAG,
