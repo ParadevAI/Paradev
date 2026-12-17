@@ -2,6 +2,7 @@ import { automationSessionKindValues } from "@superset/db/schema";
 import { automationGroupInputSchema } from "@superset/shared/automation-group";
 import { draftTriggerSchema } from "@superset/shared/automation-triggers";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import { rruleProblem } from "@superset/shared/rrule";
 import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
 import { z } from "zod";
 
@@ -35,6 +36,7 @@ const rruleBody = z
 	.string()
 	.min(1)
 	.max(500)
+	.refine((rrule) => rruleProblem(rrule) !== "unparseable", "Invalid RRULE")
 	.describe("RFC 5545 RRULE body, no DTSTART prefix");
 
 export const createAutomationSchema = z
