@@ -5,6 +5,7 @@ import { type UserMessage, wrapHiddenText } from "@superset/chat/protocol";
 import type { FakeHarnessScript } from "../../harness/fake";
 import { FakeHarness } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
+import type { LiveSession } from "../../sessions/liveSession";
 import { SubagentItems } from "../../stream";
 import { agentMessage, turn, userMessage } from "../../testing/fixtures";
 import { createTestRuntime } from "../../testing/testRuntime";
@@ -45,6 +46,32 @@ function createSession(runtime: ChatRuntime, scopeId = "workspace-1") {
 		harness: FAKE_HARNESS,
 		cwd: "/tmp/workspace",
 	});
+}
+
+function rewindTranscript(): Parameters<LiveSession["seed"]>[0] {
+	return [
+		{ type: "turn", turn: turn("t1") },
+		{ type: "item", item: userMessage("u1", "first"), turnId: "t1" },
+		{
+			type: "item",
+			item: { ...agentMessage("a1", "done"), agentMessageId: "msg_1" },
+			turnId: "t1",
+		},
+		{
+			type: "turn",
+			turn: turn("t1", { status: "completed", completedAtMs: 2 }),
+		},
+		{ type: "turn", turn: turn("t2", { startedAtMs: 3 }) },
+		{ type: "item", item: userMessage("u2", "second"), turnId: "t2" },
+		{
+			type: "turn",
+			turn: turn("t2", {
+				status: "completed",
+				startedAtMs: 3,
+				completedAtMs: 4,
+			}),
+		},
+	];
 }
 
 function failingForkRuntime() {
@@ -1236,6 +1263,69 @@ describe("chat commands", () => {
 		await runtime.dispose();
 	});
 
+	test("rewindSession opens no other chat when its attempt is stopped while it starts", async () => {
+		const sent: unknown[] = [];
+		class StallingForkHarness extends FakeHarness {
+			private stalled: FakeHarness | null = null;
+			override start(options: Parameters<FakeHarness["start"]>[0]) {
+				if (!options.fork) return super.start(options);
+				this.stalled = new FakeHarness({ ...SCRIPT, start: [] });
+				return this.stalled.start(options);
+			}
+			override prompt(content: Parameters<FakeHarness["prompt"]>[0]) {
+				sent.push(content);
+				return super.prompt(content);
+			}
+			override async dispose() {
+				await this.stalled?.dispose();
+				await super.dispose();
+			}
+			canFork() {
+				return true;
+			}
+		}
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() =>
+						new StallingForkHarness({
+							...SCRIPT,
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
+						}),
+				],
+			]),
+		});
+		const { sessionId } = createSession(runtime);
+		runtime.live.require(sessionId).seed(rewindTranscript());
+
+		const rewound = runtime.commands.rewindSession({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: "u2",
+			prompt: "second, edited",
+			handoffPrompt: "earlier conversation",
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(() => runtime.commands.listSessions({}).length === 2);
+		const attempt = runtime.commands
+			.listSessions({})
+			.find((session) => session.sessionId !== sessionId);
+		await runtime.commands.closeSession({
+			sessionId: attempt?.sessionId ?? "",
+		});
+
+		await expect(rewound).rejects.toThrow();
+		expect(runtime.commands.listSessions({})).toHaveLength(2);
+		expect(sent).toEqual([]);
+		await runtime.dispose();
+	});
+
 	test("rewindSession hands the conversation over when the fork does not start", async () => {
 		const forks: unknown[] = [];
 		const sent: unknown[] = [];
@@ -1285,29 +1375,7 @@ describe("chat commands", () => {
 			]),
 		});
 		const { sessionId } = createSession(runtime);
-		runtime.live.require(sessionId).seed([
-			{ type: "turn", turn: turn("t1") },
-			{ type: "item", item: userMessage("u1", "first"), turnId: "t1" },
-			{
-				type: "item",
-				item: { ...agentMessage("a1", "done"), agentMessageId: "msg_1" },
-				turnId: "t1",
-			},
-			{
-				type: "turn",
-				turn: turn("t1", { status: "completed", completedAtMs: 2 }),
-			},
-			{ type: "turn", turn: turn("t2", { startedAtMs: 3 }) },
-			{ type: "item", item: userMessage("u2", "second"), turnId: "t2" },
-			{
-				type: "turn",
-				turn: turn("t2", {
-					status: "completed",
-					startedAtMs: 3,
-					completedAtMs: 4,
-				}),
-			},
-		]);
+		runtime.live.require(sessionId).seed(rewindTranscript());
 
 		const rewound = await runtime.commands.rewindSession({
 			commandId: randomUUID(),

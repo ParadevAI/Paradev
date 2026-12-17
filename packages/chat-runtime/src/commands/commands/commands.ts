@@ -1150,10 +1150,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						});
 					let forked = forkFrom !== null;
 					let created = open(randomUUID(), forked);
-					if (
-						forked &&
-						!(await options.live.get(created.sessionId)?.whenStarted())
-					) {
+					const attempt = forked ? options.live.get(created.sessionId) : null;
+					if (attempt && !(await attempt.whenStarted())) {
+						if (options.live.get(created.sessionId) !== attempt) {
+							throw new Error(sessionNotRunningMessage(created.sessionId));
+						}
 						console.warn(
 							"[chat-runtime] could not fork the agent at the rewind point",
 						);
