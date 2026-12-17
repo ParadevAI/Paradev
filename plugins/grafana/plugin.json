@@ -1,7 +1,7 @@
 {
 	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 	"name": "grafana",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.",
 	"author": {
 		"name": "Paradev",
