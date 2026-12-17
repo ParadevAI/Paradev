@@ -62,10 +62,11 @@ type ResolveEach = (
 
 /**
  * Coalesces the reads a transcript makes as it renders, so its visible
- * thumbnails resolve in a few calls rather than one each.
+ * thumbnails resolve in a few calls rather than one each. Null is a file
+ * storage no longer has; a call that fails rejects, so no cache keeps it.
  */
 export function createCloudUrlResolver(resolveEach: ResolveEach) {
-	let pending = new Map<string, Array<(url: string | null) => void>>();
+	let pending = new Map<string, Array<(url: Promise<string | null>) => void>>();
 
 	const flush = async () => {
 		const batch = pending;
@@ -73,16 +74,19 @@ export function createCloudUrlResolver(resolveEach: ResolveEach) {
 		const ids = [...batch.keys()];
 		for (let start = 0; start < ids.length; start += MAX_ATTACHMENTS) {
 			const chunk = ids.slice(start, start + MAX_ATTACHMENTS);
-			const answers = await resolveEach(chunk).catch(() => []);
-			const urls = new Map(
-				answers.flatMap((answer) =>
-					"url" in answer ? [[answer.fileId, answer.url] as const] : [],
-				),
+			const urls = resolveEach(chunk).then(
+				(answers) =>
+					new Map(
+						answers.flatMap((answer) =>
+							"url" in answer ? [[answer.fileId, answer.url] as const] : [],
+						),
+					),
 			);
 			for (const fileId of chunk) {
 				for (const settle of batch.get(fileId) ?? [])
-					settle(urls.get(fileId) ?? null);
+					settle(urls.then((found) => found.get(fileId) ?? null));
 			}
+			await urls.catch(() => {});
 		}
 	};
 
@@ -93,6 +97,17 @@ export function createCloudUrlResolver(resolveEach: ResolveEach) {
 		});
 }
 
+/** A failed response rejects, so no cache keeps it as a file that is gone. */
+export async function fetchBlob(
+	url: string,
+	get: (url: string) => Promise<Response> = fetch,
+): Promise<Blob> {
+	const response = await get(url);
+	if (!response.ok)
+		throw new Error(`Attachment read failed: ${response.status}`);
+	return response.blob();
+}
+
 /**
  * Where a part's bytes come from: storage for a cloud part, so no box is
  * needed; the host for a host part, the only place they exist.
@@ -101,7 +116,7 @@ export async function readAttachmentSource(
 	part: AttachmentPart,
 	readers: {
 		cloudUrl: (fileId: string) => Promise<string | null>;
-		fetchBlob: (url: string) => Promise<Blob | null>;
+		fetchBlob: (url: string) => Promise<Blob>;
 		hostRead: (
 			attachmentId: string,
 		) => Promise<{ mediaType: string; data: string }>;
@@ -109,8 +124,7 @@ export async function readAttachmentSource(
 ): Promise<string | null> {
 	if (part.fileId) {
 		const url = await readers.cloudUrl(part.fileId);
-		const blob = url ? await readers.fetchBlob(url) : null;
-		return blob ? blobToDataUrl(blob) : null;
+		return url ? blobToDataUrl(await readers.fetchBlob(url)) : null;
 	}
 	if (!part.attachmentId) return null;
 	const read = await readers.hostRead(part.attachmentId);

@@ -4,6 +4,7 @@ import type { AttachmentPart } from "../../../../../../utils/sendAttachmentsToWo
 import {
 	attachmentSourceKey,
 	createCloudUrlResolver,
+	fetchBlob,
 	isPreviewable,
 	isThumbnailable,
 	readAttachmentSource,
@@ -44,10 +45,7 @@ export function useAttachmentSource(
 			if (!part) return null;
 			return readAttachmentSource(part, {
 				cloudUrl: resolveCloudUrl,
-				fetchBlob: async (url) => {
-					const response = await fetch(url);
-					return response.ok ? response.blob() : null;
-				},
+				fetchBlob,
 				hostRead: (attachmentId) => {
 					if (!hostRead) throw new Error("No workspace host to read from");
 					return hostRead(attachmentId);
@@ -57,7 +55,8 @@ export function useAttachmentSource(
 	});
 	if (!readable) return { status: "error" };
 	if (!withinCap) return { status: "too-large" };
-	if (query.isPending) return { status: "loading" };
+	if (query.isPending || (query.isFetching && !query.data))
+		return { status: "loading" };
 	return query.data
 		? { status: "ready", src: query.data }
 		: { status: "error" };
