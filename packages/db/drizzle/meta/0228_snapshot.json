@@ -1,5 +1,5 @@
 {
-  "id": "9c968e5c-f3e1-4383-a10a-0e7f396ebeeb",
+  "id": "cb230dbe-dd3a-48bb-8825-01c65b8d6a54",
   "prevId": "db463c11-e67b-4184-b3a5-b67ef729385a",
   "version": "7",
   "dialect": "postgresql",
@@ -5621,6 +5621,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "claimed_at": {
+          "name": "claimed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -6676,6 +6682,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "parent_session_id": {
+          "name": "parent_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -6708,7 +6726,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"chats\".\"sessions\".\"trigger_id\" is null and \"chats\".\"sessions\".\"archived_at\" is null",
+          "where": "\"chats\".\"sessions\".\"trigger_id\" is null and \"chats\".\"sessions\".\"parent_session_id\" is null and \"chats\".\"sessions\".\"archived_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6752,7 +6770,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"chats\".\"sessions\".\"trigger_id\" is null",
+          "where": "\"chats\".\"sessions\".\"trigger_id\" is null and \"chats\".\"sessions\".\"parent_session_id\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6790,6 +6808,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sessions_parent_idx": {
+          "name": "sessions_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"sessions\".\"parent_session_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6831,6 +6865,20 @@
           "schemaTo": "chats",
           "columnsFrom": [
             "trigger_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sessions_parent_session_id_sessions_id_fk": {
+          "name": "sessions_parent_session_id_sessions_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "sessions",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "parent_session_id"
           ],
           "columnsTo": [
             "id"

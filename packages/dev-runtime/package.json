@@ -25,6 +25,10 @@
 			"types": "./src/definition/index.ts",
 			"default": "./src/definition/index.ts"
 		},
+		"./helperTools": {
+			"types": "./src/helperTools/index.ts",
+			"default": "./src/helperTools/index.ts"
+		},
 		"./model": {
 			"types": "./src/model/index.ts",
 			"default": "./src/model/index.ts"

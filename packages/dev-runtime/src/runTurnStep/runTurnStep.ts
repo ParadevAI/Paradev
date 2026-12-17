@@ -42,6 +42,12 @@ import {
 } from "../chatTools/index.ts";
 import type { DevDefinition } from "../definition/index.ts";
 import {
+	HELPER_TOOLS,
+	type HelperActions,
+	helperExtension,
+	helperStartNote,
+} from "../helperTools/index.ts";
+import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
 	type RolloverReason,
@@ -65,7 +71,7 @@ import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
 
 export type { ModelUsage };
 
-export type { StartedJob };
+export type { HelperActions, StartedJob };
 
 /** The chat tools a step offers: no sketches; event reports only in a background turn. */
 export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents"> & {
@@ -112,7 +118,12 @@ export interface TurnStepInput {
 	prompt: { preamble: () => string; sections: () => string[] };
 	sessionLog: SessionLog;
 	boxHost: BoxHost;
-	chatActions: StepChatActions;
+	/** The chat tools; a helper, absent here, has none and asks no one. */
+	chatActions?: StepChatActions;
+	/** `agent_background` and `agent_message`; a helper starts none. */
+	helpers?: HelperActions;
+	/** Background shells and monitors; a helper runs none. */
+	backgroundJobs?: boolean;
 	model: TurnStepModel;
 	budgetMs?: number;
 	apps?: StepApps;
@@ -148,6 +159,27 @@ export interface TurnStepResult {
 
 const BOX_TOOLS = ["read", "write", "edit", "ls", "grep", "find", "bash"];
 const SHELL_TOOLS = ["bash_background", "bash_output", "kill_shell", "monitor"];
+const CHAT_TOOLS = ["reply", "send_update", "question"];
+
+const chatTools = (chat: StepChatActions, background: boolean) =>
+	background
+		? [
+				...(chat.reportEvents ? ["report_events"] : []),
+				"send_update",
+				"question",
+			]
+		: CHAT_TOOLS;
+
+const asksNoOne = async (): Promise<never> => {
+	throw new Error("A helper asks no one");
+};
+const NO_QUESTIONS: QuestionApi = {
+	ask: asksNoOne,
+	wait: asksNoOne,
+	cancel: asksNoOne,
+	notify: asksNoOne,
+	release: asksNoOne,
+};
 
 function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 	const annotations = session?.getToolDefinition(call.name)?.annotations;
@@ -158,7 +190,11 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 
 const CHAT_POSTS = new Set(["reply", "send_update"]);
 
-async function chatPostNote(chat: StepChatActions, call: InterruptedCall) {
+async function chatPostNote(
+	chat: StepChatActions | undefined,
+	call: InterruptedCall,
+) {
+	if (!chat) return undefined;
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
 	return found
@@ -225,11 +261,15 @@ export async function runTurnStep(
 		(await input.spentToday()) >= definition.limits.dailyTokens;
 	const noUsage = { inputTokens: 0, outputTokens: 0 };
 
-	if (await input.isSuperseded?.()) {
+	const [supersededAtStart, cappedAtStart] = await Promise.all([
+		input.isSuperseded?.(),
+		overDailyCap(),
+	]);
+	if (supersededAtStart) {
 		await end("superseded");
 		return { state: "superseded", usage: noUsage, models: [], rollover: null };
 	}
-	if (await overDailyCap()) {
+	if (cappedAtStart) {
 		await end("failed", DAILY_LIMIT_MESSAGE);
 		return {
 			state: "failed",
@@ -254,7 +294,7 @@ export async function runTurnStep(
 	};
 
 	let asked = false;
-	const api = input.chatActions.questions;
+	const api = input.chatActions?.questions ?? NO_QUESTIONS;
 	const questions: QuestionApi = {
 		ask: (card) => api.ask(card),
 		wait: (id, signal) => api.wait(id, signal),
@@ -294,6 +334,7 @@ export async function runTurnStep(
 	const personWaiting = turn.kind !== "notice" && turn.kind !== "background";
 	const background = turn.kind === "background";
 	const chat = input.chatActions;
+	const backgroundJobs = !background && (input.backgroundJobs ?? true);
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const extensions: InlineExtension[] = [
 		...(pdevEmbedResources({
@@ -304,8 +345,10 @@ export async function runTurnStep(
 					? appCallNote(session, call)
 					: CHAT_POSTS.has(call.name)
 						? chatPostNote(input.chatActions, call)
-						: undefined,
-			durableShells: {
+						: call.name === "agent_background"
+							? helperStartNote(input.helpers, call.id)
+							: undefined,
+			durableShells: backgroundJobs && {
 				monitor: true,
 				followInProcess: false,
 				hostNotify: true,
@@ -323,13 +366,20 @@ export async function runTurnStep(
 					readOnlyFilesExtension(definition.instructions.agentDir, [
 						join(definition.instructions.agentDir, "AGENTS.md"),
 					]),
-					...(chat.reportEvents
-						? [reportEventsExtension({ reportEvents: chat.reportEvents })]
-						: []),
 				]
-			: [replyExtension(chat)]),
-		updateExtension(chat),
-		questionExtension(ui.askForm),
+			: []),
+		...(chat
+			? [
+					...(background
+						? chat.reportEvents
+							? [reportEventsExtension({ reportEvents: chat.reportEvents })]
+							: []
+						: [replyExtension(chat)]),
+					updateExtension(chat),
+					questionExtension(ui.askForm),
+				]
+			: []),
+		...(input.helpers ? [helperExtension(input.helpers)] : []),
 		...(withSkills
 			? [loadSkillExtension({ index: definition.skills, store: input.skills! })]
 			: []),
@@ -345,7 +395,7 @@ export async function runTurnStep(
 					}),
 					input.apps.extension,
 					connectCardExtension({
-						connect: personWaiting ? chat.connect : undefined,
+						connect: personWaiting ? chat?.connect : undefined,
 						onAsked: () => {
 							asked = true;
 						},
@@ -394,11 +444,9 @@ export async function runTurnStep(
 			settingsManager,
 			tools: [
 				...BOX_TOOLS,
-				...(background
-					? [...(chat.reportEvents ? ["report_events"] : [])]
-					: [...SHELL_TOOLS, "reply"]),
-				"send_update",
-				"question",
+				...(backgroundJobs ? SHELL_TOOLS : []),
+				...(chat ? chatTools(chat, background) : []),
+				...(input.helpers ? HELPER_TOOLS : []),
 				...(withSkills ? ["load_skill"] : []),
 				...(input.apps ? ["tool_search", "mcp__*"] : []),
 			],
@@ -413,8 +461,12 @@ export async function runTurnStep(
 		let capped = false;
 		endAfterToolRound(session.agent, async () => {
 			if (logError || asked) return true;
-			superseded = (await input.isSuperseded?.()) ?? false;
-			capped = !superseded && (await overDailyCap());
+			const [isSuperseded, overCap] = await Promise.all([
+				input.isSuperseded?.(),
+				overDailyCap(),
+			]);
+			superseded = isSuperseded ?? false;
+			capped = !superseded && overCap;
 			return superseded || capped;
 		});
 

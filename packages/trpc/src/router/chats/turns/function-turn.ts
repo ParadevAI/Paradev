@@ -15,6 +15,7 @@ import type {
 import {
 	boxHostClient,
 	type ModelUsage,
+	RESUME_TEXT,
 	runTurnStep,
 	StepAppTransport,
 	type StepState,
@@ -25,7 +26,7 @@ import type { SessionLog } from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { recordUsage, spentToday } from "./box-api";
+import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
@@ -39,8 +40,10 @@ import {
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
+import { helperActions } from "./helpers";
 import { insertJob, jobSink } from "./job-sink";
 import { openSession, rollOverSession } from "./sessions";
+import { stepChecks } from "./step-checks";
 import { reportTriggerEvents } from "./trigger-turns";
 
 /** What a turn whose runtime is "function" runs on. */
@@ -62,6 +65,7 @@ export interface FunctionTurnDeps {
 }
 
 const NOT_HERE = "function turns don't run in this deployment";
+const NOTHING_TO_RUN = "there was nothing to run";
 
 /** As much of one of the Dev's files as a prompt takes. */
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
@@ -74,13 +78,20 @@ async function isTriggerTurn(turnId: string) {
 	return Boolean(turn?.triggerId);
 }
 
-async function isSuperseded(turnId: string) {
-	const [turn] = await db
-		.select({ superseded: chatsTurns.superseded })
-		.from(chatsTurns)
-		.where(eq(chatsTurns.id, turnId));
-	return turn?.superseded ?? true;
-}
+const turnChecks = (turnId: string, claims: BoxClaims, now: () => Date) =>
+	stepChecks(async () => {
+		const [turn] = await db
+			.select({
+				superseded: chatsTurns.superseded,
+				spent: spentTodaySql(claims, now()),
+			})
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, turnId));
+		return {
+			superseded: turn?.superseded ?? true,
+			spent: Number(turn?.spent ?? 0),
+		};
+	});
 
 /**
  * One step of a function turn, as a Workflow step: checks for a newer
@@ -98,21 +109,21 @@ export async function runFunctionStep(
 		await settleFunctionTurn(deps, turnId, { error: NOT_HERE });
 		return "failed";
 	}
-	if (await isSuperseded(turnId)) return "superseded";
-	const started = await functionTurnInput(deps, turnId);
+	const started = await functionTurnInput(deps, turnId, {
+		text: step === 0,
+	});
+	if (started === "superseded") return "superseded";
 	if (!started) {
 		if (await isTriggerTurn(turnId)) {
 			await settleFunctionTurn(deps, turnId, {});
 			return "done";
 		}
-		await settleFunctionTurn(deps, turnId, {
-			error: "there was nothing to run",
-		});
+		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
 		return "failed";
 	}
 	const { turn } = started;
 	const background = turn.triggerId !== null;
-	if (step === 0) await beginFunctionTurn(turn, started.userId);
+	const begun = step === 0 ? beginFunctionTurn(turn, started.userId) : null;
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
@@ -120,32 +131,62 @@ export async function runFunctionStep(
 		turnId,
 	};
 	const now = () => deps.now?.() ?? new Date();
-	const session = await openSession(turn.agentId, turn.groupId, turn.triggerId);
-	const sessionLog = fn.sessionLog(session.id);
-	const fresh = (await sessionLog.read()).length === 0;
-	let boxUp = false;
-	const ensureTurnBox = async (key: string) => {
+	const checks = turnChecks(turnId, claims, now);
+	checks.readAhead();
+	const opened = openSession(turn.agentId, turn.groupId, turn.triggerId);
+	let namedBox = turn.boxId;
+	let naming: Promise<void> = Promise.resolve();
+	const ensureNamedBox = async (key: string) => {
 		const access = await ensureBox(deps, key);
-		if (!boxUp) await boxForFunctionTurn(turnId, access.boxId);
-		boxUp = true;
+		if (namedBox !== access.boxId) {
+			namedBox = access.boxId;
+			naming = boxForFunctionTurn(turn, access.boxId);
+			naming.catch(() => {});
+		}
 		return access;
 	};
+	const ensureTurnBox = async (key: string) => {
+		const access = await ensureNamedBox(key);
+		await naming;
+		return access;
+	};
+	// Reading the Dev's files needs no API call from the box, so it does not wait for the box's name.
 	const readHost = createBoxHost({
 		boxKey: turn.agentId,
-		ensureBox: ensureTurnBox,
+		ensureBox: ensureNamedBox,
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
-	const { definition, store, files } = await resolveTurnDev(
-		{ devId: turn.agentId, turnId },
-		{
-			readFiles: () =>
-				readAgentFiles(boxHostClient(readHost, session.id), {
-					maxBytes: AGENT_FILE_MAX_BYTES,
-				}),
-			readPlugin: fn.readPlugin,
-		},
-	);
+	const [session, logged, { definition, store, files }] = await Promise.all([
+		opened,
+		opened.then((row) => fn.sessionLog(row.id).read()),
+		resolveTurnDev(
+			{ devId: turn.agentId, turnId, turn },
+			{
+				readFiles: async () =>
+					readAgentFiles(boxHostClient(readHost, (await opened).id), {
+						maxBytes: AGENT_FILE_MAX_BYTES,
+					}),
+				readPlugin: fn.readPlugin,
+			},
+		),
+	]);
+	const sessionLog = fn.sessionLog(session.id);
+	const fresh = logged.length === 0;
+	const resumed = logged.some((row) => row.stepKey.startsWith(`${turnId}:`));
+	const input =
+		started.text !== null || resumed
+			? started
+			: await functionTurnInput(deps, turnId);
+	if (input === "superseded") return "superseded";
+	if (!input) {
+		if (background) {
+			await settleFunctionTurn(deps, turnId, {});
+			return "done";
+		}
+		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
+		return "failed";
+	}
 
 	const boxHost = createBoxHost({
 		boxKey: turn.agentId,
@@ -211,15 +252,19 @@ export async function runFunctionStep(
 			now(),
 		);
 	};
+	await Promise.all([begun, naming]);
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
 			step,
 			attempt,
-			input: turnInput(started.text, started.chat, {
-				fresh,
-				handover: fresh ? session.handover : null,
-			}),
+			input:
+				input.text !== null
+					? turnInput(input.text, input.chat, {
+							fresh,
+							handover: fresh ? session.handover : null,
+						})
+					: RESUME_TEXT,
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
 			...(background
 				? { kind: "background" as const }
@@ -238,12 +283,21 @@ export async function runFunctionStep(
 					reportEvents: (events) => reportTriggerEvents(claims, events),
 				}
 			: stepChatActions(claims),
+		// Another Dev's question waits for this turn's answer, not for a notice; a background turn's notices would land in the chat's session.
+		...(turn.parentTurnId || background
+			? {}
+			: {
+					helpers: helperActions(deps, {
+						...claims,
+						sessionId: session.id,
+					}),
+				}),
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
 		skills: store,
-		isSuperseded: () => isSuperseded(turnId),
-		spentToday: () => spentToday(claims, now()),
+		isSuperseded: checks.isSuperseded,
+		spentToday: checks.spentToday,
 		onJobStarted: jobSink(
 			{ insert: insertJob, watch: deps.turnRuns.watchJob },
 			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
@@ -262,17 +316,21 @@ export async function runFunctionStep(
 		);
 	}
 
-	await db
-		.update(chatsTurns)
-		.set({ steps: step + 1 })
-		.where(eq(chatsTurns.id, turnId));
-	if (result.state === "failed")
-		await settleFunctionTurn(deps, turnId, {
-			error: result.error ?? "the step failed",
-		});
-	if (result.state === "done" || result.state === "asked")
-		await settleFunctionTurn(deps, turnId, {
-			...(result.answer ? { answer: result.answer } : {}),
-		});
+	await Promise.all([
+		db
+			.update(chatsTurns)
+			.set({ steps: step + 1 })
+			.where(eq(chatsTurns.id, turnId)),
+		result.state === "failed"
+			? settleFunctionTurn(deps, turnId, {
+					error: result.error ?? "the step failed",
+				})
+			: null,
+		result.state === "done" || result.state === "asked"
+			? settleFunctionTurn(deps, turnId, {
+					...(result.answer ? { answer: result.answer } : {}),
+				})
+			: null,
+	]);
 	return result.state;
 }

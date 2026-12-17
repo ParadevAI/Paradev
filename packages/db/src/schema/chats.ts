@@ -709,6 +709,8 @@ export const chatsJobs = chatsSchema.table(
 			.notNull()
 			.defaultNow(),
 		endedAt: timestamp("ended_at", { withTimezone: true }),
+		/** When a helper's run took the job; a helper job that stays running without it lost its run. */
+		claimedAt: timestamp("claimed_at", { withTimezone: true }),
 	},
 	(t) => [
 		primaryKey({ columns: [t.agentId, t.id] }),
@@ -721,8 +723,9 @@ export const chatsJobs = chatsSchema.table(
 );
 
 /**
- * An agent's session in a group; its id keys the session log. One is open per
- * agent and group: a rollover archives it and opens the next generation.
+ * An agent's session in a group; its id keys the session log. One chat session
+ * is open per agent and group: a rollover archives it and opens the next
+ * generation. A helper's session names the session that started it.
  */
 export const chatsSessions = chatsSchema.table(
 	"sessions",
@@ -742,23 +745,34 @@ export const chatsSessions = chatsSchema.table(
 		generation: integer("generation").notNull().default(0),
 		/** The note the archived generation left for the next one. */
 		handover: text("handover"),
+		parentSessionId: uuid("parent_session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		/** A helper's short name, given by the agent that started it. */
+		name: text("name"),
 		createdAt: createdAt(),
 		archivedAt: timestamp("archived_at", { withTimezone: true }),
 	},
 	(t) => [
 		uniqueIndex("sessions_one_open_idx")
 			.on(t.agentId, t.groupId)
-			.where(sql`${t.triggerId} is null and ${t.archivedAt} is null`),
+			.where(
+				sql`${t.triggerId} is null and ${t.parentSessionId} is null and ${t.archivedAt} is null`,
+			),
 		uniqueIndex("sessions_trigger_open_idx")
 			.on(t.triggerId)
 			.where(sql`${t.triggerId} is not null and ${t.archivedAt} is null`),
 		uniqueIndex("sessions_agent_group_generation_idx")
 			.on(t.agentId, t.groupId, t.generation)
-			.where(sql`${t.triggerId} is null`),
+			.where(sql`${t.triggerId} is null and ${t.parentSessionId} is null`),
 		uniqueIndex("sessions_trigger_generation_idx")
 			.on(t.triggerId, t.generation)
 			.where(sql`${t.triggerId} is not null`),
 		index("sessions_group_idx").on(t.groupId),
+		index("sessions_parent_idx")
+			.on(t.parentSessionId)
+			.where(sql`${t.parentSessionId} is not null`),
 	],
 );
 

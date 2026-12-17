@@ -207,11 +207,47 @@ export async function releaseChat(
 }
 
 /**
+ * Sessions that go on their own, not with their chat or Dev: the helpers they
+ * started stop, and the helpers' sessions go with their logs.
+ */
+export async function endHelpersOf(
+	deps: TurnDeps | null,
+	parentSessionIds: string[],
+) {
+	if (!deps || parentSessionIds.length === 0) return;
+	const helpers = await db
+		.delete(chatsSessions)
+		.where(inArray(chatsSessions.parentSessionId, parentSessionIds))
+		.returning({ id: chatsSessions.id });
+	if (helpers.length === 0) return;
+	const ids = helpers.map((helper) => helper.id);
+	await Promise.all([
+		db
+			.update(chatsJobs)
+			.set({ status: "killed", endedAt: deps.now?.() ?? new Date() })
+			.where(
+				and(
+					inArray(chatsJobs.id, ids),
+					eq(chatsJobs.kind, "helper"),
+					eq(chatsJobs.status, "running"),
+				),
+			)
+			.catch(logged("helpers not ended")),
+		deleteSessionLogs(deps, ids),
+	]);
+}
+
+/**
  * Once per process, where turns run inside it: a restart loses the runs, so
- * every open turn ends saying why, and each Dev left waking or working takes
- * the state of its box (still up: idle, with its idle stop; gone: stopped).
+ * every open turn ends saying why, helpers that worked are lost, and each Dev
+ * left waking or working takes the state of its box (still up: idle, with its
+ * idle stop; gone: stopped).
  */
 export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
+	await db
+		.update(chatsJobs)
+		.set({ status: "lost", endedAt: new Date() })
+		.where(and(eq(chatsJobs.kind, "helper"), eq(chatsJobs.status, "running")));
 	const lost = await db
 		.update(chatsTurns)
 		.set({

@@ -45,7 +45,10 @@ CREATE TABLE "chats"."triggers" (
 --> statement-breakpoint
 DROP INDEX "chats"."sessions_one_open_idx";--> statement-breakpoint
 DROP INDEX "chats"."sessions_agent_group_generation_idx";--> statement-breakpoint
+ALTER TABLE "chats"."jobs" ADD COLUMN "claimed_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "chats"."sessions" ADD COLUMN "trigger_id" uuid;--> statement-breakpoint
+ALTER TABLE "chats"."sessions" ADD COLUMN "parent_session_id" uuid;--> statement-breakpoint
+ALTER TABLE "chats"."sessions" ADD COLUMN "name" text;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "trigger_id" uuid;--> statement-breakpoint
 ALTER TABLE "chats"."trigger_batches" ADD CONSTRAINT "trigger_batches_id_turns_id_fk" FOREIGN KEY ("id") REFERENCES "chats"."turns"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."trigger_batches" ADD CONSTRAINT "trigger_batches_group_id_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "chats"."groups"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -67,9 +70,11 @@ CREATE INDEX "trigger_events_batch_idx" ON "chats"."trigger_events" USING btree 
 CREATE UNIQUE INDEX "triggers_agent_group_kind_idx" ON "chats"."triggers" USING btree ("agent_id","group_id","kind");--> statement-breakpoint
 CREATE INDEX "triggers_group_idx" ON "chats"."triggers" USING btree ("group_id");--> statement-breakpoint
 ALTER TABLE "chats"."sessions" ADD CONSTRAINT "sessions_trigger_id_triggers_id_fk" FOREIGN KEY ("trigger_id") REFERENCES "chats"."triggers"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "chats"."sessions" ADD CONSTRAINT "sessions_parent_session_id_sessions_id_fk" FOREIGN KEY ("parent_session_id") REFERENCES "chats"."sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD CONSTRAINT "turns_trigger_id_triggers_id_fk" FOREIGN KEY ("trigger_id") REFERENCES "chats"."triggers"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "sessions_trigger_open_idx" ON "chats"."sessions" USING btree ("trigger_id") WHERE "chats"."sessions"."trigger_id" is not null and "chats"."sessions"."archived_at" is null;--> statement-breakpoint
 CREATE UNIQUE INDEX "sessions_trigger_generation_idx" ON "chats"."sessions" USING btree ("trigger_id","generation") WHERE "chats"."sessions"."trigger_id" is not null;--> statement-breakpoint
+CREATE INDEX "sessions_parent_idx" ON "chats"."sessions" USING btree ("parent_session_id") WHERE "chats"."sessions"."parent_session_id" is not null;--> statement-breakpoint
 CREATE INDEX "turns_trigger_status_idx" ON "chats"."turns" USING btree ("trigger_id","status");--> statement-breakpoint
-CREATE UNIQUE INDEX "sessions_one_open_idx" ON "chats"."sessions" USING btree ("agent_id","group_id") WHERE "chats"."sessions"."trigger_id" is null and "chats"."sessions"."archived_at" is null;--> statement-breakpoint
-CREATE UNIQUE INDEX "sessions_agent_group_generation_idx" ON "chats"."sessions" USING btree ("agent_id","group_id","generation") WHERE "chats"."sessions"."trigger_id" is null;
+CREATE UNIQUE INDEX "sessions_one_open_idx" ON "chats"."sessions" USING btree ("agent_id","group_id") WHERE "chats"."sessions"."trigger_id" is null and "chats"."sessions"."parent_session_id" is null and "chats"."sessions"."archived_at" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "sessions_agent_group_generation_idx" ON "chats"."sessions" USING btree ("agent_id","group_id","generation") WHERE "chats"."sessions"."trigger_id" is null and "chats"."sessions"."parent_session_id" is null;

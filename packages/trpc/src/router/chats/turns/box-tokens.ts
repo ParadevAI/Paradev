@@ -89,6 +89,8 @@ export interface TurnTokenClaims {
 	turnId: string;
 	agentId: string;
 	groupId: string;
+	/** A helper's token: it acts while the helper works, after the turn that started it ended. */
+	helperId?: string;
 }
 
 /** A token for the API's app routes, for one turn of a Dev in one chat. The turn's step asks for a new one near its end. */
@@ -102,6 +104,7 @@ export async function signTurnToken(
 		scope: "apps",
 		turn: input.turnId,
 		chat: input.groupId,
+		...(input.helperId ? { helper: input.helperId } : {}),
 	})
 		.setProtectedHeader({ alg: "ES256" })
 		.setSubject(input.agentId)
@@ -126,15 +129,21 @@ export async function verifyTurnToken(
 			currentDate: now,
 		});
 		if (payload.scope !== "apps") return null;
-		const { sub, turn, chat } = payload;
+		const { sub, turn, chat, helper } = payload;
 		if (
 			typeof sub !== "string" ||
 			typeof turn !== "string" ||
-			typeof chat !== "string"
+			typeof chat !== "string" ||
+			(helper !== undefined && typeof helper !== "string")
 		) {
 			return null;
 		}
-		return { turnId: turn, agentId: sub, groupId: chat };
+		return {
+			turnId: turn,
+			agentId: sub,
+			groupId: chat,
+			...(helper ? { helperId: helper } : {}),
+		};
 	} catch {
 		return null;
 	}

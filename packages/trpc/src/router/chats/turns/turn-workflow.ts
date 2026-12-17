@@ -5,12 +5,17 @@ import {
 	finishTurn,
 	isTurnSettled,
 	startTurn,
-	stopIfIdle,
 	type TurnDeps,
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow, type TurnOutcome } from "./flow";
 import { runFunctionStep } from "./function-turn";
+import {
+	type HelperOutcome,
+	type HelperRun,
+	runHelperFlow,
+} from "./helper-flow";
+import { endHelper, runHelperStep, stopIdleDev } from "./helpers";
 import { jobToken } from "./job-token";
 import { checkJob, endJob } from "./job-watch";
 import { type JobState, runJobWatch } from "./job-watch-flow";
@@ -68,7 +73,7 @@ async function finishStep(
 
 async function stopIfIdleStep(agentId: string) {
 	"use step";
-	return stopIfIdle(runtime(), agentId);
+	return stopIdleDev(runtime(), agentId);
 }
 
 async function checkJobStep(agentId: string, jobId: string) {
@@ -79,6 +84,16 @@ async function checkJobStep(agentId: string, jobId: string) {
 async function endJobStep(agentId: string, jobId: string) {
 	"use step";
 	await endJob(runtime(), agentId, jobId);
+}
+
+async function helperStep(run: HelperRun, step: number) {
+	"use step";
+	return runHelperStep(runtime(), run, step, getStepMetadata().attempt);
+}
+
+async function endHelperStep(run: HelperRun, outcome: HelperOutcome) {
+	"use step";
+	await endHelper(runtime(), run, outcome);
 }
 
 async function fireTaskStep(taskId: string, version: number) {
@@ -154,6 +169,15 @@ export async function jobWatchWorkflow(
 		},
 		check: () => checkJobStep(agentId, jobId),
 		end: () => endJobStep(agentId, jobId),
+	});
+}
+
+/** One turn of a helper, beside the Dev's turns: its steps on the helper's session, then its notice. */
+export async function agentRunWorkflow(run: HelperRun): Promise<HelperOutcome> {
+	"use workflow";
+	return runHelperFlow({
+		step: (step) => helperStep(run, step),
+		end: (outcome) => endHelperStep(run, outcome),
 	});
 }
 

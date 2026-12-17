@@ -54,6 +54,7 @@ export async function findSessionLogAccess(query: {
 				eq(chatsSessions.agentId, query.devId),
 				isNull(chatsSessions.triggerId),
 				isNull(chatsSessions.archivedAt),
+				isNull(chatsSessions.parentSessionId),
 			),
 		)
 		.where(

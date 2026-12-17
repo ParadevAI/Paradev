@@ -19,15 +19,21 @@ import { AUTO, routerModel } from "../modelRouter/modelRouter.ts";
 import { devModelSteps } from "../sessionModel/sessionModel.ts";
 
 /**
- * A turn's step answers itself: asks `ask(prompt)` when it gives a question, else posts `updates` updates, one per
- * tool round, then replies with `reply(prompt)`. An `## Events` turn reports each event as acted and ends with
- * `events(prompt)`.
+ * A turn's step answers itself: asks `ask(prompt)` when it gives a question, else calls the tool `act(prompt)` gives,
+ * then posts `updates` updates, one per tool round, then replies with `reply(prompt, earlier)`. Without a `reply`
+ * tool, a helper's, the reply is its final text. `earlier` is the session's user messages before this prompt. An
+ * `## Events` turn reports each event as acted and ends with `events(prompt)`.
  */
 export interface StepScript {
-	reply: (prompt: string) => string;
+	reply: (prompt: string, earlier: string[]) => string;
 	events?: (prompt: string) => string;
 	updates?: number;
 	ask?: (prompt: string) => string | undefined;
+	act?: (
+		prompt: string,
+	) =>
+		| { name: string; arguments: Parameters<typeof fauxToolCall>[1] }
+		| undefined;
 	/** The note it writes when its session is closed for a fresh one. */
 	handover?: string;
 }
@@ -62,6 +68,24 @@ const textOf = (content: unknown) =>
 					.join("")
 			: "";
 
+type ToolSet = {
+	role: string;
+	toolsAdded?: { name: string }[];
+	toolsRemoved?: { name: string }[];
+};
+
+/** Whether the tool is offered now: the system messages, replayed in order, add and remove tools. */
+function offersTool(messages: readonly unknown[], name: string) {
+	let offered = false;
+	for (const message of messages as ToolSet[]) {
+		if (message.role !== "system") continue;
+		if (message.toolsAdded?.some((tool) => tool.name === name)) offered = true;
+		if (message.toolsRemoved?.some((tool) => tool.name === name))
+			offered = false;
+	}
+	return offered;
+}
+
 function scripted(script: StepScript, context: FauxContext) {
 	const messages = context.messages;
 	let start = messages.length - 1;
@@ -85,6 +109,7 @@ function scripted(script: StepScript, context: FauxContext) {
 		);
 	if (calls.includes("reply")) return fauxAssistantMessage("");
 	const question = calls.length === 0 ? script.ask?.(prompt) : undefined;
+	const action = calls.length === 0 ? script.act?.(prompt) : undefined;
 	if (question)
 		return fauxAssistantMessage(
 			[
@@ -115,16 +140,24 @@ function scripted(script: StepScript, context: FauxContext) {
 			{ stopReason: "toolUse" },
 		);
 	}
+	if (action)
+		return fauxAssistantMessage([fauxToolCall(action.name, action.arguments)], {
+			stopReason: "toolUse",
+		});
 	const updates = calls.filter((name) => name === "send_update").length;
 	if (updates < (script.updates ?? 0))
 		return fauxAssistantMessage(
 			[fauxToolCall("send_update", { text: `Working (${updates + 1})` })],
 			{ stopReason: "toolUse" },
 		);
-	return fauxAssistantMessage(
-		[fauxToolCall("reply", { text: script.reply(prompt) })],
-		{ stopReason: "toolUse" },
-	);
+	const earlier = messages
+		.slice(0, Math.max(start, 0))
+		.flatMap((m) => (m.role === "user" ? [textOf(m.content)] : []));
+	const text = script.reply(prompt, earlier);
+	if (!offersTool(messages, "reply")) return fauxAssistantMessage(text);
+	return fauxAssistantMessage([fauxToolCall("reply", { text })], {
+		stopReason: "toolUse",
+	});
 }
 
 /**

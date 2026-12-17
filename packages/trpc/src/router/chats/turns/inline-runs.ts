@@ -3,13 +3,14 @@ import {
 	finishTurn,
 	isTurnSettled,
 	startTurn,
-	stopIfIdle,
 	type TurnDeps,
 	type TurnRuns,
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
+import { runHelperFlow } from "./helper-flow";
+import { endHelper, runHelperStep, stopIdleDev } from "./helpers";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
 import { fireTriggerRetry } from "./trigger-turns";
@@ -96,7 +97,7 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 		async idleStop(agentId) {
 			const deps = getDeps();
 			const timer = setTimeout(() => {
-				void stopIfIdle(deps, agentId).catch((error: unknown) =>
+				void stopIdleDev(deps, agentId).catch((error: unknown) =>
 					console.error(`[chats] idle stop of ${agentId} failed:`, error),
 				);
 			}, deps.idleTimeoutMs + 1_000);
@@ -127,6 +128,17 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 				Math.max(0, at.getTime() - Date.now()),
 			);
 			(timer as { unref?: () => void }).unref?.();
+		},
+		async runHelper(run) {
+			const deps = getDeps();
+			const tracked = runHelperFlow({
+				step: (step) => runHelperStep(deps, run, step, FIRST_ATTEMPT),
+				end: (outcome) => endHelper(deps, run, outcome),
+			}).catch((error: unknown) =>
+				console.error(`[chats] helper ${run.sessionId} failed:`, error),
+			);
+			pending.add(tracked);
+			void tracked.finally(() => pending.delete(tracked));
 		},
 		async settled(turnId) {
 			of(turnId).settled.fire();

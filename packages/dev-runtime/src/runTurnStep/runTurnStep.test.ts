@@ -219,7 +219,7 @@ function definition(boxCwd: string, dailyTokens = 1_000) {
 
 function stepInput(
 	overrides: Partial<TurnStepInput> &
-		Pick<TurnStepInput, "sessionLog" | "boxHost" | "chatActions" | "model">,
+		Pick<TurnStepInput, "sessionLog" | "boxHost" | "model">,
 	turn: Partial<TurnStepInput["turn"]> = {},
 ): TurnStepInput {
 	return {
@@ -425,6 +425,64 @@ describe("runTurnStep", () => {
 		expect(offered).toContain('"name":"reply"');
 		expect(offered).not.toContain('"name":"sketch"');
 		expect(offered).not.toContain('"name":"report_events"');
+	});
+
+	test("a Dev's step offers agent_background and agent_message", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: fakeChat().actions,
+				helpers: {
+					start: async () => ({ id: "helper-1" }),
+					message: async () => {},
+				},
+				model,
+			}),
+		);
+		expect(offered).toContain('"name":"agent_background"');
+		expect(offered).toContain('"name":"agent_message"');
+	});
+
+	test("a helper's step has box tools but no chat, helper or background tools, and its final text is its answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("Rent is 1200.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				backgroundJobs: false,
+				model,
+			}),
+		);
+		expect(result).toMatchObject({ state: "done", answer: "Rent is 1200." });
+		expect(offered).toContain('"name":"bash"');
+		for (const name of [
+			"reply",
+			"send_update",
+			"question",
+			"agent_background",
+			"agent_message",
+			"bash_background",
+			"monitor",
+		])
+			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
 	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {

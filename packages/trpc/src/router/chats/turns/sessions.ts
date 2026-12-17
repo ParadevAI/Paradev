@@ -2,7 +2,7 @@ import { db, dbWs } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
 
-/** The chat's own session, or a trigger's own session in it. */
+/** The chat's own session, or a trigger's own session in it; never a helper's. */
 export const sessionOf = (
 	agentId: string,
 	groupId: string,
@@ -18,6 +18,7 @@ export const sessionOf = (
 				eq(chatsSessions.agentId, agentId),
 				eq(chatsSessions.groupId, groupId),
 				isNull(chatsSessions.triggerId),
+				isNull(chatsSessions.parentSessionId),
 			) as SQL);
 
 /** The Dev's open session in a chat (or the trigger's), or null; never makes one. */
