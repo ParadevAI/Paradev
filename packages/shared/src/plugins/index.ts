@@ -577,6 +577,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "grafana",
+		version: "1.0.0",
+		description: "Query metrics, logs and traces in Grafana Cloud",
+		interface: { displayName: "Grafana", category: "Developer tools" },
+		mcpServers: {
+			grafana: { type: "http", url: "https://mcp.grafana.com/mcp" },
+		},
+	},
+	{
 		name: "betterstack",
 		version: "1.0.0",
 		description: "Investigate incidents, logs, metrics and uptime",
