@@ -117,6 +117,8 @@ export async function runFunctionStep(
 		turnId,
 	};
 	const now = () => deps.now?.() ?? new Date();
+	const checks = turnChecks(turnId, claims, now);
+	checks.readAhead();
 	const opened = openSession(turn.agentId, turn.groupId);
 	let namedBox = turn.boxId;
 	const ensureTurnBox = async (key: string) => {
@@ -250,7 +252,8 @@ export async function runFunctionStep(
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
 		skills: store,
-		...turnChecks(turnId, claims, now),
+		isSuperseded: checks.isSuperseded,
+		spentToday: checks.spentToday,
 		onJobStarted: jobSink(
 			{ insert: insertJob, watch: deps.turnRuns.watchJob },
 			{ agentId: turn.agentId, groupId: turn.groupId, turnId },

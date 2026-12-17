@@ -301,6 +301,7 @@ export async function runHelperStep(
 	const now = () => nowOf(deps);
 	const checks = helperChecks(run, claims, now);
 	if (await checks.isSuperseded()) return { state: "superseded" };
+	checks.readAhead();
 	const ensureHelperBox = (key: string) => ensureBox(deps, key);
 	const readHost = createBoxHost({
 		boxKey: run.agentId,
@@ -377,7 +378,8 @@ export async function runHelperStep(
 		budgetMs: fn.budgetMs,
 		...(apps ? { apps } : {}),
 		skills: store,
-		...checks,
+		isSuperseded: checks.isSuperseded,
+		spentToday: checks.spentToday,
 		onUsage: async (models: ModelUsage[]) => {
 			await Promise.all(
 				models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
