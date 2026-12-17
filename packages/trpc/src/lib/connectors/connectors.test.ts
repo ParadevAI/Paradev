@@ -401,6 +401,196 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "org-cold-bar", label: "Tegon" });
 	});
 
+	const fakeJwt = (claims: Record<string, unknown>) =>
+		[{ alg: "RS256", typ: "JWT" }, claims]
+			.map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
+			.concat("signature")
+			.join(".");
+
+	const respondMcp = (organizations: unknown, form: "text" | "structured") => {
+		const calls: { method?: string; name?: string; auth: string | null }[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string };
+					})
+				: {};
+			expect(url).toBe("https://mcp.clickhouse.cloud/mcp");
+			calls.push({
+				method: body.method,
+				name: body.params?.name,
+				auth: new Headers(init.headers).get("Authorization"),
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const text = { type: "text", text: JSON.stringify(organizations) };
+			const result =
+				body.method !== "tools/call"
+					? { protocolVersion: "2025-06-18" }
+					: form === "structured"
+						? { structuredContent: organizations, content: [text] }
+						: { content: [text] };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	const organizationsOf = (...orgs: [string, string][]) => ({
+		result: orgs.map(([id, name]) => ({
+			id,
+			name,
+			createdAt: "2026-01-01T00:00:00.000Z",
+			privateEndpoints: [],
+		})),
+	});
+
+	const clickhouseToken = (sub: string) =>
+		fakeJwt({
+			jti: "jti-1",
+			sub,
+			aud: "https://mcp.clickhouse.cloud/mcp",
+			iss: "https://mcp.clickhouse.cloud",
+			client_id: "client-1",
+			scope: "mcp:access openid profile email",
+			iat: 1_700_000_000,
+			exp: 1_700_003_600,
+		});
+
+	test("clickhouse_mcp names the user from the token's sub and labels it with the first organization", async () => {
+		const token = clickhouseToken("user-0001");
+		const calls = respondMcp(
+			organizationsOf([
+				"00000000-0000-4000-8000-00000000000a",
+				"Example Org A",
+			]),
+			"text",
+		);
+
+		const identity = await probeIdentity(
+			"clickhouse_mcp",
+			connectorMethod(requireConnector("clickhouse_mcp")),
+			token,
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			name: "get_organizations",
+			auth: `Bearer ${token}`,
+		});
+		expect(identity.account).toEqual({
+			id: "user-0001",
+			label: "Example Org A",
+		});
+		expect(identity.user).toEqual({ id: "user-0001", label: null });
+	});
+
+	test("clickhouse_mcp keeps one account per user whatever the organization order", async () => {
+		const probe = (sub: string, ...orgs: [string, string][]) => {
+			respondMcp(organizationsOf(...orgs), "structured");
+			return probeIdentity(
+				"clickhouse_mcp",
+				connectorMethod(requireConnector("clickhouse_mcp")),
+				clickhouseToken(sub),
+			);
+		};
+		const orgA: [string, string] = [
+			"00000000-0000-4000-8000-00000000000a",
+			"Example Org A",
+		];
+		const orgB: [string, string] = [
+			"00000000-0000-4000-8000-00000000000b",
+			"Example Org B",
+		];
+
+		const first = await probe("user-0001", orgA, orgB);
+		const reordered = await probe("user-0001", orgB, orgA);
+		const other = await probe("user-0002", orgA, orgB);
+
+		expect(first.account.id).toBe("user-0001");
+		expect(reordered.account.id).toBe(first.account.id);
+		expect(other.account.id).toBe("user-0002");
+		expect(other.account.id).not.toBe(first.account.id);
+	});
+
+	test("a JWT access token exposes its claims to url and token-response probes", async () => {
+		const base = connectorMethod(requireConnector("axiom_mcp"));
+		const token = fakeJwt({ sub: "user-0001", email: "a@example.test" });
+
+		respond({ name: "Example" });
+		const fromUrl = await probeIdentity(
+			"axiom_mcp",
+			{
+				...base,
+				identity: {
+					url: "https://identity.example.test/me",
+					method: "GET",
+					account: { id: "$.access_token_claims.sub", label: "$.name" },
+				},
+			},
+			token,
+		);
+		const fromTokenResponse = await probeIdentity(
+			"axiom_mcp",
+			{
+				...base,
+				identity: {
+					account: {
+						id: "$.access_token_claims.sub",
+						label: "$.access_token_claims.email",
+					},
+				},
+			},
+			token,
+			undefined,
+			{ access_token: token },
+		);
+
+		expect(fromUrl.account).toEqual({ id: "user-0001", label: "Example" });
+		expect(fromTokenResponse.account).toEqual({
+			id: "user-0001",
+			label: "a@example.test",
+		});
+	});
+
+	test("an access token that is not a JWT adds no claims", async () => {
+		respondMcp(
+			organizationsOf([
+				"00000000-0000-4000-8000-00000000000a",
+				"Example Org A",
+			]),
+			"structured",
+		);
+
+		await expect(
+			probeIdentity(
+				"clickhouse_mcp",
+				connectorMethod(requireConnector("clickhouse_mcp")),
+				"opaque.token",
+			),
+		).rejects.toThrow("returned nothing at $.access_token_claims.sub");
+	});
+
+	test("a JWT access token leaves an existing connector's identity unchanged", async () => {
+		respond({ sub: "usr_01", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"axiom_mcp",
+			connectorMethod(requireConnector("axiom_mcp")),
+			fakeJwt({ sub: "someone-else", email: "other@example.test" }),
+		);
+
+		expect(identity.account).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],

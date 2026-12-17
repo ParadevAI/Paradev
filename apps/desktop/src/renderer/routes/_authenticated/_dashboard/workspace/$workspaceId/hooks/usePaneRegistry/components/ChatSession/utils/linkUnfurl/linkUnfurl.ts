@@ -40,6 +40,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)wisprflow\.ai$/, "wispr"],
 	[/(^|\.)ahrefs\.com$/, "ahrefs"],
 	[/(^|\.)planetscale\.com$/, "planetscale"],
+	[/(^|\.)clickhouse\.(cloud|com)$/, "clickhouse"],
 	[/(^|\.)traceroot\.ai$/, "traceroot"],
 	[/(^|\.)axiom\.co$/, "axiom"],
 	[/(^|\.)betterstack\.com$/, "betterstack"],
