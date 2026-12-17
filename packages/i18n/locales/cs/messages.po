@@ -15320,6 +15320,9 @@ msgstr "otevřít úkol v pracovním prostoru"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Otevřít pracovní prostor v aplikaci vybrané v nabídce „Otevřít v“ (VS Code, Cursor atd.)"
 
+msgid "Open the Workspaces page"
+msgstr "Otevřít stránku pracovních prostorů"
+
 msgid "Open this link?"
 msgstr "Otevřít tento odkaz?"
 
@@ -15328,6 +15331,9 @@ msgstr "Otevřít pracovní prostor tohoto běhu"
 
 msgid "Open workspace"
 msgstr "Otevřít pracovní prostor"
+
+msgid "Open Workspaces"
+msgstr "Otevřít pracovní prostory"
 
 msgid "Open your app."
 msgstr "Otevřete aplikaci."

@@ -15320,6 +15320,9 @@ msgstr "membuka tugas di workspace"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Buka workspace di aplikasi yang dipilih di menu \"Buka di\" (VS Code, Cursor, dll.)"
 
+msgid "Open the Workspaces page"
+msgstr "Buka halaman Workspace"
+
 msgid "Open this link?"
 msgstr "Buka tautan ini?"
 
@@ -15328,6 +15331,9 @@ msgstr "Buka workspace run ini"
 
 msgid "Open workspace"
 msgstr "Buka workspace"
+
+msgid "Open Workspaces"
+msgstr "Buka Workspace"
 
 msgid "Open your app."
 msgstr "Buka aplikasi Anda."
