@@ -292,7 +292,7 @@ export function WorkspaceScreen() {
 		sandboxUnreachable,
 		sandboxWaking,
 		sandboxRefusal,
-		sandboxNotStarted,
+		sandboxWakeFailed,
 		retrySandbox,
 		sandboxRetrying,
 		isResolving,
@@ -785,7 +785,7 @@ export function WorkspaceScreen() {
 			listFailed: terminalsFailed,
 			unreachable: sandboxUnreachable,
 			waking: sandboxWaking,
-			wakeFailed: sandboxNotStarted !== null,
+			wakeFailed: sandboxWakeFailed,
 		});
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
@@ -898,6 +898,7 @@ export function WorkspaceScreen() {
 		!hostCompatibility.incompatible &&
 		(listUnknown || storedChat.loading);
 	const chatShown = chatOpen || launching || failedCreate !== null;
+	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
 	const storedPick = storedChatPick({
 		tabsHydrated,
 		sessionsUnknown: listUnknown,
@@ -1613,6 +1614,7 @@ export function WorkspaceScreen() {
 	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
+		!wakeFailed &&
 		(failedCreate !== null ||
 			blankChat ||
 			(activeTerminalId !== null &&
@@ -1870,6 +1872,13 @@ export function WorkspaceScreen() {
 								}
 								workspaceId={id}
 							/>
+						) : wakeFailed && cloud ? (
+							<CloudWorkspaceProvisioningState
+								cloud={cloud}
+								unreachable={sandboxUnreachable}
+								wakeFailed
+								onRetry={retrySandbox}
+							/>
 						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
 							<ChatPane
 								cloud={cloud !== null}
@@ -1882,7 +1891,6 @@ export function WorkspaceScreen() {
 												terminalsReady,
 												terminalsFailed,
 												waking: sandboxWaking,
-												wakeFailed: sandboxNotStarted !== null,
 											})
 										: undefined
 								}
@@ -2044,14 +2052,10 @@ export function WorkspaceScreen() {
 							/>
 						)}
 					</View>
-					{cloud && !failedCreate && (sandboxRefusal ?? sandboxNotStarted) ? (
+					{cloud && !failedCreate && sandboxRefusal ? (
 						<CloudWorkspaceBanner
-							message={sandboxRefusal ?? sandboxNotStarted?.message ?? ""}
-							onManagePlan={
-								sandboxRefusal && canManagePlan
-									? openBillingSettings
-									: undefined
-							}
+							message={sandboxRefusal}
+							onManagePlan={canManagePlan ? openBillingSettings : undefined}
 							onRetry={retrySandbox}
 							retrying={sandboxRetrying}
 						/>

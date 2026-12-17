@@ -58,7 +58,7 @@ export interface WorkspaceHostResult {
 	/** Cloud only, on the screen that wakes it: not yet woken since it was opened. */
 	sandboxWaking: boolean;
 	sandboxRefusal: string | null;
-	sandboxNotStarted: { message: string; retrying: boolean } | null;
+	sandboxWakeFailed: boolean;
 	retrySandbox: () => void;
 	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
@@ -101,7 +101,7 @@ export function useWorkspaceHost(
 		isError: sandboxUnreachable,
 		isWaking: sandboxWaking,
 		refusalMessage: sandboxRefusal,
-		notStarted: sandboxNotStarted,
+		wakeFailed: sandboxWakeFailed,
 		retry: retrySandbox,
 		retrying: sandboxRetrying,
 	} = useSandboxAccess(cloud, { owner: wake });
@@ -212,7 +212,7 @@ export function useWorkspaceHost(
 			sandboxUnreachable: cloudHost === null && sandboxUnreachable,
 			sandboxWaking,
 			sandboxRefusal,
-			sandboxNotStarted,
+			sandboxWakeFailed,
 			retrySandbox: retryCloud,
 			sandboxRetrying,
 			isResolving: !cloudHost && isLiveCloudWorkspaceStatus(cloud.status),
@@ -240,7 +240,7 @@ export function useWorkspaceHost(
 		sandboxUnreachable: false,
 		sandboxWaking: false,
 		sandboxRefusal: null,
-		sandboxNotStarted: null,
+		sandboxWakeFailed: false,
 		retrySandbox,
 		sandboxRetrying: false,
 		isResolving,

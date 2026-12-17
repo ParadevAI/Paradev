@@ -31,12 +31,14 @@ const STUCK_AFTER_MS = 45_000;
 export function CloudWorkspaceProvisioningState({
 	cloud,
 	unreachable,
+	wakeFailed = false,
 	onRetry,
 	quiet = false,
 }: {
 	cloud: CloudWorkspaceRow;
 	/** The sandbox couldn't be woken or didn't answer; attempts continue. */
 	unreachable: boolean;
+	wakeFailed?: boolean;
 	onRetry: () => void;
 	quiet?: boolean;
 }) {
@@ -48,6 +50,7 @@ export function CloudWorkspaceProvisioningState({
 		failureReason: cloud.failureReason,
 		unreachable,
 		stuck,
+		wakeFailed,
 	});
 	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
 	if (view === "files-gone")
