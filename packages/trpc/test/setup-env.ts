@@ -11,6 +11,7 @@ process.env.NEXT_PUBLIC_MARKETING_URL ??= "https://superset.test";
 process.env.NEXT_PUBLIC_POSTHOG_KEY ??= "phc_placeholder";
 process.env.NEXT_PUBLIC_COOKIE_DOMAIN ??= ".superset.test";
 process.env.NEXT_PUBLIC_API_URL ??= "https://api.superset.test";
+process.env.NEXT_PUBLIC_WEB_URL ??= "https://app.superset.test";
 process.env.STATIC_URL ??= "https://static.superset.test";
 process.env.REALTIME_URL ??= "https://realtime.superset.test";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
