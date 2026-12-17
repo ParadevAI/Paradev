@@ -73,6 +73,7 @@ import { recordCloudWorkspaceActivity } from "./activity";
 import { archiveCloudWorkspace } from "./archive";
 import { withClientStatus } from "./client-status";
 import { createConcurrencyLimit } from "./concurrency-limit";
+import { organizationHasCloudWorkspaces } from "./has-cloud-workspaces";
 import { isLiveStatus } from "./live";
 import { assertMayBoot, queueSettleWorkspace } from "./meter";
 import { nextSandboxNameFor } from "./provision";
@@ -281,13 +282,17 @@ export const cloudWorkspaceRouter = {
 		.query(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			// Desktop 2.0.19 and older wait for this list before they place
-			// any workspace in the sidebar, and wait forever on a refusal.
-			if (ctx.client?.product === "desktop") {
-				const { enabled } = await cloudAccess(ctx, input.organizationId);
-				if (!enabled) return [];
-			} else {
-				await assertCloudAccess(ctx, input.organizationId);
+			// any workspace in the sidebar, and wait forever on a refusal. An
+			// organization with rows keeps the refusal: desktop prunes the
+			// sidebar state of every row an answered list leaves out.
+			if (
+				ctx.client?.product === "desktop" &&
+				!(await cloudAccess(ctx, input.organizationId)).enabled &&
+				!(await organizationHasCloudWorkspaces(input.organizationId))
+			) {
+				return [];
 			}
+			await assertCloudAccess(ctx, input.organizationId);
 			const rows = await db
 				.select({
 					workspace: cloudWorkspaces,
