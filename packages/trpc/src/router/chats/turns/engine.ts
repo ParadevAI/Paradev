@@ -48,7 +48,7 @@ import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
 import type { HelperRun } from "./helper-flow";
-import { type Flags, runtimeForDev } from "./loop-outside";
+import { type Flags, runtimeForDev, type TurnRuntime } from "./loop-outside";
 import {
 	loadRoster,
 	mentionableDevs,
@@ -1025,9 +1025,10 @@ export async function enqueueNoticeTurn(
 	deps: TurnDeps,
 	claims: { agentId: string; groupId: string; userId: string | null },
 	notices: string,
+	runtimeRead: Promise<TurnRuntime> = runtimeForTurn(deps, claims.agentId),
 ): Promise<void> {
 	const header = `${turnHeader(NOTICE_TITLE, [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
-	const runtime = await runtimeForTurn(deps, claims.agentId);
+	const runtime = await runtimeRead;
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({

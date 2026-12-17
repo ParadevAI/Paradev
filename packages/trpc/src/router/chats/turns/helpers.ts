@@ -25,7 +25,12 @@ import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { resolveTurnDev } from "./dev-definition";
-import { enqueueNoticeTurn, ensureBox, type TurnDeps } from "./engine";
+import {
+	enqueueNoticeTurn,
+	ensureBox,
+	runtimeForTurn,
+	type TurnDeps,
+} from "./engine";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
 import { stepChecks } from "./step-checks";
 
@@ -439,6 +444,8 @@ export async function endHelper(
 		)
 		.returning({ id: chatsJobs.id });
 	if (closed.length === 0 || "cancelled" in outcome) return;
+	const runtime = runtimeForTurn(deps, run.agentId);
+	runtime.catch(() => {});
 	const box = await deps.boxes.status(run.agentId);
 	await Promise.all([
 		db
@@ -461,6 +468,7 @@ export async function endHelper(
 		deps,
 		{ agentId: run.agentId, groupId: run.groupId, userId: run.userId },
 		helperNotice(run, outcome),
+		runtime,
 	).catch((error: unknown) =>
 		console.error(
 			`[chats] helper ${run.sessionId} of ${run.agentId}: no notice:`,
