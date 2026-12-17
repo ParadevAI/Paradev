@@ -500,20 +500,19 @@ async function liveBox(
 	if (running && !expiring) return running;
 	if (expiring) await deps.boxes.stop(agentId);
 	await onStart?.();
-	const [agent] = await db
-		.select()
-		.from(chatsAgents)
-		.where(eq(chatsAgents.id, agentId));
+	const [[agent], keys, seeds] = await Promise.all([
+		db.select().from(chatsAgents).where(eq(chatsAgents.id, agentId)),
+		deps.boxKeys(),
+		db
+			.select({
+				path: chatsAgentSeedFiles.path,
+				content: chatsAgentSeedFiles.content,
+			})
+			.from(chatsAgentSeedFiles)
+			.where(eq(chatsAgentSeedFiles.agentId, agentId)),
+	]);
 	if (!agent) throw new Error("the Dev is gone");
-	const keys = await deps.boxKeys();
 	const boxId = `box_${crypto.randomUUID()}`;
-	const seeds = await db
-		.select({
-			path: chatsAgentSeedFiles.path,
-			content: chatsAgentSeedFiles.content,
-		})
-		.from(chatsAgentSeedFiles)
-		.where(eq(chatsAgentSeedFiles.agentId, agentId));
 	const box = await deps.boxes.wake(agentId, {
 		boxId,
 		credential: await signBoxCredential(keys, { agentId, boxId }),
