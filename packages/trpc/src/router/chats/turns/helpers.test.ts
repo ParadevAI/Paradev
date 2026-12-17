@@ -10,7 +10,9 @@ import {
 	MAX_RUNNING_HELPERS,
 	messageHelper,
 	NOTICE_REPORT_MAX,
+	runHelperStep,
 	startHelper,
+	stopIdleDev,
 } from "./helpers";
 import { memoryBoxes } from "./scripted";
 
@@ -86,6 +88,9 @@ async function deps(boxUp = false) {
 	} as unknown as TurnDeps;
 }
 
+/** The writes besides the sweep for lost helpers that starting and messaging make first. */
+const stored = () => writes.filter((write) => write.fields.status !== "lost");
+
 const workingHelpers = (n: number) => (table: unknown, fields: object) =>
 	table === chatsJobs && "n" in fields ? [{ n }] : [];
 
@@ -106,7 +111,7 @@ test(`a helper past ${MAX_RUNNING_HELPERS} working is refused with an error the 
 			toolCallId: "call-1",
 		}),
 	).rejects.toThrow(`You have ${MAX_RUNNING_HELPERS} helpers working`);
-	expect(writes).toEqual([]);
+	expect(stored()).toEqual([]);
 	expect(runs).toEqual([]);
 });
 
@@ -115,7 +120,7 @@ test("a helper under the limit gets its session and running job, and one run; th
 	const input = { name: "scout", prompt: "Find the rent", toolCallId: "c-1" };
 	const { id } = await startHelper(await deps(), PARENT, input);
 	expect(id).toBe(helperId(PARENT.sessionId, "c-1"));
-	expect(writes).toEqual([
+	expect(stored()).toEqual([
 		{
 			table: chatsSessions,
 			fields: {
@@ -148,10 +153,10 @@ test("a helper under the limit gets its session and running job, and one run; th
 
 test("a helper still working on its last message is refused more work", async () => {
 	const id = helperId(PARENT.sessionId, "c-1");
-	rows = (table) =>
+	rows = (table, fields) =>
 		table === chatsSessions
 			? [{ id, name: "scout" }]
-			: table === chatsJobs
+			: table === chatsJobs && "status" in fields
 				? [{ status: "running" }]
 				: [];
 	await expect(
@@ -210,4 +215,37 @@ test("a helper ended from outside, with its chat or Dev, sends no notice", async
 	expect(writes.filter((write) => write.table === chatsTurns)).toEqual([]);
 	expect(startedTurns).toEqual([]);
 	expect(idleStops).toEqual([]);
+});
+
+test("a helper job that no run took is lost: the Dev hears so in a notice, and the idle stop waits for that notice's turn", async () => {
+	rows = (table) =>
+		table === chatsJobs
+			? [{ id: run.sessionId, groupId: GROUP, turnId: PARENT.turnId }]
+			: table === chatsSessions
+				? [{ id: run.sessionId, name: "scout" }]
+				: table === chatsTurns
+					? [{ id: "notice-1", userId: null }]
+					: [];
+	expect(await stopIdleDev(await deps(true), AGENT)).toBe(false);
+	expect(writes.find((write) => write.table === chatsJobs)?.fields).toEqual({
+		status: "lost",
+		endedAt: new Date("2026-12-17T12:00:00Z"),
+	});
+	const notice = writes.find((write) => write.table === chatsTurns);
+	expect(String(notice?.fields.prompt)).toContain(
+		`Your helper "scout" (id ${run.sessionId}) failed: its work never started.`,
+	);
+	expect(startedTurns).toEqual(["notice-1"]);
+});
+
+test("a helper's run takes its job at its first step, and a job already lost is not taken", async () => {
+	const helperDeps = { ...(await deps()), functionTurns: {} } as TurnDeps;
+	expect(await runHelperStep(helperDeps, run, 0, 1)).toEqual({
+		state: "superseded",
+	});
+	expect(
+		writes
+			.filter((write) => write.table === chatsJobs)
+			.map((w) => Object.keys(w.fields)),
+	).toEqual([["claimedAt"]]);
 });

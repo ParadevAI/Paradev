@@ -22,6 +22,7 @@ const job = (fields: Partial<JobRow> = {}): JobRow => ({
 	notifyPattern: null,
 	startedAt: STARTED,
 	endedAt: null,
+	claimedAt: null,
 	...fields,
 });
 

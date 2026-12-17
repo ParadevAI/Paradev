@@ -3,7 +3,6 @@ import {
 	finishTurn,
 	isTurnSettled,
 	startTurn,
-	stopIfIdle,
 	type TurnDeps,
 	type TurnRuns,
 	wakeForTurn,
@@ -11,7 +10,7 @@ import {
 import { runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
 import { runHelperFlow } from "./helper-flow";
-import { endHelper, runHelperStep } from "./helpers";
+import { endHelper, runHelperStep, stopIdleDev } from "./helpers";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
 
@@ -97,7 +96,7 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 		async idleStop(agentId) {
 			const deps = getDeps();
 			const timer = setTimeout(() => {
-				void stopIfIdle(deps, agentId).catch((error: unknown) =>
+				void stopIdleDev(deps, agentId).catch((error: unknown) =>
 					console.error(`[chats] idle stop of ${agentId} failed:`, error),
 				);
 			}, deps.idleTimeoutMs + 1_000);

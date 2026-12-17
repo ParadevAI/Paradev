@@ -26,6 +26,7 @@ const { and, asc, eq, inArray, isNotNull } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
+const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
@@ -518,4 +519,54 @@ test("a helper reports twice, keeps history", async () => {
 		["ended", null],
 		["ended", null],
 	]);
+});
+
+test("a helper job no run took is lost after a short time, and the Dev tells the chat", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			reply: (prompt) =>
+				prompt.includes("failed: its work never started")
+					? "scout never started."
+					: "hi",
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [parent] = await db
+		.insert(chatsSessions)
+		.values({ agentId: devId, groupId })
+		.returning();
+	const [stale, fresh] = [crypto.randomUUID(), crypto.randomUUID()];
+	await db.insert(chatsSessions).values(
+		[stale, fresh].map((id) => ({
+			id,
+			agentId: devId,
+			groupId,
+			parentSessionId: parent?.id,
+			name: "scout",
+		})),
+	);
+	await db.insert(chatsJobs).values([
+		{
+			id: stale,
+			agentId: devId,
+			groupId,
+			kind: "helper" as const,
+			startedAt: new Date(Date.now() - HELPER_CLAIM_MS - 1_000),
+		},
+		{ id: fresh, agentId: devId, groupId, kind: "helper" as const },
+	]);
+
+	expect(await endLostHelpers(deps, devId)).toBe(1);
+	await runs.idle();
+	const jobs = await db
+		.select({ id: chatsJobs.id, status: chatsJobs.status })
+		.from(chatsJobs)
+		.where(eq(chatsJobs.agentId, devId));
+	expect(Object.fromEntries(jobs.map((job) => [job.id, job.status]))).toEqual({
+		[stale]: "lost",
+		[fresh]: "running",
+	});
+	expect(await thread(groupId)).toEqual(["dev: scout never started."]);
 });

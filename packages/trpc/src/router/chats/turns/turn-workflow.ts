@@ -5,7 +5,6 @@ import {
 	finishTurn,
 	isTurnSettled,
 	startTurn,
-	stopIfIdle,
 	type TurnDeps,
 	wakeForTurn,
 } from "./engine";
@@ -16,7 +15,7 @@ import {
 	type HelperRun,
 	runHelperFlow,
 } from "./helper-flow";
-import { endHelper, runHelperStep } from "./helpers";
+import { endHelper, runHelperStep, stopIdleDev } from "./helpers";
 import { jobToken } from "./job-token";
 import { checkJob, endJob } from "./job-watch";
 import { type JobState, runJobWatch } from "./job-watch-flow";
@@ -73,7 +72,7 @@ async function finishStep(
 
 async function stopIfIdleStep(agentId: string) {
 	"use step";
-	return stopIfIdle(runtime(), agentId);
+	return stopIdleDev(runtime(), agentId);
 }
 
 async function checkJobStep(agentId: string, jobId: string) {

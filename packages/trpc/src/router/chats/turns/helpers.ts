@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { db, dbWs } from "@superset/db/client";
-import { chatsAgents, chatsJobs, chatsSessions } from "@superset/db/schema";
+import {
+	chatsAgents,
+	chatsJobs,
+	chatsSessions,
+	chatsTurns,
+} from "@superset/db/schema";
 import {
 	agentFileReader,
 	readAgentFiles,
@@ -20,7 +25,16 @@ import {
 	StepAppTransport,
 } from "@superset/dev-runtime/runTurnStep";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
-import { and, count, eq, isNotNull, sql } from "drizzle-orm";
+import {
+	and,
+	count,
+	eq,
+	inArray,
+	isNotNull,
+	isNull,
+	lt,
+	sql,
+} from "drizzle-orm";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
@@ -29,6 +43,7 @@ import {
 	enqueueNoticeTurn,
 	ensureBox,
 	runtimeForTurn,
+	stopIfIdle,
 	type TurnDeps,
 } from "./engine";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
@@ -38,6 +53,8 @@ import { stepChecks } from "./step-checks";
 export const MAX_RUNNING_HELPERS = 4;
 /** As much of a helper's report as its notice carries. */
 export const NOTICE_REPORT_MAX = 4_000;
+/** How long a helper's run has to take its job before the job counts as lost. */
+export const HELPER_CLAIM_MS = 2 * 60_000;
 
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
 
@@ -95,6 +112,7 @@ export async function startHelper(
 	input: { name: string; prompt: string; toolCallId: string },
 ): Promise<{ id: string }> {
 	const id = helperId(parent.sessionId, input.toolCallId);
+	await endLostHelpers(deps, parent.agentId);
 	const claimed = await dbWs.transaction(
 		async (tx): Promise<"new" | "known" | "full"> => {
 			await tx
@@ -162,6 +180,7 @@ export async function messageHelper(
 		.then(([row]) => row)
 		.catch(() => undefined);
 	if (!helper) throw refuse("missing", input.id);
+	await endLostHelpers(deps, parent.agentId);
 	const claimed = await dbWs.transaction(
 		async (tx): Promise<"new" | "busy" | "full"> => {
 			await tx
@@ -190,6 +209,7 @@ export async function messageHelper(
 				exitCode: null,
 				startedAt: nowOf(deps),
 				endedAt: null,
+				claimedAt: null,
 			};
 			await tx
 				.insert(chatsJobs)
@@ -284,6 +304,109 @@ function helperChecks(
 
 const NOT_HERE = "helpers don't run in this deployment";
 
+/** The run's first step takes its job; a job marked lost meanwhile is not taken. A retried step takes it again. */
+async function claimHelperJob(
+	run: Pick<HelperRun, "agentId" | "sessionId">,
+	now: Date,
+): Promise<boolean> {
+	const claimed = await db
+		.update(chatsJobs)
+		.set({ claimedAt: sql`coalesce(${chatsJobs.claimedAt}, ${now})` })
+		.where(
+			and(
+				eq(chatsJobs.agentId, run.agentId),
+				eq(chatsJobs.id, run.sessionId),
+				eq(chatsJobs.status, "running"),
+			),
+		)
+		.returning({ id: chatsJobs.id });
+	return claimed.length > 0;
+}
+
+const LOST = "its work never started";
+
+/**
+ * Helper jobs of the Dev that stayed running with no run to take them, as a
+ * crash between storing a helper and starting its run leaves them: each is
+ * lost, and the Dev hears so in a notice. Returns how many there were.
+ */
+export async function endLostHelpers(
+	deps: TurnDeps,
+	agentId: string,
+): Promise<number> {
+	const now = nowOf(deps);
+	const lost = await db
+		.update(chatsJobs)
+		.set({ status: "lost", endedAt: now })
+		.where(
+			and(
+				runningHelpers(agentId),
+				isNull(chatsJobs.claimedAt),
+				lt(chatsJobs.startedAt, new Date(now.getTime() - HELPER_CLAIM_MS)),
+			),
+		)
+		.returning({
+			id: chatsJobs.id,
+			groupId: chatsJobs.groupId,
+			turnId: chatsJobs.turnId,
+		});
+	if (lost.length === 0) return 0;
+	const turnIds = lost.flatMap((job) => (job.turnId ? [job.turnId] : []));
+	const [sessions, turns] = await Promise.all([
+		db
+			.select({ id: chatsSessions.id, name: chatsSessions.name })
+			.from(chatsSessions)
+			.where(
+				inArray(
+					chatsSessions.id,
+					lost.map((job) => job.id),
+				),
+			),
+		turnIds.length > 0
+			? db
+					.select({ id: chatsTurns.id, userId: chatsTurns.userId })
+					.from(chatsTurns)
+					.where(inArray(chatsTurns.id, turnIds))
+			: [],
+	]);
+	await Promise.all(
+		lost.map((job) =>
+			enqueueNoticeTurn(
+				deps,
+				{
+					agentId,
+					groupId: job.groupId,
+					userId: turns.find((turn) => turn.id === job.turnId)?.userId ?? null,
+				},
+				helperNotice(
+					{
+						name:
+							sessions.find((session) => session.id === job.id)?.name ??
+							"helper",
+						sessionId: job.id,
+					},
+					{ error: LOST },
+				),
+			).catch((error: unknown) =>
+				console.error(
+					`[chats] helper ${job.id} of ${agentId}: no notice:`,
+					error,
+				),
+			),
+		),
+	);
+	return lost.length;
+}
+
+/** The idle stop, after any lost helper is ended: its notice brings a turn, whose end schedules the stop again. */
+export async function stopIdleDev(
+	deps: TurnDeps,
+	agentId: string,
+): Promise<boolean> {
+	if ((await endLostHelpers(deps, agentId)) > 0) return false;
+	return stopIfIdle(deps, agentId);
+}
+
 /**
  * One step of a helper's turn: runTurnStep on the helper's session, on the
  * Dev's box, with the Dev's files, skills and apps but no chat tools, no
@@ -305,7 +428,11 @@ export async function runHelperStep(
 	};
 	const now = () => nowOf(deps);
 	const checks = helperChecks(run, claims, now);
-	if (await checks.isSuperseded()) return { state: "superseded" };
+	const working =
+		step === 0
+			? await claimHelperJob(run, now())
+			: !(await checks.isSuperseded());
+	if (!working) return { state: "superseded" };
 	checks.readAhead();
 	const ensureHelperBox = (key: string) => ensureBox(deps, key);
 	const readHost = createBoxHost({
