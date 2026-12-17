@@ -1328,17 +1328,36 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "Bearer", label: null });
 	});
 
-	test("tavily_mcp keys on token_type, as Tavily has no account endpoint for its MCP token", async () => {
-		const identity = await probeIdentity(
+	test("tavily_mcp keeps one account id for every Tavily grant, as its token response names no account", async () => {
+		const tokenResponse = (accessToken: string) => ({
+			access_token: accessToken,
+			refresh_token: `${accessToken}-refresh`,
+			token_type: "Bearer",
+			expires_in: 86400,
+			scope: "openid offline_access",
+		});
+		const method = connectorMethod(requireConnector("tavily_mcp"));
+
+		const first = await probeIdentity(
 			"tavily_mcp",
-			connectorMethod(requireConnector("tavily_mcp")),
-			"tavily_test",
+			method,
+			"tavily-first",
 			undefined,
-			{ access_token: "tavily_test", token_type: "Bearer" },
+			tokenResponse("tavily-first"),
+		);
+		const reconnect = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-second",
+			undefined,
+			tokenResponse("tavily-second"),
 		);
 
-		expect(identity.account).toEqual({ id: "Bearer", label: null });
-		expect(identity.user).toEqual({ id: "Bearer", label: null });
+		expect(first).toEqual({
+			account: { id: "Bearer", label: null },
+			user: { id: "Bearer", label: null },
+		});
+		expect(reconnect).toEqual(first);
 	});
 
 	test("stripe survives an account with no name", async () => {
