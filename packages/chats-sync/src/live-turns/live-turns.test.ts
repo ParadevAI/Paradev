@@ -181,6 +181,22 @@ describe("live turns", () => {
 		expect(state.active[0]!.stream.blocks).toEqual([]);
 	});
 
+	test("a function turn's stream from its session log replaces what it shows; a turn not running takes none", () => {
+		const stream = {
+			inTurn: true,
+			blocks: [{ kind: "text" as const, text: "Reading the issue" }],
+		};
+		const running = play([
+			started("jun", "t1"),
+			{ type: "stream", turnId: "t1", stream },
+			{ type: "stream", turnId: "t9", stream },
+		]);
+		expect(running.active).toMatchObject([{ turnId: "t1", stream }]);
+		expect(play([ended("jun", "t1")], running).finished).toMatchObject([
+			{ turnId: "t1", stream },
+		]);
+	});
+
 	test("idle or stopped ends a turn even when turn.ended was missed; a turn with nothing streamed isn't kept", () => {
 		const state = play([status("jun", "waking"), status("jun", "stopped")]);
 		expect(state).toEqual(EMPTY_LIVE);
@@ -349,16 +365,28 @@ describe("trigger turns", () => {
 		expect(state.active).toMatchObject([{ devId: "wren", turnId: "t2" }]);
 	});
 
-	test("a message turn after it shows as usual, even if its end was missed", () => {
-		const state = play([
+	test("a message turn beside it shows as usual, and the trigger turn stays quiet after it", () => {
+		const beside = play([
 			quietStart("jun", "t1"),
 			status("jun", "running"),
 			started("jun", "t2"),
 		]);
-		expect(state.quiet).toEqual([]);
-		expect(state.active).toMatchObject([
+		expect(beside.active).toMatchObject([
 			{ devId: "jun", turnId: "t2", phase: "running" },
 		]);
+		const after = play([ended("jun", "t2"), status("jun", "running")], beside);
+		expect(after.active).toEqual([]);
+	});
+
+	test("two at once stay quiet until both end", () => {
+		const state = play([
+			quietStart("jun", "t1"),
+			quietStart("jun", "t3"),
+			quietEnd("jun", "t3"),
+			status("jun", "running"),
+		]);
+		expect(state.active).toEqual([]);
+		expect(state.quiet).toMatchObject([{ turnId: "t1" }]);
 	});
 
 	test("the box going idle forgets it", () => {

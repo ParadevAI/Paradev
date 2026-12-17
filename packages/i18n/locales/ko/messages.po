@@ -1131,6 +1131,15 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{handled, plural, one {# event handled} other {# events handled}}"
+msgstr "{handled, plural, other {이벤트 #개 처리됨}}"
+
+msgid "{handledLabel} · handling {handling} more…"
+msgstr "{handledLabel} · {handling}개 더 처리 중…"
+
+msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
+msgstr "{handling, plural, other {새 이벤트 #개 처리 중…}}"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {숨겨진 #줄} other {숨겨진 #줄}}"
 

@@ -1131,6 +1131,15 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{handled, plural, one {# event handled} other {# events handled}}"
+msgstr "{handled, plural, one {# zdarzenie obsłużone} few {# zdarzenia obsłużone} many {# zdarzeń obsłużonych} other {# zdarzenia obsłużonego}}"
+
+msgid "{handledLabel} · handling {handling} more…"
+msgstr "{handledLabel} · w toku jeszcze {handling}…"
+
+msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
+msgstr "{handling, plural, one {Obsługa # nowego zdarzenia…} few {Obsługa # nowych zdarzeń…} many {Obsługa # nowych zdarzeń…} other {Obsługa # nowego zdarzenia…}}"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}}"
 
