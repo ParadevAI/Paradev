@@ -189,7 +189,11 @@ export async function watchSandboxExpiry({
 	if (live?.expiresAt && idleStopAt(live.expiresAt).getTime() <= Date.now()) {
 		const stopped = await stopIdleSandbox(row.providerSandboxId);
 		if (stopped) {
-			await recordBoxStopped(scope, { ...stopped, reason: "idle" });
+			await recordBoxStopped(
+				scope,
+				{ ...stopped, reason: "idle" },
+				{ sent: true },
+			);
 			await queueSettleWorkspace(cloudWorkspaceId);
 			await queueConfirmWatch(cloudWorkspaceId);
 			return "asleep";

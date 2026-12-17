@@ -15,7 +15,8 @@ const scope = { cloudWorkspaceId: WS, organizationId: "org" };
 async function reasonsAfter(
 	boots: string,
 	sessionId: string | null,
-	record = () => recordBootEnd(scope, { sessionId, reason: "user" }),
+	record = () =>
+		recordBootEnd(scope, { sessionId, reason: "user" }, { sent: true }),
 ): Promise<Record<string, string | null>> {
 	await pg.exec(`
 		DROP TABLE IF EXISTS cloud_workspace_boots, cloud_workspaces;
@@ -60,7 +61,7 @@ test("the first reason wins, a boot with no session yet takes one only when no b
 	).toEqual({ open: "user", closed: "unknown" });
 });
 
-test("a stop only seen in a read does not name the reason of a boot the meter closed as unknown", async () => {
+test("a caller that found the box stopped does not name the reason of a boot the meter closed as unknown", async () => {
 	expect(
 		await reasonsAfter(
 			`('stopped', '${WS}', 'sess_1', now(), 'unknown')`,

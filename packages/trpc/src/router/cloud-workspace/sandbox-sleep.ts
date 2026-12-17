@@ -52,9 +52,9 @@ export function stillStoppedSession(sessionId: string | null): SQL | undefined {
 /**
  * Why the box stopped, on the boot of `sessionId` (any open boot when null).
  * A stop takes seconds and its reason comes after it: by then a wake's settle
- * may have closed that boot as `unknown`, which the reason replaces unless it
- * is only `inferred` from a stop seen in a read. A boot with no session yet
- * takes it only when no boot has this session. The first
+ * may have closed that boot as `unknown`. The caller that `sent` the stop
+ * replaces that; one that found the box stopped does not. A boot with no
+ * session yet takes it only when no boot has this session. The first
  * stop site to write wins; at close the meter keeps it, unless Vercel marked
  * the session failed or aborted, which is `crashed`.
  */
@@ -69,7 +69,7 @@ export async function recordBootEnd(
 		sessionId,
 		reason,
 	}: { sessionId: string | null; reason: CloudWorkspaceBootEndReason },
-	{ inferred = false }: { inferred?: boolean } = {},
+	{ sent = false }: { sent?: boolean } = {},
 ): Promise<void> {
 	const stopped = await db
 		.update(cloudWorkspaceBoots)
@@ -84,9 +84,9 @@ export async function recordBootEnd(
 								eq(cloudWorkspaceBoots.vercelSessionId, sessionId),
 								or(
 									isNull(cloudWorkspaceBoots.endReason),
-									inferred
-										? undefined
-										: eq(cloudWorkspaceBoots.endReason, "unknown"),
+									sent
+										? eq(cloudWorkspaceBoots.endReason, "unknown")
+										: undefined,
 								),
 							),
 							and(
@@ -167,8 +167,9 @@ export async function recordBootTrace(
 export async function recordBoxStopped(
 	scope: ControlScope,
 	stopped: { sessionId: string | null; reason: CloudWorkspaceBootEndReason },
+	options: { sent?: boolean } = {},
 ): Promise<void> {
-	await recordBootEnd(scope, stopped);
+	await recordBootEnd(scope, stopped, options);
 	await recordSandboxAsleep(scope.cloudWorkspaceId, {
 		...stopped,
 		bootId: scope.bootId,
@@ -191,12 +192,10 @@ export async function recordStopSeen(
 	{ sessionId }: { sessionId: string | null },
 ): Promise<void> {
 	if (row.sandboxExpiresAt && row.sandboxExpiresAt.getTime() <= Date.now()) {
-		await recordBootEnd(
+		await recordBoxStopped(
 			{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
 			{ sessionId, reason: "idle" },
-			{ inferred: true },
 		);
-		await recordSandboxAsleep(row.id, { sessionId, reason: "idle" });
 		return;
 	}
 	await recordSandboxAsleep(row.id, { sessionId });

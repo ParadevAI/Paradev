@@ -850,6 +850,7 @@ export const cloudWorkspaceRouter = {
 						sessionId: stopped.sessionId ?? row.sandboxSessionId,
 						reason: "user",
 					},
+					{ sent: true },
 				);
 				await queueSettleWorkspace(row.id);
 			}
