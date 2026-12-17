@@ -26,7 +26,12 @@ export type ChatRow =
 	| { kind: "working"; key: string }
 	| { kind: "activity"; key: string; rows: ChatRow[] };
 
-type TurnStatus = "failed" | "interrupted" | "paused" | "limited";
+type TurnStatus =
+	| "failed"
+	| "interrupted"
+	| "paused"
+	| "limited"
+	| "model_unavailable";
 
 /** Hosts released before they knew this wording send a usage limit as `unknown`. */
 function stoppedByUsageLimit(turn: Turn): boolean {
@@ -38,6 +43,7 @@ function stoppedByUsageLimit(turn: Turn): boolean {
 function endedStatus(turn: Turn, status: "failed" | "interrupted"): TurnStatus {
 	if (turn.error?.kind === "host_stopped") return "paused";
 	if (status === "failed" && stoppedByUsageLimit(turn)) return "limited";
+	if (turn.error?.kind === "model_unavailable") return "model_unavailable";
 	return status;
 }
 

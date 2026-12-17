@@ -69,13 +69,14 @@ When each table runs:
 |---|---|---|
 | `[install]` | before `setup`, at creation | only when the environment is built (see below), never on boot |
 | `[setup]` | once, at creation | on every boot and resume, so it must be safe to run again |
-| `[terminals.<name>]` | from the Run button; `default` ones start with it | `default` ones start on boot |
+| `[terminals.<name>]` | the Run button starts the first `default` one | the first `default` one starts on boot, after `setup` |
 | `[archive]` | before the worktree is removed | at archive, before the box stops; never blocks the archive |
 | `[ports.<name>]` | | `default` is the port; `preview = true` publishes it (at most 13) |
 
 Rules:
 
-- `run` is a string or an array of commands, each in its own shell. `setup` and `install` stop at the first failure. `run = []` turns a table off.
+- `run` is a string or an array of commands. An array usually runs as one line, its commands joined with ` && ` in one shell: it stops at the first failure, a `cd` stays for the commands after it, and a `||` applies to all the commands before it, so it can hide their failure. Do not rely on that: a cloud build runs `[install]` as a script with one command on each line, and when `[install]` and `[setup]` have different `cwd` values, each command runs in its own shell. Write each command on one line and make it complete in itself: put a `cd` and the commands that need it in one entry, such as `(cd apps/web && npm install)`, and put a command that has a `||` in `( ... )`. `run = []` turns a table off.
+- Only the first `[terminals.<name>]` that has `default = true` starts. If the project has more than one process, start them all from that terminal.
 - `[x.cloud]` and `[x.local]` are merged key by key over `[x]` in that environment.
 - Names match `^[a-z][a-z0-9_]*$`. Unknown keys are errors.
 - Every step gets `SUPERSET_ENV` (`local` or `cloud`), `SUPERSET_WORKSPACE_NAME` and, locally, `SUPERSET_ROOT_PATH` (the main checkout). Per-port variables are not set yet: do not rely on `SUPERSET_PORT_<NAME>`.
@@ -101,4 +102,4 @@ Commit the change on a branch. If there is no open pull request for it, offer to
 
 ## 4. Verify for real
 
-Create a throwaway workspace with `paradev workspaces create --local --project <id> --name "setup-test" --branch setup-test --base-branch <the branch from step 3>` and watch the "Workspace Setup" terminal output. Fix and repeat until it completes cleanly, then delete the test workspace with `paradev workspaces archive --local <id>` and its branch with `git branch -D setup-test`. Setup is not done until a real workspace boots green.
+Create a throwaway workspace with `paradev workspaces create --local --project <id> --name "setup-test" --branch setup-test --base-branch <the branch from step 3>` and watch the "Workspace Setup" terminal output. Fix and repeat until it completes cleanly, then delete the test workspace with `paradev workspaces delete --local <id>` and its branch with `git branch -D setup-test`. Setup is not done until a real workspace boots green.

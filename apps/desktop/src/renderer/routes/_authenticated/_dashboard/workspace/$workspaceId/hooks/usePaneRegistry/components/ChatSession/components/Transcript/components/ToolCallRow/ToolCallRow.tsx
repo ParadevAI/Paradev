@@ -12,11 +12,13 @@ import { ChevronRight, CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
+import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
 import {
 	paradevToolChips,
 	paradevToolLabel,
 } from "../../utils/paradevToolDisplay";
+import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import { toolCallCommand, unwrapShellCommand } from "../../utils/shellIntent";
 import { toolTitle } from "../../utils/toolTitle";
 import { ToolContentList } from "../ToolContentList";
@@ -40,9 +42,10 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 	const [open, setOpen] = useState(false);
 	const running = item.status === "running";
 	const installedPlugins = useTranscriptPlugins();
+	const harness = useTranscriptHarness();
 	const mcpServer = item.mcpServer;
 	const plugin = mcpServer
-		? installedPlugins.find((candidate) => candidate.name === mcpServer.name)
+		? pluginForMcpServer(installedPlugins, mcpServer.name, harness)
 		: undefined;
 	const { change, command, intent, label } = toolTitle(
 		item,

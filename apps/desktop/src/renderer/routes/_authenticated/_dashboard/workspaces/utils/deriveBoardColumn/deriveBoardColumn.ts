@@ -11,6 +11,7 @@ export type BoardColumnKey =
 	| "attention"
 	| "finished"
 	| "review"
+	| "archived"
 	| "merged"
 	| "deleted";
 
@@ -21,6 +22,7 @@ export const BOARD_COLUMN_ORDER: BoardColumnKey[] = [
 	"attention",
 	"finished",
 	"review",
+	"archived",
 	"merged",
 	"deleted",
 ];
@@ -38,6 +40,9 @@ export const BOARD_COLUMN_LABELS: Record<BoardColumnKey, MessageDescriptor> = {
 	}),
 	review: msg({
 		message: "In review",
+	}),
+	archived: msg({
+		message: "Archived",
 	}),
 	merged: msg({
 		message: "Merged",
@@ -57,16 +62,17 @@ type BoardColumnInputs = Pick<
 
 /**
  * Column derivation, first match wins:
- *   1. archived "deleted"                → Deleted
- *   2. archived "merged"                 → Merged
- *   3. live PR merged                    → Merged
- *   4. sandbox failed                    → Needs attention
- *   5. agent permission/failed           → Needs attention
- *   6. sandbox provisioning              → Working
- *   7. agent working                     → Working
- *   8. agent review on a main/worktree   → Finished · unread
- *   9. PR open/draft/queued              → In review
- *  10. otherwise                         → Idle
+ *   1. archived "user"                   → Archived
+ *   2. archived "deleted"                → Deleted
+ *   3. archived "merged"                 → Merged
+ *   4. live PR merged                    → Merged
+ *   5. sandbox failed                    → Needs attention
+ *   6. agent permission/failed           → Needs attention
+ *   7. sandbox provisioning              → Working
+ *   8. agent working                     → Working
+ *   9. agent review on a main/worktree   → Finished · unread
+ *  10. PR open/draft/queued              → In review
+ *  11. otherwise                         → Idle
  *
  * A finished agent is unread until the row is opened, which is what makes
  * "Finished" clearable; the PR then files the row under "In review", which
@@ -78,6 +84,7 @@ export function deriveBoardColumn(
 	workspace: BoardColumnInputs,
 ): BoardColumnKey {
 	if (workspace.archivedAt != null) {
+		if (workspace.archiveReason === "user") return "archived";
 		return workspace.archiveReason === "merged" ? "merged" : "deleted";
 	}
 	if (workspace.pr?.state === "merged") return "merged";

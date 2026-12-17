@@ -12,7 +12,12 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { useTurnFailureActions } from "../../../../../../../../providers/TurnFailureActionsProvider";
+import {
+	type AccountSwitch,
+	UsageAccountMenu,
+} from "../../../../../../../UsageAccountMenu";
 import { AgentSignInDialog } from "./components/AgentSignInDialog";
 import { CopyErrorButton } from "./components/CopyErrorButton";
 import { SignInCommand } from "./components/SignInCommand";
@@ -45,6 +50,7 @@ export function TurnFailureCard({
 }) {
 	const { i18n, t } = useLingui();
 	const actions = useTurnFailureActions();
+	const { workspaceId } = useChatPaneActions();
 	const router = useRouter({ warn: false });
 	const hostKind = error?.kind ?? "unknown";
 	const kind =
@@ -167,10 +173,14 @@ export function TurnFailureCard({
 							expanded: signingIn,
 							onClick: () => setSigningIn((open) => !open),
 						},
-				usage_settings: {
-					label: <Trans>Usage settings</Trans>,
+				switch_account: {
+					label: <Trans>Switch account</Trans>,
 					disabled: false,
-					onClick: () => void router?.navigate({ to: "/settings/usage" }),
+					onClick: () =>
+						void router?.navigate({
+							to: "/settings/agents",
+							search: workspaceId ? { workspaceId } : {},
+						}),
 				},
 				agent_settings: recovery.openAgentSettings
 					? {
@@ -193,10 +203,19 @@ export function TurnFailureCard({
 					: null,
 			}
 		: null;
+	const offeredSwitch = limit ? recovery?.accountSwitch : undefined;
+	const onSwitch = offeredSwitch?.onSwitch;
+	const accountSwitch: AccountSwitch | undefined = offeredSwitch && {
+		...offeredSwitch,
+		onSwitch:
+			onSwitch &&
+			((setAccount) => onSwitch(setAccount, { stoppedByLimit: true })),
+	};
 	const offered = buttons
 		? (manualSignIn ? MANUAL_SIGN_IN_ACTIONS : FAILURE_ACTIONS[kind]).flatMap(
 				(action) => {
 					const button = buttons[action];
+					if (accountSwitch && action === "switch_account") return [];
 					return button ? [{ action, ...button }] : [];
 				},
 			)
@@ -250,10 +269,9 @@ export function TurnFailureCard({
 				{limit && (
 					<p className="text-muted-foreground leading-5">
 						<Trans>
-							Your model provider stopped this request because the account
-							reached its usage or spend limit. Wait for the limit to reset,
-							raise it with your provider, or switch to another account in Usage
-							settings.
+							The account reached its usage or spend limit, so this request
+							stopped. Wait for the limit to reset, ask your provider or admin
+							to raise it, or switch to another account.
 						</Trans>
 					</p>
 				)}
@@ -297,6 +315,9 @@ export function TurnFailureCard({
 						limit ? "mt-0.5" : "-ml-2",
 					)}
 				>
+					{accountSwitch && (
+						<UsageAccountMenu {...accountSwitch} align="start" />
+					)}
 					{limit && offeredButtons}
 					{(limit ? Boolean(text) : clamped || expanded) && (
 						<Button

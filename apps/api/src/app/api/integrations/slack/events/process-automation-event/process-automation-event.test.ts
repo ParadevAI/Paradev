@@ -5,6 +5,7 @@ import * as agentRoutines from "@superset/trpc/agent-routines";
 import * as billing from "@superset/trpc/billing";
 import * as connectors from "@superset/trpc/connectors";
 import { Client } from "@upstash/qstash";
+import * as earlierCopy from "@/lib/automations/hasEarlierCopy";
 import * as recordEvent from "@/lib/automations/recordAutomationEvent";
 import { stub } from "../../../../../../../test/stub";
 
@@ -21,11 +22,13 @@ type Candidate = {
 };
 let candidates: Candidate[] = [];
 
-stub(connectors, {
-	accountConnections: mock(async () => [
-		{ id: "conn-1", organizationId: ORG, connectedByUserId: "user-1" },
-	]),
+const connection = (id: string) => ({
+	id,
+	organizationId: ORG,
+	connectedByUserId: "user-1",
 });
+let connections = [connection("conn-1")];
+stub(connectors, { accountConnections: mock(async () => connections) });
 stub(billing, { organizationPlan: mock(async () => "pro") });
 stub(agentRoutines, { notifyRoutinesOfEvent: mock(async () => undefined) });
 
@@ -38,6 +41,14 @@ stub(recordEvent, {
 			return { id: `event-${++eventSeq}` };
 		},
 	),
+});
+
+const firstCopies = new Set<string>();
+stub(earlierCopy, {
+	hasEarlierCopy: mock(async (_database: unknown, eventId: string) => {
+		if (firstCopies.size === 0) firstCopies.add(eventId);
+		return !firstCopies.has(eventId);
+	}),
 });
 
 stub(db, {
@@ -103,6 +114,8 @@ describe("a Slack thread reply through processAutomationEvent", () => {
 	beforeEach(() => {
 		published.length = 0;
 		recorded.length = 0;
+		firstCopies.clear();
+		connections = [connection("conn-1")];
 		candidates = [
 			messageTrigger("with-replies", true),
 			messageTrigger("explicitly-off", false),
@@ -148,6 +161,19 @@ describe("a Slack thread reply through processAutomationEvent", () => {
 			"explicitly-off",
 			"saved-before-option",
 			"with-replies",
+		]);
+	});
+
+	test("with two connections on the workspace, a trigger pinned to none runs once and one pinned to the second still runs", async () => {
+		connections = [connection("conn-1"), connection("conn-2")];
+		candidates = [
+			messageTrigger("unpinned"),
+			{ ...messageTrigger("pinned"), connectionId: "conn-2" },
+		];
+		await processAutomationEvent(envelope({ ts: "1700000005.000500" }));
+		expect(published.map((m) => m.body.triggerId)).toEqual([
+			"unpinned",
+			"pinned",
 		]);
 	});
 });

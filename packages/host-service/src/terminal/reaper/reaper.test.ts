@@ -12,12 +12,17 @@ import {
 	findResumeCandidateBinding,
 	markTerminalAgentBindingEnded,
 } from "../../terminal-agents/persistence.ts";
+import { markTerminalSessionSuspended } from "../terminal.ts";
 import {
+	ARCHIVE_SUSPEND_GRACE_MS,
+	loadArchivedWorkspaces,
 	PORT_SCAN_WARMUP_DELAYS_MS,
+	planArchivedSuspends,
 	planMissingTerminalSessions,
 	planPortScanSync,
 	REAP_INTERVAL_MS,
 	reconcileMissingTerminalSessions,
+	STALE_ACTIVE_GRACE_MS,
 	shouldReapRow,
 } from "./reaper.ts";
 
@@ -658,5 +663,292 @@ describe("reconcileMissingTerminalSessions agent bindings", () => {
 		expect(
 			findResumeCandidateBinding(db, "ws-1", "t-detached"),
 		).toBeUndefined();
+	});
+});
+
+describe("planArchivedSuspends", () => {
+	const NOW = 1_000_000_000;
+	const PAST_GRACE = NOW - ARCHIVE_SUSPEND_GRACE_MS - 1;
+	const activeRow = { status: "active", originWorkspaceId: "ws-1" };
+
+	it("suspends a live session once its workspace has been archived past the grace", () => {
+		const plan = planArchivedSuspends({
+			liveSessions: [{ id: "term-1" }],
+			rowById: new Map([["term-1", activeRow]]),
+			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual(["term-1"]);
+	});
+
+	it("leaves sessions alone inside the grace window (the undo toast must get the same pty back)", () => {
+		const plan = planArchivedSuspends({
+			liveSessions: [{ id: "term-1" }],
+			rowById: new Map([["term-1", activeRow]]),
+			archivedWorkspaces: new Map([
+				["ws-1", NOW - ARCHIVE_SUSPEND_GRACE_MS + 1],
+			]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual([]);
+	});
+
+	it("never suspends a session whose workspace is not archived", () => {
+		const plan = planArchivedSuspends({
+			liveSessions: [{ id: "term-1" }, { id: "term-2" }],
+			rowById: new Map([
+				["term-1", activeRow],
+				["term-2", { status: "active", originWorkspaceId: "ws-2" }],
+			]),
+			archivedWorkspaces: new Map([["ws-2", PAST_GRACE]]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual(["term-2"]);
+	});
+
+	it("lets dispose supersede suspend for a row the orphan pass already condemns", () => {
+		const plan = planArchivedSuspends({
+			liveSessions: [{ id: "term-1" }],
+			rowById: new Map([
+				["term-1", { ...activeRow, disposeRequestedAt: NOW - 1 }],
+			]),
+			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual([]);
+	});
+
+	it("is idempotent: an already-suspended session is no longer alive, so it is never planned again", () => {
+		const plan = planArchivedSuspends({
+			liveSessions: [],
+			rowById: new Map([
+				["term-1", { status: "suspended", originWorkspaceId: "ws-1" }],
+			]),
+			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual([]);
+	});
+
+	it("never suspends a session created after the archive (deliberate new use)", () => {
+		// A CLI or automation opened this terminal in the archived workspace;
+		// creation also unarchives, but even racing that, an older archive must
+		// not reap a shell someone just started.
+		const plan = planArchivedSuspends({
+			liveSessions: [{ id: "old" }, { id: "new" }],
+			rowById: new Map([
+				["old", { ...activeRow, createdAt: PAST_GRACE - 10_000 }],
+				["new", { ...activeRow, createdAt: PAST_GRACE + 10_000 }],
+			]),
+			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual(["old"]);
+	});
+
+	it("skips rowless, workspace-less, and non-active rows", () => {
+		const plan = planArchivedSuspends({
+			liveSessions: [
+				{ id: "rowless" },
+				{ id: "no-workspace" },
+				{ id: "exited" },
+			],
+			rowById: new Map([
+				["no-workspace", { status: "active", originWorkspaceId: null }],
+				["exited", { status: "exited", originWorkspaceId: "ws-1" }],
+			]),
+			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
+			now: NOW,
+		});
+		expect(plan.suspend).toEqual([]);
+	});
+});
+
+describe("loadArchivedWorkspaces", () => {
+	it("lists user-archived rows only: tombstones belong to destroy, live rows are not archived", () => {
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema });
+		migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+		const base = {
+			projectId: null,
+			worktreePath: "/tmp/x",
+			branch: "b",
+			name: "b",
+			type: "session" as const,
+		};
+		db.insert(schema.workspaces)
+			.values([
+				{ ...base, id: "live", worktreePath: "/tmp/live" },
+				{
+					...base,
+					id: "user",
+					worktreePath: "/tmp/user",
+					archivedAt: 5,
+					archiveReason: "user",
+				},
+				{
+					...base,
+					id: "gone",
+					worktreePath: "/tmp/gone",
+					archivedAt: 6,
+					archiveReason: "deleted",
+				},
+				{
+					...base,
+					id: "merged",
+					worktreePath: "/tmp/merged",
+					archivedAt: 7,
+					archiveReason: "merged",
+				},
+			])
+			.run();
+		expect([...loadArchivedWorkspaces(db as unknown as HostDb)]).toEqual([
+			["user", 5],
+		]);
+	});
+});
+
+describe("suspended sessions survive the stale-active sweep", () => {
+	const ARCHIVED_AT = Date.now() - 10 * 60_000;
+	const CREATED_AT = ARCHIVED_AT - 60_000;
+
+	function createTestDb(): HostDb {
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema });
+		migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+		return db as unknown as HostDb;
+	}
+
+	function seedArchivedWorkspaceWithAgentTerminal(db: HostDb) {
+		db.insert(schema.workspaces)
+			.values({
+				id: "ws-1",
+				projectId: null,
+				worktreePath: "/tmp/ws-1",
+				branch: "feature",
+				name: "feature",
+				type: "session",
+				archivedAt: ARCHIVED_AT,
+				archiveReason: "user",
+			})
+			.run();
+		db.insert(terminalSessions)
+			.values({
+				id: "term-1",
+				status: "active",
+				originWorkspaceId: "ws-1",
+				createdAt: CREATED_AT,
+			})
+			.run();
+		db.insert(terminalAgentBindings)
+			.values({
+				terminalId: "term-1",
+				workspaceId: "ws-1",
+				agentId: "claude",
+				agentSessionId: "sess-1",
+				startedAt: CREATED_AT,
+				lastEventAt: CREATED_AT,
+				lastEventType: "Stop",
+			})
+			.run();
+	}
+
+	function rowsById(db: HostDb) {
+		const rows = db
+			.select({
+				id: terminalSessions.id,
+				status: terminalSessions.status,
+				originWorkspaceId: terminalSessions.originWorkspaceId,
+				disposeRequestedAt: terminalSessions.disposeRequestedAt,
+				createdAt: terminalSessions.createdAt,
+			})
+			.from(terminalSessions)
+			.all();
+		return new Map(rows.map((row) => [row.id, row]));
+	}
+
+	function sessionRow(db: HostDb) {
+		return db
+			.select({
+				status: terminalSessions.status,
+				endedAt: terminalSessions.endedAt,
+				disposeRequestedAt: terminalSessions.disposeRequestedAt,
+			})
+			.from(terminalSessions)
+			.where(eq(terminalSessions.id, "term-1"))
+			.get();
+	}
+
+	it("marks the row suspended and ends (never deletes) the agent binding", () => {
+		const db = createTestDb();
+		seedArchivedWorkspaceWithAgentTerminal(db);
+		const endedAt = Date.now();
+
+		expect(markTerminalSessionSuspended(db, "term-1", endedAt)).toBe(true);
+
+		expect(sessionRow(db)).toEqual({
+			status: "suspended",
+			endedAt,
+			disposeRequestedAt: null,
+		});
+		const binding = db
+			.select({
+				agentSessionId: terminalAgentBindings.agentSessionId,
+				endedAt: terminalAgentBindings.endedAt,
+				endReason: terminalAgentBindings.endReason,
+			})
+			.from(terminalAgentBindings)
+			.where(eq(terminalAgentBindings.terminalId, "term-1"))
+			.get();
+		expect(binding).toEqual({
+			agentSessionId: "sess-1",
+			endedAt,
+			endReason: "terminal-exited",
+		});
+	});
+
+	it("only flips active rows: a pty that exited on its own keeps `exited`", () => {
+		const db = createTestDb();
+		seedArchivedWorkspaceWithAgentTerminal(db);
+		db.update(terminalSessions)
+			.set({ status: "exited", endedAt: Date.now() })
+			.where(eq(terminalSessions.id, "term-1"))
+			.run();
+
+		expect(markTerminalSessionSuspended(db, "term-1")).toBe(false);
+		expect(sessionRow(db)?.status).toBe("exited");
+	});
+
+	it("stays restorable after both grace windows and another full reaper pass", () => {
+		const db = createTestDb();
+		seedArchivedWorkspaceWithAgentTerminal(db);
+		markTerminalSessionSuspended(db, "term-1", Date.now());
+
+		// A later pass: the daemon lists nothing alive (the pty is gone), the
+		// clock is past the spawn grace AND the archive grace. The stale-active
+		// sweep — the trap that turns a lingering `active` row into an
+		// unrestorable `exited` one — must leave a suspended row untouched.
+		const later = Date.now() + STALE_ACTIVE_GRACE_MS + ARCHIVE_SUSPEND_GRACE_MS;
+		const stale = planMissingTerminalSessions({
+			aliveIds: new Set(),
+			rowsById: rowsById(db),
+			isLive: noneLive,
+			now: later,
+		});
+		expect(stale).toEqual({ recoverable: [], disposed: [] });
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(0);
+
+		const plan = planArchivedSuspends({
+			liveSessions: [],
+			rowById: rowsById(db),
+			archivedWorkspaces: new Map([["ws-1", ARCHIVED_AT]]),
+			now: later,
+		});
+		expect(plan.suspend).toEqual([]);
+
+		expect(sessionRow(db)?.status).toBe("suspended");
+		expect(
+			findResumeCandidateBinding(db, "ws-1", "term-1")?.agentSessionId,
+		).toBe("sess-1");
 	});
 });

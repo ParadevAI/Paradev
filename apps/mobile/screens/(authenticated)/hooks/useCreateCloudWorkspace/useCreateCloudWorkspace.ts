@@ -80,7 +80,8 @@ export function useCreateCloudWorkspace() {
 			source,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
-			const { branch, environmentId, agent, model, effort, reuse } = request;
+			const { branch, environmentId, agent, model, effort, mode, reuse } =
+				request;
 			if (!organizationId) throw new Error("No active organization");
 			if (!environmentId) {
 				throw new Error(
@@ -117,15 +118,6 @@ export function useCreateCloudWorkspace() {
 					usePendingCloudCreatesStore
 						.getState()
 						.put(id, { row, launch, failure: null });
-					// Seed the list before navigating, or the workspace screen flashes
-					// "not found" for one refetch round trip.
-					queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(
-						key,
-						(rows) => [
-							row,
-							...(rows ?? []).filter((listed) => listed.id !== id),
-						],
-					);
 					if (!reuse) {
 						router.push(
 							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}`,
@@ -146,6 +138,7 @@ export function useCreateCloudWorkspace() {
 							agent: launchAgent,
 							model: launchAgent ? (model ?? undefined) : undefined,
 							effort: launchAgent ? (effort ?? undefined) : undefined,
+							mode: launchAgent && chat ? (mode ?? undefined) : undefined,
 							agentTerminalId: chat ? terminalId : undefined,
 							agentSessionId: chat ? sessionId : undefined,
 							// Only with an agent to hand them to.
@@ -231,7 +224,7 @@ export function useCreateCloudWorkspace() {
 				effort,
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
-			usePendingCloudCreatesStore.getState().put(id, { row: null });
+			usePendingCloudCreatesStore.getState().put(id, { created: true });
 			void queryClient.invalidateQueries({
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});

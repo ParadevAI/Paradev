@@ -13,6 +13,7 @@ import type {
 	QuotaAgent,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import { isManagedAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 
 /** Re-auth command for agents whose logins Superset only reads. */
 const READ_ONLY_LOGIN_COMMANDS: Record<
@@ -50,7 +51,7 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 	const credits = creditsLine(account);
 	const { copyToClipboard, copied } = useCopyToClipboard();
 	const expiredCommand =
-		account.status === "token_expired"
+		account.status === "token_expired" && !account.localSetupToken
 			? isManagedAgent(account.agent)
 				? switchSignInCommand(account as UsageAccount & { agent: ManagedAgent })
 				: READ_ONLY_LOGIN_COMMANDS[account.agent]
@@ -77,7 +78,7 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 			) : account.status === "ok" ? (
 				<div className="flex flex-col gap-1.5">
 					{account.windows.map((window) => (
-						<QuotaWindowRow key={window.id} window={window} showLeft />
+						<QuotaWindowRow key={window.id} window={window} />
 					))}
 				</div>
 			) : account.status === "token_stale" ? (
@@ -123,12 +124,21 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 				</div>
 			) : (
 				<div className="text-[11px] text-muted-foreground">
-					{account.statusDetail ?? <Trans>Usage unavailable.</Trans>}
+					{account.localSetupToken && account.status === "token_expired" ? (
+						<Trans>Sign-in expired</Trans>
+					) : (
+						(account.statusDetail ?? <Trans>Usage unavailable.</Trans>)
+					)}
 				</div>
 			)}
 			{credits && (
 				<span className="text-[10px] text-muted-foreground tabular-nums">
 					{credits}
+				</span>
+			)}
+			{routerAccountId(account) !== null && (
+				<span className="font-mono text-[10px] text-muted-foreground">
+					{account.sourceLabel}
 				</span>
 			)}
 		</div>

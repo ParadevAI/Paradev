@@ -33,7 +33,7 @@ let recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
 let endedBoots: unknown[] = [];
 stub(sandboxSleep, {
 	recordSandboxAsleep: (id: string, stopped: { sessionId: string | null }) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		return Promise.resolve();
 	},
 	recordBootEnd: (scope: { cloudWorkspaceId: string }, ended: unknown) => {
@@ -150,7 +150,10 @@ describe("queueReap", () => {
 		endedBoots = [];
 		await queueReap(input, BOX);
 		expect(endedBoots).toEqual([
-			[input.cloudWorkspaceId, { sessionId: "session_1", reason: "archived" }],
+			[
+				input.cloudWorkspaceId,
+				{ sessionId: "session_1", reason: "archived", box: "ws-box" },
+			],
 		]);
 	});
 });
@@ -179,7 +182,10 @@ describe("reapArchivedCloudWorkspace", () => {
 	test("the stop stage ends the stopped session's boot as archived", async () => {
 		await reapArchivedCloudWorkspace({ ...input, stage: "stop" });
 		expect(endedBoots).toEqual([
-			[input.cloudWorkspaceId, { sessionId: "session_1", reason: "archived" }],
+			[
+				input.cloudWorkspaceId,
+				{ sessionId: "session_1", reason: "archived", box: "ws-box" },
+			],
 		]);
 	});
 

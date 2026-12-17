@@ -1,4 +1,7 @@
-import { SUPERSET_RELAYED_HEADER } from "@superset/shared/host-routing";
+import {
+	SUPERSET_RELAYED_HEADER,
+	SUPERSET_RELAYED_QUERY_PARAM,
+} from "@superset/shared/host-routing";
 import {
 	describeRelayClose,
 	type HttpDialFrame,
@@ -11,8 +14,11 @@ import ReconnectingWebSocket from "partysocket/ws";
 import { reportTunnelRescue } from "../sentry";
 
 const PING_INTERVAL_MS = 30_000;
-const INBOUND_SILENCE_TIMEOUT_MS = 75_000;
-const WATCHDOG_INTERVAL_MS = 10_000;
+// The relay answers every ping. A path that stops carrying bytes (relay
+// side gone, NAT or edge dropping the flow) never delivers a close, so a
+// missing pong is the only way to see it.
+const PONG_TIMEOUT_MS = 10_000;
+const WATCHDOG_INTERVAL_MS = 5_000;
 // How long the control socket may sit outside OPEN before the watchdog kicks
 // partysocket. Generous: covers its 5s max backoff plus 30s connect timeout.
 // Partysocket owns retries, but a rejected url provider or a close handshake
@@ -62,6 +68,13 @@ export interface TunnelClientOptions {
 	 * while an ordinary reconnect costs no API call. On failure the last known
 	 * URL is reused. */
 	resolveRelayUrl?: () => Promise<string>;
+	timing?: Partial<TunnelTiming>;
+}
+
+export interface TunnelTiming {
+	pingIntervalMs: number;
+	pongTimeoutMs: number;
+	watchdogIntervalMs: number;
 }
 
 function toWs(url: string): string {
@@ -73,10 +86,12 @@ function toWs(url: string): string {
 // byte-for-byte to the local host-service — no multiplexing, no envelopes.
 export class TunnelClient {
 	private readonly options: TunnelClientOptions;
+	private readonly timing: TunnelTiming;
 	private control: ReconnectingWebSocket | null = null;
 	private pingTimer: ReturnType<typeof setInterval> | null = null;
 	private watchdogTimer: ReturnType<typeof setInterval> | null = null;
 	private lastInboundAt = 0;
+	private unansweredPingAt: number | null = null;
 	private connectedAt = 0;
 	private notOpenSince: number | null = null;
 	private relayUrl: string;
@@ -86,6 +101,12 @@ export class TunnelClient {
 
 	constructor(options: TunnelClientOptions) {
 		this.options = options;
+		this.timing = {
+			pingIntervalMs: PING_INTERVAL_MS,
+			pongTimeoutMs: PONG_TIMEOUT_MS,
+			watchdogIntervalMs: WATCHDOG_INTERVAL_MS,
+			...options.timing,
+		};
 		this.relayUrl = options.relayUrl;
 	}
 
@@ -106,6 +127,7 @@ export class TunnelClient {
 
 		control.addEventListener("open", () => {
 			this.lastInboundAt = Date.now();
+			this.unansweredPingAt = null;
 			this.connectedAt = this.lastInboundAt;
 			this.markOpened();
 			console.log(
@@ -115,6 +137,7 @@ export class TunnelClient {
 
 		control.addEventListener("message", (event) => {
 			this.lastInboundAt = Date.now();
+			this.unansweredPingAt = null;
 			let message: StreamDial | { type: "pong" };
 			try {
 				message = JSON.parse(String(event.data));
@@ -134,7 +157,6 @@ export class TunnelClient {
 				code: event.code,
 				description: describeRelayClose(event.code),
 				reason: event.reason,
-				wasClean: event.wasClean,
 				connectedForMs: this.connectedAt ? now - this.connectedAt : null,
 				inboundSilenceMs: this.lastInboundAt ? now - this.lastInboundAt : null,
 				retrying: !this.closed,
@@ -144,17 +166,35 @@ export class TunnelClient {
 
 		this.pingTimer = setInterval(() => {
 			if (control.readyState !== WebSocket.OPEN) return;
+			this.unansweredPingAt ??= Date.now();
 			control.send('{"type":"ping"}');
-		}, PING_INTERVAL_MS);
+		}, this.timing.pingIntervalMs);
 
+		let lastWatchdogTickAt = Date.now();
 		this.watchdogTimer = setInterval(() => {
+			const now = Date.now();
+			// After a blocked event loop or a suspend, timers run before the
+			// socket's queued frames are read, so a pong may already be waiting.
+			const tickWasLate =
+				now - lastWatchdogTickAt > 2 * this.timing.watchdogIntervalMs;
+			lastWatchdogTickAt = now;
 			if (control.readyState === WebSocket.OPEN) {
 				this.notOpenSince = null;
-				const silentFor = Date.now() - this.lastInboundAt;
-				if (silentFor > INBOUND_SILENCE_TIMEOUT_MS) {
+				if (
+					!tickWasLate &&
+					this.unansweredPingAt !== null &&
+					now - this.unansweredPingAt > this.timing.pongTimeoutMs
+				) {
+					const detail = {
+						noPongForMs: now - this.unansweredPingAt,
+						inboundSilenceMs: now - this.lastInboundAt,
+						connectedForMs: this.connectedAt ? now - this.connectedAt : -1,
+					};
 					console.warn(
-						`[host-service:tunnel] no inbound traffic for ${silentFor}ms, forcing reconnect`,
+						`[host-service:tunnel] no pong for ${detail.noPongForMs}ms (no inbound traffic for ${detail.inboundSilenceMs}ms), forcing reconnect`,
 					);
+					reportTunnelRescue("pong_timeout", detail);
+					this.unansweredPingAt = null;
 					control.reconnect();
 				}
 				return;
@@ -171,7 +211,7 @@ export class TunnelClient {
 				reportTunnelRescue("control_stuck", { stuckForMs: stuckFor });
 				control.reconnect();
 			}
-		}, WATCHDOG_INTERVAL_MS);
+		}, this.timing.watchdogIntervalMs);
 	}
 
 	// Re-invoked on every reconnect, picking up rotated tokens and relay
@@ -251,6 +291,7 @@ export class TunnelClient {
 				if (key !== "token") localUrl.searchParams.set(key, value);
 			}
 		}
+		localUrl.searchParams.set(SUPERSET_RELAYED_QUERY_PARAM, "1");
 		this.dialRelay(dial.ticket, (relayWs) => {
 			const localWs = new WebSocket(localUrl.toString());
 			localWs.binaryType = "arraybuffer";

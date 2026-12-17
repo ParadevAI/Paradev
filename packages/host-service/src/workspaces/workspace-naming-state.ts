@@ -8,6 +8,10 @@ export interface WorkspaceNamingState {
 	branch: string | null;
 	/** Agent whose headless CLI names it; null names from the prompt alone. */
 	agent: string | null;
+	/** The launch is a chat: its own session title names the workspace first. */
+	chat?: boolean;
+	/** The chat that owes the title, once its launch returned. */
+	chatSessionId?: string;
 }
 
 // In memory only: a host restart drops naming still owed, and the workspace

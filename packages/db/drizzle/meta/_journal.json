@@ -1580,8 +1580,15 @@
     {
       "idx": 225,
       "version": "7",
-      "when": 1796962459617,
-      "tag": "0225_accounts_provider_id_account_id_idx",
+      "when": 1797124225970,
+      "tag": "0225_chat_sessions_creator_workspace_active_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797478202751,
+      "tag": "0226_accounts_provider_id_account_id_idx",
       "breakpoints": true
     }
   ]

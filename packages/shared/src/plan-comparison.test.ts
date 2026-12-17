@@ -15,6 +15,7 @@ function family(
 	advertisedGbHoursPerSeat: number | null,
 	environments: number | null,
 	maxSeats: number | null = null,
+	largestMachineSize?: PlanFamily["largestMachineSize"],
 ): PlanFamily {
 	return {
 		family: key,
@@ -31,6 +32,7 @@ function family(
 		pack: null,
 		environments,
 		maxSeats,
+		largestMachineSize,
 	};
 }
 
@@ -55,6 +57,21 @@ function rowValues(id: string, catalog: PlanFamily[]) {
 }
 
 describe("comparisonValue", () => {
+	test("the largest machine shows on every plan that has one", () => {
+		const catalog = [
+			family("pro", 20, null, null, null, "large"),
+			family("team", 60, 1200, 5, null, "xlarge"),
+			family("ultra", 200, 4000, 10),
+		];
+		expect(rowValues("largestMachine", catalog)).toEqual([
+			null,
+			"8 vCPU · 16 GB",
+			"16 vCPU · 32 GB",
+			null,
+			expect.objectContaining({ message: "Custom" }),
+		]);
+	});
+
 	test("cloud rows read each plan's catalog values", () => {
 		const catalog = [
 			family("pro", 20, null, null),

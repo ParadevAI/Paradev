@@ -104,13 +104,21 @@ export const ChatRowView = memo(
 				);
 			case "turn_status":
 				return (
-					<SystemLine tone={row.status === "failed" ? "error" : "muted"}>
+					<SystemLine
+						tone={
+							row.status === "failed" || row.status === "model_unavailable"
+								? "error"
+								: "muted"
+						}
+					>
 						{row.status === "paused" ? (
 							<Trans>Paused when Paradev closed</Trans>
 						) : row.status === "interrupted" ? (
 							<Trans>Stopped</Trans>
 						) : row.status === "limited" ? (
 							<Trans>Stopped by the usage limit</Trans>
+						) : row.status === "model_unavailable" ? (
+							<Trans>This model isn't available</Trans>
 						) : (
 							(row.message ?? <Trans>The turn failed</Trans>)
 						)}
@@ -146,6 +154,7 @@ export const ChatRowView = memo(
 							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
 						}
 						showActions={isLastReply && item.completedAtMs !== undefined}
+						streaming={item.completedAtMs === undefined}
 						text={text}
 					/>
 				);

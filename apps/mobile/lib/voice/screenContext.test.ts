@@ -15,8 +15,8 @@ describe("describeScreen", () => {
 		expect(describeScreen("/workspace/ws1", names)).toBe(
 			"User is looking at workspace auth-refactor (its terminal).",
 		);
-		expect(describeScreen("/workspace/ws1/sessions", names)).toMatch(
-			/sessions/,
+		expect(describeScreen("/workspace/ws1/pull-requests", names)).toMatch(
+			/pull requests/,
 		);
 		expect(describeScreen("/workspace/zzz/commits", names)).toMatch(
 			/commits of workspace a workspace/,

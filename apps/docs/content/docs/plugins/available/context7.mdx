@@ -1,0 +1,20 @@
+---
+title: Context7
+seoTitle: Context7 Plugin
+description: "Get current documentation and code examples for libraries, frameworks, SDKs and APIs from Context7 in your coding agent."
+---
+
+Get current documentation and code examples for libraries, frameworks, SDKs and APIs. Use it when the agent writes code with a library and its training data can be out of date.
+
+## MCP Server
+
+Tools come from Context7's own MCP server at `https://mcp.context7.com/mcp`. Context7 decides which tools the server offers. Today these are `resolve-library-id`, which finds the Context7 ID of a library, and `query-docs`, which gets the documentation for that ID. See [Context7's MCP docs](https://github.com/upstash/context7) for the current list.
+
+Your query text goes to Context7 in both of these paths:
+
+- **Agents in your workspaces** call Context7's server directly. Paradev does not see the calls.
+- **`paradev mcp call-tool`** sends the call through the Paradev API, which passes it on to Context7. Paradev adds no credentials.
+
+## Authentication
+
+No sign-in is needed. The agent calls Context7's public MCP server directly, without an account.

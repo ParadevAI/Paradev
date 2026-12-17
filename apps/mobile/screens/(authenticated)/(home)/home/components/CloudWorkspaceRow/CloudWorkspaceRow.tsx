@@ -1,17 +1,26 @@
 import { useLingui } from "@lingui/react/macro";
 import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { RowLink } from "@/components/RowLink";
 import type { CloudWorkspaceRow as CloudWorkspaceRowData } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspacesCacheOps } from "@/hooks/useHostWorkspaces";
 import { UserAvatar } from "@/screens/(authenticated)/settings/components/UserAvatar";
+import {
+	savedTab,
+	useLastSessionTabStore,
+} from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
+import { newestPageQuery } from "@/screens/(authenticated)/workspace/[id]/hooks/useStoredChatSnapshot";
+import { storedChatsQuery } from "@/screens/(authenticated)/workspace/[id]/hooks/useStoredChats";
+import { noteChatOpen } from "@/screens/(authenticated)/workspace/[id]/utils/chatOpenStart";
 import {
 	PULL_REQUEST_STATUS,
 	pullRequestStatus,
 } from "@/screens/(authenticated)/workspace/[id]/utils/pullRequest";
 import { useAttentionLabel } from "../../hooks/useAttentionLabel";
 import type { CloudPullRequest } from "../../hooks/useCloudPullRequests";
+import { cloudRepoIconUrl, repoShortName } from "../../utils/buildCloudSection";
 import { cloudRowAttention, isCloudRowUnread } from "../../utils/rowAttention";
 import { WorkspaceRowFrame } from "../WorkspaceRowFrame";
 import { WorkspaceStatus } from "../WorkspaceStatus";
@@ -52,6 +61,7 @@ export function CloudWorkspaceRow({
 	const { t } = useLingui();
 	const attentionLabel = useAttentionLabel();
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const archived = isArchivedCloudWorkspaceStatus(row.status);
 	const readAt = useUnreadWorkspacesStore((state) => state.cloudReadAt[row.id]);
 	const manuallyUnread = useUnreadWorkspacesStore(
@@ -77,7 +87,6 @@ export function CloudWorkspaceRow({
 	};
 	const owner = row.createdBy;
 	const isMine = owner !== null && owner.userId === viewerId;
-	const [repoOwner, repoName] = repoFullName?.split("/") ?? [];
 	const prStatus = pullRequest
 		? PULL_REQUEST_STATUS[pullRequestStatus(pullRequest)]
 		: null;
@@ -99,10 +108,8 @@ export function CloudWorkspaceRow({
 			avatar={
 				showRepo
 					? {
-							name: repoName ?? name,
-							iconUrl: repoOwner
-								? `https://github.com/${repoOwner}.png?size=64`
-								: null,
+							name: repoFullName ? repoShortName(repoFullName) : name,
+							iconUrl: repoFullName ? cloudRepoIconUrl(repoFullName) : null,
 						}
 					: null
 			}
@@ -148,7 +155,14 @@ export function CloudWorkspaceRow({
 			}
 			card={card}
 			grouped={grouped}
-			onPress={() => router.navigate(`/(authenticated)/workspace/${row.id}`)}
+			onPress={() => {
+				noteChatOpen(row.id, Date.now());
+				if (!archived && !savedTab(useLastSessionTabStore.getState(), row.id)) {
+					void queryClient.prefetchQuery(storedChatsQuery(row.id));
+					void queryClient.prefetchQuery(newestPageQuery(row.id));
+				}
+				router.navigate(`/(authenticated)/workspace/${row.id}`);
+			}}
 			accessibilityLabel={[
 				name,
 				provisioning

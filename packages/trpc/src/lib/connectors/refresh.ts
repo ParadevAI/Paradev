@@ -9,6 +9,12 @@ import {
 } from "../../router/plugins/crypto";
 import { credentialFetch } from "../../router/plugins/manifest";
 import {
+	type PluginDisconnectCause,
+	sendPluginDisconnected,
+	type TokenRefusal,
+} from "../plugin-activation";
+import {
+	type ClientFor,
 	ForgottenClientError,
 	forgetClient,
 	issuedGrantRedirectUris,
@@ -75,26 +81,46 @@ async function readConnection(id: string): Promise<SelectConnection | null> {
  */
 export async function markNeedsReauth(
 	id: string,
+	why: { cause: PluginDisconnectCause; refusal?: TokenRefusal },
 	storedAccessToken?: string,
 ): Promise<void> {
-	await db
+	const [marked] = await db
 		.update(connections)
 		.set({ disconnectedAt: new Date(), disconnectReason: NEEDS_REAUTH })
 		.where(
 			storedAccessToken === undefined
 				? live(id)
 				: and(live(id), eq(connections.accessToken, storedAccessToken)),
-		);
+		)
+		.returning();
+	if (marked) sendPluginDisconnected(marked, { reason: NEEDS_REAUTH, ...why });
+}
+
+type RefreshDue = (current: SelectConnection) => boolean;
+interface RefreshTiming {
+	raceSettleMs?: number;
+	lockRetryMs?: number;
 }
 
 const inFlight = new Map<string, Promise<SelectConnection>>();
 
+function sharedRefresh(
+	row: SelectConnection,
+	due: RefreshDue,
+	{ raceSettleMs = RACE_SETTLE_MS, lockRetryMs = LOCK_RETRY_MS }: RefreshTiming,
+): Promise<SelectConnection> {
+	const load = lockedRefresh(row, due, raceSettleMs, lockRetryMs).finally(
+		() => {
+			inFlight.delete(row.id);
+		},
+	);
+	inFlight.set(row.id, load);
+	return load;
+}
+
 export async function ensureFreshConnection(
 	row: SelectConnection,
-	{
-		raceSettleMs = RACE_SETTLE_MS,
-		lockRetryMs = LOCK_RETRY_MS,
-	}: { raceSettleMs?: number; lockRetryMs?: number } = {},
+	timing: RefreshTiming = {},
 ): Promise<SelectConnection> {
 	const connector = requireConnector(row.connector);
 	const method = connectorMethod(
@@ -113,13 +139,43 @@ export async function ensureFreshConnection(
 	const pending = inFlight.get(row.id);
 	if (pending) return await pending;
 
-	const load = lockedRefresh(row, buffer, raceSettleMs, lockRetryMs).finally(
-		() => {
-			inFlight.delete(row.id);
-		},
+	return await sharedRefresh(
+		row,
+		(current) => expiringSoon(current.tokenExpiresAt, buffer),
+		timing,
 	);
-	inFlight.set(row.id, load);
-	return await load;
+}
+
+export async function renewRejectedConnection(
+	row: SelectConnection,
+	timing: RefreshTiming = {},
+): Promise<SelectConnection | null> {
+	const connector = requireConnector(row.connector);
+	const method = connectorMethod(
+		connector,
+		row.authMethod as never as undefined,
+	);
+	if (method.type !== "oauth2" || !row.refreshToken) return null;
+
+	const renewedBy = (settled: SelectConnection | null) =>
+		settled && settled.accessToken !== row.accessToken ? settled : null;
+
+	const pending = inFlight.get(row.id);
+	const already = pending && renewedBy(await pending.catch(() => null));
+	if (already) return already;
+
+	try {
+		return renewedBy(
+			await sharedRefresh(
+				row,
+				(current) => current.accessToken === row.accessToken,
+				timing,
+			),
+		);
+	} catch (error) {
+		if (error instanceof UnrefreshableConnectionError) return null;
+		throw error;
+	}
 }
 
 /**
@@ -130,7 +186,7 @@ export async function ensureFreshConnection(
  */
 async function lockedRefresh(
 	row: SelectConnection,
-	buffer: number,
+	due: RefreshDue,
 	raceSettleMs: number,
 	lockRetryMs: number,
 ): Promise<SelectConnection> {
@@ -147,7 +203,7 @@ async function lockedRefresh(
 		);
 	}
 	try {
-		return await refresh(row, buffer, raceSettleMs);
+		return await refresh(row, due, raceSettleMs);
 	} finally {
 		release();
 	}
@@ -164,16 +220,16 @@ async function lockedRefresh(
  */
 async function refresh(
 	row: SelectConnection,
-	buffer: number,
+	due: RefreshDue,
 	raceSettleMs: number,
 ): Promise<SelectConnection> {
 	const current = await readConnection(row.id);
 	if (!current) return row;
-	if (!expiringSoon(current.tokenExpiresAt, buffer)) return current;
+	if (!due(current)) return current;
 
 	const refreshToken = await decryptOptional(current.refreshToken);
 	if (!refreshToken) {
-		await markNeedsReauth(current.id);
+		await markNeedsReauth(current.id, { cause: "no_refresh_token" });
 		throw new UnrefreshableConnectionError(current.connector);
 	}
 
@@ -182,36 +238,72 @@ async function refresh(
 		connector,
 		current.authMethod as never as undefined,
 	);
+	const endpointsAs = (client: ClientFor) =>
+		resolveEndpoints(
+			current.connector,
+			method,
+			redirectUriFor(current.connector),
+			client,
+		);
 	// The refresh token is bound to the client it was issued to; any other one,
 	// even for the same server, gets invalid_client.
-	const endpoints = await resolveEndpoints(
-		current.connector,
-		method,
-		redirectUriFor(current.connector),
-		{ issuedTo: current.oauthClientId },
+	let endpoints = await endpointsAs(
+		current.oauthClientId
+			? { issuedTo: current.oauthClientId }
+			: { unrecordedGrant: true },
 	).catch(async (error: unknown) => {
 		if (!(error instanceof ForgottenClientError)) throw error;
-		await markNeedsReauth(current.id, current.accessToken);
+		await markNeedsReauth(
+			current.id,
+			{ cause: "client_forgotten" },
+			current.accessToken,
+		);
 		throw new UnrefreshableConnectionError(current.connector);
 	});
-	const redemption = await redeem(current, endpoints, refreshToken, "refresh");
+	let redemption = await redeem(current, endpoints, refreshToken, "refresh");
 	if (redemption.kind === "rejected") {
 		// Rotating refresh tokens are single-use: when another process redeemed
 		// ours first, the rejection means we lost the race, not that the grant died.
 		const winner = await racedRefresh(current, raceSettleMs);
 		if (winner) return winner;
 
-		if (endpoints.issuer && redemption.oauthError === "invalid_client")
-			await forgetClient(
-				endpoints.issuer,
-				issuedGrantRedirectUris(current.connector),
-				endpoints.clientId,
+		const otherPossibleClient =
+			!current.oauthClientId && endpoints.issuer
+				? await endpointsAs({
+						unrecordedGrant: true,
+						refused: endpoints.clientId,
+					}).catch((error: unknown) => {
+						if (error instanceof ForgottenClientError) return null;
+						throw error;
+					})
+				: null;
+		const retry = otherPossibleClient
+			? await redeem(current, otherPossibleClient, refreshToken, "refresh")
+			: null;
+		if (!otherPossibleClient || retry?.kind !== "issued") {
+			if (endpoints.issuer && redemption.oauthError === "invalid_client")
+				await forgetClient(
+					endpoints.issuer,
+					issuedGrantRedirectUris(current.connector),
+					endpoints.clientId,
+				);
+			await markNeedsReauth(
+				current.id,
+				{ cause: "refresh_refused", refusal: redemption.refusal },
+				current.accessToken,
 			);
-		await markNeedsReauth(current.id, current.accessToken);
-		throw new UnrefreshableConnectionError(current.connector);
+			throw new UnrefreshableConnectionError(current.connector);
+		}
+		endpoints = otherPossibleClient;
+		redemption = retry;
 	}
 
-	const updated = await store(current, redemption.tokens, refreshToken);
+	const updated = await store(
+		current,
+		redemption.tokens,
+		refreshToken,
+		!current.oauthClientId && endpoints.issuer ? endpoints.clientId : undefined,
+	);
 	if (updated) return updated;
 
 	// Zero rows means another process refreshed between our read and our write.
@@ -255,7 +347,11 @@ type IssuedTokens = Record<string, unknown> & { access_token: string };
 
 type Redemption =
 	| { kind: "issued"; tokens: IssuedTokens }
-	| { kind: "rejected"; oauthError: string | undefined };
+	| {
+			kind: "rejected";
+			oauthError: string | undefined;
+			refusal: TokenRefusal;
+	  };
 
 async function redeem(
 	connection: SelectConnection,
@@ -309,16 +405,17 @@ async function redeem(
 	if (payload && response.ok && typeof payload.access_token === "string")
 		return { kind: "issued", tokens: payload as IssuedTokens };
 
-	const oauthError =
-		typeof payload?.error === "string" ? payload.error : undefined;
-	console.warn(`[connectors/${connection.connector}] ${attempt} refused`, {
-		connectionId: connection.id,
+	const refusal: TokenRefusal = {
 		status: response.status,
-		oauthError,
+		oauthError: typeof payload?.error === "string" ? payload.error : undefined,
 		description:
 			typeof payload?.error_description === "string"
 				? payload.error_description.slice(0, 200)
 				: undefined,
+	};
+	console.warn(`[connectors/${connection.connector}] ${attempt} refused`, {
+		connectionId: connection.id,
+		...refusal,
 	});
 	if (response.status === 429 || !payload) {
 		throw new ConnectorUnavailableError(
@@ -326,13 +423,14 @@ async function redeem(
 			`${response.status} ${response.statusText}`,
 		);
 	}
-	return { kind: "rejected", oauthError };
+	return { kind: "rejected", oauthError: refusal.oauthError, refusal };
 }
 
 async function store(
 	base: SelectConnection,
 	tokens: IssuedTokens,
 	redeemedToken: string,
+	issuedTo?: string,
 ): Promise<SelectConnection | undefined> {
 	const expiresIn = tokens.expires_in;
 	const [updated] = await db
@@ -349,6 +447,7 @@ async function store(
 					: null,
 			disconnectedAt: null,
 			disconnectReason: null,
+			...(issuedTo ? { oauthClientId: issuedTo } : {}),
 		})
 		.where(
 			and(

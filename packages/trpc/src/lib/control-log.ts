@@ -9,11 +9,15 @@ export type ControlEvent =
 	| "boot.refused"
 	| "boot.authorized"
 	| "boot.released"
+	| "boot.stopped"
 	| "meter.cap_reached"
 	| "meter.cap_stopped"
 	| "workspace.asleep"
 	| "workspace.awake"
+	| "workspace.kept_awake"
+	| "wake.requested"
 	| "wake.failed"
+	| "wake.superseded"
 	| "wake.completed"
 	| "wake.crash_verdict"
 	| "wake.box_moved"
@@ -32,6 +36,8 @@ export interface ControlScope {
 	cloudWorkspaceId: string;
 	organizationId: string;
 	bootId?: string | null;
+	/** The procedure or route that asked for the wake. */
+	caller?: string;
 }
 
 export interface BuildScope {
@@ -54,6 +60,7 @@ export function controlTags(
 		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]: scope.cloudWorkspaceId,
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: scope.organizationId,
 		...(scope.bootId ? { [SANDBOX_TELEMETRY_KEYS.bootId]: scope.bootId } : {}),
+		...(scope.caller ? { "wake.caller": scope.caller } : {}),
 	};
 }
 
@@ -139,8 +146,8 @@ export function logControl(
 		...attributes,
 	};
 	Sentry.logger[level](event, fields);
-	// Only a deployment sends: a test or a local API has no line worth keeping.
-	if (env.VERCEL_ENV !== "production" && env.VERCEL_ENV !== "preview") return;
+	// The intake takes only production's key: any other API would be refused.
+	if (env.VERCEL_ENV !== "production") return;
 	waitUntil(
 		sendControlLine(
 			controlLogBatch({

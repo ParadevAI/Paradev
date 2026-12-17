@@ -1,6 +1,6 @@
 ---
 name: triage-traceroot-findings
-description: Work through what TraceRoot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week.
+description: Work through what traceroot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week.
 argument-hint: optional time window, detector, or alert to focus on
 allowed-tools: mcp__traceroot__list_findings, mcp__traceroot__get_finding, mcp__traceroot__get_finding_by_trace, mcp__traceroot__list_detectors, mcp__traceroot__get_detector, mcp__traceroot__list_alerts, mcp__traceroot__get_alert, mcp__traceroot__list_traces, mcp__traceroot__get_trace, mcp__traceroot__run_widget_query
 ---
@@ -33,7 +33,7 @@ filter by `detector` rather than report the capped count as the total.
 
 ## 3. Group by the fix, not by the words
 
-Findings carry `signals`, TraceRoot's own grouping of recurring problems.
+Findings carry `signals`, traceroot's own grouping of recurring problems.
 Start from them, then check them. Two findings are one problem when one code
 change removes both, even across different tools or wording: "ignored an
 empty search result" and "ignored a 404 from the billing API" are both the

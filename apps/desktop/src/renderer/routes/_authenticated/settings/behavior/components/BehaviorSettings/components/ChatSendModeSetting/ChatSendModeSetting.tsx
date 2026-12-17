@@ -36,8 +36,8 @@ export function ChatSendModeSetting() {
 		savedMode;
 
 	return (
-		<div className="flex items-center justify-between gap-6 p-4">
-			<div className="min-w-0 flex-1 space-y-0.5">
+		<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
+			<div className="min-w-0 flex-1 basis-64 space-y-0.5">
 				<Label htmlFor="chat-send-mode" className="text-sm font-medium">
 					<HighlightText
 						text={t({ message: "Follow-up messages" })}

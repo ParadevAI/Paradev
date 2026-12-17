@@ -24,6 +24,7 @@ import {
 	releaseBoot,
 	settleBoot,
 	settleOrganizationNow,
+	settleWorkspaceNow,
 } from "./meter";
 import * as reap from "./reap";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -178,7 +179,7 @@ stub(sandboxSleep, {
 		id: string,
 		stopped: { sessionId: string | null },
 	) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 	},
 	recordBootEnd: async (
 		scope: { cloudWorkspaceId: string },
@@ -314,6 +315,7 @@ beforeEach(() => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	renewalAllowed = true;
 	remaining = 0;
@@ -577,6 +579,49 @@ describe("settleBoot", () => {
 		);
 	});
 
+	test("a session still stopping is billed through its stop request but not closed", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1")).toBe("skipped");
+		expect(usageRows()).toMatchObject([{ feature: "box_gb_minutes" }]);
+		expect(writes).toContainEqual(
+			expect.objectContaining({ finalizedThrough: new Date(NOW - MINUTE) }),
+		);
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
+		expect(delayedSettles).toEqual([60]);
+	});
+
+	test("a wake replacing the box leaves a session still stopping open, and the queued settle closes it with its CPU", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		await settleWorkspaceNow("ws_1", { final: false });
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
+		expect(queuedSettles).toEqual(["boot_1"]);
+		session = { ...session, stopping: false, activeCpuMs: 90_000 };
+		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(writes.at(-1)).toMatchObject({
+			stoppedAt: new Date(NOW - MINUTE),
+			activeCpuMs: 90_000,
+		});
+	});
+
+	test("a session still stopping is billed and closed at once when the caller drops the box", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1", { final: true })).toBe("closed");
+		expect(usageRows()).not.toEqual([]);
+		expect(delayedSettles).toEqual([]);
+	});
+
 	test("a session Vercel failed or aborted closes as crashed", async () => {
 		session = {
 			...(session as BoxSession),
@@ -592,7 +637,10 @@ describe("settleBoot", () => {
 		renewalAllowed = false;
 		await settleBoot("boot_1");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+			[
+				"ws_1",
+				{ sessionId: "session_1", reason: "usage_limit", box: "ws-box" },
+			],
 		]);
 	});
 
@@ -901,7 +949,12 @@ describe("the reconcile writes the usage rows a settle could not", () => {
 
 describe("the reconcile adopts sessions no boot meters", () => {
 	stub(billing, { ensureAutumnCustomer: async () => ({ id: "org_1" }) });
-	const box = { name: "ws-box", expiresAt: null, sessionId: "sess_C" };
+	const box = {
+		name: "ws-box",
+		expiresAt: null,
+		sessionId: "sess_C",
+		starting: false,
+	};
 	const resumed = (endedAt: number | null): BoxSession => ({
 		id: "sess_C",
 		memoryMb: 16_384,
@@ -913,6 +966,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -925,6 +979,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });
@@ -1019,7 +1074,10 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		listed = [resumed(null)];
 		await reconcile();
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+			[
+				"ws_1",
+				{ sessionId: "session_1", reason: "usage_limit", box: "ws-box" },
+			],
 		]);
 	});
 
@@ -1174,7 +1232,7 @@ describe("settleOrganizationNow", () => {
 		boot = { ...boot, providerSandboxId: "ws-box" };
 		await settleOrganizationNow("org_1");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "archived" }],
+			["ws_1", { sessionId: "session_1", reason: "archived", box: "ws-box" }],
 		]);
 	});
 });

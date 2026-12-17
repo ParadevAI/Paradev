@@ -75,7 +75,7 @@ Paradev treats the terminal as one pane. The diff, the file editor, the browser 
 
 This is the sharpest difference today. Both tools keep a session alive on the machine that runs it, and both survive a client disconnect. Neither survives the machine going away: a Rex server stops when its host stops, and so does a Paradev host.
 
-Paradev adds a machine that is not yours to keep awake. A [cloud workspace](/cloud) runs on its own cloud sandbox on the Team and Ultra plans, from an environment that holds the repositories, variables, and region. The agent keeps working when your laptop is closed, and you reopen it from the desktop app, an iPhone, an iPad, or an Android phone. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them.
+Paradev adds a machine that is not yours to keep awake. A [cloud workspace](/cloud) runs on its own cloud sandbox on a paid plan, from an environment that holds the repositories, variables, and region. The agent keeps working when your laptop is closed, and you reopen it from the desktop app, an iPhone, an iPad, or an Android phone. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them.
 
 Rex has no cloud offering. Its remote story is your own server on your own tailnet, which is a good answer for a machine you already run and no answer for "I do not want to own a machine."
 
@@ -111,7 +111,7 @@ As of November 10, 2026, Rex is invite-only. You join a mailing list, receive an
 | Paid | Pro {{price:pro}} per user per month ({{price:pro:yearly}} yearly), Team {{price:team}}, Ultra {{price:ultra}} | None announced; Superlogical says it is not ready to share a commercialization plan |
 | Large teams | Enterprise with SAML SSO, SCIM, and audit logs | None announced |
 
-Both bring your own agent subscriptions. Paradev's Team and Ultra plans add cloud workspaces; see [pricing](/pricing). Rex's own statement is that the clients and servers will not be directly monetized and can be entirely self-hosted.
+Both bring your own agent subscriptions. Paradev's paid plans add cloud workspaces; see [pricing](/pricing). Rex's own statement is that the clients and servers will not be directly monetized and can be entirely self-hosted.
 
 ---
 
@@ -127,7 +127,7 @@ Both bring your own agent subscriptions. Paradev's Team and Ultra plans add clou
 **Choose Paradev if you:**
 
 - Want diff review, pull requests, and a browser beside the agent instead of in another app
-- Want a machine you do not have to keep awake, with cloud workspaces on Team and Ultra
+- Want a machine you do not have to keep awake, with cloud workspaces on a paid plan
 - Want a teammate to open the running workspace and prompt the agent, not read a summary
 - Want agents to create workspaces and other agents over a CLI, an MCP server, or an SDK
 - Want an iPhone and iPad app, or code under the MIT License
@@ -148,7 +148,7 @@ Only by invitation, as of November 10, 2026. The install page collects a mailing
 
 ### Does Rex run my agents in the cloud?
 
-No. Rex runs sessions on machines you own, reachable over Tailscale or an SSH forward. Paradev has cloud workspaces on the Team and Ultra plans, where each workspace gets its own cloud machine and keeps working with your laptop closed.
+No. Rex runs sessions on machines you own, reachable over Tailscale or an SSH forward. Paradev has cloud workspaces on every paid plan, where each workspace gets its own cloud machine and keeps working with your laptop closed.
 
 ### Can two people share a Rex session?
 

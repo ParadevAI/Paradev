@@ -172,19 +172,29 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 
 	const renderHoverActions = (actions: WorkspaceActions) =>
 		isArchived ? (
-			actions.canRestore ? (
-				<RowHoverAction
-					label={
-						actions.isRestoreBlocked
-							? t({ message: `${workspace.hostName}: device offline` })
-							: t({ message: "Restore workspace" })
-					}
-					onClick={actions.restore}
-					disabled={actions.isRestoreBlocked}
-				>
-					<LuArchiveRestore className="size-3.5" />
-				</RowHoverAction>
-			) : null
+			<>
+				{actions.canRestore ? (
+					<RowHoverAction
+						label={
+							actions.isRestoreBlocked
+								? t({ message: `${workspace.hostName}: device offline` })
+								: t({ message: "Restore workspace" })
+						}
+						onClick={actions.restore}
+						disabled={actions.isRestoreBlocked}
+					>
+						<LuArchiveRestore className="size-3.5" />
+					</RowHoverAction>
+				) : null}
+				{actions.canDelete ? (
+					<RowHoverAction
+						label={t({ message: "Delete workspace" })}
+						onClick={actions.openDeleteDialog}
+					>
+						<LuTrash2 className="size-3.5" />
+					</RowHoverAction>
+				) : null}
+			</>
 		) : (
 			<>
 				{workspace.isInSidebar ? (
@@ -205,18 +215,10 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 					</RowHoverAction>
 				)}
 				<RowHoverAction
-					label={
-						isCloud
-							? t({ message: "Archive workspace" })
-							: t({ message: "Delete workspace" })
-					}
-					onClick={actions.openDeleteDialog}
+					label={t({ message: "Archive workspace" })}
+					onClick={actions.archive}
 				>
-					{isCloud ? (
-						<LuArchive className="size-3.5" />
-					) : (
-						<LuTrash2 className="size-3.5" />
-					)}
+					<LuArchive className="size-3.5" />
 				</RowHoverAction>
 			</>
 		);

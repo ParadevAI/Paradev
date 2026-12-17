@@ -26,10 +26,11 @@ function closeMarkdown(markdown: string): string {
 	return remend(markdown, REMEND_OPTIONS);
 }
 
-function useClosedMarkdown(markdown: string): string {
+function useClosedMarkdown(markdown: string, streaming: boolean): string {
 	const [closed, setClosed] = useState(markdown);
 	const mounted = useRef(true);
 	const latest = useRef(markdown);
+	const live = useRef(streaming);
 	const running = useRef(false);
 	useEffect(() => {
 		mounted.current = true;
@@ -39,12 +40,13 @@ function useClosedMarkdown(markdown: string): string {
 	}, []);
 	useEffect(() => {
 		latest.current = markdown;
-		if (running.current) return;
+		live.current = streaming;
+		if (!streaming || running.current) return;
 		const run = (text: string) => {
 			running.current = true;
 			const settle = (result: string) => {
 				running.current = false;
-				if (!mounted.current) return;
+				if (!mounted.current || !live.current) return;
 				setClosed(result);
 				if (latest.current !== text) run(latest.current);
 			};
@@ -53,16 +55,17 @@ function useClosedMarkdown(markdown: string): string {
 			);
 		};
 		run(markdown);
-	}, [markdown]);
-	return closed;
+	}, [markdown, streaming]);
+	return streaming ? closed : markdown;
 }
 
 export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
+	streaming = false,
 }) => {
 	const openLink = useOpenLink();
-	const closed = useClosedMarkdown(markdown);
+	const closed = useClosedMarkdown(markdown, streaming);
 
 	return (
 		<PostHogMaskView>
@@ -72,7 +75,7 @@ export const MessageMarkdown: MessageMarkdownComponent = ({
 				markdownStyle={markdownStyle}
 				onLinkPress={({ url }) => openLink(url)}
 				selectable
-				streamingAnimation
+				streamingAnimation={streaming}
 			/>
 		</PostHogMaskView>
 	);

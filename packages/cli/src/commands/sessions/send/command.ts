@@ -11,6 +11,11 @@ export default command({
 		...sessionWorkspaceOptions,
 		session: string().required().desc("Chat session ID"),
 		prompt: string().required().desc("Prompt to send to the chat session"),
+		mode: string()
+			.enum("queue", "steer")
+			.desc(
+				"When the agent is mid-turn: queue (default) waits for the turn to end, steer delivers the prompt now",
+			),
 	},
 	run: async ({ ctx, options }) => {
 		if (!options.prompt.trim()) {
@@ -29,6 +34,7 @@ export default command({
 				workspaceId: options.workspace,
 				sessionId: options.session,
 				prompt: options.prompt,
+				mode: options.mode ?? undefined,
 			},
 			tools,
 		);

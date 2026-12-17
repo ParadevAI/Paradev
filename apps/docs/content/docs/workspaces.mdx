@@ -80,11 +80,23 @@ Toolbar controls live in two menus, shared by both layouts:
 - **Filter** - Project, PR state, Agent, Pinned (All workspaces / Pinned / Unpinned), and Device. Active filters show a count badge and sync to the URL.
 - **Display** - **Sort by**, the **Archived** window (Hidden, Past week, Past month, All), and, in Board view, **Lanes**: a checkbox per column to hide or show it. Lane visibility stays out of the URL and resets on restart.
 
+## Archived Workspaces
+
+A host deletes a local workspace 7 days after you archive it. The Archived section header and the Archived board column say so. A remote host on an older version keeps archives for 15 days until it updates. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
+
+Before the delete, the host saves work that would be lost:
+
+- **Uncommitted changes** (staged, tracked, and new files, not gitignored files) are saved to the ref `refs/paradev/archived/<workspace-id>` in the project repository, the same way `git stash` saves them. A detached HEAD is saved there too.
+- **Unpushed commits** stay on the workspace's branch, which is kept.
+- A workspace stays archived, and the host tries again later, if the save fails or the workspace holds a nested repository or submodule.
+
+To get saved changes back, run `git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>` in the project repository. See [`workspaces unarchive`](/cli/cli-reference) for the CLI.
+
 ## Restore a Workspace
 
 Right-click an archived card in the **Deleted** or **Merged** lane (or an archived row in List view) and choose **Restore**. Paradev re-creates the worktree at its original path on its original branch and makes the workspace live again.
 
-- Only committed work comes back; uncommitted and untracked changes were already lost when the workspace was deleted.
+- Only committed work comes back. Uncommitted changes of a workspace that the host deleted after 7 days are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
 - Restore fails and the workspace stays archived if the branch no longer exists locally or on the remote.
 - Restore is unavailable while the device is offline.
 
@@ -112,6 +124,7 @@ Select multiple workspaces within a project or the Sessions lane to act on them 
 - **Move to group** puts the selection into a new or existing group; **Ungroup** removes grouped members from their group
 - Drag a selected row to move the whole selection, into a group or the **Pinned** section. **Esc** cancels the drag
 - Bulk delete previews every workspace and flags dirty or unpushed changes before you confirm
+- Right-click the selection for **Mark as Read** (when any selected row is unread) or **Mark as Unread**
 
 ## Delete a Project
 

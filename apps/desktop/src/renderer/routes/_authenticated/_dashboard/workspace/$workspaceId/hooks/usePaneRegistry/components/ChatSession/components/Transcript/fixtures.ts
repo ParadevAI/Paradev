@@ -210,6 +210,11 @@ export class ChatScript {
 		});
 	}
 
+	/** A time after everything written so far, for a story that stops the clock there. */
+	later(seconds: number): number {
+		return this.clock + seconds * 1000;
+	}
+
 	/** Text the agent is still writing for `itemId`. */
 	stream(itemId: string, append: string): this {
 		this.deltas.push({ type: "text", itemId, append });
@@ -634,6 +639,20 @@ export function everyKindChat(): ChatScript {
 	});
 	chat.user("Then open a pull request.", [], { queued: true });
 	chat.user(LONG_TEXT, [], { queued: true });
+	return chat;
+}
+
+/** The agent read a file and has sent nothing since: no call, reply or thought is open. */
+export function thinkingChat(): ChatScript {
+	const chat = shortChat();
+	chat.turn("running");
+	chat.user("Now add a test for the saved choice.");
+	chat.tool({
+		title: "Read src/theme/store.ts",
+		toolKind: "read",
+		toolName: "Read",
+		locations: [{ path: "src/theme/store.ts" }],
+	});
 	return chat;
 }
 

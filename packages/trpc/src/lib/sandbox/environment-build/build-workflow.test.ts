@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import type { SelectEnvironmentBuild } from "@superset/db/schema";
+import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import { APIError, Drive, Sandbox } from "@vercel/sandbox";
 import * as workflow from "workflow";
 import { FatalError } from "workflow";
@@ -99,7 +100,7 @@ let boxesCreated: number;
 let boxes: Set<string>;
 let commands: Map<string, Command>;
 let stoppedAt: Map<string, number>;
-let templateInstallMs: number | null;
+let templateInstall: Partial<typeof install> | null;
 let activatedAt: number | null;
 let install: { durationMs: number; exitCode: number; output: string };
 let failNext: Partial<Record<string, number>>;
@@ -184,8 +185,8 @@ stub(vercel, {
 		const spec =
 			key === "checkout"
 				? { durationMs: CHECKOUT_MS, exitCode: 0, output: COMMIT }
-				: inOverlay && templateInstallMs !== null
-					? { ...install, durationMs: templateInstallMs }
+				: inOverlay && templateInstall
+					? { ...install, ...templateInstall }
 					: install;
 		const timedOut = spec.durationMs > timeoutSeconds * 1000;
 		commands.set(`${name}:${key}`, {
@@ -391,7 +392,7 @@ beforeEach(() => {
 	boxes = new Set();
 	commands = new Map();
 	stoppedAt = new Map();
-	templateInstallMs = null;
+	templateInstall = null;
 	activatedAt = null;
 	install = { durationMs: 60_000, exitCode: 0, output: "installed" };
 	failNext = {};
@@ -560,7 +561,7 @@ describe("environmentBuildWorkflow", () => {
 		});
 
 		test("writes a template drive from the image beside the golden, and activates only once the template's builder let go of the drive", async () => {
-			templateInstallMs = install.durationMs + 120_000;
+			templateInstall = { durationMs: install.durationMs + 120_000 };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			const template = [
 				`create:image:${BOX}-tpl`,
@@ -609,11 +610,17 @@ describe("environmentBuildWorkflow", () => {
 			]);
 		});
 
-		test("an incremental build on a golden with no template writes none, rather than an empty or older one", async () => {
+		test("an incremental build on a golden with no template fails before it makes a box, rather than activating a golden without one", async () => {
 			currentTpl = null;
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(build).toMatchObject({
+				status: "failed",
+				error: BUILD_ERRORS.noTemplateToBuildOn,
+				templateDrive: null,
+			});
+			expect(calls).not.toContain("create");
+			expect(calls).not.toContain("activate");
 			expect(drives).toEqual([]);
-			expect(build).toMatchObject({ templateDrive: null, goldenRef: BOX });
 			expect(logged.map(([event]) => event)).toContain(
 				"build.template_skipped",
 			);
@@ -625,14 +632,15 @@ describe("environmentBuildWorkflow", () => {
 			expect(build).toMatchObject({ templateDrive: TEMPLATE, goldenRef: BOX });
 		});
 
-		test("a template builder that cannot be made, or a seal that keeps failing, drops only the template; the golden still refreshes", async () => {
+		test("a template builder that cannot be made, or a seal that keeps failing, fails the build: the template and the new golden go, the current one stays", async () => {
 			for (const step of ["createImage", "seal"]) {
 				build = makeBuild();
 				boxes = new Set();
+				calls = [];
 				drivesDeleted = [];
 				failNext = { [step]: MAX_ATTEMPTS };
 				logged = [];
-				expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+				expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
 				expect(
 					logged.filter(([event]) => event === "build.template_dropped"),
 				).toEqual([
@@ -645,27 +653,57 @@ describe("environmentBuildWorkflow", () => {
 				]);
 				expect(JSON.stringify(logged)).not.toContain("seal-stderr");
 				expect(boxes.has(`${BOX}-tpl`)).toBe(false);
-				expect(drivesDeleted).toEqual([TEMPLATE]);
-				expect(build.templateDrive).toBeNull();
-				expect(build.goldenRef).toBe(BOX);
+				expect(boxes.has(BOX)).toBe(false);
+				expect(drivesDeleted).toContain(TEMPLATE);
+				expect(calls).not.toContain("activate");
+				expect(build).toMatchObject({
+					status: "failed",
+					error: BUILD_ERRORS.templateFailed,
+					templateDrive: null,
+				});
 			}
 		});
 
-		test("a template whose drive is still attached after its builder stopped is dropped; the golden still activates", async () => {
-			driveStaysAttached = true;
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(boxes.has(`${BOX}-tpl`)).toBe(false);
-			expect(build.templateDrive).toBeNull();
-			expect(build.goldenRef).toBe(BOX);
+		test("a template whose [install] fails keeps its output on the failed build, and out of the log", async () => {
+			templateInstall = { exitCode: 1, output: "tpl-boom" };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(calls).not.toContain("activate");
+			expect(build.error).toBe(
+				`${BUILD_ERRORS.templateFailed}:\n[install] exited with 1:\ntpl-boom`,
+			);
+			expect(
+				logged.filter(([event]) => event === "build.template_dropped"),
+			).toEqual([
+				[
+					"build.template_dropped",
+					expect.objectContaining({ "build.reason": "[install] failed" }),
+				],
+			]);
+			expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+				[
+					"build.failed",
+					expect.objectContaining({
+						"build.reason": BUILD_ERRORS.templateFailed,
+					}),
+				],
+			]);
+			expect(JSON.stringify(logged)).not.toContain("tpl-boom");
 		});
 
-		test("a template that hangs is dropped at the build limit and the golden still activates, even when the drop fails", async () => {
+		test("a template whose drive is still attached after its builder stopped fails the build", async () => {
+			driveStaysAttached = true;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(boxes.has(`${BOX}-tpl`)).toBe(false);
+			expect(calls).not.toContain("activate");
+			expect(build.error).toBe(BUILD_ERRORS.templateFailed);
+		});
+
+		test("a template that hangs fails the build at the build limit, even when its drop fails", async () => {
 			layoutHangs = true;
 			deleteFails.add(`${BOX}-tpl`);
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(build.templateDrive).toBeNull();
-			expect(build.goldenRef).toBe(BOX);
-			expect(activatedAt).toBeLessThanOrEqual(1_000_000 + BUILD_LIMIT_MS);
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(activatedAt).toBeNull();
+			expect(build.error).toBe(BUILD_ERRORS.timeLimit);
 		});
 
 		test("a version-1 environment makes no template", async () => {

@@ -1,3 +1,4 @@
+import type { ChatRuntime } from "@superset/chat-runtime";
 import {
 	type AgentDefinitionId,
 	BUILTIN_AGENT_IDS,
@@ -8,6 +9,7 @@ import { z } from "zod";
 import type { HostDb } from "../../../db";
 import type { EventBus } from "../../../events";
 import { reconcileMissingTerminalSessions } from "../../../terminal/reaper/reaper";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import {
 	createTerminalSessionInternal,
 	disposeSessionAndWait,
@@ -231,6 +233,60 @@ export function listAccountRestartCandidates(
 		out.push({ binding, agentLabel: config.label });
 	}
 	return out;
+}
+
+type ChatRelauncher = Pick<
+	ChatRuntime["commands"],
+	"canRelaunchSession" | "relaunchSession"
+>;
+
+export function listAccountRestartChats(
+	db: HostDb,
+	store: TerminalAgentStore,
+	chats: ChatRelauncher | undefined,
+	provider: "claude" | "codex",
+): Array<{
+	binding: TerminalAgentBinding;
+	chatSessionId: string;
+	agentLabel: string;
+}> {
+	if (!chats) return [];
+	return store.list().flatMap((binding) => {
+		const { chatSessionId } = binding;
+		if (!chatSessionId || !chats.canRelaunchSession(chatSessionId)) return [];
+		const config = resolveHostAgentConfig(
+			db,
+			binding.definitionId ?? binding.agentId,
+		);
+		if (config?.presetId !== provider) return [];
+		return [{ binding, chatSessionId, agentLabel: config.label }];
+	});
+}
+
+export async function restartAccountChats(
+	db: HostDb,
+	store: TerminalAgentStore,
+	chats: ChatRelauncher | undefined,
+	provider: "claude" | "codex",
+): Promise<string[]> {
+	const restarted: string[] = [];
+	for (const { chatSessionId } of listAccountRestartChats(
+		db,
+		store,
+		chats,
+		provider,
+	)) {
+		try {
+			if (await chats?.relaunchSession(chatSessionId))
+				restarted.push(chatSessionId);
+		} catch (error) {
+			console.warn("[terminal-agents] account-switch chat restart failed", {
+				chatSessionId,
+				error,
+			});
+		}
+	}
+	return restarted;
 }
 
 /** The one place the resume path's dependencies are assembled. */
@@ -531,12 +587,17 @@ export const terminalAgentsRouter = router({
 
 	/**
 	 * The sessions {@link restartAccountSessions} would relaunch — exposed
-	 * separately so the Usage tab can ask before restarting anything.
+	 * separately so a client can ask before restarting anything.
 	 */
 	accountRestartCandidates: protectedProcedure
-		.input(z.object({ provider: z.enum(["claude", "codex"]) }))
-		.query(({ ctx, input }) =>
-			listAccountRestartCandidates(
+		.input(
+			z.object({
+				provider: z.enum(["claude", "codex"]),
+				includeChats: z.boolean().optional(),
+			}),
+		)
+		.query(({ ctx, input }) => [
+			...listAccountRestartCandidates(
 				ctx.db,
 				ctx.terminalAgentStore,
 				input.provider,
@@ -545,25 +606,44 @@ export const terminalAgentsRouter = router({
 				workspaceId: binding.workspaceId,
 				agentLabel,
 			})),
-		),
+			...(input.includeChats
+				? listAccountRestartChats(
+						ctx.db,
+						ctx.terminalAgentStore,
+						ctx.runtime.chat?.()?.commands,
+						input.provider,
+					).map(({ binding, chatSessionId, agentLabel }) => ({
+						terminalId: binding.terminalId,
+						workspaceId: binding.workspaceId,
+						agentLabel,
+						chatSessionId,
+					}))
+				: []),
+		]),
 
 	/** See {@link restartAccountSessions}. */
 	restartAccountSessions: protectedProcedure
-		.input(z.object({ provider: z.enum(["claude", "codex"]) }))
-		.mutation(({ ctx, input }) =>
-			restartAccountSessions(
-				{
-					db: ctx.db,
-					terminalAgentStore: ctx.terminalAgentStore,
-					runAgent: (runInput) => runAgentInWorkspace(ctx, runInput),
-					disposeSession: (terminalId) =>
-						disposeSessionAndWait(terminalId, ctx.db),
-					hasSession: (binding) => bindingHasHarnessSession(ctx.db, binding),
-					eventBus: ctx.eventBus,
-				},
+		.input(
+			z.object({
+				provider: z.enum(["claude", "codex"]),
+				includeChats: z.boolean().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { restartedTerminalIds } = await restartAccountSessions(
+				resumeSessionDepsFor(ctx),
 				input.provider,
-			),
-		),
+			);
+			const restartedChatSessionIds = input.includeChats
+				? await restartAccountChats(
+						ctx.db,
+						ctx.terminalAgentStore,
+						ctx.runtime.chat?.()?.commands,
+						input.provider,
+					)
+				: [];
+			return { restartedTerminalIds, restartedChatSessionIds };
+		}),
 
 	/**
 	 * Seed a resume candidate for a terminal recreated by the v1→v2 pane
@@ -663,6 +743,7 @@ export const terminalAgentsRouter = router({
 						? { initialCommand: input.initialCommand }
 						: {}),
 					...(input.cwd ? { cwd: input.cwd } : {}),
+					createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 				});
 
 				if ("error" in created) {

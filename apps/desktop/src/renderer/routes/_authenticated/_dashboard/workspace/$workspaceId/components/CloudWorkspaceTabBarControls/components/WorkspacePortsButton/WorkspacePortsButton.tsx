@@ -66,7 +66,11 @@ export function WorkspacePortsButton({
 						<Trans>Only you. Teammates forward their own.</Trans>
 					</span>
 				</div>
-				<WorkspacePortsList ports={ports} stale={stale} />
+				<WorkspacePortsList
+					ports={ports}
+					stale={stale}
+					onNavigate={() => setOpen(false)}
+				/>
 			</PopoverContent>
 		</Popover>
 	);

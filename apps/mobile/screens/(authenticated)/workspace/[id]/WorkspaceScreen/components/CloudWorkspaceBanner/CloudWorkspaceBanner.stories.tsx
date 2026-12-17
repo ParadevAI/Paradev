@@ -16,7 +16,6 @@ const meta = {
 	],
 	args: {
 		message: "This cloud workspace couldn't start. Try again in a moment.",
-		top: 16,
 		retrying: false,
 		onRetry: action("retry"),
 	},

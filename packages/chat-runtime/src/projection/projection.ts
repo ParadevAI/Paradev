@@ -1,5 +1,5 @@
 import type { SessionStatus } from "@superset/chat/protocol";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 import type { ChatDb, ChatSessionRow } from "../db";
 import { chatSessionsLocal } from "../db";
 
@@ -155,6 +155,30 @@ export class ChatSessionStore {
 						eq(chatSessionsLocal.scopeId, scopeId),
 						eq(chatSessionsLocal.harness, harness),
 						eq(chatSessionsLocal.harnessSessionId, harnessSessionId),
+					),
+				)
+				.orderBy(desc(chatSessionsLocal.updatedAt))
+				.get() ?? null
+		);
+	}
+
+	/** The latest open chat in a scope launched for this terminal id. */
+	findByLaunchTerminal(
+		scopeId: string,
+		launchTerminalId: string,
+	): ChatSessionRow | null {
+		return (
+			this.db
+				.select()
+				.from(chatSessionsLocal)
+				.where(
+					and(
+						eq(chatSessionsLocal.scopeId, scopeId),
+						eq(chatSessionsLocal.launchTerminalId, launchTerminalId),
+						or(
+							isNull(chatSessionsLocal.closedAt),
+							eq(chatSessionsLocal.closedAt, 0),
+						),
 					),
 				)
 				.orderBy(desc(chatSessionsLocal.updatedAt))

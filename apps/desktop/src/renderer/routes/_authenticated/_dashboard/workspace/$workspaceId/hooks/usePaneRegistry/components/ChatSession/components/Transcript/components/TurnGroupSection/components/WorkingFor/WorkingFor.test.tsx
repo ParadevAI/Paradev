@@ -1,6 +1,13 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { WorkingFor } from "./WorkingFor";
+
+const NOW_MS = 1_000_000;
+
+function freezeNow() {
+	const now = spyOn(Date, "now").mockReturnValue(NOW_MS);
+	return () => now.mockRestore();
+}
 
 afterEach(cleanup);
 
@@ -47,4 +54,51 @@ test("a turn held open only by background work says so instead of counting", () 
 test("a running turn's clock is not announced as a status", () => {
 	const view = render(<WorkingFor startedAtMs={0} />);
 	expect(view.getByRole("status").textContent).toBe("");
+});
+
+test("a turn that shows nothing after a step says how long it has been thinking", () => {
+	const restore = freezeNow();
+	try {
+		const view = render(
+			<WorkingFor
+				startedAtMs={NOW_MS - 125_000}
+				thinkingSinceMs={NOW_MS - 66_000}
+			/>,
+		);
+		expect(
+			view.getByText("Working for 2m 5s · Thinking for 1m 6s"),
+		).toBeTruthy();
+	} finally {
+		restore();
+	}
+});
+
+test("a turn that has shown nothing yet only says it is thinking", () => {
+	const restore = freezeNow();
+	try {
+		const view = render(
+			<WorkingFor
+				startedAtMs={NOW_MS - 12_000}
+				thinkingSinceMs={NOW_MS - 12_000}
+			/>,
+		);
+		expect(view.getByText("Thinking for 12s")).toBeTruthy();
+	} finally {
+		restore();
+	}
+});
+
+test("a short pause between two steps keeps the plain clock", () => {
+	const restore = freezeNow();
+	try {
+		const view = render(
+			<WorkingFor
+				startedAtMs={NOW_MS - 40_000}
+				thinkingSinceMs={NOW_MS - 2_000}
+			/>,
+		);
+		expect(view.getByText("Working for 40s")).toBeTruthy();
+	} finally {
+		restore();
+	}
 });

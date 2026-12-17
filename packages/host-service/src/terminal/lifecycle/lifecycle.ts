@@ -6,6 +6,7 @@ export interface TerminalLifecycleRecord {
 export type TerminalLifecycleState =
 	| "missing"
 	| "active"
+	| "suspended"
 	| "exited"
 	| "disposed";
 
@@ -16,7 +17,9 @@ export function terminalLifecycleState(
 	if (record.disposeRequestedAt != null || record.status === "disposed") {
 		return "disposed";
 	}
-	return record.status === "active" ? "active" : "exited";
+	if (record.status === "active") return "active";
+	if (record.status === "suspended") return "suspended";
+	return "exited";
 }
 
 export class TerminalLifecycleOperations {

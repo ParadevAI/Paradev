@@ -26,8 +26,8 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 	const { t } = useLingui();
 	const theme = useTheme();
 	return (
-		<View className="size-6 items-center justify-center">
-			<Host matchContents>
+		<View className="-mr-1.5 size-6 items-center justify-center">
+			<Host matchContents ignoreSafeArea="container">
 				<SwiftUIMenu
 					modifiers={[accessibilityLabel(t({ message: "Group actions" }))]}
 					label={

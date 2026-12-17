@@ -3,6 +3,8 @@ import {
 	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
+	parseDuration,
+	parseMinAsleep,
 	savedBoxProblem,
 	type WorkspaceActionInput,
 } from "./workspace-action";
@@ -15,19 +17,24 @@ const BOX = {
 };
 const MOVABLE: WorkspaceActionInput = {
 	status: "asleep",
+	failureReason: null,
 	version: 1,
 	region: "iad1",
-	regionHasDrives: true,
-	environmentArchived: false,
+	regionDrives: { found: true },
 	box: BOX,
 };
+const GONE = { status: "failed", failureReason: "sandbox_gone" };
 
 test.each([
 	[{}, "MOVE"],
 	[{ version: 2 }, "SKIP"],
 	[{ status: "awake" }, "REFUSE"],
-	[{ regionHasDrives: false }, "REFUSE"],
-	[{ environmentArchived: true }, "REFUSE"],
+	[{ ...GONE }, "MOVE"],
+	[{ status: "failed", failureReason: "create_failed" }, "REFUSE"],
+	[{ ...GONE, box: null }, "REFUSE"],
+	[{ ...GONE, box: { ...BOX, status: "running" } }, "REFUSE"],
+	[{ ...GONE, box: { ...BOX, snapshotExpired: "2026-11-19" } }, "REFUSE"],
+	[{ regionDrives: { found: false } }, "REFUSE"],
 	[{ box: null }, "REFUSE"],
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],
 	[{ box: { ...BOX, status: "running" } }, "REFUSE"],
@@ -77,4 +84,34 @@ test("a box stopped two hours ago is asleep two hours, though a settings write m
 		decideWorkspaceAction({ ...MOVABLE, box: { ...BOX, asleepMs: slept } })
 			.kind,
 	).toBe("MOVE");
+});
+
+test("--min-asleep lets a box asleep 15 min move, which the default hour skips, and refuses a value without a unit", () => {
+	const napping = { ...MOVABLE, box: { ...BOX, asleepMs: 900_000 } };
+	expect(decideWorkspaceAction(napping)).toEqual({
+		kind: "SKIP",
+		reason: "asleep for less than an hour",
+	});
+	expect(
+		decideWorkspaceAction({ ...napping, minAsleepMs: parseMinAsleep("10m") })
+			.kind,
+	).toBe("MOVE");
+	expect(
+		decideWorkspaceAction({ ...napping, minAsleepMs: parseMinAsleep("20m") }),
+	).toEqual({ kind: "SKIP", reason: "asleep for less than 20 min" });
+	expect(() => parseMinAsleep("10")).toThrow("minutes or hours");
+	expect(() => parseMinAsleep("0m")).toThrow("minutes or hours");
+	expect(parseDuration("--move-limit", "3h")).toBe(3 * 3_600_000);
+});
+
+test("a failed agents drive lookup refuses with its error, not as a missing drive", () => {
+	expect(
+		decideWorkspaceAction({
+			...MOVABLE,
+			regionDrives: { lookupFailed: "The operation timed out." },
+		}),
+	).toEqual({
+		kind: "REFUSE",
+		reason: "agents drive lookup for iad1 failed: The operation timed out.",
+	});
 });

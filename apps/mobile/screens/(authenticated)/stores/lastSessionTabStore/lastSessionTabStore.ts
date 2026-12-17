@@ -1,7 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { rememberTab, type SessionTabKind } from "./utils/rememberTab";
+import {
+	type LaunchTabs,
+	rememberLaunch,
+	rememberSession,
+	type StoredLaunch,
+	settleLaunch,
+	withoutBareLaunches,
+} from "./utils/launchTab";
+import type { SessionTabKind } from "./utils/rememberTab";
 
 /**
  * Same bound as desktop's v2 pane selection: past any number of workspaces a
@@ -18,16 +26,19 @@ const MAX_REMEMBERED_WORKSPACES = 100;
  * exited is no longer in the strip, and the screen falls back to the first
  * row.
  */
-interface LastSessionTabStore {
-	tabByWorkspace: Record<string, string>;
-	/** Kind of the remembered tab, once this device has learned it from the row or the stored chat. */
-	kindByWorkspace: Record<string, SessionTabKind>;
+interface LastSessionTabStore extends LaunchTabs {
 	/** False until AsyncStorage answers — the first tab would win the race. */
 	hasHydrated: boolean;
 	setLastSessionTab: (
 		workspaceId: string,
 		terminalId: string,
 		kind: SessionTabKind | null,
+	) => void;
+	setLaunchTab: (workspaceId: string, launch: StoredLaunch) => void;
+	launchSettled: (
+		workspaceId: string,
+		launchId: string,
+		sessionId: string | null,
 	) => void;
 }
 
@@ -36,10 +47,11 @@ export const useLastSessionTabStore = create<LastSessionTabStore>()(
 		(set) => ({
 			tabByWorkspace: {},
 			kindByWorkspace: {},
+			launchByWorkspace: {},
 			hasHydrated: false,
 			setLastSessionTab: (workspaceId, terminalId, kind) => {
 				set((state) =>
-					rememberTab(
+					rememberSession(
 						state,
 						workspaceId,
 						terminalId,
@@ -48,13 +60,29 @@ export const useLastSessionTabStore = create<LastSessionTabStore>()(
 					),
 				);
 			},
+			setLaunchTab: (workspaceId, launch) => {
+				set((state) =>
+					rememberLaunch(state, workspaceId, launch, MAX_REMEMBERED_WORKSPACES),
+				);
+			},
+			launchSettled: (workspaceId, launchId, sessionId) => {
+				set((state) => settleLaunch(state, workspaceId, launchId, sessionId));
+			},
 		}),
 		{
 			name: "last-session-tab-v1",
 			storage: createJSONStorage(() => AsyncStorage),
-			partialize: ({ tabByWorkspace, kindByWorkspace }) => ({
+			version: 1,
+			migrate: (persisted, version) =>
+				version < 1
+					? withoutBareLaunches(
+							persisted as Parameters<typeof withoutBareLaunches>[0],
+						)
+					: (persisted as LaunchTabs),
+			partialize: ({ tabByWorkspace, kindByWorkspace, launchByWorkspace }) => ({
 				tabByWorkspace,
 				kindByWorkspace,
+				launchByWorkspace,
 			}),
 			// Flips on storage errors too, so a failed read falls back to the
 			// first tab rather than leaving the screen on its spinner.

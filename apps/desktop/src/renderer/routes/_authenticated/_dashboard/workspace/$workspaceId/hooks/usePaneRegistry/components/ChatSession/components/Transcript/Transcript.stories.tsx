@@ -5,6 +5,7 @@ import {
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { freezeNow } from "./components/ToolCallRow/fixtures";
 import { TranscriptStage } from "./fixtureProviders";
 import {
 	emptyChat,
@@ -14,6 +15,7 @@ import {
 	shortChat,
 	streamingChat,
 	stressChat,
+	thinkingChat,
 } from "./fixtures";
 
 const meta = {
@@ -151,6 +153,19 @@ export const Streaming: Story = {
 			).toContain("animate-block-fade"),
 		);
 		await expectCleanLayout(canvasElement, /reloads the store and/);
+	},
+};
+
+const THINKING_CHAT = thinkingChat();
+
+/** The agent sends nothing while it thinks, so the working line says it. */
+export const Thinking: Story = {
+	args: { snapshot: THINKING_CHAT.snapshot() },
+	beforeEach: () => freezeNow(THINKING_CHAT.later(117)),
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByText(
+			"Working for 3m 57s · Thinking for 1m 56s",
+		);
 	},
 };
 

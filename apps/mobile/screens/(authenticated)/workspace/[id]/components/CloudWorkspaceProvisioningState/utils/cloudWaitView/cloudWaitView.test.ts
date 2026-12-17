@@ -1,13 +1,16 @@
 import { expect, test } from "bun:test";
 import { cloudWaitView } from "./cloudWaitView";
 
-test("an awake or asleep workspace waits with a small indicator, not the start steps", () => {
-	const view = (status: "provisioning" | "awake" | "asleep", stuck = false) =>
-		cloudWaitView({ status, unreachable: true, stuck });
-	expect(view("awake")).toBe("wait");
-	expect(view("asleep")).toBe("wait");
-	expect(view("asleep", true)).toBe("unreachable");
-	expect(view("provisioning")).toBe("steps");
+test("a workspace being made waits like a waking one, with no start screen", () => {
+	expect(
+		cloudWaitView({ status: "provisioning", unreachable: false, stuck: false }),
+	).toBe("wait");
+});
+
+test("a box that stays unreachable past the stuck time says so", () => {
+	expect(
+		cloudWaitView({ status: "asleep", unreachable: true, stuck: true }),
+	).toBe("unreachable");
 });
 
 test("a failed workspace whose files are gone gets its own view before the generic failed one", () => {

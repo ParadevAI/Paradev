@@ -560,6 +560,10 @@
 			"types": "./src/verify-jwt.ts",
 			"default": "./src/verify-jwt.ts"
 		},
+		"./session-jwt": {
+			"types": "./src/session-jwt/index.ts",
+			"default": "./src/session-jwt/index.ts"
+		},
 		"./install-update-lock": {
 			"types": "./src/install-update-lock.ts",
 			"default": "./src/install-update-lock.ts"

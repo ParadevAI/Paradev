@@ -47,7 +47,7 @@ Herdr's own FAQ puts it plainly: "They don't share agents, so what runs in one d
 | **Agent status** | Status per workspace, with notifications | Working, Blocked, Done, and Idle in the sidebar and the tab, including agents on other machines, plus OSC 7501 for your own programs |
 | **Agent-to-agent** | Orchestration skill: a coordinator creates workspaces and launches workers, over the CLI, MCP, or SDK | `hc run --bg` and `hc send`: one agent hands a review or a test run to another and gets the report in its input |
 | **Remote machines** | Remote Access hosts, Bring Your Own Cloud on your own Linux server | Any machine you can reach over SSH, including through Tailscale; its spaces appear in the same sidebar |
-| **Cloud** | Cloud workspaces on Team and Ultra: each gets its own cloud machine | Herdr Cloud announced with a waitlist; it connects your machines and does not host agents |
+| **Cloud** | Cloud workspaces on every paid plan: each gets its own cloud machine | Herdr Cloud announced with a waitlist; it connects your machines and does not host agents |
 | **Team** | Cloud workspaces shared with the organization or named people, with full access to terminals and agents | Not a team product today: no accounts, no sharing |
 | **Review** | Changes pane with diff, commit, push, and pull request; Pull Requests view with CI checks and line comments | Changes panel with a diff and commit message, and a Files panel; no pull request view |
 | **Customization** | Settings, themes as JSON, `.paradev/config.json` per repository, plugins with MCP tools | Layouts and mods as plain files in `~/.config/herdr-app`; mods are JavaScript, and Herdr's docs call them "trusted code, not sandboxed extensions" |
@@ -80,7 +80,7 @@ Agents run in a background terminal daemon, so quitting with ⌘Q or installing 
 
 Herdr runs agents on machines you own: this laptop, or a server you add over SSH. That is a complete answer as long as a machine of yours is awake.
 
-Paradev adds one that is not yours to keep awake. A [cloud workspace](/cloud) runs on its own cloud sandbox on the Team and Ultra plans, started from an environment that holds the repositories, the variables, and the region. Close the laptop and the agent keeps working; reopen the workspace from the desktop app, an iPhone, an iPad, or an Android phone. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them. Herdr has [announced Herdr Cloud](https://herdr.dev/blog/connecting-the-machines/) with a waitlist, and says "Cloud connects them; it doesn't host the agents for you."
+Paradev adds one that is not yours to keep awake. A [cloud workspace](/cloud) runs on its own cloud sandbox on a paid plan, started from an environment that holds the repositories, the variables, and the region. Close the laptop and the agent keeps working; reopen the workspace from the desktop app, an iPhone, an iPad, or an Android phone. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them. Herdr has [announced Herdr Cloud](https://herdr.dev/blog/connecting-the-machines/) with a waitlist, and says "Cloud connects them; it doesn't host the agents for you."
 
 ### Multiplayer and teams
 
@@ -116,7 +116,7 @@ Both let agents operate the app. Herdr exposes `herdr-app --skill` and commands 
 | Paid | Pro {{price:pro}} per user per month ({{price:pro:yearly}} yearly), Team {{price:team}}, Ultra {{price:ultra}} | None |
 | Large teams | Enterprise with SAML SSO, SCIM, and audit logs | None |
 
-Both bring your own agent subscriptions. Paradev's Team and Ultra plans add cloud workspaces; see [pricing](/pricing).
+Both bring your own agent subscriptions. Paradev's paid plans add cloud workspaces; see [pricing](/pricing).
 
 ---
 

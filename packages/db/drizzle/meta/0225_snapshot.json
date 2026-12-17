@@ -1,5 +1,5 @@
 {
-  "id": "913221c8-f8a5-4982-a75b-03a378d96337",
+  "id": "82618a59-bf54-4601-9a37-0ab84c7e38ab",
   "prevId": "adbf3f38-04da-46b3-8cb4-37c22d65b105",
   "version": "7",
   "dialect": "postgresql",
@@ -1297,27 +1297,6 @@
           "columns": [
             {
               "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "accounts_provider_id_account_id_idx": {
-          "name": "accounts_provider_id_account_id_idx",
-          "columns": [
-            {
-              "expression": "provider_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "account_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12031,6 +12010,33 @@
               "expression": "last_active_at",
               "isExpression": false,
               "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "chat_sessions_creator_workspace_active_idx": {
+          "name": "chat_sessions_creator_workspace_active_idx",
+          "columns": [
+            {
+              "expression": "created_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "v2_workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_active_at",
+              "isExpression": false,
+              "asc": false,
               "nulls": "last"
             }
           ],

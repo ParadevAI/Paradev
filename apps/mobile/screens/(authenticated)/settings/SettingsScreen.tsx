@@ -24,6 +24,7 @@ import { showActionSheet } from "@/lib/action-sheet";
 import { useSession } from "@/lib/auth/client";
 import { useGithubConnection } from "@/lib/github-connection";
 import { openUrl } from "@/lib/open-url";
+import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { useUpgrade } from "@/lib/upgrade";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
@@ -69,8 +70,13 @@ export function SettingsScreen() {
 	const updateChatSetting = useMutation({
 		mutationFn: (enabled: boolean) =>
 			apiClient.userSettings.update.mutate({ experimentalChat: enabled }),
-		onSuccess: (settings) =>
-			queryClient.setQueryData(USER_SETTINGS_QUERY_KEY, settings),
+		onSuccess: (settings, enabled) => {
+			queryClient.setQueryData(USER_SETTINGS_QUERY_KEY, settings);
+			posthog.capture("chat_mode_toggled", {
+				enabled,
+				surface: "settings",
+			});
+		},
 		onError: () =>
 			Alert.alert(t({ message: "Couldn't update the Chat setting" })),
 	});

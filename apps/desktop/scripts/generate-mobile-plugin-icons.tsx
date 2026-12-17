@@ -3,8 +3,10 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { IconType } from "react-icons";
 import { FaGithub } from "react-icons/fa";
-import { LuBookOpen, LuDrama } from "react-icons/lu";
+import { LuDrama } from "react-icons/lu";
 import {
+	SiBetterstack,
+	SiCloudflare,
 	SiGooglechrome,
 	SiGoogledocs,
 	SiGooglesheets,
@@ -12,12 +14,14 @@ import {
 	SiNotion,
 	SiPlanetscale,
 	SiPosthog,
+	SiPrisma,
 	SiSentry,
 	SiSupabase,
 	SiVercel,
 } from "react-icons/si";
 import { AhrefsIcon } from "../src/renderer/components/PluginIcon/components/AhrefsIcon";
 import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/AutumnIcon";
+import { Context7Icon } from "../src/renderer/components/PluginIcon/components/Context7Icon";
 import { FirecrawlIcon } from "../src/renderer/components/PluginIcon/components/FirecrawlIcon";
 import { InngestIcon } from "../src/renderer/components/PluginIcon/components/InngestIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
@@ -26,11 +30,14 @@ import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/Saz
 import { SuperhumanIcon } from "../src/renderer/components/PluginIcon/components/SuperhumanIcon";
 import { TraceRootIcon } from "../src/renderer/components/PluginIcon/components/TraceRootIcon";
 import { WisprIcon } from "../src/renderer/components/PluginIcon/components/WisprIcon";
+import { ZapierIcon } from "../src/renderer/components/PluginIcon/components/ZapierIcon";
 
 // Mirrors PLUGIN_ICONS and the SVG entries of IMAGE_ICONS in renderer/components/PluginIcon.
 const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
 	autumn: { icon: AutumnIcon },
+	betterstack: { icon: SiBetterstack },
+	cloudflare: { icon: SiCloudflare, color: "#F38020" },
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
@@ -40,18 +47,20 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	sentry: { icon: SiSentry },
 	planetscale: { icon: SiPlanetscale },
 	posthog: { icon: SiPosthog },
+	prisma: { icon: SiPrisma },
 	resend: { icon: ResendIcon },
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
 	traceroot: { icon: TraceRootIcon },
-	context7: { icon: LuBookOpen },
+	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },
 	"google-sheets": { icon: SiGooglesheets, color: "#0F9D58" },
 	vercel: { icon: SiVercel },
 	wispr: { icon: WisprIcon },
+	zapier: { icon: ZapierIcon, color: "#FF4F00" },
 };
 
 const SVG_FILES: Record<string, string> = {

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { SessionConfigOption } from "@superset/chat/protocol";
+import { getAgentEfforts } from "@superset/shared/agent-models";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { EffortSliderCard } from "./EffortSliderCard";
 
@@ -44,6 +45,26 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const EffortOnly: Story = {};
+
+export const AstraPersistent: Story = {
+	args: {
+		effort: {
+			...effort,
+			currentValue: "ultra",
+			options: getAgentEfforts("codex", "gpt-6.3-astra").map(
+				({ id, label }) => ({
+					id,
+					label,
+				}),
+			),
+		},
+	},
+	play: async ({ args, canvasElement }) => {
+		within(canvasElement).getByRole("slider").focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(args.onSelect).toHaveBeenCalledWith("effort", "persistent");
+	},
+};
 
 export const Fast: Story = {
 	args: { fast: toggle("fast", "Fast mode", false) },

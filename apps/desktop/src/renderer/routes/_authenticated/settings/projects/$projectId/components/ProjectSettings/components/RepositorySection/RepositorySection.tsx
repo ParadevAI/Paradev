@@ -21,7 +21,7 @@ export function RepositorySection({ repoUrl }: RepositorySectionProps) {
 	const parsed = repoUrl ? parseGitHubRemote(repoUrl) : null;
 
 	return (
-		<div className="relative w-96">
+		<div className="relative w-96 max-w-full">
 			<Input
 				id="project-repo"
 				value={repoUrl ?? ""}

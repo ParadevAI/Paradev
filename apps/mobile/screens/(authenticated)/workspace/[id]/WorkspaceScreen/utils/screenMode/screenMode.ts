@@ -3,8 +3,6 @@ export type ScreenMode =
 	| "launching"
 	| "fresh"
 	| "blank"
-	| "stored"
-	| "closed"
 	| "live";
 
 /** What the body shows and where a sent message goes; render and submit both read it. */
@@ -13,15 +11,11 @@ export function screenMode(state: {
 	launching: boolean;
 	freshChat: boolean;
 	blankChat: boolean;
-	storedChat: boolean;
-	chatClosed: boolean;
 }): ScreenMode {
 	if (state.failedCreate) return "failed-create";
 	if (state.launching) return "launching";
 	if (state.freshChat) return "fresh";
 	if (state.blankChat) return "blank";
-	if (state.storedChat) return "stored";
-	if (state.chatClosed) return "closed";
 	return "live";
 }
 
@@ -37,10 +31,5 @@ export function showsLaunchView(mode: ScreenMode): boolean {
 
 /** A message waits in the queue until the chat it was typed into answers. */
 export function queuesMessage(mode: ScreenMode): boolean {
-	return (
-		mode === "launching" ||
-		mode === "fresh" ||
-		mode === "stored" ||
-		mode === "closed"
-	);
+	return mode === "launching" || mode === "fresh";
 }

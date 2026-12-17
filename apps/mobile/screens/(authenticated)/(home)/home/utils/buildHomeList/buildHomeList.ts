@@ -7,7 +7,6 @@ import type {
 } from "@/hooks/useHostWorkspaces";
 import {
 	isPlaceUnreachable,
-	type PlaceEmptyState,
 	type PlaceStatus,
 	placeEmptyState,
 } from "@/screens/(authenticated)/(home)/utils/placeStatus";
@@ -19,9 +18,13 @@ import {
 } from "../../stores/collapsedProjectsStore/collapseKeys";
 import type { WorkspaceSort } from "../../stores/workspacesFilterStore/workspacesFilterStore";
 import type { HomeListItem } from "../../types";
-import { buildCloudSection, type CloudRepos } from "../buildCloudSection";
+import {
+	buildCloudSection,
+	type CloudRepos,
+	cloudRowSortTime,
+} from "../buildCloudSection";
 import { buildHostSection } from "../buildHostSection";
-import { buildPlacesList, CLOUD_PLACE_ID } from "../buildPlacesList";
+import { ALL_PLACES_ID, mergeProjectSections } from "../mergeProjectSections";
 import {
 	PINNED_PLACE_ID,
 	type PinnedEntry,
@@ -45,13 +48,8 @@ export interface HomeListHost {
 
 export interface HomeListLabels {
 	noProject: string;
-	cloud: string;
 	pinned: string;
-	hostFailed: string;
-	hostEmpty: string;
-	nothingSaved: string;
-	cloudNoMatch: string;
-	cloudEmpty: string;
+	empty: string;
 }
 
 export interface HomeListInput {
@@ -61,8 +59,6 @@ export interface HomeListInput {
 	/** Cloud's rows after the creator filter; empty where Cloud is not shown. */
 	cloudRows: readonly CloudWorkspaceRow[];
 	cloudRepos: CloudRepos;
-	/** Cloud holds active rows the filters hide. */
-	cloudHasRows: boolean;
 	cloudInPlaces: boolean;
 	archived: boolean;
 	sort: WorkspaceSort;
@@ -134,6 +130,7 @@ export function buildHomeList(input: HomeListInput): HomeList {
 	);
 	const lifted = new Set(pinned.map((entry) => entry.id));
 
+	const merged = scope === "multi";
 	const hostSections = new Map(
 		hosts.map((host) => [
 			host.machineId,
@@ -152,6 +149,7 @@ export function buildHomeList(input: HomeListInput): HomeList {
 					isCollapsed,
 					noProjectName: labels.noProject,
 					lifted,
+					expandProjects: merged,
 				},
 			),
 		]),
@@ -172,66 +170,43 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		rowAttention: cloudAttention,
 		isCollapsed,
 		noProjectName: labels.noProject,
+		expandProjects: merged,
 	});
 
 	const placeItems = (): HomeListItem[] => {
 		if (scope === "cloud") return cloudItems ?? [];
 		if (scope === "multi") {
-			const emptyLabels: Record<PlaceEmptyState, string | null> = {
-				loading: null,
-				failed: labels.hostFailed,
-				empty: labels.hostEmpty,
-				nothingSaved: labels.nothingSaved,
-			};
-			return buildPlacesList({
-				hosts: hosts.map((host) => ({
-					machineId: host.machineId,
-					name: host.name,
-					status: host.status,
-					lastSeenAt: host.lastSeenAt,
-					collapsed: placeCollapsed(host.machineId),
-					attentions: rowsOf(host)
-						.filter((workspace) => !lifted.has(workspace.id))
-						.map(hostAttention),
-					items: hostSections.get(host.machineId) ?? [],
-					// Every row pinned is not an empty place.
-					empty: pinned.some(
-						(entry) =>
-							entry.kind === "host" &&
-							entry.workspace.hostId === host.machineId,
-					)
-						? undefined
-						: {
-								label:
-									emptyLabels[
-										placeEmptyState(host.status, {
-											isReady: host.state?.isReady ?? false,
-											failed: host.state?.failed ?? false,
-										})
-									],
-							},
-				})),
-				cloud: input.cloudInPlaces
-					? {
-							name: labels.cloud,
-							collapsed: placeCollapsed(CLOUD_PLACE_ID),
-							attentions: cloudRows
-								.filter((row) => !lifted.has(row.id))
-								.map(cloudAttention),
-							items: cloudItems ?? [],
-							empty: pinned.some((entry) => entry.kind === "cloud")
-								? undefined
-								: {
-										label:
-											cloudItems === null
-												? null
-												: input.cloudHasRows
-													? labels.cloudNoMatch
-													: labels.cloudEmpty,
-									},
-						}
-					: null,
-			});
+			const list = mergeProjectSections(
+				[
+					...hosts.map((host) => hostSections.get(host.machineId) ?? []),
+					...(input.cloudInPlaces ? [cloudItems ?? []] : []),
+				],
+				{
+					sort,
+					hostTime: activityTs,
+					cloudTime: (row) => cloudRowSortTime(row, sort, archived),
+					hostAttention,
+					cloudAttention,
+					isCollapsed,
+				},
+			);
+			if (list.length > 0 || pinned.length > 0) return list;
+			const loading =
+				(input.cloudInPlaces && cloudItems === null) ||
+				hosts.some(
+					(host) =>
+						placeEmptyState(host.status, {
+							isReady: host.state?.isReady ?? false,
+							failed: host.state?.failed ?? false,
+						}) === "loading",
+				);
+			return [
+				{
+					kind: "placeEmpty",
+					placeId: ALL_PLACES_ID,
+					label: loading ? null : labels.empty,
+				},
+			];
 		}
 		if (!selectedHost) return [];
 		if (showOfflinePlaceholder) {

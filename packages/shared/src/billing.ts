@@ -261,6 +261,8 @@ export interface PlanFamily {
 	pack: GbHourPack | null;
 	environments: number | null;
 	maxSeats: number | null;
+	/** Absent in a catalog cached before plans carried machine sizes. */
+	largestMachineSize?: MachineSize;
 }
 
 /** A one-off purchase of cloud GB-minutes that never expires. */
@@ -377,6 +379,15 @@ function gbMinutesPerSeat(
 			(item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID,
 		)?.included,
 	);
+}
+
+function largestMachineSize(plan: AutumnCatalogPlan): MachineSize | undefined {
+	const gated = (
+		Object.entries(MACHINE_SIZE_FEATURE_IDS) as [MachineSize, string][]
+	).flatMap(([size, featureId]) =>
+		plan.items.some((item) => item.featureId === featureId) ? [size] : [],
+	);
+	return offeredMachineSizes(gated).at(-1);
 }
 
 function environmentLimit(plan: AutumnCatalogPlan): number | null {
@@ -568,9 +579,6 @@ export function gbHourPackPricePerGbHour(pack: GbHourPack): number {
 	return (pack.price * 60) / pack.gbMinutes;
 }
 
-/** Pro seats still carry a GB-minute grant in Autumn, but only Team and up are sold with cloud. */
-const FAMILIES_WITHOUT_ADVERTISED_CLOUD: readonly string[] = ["pro"];
-
 /** The purchasable lineup, one entry per family, ordered for display. */
 export function planCatalogFromAutumn(
 	plans: AutumnCatalogPlan[],
@@ -607,13 +615,13 @@ export function planCatalogFromAutumn(
 		);
 		family.gbMinutesPerSeat ??= gbMinutesPerSeat(plan, plans);
 		family.advertisedGbHoursPerSeat =
-			family.gbMinutesPerSeat === null ||
-			FAMILIES_WITHOUT_ADVERTISED_CLOUD.includes(key)
-				? null
-				: family.gbMinutesPerSeat / 60;
+			family.gbMinutesPerSeat === null ? null : family.gbMinutesPerSeat / 60;
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
-		family.environments ??= environmentLimit(plan);
+		family.environments ??=
+			environmentLimit(plan) ??
+			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
+		family.largestMachineSize ??= largestMachineSize(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
 	}
@@ -750,13 +758,19 @@ export const MACHINE_SIZES = Object.keys(MACHINE_SIZE_VCPUS) as [
 	...MachineSize[],
 ];
 export const machineSizeSchema = z.enum(MACHINE_SIZES);
+export const MACHINE_SIZE_FEATURE_IDS = {
+	xlarge: "machine_size_xlarge",
+	"2xlarge": "machine_size_2xlarge",
+} as const;
 /** Every organization can run these; the rest need an Autumn feature each. */
 export const OPEN_MACHINE_SIZES: readonly MachineSize[] = [
 	"small",
 	"medium",
 	"large",
 ];
-export const DEFAULT_MACHINE_SIZE: MachineSize = "medium";
+export const DEFAULT_MACHINE_SIZE: MachineSize = "large";
+/** Plan hours are quoted on this size. */
+export const ADVERTISED_MACHINE_SIZE: MachineSize = "medium";
 /** The size of a workspace with no stored size: it was made before sizes existed. */
 export const LEGACY_MACHINE_SIZE: MachineSize = "large";
 

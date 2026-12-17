@@ -1,49 +1,49 @@
 import { expect, test } from "bun:test";
-import * as Sentry from "@sentry/core";
 import { stub } from "../../../test/stub";
 import * as currentBundle from "../../router/environment/current-bundle";
-import { newEnvironmentVersion } from "./overlay-root";
+import { regionDrives } from "./overlay-root";
 import * as vercel from "./vercel";
 
-let lookup: "answers" | "fails" | "hangs" = "answers";
-const captured: unknown[] = [];
+let lookup: "answers" | "fails" | "fails-unnamed" | "hangs" = "answers";
 const agentsDrives = new Set(["agent-tools-iad1-cccccccccccc"]);
 stub(currentBundle, { currentBundleSha: async () => "c".repeat(64) });
 stub(vercel, {
 	findDrive: async (name: string) => {
 		if (lookup === "fails") throw new Error("Vercel 503");
+		if (lookup === "fails-unnamed")
+			throw Object.assign(new Error(""), { response: { status: 503 } });
 		if (lookup === "hangs") return new Promise<never>(() => {});
 		return agentsDrives.has(name) ? { name } : null;
 	},
 });
-stub(Sentry, {
-	captureException: (error: unknown) => {
-		captured.push(error);
-		return "";
-	},
+
+test("a region has drives only when today's agents drive is there", async () => {
+	expect(await regionDrives("iad1")).toEqual({ found: true });
+	expect(await regionDrives("hnd1")).toEqual({ found: false });
 });
 
-test("a new environment takes 2 in a region with today's agents drive, else 1", async () => {
-	expect(await newEnvironmentVersion("iad1")).toBe(2);
-	expect(await newEnvironmentVersion("fra1")).toBe(1);
-});
-
-test("a failed agents drive lookup reports the error and makes the environment version 1", async () => {
+test("a failed agents drive lookup says why, not that the drive is missing", async () => {
 	lookup = "fails";
 	try {
-		expect(await newEnvironmentVersion("iad1")).toBe(1);
-		expect(captured).toHaveLength(1);
+		expect(await regionDrives("iad1")).toEqual({ lookupFailed: "Vercel 503" });
 	} finally {
 		lookup = "answers";
 	}
 });
 
-test("an agents drive lookup that hangs past its timeout makes the environment version 1", async () => {
-	lookup = "hangs";
-	captured.length = 0;
+test("a failed lookup with an empty message names the HTTP status", async () => {
+	lookup = "fails-unnamed";
 	try {
-		expect(await newEnvironmentVersion("iad1", 5)).toBe(1);
-		expect(captured).toHaveLength(1);
+		expect(await regionDrives("iad1")).toEqual({ lookupFailed: "HTTP 503" });
+	} finally {
+		lookup = "answers";
+	}
+});
+
+test("an agents drive lookup that hangs past its timeout fails", async () => {
+	lookup = "hangs";
+	try {
+		expect(await regionDrives("iad1", 5)).toHaveProperty("lookupFailed");
 	} finally {
 		lookup = "answers";
 	}

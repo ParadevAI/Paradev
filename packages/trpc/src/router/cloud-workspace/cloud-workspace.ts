@@ -36,6 +36,7 @@ import {
 	type MemberContext,
 	organizationOrFirst,
 } from "../../lib/cloud-guards";
+import { logControl } from "../../lib/control-log";
 import { callMoves } from "../../lib/moves";
 import { nudge, readWorkspaceForwards } from "../../lib/realtime";
 import {
@@ -89,6 +90,7 @@ import { transitionCloudWorkspace } from "./transition";
 import {
 	markSandboxUnavailable,
 	restartCloudWorkspace,
+	type WakeCaller,
 	wakeCloudWorkspace,
 } from "./wake";
 
@@ -145,6 +147,7 @@ async function loadReadyWorkspace(
 async function addressSandbox(
 	row: typeof cloudWorkspaces.$inferSelect,
 	mode: "address" | "wake" | "restart",
+	caller: WakeCaller,
 ): Promise<{
 	hostTarget: string;
 	running: boolean;
@@ -155,10 +158,10 @@ async function addressSandbox(
 	try {
 		if (mode === "address") {
 			const described = await describeSandbox(row.providerSandboxId);
-			const { expiresAt, sessionId } = described;
+			const { expiresAt, sessionId, starting } = described;
 			if (expiresAt) {
 				await recordSandboxAwake(row.id, { expiresAt, sessionId });
-			} else {
+			} else if (!starting) {
 				await recordStopSeen(row, {
 					sessionId: sessionId ?? row.sandboxSessionId,
 				});
@@ -173,8 +176,8 @@ async function addressSandbox(
 		}
 		const woken =
 			mode === "restart"
-				? await restartCloudWorkspace(row)
-				: await wakeCloudWorkspace(row);
+				? await restartCloudWorkspace(row, caller)
+				: await wakeCloudWorkspace(row, { caller });
 		return { ...woken, running: true };
 	} catch (error) {
 		if (
@@ -690,9 +693,26 @@ export const cloudWorkspaceRouter = {
 		.mutation(({ ctx, input }) => {
 			const grant = async () => {
 				const row = await loadReadyWorkspace(ctx, input.id);
+				if (input.wake) {
+					logControl(
+						"wake.requested",
+						{
+							cloudWorkspaceId: row.id,
+							organizationId: row.organizationId,
+							caller: "cloudWorkspace.access",
+						},
+						{
+							"workspace.status": row.status,
+							"user.id": ctx.principal.userId,
+							"client.product": ctx.client?.product ?? "unknown",
+							"client.version": ctx.client?.version ?? "unknown",
+						},
+					);
+				}
 				const address = await addressSandbox(
 					row,
 					input.wake ? "wake" : "address",
+					"cloudWorkspace.access",
 				);
 				const host = await mintSandboxGateAccess({
 					workspaceId: row.id,
@@ -724,7 +744,10 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			const woken = await wakeCloudWorkspace(row, { adoptSignIns: true });
+			const woken = await wakeCloudWorkspace(row, {
+				adoptSignIns: true,
+				caller: "cloudWorkspace.applySignIns",
+			});
 			return { applied: woken !== null };
 		}),
 
@@ -755,7 +778,7 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			await addressSandbox(row, "restart");
+			await addressSandbox(row, "restart", "cloudWorkspace.restart");
 			return { restarted: true };
 		}),
 
@@ -785,13 +808,15 @@ export const cloudWorkspaceRouter = {
 				.returning();
 			nudge(row.organizationId, "cloud_workspaces");
 			const resized = updated ?? { ...row, machineSize: size.name };
-			let box = await addressSandbox(resized, "address");
+			const caller = "cloudWorkspace.setMachineSize";
+			let box = await addressSandbox(resized, "address", caller);
 			const restarted = box.running && box.vcpus !== size.vcpus;
 			if (restarted) {
-				await addressSandbox(resized, "restart");
+				await addressSandbox(resized, "restart", caller);
 				box = await addressSandbox(
 					await loadReadyWorkspace(ctx, input.id),
 					"address",
+					caller,
 				);
 			}
 			return {
@@ -810,7 +835,11 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			const { running } = await addressSandbox(row, "address");
+			const { running } = await addressSandbox(
+				row,
+				"address",
+				"cloudWorkspace.sleep",
+			);
 			if (running) {
 				const stopped = await stopAndSnapshot(row.providerSandboxId, {
 					waitForSnapshot: !row.workspaceDrive,
@@ -820,7 +849,9 @@ export const cloudWorkspaceRouter = {
 					{
 						sessionId: stopped.sessionId ?? row.sandboxSessionId,
 						reason: "user",
+						box: row.providerSandboxId,
 					},
+					{ sent: true },
 				);
 				await queueSettleWorkspace(row.id);
 			}
@@ -847,7 +878,11 @@ export const cloudWorkspaceRouter = {
 		)
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			const address = await addressSandbox(row, "wake");
+			const address = await addressSandbox(
+				row,
+				"wake",
+				"cloudWorkspace.generateDescription",
+			);
 			const host = await mintSandboxGateAccess({
 				workspaceId: row.id,
 				userId: ctx.principal.userId,

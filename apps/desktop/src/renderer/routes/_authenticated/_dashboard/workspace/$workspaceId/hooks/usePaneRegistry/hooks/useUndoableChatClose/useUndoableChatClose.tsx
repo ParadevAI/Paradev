@@ -1,7 +1,8 @@
-import { useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { forgetQuestionDrafts } from "@superset/chat/react";
 import type { Pane, Tab, WorkspaceStore } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
+import { MessageSquareIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useUndoStack } from "renderer/stores/undo-stack";
 import type { StoreApi } from "zustand/vanilla";
@@ -17,9 +18,9 @@ import {
 	removePendingChatStop,
 } from "../../../../utils/pendingChatStops";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
+import { PaneClosedToast } from "../../components/PaneClosedToast";
 import { useChatSubagentStore } from "../../stores/chatSubagentStore";
-import { ChatClosedToast } from "./components/ChatClosedToast";
-import { createClosedChatBatches } from "./utils/closedChatBatches";
+import { createClosedPaneBatches } from "../../utils/closedPaneBatches";
 import { findStrayChatSessions } from "./utils/findStrayChatSessions";
 
 const UNDO_WINDOW_MS = 10_000;
@@ -117,13 +118,25 @@ export function useUndoableChatClose({
 				.finally(() => removePendingChatStop(sessionId));
 		};
 		const { push, remove } = useUndoStack.getState();
-		const closed = createClosedChatBatches<ClosedChat>({
-			show: ({ id, chats }) => {
+		const closed = createClosedPaneBatches<ClosedChat>({
+			show: ({ id, panes: chats }) => {
 				push({ id, undo: () => closed.undo(id) });
 				toast.custom(
 					() => (
-						<ChatClosedToast
+						<PaneClosedToast
 							durationMs={UNDO_WINDOW_MS}
+							heading={
+								chats.length === 1 ? (
+									<Trans>Chat closed</Trans>
+								) : (
+									<Plural
+										one="# chat closed"
+										other="# chats closed"
+										value={chats.length}
+									/>
+								)
+							}
+							icon={<MessageSquareIcon className="size-4" />}
 							onUndo={() => closed.undo(id)}
 							titles={chats.map((chat) => chat.title)}
 						/>

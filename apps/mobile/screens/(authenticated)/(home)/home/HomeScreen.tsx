@@ -53,6 +53,7 @@ import {
 	HomeListItemView,
 } from "./components/HomeListItemView";
 import { HostOfflineView } from "./components/HostOfflineView";
+import { MarkdownWarmup } from "./components/MarkdownWarmup";
 import { NewChatWidget } from "./components/NewChatWidget";
 import { targetKeyFor } from "./components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./components/NewChatWidget/stores/newSessionPreferencesStore";
@@ -75,9 +76,10 @@ import {
 	useWorkspacesFilterStore,
 } from "./stores/workspacesFilterStore";
 import type { HomeListItem } from "./types";
+import { CLOUD_PLACE_ID } from "./utils/buildCloudSection";
 import { buildHomeList, type HomeListLabels } from "./utils/buildHomeList";
-import { CLOUD_PLACE_ID } from "./utils/buildPlacesList";
 import { homeListItemKey } from "./utils/homeListItemKey";
+import { ALL_PLACES_ID } from "./utils/mergeProjectSections";
 import { PINNED_PLACE_ID } from "./utils/pinnedSection";
 import { type GridRow, gridRowKey, toGridRows } from "./utils/toGridRows";
 
@@ -248,6 +250,7 @@ export function HomeScreen() {
 			...orgHosts.map((host) => host.machineId),
 			CLOUD_PLACE_ID,
 			PINNED_PLACE_ID,
+			ALL_PLACES_ID,
 		]);
 	}, [collapseHydrated, hostsQuery.isSuccess, orgHosts, prunePlaces]);
 
@@ -283,13 +286,8 @@ export function HomeScreen() {
 	const labels = useMemo<HomeListLabels>(
 		() => ({
 			noProject: t({ message: "No project" }),
-			cloud: t({ message: "Cloud" }),
 			pinned: t({ message: "Pinned" }),
-			hostFailed: t({ message: "Could not reach the workspace host" }),
-			hostEmpty: t({ message: "No workspaces on this host yet" }),
-			nothingSaved: t({ message: "No saved workspaces" }),
-			cloudNoMatch: t({ message: "No cloud workspaces match these filters" }),
-			cloudEmpty: t({ message: "No cloud workspaces yet" }),
+			empty: t({ message: "No workspaces yet" }),
 		}),
 		[t],
 	);
@@ -310,7 +308,6 @@ export function HomeScreen() {
 				})),
 				cloudRows: cloudListRows,
 				cloudRepos,
-				cloudHasRows: activeCloud.length > 0,
 				cloudInPlaces: cloudInMulti,
 				archived: showArchived,
 				sort,
@@ -330,7 +327,6 @@ export function HomeScreen() {
 			tagSettingsByHost,
 			cloudListRows,
 			cloudRepos,
-			activeCloud.length,
 			cloudInMulti,
 			showArchived,
 			sort,
@@ -516,6 +512,7 @@ export function HomeScreen() {
 
 	return (
 		<>
+			<MarkdownWarmup />
 			<ForwardSwipe
 				enabled={lastWorkspaceId !== null}
 				onSwipeBegin={() => {

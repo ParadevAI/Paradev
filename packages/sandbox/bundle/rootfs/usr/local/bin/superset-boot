@@ -28,6 +28,8 @@ cd /
 stamp() { printf '%s %s\n' "$(date +%s%3N)" "$*" >> "$SUPERSET_BOOT_LOG"; }
 refuse() { stamp "boot.refused $*"; echo "superset-boot: $*" >&2; exit 1; }
 as_user() { runuser -u "$SUPERSET_USER" -- "$@"; }
+# A mount's options as phase segments, so they reach the boot row: rw,data=ordered is rw.data-ordered.
+mount_opts() { local o; o="$(findmnt -no OPTIONS "$1" 2> /dev/null | tr 'A-Z,=' 'a-z.-' | tr -cd 'a-z0-9.-')"; printf '%s' "${o:-unknown}"; }
 
 mkdir -p "$SUPERSET_LOG_DIR" "$SUPERSET_STATE_DIR"
 
@@ -76,6 +78,8 @@ for log in "$SUPERSET_BOOT_LOG" "${SUPERSET_LOG_DIR}/memguard.log" "${SUPERSET_L
 done
 check_workspace_drive
 stamp "boot.start pid=$$ bundle=$(cat "${SUPERSET_BUNDLE_ROOT}/current.bundle-hash" 2>/dev/null | cut -c1-12)"
+[ -n "${SUPERSET_WORKSPACE_DRIVE_DIR:-}" ] && mountpoint -q "$SUPERSET_WORKSPACE_DRIVE_DIR" &&
+	stamp "drive.mounted.$(mount_opts "$SUPERSET_WORKSPACE_DRIVE_DIR")"
 
 # --- per-boot state: a restored disk carries the previous session's pids
 # and ready flags, which describe processes that no longer exist.

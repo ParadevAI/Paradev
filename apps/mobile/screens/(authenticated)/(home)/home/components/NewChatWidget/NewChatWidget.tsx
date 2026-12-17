@@ -29,7 +29,9 @@ import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCrea
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
+import { useStartMode } from "@/screens/(authenticated)/hooks/useStartMode";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
+import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
@@ -156,11 +158,9 @@ export function NewChatWidget({
 		? (selectedAgent?.presetId ?? "claude")
 		: agentId;
 	const agentIconUri = useAgentIconUri(selectedAgent?.iconId ?? agentId);
-	// Remembered per launch preset; null means the agent's own default and
-	// nothing rides the launch. Until the host's configs answer the preset id
-	// stands in for the launch preset, so a send made before they arrive
-	// still carries the pick — the two only differ for a config whose
-	// executable is not its preset's.
+	// Until the host's configs answer the preset id stands in for the launch
+	// preset, so a send made before they arrive still carries the pick — the
+	// two only differ for a config whose executable is not its preset's.
 	const launchPresetId = selectedAgent
 		? agentLaunchPresetId(selectedAgent)
 		: agentId;
@@ -173,20 +173,20 @@ export function NewChatWidget({
 		agent:
 			selectedAgent && "id" in selectedAgent ? selectedAgent.id : undefined,
 	});
-	const model = launch.model?.id ?? null;
-	const effort = launch.effort?.id ?? null;
+	const model = launch.launchModel;
+	const effort = launch.launchEffort;
+	const startMode = useStartMode(launchPresetId);
+	const mode = startMode.mode?.id ?? null;
 	// One dropdown after the agent, naming the model; the sheet it opens also
 	// holds the effort. An agent with only an effort flag names that instead,
 	// and one with neither shows nothing.
-	const launchOptionLabel =
-		launch.models !== undefined
-			? (launch.model?.label ?? t({ message: "Default" }))
-			: launch.efforts.length > 0
-				? (launch.effort?.label ?? t({ message: "Default effort" }))
-				: null;
-	const launchOptions = launchOptionLabel
-		? [{ id: "launch", label: launchOptionLabel }]
-		: [];
+	const launchOptionLabel = launch.model?.label ?? launch.effort?.label ?? null;
+	const launchOptions = [
+		...(launchOptionLabel ? [{ id: "launch", label: launchOptionLabel }] : []),
+		...(startMode.mode
+			? [{ id: "mode", label: startMode.mode.label, muted: true }]
+			: []),
+	];
 	// Null until the branch list resolves. The previous fallback was the literal
 	// string "default", which reads as a branch name and is not one.
 	const branchLabel = isSessionTarget
@@ -227,6 +227,7 @@ export function NewChatWidget({
 	const heldMessage = useRef<PromptInputMessage | null>(null);
 
 	const submit = async (message: PromptInputMessage) => {
+		if (__DEV__) logChatTiming("send", null);
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);
@@ -302,6 +303,7 @@ export function NewChatWidget({
 					agent: effectiveAgentId,
 					model,
 					effort,
+					mode,
 					message,
 					attachmentFileIds,
 					onCreated: resetComposer,
@@ -318,6 +320,7 @@ export function NewChatWidget({
 				agentLabel: selectedAgent?.label ?? "Claude",
 				model,
 				effort,
+				mode,
 				message,
 				attachmentFileIds,
 				onOpened: resetComposer,
@@ -392,9 +395,16 @@ export function NewChatWidget({
 			headerChips={headerChips}
 			selectedModel={selectedModel}
 			launchOptions={launchOptions}
-			onLaunchOptionPress={() => {
+			onLaunchOptionPress={(optionId: string) => {
 				if (!launchPresetId) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+				if (optionId === "mode") {
+					router.push({
+						pathname: "/(authenticated)/(home)/new-session/permissions",
+						params: { presetId: launchPresetId },
+					});
+					return;
+				}
 				router.push({
 					pathname: "/(authenticated)/(home)/new-session/model",
 					params: {

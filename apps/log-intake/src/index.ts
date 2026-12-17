@@ -26,6 +26,43 @@ interface OtlpLogs {
 }
 
 const RESERVED_KEYS = new Set<string>(Object.values(SANDBOX_TELEMETRY_KEYS));
+const BOX_CLAIMED_KEYS = [
+	SANDBOX_TELEMETRY_KEYS.organizationId,
+	SANDBOX_TELEMETRY_KEYS.bootId,
+];
+const ID_SHAPE = /^[A-Za-z0-9_-]{1,64}$/;
+const REFUSAL_LOG_EVERY_MS = 60_000;
+const REFUSAL_LOG_KEYS = 1_000;
+
+type RefusalReason =
+	| "no_credential"
+	| "bad_credential"
+	| "rate_limited"
+	| "too_large"
+	| "not_otlp_logs";
+
+const lastRefusalLog = new Map<string, number>();
+
+/** At most one line a minute for each reason and workspace in an isolate: a box over its rate retries. */
+function refused(
+	status: number,
+	reason: RefusalReason,
+	workspaceId: string | null,
+): Response {
+	const key = `${reason}:${workspaceId ?? ""}`;
+	const now = Date.now();
+	const last = lastRefusalLog.get(key);
+	if (last === undefined || now - last >= REFUSAL_LOG_EVERY_MS) {
+		if (lastRefusalLog.size >= REFUSAL_LOG_KEYS) lastRefusalLog.clear();
+		lastRefusalLog.set(key, now);
+		console.warn({ event: "log_intake.refused", status, reason, workspaceId });
+	}
+	return new Response(null, { status });
+}
+
+function errorText(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
 
 function logsUrl(origin: string): string {
 	return new URL("v1/logs", origin.endsWith("/") ? origin : `${origin}/`).href;
@@ -56,17 +93,20 @@ function sameText(a: string, b: string): boolean {
 	return difference === 0;
 }
 
-/** The workspace a `<workspaceId>.<host secret>` credential proves, or null. */
+/** The workspace a `<workspaceId>.<host secret>` credential names, and whether it proves it. */
 async function workspaceOf(
 	request: Request,
 	gateSecret: string,
-): Promise<string | null> {
+): Promise<{ workspaceId: string; proven: boolean } | null> {
 	const credential = request.headers.get(SANDBOX_API_CREDENTIAL_HEADER);
 	const dot = credential?.indexOf(".") ?? -1;
 	if (!credential || dot <= 0) return null;
 	const workspaceId = credential.slice(0, dot);
 	const expected = await sandboxHostSecret(gateSecret, workspaceId);
-	return sameText(credential.slice(dot + 1), expected) ? workspaceId : null;
+	return {
+		workspaceId,
+		proven: sameText(credential.slice(dot + 1), expected),
+	};
 }
 
 async function fromApi(request: Request, gateSecret: string): Promise<boolean> {
@@ -84,14 +124,29 @@ function withoutReserved(holder: Attributed | undefined): Attributed {
 	};
 }
 
+function claimedId(holder: Attributed | undefined, key: string): string | null {
+	const value = holder?.attributes?.find((attribute) => attribute.key === key)
+		?.value as { stringValue?: unknown } | undefined;
+	return typeof value?.stringValue === "string" &&
+		ID_SHAPE.test(value.stringValue)
+		? value.stringValue
+		: null;
+}
+
 /**
  * A box names its own workspace only through its credential, never the body:
  * every tenant key it wrote, at any level, is dropped before ours is added.
+ * The organization and boot are the box's own word, kept from its resource
+ * only; the credential cannot prove them.
  */
-function stampWorkspace(logs: OtlpLogs, workspaceId: string): string {
+function stampBox(logs: OtlpLogs, workspaceId: string): string {
 	for (const entry of logs.resourceLogs) {
+		const claimed = BOX_CLAIMED_KEYS.flatMap((key) => {
+			const id = claimedId(entry.resource, key);
+			return id ? [{ key, value: { stringValue: id } }] : [];
+		});
 		const resource = withoutReserved(entry.resource);
-		resource.attributes?.push({
+		resource.attributes?.push(...claimed, {
 			key: SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId,
 			value: { stringValue: workspaceId },
 		});
@@ -160,22 +215,28 @@ export default {
 		}
 		if (request.method !== "POST") return new Response(null, { status: 405 });
 		const trusted = await fromApi(request, env.SANDBOX_GATE_SECRET);
-		const workspaceId = trusted
+		const credential = trusted
 			? null
 			: await workspaceOf(request, env.SANDBOX_GATE_SECRET);
-		if (!trusted && !workspaceId) return new Response(null, { status: 401 });
+		if (!trusted && !credential?.proven) {
+			const named = credential?.workspaceId ?? "";
+			return credential
+				? refused(401, "bad_credential", ID_SHAPE.test(named) ? named : null)
+				: refused(401, "no_credential", null);
+		}
+		const workspaceId = credential?.workspaceId ?? null;
 		if (workspaceId) {
 			const { success } = await env.WORKSPACE_LIMIT.limit({ key: workspaceId });
-			if (!success) return new Response(null, { status: 429 });
+			if (!success) return refused(429, "rate_limited", workspaceId);
 		}
 		if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
-			return new Response(null, { status: 413 });
+			return refused(413, "too_large", workspaceId);
 		}
 		const received = await readCapped(request, MAX_BODY_BYTES);
-		if (received === null) return new Response(null, { status: 413 });
+		if (received === null) return refused(413, "too_large", workspaceId);
 		const logs = parseOtlpLogs(received);
-		if (!logs) return new Response(null, { status: 400 });
-		const body = workspaceId ? stampWorkspace(logs, workspaceId) : received;
+		if (!logs) return refused(400, "not_otlp_logs", workspaceId);
+		const body = workspaceId ? stampBox(logs, workspaceId) : received;
 
 		let status: number;
 		try {
@@ -184,14 +245,15 @@ export default {
 				"x-axiom-dataset": env.AXIOM_LOGS_DATASET,
 			});
 		} catch (error) {
-			console.warn({
-				message: "[log-intake] axiom unreachable",
-				error: error instanceof Error ? error.message : String(error),
+			console.error({
+				event: "log_intake.axiom_failed",
+				workspaceId,
+				error: errorText(error),
 			});
 			return new Response(null, { status: 502 });
 		}
 		if (status < 200 || status >= 300) {
-			console.warn({ message: "[log-intake] axiom refused", status });
+			console.error({ event: "log_intake.axiom_failed", workspaceId, status });
 			// A sender retries 429 and 5xx; anything else here is our own fault, not its batch's.
 			return new Response(null, { status: status === 429 ? 429 : 502 });
 		}

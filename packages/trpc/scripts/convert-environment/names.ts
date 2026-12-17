@@ -1,5 +1,6 @@
-/** Older than this, scratch belongs to a run that is gone: the longest run takes about 128 minutes. */
-export const SWEEP_AGE_MS = 3 * 60 * 60 * 1000;
+export const LONGEST_RUN_MS = 128 * 60 * 1000;
+/** Older than this, scratch belongs to a run that is gone. */
+export const SWEEP_AGE_MS = 6 * 60 * 60 * 1000;
 
 const SCRATCH = /^conv-[0-9a-f]{8}-[0-9a-f]{6}-[a-z0-9-]+$/;
 

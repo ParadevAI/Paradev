@@ -10,12 +10,26 @@ import {
 	visibleWorkspaceTags,
 	type WorkspaceTagAssignment,
 } from "@superset/shared/workspace-tags";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces, workspaceTags } from "../db/schema";
 import type { EventBus } from "../events";
 import type { WorkspaceSnapshot } from "../events/types";
+import { normalizeWorktreePath } from "../trpc/router/workspace-creation/shared/worktree-list";
 import type { ApiClient } from "../types";
+import type {
+	ArchiveWorkspaceSource,
+	UnarchiveWorkspaceSource,
+} from "./archive-sources";
+import {
+	type ArchiveState,
+	isTombstoned,
+	LIVE_ARCHIVE_STATE,
+	notTombstoned,
+	type TombstoneReason,
+	USER_ARCHIVE_REASON,
+	userArchived,
+} from "./archive-state";
 
 import {
 	keepWorkspaceBranch,
@@ -63,8 +77,13 @@ function fromStoredTagCreator(stored: string): string | null {
  */
 function trackWorkspaceEvent(
 	ctx: WorkspaceStoreContext,
-	event: "workspace_created" | "workspace_deleted",
+	event:
+		| "workspace_created"
+		| "workspace_deleted"
+		| "workspace_archived"
+		| "workspace_unarchived",
 	row: HostWorkspaceRow,
+	extra: Record<string, string | number | boolean | null> = {},
 ): void {
 	if (!ctx.api || ctx.telemetryOff || !isTelemetryEnabled()) return;
 	const clientMachineId = ctx.clientMachineId ?? getHostId();
@@ -83,6 +102,7 @@ function trackWorkspaceEvent(
 					host_kind: clientMachineId === getHostId() ? "local" : "remote",
 					client_machine_id: clientMachineId,
 					host_service_version: hostServicePackageJson.version,
+					...extra,
 				},
 			})
 			.catch(() => {});
@@ -127,6 +147,8 @@ export function toWorkspaceSnapshot(
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt || row.createdAt,
 		lastActivityAt: row.lastActivityAt,
+		archivedAt: row.archivedAt ?? null,
+		archiveReason: row.archiveReason ?? null,
 		// A broadcast reaches every connected client, whoever they are, so
 		// the snapshot carries who applied each tag and each client keeps its
 		// own. `tags` stays the full union for consumers that predate that.
@@ -235,6 +257,25 @@ export function getLocalWorkspace(
 	id: string,
 ): HostWorkspaceRow | undefined {
 	return db.query.workspaces.findFirst({ where: eq(workspaces.id, id) }).sync();
+}
+
+export function findLiveWorkspaceAtPath(
+	db: HostDb,
+	path: string,
+	filter?: SQL,
+) {
+	const rows = db
+		.select({ id: workspaces.id, worktreePath: workspaces.worktreePath })
+		.from(workspaces)
+		.where(and(notTombstoned, filter))
+		.all();
+	const folded = path.toLowerCase();
+	return rows.find(
+		({ worktreePath }) =>
+			worktreePath === path ||
+			(worktreePath.toLowerCase() === folded &&
+				normalizeWorktreePath(worktreePath) === normalizeWorktreePath(path)),
+	);
 }
 
 export interface InsertLocalWorkspaceValues {
@@ -388,12 +429,12 @@ export function updateLocalWorkspace(
 		else keepWorkspaceBranch(ctx.db, id);
 	}
 	const row = getLocalWorkspace(ctx.db, id);
-	if (row && row.archivedAt == null) emitWorkspaceChanged(ctx, "updated", row);
+	if (row && !isTombstoned(row)) emitWorkspaceChanged(ctx, "updated", row);
 	return row;
 }
 
 /** Hard-delete a local row and broadcast. Idempotent. The destroy pipeline
- * archives via `archiveLocalWorkspace` instead — this remains only for
+ * tombstones via `tombstoneLocalWorkspace` instead — this remains only for
  * phantom-row cleanup (adopt-existing-worktree conflicts). */
 export function deleteLocalWorkspace(
 	ctx: WorkspaceStoreContext,
@@ -424,17 +465,28 @@ export function emitLocalWorkspaceDeleted(
  * Tombstone a local row instead of deleting it. Broadcasts the same
  * `deleted` event shape as a hard delete so every existing consumer drops
  * the row identically; the row itself survives for the board's
- * Merged/Deleted history. Idempotent — re-archiving keeps the original
+ * Merged/Deleted history. Idempotent — re-tombstoning keeps the original
  * timestamp and reason.
+ *
+ * Returns the state to put back if the destroy fails: the row as it was
+ * (live, or archived by the user), or live for a row that was already a
+ * tombstone, so a retried delete that fails again still revives it as
+ * retryable instead of leaving orphan disk state invisible.
  */
-export function archiveLocalWorkspace(
+export function tombstoneLocalWorkspace(
 	ctx: WorkspaceStoreContext,
 	id: string,
-	reason: "merged" | "deleted",
-): void {
+	reason: TombstoneReason,
+): ArchiveState | undefined {
 	const existing = getLocalWorkspace(ctx.db, id);
-	if (!existing) return;
-	if (existing.archivedAt == null) {
+	if (!existing) return undefined;
+	const previous: ArchiveState = isTombstoned(existing)
+		? LIVE_ARCHIVE_STATE
+		: {
+				archivedAt: existing.archivedAt,
+				archiveReason: existing.archiveReason,
+			};
+	if (!isTombstoned(existing)) {
 		ctx.db
 			.update(workspaces)
 			.set({
@@ -454,8 +506,9 @@ export function archiveLocalWorkspace(
 		occurredAt: Date.now(),
 	});
 	// Telemetry deliberately NOT emitted here: the destroy can still fail
-	// and un-archive. The pipeline calls trackWorkspaceDeleted once the
+	// and restore the row. The pipeline calls trackWorkspaceDeleted once the
 	// physical cleanup actually commits.
+	return previous;
 }
 
 /** Emit the deletion telemetry event — called by the destroy pipeline
@@ -468,26 +521,95 @@ export function trackWorkspaceDeleted(
 }
 
 /**
- * Revive a tombstoned row — the destroy pipeline failed after the
- * mark-first commit, so the workspace is live and retryable again.
- * Broadcasts `created` so list patchers that dropped the row on the
- * archive event re-add it. Idempotent.
+ * Put a tombstoned row back — the destroy pipeline failed after the
+ * mark-first commit, so the workspace returns to what it was (live and
+ * retryable, or archived by the user, per `previous`). Broadcasts `created`
+ * so list patchers that dropped the row on the tombstone event re-add it.
+ * Idempotent.
  */
-export function unarchiveLocalWorkspace(
+export function restoreLocalWorkspaceTombstone(
 	ctx: WorkspaceStoreContext,
 	id: string,
+	previous: ArchiveState,
 ): void {
 	const existing = getLocalWorkspace(ctx.db, id);
 	if (!existing) return;
-	if (existing.archivedAt != null) {
+	if (isTombstoned(existing)) {
 		ctx.db
 			.update(workspaces)
-			.set({ archivedAt: null, archiveReason: null, updatedAt: Date.now() })
+			.set({
+				archivedAt: previous.archivedAt,
+				archiveReason: previous.archiveReason,
+				updatedAt: Date.now(),
+			})
 			.where(eq(workspaces.id, id))
 			.run();
 	}
 	const row = getLocalWorkspace(ctx.db, id);
 	if (row) emitWorkspaceChanged(ctx, "created", row);
+}
+
+/**
+ * Reversible user-facing "Archive": stamps `archivedAt` with reason "user"
+ * so the row leaves the sidebar and every live list, while the worktree,
+ * branch, and terminal sessions stay exactly as they are (the reaper
+ * suspends the terminals after a grace period). Not a tombstone —
+ * `tombstoneLocalWorkspace` is the destroy commit point and broadcasts
+ * `deleted`; this broadcasts a normal `updated` so clients move the row
+ * between lists instead of dropping it. Idempotent: an already-archived row
+ * keeps its timestamp, broadcasts nothing, and does not count again in
+ * analytics; a tombstone is never touched (the router refuses it first).
+ */
+export function archiveLocalWorkspace(
+	ctx: WorkspaceStoreContext,
+	id: string,
+	source: ArchiveWorkspaceSource,
+): HostWorkspaceRow | undefined {
+	const existing = getLocalWorkspace(ctx.db, id);
+	if (!existing) return undefined;
+	// Conditional write, not read-then-write: two archive requests landing in
+	// the same tick (hover button + hotkey, bulk + single) must broadcast and
+	// count exactly once.
+	const now = Date.now();
+	const changed = ctx.db
+		.update(workspaces)
+		.set({
+			archivedAt: now,
+			archiveReason: USER_ARCHIVE_REASON,
+			updatedAt: now,
+		})
+		.where(and(eq(workspaces.id, id), isNull(workspaces.archivedAt)))
+		.returning({ id: workspaces.id })
+		.all();
+	if (changed.length === 0) return existing;
+	const row = getLocalWorkspace(ctx.db, id);
+	if (!row) return undefined;
+	emitWorkspaceChanged(ctx, "updated", row);
+	trackWorkspaceEvent(ctx, "workspace_archived", row, { source });
+	return row;
+}
+
+/** Clear a user archive and broadcast `updated`. Idempotent; a tombstone
+ * is never revived here (that is `restoreLocalWorkspaceTombstone`'s job). */
+export function unarchiveLocalWorkspace(
+	ctx: WorkspaceStoreContext,
+	id: string,
+	source: UnarchiveWorkspaceSource,
+): HostWorkspaceRow | undefined {
+	const existing = getLocalWorkspace(ctx.db, id);
+	if (!existing) return undefined;
+	const changed = ctx.db
+		.update(workspaces)
+		.set({ archivedAt: null, archiveReason: null, updatedAt: Date.now() })
+		.where(and(eq(workspaces.id, id), userArchived))
+		.returning({ id: workspaces.id })
+		.all();
+	if (changed.length === 0) return existing;
+	const row = getLocalWorkspace(ctx.db, id);
+	if (!row) return undefined;
+	emitWorkspaceChanged(ctx, "updated", row);
+	trackWorkspaceEvent(ctx, "workspace_unarchived", row, { source });
+	return row;
 }
 
 /**
@@ -513,7 +635,7 @@ export function touchLocalWorkspaceActivity(
 	occurredAt: number,
 ): boolean {
 	const existing = getLocalWorkspace(ctx.db, id);
-	if (!existing || existing.archivedAt != null) return false;
+	if (!existing || isTombstoned(existing)) return false;
 	if (
 		existing.lastActivityAt != null &&
 		occurredAt - existing.lastActivityAt < WORKSPACE_ACTIVITY_THROTTLE_MS

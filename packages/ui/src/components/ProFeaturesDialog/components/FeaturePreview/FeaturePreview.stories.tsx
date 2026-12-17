@@ -39,11 +39,11 @@ export const Tasks: Story = { args: { selectedFeature: feature("tasks") } };
 export const SlackIntegration: Story = {
 	args: { selectedFeature: feature("slack-integration") },
 };
-/** The one feature on the Team plan, with a TEAM badge. */
+/** Included in every paid plan, with a PRO badge. */
 export const CloudWorkspaces: Story = {
 	args: { selectedFeature: feature("cloud-workspaces") },
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("TEAM")).toBeVisible();
+		await expect(within(canvasElement).getByText("PRO")).toBeVisible();
 	},
 };
 /** The one feature with a link under its description. */

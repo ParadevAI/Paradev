@@ -108,7 +108,7 @@ A blocked worker ends with `SUPERSET_WORKER_BLOCKED`, a reason, and what it need
   paradev sessions send --local --workspace WORKSPACE_ID --session SESSION_ID --prompt "..."
   ```
 
-- **Other machines.** Replace `--local` with `--host <id>` to start a worker on another host. Without either flag, `workspaces create` makes a [cloud workspace](https://docs.paradev.com/cloud-workspaces) when your account has them. Cloud workspaces come with the Team and Ultra plans.
+- **Other machines.** Replace `--local` with `--host <id>` to start a worker on another host. Without either flag, `workspaces create` makes a [cloud workspace](https://docs.paradev.com/cloud-workspaces) when your account has them. Cloud workspaces come with every paid plan.
 - **MCP.** An agent connected to the [Paradev MCP server](https://docs.paradev.com/mcp-server) uses `workspaces_create`, `agents_create`, `terminals_read`, and `terminals_send`. `agents wait` is CLI only, so an agent with MCP alone polls `terminals_read`.
 - **Code.** The [TypeScript SDK](https://docs.paradev.com/sdk/getting-started) has `workspaces.create` with an `agents` list. It is in early alpha and not meant for production use.
 
@@ -166,4 +166,4 @@ No. The coordinator reports a merge order, and you review one branch and one pul
 
 ### Which Paradev plan do I need?
 
-The orchestration and CLI docs name no plan for these commands on your own machine. Two related features have one: cloud workspaces come with the Team and Ultra plans, and Automations, which start agents on a schedule or an event, are a Pro feature. See [pricing](/pricing).
+The orchestration and CLI docs name no plan for these commands on your own machine. Two related features have one: cloud workspaces come with every paid plan, and Automations, which start agents on a schedule or an event, are a Pro feature. See [pricing](/pricing).
