@@ -1,0 +1,308 @@
+import { describe, expect, it } from "bun:test";
+import {
+	createWorkspaceRemovalTracker,
+	type RemovalTrackerAnswerRow,
+	type RemovalTrackerEvent,
+	type RemovalTrackerTimer,
+	WORKSPACE_REMOVAL_GRACE_MS,
+	type WorkspaceRemoval,
+	type WorkspaceRemovalTracker,
+} from "./workspaceRemovalTracker";
+
+const HOST = { organizationId: "org-1", machineId: "machine-1" };
+const OTHER_HOST = { organizationId: "org-2", machineId: "machine-1" };
+
+function createFakeTimer() {
+	let now = 0;
+	let nextId = 0;
+	const due = new Map<number, { at: number; callback: () => void }>();
+	const timer: RemovalTrackerTimer = {
+		setTimeout(callback, delayMs) {
+			nextId += 1;
+			due.set(nextId, { at: now + delayMs, callback });
+			return nextId;
+		},
+		clearTimeout(handle) {
+			due.delete(handle as number);
+		},
+	};
+	const advance = (ms: number) => {
+		now += ms;
+		for (const [id, entry] of [...due].sort((a, b) => a[1].at - b[1].at)) {
+			if (entry.at > now) continue;
+			due.delete(id);
+			entry.callback();
+		}
+	};
+	return { timer, advance, pendingCount: () => due.size };
+}
+
+function setup() {
+	const removals: WorkspaceRemoval[] = [];
+	const clock = createFakeTimer();
+	const tracker = createWorkspaceRemovalTracker({
+		onRemoval: (removal) => removals.push(removal),
+		timer: clock.timer,
+	});
+	const passGrace = () => clock.advance(WORKSPACE_REMOVAL_GRACE_MS);
+	return { tracker, removals, clock, passGrace };
+}
+
+const live = (id: string): RemovalTrackerAnswerRow => ({
+	id,
+	archivedAt: null,
+	archiveReason: null,
+});
+const userArchived = (id: string): RemovalTrackerAnswerRow => ({
+	id,
+	archivedAt: 1_700_000_000_000,
+	archiveReason: "user",
+});
+
+const deleted: RemovalTrackerEvent = { eventType: "deleted", workspace: null };
+const createdLive: RemovalTrackerEvent = {
+	eventType: "created",
+	workspace: { archivedAt: null, archiveReason: null },
+};
+const updatedLive: RemovalTrackerEvent = {
+	eventType: "updated",
+	workspace: { archivedAt: null, archiveReason: null },
+};
+const updatedArchived: RemovalTrackerEvent = {
+	eventType: "updated",
+	workspace: { archivedAt: 1_700_000_000_000, archiveReason: "user" },
+};
+
+const removed = (workspaceId: string): WorkspaceRemoval => ({
+	workspaceId,
+	kind: "removed",
+});
+const archived = (workspaceId: string): WorkspaceRemoval => ({
+	workspaceId,
+	kind: "archived",
+});
+
+describe("workspaceRemovalTracker", () => {
+	describe("a deleted event reports removed after the grace window", () => {
+		it.each([
+			["before the key has any answer", (_t: WorkspaceRemovalTracker) => {}],
+			[
+				"for a confirmed id",
+				(t: WorkspaceRemovalTracker) => t.applyAnswer(HOST, [live("ws-a")]),
+			],
+		])("%s", (_name, prepare) => {
+			const { tracker, removals, clock } = setup();
+			prepare(tracker);
+			tracker.applyEvent(HOST, "ws-a", deleted);
+			tracker.applyEvent(HOST, "ws-a", deleted);
+
+			clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+			expect(removals).toEqual([]);
+			clock.advance(1);
+			expect(removals).toEqual([removed("ws-a")]);
+		});
+	});
+
+	it.each([
+		["created", createdLive],
+		["updated, not archived", updatedLive],
+	])("a %s event inside the window cancels the removal", (_name, revive) => {
+		const { tracker, removals, passGrace } = setup();
+		tracker.applyAnswer(HOST, [live("ws-a")]);
+		tracker.applyEvent(HOST, "ws-a", deleted);
+		tracker.applyEvent(HOST, "ws-a", revive);
+		passGrace();
+		expect(removals).toEqual([]);
+	});
+
+	describe("an answer that lacks a confirmed id reports removed at once", () => {
+		it.each([
+			[
+				"one of several drops",
+				[live("ws-a"), live("ws-b"), live("ws-c")],
+				[live("ws-b"), live("ws-c")],
+				[removed("ws-a")],
+			],
+			[
+				"several drop while one remains",
+				[live("ws-a"), live("ws-b"), live("ws-c")],
+				[live("ws-c")],
+				[removed("ws-a"), removed("ws-b")],
+			],
+			["the only confirmed id drops", [live("ws-a")], [], [removed("ws-a")]],
+		])("%s", (_name, first, second, expected) => {
+			const { tracker, removals } = setup();
+			tracker.applyAnswer(HOST, first);
+			tracker.applyAnswer(HOST, second);
+			expect(removals).toEqual(expected);
+		});
+
+		it("ignores an answer that drops every one of two or more confirmed ids, which stay confirmed", () => {
+			const { tracker, removals, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyAnswer(HOST, []);
+			passGrace();
+			expect(removals).toEqual([]);
+
+			tracker.applyAnswer(HOST, [live("ws-a")]);
+			expect(removals).toEqual([removed("ws-b")]);
+		});
+	});
+
+	it("leaves a pending deleted timer to the window unless an answer lists the id", () => {
+		const { tracker, removals, passGrace } = setup();
+		tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b"), live("ws-c")]);
+		tracker.applyEvent(HOST, "ws-a", deleted);
+		tracker.applyEvent(HOST, "ws-b", deleted);
+
+		tracker.applyAnswer(HOST, [live("ws-b"), live("ws-c")]);
+		expect(removals).toEqual([]);
+
+		passGrace();
+		expect(removals).toEqual([removed("ws-a")]);
+	});
+
+	describe("a confirmed id that turns user-archived reports archived after the window", () => {
+		it.each([
+			[
+				"by an updated event",
+				(t: WorkspaceRemovalTracker) =>
+					t.applyEvent(HOST, "ws-a", updatedArchived),
+			],
+			[
+				"by an answer",
+				(t: WorkspaceRemovalTracker) =>
+					t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]),
+			],
+		])("%s", (_name, archive) => {
+			const { tracker, removals, clock } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			archive(tracker);
+
+			clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+			expect(removals).toEqual([]);
+			clock.advance(1);
+			expect(removals).toEqual([archived("ws-a")]);
+		});
+
+		it("an unarchive inside the window cancels it", () => {
+			const { tracker, removals, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a")]);
+			tracker.applyEvent(HOST, "ws-a", updatedArchived);
+			tracker.applyEvent(HOST, "ws-a", updatedLive);
+			passGrace();
+			expect(removals).toEqual([]);
+		});
+	});
+
+	describe("reports once per lifecycle, and again after a revive", () => {
+		it("removed, revived by an event, removed again", () => {
+			const { tracker, removals, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a")]);
+			tracker.applyAnswer(HOST, []);
+			tracker.applyEvent(HOST, "ws-a", deleted);
+			passGrace();
+			expect(removals).toEqual([removed("ws-a")]);
+
+			tracker.applyEvent(HOST, "ws-a", createdLive);
+			tracker.applyEvent(HOST, "ws-a", deleted);
+			passGrace();
+			expect(removals).toEqual([removed("ws-a"), removed("ws-a")]);
+		});
+
+		it("removed, confirmed again by an answer, removed again", () => {
+			const { tracker, removals } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyAnswer(HOST, [live("ws-b")]);
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyAnswer(HOST, [live("ws-b")]);
+			expect(removals).toEqual([removed("ws-a"), removed("ws-a")]);
+		});
+
+		it("archived, unarchived, archived again; a deletion after an archive still reports removed", () => {
+			const { tracker, removals, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+			tracker.applyEvent(HOST, "ws-a", updatedArchived);
+			passGrace();
+			tracker.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
+			tracker.applyEvent(HOST, "ws-a", updatedArchived);
+			passGrace();
+			expect(removals).toEqual([archived("ws-a")]);
+
+			tracker.applyEvent(HOST, "ws-a", updatedLive);
+			tracker.applyEvent(HOST, "ws-a", updatedArchived);
+			passGrace();
+			tracker.applyEvent(HOST, "ws-a", deleted);
+			passGrace();
+			expect(removals).toEqual([
+				archived("ws-a"),
+				archived("ws-a"),
+				removed("ws-a"),
+			]);
+		});
+	});
+
+	it("tracks the same id under two keys separately", () => {
+		const { tracker, removals, passGrace } = setup();
+		tracker.applyAnswer(HOST, [live("ws-a")]);
+		tracker.applyAnswer(OTHER_HOST, [live("ws-a")]);
+		tracker.applyEvent(HOST, "ws-a", deleted);
+		tracker.applyAnswer(OTHER_HOST, [live("ws-a")]);
+		passGrace();
+		expect(removals).toEqual([removed("ws-a")]);
+
+		tracker.applyAnswer(OTHER_HOST, []);
+		expect(removals).toEqual([removed("ws-a"), removed("ws-a")]);
+	});
+
+	it("dispose cancels every pending grace timer and drops all state", () => {
+		const { tracker, removals, clock, passGrace } = setup();
+		tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+		tracker.applyEvent(HOST, "ws-a", deleted);
+		tracker.applyEvent(HOST, "ws-b", updatedArchived);
+		tracker.dispose();
+		expect(clock.pendingCount()).toBe(0);
+		passGrace();
+
+		tracker.applyAnswer(HOST, []);
+		expect(removals).toEqual([]);
+	});
+
+	it.each([
+		[
+			"an optimistic id never confirmed, then an answer without it",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyAnswer(HOST, [live("ws-a")]);
+				t.applyAnswer(HOST, [live("ws-a")]);
+			},
+		],
+		[
+			"a key that stops receiving input after an org switch or host churn",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+				t.applyAnswer(OTHER_HOST, [live("ws-c")]);
+			},
+		],
+		[
+			"an updated event that changes only name, branch or tags",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyAnswer(HOST, [live("ws-a")]);
+				t.applyEvent(HOST, "ws-a", updatedLive);
+				t.applyEvent(HOST, "ws-a", { eventType: "updated", workspace: {} });
+			},
+		],
+		[
+			"an id first seen already user-archived",
+			(t: WorkspaceRemovalTracker) => {
+				t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
+				t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
+			},
+		],
+	])("reports nothing for %s", (_name, run) => {
+		const { tracker, removals, passGrace } = setup();
+		run(tracker);
+		passGrace();
+		passGrace();
+		expect(removals).toEqual([]);
+	});
+});

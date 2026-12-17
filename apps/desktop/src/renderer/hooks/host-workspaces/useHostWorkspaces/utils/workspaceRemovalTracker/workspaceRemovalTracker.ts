@@ -1,0 +1,209 @@
+import {
+	type HostWorkspaceRow,
+	isUserArchivedWorkspace,
+} from "../../useHostWorkspaces.utils";
+
+export const WORKSPACE_REMOVAL_GRACE_MS = 5_000;
+
+/**
+ * The `workspace.list` query key of one host target. Callers never pass a
+ * sandbox target (`isSandbox`), nor its rows or events: the removal rule
+ * skips sandboxes completely.
+ */
+export interface RemovalTrackerTarget {
+	organizationId: string;
+	machineId: string;
+}
+
+export type WorkspaceArchiveFields = Pick<
+	HostWorkspaceRow,
+	"archivedAt" | "archiveReason"
+>;
+
+export type RemovalTrackerAnswerRow = Pick<HostWorkspaceRow, "id"> &
+	WorkspaceArchiveFields;
+
+export interface RemovalTrackerEvent {
+	eventType: "created" | "updated" | "deleted";
+	/** Absent archive fields (an older host) keep the last known state. */
+	workspace: Partial<WorkspaceArchiveFields> | null;
+}
+
+export interface WorkspaceRemoval {
+	workspaceId: string;
+	kind: "removed" | "archived";
+}
+
+export interface RemovalTrackerTimer {
+	setTimeout(callback: () => void, delayMs: number): unknown;
+	clearTimeout(handle: unknown): void;
+}
+
+const realTimer: RemovalTrackerTimer = {
+	setTimeout: (callback, delayMs) => setTimeout(callback, delayMs),
+	clearTimeout: (handle) =>
+		clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+export interface WorkspaceRemovalTracker {
+	/** A successful `queryFn` answer. Failed refetches are never passed in. */
+	applyAnswer(
+		target: RemovalTrackerTarget,
+		rows: readonly RemovalTrackerAnswerRow[],
+	): void;
+	/** A host `workspace:changed` event. Local cache writes are never passed in. */
+	applyEvent(
+		target: RemovalTrackerTarget,
+		workspaceId: string,
+		event: RemovalTrackerEvent,
+	): void;
+	dispose(): void;
+}
+
+interface TrackedWorkspace {
+	confirmed: boolean;
+	archived: boolean;
+	removedReported: boolean;
+	pending: { kind: WorkspaceRemoval["kind"]; handle: unknown } | null;
+}
+
+/**
+ * Removal precedence: a deletion (event or answer) cancels a pending archive
+ * and reports `removed`, also after an `archived` report, so terminals are
+ * released. Any `created`/`updated` event cancels a pending deletion. An id
+ * first seen already archived is a baseline, not an archive.
+ */
+export function createWorkspaceRemovalTracker({
+	onRemoval,
+	timer = realTimer,
+	graceMs = WORKSPACE_REMOVAL_GRACE_MS,
+}: {
+	onRemoval: (removal: WorkspaceRemoval) => void;
+	timer?: RemovalTrackerTimer;
+	graceMs?: number;
+}): WorkspaceRemovalTracker {
+	const keys = new Map<string, Map<string, TrackedWorkspace>>();
+
+	const workspacesOf = (target: RemovalTrackerTarget) => {
+		const key = JSON.stringify([target.organizationId, target.machineId]);
+		let workspaces = keys.get(key);
+		if (!workspaces) {
+			workspaces = new Map();
+			keys.set(key, workspaces);
+		}
+		return workspaces;
+	};
+
+	const trackedIn = (
+		workspaces: Map<string, TrackedWorkspace>,
+		workspaceId: string,
+	) => {
+		let tracked = workspaces.get(workspaceId);
+		if (!tracked) {
+			tracked = {
+				confirmed: false,
+				archived: false,
+				removedReported: false,
+				pending: null,
+			};
+			workspaces.set(workspaceId, tracked);
+		}
+		return tracked;
+	};
+
+	const cancelPending = (tracked: TrackedWorkspace) => {
+		if (!tracked.pending) return;
+		timer.clearTimeout(tracked.pending.handle);
+		tracked.pending = null;
+	};
+
+	const reportRemoved = (tracked: TrackedWorkspace, workspaceId: string) => {
+		tracked.pending = null;
+		tracked.removedReported = true;
+		onRemoval({ workspaceId, kind: "removed" });
+	};
+
+	const schedule = (
+		tracked: TrackedWorkspace,
+		workspaceId: string,
+		kind: WorkspaceRemoval["kind"],
+	) => {
+		const handle = timer.setTimeout(() => {
+			if (kind === "removed") {
+				reportRemoved(tracked, workspaceId);
+				return;
+			}
+			tracked.pending = null;
+			onRemoval({ workspaceId, kind });
+		}, graceMs);
+		tracked.pending = { kind, handle };
+	};
+
+	const markDeleted = (tracked: TrackedWorkspace, workspaceId: string) => {
+		if (tracked.removedReported || tracked.pending?.kind === "removed") return;
+		cancelPending(tracked);
+		tracked.confirmed = false;
+		schedule(tracked, workspaceId, "removed");
+	};
+
+	const markPresent = (
+		tracked: TrackedWorkspace,
+		workspaceId: string,
+		archived: boolean,
+	) => {
+		if (tracked.pending?.kind === "removed") cancelPending(tracked);
+		const wasLive = tracked.confirmed && !tracked.archived;
+		if (!archived) cancelPending(tracked);
+		else if (wasLive) schedule(tracked, workspaceId, "archived");
+		tracked.confirmed = true;
+		tracked.archived = archived;
+		tracked.removedReported = false;
+	};
+
+	return {
+		applyAnswer(target, rows) {
+			const workspaces = workspacesOf(target);
+			const listed = new Set(rows.map((row) => row.id));
+			const confirmed = [...workspaces].filter(([, t]) => t.confirmed);
+			const dropped = confirmed.filter(([id]) => !listed.has(id));
+			const dropsEveryone =
+				confirmed.length >= 2 && dropped.length === confirmed.length;
+			if (!dropsEveryone) {
+				for (const [workspaceId, tracked] of dropped) {
+					cancelPending(tracked);
+					tracked.confirmed = false;
+					reportRemoved(tracked, workspaceId);
+				}
+			}
+			for (const row of rows) {
+				const tracked = trackedIn(workspaces, row.id);
+				if (tracked.pending?.kind === "archived") continue;
+				markPresent(tracked, row.id, isUserArchivedWorkspace(row));
+			}
+		},
+
+		applyEvent(target, workspaceId, event) {
+			const tracked = trackedIn(workspacesOf(target), workspaceId);
+			if (event.eventType === "deleted") {
+				markDeleted(tracked, workspaceId);
+				return;
+			}
+			const snapshot = event.workspace;
+			const archived =
+				snapshot?.archivedAt !== undefined
+					? isUserArchivedWorkspace({
+							archivedAt: snapshot.archivedAt,
+							archiveReason: snapshot.archiveReason ?? null,
+						})
+					: tracked.archived;
+			markPresent(tracked, workspaceId, archived);
+		},
+
+		dispose() {
+			for (const workspaces of keys.values()) {
+				for (const tracked of workspaces.values()) cancelPending(tracked);
+			}
+			keys.clear();
+		},
+	};
+}
