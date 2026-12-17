@@ -151,22 +151,32 @@ interface ResolveDeps {
 
 /** The Dev's definition for a turn, with the skill store its skills load from and the Dev's files. */
 export async function resolveTurnDev(
-	input: { devId: string; turnId: string },
+	input: {
+		devId: string;
+		turnId: string;
+		/** The turn's row when the caller already read it. */
+		turn?: Pick<
+			typeof chatsTurns.$inferSelect,
+			"agentId" | "groupId" | "parentTurnId"
+		>;
+	},
 	deps: ResolveDeps,
 ): Promise<{
 	definition: DevDefinition;
 	store: SkillStore;
 	files: AgentFile[];
 }> {
-	const [[turn], [row], files] = await Promise.all([
-		db
-			.select({
-				agentId: chatsTurns.agentId,
-				groupId: chatsTurns.groupId,
-				parentTurnId: chatsTurns.parentTurnId,
-			})
-			.from(chatsTurns)
-			.where(eq(chatsTurns.id, input.turnId)),
+	const [turn, [row], files] = await Promise.all([
+		input.turn ??
+			db
+				.select({
+					agentId: chatsTurns.agentId,
+					groupId: chatsTurns.groupId,
+					parentTurnId: chatsTurns.parentTurnId,
+				})
+				.from(chatsTurns)
+				.where(eq(chatsTurns.id, input.turnId))
+				.then(([found]) => found),
 		db
 			.select({ agent: chatsAgents, owner: users })
 			.from(chatsAgents)

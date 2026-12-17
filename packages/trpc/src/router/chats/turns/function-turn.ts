@@ -15,6 +15,7 @@ import type {
 import {
 	boxHostClient,
 	type ModelUsage,
+	RESUME_TEXT,
 	runTurnStep,
 	StepAppTransport,
 	type StepState,
@@ -62,6 +63,7 @@ export interface FunctionTurnDeps {
 }
 
 const NOT_HERE = "function turns don't run in this deployment";
+const NOTHING_TO_RUN = "there was nothing to run";
 
 /** As much of one of the Dev's files as a prompt takes. */
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
@@ -90,15 +92,12 @@ export async function runFunctionStep(
 		await settleFunctionTurn(deps, turnId, { error: NOT_HERE });
 		return "failed";
 	}
-	const [superseded, started] = await Promise.all([
-		isSuperseded(turnId),
-		functionTurnInput(deps, turnId),
-	]);
-	if (superseded) return "superseded";
+	const started = await functionTurnInput(deps, turnId, {
+		text: step === 0,
+	});
+	if (started === "superseded") return "superseded";
 	if (!started) {
-		await settleFunctionTurn(deps, turnId, {
-			error: "there was nothing to run",
-		});
+		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
 		return "failed";
 	}
 	const { turn } = started;
@@ -130,7 +129,7 @@ export async function runFunctionStep(
 	const [logged, { definition, store, files }] = await Promise.all([
 		sessionLog.read(),
 		resolveTurnDev(
-			{ devId: turn.agentId, turnId },
+			{ devId: turn.agentId, turnId, turn },
 			{
 				readFiles: () =>
 					readAgentFiles(boxHostClient(readHost, session.id), {
@@ -141,6 +140,16 @@ export async function runFunctionStep(
 		),
 	]);
 	const fresh = logged.length === 0;
+	const resumed = logged.some((row) => row.stepKey.startsWith(`${turnId}:`));
+	const input =
+		started.text !== null || resumed
+			? started
+			: await functionTurnInput(deps, turnId);
+	if (input === "superseded") return "superseded";
+	if (!input) {
+		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
+		return "failed";
+	}
 
 	const boxHost = createBoxHost({
 		boxKey: turn.agentId,
@@ -203,10 +212,13 @@ export async function runFunctionStep(
 			id: turnId,
 			step,
 			attempt,
-			input: turnInput(started.text, started.chat, {
-				fresh,
-				handover: fresh ? session.handover : null,
-			}),
+			input:
+				input.text !== null
+					? turnInput(input.text, input.chat, {
+							fresh,
+							handover: fresh ? session.handover : null,
+						})
+					: RESUME_TEXT,
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
 			...(isNoticeTurn(turn) ? { kind: "notice" as const } : {}),
 		},

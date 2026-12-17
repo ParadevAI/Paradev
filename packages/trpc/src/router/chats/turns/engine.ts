@@ -1363,18 +1363,27 @@ export async function startTurn(
 	}
 }
 
-/** A function turn's input: its text and the chat around it. Null when there is nothing to run. */
-export async function functionTurnInput(deps: TurnDeps, turnId: string) {
+/**
+ * A function turn's input: its text and the chat around it. Null when there
+ * is nothing to run; "superseded" when a newer message replaced the turn. Without `text`, only the turn: a step that goes on from
+ * the last one sends the resume note instead.
+ */
+export async function functionTurnInput(
+	deps: TurnDeps,
+	turnId: string,
+	opts: { text: boolean } = { text: true },
+) {
 	const turn = await findTurn(turnId);
-	if (!turn || turn.superseded || turn.status !== "running") return null;
-	const prompt = await turnText(deps, turn);
+	if (!turn || turn.superseded) return "superseded" as const;
+	if (turn.status !== "running") return null;
+	if (!opts.text)
+		return { turn, text: null, userId: turn.userId, chat: undefined };
+	const [prompt, chat] = await Promise.all([
+		turnText(deps, turn),
+		turnChat(turn),
+	]);
 	if (!prompt) return null;
-	return {
-		turn,
-		text: prompt.text,
-		userId: prompt.userId,
-		chat: await turnChat(turn),
-	};
+	return { turn, text: prompt.text, userId: prompt.userId, chat };
 }
 
 /**
