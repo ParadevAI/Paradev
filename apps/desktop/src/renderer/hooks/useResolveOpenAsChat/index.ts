@@ -1,4 +1,5 @@
 export {
+	agentChatPreset,
 	agentLaunchPreset,
 	opensInChat,
 	useResolveOpenAsChat,

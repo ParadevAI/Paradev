@@ -15,7 +15,7 @@ import {
 	EFFORT_STORAGE_KEY,
 	MODEL_STORAGE_KEY,
 } from "../../../DashboardNewWorkspaceForm/PromptGroup/types";
-import { launchPresetIdOf } from "../../utils/launchPresetIdOf";
+import { chatPresetIdOf, launchPresetIdOf } from "../../utils/launchPresetIdOf";
 
 /**
  * The model and effort a launch sends, always concrete. An agent with a chat
@@ -41,7 +41,9 @@ export function useLaunchSelection({
 		() =>
 			agents.flatMap((agent) => {
 				const presetId = launchPresetIdOf(agent);
-				const chat = acpChatEnabled && Boolean(acpHarnessForPreset(presetId));
+				const chatPresetId = chatPresetIdOf(agent);
+				const chat =
+					acpChatEnabled && Boolean(acpHarnessForPreset(chatPresetId));
 				if (!chat && !getAgentModelSupport(presetId)) return [];
 				return [
 					{

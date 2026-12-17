@@ -107,7 +107,11 @@ import {
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 } from "./utils/launchConfigOptions";
-import { launchPresetIdOf } from "./utils/launchPresetIdOf";
+import {
+	chatPresetIdOf,
+	effectiveLaunchPresetIdOf,
+	launchPresetIdOf,
+} from "./utils/launchPresetIdOf";
 import {
 	type PendingEnvironmentSetup,
 	planEnvironmentSetup,
@@ -604,13 +608,21 @@ export function NewWorkspaceScreen({
 	const selectedAgent =
 		isCloudHost && !pickedUnderCloud ? defaultAgent : preferredAgent;
 
-	const selectedPresetId = useMemo(() => {
-		const agent = agentConfigs.find(
-			(candidate) => candidate.id === selectedAgent,
-		);
-		return agent ? launchPresetIdOf(agent) : null;
-	}, [agentConfigs, selectedAgent]);
+	const selectedAgentConfig = useMemo(
+		() =>
+			agentConfigs.find((candidate) => candidate.id === selectedAgent) ?? null,
+		[agentConfigs, selectedAgent],
+	);
 	const acpChatEnabled = useAcpChatEnabled();
+	const selectedLaunchPresetId = selectedAgentConfig
+		? launchPresetIdOf(selectedAgentConfig)
+		: null;
+	const selectedChatPresetId = selectedAgentConfig
+		? chatPresetIdOf(selectedAgentConfig)
+		: null;
+	const selectedPresetId = selectedAgentConfig
+		? effectiveLaunchPresetIdOf(selectedAgentConfig, acpChatEnabled)
+		: null;
 	const {
 		catalogs,
 		selection,
@@ -625,11 +637,11 @@ export function NewWorkspaceScreen({
 		hostUrl: launchHostUrl,
 		projectId: isCloudHost ? undefined : (projectId ?? undefined),
 	});
-	const modeSupport = selectedPresetId
-		? getAgentModeSupport(selectedPresetId)
+	const modeSupport = selectedLaunchPresetId
+		? getAgentModeSupport(selectedLaunchPresetId)
 		: undefined;
 	const startModes = acpChatEnabled
-		? acpStartModes(selectedPresetId)
+		? acpStartModes(selectedChatPresetId)
 		: undefined;
 	const pickerModes = useMemo(
 		() =>
@@ -719,7 +731,8 @@ export function NewWorkspaceScreen({
 				catalogKey: catalogs[agent.id]?.key,
 				models: (
 					catalogs[agent.id]?.models ??
-					getAgentModelSupport(launchPresetIdOf(agent))?.models ??
+					getAgentModelSupport(effectiveLaunchPresetIdOf(agent, acpChatEnabled))
+						?.models ??
 					[]
 				).map((entry) => ({ ...entry })),
 			})),
@@ -732,7 +745,14 @@ export function NewWorkspaceScreen({
 				if (isCloudHost) setPickedUnderCloud(true);
 			},
 		};
-	}, [selectedAgent, setSelectedAgent, agentConfigs, catalogs, isCloudHost]);
+	}, [
+		selectedAgent,
+		setSelectedAgent,
+		agentConfigs,
+		catalogs,
+		isCloudHost,
+		acpChatEnabled,
+	]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(
@@ -784,7 +804,7 @@ export function NewWorkspaceScreen({
 	const { submitWorkspace: createWorkspace, isCreating } = useSubmitWorkspace(
 		projectId,
 		selectedAgent,
-		selectedPresetId,
+		selectedChatPresetId,
 		launchModel,
 		launchEffort,
 		modeForLaunch,

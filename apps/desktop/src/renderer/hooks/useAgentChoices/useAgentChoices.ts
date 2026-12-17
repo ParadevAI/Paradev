@@ -1,4 +1,7 @@
-import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
+import {
+	resolveAgentLaunchPresetId,
+	resolveChatLaunchPresetId,
+} from "@superset/shared/agent-models";
 import { useMemo } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
@@ -22,6 +25,10 @@ export function useAgentChoices(
 				iconId: config.iconId ?? config.presetId,
 				presetId: config.presetId,
 				launchPresetId: resolveAgentLaunchPresetId(
+					config.presetId,
+					config.command,
+				),
+				chatPresetId: resolveChatLaunchPresetId(
 					config.presetId,
 					config.command,
 				),
