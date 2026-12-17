@@ -86,17 +86,61 @@ export async function checkJob(
 	return "ended";
 }
 
-/** What the Dev is told when one of its jobs ends. */
-export function jobNotice(job: JobRow): string {
+const OUTPUT_TAIL_CHARS = 2000;
+const OUTPUT_READS = 8;
+
+/** The end of a job's output, read from its box; null when the box is down or does not answer. */
+export async function jobOutputTail(
+	deps: TurnDeps,
+	agentId: string,
+	jobId: string,
+): Promise<string | null> {
+	try {
+		const exec = await execIfUp(deps, agentId);
+		if (!exec) return null;
+		const { processes } = await exec.processList({ status: "all" });
+		const found = processes.find((process) => process.processId === jobId);
+		if (!found) return null;
+		let tail = "";
+		let fromOffset = 0;
+		for (let read = 0; read < OUTPUT_READS; read++) {
+			const out = await exec.processRead({
+				sessionId: found.sessionId,
+				processId: jobId,
+				fromOffset,
+				waitMs: 0,
+			});
+			tail = (tail + out.chunk).slice(-OUTPUT_TAIL_CHARS);
+			if (out.chunk === "" || out.nextOffset === fromOffset) break;
+			fromOffset = out.nextOffset;
+		}
+		return tail;
+	} catch (error) {
+		console.error(`[chats] job ${jobId} of ${agentId}: no output:`, error);
+		return null;
+	}
+}
+
+/** What the Dev is told when one of its jobs ends, with the end of its output when it was read. */
+export function jobNotice(
+	job: JobRow,
+	outputTail: string | null = null,
+): string {
 	const how =
 		job.status === "lost"
 			? "was lost: its box stopped or restarted before it ended, so its exit code is unknown"
 			: job.exitCode === null
 				? `ended (${job.status}) with no exit code`
 				: `exited with code ${job.exitCode}`;
+	const output =
+		outputTail === null
+			? `Its output: process/read with process id "${job.id}".`
+			: outputTail.trim() === ""
+				? "It wrote no output."
+				: `The end of its output:\n<output>\n${outputTail.trimEnd()}\n</output>`;
 	return [
 		`Your ${job.kind} job "${job.id}", started ${formatTime(job.startedAt)}, ${how}.`,
-		`Its output: process/read with process id "${job.id}".`,
+		output,
 	].join("\n");
 }
 
@@ -125,7 +169,7 @@ export async function endJob(
 		await enqueueNoticeTurn(
 			deps,
 			{ agentId, groupId: job.groupId, userId: turn?.userId ?? null },
-			jobNotice(job),
+			jobNotice(job, await jobOutputTail(deps, agentId, jobId)),
 		).catch((error: unknown) =>
 			console.error(`[chats] job ${jobId} of ${agentId}: no notice:`, error),
 		);
