@@ -778,6 +778,7 @@ export class LiveSession {
 						this.options.adapter.cancelTurn();
 					}
 				} else {
+					this.attributeAwaitingPrompt(event.turn.id);
 					if (event.turn.status === "interrupted") {
 						this.settleStranded({
 							turnId: event.turn.id,
