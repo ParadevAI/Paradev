@@ -8,7 +8,6 @@ import {
 	metRequirement,
 	ONBOARDING_REQUIREMENT_MET,
 	type OnboardingHow,
-	recordRequirementMet,
 } from "./onboarding-how";
 import { firstRouterAccountAt } from "./router-accounts";
 
@@ -37,16 +36,7 @@ export const analyticsRouter = {
 				const met = await metRequirement(userId, organizationId, step, () =>
 					firstRouterAccountAt(ctx.headers, organizationId),
 				).catch(() => null);
-				if (met) {
-					const first = await recordRequirementMet(
-						userId,
-						organizationId,
-						step,
-						met.completedAt,
-					).catch(() => true);
-					if (!first) return { ok: true };
-					how = met.how;
-				}
+				how = met?.how ?? null;
 			}
 			posthog.capture({
 				distinctId: userId,

@@ -74,11 +74,13 @@ export const onboardingRouter = {
 			);
 			if (!requirements) return null;
 
+			let eligibilityKnown = true;
 			const eligible = await eligibleForCloudOnboarding(
 				userId,
 				organizationId,
 			).catch((error) => {
 				console.error("[onboarding] could not check eligibility", error);
+				eligibilityKnown = false;
 				return null;
 			});
 
@@ -87,7 +89,7 @@ export const onboardingRouter = {
 				const common = {
 					flow: "pro",
 					source: "api",
-					plan: (ctx.session.session as { plan?: string | null }).plan ?? null,
+					plan: eligible?.planTier ?? null,
 					active_organization_id: organizationId,
 				};
 				const groups = { organization: organizationId };
@@ -158,7 +160,7 @@ export const onboardingRouter = {
 				github: requirements.github !== null,
 				environment: requirements.environment !== null,
 				agent: requirements.agent !== null,
-				eligible: eligible !== null,
+				eligible: eligibilityKnown ? eligible !== null : null,
 			};
 		}),
 } satisfies TRPCRouterRecord;

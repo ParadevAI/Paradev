@@ -73,7 +73,7 @@ describe("analytics.captureEvent", () => {
 		});
 	});
 
-	test("sends each met requirement once", async () => {
+	test("leaves the once-per-step record to onboarding.requirements", async () => {
 		const met = {
 			source: "desktop",
 			event: "onboarding_requirement_met",
@@ -82,7 +82,8 @@ describe("analytics.captureEvent", () => {
 		await caller.analytics.captureEvent(met);
 		await caller.analytics.captureEvent(met);
 
-		expect(captured).toHaveLength(1);
+		expect(captured).toHaveLength(2);
+		expect(recorded.size).toBe(0);
 	});
 
 	test("forwards a requirement the server cannot confirm, without how", async () => {

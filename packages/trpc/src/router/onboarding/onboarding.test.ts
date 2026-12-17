@@ -18,6 +18,7 @@ const groupsIdentified: {
 const recorded = new Set<string>();
 let cloudAccess = true;
 let workspaceCreated = false;
+let workspaceLookupFails = false;
 stub(billing, {
 	organizationBilling: async () => ({
 		cloudAccess,
@@ -42,7 +43,11 @@ stub(how, {
 					agent: { how: "self", completedAt: COMPLETED },
 				}
 			: null,
-	hasCloudWorkspace: async () => workspaceCreated,
+	hasCloudWorkspace: async () => {
+		if (workspaceLookupFails) throw new Error("database unavailable");
+		return workspaceCreated;
+	},
+	metRequirement: async () => ({ how: "self", completedAt: COMPLETED }),
 	recordRequirementMet: async (
 		_userId: string,
 		_orgId: string,
@@ -55,6 +60,7 @@ stub(how, {
 });
 
 const { onboardingRouter } = await import("./onboarding");
+const { analyticsRouter } = await import("../analytics/analytics");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -63,18 +69,21 @@ function callerIn(
 	headers: Record<string, string> = {},
 ) {
 	return createCallerFactory(
-		createTRPCRouter({ onboarding: onboardingRouter }),
+		createTRPCRouter({
+			onboarding: onboardingRouter,
+			analytics: analyticsRouter,
+		}),
 	)(
 		createTRPCContext({
 			session: {
 				user: { id: "user-1", email: "user@example.com" },
-				session: { activeOrganizationId },
+				session: { activeOrganizationId, plan: "free" },
 			} as never,
 			auth: {} as never,
 			headers: new Headers(headers),
 			sandboxCaller: null,
 		}),
-	).onboarding;
+	);
 }
 
 beforeEach(() => {
@@ -83,6 +92,7 @@ beforeEach(() => {
 	recorded.clear();
 	cloudAccess = true;
 	workspaceCreated = false;
+	workspaceLookupFails = false;
 });
 
 const stepEvents = () =>
@@ -90,7 +100,7 @@ const stepEvents = () =>
 
 describe("onboarding.requirements", () => {
 	test("returns which steps are met", async () => {
-		expect(await callerIn("org-1").requirements()).toEqual({
+		expect(await callerIn("org-1").onboarding.requirements()).toEqual({
 			github: true,
 			environment: false,
 			agent: true,
@@ -102,7 +112,7 @@ describe("onboarding.requirements", () => {
 		const result = await callerIn("org-1", {
 			"x-superset-client": "desktop/2.0.19",
 			"x-superset-telemetry": "off",
-		}).requirements();
+		}).onboarding.requirements();
 
 		expect(captured).toEqual([]);
 		expect(groupsIdentified).toEqual([]);
@@ -110,7 +120,7 @@ describe("onboarding.requirements", () => {
 	});
 
 	test("sends each met step once", async () => {
-		const onboarding = callerIn("org-1");
+		const { onboarding } = callerIn("org-1");
 		await onboarding.requirements({ via: "onboarding" });
 		await onboarding.requirements();
 
@@ -141,7 +151,7 @@ describe("onboarding.requirements", () => {
 	});
 
 	test("sends eligibility once, before the steps, and puts the plan on the organization", async () => {
-		const onboarding = callerIn("org-1");
+		const { onboarding } = callerIn("org-1");
 		await onboarding.requirements();
 		await onboarding.requirements();
 
@@ -166,10 +176,14 @@ describe("onboarding.requirements", () => {
 
 	test("is not eligible without cloud access or with a cloud workspace, and sends nothing", async () => {
 		cloudAccess = false;
-		expect((await callerIn("org-1").requirements())?.eligible).toBe(false);
+		expect((await callerIn("org-1").onboarding.requirements())?.eligible).toBe(
+			false,
+		);
 		cloudAccess = true;
 		workspaceCreated = true;
-		expect((await callerIn("org-1").requirements())?.eligible).toBe(false);
+		expect((await callerIn("org-1").onboarding.requirements())?.eligible).toBe(
+			false,
+		);
 
 		expect(captured).toEqual([]);
 		expect(recorded.size).toBe(0);
@@ -177,9 +191,9 @@ describe("onboarding.requirements", () => {
 
 	test("sends the steps met earlier once the person becomes eligible", async () => {
 		cloudAccess = false;
-		await callerIn("org-1").requirements();
+		await callerIn("org-1").onboarding.requirements();
 		cloudAccess = true;
-		await callerIn("org-1").requirements();
+		await callerIn("org-1").onboarding.requirements();
 
 		expect(stepEvents().map(({ properties }) => properties.step)).toEqual([
 			"github",
@@ -187,8 +201,43 @@ describe("onboarding.requirements", () => {
 		]);
 	});
 
+	test("says eligibility is unknown, and sends nothing, when it cannot be checked", async () => {
+		workspaceLookupFails = true;
+		const result = await callerIn("org-1").onboarding.requirements();
+
+		expect(result?.eligible).toBeNull();
+		expect(captured).toEqual([]);
+	});
+
+	test("still sends a step that a released desktop reported before the person was eligible", async () => {
+		cloudAccess = false;
+		await callerIn("org-1").analytics.captureEvent({
+			source: "desktop",
+			event: "onboarding_requirement_met",
+			properties: { flow: "pro", step: "github", via: "product" },
+		});
+		cloudAccess = true;
+		await callerIn("org-1").onboarding.requirements();
+
+		expect(
+			stepEvents()
+				.filter(({ properties }) => properties.source === "api")
+				.map(({ properties }) => properties.step),
+		).toEqual(["github", "agent"]);
+	});
+
+	test("sends the plan of the organization on the event, not the session's", async () => {
+		await callerIn("org-1").onboarding.requirements();
+
+		expect(captured.map(({ properties }) => properties.plan)).toEqual([
+			"pro",
+			"pro",
+			"pro",
+		]);
+	});
+
 	test("is null without an organization the person belongs to", async () => {
-		expect(await callerIn(null).requirements()).toBeNull();
-		expect(await callerIn("org-2").requirements()).toBeNull();
+		expect(await callerIn(null).onboarding.requirements()).toBeNull();
+		expect(await callerIn("org-2").onboarding.requirements()).toBeNull();
 	});
 });
