@@ -24,6 +24,8 @@ interface CreateEnvironmentFlowProps {
 	onStarted?: () => void;
 	agent?: string;
 	setupPrompt?: (environmentUrl: string) => string;
+	/** The person came from cloud onboarding and already passed the GitHub step. */
+	fromOnboarding?: boolean;
 }
 
 export function CreateEnvironmentFlow({
@@ -34,6 +36,7 @@ export function CreateEnvironmentFlow({
 	onStarted,
 	agent,
 	setupPrompt = environmentSetupAgentPrompt,
+	fromOnboarding = false,
 }: CreateEnvironmentFlowProps) {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
@@ -50,7 +53,10 @@ export function CreateEnvironmentFlow({
 
 	const needsConnecting =
 		!github.appInstalled ||
-		(github.accountAvailable && !github.accountConnected && !skippedAccount);
+		(github.accountAvailable &&
+			!github.accountConnected &&
+			!skippedAccount &&
+			!fromOnboarding);
 
 	const reachedLimit =
 		usage.data?.limit != null && usage.data.used >= usage.data.limit
@@ -104,6 +110,7 @@ export function CreateEnvironmentFlow({
 				environment,
 				prompt: setupPrompt(url),
 				agent,
+				fromOnboarding,
 			});
 			handleOpenChange(false);
 			onStarted?.();

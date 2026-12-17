@@ -401,8 +401,8 @@ export function NewWorkspaceScreen({
 	const [firstTaskFromOnboarding, setFirstTaskFromOnboarding] = useState(false);
 	const startFirstTask = useCallback(() => {
 		setFirstTaskFromOnboarding(true);
-		trackProOnboardingView("start");
-	}, []);
+		trackProOnboardingView("start", activeOrganizationId);
+	}, [activeOrganizationId]);
 	const clearOnboardingIntent = useCallback(() => {
 		void navigate({
 			to: "/new-workspace",
@@ -419,6 +419,7 @@ export function NewWorkspaceScreen({
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
 	const [dialogSendsDraft, setDialogSendsDraft] = useState(false);
+	const [dialogFromOnboarding, setDialogFromOnboarding] = useState(false);
 	const [pendingSetup, setPendingSetup] =
 		useState<PendingEnvironmentSetup | null>(null);
 	const needsEnvironment =
@@ -893,6 +894,7 @@ export function NewWorkspaceScreen({
 			if (!setupPlan || setupInFlightRef.current) return;
 			if (setupPlan.kind === "dialog") {
 				setDialogSendsDraft(!ignoreDraft);
+				setDialogFromOnboarding(fromOnboarding);
 				setIsCreatingEnvironment(true);
 				return;
 			}
@@ -1008,6 +1010,7 @@ export function NewWorkspaceScreen({
 				}
 				return;
 			}
+			if (fromOnboarding) setFirstTaskFromOnboarding(false);
 			if (setupPlan) {
 				void runEnvironmentSetup({
 					cloudPrompt: withEnvironmentSetupSkill,
@@ -1275,10 +1278,14 @@ export function NewWorkspaceScreen({
 				<CreateEnvironmentFlow
 					onOpenChange={(open) => {
 						setIsCreatingEnvironment(open);
-						if (!open) setDialogSendsDraft(false);
+						if (!open) {
+							setDialogSendsDraft(false);
+							setDialogFromOnboarding(false);
+						}
 					}}
 					agent={selectedAgent !== "none" ? selectedAgent : undefined}
 					onStarted={dialogSendsDraft ? closeAndResetDraft : closeModal}
+					fromOnboarding={dialogFromOnboarding}
 					setupPrompt={
 						dialogSendsDraft && !isPromptEmpty
 							? (environmentUrl) =>
