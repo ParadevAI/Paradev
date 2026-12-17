@@ -470,6 +470,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				);
 	archiveCleanupTimer?.unref?.();
 	let stopArchivedWorkspaceStop: (() => void) | null = null;
+	let disposed = false;
 
 	void (async () => {
 		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
@@ -496,6 +497,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			console.warn("[host-service] account provisioning failed:", err);
 		});
 		await runArchiveCleanup();
+		if (disposed) return;
 		stopArchivedWorkspaceStop = startArchivedWorkspaceStop({
 			db,
 			eventBus,
@@ -656,6 +658,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);
 		if (archiveCleanupTimer) clearInterval(archiveCleanupTimer);
+		disposed = true;
 		stopArchivedWorkspaceStop?.();
 		await disposeWorkspaceTitleJobs(db);
 		// Each step is best-effort and isolated: a throw in one cleanup must

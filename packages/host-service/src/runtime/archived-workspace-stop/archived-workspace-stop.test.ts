@@ -607,6 +607,33 @@ describe("startArchivedWorkspaceStop", () => {
 		expect(ws.terminalStatus()).toBe("suspended");
 	});
 
+	it("a sweep that cannot read the database throws nothing and the next sweep runs", async () => {
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema }) as unknown as HostDb;
+		migrate(db as never, { migrationsFolder: MIGRATIONS_FOLDER });
+		sqlite.close();
+		const warnings: unknown[] = [];
+		const warn = console.warn;
+		console.warn = (...args: unknown[]) => {
+			warnings.push(args[0]);
+		};
+		try {
+			const stop = startArchivedWorkspaceStop({
+				db,
+				closeChats: async () => {},
+				sweepIntervalMs: 15,
+			});
+			await Bun.sleep(60);
+			stop();
+		} finally {
+			console.warn = warn;
+		}
+
+		expect(
+			warnings.filter((w) => String(w).includes("sweep failed")).length,
+		).toBeGreaterThan(1);
+	});
+
 	it("tells the caller once a workspace has stopped", async () => {
 		const ws = setup({ archivedAt: null });
 		let stopped = 0;

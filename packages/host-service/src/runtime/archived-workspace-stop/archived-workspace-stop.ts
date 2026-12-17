@@ -462,9 +462,7 @@ export function startArchivedWorkspaceStop(
 	);
 
 	let sweeping = false;
-	const sweep = () => {
-		if (sweeping) return;
-		sweeping = true;
+	const planSweep = () => {
 		const restored = db
 			.select({ id: workspaces.id })
 			.from(workspaces)
@@ -488,7 +486,19 @@ export function startArchivedWorkspaceStop(
 			clearTimer(id);
 			due.set(id, archivedAt);
 		}
-		void run(due, now).finally(() => {
+		return { due, now };
+	};
+	const sweep = () => {
+		if (sweeping) return;
+		let planned: ReturnType<typeof planSweep>;
+		try {
+			planned = planSweep();
+		} catch (err) {
+			console.warn("[archived-workspace-stop] sweep failed:", err);
+			return;
+		}
+		sweeping = true;
+		void run(planned.due, planned.now).finally(() => {
 			sweeping = false;
 		});
 	};
