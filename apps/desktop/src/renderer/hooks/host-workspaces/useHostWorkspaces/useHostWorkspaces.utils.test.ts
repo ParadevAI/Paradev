@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import type { WorkspaceSnapshotPayload } from "@superset/workspace-client";
 import {
 	applyWorkspaceChangedEvent,
+	createWorkspaceRemovalSubscriptions,
 	type HostWorkspaceItem,
 	isEventBusReopen,
 	mergeHostWorkspaces,
@@ -11,7 +12,9 @@ import {
 } from "./useHostWorkspaces.utils";
 import {
 	createWorkspaceRemovalTracker,
+	type RemovalTrackerTimer,
 	type WorkspaceRemoval,
+	type WorkspaceRemovalTracker,
 } from "./utils/workspaceRemovalTracker";
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
@@ -484,5 +487,113 @@ describe("toRemovalTrackerTarget", () => {
 		} finally {
 			tracker.dispose();
 		}
+	});
+});
+
+describe("createWorkspaceRemovalSubscriptions", () => {
+	const liveRow = (id: string) => ({
+		id,
+		archivedAt: null,
+		archiveReason: null,
+	});
+	const deleted = { eventType: "deleted" as const, workspace: null };
+
+	function recordingTrackers() {
+		const trackers: Array<{
+			onRemoval: (removal: WorkspaceRemoval) => void;
+			calls: string[];
+			disposed: boolean;
+		}> = [];
+		const createTracker = (
+			onRemoval: (removal: WorkspaceRemoval) => void,
+		): WorkspaceRemovalTracker => {
+			const tracker = { onRemoval, calls: [] as string[], disposed: false };
+			trackers.push(tracker);
+			return {
+				applyAnswer: (_target, rows) =>
+					tracker.calls.push(`answer ${rows.map((row) => row.id).join(",")}`),
+				applyEvent: (_target, workspaceId, event) =>
+					tracker.calls.push(`${event.eventType} ${workspaceId}`),
+				dispose: () => {
+					tracker.disposed = true;
+				},
+			};
+		};
+		return { trackers, createTracker };
+	}
+
+	it("an instance that never subscribes does no tracking work", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		removals.applyAnswer(HOST, [liveRow("ws-1")]);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers).toHaveLength(0);
+	});
+
+	it("the first subscribe creates the one tracker, which gets only later answers and events", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		removals.applyAnswer(HOST, [liveRow("ws-0")]);
+		removals.subscribe(() => {});
+		removals.subscribe(() => {});
+		removals.applyAnswer(HOST, [liveRow("ws-1")]);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers).toHaveLength(1);
+		expect(trackers[0]?.calls).toEqual(["answer ws-1", "deleted ws-1"]);
+	});
+
+	it("sends each removal to every listener", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		const first: WorkspaceRemoval[] = [];
+		const second: WorkspaceRemoval[] = [];
+		removals.subscribe((removal) => first.push(removal));
+		removals.subscribe((removal) => second.push(removal));
+		const removal: WorkspaceRemoval = { workspaceId: "ws-1", kind: "removed" };
+		trackers[0]?.onRemoval(removal);
+		expect(first).toEqual([removal]);
+		expect(second).toEqual([removal]);
+	});
+
+	it("the last unsubscribe disposes the tracker, and a later subscribe creates a fresh one", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		const unsubscribeFirst = removals.subscribe(() => {});
+		const unsubscribeSecond = removals.subscribe(() => {});
+		unsubscribeFirst();
+		expect(trackers[0]?.disposed).toBe(false);
+		unsubscribeSecond();
+		expect(trackers[0]?.disposed).toBe(true);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers[0]?.calls).toEqual([]);
+
+		removals.subscribe(() => {});
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers).toHaveLength(2);
+		expect(trackers[1]?.calls).toEqual(["deleted ws-1"]);
+	});
+
+	it("the last unsubscribe cancels a pending grace timer of the real tracker", () => {
+		const pending = new Set<() => void>();
+		const timer: RemovalTrackerTimer = {
+			setTimeout(callback) {
+				pending.add(callback);
+				return callback;
+			},
+			clearTimeout(handle) {
+				pending.delete(handle as () => void);
+			},
+		};
+		const reported: WorkspaceRemoval[] = [];
+		const removals = createWorkspaceRemovalSubscriptions((onRemoval) =>
+			createWorkspaceRemovalTracker({ onRemoval, timer }),
+		);
+		const unsubscribe = removals.subscribe((removal) => reported.push(removal));
+		removals.applyAnswer(HOST, [liveRow("ws-1")]);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(pending.size).toBe(1);
+		unsubscribe();
+		expect(pending.size).toBe(0);
+		expect(reported).toEqual([]);
 	});
 });

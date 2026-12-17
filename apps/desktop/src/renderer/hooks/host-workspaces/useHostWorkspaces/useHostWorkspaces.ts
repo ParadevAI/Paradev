@@ -15,6 +15,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import {
 	applyWorkspaceChangedEvent,
+	createWorkspaceRemovalSubscriptions,
 	deriveHostWorkspacesQueryTargets,
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceItem,
@@ -32,7 +33,6 @@ import {
 import {
 	createWorkspaceRemovalTracker,
 	type WorkspaceRemoval,
-	type WorkspaceRemovalTracker,
 } from "./utils/workspaceRemovalTracker";
 
 export type { HostWorkspaceItem } from "./useHostWorkspaces.utils";
@@ -209,27 +209,10 @@ export function useHostWorkspacesSource(
 		};
 	}, [targets, snapshots]);
 
-	const removalTrackerRef = useRef<WorkspaceRemovalTracker | null>(null);
-	const removalListenersRef = useRef(
-		new Set<(removal: WorkspaceRemoval) => void>(),
-	);
-	const subscribeWorkspaceRemovals = useCallback(
-		(listener: (removal: WorkspaceRemoval) => void) => {
-			const listeners = removalListenersRef.current;
-			listeners.add(listener);
-			removalTrackerRef.current ??= createWorkspaceRemovalTracker({
-				onRemoval: (removal) => {
-					for (const notify of listeners) notify(removal);
-				},
-			});
-			return () => {
-				listeners.delete(listener);
-				if (listeners.size > 0) return;
-				removalTrackerRef.current?.dispose();
-				removalTrackerRef.current = null;
-			};
-		},
-		[],
+	const [removals] = useState(() =>
+		createWorkspaceRemovalSubscriptions((onRemoval) =>
+			createWorkspaceRemovalTracker({ onRemoval }),
+		),
 	);
 
 	const queries = useQueries({
@@ -264,10 +247,7 @@ export function useHostWorkspacesSource(
 					? served.map((row) => ({ ...row, hostId: target.machineId }))
 					: served;
 				if (!target.isSandbox) {
-					removalTrackerRef.current?.applyAnswer(
-						toRemovalTrackerTarget(target),
-						rows,
-					);
+					removals.applyAnswer(toRemovalTrackerTarget(target), rows);
 				}
 				saveHostWorkspacesSnapshot(
 					target.organizationId,
@@ -342,7 +322,7 @@ export function useHostWorkspacesSource(
 				"workspace:changed",
 				"*",
 				(workspaceId, event) => {
-					removalTrackerRef.current?.applyEvent(
+					removals.applyEvent(
 						toRemovalTrackerTarget(target),
 						workspaceId,
 						event,
@@ -420,7 +400,7 @@ export function useHostWorkspacesSource(
 		return () => {
 			for (const cleanup of cleanups) cleanup();
 		};
-	}, [targets, queryClient, includeArchived, currentUserId]);
+	}, [targets, queryClient, includeArchived, currentUserId, removals]);
 
 	const { workspaces, archivedWorkspaces } = useMemo(() => {
 		const merged = mergeHostWorkspaces({
@@ -562,7 +542,7 @@ export function useHostWorkspacesSource(
 			isReady,
 			hostsSettled: knownHostsSettled,
 			cache,
-			subscribeWorkspaceRemovals,
+			subscribeWorkspaceRemovals: removals.subscribe,
 		}),
 		[
 			workspaces,
@@ -571,7 +551,7 @@ export function useHostWorkspacesSource(
 			isReady,
 			knownHostsSettled,
 			cache,
-			subscribeWorkspaceRemovals,
+			removals,
 		],
 	);
 }

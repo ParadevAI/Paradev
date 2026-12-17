@@ -6,6 +6,10 @@ import type {
 	WorkspaceSnapshotPayload,
 } from "@superset/workspace-client";
 import { get as idbGet, set as idbSet } from "idb-keyval";
+import type {
+	WorkspaceRemoval,
+	WorkspaceRemovalTracker,
+} from "./utils/workspaceRemovalTracker";
 
 /**
  * The frozen cloud row shape, widened for host-only capabilities the cloud
@@ -121,6 +125,41 @@ export function toRemovalTrackerTarget({
 	machineId,
 }: Pick<HostWorkspacesQueryTarget, "machineId" | "organizationId">) {
 	return { organizationId, machineId };
+}
+
+type WorkspaceRemovalListener = (removal: WorkspaceRemoval) => void;
+
+/**
+ * Feeds a removal tracker only while something listens: the first subscribe
+ * creates it, the last unsubscribe disposes it, and with no listener the
+ * answers and events are dropped.
+ */
+export function createWorkspaceRemovalSubscriptions(
+	createTracker: (
+		onRemoval: WorkspaceRemovalListener,
+	) => WorkspaceRemovalTracker,
+): Pick<WorkspaceRemovalTracker, "applyAnswer" | "applyEvent"> & {
+	subscribe: (listener: WorkspaceRemovalListener) => () => void;
+} {
+	const listeners = new Set<WorkspaceRemovalListener>();
+	let tracker: WorkspaceRemovalTracker | null = null;
+	return {
+		subscribe(listener) {
+			listeners.add(listener);
+			tracker ??= createTracker((removal) => {
+				for (const notify of listeners) notify(removal);
+			});
+			return () => {
+				listeners.delete(listener);
+				if (listeners.size > 0) return;
+				tracker?.dispose();
+				tracker = null;
+			};
+		},
+		applyAnswer: (target, rows) => tracker?.applyAnswer(target, rows),
+		applyEvent: (target, workspaceId, event) =>
+			tracker?.applyEvent(target, workspaceId, event),
+	};
 }
 
 /**
