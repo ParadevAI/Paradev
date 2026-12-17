@@ -392,6 +392,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "clickhouse",
+		version: "1.0.0",
+		description: "Query ClickHouse Cloud and review its services",
+		interface: { displayName: "ClickHouse", category: "Data & APIs" },
+		mcpServers: {
+			clickhouse: { type: "http", url: "https://mcp.clickhouse.cloud/mcp" },
+		},
+	},
+	{
 		name: "exa",
 		version: "1.0.1",
 		description: "Search the web, companies, and people",

@@ -401,6 +401,133 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "org-cold-bar", label: "Tegon" });
 	});
 
+	test("clickhouse_mcp reads the first organization from the get_organizations result envelope", async () => {
+		const organizations = {
+			result: [
+				{
+					id: "9f1c2b7e-0000-4000-8000-000000000001",
+					name: "Tegon",
+					createdAt: "2026-03-26T20:51:16Z",
+					privateEndpoints: [],
+				},
+			],
+		};
+		const calls: { method?: string; name?: string; auth: string | null }[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string };
+					})
+				: {};
+			expect(url).toBe("https://mcp.clickhouse.cloud/mcp");
+			calls.push({
+				method: body.method,
+				name: body.params?.name,
+				auth: new Headers(init.headers).get("Authorization"),
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? {
+							content: [{ type: "text", text: JSON.stringify(organizations) }],
+						}
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
+
+		const identity = await probeIdentity(
+			"clickhouse_mcp",
+			connectorMethod(requireConnector("clickhouse_mcp")),
+			"clickhouse-test",
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			name: "get_organizations",
+			auth: "Bearer clickhouse-test",
+		});
+		expect(identity.account).toEqual({
+			id: "9f1c2b7e-0000-4000-8000-000000000001",
+			label: "Tegon",
+		});
+		expect(identity.user).toEqual({
+			id: "9f1c2b7e-0000-4000-8000-000000000001",
+			label: "Tegon",
+		});
+	});
+
+	test("clickhouse_mcp gives two organizations two account ids from structuredContent", async () => {
+		const probe = async (organizationId: string, name: string) => {
+			const organizations = {
+				result: [
+					{
+						id: organizationId,
+						name,
+						createdAt: "2026-01-01T00:00:00.000Z",
+						privateEndpoints: [],
+					},
+				],
+			};
+			globalThis.fetch = (async (_url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as { id?: number; method?: string })
+					: {};
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent: organizations,
+								content: [
+									{ type: "text", text: JSON.stringify(organizations) },
+								],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{
+						status: 200,
+						headers: { "Content-Type": "application/json" },
+					},
+				);
+			}) as unknown as typeof fetch;
+			return probeIdentity(
+				"clickhouse_mcp",
+				connectorMethod(requireConnector("clickhouse_mcp")),
+				"clickhouse-test",
+			);
+		};
+
+		const first = await probe(
+			"00000000-0000-4000-8000-00000000000a",
+			"Example Org A",
+		);
+		const second = await probe(
+			"00000000-0000-4000-8000-00000000000b",
+			"Example Org B",
+		);
+
+		expect(first.account).toEqual({
+			id: "00000000-0000-4000-8000-00000000000a",
+			label: "Example Org A",
+		});
+		expect(second.account).toEqual({
+			id: "00000000-0000-4000-8000-00000000000b",
+			label: "Example Org B",
+		});
+		expect(first.account.id).not.toBe(second.account.id);
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],

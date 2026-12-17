@@ -376,6 +376,16 @@
 			"category": "productivity",
 			"source": "./plugins/clickup",
 			"version": "1.0.0"
+		},
+		{
+			"name": "clickhouse",
+			"description": "Explore ClickHouse Cloud: run read-only SQL queries, inspect databases and tables, and review services, backups, ClickPipes and costs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/clickhouse",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
