@@ -1087,7 +1087,8 @@ export class LiveSession {
 				(selected || (this.queue.length === 0 && !this.queuePaused));
 			const taken =
 				mayDispatch &&
-				(await Promise.resolve(this.options.adapter.steer?.(prompt.content))
+				(await Promise.resolve()
+					.then(() => this.options.adapter.steer?.(prompt.content))
 					.then(Boolean)
 					.catch(() => false));
 			const index = this.pendingSteers.indexOf(prompt);
@@ -1095,7 +1096,11 @@ export class LiveSession {
 			this.pendingSteers.splice(index, 1);
 			if (!taken) this.fallBack(prompt, selected);
 			if (this.currentTurn?.status !== "running" && !this.inFlight()) {
-				this.deliverNextQueued();
+				try {
+					this.deliverNextQueued();
+				} catch (error) {
+					this.fail(error);
+				}
 			}
 		});
 	}
