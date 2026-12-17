@@ -48,6 +48,8 @@ export const env = createEnv({
 		POSTHOG_PROJECT_ID: z.string(),
 		// Development only: comma-separated PostHog flags read as on, `flag@<distinctId>` for one id.
 		DEV_FEATURE_FLAGS: z.string().optional(),
+		// Development, local Docker runtime only: the context size in tokens at which a function turn's session rolls over.
+		DEV_ROLLOVER_TOKENS: z.coerce.number().int().positive().optional(),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1),
 		NEXT_PUBLIC_POSTHOG_HOST: z
 			.string()

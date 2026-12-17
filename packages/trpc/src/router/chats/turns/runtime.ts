@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
 import { createStepModel } from "@superset/dev-runtime/model/step";
+import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { env } from "../../../env";
 import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
 import { armMissedTasks, rearmTasks } from "../tasks/chat-tasks";
@@ -107,8 +108,12 @@ async function stepModel(definition: DevDefinition, kind: StepModelKind) {
 function functionTurns(opts: {
 	inProcess: boolean;
 	model: StepModelKind;
+	rolloverTokens?: number;
 }): FunctionTurnDeps {
 	return {
+		...(opts.rolloverTokens
+			? { rollover: { ...DEFAULT_ROLLOVER, tokens: opts.rolloverTokens } }
+			: {}),
 		...(opts.inProcess
 			? memorySessionLogs()
 			: realtimeSessionLogs({
@@ -177,6 +182,7 @@ function dockerRuntime(): TurnDeps {
 		functionTurns: functionTurns({
 			inProcess: !durable,
 			model: env.VERCEL_AI_GATEWAY_KEY ? "gateway" : "dev",
+			rolloverTokens: env.DEV_ROLLOVER_TOKENS,
 		}),
 	};
 	return deps;
