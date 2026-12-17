@@ -215,7 +215,10 @@ const namespaceOf = (api: URL) =>
  * image and the boxes' key pair.
  */
 function vercelRuntime(): TurnDeps | null {
-	const image = env.CHATS_BOX_IMAGE;
+	const image =
+		process.env.VERCEL_ENV === "preview"
+			? "paradev-dev-box:6acdb40414ef"
+			: env.CHATS_BOX_IMAGE;
 	const privateKey = env.CHATS_BOX_PRIVATE_KEY;
 	const publicKey = env.CHATS_BOX_PUBLIC_KEY;
 	if (!image || !privateKey || !publicKey) return null;

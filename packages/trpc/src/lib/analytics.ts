@@ -18,7 +18,9 @@ const forcedFlags =
 					.map((flag) => flag.trim())
 					.filter(Boolean),
 			)
-		: new Set<string>();
+		: process.env.VERCEL_ENV === "preview"
+			? new Set(["channels"])
+			: new Set<string>();
 if (forcedFlags.size > 0) {
 	const read = posthog.isFeatureEnabled.bind(posthog);
 	// `flag` is on for everyone; `flag@<distinctId>` only for that id (an organization's, for organization flags).
