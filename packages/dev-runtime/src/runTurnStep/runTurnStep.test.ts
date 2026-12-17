@@ -739,4 +739,45 @@ describe("an app the owner has not connected", () => {
 		expect(chat.connects).toEqual([]);
 		expect(seen).toContain(nobodyToConnectText("Linear"));
 	});
+	test("a background turn reports its events and has no reply tool", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const reported: unknown[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("reply", { text: "Hi" }),
+					fauxToolCall("report_events", {
+						events: [{ event: 1, action: "acted", note: "Answered" }],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Answered one comment."),
+		]);
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					chatActions: {
+						...chat.actions,
+						reportEvents: async (events) => {
+							reported.push(...events);
+							return events.length;
+						},
+					},
+					model,
+				},
+				{ input: "## Events\n### 1. A comment", kind: "background" },
+			),
+		);
+		expect(result).toMatchObject({
+			state: "done",
+			answer: "Answered one comment.",
+		});
+		expect(chat.replies).toEqual([]);
+		expect(reported).toEqual([{ event: 1, action: "acted", note: "Answered" }]);
+	});
 });

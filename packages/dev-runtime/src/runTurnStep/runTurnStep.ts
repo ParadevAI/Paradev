@@ -35,7 +35,9 @@ import {
 	createChatUi,
 	type QuestionApi,
 	questionExtension,
+	type ReportEvents,
 	replyExtension,
+	reportEventsExtension,
 	updateExtension,
 } from "../chatTools/index.ts";
 import type { DevDefinition } from "../definition/index.ts";
@@ -57,6 +59,7 @@ import {
 } from "../skills/index.ts";
 import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
+import { readOnlyFilesExtension } from "./utils/readOnlyFiles/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
 
@@ -64,8 +67,10 @@ export type { ModelUsage };
 
 export type { StartedJob };
 
-/** The chat tools a step offers: the API has no routes for sketches or event reports. */
-export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents">;
+/** The chat tools a step offers: no sketches; event reports only in a background turn. */
+export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents"> & {
+	reportEvents?: ReportEvents;
+};
 
 export type StepState = "continue" | "done" | "asked" | "superseded" | "failed";
 
@@ -95,8 +100,11 @@ export interface TurnStepInput {
 		/** The prompt or the notice. A step that goes on from an earlier one sends RESUME_TEXT instead. */
 		input: string;
 		startedAtMs: number;
-		/** Nobody waits on a notice turn. */
-		kind?: "message" | "notice";
+		/**
+		 * Nobody waits on a notice turn. A background turn handles a trigger's events in its own session: it never
+		 * replies, reports its events, starts no background jobs and keeps AGENTS.md as it is.
+		 */
+		kind?: "message" | "notice" | "background";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -283,7 +291,8 @@ export async function runTurnStep(
 		});
 	};
 
-	const personWaiting = turn.kind !== "notice";
+	const personWaiting = turn.kind !== "notice" && turn.kind !== "background";
+	const background = turn.kind === "background";
 	const chat = input.chatActions;
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const extensions: InlineExtension[] = [
@@ -309,7 +318,16 @@ export async function runTurnStep(
 			claudeCompat: false,
 		}).extensionFactories ?? []),
 		logExtension,
-		replyExtension(chat),
+		...(background
+			? [
+					readOnlyFilesExtension(definition.instructions.agentDir, [
+						join(definition.instructions.agentDir, "AGENTS.md"),
+					]),
+					...(chat.reportEvents
+						? [reportEventsExtension({ reportEvents: chat.reportEvents })]
+						: []),
+				]
+			: [replyExtension(chat)]),
 		updateExtension(chat),
 		questionExtension(ui.askForm),
 		...(withSkills
@@ -376,8 +394,9 @@ export async function runTurnStep(
 			settingsManager,
 			tools: [
 				...BOX_TOOLS,
-				...SHELL_TOOLS,
-				"reply",
+				...(background
+					? [...(chat.reportEvents ? ["report_events"] : [])]
+					: [...SHELL_TOOLS, "reply"]),
 				"send_update",
 				"question",
 				...(withSkills ? ["load_skill"] : []),

@@ -359,6 +359,11 @@ export const chatsTurns = chatsSchema.table(
 		taskId: uuid("task_id").references(() => tasks.id, {
 			onDelete: "set null",
 		}),
+		/** Set for a turn in a trigger's own session. */
+		triggerId: uuid("trigger_id").references(
+			(): AnyPgColumn => chatsTriggers.id,
+			{ onDelete: "set null" },
+		),
 		status: chatsTurnStatus("status").notNull().default("queued"),
 		/** Set once when the turn is queued; a retried step reads it, so a turn never changes runtime. */
 		runtime: chatsTurnRuntime("runtime").notNull().default("box"),
@@ -388,6 +393,7 @@ export const chatsTurns = chatsSchema.table(
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
+		index("turns_trigger_status_idx").on(t.triggerId, t.status),
 	],
 );
 
@@ -728,6 +734,11 @@ export const chatsSessions = chatsSchema.table(
 		groupId: uuid("group_id")
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		/** Set for a trigger's own session; null for the chat's session. */
+		triggerId: uuid("trigger_id").references(
+			(): AnyPgColumn => chatsTriggers.id,
+			{ onDelete: "cascade" },
+		),
 		generation: integer("generation").notNull().default(0),
 		/** The note the archived generation left for the next one. */
 		handover: text("handover"),
@@ -737,12 +748,139 @@ export const chatsSessions = chatsSchema.table(
 	(t) => [
 		uniqueIndex("sessions_one_open_idx")
 			.on(t.agentId, t.groupId)
-			.where(sql`${t.archivedAt} is null`),
-		uniqueIndex("sessions_agent_group_generation_idx").on(
+			.where(sql`${t.triggerId} is null and ${t.archivedAt} is null`),
+		uniqueIndex("sessions_trigger_open_idx")
+			.on(t.triggerId)
+			.where(sql`${t.triggerId} is not null and ${t.archivedAt} is null`),
+		uniqueIndex("sessions_agent_group_generation_idx")
+			.on(t.agentId, t.groupId, t.generation)
+			.where(sql`${t.triggerId} is null`),
+		uniqueIndex("sessions_trigger_generation_idx")
+			.on(t.triggerId, t.generation)
+			.where(sql`${t.triggerId} is not null`),
+		index("sessions_group_idx").on(t.groupId),
+	],
+);
+
+export const chatsTriggerKind = chatsSchema.enum("trigger_kind", [
+	"task_comments",
+]);
+export const chatsTriggerEventStatus = chatsSchema.enum(
+	"trigger_event_status",
+	["pending", "handled", "dropped", "capped"],
+);
+export const chatsTriggerEventAction = chatsSchema.enum(
+	"trigger_event_action",
+	["told", "acted", "skipped"],
+);
+
+/**
+ * What an agent listens to in a group. Its events run in turns of its own
+ * session. A built-in kind has one trigger per agent and group.
+ */
+export const chatsTriggers = chatsSchema.table(
+	"triggers",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		kind: chatsTriggerKind("kind").notNull(),
+		/** The agent's owner for a personal agent; null for a group's agent. */
+		userId: uuid("user_id").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		title: text("title").notNull(),
+		instructions: text("instructions").notNull().default(""),
+		paused: boolean("paused").notNull().default(false),
+		/** When the one late retry after a turn that never ran a step is due. */
+		retryAt: timestamp("retry_at", { withTimezone: true }),
+		createdAt: createdAt(),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		uniqueIndex("triggers_agent_group_kind_idx").on(
 			t.agentId,
 			t.groupId,
-			t.generation,
+			t.kind,
 		),
-		index("sessions_group_idx").on(t.groupId),
+		index("triggers_group_idx").on(t.groupId),
+	],
+);
+
+/** One turn's events. The id is the turn's id. */
+export const chatsTriggerBatches = chatsSchema.table(
+	"trigger_batches",
+	{
+		id: uuid("id")
+			.primaryKey()
+			.references(() => chatsTurns.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		triggerId: uuid("trigger_id").references(() => chatsTriggers.id, {
+			onDelete: "set null",
+		}),
+		count: integer("count").notNull(),
+		outcome: text("outcome"),
+		finishedAt: timestamp("finished_at", { withTimezone: true }),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		index("trigger_batches_group_created_idx").on(t.groupId, t.createdAt),
+		index("trigger_batches_trigger_idx").on(t.triggerId),
+	],
+);
+
+export const chatsTriggerEvents = chatsSchema.table(
+	"trigger_events",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		triggerId: uuid("trigger_id")
+			.notNull()
+			.references(() => chatsTriggers.id, { onDelete: "cascade" }),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		/** Unique per trigger, so a repeat delivery is stored once. */
+		deliveryId: text("delivery_id").notNull(),
+		/** The task the event is about, if any. */
+		taskId: uuid("task_id").references(() => tasks.id, {
+			onDelete: "set null",
+		}),
+		title: text("title").notNull(),
+		subtitle: text("subtitle"),
+		url: text("url"),
+		payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+		status: chatsTriggerEventStatus("status").notNull().default("pending"),
+		action: chatsTriggerEventAction("action"),
+		note: text("note"),
+		batchId: uuid("batch_id").references(() => chatsTriggerBatches.id, {
+			onDelete: "set null",
+		}),
+		/** Who caused it; the turn acts for them when the trigger has no person. */
+		byUserId: uuid("by_user_id").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		receivedAt: timestamp("received_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		uniqueIndex("trigger_events_delivery_idx").on(t.triggerId, t.deliveryId),
+		index("trigger_events_trigger_status_idx").on(
+			t.triggerId,
+			t.status,
+			t.receivedAt,
+		),
+		index("trigger_events_agent_received_idx").on(t.agentId, t.receivedAt),
+		index("trigger_events_batch_idx")
+			.on(t.batchId)
+			.where(sql`${t.batchId} is not null`),
 	],
 );
