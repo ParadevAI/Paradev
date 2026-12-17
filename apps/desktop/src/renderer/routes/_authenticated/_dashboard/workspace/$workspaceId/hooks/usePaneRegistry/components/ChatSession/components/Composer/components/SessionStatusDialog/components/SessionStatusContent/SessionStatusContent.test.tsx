@@ -49,6 +49,31 @@ describe("SessionStatusContent", () => {
 		expect(text).not.toContain("Effort");
 	});
 
+	test("says whether the session runs on a managed account or a local login", () => {
+		const { container, rerender } = render(
+			<SessionStatusContent
+				agent="Claude"
+				account={{ managed: true, name: "team@acme.example" }}
+				usage={null}
+				limits={limits}
+			/>,
+		);
+		expect(container.textContent).toContain(
+			"AccountManaged · team@acme.example",
+		);
+
+		rerender(
+			<SessionStatusContent
+				agent="Claude"
+				account={{ managed: false }}
+				usage={null}
+				limits={limits}
+			/>,
+		);
+		expect(container.textContent).toContain("AccountLocal");
+		expect(container.textContent).not.toContain("Managed");
+	});
+
 	test("warns that the account's limits are out of date next to the cached windows", () => {
 		const { container } = render(
 			<SessionStatusContent

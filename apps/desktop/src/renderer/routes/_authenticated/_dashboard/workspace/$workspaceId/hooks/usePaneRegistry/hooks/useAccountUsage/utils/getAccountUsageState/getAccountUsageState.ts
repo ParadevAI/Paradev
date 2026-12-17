@@ -11,6 +11,7 @@ interface Identity {
 export function getAccountUsageState({
 	supported,
 	identity,
+	routed,
 	accounts,
 	logins,
 	loading,
@@ -19,6 +20,8 @@ export function getAccountUsageState({
 }: {
 	supported: boolean;
 	identity: Identity | null | undefined;
+	/** The router account the agent runs on. The login the host captured does not apply then. */
+	routed?: UsageAccount;
 	accounts: UsageAccount[];
 	/** The local logins before dedupe. */
 	logins: readonly UsageAccount[];
@@ -28,10 +31,12 @@ export function getAccountUsageState({
 }) {
 	const readableLogins = logins.filter((login) => login.status === "ok");
 	const account =
-		identity && identity.source !== "environment"
+		routed ??
+		(identity && identity.source !== "environment"
 			? (sessionAgentAccount(readableLogins, identity) ??
 				sessionAgentAccount(accounts, identity, logins))
-			: undefined;
+			: undefined);
+	const credentialKind = routed?.credentialKind ?? identity?.credentialKind;
 	const windows =
 		account?.windows.filter(
 			(w) => Number.isFinite(w.usedPercent) && w.usedPercent >= 0,
@@ -52,9 +57,9 @@ export function getAccountUsageState({
 		? "unavailable"
 		: loading
 			? "loading"
-			: !identity
+			: !credentialKind
 				? "unverified"
-				: identity.credentialKind === "api_key"
+				: credentialKind === "api_key"
 					? "api"
 					: !account || account.status !== "ok" || !tightest
 						? "unavailable"

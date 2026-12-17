@@ -129,6 +129,29 @@ describe("pane quota selection", () => {
 		expect(result.state).toBe("api");
 		expect(result.account).toBeUndefined();
 	});
+	test("a session on the router reads the router account, not the captured login", () => {
+		const routed: UsageAccount = {
+			...account,
+			accountKey: "router:managed",
+			email: "team@example.com",
+			selection: null,
+			windows: [{ ...account.windows[0], id: "seven_day", usedPercent: 81 }],
+		};
+		const onLocalLogin = getAccountUsageState({ ...input, routed });
+		expect(onLocalLogin.account?.accountKey).toBe("router:managed");
+		expect(onLocalLogin.tightest?.usedPercent).toBe(81);
+		expect(onLocalLogin.state).toBe("ready");
+		expect(
+			getAccountUsageState({ ...input, identity: null, routed }).state,
+		).toBe("ready");
+		expect(
+			getAccountUsageState({
+				...input,
+				identity: null,
+				routed: { ...routed, credentialKind: "api_key", windows: [] },
+			}).state,
+		).toBe("api");
+	});
 	test("unsupported agents and missing quota are not zero usage", () => {
 		expect(getAccountUsageState({ ...input, supported: false }).state).toBe(
 			"unavailable",

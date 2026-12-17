@@ -8,8 +8,15 @@ import { contextWindow } from "../../../../utils/contextWindow";
 
 export type WorkspaceKind = "local" | "worktree" | "cloud";
 
+export type SessionAccountSummary = {
+	/** Runs through the router on an account Paradev stores, not a login on this host. */
+	managed: boolean;
+	name?: string;
+};
+
 export type SessionStatusContentProps = {
 	agent?: string;
+	account?: SessionAccountSummary;
 	model?: string;
 	effort?: string;
 	fast?: boolean;
@@ -31,6 +38,7 @@ const VALUE_CLASS = "truncate font-medium text-sm tabular-nums";
 
 export function SessionStatusContent({
 	agent,
+	account,
 	model,
 	effort,
 	fast,
@@ -49,6 +57,14 @@ export function SessionStatusContent({
 				: workspace === "local"
 					? t({ message: "Local" })
 					: undefined;
+	const accountLabel = account
+		? [
+				account.managed ? t({ message: "Managed" }) : t({ message: "Local" }),
+				account.name,
+			]
+				.filter(Boolean)
+				.join(" · ")
+		: undefined;
 	const settings: Array<[string, ReactNode]> = [
 		[t({ message: "Agent" }), agent],
 		[t({ message: "Model" }), model],
@@ -73,9 +89,24 @@ export function SessionStatusContent({
 					value ? (
 						<div key={label} className="min-w-0">
 							<dt className={LABEL_CLASS}>{label}</dt>
-							<dd className={VALUE_CLASS}>{value}</dd>
+							<dd
+								className={VALUE_CLASS}
+								title={typeof value === "string" ? value : undefined}
+							>
+								{value}
+							</dd>
 						</div>
 					) : null,
+				)}
+				{accountLabel && (
+					<div className="col-span-2 min-w-0">
+						<dt className={LABEL_CLASS}>
+							<Trans>Account</Trans>
+						</dt>
+						<dd className={VALUE_CLASS} title={accountLabel}>
+							{accountLabel}
+						</dd>
+					</div>
 				)}
 			</dl>
 			<section className={SECTION_CLASS}>

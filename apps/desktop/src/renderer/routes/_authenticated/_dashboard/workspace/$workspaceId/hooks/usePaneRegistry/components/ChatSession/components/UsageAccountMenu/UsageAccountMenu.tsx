@@ -26,7 +26,7 @@ import {
 	type AgentAccount,
 	agentAccountName,
 	loginToSelect,
-	routedRouterAccount,
+	routedAgentAccount,
 	routerAccountId,
 	sessionAgentAccount,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
@@ -82,15 +82,7 @@ export function UsageAccountMenu({
 	const accounts = accountsFor(agent);
 	const localDefault =
 		routerQuery.data?.localDefaultAgents?.includes(agent) ?? false;
-	const routedId = routedRouterAccount(
-		agent,
-		routerQuery.data?.accounts ?? [],
-		localDefault,
-	)?.id;
-	const routed = accounts.find(
-		(account) =>
-			routedId !== undefined && routerAccountId(account) === routedId,
-	);
+	const routed = routedAgentAccount(agent, accounts, routerQuery.data);
 	const current =
 		routed ?? sessionAgentAccount(accounts, sessionAccount, quotaQuery.data);
 	const rowName = (account: UsageAccount) =>

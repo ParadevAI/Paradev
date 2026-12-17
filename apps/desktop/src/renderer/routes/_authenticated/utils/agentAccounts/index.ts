@@ -10,6 +10,7 @@ export {
 	isUsableRouterAccount,
 	listAgentAccounts,
 	loginToSelect,
+	routedAgentAccount,
 	routedRouterAccount,
 	routerAccountId,
 	type SessionLogin,

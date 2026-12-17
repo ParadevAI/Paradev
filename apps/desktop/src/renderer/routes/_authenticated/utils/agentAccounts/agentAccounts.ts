@@ -71,6 +71,27 @@ export function routedRouterAccount(
 	return usable.find((account) => account.isDefault) ?? usable[0] ?? null;
 }
 
+/** The row of the router account the agent runs on, when the agent runs through the router. */
+export function routedAgentAccount(
+	agent: string,
+	accounts: readonly AgentAccount[],
+	router:
+		| {
+				accounts: readonly RouterAccount[];
+				localDefaultAgents?: readonly string[];
+		  }
+		| undefined,
+): AgentAccount | undefined {
+	const id = routedRouterAccount(
+		agent,
+		router?.accounts ?? [],
+		router?.localDefaultAgents?.includes(agent) ?? false,
+	)?.id;
+	return id === undefined
+		? undefined
+		: accounts.find((account) => routerAccountId(account) === id);
+}
+
 /** The account a cloud workspace runs the agent on. A cloud workspace has no local login. */
 export function cloudRouterAccount(
 	agent: string,
