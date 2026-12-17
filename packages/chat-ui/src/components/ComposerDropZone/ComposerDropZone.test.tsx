@@ -69,7 +69,7 @@ describe("ComposerDropZone", () => {
 		expect(onFiles.mock.calls[0]?.[0][0].name).toBe("notes.txt");
 	});
 
-	test("attaches the files of a drag that holds them in memory", () => {
+	test("leaves a drag that holds its files in memory to the composer", () => {
 		const onFiles = mock();
 		const { getByTestId } = renderZone(onFiles);
 		const dataTransfer = new DataTransfer();
@@ -80,23 +80,7 @@ describe("ComposerDropZone", () => {
 			getByTestId("transcript").dispatchEvent(drop);
 		});
 
-		expect(drop.defaultPrevented).toBe(true);
-		expect(onFiles.mock.calls[0]?.[0].map((file: File) => file.name)).toEqual([
-			"shot.png",
-		]);
-	});
-
-	test("ignores the marker of a drag that started in another window", () => {
-		const onFiles = mock();
-		const { getByTestId } = renderZone(onFiles);
-		const dataTransfer = new DataTransfer();
-		setDraggedFiles(dataTransfer, () => [new File(["png"], "shot.png")]);
-		clearDraggedFiles();
-
-		act(() => {
-			getByTestId("transcript").dispatchEvent(dropOf(dataTransfer));
-		});
-
+		expect(drop.defaultPrevented).toBe(false);
 		expect(onFiles).not.toHaveBeenCalled();
 	});
 

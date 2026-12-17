@@ -18,6 +18,10 @@ const {
 	$isRangeSelection,
 	getNearestEditorFromDOMNode,
 } = await import("lexical");
+const { clearDraggedFiles, setDraggedFiles } = await import(
+	"../../../../utils/draggedFiles"
+);
+const { ComposerDropZone } = await import("../../../ComposerDropZone");
 const { PromptInput } = await import("../../PromptInput");
 
 afterEach(cleanup);
@@ -197,6 +201,27 @@ test.each([
 		handled = editor.dispatchCommand(KEY_ARROW_UP_COMMAND, event);
 	});
 	expect(handled).toBe(taken);
+});
+
+test("a drag that holds its files in memory attaches once when dropped on the composer", () => {
+	const view = render(
+		<ComposerDropZone label="Drop">
+			<PromptInput commands={[]} mentionProviders={[]} />
+		</ComposerDropZone>,
+	);
+	const dataTransfer = new DataTransfer();
+	setDraggedFiles(dataTransfer, () => [
+		new File(["png"], "shot.png", { type: "image/png" }),
+	]);
+
+	fireEvent.drop(view.getByRole("button", { name: "Send message" }), {
+		dataTransfer,
+	});
+	clearDraggedFiles();
+
+	expect(
+		view.getAllByRole("button", { name: "Remove attachment" }),
+	).toHaveLength(1);
 });
 
 test("send waits while an attached file is still uploading", () => {

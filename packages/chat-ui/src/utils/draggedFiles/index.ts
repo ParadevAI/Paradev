@@ -1,5 +1,5 @@
 export {
-	carriesFiles,
+	carriesDraggedFiles,
 	clearDraggedFiles,
 	droppedFiles,
 	setDraggedFiles,

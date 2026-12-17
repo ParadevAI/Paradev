@@ -19,16 +19,13 @@ export function clearDraggedFiles(): void {
 	dragged = null;
 }
 
-export function carriesFiles(dataTransfer: DataTransfer): boolean {
-	return (
-		dataTransfer.types.includes("Files") ||
-		dataTransfer.types.includes(DRAGGED_FILES_MIME)
-	);
+export function carriesDraggedFiles(dataTransfer: DataTransfer): boolean {
+	return dataTransfer.types.includes(DRAGGED_FILES_MIME);
 }
 
+/** The drop ends the drag here: `dragend` never reaches a source that unmounted. */
 export function droppedFiles(dataTransfer: DataTransfer): File[] {
-	const inMemory = dataTransfer.types.includes(DRAGGED_FILES_MIME)
-		? (dragged?.() ?? [])
-		: [];
+	const inMemory = carriesDraggedFiles(dataTransfer) ? (dragged?.() ?? []) : [];
+	dragged = null;
 	return [...inMemory, ...dataTransfer.files];
 }

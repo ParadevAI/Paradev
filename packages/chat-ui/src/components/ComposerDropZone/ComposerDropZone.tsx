@@ -14,7 +14,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { carriesFiles, droppedFiles } from "../../utils/draggedFiles";
 import { isDropHandled, markDropHandled } from "../../utils/handledDrops";
 
 type DropZoneContextValue = {
@@ -89,7 +88,7 @@ export function ComposerDropZone({
 				onKeyDown={onKeyDown}
 				ref={ref}
 				onDragOver={(event) => {
-					if (!carriesFiles(event.dataTransfer)) return;
+					if (!event.dataTransfer.types.includes("Files")) return;
 					event.preventDefault();
 					setIsDraggingFiles(true);
 					clearDragEndTimer();
@@ -103,7 +102,7 @@ export function ComposerDropZone({
 					setIsDraggingFiles(false);
 					if (isDropHandled(event.nativeEvent)) return;
 					const sink = sinkRef.current;
-					const files = droppedFiles(event.dataTransfer);
+					const files = [...event.dataTransfer.files];
 					if (!sink || files.length === 0) return;
 					event.preventDefault();
 					markDropHandled(event.nativeEvent);

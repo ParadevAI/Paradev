@@ -71,7 +71,10 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { carriesFiles, droppedFiles } from "../../../../utils/draggedFiles";
+import {
+	carriesDraggedFiles,
+	droppedFiles,
+} from "../../../../utils/draggedFiles";
 import { isDropHandled, markDropHandled } from "../../../../utils/handledDrops";
 import { useComposerDropZone } from "../../../ComposerDropZone";
 import { useDictation } from "../../hooks/useDictation";
@@ -518,6 +521,9 @@ export function ComposerBody({
 	useEffect(() => {
 		return dropZone?.register((files) => addFilesRef.current(files));
 	}, [dropZone]);
+	const takesDrop = (dataTransfer: DataTransfer) =>
+		carriesDraggedFiles(dataTransfer) ||
+		(dropZone == null && dataTransfer.types.includes("Files"));
 
 	const closePanel = useCallback(() => {
 		setPanel(null);
@@ -1541,7 +1547,7 @@ export function ComposerBody({
 					ROOT_CLASS[layout],
 				)}
 				onDragOver={(event) => {
-					if (dropZone == null && carriesFiles(event.dataTransfer)) {
+					if (takesDrop(event.dataTransfer)) {
 						event.preventDefault();
 						setDragging(true);
 					}
@@ -1552,7 +1558,7 @@ export function ComposerBody({
 				}}
 				onDrop={(event) => {
 					const files =
-						dropZone == null && !isDropHandled(event.nativeEvent)
+						takesDrop(event.dataTransfer) && !isDropHandled(event.nativeEvent)
 							? droppedFiles(event.dataTransfer)
 							: [];
 					if (files.length > 0) {

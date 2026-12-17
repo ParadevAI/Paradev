@@ -57,6 +57,7 @@ describe("PreviewableImage", () => {
 			})),
 		).toEqual([{ name: "shot.png", type: "image/png", size: 8 }]);
 
+		fireEvent.dragStart(thumbnail, { dataTransfer });
 		fireEvent.dragEnd(thumbnail, { dataTransfer });
 		expect(droppedFiles(dataTransfer)).toEqual([]);
 	});
