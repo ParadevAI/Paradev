@@ -112,7 +112,7 @@ export async function startHelper(
 	input: { name: string; prompt: string; toolCallId: string },
 ): Promise<{ id: string }> {
 	const id = helperId(parent.sessionId, input.toolCallId);
-	await endLostHelpers(deps, parent.agentId);
+	let lost: LostHelper[] = [];
 	const claimed = await dbWs.transaction(
 		async (tx): Promise<"new" | "known" | "full"> => {
 			await tx
@@ -120,6 +120,7 @@ export async function startHelper(
 				.from(chatsAgents)
 				.where(eq(chatsAgents.id, parent.agentId))
 				.for("update");
+			lost = await markLostHelpers(tx, parent.agentId, nowOf(deps));
 			const [known] = await tx
 				.select({ id: chatsSessions.id })
 				.from(chatsSessions)
@@ -147,6 +148,7 @@ export async function startHelper(
 			return "new";
 		},
 	);
+	await noticeLostHelpers(deps, parent.agentId, lost);
 	if (claimed === "full") throw refuse(claimed, id);
 	if (claimed === "new") {
 		await deps.turnRuns.runHelper(
@@ -180,7 +182,7 @@ export async function messageHelper(
 		.then(([row]) => row)
 		.catch(() => undefined);
 	if (!helper) throw refuse("missing", input.id);
-	await endLostHelpers(deps, parent.agentId);
+	let lost: LostHelper[] = [];
 	const claimed = await dbWs.transaction(
 		async (tx): Promise<"new" | "busy" | "full"> => {
 			await tx
@@ -188,6 +190,7 @@ export async function messageHelper(
 				.from(chatsAgents)
 				.where(eq(chatsAgents.id, parent.agentId))
 				.for("update");
+			lost = await markLostHelpers(tx, parent.agentId, nowOf(deps));
 			const [job] = await tx
 				.select({ status: chatsJobs.status })
 				.from(chatsJobs)
@@ -227,6 +230,7 @@ export async function messageHelper(
 			return "new";
 		},
 	);
+	await noticeLostHelpers(deps, parent.agentId, lost);
 	if (claimed !== "new") throw refuse(claimed, helper.id);
 	await deps.turnRuns.runHelper(
 		helperRun(deps, parent, {
@@ -325,17 +329,16 @@ async function claimHelperJob(
 
 const LOST = "its work never started";
 
-/**
- * Helper jobs of the Dev that stayed running with no run to take them, as a
- * crash between storing a helper and starting its run leaves them: each is
- * lost, and the Dev hears so in a notice. Returns how many there were.
- */
-export async function endLostHelpers(
-	deps: TurnDeps,
+type HelperTx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
+type LostHelper = { id: string; groupId: string; turnId: string | null };
+
+/** Marks lost the Dev's helper jobs that stayed running with no run to take them. */
+function markLostHelpers(
+	tx: HelperTx,
 	agentId: string,
-): Promise<number> {
-	const now = nowOf(deps);
-	const lost = await db
+	now: Date,
+): Promise<LostHelper[]> {
+	return tx
 		.update(chatsJobs)
 		.set({ status: "lost", endedAt: now })
 		.where(
@@ -350,7 +353,15 @@ export async function endLostHelpers(
 			groupId: chatsJobs.groupId,
 			turnId: chatsJobs.turnId,
 		});
-	if (lost.length === 0) return 0;
+}
+
+/** Tells the Dev, in a notice for each, that these helpers' work never started. */
+async function noticeLostHelpers(
+	deps: TurnDeps,
+	agentId: string,
+	lost: LostHelper[],
+): Promise<void> {
+	if (lost.length === 0) return;
 	const turnIds = lost.flatMap((job) => (job.turnId ? [job.turnId] : []));
 	const [sessions, turns] = await Promise.all([
 		db
@@ -395,6 +406,21 @@ export async function endLostHelpers(
 			),
 		),
 	);
+}
+
+/**
+ * Helper jobs of the Dev that stayed running with no run to take them, as a
+ * crash between storing a helper and starting its run leaves them: each is
+ * lost, and the Dev hears so in a notice. Returns how many there were.
+ */
+export async function endLostHelpers(
+	deps: TurnDeps,
+	agentId: string,
+): Promise<number> {
+	const lost = await dbWs.transaction((tx) =>
+		markLostHelpers(tx, agentId, nowOf(deps)),
+	);
+	await noticeLostHelpers(deps, agentId, lost);
 	return lost.length;
 }
 
