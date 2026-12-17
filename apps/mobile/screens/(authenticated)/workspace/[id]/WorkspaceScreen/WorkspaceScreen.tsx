@@ -2060,7 +2060,7 @@ export function WorkspaceScreen() {
 			{showComposer && !voiceActive ? (
 				<TerminalComposer
 					workspaceId={id}
-					allowAttachments={activeRow?.agentId != null}
+					allowAttachments={chatOpen || activeRow?.agentId != null}
 					slashCommands={slashCommands}
 					quickKeysAction={
 						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
