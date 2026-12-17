@@ -88,6 +88,22 @@ test("a turn that has shown nothing yet only says it is thinking", () => {
 	}
 });
 
+test("a turn that has only just started does not claim to be thinking", () => {
+	const restore = freezeNow();
+	try {
+		const view = render(
+			<WorkingFor
+				startedAtMs={NOW_MS - 3_000}
+				thinkingSinceMs={NOW_MS - 3_000}
+			/>,
+		);
+		expect(view.getByText("Working for 3s")).toBeTruthy();
+		expect(view.queryByText(/Thinking/)).toBeNull();
+	} finally {
+		restore();
+	}
+});
+
 test("a short pause between two steps keeps the plain clock", () => {
 	const restore = freezeNow();
 	try {

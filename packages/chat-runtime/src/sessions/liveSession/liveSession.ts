@@ -143,6 +143,7 @@ export class LiveSession {
 	private limitedTurnId: string | null = null;
 	private resumeTimer: ReturnType<typeof setTimeout> | null = null;
 	private sessionState: SessionState;
+	private lastSessionWritten: string | null = null;
 	private currentTurn: Turn | null = null;
 	private pump: Promise<void> | null = null;
 	private stopped = false;
@@ -1224,6 +1225,9 @@ export class LiveSession {
 				? "running"
 				: merged.status;
 		this.sessionState = sessionStateSchema.parse({ ...merged, status });
+		const written = JSON.stringify(this.sessionState);
+		if (written === this.lastSessionWritten) return;
+		this.lastSessionWritten = written;
 		this.appendDurable({ type: "session", session: this.sessionState });
 	}
 

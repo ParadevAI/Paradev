@@ -131,6 +131,25 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("a session report that changes nothing is not journaled again", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				[
+					...(SINGLE_TURN.turns[0] ?? []),
+					{ kind: "session", session: { status: "idle" } },
+					{ kind: "session", session: { status: "idle", title: "Named" } },
+				],
+			],
+		});
+		sendPrompt(runtime, sessionId, "hello");
+
+		await waitFor(() => runtime.sessions.get(sessionId)?.title === "Named");
+
+		const statuses = sessionStatuses(journalEnvelopes(runtime, sessionId));
+		expect(statuses.filter((status) => status === "idle")).toHaveLength(2);
+		await runtime.dispose();
+	});
+
 	test("sends a hidden part to the agent but keeps it off the user message", async () => {
 		const { runtime, sessionId, adapters } =
 			startSessionWithAdapters(SINGLE_TURN);
