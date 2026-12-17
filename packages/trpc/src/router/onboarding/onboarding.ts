@@ -1,3 +1,4 @@
+import { organizationBilling } from "@superset/auth/billing";
 import { PRO_ONBOARDING_STEPS } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
@@ -5,6 +6,9 @@ import { z } from "zod";
 import { posthog } from "../../lib/analytics";
 import { personProcedure } from "../../trpc";
 import {
+	CLOUD_ONBOARDING_ELIGIBLE,
+	ELIGIBLE_STEP,
+	hasCloudWorkspace,
 	ONBOARDING_REQUIREMENT_MET,
 	proRequirements,
 	REQUIREMENTS_VERSION,
@@ -12,11 +16,45 @@ import {
 } from "../analytics/onboarding-how";
 import { firstRouterAccountAt } from "../analytics/router-accounts";
 
+type RecordedStep = Parameters<typeof recordRequirementMet>[2];
+
+async function firstTime(
+	userId: string,
+	organizationId: string,
+	step: RecordedStep,
+	completedAt: Date,
+): Promise<boolean> {
+	try {
+		return await recordRequirementMet(
+			userId,
+			organizationId,
+			step,
+			completedAt,
+		);
+	} catch (error) {
+		console.error("[onboarding] could not record a step", error);
+		return false;
+	}
+}
+
+async function eligibleForCloudOnboarding(
+	userId: string,
+	organizationId: string,
+): Promise<{ planTier: string; autumnPlanId: string | null } | null> {
+	const [billing, hasWorkspace] = await Promise.all([
+		organizationBilling(organizationId),
+		hasCloudWorkspace(userId, organizationId),
+	]);
+	if (!billing.cloudAccess || hasWorkspace) return null;
+	return { planTier: billing.planTier, autumnPlanId: billing.autumnPlanId };
+}
+
 export const onboardingRouter = {
 	/**
 	 * Which pro onboarding steps the person has met in the active organization.
-	 * Also sends `onboarding_requirement_met` the first time each step is seen
-	 * met, unless the client turned telemetry off.
+	 * Unless the client turned telemetry off, it also sends, once each:
+	 * `cloud_onboarding_eligible` when the organization has cloud and the person
+	 * has no cloud workspace yet, and `onboarding_requirement_met` per met step.
 	 */
 	requirements: personProcedure
 		.input(
@@ -34,40 +72,64 @@ export const onboardingRouter = {
 			if (!requirements) return null;
 
 			if (!ctx.client?.telemetryOff) {
-				const plan =
-					(ctx.session.session as { plan?: string | null }).plan ?? null;
+				const now = new Date();
+				const common = {
+					flow: "pro",
+					source: "api",
+					plan: (ctx.session.session as { plan?: string | null }).plan ?? null,
+					active_organization_id: organizationId,
+				};
+				const groups = { organization: organizationId };
+
+				const eligible = await eligibleForCloudOnboarding(
+					userId,
+					organizationId,
+				).catch((error) => {
+					console.error("[onboarding] could not check eligibility", error);
+					return null;
+				});
+				if (
+					eligible &&
+					(await firstTime(userId, organizationId, ELIGIBLE_STEP, now))
+				) {
+					posthog.capture({
+						distinctId: userId,
+						event: CLOUD_ONBOARDING_ELIGIBLE,
+						// Before the step events of this call, so a funnel sees it first.
+						timestamp: new Date(now.getTime() - 1000),
+						properties: {
+							...common,
+							plan_tier: eligible.planTier,
+							autumn_plan_id: eligible.autumnPlanId,
+							steps_met: PRO_ONBOARDING_STEPS.filter(
+								(step) => requirements[step] !== null,
+							),
+						},
+						groups,
+					});
+				}
+
 				await Promise.all(
 					PRO_ONBOARDING_STEPS.map(async (step) => {
 						const met = requirements[step];
 						if (!met) return;
-						const first = await recordRequirementMet(
-							userId,
-							organizationId,
-							step,
-							met.completedAt,
-						).catch((error) => {
-							console.error(
-								"[onboarding] could not record a met requirement",
-								error,
-							);
-							return false;
-						});
-						if (!first) return;
+						if (
+							!(await firstTime(userId, organizationId, step, met.completedAt))
+						)
+							return;
 						posthog.capture({
 							distinctId: userId,
 							event: ONBOARDING_REQUIREMENT_MET,
+							timestamp: now,
 							properties: {
-								flow: "pro",
+								...common,
 								step,
 								how: met.how,
 								via: input?.via ?? "product",
 								requirements_version: REQUIREMENTS_VERSION,
 								completed_at: met.completedAt.toISOString(),
-								source: "api",
-								plan,
-								active_organization_id: organizationId,
 							},
-							groups: { organization: organizationId },
+							groups,
 						});
 					}),
 				);

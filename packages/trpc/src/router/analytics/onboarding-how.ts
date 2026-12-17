@@ -1,6 +1,7 @@
 import { db } from "@superset/db/client";
 import {
 	agentCredentials,
+	cloudWorkspaces,
 	environments,
 	githubInstallations,
 	members,
@@ -11,6 +12,8 @@ import {
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 
 export const ONBOARDING_REQUIREMENT_MET = "onboarding_requirement_met";
+export const CLOUD_ONBOARDING_ELIGIBLE = "cloud_onboarding_eligible";
+export const ELIGIBLE_STEP = "eligible";
 export const REQUIREMENTS_VERSION = 1;
 
 export type OnboardingHow = "self" | "teammate" | "existing";
@@ -168,11 +171,28 @@ export async function metRequirement(
 		: null;
 }
 
+export async function hasCloudWorkspace(
+	userId: string,
+	organizationId: string,
+): Promise<boolean> {
+	const [row] = await db
+		.select({ id: cloudWorkspaces.id })
+		.from(cloudWorkspaces)
+		.where(
+			and(
+				eq(cloudWorkspaces.organizationId, organizationId),
+				eq(cloudWorkspaces.createdByUserId, userId),
+			),
+		)
+		.limit(1);
+	return row !== undefined;
+}
+
 /** True only for the first call per person, organization and step. */
 export async function recordRequirementMet(
 	userId: string,
 	organizationId: string,
-	step: ProOnboardingStep,
+	step: ProOnboardingStep | typeof ELIGIBLE_STEP,
 	completedAt: Date,
 ): Promise<boolean> {
 	const inserted = await db
