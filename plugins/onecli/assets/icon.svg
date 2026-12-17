@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="512" height="512">
+  <!-- The >> mark: two chevrons at 45 degrees, each 13 wide and 17 tall with a 5-wide stroke, the second 10 to the right. -->
+  <g fill="#19a35a" transform="translate(4 12.35) scale(2.7826)">
+    <path d="M0 0h5l8 8.5-8 8.5h-5l8-8.5z"/>
+    <path d="M10 0h5l8 8.5-8 8.5h-5l8-8.5z"/>
+  </g>
+</svg>

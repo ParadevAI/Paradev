@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "onecli",
+			"description": "Let agents call any API with no key in the workspace. OneCLI adds the key from your vault as the call leaves, under rules you set.",
+			"author": {
+				"name": "OneCLI"
+			},
+			"category": "development",
+			"source": "./plugins/onecli",
+			"version": "0.1.0"
 		}
 	],
 	"featured": ["github", "linear"],
