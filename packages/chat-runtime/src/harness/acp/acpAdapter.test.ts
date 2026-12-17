@@ -7080,6 +7080,34 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("does not show the agent persona option a repository's custom agents add", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "agent",
+				name: "Agent",
+				type: "select",
+				currentValue: "default",
+				options: [
+					{ value: "default", name: "Default" },
+					{ value: "reviewer", name: "reviewer" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		expect(
+			(sessionsOf(events).pop()?.configOptions ?? []).map(
+				(option) => option.id,
+			),
+		).toEqual(["model"]);
+
+		await adapter.dispose();
+	});
+
 	it("shows the agent's boolean fast option as a toggle and sets it with a boolean", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
