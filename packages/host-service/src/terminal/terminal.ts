@@ -598,6 +598,8 @@ interface TerminalSession {
 	listed: boolean;
 	/** Last title the shell reported over OSC. Lives and dies with the process. */
 	title: string | null;
+	/** Last working directory the shell reported over OSC 7. */
+	cwd: string | null;
 	/**
 	 * The name the user gave this session, mirrored from `custom_title`. It
 	 * outranks `title` everywhere a session is named, so a session keeps its
@@ -841,6 +843,14 @@ export function __resetSessionsForTesting(): void {
  * them alone. Returns false for sessions the daemon still owns but that this
  * process hasn't re-created since its last restart.
  */
+export function getTerminalCwd(
+	terminalId: string,
+	workspaceId: string,
+): string | null {
+	const session = sessions.get(terminalId);
+	return session?.workspaceId === workspaceId ? session.cwd : null;
+}
+
 export function isLiveTerminalSession(terminalId: string): boolean {
 	const session = sessions.get(terminalId);
 	return session !== undefined && !session.exited;
@@ -3519,6 +3529,9 @@ async function createTerminalSessionUnlocked({
 	// ref assigned right after construction.
 	let reclaimSession: TerminalSession | null = null;
 	const modeTracker = createModeTracker(cols, rows, {
+		onCwdChange(cwd) {
+			if (reclaimSession) reclaimSession.cwd = cwd;
+		},
 		onShellReady() {
 			const s = reclaimSession;
 			if (!s || !isCurrentLiveSession(s) || !s.commandCompletionArmed) return;
@@ -3564,6 +3577,7 @@ async function createTerminalSessionUnlocked({
 		shellExited: false,
 		listed,
 		title: null,
+		cwd: null,
 		customTitle,
 		titleScanState: createTerminalTitleScanState(),
 		eventBus,

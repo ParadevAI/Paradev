@@ -8,6 +8,7 @@ import {
 	ProjectNotFoundError,
 	WorkspaceNotFoundError,
 } from "../../../runtime/filesystem/filesystem";
+import { getTerminalCwd } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 
@@ -301,7 +302,8 @@ export const filesystemRouter = router({
 	 *
 	 * Accepts:
 	 * - Absolute paths: /foo/bar → stat directly (must be within workspace)
-	 * - Relative paths: src/file.ts → resolved against workspace root
+	 * - Relative paths: src/file.ts → resolved against the terminal's cwd
+	 *   (when `terminalId` is given and the shell reported one), then workspace root
 	 * - Tilde paths: ~/foo → resolved against $HOME
 	 */
 	statPath: protectedProcedure
@@ -309,6 +311,7 @@ export const filesystemRouter = router({
 			z.object({
 				workspaceId: z.string(),
 				path: z.string(),
+				terminalId: z.string().optional(),
 			}),
 		)
 		.mutation(
@@ -343,15 +346,25 @@ export const filesystemRouter = router({
 					targetPath = resolve(resolvedRoot, input.path);
 				}
 
-				try {
-					const stats = await stat(targetPath);
-					return {
-						resolvedPath: targetPath,
-						isDirectory: stats.isDirectory(),
-					};
-				} catch {
-					return null;
+				const candidates = [targetPath];
+				const isRelative =
+					!input.path.startsWith("~") && !isAbsolute(input.path);
+				const cwd =
+					isRelative && input.terminalId
+						? getTerminalCwd(input.terminalId, input.workspaceId)
+						: null;
+				if (cwd) candidates.unshift(resolve(cwd, input.path));
+
+				for (const candidate of candidates) {
+					try {
+						const stats = await stat(candidate);
+						return {
+							resolvedPath: candidate,
+							isDirectory: stats.isDirectory(),
+						};
+					} catch {}
 				}
+				return null;
 			},
 		),
 
