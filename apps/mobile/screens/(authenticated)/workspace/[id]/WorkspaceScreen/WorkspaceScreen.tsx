@@ -95,13 +95,14 @@ import {
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
-	fetchAgentLaunchPreferences,
+	currentAgentLaunchPreferences,
 	resolveAgentLaunchPreferences,
 	useAgentLaunchDescriptions,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
 import {
 	useComposerDraftsStore,
@@ -133,6 +134,7 @@ import {
 	type TerminalWebViewHandle,
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
+import { useChatComposerSettings } from "../hooks/useChatComposerSettings";
 import {
 	useScreenCommitLog,
 	useStateChangeLog,
@@ -290,7 +292,7 @@ export function WorkspaceScreen() {
 		sandboxUnreachable,
 		sandboxWaking,
 		sandboxRefusal,
-		sandboxNotStarted,
+		sandboxWakeFailed,
 		retrySandbox,
 		sandboxRetrying,
 		isResolving,
@@ -662,10 +664,7 @@ export function WorkspaceScreen() {
 		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
-	const launchDescriptions = useAgentLaunchDescriptions(
-		agentConfigs.data,
-		hostUrl,
-	);
+	const launchDescriptions = useAgentLaunchDescriptions(agentConfigs.data);
 	const newSessionItems = useMemo(
 		() =>
 			newSessionMenuItems(agentConfigs.data, (config) =>
@@ -786,7 +785,7 @@ export function WorkspaceScreen() {
 			listFailed: terminalsFailed,
 			unreachable: sandboxUnreachable,
 			waking: sandboxWaking,
-			wakeFailed: sandboxNotStarted !== null,
+			wakeFailed: sandboxWakeFailed,
 		});
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
@@ -899,6 +898,7 @@ export function WorkspaceScreen() {
 		!hostCompatibility.incompatible &&
 		(listUnknown || storedChat.loading);
 	const chatShown = chatOpen || launching || failedCreate !== null;
+	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
 	const storedPick = storedChatPick({
 		tabsHydrated,
 		sessionsUnknown: listUnknown,
@@ -973,6 +973,11 @@ export function WorkspaceScreen() {
 	useScreenCommitLog(loadClock);
 	const activeChatId = chatOpen ? activeTerminalId : null;
 	const chatRunning = useActiveChatRunning(activeChatId);
+	const chatSettings = useChatComposerSettings({
+		workspaceId: id,
+		sessionId: activeChatId,
+		agentId: activeRow?.agentId,
+	});
 	const stopChat = useCallback(() => {
 		if (activeChatId) useActiveChatStore.getState().stop(activeChatId);
 	}, [activeChatId]);
@@ -1143,9 +1148,8 @@ export function WorkspaceScreen() {
 							presetId: agentLaunchPresetId(preset),
 							modelByAgent: prefs.modelByAgent,
 							effortByAgent: prefs.effortByAgent,
-							surface: "chat",
 						})
-					: { model: null, effort: null },
+					: { launchModel: null, launchEffort: null },
 				boxUrl: () =>
 					cloud
 						? (sandboxHostUrlFor(cloud.id) ?? undefined)
@@ -1277,6 +1281,7 @@ export function WorkspaceScreen() {
 	const [composerActive, setComposerActive] = useState(false);
 	const [typingInTerminal, setTypingInTerminal] = useState<string | null>(null);
 	const composerRef = useRef<ComposerHandle>(null);
+	const reopenComposerOnReturn = useReopenComposerOnReturn(composerRef);
 	const shareAnchorRef = useRef<ViewInstance>(null);
 	const [select, setSelect] = useState<TerminalSelectState>({
 		active: false,
@@ -1450,18 +1455,17 @@ export function WorkspaceScreen() {
 						(await resolveAcpChatEnabled()) &&
 						acpHarnessForPreset(agent) !== undefined &&
 						hostStartsChats(hostVersion);
-					const { model, effort } = await fetchAgentLaunchPreferences(
-						queryClient,
+					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
 						preset ?? { id: agent, presetId: agent },
-						{ hostUrl, surface: chat ? "chat" : "terminal" },
 					);
 					const client = getHostServiceClientByUrl(hostUrl);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
 						agent,
 						prompt: text,
-						model: model?.id,
-						...(chat ? { surface: "chat" as const } : { effort: effort?.id }),
+						model: launchModel ?? undefined,
+						effort: launchEffort ?? undefined,
+						...(chat ? { surface: "chat" as const } : {}),
 					});
 					if (result.chatSessionId)
 						openDesktopChatTab(client, id, result.chatSessionId);
@@ -1559,7 +1563,6 @@ export function WorkspaceScreen() {
 			failedCreate,
 			createCloudWorkspace,
 			t,
-			queryClient,
 		],
 	);
 
@@ -1611,6 +1614,7 @@ export function WorkspaceScreen() {
 	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
+		!wakeFailed &&
 		(failedCreate !== null ||
 			blankChat ||
 			(activeTerminalId !== null &&
@@ -1853,7 +1857,7 @@ export function WorkspaceScreen() {
 								notice={
 									failedCreate
 										? { message: failedCreate.message }
-										: stage === "unreachable" || freshStuck
+										: stage === "unreachable" || freshStuck || sandboxWakeFailed
 											? unreachableNotice
 											: undefined
 								}
@@ -1868,6 +1872,14 @@ export function WorkspaceScreen() {
 								}
 								workspaceId={id}
 							/>
+						) : wakeFailed && cloud ? (
+							<CloudWorkspaceProvisioningState
+								cloud={cloud}
+								unreachable={sandboxUnreachable}
+								wakeFailed
+								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
+							/>
 						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
 							<ChatPane
 								cloud={cloud !== null}
@@ -1880,7 +1892,6 @@ export function WorkspaceScreen() {
 												terminalsReady,
 												terminalsFailed,
 												waking: sandboxWaking,
-												wakeFailed: sandboxNotStarted !== null,
 											})
 										: undefined
 								}
@@ -1993,6 +2004,7 @@ export function WorkspaceScreen() {
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
 								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
 								quiet={chatPath}
 							/>
 						) : isResolving ||
@@ -2042,14 +2054,10 @@ export function WorkspaceScreen() {
 							/>
 						)}
 					</View>
-					{cloud && !failedCreate && (sandboxRefusal ?? sandboxNotStarted) ? (
+					{cloud && !failedCreate && sandboxRefusal ? (
 						<CloudWorkspaceBanner
-							message={sandboxRefusal ?? sandboxNotStarted?.message ?? ""}
-							onManagePlan={
-								sandboxRefusal && canManagePlan
-									? openBillingSettings
-									: undefined
-							}
+							message={sandboxRefusal}
+							onManagePlan={canManagePlan ? openBillingSettings : undefined}
 							onRetry={retrySandbox}
 							retrying={sandboxRetrying}
 						/>
@@ -2060,7 +2068,7 @@ export function WorkspaceScreen() {
 			{showComposer && !voiceActive ? (
 				<TerminalComposer
 					workspaceId={id}
-					allowAttachments={activeRow?.agentId != null}
+					allowAttachments={chatOpen || activeRow?.agentId != null}
 					slashCommands={slashCommands}
 					quickKeysAction={
 						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
@@ -2084,6 +2092,18 @@ export function WorkspaceScreen() {
 					sendsAttachments={chatShown}
 					canStop={chatOpen && chatRunning}
 					onStop={stopChat}
+					selectedModel={chatSettings.selectedModel}
+					onModelPress={() => {
+						if (composerActive) reopenComposerOnReturn();
+						composerRef.current?.blur();
+						chatSettings.onModelPress();
+					}}
+					launchOptions={chatSettings.launchOptions}
+					onLaunchOptionPress={() => {
+						if (composerActive) reopenComposerOnReturn();
+						composerRef.current?.blur();
+						chatSettings.onLaunchOptionPress();
+					}}
 				/>
 			) : null}
 			<ToolbarAnchor ref={shareAnchorRef} />

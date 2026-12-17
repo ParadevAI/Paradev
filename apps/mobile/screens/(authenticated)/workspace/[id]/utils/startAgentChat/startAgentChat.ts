@@ -6,7 +6,6 @@ import {
 	type StoredLaunch,
 	useLastSessionTabStore,
 } from "@/screens/(authenticated)/stores/lastSessionTabStore";
-import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import { startChat } from "../chatStarts";
 import { openDesktopChatTab } from "../openDesktopChatTab";
@@ -22,21 +21,20 @@ interface LaunchTarget {
 export function startAgentChat({
 	harness,
 	agentConfigId,
-	launch: { model, effort },
+	launch: { launchModel, launchEffort },
 	...target
 }: LaunchTarget & {
 	harness: string;
 	agentConfigId: string | undefined;
-	launch: Pick<AgentLaunchPreferences, "model" | "effort">;
+	launch: Pick<AgentLaunchPreferences, "launchModel" | "launchEffort">;
 }): string {
 	const launch: StoredLaunch = {
 		launchId: randomUUID(),
 		commandId: randomUUID(),
 		harness,
 		agentConfigId,
-		modelId: model?.id,
-		modelLabel: model?.label ?? null,
-		effortLabel: effort?.label ?? null,
+		modelId: launchModel ?? undefined,
+		effortId: launchEffort ?? undefined,
 		startedAt: Date.now(),
 	};
 	startStoredLaunch(launch, target);
@@ -62,6 +60,7 @@ export function startStoredLaunch(
 					harness: launch.harness,
 					agentConfigId: launch.agentConfigId,
 					modelId: launch.modelId,
+					effortId: launch.effortId,
 					terminalId: launchId,
 					reuseLaunchChat: true,
 				})
@@ -72,11 +71,6 @@ export function startStoredLaunch(
 		(sessionId) => {
 			tabs.launchSettled(workspaceId, launchId, sessionId);
 			usePendingPromptsStore.getState().move(launchId, sessionId);
-			usePendingChatLaunchStore.getState().queue(sessionId, {
-				content: [],
-				modelLabel: launch.modelLabel,
-				effortLabel: launch.effortLabel,
-			});
 			const url = boxUrl();
 			if (url)
 				openDesktopChatTab(

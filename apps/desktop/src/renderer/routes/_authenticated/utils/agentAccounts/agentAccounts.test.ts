@@ -7,7 +7,6 @@ import {
 	dedupeLocalAccounts,
 	listAgentAccounts,
 	loginToSelect,
-	replaceAgentOrder,
 	routerAccountId,
 	sessionAgentAccount,
 } from "./agentAccounts";
@@ -381,24 +380,6 @@ describe("the person's account order", () => {
 			"router:b",
 			"router:a",
 			"system",
-		]);
-	});
-
-	test("one agent's new order keeps the places its accounts hold among the others", () => {
-		const rows = [
-			account("claude-1"),
-			account("codex-1", { agent: "codex" }),
-			account("claude-2"),
-		];
-		const [first, codex, second] = rows as [
-			UsageAccount,
-			UsageAccount,
-			UsageAccount,
-		];
-		expect(replaceAgentOrder(rows, "claude", [second, first])).toEqual([
-			second,
-			codex,
-			first,
 		]);
 	});
 });

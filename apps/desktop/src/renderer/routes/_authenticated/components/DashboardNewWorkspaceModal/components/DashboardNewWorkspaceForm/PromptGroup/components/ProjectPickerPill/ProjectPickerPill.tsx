@@ -22,6 +22,7 @@ import {
 	LuFolderPlus,
 	LuTriangleAlert,
 } from "react-icons/lu";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import {
@@ -33,7 +34,6 @@ import {
 	useOpenEmptyProjectModal,
 	useOpenNewProjectModal,
 } from "renderer/stores/add-repository-modal";
-import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { PickerChevron } from "../../../components/PickerChevron";
 import type {
 	GitHubConnectionAction,
@@ -68,7 +68,7 @@ export function ProjectPickerPill({
 	isLoading = false,
 }: ProjectPickerPillProps) {
 	const { t } = useLingui();
-	const isNewPage = useNewWorkspacePageEnabled();
+	const isNewPage = useNewWorkspacePage();
 	const [open, setOpen] = useState(false);
 	const openEmptyProject = useOpenEmptyProjectModal();
 	const openNewProject = useOpenNewProjectModal();

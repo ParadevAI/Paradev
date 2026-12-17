@@ -1,0 +1,86 @@
+---
+title: Sidebar Sections & Chat Plugins
+description: "Group projects in the sidebar, restore archived workspaces, install plugins in chat and choose which account an agent tries first."
+date: 2026-12-14
+image: /changelog/2026-12-14-sidebar-sections.png
+---
+
+## Group Projects in the Sidebar <PRBadge url="https://github.com/superset-sh/superset/pull/11058" />
+
+Keep related projects together in a section you can collapse. Right-click a project and choose **Section → New section**, then drag other projects onto the section name.
+
+- Drag the **Pinned**, **Projects** and **Sessions** headers to reorder them. Paradev remembers the order on this device. <PRBadge url="https://github.com/superset-sh/superset/pull/11052" />
+- Select two or more [workspaces](https://docs.paradev.com/workspaces), then right-click and choose **Mark as Read** or **Mark as Unread**. <PRBadge url="https://github.com/superset-sh/superset/pull/11123" />
+
+## Archive and Restore Local Workspaces <PRBadge url="https://github.com/superset-sh/superset/pull/7209" />
+
+Right-click a workspace in the sidebar and choose **Archive**. Click **Undo** to get it back right away. Later, open **Workspaces → Display → Show archived**, right-click the workspace and choose **Restore**.
+
+- **Local workspaces** stay in the archive for **7 days**. Paradev keeps the branch and [saves uncommitted changes](https://docs.paradev.com/cli/cli-reference#paradev-workspaces-archive) before cleanup. The backup skips files Git ignores. <PRBadge url="https://github.com/superset-sh/superset/pull/11221" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11227" />
+- **[Cloud workspaces](https://docs.paradev.com/cloud-workspaces#lifecycle)** keep their disk for **7 days** after you archive them.
+
+## Install Plugins in Chat <PRBadge url="https://github.com/superset-sh/superset/pull/10946" />
+
+In a local chat, ask your agent which bugs are still open in Linear. If you need the [plugin](https://docs.paradev.com/plugins/overview), click **Install and connect** and sign in. <PRBadge url="https://github.com/superset-sh/superset/pull/10941" />
+
+![Install Linear from the chat where you asked about open bugs](/changelog/2026-12-14-chat-plugins.png)
+
+## Switch Accounts at a Usage Limit <PRBadge url="https://github.com/superset-sh/superset/pull/11164" />
+
+When a chat hits a limit, click the account name in the notice and choose another login. The chat resumes and sends any messages you queued.
+
+![Choose another login and see how much of its allowance you have used](/changelog/2026-12-14-switch-account.png)
+
+- Add a Claude Code or Codex login in **Settings → Agents → Add account**. Choose **Local** for this machine or **Managed** for desktop and cloud. Drag accounts into the order new chats should try them. <PRBadge url="https://github.com/superset-sh/superset/pull/10452" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11232" />
+- In **Settings → Usage**, click **Reconnect** to sign back in or **Customize** to choose which accounts show [usage rings](https://docs.paradev.com/usage#quota-meters) in the sidebar. Thanks to [@g-bastianelli](https://github.com/g-bastianelli) and [@bentcarroll](https://github.com/bentcarroll). <PRBadge url="https://github.com/superset-sh/superset/pull/11015" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11219" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11220" />
+
+## Improvements
+
+- **Cloud setup** - Pick repositories in **[Settings → Environments → New environment](https://docs.paradev.com/cloud-workspaces#set-up)**. Use **Make primary** to choose which one opens first, then **Set up with agent**. Setup runs in the background and Paradev notifies you when it needs input or finishes. <PRBadge url="https://github.com/superset-sh/superset/pull/11222" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11228" />
+
+  ![The API and web repositories selected together with the API marked as primary](/changelog/2026-12-14-cloud-environment.png)
+
+- **Undo a closed terminal** - Click **Undo** in the **Terminal closed** notice within 10 seconds to get back the same shell, running process and scrollback. <PRBadge url="https://github.com/superset-sh/superset/pull/11143" />
+- **Mobile Home** - **[Home → All hosts](https://docs.paradev.com/mobile)** groups local, remote and cloud workspaces by project. Start another chat from **Sessions → New session**. <PRBadge url="https://github.com/superset-sh/superset/pull/11107" />
+- **Codex on mobile** - Tap **⇧←** in the terminal to reopen a question that scrolled away. Pick an answer with the arrow keys and tap **Return**. <PRBadge url="https://github.com/superset-sh/superset/pull/11226" />
+- **Long chats** - Desktop and mobile open a saved chat at the latest messages. Scroll up to load earlier ones. <PRBadge url="https://github.com/superset-sh/superset/pull/11127" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11128" />
+- **Cloud recovery** - If a cloud workspace loses its files, choose **Start a new workspace** on the warning to start fresh from the same branch. <PRBadge url="https://github.com/superset-sh/superset/pull/10986" />
+- **Port forwarding** - The [ports](https://docs.paradev.com/ports#remote-access) button stays visible in cloud workspaces. Click a forwarded port to open it in the browser you chose in **Settings → Links → Ports**. <PRBadge url="https://github.com/superset-sh/superset/pull/10948" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11084" />
+- **Agent settings** - Edit launch commands and custom agents in **Settings → Terminal → Terminal scripts**. <PRBadge url="https://github.com/superset-sh/superset/pull/11223" />
+- **Antigravity in Cloud** - Choose **Settings → Agents → Add account → Antigravity** and add a Gemini API key to use Antigravity in a new [cloud workspace](https://docs.paradev.com/cloud-workspaces). <PRBadge url="https://github.com/superset-sh/superset/pull/10909" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10910" />
+- **GPT-6.3 Astra** - Choose it in the Codex, OpenCode or Paradev chat model picker. Codex also offers **Ultra** effort. Contributed by [@itsNintu](https://github.com/itsNintu). <PRBadge url="https://github.com/superset-sh/superset/pull/11034" />
+- **Reasoning effort** - In the [model picker](https://docs.paradev.com/agent-integration#models-and-reasoning-effort), adjust effort for OpenCode’s default chat model or toggle **Fast** and **Thinking** for supported Cursor Agent models. <PRBadge url="https://github.com/superset-sh/superset/pull/11154" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10872" />
+- **Axiom** - Install **[Plugins → Axiom](https://docs.paradev.com/plugins/available/axiom)** to let agents search your logs, traces and metrics. <PRBadge url="https://github.com/superset-sh/superset/pull/10605" />
+- **Cloud access** - Your organization's plan now determines access to cloud workspaces, environments and secrets. If you had early access by email, check **Settings → Billing**. <PRBadge url="https://github.com/superset-sh/superset/pull/11240" />
+- **Cloud machine size** - New cloud workspaces, environments and automations default to **Large** (8 vCPUs, 16 GB). Choose **[Medium](https://docs.paradev.com/cloud-workspaces#machine-sizes)** to use half as much of your allowance in the same time. <PRBadge url="https://github.com/superset-sh/superset/pull/11215" />
+- **Cloud credits** - Buy credits and set auto top-ups in dollars under **Settings → Billing**. Owners and admins get an email if a top-up needs their attention. <PRBadge url="https://github.com/superset-sh/superset/pull/10688" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10854" />
+- **Cloud allowance** - You can start a workspace or keep it running with less than 30 minutes left. Upgrading from Team to Ultra now carries over usage for the current period. <PRBadge url="https://github.com/superset-sh/superset/pull/10908" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10878" />
+- **Usage and invoices** - **Cloud usage** shows the dollar value at list price on unlimited plans. See which invoices cover credits or a plan in **Settings → Billing → Recent invoices**. <PRBadge url="https://github.com/superset-sh/superset/pull/10692" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10928" />
+- **Plan limits** - If Paradev cannot check your plan, it uses the last plan it verified within seven days. Without a recent check, Free limits apply until service returns. <PRBadge url="https://github.com/superset-sh/superset/pull/10661" />
+- **Steer a running chat** - The [CLI](https://docs.paradev.com/cli/cli-reference) queues messages by default. With `--mode steer`, an agent can accept a correction mid-turn or leave it queued. For agents without steering, the current turn stops and your message runs next. <PRBadge url="https://github.com/superset-sh/superset/pull/11093" />
+
+```bash
+paradev sessions list --local --workspace "$SUPERSET_WORKSPACE_ID"
+paradev sessions send --local --workspace "$SUPERSET_WORKSPACE_ID" \
+  --session SESSION_ID --mode steer \
+  --prompt "Use the existing test fixtures"
+```
+
+---
+
+**Bug fixes**
+
+- Messages you type while a cloud workspace wakes up now send on desktop and mobile. <PRBadge url="https://github.com/superset-sh/superset/pull/11174" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11186" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11191" />
+- Reopening an idle cloud chat after sleep keeps its title without adding an untitled copy. <PRBadge url="https://github.com/superset-sh/superset/pull/11110" />
+- If you change model providers, Codex can reopen a copy of the chat with its history. <PRBadge url="https://github.com/superset-sh/superset/pull/11218" />
+- Chat now identifies credit and spending limits and offers **Change model** if your organization blocks a model. <PRBadge url="https://github.com/superset-sh/superset/pull/11177" />
+- Browser tabs that reload in the background leave your keyboard focus in chat or the terminal. <PRBadge url="https://github.com/superset-sh/superset/pull/11217" />
+- Newly saved cloud environments leave out Claude chat history, Claude’s MCP sign-ins and shell history. <PRBadge url="https://github.com/superset-sh/superset/pull/11185" />
+- Plugins refresh expired sign-ins before asking you to reconnect. Neon connections work again. <PRBadge url="https://github.com/superset-sh/superset/pull/11235" />
+- A terminal on mobile stays open while its cloud workspace wakes up. <PRBadge url="https://github.com/superset-sh/superset/pull/10961" />
+- Text copied in a remote terminal app now reaches your local clipboard. <PRBadge url="https://github.com/superset-sh/superset/pull/11161" />
+- You can scroll to the end of a long command before you approve it. <PRBadge url="https://github.com/superset-sh/superset/pull/10797" />
+- The command palette can create workspaces and save your **Open in** choice more than once per session, thanks to [@Annieeeee11](https://github.com/Annieeeee11). <PRBadge url="https://github.com/superset-sh/superset/pull/11090" />
+- Cloud automations retry once if the workspace is still starting, and simultaneous runs get separate branches. <PRBadge url="https://github.com/superset-sh/superset/pull/11062" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11108" />
+- A Slack, Linear or Notion event now triggers an automation once, even if you connected more than one account. <PRBadge url="https://github.com/superset-sh/superset/pull/11075" />
+- Checkout returns you to the desktop app whether you pay or cancel. <PRBadge url="https://github.com/superset-sh/superset/pull/10939" />

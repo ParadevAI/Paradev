@@ -5,6 +5,7 @@ import { eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
 import { invalidateLabelCache } from "../../../ports/static-ports";
+import { waitForArchiveTeardown } from "../../../runtime/archived-workspace-stop/archived-workspace-stop";
 import {
 	archivedChangesMessage,
 	archivedChangesRef,
@@ -454,9 +455,16 @@ async function runDestroy(
 			// blocking failure throws, the catch below un-archives, and the
 			// globally-mounted dialog re-opens with a force-retry.
 			// A teardown script on the shared checkout would stop services every
-			// other local workspace on it is using.
+			// other local workspace on it is using. An archive may have run it
+			// already, or may be running it now.
+			await waitForArchiveTeardown(input.workspaceId);
+			const archiveTornDown =
+				ctx.db.query.workspaces
+					.findFirst({ where: eq(workspaces.id, input.workspaceId) })
+					.sync()?.teardownRanAt != null;
 			if (
 				input.teardownMode !== "skip" &&
+				!archiveTornDown &&
 				!filesBelongElsewhere &&
 				local &&
 				project

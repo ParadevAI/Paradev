@@ -26,7 +26,7 @@ export async function assertCloudAccess(
 
 	throw userError({
 		code: "FORBIDDEN",
-		message: `Cloud workspaces are not enabled for ${account || "this account"}. They come with the Team and Ultra plans: upgrade in Settings, Billing.`,
+		message: `Cloud workspaces are not enabled for ${account || "this account"}. They come with every paid plan: upgrade in Settings, Billing.`,
 		i18nKey: "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly",
 		params: { account: account || "this account" },
 	});

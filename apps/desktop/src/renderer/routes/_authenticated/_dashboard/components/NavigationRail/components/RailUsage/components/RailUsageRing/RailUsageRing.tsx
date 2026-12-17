@@ -1,10 +1,12 @@
-import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@superset/ui/hover-card";
 import { cn } from "@superset/ui/utils";
+import { LuChevronRight } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -15,7 +17,7 @@ import {
 	quotaMeterTone,
 } from "renderer/utils/usage/quotaMeterTone";
 import type { RailUsageEntry } from "../../utils/selectRailUsage";
-import { RailUsageWindows } from "./components/RailUsageWindows";
+import { RailUsageAccount } from "./components/RailUsageAccount";
 
 // Sized to fit the 36px rail button: two tracks get a larger box, thinner
 // strokes and a smaller glyph so the glyph clears the inner track.
@@ -34,7 +36,7 @@ export function RailUsageRing({
 	onOpen,
 }: {
 	entry: RailUsageEntry;
-	onOpen: () => void;
+	onOpen: (accountKey?: string) => void;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -54,10 +56,16 @@ export function RailUsageRing({
 			<HoverCardTrigger asChild>
 				<button
 					type="button"
-					aria-label={t({
-						message: `${label} quota used: ${summary}. Open usage settings`,
-					})}
-					onClick={onOpen}
+					aria-label={
+						account.agent === "pdev"
+							? t({
+									message: `${label} quota used: ${summary}. Open usage settings`,
+								})
+							: t({
+									message: `${label} quota used: ${summary}. Open account settings`,
+								})
+					}
+					onClick={() => onOpen(account.accountKey)}
 					className="group relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
 				>
 					<svg
@@ -114,34 +122,41 @@ export function RailUsageRing({
 			>
 				<div className="flex items-center gap-2 border-b px-3 py-2.5">
 					{icon && <img src={icon} alt="" className="size-4 object-contain" />}
-					<span className="shrink-0 text-[13px] font-medium">{provider}</span>
-					{accountName && (
-						<span className="truncate text-[12px] text-muted-foreground">
-							{accountName}
-						</span>
-					)}
-					{account.plan && (
-						<span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
-							{account.plan}
+					<span className="truncate text-[13px] font-medium">{provider}</span>
+					{others.length > 0 && (
+						<span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
+							{t({
+								message: plural(others.length + 1, {
+									one: "# account",
+									other: "# accounts",
+								}),
+							})}
 						</span>
 					)}
 				</div>
-				<RailUsageWindows windows={account.windows} />
-				{others.map((other) => (
-					<div key={other.account.accountKey} className="border-t">
-						<div className="flex items-center gap-2 px-3 pt-2.5">
-							<span className="truncate text-[12px] font-medium">
-								{other.name}
-							</span>
-							{other.account.plan && (
-								<span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
-									{other.account.plan}
-								</span>
-							)}
-						</div>
-						<RailUsageWindows windows={other.account.windows} />
-					</div>
-				))}
+				<div className="p-1">
+					{[{ account, name: accountName }, ...others].map((block) => (
+						<RailUsageAccount
+							key={block.account.accountKey}
+							account={block.account}
+							name={block.name}
+							showDefault={others.length > 0}
+							onOpen={() => onOpen(block.account.accountKey)}
+						/>
+					))}
+				</div>
+				<button
+					type="button"
+					onClick={() => onOpen()}
+					className="flex w-full items-center justify-between border-t px-3 py-2 text-[11px] text-muted-foreground outline-none hover:bg-accent/50 hover:text-foreground focus-visible:bg-accent/50"
+				>
+					{account.agent === "pdev" ? (
+						<Trans>View usage in Settings → Usage</Trans>
+					) : (
+						<Trans>Manage accounts in Settings → Agents</Trans>
+					)}
+					<LuChevronRight className="size-3.5" />
+				</button>
 			</HoverCardContent>
 		</HoverCard>
 	);

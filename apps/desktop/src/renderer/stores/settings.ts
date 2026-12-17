@@ -45,6 +45,10 @@ export const useSettings = create<SettingsStore>()(
 			railUsage: DEFAULT_RAIL_USAGE,
 			update: (key, value) => set({ [key]: value }),
 		}),
-		{ name: "settings" },
+		{
+			name: "settings",
+			version: 1,
+			migrate: (persisted) => persisted as SettingsStore,
+		},
 	),
 );

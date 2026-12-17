@@ -15,6 +15,7 @@ import {
 	LuPin,
 	LuPinOff,
 	LuRadioTower,
+	LuTrash2,
 	LuUnlink,
 	LuX,
 } from "react-icons/lu";
@@ -31,7 +32,7 @@ import type {
 
 export interface WorkspaceMenuState {
 	workspaceId: string;
-	/** Has a path on this computer to open or copy. */
+	/** Has a path on this computer to open, copy, or delete. */
 	isLocalWorkspace: boolean;
 	/** No host bindings to clear, and archived rather than deleted. */
 	isCloudWorkspace: boolean;
@@ -54,6 +55,8 @@ export interface WorkspaceMenuActions {
 	/** Absent when the workspace cannot leave the sidebar (your own cloud workspace). */
 	onRemoveFromSidebar?: () => void;
 	onArchive?: () => void;
+	/** Opens the delete dialog. Not shown for a cloud workspace. */
+	onDelete: () => void;
 }
 
 interface WorkspaceMenuItemsProps {
@@ -221,6 +224,15 @@ export function WorkspaceMenuItems({
 					<Trans>Archive</Trans>
 					{showDeleteShortcut && <Shortcut>{deleteHotkeyText}</Shortcut>}
 				</Item>
+			)}
+			{!state.isCloudWorkspace && (
+				<>
+					<Separator />
+					<Item onSelect={actions.onDelete} variant="destructive">
+						<LuTrash2 className={icon} />
+						<Trans>Delete…</Trans>
+					</Item>
+				</>
 			)}
 		</>
 	);

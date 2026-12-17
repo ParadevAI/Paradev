@@ -100,7 +100,8 @@ msgstr "[プロンプト]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done}/#件のチャットを移動しました} other {{done}/#件のチャットを移動しました}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, other {# 件のアカウント}}"
 
@@ -338,10 +339,6 @@ msgstr "{0, plural, other {他に所有者のいないホスト # 台を、そ�
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {#件のワークスペースを削除しました} other {#件のワークスペースを削除しました}}"
 
-#. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {15日後に削除されます。} other {15日後に削除されます。}}"
-
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, other {他に所有者のいないホスト # 台を、そのワークスペースとともに削除します}}"
@@ -377,6 +374,10 @@ msgstr "{0, plural, other {オートメーション # 件を一時停止しま�
 #. placeholder {0}: cleanup.automations
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, other {オートメーション # 件を一時停止します}}"
+
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, other {実行中の#件のエージェントを再起動しますか？}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
@@ -1042,6 +1043,12 @@ msgstr "{total}+ 件中 {current} 件目"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {アーカイブから#日後に削除されます} other {アーカイブから#日後に削除されます}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます}}"
+
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1174,6 +1181,9 @@ msgstr "{kindLabel}テーマ"
 
 msgid "{label} access to {pluginName}"
 msgstr "{label} の {pluginName} へのアクセス"
+
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "{label} のクォータ使用量: {summary}。アカウント設定を開く"
 
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
@@ -1492,8 +1502,14 @@ msgstr "{received}/{total}"
 msgid "{remaining} tokens left"
 msgstr "残り {remaining} トークン"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, other {#件のエージェントを再起動しました。}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, other {実行中の#件のエージェントを再起動}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
@@ -2107,8 +2123,8 @@ msgstr "アカウントは削除待ちです"
 msgid "Account usage: {percent} used"
 msgstr "アカウントの使用状況: {percent} 使用済み"
 
-msgid "Accounts"
-msgstr "アカウント"
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "このワークスペースを実行しているコンピューターのアカウントです。そのコンピューターで管理してください。"
 
 msgid "Achievements"
 msgstr "実績"
@@ -2223,6 +2239,9 @@ msgstr "アカウントを追加"
 msgid "Add accounts"
 msgstr "アカウントを追加"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "アカウントの追加、サインイン、新しいエージェントが使う順序の設定ができます。各アカウントに使用量と上限が表示されます。"
+
 msgid "Add address or domain…"
 msgstr "アドレスまたはドメインを追加…"
 
@@ -2238,8 +2257,8 @@ msgstr "エージェントを追加…"
 msgid "Add an account for {agentLabel}"
 msgstr "{agentLabel} のアカウントを追加"
 
-msgid "Add an account in Usage settings"
-msgstr "使用量の設定でアカウントを追加"
+msgid "Add an account in settings"
+msgstr "設定でアカウントを追加"
 
 msgid "add an agent"
 msgstr "エージェントを追加する"
@@ -2503,6 +2522,12 @@ msgstr "v1ワークスペースをインポート済みのv2プロジェクト�
 
 msgid "After"
 msgstr "変更後"
+
+msgid "After 3 days"
+msgstr "3日後"
+
+msgid "After 7 days"
+msgstr "7日後"
 
 msgid "After delay (3s)"
 msgstr "遅延後（3秒）"
@@ -4811,9 +4836,6 @@ msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kir
 msgid "Claude is now running in workspace component-showcase."
 msgstr "ワークスペースcomponent-showcaseでClaudeが実行中です。"
 
-msgid "Claude subscription"
-msgstr "Claude サブスクリプション"
-
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
 
@@ -5205,7 +5227,7 @@ msgstr "クラウドワークスペースはクラウドの一覧からアーカ
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "{account} ではクラウドワークスペースが有効になっていません。Team と Ultra プランで利用できます。設定の請求からアップグレードしてください。"
+msgstr "{account} ではクラウドワークスペースが有効になっていません。すべての有料プランで利用できます。設定の請求からアップグレードしてください。"
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "クラウドワークスペースはご利用のプランに含まれていません。"
@@ -5249,17 +5271,14 @@ msgstr "クラウドワークスペースはこの変数を無視します。エ
 msgid "Cloud workspaces need a paid plan."
 msgstr "クラウドワークスペースには有料プランが必要です。"
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "クラウドワークスペースには Team または Ultra プランが必要です。起動するには設定の請求からアップグレードしてください。"
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "クラウドワークスペースには有料プランが必要です。起動するには設定の請求からアップグレードしてください。"
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "クラウドワークスペースはこの順序でキーを使用します。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創業者兼CTO、TrainLoop (YC W25)"
@@ -6149,6 +6168,9 @@ msgstr "アクセスを変更できませんでした"
 
 msgid "Could not change the mode"
 msgstr "モードを変更できませんでした"
+
+msgid "Could not change the setting"
+msgstr "設定を変更できませんでした"
 
 msgid "Could not change the shared version"
 msgstr "共有バージョンを変更できませんでした"
@@ -7408,9 +7430,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 msgid "Default branch"
 msgstr "デフォルトブランチ"
 
-msgid "Default effort"
-msgstr "デフォルトのエフォート"
-
 msgid "Default location for new worktree workspaces on this host."
 msgstr "このホストの新規ワークツリーワークスペースの既定の場所。"
 
@@ -7492,6 +7511,9 @@ msgstr "それでも削除"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「それでも削除」はティアダウンスクリプトを完全にスキップします。"
+
+msgid "Delete archived workspaces"
+msgstr "アーカイブしたワークスペースを削除"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7636,8 +7658,8 @@ msgstr "{deletedWhen}に削除 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}を削除しました"
 
-msgid "Deleted 15 days after archiving"
-msgstr "アーカイブから15日後に削除されます"
+msgid "Deleted a minute after archiving"
+msgstr "アーカイブから1分後に削除されます"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8355,6 +8377,9 @@ msgstr "例: Engineering"
 msgid "e.g. My cloud reviews"
 msgstr "例: クラウドのレビュー"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "各エージェントは、順序の中で作業を受けられる最初のアカウントで再起動します。会話は継続します。ターミナルでは、進行中のターンは停止します。作業中のチャットは再起動されません。"
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "添付ファイルは1件あたり最大{0} MBです。"
@@ -8373,6 +8398,9 @@ msgstr "実行ごとにエージェントとの新しい会話を開始します
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "各席はプランの時間をチーム全体で共有する 1 つのプールに追加します:"
+
+msgid "Each session resumes where it left off."
+msgstr "各セッションは中断したところから再開します。"
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "各スキルは、タスクで必要になったときにコーディングエージェントが読み込む SKILL.md ファイルです。エージェントはディスカバリーインデックスですべてを見つけられます。"
@@ -8720,8 +8748,8 @@ msgstr "すべての目標が次の段に向けて力を発揮しています。
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber} までのすべてのオープンなプルリクエストが、順番に {base} のマージキューに入ります。順番が来てチェックが通ると GitHub がマージします。"
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "すべての有料プランに Paradev Mobile とオートメーションが含まれます。クラウドワークスペース付きのプランでは、チームで共有する GB 時間のプールが付きます。"
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "すべての有料プランに Paradev Mobile、オートメーション、クラウドワークスペースが含まれます。チームで 1 つの GB 時間のプールを共有します。"
 
 msgid "Every publish is a version"
 msgstr "公開するたびにバージョンが残る"
@@ -9406,6 +9434,9 @@ msgstr "チームを更新できませんでした。もう一度お試しくだ
 
 msgid "Failed to update URL"
 msgstr "URLの更新に失敗しました"
+
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "アーカイブしたワークスペースを削除するタイミングを変更できませんでした"
 
 msgid "Failed to update workspace"
 msgstr "ワークスペースを更新できませんでした"
@@ -10102,9 +10133,6 @@ msgstr "モバイルアプリを入手"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "macOS と Linux 向けの Paradev デスクトップアプリ、CLI、iOS と Android 向けアプリを入手できます。最近のデスクトップ版リリースのインストーラーも掲載しています。"
-
-msgid "Get the Team plan"
-msgstr "Team プランを入手"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
@@ -10826,6 +10854,13 @@ msgstr "{0}の画像プレビュー。プラスとマイナスでズーム、矢
 msgid "Images"
 msgstr "画像"
 
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "すぐに"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "「すぐに」を選ぶと、アーカイブから1分後にワークスペースが削除されます。その時点でティアダウンが実行され、その後に復元するとセットアップが再度実行されます。コミットされていない変更は保存され、ブランチは残ります。"
+
 msgid "Impersonates someone"
 msgstr "他人へのなりすまし"
 
@@ -10952,6 +10987,9 @@ msgstr "{0} 内"
 msgid "in a terminal on this host."
 msgstr "このホストのターミナルで実行してください。"
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "既存のプロジェクトでプラスボタンをクリックし、「クラウド」を選んでプロンプトを入力します。"
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Apple のウインドウで「インストール」をクリックしてください。数分かかります。完了するとこのページが更新されます。"
 
@@ -11026,8 +11064,8 @@ msgstr "含まれる"
 msgid "Included in Enterprise"
 msgstr "Enterpriseに含まれます"
 
-msgid "Included with Team and Ultra."
-msgstr "Team と Ultra に含まれています。"
+msgid "Included with every paid plan."
+msgstr "すべての有料プランに含まれています。"
 
 msgid "Included with the plan"
 msgstr "プランに含まれる分"
@@ -11260,6 +11298,9 @@ msgstr "中断"
 
 msgid "Intro call"
 msgstr "カジュアル面談"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Paradev Cloud のご紹介"
 
 msgid "Invalid"
 msgstr "入力エラー"
@@ -11844,6 +11885,9 @@ msgstr "退出して削除"
 
 msgid "Leave comment mode"
 msgstr "コメントモードを終了"
+
+msgid "Leave empty to use the default name."
+msgstr "空欄にするとデフォルトの名前を使います。"
 
 msgid "Leave group"
 msgstr "グループを退出"
@@ -12565,6 +12609,9 @@ msgstr "{title} を管理"
 msgid "Manage accounts"
 msgstr "アカウントを管理"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "設定 → エージェント でアカウントを管理"
+
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
 
@@ -12972,9 +13019,6 @@ msgstr "モデル"
 
 msgid "Model context usage"
 msgstr "モデルのコンテキスト使用量"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "選択中のエージェントに絞ったモデルピッカー"
 
 msgid "Model trends"
 msgstr "モデルの推移"
@@ -13485,9 +13529,6 @@ msgstr "新規ワークスペース({shortcutText})"
 
 msgid "New workspace in {name}"
 msgstr "{name} に新規ワークスペース"
-
-msgid "New workspace page"
-msgstr "新しいワークスペースページ"
 
 msgid "Newer than this app"
 msgstr "このアプリより新しい"
@@ -15720,6 +15761,9 @@ msgstr "Paradev が {name} をインストールできるのは Mac だけです
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Paradev Cloud なら、ノートパソコンを閉じた後もコーディングエージェントが作業を続けます。"
+
 msgid "Paradev cloud workspaces"
 msgstr "Paradev クラウドワークスペース"
 
@@ -15983,6 +16027,9 @@ msgstr "一時停止"
 
 msgid "Pause automation"
 msgstr "オートメーションを一時停止"
+
+msgid "Pause demo"
+msgstr "デモを一時停止"
 
 msgid "Pause the animation"
 msgstr "アニメーションを一時停止"
@@ -16274,6 +16321,9 @@ msgstr "{label}を再生"
 msgid "Play a sound when tasks complete"
 msgstr "タスク完了時にサウンドを再生"
 
+msgid "Play demo"
+msgstr "デモを再生"
+
 msgid "Play the animation"
 msgstr "アニメーションを再生"
 
@@ -16480,6 +16530,9 @@ msgstr "通知プレビュー: ブロッキング（アップデート必須）"
 
 msgid "Preview notice: info"
 msgstr "通知プレビュー: 情報"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "通知プレビュー: Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "通知プレビュー: アップデート後のお知らせ"
@@ -17789,6 +17842,9 @@ msgstr "ワークスペースの名前を変更"
 msgid "Rename..."
 msgstr "名前を変更..."
 
+msgid "Rename…"
+msgstr "名前を変更…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "ブランチ名を{newName}に変更中..."
 
@@ -18134,6 +18190,9 @@ msgstr "{what} を再起動中"
 
 msgid "Restarting a workspace"
 msgstr "ワークスペースを再起動中"
+
+msgid "Restarting agents…"
+msgstr "エージェントを再起動中…"
 
 msgid "Restarting host services…"
 msgstr "ホストサービスを再起動中…"
@@ -18531,6 +18590,9 @@ msgstr "手元のマシンで10以上のコーディングエージェントを�
 msgid "Run again"
 msgstr "再実行"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "別々のマシンでエージェントを並列実行"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "エージェントを並列で実行し、それぞれが専用のブランチで作業します。組み込みの差分表示、PR チェック、エージェントによるレビューで成果を確認し、アプリを離れずにマージできます。"
 
@@ -18562,8 +18624,8 @@ msgstr "Microsoft Teamsのテナントでメッセージが投稿されたとき
 msgid "Run automations when Sentry issues change."
 msgstr "Sentryのissueが変化したときにオートメーションを実行します。"
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "ノートパソコンを閉じても動き続けるParadevのクラウドワークスペースで、コーディングエージェントを実行しましょう。ワークスペースごとに1台のマシンを使います。Team と Ultra に含まれています。"
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "ノートパソコンを閉じても動き続けるParadevのクラウドワークスペースで、コーディングエージェントを実行しましょう。ワークスペースごとに1台のマシンを使います。すべての有料プランに含まれています。"
 
 msgid "Run commands and navigate the application."
 msgstr "コマンドを実行し、アプリ内を移動します。"
@@ -18579,6 +18641,9 @@ msgstr "issueをワークスペースで実行する"
 
 msgid "Run now"
 msgstr "今すぐ実行"
+
+msgid "Run on"
+msgstr "実行場所"
 
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "スケジュールやイベントで実行、オンデマンド実行、一時停止、再開、ログの確認。"
@@ -18860,6 +18925,9 @@ msgstr "毎朝9時に新しいLinearのissueをトリアージするオートメ
 
 msgid "Schedule meetings"
 msgstr "会議のスケジュール調整"
+
+msgid "Schedule overnight automations"
+msgstr "夜間に実行するオートメーションを設定"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "スケジュール実行とイベント起動のエージェント(cron、GitHub、Slack、Linear、Sentry、Notion、Microsoft Teams、webhook)。すぐ使えるテンプレート付き。"
@@ -20744,8 +20812,8 @@ msgstr "やり直す"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "エージェントを自動で起動: Sentry のエラー、Linear の課題、GitHub のプルリクエスト、またはエージェント自身が設定するスケジュールをきっかけに。"
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースでエージェントを起動できます。Team プランと Ultra プランに含まれます。"
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースでエージェントを起動できます。すべての有料プランに含まれます。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "スケジュール、ツールのイベント、またはWebhookでエージェントを起動します。実行ごとに、確認できるワークスペースが開きます。"
@@ -20758,6 +20826,9 @@ msgstr "ブラウジングを開始"
 
 msgid "Start building in two."
 msgstr "ツーステップで開発を始めよう。"
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "スマートフォンやノートパソコンからクラウドタスクを開始"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "iPhone、iPad、Android スマートフォンからコーディングエージェントを起動し、ライブで見守り、差分をレビュー。App Store と Google Play で配信中。"
@@ -21439,9 +21510,6 @@ msgstr "チーム"
 msgid "Team"
 msgstr "チーム"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "チームのアクティビティフィード"
 
@@ -21450,9 +21518,6 @@ msgstr "チームでのコラボレーション"
 
 msgid "Team Collaboration"
 msgstr "チームコラボレーション"
-
-msgid "Team Features"
-msgstr "Team機能"
 
 msgid "Team members"
 msgstr "チームメンバー"
@@ -23539,6 +23604,9 @@ msgstr "このスマートフォンからワークスペースを移動するに
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "そのデバイスで Paradev を更新してください。アプリ内からの更新には、対応するスタンドアロンインストールとリリース済みのアプリバージョンが必要です。"
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "アカウント名を変更するには、このコンピューターの Paradev を更新してください。"
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "ワークスペースの設定を編集するには、このホストの Paradev を更新してください。"
 
@@ -23709,9 +23777,6 @@ msgstr "使用量の上限に達しました"
 msgid "Usage sections"
 msgstr "使用量セクション"
 
-msgid "Usage settings"
-msgstr "使用量の設定"
-
 msgid "Usage unavailable"
 msgstr "使用状況を取得できません"
 
@@ -23796,9 +23861,6 @@ msgstr "デスクトップアプリで並列コーディングエージェント
 
 msgid "Use the Paradev tray menu > Host Service > Restart, then retry."
 msgstr "Paradevのトレイメニューから「ホストサービス」>「再起動」を実行してから、再試行してください。"
-
-msgid "Use the redesigned New Workspace page: the prompt box in the middle, with project and branch pickers above it."
-msgstr "刷新された「新規ワークスペース」ページを使用します：中央にプロンプト入力欄、その上にプロジェクトとブランチの選択。"
 
 msgid "Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards."
 msgstr "刷新されたウィンドウレイアウトを使用します：アイコンレール、タイトルバーのタブ、カード形式のペイン。"
@@ -24020,6 +24082,9 @@ msgstr "スタックを表示、プルリクエスト {position}/{size}"
 
 msgid "View usage"
 msgstr "使用量を表示"
+
+msgid "View usage in Settings → Usage"
+msgstr "設定 → 使用状況 で使用量を表示"
 
 msgid "Viewed"
 msgstr "確認済み"
@@ -24660,8 +24725,11 @@ msgstr "ワークスペースのworktreeを利用できません"
 msgid "Workspaces"
 msgstr "ワークスペース"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "お使いのデバイス上のワークスペースはアーカイブから15日後に削除されます"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "お使いのデバイス上のワークスペースはアーカイブから1分後に削除されます"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "お使いのデバイス上のワークスペースはアーカイブからしばらくすると削除されます"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"
@@ -25021,6 +25089,9 @@ msgstr "アカウントは組織によって管理されています。新しい
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "あなたのアカウントは、このリンクの組織のメンバーではありません。"
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "アカウントは「設定 → エージェント」にあります"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

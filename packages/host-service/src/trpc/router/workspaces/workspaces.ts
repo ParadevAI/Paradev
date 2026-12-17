@@ -742,9 +742,7 @@ export const workspacesRouter = router({
 				}
 			}
 			for (const launch of input.agents ?? []) {
-				await validateChatLaunchOptions(ctx, launch, {
-					projectId: input.projectId,
-				});
+				validateChatLaunchOptions(launch);
 			}
 
 			const composerPrompt =

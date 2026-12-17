@@ -8,16 +8,17 @@ import type { HostDb } from "../../db/index.ts";
 import * as schema from "../../db/schema.ts";
 import { terminalAgentBindings, terminalSessions } from "../../db/schema.ts";
 import {
+	ARCHIVE_STOP_GRACE_MS,
+	planArchivedSuspends,
+} from "../../runtime/archived-workspace-stop/archived-workspace-stop.ts";
+import {
 	claimResumeCandidateBinding,
 	findResumeCandidateBinding,
 	markTerminalAgentBindingEnded,
 } from "../../terminal-agents/persistence.ts";
 import { markTerminalSessionSuspended } from "../terminal.ts";
 import {
-	ARCHIVE_SUSPEND_GRACE_MS,
-	loadArchivedWorkspaces,
 	PORT_SCAN_WARMUP_DELAYS_MS,
-	planArchivedSuspends,
 	planMissingTerminalSessions,
 	planPortScanSync,
 	REAP_INTERVAL_MS,
@@ -666,148 +667,6 @@ describe("reconcileMissingTerminalSessions agent bindings", () => {
 	});
 });
 
-describe("planArchivedSuspends", () => {
-	const NOW = 1_000_000_000;
-	const PAST_GRACE = NOW - ARCHIVE_SUSPEND_GRACE_MS - 1;
-	const activeRow = { status: "active", originWorkspaceId: "ws-1" };
-
-	it("suspends a live session once its workspace has been archived past the grace", () => {
-		const plan = planArchivedSuspends({
-			liveSessions: [{ id: "term-1" }],
-			rowById: new Map([["term-1", activeRow]]),
-			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual(["term-1"]);
-	});
-
-	it("leaves sessions alone inside the grace window (the undo toast must get the same pty back)", () => {
-		const plan = planArchivedSuspends({
-			liveSessions: [{ id: "term-1" }],
-			rowById: new Map([["term-1", activeRow]]),
-			archivedWorkspaces: new Map([
-				["ws-1", NOW - ARCHIVE_SUSPEND_GRACE_MS + 1],
-			]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual([]);
-	});
-
-	it("never suspends a session whose workspace is not archived", () => {
-		const plan = planArchivedSuspends({
-			liveSessions: [{ id: "term-1" }, { id: "term-2" }],
-			rowById: new Map([
-				["term-1", activeRow],
-				["term-2", { status: "active", originWorkspaceId: "ws-2" }],
-			]),
-			archivedWorkspaces: new Map([["ws-2", PAST_GRACE]]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual(["term-2"]);
-	});
-
-	it("lets dispose supersede suspend for a row the orphan pass already condemns", () => {
-		const plan = planArchivedSuspends({
-			liveSessions: [{ id: "term-1" }],
-			rowById: new Map([
-				["term-1", { ...activeRow, disposeRequestedAt: NOW - 1 }],
-			]),
-			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual([]);
-	});
-
-	it("is idempotent: an already-suspended session is no longer alive, so it is never planned again", () => {
-		const plan = planArchivedSuspends({
-			liveSessions: [],
-			rowById: new Map([
-				["term-1", { status: "suspended", originWorkspaceId: "ws-1" }],
-			]),
-			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual([]);
-	});
-
-	it("never suspends a session created after the archive (deliberate new use)", () => {
-		// A CLI or automation opened this terminal in the archived workspace;
-		// creation also unarchives, but even racing that, an older archive must
-		// not reap a shell someone just started.
-		const plan = planArchivedSuspends({
-			liveSessions: [{ id: "old" }, { id: "new" }],
-			rowById: new Map([
-				["old", { ...activeRow, createdAt: PAST_GRACE - 10_000 }],
-				["new", { ...activeRow, createdAt: PAST_GRACE + 10_000 }],
-			]),
-			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual(["old"]);
-	});
-
-	it("skips rowless, workspace-less, and non-active rows", () => {
-		const plan = planArchivedSuspends({
-			liveSessions: [
-				{ id: "rowless" },
-				{ id: "no-workspace" },
-				{ id: "exited" },
-			],
-			rowById: new Map([
-				["no-workspace", { status: "active", originWorkspaceId: null }],
-				["exited", { status: "exited", originWorkspaceId: "ws-1" }],
-			]),
-			archivedWorkspaces: new Map([["ws-1", PAST_GRACE]]),
-			now: NOW,
-		});
-		expect(plan.suspend).toEqual([]);
-	});
-});
-
-describe("loadArchivedWorkspaces", () => {
-	it("lists user-archived rows only: tombstones belong to destroy, live rows are not archived", () => {
-		const sqlite = new Database(":memory:");
-		const db = drizzle(sqlite, { schema });
-		migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
-		const base = {
-			projectId: null,
-			worktreePath: "/tmp/x",
-			branch: "b",
-			name: "b",
-			type: "session" as const,
-		};
-		db.insert(schema.workspaces)
-			.values([
-				{ ...base, id: "live", worktreePath: "/tmp/live" },
-				{
-					...base,
-					id: "user",
-					worktreePath: "/tmp/user",
-					archivedAt: 5,
-					archiveReason: "user",
-				},
-				{
-					...base,
-					id: "gone",
-					worktreePath: "/tmp/gone",
-					archivedAt: 6,
-					archiveReason: "deleted",
-				},
-				{
-					...base,
-					id: "merged",
-					worktreePath: "/tmp/merged",
-					archivedAt: 7,
-					archiveReason: "merged",
-				},
-			])
-			.run();
-		expect([...loadArchivedWorkspaces(db as unknown as HostDb)]).toEqual([
-			["user", 5],
-		]);
-	});
-});
-
 describe("suspended sessions survive the stale-active sweep", () => {
 	const ARCHIVED_AT = Date.now() - 10 * 60_000;
 	const CREATED_AT = ARCHIVED_AT - 60_000;
@@ -928,7 +787,7 @@ describe("suspended sessions survive the stale-active sweep", () => {
 		// clock is past the spawn grace AND the archive grace. The stale-active
 		// sweep — the trap that turns a lingering `active` row into an
 		// unrestorable `exited` one — must leave a suspended row untouched.
-		const later = Date.now() + STALE_ACTIVE_GRACE_MS + ARCHIVE_SUSPEND_GRACE_MS;
+		const later = Date.now() + STALE_ACTIVE_GRACE_MS + ARCHIVE_STOP_GRACE_MS;
 		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(),
 			rowsById: rowsById(db),

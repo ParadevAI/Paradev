@@ -116,8 +116,8 @@ export function FinishReviewSheet() {
 						},
 						message: { text: prompt, attachments: [] },
 						agentId,
-						model: launch.model?.id ?? null,
-						effort: launch.effort?.id ?? null,
+						model: launch.launchModel,
+						effort: launch.launchEffort,
 					},
 					{
 						onSuccess: () => {

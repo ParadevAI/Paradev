@@ -59,7 +59,7 @@ const LOCK_TTL_MS = 70 * 60 * 1000;
 const MIN_SETTLE_DELAY_MS = 1000;
 const SETTLE_LEASE_MS = 2 * 60 * 1000;
 const UNATTACHED_BOOT_GRACE_MS = 60 * 60 * 1000;
-const UNATTACHED_RETRY_S = 60;
+const SETTLE_RETRY_S = 60;
 const ADOPT_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 const RECONCILE_CONCURRENCY = 25;
 
@@ -104,7 +104,7 @@ async function refusalError(refusal: Refusal, organizationId: string) {
 		return userError({
 			code: "FORBIDDEN",
 			message:
-				"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
+				"Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one.",
 			i18nKey: "serverError.cloudWorkspace.cloudNeedsPaidPlan",
 		});
 	}
@@ -652,8 +652,8 @@ async function recordActiveCpu(boot: Boot, window: UsageWindow) {
  * Bills a boot's GB-minutes since its last settle against its current lock,
  * then takes the next lock while the box runs, or closes the boot once it
  * stopped. A refused renewal stops the box at the spend cap. A session Vercel
- * is still stopping has no stop reason or CPU yet, so its close is left to the
- * next settle, unless the caller is about to drop or replace the box (`final`).
+ * is still stopping has no stop reason or CPU yet, so its close is left to a
+ * settle queued a minute later, unless the caller is about to drop the box (`final`).
  */
 export async function settleBoot(
 	bootId: string,
@@ -702,7 +702,7 @@ export async function settleBoot(
 				if (!attached?.vercelSessionId || attached.stoppedAt) {
 					await clearLease(bootId);
 					if (!attached?.stoppedAt) {
-						await queueSettle(bootId, UNATTACHED_RETRY_S);
+						await queueSettle(bootId, SETTLE_RETRY_S);
 					}
 					return "skipped";
 				}
@@ -754,6 +754,9 @@ export async function settleBoot(
 
 		if (session.stopping && !final) {
 			await clearLease(bootId);
+			await queueSettle(bootId, SETTLE_RETRY_S).catch((error) =>
+				Sentry.captureException(error, { tags: { "boot.id": bootId } }),
+			);
 			return "skipped";
 		}
 		if (session.endedAt !== null) {
@@ -812,6 +815,7 @@ export async function settleBoot(
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
+			box: workspace.providerSandboxId,
 		});
 		logControl(
 			"meter.cap_stopped",
@@ -918,6 +922,7 @@ export async function settleOrganizationNow(
 								{
 									sessionId: stopped.sessionId ?? vercelSessionId,
 									reason: "archived",
+									box: providerSandboxId,
 								},
 							),
 						)
@@ -949,9 +954,10 @@ export async function settleOrganizationNow(
 
 export async function settleWorkspaceNow(
 	cloudWorkspaceId: string,
+	{ final = true }: { final?: boolean } = {},
 ): Promise<void> {
 	for (const id of await openBootIds(cloudWorkspaceId)) {
-		await settleBoot(id, { final: true });
+		await settleBoot(id, { final });
 	}
 }
 
@@ -1070,6 +1076,7 @@ async function adoptRunningBoxes(
 			await recordBoxStopped(scope, {
 				sessionId: stopped.sessionId ?? session.id,
 				reason: "usage_limit",
+				box: workspace.providerSandboxId,
 			});
 			logControl(
 				"meter.cap_stopped",

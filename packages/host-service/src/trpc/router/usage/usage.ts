@@ -436,13 +436,16 @@ export const usageRouter = router({
 					routerChanged = true;
 				}
 				writeAccountOrder(mergeAccountOrder(before, input.order));
+				let applied = true;
 				try {
 					if (routerChanged) await listAndSyncRouterAccounts(target);
 					await applyAccountOrder(ctx, await getQuota(false));
 				} catch (error) {
 					warnOrderNotApplied(error);
+					orderAppliedTo = null;
+					applied = false;
 				}
-				return { success: true as const };
+				return { success: true as const, applied };
 			}),
 		),
 

@@ -579,9 +579,6 @@ export function gbHourPackPricePerGbHour(pack: GbHourPack): number {
 	return (pack.price * 60) / pack.gbMinutes;
 }
 
-/** Pro seats still carry a GB-minute grant in Autumn, but only Team and up are sold with cloud. */
-const FAMILIES_WITHOUT_ADVERTISED_CLOUD: readonly string[] = ["pro"];
-
 /** The purchasable lineup, one entry per family, ordered for display. */
 export function planCatalogFromAutumn(
 	plans: AutumnCatalogPlan[],
@@ -618,13 +615,12 @@ export function planCatalogFromAutumn(
 		);
 		family.gbMinutesPerSeat ??= gbMinutesPerSeat(plan, plans);
 		family.advertisedGbHoursPerSeat =
-			family.gbMinutesPerSeat === null ||
-			FAMILIES_WITHOUT_ADVERTISED_CLOUD.includes(key)
-				? null
-				: family.gbMinutesPerSeat / 60;
+			family.gbMinutesPerSeat === null ? null : family.gbMinutesPerSeat / 60;
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
-		family.environments ??= environmentLimit(plan);
+		family.environments ??=
+			environmentLimit(plan) ??
+			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
 		family.largestMachineSize ??= largestMachineSize(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);

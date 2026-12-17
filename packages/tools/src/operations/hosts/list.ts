@@ -14,6 +14,21 @@ export const hostsList = defineOperation({
 	},
 	input: z.object({}),
 	async run(_input, ctx) {
-		return ctx.api.host.list.query({ organizationId: ctx.organizationId });
+		const organizationId = ctx.organizationId;
+		if (ctx.hostPresence) {
+			const hosts = await ctx.api.host.list.query({
+				organizationId,
+				presence: false,
+			});
+			const presence = await ctx.hostPresence(hosts.map((host) => host.id));
+			if (presence) {
+				return hosts.map((host) => ({
+					...host,
+					online: presence[host.id] ?? false,
+				}));
+			}
+		}
+		const hosts = await ctx.api.host.list.query({ organizationId });
+		return hosts.map((host) => ({ ...host, online: host.online ?? false }));
 	},
 });

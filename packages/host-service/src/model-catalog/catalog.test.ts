@@ -1,11 +1,21 @@
 import { expect, test } from "bun:test";
-import { withoutDefaultAlias } from "./catalog";
+import { fromConfigOptions } from "./catalog";
 
-test("a runtime's own default alias is not listed as a model", () => {
-	expect(
-		withoutDefaultAlias([
-			{ id: "default", label: "Default (recommended)" },
-			{ id: "opus", label: "Opus" },
-		]),
-	).toEqual([{ id: "opus", label: "Opus" }]);
+const model = (currentValue: string) => ({
+	id: "model",
+	label: "Model",
+	category: "model" as const,
+	currentValue,
+	options: [
+		{ id: "sonnet", label: "Sonnet" },
+		{ id: "opus", label: "Opus" },
+	],
+});
+
+test("the agent's default model is its current one only when that is a listed model", () => {
+	expect(fromConfigOptions([model("sonnet")]).defaultModel).toEqual({
+		id: "sonnet",
+		label: "Sonnet",
+	});
+	expect(fromConfigOptions([model("default")]).defaultModel).toBeUndefined();
 });

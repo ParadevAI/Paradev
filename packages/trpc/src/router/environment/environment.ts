@@ -60,6 +60,7 @@ import {
 import { personProcedure, userError } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
 import { isLiveStatus } from "../cloud-workspace/live";
+import { recordBootEnd } from "../cloud-workspace/sandbox-sleep";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
 import { verifyOrgAdmin } from "../integration/utils";
@@ -680,6 +681,19 @@ export const environmentRouter = {
 			};
 			const buildId = crypto.randomUUID();
 			const stopped = await stopForDriveFork(workspace.providerSandboxId);
+			if (stopped) {
+				await recordBootEnd(
+					{
+						cloudWorkspaceId: workspace.id,
+						organizationId: workspace.organizationId,
+					},
+					{
+						sessionId: stopped.sessionId ?? workspace.sandboxSessionId,
+						reason: "restarted",
+					},
+					{ sent: true },
+				);
+			}
 			const fork = await forkDetachedDrive(workspaceDrive, (region) =>
 				sandboxTemplateDrive(environmentId, buildId, region),
 			).finally(() => restart(stopped));

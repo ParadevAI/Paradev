@@ -217,6 +217,9 @@ describe("a turn that ended without the user", () => {
 		expect(statusOf({ message: limit, kind: "unknown" })).toEqual(["limited"]);
 		expect(statusOf({ message: limit })).toEqual(["limited"]);
 		expect(statusOf({ message: limit, kind: "auth" })).toEqual(["failed"]);
+		expect(
+			statusOf({ message: "not-a-model", kind: "model_unavailable" }),
+		).toEqual(["model_unavailable"]);
 		expect(statusOf({ message: "Internal error", kind: "unknown" })).toEqual([
 			"failed",
 		]);

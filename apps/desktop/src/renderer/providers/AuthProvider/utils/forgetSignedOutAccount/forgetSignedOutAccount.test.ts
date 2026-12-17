@@ -33,3 +33,13 @@ test("the next account does not get the organization of the account that signed 
 		"previous-account-org",
 	);
 });
+
+test("the next account does not get the settings of the account that signed out", () => {
+	const queryClient = new QueryClient();
+	const userSettings = [["userSettings", "get"], { type: "query" }];
+	queryClient.setQueryData(userSettings, { experimentalChat: true });
+
+	forgetSignedOutAccount(queryClient);
+
+	expect(queryClient.getQueryData(userSettings)).toBeUndefined();
+});

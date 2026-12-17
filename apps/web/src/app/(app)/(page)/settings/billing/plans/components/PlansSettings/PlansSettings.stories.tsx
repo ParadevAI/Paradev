@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { authClient } from "@superset/auth/client";
 import { expect, fireEvent, mocked, waitFor, within } from "storybook/test";
+import { storyRouter } from "@/lib/storybook/next-navigation";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import {
@@ -123,6 +124,22 @@ export const PlansLoading: Story = {
 		const status = canvas.getByRole("status");
 		await expect(status).toHaveTextContent("Loading plans");
 		await expect(status.querySelector("div")).toBeNull();
+	},
+};
+
+export const EnterpriseHasNoPlansPage: Story = {
+	parameters: answers({
+		...TEAM_PLAN,
+		plan: "enterprise",
+		autumnPlanId: null,
+		planTier: "enterprise",
+	} as ActivePlan),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() =>
+			expect(storyRouter.replace).toHaveBeenCalledWith("/settings/billing"),
+		);
+		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
 	},
 };
 

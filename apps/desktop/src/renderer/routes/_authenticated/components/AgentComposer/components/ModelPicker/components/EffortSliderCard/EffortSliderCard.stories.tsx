@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { SessionConfigOption } from "@superset/chat/protocol";
-import { getAgentPickerEfforts } from "@superset/shared/agent-models";
+import { getAgentEfforts } from "@superset/shared/agent-models";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { EffortSliderCard } from "./EffortSliderCard";
 
@@ -51,11 +51,12 @@ export const AstraPersistent: Story = {
 		effort: {
 			...effort,
 			currentValue: "ultra",
-			options: getAgentPickerEfforts({
-				presetId: "codex",
-				model: "gpt-6.3-astra",
-				remoteTerminal: false,
-			}),
+			options: getAgentEfforts("codex", "gpt-6.3-astra").map(
+				({ id, label }) => ({
+					id,
+					label,
+				}),
+			),
 		},
 	},
 	play: async ({ args, canvasElement }) => {

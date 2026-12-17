@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { AlertCircle, Archive, ArchiveRestore } from "lucide-react-native";
-import { Alert, View } from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -31,13 +31,17 @@ const STUCK_AFTER_MS = 45_000;
 export function CloudWorkspaceProvisioningState({
 	cloud,
 	unreachable,
+	wakeFailed = false,
 	onRetry,
+	retrying = false,
 	quiet = false,
 }: {
 	cloud: CloudWorkspaceRow;
 	/** The sandbox couldn't be woken or didn't answer; attempts continue. */
 	unreachable: boolean;
+	wakeFailed?: boolean;
 	onRetry: () => void;
+	retrying?: boolean;
 	quiet?: boolean;
 }) {
 	const stuck = useDelayElapsed(true, STUCK_AFTER_MS);
@@ -48,13 +52,20 @@ export function CloudWorkspaceProvisioningState({
 		failureReason: cloud.failureReason,
 		unreachable,
 		stuck,
+		wakeFailed,
 	});
 	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
 	if (view === "files-gone")
 		return <CloudWorkspaceFilesGoneState cloud={cloud} />;
 	if (view === "failed") return <CloudWorkspaceFailedState cloud={cloud} />;
 	if (view === "unreachable")
-		return <CloudWorkspaceUnreachableState cloud={cloud} onRetry={onRetry} />;
+		return (
+			<CloudWorkspaceUnreachableState
+				cloud={cloud}
+				onRetry={onRetry}
+				retrying={retrying}
+			/>
+		);
 	return <WorkspaceWaitState quiet={quiet} />;
 }
 
@@ -123,9 +134,11 @@ function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 function CloudWorkspaceUnreachableState({
 	cloud,
 	onRetry,
+	retrying,
 }: {
 	cloud: CloudWorkspaceRow;
 	onRetry: () => void;
+	retrying: boolean;
 }) {
 	const { t } = useLingui();
 
@@ -142,7 +155,13 @@ function CloudWorkspaceUnreachableState({
 				</Trans>
 			</Text>
 			<View className="flex-row gap-2">
-				<Button variant="secondary" onPress={onRetry}>
+				<Button
+					variant="secondary"
+					onPress={onRetry}
+					disabled={retrying}
+					accessibilityState={{ busy: retrying }}
+				>
+					{retrying ? <ActivityIndicator size={12} /> : null}
 					<Text>
 						<Trans>Try again</Trans>
 					</Text>

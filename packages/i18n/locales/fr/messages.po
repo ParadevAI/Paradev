@@ -100,7 +100,8 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} discussion sur # déplacée} other {{done} discussions sur # déplacées}}"
 
-#. placeholder {0}: accounts.length
+#. placeholder {0}: accounts.length + unorderedAccounts.length
+#. placeholder {0}: others.length + 1
 msgid "{0, plural, one {# account} other {# accounts}}"
 msgstr "{0, plural, one {# compte} other {# comptes}}"
 
@@ -338,10 +339,6 @@ msgstr "{0, plural, one {# hôte sans autre propriétaire supprimé, ainsi que s
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {# espace de travail supprimé} other {# espaces de travail supprimés}}"
 
-#. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
-msgstr "{0, plural, one {Sera supprimé dans 15 jours.} other {Seront supprimés dans 15 jours.}}"
-
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Supprime # hôte sans autre propriétaire, ainsi que ses espaces de travail} other {Supprime # hôtes sans autre propriétaire, ainsi que leurs espaces de travail}}"
@@ -377,6 +374,10 @@ msgstr "{0, plural, one {# automatisation mise en pause.} other {# automatisatio
 #. placeholder {0}: cleanup.automations
 msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
 msgstr "{0, plural, one {Met en pause # automatisation} other {Met en pause # automatisations}}"
+
+#. placeholder {0}: shown ?? 0
+msgid "{0, plural, one {Restart # running agent?} other {Restart # running agents?}}"
+msgstr "{0, plural, one {Redémarrer # agent en cours ?} other {Redémarrer # agents en cours ?}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
@@ -1042,6 +1043,12 @@ msgstr "{current} sur {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} sur {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Supprimés # jour après leur archivage} other {Supprimés # jours après leur archivage}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Les espaces de travail sur vos appareils sont supprimés # jour après leur archivage} other {Les espaces de travail sur vos appareils sont supprimés # jours après leur archivage}}"
+
 msgid "{days} at {time}"
 msgstr "{days} à {time}"
 
@@ -1174,6 +1181,9 @@ msgstr "Thème {kindLabel}"
 
 msgid "{label} access to {pluginName}"
 msgstr "Accès {label} à {pluginName}"
+
+msgid "{label} quota used: {summary}. Open account settings"
+msgstr "Quota {label} utilisé : {summary}. Ouvrir les paramètres des comptes"
 
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Quota utilisé de {label} : {summary}. Ouvrir les réglages d’utilisation"
@@ -1492,8 +1502,14 @@ msgstr "{received} sur {total}"
 msgid "{remaining} tokens left"
 msgstr "{remaining} tokens restants"
 
+msgid "{restarted, plural, one {Restarted # agent.} other {Restarted # agents.}}"
+msgstr "{restarted, plural, one {# agent redémarré.} other {# agents redémarrés.}}"
+
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Modifications annulées sur # fichier.} other {Modifications annulées sur # fichiers.}}"
+
+msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
+msgstr "{runningCount, plural, one {Redémarrer # agent en cours} other {Redémarrer # agents en cours}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} sur # membre} other {{seatsUsed} sur # membres}}"
@@ -2107,8 +2123,8 @@ msgstr "Compte en attente de suppression"
 msgid "Account usage: {percent} used"
 msgstr "Utilisation du compte : {percent} utilisé"
 
-msgid "Accounts"
-msgstr "Comptes"
+msgid "Accounts on the computer that runs this workspace. Manage them on that computer."
+msgstr "Comptes de l'ordinateur qui exécute cet espace de travail. Gérez-les sur cet ordinateur."
 
 msgid "Achievements"
 msgstr "Distinctions"
@@ -2223,6 +2239,9 @@ msgstr "Ajouter un compte"
 msgid "Add accounts"
 msgstr "Ajouter des comptes"
 
+msgid "Add accounts, sign in, and set the order that new agents use. Each account shows its usage and limits."
+msgstr "Ajoutez des comptes, connectez-vous et définissez l'ordre utilisé par les nouveaux agents. Chaque compte affiche son utilisation et ses limites."
+
 msgid "Add address or domain…"
 msgstr "Ajouter une adresse ou un domaine…"
 
@@ -2238,8 +2257,8 @@ msgstr "Ajouter des agents…"
 msgid "Add an account for {agentLabel}"
 msgstr "Ajouter un compte {agentLabel}"
 
-msgid "Add an account in Usage settings"
-msgstr "Ajouter un compte dans les paramètres d'utilisation"
+msgid "Add an account in settings"
+msgstr "Ajouter un compte dans les paramètres"
 
 msgid "add an agent"
 msgstr "ajouter un agent"
@@ -2503,6 +2522,12 @@ msgstr "Rattachez les espaces de travail v1 à leur projet v2 importé."
 
 msgid "After"
 msgstr "Après"
+
+msgid "After 3 days"
+msgstr "Après 3 jours"
+
+msgid "After 7 days"
+msgstr "Après 7 jours"
 
 msgid "After delay (3s)"
 msgstr "Après un délai (3s)"
@@ -4811,9 +4836,6 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude s'exécute désormais dans l'espace de travail component-showcase."
 
-msgid "Claude subscription"
-msgstr "Abonnement Claude"
-
 msgid "Clean up stale TODOs…"
 msgstr "Nettoie les TODO obsolètes…"
 
@@ -5205,7 +5227,7 @@ msgstr "Les espaces de travail cloud s'archivent depuis la liste cloud."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
-msgstr "Les espaces de travail cloud ne sont pas activés pour {account}. Ils sont inclus dans les forfaits Team et Ultra : passez à un forfait supérieur dans Paramètres, Facturation."
+msgstr "Les espaces de travail cloud ne sont pas activés pour {account}. Ils sont inclus dans tous les forfaits payants : passez à un forfait supérieur dans Paramètres, Facturation."
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Les espaces de travail cloud ne sont pas inclus dans votre forfait."
@@ -5249,17 +5271,14 @@ msgstr "Les espaces de travail cloud ignorent cette variable. Les agents se conn
 msgid "Cloud workspaces need a paid plan."
 msgstr "Les espaces de travail cloud nécessitent un forfait payant."
 
-msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
-msgstr "Les espaces de travail cloud nécessitent le forfait Team ou Ultra. Passez à un forfait supérieur dans Paramètres, Facturation pour en démarrer un."
+msgid "Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one."
+msgstr "Les espaces de travail cloud nécessitent un forfait payant. Passez à un forfait supérieur dans Paramètres, Facturation pour en démarrer un."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Les espaces de travail cloud exécutent chaque agent avec son propre compte. Ajoutez les agents que vous utilisez. Vous pourrez en ajouter d'autres plus tard dans Réglages → Agents."
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Les espaces de travail cloud utilisent ce compte lorsqu'ils exécutent {agentLabel}."
-
-msgid "Cloud workspaces use your keys in this order."
-msgstr "Les espaces de travail cloud utilisent vos clés dans cet ordre."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Cofondateur et CTO, TrainLoop (YC W25)"
@@ -6149,6 +6168,9 @@ msgstr "Impossible de modifier l’accès"
 
 msgid "Could not change the mode"
 msgstr "Impossible de changer le mode"
+
+msgid "Could not change the setting"
+msgstr "Impossible de changer le réglage"
 
 msgid "Could not change the shared version"
 msgstr "Impossible de changer la version partagée"
@@ -7408,9 +7430,6 @@ msgstr "default · secondary · outline · ghost · link · destructive"
 msgid "Default branch"
 msgstr "Branche par défaut"
 
-msgid "Default effort"
-msgstr "Effort par défaut"
-
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Emplacement par défaut des nouveaux espaces de travail worktree sur cet hôte."
 
@@ -7492,6 +7511,9 @@ msgstr "Supprimer quand même"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Supprimer quand même ignorera entièrement le script de nettoyage."
+
+msgid "Delete archived workspaces"
+msgstr "Supprimer les espaces de travail archivés"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7636,8 +7658,8 @@ msgstr "Supprimé {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} supprimé"
 
-msgid "Deleted 15 days after archiving"
-msgstr "Supprimés 15 jours après leur archivage"
+msgid "Deleted a minute after archiving"
+msgstr "Supprimés une minute après leur archivage"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8355,6 +8377,9 @@ msgstr "par ex. Ingénierie"
 msgid "e.g. My cloud reviews"
 msgstr "p. ex. Mes revues cloud"
 
+msgid "Each agent starts again on the first account in your order that can take work. Its conversation continues. In a terminal, a turn that is in progress stops. A chat that is at work is not restarted."
+msgstr "Chaque agent redémarre sur le premier compte de votre ordre qui peut prendre du travail. Sa conversation continue. Dans un terminal, un tour en cours s'arrête. Une discussion en plein travail n'est pas redémarrée."
+
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Chaque pièce jointe fait au maximum {0} Mo."
@@ -8373,6 +8398,9 @@ msgstr "Chaque exécution démarre une nouvelle conversation avec l'agent"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Chaque siège ajoute les heures de son forfait à une réserve unique partagée par toute votre équipe :"
+
+msgid "Each session resumes where it left off."
+msgstr "Chaque session reprend là où elle s'était arrêtée."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Chaque compétence est un fichier SKILL.md qu’un agent de code charge quand une tâche en a besoin. Les agents les trouvent toutes dans l’index de découverte."
@@ -8720,8 +8748,8 @@ msgstr "Tous les objectifs contribuent au palier suivant. Mesuré sur les 30 der
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Chaque pull request ouverte jusqu'à #{prNumber} rejoint dans l'ordre la file de fusion de {base}. GitHub les fusionne quand leur tour vient et que leurs vérifications passent."
 
-msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Chaque forfait payant inclut Paradev Mobile et les automatisations. Les forfaits avec espaces de travail cloud donnent à votre équipe une réserve commune de Go-heures."
+msgid "Every paid plan includes Paradev Mobile, automations and cloud workspaces. Your team shares one pool of GB-hours."
+msgstr "Chaque forfait payant inclut Paradev Mobile, les automatisations et les espaces de travail cloud. Votre équipe partage une réserve de Go-heures."
 
 msgid "Every publish is a version"
 msgstr "Chaque publication est une version"
@@ -9406,6 +9434,9 @@ msgstr "Échec de la mise à jour de l'équipe. Veuillez réessayer."
 
 msgid "Failed to update URL"
 msgstr "Échec de la mise à jour de l'URL"
+
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Impossible de modifier le délai de suppression des espaces de travail archivés"
 
 msgid "Failed to update workspace"
 msgstr "Impossible de mettre à jour l’espace de travail"
@@ -10102,9 +10133,6 @@ msgstr "Obtenir l’app mobile"
 
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Téléchargez l'app de bureau Paradev pour macOS et Linux, la CLI et l'app iOS et Android, avec les installateurs des versions de bureau récentes."
-
-msgid "Get the Team plan"
-msgstr "Obtenir le forfait Team"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Recevra une invitation à rejoindre {organizationName}"
@@ -10826,6 +10854,13 @@ msgstr "Aperçu de l'image {0}. Zoomez avec plus et moins, déplacez-vous avec l
 msgid "Images"
 msgstr "Images"
 
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Immédiatement"
+
+msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
+msgstr "« Immédiatement » supprime un espace de travail une minute après son archivage. Le nettoyage s'exécute à ce moment-là, et une restauration ensuite relance la configuration. Les modifications non commitées sont enregistrées et les branches sont conservées."
+
 msgid "Impersonates someone"
 msgstr "Usurpation d'identité"
 
@@ -10952,6 +10987,9 @@ msgstr "dans {0}"
 msgid "in a terminal on this host."
 msgstr "dans un terminal sur cet hôte."
 
+msgid "In an existing project, click the plus button, select Cloud and enter a prompt."
+msgstr "Dans un projet existant, cliquez sur le bouton plus, sélectionnez Cloud et saisissez un prompt."
+
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Dans la fenêtre d'Apple, cliquez sur Installer. Cela prend quelques minutes, et cette page se met à jour une fois terminé."
 
@@ -11026,8 +11064,8 @@ msgstr "Inclus"
 msgid "Included in Enterprise"
 msgstr "Inclus dans Enterprise"
 
-msgid "Included with Team and Ultra."
-msgstr "Inclus dans Team et Ultra."
+msgid "Included with every paid plan."
+msgstr "Inclus dans tous les forfaits payants."
 
 msgid "Included with the plan"
 msgstr "Inclus dans l'offre"
@@ -11260,6 +11298,9 @@ msgstr "Interrompre"
 
 msgid "Intro call"
 msgstr "Appel de présentation"
+
+msgid "Introducing Paradev Cloud"
+msgstr "Découvrez Paradev Cloud"
 
 msgid "Invalid"
 msgstr "Invalide"
@@ -11844,6 +11885,9 @@ msgstr "Quitter et supprimer"
 
 msgid "Leave comment mode"
 msgstr "Quitter le mode commentaire"
+
+msgid "Leave empty to use the default name."
+msgstr "Laissez vide pour utiliser le nom par défaut."
 
 msgid "Leave group"
 msgstr "Quitter le groupe"
@@ -12565,6 +12609,9 @@ msgstr "Gérer {title}"
 msgid "Manage accounts"
 msgstr "Gérer les comptes"
 
+msgid "Manage accounts in Settings → Agents"
+msgstr "Gérer les comptes dans Paramètres → Agents"
+
 msgid "Manage accounts…"
 msgstr "Gérer les comptes…"
 
@@ -12972,9 +13019,6 @@ msgstr "Modèle"
 
 msgid "Model context usage"
 msgstr "Utilisation du contexte du modèle"
-
-msgid "Model picker scoped to the selected agent"
-msgstr "Sélecteur de modèle limité à l'agent sélectionné"
 
 msgid "Model trends"
 msgstr "Tendances des modèles"
@@ -13485,9 +13529,6 @@ msgstr "Nouvel espace de travail ({shortcutText})"
 
 msgid "New workspace in {name}"
 msgstr "Nouvel espace de travail dans {name}"
-
-msgid "New workspace page"
-msgstr "Nouvelle page d’espace de travail"
 
 msgid "Newer than this app"
 msgstr "Plus récent que cette application"
@@ -15720,6 +15761,9 @@ msgstr "Paradev ne peut installer {name} que sur un Mac. Installez-le vous-même
 msgid "Paradev CLI"
 msgstr "CLI Paradev"
 
+msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
+msgstr "Avec Paradev Cloud, vos agents de code continuent de travailler même après la fermeture de votre ordinateur portable."
+
 msgid "Paradev cloud workspaces"
 msgstr "Espaces de travail cloud Paradev"
 
@@ -15983,6 +16027,9 @@ msgstr "Mettre en pause"
 
 msgid "Pause automation"
 msgstr "Mettre l'automatisation en pause"
+
+msgid "Pause demo"
+msgstr "Mettre la démo en pause"
 
 msgid "Pause the animation"
 msgstr "Mettre l'animation en pause"
@@ -16274,6 +16321,9 @@ msgstr "Lire {label}"
 msgid "Play a sound when tasks complete"
 msgstr "Jouer un son à la fin des tâches"
 
+msgid "Play demo"
+msgstr "Lire la démo"
+
 msgid "Play the animation"
 msgstr "Lire l'animation"
 
@@ -16480,6 +16530,9 @@ msgstr "Aperçu de notification : bloquante (mise à jour requise)"
 
 msgid "Preview notice: info"
 msgstr "Aperçu de notification : info"
+
+msgid "Preview notice: Paradev Cloud"
+msgstr "Aperçu de notification : Paradev Cloud"
 
 msgid "Preview notice: post-update announcement"
 msgstr "Aperçu de notification : annonce post-mise à jour"
@@ -17789,6 +17842,9 @@ msgstr "Renommer l'espace de travail"
 msgid "Rename..."
 msgstr "Renommer..."
 
+msgid "Rename…"
+msgstr "Renommer…"
+
 msgid "Renaming branch to {newName}..."
 msgstr "Renommage de la branche en {newName}..."
 
@@ -18134,6 +18190,9 @@ msgstr "Redémarrage de {what}"
 
 msgid "Restarting a workspace"
 msgstr "Redémarrage d’un espace de travail"
+
+msgid "Restarting agents…"
+msgstr "Redémarrage des agents…"
 
 msgid "Restarting host services…"
 msgstr "Redémarrage des services de l'hôte…"
@@ -18531,6 +18590,9 @@ msgstr "Exécutez plus de 10 agents de code en parallèle sur votre machine."
 msgid "Run again"
 msgstr "Relancer"
 
+msgid "Run agents in parallel on separate machines"
+msgstr "Exécutez des agents en parallèle sur des machines distinctes"
+
 msgid "Run agents in parallel, each on its own branch. Review their work with built-in diffs, PR checks, and agent review, then merge without leaving the app."
 msgstr "Lancez des agents en parallèle, chacun sur sa propre branche. Relisez leur travail avec les diffs intégrés, les vérifications de PR et la revue par agent, puis fusionnez sans quitter l’application."
 
@@ -18562,8 +18624,8 @@ msgstr "Exécutez des automatisations lorsque des messages sont publiés ou des 
 msgid "Run automations when Sentry issues change."
 msgstr "Exécutez des automatisations quand les issues Sentry changent."
 
-msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Lancez des agents de code dans des espaces de travail cloud Paradev qui tournent portable fermé, une machine par espace de travail. Inclus dans Team et Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
+msgstr "Lancez des agents de code dans des espaces de travail cloud Paradev qui tournent portable fermé, une machine par espace de travail. Inclus dans tous les forfaits payants."
 
 msgid "Run commands and navigate the application."
 msgstr "Exécuter des commandes et naviguer dans l'application."
@@ -18579,6 +18641,9 @@ msgstr "exécuter les issues dans des espaces de travail"
 
 msgid "Run now"
 msgstr "Exécuter maintenant"
+
+msgid "Run on"
+msgstr "Exécuter sur"
 
 msgid "Run on a schedule or on events, run on demand, pause, resume, and read logs."
 msgstr "Exécution planifiée ou sur événement, à la demande, pause, reprise et lecture des journaux."
@@ -18860,6 +18925,9 @@ msgstr "Planifie une automatisation quotidienne qui trie les nouvelles issues Li
 
 msgid "Schedule meetings"
 msgstr "Planifier des réunions"
+
+msgid "Schedule overnight automations"
+msgstr "Planifiez des automatisations pour la nuit"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "Des agents planifiés et déclenchés par événement (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks), avec des modèles prêts à l'emploi."
@@ -20744,8 +20812,8 @@ msgstr "Recommencer"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Démarrez des agents automatiquement : à partir d’une erreur Sentry, d’un ticket Linear, d’une pull request GitHub ou d’une planification que l’agent définit lui-même."
 
-msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
-msgstr "Lancez des agents dans des espaces de travail cloud qui continuent de tourner quand votre ordinateur portable est fermé. Inclus dans les forfaits Team et Ultra."
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
+msgstr "Lancez des agents dans des espaces de travail cloud qui continuent de tourner quand votre ordinateur portable est fermé. Inclus dans tous les forfaits payants."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Lancez un agent selon un planning, sur un événement de vos outils ou via un webhook. Chaque exécution ouvre un espace de travail que vous pouvez relire."
@@ -20758,6 +20826,9 @@ msgstr "Commencer à naviguer"
 
 msgid "Start building in two."
 msgstr "Commencez à construire en deux."
+
+msgid "Start cloud tasks from your phone or laptop"
+msgstr "Lancez des tâches dans le cloud depuis votre téléphone ou votre ordinateur portable"
 
 msgid "Start coding agents, follow them live, and review the diff from your iPhone, iPad, or Android phone. Available on the App Store and Google Play."
 msgstr "Lancez des agents de code, suivez-les en direct et relisez le diff depuis votre iPhone, iPad ou téléphone Android. Disponible sur l'App Store et Google Play."
@@ -21439,9 +21510,6 @@ msgstr "équipe"
 msgid "Team"
 msgstr "Équipe"
 
-msgid "TEAM"
-msgstr "TEAM"
-
 msgid "Team activity feed"
 msgstr "Fil d'activité de l'équipe"
 
@@ -21450,9 +21518,6 @@ msgstr "Collaboration en équipe"
 
 msgid "Team Collaboration"
 msgstr "Collaboration d'équipe"
-
-msgid "Team Features"
-msgstr "Fonctionnalités Team"
 
 msgid "Team members"
 msgstr "Membres de l'équipe"
@@ -23539,6 +23604,9 @@ msgstr "Mettez à jour Paradev sur {sourceName} pour déplacer ses espaces de tr
 msgid "Update Paradev on that device. In-app updates require a supported standalone install and a released app version."
 msgstr "Mettez à jour Paradev sur cet appareil. Les mises à jour depuis l’application nécessitent une installation autonome compatible et une version publiée de l’application."
 
+msgid "Update Paradev on this computer to rename accounts."
+msgstr "Mettez à jour Paradev sur cet ordinateur pour renommer des comptes."
+
 msgid "Update Paradev on this host to edit its workspace config."
 msgstr "Mettez à jour Paradev sur cet hôte pour modifier la configuration de l'espace de travail."
 
@@ -23709,9 +23777,6 @@ msgstr "Limite d'utilisation atteinte"
 msgid "Usage sections"
 msgstr "Sections d'utilisation"
 
-msgid "Usage settings"
-msgstr "Paramètres d'utilisation"
-
 msgid "Usage unavailable"
 msgstr "Utilisation indisponible"
 
@@ -23796,9 +23861,6 @@ msgstr "Utilisez l'application de bureau pour lancer des agents de code en paral
 
 msgid "Use the Paradev tray menu > Host Service > Restart, then retry."
 msgstr "Utilisez le menu de la barre d'état Paradev > Service hôte > Redémarrer, puis réessayez."
-
-msgid "Use the redesigned New Workspace page: the prompt box in the middle, with project and branch pickers above it."
-msgstr "Utiliser la page « Nouvel espace de travail » repensée : la zone de saisie au centre, avec les sélecteurs de projet et de branche au-dessus."
 
 msgid "Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards."
 msgstr "Utiliser la disposition de fenêtre repensée : une barre d’icônes, des onglets dans la barre de titre et des panneaux sous forme de cartes."
@@ -24020,6 +24082,9 @@ msgstr "Voir la pile, pull request {position} sur {size}"
 
 msgid "View usage"
 msgstr "Voir l'utilisation"
+
+msgid "View usage in Settings → Usage"
+msgstr "Voir l'utilisation dans Paramètres → Utilisation"
 
 msgid "Viewed"
 msgstr "Vu"
@@ -24660,8 +24725,11 @@ msgstr "Worktree de l'espace de travail indisponible"
 msgid "Workspaces"
 msgstr "Espaces de travail"
 
-msgid "Workspaces on your devices are deleted 15 days after archiving"
-msgstr "Les espaces de travail sur vos appareils sont supprimés 15 jours après leur archivage"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Les espaces de travail sur vos appareils sont supprimés une minute après leur archivage"
+
+msgid "Workspaces on your devices are deleted some time after archiving"
+msgstr "Les espaces de travail sur vos appareils sont supprimés quelque temps après leur archivage"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Les espaces de travail démarrés depuis cet environnement ne le recevront plus."
@@ -25021,6 +25089,9 @@ msgstr "Votre compte est géré par votre organisation. Contactez votre administ
 
 msgid "Your account is not a member of the organization this link is for."
 msgstr "Votre compte n’est pas membre de l’organisation de ce lien."
+
+msgid "Your accounts are in Settings → Agents"
+msgstr "Vos comptes sont dans Paramètres → Agents"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Votre agent peut ouvrir n'importe quelle page et la parcourir avec les commandes superset browser. Il utilise le volet que vous regardez, donc vous voyez chaque étape."

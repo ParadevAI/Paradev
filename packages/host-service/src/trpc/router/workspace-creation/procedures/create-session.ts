@@ -94,7 +94,7 @@ export const createSession = protectedProcedure
 			}
 		}
 		for (const launch of input.agents ?? []) {
-			await validateChatLaunchOptions(ctx, launch, {});
+			validateChatLaunchOptions(launch);
 		}
 
 		// AI title, same contract as `workspaces.create`: only when the

@@ -57,6 +57,7 @@ export const CLOUD_TRPC_ROUTER_ROOTS = [
 	"task",
 	"team",
 	"user",
+	"userSettings",
 	"v2Project",
 	"workspaceMove",
 ] as const;

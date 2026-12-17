@@ -1,5 +1,5 @@
 {
-  "id": "9099028e-fb93-4a12-92d2-089e63e9bf7d",
+  "id": "494b2dce-52ea-4074-be88-1c6d0d51886a",
   "prevId": "82618a59-bf54-4601-9a37-0ab84c7e38ab",
   "version": "7",
   "dialect": "postgresql",
@@ -1297,6 +1297,27 @@
           "columns": [
             {
               "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "accounts_provider_id_account_id_idx": {
+          "name": "accounts_provider_id_account_id_idx",
+          "columns": [
+            {
+              "expression": "provider_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "account_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5528,182 +5549,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "chats.jobs": {
-      "name": "jobs",
-      "schema": "chats",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "group_id": {
-          "name": "group_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "turn_id": {
-          "name": "turn_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "job_kind",
-          "typeSchema": "chats",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "job_status",
-          "typeSchema": "chats",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'running'"
-        },
-        "exit_code": {
-          "name": "exit_code",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notify_pattern": {
-          "name": "notify_pattern",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "ended_at": {
-          "name": "ended_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "jobs_agent_running_idx": {
-          "name": "jobs_agent_running_idx",
-          "columns": [
-            {
-              "expression": "agent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"chats\".\"jobs\".\"status\" = 'running'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "jobs_group_idx": {
-          "name": "jobs_group_idx",
-          "columns": [
-            {
-              "expression": "group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "jobs_turn_idx": {
-          "name": "jobs_turn_idx",
-          "columns": [
-            {
-              "expression": "turn_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"chats\".\"jobs\".\"turn_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "jobs_agent_id_agents_id_fk": {
-          "name": "jobs_agent_id_agents_id_fk",
-          "tableFrom": "jobs",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "jobs_group_id_groups_id_fk": {
-          "name": "jobs_group_id_groups_id_fk",
-          "tableFrom": "jobs",
-          "tableTo": "groups",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "jobs_turn_id_turns_id_fk": {
-          "name": "jobs_turn_id_turns_id_fk",
-          "tableFrom": "jobs",
-          "tableTo": "turns",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "turn_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "jobs_agent_id_id_pk": {
-          "name": "jobs_agent_id_id_pk",
-          "columns": [
-            "agent_id",
-            "id"
-          ]
-        }
-      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -21118,25 +20963,6 @@
       "values": [
         "direct",
         "group"
-      ]
-    },
-    "chats.job_kind": {
-      "name": "job_kind",
-      "schema": "chats",
-      "values": [
-        "shell",
-        "monitor",
-        "helper"
-      ]
-    },
-    "chats.job_status": {
-      "name": "job_status",
-      "schema": "chats",
-      "values": [
-        "running",
-        "exited",
-        "lost",
-        "killed"
       ]
     },
     "chats.member_role": {

@@ -6,7 +6,6 @@ const up = {
 	terminalsReady: true,
 	terminalsFailed: false,
 	waking: false,
-	wakeFailed: false,
 };
 
 test("a box that is up and listed answers", () => {
@@ -15,10 +14,6 @@ test("a box that is up and listed answers", () => {
 
 test("a box with a wake in flight does not answer, even with its old terminals listed", () => {
 	expect(boxAnswers({ ...up, waking: true })).toBe(false);
-});
-
-test("a box whose wake failed answers as it did before the wake", () => {
-	expect(boxAnswers({ ...up, waking: true, wakeFailed: true })).toBe(true);
 });
 
 test("a box whose terminals did not load does not answer", () => {

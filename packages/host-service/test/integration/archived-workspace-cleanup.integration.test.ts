@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { projects, workspaces } from "../../src/db/schema";
+import { hostSettings, projects, workspaces } from "../../src/db/schema";
 import {
 	runArchivedWorkspaceCleanup,
 	selectExpiredArchivedWorkspaces,
@@ -12,15 +12,25 @@ import { seedProject, seedWorkspace } from "../helpers/seed";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = 1_800_000_000_000;
 
-test("selectExpiredArchivedWorkspaces picks rows archived 15 or more days ago", () => {
+test("selectExpiredArchivedWorkspaces picks rows archived 3 or more days ago by default", () => {
 	const rows = [
-		{ id: "old", archivedAt: NOW - 16 * DAY_MS },
-		{ id: "edge", archivedAt: NOW - 15 * DAY_MS },
-		{ id: "new", archivedAt: NOW - 14 * DAY_MS },
+		{ id: "old", archivedAt: NOW - 4 * DAY_MS },
+		{ id: "edge", archivedAt: NOW - 3 * DAY_MS },
+		{ id: "new", archivedAt: NOW - 2 * DAY_MS },
 	];
 	expect(
 		selectExpiredArchivedWorkspaces(rows, NOW).map((row) => row.id),
 	).toEqual(["old", "edge"]);
+});
+
+test("with a retention of 0 days it still waits out the archive's undo window", () => {
+	const rows = [
+		{ id: "stopped", archivedAt: NOW - 61_000 },
+		{ id: "undo-window", archivedAt: NOW - 10_000 },
+	];
+	expect(
+		selectExpiredArchivedWorkspaces(rows, NOW, 0).map((row) => row.id),
+	).toEqual(["stopped"]);
 });
 
 describe("runArchivedWorkspaceCleanup", () => {
@@ -78,7 +88,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 
 	test("deletes only expired user archives", async () => {
 		const expired = seedArchived("expired", NOW - 20 * DAY_MS, "user");
-		seedArchived("recent", NOW - 10 * DAY_MS, "user");
+		seedArchived("recent", NOW - 2 * DAY_MS, "user");
 		seedArchived("tombstone", NOW - 100 * DAY_MS, "deleted");
 		const { id: deletedProjectId } = seedProject(scenario.host, {
 			repoPath: "/repos/gone",
@@ -97,5 +107,24 @@ describe("runArchivedWorkspaceCleanup", () => {
 
 		expect(await run()).toEqual([expired]);
 		expect(await run([expired])).toEqual([]);
+	});
+
+	test("keeps archives for the host's retention setting", async () => {
+		const fiveDaysOld = seedArchived("five-days", NOW - 5 * DAY_MS, "user");
+		scenario.host.db
+			.insert(hostSettings)
+			.values({ id: 1, archivedWorkspaceRetentionDays: 7 })
+			.onConflictDoUpdate({
+				target: hostSettings.id,
+				set: { archivedWorkspaceRetentionDays: 7 },
+			})
+			.run();
+		expect(await run()).toEqual([]);
+
+		scenario.host.db
+			.update(hostSettings)
+			.set({ archivedWorkspaceRetentionDays: 3 })
+			.run();
+		expect(await run()).toEqual([fiveDaysOld]);
 	});
 });

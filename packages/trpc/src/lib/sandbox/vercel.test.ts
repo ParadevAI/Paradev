@@ -446,6 +446,7 @@ describe("a delete of a running box", () => {
 	let status = "running";
 	let stopEnds = true;
 	let now = 0;
+	let statusUpdatedAt = 0;
 	const clock = {
 		now: () => now,
 		sleep: async (ms: number) => {
@@ -459,6 +460,7 @@ describe("a delete of a running box", () => {
 			calls.push(`read ${read}`);
 			return {
 				status: read,
+				statusUpdatedAt: new Date(statusUpdatedAt),
 				currentSession: () => ({ sessionId: "sess_A" }),
 				stop: async () => {
 					calls.push("stop");
@@ -474,6 +476,7 @@ describe("a delete of a running box", () => {
 		calls.length = 0;
 		status = "running";
 		now = 0;
+		statusUpdatedAt = 0;
 	});
 
 	test("stops it and deletes it only once its session has ended", async () => {
@@ -486,6 +489,17 @@ describe("a delete of a running box", () => {
 			"read stopped",
 			"delete",
 		]);
+	});
+
+	test("leaves a box whose session ended within keepEndedWithinMs, so its session stays readable", async () => {
+		status = "stopped";
+		now = 25 * 60_000;
+		statusUpdatedAt = 20 * 60_000;
+		const keep = { madeByCaller: true, keepEndedWithinMs: 20 * 60_000 };
+		expect(await deleteSandbox("ws-box", keep, clock)).toBe(false);
+		statusUpdatedAt = 0;
+		expect(await deleteSandbox("ws-box", keep, clock)).toBe(true);
+		expect(calls.filter((call) => call === "delete")).toHaveLength(1);
 	});
 
 	test("throws and leaves it when the session is still stopping at the deadline", async () => {
@@ -689,7 +703,7 @@ describe("waitForDriveDetached", () => {
 		},
 	});
 
-	test("waits while the earlier session holds the drive, also the 37 s a quiesced stop holds it, gives up at the deadline, and takes a missing drive as detached", async () => {
+	test("waits while the earlier session holds the drive, also the 40 s a stop of a frozen box holds it, gives up at the deadline, and takes a missing drive as detached", async () => {
 		let now = 0;
 		const clock = {
 			now: () => now,
@@ -1731,7 +1745,7 @@ test("in the drive layout a home claim file is written to the drive; other paths
 	);
 });
 
-describe("every stop we send quiesces the drive first", () => {
+describe("every stop we send checkpoints the drive first", () => {
 	let steps: string[];
 	let commands: unknown[];
 	let answer: (signal: AbortSignal) => Promise<{ exitCode: number }>;
@@ -1777,9 +1791,9 @@ describe("every stop we send quiesces the drive first", () => {
 		onFreeze = () => {};
 	});
 
-	test("freezes as root, then stops", async () => {
+	test("freezes as root, thaws, then stops", async () => {
 		await stopQuiesced(box());
-		expect(steps).toEqual(["freeze", "stop"]);
+		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 		expect(commands[0]).toMatchObject({
 			cmd: SANDBOX_PATHS.quiesceCommand,
 			args: ["freeze"],
@@ -1787,12 +1801,12 @@ describe("every stop we send quiesces the drive first", () => {
 		});
 	});
 
-	test("a stop that fails thaws the box again and still fails", async () => {
+	test("a stop that fails leaves the box thawed and still fails", async () => {
 		await expect(stopQuiesced(box(true))).rejects.toThrow("stop refused");
-		expect(steps).toEqual(["freeze", "stop", "thaw"]);
+		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 	});
 
-	test("a box that cannot quiesce, or not by the deadline, is stopped as it is", async () => {
+	test("a box whose freeze fails, or does not finish by the deadline, is stopped as it is and gets no thaw", async () => {
 		answer = async () => ({ exitCode: 1, stderr: async () => "busy" }) as never;
 		await stopQuiesced(box());
 		answer = async (signal) => {
@@ -1809,10 +1823,10 @@ describe("every stop we send quiesces the drive first", () => {
 		});
 		expiresAt = new Date(NOW + IDLE_STOP_BACKSTOP_MS + 1);
 		expect(await stopIdleSandbox("ws-box", clock)).toBeNull();
-		expect(steps).toEqual(["freeze", "stop"]);
+		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 	});
 
-	test("the idle stop thaws and keeps running a box extended during the quiesce", async () => {
+	test("the idle stop keeps running a box extended during the checkpoint", async () => {
 		onFreeze = () => {
 			expiresAt = new Date(NOW + HOUR);
 		};
@@ -1820,7 +1834,7 @@ describe("every stop we send quiesces the drive first", () => {
 		expect(steps).toEqual(["freeze", "thaw"]);
 	});
 
-	test("the idle stop thaws a box it cannot read again after the freeze, and fails", async () => {
+	test("the idle stop fails on a box it cannot read again after the checkpoint", async () => {
 		onFreeze = () => {
 			rereadFails = true;
 		};
