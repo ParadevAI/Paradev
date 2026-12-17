@@ -92,7 +92,10 @@ export const NothingReported: Story = {
 };
 
 export const ReadingUsage: Story = {
-	args: { limits: { windows: [], status: "Reading usage…", now: NOW } },
+	args: {
+		account: undefined,
+		limits: { windows: [], status: "Reading usage…", now: NOW },
+	},
 };
 
 export const StaleUsage: Story = {

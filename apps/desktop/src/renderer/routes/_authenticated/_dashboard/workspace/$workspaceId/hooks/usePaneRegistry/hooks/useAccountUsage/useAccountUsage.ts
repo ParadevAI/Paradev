@@ -6,10 +6,7 @@ import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHos
 import { useNow } from "renderer/hooks/useNow";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
-import {
-	agentAccountName,
-	routedAgentAccount,
-} from "renderer/routes/_authenticated/utils/agentAccounts";
+import { routedAgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { getAccountUsageState } from "./utils/getAccountUsageState";
 import { getPdevUsageState } from "./utils/getPdevUsageState";
@@ -60,13 +57,16 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 	const login = getAccountUsageState({
 		supported,
 		identity: identity.isError ? null : identity.data,
+		chat: binding?.chatSessionId !== undefined,
 		routed,
+		routingKnown: routerQuery.data !== undefined,
 		accounts,
 		logins: quota.data ?? [],
 		loading:
 			supported &&
 			(identity.isPending || quota.isPending || routerQuery.isPending),
-		failed: routed && !routed.login ? routerQuery.isError : quota.isError,
+		quotaFailed: quota.isError,
+		routerFailed: routerQuery.isError,
 		now: now.getTime(),
 	});
 	const { account, state, tightest } = isPdev
@@ -76,13 +76,6 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 				failed: pdev.isError,
 			})
 		: login;
-	const runsOn =
-		isPdev || login.state === "loading" || !login.account
-			? undefined
-			: {
-					managed: routed !== undefined,
-					name: agentAccountName(login.account) ?? undefined,
-				};
 	const status =
 		state === "loading"
 			? t({ message: "Reading usage…" })
@@ -101,7 +94,7 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 		hostUrl,
 		now,
 		pdevSession: isPdev ? (pdev.data?.session ?? null) : null,
-		runsOn,
+		runsOn: isPdev ? undefined : login.runsOn,
 		state,
 		status,
 		tightest,
