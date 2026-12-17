@@ -1043,6 +1043,12 @@ msgstr "{current} di {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} di {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Eliminati # giorno dopo l'archiviazione} other {Eliminati # giorni dopo l'archiviazione}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Gli spazi di lavoro sui tuoi dispositivi vengono eliminati # giorno dopo l'archiviazione} other {Gli spazi di lavoro sui tuoi dispositivi vengono eliminati # giorni dopo l'archiviazione}}"
+
 msgid "{days} at {time}"
 msgstr "{days} alle {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Associa gli spazi di lavoro v1 ai rispettivi progetti v2 importati."
 
 msgid "After"
 msgstr "Dopo"
+
+msgid "After 3 days"
+msgstr "Dopo 3 giorni"
+
+msgid "After 7 days"
+msgstr "Dopo 7 giorni"
 
 msgid "After delay (3s)"
 msgstr "Dopo un ritardo (3s)"
@@ -7500,6 +7512,9 @@ msgstr "Elimina comunque"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "\"Elimina comunque\" salterà completamente lo script di teardown."
 
+msgid "Delete archived workspaces"
+msgstr "Elimina gli spazi di lavoro archiviati"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Elimina il comando {0}"
@@ -7643,8 +7658,8 @@ msgstr "Eliminato {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} eliminato"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Eliminati 7 giorni dopo l'archiviazione"
+msgid "Deleted a minute after archiving"
+msgstr "Eliminati un minuto dopo l'archiviazione"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Aggiornamento del team non riuscito. Riprova."
 msgid "Failed to update URL"
 msgstr "Aggiornamento dell'URL non riuscito"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Impossibile modificare quando vengono eliminati gli spazi di lavoro archiviati"
+
 msgid "Failed to update workspace"
 msgstr "Impossibile aggiornare il workspace"
 
@@ -10835,6 +10853,10 @@ msgstr "Anteprima dell'immagine di {0}. Zoom con più e meno, sposta con i tasti
 
 msgid "Images"
 msgstr "Immagini"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Subito"
 
 msgid "Impersonates someone"
 msgstr "Si spaccia per qualcun altro"
@@ -21521,6 +21543,9 @@ msgstr "Il teardown è terminato con codice {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Avvio del teardown non riuscito"
 
+msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+msgstr "Il teardown viene eseguito un minuto dopo l'archiviazione e il setup viene rieseguito se lo ripristini. Le modifiche non committate vengono salvate e i branch vengono mantenuti."
+
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown terminato dal segnale {signal}"
 
@@ -23188,6 +23213,7 @@ msgstr "Attiva {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Attiva Design e clicca sulla parte della pagina che vuoi modificare."
 
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Trasforma le conversazioni Slack in task, esegui agenti dal tuo workspace e tieni aggiornati i colleghi dove nasce il lavoro."
 
@@ -24706,8 +24732,11 @@ msgstr "Worktree del workspace non disponibile"
 msgid "Workspaces"
 msgstr "Workspace"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Gli spazi di lavoro sui tuoi dispositivi vengono eliminati 7 giorni dopo l'archiviazione"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Gli spazi di lavoro sui tuoi dispositivi vengono eliminati un minuto dopo l'archiviazione"
+
+msgid "Workspaces on your devices are deleted after the time set in Settings"
+msgstr "Gli spazi di lavoro sui tuoi dispositivi vengono eliminati dopo il tempo impostato nelle Impostazioni"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "I workspace avviati da questo ambiente non la riceveranno più."

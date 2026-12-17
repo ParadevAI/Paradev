@@ -1043,6 +1043,12 @@ msgstr "{current} de {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} de {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Excluídas # dia após o arquivamento} other {Excluídas # dias após o arquivamento}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Áreas de trabalho nos seus dispositivos são excluídas # dia após o arquivamento} other {Áreas de trabalho nos seus dispositivos são excluídas # dias após o arquivamento}}"
+
 msgid "{days} at {time}"
 msgstr "{days} às {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Vincule os espaços de trabalho v1 aos respectivos projetos v2 importado
 
 msgid "After"
 msgstr "Depois"
+
+msgid "After 3 days"
+msgstr "Após 3 dias"
+
+msgid "After 7 days"
+msgstr "Após 7 dias"
 
 msgid "After delay (3s)"
 msgstr "Após um atraso (3s)"
@@ -7500,6 +7512,9 @@ msgstr "Excluir mesmo assim"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Excluir mesmo assim vai pular completamente o script de teardown."
 
+msgid "Delete archived workspaces"
+msgstr "Excluir áreas de trabalho arquivadas"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Excluir o comando {0}"
@@ -7643,8 +7658,8 @@ msgstr "Excluído {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} excluído"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Excluídas 7 dias após o arquivamento"
+msgid "Deleted a minute after archiving"
+msgstr "Excluídas um minuto após o arquivamento"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Falha ao atualizar a equipe. Tente novamente."
 msgid "Failed to update URL"
 msgstr "Falha ao atualizar a URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Não foi possível alterar quando as áreas de trabalho arquivadas são excluídas"
+
 msgid "Failed to update workspace"
 msgstr "Falha ao atualizar o espaço de trabalho"
 
@@ -10835,6 +10853,10 @@ msgstr "Prévia da imagem de {0}. Dê zoom com mais e menos, mova com as setas, 
 
 msgid "Images"
 msgstr "Imagens"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Imediatamente"
 
 msgid "Impersonates someone"
 msgstr "Finge ser outra pessoa"
@@ -21521,6 +21543,9 @@ msgstr "O teardown terminou com o código {exitCode}"
 msgid "Teardown failed to start"
 msgstr "O teardown não conseguiu iniciar"
 
+msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+msgstr "O teardown é executado um minuto após o arquivamento, e o setup é executado novamente se você restaurar. Alterações sem commit são salvas e as branches são mantidas."
+
 msgid "Teardown terminated by signal {signal}"
 msgstr "O teardown foi encerrado pelo sinal {signal}"
 
@@ -23188,6 +23213,7 @@ msgstr "Ativar {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Ative o Design e clique na parte da página que você quer mudar."
 
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Transforme conversas do Slack em tarefas, execute agentes a partir da sua área de trabalho e mantenha o time informado onde o trabalho começa."
 
@@ -24706,8 +24732,11 @@ msgstr "A worktree da área de trabalho não está disponível"
 msgid "Workspaces"
 msgstr "Áreas de trabalho"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Áreas de trabalho nos seus dispositivos são excluídas 7 dias após o arquivamento"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Áreas de trabalho nos seus dispositivos são excluídas um minuto após o arquivamento"
+
+msgid "Workspaces on your devices are deleted after the time set in Settings"
+msgstr "Áreas de trabalho nos seus dispositivos são excluídas após o tempo definido em Configurações"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces iniciados a partir deste ambiente deixarão de recebê-la."

@@ -1043,6 +1043,12 @@ msgstr "{current} of {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} of {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+
 msgid "{days} at {time}"
 msgstr "{days} at {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Adopt v1 workspaces under their imported v2 project."
 
 msgid "After"
 msgstr "After"
+
+msgid "After 3 days"
+msgstr "After 3 days"
+
+msgid "After 7 days"
+msgstr "After 7 days"
 
 msgid "After delay (3s)"
 msgstr "After delay (3s)"
@@ -7500,6 +7512,9 @@ msgstr "Delete anyway"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Delete anyway will skip the teardown script entirely."
 
+msgid "Delete archived workspaces"
+msgstr "Delete archived workspaces"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Delete command {0}"
@@ -7643,8 +7658,8 @@ msgstr "Deleted {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Deleted {name}"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Deleted 7 days after archiving"
+msgid "Deleted a minute after archiving"
+msgstr "Deleted a minute after archiving"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Failed to update team. Please try again."
 msgid "Failed to update URL"
 msgstr "Failed to update URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Failed to update when archived workspaces are deleted"
+
 msgid "Failed to update workspace"
 msgstr "Failed to update workspace"
 
@@ -10835,6 +10853,10 @@ msgstr "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, pre
 
 msgid "Images"
 msgstr "Images"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Immediately"
 
 msgid "Impersonates someone"
 msgstr "Impersonates someone"
@@ -21521,6 +21543,9 @@ msgstr "Teardown exited with code {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Teardown failed to start"
 
+msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+msgstr "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown terminated by signal {signal}"
 
@@ -23188,6 +23213,7 @@ msgstr "Turn on {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Turn on Design and click the part of the page you want to change."
 
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 
@@ -24706,8 +24732,11 @@ msgstr "Workspace worktree not available"
 msgid "Workspaces"
 msgstr "Workspaces"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Workspaces on your devices are deleted 7 days after archiving"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Workspaces on your devices are deleted a minute after archiving"
+
+msgid "Workspaces on your devices are deleted after the time set in Settings"
+msgstr "Workspaces on your devices are deleted after the time set in Settings"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces started from this environment will stop receiving it."

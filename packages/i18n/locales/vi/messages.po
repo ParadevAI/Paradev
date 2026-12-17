@@ -1043,6 +1043,12 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Bị xóa sau # ngày kể từ khi lưu trữ} other {Bị xóa sau # ngày kể từ khi lưu trữ}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # ngày kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # ngày kể từ khi lưu trữ}}"
+
 msgid "{days} at {time}"
 msgstr "{days} lúc {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Chuyển không gian làm việc v1 vào dự án v2 tương ứng đã 
 
 msgid "After"
 msgstr "Sau"
+
+msgid "After 3 days"
+msgstr "Sau 3 ngày"
+
+msgid "After 7 days"
+msgstr "Sau 7 ngày"
 
 msgid "After delay (3s)"
 msgstr "Sau khoảng trễ (3 giây)"
@@ -7500,6 +7512,9 @@ msgstr "Vẫn xóa"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Vẫn xóa sẽ bỏ qua hoàn toàn script teardown."
 
+msgid "Delete archived workspaces"
+msgstr "Xóa không gian làm việc đã lưu trữ"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Xóa lệnh {0}"
@@ -7643,8 +7658,8 @@ msgstr "Đã xóa {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Đã xóa {name}"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Bị xóa sau 7 ngày kể từ khi lưu trữ"
+msgid "Deleted a minute after archiving"
+msgstr "Bị xóa sau một phút kể từ khi lưu trữ"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Không thể cập nhật nhóm. Vui lòng thử lại."
 msgid "Failed to update URL"
 msgstr "Không thể cập nhật URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Không thể thay đổi thời điểm xóa không gian làm việc đã lưu trữ"
+
 msgid "Failed to update workspace"
 msgstr "Không cập nhật được không gian làm việc"
 
@@ -10835,6 +10853,10 @@ msgstr "Xem trước ảnh của {0}. Thu phóng bằng phím cộng và trừ, 
 
 msgid "Images"
 msgstr "Hình ảnh"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Ngay lập tức"
 
 msgid "Impersonates someone"
 msgstr "Mạo danh người khác"
@@ -21521,6 +21543,9 @@ msgstr "Teardown kết thúc với mã {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Teardown không khởi động được"
 
+msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+msgstr "Teardown chạy sau một phút kể từ khi lưu trữ, và setup chạy lại nếu bạn khôi phục. Thay đổi chưa commit được lưu và các nhánh được giữ lại."
+
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown bị kết thúc bởi tín hiệu {signal}"
 
@@ -23188,6 +23213,7 @@ msgstr "Bật {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
 
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."
 
@@ -24706,8 +24732,11 @@ msgstr "Worktree của workspace không khả dụng"
 msgid "Workspaces"
 msgstr "Workspace"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau 7 ngày kể từ khi lưu trữ"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau một phút kể từ khi lưu trữ"
+
+msgid "Workspaces on your devices are deleted after the time set in Settings"
+msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau khoảng thời gian đặt trong Cài đặt"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Các workspace khởi động từ môi trường này sẽ không còn nhận được nó."

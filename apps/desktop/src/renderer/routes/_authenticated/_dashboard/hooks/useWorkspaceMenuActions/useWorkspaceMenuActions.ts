@@ -13,8 +13,10 @@ import { DASHBOARD_SIDEBAR_PULL_REQUEST_QUERY_KEY_PREFIX } from "renderer/routes
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
+import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { useNotificationStore } from "renderer/stores/notifications";
 import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
+import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 
 interface UseWorkspaceMenuActionsOptions {
 	workspaceId: string;
@@ -55,12 +57,19 @@ export function useWorkspaceMenuActions({
 		markTerminalsSeen();
 	};
 
-	// Globally mounted: the row leaves the sidebar the moment the archive
-	// starts, which would unmount a row-local handler mid-flight.
+	// Globally mounted: the row leaves the sidebar the moment the archive or
+	// delete starts, which would unmount a row-local handler mid-flight.
 	const requestArchive = (source: ArchiveWorkspaceSource) => {
 		useArchiveWorkspaceIntent
 			.getState()
 			.request({ workspaceIds: [workspaceId], source });
+	};
+
+	const requestDelete = () => {
+		useDeleteWorkspaceIntent.getState().request({
+			workspaceId,
+			workspaceName: getWorkspaceDisplayName({ name: workspaceName, branch }),
+		});
 	};
 
 	const handleRemoveFromSidebar = () => {
@@ -216,5 +225,6 @@ export function useWorkspaceMenuActions({
 		handleRemovePullRequest,
 		handleToggleUnread,
 		requestArchive,
+		requestDelete,
 	};
 }

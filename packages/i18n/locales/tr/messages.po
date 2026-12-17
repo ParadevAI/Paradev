@@ -1043,6 +1043,12 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} içinden {currentPage}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Arşivlendikten # gün sonra silinir} other {Arşivlendikten # gün sonra silinir}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Cihazlarınızdaki çalışma alanları arşivlendikten # gün sonra silinir} other {Cihazlarınızdaki çalışma alanları arşivlendikten # gün sonra silinir}}"
+
 msgid "{days} at {time}"
 msgstr "{days}, saat {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "v1 çalışma alanlarını içe aktarılan v2 projelerine bağlayın."
 
 msgid "After"
 msgstr "Sonra"
+
+msgid "After 3 days"
+msgstr "3 gün sonra"
+
+msgid "After 7 days"
+msgstr "7 gün sonra"
 
 msgid "After delay (3s)"
 msgstr "Gecikmeden sonra (3 sn)"
@@ -7500,6 +7512,9 @@ msgstr "Yine de sil"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Yine de sil, kapatma betiğini tamamen atlar."
 
+msgid "Delete archived workspaces"
+msgstr "Arşivlenen çalışma alanlarını sil"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "{0} numaralı komutu sil"
@@ -7643,8 +7658,8 @@ msgstr "{deletedWhen} silindi · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} silindi"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Arşivlendikten 7 gün sonra silinir"
+msgid "Deleted a minute after archiving"
+msgstr "Arşivlendikten bir dakika sonra silinir"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Takım güncellenemedi. Lütfen yeniden deneyin."
 msgid "Failed to update URL"
 msgstr "URL güncellenemedi"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Arşivlenen çalışma alanlarının ne zaman silineceği değiştirilemedi"
+
 msgid "Failed to update workspace"
 msgstr "Çalışma alanı güncellenemedi"
 
@@ -10835,6 +10853,10 @@ msgstr "{0} görsel önizlemesi. Artı ve eksi ile yakınlaştırın, ok tuşlar
 
 msgid "Images"
 msgstr "Görseller"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Hemen"
 
 msgid "Impersonates someone"
 msgstr "Başkasının kimliğine bürünüyor"
@@ -21521,6 +21543,9 @@ msgstr "Kapatma {exitCode} koduyla çıktı"
 msgid "Teardown failed to start"
 msgstr "Kapatma başlatılamadı"
 
+msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+msgstr "Kapatma betiği arşivlemeden bir dakika sonra çalışır ve geri yüklersen kurulum yeniden çalışır. Commit'lenmemiş değişiklikler kaydedilir ve dallar korunur."
+
 msgid "Teardown terminated by signal {signal}"
 msgstr "Kapatma {signal} sinyaliyle sonlandırıldı"
 
@@ -23188,6 +23213,7 @@ msgstr "{displayName} aç"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
 
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."
 
@@ -24706,8 +24732,11 @@ msgstr "Çalışma alanı worktree'si kullanılamıyor"
 msgid "Workspaces"
 msgstr "Çalışma alanları"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten 7 gün sonra silinir"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten bir dakika sonra silinir"
+
+msgid "Workspaces on your devices are deleted after the time set in Settings"
+msgstr "Cihazlarınızdaki çalışma alanları Ayarlar'da belirlenen süreden sonra silinir"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Bu ortamdan başlatılan çalışma alanları artık bunu almayacak."

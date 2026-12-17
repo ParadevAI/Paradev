@@ -52,6 +52,7 @@ export function WorkspaceMoreMenuItems({
 						? undefined
 						: actions.handleRemoveFromSidebar,
 				onArchive: () => actions.requestArchive("workspace-menu"),
+				onDelete: actions.requestDelete,
 			}}
 			move={
 				moveDirections.length > 0

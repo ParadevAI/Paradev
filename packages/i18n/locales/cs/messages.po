@@ -1043,6 +1043,12 @@ msgstr "{current} z {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} z {totalBranches}"
 
+msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
+msgstr "{days, plural, one {Smažou se # den po archivaci} few {Smažou se # dny po archivaci} many {Smažou se # dne po archivaci} other {Smažou se # dní po archivaci}}"
+
+msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
+msgstr "{days, plural, one {Pracovní prostory na vašich zařízeních se smažou # den po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # dny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # dne po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # dní po archivaci}}"
+
 msgid "{days} at {time}"
 msgstr "{days} v {time}"
 
@@ -2516,6 +2522,12 @@ msgstr "Přiřaďte pracovní prostory v1 k odpovídajícím importovaným proje
 
 msgid "After"
 msgstr "Po"
+
+msgid "After 3 days"
+msgstr "Po 3 dnech"
+
+msgid "After 7 days"
+msgstr "Po 7 dnech"
 
 msgid "After delay (3s)"
 msgstr "Po zpoždění (3s)"
@@ -7500,6 +7512,9 @@ msgstr "Přesto smazat"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "„Přesto smazat“ teardown skript úplně přeskočí."
 
+msgid "Delete archived workspaces"
+msgstr "Smazat archivované pracovní prostory"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Smazat příkaz {0}"
@@ -7643,8 +7658,8 @@ msgstr "Smazáno {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} smazán"
 
-msgid "Deleted 7 days after archiving"
-msgstr "Smažou se 7 dní po archivaci"
+msgid "Deleted a minute after archiving"
+msgstr "Smažou se minutu po archivaci"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -9420,6 +9435,9 @@ msgstr "Nepodařilo se aktualizovat tým. Zkuste to prosím znovu."
 msgid "Failed to update URL"
 msgstr "Nepodařilo se změnit URL"
 
+msgid "Failed to update when archived workspaces are deleted"
+msgstr "Nepodařilo se změnit, kdy se mažou archivované pracovní prostory"
+
 msgid "Failed to update workspace"
 msgstr "Pracovní prostor se nepodařilo aktualizovat"
 
@@ -10835,6 +10853,10 @@ msgstr "Náhled obrázku {0}. Přibližujte klávesami plus a minus, posouvejte 
 
 msgid "Images"
 msgstr "Obrázky"
+
+msgctxt "Delete archived workspaces"
+msgid "Immediately"
+msgstr "Okamžitě"
 
 msgid "Impersonates someone"
 msgstr "Vydává se za někoho jiného"
@@ -21521,6 +21543,9 @@ msgstr "Teardown skončil s kódem {exitCode}"
 msgid "Teardown failed to start"
 msgstr "Teardown se nepodařilo spustit"
 
+msgid "Teardown runs a minute after archiving, and setup runs again if you restore. Uncommitted changes are saved and branches are kept."
+msgstr "Teardown se spustí minutu po archivaci a při obnovení se znovu spustí setup. Necommitnuté změny se uloží a větve zůstanou."
+
 msgid "Teardown terminated by signal {signal}"
 msgstr "Teardown ukončen signálem {signal}"
 
@@ -23188,6 +23213,7 @@ msgstr "Zapnout {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
 
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."
 
@@ -24706,8 +24732,11 @@ msgstr "Worktree pracovního prostoru není k dispozici"
 msgid "Workspaces"
 msgstr "Pracovní prostory"
 
-msgid "Workspaces on your devices are deleted 7 days after archiving"
-msgstr "Pracovní prostory na vašich zařízeních se smažou 7 dní po archivaci"
+msgid "Workspaces on your devices are deleted a minute after archiving"
+msgstr "Pracovní prostory na vašich zařízeních se smažou minutu po archivaci"
+
+msgid "Workspaces on your devices are deleted after the time set in Settings"
+msgstr "Pracovní prostory na vašich zařízeních se smažou po době nastavené v Nastavení"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."
