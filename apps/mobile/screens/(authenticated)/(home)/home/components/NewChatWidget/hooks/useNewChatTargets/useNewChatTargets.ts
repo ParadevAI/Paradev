@@ -50,8 +50,13 @@ export interface NewChatTarget {
 /**
  * Where a new session runs and on what: the place the user picked, and that
  * place's projects. Only the picked place is asked for its projects.
+ * A sheet passes the composer's place as `shownPlaceId`: it has no
+ * workspaces to work out the same default from.
  */
-export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
+export function useNewChatTargets(
+	workspaces: HostWorkspaceItem[] = [],
+	shownPlaceId: string | null = null,
+): {
 	places: NewChatPlace[];
 	place: NewChatPlace | null;
 	targets: NewChatTarget[];
@@ -60,9 +65,11 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 	isResolving: boolean;
 } {
 	const { t } = useLingui();
-	const { hosts, query: hostsQuery } = useOrgHosts();
+	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
+	const presencePending = presenceStatus === "pending";
 	const scope = useScopeSelection();
-	const placeId = useNewSessionPreferencesStore((state) => state.placeId);
+	const savedPlaceId = useNewSessionPreferencesStore((state) => state.placeId);
+	const placeId = shownPlaceId ?? savedPlaceId;
 	const projectByPlace = useNewSessionPreferencesStore(
 		(state) => state.projectByPlace,
 	);
@@ -103,19 +110,20 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 	const placesKnown = hydrated && !hostsQuery.isPending;
 	const place = useMemo(() => {
 		if (!placesKnown) return null;
-		return (
-			places.find((candidate) => candidate.id === placeId) ??
-			pickDefaultPlace({
-				places,
-				inScope: new Set([
-					...scope.selection.hosts,
-					...(scope.cloud ? [CLOUD_TARGET_ID] : []),
-				]),
-				workspaces: recent,
-			})
-		);
+		const picked = places.find((candidate) => candidate.id === placeId);
+		if (picked) return picked;
+		if (presencePending) return null;
+		return pickDefaultPlace({
+			places,
+			inScope: new Set([
+				...scope.selection.hosts,
+				...(scope.cloud ? [CLOUD_TARGET_ID] : []),
+			]),
+			workspaces: recent,
+		});
 	}, [
 		placesKnown,
+		presencePending,
 		places,
 		placeId,
 		scope.selection.hosts,
@@ -158,7 +166,7 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 				).map((project) => target(project.id, project.name, project.iconUrl)),
 			];
 		}
-		if (!projectsQuery.data) return [];
+		if (!place.isOnline || !projectsQuery.data) return [];
 		return [
 			noProject,
 			...projectsQuery.data
@@ -188,6 +196,9 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 		place,
 		targets,
 		selectedTarget,
-		isResolving: !placesKnown || listPending,
+		isResolving:
+			!placesKnown ||
+			listPending ||
+			(presencePending && (place === null || !place.isOnline)),
 	};
 }

@@ -1857,7 +1857,7 @@ export function WorkspaceScreen() {
 								notice={
 									failedCreate
 										? { message: failedCreate.message }
-										: stage === "unreachable" || freshStuck
+										: stage === "unreachable" || freshStuck || sandboxWakeFailed
 											? unreachableNotice
 											: undefined
 								}
