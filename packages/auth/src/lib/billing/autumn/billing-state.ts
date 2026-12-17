@@ -11,6 +11,7 @@ import {
 	gatedMachineSizesFromFlags,
 	paidPlanIdFromFlags,
 	tierFromFlags,
+	workspaceDriveGbFromFlags,
 } from "./entitlements";
 import {
 	type EnvironmentLimit,
@@ -48,6 +49,8 @@ export interface OrganizationBilling {
 	cloudAccess: boolean;
 	gatedMachineSizes: MachineSize[];
 	environmentLimit: EnvironmentLimit;
+	/** Null when the plan grants no drive size; absent in a state cached before drive sizes. */
+	workspaceDriveGb?: number | null;
 	/** Members the current plan allows; null for no cap. */
 	seatLimit: number | null;
 	/** Members the plan the organization is switching to allows; null for none or no cap. */
@@ -171,6 +174,7 @@ export function billingFromCustomer(
 		planTier: planTierOf(paid?.plan?.metadata, tier),
 		cloudAccess: cloudAccessFromFlags(customer.flags),
 		gatedMachineSizes: gatedMachineSizesFromFlags(customer.flags),
+		workspaceDriveGb: workspaceDriveGbFromFlags(customer.flags),
 		environmentLimit:
 			environmentLimitFromBalances(customer.balances) ??
 			(tier === "free" ? 0 : null),

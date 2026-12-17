@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	cloudAccessFromFlags,
 	gatedMachineSizesFromFlags,
+	workspaceDriveGbFromFlags,
 } from "./entitlements";
 
 const on = { planId: null };
@@ -21,5 +22,17 @@ describe("gatedMachineSizesFromFlags", () => {
 			"xlarge",
 		]);
 		expect(gatedMachineSizesFromFlags(undefined)).toEqual([]);
+	});
+});
+
+describe("workspaceDriveGbFromFlags", () => {
+	test("the largest drive feature wins, and none leaves the size unset", () => {
+		expect(
+			workspaceDriveGbFromFlags({
+				workspace_drive_50gb: on,
+				workspace_drive_250gb: on,
+			}),
+		).toBe(250);
+		expect(workspaceDriveGbFromFlags({ pro_access: on })).toBeNull();
 	});
 });

@@ -1534,6 +1534,14 @@ msgstr "{shown}/{total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "顯示{shownCount}個 · {0} · {1}個token"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}，{memory} GB"
 
@@ -8040,6 +8048,9 @@ msgstr "發現並連線你網路中的開發伺服器。"
 
 msgid "Discovery index"
 msgstr "探索索引"
+
+msgid "Disk per workspace"
+msgstr "每個工作區的磁碟"
 
 msgid "Disk version"
 msgstr "磁碟版本"

@@ -1534,6 +1534,14 @@ msgstr "{shown} trong {total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "Hiện {shownCount} · {0} · {1} token"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8040,6 +8048,9 @@ msgstr "Phát hiện và kết nối tới các server phát triển trong mạn
 
 msgid "Discovery index"
 msgstr "Chỉ mục khám phá"
+
+msgid "Disk per workspace"
+msgstr "Ổ đĩa mỗi workspace"
 
 msgid "Disk version"
 msgstr "Phiên bản trên đĩa"

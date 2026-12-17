@@ -244,17 +244,22 @@ function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	};
 }
 
-/** A drive already there is a re-delivered provision's own. With no template the drive starts empty. */
+/**
+ * A drive already there is a re-delivered provision's own. With no template the drive starts empty.
+ * `maxSize` only applies to an empty drive: Vercel's fork takes no size and keeps the template's.
+ */
 export async function forkWorkspaceDrive(
 	template: string | null,
 	workspaceDrive: string,
 	region: string,
+	maxSize?: number,
 ): Promise<void> {
 	if (!template) {
 		await Drive.getOrCreate({
 			...credentials(),
 			name: workspaceDrive,
 			region: region as SandboxRegion,
+			maxSize,
 		});
 		return;
 	}

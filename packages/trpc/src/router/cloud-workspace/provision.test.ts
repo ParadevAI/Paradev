@@ -5,6 +5,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
+import * as plan from "../../lib/billing/plan";
 import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
@@ -20,6 +21,7 @@ const captured: unknown[] = [];
 let claimError: unknown;
 let template: string | null = null;
 const forks: string[] = [];
+const forkSizes: Array<number | undefined> = [];
 let forkError: Error | null = null;
 const imageEnvironment = {
 	region: "sfo1",
@@ -31,6 +33,7 @@ stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => false });
+stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * 1024 ** 3 });
 let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
@@ -56,9 +59,15 @@ stub(sandbox, {
 		boxCalls.push(`stop:${name}`);
 		return { sessionId: null };
 	},
-	forkWorkspaceDrive: async (from: string, name: string) => {
+	forkWorkspaceDrive: async (
+		from: string,
+		name: string,
+		_region: string,
+		maxSize?: number,
+	) => {
 		if (forkError) throw forkError;
 		forks.push(`${from}->${name}`);
+		forkSizes.push(maxSize);
 	},
 });
 stub(realtime, { nudge: () => {} });
@@ -133,6 +142,18 @@ describe("a provision by the environment's version", () => {
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
 		expect(forks).toHaveLength(2);
+		environment = imageEnvironment;
+	});
+
+	test("an empty drive gets the organization's plan size; a template fork asks for none", async () => {
+		claimError = new Error("stop after the claim");
+		environment = { ...imageEnvironment, version: 2 };
+		forkSizes.length = 0;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		template = "tpl-1";
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forkSizes).toEqual([50 * 1024 ** 3, undefined]);
+		template = null;
 		environment = imageEnvironment;
 	});
 

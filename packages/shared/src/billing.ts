@@ -263,6 +263,8 @@ export interface PlanFamily {
 	maxSeats: number | null;
 	/** Absent in a catalog cached before plans carried machine sizes. */
 	largestMachineSize?: MachineSize;
+	/** Absent in a catalog cached before plans carried drive sizes. */
+	workspaceDriveGb?: number | null;
 }
 
 /** A one-off purchase of cloud GB-minutes that never expires. */
@@ -388,6 +390,12 @@ function largestMachineSize(plan: AutumnCatalogPlan): MachineSize | undefined {
 		plan.items.some((item) => item.featureId === featureId) ? [size] : [],
 	);
 	return offeredMachineSizes(gated).at(-1);
+}
+
+function catalogWorkspaceDriveGb(plan: AutumnCatalogPlan): number | null {
+	return workspaceDriveGb((featureId) =>
+		plan.items.some((item) => item.featureId === featureId),
+	);
 }
 
 function environmentLimit(plan: AutumnCatalogPlan): number | null {
@@ -622,6 +630,7 @@ export function planCatalogFromAutumn(
 			environmentLimit(plan) ??
 			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
 		family.largestMachineSize ??= largestMachineSize(plan);
+		family.workspaceDriveGb ??= catalogWorkspaceDriveGb(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
 	}
@@ -762,6 +771,26 @@ export const MACHINE_SIZE_FEATURE_IDS = {
 	xlarge: "machine_size_xlarge",
 	"2xlarge": "machine_size_2xlarge",
 } as const;
+/** A new workspace drive's size in GiB, by the Autumn feature that grants it. */
+export const WORKSPACE_DRIVE_GB_FEATURE_IDS = {
+	50: "workspace_drive_50gb",
+	250: "workspace_drive_250gb",
+	1024: "workspace_drive_1tb",
+} as const;
+/** What Vercel gives a drive created with no size; every drive from before the cap has it. */
+export const VERCEL_DEFAULT_DRIVE_GB = 1024;
+export const GIB = 1024 ** 3;
+
+/** The largest drive size granted, or null when no drive feature is: then the drive gets Vercel's default. */
+export function workspaceDriveGb(
+	granted: (featureId: string) => boolean,
+): number | null {
+	const sizes = Object.entries(WORKSPACE_DRIVE_GB_FEATURE_IDS)
+		.filter(([, featureId]) => granted(featureId))
+		.map(([gb]) => Number(gb));
+	return sizes.length ? Math.max(...sizes) : null;
+}
+
 /** Every organization can run these; the rest need an Autumn feature each. */
 export const OPEN_MACHINE_SIZES: readonly MachineSize[] = [
 	"small",

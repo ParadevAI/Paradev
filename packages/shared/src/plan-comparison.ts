@@ -7,6 +7,7 @@ import {
 	machineSpec,
 	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
+	VERCEL_DEFAULT_DRIVE_GB,
 } from "./billing";
 
 export type ComparisonValue = string | boolean | MessageDescriptor;
@@ -21,7 +22,12 @@ export interface ComparisonRow {
 		paid: ComparisonValue | null,
 		enterprise: ComparisonValue | null,
 	];
-	cloud?: "gbHours" | "environments" | "largestMachine" | "pack";
+	cloud?:
+		| "gbHours"
+		| "environments"
+		| "largestMachine"
+		| "workspaceDisk"
+		| "pack";
 	/** Read from the plan's catalog values, falling back to `values[1]`. */
 	family?: "members";
 }
@@ -37,6 +43,7 @@ export interface FamilyComparisonValues {
 	gbHours: string | null;
 	environments: string | null;
 	largestMachine: string | null;
+	workspaceDisk: string | null;
 	pack: string | null;
 }
 
@@ -51,6 +58,10 @@ const MEMBERS_UP_TO = msg({ message: "Up to {count}", context: "members" });
 const PACK_PRICE = msg({ message: "{price} per GB-hour" });
 
 const MACHINE_SPEC = msg({ message: "{vcpuCount} vCPU · {memory} GB" });
+
+const DISK_GB = msg({ message: "{size} GB", context: "workspace disk" });
+
+const DISK_TB = msg({ message: "{size} TB", context: "workspace disk" });
 
 export const COMPARISON_SECTIONS: ComparisonSection[] = [
 	{
@@ -106,6 +117,12 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
 				label: msg({ message: "Largest machine" }),
 				values: [null, null, CUSTOM],
 				cloud: "largestMachine",
+			},
+			{
+				id: "workspaceDisk",
+				label: msg({ message: "Disk per workspace" }),
+				values: [null, null, CUSTOM],
+				cloud: "workspaceDisk",
 			},
 			{
 				id: "gbHourPacks",
@@ -264,6 +281,10 @@ export function familyComparisonValues(
 		formatNumber(value, { maximumFractionDigits: 0 }, locale);
 	const gbHoursPerSeat = family.advertisedGbHoursPerSeat;
 	const memberCap = finiteSeatLimit(family.maxSeats);
+	const diskGb =
+		family.gbMinutesPerSeat === null
+			? null
+			: (family.workspaceDriveGb ?? VERCEL_DEFAULT_DRIVE_GB);
 	const largest = family.largestMachineSize
 		? machineSpec(family.largestMachineSize)
 		: null;
@@ -283,6 +304,12 @@ export function familyComparisonValues(
 						vcpuCount: whole(largest.vcpus),
 						memory: whole(largest.memoryGb),
 					},
+				})
+			: null,
+		workspaceDisk: diskGb
+			? i18n._({
+					...(diskGb % 1024 ? DISK_GB : DISK_TB),
+					values: { size: whole(diskGb % 1024 ? diskGb : diskGb / 1024) },
 				})
 			: null,
 		pack:

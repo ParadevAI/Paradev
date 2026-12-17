@@ -1534,6 +1534,14 @@ msgstr "{shown} из {total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "Показано: {shownCount} · {0} · {1} токенов"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} ГБ"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} ТБ"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} ГБ"
 
@@ -8040,6 +8048,9 @@ msgstr "Находить серверы разработки в вашей се�
 
 msgid "Discovery index"
 msgstr "Индекс обнаружения"
+
+msgid "Disk per workspace"
+msgstr "Диск на рабочую область"
 
 msgid "Disk version"
 msgstr "Версия на диске"

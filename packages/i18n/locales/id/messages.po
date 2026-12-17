@@ -1534,6 +1534,14 @@ msgstr "{shown} dari {total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount} ditampilkan · {0} · {1} token"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8040,6 +8048,9 @@ msgstr "Menemukan dan terhubung ke server pengembangan di jaringan Anda."
 
 msgid "Discovery index"
 msgstr "Indeks penemuan"
+
+msgid "Disk per workspace"
+msgstr "Disk per workspace"
 
 msgid "Disk version"
 msgstr "Versi di disk"
