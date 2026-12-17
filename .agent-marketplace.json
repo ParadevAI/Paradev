@@ -366,6 +366,16 @@
 			"category": "productivity",
 			"source": "./plugins/zapier",
 			"version": "1.0.4"
+		},
+		{
+			"name": "clickup",
+			"description": "Plan and track work in ClickUp: find, create and update tasks, log time, write docs and comments, and send chat messages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/clickup",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

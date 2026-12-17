@@ -1727,6 +1727,39 @@
 				}
 			]
 		},
+		"clickup_mcp": {
+			"displayName": "ClickUp",
+			"icon": "clickup",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.clickup.com/mcp",
+					"scopes": ["read", "write"],
+					"identity": {
+						"mcp": "https://mcp.clickup.com/mcp",
+						"tool": "clickup_get_user",
+						"arguments": {},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.username"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",
