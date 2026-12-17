@@ -359,6 +359,7 @@ export const PaymentFailed: Story = {
 		await expect(
 			canvas.getByRole("button", { name: "Update payment method" }),
 		).toBeVisible();
+		await expect(canvas.queryByText(/^Upgrade to/)).not.toBeInTheDocument();
 	},
 };
 

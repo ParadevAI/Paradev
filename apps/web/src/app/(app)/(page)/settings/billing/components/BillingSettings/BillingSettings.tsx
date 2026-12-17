@@ -80,7 +80,7 @@ export function BillingSettings({
 		: offer
 			? { kind: "upgrade", planName: offer.family.name }
 			: null;
-	const showUpgradeCard = isOwner && !!offer;
+	const showUpgradeCard = isOwner && !!offer && !isPaymentFailing;
 
 	const startUpgrade = async () => {
 		const seats = membersQuery.data?.length;
