@@ -658,3 +658,49 @@ export const chatsTaskNotes = chatsSchema.table(
 	},
 	(t) => [index("task_notes_task_created_idx").on(t.taskId, t.createdAt)],
 );
+
+export const chatsJobKind = chatsSchema.enum("job_kind", [
+	"shell",
+	"monitor",
+	"helper",
+]);
+export const chatsJobStatus = chatsSchema.enum("job_status", [
+	"running",
+	"exited",
+	"lost",
+	"killed",
+]);
+
+/** A background process in an agent's box. The id is its exec/v1 process id, unique only within the box. */
+export const chatsJobs = chatsSchema.table(
+	"jobs",
+	{
+		id: text("id").notNull(),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		turnId: uuid("turn_id").references(() => chatsTurns.id, {
+			onDelete: "set null",
+		}),
+		kind: chatsJobKind("kind").notNull(),
+		status: chatsJobStatus("status").notNull().default("running"),
+		exitCode: integer("exit_code"),
+		/** The output line pattern that sends a `process/matched` event. */
+		notifyPattern: text("notify_pattern"),
+		startedAt: timestamp("started_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		endedAt: timestamp("ended_at", { withTimezone: true }),
+	},
+	(t) => [
+		primaryKey({ columns: [t.agentId, t.id] }),
+		index("jobs_agent_running_idx")
+			.on(t.agentId)
+			.where(sql`${t.status} = 'running'`),
+		index("jobs_group_idx").on(t.groupId),
+		index("jobs_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
+	],
+);
