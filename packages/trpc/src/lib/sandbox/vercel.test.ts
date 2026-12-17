@@ -1806,7 +1806,7 @@ describe("every stop we send checkpoints the drive first", () => {
 		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 	});
 
-	test("a box that cannot quiesce, or not by the deadline, is stopped as it is", async () => {
+	test("a box whose freeze fails, or does not finish by the deadline, is stopped as it is and gets no thaw", async () => {
 		answer = async () => ({ exitCode: 1, stderr: async () => "busy" }) as never;
 		await stopQuiesced(box());
 		answer = async (signal) => {
@@ -1814,7 +1814,7 @@ describe("every stop we send checkpoints the drive first", () => {
 			return new Promise(() => {});
 		};
 		await stopQuiesced(box(), () => AbortSignal.abort());
-		expect(steps).toEqual(["freeze", "thaw", "stop", "freeze", "thaw", "stop"]);
+		expect(steps).toEqual(["freeze", "stop", "freeze", "stop"]);
 	});
 
 	test("the idle stop stops a box past its idle point, and leaves one before it alone", async () => {

@@ -1581,13 +1581,16 @@ const QUIESCE_DEADLINE_MS = 15_000;
 const quiesceDeadline: QuiesceDeadline = () =>
 	AbortSignal.timeout(QUIESCE_DEADLINE_MS);
 
-/** Best effort, and never resumes a stopped session: a box that does not answer in time is stopped as it is. */
+/**
+ * Best effort, and never resumes a stopped session: a box that does not
+ * answer in time is stopped as it is. True when the command ran and exited 0.
+ */
 async function quiesce(
 	session: QuiesceSession,
 	mode: "freeze" | "thaw",
 	name: string,
 	deadline = quiesceDeadline,
-): Promise<void> {
+): Promise<boolean> {
 	try {
 		const done = await session.runCommand({
 			cmd: SANDBOX_PATHS.quiesceCommand,
@@ -1601,22 +1604,27 @@ async function quiesce(
 				`[sandbox] quiesce ${mode} of ${name} exited ${done.exitCode}: ${stderr.slice(-500)}`,
 			);
 		}
+		return done.exitCode === 0;
 	} catch (error) {
 		console.warn(`[sandbox] quiesce ${mode} of ${name} failed`, error);
+		return false;
 	}
 }
 
 /**
  * A freeze makes ext4 empty its journal. The thaw comes before the stop: a
- * stop of a frozen box under write load holds the drive for about 40 s.
+ * stop of a frozen box under write load holds the drive for about 40 s. A
+ * freeze that did not finish can still land, and a thaw would remove the
+ * record its watchdog thaws from, so that box is left to the watchdog.
  */
 async function checkpoint(
 	session: QuiesceSession,
 	name: string,
 	deadline = quiesceDeadline,
 ): Promise<void> {
-	await quiesce(session, "freeze", name, deadline);
-	await quiesce(session, "thaw", name, deadline);
+	if (await quiesce(session, "freeze", name, deadline)) {
+		await quiesce(session, "thaw", name, deadline);
+	}
 }
 
 /** Every stop we send: checkpoint the drive, then stop. */
