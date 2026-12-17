@@ -144,8 +144,9 @@ function needsAuthServer(
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: [tool],
 	}));
-	handleToolCalls(server, observe, async (request) =>
-		connectRequiredResult(
+	handleToolCalls(server, observe, async (request, _extra, runsUnder) => {
+		if (target.account) runsUnder(target.account.connectionId);
+		return connectRequiredResult(
 			request.params.name,
 			{
 				plugin: target.plugin,
@@ -164,8 +165,8 @@ function needsAuthServer(
 					: [],
 			},
 			`Ask the user to open ${target.connectUrl} and authorize ${target.connector}, then retry.`,
-		),
-	);
+		);
+	});
 	return server;
 }
 

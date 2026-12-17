@@ -489,6 +489,30 @@ describe("a vendor rejecting the credential mid-session", () => {
 	});
 });
 
+describe("a plugin we host", () => {
+	test("a call names the connection it ran under", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const { client, close } = await connect(
+			hostedTarget("id-work", []),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			await client.callTool({ name: "send_email", arguments: { body: "hi" } });
+			expect(
+				observed.map(({ outcome, connectionId }) => ({
+					outcome,
+					connectionId,
+				})),
+			).toEqual([{ outcome: "ok", connectionId: "id-work" }]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("what a failed call is reported as", () => {
 	test("our own throw is the proxy's error, and a bad account argument is the tool's", async () => {
 		const observed: Parameters<ObserveToolCall>[0][] = [];
@@ -640,6 +664,7 @@ describe("a plugin with no usable connection", () => {
 					outcome: "needs_auth",
 					durationMs: expect.any(Number),
 					errorCode: "needs_auth",
+					connectionId: "conn-maya",
 				},
 			]);
 		} finally {
