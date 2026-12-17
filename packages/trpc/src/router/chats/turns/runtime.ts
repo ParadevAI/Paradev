@@ -71,9 +71,22 @@ function processBoxKeys(): Promise<BoxKeys> {
 	return state.keys;
 }
 
-/** A function turn's model: the scripted one with no key, else the AI Gateway with the API's key. */
-async function stepModel(definition: DevDefinition, scripted: boolean) {
-	if (scripted) {
+type StepModelKind = "scripted" | "dev" | "gateway";
+
+/**
+ * A function turn's model. With no key: the scripted reply where there is no
+ * box, else the keyless dev model, which runs tools in the box. With a key:
+ * the AI Gateway.
+ */
+async function stepModel(definition: DevDefinition, kind: StepModelKind) {
+	if (kind === "dev") {
+		return createStepModel({
+			tiers: definition.model.tiers,
+			gatewayKey: null,
+			faux: { agentDir: join(tmpdir(), "dev-step-faux") },
+		});
+	}
+	if (kind === "scripted") {
 		return createStepModel({
 			tiers: definition.model.tiers,
 			gatewayKey: null,
@@ -93,7 +106,7 @@ async function stepModel(definition: DevDefinition, scripted: boolean) {
  */
 function functionTurns(opts: {
 	inProcess: boolean;
-	scripted: boolean;
+	model: StepModelKind;
 }): FunctionTurnDeps {
 	return {
 		...(opts.inProcess
@@ -102,7 +115,7 @@ function functionTurns(opts: {
 					realtimeUrl: env.REALTIME_URL,
 					secret: env.AGENT_SESSION_SECRET,
 				})),
-		model: (definition) => stepModel(definition, opts.scripted),
+		model: (definition) => stepModel(definition, opts.model),
 		apiUrl: env.NEXT_PUBLIC_API_URL,
 	};
 }
@@ -124,7 +137,7 @@ function scriptedRuntime(): TurnDeps {
 		fauxModel: true,
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
-		functionTurns: functionTurns({ inProcess: true, scripted: true }),
+		functionTurns: functionTurns({ inProcess: true, model: "scripted" }),
 	};
 	return deps;
 }
@@ -163,7 +176,7 @@ function dockerRuntime(): TurnDeps {
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
 		functionTurns: functionTurns({
 			inProcess: !durable,
-			scripted: !env.VERCEL_AI_GATEWAY_KEY,
+			model: env.VERCEL_AI_GATEWAY_KEY ? "gateway" : "dev",
 		}),
 	};
 	return deps;
@@ -223,7 +236,7 @@ function vercelRuntime(): TurnDeps | null {
 		speakUp: gatewaySpeakUp(gatewayKey),
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
-		functionTurns: functionTurns({ inProcess: false, scripted: false }),
+		functionTurns: functionTurns({ inProcess: false, model: "gateway" }),
 	};
 }
 

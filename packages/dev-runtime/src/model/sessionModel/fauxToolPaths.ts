@@ -1,0 +1,200 @@
+import {
+	type AssistantMessage,
+	fauxAssistantMessage,
+	fauxToolCall,
+} from "@earendil-works/pi-ai";
+
+interface SystemEntry {
+	role: string;
+	content?: unknown;
+	sections?: Record<string, string | null>;
+	toolsAdded?: { name: string }[];
+	toolsRemoved?: ({ name: string } | string)[];
+}
+/** A faux provider's context: the system messages carry the prompt and the tools. */
+interface ToolContext {
+	messages: readonly unknown[];
+}
+
+const systemEntries = (context: ToolContext) =>
+	(context.messages as SystemEntry[]).filter((m) => m.role === "system");
+
+function toolNames(context: ToolContext) {
+	const names = new Set<string>();
+	for (const entry of systemEntries(context)) {
+		for (const tool of entry.toolsAdded ?? []) names.add(tool.name);
+		for (const tool of entry.toolsRemoved ?? [])
+			names.delete(typeof tool === "string" ? tool : tool.name);
+	}
+	return names;
+}
+
+function systemText(context: ToolContext) {
+	const sections = new Map<string, string>();
+	const parts: string[] = [];
+	for (const entry of systemEntries(context)) {
+		const { content } = entry;
+		if (typeof content === "string") parts.push(content);
+		else if (Array.isArray(content))
+			for (const block of content as { text?: string }[])
+				parts.push(block.text ?? "");
+		for (const [name, text] of Object.entries(entry.sections ?? {}))
+			if (text === null) sections.delete(name);
+			else sections.set(name, text);
+	}
+	return [...parts, ...sections.values()].join("\n\n");
+}
+
+const call = (name: string, args: Record<string, unknown>) =>
+	fauxAssistantMessage(
+		[fauxToolCall(name, args as Parameters<typeof fauxToolCall>[1])],
+		{ stopReason: "toolUse" },
+	);
+const say = (text: string) => fauxAssistantMessage(text);
+/** Posts with `reply` where the turn isn't a chat turn, so `replying` won't post its final text. */
+const reply = (text: string) => call("reply", { text });
+
+export const hasTool = (context: ToolContext, name: string) =>
+	toolNames(context).has(name);
+
+/** A function turn's step: its shell jobs are `bash_background`, a box session's are `bash` in the background. */
+export const isFunctionStep = (context: ToolContext) =>
+	hasTool(context, "bash_background");
+
+const firstLine = (text: string) =>
+	text
+		.split("\n")
+		.map((line) => line.trim())
+		.find((line) => line.length > 0) ?? "";
+const lastLine = (text: string) =>
+	text
+		.split("\n")
+		.map((line) => line.trim())
+		.filter((line) => line.length > 0)
+		.at(-1) ?? "";
+
+function instructions(systemPrompt: string) {
+	const at = systemPrompt.search(/^## Your (?:owner's )?instructions/m);
+	if (at < 0) return null;
+	const section = systemPrompt.slice(at).split(/\n## /)[0] ?? "";
+	return lastLine(section.split("\n").slice(1).join("\n"));
+}
+
+/**
+ * One tool path per message, for trying the loop by hand with the keyless model:
+ * - `run: <command>`: runs it with `bash` and replies with its output.
+ * - `write <path>: <text>`, `read <path>`, `edit <path>: <old> -> <new>`: the file tools.
+ * - "what do your instructions say": answers from the owner's instructions in its prompt.
+ * - `use the <name> skill`: loads it (`load_skill`, or reads its SKILL.md in a box) and runs the script it names.
+ * - "list my paradev tasks": finds the Paradev app's tool with `tool_search` and calls it.
+ * - `in the background: <command>`: starts it as a background job and replies; its notice turn replies with the end.
+ * - `ask me: <question>`: a question card; the answer's turn replies with what was chosen.
+ * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
+ * Undefined for any other message.
+ */
+export function toolPathStep(
+	context: ToolContext,
+	message: string,
+	results: string[],
+): AssistantMessage | undefined {
+	const n = results.length;
+	if (message.startsWith("## Background notice")) {
+		const ended =
+			/<output>([\s\S]*?)<\/output>/.exec(message)?.[1] ??
+			/Its output[^\n]*:\n([\s\S]*)$/.exec(message)?.[1] ??
+			message;
+		return n === 0
+			? reply(`Background work ended: ${lastLine(ended)}`)
+			: say("");
+	}
+	if (message.startsWith("## Answer to your question")) {
+		const answer = /(?:chose|said|wrote): (.+)$/m.exec(message)?.[1];
+		return say(`Thanks, noted: ${answer ?? "no answer"}`);
+	}
+	const run = /^run: (.+)$/m.exec(message);
+	if (run)
+		return n === 0
+			? call("bash", { command: run[1] })
+			: say(`Output: ${results[0]!.trim()}`);
+	const write = /^write (\S+): (.+)$/m.exec(message);
+	if (write)
+		return n === 0
+			? call("write", { path: write[1], content: `${write[2]}\n` })
+			: say(`Wrote ${write[1]}: ${firstLine(results[0]!)}`);
+	const read = /^read (\S+)$/m.exec(message);
+	if (read)
+		return n === 0
+			? call("read", { path: read[1] })
+			: say(`The first line of ${read[1]}: ${firstLine(results[0]!)}`);
+	const edit = /^edit (\S+): (.+?) -> (.+)$/m.exec(message);
+	if (edit)
+		return n === 0
+			? call("edit", {
+					path: edit[1],
+					edits: [{ oldText: edit[2], newText: edit[3] }],
+				})
+			: say(`Edited ${edit[1]}: ${firstLine(results[0]!)}`);
+	if (/\bwhat do your instructions say\b/i.test(message)) {
+		const line = instructions(systemText(context));
+		return say(
+			line ? `My instructions end with: ${line}` : "I have no instructions.",
+		);
+	}
+	const skill = /^use the (\S+) skill$/m.exec(message)?.[1];
+	if (skill) {
+		if (n === 0)
+			return hasTool(context, "load_skill")
+				? call("load_skill", { name: skill })
+				: call("read", { path: `/agent/skills/${skill}/SKILL.md` });
+		const folder =
+			/Its files are in (\S+?)\.?$/m.exec(results[0]!)?.[1] ??
+			`/agent/skills/${skill}`;
+		const script = /(?:^|[\s`(])((?:scripts\/)?[\w.-]+\.sh)\b/m.exec(
+			results[0]!,
+		)?.[1];
+		if (n === 1 && script)
+			return call("bash", { command: `sh ${folder}/${script}` });
+		if (n === 1) return say(`Loaded ${skill}; it has no script to run.`);
+		return say(`${skill} said: ${results[1]!.trim()}`);
+	}
+	if (/\blist my paradev tasks\b/i.test(message)) {
+		if (n === 0)
+			return call("tool_search", { query: "paradev tasks list", limit: 3 });
+		const tool = /mcp__paradev__tasks_list\b/.exec(results[0]!)?.[0];
+		if (n === 1)
+			return tool
+				? call(tool, {})
+				: say(`I found no Paradev tasks tool: ${results[0]!.slice(0, 200)}`);
+		return say(`Paradev answered: ${results[1]!.trim().slice(0, 300)}`);
+	}
+	const background = /^in the background: (.+)$/m.exec(message)?.[1];
+	if (background) {
+		if (n > 0) return say("Started it in the background.");
+		return isFunctionStep(context)
+			? call("bash_background", { command: background })
+			: call("bash", { command: background, run_in_background: true });
+	}
+	const question = /^ask me: (.+)$/m.exec(message)?.[1];
+	if (question)
+		return n === 0
+			? call("question", {
+					questions: [
+						{ question, options: [{ label: "Yes" }, { label: "No" }] },
+					],
+				})
+			: say("");
+	const app = /^connect (\S+)$/m.exec(message)?.[1];
+	if (app) {
+		if (n === 0)
+			return call("tool_search", { query: `${app} authenticate`, limit: 5 });
+		const tool = new RegExp(`mcp__\\w*${app}\\w*__authenticate\\b`, "i").exec(
+			results[0]!,
+		)?.[0];
+		if (n === 1)
+			return tool
+				? call(tool, {})
+				: say(`I found no ${app} tool: ${results[0]!.slice(0, 200)}`);
+		return say("");
+	}
+	return undefined;
+}
