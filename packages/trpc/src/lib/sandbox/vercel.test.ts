@@ -22,6 +22,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Sentry from "@sentry/core";
 import {
+	LEGACY_SAZABI_OTLP_URL,
 	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_PATHS,
 } from "@superset/shared/sandbox/contract";
@@ -42,13 +43,11 @@ import {
 	keepaliveWindowMs,
 	listActiveWorkspaceSandboxes,
 	listSandboxSessions,
-	promoteSandboxToEnvironment,
 	provisionOnDrive,
 	provisionSandbox,
 	type SandboxClaim,
 	SandboxCrashedError,
 	SandboxNotReadyError,
-	SandboxUnavailableError,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
 	stopIdleSandbox,
@@ -159,6 +158,7 @@ describe("findSandboxSession", () => {
 				crashed: false,
 				timedOut: false,
 				hitSessionCap: false,
+				stopping: false,
 			},
 		});
 	});
@@ -445,6 +445,7 @@ describe("a delete of a running box", () => {
 	let status = "running";
 	let stopEnds = true;
 	let now = 0;
+	let statusUpdatedAt = 0;
 	const clock = {
 		now: () => now,
 		sleep: async (ms: number) => {
@@ -458,6 +459,7 @@ describe("a delete of a running box", () => {
 			calls.push(`read ${read}`);
 			return {
 				status: read,
+				statusUpdatedAt: new Date(statusUpdatedAt),
 				currentSession: () => ({ sessionId: "sess_A" }),
 				stop: async () => {
 					calls.push("stop");
@@ -473,6 +475,7 @@ describe("a delete of a running box", () => {
 		calls.length = 0;
 		status = "running";
 		now = 0;
+		statusUpdatedAt = 0;
 	});
 
 	test("stops it and deletes it only once its session has ended", async () => {
@@ -485,6 +488,17 @@ describe("a delete of a running box", () => {
 			"read stopped",
 			"delete",
 		]);
+	});
+
+	test("leaves a box whose session ended within keepEndedWithinMs, so its session stays readable", async () => {
+		status = "stopped";
+		now = 25 * 60_000;
+		statusUpdatedAt = 20 * 60_000;
+		const keep = { madeByCaller: true, keepEndedWithinMs: 20 * 60_000 };
+		expect(await deleteSandbox("ws-box", keep, clock)).toBe(false);
+		statusUpdatedAt = 0;
+		expect(await deleteSandbox("ws-box", keep, clock)).toBe(true);
+		expect(calls.filter((call) => call === "delete")).toHaveLength(1);
 	});
 
 	test("throws and leaves it when the session is still stopping at the deadline", async () => {
@@ -553,7 +567,7 @@ const identity = {
 	SUPERSET_SANDBOX_IMAGE_TAG: "image",
 	SUPERSET_SANDBOX_PROVIDER: "vercel",
 	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
+	HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 	SUPERSET_BUNDLE_SHA: "a".repeat(64),
 };
 
@@ -688,7 +702,7 @@ describe("waitForDriveDetached", () => {
 		},
 	});
 
-	test("waits while the earlier session holds the drive, also the 37 s a quiesced stop holds it, gives up at the deadline, and takes a missing drive as detached", async () => {
+	test("waits while the earlier session holds the drive, also the 40 s a stop of a frozen box holds it, gives up at the deadline, and takes a missing drive as detached", async () => {
 		let now = 0;
 		const clock = {
 			now: () => now,
@@ -983,77 +997,6 @@ describe("forkDetachedDrive", () => {
 	});
 });
 
-describe("promoteSandboxToEnvironment", () => {
-	let fake = fakeBox("running");
-	let sourceSnapshot: string | undefined;
-	let createTags: unknown;
-	const golden = {
-		currentSnapshotId: "snap_golden_0",
-		runCommand: async () => {},
-		stop: async () => {},
-	};
-	stub(Sandbox, {
-		get: async ({ name }: { name: string }) =>
-			name === "ws-box"
-				? fake.get()
-				: { status: "stopped", currentSnapshotId: "snap_golden_1" },
-		create: async (params: {
-			tags: unknown;
-			source: { snapshotId: string };
-		}) => {
-			createTags = params.tags;
-			sourceSnapshot = params.source.snapshotId;
-			return golden;
-		},
-	});
-	const promote = () =>
-		promoteSandboxToEnvironment({
-			sourceSandbox: "ws-box",
-			goldenName: "env-1",
-			organizationId: "org_1",
-			environmentId: "env_1",
-		});
-
-	test("snapshots a running source through its session and leaves its restart to the caller", async () => {
-		fake = fakeBox("running");
-		expect(await promote()).toEqual({
-			goldenName: "env-1",
-			region: "iad1",
-			stopped: { sessionId: "sess_A" },
-		});
-		expect(sourceSnapshot).toBe("snap_now");
-		expect(createTags).toEqual({
-			kind: "environment",
-			org: "org_1",
-			environment: "env_1",
-		});
-		expect(fake.box.resumes).toEqual([]);
-	});
-
-	test("builds from a stopped source's last stop without resuming it", async () => {
-		fake = fakeBox("stopped");
-		expect((await promote()).stopped).toBeNull();
-		expect(sourceSnapshot).toBe("snap_stop_0");
-		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
-	});
-
-	test("a stopped source with no snapshot to build from fails at once", async () => {
-		fake = fakeBox("stopped");
-		fake.box.snapshotId = undefined;
-		sourceSnapshot = undefined;
-		await expect(promote()).rejects.toBeInstanceOf(SandboxUnavailableError);
-		expect(sourceSnapshot).toBeUndefined();
-		expect(fake.box.resumes).toEqual([]);
-	});
-
-	test("a source that stops before its snapshot is built from that stop's snapshot", async () => {
-		fake = stopsAfterRead(fakeBox("running"));
-		await promote();
-		expect(sourceSnapshot).toBe("snap_stop_1");
-		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
-	});
-});
-
 describe("wakeSandbox", () => {
 	let running: boolean;
 	let onResume: (sandbox: unknown) => Promise<void>;
@@ -1100,7 +1043,7 @@ describe("wakeSandbox", () => {
 		SUPERSET_SANDBOX_IMAGE_TAG: "image",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
+		HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 		SUPERSET_BUNDLE_SHA: "a".repeat(64),
 	};
 	type Resumed = Parameters<
@@ -1322,7 +1265,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 					SUPERSET_SANDBOX_IMAGE_TAG: "image",
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
 					HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-					HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
+					HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 				networkPolicy: {},
@@ -1618,7 +1561,7 @@ describe("a wake's readiness probes", () => {
 					SUPERSET_SANDBOX_IMAGE_TAG: "image",
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
 					HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-					HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
+					HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 			} as never,
@@ -1730,7 +1673,7 @@ test("in the drive layout a home claim file is written to the drive; other paths
 	);
 });
 
-describe("every stop we send quiesces the drive first", () => {
+describe("every stop we send checkpoints the drive first", () => {
 	let steps: string[];
 	let commands: unknown[];
 	let answer: (signal: AbortSignal) => Promise<{ exitCode: number }>;
@@ -1776,9 +1719,9 @@ describe("every stop we send quiesces the drive first", () => {
 		onFreeze = () => {};
 	});
 
-	test("freezes as root, then stops", async () => {
+	test("freezes as root, thaws, then stops", async () => {
 		await stopQuiesced(box());
-		expect(steps).toEqual(["freeze", "stop"]);
+		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 		expect(commands[0]).toMatchObject({
 			cmd: SANDBOX_PATHS.quiesceCommand,
 			args: ["freeze"],
@@ -1786,12 +1729,12 @@ describe("every stop we send quiesces the drive first", () => {
 		});
 	});
 
-	test("a stop that fails thaws the box again and still fails", async () => {
+	test("a stop that fails leaves the box thawed and still fails", async () => {
 		await expect(stopQuiesced(box(true))).rejects.toThrow("stop refused");
-		expect(steps).toEqual(["freeze", "stop", "thaw"]);
+		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 	});
 
-	test("a box that cannot quiesce, or not by the deadline, is stopped as it is", async () => {
+	test("a box whose freeze fails, or does not finish by the deadline, is stopped as it is and gets no thaw", async () => {
 		answer = async () => ({ exitCode: 1, stderr: async () => "busy" }) as never;
 		await stopQuiesced(box());
 		answer = async (signal) => {
@@ -1808,10 +1751,10 @@ describe("every stop we send quiesces the drive first", () => {
 		});
 		expiresAt = new Date(NOW + IDLE_STOP_BACKSTOP_MS + 1);
 		expect(await stopIdleSandbox("ws-box", clock)).toBeNull();
-		expect(steps).toEqual(["freeze", "stop"]);
+		expect(steps).toEqual(["freeze", "thaw", "stop"]);
 	});
 
-	test("the idle stop thaws and keeps running a box extended during the quiesce", async () => {
+	test("the idle stop keeps running a box extended during the checkpoint", async () => {
 		onFreeze = () => {
 			expiresAt = new Date(NOW + HOUR);
 		};
@@ -1819,7 +1762,7 @@ describe("every stop we send quiesces the drive first", () => {
 		expect(steps).toEqual(["freeze", "thaw"]);
 	});
 
-	test("the idle stop thaws a box it cannot read again after the freeze, and fails", async () => {
+	test("the idle stop fails on a box it cannot read again after the checkpoint", async () => {
 		onFreeze = () => {
 			rereadFails = true;
 		};

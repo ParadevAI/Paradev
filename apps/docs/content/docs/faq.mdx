@@ -77,10 +77,10 @@ It removes that worktree and runs your [lifecycle teardown scripts](/setup-teard
 ## Agents
 
 **Which agents are supported?**
-See [AI Agents](/agent-integration) for the full list. If an installed agent doesn't appear in launchers, check it's **Enabled** under **Settings → Agents**.
+See [AI Agents](/agent-integration) for the full list. If an installed agent doesn't appear in launchers, check its command under **Settings → Terminal → Agent settings**.
 
 **Where do I set the model or reasoning effort an agent launches with?**
-Under **Settings → Agents**, per agent. Preset-level tweaks do not override the agent's own launch settings.
+Under **Settings → Terminal → Agent settings**, per agent. Preset-level tweaks do not override the agent's own launch settings.
 
 **Why did Paradev add hooks to my agent configs?**
 Paradev installs lifecycle hooks and command wrappers (in `~/.paradev/bin`) so it can show agent status and send finished/waiting notifications. Removing them disables those features.

@@ -1,0 +1,1 @@
+export { DeleteArchivedWorkspacesButton } from "./DeleteArchivedWorkspacesButton";

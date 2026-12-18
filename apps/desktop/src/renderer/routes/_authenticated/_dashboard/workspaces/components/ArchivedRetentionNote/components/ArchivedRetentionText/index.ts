@@ -1,0 +1,1 @@
+export { ArchivedRetentionText } from "./ArchivedRetentionText";

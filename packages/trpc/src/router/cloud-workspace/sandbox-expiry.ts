@@ -159,7 +159,7 @@ function publishWatch(
 /**
  * Runs just after a box's idle stop, a little before Vercel's timeout. An
  * extension since then moved it, so the watch follows it; a box still running
- * past it is quiesced and stopped here; a provider read confirms the stop
+ * past it is checkpointed and stopped here; a provider read confirms the stop
  * before clients and the meter are told.
  */
 export async function watchSandboxExpiry({
@@ -189,7 +189,11 @@ export async function watchSandboxExpiry({
 	if (live?.expiresAt && idleStopAt(live.expiresAt).getTime() <= Date.now()) {
 		const stopped = await stopIdleSandbox(row.providerSandboxId);
 		if (stopped) {
-			await recordBoxStopped(scope, { ...stopped, reason: "idle" });
+			await recordBoxStopped(
+				scope,
+				{ ...stopped, reason: "idle", box: row.providerSandboxId },
+				{ sent: true },
+			);
 			await queueSettleWorkspace(cloudWorkspaceId);
 			await queueConfirmWatch(cloudWorkspaceId);
 			return "asleep";
@@ -214,10 +218,11 @@ export async function watchSandboxExpiry({
 		);
 	}
 	const sessionId = live?.sessionId ?? row.sandboxSessionId;
+	const box = row.providerSandboxId;
 	if (live) {
-		await recordBoxStopped(scope, { sessionId, reason: "idle" });
+		await recordBoxStopped(scope, { sessionId, reason: "idle", box });
 	} else {
-		await recordSandboxAsleep(cloudWorkspaceId, { sessionId });
+		await recordSandboxAsleep(cloudWorkspaceId, { sessionId, box });
 	}
 	await queueSettleWorkspace(cloudWorkspaceId);
 	return "asleep";

@@ -23,6 +23,7 @@ import {
 	describeSandbox,
 	provisionOnDrive,
 	SandboxCrashedError,
+	SandboxNotReadyError,
 	SandboxUnavailableError,
 	scheduleRulesRefresh,
 	stopAndSnapshot,
@@ -42,6 +43,7 @@ import {
 import { nextSandboxNameFor } from "./provision";
 import { recordSandboxAwake } from "./sandbox-expiry";
 import {
+	recordBootEnd,
 	recordBootTrace,
 	recordBoxStopped,
 	recordSandboxAsleep,
@@ -115,6 +117,23 @@ export async function wakeCloudWorkspace(
  * A box another wake is making for this row: its boot is open and has no session yet.
  * A wake waits for that box instead of making its own boot and billing lock.
  */
+export function wakeFailureFields(
+	error: unknown,
+): Record<string, string | number> {
+	if (error instanceof SandboxNotReadyError) {
+		return {
+			"failure.reason": "host_not_ready",
+			...(error.lastPhase ? { "failure.last_phase": error.lastPhase } : {}),
+		};
+	}
+	const { name, code, status } = (error ?? {}) as Record<string, unknown>;
+	return {
+		"failure.reason": typeof name === "string" ? name : "unknown",
+		...(typeof code === "string" ? { "failure.code": code } : {}),
+		...(typeof status === "number" ? { "failure.status": status } : {}),
+	};
+}
+
 async function joinBootUnderWay(
 	row: CloudWorkspaceRow,
 ): Promise<CloudWorkspaceRow> {
@@ -135,6 +154,8 @@ async function joinBootUnderWay(
 }
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
+/** Deleting a box drops its session from Vercel's API; the admin cost mirror reads sessions every 10 minutes. */
+const COST_MIRROR_READ_MS = 20 * 60 * 1000;
 const WINNER_RECORD_MARGIN_MS = 15_000;
 
 async function otherWakeUnderWay(
@@ -277,12 +298,18 @@ async function wake(
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;
 			logControl("wake.crash_verdict", scope, error.verdict, "warn");
-			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
+			if (!adoptSignIns) {
+				const stopped = await stopSandbox(row.providerSandboxId);
+				await recordBootEnd(scope, {
+					sessionId: stopped.sessionId,
+					reason: "crashed",
+				});
+			}
 			return null;
 		});
 		if (running || adoptSignIns) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
-		await settleWorkspaceNow(row.id);
+		await settleWorkspaceNow(row.id, { final: false });
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({
@@ -293,7 +320,9 @@ async function wake(
 		});
 		if (name !== row.providerSandboxId) {
 			waitUntil(
-				deleteSandbox(row.providerSandboxId).catch((error) => {
+				deleteSandbox(row.providerSandboxId, {
+					keepEndedWithinMs: COST_MIRROR_READ_MS,
+				}).catch((error) => {
 					console.error(
 						`[cloud-workspace] could not delete ${row.providerSandboxId}`,
 						error,
@@ -326,7 +355,7 @@ async function wake(
 			logControl(
 				"wake.failed",
 				scope,
-				{ ms: systemClock.now() - wakeStartedAt },
+				{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
 				"error",
 			);
 		}
@@ -345,8 +374,15 @@ async function wake(
 				const stopped = await stopSandbox(row.providerSandboxId);
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
+					reason: "usage_limit",
+					box: row.providerSandboxId,
 				});
-				logControl("meter.cap_stopped", scope, { source: "wake" }, "warn");
+				logControl(
+					"meter.cap_stopped",
+					scope,
+					{ source: "wake", "end.reason": "usage_limit" },
+					"warn",
+				);
 			} catch (stopError) {
 				Sentry.captureException(stopError, { tags: controlTags(scope) });
 			}
@@ -364,7 +400,12 @@ async function wake(
 			logControl("wake.superseded", scope, { ms });
 			return other;
 		}
-		logControl("wake.failed", scope, { ms }, "error");
+		logControl(
+			"wake.failed",
+			scope,
+			{ ms, ...wakeFailureFields(race.error) },
+			"error",
+		);
 		throw race.error;
 	}
 	if (!woken) return null;
@@ -474,7 +515,9 @@ export async function wakeAfterStop(
 		{
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "restarted",
+			box: row.providerSandboxId,
 		},
+		{ sent: true },
 	);
 	await queueSettleWorkspace(row.id);
 	return wakeCloudWorkspace(row, { caller });

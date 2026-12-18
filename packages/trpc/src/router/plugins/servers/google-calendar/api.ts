@@ -57,7 +57,9 @@ export async function calendar<T = Record<string, unknown>>(
 				`Google Calendar API error: ${detail.replace(/\.$/, "")}. This Google connection was made before Calendar write access was added; reconnect Google to grant it.`,
 			);
 		}
-		throw new Error(`Google Calendar API error: ${detail}`);
+		throw Object.assign(new Error(`Google Calendar API error: ${detail}`), {
+			code: response.status,
+		});
 	}
 	return (payload ?? {}) as T;
 }

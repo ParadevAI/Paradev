@@ -13,7 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
-import { errorCopy } from "@/lib/errors";
+import { type BillingRefusal, billingRefusal } from "@/lib/errors";
 import { neverLoaded } from "@/lib/query";
 import {
 	addressSandboxAccess,
@@ -57,9 +57,9 @@ export interface SandboxAccessValue {
 	isError: boolean;
 	/** True until the sandbox has been woken since this workspace opened, also while its wake fails. */
 	isWaking: boolean;
-	refusalMessage: string | null;
-	/** The wake failed for a reason other than usage: the box will not start until a retry succeeds. */
-	notStarted: { message: string; retrying: boolean } | null;
+	refusal: BillingRefusal | null;
+	/** The box has not been woken since this workspace opened and its wake failed for a reason other than usage. A failed keepalive of a woken box is not this. */
+	wakeFailed: boolean;
 	retry: () => void;
 	retrying: boolean;
 }
@@ -209,11 +209,12 @@ export function useSandboxAccess(
 						},
 			isError: addressFailed,
 			isWaking: owner && ready !== null && wake.data === undefined && !refused,
-			refusalMessage: refused ? errorCopy(wakeError) : null,
-			notStarted:
-				ready && wakeError && !refused
-					? { message: errorCopy(wakeError), retrying: wake.isFetching }
-					: null,
+			refusal: refused ? billingRefusal(wakeError) : null,
+			wakeFailed:
+				ready !== null &&
+				wake.data === undefined &&
+				wakeError != null &&
+				!refused,
 			retry: () => {
 				void address.refetch();
 				if (owner) void wake.refetch({ cancelRefetch: false });

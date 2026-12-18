@@ -8,6 +8,7 @@ import {
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import {
 	dedupeLocalAccounts,
+	inAccountOrder,
 	listAgentAccounts,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
 
@@ -19,6 +20,7 @@ export function useAgentAccounts(hostUrl: string | null) {
 
 	const routerAccounts = routerQuery.data?.accounts ?? [];
 	const localAccounts = dedupeLocalAccounts(quotaQuery.data ?? []);
+	const order = routerQuery.data?.accountOrder ?? [];
 	const accountsFor = (agent: AccountAgent) =>
 		listAgentAccounts({
 			agent,
@@ -28,11 +30,17 @@ export function useAgentAccounts(hostUrl: string | null) {
 				: [],
 			localDefault:
 				routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+			order,
 		});
 	const accounts = visibleQuotaAgents(localAccounts).flatMap((agent) =>
 		isManagedAgent(agent)
 			? accountsFor(agent)
 			: localAccounts.filter((account) => account.agent === agent),
+	);
+
+	const orderedAccounts = inAccountOrder(
+		(["claude", "codex", "agy"] as const).flatMap(accountsFor),
+		order,
 	);
 
 	const refresh = () => {
@@ -49,6 +57,7 @@ export function useAgentAccounts(hostUrl: string | null) {
 		routerQuery,
 		localAccounts,
 		accounts,
+		orderedAccounts,
 		accountsFor,
 		refresh,
 		isRefreshing,

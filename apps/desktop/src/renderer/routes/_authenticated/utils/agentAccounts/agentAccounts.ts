@@ -13,6 +13,44 @@ export function routerAccountId(account: UsageAccount): string | null {
 		: null;
 }
 
+/** The key the host keeps for a row in the person's account order. */
+export function accountOrderKey(account: UsageAccount): string {
+	return routerAccountId(account) === null
+		? `local:${account.selection ?? ""}`
+		: account.accountKey;
+}
+
+export interface AccountOrderEntry {
+	agent: AccountAgent;
+	key: string;
+}
+
+/** Empty for an agent whose accounts are not ordered. */
+export function accountOrderEntry(account: UsageAccount): AccountOrderEntry[] {
+	const { agent } = account;
+	return agent === "claude" || agent === "codex" || agent === "agy"
+		? [{ agent, key: accountOrderKey(account) }]
+		: [];
+}
+
+/** Rows in the person's order. A row the order does not name keeps its place after the named ones. */
+export function inAccountOrder<T extends UsageAccount>(
+	rows: readonly T[],
+	order: readonly AccountOrderEntry[],
+): T[] {
+	const position = (row: T) => {
+		const key = accountOrderKey(row);
+		const index = order.findIndex(
+			(entry) => entry.agent === row.agent && entry.key === key,
+		);
+		return index === -1 ? order.length : index;
+	};
+	return rows
+		.map((row, index) => ({ row, index }))
+		.sort((a, b) => position(a.row) - position(b.row) || a.index - b.index)
+		.map(({ row }) => row);
+}
+
 /** The host's rule for sending an agent through the router. */
 export function isUsableRouterAccount({ status }: RouterAccount): boolean {
 	return status !== "expired" && status !== "revoked";
@@ -56,6 +94,7 @@ export function dedupeLocalAccounts(accounts: UsageAccount[]): UsageAccount[] {
 		const key = JSON.stringify([
 			account.agent,
 			account.credentialKind,
+			!account.localSetupToken &&
 			account.credentialKind === "subscription" &&
 			account.status !== "signed_out"
 				? (account.quotaIdentity ?? account.accountKey)
@@ -88,6 +127,7 @@ function sameAccountLogin(
 	const plan = account.plan?.toLowerCase();
 	const logins = localAccounts.filter(
 		(local) =>
+			!local.localSetupToken &&
 			local.credentialKind === "subscription" &&
 			local.email?.toLowerCase() === email &&
 			(!plan || !local.plan || local.plan.toLowerCase() === plan),
@@ -105,12 +145,15 @@ export function listAgentAccounts({
 	routerAccounts,
 	localAccounts,
 	localDefault,
+	order,
 }: {
 	agent: AccountAgent;
 	routerAccounts: readonly RouterAccount[];
 	/** Local accounts of this agent, deduped. */
 	localAccounts: UsageAccount[];
 	localDefault: boolean;
+	/** The saved order. Until it names this agent, the account launches use comes first. */
+	order?: readonly AccountOrderEntry[];
 }): AgentAccount[] {
 	const routedId =
 		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
@@ -158,13 +201,20 @@ export function listAgentAccounts({
 				login,
 			};
 		});
-	return [
+	const rows = [
 		...routed,
 		...localAccounts
 			.filter((account) => !merged.has(account))
 			.map((account) =>
 				routedId ? { ...account, isDefault: false } : account,
 			),
+	];
+	if (!order) return rows;
+	if (order.some((entry) => entry.agent === agent))
+		return inAccountOrder(rows, order);
+	return [
+		...rows.filter((account) => account.isDefault),
+		...rows.filter((account) => !account.isDefault),
 	];
 }
 

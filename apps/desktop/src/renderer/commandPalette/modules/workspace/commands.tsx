@@ -4,10 +4,9 @@ import {
 	FileIcon,
 	LinkIcon,
 	PlusIcon,
-	Trash2Icon,
 	ZapIcon,
 } from "lucide-react";
-import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
+import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
 import { useQuickCreateWorkspaceIntent } from "renderer/stores/quick-create-workspace-intent";
 import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
 import { useFrameStackStore } from "../../core/frames";
@@ -100,18 +99,18 @@ export const workspaceProvider: CommandProvider = {
 			});
 		}
 		commands.push({
-			id: `workspace.delete:${workspace.id}`,
+			id: `workspace.archive:${workspace.id}`,
 			title: msg({
-				message: "Delete workspace",
+				message: "Archive workspace",
 			}),
 			section: "workspace",
-			icon: Trash2Icon,
-			keywords: ["archive", "remove", "close"],
+			icon: ArchiveIcon,
+			keywords: ["delete", "remove", "close"],
 			hotkeyId: "CLOSE_WORKSPACE",
 			run: () =>
-				useDeleteWorkspaceIntent.getState().request({
-					workspaceId: workspace.id,
-					workspaceName: workspace.name,
+				useArchiveWorkspaceIntent.getState().request({
+					workspaceIds: [workspace.id],
+					source: "command-palette",
 				}),
 		});
 

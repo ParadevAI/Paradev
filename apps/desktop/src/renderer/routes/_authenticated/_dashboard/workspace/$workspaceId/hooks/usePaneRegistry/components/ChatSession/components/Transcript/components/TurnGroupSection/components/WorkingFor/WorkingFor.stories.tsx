@@ -32,6 +32,20 @@ export const WorkedMinutes: Story = {
 	args: { startedAtMs: STORY_NOW_MS - 3_754_000, completedAtMs: STORY_NOW_MS },
 };
 
+export const ThinkingBeforeFirstStep: Story = {
+	args: {
+		startedAtMs: STORY_NOW_MS - 66_000,
+		thinkingSinceMs: STORY_NOW_MS - 66_000,
+	},
+};
+
+export const ThinkingBetweenSteps: Story = {
+	args: {
+		startedAtMs: STORY_NOW_MS - 237_000,
+		thinkingSinceMs: STORY_NOW_MS - 117_000,
+	},
+};
+
 export const NeedsInput: Story = { args: { waiting: true } };
 
 export const WaitingOnBackground: Story = { args: { background: true } };

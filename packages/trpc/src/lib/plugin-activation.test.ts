@@ -5,6 +5,7 @@ import * as analytics from "./analytics";
 import {
 	pluginActivationTracking,
 	pluginToolCallObserver,
+	sendPluginDisconnected,
 } from "./plugin-activation";
 
 const captured: { event: string; properties: Record<string, unknown> }[] = [];
@@ -115,7 +116,13 @@ describe("pluginToolCallObserver", () => {
 			plugin: "linear",
 			marketplace: "superset",
 			caller: "slack",
-		})({ tool: "list_issues", outcome: "error", durationMs: 412 });
+		})({
+			tool: "list_issues",
+			outcome: "vendor_error",
+			durationMs: 412,
+			errorCode: "rate_limited",
+			connectionId: "conn-1",
+		});
 
 		expect(captured).toMatchObject([
 			{
@@ -124,10 +131,37 @@ describe("pluginToolCallObserver", () => {
 					plugin: "linear",
 					marketplace: "superset",
 					tool: "list_issues",
-					outcome: "error",
+					outcome: "vendor_error",
 					duration_ms: 412,
 					caller: "slack",
+					error_code: "rate_limited",
+					connection_id: "conn-1",
 				},
+			},
+		]);
+	});
+});
+
+describe("sendPluginDisconnected", () => {
+	test("names the connection that stopped", () => {
+		sendPluginDisconnected(
+			{
+				id: "conn-1",
+				connector: "linear",
+				connectedByUserId: IDS.userId,
+				organizationId: IDS.organizationId,
+				authMethod: "oauth2",
+				oauthClientId: null,
+				tokenExpiresAt: null,
+				createdAt: new Date("2026-12-01T00:00:00Z"),
+			},
+			{ reason: "needs_reauth", cause: "refresh_refused" },
+		);
+
+		expect(captured).toMatchObject([
+			{
+				event: "plugin_disconnected",
+				properties: { connection_id: "conn-1", connector: "linear" },
 			},
 		]);
 	});

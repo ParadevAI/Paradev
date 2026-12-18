@@ -111,6 +111,7 @@ export function TurnGroupSection({
 					completedAtMs={row.completedAtMs}
 					startedAtMs={row.startedAtMs}
 					stopped={row.stopped}
+					thinkingSinceMs={row.thinkingSinceMs}
 					waiting={row.waiting}
 				/>
 			);

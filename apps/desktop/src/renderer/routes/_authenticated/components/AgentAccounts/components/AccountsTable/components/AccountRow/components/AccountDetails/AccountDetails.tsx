@@ -51,7 +51,7 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 	const credits = creditsLine(account);
 	const { copyToClipboard, copied } = useCopyToClipboard();
 	const expiredCommand =
-		account.status === "token_expired"
+		account.status === "token_expired" && !account.localSetupToken
 			? isManagedAgent(account.agent)
 				? switchSignInCommand(account as UsageAccount & { agent: ManagedAgent })
 				: READ_ONLY_LOGIN_COMMANDS[account.agent]
@@ -124,7 +124,11 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 				</div>
 			) : (
 				<div className="text-[11px] text-muted-foreground">
-					{account.statusDetail ?? <Trans>Usage unavailable.</Trans>}
+					{account.localSetupToken && account.status === "token_expired" ? (
+						<Trans>Sign-in expired</Trans>
+					) : (
+						(account.statusDetail ?? <Trans>Usage unavailable.</Trans>)
+					)}
 				</div>
 			)}
 			{credits && (

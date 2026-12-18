@@ -8,6 +8,7 @@ import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
+import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import {
 	useListTimingLog,
@@ -20,7 +21,6 @@ import {
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
-import { ChatNotice } from "./components/ChatNotice";
 import { useLoadOlderOnStart } from "./hooks/useLoadOlderOnStart";
 
 const ignore = () => {};

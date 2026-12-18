@@ -28,7 +28,6 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { useNotificationStore } from "renderer/stores/notifications";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
-import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
@@ -76,8 +75,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	isCollapsed = false,
 }: DashboardSidebarProps) {
 	const { t } = useLingui();
-	const isCloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isChannelsEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const {
@@ -128,10 +125,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	} = useUserPreferences();
 	const sortMode = preferences.sidebarProjectSortMode;
 	// The icon rail has no control for the filter, so it rests there.
-	const hostFilter =
-		isCloudEnabled && !isCollapsed
-			? preferences.sidebarProjectHostFilter
-			: "all";
+	const hostFilter = isCollapsed ? "all" : preferences.sidebarProjectHostFilter;
 	const [projectFilterQuery, setProjectFilterQuery] = useState("");
 	// The icon rail hides the Projects header (and its filter input); a
 	// filter left active there would invisibly hide projects.
@@ -390,7 +384,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			workspaceShortcutLabels={workspaceShortcutLabels}
 			sortMode={sortMode}
 			hostFilter={hostFilter}
-			isHostFilterShown={isCloudEnabled}
 			projectFilterQuery={projectFilterQuery}
 			isFilterActive={isFilterActive}
 			hasNoMatches={hasNoMatches}
@@ -425,7 +418,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			availableWorkspaceIds={selectableWorkspaceIds}
 			activeWorkspaceId={activeWorkspaceId}
 		>
-			<DashboardSidebarBulkDeleteMount />
 			<DashboardSidebarSectionRenameProvider>
 				<DashboardSidebarHoverProvider>
 					<DashboardSidebarWorkspaceStatusProvider

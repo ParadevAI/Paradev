@@ -1,0 +1,158 @@
+---
+title: "How to Run Gemini Helium in Parallel"
+description: "How to run Gemini Helium in parallel: pick it in the Antigravity CLI, use it as a /swarm worker or Orchestrator executor, and run one session per worktree in Paradev."
+date: 2026-12-18
+lastUpdated: 2026-12-18
+type: "tutorial"
+competitors:
+  - antigravity
+  - git-worktrees
+keywords:
+  - gemini helium
+  - run gemini helium in parallel
+  - gemini-helium
+  - gemini helium vs hydrogen
+  - gemini helium vs neon
+  - gemini helium antigravity
+  - gemini helium subagents
+  - antigravity cli agy
+---
+
+To run Gemini Helium in parallel, start one Antigravity CLI (`agy`) session per task, each in its own Git worktree and branch, and pick Helium with `agy --model gemini-helium-xhigh` or `/model`. Google built Helium as a fast, low-cost model for parallel subagents: inside one session, `/swarm` can split a large task across Helium workers, and Orchestrator can use Helium as the executor while Gemini Neon plans. In Paradev, create one workspace per task, start `agy` in each, and review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+
+## What shipped
+
+Google released [Gemini Helium on December 18, 2026](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/). It follows Gemini 4 Hydrogen as Google's fast model for high-volume work. Google pitches it for "parallel subagents" that do research, file lookups, and implementation while a larger model such as Gemini Neon plans the work.
+
+| | Gemini Helium |
+|---|---|
+| **Released** | December 18, 2026 |
+| **API model id** | `gemini-helium` |
+| **API price** | $1.50 per million input tokens, $7.50 per million output tokens. Also on the free tier |
+| **Context window** | 1 million tokens |
+| **Thinking levels** | API: `minimal`, `low`, `medium`, `high`, `xhigh`, with `high` as the default. Antigravity: Low, Medium, High (default), and Extra |
+| **In Antigravity** | All plans, including Gemini for business accounts |
+| **Also in** | Google AI Studio, the Gemini app, and AI Mode in Search for Google AI Pro and Ultra |
+
+The id, price, and thinking levels come from the [Gemini API release notes](https://aistudio.google.com/docs/changelog), which say Helium replaces `gemini-4-hydrogen` in the API. Google says Helium matches Hydrogen's top score on the Artificial Analysis Intelligence Index while it uses over 40% fewer output tokens, and that it scores 18.9% on SWE-sweep at `xhigh` in the Antigravity CLI with parallel subagents, against 13.5% for Hydrogen. These figures come from Google and are not independently checked.
+
+In Antigravity, per its [changelog](https://antigravity.google/docs/changelog), the [launch post](https://antigravity.google/blog/gemini-helium-in-google-antigravity), and the [models page](https://antigravity.google/docs/models/):
+
+- **Helium is on every plan.** It is the default model for Free, Google AI Plus, and standard Pro trial accounts. On paid Pro, Ultra, and Enterprise, Gemini Neon stays the default for new conversations if you have not chosen a model.
+- **Orchestrator can use Helium as the executor.** A planner (Neon, Carbon, or Claude Opus 5.5) plans the task and hands the work to the executor. Hydrogen stays the default executor, so choose Helium in `/model`. It is one task with two models, not parallel agents.
+- **`/swarm` can run Helium workers.** Google's launch demo shows four Helium workers that run in parallel through `/swarm`.
+
+Google's launch post does not mention Gemini CLI. Gemini CLI's [README](https://github.com/google-gemini/gemini-cli) says it is not tuned for the Gemini 4 series or later releases, and points to the Antigravity CLI.
+
+## Pick Gemini Helium in the Antigravity CLI
+
+Update the CLI and list the model identifiers your account can use:
+
+```bash
+agy update
+agy models
+```
+
+Google's [models page](https://antigravity.google/docs/models/) gives this identifier for Helium at the Extra thinking level:
+
+```bash
+agy --model gemini-helium-xhigh
+```
+
+On a Free, Google AI Plus, or standard Pro trial account, a plain `agy` starts on Helium unless you chose another model before. On a paid plan, pass `--model`, or type `/model` in a session to switch. `/effort` changes the thinking level for Helium; it does not apply to Orchestrator.
+
+## Run several Gemini Helium sessions at once
+
+There are two ways to get parallel work, and they solve different problems.
+
+**`/swarm` splits one big task.** Type `/swarm` in an `agy` session and describe the job. A coordinator starts parallel workers plus verifier agents. Per Google's [swarm docs](https://antigravity.google/docs/swarm/), workers share your workspace by default, and the coordinator can give each one its own working copy when several edit at once. If you need separate files for certain, use separate sessions. `/swarm board` shows their progress. Swarms use quota much faster than a normal chat, which is where a low-cost worker model helps.
+
+**Separate sessions run separate tasks.** For unrelated tasks, give each one its own worktree, branch, and `agy` session:
+
+```bash
+git worktree add -b ai/helium-lint ../repo-helium-lint
+git worktree add -b ai/helium-docs ../repo-helium-docs
+
+cd ../repo-helium-lint && agy --model gemini-helium-xhigh
+cd ../repo-helium-docs && agy --model gemini-helium-xhigh
+```
+
+Run each in its own terminal. Helium suits well-scoped tasks with a clear check: lint fixes, test additions, small migrations, and doc updates. Keep the open-ended design work for Neon or Carbon. Give each task a stop condition:
+
+```text
+Task A: Fix every lint error in src/api. Do not change behavior.
+Run the linter and the API tests. Stop and report when both pass.
+Do not commit.
+
+Task B: Update the CLI reference in docs/ to match the current
+--help output. Change only files in docs/. Do not commit.
+```
+
+Check each session with `git branch --show-current` before it starts editing.
+
+### What worktrees do not separate
+
+Worktrees share repository history and run as your user. They do not give each task its own ports, database, credentials, or API quota, and parallel Helium sessions draw on the same Google AI plan limits. Two sessions can still change the same external service, and their branches can still conflict when you merge. Rerun your checks on the combined branch.
+
+## Run Gemini Helium in Paradev
+
+Paradev is a desktop app that runs the Antigravity CLI, Claude Code, Codex, and other CLI agents side by side. Each task runs in its own Git worktree and branch, with a terminal, a Changes pane, and a pull request pane next to it. Paradev does not proxy model calls: `agy` runs on your own Google AI plan. Paradev is open source under the MIT License.
+
+From the app:
+
+1. Create a new workspace for each task.
+2. Start `agy --model gemini-helium-xhigh` in the workspace terminal, or start `agy` and type `/model` before you give it the task.
+3. Repeat for the next task. Each workspace keeps its own branch and terminal.
+4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
+
+From the `paradev` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name helium-lint \
+  --branch ai/helium-lint --tag gemini-helium \
+  --command "agy --mode accept-edits --model gemini-helium-xhigh -i 'Fix every lint error in src/api without changing behavior'"
+
+paradev ws create --local --project PROJECT_ID --name helium-docs \
+  --branch ai/helium-docs --tag gemini-helium \
+  --command "agy --mode accept-edits --model gemini-helium-xhigh -i 'Update the CLI reference in docs/ to match the current --help output'"
+
+paradev ws list --local --tag gemini-helium
+```
+
+`-i` starts `agy` with an initial prompt and keeps the session open. `paradev projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name.
+
+To see whether Helium is enough for a task, create two workspaces with the same prompt, one on Helium and one on Neon, and compare the diffs and the time each took. You can also run the same prompt with Claude Code or Codex in a third workspace. Long runs do not need your laptop open: run them on a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
+
+## Frequently Asked Questions
+
+### Which plan do I need for Gemini Helium?
+
+None in particular. Antigravity offers Helium on all plans, including Free and Gemini for business accounts. On the Gemini API, it is on both the free and paid tiers.
+
+### Is Gemini Helium the default model in Antigravity?
+
+For Free, Google AI Plus, and standard Pro trial accounts, yes. On paid Pro, Ultra, and Enterprise, Gemini Neon stays the default unless you choose Helium. If you picked a model before, Antigravity keeps your choice.
+
+### Should I use Helium, Neon, or Hydrogen?
+
+Google positions Helium as the successor to Hydrogen for fast, high-volume work and parallel subagents, and Neon for complex coding and planning. Google suggests Neon plans and Helium does the edits, subagent tasks, and test runs. Run the same task on two models in separate worktrees and compare the diffs on your own code.
+
+### Can Orchestrator use Gemini Helium?
+
+Yes. Since December 18, 2026, Orchestrator lists Helium as an executor model. Hydrogen stays the default executor, so choose Helium in `/model`.
+
+### How much does Gemini Helium cost?
+
+On the Gemini API, $1.50 per million input tokens and $7.50 per million output tokens on the paid tier, with a free tier. In Antigravity, usage counts toward your Google AI plan limits.
+
+### Can I use Gemini Helium in Gemini CLI?
+
+Google's launch post does not list Gemini CLI, and the Gemini CLI README says it is not tuned for Gemini 4 or later models and recommends the Antigravity CLI (`agy`).
+
+### Do parallel Helium sessions share files?
+
+Not if each runs in its own Git worktree. They still share ports, databases, credentials, and your plan's usage limits, and their branches can conflict when merged.
+
+### Where can I read more?
+
+See [How to run Gemini 4 Neon in parallel](/compare/run-gemini-4-neon-in-parallel), [How to run Gemini 4 Carbon and Hydrogen in parallel](/compare/run-gemini-4-carbon-hydrogen-in-parallel), and [Paradev vs Google Antigravity](/compare/superset-vs-antigravity).

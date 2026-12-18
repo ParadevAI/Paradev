@@ -41,6 +41,7 @@ export function WorkDrawer({
 	ref,
 	queue,
 	notice,
+	status,
 	paneRef,
 	onExit,
 }: {
@@ -48,6 +49,8 @@ export function WorkDrawer({
 	queue?: DrawerQueue;
 	/** A row above the queue that speaks for it, e.g. the usage limit. */
 	notice?: ReactNode;
+	/** A row above the queue that says nothing about the queue. */
+	status?: ReactNode;
 	paneRef?: RefObject<HTMLElement | null>;
 	onExit: (exit: DrawerExit) => void;
 }) {
@@ -134,7 +137,7 @@ export function WorkDrawer({
 		exit("composer");
 	}, [keySignature]);
 
-	if (prompts.length === 0 && !notice) return null;
+	if (prompts.length === 0 && !notice && !status) return null;
 
 	const toggle = () => {
 		const active = document.activeElement;
@@ -245,9 +248,14 @@ export function WorkDrawer({
 					ref={rootRef}
 				>
 					{notice}
+					{status && (
+						<div className={cn(notice && "border-border/60 border-t")}>
+							{status}
+						</div>
+					)}
 					<div
 						className={cn(
-							notice && "border-border/60 border-t",
+							(notice || status) && "border-border/60 border-t",
 							prompts.length === 0 && "hidden",
 						)}
 					>

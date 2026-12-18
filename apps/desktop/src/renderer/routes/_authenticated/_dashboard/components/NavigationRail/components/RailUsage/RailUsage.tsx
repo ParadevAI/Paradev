@@ -5,6 +5,7 @@ import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentA
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { useSettings } from "renderer/stores/settings";
 import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
+import { QUOTA_AGENT_ORDER } from "renderer/utils/usage/quotaAgentLabels";
 import { RailUsageRing } from "./components/RailUsageRing";
 import { selectRailUsage } from "./utils/selectRailUsage";
 
@@ -12,30 +13,35 @@ export function RailUsage() {
 	const navigate = useNavigate();
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showRailUsage);
-	const { accounts } = useAgentAccounts(isShown ? activeHostUrl : null);
-	const showsPdev = useIsAgentPresetEnabled()("pdev");
+	const preferences = useSettings((s) => s.railUsage);
+	const { hiddenProviders } = preferences;
+	const hasVisibleProvider =
+		isShown &&
+		QUOTA_AGENT_ORDER.some((agent) => !hiddenProviders.includes(agent));
+	const { accounts } = useAgentAccounts(
+		hasVisibleProvider ? activeHostUrl : null,
+	);
+	const showsPdev =
+		useIsAgentPresetEnabled()("pdev") && !hiddenProviders.includes("pdev");
 	const pdev = useHostPdevUsage(isShown && showsPdev ? activeHostUrl : null);
 	if (!isShown) return null;
 	const entries = selectRailUsage(
 		accounts,
 		showsPdev && pdev.data ? pdevUsageAccount(pdev.data) : null,
+		preferences,
 	);
 
 	return entries.map((entry) => (
 		<RailUsageRing
-			key={entry.account.accountKey}
+			key={`${entry.account.agent}:${entry.account.accountKey}`}
 			entry={entry}
-			onOpen={() =>
-				navigate({
-					to: "/settings/usage",
-					search:
-						entry.account.agent === "pdev"
-							? {}
-							: {
-									agent: entry.account.agent,
-									accountKey: entry.account.accountKey,
-								},
-				})
+			onOpen={(accountKey) =>
+				entry.account.agent === "pdev"
+					? navigate({ to: "/settings/usage", search: {} })
+					: navigate({
+							to: "/settings/agents",
+							search: accountKey ? { accountKey } : {},
+						})
 			}
 		/>
 	));

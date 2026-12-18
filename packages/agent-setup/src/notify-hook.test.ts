@@ -5,6 +5,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -122,7 +123,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v23");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v24");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -580,6 +581,168 @@ describe("getNotifyScriptContent", () => {
 
 		expect(result.exitCode).toBe(0);
 		expect(result.stderr.toString()).toBe("");
+	});
+});
+
+describe("codex request_user_input", () => {
+	const settings = (mode: string) => ({
+		type: "event_msg",
+		payload: {
+			type: "thread_settings_applied",
+			thread_settings: { collaboration_mode: { mode, settings: {} } },
+		},
+	});
+	const turn = (mode?: string) => ({
+		type: "turn_context",
+		payload: mode ? { collaboration_mode: { mode, settings: {} } } : {},
+	});
+	const started = { type: "event_msg", payload: { type: "task_started" } };
+	const defaultTurn = [started, settings("default"), turn()];
+
+	function runCodexQuestion(
+		rollout: object[],
+		{
+			config,
+			configDir = "codex-home",
+			env = {},
+		}: {
+			config?: string;
+			configDir?: string;
+			env?: Record<string, string>;
+		} = {},
+	) {
+		const dir = mkdtempSync(path.join(tmpdir(), "notify-hook-codex-"));
+		try {
+			const rolloutPath = path.join(dir, "rollout.jsonl");
+			const cwd = path.join(dir, "repo", "packages", "app");
+			mkdirSync(cwd, { recursive: true });
+			mkdirSync(path.join(dir, configDir), { recursive: true });
+			writeFileSync(
+				rolloutPath,
+				`${rollout.map((line) => JSON.stringify(line)).join("\n")}\n`,
+			);
+			if (config !== undefined) {
+				writeFileSync(path.join(dir, configDir, "config.toml"), config);
+			}
+			const stderr = runNotifyHook(
+				{
+					session_id: "codex-session",
+					transcript_path: rolloutPath,
+					cwd,
+					hook_event_name: "PreToolUse",
+					tool_name: "request_user_input",
+					tool_input: { questions: [] },
+				},
+				{
+					SUPERSET_AGENT_ID: "codex",
+					CODEX_HOME: path.join(dir, "codex-home"),
+					SUPERSET_CODEX_SYSTEM_CONFIG: path.join(dir, "system-config.toml"),
+					HOME: dir,
+					...env,
+				},
+			).stderr.toString();
+			if (stderr.includes("dropped request_user_input")) return "dropped";
+			if (stderr.includes("event=PreToolUse")) return "forwarded";
+			return stderr;
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+
+	it("drops a Default-mode question that Codex rejects without asking", () => {
+		expect(runCodexQuestion(defaultTurn)).toBe("dropped");
+	});
+
+	it("forwards a Plan-mode question", () => {
+		expect(runCodexQuestion([started, settings("plan"), turn("plan")])).toBe(
+			"forwarded",
+		);
+	});
+
+	it("keeps the running Plan turn's mode after the selection changes", () => {
+		expect(
+			runCodexQuestion([
+				settings("plan"),
+				started,
+				turn("plan"),
+				settings("default"),
+			]),
+		).toBe("forwarded");
+	});
+
+	it("forwards when the rollout records no collaboration mode", () => {
+		expect(runCodexQuestion([started, turn()])).toBe("forwarded");
+	});
+
+	it.each([
+		["a bare key", "[features]\ndefault_mode_request_user_input = true\n"],
+		["a quoted key", '[features]\n"default_mode_request_user_input" = true\n'],
+		["a dotted key", "features.default_mode_request_user_input = true\n"],
+		[
+			"an inline table",
+			"features = { default_mode_request_user_input = true }\n",
+		],
+	])("forwards a Default-mode question when config enables it with %s", (_, config) => {
+		expect(runCodexQuestion(defaultTurn, { config })).toBe("forwarded");
+	});
+
+	it("reads the project config from a parent of the session directory", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\ndefault_mode_request_user_input = true\n",
+				configDir: "repo/.codex",
+			}),
+		).toBe("forwarded");
+	});
+
+	it("ignores a commented-out feature setting", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\n# default_mode_request_user_input = true\n",
+			}),
+		).toBe("dropped");
+	});
+
+	it("ignores a feature setting in a profile that is not selected", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					"[profiles.unused.features]\ndefault_mode_request_user_input = true\n",
+			}),
+		).toBe("dropped");
+	});
+
+	it("reads the feature setting of the selected profile", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					'profile = "work"\n[profiles.work.features]\ndefault_mode_request_user_input = true\n',
+			}),
+		).toBe("forwarded");
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					"[profiles.work]\nfeatures.default_mode_request_user_input = true\n",
+				env: { SUPERSET_CODEX_PROFILE: "work" },
+			}),
+		).toBe("forwarded");
+	});
+
+	it("forwards a Default-mode question when the wrapper saw the feature enabled", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "1" },
+			}),
+		).toBe("forwarded");
+	});
+
+	it("lets the wrapper's explicit disable win over the config", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\ndefault_mode_request_user_input = true\n",
+				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "0" },
+			}),
+		).toBe("dropped");
 	});
 });
 

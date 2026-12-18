@@ -77,7 +77,6 @@ const LEGACY_KEEPALIVE_INTERVAL_MS = 15 * 60 * 1000;
 const KEEPALIVE_MARGIN_MS = 5 * 60 * 1000;
 /** 2 GB of memory per vCPU; disk is 64 GB regardless. */
 export const MEMORY_MB_PER_VCPU = 2048;
-const GOLDEN_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const BOOT_COMMAND = "/usr/local/bin/superset-boot";
 
 /** How long an agent keepalive keeps a session running: past the box's next ping. */
@@ -157,6 +156,7 @@ type NonResumingSandbox = Pick<
 	Sandbox,
 	| "name"
 	| "status"
+	| "statusUpdatedAt"
 	| "region"
 	| "image"
 	| "vcpus"
@@ -243,17 +243,22 @@ function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	};
 }
 
-/** A drive already there is a re-delivered provision's own. With no template the drive starts empty. */
+/**
+ * A drive already there is a re-delivered provision's own. With no template the drive starts empty.
+ * `maxSize` only applies to an empty drive: Vercel's fork takes no size and keeps the template's.
+ */
 export async function forkWorkspaceDrive(
 	template: string | null,
 	workspaceDrive: string,
 	region: string,
+	maxSize?: number,
 ): Promise<void> {
 	if (!template) {
 		await Drive.getOrCreate({
 			...credentials(),
 			name: workspaceDrive,
 			region: region as SandboxRegion,
+			maxSize,
 		});
 		return;
 	}
@@ -266,7 +271,7 @@ export async function forkWorkspaceDrive(
 }
 
 const DRIVE_DETACH_POLL_MS = 200;
-// A stop of a quiesced box lets go of its drive after about 37 s.
+// A stop lets go of its drive after about 8 s; one that meets a box still frozen, after about 40 s.
 const DRIVE_DETACH_TIMEOUT_MS = 60_000;
 
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
@@ -514,6 +519,8 @@ export type WakeClock = typeof systemClock;
 
 /** The boot's phases only: the lines between the stamps are step output. */
 export class SandboxNotReadyError extends Error {
+	readonly lastPhase: string | null;
+
 	constructor(providerSandboxId: string, bootStamps: BootStamp[] | null) {
 		const start = bootStamps?.[0]?.at ?? 0;
 		const reached = bootStamps
@@ -525,6 +532,7 @@ export class SandboxNotReadyError extends Error {
 			`host-service in ${providerSandboxId} did not answer in time; the boot reached ${reached}`,
 		);
 		this.name = "SandboxNotReadyError";
+		this.lastPhase = bootStamps?.at(-1)?.phase ?? null;
 	}
 }
 
@@ -1242,73 +1250,6 @@ export async function stopAndSnapshot(
 	return { sessionId };
 }
 
-/**
- * A golden is a stopped sandbox whose current snapshot is what forks start
- * from. It is built from a snapshot of the source taken now (a fork alone
- * would start from the source's last stop) and created with an empty env.
- * Taking that snapshot ends the source's session. The source stays stopped:
- * the caller starts it again through a wake, which meters the new session.
- */
-export async function promoteSandboxToEnvironment(args: {
-	sourceSandbox: string;
-	goldenName: string;
-	organizationId: string;
-	environmentId: string;
-}): Promise<{
-	goldenName: string;
-	region: string;
-	/** The session the snapshot ended; null when the source was not running. */
-	stopped: { sessionId: string | null } | null;
-}> {
-	const source = await getSandbox(args.sourceSandbox);
-	if (!source) throw new SandboxUnavailableError(args.sourceSandbox);
-	const stopped =
-		source.status === "running" ? { sessionId: sessionIdOf(source) } : null;
-	const golden = await Sandbox.create({
-		...credentials(),
-		name: args.goldenName,
-		source: { type: "snapshot", snapshotId: await snapshotNow(source) },
-		ports: publishedPorts(),
-		timeout: GOLDEN_SESSION_TIMEOUT_MS,
-		region: source.region as SandboxRegion,
-		...(source.vcpus ? { resources: { vcpus: source.vcpus } } : {}),
-		env: {},
-		persistent: true,
-		snapshotExpiration: 0,
-		keepLastSnapshots: { count: 1 },
-		tags: sandboxTags({
-			kind: SANDBOX_KINDS.environment,
-			organizationId: args.organizationId,
-			environmentId: args.environmentId,
-		}),
-	});
-	await stripWorkspaceIdentity(golden);
-	const created = golden.currentSnapshotId;
-	await golden.stop();
-	await waitForStopSnapshot(args.goldenName, created);
-	return { goldenName: args.goldenName, region: source.region, stopped };
-}
-
-/**
- * A running box's disk, snapshotted now; a stopped box's disk is the snapshot
- * its stop took, so it is not resumed to take another.
- */
-async function snapshotNow(source: NonResumingSandbox): Promise<string> {
-	if (source.status === "running") {
-		try {
-			return (await source.currentSession().snapshot()).snapshotId;
-		} catch (error) {
-			if (!isSessionStopped(error)) throw error;
-		}
-	} else if (source.status === "stopped") {
-		if (source.currentSnapshotId) return source.currentSnapshotId;
-		throw new SandboxUnavailableError(source.name);
-	} else if (source.status !== "stopping" && source.status !== "snapshotting") {
-		throw new SandboxUnavailableError(source.name);
-	}
-	return waitForStopSnapshot(source.name, source.currentSnapshotId);
-}
-
 const STOP_POLL_MS = 500;
 
 /**
@@ -1551,8 +1492,8 @@ export function idleStopAt(expiresAt: Date): Date {
 
 /**
  * Stops a box whose idle stop has passed. Null when it is not running, or
- * when it was extended before or during the quiesce: an open never meets a
- * stopped box.
+ * when it was extended before or during the checkpoint: an open never meets
+ * a stopped box.
  */
 export async function stopIdleSandbox(
 	providerSandboxId: string,
@@ -1564,20 +1505,9 @@ export async function stopIdleSandbox(
 		idleStopAt(box.expiresAt as Date).getTime() <= clock.now();
 	const sandbox = await getSandbox(providerSandboxId);
 	if (!idle(sandbox)) return null;
-	const session = sandbox.currentSession();
-	await quiesce(session, "freeze", providerSandboxId);
-	const stillIdle = await getSandbox(providerSandboxId).then(
-		idle,
-		async (error) => {
-			await quiesce(session, "thaw", providerSandboxId);
-			throw error;
-		},
-	);
-	if (!stillIdle) {
-		await quiesce(session, "thaw", providerSandboxId);
-		return null;
-	}
-	await stopAfterFreeze(sandbox, session);
+	await checkpoint(sandbox.currentSession(), providerSandboxId);
+	if (!idle(await getSandbox(providerSandboxId))) return null;
+	await sandbox.stop();
 	return { sessionId: sessionIdOf(sandbox) };
 }
 
@@ -1588,13 +1518,16 @@ const QUIESCE_DEADLINE_MS = 15_000;
 const quiesceDeadline: QuiesceDeadline = () =>
 	AbortSignal.timeout(QUIESCE_DEADLINE_MS);
 
-/** Best effort, and never resumes a stopped session: a box that does not answer in time is stopped as it is. */
+/**
+ * Best effort, and never resumes a stopped session: a box that does not
+ * answer in time is stopped as it is. True when the command ran and exited 0.
+ */
 async function quiesce(
 	session: QuiesceSession,
 	mode: "freeze" | "thaw",
 	name: string,
 	deadline = quiesceDeadline,
-): Promise<void> {
+): Promise<boolean> {
 	try {
 		const done = await session.runCommand({
 			cmd: SANDBOX_PATHS.quiesceCommand,
@@ -1608,32 +1541,36 @@ async function quiesce(
 				`[sandbox] quiesce ${mode} of ${name} exited ${done.exitCode}: ${stderr.slice(-500)}`,
 			);
 		}
+		return done.exitCode === 0;
 	} catch (error) {
 		console.warn(`[sandbox] quiesce ${mode} of ${name} failed`, error);
+		return false;
 	}
 }
 
-/** Every stop we send: quiesce the drive, stop, and thaw again when the stop fails. */
+/**
+ * A freeze makes ext4 empty its journal. The thaw comes before the stop: a
+ * stop of a frozen box under write load holds the drive for about 40 s. A
+ * freeze that did not finish can still land, and a thaw would remove the
+ * record its watchdog thaws from, so that box is left to the watchdog.
+ */
+async function checkpoint(
+	session: QuiesceSession,
+	name: string,
+	deadline = quiesceDeadline,
+): Promise<void> {
+	if (await quiesce(session, "freeze", name, deadline)) {
+		await quiesce(session, "thaw", name, deadline);
+	}
+}
+
+/** Every stop we send: checkpoint the drive, then stop. */
 export async function stopQuiesced(
 	sandbox: Pick<NonResumingSandbox, "name" | "currentSession" | "stop">,
 	deadline = quiesceDeadline,
 ): Promise<void> {
-	const session = sandbox.currentSession();
-	await quiesce(session, "freeze", sandbox.name, deadline);
-	await stopAfterFreeze(sandbox, session, deadline);
-}
-
-async function stopAfterFreeze(
-	sandbox: Pick<NonResumingSandbox, "name" | "stop">,
-	session: QuiesceSession,
-	deadline = quiesceDeadline,
-): Promise<void> {
-	try {
-		await sandbox.stop();
-	} catch (error) {
-		await quiesce(session, "thaw", sandbox.name, deadline);
-		throw error;
-	}
+	await checkpoint(sandbox.currentSession(), sandbox.name, deadline);
+	await sandbox.stop();
 }
 
 export interface BoxSession {
@@ -1649,6 +1586,8 @@ export interface BoxSession {
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
 	hitSessionCap: boolean;
+	/** Vercel sets `stopReason` only once the session has stopped. */
+	stopping: boolean;
 }
 
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
@@ -1656,6 +1595,7 @@ const LONGEST_EXTENSION_MS = keepaliveWindowMs();
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
 const CRASHED_STATUSES = new Set(["failed", "aborted"]);
+const STOPPING_STATUSES = new Set(["stopping", "snapshotting"]);
 const SESSION_PAGE_SIZE = 20;
 
 export function sessionEndedAt(session: {
@@ -1705,6 +1645,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		hitSessionCap:
 			session.stopReason === "timeout" &&
 			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
+		stopping: STOPPING_STATUSES.has(session.status),
 	};
 }
 
@@ -1884,25 +1825,36 @@ async function endedSandbox(
 }
 
 /**
- * A sandbox already gone is the state we wanted. False when refused. Stops
- * the box and deletes it once its session has ended; throws when it does not
- * end in time. `madeByCaller`: this process or workflow made the box.
+ * A sandbox already gone is the state we wanted. False when refused or kept.
+ * Stops the box and deletes it once its session has ended; throws when it does
+ * not end in time. `madeByCaller`: this process or workflow made the box.
  * `beforeDelete` gets the box's session; its failure does not stop the delete.
+ * `keepEndedWithinMs` leaves a box whose session ended less than that long ago
+ * to the cleanup job.
  */
 export async function deleteSandbox(
 	providerSandboxId: string,
 	{
 		madeByCaller = false,
 		beforeDelete,
+		keepEndedWithinMs,
 	}: {
 		madeByCaller?: boolean;
 		beforeDelete?: (sessionId: string) => Promise<unknown>;
+		keepEndedWithinMs?: number;
 	} = {},
 	clock: WakeClock = systemClock,
 ): Promise<boolean> {
 	if (!deleteAllowed(`box ${providerSandboxId}`, madeByCaller)) return false;
 	const sandbox = await endedSandbox(providerSandboxId, clock);
 	if (!sandbox) return true;
+	const endedAt = sandbox.statusUpdatedAt?.getTime();
+	if (
+		keepEndedWithinMs !== undefined &&
+		(endedAt === undefined || clock.now() - endedAt < keepEndedWithinMs)
+	) {
+		return false;
+	}
 	const sessionId = sessionIdOf(sandbox);
 	if (sessionId && beforeDelete) {
 		await beforeDelete(sessionId).catch((error: unknown) =>

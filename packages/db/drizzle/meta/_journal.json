@@ -1583,6 +1583,20 @@
       "when": 1797124225970,
       "tag": "0225_chat_sessions_creator_workspace_active_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797478202751,
+      "tag": "0226_accounts_provider_id_account_id_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1797513950313,
+      "tag": "0227_user_onboarding",
+      "breakpoints": true
     }
   ]
 }

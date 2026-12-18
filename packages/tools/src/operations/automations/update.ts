@@ -29,7 +29,7 @@ export const automationsUpdate = defineOperation({
 			.max(200)
 			.optional()
 			.describe(
-				"Host agent instance id (UUID from /settings/agents) or presetId. A cloud automation runs 'claude' or 'codex'.",
+				"Host agent instance id (UUID from Settings > Terminal > Terminal scripts) or presetId. A cloud automation runs 'claude' or 'codex'.",
 			),
 		targetHostId: z
 			.string()
@@ -44,7 +44,7 @@ export const automationsUpdate = defineOperation({
 			.enum(MACHINE_SIZES)
 			.nullish()
 			.describe(
-				"Machine size of each run's new cloud workspace (cloud automations only). Null resets it to `medium`.",
+				"Machine size of each run's new cloud workspace (cloud automations only). Null resets it to `large`.",
 			),
 		v2ProjectId: z
 			.string()

@@ -8,6 +8,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 > = [
 	["src/renderer/stores/getting-started/store.ts", ["pro-getting-started-v1"]],
 	[
+		"src/renderer/routes/_authenticated/utils/cloudOnboardingChoices/cloudOnboardingChoices.ts",
+		["cloud-onboarding-choices-v1"],
+	],
+	[
 		"src/renderer/routes/_authenticated/providers/CollectionsProvider/collections.ts",
 		[
 			"v2-workspace-local-state-*",
@@ -150,7 +154,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	["src/renderer/stores/workspace-agents-row.ts", ["workspace-agents-row"]],
 	["src/renderer/stores/chat-turn-snapshots.ts", ["chat-turn-snapshots"]],
 	["src/renderer/stores/paradev-shell.ts", ["paradev-shell"]],
-	["src/renderer/stores/new-workspace-page.ts", ["new-workspace-page"]],
 	[
 		"src/renderer/routes/_authenticated/settings/usage/utils/usageLastSection/usageLastSection.ts",
 		["usage-last-section-v1"],
@@ -202,16 +205,12 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["chatLastAgent"],
 	],
 	[
-		"src/renderer/hooks/useAgentModelPreference/useAgentModelPreference.ts",
-		["lastSelectedV2WorkspaceCreateModelByPreset"],
-	],
-	[
-		"src/renderer/hooks/useAgentEffortPreference/useAgentEffortPreference.ts",
-		["lastSelectedV2WorkspaceCreateEffortByPreset"],
-	],
-	[
-		"src/renderer/hooks/useAgentModePreference/useAgentModePreference.ts",
-		["lastSelectedV2WorkspaceCreateModeByPreset"],
+		"src/renderer/hooks/usePresetChoice/usePresetChoice.ts",
+		[
+			"lastSelectedV2WorkspaceCreateModelByPreset",
+			"lastSelectedV2WorkspaceCreateEffortByPreset",
+			"lastSelectedV2WorkspaceCreateModeByPreset",
+		],
 	],
 	[
 		"src/renderer/hooks/useAgentLaunchPreferences/useAgentLaunchPreferences.ts",

@@ -10,6 +10,7 @@ import {
 	gitAutomaticBranchRenamableTask,
 	gitRenameBranchTask,
 } from "../../../../workers/tasks/git";
+import { isTombstoned } from "../../../../workspaces/archive-state";
 import {
 	getLocalWorkspace,
 	updateLocalWorkspace,
@@ -110,7 +111,7 @@ async function projectGithubRepo(
 function pendingNaming(ctx: HostServiceContext, workspaceId: string) {
 	const row = getLocalWorkspace(ctx.db, workspaceId);
 	const naming = getWorkspaceNamingState(ctx.db, workspaceId);
-	return row && row.archivedAt == null && naming ? { row, naming } : null;
+	return row && !isTombstoned(row) && naming ? { row, naming } : null;
 }
 
 /**

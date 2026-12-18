@@ -13,8 +13,6 @@ const launch = {
 	harness: "claude",
 	agentConfigId: "config-1",
 	modelId: "opus",
-	modelLabel: "Opus",
-	effortLabel: null,
 	startedAt: 0,
 };
 

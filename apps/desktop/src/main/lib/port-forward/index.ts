@@ -1,17 +1,40 @@
 import { realtimeWorkspaceForwardsPath } from "@superset/shared/realtime";
+import { mintSessionJwt } from "@superset/shared/session-jwt";
+import {
+	authEvents,
+	loadToken,
+} from "lib/trpc/routers/auth/utils/auth-functions";
 import { env } from "main/env.main";
 import { canBindPort } from "../host-service-utils";
+import { createRelayJwtSource } from "../relay-jwt";
 import { portManager } from "../terminal/port-manager";
 import { ForwardReporter } from "./forward-reporter";
 import { ForwardTokens } from "./forward-tokens";
 import { PortForwardManager } from "./port-forward-manager";
 import { RelayForwardTransport } from "./relay-forward-transport";
 
-const tokens = new ForwardTokens();
+const RELAY_JWT_MINT_TIMEOUT_MS = 15_000;
 
-export function setRelayToken(token: string | null): void {
-	tokens.setRelayToken(token);
-}
+const relayJwt = createRelayJwtSource({
+	loadSessionToken: async () => (await loadToken()).token,
+	mint: (sessionToken) =>
+		mintSessionJwt({
+			apiUrl: env.NEXT_PUBLIC_API_URL,
+			sessionToken,
+			timeoutMs: RELAY_JWT_MINT_TIMEOUT_MS,
+		}),
+	onSessionChange: (listener) => {
+		authEvents.on("token-saved", (saved: { token: string }) =>
+			listener(saved.token),
+		);
+		authEvents.on("token-cleared", () => listener(null));
+	},
+	onMembershipChange: (listener) => {
+		authEvents.on("organization-ids-saved", listener);
+	},
+});
+
+const tokens = new ForwardTokens(() => relayJwt.get());
 
 export function setHostToken(hostUrl: string, token: string | null): void {
 	tokens.setHostToken(hostUrl, token);
@@ -36,7 +59,7 @@ export const portForwardManager = new PortForwardManager({
 });
 
 export const forwardReporter = new ForwardReporter({
-	getToken: () => tokens.getRelayToken(),
+	getToken: () => relayJwt.peek(),
 });
 portForwardManager.on("change", (forwards) => forwardReporter.sync(forwards));
 

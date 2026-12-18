@@ -11,7 +11,7 @@ If an agent's terminal dies under it (a crash, a reboot, a killed process), Para
 
 If the resume fails, the pill turns into "Failed to resume" with a **Retry** button and a dismiss control.
 
-Works for agents with an id-based resume command (the **Resume Args** field under **Settings → Agents**). From the CLI:
+Works for agents with an id-based resume command (the **Resume args** field under **Settings → Terminal → Agent settings**). From the CLI:
 
 ```bash
 paradev agents create --workspace ws_… --agent claude --resume-session <sessionId>
@@ -39,9 +39,9 @@ Fork uses the agent's own fork command, so the copy has the full conversation. B
 | Grok | `grok --resume <id> --fork-session` |
 | Droid | `droid --fork <id>` |
 
-Paradev also passes the agent's launch flags, such as `--dangerously-skip-permissions` for Claude Code, so a fork runs with the same permissions as a new session. **Settings → Agents** shows each agent's command and fork args.
+Paradev also passes the agent's launch flags, such as `--dangerously-skip-permissions` for Claude Code, so a fork runs with the same permissions as a new session. **Settings → Terminal → Agent settings** shows each agent's command and fork args.
 
-For other agents, set **Fork Args** under **Settings → Agents**. **Fork session** is disabled until Paradev knows the agent's session id, and for agents without fork args. For Claude Code, Codex, OpenCode, and Pi, Paradev refuses the fork if the agent has deleted the source session. For other agents, Paradev cannot check, so the new pane opens and the agent reports the missing session there.
+For other agents, set **Fork args** under **Settings → Terminal → Agent settings**. **Fork session** is disabled until Paradev knows the agent's session id, and for agents without fork args. For Claude Code, Codex, OpenCode, and Pi, Paradev refuses the fork if the agent has deleted the source session. For other agents, Paradev cannot check, so the new pane opens and the agent reports the missing session there.
 
 A fork copies the conversation, not the files. Both sessions work in the same workspace.
 

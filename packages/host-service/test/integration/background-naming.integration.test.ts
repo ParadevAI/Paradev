@@ -17,11 +17,12 @@ import {
 	nameWorkspaceFromChatTitle,
 	namingTimings,
 } from "../../src/trpc/router/workspace-creation/utils/workspace-naming-job";
+import { LIVE_ARCHIVE_STATE } from "../../src/workspaces/archive-state";
 import {
-	archiveLocalWorkspace,
 	deleteLocalWorkspace,
 	getLocalWorkspace,
-	unarchiveLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
+	tombstoneLocalWorkspace,
 	updateLocalWorkspace,
 } from "../../src/workspaces/local-workspace-store";
 import {
@@ -226,9 +227,9 @@ for (const kind of ["session", "worktree"] as const) {
 					if (edit === "away-and-back")
 						updateLocalWorkspace(f.host, f.id, { name: result.workspace.name });
 				} else {
-					archiveLocalWorkspace(f.host, f.id, "deleted");
+					tombstoneLocalWorkspace(f.host, f.id, "deleted");
 					if (edit === "archive-and-restore")
-						unarchiveLocalWorkspace(f.host, f.id);
+						restoreLocalWorkspaceTombstone(f.host, f.id, LIVE_ARCHIVE_STATE);
 				}
 				f.deferred.resolve(title);
 				await new Promise((resolve) => setTimeout(resolve, 20));
@@ -727,7 +728,7 @@ for (const kind of ["session", "worktree"] as const) {
 				try {
 					await f.create();
 					if (invalid === "archived")
-						archiveLocalWorkspace(f.host, f.id, "deleted");
+						tombstoneLocalWorkspace(f.host, f.id, "deleted");
 					else
 						f.host.db
 							.update(workspaces)
@@ -737,7 +738,8 @@ for (const kind of ["session", "worktree"] as const) {
 					await expect(f.create()).rejects.toThrow(
 						"Workspace ID is already in use",
 					);
-					if (invalid === "archived") unarchiveLocalWorkspace(f.host, f.id);
+					if (invalid === "archived")
+						restoreLocalWorkspaceTombstone(f.host, f.id, LIVE_ARCHIVE_STATE);
 					else updateLocalWorkspace(f.host, f.id, { projectId: f.projectId });
 					expect((await f.create()).workspace.id).toBe(f.id);
 				} finally {

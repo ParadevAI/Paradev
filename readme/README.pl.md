@@ -374,7 +374,7 @@ Tak, CLI Paradev tworzy obszary robocze i uruchamia w nich agentów ze skryptu p
 <summary>Czy mogę uruchamiać agentów kodujących na zdalnej maszynie lub w chmurze i przeglądać zmiany z laptopa?</summary>
 <br />
 
-Tak, dzięki dostępowi zdalnemu Paradev (plan Pro) otwierasz z laptopa obszary robocze hostowane na innej maszynie, takiej jak Mac mini lub serwer. Obszary robocze w chmurze (plany Team i Ultra) uruchamiają każdy obszar roboczy na osobnej maszynie w chmurze, więc agenci pracują dalej, gdy laptop jest zamknięty. [Dokumentacja dostępu zdalnego](https://docs.paradev.com/remote-access)
+Tak, dzięki dostępowi zdalnemu Paradev (plan Pro) otwierasz z laptopa obszary robocze hostowane na innej maszynie, takiej jak Mac mini lub serwer. Obszary robocze w chmurze (plany płatne) uruchamiają każdy obszar roboczy na osobnej maszynie w chmurze, więc agenci pracują dalej, gdy laptop jest zamknięty. [Dokumentacja dostępu zdalnego](https://docs.paradev.com/remote-access)
 
 </details>
 

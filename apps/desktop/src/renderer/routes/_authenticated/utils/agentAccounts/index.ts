@@ -1,8 +1,12 @@
 export {
+	type AccountOrderEntry,
 	type AgentAccount,
+	accountOrderEntry,
+	accountOrderKey,
 	agentAccountName,
 	cloudRouterAccount,
 	dedupeLocalAccounts,
+	inAccountOrder,
 	isUsableRouterAccount,
 	listAgentAccounts,
 	loginToSelect,

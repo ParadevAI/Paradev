@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import type { Octokit } from "@octokit/rest";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
 import { computeChecksStatus } from "@superset/shared/pull-request-checks";
-import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import {
 	projects,
@@ -15,6 +15,7 @@ import type { EventBus } from "../../events/event-bus";
 import type { GitWatcher } from "../../events/git-watcher";
 import { getLocalProject } from "../../projects/local-project-store";
 import type { ExecGh } from "../../trpc/router/workspace-creation/utils/exec-gh";
+import { isTombstoned, notTombstoned } from "../../workspaces/archive-state";
 import { type GitFactory, resolveDefaultBranchName } from "../git";
 import { ConditionalGh } from "./utils/conditional-gh";
 import {
@@ -24,7 +25,10 @@ import {
 	GitHubUnavailableError,
 	isGitHubUnreachableError,
 } from "./utils/github-availability";
-import { isGithubRateLimitError } from "./utils/github-errors";
+import {
+	githubFailureReason,
+	isGithubRateLimitError,
+} from "./utils/github-errors";
 import {
 	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
 	type BatchedPullRequest,
@@ -564,10 +568,11 @@ export class PullRequestRuntimeManager {
 			.where(inArray(workspaces.id, workspaceIds))
 			.all();
 
-		// Session workspaces (null projectId) have no remote to sync; archived
-		// workspaces keep their PR state frozen at destroy time.
+		// Session workspaces (null projectId) have no remote to sync; destroyed
+		// workspaces keep their PR state frozen at destroy time. A workspace
+		// the user archived is still synced: it comes back with Unarchive.
 		const active = rows.filter(
-			(row) => row.archivedAt == null && row.projectId != null,
+			(row) => !isTombstoned(row) && row.projectId != null,
 		);
 
 		// Re-read each workspace's git refs before matching: callers hit this
@@ -743,7 +748,7 @@ export class PullRequestRuntimeManager {
 			.where(
 				and(
 					eq(workspacePullRequests.workspaceId, workspaceId),
-					isNull(workspaces.archivedAt),
+					notTombstoned,
 					eq(pullRequests.projectId, projectId),
 					eq(pullRequests.repoOwner, repo.owner),
 					eq(pullRequests.repoName, repo.name),
@@ -779,17 +784,18 @@ export class PullRequestRuntimeManager {
 		// coalesces — if a sync is already running for a workspace, this just
 		// flips its rerunPending flag.
 		// Session workspaces (null projectId) have no remote and no PRs, and
-		// archived workspaces are frozen. Filtered in JS: the unit-test fakes
+		// destroyed workspaces are frozen. Filtered in JS: the unit-test fakes
 		// stub select().from().all() without a where() builder.
 		const ids = this.db
 			.select({
 				id: workspaces.id,
 				projectId: workspaces.projectId,
 				archivedAt: workspaces.archivedAt,
+				archiveReason: workspaces.archiveReason,
 			})
 			.from(workspaces)
 			.all()
-			.filter((row) => row.projectId !== null && row.archivedAt == null);
+			.filter((row) => row.projectId !== null && !isTombstoned(row));
 
 		// Sequential to keep git subprocess concurrency bounded; matches the
 		// original sweep's behavior. refreshProject inside each sync still
@@ -860,9 +866,9 @@ export class PullRequestRuntimeManager {
 			return;
 		}
 		// Session workspaces (null projectId) have no remote and no PRs; the
-		// GitWatcher still fires for their repos, so gate here too. Archived
+		// GitWatcher still fires for their repos, so gate here too. Destroyed
 		// workspaces are frozen tombstones — never resync or relink them.
-		if (workspace.projectId === null || workspace.archivedAt !== null) {
+		if (workspace.projectId === null || isTombstoned(workspace)) {
 			this.forgetMissingWorktree(workspaceId);
 			return;
 		}
@@ -933,11 +939,9 @@ export class PullRequestRuntimeManager {
 					pullRequestId,
 					...(branch !== workspace.branch ? { updatedAt: Date.now() } : {}),
 				})
-				// Guard: the workspace can archive during the awaited ref read;
-				// a tombstone's branch/PR link is frozen.
-				.where(
-					and(eq(workspaces.id, workspace.id), isNull(workspaces.archivedAt)),
-				)
+				// Guard: the workspace can be destroyed during the awaited ref
+				// read; a tombstone's branch/PR link is frozen.
+				.where(and(eq(workspaces.id, workspace.id), notTombstoned))
 				.run();
 
 			return workspace.projectId;
@@ -991,16 +995,17 @@ export class PullRequestRuntimeManager {
 			.select({
 				projectId: workspaces.projectId,
 				archivedAt: workspaces.archivedAt,
+				archiveReason: workspaces.archiveReason,
 			})
 			.from(workspaces)
 			.all();
-		// Session workspaces (null projectId) have no remote to sync; archived
+		// Session workspaces (null projectId) have no remote to sync; destroyed
 		// workspaces are frozen. Filtered in JS for the same fake-friendly
 		// reason as syncWorkspaceBranches.
 		const projectIds = [
 			...new Set(
 				rows
-					.filter((row) => row.archivedAt == null)
+					.filter((row) => !isTombstoned(row))
 					.map((row) => row.projectId)
 					.filter((id) => id !== null),
 			),
@@ -1056,12 +1061,12 @@ export class PullRequestRuntimeManager {
 			.from(workspaces)
 			.where(eq(workspaces.projectId, projectId))
 			.all()
-			// JS-filtered like the sweeps: archived rows keep their frozen PR
+			// JS-filtered like the sweeps: tombstoned rows keep their frozen PR
 			// link; refreshing them could clear it (e.g. branch deleted).
 			// Rows outside the scope are neither fetched nor relinked.
 			.filter(
 				(workspace) =>
-					workspace.archivedAt == null && (!scope || scope.has(workspace.id)),
+					!isTombstoned(workspace) && (!scope || scope.has(workspace.id)),
 			);
 		if (projectWorkspaces.length === 0) return;
 
@@ -1108,12 +1113,7 @@ export class PullRequestRuntimeManager {
 					this.db
 						.update(workspaces)
 						.set({ pullRequestId: null })
-						.where(
-							and(
-								eq(workspaces.id, workspace.id),
-								isNull(workspaces.archivedAt),
-							),
-						)
+						.where(and(eq(workspaces.id, workspace.id), notTombstoned))
 						.run();
 				}
 				continue;
@@ -1134,16 +1134,20 @@ export class PullRequestRuntimeManager {
 					? undefined
 					: rawMatch;
 			if (match) {
-				this.db
+				const linked = this.db
 					.update(workspaces)
 					.set({ pullRequestId: match.id })
-					.where(
-						and(eq(workspaces.id, workspace.id), isNull(workspaces.archivedAt)),
-					)
+					.where(and(eq(workspaces.id, workspace.id), notTombstoned))
 					.run();
 				// The sweep re-asserts the link every pass, so this also heals
 				// history rows for links that predate the table.
-				this.recordWorkspacePullRequestLink(workspace.id, match.id, Date.now());
+				if (linked.changes > 0) {
+					this.recordWorkspacePullRequestLink(
+						workspace.id,
+						match.id,
+						Date.now(),
+					);
+				}
 				continue;
 			}
 
@@ -1153,9 +1157,7 @@ export class PullRequestRuntimeManager {
 				this.db
 					.update(workspaces)
 					.set({ pullRequestId: null })
-					.where(
-						and(eq(workspaces.id, workspace.id), isNull(workspaces.archivedAt)),
-					)
+					.where(and(eq(workspaces.id, workspace.id), notTombstoned))
 					.run();
 			}
 		}
@@ -1417,7 +1419,7 @@ export class PullRequestRuntimeManager {
 			ghFailure = ghError;
 			console.warn(
 				`[host-service:pull-request-runtime] gh ${what} failed; falling back to Octokit`,
-				{ ...context, error: ghError },
+				{ ...context, reason: githubFailureReason(ghError) },
 			);
 		}
 		try {
@@ -1443,7 +1445,7 @@ export class PullRequestRuntimeManager {
 		if (!hold?.opened) return;
 		console.warn(
 			`[host-service:pull-request-runtime] GitHub ${hold.reason}; holding GitHub lookups for ${Math.round(hold.holdMs / 1000)}s`,
-			{ error },
+			{ reason: githubFailureReason(error) },
 		);
 		if (this.holdRecoveryTimer) clearTimeout(this.holdRecoveryTimer);
 		this.holdRecoveryTimer = setTimeout(() => {
@@ -1847,7 +1849,7 @@ export class PullRequestRuntimeManager {
 		} catch (error) {
 			console.warn(
 				"[host-service:pull-request-runtime] Failed to fetch past PR by number",
-				{ ...context, error },
+				{ ...context, reason: githubFailureReason(error) },
 			);
 		}
 	}
@@ -1982,7 +1984,7 @@ export class PullRequestRuntimeManager {
 							owner: repo.owner,
 							name: repo.name,
 							prNumber: node.number,
-							error,
+							reason: githubFailureReason(error),
 						},
 					);
 				}

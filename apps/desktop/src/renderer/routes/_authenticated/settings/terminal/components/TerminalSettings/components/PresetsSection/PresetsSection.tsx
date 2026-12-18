@@ -7,7 +7,10 @@ import {
 } from "@superset/local-db";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 import { Button } from "@superset/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@superset/ui/dialog";
+import { cn } from "@superset/ui/utils";
 import { useLiveQuery } from "@tanstack/react-db";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
@@ -20,6 +23,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import type { PresetColumnKey } from "renderer/routes/_authenticated/settings/presets/types";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
+import { AgentsSettings } from "./components/AgentsSettings";
 import { PresetEditorDialog } from "./components/PresetEditorDialog";
 
 import { PresetsTable } from "./components/PresetsTable";
@@ -62,9 +66,11 @@ export function PresetsSection({
 	const isDark = useIsDarkTheme();
 	const collections = useCollections();
 
-	// Read host agent configs from the host service — this is the same
-	// data source the /settings/agents page reads and writes, so edits
-	// there propagate here. The query is invalidated by those mutations.
+	const { configureAgents } = useSearch({
+		from: "/_authenticated/settings/terminal/",
+	});
+	const navigate = useNavigate();
+	const [agentEditor, setAgentEditor] = useState<{ id?: string } | null>(null);
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useAgentConfigs(activeHostUrl);
 
@@ -629,8 +635,8 @@ export function PresetsSection({
 	return (
 		<div>
 			<div className="rounded-lg border border-border overflow-hidden divide-y divide-border">
-				<div className="flex items-start justify-between gap-3 p-4">
-					<div className="min-w-0">
+				<div className="flex flex-wrap items-start justify-between gap-3 p-4">
+					<div className="min-w-0 flex-1 basis-60">
 						<h3 className="text-sm font-medium">
 							<HighlightText
 								text={t({
@@ -648,8 +654,16 @@ export function PresetsSection({
 						</p>
 					</div>
 					<div className="flex shrink-0 items-center gap-2">
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => setAgentEditor({})}
+						>
+							<Trans>Agent settings</Trans>
+						</Button>
 						{showQuickAdd && (
 							<QuickAddPresets
+								onManage={() => setAgentEditor({})}
 								pills={quickAddPills}
 								isDark={isDark}
 								keepOpenOnAdd
@@ -682,11 +696,49 @@ export function PresetsSection({
 				)}
 			</div>
 
+			<Dialog
+				open={!!agentEditor || !!configureAgents}
+				onOpenChange={(open) => {
+					if (!open) {
+						setAgentEditor(null);
+						if (configureAgents)
+							void navigate({
+								to: "/settings/terminal",
+								replace: true,
+								search: {},
+							});
+					}
+				}}
+			>
+				<DialogContent
+					className={cn(
+						"h-[85vh] grid-rows-[minmax(0,1fr)] overflow-hidden p-0",
+						agentEditor?.id ? "sm:max-w-3xl" : "sm:max-w-5xl",
+					)}
+				>
+					<DialogTitle className="sr-only">
+						<Trans>Agent settings</Trans>
+					</DialogTitle>
+					{(agentEditor || configureAgents) && (
+						<AgentsSettings
+							onAgentChanged={syncLinkedPresetSnapshots}
+							initialAgentId={agentEditor?.id}
+							singleAgent={!!agentEditor?.id}
+							onAgentDeleted={() => {
+								if (agentEditor?.id) setAgentEditor(null);
+							}}
+						/>
+					)}
+				</DialogContent>
+			</Dialog>
 			<PresetEditorDialog
+				onEditAgent={(id) => {
+					handleCloseEditor();
+					setAgentEditor({ id });
+				}}
 				preset={editingPreset}
 				projects={projectOptions}
 				agents={agents}
-				onLinkedAgentSaved={syncLinkedPresetSnapshots}
 				open={!!editingPreset}
 				onOpenChange={(open) => !open && handleCloseEditor()}
 				onDeletePreset={handleDeleteEditingPreset}

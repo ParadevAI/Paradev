@@ -38,6 +38,7 @@ export type TranscriptRow =
 			/** The turn is held on a question or approval only the user can answer. */
 			waiting: boolean;
 			stopped: boolean;
+			thinkingSinceMs?: number;
 	  }
 	| {
 			kind: "item";
@@ -123,6 +124,34 @@ function stoppedByUser(turn: Turn): boolean {
 
 function asksTheUser(entry: TurnGroup["entries"][number]): boolean {
 	return entry.kind === "item" && isPendingApproval(entry.item);
+}
+
+function inFlight(item: Item): boolean {
+	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
+	return (
+		(item.kind === "agent_message" || item.kind === "reasoning") &&
+		item.completedAtMs === undefined
+	);
+}
+
+/**
+ * A thought with no text never reaches the host, so an agent can think for
+ * minutes and send nothing. A running turn with nothing in flight is the only sign.
+ */
+function thinkingSince(
+	turn: Turn,
+	entries: TurnGroup["entries"],
+): number | undefined {
+	let sinceMs = turn.startedAtMs;
+	for (const entry of entries) {
+		const items = entry.kind === "tool_run" ? entry.items : [entry.item];
+		for (const item of items) {
+			if (inFlight(item)) return undefined;
+			if (item.kind === "user_message") continue;
+			sinceMs = Math.max(sinceMs, item.completedAtMs ?? item.startedAtMs);
+		}
+	}
+	return sinceMs;
 }
 
 function withNoticeDetail(
@@ -310,15 +339,20 @@ export function transcriptRows(
 			else rows.splice(lastReplyAt + 1, 0, card);
 		}
 		if (turn) {
+			const running = turn.status === "running";
+			const waiting = running && group.entries.some(asksTheUser);
+			const thinkingSinceMs =
+				running && !waiting ? thinkingSince(turn, group.entries) : undefined;
 			push({
 				kind: "working",
 				key: `working:${group.turnId}`,
 				groupStart,
 				startedAtMs: turn.startedAtMs,
 				completedAtMs: turn.completedAtMs,
-				running: turn.status === "running",
-				waiting: turn.status === "running" && group.entries.some(asksTheUser),
+				running,
+				waiting,
 				stopped: stoppedByUser(turn),
+				...(thinkingSinceMs === undefined ? {} : { thinkingSinceMs }),
 			});
 		}
 		const stopShown =

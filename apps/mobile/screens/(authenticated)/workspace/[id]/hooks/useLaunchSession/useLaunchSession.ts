@@ -6,16 +6,12 @@ import { Alert } from "react-native";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { sandboxHostUrlFor } from "@/lib/sandbox-access";
-import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import {
 	USER_SETTINGS_QUERY_KEY,
 	useResolveAcpChatEnabled,
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
-import {
-	agentLaunchPresetId,
-	resolveAgentLaunchPreferences,
-} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { currentAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
 import { startAgentChat } from "../../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
@@ -65,13 +61,7 @@ export function useLaunchSession({
 				? acpHarnessForPreset(preset?.presetId)
 				: undefined;
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
-			const prefs = useNewSessionPreferencesStore.getState();
-			const launchFor = (config: AgentConfigSummary) =>
-				resolveAgentLaunchPreferences(
-					agentLaunchPresetId(config),
-					prefs.modelByAgent,
-					prefs.effortByAgent,
-				);
+			const launchFor = currentAgentLaunchPreferences;
 			let launched: LaunchedSession;
 			if (preset === null) {
 				if (!client) throw new Error(unreachable);
