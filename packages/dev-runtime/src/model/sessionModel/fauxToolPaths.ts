@@ -150,13 +150,24 @@ export function toolPathStep(
 ): AssistantMessage | undefined {
 	const n = results.length;
 	if (message.startsWith("## Background notice")) {
+		const tasks = [
+			...message.matchAll(
+				/<task-notification>([\s\S]*?)<\/task-notification>/g,
+			),
+		].map(([, task]) => {
+			const tag = (name: string) =>
+				new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(task!)?.[1];
+			return lastLine(tag("result") ?? tag("summary") ?? task!);
+		});
 		const ended =
-			/<output>([\s\S]*?)<\/output>/.exec(message)?.[1] ??
-			/Its output[^\n]*:\n([\s\S]*)$/.exec(message)?.[1] ??
-			message;
-		return n === 0
-			? reply(`Background work ended: ${lastLine(ended)}`)
-			: say("");
+			tasks.length > 0
+				? tasks.join("; ")
+				: lastLine(
+						/<output>([\s\S]*?)<\/output>/.exec(message)?.[1] ??
+							/Its output[^\n]*:\n([\s\S]*)$/.exec(message)?.[1] ??
+							message,
+					);
+		return n === 0 ? reply(`Background work ended: ${ended}`) : say("");
 	}
 	if (message.startsWith("## Answer to your question")) {
 		const answer = /(?:chose|said|wrote): (.+)$/m.exec(message)?.[1];
