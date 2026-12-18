@@ -2911,6 +2911,9 @@ msgstr "Sudah ada di tugas"
 msgid "Already in this group"
 msgstr "Sudah ada di grup ini"
 
+msgid "Already on this device"
+msgstr "Sudah ada di perangkat ini"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "Tersedia juga sebagai CommandDialog untuk palet ⌘K"
 
@@ -3949,6 +3952,9 @@ msgstr "Chip bergaris adalah bawaannya (gaya preset/HotkeyTooltip); panah bersif
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Dipinjam dari cara mobil swakemudi dinilai, diterapkan pada cara perangkat lunak dibangun. Lompatan yang menarik adalah F3 ke F4: dari agen yang Anda beri delegasi, menjadi pabrik yang Anda arahkan."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Kedua proyek memiliki salinan di perangkat yang sama. Keduanya belum dapat digabungkan."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Laci bawah, ramah geser di perangkat sentuh."
 
@@ -4599,6 +4605,9 @@ msgstr "Chat dan tugas membutuhkan {agents}. Anda bisa memasangnya nanti di Peng
 msgid "Check again"
 msgstr "Periksa lagi"
 
+msgid "Check existing projects"
+msgstr "Periksa proyek yang ada"
+
 msgid "Check for Update"
 msgstr "Periksa Pembaruan"
 
@@ -4769,6 +4778,9 @@ msgstr "Pilih sebuah bagian."
 
 msgid "Choose agent"
 msgstr "Pilih agen"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Pilih proyek yang ada untuk menautkan repositori ini, atau buat proyek terpisah."
 
 msgid "Choose an existing repo folder"
 msgstr "Pilih folder repo yang sudah ada"
@@ -5609,6 +5621,9 @@ msgstr "Hubungkan mikrofon untuk memakai dikte"
 
 msgid "Connect agents to your apps"
 msgstr "Hubungkan agen ke aplikasi Anda"
+
+msgid "Connect all devices before merging projects."
+msgstr "Hubungkan semua perangkat sebelum menggabungkan proyek."
 
 msgid "Connect an account"
 msgstr "Hubungkan akun"
@@ -7040,6 +7055,9 @@ msgstr "Buat pull request"
 
 msgid "Create section"
 msgstr "Buat bagian"
+
+msgid "Create separate project"
+msgstr "Buat proyek terpisah"
 
 msgid "Create stack"
 msgstr "Buat stack"
@@ -9669,6 +9687,9 @@ msgstr "Selesaikan login ke {account} di browser Anda. Agen akan melanjutkan sen
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Selesaikan masuk ke {agentLabel} di browser Anda"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Selesaikan penggabungan tertunda di organisasi lain terlebih dahulu."
+
 msgid "Finished"
 msgstr "Selesai"
 
@@ -11641,6 +11662,9 @@ msgstr "Pertahankan {planLabel}"
 msgid "Keep {planName}"
 msgstr "Pertahankan {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Biarkan semua perangkat terhubung hingga penggabungan selesai."
+
 msgid "Keep current version"
 msgstr "Pertahankan versi saat ini"
 
@@ -12842,6 +12866,9 @@ msgstr "Merge Commit"
 msgid "Merge failed: {0}"
 msgstr "Merge gagal: {0}"
 
+msgid "Merge projects"
+msgstr "Gabungkan proyek"
+
 msgid "Merge pull request"
 msgstr "Merge pull request"
 
@@ -13191,6 +13218,9 @@ msgstr "Pindahkan ke kanan"
 msgid "Move to Tab"
 msgstr "Pindahkan ke Tab"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Pindahkan ruang kerja dan referensi ke proyek ini. Folder repositori tetap berada di perangkat masing-masing."
+
 msgid "Move your agents."
 msgstr "Pindahkan agen Anda."
 
@@ -13214,6 +13244,9 @@ msgstr "Memindahkan {name} ke {destination}"
 
 msgid "Moving its terminals…"
 msgstr "Memindahkan terminalnya…"
+
+msgid "Moving project references across your devices…"
+msgstr "Memindahkan referensi proyek antarperangkat…"
 
 msgid "Moving this chat here"
 msgstr "Memindahkan chat ini ke sini"
@@ -13969,6 +14002,9 @@ msgstr "Tidak ada anggota organisasi yang cocok."
 
 msgid "No matching pages"
 msgstr "Tidak ada halaman yang cocok"
+
+msgid "No matching projects were found on the available devices."
+msgstr "Tidak ada proyek yang cocok di perangkat yang tersedia."
 
 msgid "No matching pull requests"
 msgstr "Tidak ada pull request yang cocok"
@@ -16423,6 +16459,9 @@ msgstr "Port yang didengarkan aplikasi. Port pratinjau mendapat tautan yang bisa
 msgid "Ports: {totalPortCount} live"
 msgstr "Port: {totalPortCount} aktif"
 
+msgid "Possible duplicate projects"
+msgstr "Kemungkinan proyek duplikat"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "Mungkin di hari yang bagus. Biaya pengawasan masih tumbuh terlalu cepat."
 
@@ -16778,6 +16817,9 @@ msgstr "Host proyek tidak bisa dijangkau. Tidak bisa ganti nama sekarang"
 
 msgid "Projects"
 msgstr "Proyek"
+
+msgid "Projects merged."
+msgstr "Proyek digabungkan."
 
 msgid "Prompt"
 msgstr "Prompt"
@@ -18338,6 +18380,12 @@ msgstr "Lanjutkan saat direset"
 
 msgid "Resume automation"
 msgstr "Lanjutkan otomatisasi"
+
+msgid "Resume project merge"
+msgstr "Lanjutkan penggabungan proyek"
+
+msgid "Resume the pending project merge."
+msgstr "Lanjutkan penggabungan proyek yang tertunda."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20486,6 +20534,9 @@ msgstr "Laporan SOC 2 Type II"
 msgid "Some chat history could not be loaded."
 msgstr "Sebagian riwayat obrolan tidak dapat dimuat."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Beberapa perangkat tidak tersedia atau masih dimuat. Proyek lain yang cocok mungkin tidak ditampilkan."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Sebagian file bukan tipe yang diterima dan tidak ditambahkan."
 
@@ -22025,6 +22076,9 @@ msgstr "Layanan host lokal baru saja aktif. Menyambungkan kembali sekarang."
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Mayoritas PR agen yang di-merge hanya perlu direview, tanpa suntingan manusia."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "Penggabungan belum selesai. Hubungkan kembali perangkat yang terdampak dan coba lagi."
+
 msgid "The model declined to continue"
 msgstr "Model menolak untuk melanjutkan"
 
@@ -22284,6 +22338,9 @@ msgstr "Folder ini masih berisi file Anda, tetapi tidak otomatis dipindahkan ke 
 
 msgid "These ports are still in use"
 msgstr "Port ini masih dipakai"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "Proyek-proyek ini menggunakan repositori yang sama. Periksa sebelum menggabungkannya."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Agen berjalan dengan langganan dan kunci yang sudah Anda miliki."
@@ -23634,6 +23691,9 @@ msgstr "Perbarui panduan penyiapan"
 msgid "Update the value for <0>{key}</0>"
 msgstr "Perbarui nilai untuk <0>{key}</0>"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "Perbarui host ini untuk memeriksa proyek yang ada sebelum mengimpor."
+
 msgid "Update this host to message subagents"
 msgstr "Perbarui host ini untuk mengirim pesan ke subagen"
 
@@ -24122,6 +24182,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Tunggu setup workspace sebelum menjalankan agen"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Tunggu hingga selesai sebelum membuat ruang kerja atau menjalankan otomatisasi."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

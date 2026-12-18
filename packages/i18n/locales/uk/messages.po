@@ -2905,6 +2905,9 @@ msgstr "Уже в завданнях"
 msgid "Already in this group"
 msgstr "Уже в цій групі"
 
+msgid "Already on this device"
+msgstr "Уже на цьому пристрої"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "Також доступний як CommandDialog для палітр ⌘K"
 
@@ -3943,6 +3946,9 @@ msgstr "За замовчуванням використовується чип 
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Запозичено з того, як оцінюють безпілотні автомобілі, і застосовано до того, як створюють програмне забезпечення. Найцікавіший стрибок відбувається між F3 і F4: від агентів, яким ви доручаєте роботу, до фабрики, якою ви керуєте."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Обидва проєкти мають копії на одному пристрої. Поки що їх не можна об’єднати."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Нижня висувна панель, зручна для свайпів на сенсорних пристроях."
 
@@ -4593,6 +4599,9 @@ msgstr "Чатам і завданням потрібен {agents}. Його м�
 msgid "Check again"
 msgstr "Перевірити знову"
 
+msgid "Check existing projects"
+msgstr "Перевірити наявні проєкти"
+
 msgid "Check for Update"
 msgstr "Перевірити оновлення"
 
@@ -4763,6 +4772,9 @@ msgstr "Виберіть розділ."
 
 msgid "Choose agent"
 msgstr "Вибрати агента"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Виберіть наявний проєкт, щоб пов’язати цей репозиторій, або створіть окремий проєкт."
 
 msgid "Choose an existing repo folder"
 msgstr "Виберіть наявну папку репозиторію"
@@ -5603,6 +5615,9 @@ msgstr "Підключіть мікрофон, щоб використовува
 
 msgid "Connect agents to your apps"
 msgstr "Підключіть агентів до своїх застосунків"
+
+msgid "Connect all devices before merging projects."
+msgstr "Підключіть усі пристрої перед об’єднанням проєктів."
 
 msgid "Connect an account"
 msgstr "Підключити обліковий запис"
@@ -7034,6 +7049,9 @@ msgstr "Створити пул-реквест"
 
 msgid "Create section"
 msgstr "Створити розділ"
+
+msgid "Create separate project"
+msgstr "Створити окремий проєкт"
 
 msgid "Create stack"
 msgstr "Створити стек"
@@ -9663,6 +9681,9 @@ msgstr "Завершіть вхід у {account} у браузері. Після
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Завершіть вхід у {agentLabel} у браузері"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Спочатку завершіть незавершене об’єднання в іншій організації."
+
 msgid "Finished"
 msgstr "Завершено"
 
@@ -11635,6 +11656,9 @@ msgstr "Залишити {planLabel}"
 msgid "Keep {planName}"
 msgstr "Залишити {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Не відключайте пристрої до завершення об’єднання."
+
 msgid "Keep current version"
 msgstr "Залишити поточну версію"
 
@@ -12836,6 +12860,9 @@ msgstr "Коміт злиття"
 msgid "Merge failed: {0}"
 msgstr "Не вдалося злити: {0}"
 
+msgid "Merge projects"
+msgstr "Об’єднати проєкти"
+
 msgid "Merge pull request"
 msgstr "Злити пул-реквест"
 
@@ -13185,6 +13212,9 @@ msgstr "Перемістити праворуч"
 msgid "Move to Tab"
 msgstr "Перемістити у вкладку"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Перемістіть робочі простори та посилання до цього проєкту. Папки репозиторіїв залишаться на своїх пристроях."
+
 msgid "Move your agents."
 msgstr "Перенесіть агентів."
 
@@ -13208,6 +13238,9 @@ msgstr "Переміщення {name}: {destination}"
 
 msgid "Moving its terminals…"
 msgstr "Перенесення терміналів…"
+
+msgid "Moving project references across your devices…"
+msgstr "Переміщення посилань проєкту між пристроями…"
 
 msgid "Moving this chat here"
 msgstr "Перенесення цього чату сюди"
@@ -13963,6 +13996,9 @@ msgstr "Немає відповідних учасників організац�
 
 msgid "No matching pages"
 msgstr "Немає відповідних сторінок"
+
+msgid "No matching projects were found on the available devices."
+msgstr "На доступних пристроях відповідних проєктів не знайдено."
 
 msgid "No matching pull requests"
 msgstr "Немає відповідних пул-реквестів"
@@ -16417,6 +16453,9 @@ msgstr "Порти, які слухає застосунок. Порти з по
 msgid "Ports: {totalPortCount} live"
 msgstr "Активних портів: {totalPortCount}"
 
+msgid "Possible duplicate projects"
+msgstr "Можливі дублікати проєктів"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "Можливо в хороші дні. Витрати на нагляд досі зростають надто швидко."
 
@@ -16772,6 +16811,9 @@ msgstr "Хост проєкту недоступний. Зараз неможл�
 
 msgid "Projects"
 msgstr "Проєкти"
+
+msgid "Projects merged."
+msgstr "Проєкти об’єднано."
 
 msgid "Prompt"
 msgstr "Промпт"
@@ -18332,6 +18374,12 @@ msgstr "Відновити після скидання ліміту"
 
 msgid "Resume automation"
 msgstr "Відновити автоматизацію"
+
+msgid "Resume project merge"
+msgstr "Продовжити об’єднання проєктів"
+
+msgid "Resume the pending project merge."
+msgstr "Продовжити незавершене об’єднання проєктів."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20480,6 +20528,9 @@ msgstr "Звіт SOC 2 Type II"
 msgid "Some chat history could not be loaded."
 msgstr "Не вдалося завантажити частину історії чату."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Деякі пристрої недоступні або ще завантажуються. Інші відповідні проєкти можуть не відображатися."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Деякі файли мають непідтримуваний тип і не були додані."
 
@@ -22019,6 +22070,9 @@ msgstr "Локальна служба хоста щойно запустилас
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Більшість злитих PR від агентів потребують лише рев'ю, без жодної правки людиною."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "Об’єднання не завершено. Підключіть відповідні пристрої та повторіть спробу."
+
 msgid "The model declined to continue"
 msgstr "Модель відмовилася продовжувати"
 
@@ -22278,6 +22332,9 @@ msgstr "У цих папках досі є ваші файли, але вони 
 
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "Ці проєкти використовують один репозиторій. Перевірте їх перед об’єднанням."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Вони працюють на підписках і ключах, які у вас уже є."
@@ -23628,6 +23685,9 @@ msgstr "Онови посібник із налаштування"
 msgid "Update the value for <0>{key}</0>"
 msgstr "Оновіть значення <0>{key}</0>"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "Оновіть цей хост, щоб перевірити наявні проєкти перед імпортом."
+
 msgid "Update this host to message subagents"
 msgstr "Оновіть цей хост, щоб надсилати повідомлення субагентам"
 
@@ -24116,6 +24176,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Чекати на налаштування робочого простору перед запуском агентів"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Дочекайтеся завершення, перш ніж створювати робочі простори або запускати автоматизації."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

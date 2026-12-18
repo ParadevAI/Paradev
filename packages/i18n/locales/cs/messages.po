@@ -2911,6 +2911,9 @@ msgstr "Už je v úkolech"
 msgid "Already in this group"
 msgstr "Už je v této skupině"
 
+msgid "Already on this device"
+msgstr "Již na tomto zařízení"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "Dostupné také jako CommandDialog pro palety ⌘K"
 
@@ -3949,6 +3952,9 @@ msgstr "Výchozí je čip s okrajem (styl preset/HotkeyTooltip); šipka se zapí
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Vypůjčeno z toho, jak se známkují samořídící auta, a použito na to, jak vzniká software. Zajímavý skok je z F3 na F4: od agentů, kterým delegujete, k továrně, kterou řídíte."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Oba projekty mají kopie na stejném zařízení. Zatím je nelze sloučit."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Spodní drawer, na dotykových zařízeních ovladatelný přejetím prstem."
 
@@ -4599,6 +4605,9 @@ msgstr "Chaty a úlohy potřebují {agents}. Můžete ho nainstalovat později v
 msgid "Check again"
 msgstr "Zkontrolovat znovu"
 
+msgid "Check existing projects"
+msgstr "Zkontrolovat existující projekty"
+
 msgid "Check for Update"
 msgstr "Zkontrolovat aktualizace"
 
@@ -4769,6 +4778,9 @@ msgstr "Vyberte sekci."
 
 msgid "Choose agent"
 msgstr "Vyberte agenta"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Vyberte existující projekt pro propojení tohoto repozitáře nebo vytvořte samostatný projekt."
 
 msgid "Choose an existing repo folder"
 msgstr "Vyberte složku s existujícím repozitářem"
@@ -5609,6 +5621,9 @@ msgstr "Pro diktování připojte mikrofon"
 
 msgid "Connect agents to your apps"
 msgstr "Připojte agenty ke svým aplikacím"
+
+msgid "Connect all devices before merging projects."
+msgstr "Před sloučením projektů připojte všechna zařízení."
 
 msgid "Connect an account"
 msgstr "Připojit účet"
@@ -7040,6 +7055,9 @@ msgstr "Vytvořit pull request"
 
 msgid "Create section"
 msgstr "Vytvořit sekci"
+
+msgid "Create separate project"
+msgstr "Vytvořit samostatný projekt"
 
 msgid "Create stack"
 msgstr "Vytvořit stack"
@@ -9669,6 +9687,9 @@ msgstr "Dokončete přihlášení k {account} v prohlížeči. Agent pak sám po
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Dokončete přihlášení do {agentLabel} v prohlížeči"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Nejprve dokončete čekající sloučení v druhé organizaci."
+
 msgid "Finished"
 msgstr "Dokončeno"
 
@@ -11641,6 +11662,9 @@ msgstr "Ponechat {planLabel}"
 msgid "Keep {planName}"
 msgstr "Ponechat {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Do dokončení sloučení ponechte všechna zařízení připojená."
+
 msgid "Keep current version"
 msgstr "Ponechat aktuální verzi"
 
@@ -12842,6 +12866,9 @@ msgstr "Merge commit"
 msgid "Merge failed: {0}"
 msgstr "Sloučení selhalo: {0}"
 
+msgid "Merge projects"
+msgstr "Sloučit projekty"
+
 msgid "Merge pull request"
 msgstr "Sloučit pull request"
 
@@ -13191,6 +13218,9 @@ msgstr "Přesunout doprava"
 msgid "Move to Tab"
 msgstr "Přesunout na kartu"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Přesuňte pracovní prostory a odkazy do tohoto projektu. Složky repozitářů zůstanou na svých zařízeních."
+
 msgid "Move your agents."
 msgstr "Přesuňte své agenty."
 
@@ -13214,6 +13244,9 @@ msgstr "Přesouvání {name} do: {destination}"
 
 msgid "Moving its terminals…"
 msgstr "Přesouvání terminálů…"
+
+msgid "Moving project references across your devices…"
+msgstr "Přesouvání odkazů na projekt mezi zařízeními…"
 
 msgid "Moving this chat here"
 msgstr "Tento chat se přesouvá sem"
@@ -13969,6 +14002,9 @@ msgstr "Žádní odpovídající členové organizace."
 
 msgid "No matching pages"
 msgstr "Žádné odpovídající stránky"
+
+msgid "No matching projects were found on the available devices."
+msgstr "Na dostupných zařízeních nebyly nalezeny žádné odpovídající projekty."
 
 msgid "No matching pull requests"
 msgstr "Žádné odpovídající pull requesty"
@@ -16423,6 +16459,9 @@ msgstr "Porty, na kterých aplikace naslouchá. Porty s náhledem dostanou odkaz
 msgid "Ports: {totalPortCount} live"
 msgstr "Porty: aktivních: {totalPortCount}"
 
+msgid "Possible duplicate projects"
+msgstr "Možné duplicitní projekty"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "V dobrých dnech možné. Náklady na dohled pořád rostou moc rychle."
 
@@ -16778,6 +16817,9 @@ msgstr "Host projektu není dostupný. Teď nelze přejmenovat"
 
 msgid "Projects"
 msgstr "Projekty"
+
+msgid "Projects merged."
+msgstr "Projekty byly sloučeny."
 
 msgid "Prompt"
 msgstr "Prompt"
@@ -18338,6 +18380,12 @@ msgstr "Pokračovat po obnovení"
 
 msgid "Resume automation"
 msgstr "Pokračovat v automatizaci"
+
+msgid "Resume project merge"
+msgstr "Pokračovat ve slučování projektů"
+
+msgid "Resume the pending project merge."
+msgstr "Pokračovat v čekajícím sloučení projektů."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20486,6 +20534,9 @@ msgstr "Zpráva SOC 2 Type II"
 msgid "Some chat history could not be loaded."
 msgstr "Část historie chatů se nepodařilo načíst."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Některá zařízení jsou nedostupná nebo se stále načítají. Další odpovídající projekty se nemusí zobrazit."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Některé soubory nemají povolený typ a nebyly přidány."
 
@@ -22025,6 +22076,9 @@ msgstr "Místní host service právě naběhla. Připojuji se k ní."
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Většina sloučených PR od agentů potřebuje jen revizi, bez jediné lidské úpravy."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "Sloučení nebylo dokončeno. Znovu připojte dotčená zařízení a opakujte akci."
+
 msgid "The model declined to continue"
 msgstr "Model odmítl pokračovat"
 
@@ -22284,6 +22338,9 @@ msgstr "Tyto složky stále obsahují vaše soubory, ale do nového Paradevu se 
 
 msgid "These ports are still in use"
 msgstr "Tyto porty se stále používají"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "Tyto projekty používají stejný repozitář. Před sloučením je zkontrolujte."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Běží na předplatných a klíčích, které už máte."
@@ -23634,6 +23691,9 @@ msgstr "Aktualizuj průvodce nastavením"
 msgid "Update the value for <0>{key}</0>"
 msgstr "Aktualizujte hodnotu <0>{key}</0>"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "Před importem aktualizujte tohoto hostitele, aby bylo možné zkontrolovat existující projekty."
+
 msgid "Update this host to message subagents"
 msgstr "Aktualizujte tohoto hostitele, abyste mohli psát subagentům"
 
@@ -24122,6 +24182,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Před spuštěním agentů počkat na setup pracovního prostoru"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Před vytvořením pracovních prostorů nebo spuštěním automatizací počkejte na dokončení."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

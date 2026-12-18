@@ -15,6 +15,7 @@ import {
 import { SettingsRow } from "../../../../../../components/SettingsRow";
 import { SettingsSection } from "../../../../../../components/SettingsSection";
 import { BranchPrefixSection } from "../BranchPrefixSection";
+import { DuplicateProjects } from "../DuplicateProjects";
 import { IconUploadField } from "../IconUploadField";
 import { NameSection } from "../NameSection";
 import { NamingInstructionsSection } from "../NamingInstructionsSection";
@@ -96,6 +97,7 @@ export function V2ProjectSettingsBody({
 				) : null}
 			</header>
 
+			<DuplicateProjects project={project} />
 			<div className="space-y-10">
 				<SettingsSection
 					title={t({

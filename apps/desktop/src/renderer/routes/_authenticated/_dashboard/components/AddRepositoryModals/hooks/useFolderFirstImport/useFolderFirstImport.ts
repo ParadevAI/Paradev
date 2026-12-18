@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useCallback } from "react";
+import { useChooseProject } from "renderer/hooks/host-projects/useChooseProject";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
@@ -25,6 +26,7 @@ export function useFolderFirstImport(options?: {
 	const finalizeSetup = useFinalizeProjectSetup();
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const requestGitInit = useRequestGitInitConfirm();
+	const chooseProject = useChooseProject();
 	const { onError, onMultipleProjects } = options ?? {};
 
 	const start = useCallback(
@@ -41,10 +43,16 @@ export function useFolderFirstImport(options?: {
 				waitForHostReady: () => waitForHostReady(),
 				getClient: getHostServiceClientByUrl,
 				requestGitInit,
+				chooseProject,
 				finalizeSetup,
 				onError,
 				onMultipleProjects,
 				messages: {
+					hostNeedsUpdate: () =>
+						t({
+							message:
+								"Update this host to check for existing projects before importing.",
+						}),
 					hostUnavailable: () =>
 						getHostServiceUnavailableMessage(hostService, {
 							action: "importFolder",
@@ -66,6 +74,7 @@ export function useFolderFirstImport(options?: {
 			onError,
 			onMultipleProjects,
 			requestGitInit,
+			chooseProject,
 			selectDirectory,
 			t,
 		],

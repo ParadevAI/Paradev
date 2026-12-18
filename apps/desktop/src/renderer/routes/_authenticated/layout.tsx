@@ -59,6 +59,9 @@ import { GlobalBrowserLifecycle } from "./components/GlobalBrowserLifecycle";
 import { GlobalPaneLayoutRequests } from "./components/GlobalPaneLayoutRequests";
 import { InviteMemberDialog } from "./components/InviteMemberDialog";
 import { NotificationController } from "./components/NotificationController";
+import { ProjectAliasReconciler } from "./components/ProjectAliasReconciler";
+import { ProjectLinkDialog } from "./components/ProjectLinkDialog";
+import { ProjectMergeProgress } from "./components/ProjectMergeProgress";
 import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
 import { WindowTitle } from "./components/WindowTitle";
 import {
@@ -311,6 +314,9 @@ function AuthenticatedLayout() {
 									<V1TerminalsNotice organizationId={activeOrganizationId} />
 									<V1AutoMigration />
 									<GitInitConfirmDialog />
+									<ProjectLinkDialog />
+									<ProjectMergeProgress />
+									<ProjectAliasReconciler />
 									<Paywall />
 									<InviteMemberDialog />
 									<ResizeMachineConfirmDialog />

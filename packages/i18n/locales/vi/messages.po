@@ -2911,6 +2911,9 @@ msgstr "Đã có trong tác vụ"
 msgid "Already in this group"
 msgstr "Đã có trong nhóm này"
 
+msgid "Already on this device"
+msgstr "Đã có trên thiết bị này"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "Cũng có dưới dạng CommandDialog cho bảng lệnh ⌘K"
 
@@ -3949,6 +3952,9 @@ msgstr "Chip có viền là mặc định (kiểu của preset/HotkeyTooltip); m
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Mượn từ cách chấm mức tự lái của ô tô, áp vào cách phần mềm được xây. Bước nhảy đáng chú ý là F3 sang F4: từ những agent bạn giao việc, sang một nhà máy bạn chỉ đạo."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Cả hai dự án đều có bản sao trên cùng một thiết bị. Chưa thể hợp nhất chúng."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Ngăn kéo dưới đáy, vuốt tiện trên thiết bị cảm ứng."
 
@@ -4599,6 +4605,9 @@ msgstr "Chat và tác vụ cần {agents}. Bạn có thể cài đặt sau trong
 msgid "Check again"
 msgstr "Kiểm tra lại"
 
+msgid "Check existing projects"
+msgstr "Kiểm tra dự án hiện có"
+
 msgid "Check for Update"
 msgstr "Kiểm tra cập nhật"
 
@@ -4769,6 +4778,9 @@ msgstr "Chọn một mục."
 
 msgid "Choose agent"
 msgstr "Chọn agent"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Chọn một dự án hiện có để liên kết kho lưu trữ này hoặc tạo một dự án riêng."
 
 msgid "Choose an existing repo folder"
 msgstr "Chọn một thư mục repo có sẵn"
@@ -5609,6 +5621,9 @@ msgstr "Kết nối micro để dùng đọc chính tả"
 
 msgid "Connect agents to your apps"
 msgstr "Kết nối agent với ứng dụng của bạn"
+
+msgid "Connect all devices before merging projects."
+msgstr "Kết nối tất cả thiết bị trước khi hợp nhất dự án."
 
 msgid "Connect an account"
 msgstr "Kết nối tài khoản"
@@ -7040,6 +7055,9 @@ msgstr "Tạo pull request"
 
 msgid "Create section"
 msgstr "Tạo mục"
+
+msgid "Create separate project"
+msgstr "Tạo dự án riêng"
 
 msgid "Create stack"
 msgstr "Tạo stack"
@@ -9669,6 +9687,9 @@ msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Sau đó agent
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Trước tiên hãy hoàn tất việc hợp nhất đang chờ trong tổ chức khác."
+
 msgid "Finished"
 msgstr "Đã xong"
 
@@ -11641,6 +11662,9 @@ msgstr "Giữ {planLabel}"
 msgid "Keep {planName}"
 msgstr "Giữ {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Giữ tất cả thiết bị kết nối cho đến khi hợp nhất hoàn tất."
+
 msgid "Keep current version"
 msgstr "Giữ phiên bản hiện tại"
 
@@ -12842,6 +12866,9 @@ msgstr "Merge commit"
 msgid "Merge failed: {0}"
 msgstr "Merge thất bại: {0}"
 
+msgid "Merge projects"
+msgstr "Hợp nhất dự án"
+
 msgid "Merge pull request"
 msgstr "Merge pull request"
 
@@ -13191,6 +13218,9 @@ msgstr "Chuyển sang bên phải"
 msgid "Move to Tab"
 msgstr "Chuyển sang tab"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Chuyển không gian làm việc và các tham chiếu vào dự án này. Các thư mục kho lưu trữ vẫn ở trên thiết bị của chúng."
+
 msgid "Move your agents."
 msgstr "Hãy chuyển agent của bạn."
 
@@ -13214,6 +13244,9 @@ msgstr "Đang chuyển {name} sang {destination}"
 
 msgid "Moving its terminals…"
 msgstr "Đang di chuyển các terminal…"
+
+msgid "Moving project references across your devices…"
+msgstr "Đang chuyển tham chiếu dự án giữa các thiết bị…"
 
 msgid "Moving this chat here"
 msgstr "Đang chuyển cuộc trò chuyện này đến đây"
@@ -13969,6 +14002,9 @@ msgstr "Không có thành viên tổ chức nào khớp."
 
 msgid "No matching pages"
 msgstr "Không có trang phù hợp"
+
+msgid "No matching projects were found on the available devices."
+msgstr "Không tìm thấy dự án phù hợp trên các thiết bị khả dụng."
 
 msgid "No matching pull requests"
 msgstr "Không có pull request phù hợp"
@@ -16423,6 +16459,9 @@ msgstr "Các cổng mà ứng dụng lắng nghe. Cổng xem trước có liên 
 msgid "Ports: {totalPortCount} live"
 msgstr "Cổng: {totalPortCount} đang mở"
 
+msgid "Possible duplicate projects"
+msgstr "Dự án có thể bị trùng lặp"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "Khả thi vào những ngày đẹp trời. Chi phí giám sát vẫn tăng quá nhanh."
 
@@ -16778,6 +16817,9 @@ msgstr "Không kết nối được host của dự án. Hiện không thể đ�
 
 msgid "Projects"
 msgstr "Dự án"
+
+msgid "Projects merged."
+msgstr "Đã hợp nhất các dự án."
 
 msgid "Prompt"
 msgstr "Prompt"
@@ -18338,6 +18380,12 @@ msgstr "Tiếp tục khi đặt lại"
 
 msgid "Resume automation"
 msgstr "Tiếp tục tự động hóa"
+
+msgid "Resume project merge"
+msgstr "Tiếp tục hợp nhất dự án"
+
+msgid "Resume the pending project merge."
+msgstr "Tiếp tục hợp nhất dự án đang chờ."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20486,6 +20534,9 @@ msgstr "Báo cáo SOC 2 Type II"
 msgid "Some chat history could not be loaded."
 msgstr "Không thể tải một phần lịch sử trò chuyện."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Một số thiết bị không khả dụng hoặc vẫn đang tải. Các dự án phù hợp khác có thể không xuất hiện."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Một số tệp không thuộc loại được chấp nhận nên không được thêm."
 
@@ -22025,6 +22076,9 @@ msgstr "Dịch vụ host cục bộ vừa khởi động. Đang kết nối lạ
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Phần lớn PR của agent được merge chỉ cần review, không có chỉnh sửa của con người."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "Việc hợp nhất chưa hoàn tất. Hãy kết nối lại các thiết bị bị ảnh hưởng và thử lại."
+
 msgid "The model declined to continue"
 msgstr "Mô hình đã từ chối tiếp tục"
 
@@ -22284,6 +22338,9 @@ msgstr "Các thư mục này vẫn còn tệp của bạn, nhưng chưa tự chu
 
 msgid "These ports are still in use"
 msgstr "Các cổng này vẫn đang được dùng"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "Các dự án này dùng cùng một kho lưu trữ. Hãy kiểm tra trước khi hợp nhất."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Chúng chạy bằng gói đăng ký và khóa bạn đã có."
@@ -23634,6 +23691,9 @@ msgstr "Cập nhật hướng dẫn thiết lập"
 msgid "Update the value for <0>{key}</0>"
 msgstr "Cập nhật giá trị cho <0>{key}</0>"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "Cập nhật máy chủ này để kiểm tra các dự án hiện có trước khi nhập."
+
 msgid "Update this host to message subagents"
 msgstr "Cập nhật máy chủ này để nhắn tin cho agent con"
 
@@ -24122,6 +24182,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Chờ setup workspace xong rồi mới khởi động agent"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Đợi hoàn tất trước khi tạo không gian làm việc hoặc chạy tự động hóa."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

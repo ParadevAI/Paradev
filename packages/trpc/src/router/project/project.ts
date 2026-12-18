@@ -1,13 +1,45 @@
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { organizations, v2Projects } from "@superset/db/schema";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
 import type { TRPCRouterRecord } from "@trpc/server";
+import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { isMember } from "../../lib/cloud-guards";
+import { assertCloudAccess, isMember } from "../../lib/cloud-guards";
 import { personProcedure, userError } from "../../trpc";
+import { mergeProjectReferences } from "./mergeProjectReferences";
 
 export const projectRouter = {
+	mergeReferences: personProcedure
+		.input(
+			z.object({
+				organizationId: z.string().uuid(),
+				sourceId: z.string().uuid(),
+				targetId: z.string().uuid(),
+				dryRun: z.boolean().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const organizationId = input.organizationId;
+			if (!(await isMember(ctx, organizationId)))
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "Not a member of this organization",
+				});
+			if (input.sourceId === input.targetId)
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Projects must be different",
+				});
+			await dbWs.transaction((tx) =>
+				mergeProjectReferences(tx, {
+					...input,
+					userId: ctx.session.user.id,
+					checkEnvironmentAccess: () => assertCloudAccess(ctx, organizationId),
+				}),
+			);
+			return { merged: true };
+		}),
 	findByGitHubRemote: personProcedure
 		.input(
 			z.object({

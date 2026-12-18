@@ -2911,6 +2911,9 @@ msgstr "已在任务中"
 msgid "Already in this group"
 msgstr "已在此群组中"
 
+msgid "Already on this device"
+msgstr "已在此设备上"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "也可用作CommandDialog，用于⌘K命令面板"
 
@@ -3949,6 +3952,9 @@ msgstr "带边框的chip是默认样式（预设栏/HotkeyTooltip的样式）；
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "借用自动驾驶汽车的分级方式，用来衡量软件的构建方式。有意思的跃迁是F3到F4：从你委派的智能体，变成你指挥的工厂。"
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "两个项目在同一设备上都有检出目录，暂时无法合并。"
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "底部抽屉，在触屏设备上便于滑动操作。"
 
@@ -4599,6 +4605,9 @@ msgstr "聊天和任务需要 {agents}。你可以稍后在 设置 → 智能体
 msgid "Check again"
 msgstr "重新检查"
 
+msgid "Check existing projects"
+msgstr "检查现有项目"
+
 msgid "Check for Update"
 msgstr "检查更新"
 
@@ -4769,6 +4778,9 @@ msgstr "选择一个分区。"
 
 msgid "Choose agent"
 msgstr "选择智能体"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "选择一个现有项目以关联此仓库，或创建单独的项目。"
 
 msgid "Choose an existing repo folder"
 msgstr "选择已有的仓库文件夹"
@@ -5609,6 +5621,9 @@ msgstr "请连接麦克风以使用语音输入"
 
 msgid "Connect agents to your apps"
 msgstr "将智能体连接到你的应用"
+
+msgid "Connect all devices before merging projects."
+msgstr "合并项目前，请连接所有设备。"
 
 msgid "Connect an account"
 msgstr "连接账号"
@@ -7040,6 +7055,9 @@ msgstr "创建拉取请求"
 
 msgid "Create section"
 msgstr "创建分区"
+
+msgid "Create separate project"
+msgstr "创建单独的项目"
 
 msgid "Create stack"
 msgstr "创建堆栈"
@@ -9669,6 +9687,9 @@ msgstr "请在浏览器中完成 {account} 登录。完成后智能体会自动�
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "请在浏览器中完成 {agentLabel} 登录"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "请先完成另一个组织中待处理的合并。"
+
 msgid "Finished"
 msgstr "已完成"
 
@@ -11641,6 +11662,9 @@ msgstr "保留 {planLabel}"
 msgid "Keep {planName}"
 msgstr "保留 {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "在合并完成前，请保持所有设备连接。"
+
 msgid "Keep current version"
 msgstr "保留当前版本"
 
@@ -12842,6 +12866,9 @@ msgstr "合并提交"
 msgid "Merge failed: {0}"
 msgstr "合并失败：{0}"
 
+msgid "Merge projects"
+msgstr "合并项目"
+
 msgid "Merge pull request"
 msgstr "合并拉取请求"
 
@@ -13191,6 +13218,9 @@ msgstr "移到右侧"
 msgid "Move to Tab"
 msgstr "移动到标签页"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "将工作区和引用移至此项目。仓库文件夹仍保留在各自的设备上。"
+
 msgid "Move your agents."
 msgstr "迁移你的智能体。"
 
@@ -13214,6 +13244,9 @@ msgstr "正在将 {name} 移至{destination}"
 
 msgid "Moving its terminals…"
 msgstr "正在移动其终端…"
+
+msgid "Moving project references across your devices…"
+msgstr "正在跨设备移动项目引用…"
 
 msgid "Moving this chat here"
 msgstr "正在将此聊天移到这里"
@@ -13969,6 +14002,9 @@ msgstr "没有匹配的组织成员。"
 
 msgid "No matching pages"
 msgstr "没有匹配的页面"
+
+msgid "No matching projects were found on the available devices."
+msgstr "在可用设备上未找到匹配的项目。"
 
 msgid "No matching pull requests"
 msgstr "没有匹配的拉取请求"
@@ -16423,6 +16459,9 @@ msgstr "应用监听的端口。预览端口会获得一个可从工作区打开
 msgid "Ports: {totalPortCount} live"
 msgstr "端口：{totalPortCount}个活动"
 
+msgid "Possible duplicate projects"
+msgstr "可能重复的项目"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "状态好的时候能做到。监督成本增长仍然太快。"
 
@@ -16778,6 +16817,9 @@ msgstr "项目所在主机不可达，暂时无法重命名"
 
 msgid "Projects"
 msgstr "项目"
+
+msgid "Projects merged."
+msgstr "项目已合并。"
 
 msgid "Prompt"
 msgstr "提示词"
@@ -18338,6 +18380,12 @@ msgstr "重置后继续"
 
 msgid "Resume automation"
 msgstr "恢复自动化"
+
+msgid "Resume project merge"
+msgstr "继续合并项目"
+
+msgid "Resume the pending project merge."
+msgstr "继续待处理的项目合并。"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20486,6 +20534,9 @@ msgstr "SOC 2 Type II报告"
 msgid "Some chat history could not be loaded."
 msgstr "部分聊天历史无法加载。"
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "部分设备不可用或仍在加载。其他匹配的项目可能不会显示。"
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "部分文件的类型不被允许，未添加。"
 
@@ -22025,6 +22076,9 @@ msgstr "本地主机服务刚刚启动。正在重新连接。"
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多数已合并的智能体PR只需审查，无需任何人工修改。"
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "合并未完成。请重新连接受影响的设备，然后重试。"
+
 msgid "The model declined to continue"
 msgstr "模型拒绝继续"
 
@@ -22284,6 +22338,9 @@ msgstr "这些文件夹中仍有你的文件，但没有自动迁移到新版 Pa
 
 msgid "These ports are still in use"
 msgstr "这些端口仍在使用中"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "这些项目使用同一个仓库。请在合并前进行检查。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它们使用你已有的订阅和密钥运行。"
@@ -23634,6 +23691,9 @@ msgstr "更新设置指南"
 msgid "Update the value for <0>{key}</0>"
 msgstr "更新 <0>{key}</0> 的值"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "请更新此主机，以便在导入前检查现有项目。"
+
 msgid "Update this host to message subagents"
 msgstr "请更新此主机以向子智能体发送消息"
 
@@ -24122,6 +24182,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "启动智能体前等待工作区设置完成"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "请等待合并完成后再创建工作区或运行自动化任务。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

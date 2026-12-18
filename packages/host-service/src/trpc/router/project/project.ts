@@ -8,7 +8,13 @@ import { BRANCH_PREFIX_MODES } from "@superset/shared/workspace-launch";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { z } from "zod";
-import { projects, workspaces } from "../../../db/schema";
+import {
+	projectAliases,
+	projects,
+	pullRequests,
+	tagFolderSettings,
+	workspaces,
+} from "../../../db/schema";
 import type { TagSettingSnapshot } from "../../../events/types";
 import {
 	emitProjectChanged,
@@ -43,6 +49,7 @@ import {
 	router,
 } from "../../index";
 import { offLoop } from "../../off-loop";
+import { mapWithConcurrency } from "../git/utils/git-helpers";
 import { projectDirExists } from "../workspace-creation/shared/local-project";
 import {
 	normalizeSparseCheckoutPaths,
@@ -58,7 +65,7 @@ import {
 	createFromTemplate,
 } from "./handlers";
 import { listLiveLocalWorkspaces } from "./utils/create-local-workspace";
-import { getGitHubRemotes } from "./utils/git-remote";
+import { getGitHubRemotes, getRepositoryIdentity } from "./utils/git-remote";
 import { listGitHubRepositories } from "./utils/github-repositories";
 import { persistLocalProject } from "./utils/persist-project";
 import {
@@ -92,6 +99,210 @@ export interface FindByPathCandidate {
 }
 
 export const projectRouter = router({
+	listAliases: protectedProcedure.query(({ ctx }) =>
+		ctx.db.select().from(projectAliases).all(),
+	),
+	recordAliases: machineOnlyProcedure
+		.input(
+			z.object({
+				projectId: z.string().uuid(),
+				oldIds: z.array(z.string().uuid()).max(1000),
+				dryRun: z.boolean().optional(),
+			}),
+		)
+		.mutation(({ ctx, input }) => {
+			const project = getLocalProject(ctx.db, input.projectId);
+			if (!project)
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Project not found on this host",
+				});
+			for (const oldId of input.oldIds) {
+				if (
+					oldId === input.projectId ||
+					getProjectIncludingDeleted(ctx.db, oldId)
+				)
+					throw new TRPCError({
+						code: "CONFLICT",
+						message: "An old project identity is still present on this host",
+					});
+				const existing = ctx.db
+					.select()
+					.from(projectAliases)
+					.where(eq(projectAliases.oldId, oldId))
+					.get();
+				if (existing && existing.projectId !== input.projectId)
+					throw new TRPCError({
+						code: "CONFLICT",
+						message:
+							"An old project identity is already linked to another project",
+					});
+			}
+			if (input.dryRun || !input.oldIds.length) return { recorded: false };
+			const result = ctx.db
+				.insert(projectAliases)
+				.values(
+					input.oldIds.map((oldId) => ({ oldId, projectId: input.projectId })),
+				)
+				.onConflictDoNothing()
+				.run();
+			if (result.changes) {
+				ctx.db
+					.update(projects)
+					.set({ updatedAt: Math.max(Date.now(), project.updatedAt + 1) })
+					.where(eq(projects.id, input.projectId))
+					.run();
+				const updated = getLocalProject(ctx.db, input.projectId);
+				if (updated) emitProjectChanged(ctx.eventBus, "updated", updated);
+			}
+			return { recorded: result.changes > 0 };
+		}),
+	repositoryIdentities: protectedProcedure.query(async ({ ctx }) => {
+		const rows = ctx.db
+			.select({ id: projects.id, repoPath: projects.repoPath })
+			.from(projects)
+			.where(isNull(projects.deletedAt))
+			.all();
+		return mapWithConcurrency(rows, 8, async (row) => {
+			try {
+				if (await projectDirExists(row.repoPath)) {
+					const git = createUserSimpleGit(row.repoPath);
+					if (await git.checkIsRepo())
+						return {
+							id: row.id,
+							available: true,
+							identity: await getRepositoryIdentity(git),
+						};
+				}
+			} catch {}
+			return { id: row.id, available: false, identity: null };
+		});
+	}),
+	mergeIdentity: machineOnlyProcedure
+		.input(
+			z.object({
+				sourceId: z.string().uuid(),
+				targetId: z.string().uuid(),
+				repoIdentity: z.string().min(1),
+				oldIds: z.array(z.string().uuid()).max(1000).optional(),
+				dryRun: z.boolean().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			if (input.sourceId === input.targetId)
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Projects must be different",
+				});
+			const source = getLocalProject(ctx.db, input.sourceId);
+			const target = getProjectIncludingDeleted(ctx.db, input.targetId);
+			const expected = input.repoIdentity;
+			if (!source) {
+				if (
+					target &&
+					!target.deletedAt &&
+					(await getRepositoryIdentity(
+						createUserSimpleGit(target.repoPath),
+					)) === expected
+				)
+					return { merged: false };
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Project not found on this host",
+				});
+			}
+			const resolved = await resolveLocalRepo(source.repoPath);
+			if (
+				(await getRepositoryIdentity(
+					createUserSimpleGit(resolved.repoPath),
+				)) !== expected
+			) {
+				throw new TRPCError({
+					code: "CONFLICT",
+					message: "The project repository does not match",
+				});
+			}
+			if (target)
+				throw new TRPCError({
+					code: "CONFLICT",
+					message: "Both projects exist on this host",
+				});
+			const oldIds = [...new Set([source.id, ...(input.oldIds ?? [])])];
+			for (const oldId of oldIds) {
+				if (
+					oldId === input.targetId ||
+					(oldId !== source.id && getProjectIncludingDeleted(ctx.db, oldId))
+				)
+					throw new TRPCError({
+						code: "CONFLICT",
+						message: "An old project identity is still present on this host",
+					});
+				const existing = ctx.db
+					.select()
+					.from(projectAliases)
+					.where(eq(projectAliases.oldId, oldId))
+					.get();
+				if (existing && existing.projectId !== source.id)
+					throw new TRPCError({
+						code: "CONFLICT",
+						message:
+							"An old project identity is already linked to another project",
+					});
+			}
+			if (input.dryRun) return { merged: false };
+			const workspaceIds = ctx.db
+				.select({ id: workspaces.id })
+				.from(workspaces)
+				.where(eq(workspaces.projectId, source.id))
+				.all();
+			ctx.db.transaction((tx) => {
+				const current = tx
+					.select()
+					.from(projects)
+					.where(eq(projects.id, source.id))
+					.get();
+				if (
+					!current ||
+					current.deletedAt !== null ||
+					current.repoPath !== source.repoPath
+				) {
+					throw new TRPCError({
+						code: "CONFLICT",
+						message: "Project changed while linking",
+					});
+				}
+				tx.insert(projects)
+					.values({ ...current, id: input.targetId })
+					.run();
+				tx.update(workspaces)
+					.set({ projectId: input.targetId })
+					.where(eq(workspaces.projectId, source.id))
+					.run();
+				tx.update(pullRequests)
+					.set({ projectId: input.targetId })
+					.where(eq(pullRequests.projectId, source.id))
+					.run();
+				tx.update(tagFolderSettings)
+					.set({ scope: input.targetId })
+					.where(eq(tagFolderSettings.scope, source.id))
+					.run();
+				tx.update(projectAliases)
+					.set({ projectId: input.targetId })
+					.where(eq(projectAliases.projectId, source.id))
+					.run();
+				tx.insert(projectAliases)
+					.values(oldIds.map((oldId) => ({ oldId, projectId: input.targetId })))
+					.onConflictDoNothing()
+					.run();
+				tx.delete(projects).where(eq(projects.id, source.id)).run();
+			});
+			const merged = getLocalProject(ctx.db, input.targetId);
+			if (merged) emitProjectChanged(ctx.eventBus, "created", merged);
+			for (const workspace of workspaceIds)
+				updateLocalWorkspace(ctx, workspace.id, { projectId: input.targetId });
+			emitProjectChanged(ctx.eventBus, "deleted", source.id);
+			return { merged: true };
+		}),
 	listGitHubRepositories: machineOnlyProcedure.query(() =>
 		listGitHubRepositories(),
 	),
@@ -494,6 +705,9 @@ export const projectRouter = router({
 
 			const resolved = await resolveLocalRepo(root);
 			const gitRoot = resolved.repoPath;
+			const repoIdentity = await getRepositoryIdentity(
+				createUserSimpleGit(gitRoot),
+			).catch(() => null);
 
 			const expectedParsed =
 				input.walkAllRemotes && input.expectedRemoteUrl
@@ -517,6 +731,8 @@ export const projectRouter = router({
 			// create duplicates.
 			if (localProject) {
 				return {
+					repoIdentity,
+					repoCloneUrl: resolved.parsed?.url ?? null,
 					candidates: [
 						{
 							id: localProject.id,
@@ -535,7 +751,12 @@ export const projectRouter = router({
 			// hit means the caller creates a fresh local project; the cloud
 			// is never consulted.
 			if (!input.walkAllRemotes) {
-				return { candidates: [], cloudErrors: [] };
+				return {
+					candidates: [],
+					cloudErrors: [],
+					repoCloneUrl: resolved.parsed?.url ?? null,
+					repoIdentity,
+				};
 			}
 
 			// walkAllRemotes branch — v1→v2 importer, no local row: discover
@@ -684,6 +905,8 @@ export const projectRouter = router({
 				origin: z
 					.object({
 						repoCloneUrl: z.string().nullish(),
+						repoIdentity: z.string().nullish(),
+						allowAnyGitRemote: z.boolean().optional(),
 						name: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -754,8 +977,10 @@ export const projectRouter = router({
 								"Project has no linked GitHub repository — cannot clone. Import an existing local folder instead.",
 						});
 					}
-					const expectedParsed = parseGitHubRemote(origin.repoCloneUrl);
-					if (!expectedParsed) {
+					if (
+						!input.origin?.allowAnyGitRemote &&
+						!parseGitHubRemote(origin.repoCloneUrl)
+					) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
 							message: `Could not parse GitHub remote from ${origin.repoCloneUrl}`,
@@ -775,7 +1000,18 @@ export const projectRouter = router({
 				}
 				case "import": {
 					let resolved: ResolvedRepo;
-					if (origin.repoCloneUrl) {
+					if (input.origin?.repoIdentity) {
+						resolved = await adoptLocalRepo(input.mode.repoPath);
+						if (
+							(await getRepositoryIdentity(
+								createUserSimpleGit(resolved.repoPath),
+							)) !== input.origin.repoIdentity
+						)
+							throw new TRPCError({
+								code: "CONFLICT",
+								message: "The repository remote changed. Try importing again.",
+							});
+					} else if (origin.repoCloneUrl) {
 						const parsed = parseGitHubRemote(origin.repoCloneUrl);
 						if (!parsed) {
 							throw new TRPCError({

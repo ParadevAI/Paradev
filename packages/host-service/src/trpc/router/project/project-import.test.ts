@@ -9,7 +9,12 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../../../db";
 import * as schema from "../../../db/schema";
-import { projects, workspaces } from "../../../db/schema";
+import {
+	projects,
+	pullRequests,
+	tagFolderSettings,
+	workspaces,
+} from "../../../db/schema";
 import { createUserSimpleGit } from "../../../runtime/git/simple-git";
 import type { HostServiceContext } from "../../../types";
 import { insertLocalWorkspace } from "../../../workspaces/local-workspace-store";
@@ -25,6 +30,7 @@ function createTestDb(): HostDb {
 	const sqlite = new Database(":memory:");
 	const db = drizzle(sqlite, { schema });
 	migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+	sqlite.run("PRAGMA foreign_keys = ON");
 	// bun:sqlite's drizzle type differs from the better-sqlite3-based HostDb,
 	// but the query surface used here is identical (same cast as other tests).
 	return db as unknown as HostDb;
@@ -95,6 +101,71 @@ function createTestContext(db: HostDb, api: unknown): HostServiceContext {
 }
 
 describe("findByPath walkAllRemotes (v1 importer)", () => {
+	it("matches non-GitHub remotes without exposing credentials", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"https://user:secret@git.example.com/team/demo.git",
+		);
+		const { projectId } = await createFromImportLocal(ctx, {
+			name: "Demo",
+			repoPath: root,
+		});
+		const caller = createCallerFactory(projectRouter)(ctx);
+		expect(await caller.repositoryIdentities()).toEqual([
+			{ id: projectId, available: true, identity: "git.example.com/team/demo" },
+		]);
+		const found = await caller.findByPath({ repoPath: root });
+		expect("repoIdentity" in found && found.repoIdentity).toBe(
+			"git.example.com/team/demo",
+		);
+	});
+
+	it("reports a missing checkout so a lookup is not mistaken for complete", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const projectId = randomUUID();
+		const nonRepoId = randomUUID();
+		const nonRepo = mkdtempSync(join(tmpdir(), "not-a-repo-"));
+		tempRepoDirs.push(nonRepo);
+		db.insert(projects)
+			.values({
+				id: projectId,
+				name: "Missing",
+				repoPath: "/path/that/does/not/exist",
+			})
+			.run();
+		db.insert(projects)
+			.values({ id: nonRepoId, name: "Not a repo", repoPath: nonRepo })
+			.run();
+		const caller = createCallerFactory(projectRouter)(
+			createTestContext(db, api),
+		);
+		expect(await caller.repositoryIdentities()).toEqual([
+			{ id: projectId, available: false, identity: null },
+			{ id: nonRepoId, available: false, identity: null },
+		]);
+	});
+	it("returns the repository URL when importing a new folder", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"git@github.com:acme/demo.git",
+		);
+		const caller = createCallerFactory(projectRouter)(
+			createTestContext(db, api),
+		);
+		const result = await caller.findByPath({ repoPath: root });
+		expect("repoCloneUrl" in result && result.repoCloneUrl).toBe(
+			"https://github.com/acme/demo",
+		);
+	});
+
 	it("returns the local row as authoritative without consulting the cloud", async () => {
 		const db = createTestDb();
 		const { api, calls } = createRecordingApiStub();
@@ -145,6 +216,241 @@ describe("findByPath walkAllRemotes (v1 importer)", () => {
 });
 
 describe("createFromImportLocal idempotency", () => {
+	it("sets up an existing project by cloning a non-GitHub repository", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		const parentDir = mkdtempSync(join(tmpdir(), "project-setup-test-"));
+		tempRepoDirs.push(parentDir);
+		const projectId = randomUUID();
+		const caller = createCallerFactory(projectRouter)(ctx);
+		await expect(
+			caller.setup({
+				projectId,
+				origin: { name: "Existing", repoCloneUrl: root },
+				mode: { kind: "clone", parentDir },
+			}),
+		).rejects.toThrow("Could not parse GitHub remote");
+		const result = await caller.setup({
+			projectId,
+			origin: { name: "Existing", repoCloneUrl: root, allowAnyGitRemote: true },
+			mode: { kind: "clone", parentDir },
+		});
+		expect(result.repoPath).toStartWith(parentDir);
+		expect(
+			db.select().from(projects).where(eq(projects.id, projectId)).get()?.name,
+		).toBe("Existing");
+	});
+
+	it("verifies the remote when linking a non-GitHub folder", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"git@git.example.com:team/demo.git",
+		);
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const projectId = randomUUID();
+		await expect(
+			caller.setup({
+				projectId,
+				origin: { repoIdentity: "git.example.com/team/other" },
+				mode: { kind: "import", repoPath: root },
+			}),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		await caller.setup({
+			projectId,
+			origin: { repoIdentity: "git.example.com/team/demo" },
+			mode: { kind: "import", repoPath: root },
+		});
+		expect(
+			db.select().from(projects).where(eq(projects.id, projectId)).get()
+				?.repoPath,
+		).toBe(root);
+	});
+	it("moves workspaces and tag settings when linking a duplicate identity", async () => {
+		const db = createTestDb();
+		db.$client.exec("PRAGMA foreign_keys = ON");
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"git@github.com:acme/demo.git",
+		);
+		const { projectId } = await createFromImportLocal(ctx, {
+			name: "Demo",
+			repoPath: root,
+		});
+		const workspace = insertLocalWorkspace(ctx, {
+			projectId,
+			worktreePath: root,
+			branch: "main",
+			name: "main",
+		});
+		const pullRequestId = randomUUID();
+		db.insert(pullRequests)
+			.values({
+				id: pullRequestId,
+				projectId,
+				repoProvider: "github",
+				repoOwner: "acme",
+				repoName: "demo",
+				prNumber: 1,
+				url: "https://github.com/acme/demo/pull/1",
+				title: "Change",
+				state: "open",
+				headBranch: "main",
+				headSha: "abc",
+			})
+			.run();
+		db.update(workspaces)
+			.set({ pullRequestId })
+			.where(eq(workspaces.id, workspace.id))
+			.run();
+		db.insert(tagFolderSettings)
+			.values({ scope: projectId, tag: "test", displayName: "Test" })
+			.run();
+		const targetId = randomUUID();
+		const caller = createCallerFactory(projectRouter)(ctx);
+		await caller.mergeIdentity({
+			sourceId: projectId,
+			targetId,
+			repoIdentity: "github.com/acme/demo",
+		});
+		expect(
+			db
+				.select()
+				.from(projects)
+				.all()
+				.map((row) => row.id),
+		).toEqual([targetId]);
+		expect(
+			db.select().from(workspaces).where(eq(workspaces.id, workspace.id)).get()
+				?.projectId,
+		).toBe(targetId);
+		expect(db.select().from(tagFolderSettings).all()[0]?.scope).toBe(targetId);
+		expect(
+			db
+				.select()
+				.from(pullRequests)
+				.where(eq(pullRequests.id, pullRequestId))
+				.get()?.projectId,
+		).toBe(targetId);
+		expect(
+			db.select().from(workspaces).where(eq(workspaces.id, workspace.id)).get()
+				?.pullRequestId,
+		).toBe(pullRequestId);
+		expect(
+			await caller.mergeIdentity({
+				sourceId: projectId,
+				targetId,
+				repoIdentity: "github.com/acme/demo",
+			}),
+		).toEqual({ merged: false });
+	});
+
+	it("keeps old identities through successive merges and rejects conflicting aliases", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"git@github.com:acme/demo.git",
+		);
+		const { projectId } = await createFromImportLocal(ctx, {
+			name: "Demo",
+			repoPath: root,
+		});
+		const oldId = randomUUID();
+		const targetId = randomUUID();
+		const finalId = randomUUID();
+		const caller = createCallerFactory(projectRouter)(ctx);
+		await caller.recordAliases({ projectId, oldIds: [oldId] });
+		await caller.mergeIdentity({
+			sourceId: projectId,
+			targetId,
+			repoIdentity: "github.com/acme/demo",
+			oldIds: [oldId],
+		});
+		await caller.mergeIdentity({
+			sourceId: targetId,
+			targetId: finalId,
+			repoIdentity: "github.com/acme/demo",
+			oldIds: [oldId, projectId],
+		});
+		expect(await caller.listAliases()).toEqual(
+			expect.arrayContaining([
+				{ oldId, projectId: finalId },
+				{ oldId: projectId, projectId: finalId },
+				{ oldId: targetId, projectId: finalId },
+			]),
+		);
+		await expect(
+			caller.recordAliases({ projectId: finalId, oldIds: [finalId] }),
+		).rejects.toThrow("still present");
+	});
+
+	it("does not merge projects already present on the same host", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"https://github.com/acme/demo.git",
+		);
+		const { projectId } = await createFromImportLocal(ctx, {
+			name: "Demo",
+			repoPath: root,
+		});
+		const targetId = randomUUID();
+		db.insert(projects)
+			.values({ id: targetId, name: "Other", repoPath: "/another/checkout" })
+			.run();
+		const caller = createCallerFactory(projectRouter)(ctx);
+		await expect(
+			caller.mergeIdentity({
+				sourceId: projectId,
+				targetId,
+				repoIdentity: "github.com/acme/demo",
+			}),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		expect(db.select().from(projects).all()).toHaveLength(2);
+	});
+
+	it("merges a project using a non-GitHub remote", async () => {
+		const db = createTestDb();
+		const { api } = createRecordingApiStub();
+		const ctx = createTestContext(db, api);
+		const root = await createTempGitRepo();
+		await createUserSimpleGit(root).addRemote(
+			"origin",
+			"git@git.example.com:team/demo.git",
+		);
+		const { projectId } = await createFromImportLocal(ctx, {
+			name: "Demo",
+			repoPath: root,
+		});
+		const targetId = randomUUID();
+		const caller = createCallerFactory(projectRouter)(ctx);
+		await caller.mergeIdentity({
+			sourceId: projectId,
+			targetId,
+			repoIdentity: "git.example.com/team/demo",
+		});
+		expect(
+			db
+				.select()
+				.from(projects)
+				.all()
+				.map((project) => project.id),
+		).toEqual([targetId]);
+	});
 	it("reuses the existing project for the same repo path and preserves identity", async () => {
 		const db = createTestDb();
 		const { api } = createRecordingApiStub();

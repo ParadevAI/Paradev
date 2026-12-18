@@ -2911,6 +2911,9 @@ msgstr "すでにタスクにあります"
 msgid "Already in this group"
 msgstr "このグループに追加済み"
 
+msgid "Already on this device"
+msgstr "このデバイスに存在します"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "⌘Kパレット向けにCommandDialogとしても利用できます"
 
@@ -3949,6 +3952,9 @@ msgstr "枠線付きチップがデフォルト(プリセット/HotkeyTooltipの
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "自動運転車の等級付けを借りて、ソフトウェアの作られ方に当てはめました。面白いのはF3からF4への飛躍です。仕事を任せるエージェントから、指揮する工場へ。"
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "両方のプロジェクトに同じデバイス上のチェックアウトがあります。まだ統合できません。"
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "下部ドロワー。タッチデバイスではスワイプで操作できます。"
 
@@ -4599,6 +4605,9 @@ msgstr "チャットとタスクには {agents} が必要です。あとで 設�
 msgid "Check again"
 msgstr "再確認"
 
+msgid "Check existing projects"
+msgstr "既存のプロジェクトを確認"
+
 msgid "Check for Update"
 msgstr "アップデートを確認"
 
@@ -4769,6 +4778,9 @@ msgstr "セクションを選んでください。"
 
 msgid "Choose agent"
 msgstr "エージェントを選択"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "このリポジトリをリンクする既存のプロジェクトを選ぶか、別のプロジェクトを作成してください。"
 
 msgid "Choose an existing repo folder"
 msgstr "既存のリポジトリフォルダを選択"
@@ -5609,6 +5621,9 @@ msgstr "音声入力を使うにはマイクを接続してください"
 
 msgid "Connect agents to your apps"
 msgstr "エージェントをアプリにつなぐ"
+
+msgid "Connect all devices before merging projects."
+msgstr "プロジェクトを統合する前に、すべてのデバイスを接続してください。"
 
 msgid "Connect an account"
 msgstr "アカウントを接続"
@@ -7040,6 +7055,9 @@ msgstr "プルリクエストを作成"
 
 msgid "Create section"
 msgstr "セクションを作成"
+
+msgid "Create separate project"
+msgstr "別のプロジェクトを作成"
 
 msgid "Create stack"
 msgstr "スタックを作成"
@@ -9669,6 +9687,9 @@ msgstr "ブラウザで {account} へのサインインを完了してくださ�
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "先に別の組織で保留中の統合を完了してください。"
+
 msgid "Finished"
 msgstr "完了"
 
@@ -11641,6 +11662,9 @@ msgstr "{planLabel} を維持"
 msgid "Keep {planName}"
 msgstr "{planName} を維持"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "統合が完了するまで、すべてのデバイスを接続したままにしてください。"
+
 msgid "Keep current version"
 msgstr "現在のバージョンを維持"
 
@@ -12842,6 +12866,9 @@ msgstr "マージコミット"
 msgid "Merge failed: {0}"
 msgstr "マージに失敗しました: {0}"
 
+msgid "Merge projects"
+msgstr "プロジェクトを統合"
+
 msgid "Merge pull request"
 msgstr "プルリクエストをマージ"
 
@@ -13191,6 +13218,9 @@ msgstr "右側に移動"
 msgid "Move to Tab"
 msgstr "タブに移動"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "ワークスペースと参照をこのプロジェクトに移動します。リポジトリのフォルダは各デバイスに残ります。"
+
 msgid "Move your agents."
 msgstr "エージェントを移行しましょう。"
 
@@ -13214,6 +13244,9 @@ msgstr "{name} を {destination} に移動しています"
 
 msgid "Moving its terminals…"
 msgstr "ターミナルを移動しています…"
+
+msgid "Moving project references across your devices…"
+msgstr "デバイス間でプロジェクトの参照を移動しています…"
 
 msgid "Moving this chat here"
 msgstr "このチャットをここに移動しています"
@@ -13969,6 +14002,9 @@ msgstr "一致する組織メンバーがいません。"
 
 msgid "No matching pages"
 msgstr "一致するページはありません"
+
+msgid "No matching projects were found on the available devices."
+msgstr "利用可能なデバイスに一致するプロジェクトは見つかりませんでした。"
 
 msgid "No matching pull requests"
 msgstr "一致するプルリクエストはありません"
@@ -16423,6 +16459,9 @@ msgstr "アプリが待ち受けるポートです。プレビューポートに
 msgid "Ports: {totalPortCount} live"
 msgstr "ポート：{totalPortCount}個がライブ"
 
+msgid "Possible duplicate projects"
+msgstr "重複している可能性のあるプロジェクト"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "調子の良い日には可能です。監督コストの増え方がまだ速すぎます。"
 
@@ -16778,6 +16817,9 @@ msgstr "プロジェクトのホストに到達できません。今は名前を
 
 msgid "Projects"
 msgstr "プロジェクト"
+
+msgid "Projects merged."
+msgstr "プロジェクトを統合しました。"
 
 msgid "Prompt"
 msgstr "プロンプト"
@@ -18338,6 +18380,12 @@ msgstr "リセット時に再開"
 
 msgid "Resume automation"
 msgstr "オートメーションを再開"
+
+msgid "Resume project merge"
+msgstr "プロジェクトの統合を再開"
+
+msgid "Resume the pending project merge."
+msgstr "保留中のプロジェクト統合を再開します。"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20486,6 +20534,9 @@ msgstr "SOC 2 Type IIレポート"
 msgid "Some chat history could not be loaded."
 msgstr "一部のチャット履歴を読み込めませんでした。"
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "一部のデバイスは利用できないか、読み込み中です。他の一致するプロジェクトが表示されない場合があります。"
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "一部のファイルは対応していない形式のため追加されませんでした。"
 
@@ -22025,6 +22076,9 @@ msgstr "ローカルのホストサービスが起動しました。今すぐ再
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "マージされたエージェントのPRの過半数が、レビューのみで済み、人間の編集がゼロである。"
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "統合が完了しませんでした。対象のデバイスを再接続して、もう一度お試しください。"
+
 msgid "The model declined to continue"
 msgstr "モデルが続行を拒否しました"
 
@@ -22284,6 +22338,9 @@ msgstr "これらのフォルダにはファイルが残っていますが、新
 
 msgid "These ports are still in use"
 msgstr "これらのポートはまだ使用中です"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "これらのプロジェクトは同じリポジトリを使用しています。統合する前に確認してください。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "お持ちのサブスクリプションとキーでそのまま動きます。"
@@ -23634,6 +23691,9 @@ msgstr "セットアップガイドを更新"
 msgid "Update the value for <0>{key}</0>"
 msgstr "<0>{key}</0> の値を更新"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "インポート前に既存のプロジェクトを確認するには、このホストを更新してください。"
+
 msgid "Update this host to message subagents"
 msgstr "サブエージェントにメッセージを送るには、このホストを更新してください"
 
@@ -24122,6 +24182,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "エージェント起動前にワークスペースのセットアップを待つ"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "ワークスペースの作成や自動化の実行は、完了するまでお待ちください。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
