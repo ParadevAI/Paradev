@@ -202,6 +202,8 @@ export interface TurnStepResult {
 	/** The model's final text when the turn ended done or asked: an ask's answer, a task's note. */
 	answer?: string;
 	error?: string;
+	/** The turn's reply was posted before `error`: the turn is done, and the error is kept but is not the turn's failure. */
+	replied?: true;
 	/** The agents a `waiting` step started or messaged in the turn. */
 	waiting?: string[];
 	/** The model requests the step made. */
@@ -265,6 +267,20 @@ const isAssistant = (entry: unknown) =>
 	(entry as { type?: string; message?: { role?: string } }).type ===
 		"message" &&
 	(entry as { message?: { role?: string } }).message?.role === "assistant";
+
+/** A `reply` that went through: the turn's answer is in the chat. */
+const isReply = (entry: unknown) => {
+	const { type, message } = entry as {
+		type?: string;
+		message?: { role?: string; toolName?: string; isError?: boolean };
+	};
+	return (
+		type === "message" &&
+		message?.role === "toolResult" &&
+		message.toolName === "reply" &&
+		!message.isError
+	);
+};
 
 const finalText = (message: AssistantMessage) =>
 	message.content
@@ -342,6 +358,26 @@ export async function runTurnStep(
 			usage: noUsage,
 			models: [],
 			rollover: null,
+			modelCalls: 0,
+		};
+	}
+	const repliedBefore = rows.some(
+		(row) => row.stepKey.startsWith(`${turn.id}:`) && isReply(row.entry),
+	);
+	const failedAfterReply = (error: string) =>
+		console.warn(
+			`[dev-runtime] turn ${turn.id}: failed after its reply, so it ends done: ${error}`,
+		);
+	if (cappedAtStart && repliedBefore) {
+		failedAfterReply(DAILY_LIMIT_MESSAGE);
+		await end("done", DAILY_LIMIT_MESSAGE);
+		return {
+			state: "done",
+			usage: noUsage,
+			models: [],
+			rollover: null,
+			error: DAILY_LIMIT_MESSAGE,
+			replied: true,
 			modelCalls: 0,
 		};
 	}
@@ -787,6 +823,13 @@ export async function runTurnStep(
 				...(error ? { error } : {}),
 			};
 		};
+		const replied =
+			repliedBefore || sessionManager.getEntries().slice(started).some(isReply);
+		const failed = async (error: string) => {
+			if (!replied) return ended("failed", error);
+			failedAfterReply(error);
+			return { ...(await ended("done", error)), replied: true as const };
+		};
 		if (pastDeadline)
 			return {
 				state: "continue",
@@ -796,10 +839,11 @@ export async function runTurnStep(
 				modelCalls: callsNow(),
 			};
 		if (last?.stopReason === "error")
-			return ended("failed", last.errorMessage ?? "The model failed");
+			return failed(last.errorMessage ?? "The model failed");
 		if (superseded) return ended("superseded");
-		if (capped) return ended("failed", DAILY_LIMIT_MESSAGE);
+		if (capped) return failed(DAILY_LIMIT_MESSAGE);
 		if (asked) return ended("asked");
+		if (limited && replied) return failed(limited);
 		if (limited) {
 			const sofar = [
 				...rows

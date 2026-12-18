@@ -422,6 +422,42 @@ test("a retried finish of a turn its first attempt ended still frees the Dev and
 	expect(published).toContainEqual({ type: "turn.ended" });
 });
 
+test("a turn that failed after it posted its reply keeps the error and leaves no note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Replied",
+		color: COLOR,
+		description: "Replied, then hit the limit",
+	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			runtime: "function",
+			error: "Today's usage limit for Devs is reached.",
+			startedAt: new Date(),
+			settledAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, {
+		timedOut: false,
+		logged: true,
+		replied: true,
+	});
+	const [row] = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.id));
+	expect(row).toEqual({
+		status: "ended",
+		error: "Today's usage limit for Devs is reached.",
+	});
+	expect(await thread(group.id)).toEqual([]);
+});
+
 test("the idle stop ends turns whose run was lost, and frees their Dev", async () => {
 	const { group, dev } = await owner.chats.createDev({
 		organizationId: ORG,

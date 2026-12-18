@@ -1933,7 +1933,9 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended && error && !turn.parentTurnId && !turn.triggerId) {
+		if (ended && error && opts.replied) {
+			console.warn(`[chats] turn ${turnId} failed after its reply: ${error}`);
+		} else if (ended && error && !turn.parentTurnId && !turn.triggerId) {
 			await postNote(turn, error);
 		}
 		if (ended && turn.triggerId) {

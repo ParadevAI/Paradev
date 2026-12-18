@@ -829,6 +829,88 @@ describe("runTurnStep", () => {
 	});
 });
 
+describe("a failure after the turn's reply", () => {
+	const replies = (last: FauxResponseStep) => [
+		fauxAssistantMessage([fauxToolCall("reply", { text: "Booked for 10." })], {
+			stopReason: "toolUse",
+		}),
+		last,
+	];
+
+	test("a model error after the reply leaves the turn done, with the error kept", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel(
+			replies(
+				fauxAssistantMessage("", {
+					stopReason: "error",
+					errorMessage: "overloaded",
+				}),
+			),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(chat.replies).toEqual(["Booked for 10."]);
+		expect(result).toMatchObject({ state: "done", replied: true });
+		expect(result.error).toBeTruthy();
+		expect(appends.at(-1)?.turnEnd).toMatchObject({
+			status: "completed",
+			error: { message: result.error },
+		});
+	});
+
+	test("the daily cap reached after the reply leaves the turn done, in this step or the next", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let spent = 0;
+		const spentToday = async () => {
+			const today = spent;
+			spent = 1_000;
+			return today;
+		};
+		const model = await scriptedModel(replies(fauxAssistantMessage("Done.")));
+		const first = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				spentToday,
+			}),
+		);
+		expect(first).toMatchObject({
+			state: "done",
+			error: DAILY_LIMIT_MESSAGE,
+			replied: true,
+		});
+		const next = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					chatActions: chat.actions,
+					model: await scriptedModel([]),
+					spentToday,
+				},
+				{ step: 1 },
+			),
+		);
+		expect(next).toMatchObject({
+			state: "done",
+			error: DAILY_LIMIT_MESSAGE,
+			replied: true,
+		});
+	});
+});
+
 describe("every box tool goes through the box", () => {
 	test("read, write, edit, bash, grep, find and ls reach the box and leave the step's folder empty", async () => {
 		const workDir = mkdtempSync(join(root, "step-"));

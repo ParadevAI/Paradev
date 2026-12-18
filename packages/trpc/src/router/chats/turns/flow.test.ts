@@ -64,6 +64,22 @@ describe("runTurnFlow", () => {
 		expect(calls).toEqual(["step 0", "step 1", "step 2", "finish"]);
 	});
 
+	test("a step that ended done after its reply tells the finish that the turn replied", async () => {
+		const finished: unknown[] = [];
+		const { flow } = recorded("function", []);
+		await runTurnFlow("turn-1", {
+			...flow,
+			step: async () => ({ state: "done", replied: true }),
+			finish: async (_turnId, opts) => {
+				finished.push(opts);
+				return { answer: "" };
+			},
+		});
+		expect(finished).toEqual([
+			{ timedOut: false, logged: true, replied: true },
+		]);
+	});
+
 	test("a step that waits for helpers: the turn waits until each has a result, and the next step gets them", async () => {
 		const { flow, calls } = recorded(
 			"function",
