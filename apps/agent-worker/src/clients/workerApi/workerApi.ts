@@ -41,7 +41,7 @@ const NON_RETRYABLE: Record<string, string> = {
 export interface WorkerApiOptions extends TrpcCallOptions {
 	apiUrl: string;
 	workerSecret: string;
-	model: { baseUrl: string; modelId: string };
+	model: { baseUrl: string };
 	/** The router key a turn without a workspace calls the model with. */
 	modelHeaders?: Record<string, string>;
 	/** For local runs, where a session has no box: a host and router headers to use instead. */
