@@ -28,6 +28,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
+const { runFunctionStep } = await import("./function-turn");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
@@ -295,6 +296,30 @@ test("a box turn still wakes the box and goes to the runner", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn?.runtime).toBe("box");
+});
+
+test("a step of a turn past its time limit does not run, so the claim's stale cut-off never sees it running", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			runtime: "function",
+			status: "running",
+			prompt: "a long one",
+			startedAt: new Date(Date.now() - 31 * 60_000),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	expect(await runFunctionStep(deps, turn.id, 3, 1)).toEqual({
+		state: "continue",
+		timedOut: true,
+	});
+	expect(woken).toEqual([]);
 });
 
 async function turnsOf(devId: string) {

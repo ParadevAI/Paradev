@@ -99,6 +99,32 @@ describe("runTurnFlow", () => {
 		expect(calls).toEqual(["finish (a step of it kept failing: down)"]);
 	});
 
+	test("a step past the turn's time limit ends the turn as timed out", async () => {
+		const { flow, calls } = recorded("function", []);
+		flow.step = async (_turnId, step) => {
+			calls.push(`step ${step}`);
+			return { state: "continue", timedOut: true };
+		};
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual(["step 0", "finish (timed out)"]);
+	});
+
+	test("a turn waits for its helpers only as long as the turn has left", async () => {
+		const { flow, calls } = recorded("function", [], [null, null, null]);
+		flow.step = async (_turnId, step) => {
+			calls.push(`step ${step}`);
+			return { state: "waiting", waiting: ["agent-1"], leftMs: 1 };
+		};
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual([
+			"step 0",
+			"waited agent-1",
+			"until agents",
+			"waited agent-1",
+			"finish (timed out)",
+		]);
+	});
+
 	test("a box turn wakes, starts and waits for the runner as before", async () => {
 		const { flow, calls } = recorded("box", []);
 		await runTurnFlow("turn-1", flow);

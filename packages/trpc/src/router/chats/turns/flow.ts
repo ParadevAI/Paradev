@@ -4,6 +4,10 @@ import type { TurnRuntime } from "./loop-outside";
 
 /** How long a turn may run before it is stopped. */
 export const TURN_MAX_MS = 30 * 60_000;
+/** The longest one step runs: the time limit of the function that runs it. */
+const STEP_MAX_MS = 800_000;
+/** A turn queued or running for longer than this lost its run: no turn waits or runs that long. */
+export const STALE_TURN_MS = TURN_MAX_MS + STEP_MAX_MS + 60_000;
 /** A queued turn is woken when its Dev frees up; this re-check covers a wake-up that got lost. */
 const FREE_RECHECK_MS = 5_000;
 /** A running turn is woken by the runner's callback; this re-check covers a callback whose wake-up got lost. */
@@ -28,6 +32,10 @@ export type TurnOutcome =
 export interface StepResult {
 	state: StepState;
 	waiting?: string[];
+	/** How long the turn may still run: its helpers are waited for no longer. */
+	leftMs?: number;
+	/** The turn reached its time limit before the step ran. */
+	timedOut?: true;
 }
 
 /** A claim: the turn runs now, waits for its Dev, or is over. */
@@ -104,12 +112,13 @@ export async function runTurnFlow(
 				});
 			}
 			resumeInput = undefined;
+			if (result.timedOut) return finish(turnId, { timedOut: true });
 			if (result.state === "waiting") {
 				const ids = result.waiting ?? [];
+				const waitMaxMs = Math.min(TURN_MAX_MS, result.leftMs ?? TURN_MAX_MS);
 				let parts = await waited(turnId, ids);
 				for (let waitedMs = 0; parts === null; waitedMs += AGENTS_RECHECK_MS) {
-					if (waitedMs >= TURN_MAX_MS)
-						return finish(turnId, { timedOut: true });
+					if (waitedMs >= waitMaxMs) return finish(turnId, { timedOut: true });
 					await untilAgents(AGENTS_RECHECK_MS);
 					parts = await waited(turnId, ids);
 				}

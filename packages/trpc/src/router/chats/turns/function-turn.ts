@@ -41,7 +41,7 @@ import {
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
-import type { StepResult } from "./flow";
+import { type StepResult, TURN_MAX_MS } from "./flow";
 import { subagentActions } from "./helpers";
 import { openSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
@@ -125,6 +125,9 @@ export async function runFunctionStep(
 		return state("failed");
 	}
 	const { turn } = started;
+	const now = () => deps.now?.() ?? new Date();
+	const untilMs = (turn.startedAt ?? now()).getTime() + TURN_MAX_MS;
+	if (now().getTime() >= untilMs) return { state: "continue", timedOut: true };
 	const background = turn.triggerId !== null;
 	const begun = step === 0 ? beginFunctionTurn(turn, started.userId) : null;
 	const claims: BoxClaims = {
@@ -133,7 +136,6 @@ export async function runFunctionStep(
 		userId: started.userId,
 		turnId,
 	};
-	const now = () => deps.now?.() ?? new Date();
 	const checks = turnChecks(turnId, claims, now);
 	checks.readAhead();
 	const opened = openSession(turn.agentId, turn.groupId, turn.triggerId);
@@ -306,6 +308,7 @@ export async function runFunctionStep(
 		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
+		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },
 		...(apps ? { apps } : {}),
 		skills: store,
 		isSuperseded: checks.isSuperseded,
@@ -340,7 +343,8 @@ export async function runFunctionStep(
 				})
 			: null,
 	]);
+	const leftMs = untilMs - now().getTime();
 	return result.state === "waiting"
-		? { state: "waiting", waiting: result.waiting ?? [] }
-		: { state: result.state };
+		? { state: "waiting", waiting: result.waiting ?? [], leftMs }
+		: { state: result.state, leftMs };
 }

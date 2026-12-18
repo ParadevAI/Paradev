@@ -44,7 +44,12 @@ import { devPlugins, mayUseParadev, turnApps } from "./app-access";
 import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
-import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
+import {
+	type Claim,
+	STALE_TURN_MS,
+	TURN_MAX_MS,
+	type TurnOutcome,
+} from "./flow";
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
 import type { HelperRun } from "./helper-flow";
@@ -147,8 +152,6 @@ const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
 const TURN_WAIT_MS = TURN_MAX_MS;
-/** A running turn older than this no longer blocks its Dev: its run was lost, and a stuck row must not lock the Dev forever. */
-const STALE_TURN_MS = TURN_MAX_MS + 5 * 60_000;
 const REASON_MAX = 160;
 
 type AgentRow = typeof chatsAgents.$inferSelect;
