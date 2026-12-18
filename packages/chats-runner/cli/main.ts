@@ -55,6 +55,65 @@ interface CliTask {
 
 const TASK_MARK = { todo: "[ ]", in_progress: "[~]", done: "[x]" };
 
+interface CliTrigger {
+	id: string;
+	title: string;
+	instructions: string;
+	paused: boolean;
+	eventsToday: number;
+	running: boolean;
+	lastEndedAt?: string;
+	lastText?: string;
+}
+
+interface CliTriggerEvent {
+	id: string;
+	title: string;
+	subtitle: string | null;
+	status: string;
+	action: string | null;
+	task: { id: string; slug: string; title: string } | null;
+	by: { id: string; name: string } | null;
+	receivedAt: string;
+	batchOutcome: string | null;
+}
+
+const minute = (iso: string) => iso.slice(0, 16).replace("T", " ");
+const oneLine = (text: string, max: number) => {
+	const line = text.replace(/\s+/g, " ").trim();
+	return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+};
+
+function formatTrigger(trigger: CliTrigger): string {
+	const now = trigger.running
+		? "a turn runs now"
+		: trigger.lastEndedAt
+			? `last turn ended ${minute(trigger.lastEndedAt)}`
+			: "no turn yet";
+	const last = trigger.lastText ? `: "${oneLine(trigger.lastText, 300)}"` : "";
+	const instructions = trigger.instructions
+		? `\n  Instructions: ${oneLine(trigger.instructions, 300)}`
+		: "";
+	return `${trigger.id} ${trigger.title}${trigger.paused ? " (paused)" : ""}: ${trigger.eventsToday} event${trigger.eventsToday === 1 ? "" : "s"} today; ${now}${last}${instructions}`;
+}
+
+function formatTriggerEvent(event: CliTriggerEvent): string {
+	const status = event.action
+		? `${event.status}, ${event.action}`
+		: event.status;
+	const about = [
+		...(event.subtitle ? [oneLine(event.subtitle, 200)] : []),
+		...(event.task
+			? [`task ${event.task.slug || event.task.id}: ${event.task.title}`]
+			: []),
+		...(event.by ? [`by ${event.by.name}`] : []),
+	];
+	const outcome = event.batchOutcome
+		? ` → ${oneLine(event.batchOutcome, 200)}`
+		: "";
+	return `[${minute(event.receivedAt)}] (${status}) ${event.title}${about.length ? ` (${about.join("; ")})` : ""}${outcome} ${event.id}`;
+}
+
 function formatTask(task: CliTask): string {
 	const details = [
 		...(task.due ? [`due ${task.due}`] : []),
@@ -219,7 +278,9 @@ const USAGE = `Usage:
   dev task update <id> [--title] [--description] [--status todo|in_progress|done] [--assignee <name|me|none>] [--due "<when>"|none] [--remind]
   dev task start|done|reopen <id>
   dev task comment <id> "<note>"  a note on the task
-  dev task delete <id>`;
+  dev task delete <id>
+  dev triggers                    your triggers in this chat: on or paused, events today, what its background session did last
+  dev triggers events [--trigger <id>] [--status pending|handled|dropped|capped] [--limit 25] [--cursor <next>]  their events, newest first`;
 
 const [command, ...rest] = process.argv.slice(2);
 
@@ -322,6 +383,25 @@ try {
 				`- ${dev.name}: ${[whose, ...can].join("; ")} <@dev:${dev.id}>`,
 			);
 		}
+	} else if (command === "triggers" && rest.length === 0) {
+		const { triggers } = (await call("/cli/triggers")) as {
+			triggers: CliTrigger[];
+		};
+		for (const trigger of triggers) console.log(formatTrigger(trigger));
+		if (triggers.length === 0)
+			console.log("No triggers of yours in this chat.");
+	} else if (command === "triggers" && rest[0] === "events") {
+		const query = new URLSearchParams();
+		for (const name of ["trigger", "status", "limit", "cursor"]) {
+			const value = flag(rest, `--${name}`);
+			if (value) query.set(name, value);
+		}
+		const { items, nextCursor } = (await call(
+			`/cli/triggers/events?${query}`,
+		)) as { items: CliTriggerEvent[]; nextCursor: string | null };
+		for (const event of items) console.log(formatTriggerEvent(event));
+		if (items.length === 0) console.log("No events.");
+		if (nextCursor) console.log(`More: add --cursor ${nextCursor}`);
 	} else if (command) {
 		console.error(
 			`\`dev ${[command, ...rest].join(" ")}\` is not available in Paradev yet.\n${USAGE}`,
