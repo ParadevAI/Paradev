@@ -1,8 +1,10 @@
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, open, readdir, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, normalize } from "node:path";
 import { ExecError } from "../errors";
 import { MAX_READ_BYTES } from "../protocol";
+
+const READ_CHUNK_BYTES = 1024 * 1024;
 
 export type FileMetadata =
 	| { exists: false }
@@ -57,9 +59,33 @@ export function readFileAt(input: {
 				`${path} is ${info.size} bytes, over the ${limit} byte limit.`,
 			);
 		}
-		const bytes = await readFile(path);
+		const bytes = await readAtMost(path, limit + 1);
+		if (bytes.length > limit) {
+			throw new ExecError(
+				"PAYLOAD_TOO_LARGE",
+				`${path} is over the ${limit} byte limit.`,
+			);
+		}
 		return { base64: bytes.toString("base64"), size: bytes.length };
 	});
+}
+
+async function readAtMost(path: string, max: number): Promise<Buffer> {
+	const handle = await open(path, "r");
+	try {
+		const chunks: Buffer[] = [];
+		let size = 0;
+		while (size < max) {
+			const chunk = Buffer.alloc(Math.min(READ_CHUNK_BYTES, max - size));
+			const { bytesRead } = await handle.read(chunk, 0, chunk.length, null);
+			if (bytesRead === 0) break;
+			chunks.push(chunk.subarray(0, bytesRead));
+			size += bytesRead;
+		}
+		return Buffer.concat(chunks);
+	} finally {
+		await handle.close();
+	}
 }
 
 export function writeFileAt(input: {

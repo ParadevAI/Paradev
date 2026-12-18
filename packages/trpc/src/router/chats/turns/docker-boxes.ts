@@ -10,6 +10,9 @@ const PROXY_PORT = 7701;
 const BOX_ID_LABEL = "paradev.box-id";
 const WAKE_TIMEOUT_MS = 30_000;
 const POLL_MS = 100;
+const HEALTH_REQUEST_MS = 5_000;
+/** How long a wake waits for a running box's runner to answer before it replaces the box. */
+const RUNNING_WAIT_MS = 10_000;
 
 const volume = (agentId: string) => `paradev-dev-agent-${agentId}`;
 const container = (agentId: string) => `paradev-dev-box-${agentId}`;
@@ -98,15 +101,20 @@ export function dockerBoxes(opts: {
 	upstreamUrl: string;
 	docker?: DockerCli;
 	healthy?: (url: string) => Promise<boolean>;
+	sleep?: (ms: number) => Promise<void>;
 }): BoxProvider & { boxApiUrl: string } {
 	const docker = opts.docker ?? dockerCli;
 	const healthy =
 		opts.healthy ??
 		((url) =>
-			fetch(`${url}/health`).then(
+			fetch(`${url}/health`, {
+				signal: AbortSignal.timeout(HEALTH_REQUEST_MS),
+			}).then(
 				(response) => response.ok,
 				() => false,
 			));
+	const sleep =
+		opts.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 
 	async function must(
 		args: string[],
@@ -119,7 +127,21 @@ export function dockerBoxes(opts: {
 		return result.stdout;
 	}
 
-	async function status(agentId: string): Promise<Box | null> {
+	/** The box whose runner answers, polled until `deadline`. */
+	async function answering(
+		agentId: string,
+		deadline: number,
+	): Promise<Box | null> {
+		for (;;) {
+			const box = await containerBox(agentId);
+			if (box && (await healthy(box.url))) return box;
+			if (Date.now() >= deadline) return null;
+			await sleep(POLL_MS);
+		}
+	}
+
+	/** Running containers, whether or not the runner answers yet. */
+	async function containerBox(agentId: string): Promise<Box | null> {
 		const inspect = await docker([
 			"inspect",
 			"--format",
@@ -145,7 +167,11 @@ export function dockerBoxes(opts: {
 
 	return {
 		boxApiUrl: `http://127.0.0.1:${PROXY_PORT}`,
-		status,
+		// Only a box whose runner answers: a turn is sent to what this returns.
+		async status(agentId) {
+			const box = await containerBox(agentId);
+			return box && (await healthy(box.url)) ? box : null;
+		},
 		stop,
 		async destroy(agentId) {
 			await stop(agentId);
@@ -190,8 +216,11 @@ export function dockerBoxes(opts: {
 			);
 		},
 		async wake(agentId, { boxId, credential, env, files }) {
-			const running = await status(agentId);
-			if (running) return running;
+			// Another wake's box may be up before its runner answers.
+			if (await containerBox(agentId)) {
+				const running = await answering(agentId, Date.now() + RUNNING_WAIT_MS);
+				if (running) return running;
+			}
 			await stop(agentId);
 			if (files && Object.keys(files).length > 0) {
 				await must(
@@ -255,14 +284,11 @@ export function dockerBoxes(opts: {
 				);
 			} catch (error) {
 				// Another wake took the names first: its box is the one to wait for.
-				if (!(await status(agentId))) throw error;
+				const taken = /already in use/i.test(String(error));
+				if (!taken && !(await containerBox(agentId))) throw error;
 			}
-			const deadline = Date.now() + WAKE_TIMEOUT_MS;
-			while (Date.now() < deadline) {
-				const box = await status(agentId);
-				if (box && (await healthy(box.url))) return box;
-				await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-			}
+			const box = await answering(agentId, Date.now() + WAKE_TIMEOUT_MS);
+			if (box) return box;
 			const logs = await docker(["logs", "--tail", "20", container(agentId)]);
 			// Left up, the next turn would find it "running" and be refused by it.
 			await stop(agentId);

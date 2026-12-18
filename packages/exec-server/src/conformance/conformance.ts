@@ -209,7 +209,7 @@ export async function runConformance(
 			processId: "conformance_repeat",
 			callId: `${sessionId}:repeat`,
 			sessionId,
-			command: `echo once >> ${scratch}/runs.txt; echo once`,
+			command: `echo once >> ${shellQuoted(`${scratch}/runs.txt`)}; echo once`,
 		};
 		const first = await call("process/start", params);
 		const second = await call("process/start", params);
@@ -266,11 +266,15 @@ export async function runConformance(
 			const removed = await call("process/start", {
 				callId: `${sessionId}:cleanup`,
 				sessionId,
-				command: `rm -rf ${scratch}`,
+				command: `rm -rf -- ${shellQuoted(scratch)}`,
 			});
 			await readToEnd(removed.processId);
 		});
 	}
 
 	return report;
+}
+
+function shellQuoted(text: string): string {
+	return `'${text.replaceAll("'", `'\\''`)}'`;
 }

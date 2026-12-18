@@ -9,6 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createExecServer, execServerHandler } from "@superset/exec-server";
+import { MAX_RESPONSE_BYTES } from "@superset/exec-server/protocol";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { ModelRuntime } from "@superset_sh/harness/embed";
 import {
@@ -837,6 +838,65 @@ describe("every box tool goes through the box", () => {
 		expect(own(byTool.find!, "process/start")).toBe(1);
 		expect(own(byTool.ls!, "fs/readDirectory")).toBe(1);
 		expect(readdirSync(workDir)).toEqual([]);
+	});
+});
+
+describe("a box reply over the client's size limit", () => {
+	test("fails that one tool call with a clear error, and the turn goes on to use the box", async () => {
+		const boxCwd = mkdtempSync(join(root, "box-"));
+		writeFileSync(join(boxCwd, "big.txt"), "big\n");
+		const server = createExecServer({
+			root: mkdtempSync(join(root, "jobs-")),
+			cwd: boxCwd,
+		});
+		const handler = execServerHandler(server, () => true);
+		const oversized = " ".repeat(MAX_RESPONSE_BYTES + 1);
+		const box = createBoxHost({
+			boxKey: "dev-1",
+			ensureBox: async () => ({
+				boxId: "box-1",
+				url: "http://box.test",
+				token: "exec-token",
+				expiresAt: Number.MAX_SAFE_INTEGER,
+			}),
+			fetch: async (url, init) =>
+				url.endsWith("/fs/readFile")
+					? new Response(oversized)
+					: handler(new Request(url, init)),
+		});
+		const { log } = memoryLog();
+		const seen: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("read", { path: join(boxCwd, "big.txt") })],
+				{ stopReason: "toolUse" },
+			),
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage(
+					[fauxToolCall("bash", { command: "echo still-here" })],
+					{ stopReason: "toolUse" },
+				);
+			},
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage("Done.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				model,
+				definition: definition(boxCwd),
+			}),
+		);
+		server.stopAll();
+		expect(result).toMatchObject({ state: "done", answer: "Done." });
+		expect(seen[0]).toContain(
+			`The response is larger than ${MAX_RESPONSE_BYTES} bytes.`,
+		);
+		expect(seen[1]).toContain("still-here");
 	});
 });
 

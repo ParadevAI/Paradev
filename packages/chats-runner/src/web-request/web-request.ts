@@ -62,6 +62,44 @@ export async function sendWebResponse(
 	});
 }
 
+/**
+ * The request as a fetch Request, for a caller `allowed` lets in, with a body of at most `maxBytes`. Answers 401
+ * before the body is read and 413 as soon as it passes the limit, and then gives null.
+ */
+export async function guardedWebRequest(
+	req: IncomingMessage,
+	res: ServerResponse,
+	opts: { allowed: (token: string) => Promise<boolean>; maxBytes: number },
+): Promise<Request | null> {
+	const token = bearerFromHeader(req.headers.authorization);
+	if (token === null || !(await opts.allowed(token))) {
+		await refuse(res, 401, "Unauthorized");
+		return null;
+	}
+	if (Number(req.headers["content-length"] ?? 0) > opts.maxBytes) {
+		await refuse(res, 413, new BodyTooLargeError(opts.maxBytes).message);
+		return null;
+	}
+	try {
+		return await toWebRequest(req, { maxBytes: opts.maxBytes });
+	} catch (error) {
+		if (!(error instanceof BodyTooLargeError)) throw error;
+		await refuse(res, 413, error.message);
+		return null;
+	}
+}
+
+function refuse(res: ServerResponse, status: 401 | 413, message: string) {
+	const code = status === 401 ? "UNAUTHORIZED" : "PAYLOAD_TOO_LARGE";
+	return sendWebResponse(
+		res,
+		Response.json(
+			{ error: { code, message } },
+			{ status, headers: { connection: "close" } },
+		),
+	);
+}
+
 export function bearerToken(request: Request): string | null {
 	return bearerFromHeader(request.headers.get("authorization"));
 }

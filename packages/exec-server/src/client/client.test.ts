@@ -119,4 +119,46 @@ describe("createExecClient", () => {
 			code: "INVALID_RESPONSE",
 		});
 	});
+
+	it("keeps the status and code of a failed reply whose body breaks", async () => {
+		const broken = (status: number) =>
+			new Response(
+				new ReadableStream({
+					start(controller) {
+						controller.error(new Error("connection reset"));
+					},
+				}),
+				{ status },
+			);
+		const call = (status: number) =>
+			createExecClient({
+				baseUrl: "http://box",
+				token: "t0ken",
+				fetch: async () => broken(status),
+			})
+				.processList({})
+				.catch((caught: unknown) => caught);
+		const unauthorized = await call(401);
+		expect(unauthorized).toBeInstanceOf(ExecClientError);
+		expect(unauthorized).toMatchObject({
+			status: 401,
+			code: "UNAUTHORIZED",
+			isAuthError: true,
+		});
+		expect((unauthorized as Error).cause).toBeInstanceOf(Error);
+		expect(await call(200)).toMatchObject({ status: 200, code: "NETWORK" });
+	});
+
+	it("refuses to send a token over plain HTTP to a host that is not this machine", () => {
+		expect(() =>
+			createExecClient({ baseUrl: "http://box.example.com", token: "t0ken" }),
+		).toThrow("plain HTTP");
+		for (const baseUrl of [
+			"https://box.example.com",
+			"http://127.0.0.1:7700",
+			"http://localhost:7700",
+			"http://[::1]:7700",
+		])
+			expect(() => createExecClient({ baseUrl, token: "t0ken" })).not.toThrow();
+	});
 });
