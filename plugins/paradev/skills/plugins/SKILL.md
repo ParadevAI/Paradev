@@ -74,7 +74,7 @@ skill for account selection, arguments, and results.
 | What you see | What it means |
 | --- | --- |
 | `needs connection` in `plugins list` | Installed, not authorized. Run `plugins connect`. |
-| 401/403 from a tool call | Check permissions. Reconnect only for invalid, revoked, or expired credentials. |
+| Tool authorization error (401/403) | Offer to reconnect for invalid, revoked, or expired credentials or when the tool asks to reconnect for a new OAuth scope. Otherwise check account access. |
 | `is not installed` | Installed on the account but not resolvable here; run `plugins install --update`. |
 | More than one marketplace named | Two installs share the name. Re-run with `name@marketplace`. |
 
