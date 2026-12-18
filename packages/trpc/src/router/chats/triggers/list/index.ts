@@ -1,5 +1,7 @@
-export { listTriggerEvents, listTriggers } from "./list";
+export { devTriggerEvents, devTriggers } from "./list";
 export {
-	triggerEventsListInputSchema,
-	triggersListInputSchema,
+	type DevTrigger,
+	devTriggerEventsQuery,
+	type TriggerEventListItem,
+	type TriggerListPage,
 } from "./schema";

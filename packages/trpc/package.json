@@ -64,10 +64,6 @@
 			"types": "./src/router/chat-history/schema.ts",
 			"default": "./src/router/chat-history/schema.ts"
 		},
-		"./chats-trigger-list-schema": {
-			"types": "./src/router/chats/triggers/list/schema.ts",
-			"default": "./src/router/chats/triggers/list/schema.ts"
-		},
 		"./page-schema": {
 			"types": "./src/router/page/schema.ts",
 			"default": "./src/router/page/schema.ts"

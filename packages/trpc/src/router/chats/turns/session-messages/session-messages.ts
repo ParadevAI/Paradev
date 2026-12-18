@@ -121,50 +121,61 @@ export async function backgroundSessions(
 		.orderBy(asc(chatsTriggers.createdAt));
 	return Promise.all(
 		triggers.map(async (trigger) => {
-			const [session, [running], [last]] = await Promise.all([
+			const [session, activity] = await Promise.all([
 				openSession(parent.agentId, parent.groupId, trigger.id),
-				db
-					.select({ id: chatsTurns.id })
-					.from(chatsTurns)
-					.where(
-						and(
-							eq(chatsTurns.triggerId, trigger.id),
-							eq(chatsTurns.status, "running"),
-							gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
-						),
-					)
-					.limit(1),
-				db
-					.select({
-						endedAt: chatsTurns.endedAt,
-						answer: chatsTurns.answer,
-						error: chatsTurns.error,
-					})
-					.from(chatsTurns)
-					.where(
-						and(
-							eq(chatsTurns.triggerId, trigger.id),
-							eq(chatsTurns.status, "ended"),
-							isNotNull(chatsTurns.endedAt),
-							or(isNotNull(chatsTurns.answer), isNotNull(chatsTurns.error)),
-						),
-					)
-					.orderBy(desc(chatsTurns.endedAt))
-					.limit(1),
+				triggerActivity(trigger.id, now),
 			]);
-			const lastText = last?.error
-				? `Failed: ${last.error}`
-				: last?.answer?.trim();
 			return {
 				id: session.id,
 				name: trigger.title,
 				paused: trigger.paused,
-				running: Boolean(running),
-				...(last?.endedAt ? { lastEndedAt: last.endedAt.toISOString() } : {}),
-				...(lastText ? { lastText } : {}),
+				...activity,
 			};
 		}),
 	);
+}
+
+/** Whether a turn runs in the trigger's session now, and what its last ended turn said, or why it failed. */
+export async function triggerActivity(
+	triggerId: string,
+	now: Date,
+): Promise<Pick<BackgroundSession, "running" | "lastEndedAt" | "lastText">> {
+	const [[running], [last]] = await Promise.all([
+		db
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.triggerId, triggerId),
+					eq(chatsTurns.status, "running"),
+					gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
+				),
+			)
+			.limit(1),
+		db
+			.select({
+				endedAt: chatsTurns.endedAt,
+				answer: chatsTurns.answer,
+				error: chatsTurns.error,
+			})
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.triggerId, triggerId),
+					eq(chatsTurns.status, "ended"),
+					isNotNull(chatsTurns.endedAt),
+					or(isNotNull(chatsTurns.answer), isNotNull(chatsTurns.error)),
+				),
+			)
+			.orderBy(desc(chatsTurns.endedAt))
+			.limit(1),
+	]);
+	const lastText = last?.error ? `Failed: ${last.error}` : last?.answer?.trim();
+	return {
+		running: Boolean(running),
+		...(last?.endedAt ? { lastEndedAt: last.endedAt.toISOString() } : {}),
+		...(lastText ? { lastText } : {}),
+	};
 }
 
 const lockTrigger = (tx: Tx, triggerId: string) =>

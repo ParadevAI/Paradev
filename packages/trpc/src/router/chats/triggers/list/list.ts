@@ -1,165 +1,88 @@
 import { db } from "@superset/db/client";
 import {
-	chatsAgents,
-	chatsGroupMembers,
-	chatsGroups,
 	chatsTriggerBatches,
 	chatsTriggerEvents,
 	chatsTriggers,
-	members,
 	tasks,
 	users,
 } from "@superset/db/schema";
-import { TRPCError } from "@trpc/server";
-import { and, desc, eq, gte, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { z } from "zod";
+import { BoxRequestError } from "../../turns/box-auth";
+import { triggerActivity } from "../../turns/session-messages";
 import { eventsToday } from "../../turns/trigger-store";
 import { decodeListCursor, encodeListCursor } from "./cursor";
 import type {
+	DevTrigger,
+	devTriggerEventsQuery,
 	TriggerEventListItem,
-	TriggerListItem,
 	TriggerListPage,
-	triggerEventsListInputSchema,
-	triggersListInputSchema,
 } from "./schema";
 
-const notFound = (message: string) =>
-	new TRPCError({ code: "NOT_FOUND", message });
-
-function keysetOf(cursor: string | undefined) {
-	if (!cursor) return null;
-	const keyset = decodeListCursor(cursor);
-	if (!keyset) {
-		throw new TRPCError({
-			code: "BAD_REQUEST",
-			message:
-				"That cursor could not be read. Drop it to start from the first page.",
-		});
-	}
-	return keyset;
-}
-
-/** A chat of the organization the person is in, else "not found". */
-async function assertChatMember(
-	userId: string,
-	organizationId: string,
+/** The Dev's triggers in the chat, oldest first, each with what its background session does. */
+export async function devTriggers(
+	agentId: string,
 	groupId: string,
-) {
-	const [row] = await db
-		.select({ groupId: chatsGroupMembers.groupId })
-		.from(chatsGroupMembers)
-		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsGroupMembers.groupId))
-		.innerJoin(
-			members,
-			and(
-				eq(members.organizationId, chatsGroups.organizationId),
-				eq(members.userId, chatsGroupMembers.userId),
-			),
-		)
-		.where(
-			and(
-				eq(chatsGroupMembers.groupId, groupId),
-				eq(chatsGroupMembers.userId, userId),
-				eq(chatsGroups.organizationId, organizationId),
-			),
-		);
-	if (!row) throw notFound("Chat not found");
-}
-
-export async function listTriggers(
-	userId: string,
-	input: z.output<typeof triggersListInputSchema>,
 	now: Date,
-): Promise<TriggerListPage<TriggerListItem>> {
-	if (input.groupId) {
-		await assertChatMember(userId, input.organizationId, input.groupId);
-	}
-	const keyset = keysetOf(input.cursor);
-	const filters: (SQL | undefined)[] = [
-		eq(chatsGroups.organizationId, input.organizationId),
-		input.groupId ? eq(chatsTriggers.groupId, input.groupId) : undefined,
-		input.devId ? eq(chatsTriggers.agentId, input.devId) : undefined,
-		input.paused !== undefined
-			? eq(chatsTriggers.paused, input.paused)
-			: undefined,
-		keyset
-			? sql`(${chatsTriggers.createdAt}, ${chatsTriggers.id}) < (${keyset.at}::timestamptz, ${keyset.id}::uuid)`
-			: undefined,
-	];
-	const rows = await db
-		.select({
-			trigger: chatsTriggers,
-			createdAtCursor: sql<string>`${chatsTriggers.createdAt}::text`,
-			chatTitle: chatsGroups.title,
-			devName: chatsAgents.name,
-		})
-		.from(chatsTriggers)
-		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsTriggers.groupId))
-		.innerJoin(
-			chatsGroupMembers,
-			and(
-				eq(chatsGroupMembers.groupId, chatsTriggers.groupId),
-				eq(chatsGroupMembers.userId, userId),
-			),
-		)
-		.innerJoin(
-			members,
-			and(
-				eq(members.organizationId, chatsGroups.organizationId),
-				eq(members.userId, userId),
-			),
-		)
-		.innerJoin(chatsAgents, eq(chatsAgents.id, chatsTriggers.agentId))
-		.where(and(...filters))
-		.orderBy(desc(chatsTriggers.createdAt), desc(chatsTriggers.id))
-		.limit(input.limit + 1);
-	const page = rows.slice(0, input.limit);
-	const today = new Map<string, number>();
-	for (const agentId of new Set(page.map((row) => row.trigger.agentId))) {
-		today.set(agentId, await eventsToday(agentId, now));
-	}
-	const last = page.at(-1);
-	return {
-		items: page.map(({ trigger, chatTitle, devName }) => ({
+): Promise<DevTrigger[]> {
+	const [rows, today] = await Promise.all([
+		db
+			.select()
+			.from(chatsTriggers)
+			.where(
+				and(
+					eq(chatsTriggers.agentId, agentId),
+					eq(chatsTriggers.groupId, groupId),
+				),
+			)
+			.orderBy(asc(chatsTriggers.createdAt)),
+		eventsToday(agentId, now),
+	]);
+	return Promise.all(
+		rows.map(async (trigger) => ({
 			id: trigger.id,
 			kind: trigger.kind,
 			title: trigger.title,
 			instructions: trigger.instructions,
 			paused: trigger.paused,
-			chat: { id: trigger.groupId, title: chatTitle },
-			dev: { id: trigger.agentId, name: devName },
-			eventsToday: today.get(trigger.agentId) ?? 0,
-			createdAt: trigger.createdAt.toISOString(),
+			eventsToday: today,
+			...(await triggerActivity(trigger.id, now)),
 		})),
-		nextCursor:
-			rows.length > input.limit && last
-				? encodeListCursor({ at: last.createdAtCursor, id: last.trigger.id })
-				: null,
-	};
+	);
 }
 
 /**
- * Reads at most one page of events per trigger of the chat, each from the
- * (trigger, received at, id) index, then merges them; a chat has few triggers.
+ * The events of the Dev's triggers in the chat, newest first, a page at a time. Reads at most one page per trigger,
+ * each from the (trigger, received at, id) index, then merges them; a Dev has few triggers in a chat.
  */
-export async function listTriggerEvents(
-	userId: string,
-	input: z.output<typeof triggerEventsListInputSchema>,
+export async function devTriggerEvents(
+	agentId: string,
+	groupId: string,
+	query: z.output<typeof devTriggerEventsQuery>,
 ): Promise<TriggerListPage<TriggerEventListItem>> {
-	let groupId = input.groupId;
-	if (input.triggerId) {
+	const ofDev = and(
+		eq(chatsTriggers.agentId, agentId),
+		eq(chatsTriggers.groupId, groupId),
+	);
+	if (query.trigger) {
 		const [found] = await db
-			.select({ groupId: chatsTriggers.groupId })
+			.select({ id: chatsTriggers.id })
 			.from(chatsTriggers)
-			.where(eq(chatsTriggers.id, input.triggerId));
-		if (!found || (groupId && found.groupId !== groupId)) {
-			throw notFound("Trigger not found");
-		}
-		groupId = found.groupId;
+			.where(and(ofDev, eq(chatsTriggers.id, query.trigger)));
+		if (!found)
+			throw new BoxRequestError(
+				404,
+				"not_found",
+				`No trigger ${query.trigger} of yours in this chat. \`dev triggers\` lists them.`,
+			);
 	}
-	if (!groupId) throw notFound("Chat not found");
-	await assertChatMember(userId, input.organizationId, groupId);
-	const keyset = keysetOf(input.cursor);
+	const keyset = query.cursor ? decodeListCursor(query.cursor) : null;
+	if (query.cursor && !keyset)
+		throw new BoxRequestError(
+			400,
+			"invalid",
+			"That cursor could not be read. Leave it out to start from the newest events.",
+		);
 
 	const perTrigger = db
 		.select({
@@ -181,17 +104,14 @@ export async function listTriggerEvents(
 		.where(
 			and(
 				sql`${chatsTriggerEvents.triggerId} = ${chatsTriggers.id}`,
-				input.status ? eq(chatsTriggerEvents.status, input.status) : undefined,
-				input.since
-					? gte(chatsTriggerEvents.receivedAt, new Date(input.since))
-					: undefined,
+				query.status ? eq(chatsTriggerEvents.status, query.status) : undefined,
 				keyset
 					? sql`(${chatsTriggerEvents.receivedAt}, ${chatsTriggerEvents.id}) < (${keyset.at}::timestamptz, ${keyset.id}::uuid)`
 					: undefined,
 			),
 		)
 		.orderBy(desc(chatsTriggerEvents.receivedAt), desc(chatsTriggerEvents.id))
-		.limit(input.limit + 1)
+		.limit(query.limit + 1)
 		.as("event");
 
 	const rows = await db
@@ -222,14 +142,14 @@ export async function listTriggerEvents(
 		.leftJoin(users, eq(users.id, perTrigger.byUserId))
 		.where(
 			and(
-				eq(chatsTriggers.groupId, groupId),
-				input.triggerId ? eq(chatsTriggers.id, input.triggerId) : undefined,
+				ofDev,
+				query.trigger ? eq(chatsTriggers.id, query.trigger) : undefined,
 			),
 		)
 		.orderBy(desc(perTrigger.receivedAt), desc(perTrigger.id))
-		.limit(input.limit + 1);
+		.limit(query.limit + 1);
 
-	const page = rows.slice(0, input.limit);
+	const page = rows.slice(0, query.limit);
 	const last = page.at(-1);
 	return {
 		items: page.map(
@@ -254,7 +174,7 @@ export async function listTriggerEvents(
 			}),
 		),
 		nextCursor:
-			rows.length > input.limit && last
+			rows.length > query.limit && last
 				? encodeListCursor({ at: last.receivedAtCursor, id: last.id })
 				: null,
 	};

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const TRIGGER_LIST_DEFAULT_LIMIT = 50;
-export const TRIGGER_LIST_MAX_LIMIT = 200;
+export const TRIGGER_EVENTS_DEFAULT_LIMIT = 25;
+export const TRIGGER_EVENTS_MAX_LIMIT = 100;
 export const TRIGGER_EVENT_STATUSES = [
 	"pending",
 	"handled",
@@ -9,54 +9,32 @@ export const TRIGGER_EVENT_STATUSES = [
 	"capped",
 ] as const;
 
-export const triggerListDate = z
-	.union([z.iso.date(), z.iso.datetime({ offset: true })])
-	.transform((value) =>
-		/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value,
-	);
-
-const limit = z
-	.number()
-	.int()
-	.min(1)
-	.max(TRIGGER_LIST_MAX_LIMIT)
-	.default(TRIGGER_LIST_DEFAULT_LIMIT);
-const cursor = z.string().max(256).optional();
-
-export const triggersListInputSchema = z.object({
-	organizationId: z.string().uuid(),
-	groupId: z.string().uuid().optional(),
-	devId: z.string().uuid().optional(),
-	paused: z.boolean().optional(),
-	limit,
-	cursor,
+/** `GET /cli/triggers/events`: one trigger of the Dev's, or all of them in the chat. */
+export const devTriggerEventsQuery = z.object({
+	trigger: z.string().uuid().optional(),
+	status: z.enum(TRIGGER_EVENT_STATUSES).optional(),
+	limit: z.coerce
+		.number()
+		.int()
+		.min(1)
+		.max(TRIGGER_EVENTS_MAX_LIMIT)
+		.default(TRIGGER_EVENTS_DEFAULT_LIMIT),
+	cursor: z.string().max(256).optional(),
 });
 
-export const triggerEventsListInputSchema = z
-	.object({
-		organizationId: z.string().uuid(),
-		triggerId: z.string().uuid().optional(),
-		groupId: z.string().uuid().optional(),
-		status: z.enum(TRIGGER_EVENT_STATUSES).optional(),
-		since: triggerListDate.optional(),
-		limit,
-		cursor,
-	})
-	.refine((input) => input.triggerId || input.groupId, {
-		message: "Pass a trigger id or a chat id",
-	});
-
-export interface TriggerListItem {
+export interface DevTrigger {
 	id: string;
 	kind: string;
 	title: string;
 	instructions: string;
 	paused: boolean;
-	chat: { id: string; title: string };
-	dev: { id: string; name: string };
 	/** The Dev's events today, UTC, as the daily cap counts them. */
 	eventsToday: number;
-	createdAt: string;
+	/** Whether a turn runs in the trigger's session now. */
+	running: boolean;
+	lastEndedAt?: string;
+	/** The last ended turn's final text, or why it failed. */
+	lastText?: string;
 }
 
 export interface TriggerEventListItem {

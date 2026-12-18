@@ -27,6 +27,11 @@ import {
 	cliTasks,
 	listCliTasks,
 } from "../tasks/cli-tasks";
+import {
+	devTriggerEvents,
+	devTriggerEventsQuery,
+	devTriggers,
+} from "../triggers/list";
 import { type BoxClaims, BoxRequestError, boxAgent, boxTurn } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
 import {
@@ -441,7 +446,7 @@ const waitSeconds = z.coerce
 
 const readLimit = z.coerce.number().int().min(1).max(200).default(20);
 
-/** What a Dev reads of its turn's chat: `/cli/messages?limit=` and `/cli/members`. */
+/** What a Dev reads of its turn's chat: `/cli/messages?limit=`, `/cli/members`, `/cli/triggers` and its events. */
 async function read(deps: BoxApiDeps, request: Request, path: string) {
 	const claims = await boxTurn(deps.keys, request.headers, {
 		background: true,
@@ -496,6 +501,20 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 	if (path === "/cli/members") {
 		const { people, devs } = await chatForDev(claims.groupId, 1);
 		return json(200, { people, devs });
+	}
+	if (path === "/cli/triggers") {
+		return json(200, {
+			triggers: await devTriggers(claims.agentId, claims.groupId, new Date()),
+		});
+	}
+	if (path === "/cli/triggers/events") {
+		const query = devTriggerEventsQuery.parse(
+			Object.fromEntries(new URL(request.url).searchParams),
+		);
+		return json(
+			200,
+			await devTriggerEvents(claims.agentId, claims.groupId, query),
+		);
 	}
 	return json(404, { code: "not_found", message: "Unknown route" });
 }
