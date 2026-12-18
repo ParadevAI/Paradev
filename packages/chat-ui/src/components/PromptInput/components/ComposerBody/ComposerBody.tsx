@@ -71,6 +71,10 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import {
+	carriesDraggedFiles,
+	droppedFiles,
+} from "../../../../utils/draggedFiles";
 import { isDropHandled, markDropHandled } from "../../../../utils/handledDrops";
 import { useComposerDropZone } from "../../../ComposerDropZone";
 import { useDictation } from "../../hooks/useDictation";
@@ -517,6 +521,9 @@ export function ComposerBody({
 	useEffect(() => {
 		return dropZone?.register((files) => addFilesRef.current(files));
 	}, [dropZone]);
+	const takesDrop = (dataTransfer: DataTransfer) =>
+		carriesDraggedFiles(dataTransfer) ||
+		(dropZone == null && dataTransfer.types.includes("Files"));
 
 	const closePanel = useCallback(() => {
 		setPanel(null);
@@ -821,15 +828,15 @@ export function ComposerBody({
 		const unregisterDrop = editor.registerCommand<DragEvent>(
 			DROP_COMMAND,
 			(event) => {
-				const files = event.dataTransfer?.files;
-				if (files && files.length > 0) {
-					event.preventDefault();
-					markDropHandled(event);
-					addFilesRef.current(files);
-					setDragging(false);
-					return true;
-				}
-				return false;
+				const files = event.dataTransfer
+					? droppedFiles(event.dataTransfer)
+					: [];
+				if (files.length === 0) return false;
+				event.preventDefault();
+				markDropHandled(event);
+				addFilesRef.current(files);
+				setDragging(false);
+				return true;
 			},
 			COMMAND_PRIORITY_HIGH,
 		);
@@ -1540,7 +1547,7 @@ export function ComposerBody({
 					ROOT_CLASS[layout],
 				)}
 				onDragOver={(event) => {
-					if (dropZone == null && event.dataTransfer.types.includes("Files")) {
+					if (takesDrop(event.dataTransfer)) {
 						event.preventDefault();
 						setDragging(true);
 					}
@@ -1550,14 +1557,14 @@ export function ComposerBody({
 						setDragging(false);
 				}}
 				onDrop={(event) => {
-					if (
-						dropZone == null &&
-						!isDropHandled(event.nativeEvent) &&
-						event.dataTransfer.files.length > 0
-					) {
+					const files =
+						takesDrop(event.dataTransfer) && !isDropHandled(event.nativeEvent)
+							? droppedFiles(event.dataTransfer)
+							: [];
+					if (files.length > 0) {
 						event.preventDefault();
 						markDropHandled(event.nativeEvent);
-						addFiles(event.dataTransfer.files);
+						addFiles(files);
 					}
 					setDragging(false);
 				}}

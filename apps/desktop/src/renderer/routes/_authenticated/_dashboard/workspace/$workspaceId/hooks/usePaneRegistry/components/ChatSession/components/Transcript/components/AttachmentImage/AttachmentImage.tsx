@@ -1,18 +1,35 @@
 import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
-import type { ComponentProps } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
-import { HostAttachmentImage } from "./components/HostAttachmentImage";
+import { galleryImageId } from "../../utils/galleryImages";
+import { GalleryThumbnail } from "../GalleryThumbnail";
 
-export function AttachmentImage(
-	props: ComponentProps<typeof HostAttachmentImage>,
-) {
+export function AttachmentImage({
+	alt,
+	name,
+	owner,
+	path,
+	type,
+}: {
+	/** Transcript key of the item showing the image; pairs with `path` in the gallery. */
+	owner: string;
+	path: string;
+	type: string;
+	alt?: string | undefined;
+	name?: string | undefined;
+}) {
 	const { workspaceId } = useChatPaneActions();
+	const filename = name || (path.split("/").pop() ?? path);
 	if (!workspaceId)
-		return (
-			<AttachmentFileCard
-				name={props.name || (props.path.split("/").pop() ?? props.path)}
-				mediaType={props.type}
-			/>
-		);
-	return <HostAttachmentImage {...props} />;
+		return <AttachmentFileCard name={filename} mediaType={type} />;
+	return (
+		<GalleryThumbnail
+			image={{
+				id: galleryImageId(owner, path),
+				path,
+				mimeType: type,
+				filename,
+				alt,
+			}}
+		/>
+	);
 }

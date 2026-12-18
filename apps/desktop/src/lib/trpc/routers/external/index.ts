@@ -6,6 +6,7 @@ import {
 	projects,
 	settings,
 } from "@superset/local-db";
+import { MAX_CHAT_IMAGE_BYTES } from "@superset/shared/attachment-limits";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { app, clipboard, nativeImage, shell } from "electron";
@@ -22,6 +23,8 @@ import {
 	resolvePath,
 	spawnAsync,
 } from "./helpers";
+
+const MAX_SAVED_IMAGE_BASE64_CHARS = Math.ceil(MAX_CHAT_IMAGE_BYTES / 3) * 4;
 
 /**
  * Wraps a tRPC handler so a `RelativePathWithoutCwdError` (thrown by
@@ -183,8 +186,7 @@ export const createExternalRouter = () => {
 			.input(
 				z.object({
 					filename: z.string().min(1),
-					// ~10MB attachment cap → ~14M base64 chars; reject anything wilder.
-					dataBase64: z.string().max(20_000_000),
+					dataBase64: z.string().max(MAX_SAVED_IMAGE_BASE64_CHARS),
 				}),
 			)
 			.mutation(async ({ input }) => {

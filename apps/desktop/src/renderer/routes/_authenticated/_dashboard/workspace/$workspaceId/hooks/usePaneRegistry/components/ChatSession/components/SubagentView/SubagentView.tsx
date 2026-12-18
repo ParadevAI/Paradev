@@ -13,9 +13,12 @@ import { omittedDescendantIds } from "../../utils/omittedDescendantIds";
 import { ChildItemsList } from "../Transcript/components/ChildItemsList";
 import { ToolContentList } from "../Transcript/components/ToolContentList";
 import { UserMessageRow } from "../Transcript/components/UserMessageRow";
+import { ChatImageGalleryProvider } from "../Transcript/providers/ChatImageGalleryProvider";
 import { useNestedItems } from "../Transcript/providers/NestedItemsProvider";
+import type { GalleryImage } from "../Transcript/utils/galleryImages";
 
 const RESUME_FOLLOW_PX = 24;
+const UNLISTED: readonly GalleryImage[] = [];
 
 export function SubagentView({
 	itemId,
@@ -41,60 +44,62 @@ export function SubagentView({
 
 	return (
 		<div className="flex min-h-0 min-w-0 flex-1 flex-col">
-			<MessageScroller.Provider
-				autoScroll
-				defaultScrollPosition="end"
-				scrollEdgeThreshold={RESUME_FOLLOW_PX}
-				scrollPreviousItemPeek={0}
-			>
-				<MessageScroller.Root
-					data-theme-surface="chat"
-					className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+			<ChatImageGalleryProvider images={UNLISTED}>
+				<MessageScroller.Provider
+					autoScroll
+					defaultScrollPosition="end"
+					scrollEdgeThreshold={RESUME_FOLLOW_PX}
+					scrollPreviousItemPeek={0}
 				>
-					<MessageScroller.Viewport
-						aria-label={t({ message: "Messages" })}
-						className={cn(
-							"min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
-							CHAT_SCROLLER_GUTTER_CLASSNAME,
-						)}
+					<MessageScroller.Root
+						data-theme-surface="chat"
+						className="relative flex min-h-0 min-w-0 flex-1 flex-col"
 					>
-						<MessageScroller.Content
+						<MessageScroller.Viewport
+							aria-label={t({ message: "Messages" })}
 							className={cn(
-								CHAT_COLUMN_CLASSNAME,
-								"flex select-text flex-col gap-2 pt-4 pb-8",
+								"min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
+								CHAT_SCROLLER_GUTTER_CLASSNAME,
 							)}
 						>
-							{item && item.content.length > 0 && !briefedByParent && (
-								<div className="text-foreground/60">
-									<ToolContentList
-										itemId={item.id}
-										items={item.content}
-										streaming={running}
+							<MessageScroller.Content
+								className={cn(
+									CHAT_COLUMN_CLASSNAME,
+									"flex select-text flex-col gap-2 pt-4 pb-8",
+								)}
+							>
+								{item && item.content.length > 0 && !briefedByParent && (
+									<div className="text-foreground/60">
+										<ToolContentList
+											itemId={item.id}
+											items={item.content}
+											streaming={running}
+										/>
+									</div>
+								)}
+								<ChildItemsList flat parentId={itemId} />
+								{queued.map((entry) => (
+									<UserMessageRow
+										harness={snapshot.session?.harness}
+										item={{
+											id: entry.id,
+											kind: "user_message",
+											startedAtMs: 0,
+											content: entry.content,
+										}}
+										key={entry.id}
+										pending
+										sender={t({ message: "Queued" })}
 									/>
-								</div>
-							)}
-							<ChildItemsList flat parentId={itemId} />
-							{queued.map((entry) => (
-								<UserMessageRow
-									harness={snapshot.session?.harness}
-									item={{
-										id: entry.id,
-										kind: "user_message",
-										startedAtMs: 0,
-										content: entry.content,
-									}}
-									key={entry.id}
-									pending
-									sender={t({ message: "Queued" })}
-								/>
-							))}
-						</MessageScroller.Content>
-					</MessageScroller.Viewport>
-					<div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-						<ScrollToBottomButton />
-					</div>
-				</MessageScroller.Root>
-			</MessageScroller.Provider>
+								))}
+							</MessageScroller.Content>
+						</MessageScroller.Viewport>
+						<div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+							<ScrollToBottomButton />
+						</div>
+					</MessageScroller.Root>
+				</MessageScroller.Provider>
+			</ChatImageGalleryProvider>
 		</div>
 	);
 }
