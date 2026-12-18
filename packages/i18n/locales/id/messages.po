@@ -12137,10 +12137,6 @@ msgid "Listed chat sessions"
 msgstr "Sesi chat ditampilkan"
 
 msgctxt "Paradev tool"
-msgid "Listed Dev triggers"
-msgstr "Daftar pemicu Dev dimuat"
-
-msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Build environment ditampilkan"
 
@@ -12201,10 +12197,6 @@ msgid "Listed terminals"
 msgstr "Daftar terminal dimuat"
 
 msgctxt "Paradev tool"
-msgid "Listed trigger events"
-msgstr "Daftar event pemicu dimuat"
-
-msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Daftar opsi pemicu dimuat"
 
@@ -12247,10 +12239,6 @@ msgstr "Sedang memuat daftar otomatisasi"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Sedang menampilkan sesi chat"
-
-msgctxt "Paradev tool"
-msgid "Listing Dev triggers"
-msgstr "Sedang memuat daftar pemicu Dev"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12317,10 +12305,6 @@ msgstr "Sedang memuat daftar tugas"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Sedang memuat daftar terminal"
-
-msgctxt "Paradev tool"
-msgid "Listing trigger events"
-msgstr "Sedang memuat daftar event pemicu"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

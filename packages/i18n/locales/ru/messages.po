@@ -12137,10 +12137,6 @@ msgid "Listed chat sessions"
 msgstr "Список сессий чата получен"
 
 msgctxt "Paradev tool"
-msgid "Listed Dev triggers"
-msgstr "Получен список триггеров Dev"
-
-msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Список сборок окружения получен"
 
@@ -12201,10 +12197,6 @@ msgid "Listed terminals"
 msgstr "Получен список терминалов"
 
 msgctxt "Paradev tool"
-msgid "Listed trigger events"
-msgstr "Получен список событий триггеров"
-
-msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Получен список вариантов триггера"
 
@@ -12247,10 +12239,6 @@ msgstr "Получение списка автоматизаций"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Получение списка сессий чата"
-
-msgctxt "Paradev tool"
-msgid "Listing Dev triggers"
-msgstr "Получение списка триггеров Dev"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12317,10 +12305,6 @@ msgstr "Получение списка задач"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Получение списка терминалов"
-
-msgctxt "Paradev tool"
-msgid "Listing trigger events"
-msgstr "Получение списка событий триггеров"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

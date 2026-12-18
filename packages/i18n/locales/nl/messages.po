@@ -12137,10 +12137,6 @@ msgid "Listed chat sessions"
 msgstr "Chatsessies weergegeven"
 
 msgctxt "Paradev tool"
-msgid "Listed Dev triggers"
-msgstr "Dev-triggers weergegeven"
-
-msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Omgevingsbuilds weergegeven"
 
@@ -12201,10 +12197,6 @@ msgid "Listed terminals"
 msgstr "Terminals weergegeven"
 
 msgctxt "Paradev tool"
-msgid "Listed trigger events"
-msgstr "Trigger-events weergegeven"
-
-msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Triggeropties weergegeven"
 
@@ -12247,10 +12239,6 @@ msgstr "Automatiseringen weergeven"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Chatsessies weergeven"
-
-msgctxt "Paradev tool"
-msgid "Listing Dev triggers"
-msgstr "Dev-triggers weergeven"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12317,10 +12305,6 @@ msgstr "Taken weergeven"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Terminals weergeven"
-
-msgctxt "Paradev tool"
-msgid "Listing trigger events"
-msgstr "Trigger-events weergeven"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

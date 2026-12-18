@@ -12137,10 +12137,6 @@ msgid "Listed chat sessions"
 msgstr "Wyświetlono listę sesji czatu"
 
 msgctxt "Paradev tool"
-msgid "Listed Dev triggers"
-msgstr "Wyświetlono listę wyzwalaczy Devów"
-
-msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Wyświetlono listę kompilacji środowiska"
 
@@ -12201,10 +12197,6 @@ msgid "Listed terminals"
 msgstr "Wyświetlono listę terminali"
 
 msgctxt "Paradev tool"
-msgid "Listed trigger events"
-msgstr "Wyświetlono listę zdarzeń wyzwalaczy"
-
-msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Wyświetlono listę opcji wyzwalacza"
 
@@ -12247,10 +12239,6 @@ msgstr "Wyświetlanie listy automatyzacji"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Wyświetlanie listy sesji czatu"
-
-msgctxt "Paradev tool"
-msgid "Listing Dev triggers"
-msgstr "Wyświetlanie listy wyzwalaczy Devów"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12317,10 +12305,6 @@ msgstr "Wyświetlanie listy zadań"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Wyświetlanie listy terminali"
-
-msgctxt "Paradev tool"
-msgid "Listing trigger events"
-msgstr "Wyświetlanie listy zdarzeń wyzwalaczy"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

@@ -12137,10 +12137,6 @@ msgid "Listed chat sessions"
 msgstr "Đã liệt kê các phiên chat"
 
 msgctxt "Paradev tool"
-msgid "Listed Dev triggers"
-msgstr "Đã liệt kê trigger của Dev"
-
-msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Đã liệt kê các bản build của môi trường"
 
@@ -12201,10 +12197,6 @@ msgid "Listed terminals"
 msgstr "Đã liệt kê terminal"
 
 msgctxt "Paradev tool"
-msgid "Listed trigger events"
-msgstr "Đã liệt kê sự kiện trigger"
-
-msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Đã liệt kê tùy chọn trigger"
 
@@ -12247,10 +12239,6 @@ msgstr "Đang liệt kê tự động hóa"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Đang liệt kê các phiên chat"
-
-msgctxt "Paradev tool"
-msgid "Listing Dev triggers"
-msgstr "Đang liệt kê trigger của Dev"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12317,10 +12305,6 @@ msgstr "Đang liệt kê tác vụ"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Đang liệt kê terminal"
-
-msgctxt "Paradev tool"
-msgid "Listing trigger events"
-msgstr "Đang liệt kê sự kiện trigger"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

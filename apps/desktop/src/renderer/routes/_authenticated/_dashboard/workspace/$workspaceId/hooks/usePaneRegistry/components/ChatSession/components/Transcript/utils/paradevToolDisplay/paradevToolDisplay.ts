@@ -31,17 +31,6 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Listing task statuses", context: "Paradev tool" }),
 		settled: msg({ message: "Listed task statuses", context: "Paradev tool" }),
 	},
-	triggers_list: {
-		running: msg({ message: "Listing Dev triggers", context: "Paradev tool" }),
-		settled: msg({ message: "Listed Dev triggers", context: "Paradev tool" }),
-	},
-	trigger_events_list: {
-		running: msg({
-			message: "Listing trigger events",
-			context: "Paradev tool",
-		}),
-		settled: msg({ message: "Listed trigger events", context: "Paradev tool" }),
-	},
 	organization_members_list: {
 		running: msg({ message: "Listing members", context: "Paradev tool" }),
 		settled: msg({ message: "Listed members", context: "Paradev tool" }),
