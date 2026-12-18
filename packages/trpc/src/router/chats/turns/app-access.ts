@@ -35,6 +35,8 @@ export interface TurnApp {
 	/** Where the app's tools are served, under the API's routes for boxes. */
 	path: string;
 	accounts: string[];
+	/** The owner's plugin this app serves; absent for Paradev itself. */
+	plugin?: string;
 }
 
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -78,6 +80,7 @@ export function turnApps(
 		description: `your owner's ${titled(plugin)}, through their Paradev plugin. Everything you do there is done as your owner.`,
 		path: `apps/plugins/${encodeURIComponent(plugin)}/mcp`,
 		accounts,
+		plugin,
 	}));
 	if (!mayUseParadev(agent)) return plugins;
 	return [

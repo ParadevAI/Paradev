@@ -28,6 +28,7 @@ import {
 import {
 	connectCardExtension,
 	mayHaveRunText,
+	pluginsSearchNoteExtension,
 	replayRule,
 	switchOnCardExtension,
 	type TurnAppServers,
@@ -592,6 +593,13 @@ export async function runTurnStep(
 						onAsked: () => {
 							asked = true;
 						},
+					}),
+					pluginsSearchNoteExtension({
+						devPlugins: new Set(
+							definition.apps.flatMap((app) =>
+								app.plugin ? [app.plugin] : [],
+							),
+						),
 					}),
 				]
 			: []),

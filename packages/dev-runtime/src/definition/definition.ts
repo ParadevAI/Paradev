@@ -16,6 +16,8 @@ export interface TurnApp {
 	description: string;
 	path: string;
 	accounts: string[];
+	/** The owner's plugin this app serves; absent for Paradev itself. */
+	plugin?: string;
 }
 
 export interface PromptInputs {

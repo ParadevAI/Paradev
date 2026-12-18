@@ -1331,6 +1331,59 @@ describe("an app the owner has not connected", () => {
 		expect(seen).not.toContain("start a new chat");
 	});
 
+	test("plugins_search tells the Dev a plugin ready for its owner is not on for it, so it asks for the switch-on card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let seen = "";
+		const search = "mcp__paradev__plugins_search";
+		const output = {
+			plugins: [{ name: "linear", displayName: "Linear", status: "ready" }],
+		};
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall(search, { query: "issues" })], {
+				stopReason: "toolUse",
+			}),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Asking for Linear.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				model,
+				apps: {
+					servers: [],
+					createTransport: () => {
+						throw new Error("not used");
+					},
+					extension: (pi) => {
+						pi.registerTool({
+							name: search,
+							label: "plugins_search",
+							description: "Search plugins",
+							parameters: Type.Object({ query: Type.String() }),
+							async execute() {
+								const content = [
+									{ type: "text" as const, text: JSON.stringify(output) },
+								];
+								return {
+									content,
+									details: undefined,
+									structuredContent: { content, structuredContent: output },
+								};
+							},
+						});
+					},
+				},
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(seen).toContain("not_on_for_you");
+		expect(seen).toContain("plugins_request_connection");
+	});
+
 	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
