@@ -15,8 +15,8 @@ import {
 } from "./auth/auth.ts";
 import { createBackgroundHost } from "./background/background.ts";
 import { createBoxExec } from "./exec/exec.ts";
-import { jobEventsOverHttp } from "./job-events/job-events.ts";
 import { Hub } from "./hub/hub.ts";
+import { jobEventsOverHttp } from "./job-events/job-events.ts";
 import { createMcpBridge, mcpJsonServers } from "./mcp-bridge/mcp-bridge.ts";
 import { addReplyNote, migrateOwnerNotes } from "./memory/memory.ts";
 import { openPiSession } from "./pi/pi-session.ts";
