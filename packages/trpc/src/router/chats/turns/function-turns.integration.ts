@@ -9,6 +9,7 @@ const { posthog } = await import("../../../lib/analytics");
 let flagOn = true;
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
 const {
+	chatsAgents,
 	chatsJobs,
 	chatsMessages,
 	chatsQuestions,
@@ -569,12 +570,13 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 	expect(await turnsOf(devId)).toHaveLength(2);
 });
 
-test("a connect card still open is not asked again by a later turn", async () => {
+test("a connect card still open is not asked again by a later turn, which hears it is open", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
 	const { stepChatActions } = await import("./chat-actions");
+	const states: unknown[] = [];
 	for (let turn = 0; turn < 2; turn++) {
 		const [running] = await db
 			.insert(chatsTurns)
@@ -588,25 +590,76 @@ test("a connect card still open is not asked again by a later turn", async () =>
 			})
 			.returning();
 		if (!running) throw new Error("the turn was not stored");
-		await stepChatActions({
-			agentId: devId,
-			groupId,
-			userId: OWNER,
-			turnId: running.id,
-		}).connect?.({
-			plugin: "linear",
-			connector: "linear",
-			connectorLabel: "Linear",
-			connectUrl: null,
-			reason: "not_connected",
-			accounts: [],
-		});
+		states.push(
+			await stepChatActions({
+				agentId: devId,
+				groupId,
+				userId: OWNER,
+				turnId: running.id,
+			}).connect?.({
+				plugin: "linear",
+				connector: "linear",
+				connectorLabel: "Linear",
+				connectUrl: null,
+				reason: "not_connected",
+				accounts: [],
+			}),
+		);
 		await db
 			.update(chatsTurns)
 			.set({ status: "ended", endedAt: new Date() })
 			.where(eq(chatsTurns.id, running.id));
 	}
 	expect(await questionsIn(groupId)).toHaveLength(1);
+	expect(states).toEqual(["posted", "open"]);
+});
+
+test("a plugin ready for the owner gets a switch-on card only when the Dev doesn't have it", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const { stepChatActions } = await import("./chat-actions");
+	const states: unknown[] = [];
+	for (const plugin of ["linear", "notion", "notion"]) {
+		const [running] = await db
+			.insert(chatsTurns)
+			.values({
+				agentId: devId,
+				groupId,
+				userId: OWNER,
+				prompt: "## New message\nlist my issues",
+				status: "running",
+				runtime: "function",
+			})
+			.returning();
+		if (!running) throw new Error("the turn was not stored");
+		await db
+			.update(chatsAgents)
+			.set({ plugins: ["linear"] })
+			.where(eq(chatsAgents.id, devId));
+		states.push(
+			await stepChatActions({
+				agentId: devId,
+				groupId,
+				userId: OWNER,
+				turnId: running.id,
+			}).switchOn?.({
+				plugin,
+				label: plugin === "linear" ? "Linear" : "Notion",
+			}),
+		);
+		await db
+			.update(chatsTurns)
+			.set({ status: "ended", endedAt: new Date() })
+			.where(eq(chatsTurns.id, running.id));
+	}
+	expect(states).toEqual(["on", "posted", "open"]);
+	const cards = await questionsIn(groupId);
+	expect(cards.map((card) => card.title)).toEqual([
+		"Switch on Notion for me so I can go on",
+	]);
+	expect(cards[0]).toMatchObject({ forUserId: OWNER, turnWaiting: false });
 });
 
 test("past the limit the session hands over, and the next turn starts from the note", async () => {

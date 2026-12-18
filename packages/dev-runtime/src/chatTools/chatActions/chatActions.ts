@@ -1,4 +1,5 @@
 import type { ShowConnectCard } from "../../apps/connectCard/index.ts";
+import type { ShowSwitchOnCard } from "../../apps/switchOnCard/index.ts";
 import type { QuestionApi } from "../chatUi/chatUi.ts";
 import type { PostReply } from "../replyTool/replyTool.ts";
 import type { ReportEvents } from "../reportEventsTool/reportEventsTool.ts";
@@ -17,6 +18,8 @@ export interface ChatActions {
 	reportEvents: ReportEvents;
 	/** Where the turn's owner can connect an app a tool needs; absent, an app's missing connection is a tool error. */
 	connect?: ShowConnectCard;
+	/** Where the turn's owner can switch a plugin that is ready for them on for the Dev. */
+	switchOn?: ShowSwitchOnCard;
 	/** The message a `reply` or `send_update` call posted, so a retried step does not post it again. */
 	findByToolCall?: (
 		toolCallId: string,

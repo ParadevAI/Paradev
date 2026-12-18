@@ -40,6 +40,7 @@ export function createEvalChat() {
 		},
 		connect: async (request) => {
 			record.connectCards.push(request.connectorLabel);
+			return "posted";
 		},
 		questions: {
 			ask: async (card) => {

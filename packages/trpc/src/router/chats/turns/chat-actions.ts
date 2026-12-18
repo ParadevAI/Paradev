@@ -5,13 +5,18 @@ import {
 	chatsQuestions,
 } from "@superset/db/schema";
 import type {
+	ConnectCardState,
+	ReadyPlugin,
+	SwitchOnState,
+} from "@superset/dev-runtime/apps";
+import type {
 	QuestionCard,
 	QuestionStatus,
 } from "@superset/dev-runtime/chatTools";
 import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq, gt } from "drizzle-orm";
-import { connectUrl } from "../../plugins/proxy/resolve-target";
+import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { postDevMessage, postDevNote } from "./engine";
@@ -32,57 +37,86 @@ export const CONNECTED = "Connected";
 
 const STEP_QUESTION = { turnWaiting: false };
 
-/** The request's link when it is the one the API builds for its connector; an app's own result may carry any link. */
+/** The link the card shows: one the API builds itself. An app's own result may carry any link. */
 export function ownConnectLink(
 	request: PluginConnectRequest,
 	organizationId: string,
 ): string | null {
+	if (request.reason === "not_installed" || request.reason === "disabled")
+		return installUrl(request.plugin);
 	return request.connector &&
 		request.connectUrl === connectUrl(request.connector, organizationId)
 		? request.connectUrl
 		: null;
 }
 
-/** The card that asks a Dev's owner to connect an app; picking `CONNECTED` starts the next turn. */
+const CARD_VERB: Record<PluginConnectRequest["reason"], string> = {
+	not_installed: "Install",
+	disabled: "Turn on",
+	not_connected: "Connect",
+	expired: "Connect",
+	rejected: "Connect",
+};
+
+const DONE = "Done";
+
+/** The card that asks a Dev's owner to set up an app; picking its one option starts the next turn. */
 export function connectCard(
 	request: PluginConnectRequest,
-	ownerUserId: string,
-	link: string | null,
-): QuestionCard {
+	opts: { ownerUserId: string; link: string | null; devHasPlugin: boolean },
+): QuestionCard & { answerer: string } {
 	const app = request.connectorLabel;
+	const verb = CARD_VERB[request.reason];
+	const answer = verb === "Connect" ? CONNECTED : DONE;
+	const where = opts.link ? `at ${opts.link}` : "in Plugins";
+	const switchOn = opts.devHasPlugin
+		? ""
+		: " and switch it on for me in my settings";
 	return {
 		kind: "select",
-		title: `Connect ${app} so I can go on`,
-		body: link
-			? `Open ${link} to connect ${app}, then pick ${CONNECTED}.`
-			: `Connect ${app} in Plugins, then pick ${CONNECTED}.`,
-		options: [{ label: CONNECTED }],
+		title: `${verb} ${app} so I can go on`,
+		body: `${verb} ${app} ${where}${switchOn}, then pick ${answer}.`,
+		options: [{ label: answer }],
+		answerer: opts.ownerUserId,
+	};
+}
+
+/** A plugin ready for the owner that the Dev doesn't have: the owner switches it on in the Dev's settings. */
+export function switchOnCard(
+	label: string,
+	ownerUserId: string,
+): QuestionCard & { answerer: string } {
+	return {
+		kind: "select",
+		title: `Switch on ${label} for me so I can go on`,
+		body: `Switch on ${label} for me in my settings, then pick ${DONE}.`,
+		options: [{ label: DONE }],
 		answerer: ownerUserId,
 	};
 }
 
-/**
- * Posts the connect card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
- * A card for the same app still open is enough: its answer starts the next turn.
- */
-async function showConnectCard(
-	claims: BoxClaims,
-	request: PluginConnectRequest,
-) {
+async function devOf(claims: BoxClaims) {
 	const [agent] = await db
 		.select({
 			ownerUserId: chatsAgents.ownerUserId,
 			organizationId: chatsAgents.organizationId,
+			plugins: chatsAgents.plugins,
 		})
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
 	if (!agent?.ownerUserId)
-		throw new Error("This Dev has no owner to connect apps");
-	const card = connectCard(
-		request,
-		agent.ownerUserId,
-		ownConnectLink(request, agent.organizationId),
-	);
+		throw new Error("This Dev has no owner to set up apps");
+	return { ...agent, ownerUserId: agent.ownerUserId };
+}
+
+/**
+ * Posts a card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
+ * The same card still open is enough: its answer starts the next turn, and this one answers the chat.
+ */
+async function postOwnerCard(
+	claims: BoxClaims,
+	card: QuestionCard & { answerer: string },
+): Promise<ConnectCardState> {
 	const [open] = await db
 		.select({ id: chatsQuestions.id })
 		.from(chatsQuestions)
@@ -90,20 +124,45 @@ async function showConnectCard(
 			and(
 				eq(chatsQuestions.groupId, claims.groupId),
 				eq(chatsQuestions.agentId, claims.agentId),
-				eq(chatsQuestions.forUserId, agent.ownerUserId),
+				eq(chatsQuestions.forUserId, card.answerer),
 				eq(chatsQuestions.title, card.title),
 				eq(chatsQuestions.status, "open"),
 				gt(chatsQuestions.expiresAt, new Date()),
 			),
 		)
 		.limit(1);
-	if (open) return;
+	if (open) return "open";
 	const question = await askQuestion(
 		claims,
 		askSchema.parse(card),
 		STEP_QUESTION,
 	);
 	await releaseQuestion(claims, question.id);
+	return "posted";
+}
+
+async function showConnectCard(
+	claims: BoxClaims,
+	request: PluginConnectRequest,
+): Promise<ConnectCardState> {
+	const agent = await devOf(claims);
+	return postOwnerCard(
+		claims,
+		connectCard(request, {
+			ownerUserId: agent.ownerUserId,
+			link: ownConnectLink(request, agent.organizationId),
+			devHasPlugin: agent.plugins.includes(request.plugin),
+		}),
+	);
+}
+
+async function showSwitchOnCard(
+	claims: BoxClaims,
+	ready: ReadyPlugin,
+): Promise<SwitchOnState> {
+	const agent = await devOf(claims);
+	if (agent.plugins.includes(ready.plugin)) return "on";
+	return postOwnerCard(claims, switchOnCard(ready.label, agent.ownerUserId));
 }
 
 function aborted(signal: AbortSignal) {
@@ -151,6 +210,7 @@ export function stepChatActions(claims: BoxClaims): StepChatActions {
 			notify: (text) => postDevNote(claims, `says: ${text}`),
 		},
 		connect: (request) => showConnectCard(claims, request),
+		switchOn: (ready) => showSwitchOnCard(claims, ready),
 		async findByToolCall(toolCallId) {
 			const [message] = await db
 				.select({ id: chatsMessages.id })
