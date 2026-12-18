@@ -119,6 +119,8 @@ import {
 const LATEST_PROTOCOL_VERSION = 2;
 
 const FAST_CONFIG_ID = "fast";
+/** claude-agent-acp's picker for the main-thread agent persona, listed when a repository defines custom agents. */
+const AGENT_PERSONA_CONFIG_ID = "agent";
 const TOGGLE_ON = "on";
 const TOGGLE_OFF = "off";
 
@@ -2469,7 +2471,7 @@ export class AcpAdapter implements HarnessAdapter {
 		this.booleanConfigIds = new Set();
 		this.configOptions = parsed.data.configOptions.flatMap((option) => {
 			const id = option.configId ?? option.id;
-			if (!id) return [];
+			if (!id || id === AGENT_PERSONA_CONFIG_ID) return [];
 			if (option.type === "boolean") {
 				if (id !== FAST_CONFIG_ID) return [];
 				this.booleanConfigIds.add(id);
