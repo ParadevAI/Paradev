@@ -17,7 +17,7 @@ import {
 	resetTerminalBaseEnvForTests,
 } from "../terminal/env";
 import { setDefaultAccountSelection } from "../trpc/router/usage/default-account";
-import { buildChatAgentEnv } from "./agentEnv";
+import { buildChatAgentEnv, withReplacedKeys } from "./agentEnv";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
 const PERSONAL = "00000000-0000-0000-0000-0000000000c1";
@@ -164,4 +164,26 @@ describe("buildChatAgentEnv", () => {
 			expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
 		},
 	);
+});
+
+describe("withReplacedKeys", () => {
+	it("lets an empty credential replace the other base credential", () => {
+		expect(
+			withReplacedKeys(
+				{ ANTHROPIC_AUTH_TOKEN: "sandbox-token", PATH: "/usr/bin" },
+				{ ANTHROPIC_API_KEY: "" },
+				"linux",
+			),
+		).toEqual({ ANTHROPIC_API_KEY: "", PATH: "/usr/bin" });
+	});
+
+	it("matches credential names in any case on Windows only", () => {
+		const base = { anthropic_auth_token: "base-token", Path: "C:\\bin" };
+		const overlay = { Anthropic_Api_Key: "sk-own", PATH: "C:\\tools" };
+		expect(withReplacedKeys(base, overlay, "win32")).toEqual(overlay);
+		expect(withReplacedKeys(base, overlay, "linux")).toEqual({
+			...base,
+			...overlay,
+		});
+	});
 });

@@ -42,13 +42,30 @@ function withAppPathDirs(env: Record<string, string>): Record<string, string> {
 	return withPathDirs(env, { first: [getBinDir()], last: [getToolsBinDir()] });
 }
 
+const CREDENTIAL_KEYS = new Set(["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]);
+
+/** Windows env names ignore case, so `anthropic_api_key` is `ANTHROPIC_API_KEY` there. */
+function envName(key: string, platform: NodeJS.Platform): string {
+	return platform === "win32" ? key.toUpperCase() : key;
+}
+
+function withoutCredentials(
+	env: Record<string, string>,
+	platform: NodeJS.Platform,
+): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(env).filter(
+			([key]) => !CREDENTIAL_KEYS.has(envName(key, platform)),
+		),
+	);
+}
+
 function withoutAmbientKeys(
 	env: Record<string, string>,
 ): Record<string, string> {
 	// In a sandbox these are the creator's sign-in, filled in by the firewall.
 	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return env;
-	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
-	return rest;
+	return withoutCredentials(env, process.platform);
 }
 
 /**
@@ -68,35 +85,29 @@ function chatAgentConfig(
 	return config;
 }
 
-/** A key the config brings replaces both base keys, so a sandbox token cannot win over it. */
-function withoutReplacedKeys(
+/**
+ * The overlay's keys replace the env's, in any case on Windows. A credential
+ * it sets, even to empty, replaces both base credentials, so a sandbox token
+ * cannot win over it.
+ */
+export function withReplacedKeys(
 	env: Record<string, string>,
 	overlay: Record<string, string>,
+	platform: NodeJS.Platform = process.platform,
 ): Record<string, string> {
-	if (!overlay.ANTHROPIC_API_KEY && !overlay.ANTHROPIC_AUTH_TOKEN) return env;
-	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
-	return rest;
-}
-
-/** Windows env names ignore case, so a printed `PATH` must replace `Path`. */
-function withoutCaseVariants(
-	env: Record<string, string>,
-	overlay: Record<string, string>,
-): Record<string, string> {
-	if (process.platform !== "win32") return env;
 	const replaced = new Set(
-		Object.keys(overlay).map((key) => key.toUpperCase()),
+		Object.keys(overlay).map((key) => envName(key, platform)),
 	);
-	return Object.fromEntries(
-		Object.entries(env).filter(([key]) => !replaced.has(key.toUpperCase())),
+	const kept = Object.fromEntries(
+		Object.entries(env).filter(
+			([key]) => !replaced.has(envName(key, platform)),
+		),
 	);
-}
-
-function withReplacedKeys(
-	env: Record<string, string>,
-	overlay: Record<string, string>,
-): Record<string, string> {
-	return { ...withoutReplacedKeys(env, overlay), ...overlay };
+	const setsCredential = [...CREDENTIAL_KEYS].some((key) => replaced.has(key));
+	return {
+		...(setsCredential ? withoutCredentials(kept, platform) : kept),
+		...overlay,
+	};
 }
 
 /**
@@ -166,7 +177,5 @@ export async function buildChatAgentEnv(options: {
 		);
 		return env;
 	}
-	return withAppPathDirs(
-		withReplacedKeys(withoutCaseVariants(env, loaded.env), loaded.env),
-	);
+	return withAppPathDirs(withReplacedKeys(env, loaded.env));
 }
