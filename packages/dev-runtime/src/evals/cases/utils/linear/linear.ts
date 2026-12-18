@@ -1,4 +1,4 @@
-import type { EvalApp } from "../evalCase/index.ts";
+import type { EvalApp } from "../../../evalCase/index.ts";
 
 export const linear = (connected: boolean): EvalApp => ({
 	name: "linear",

@@ -1,5 +1,5 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
+import { juniper } from "./utils/juniper/index.ts";
 
 export const stepBudget: EvalCase = {
 	name: "the step budget ends a step and the next step goes on",

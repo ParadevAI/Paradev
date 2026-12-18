@@ -4,7 +4,7 @@ import {
 	agentFileReader,
 	readAgentFiles,
 } from "@superset/dev-runtime/agentFiles";
-import { turnAppServers } from "@superset/dev-runtime/apps";
+import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import {
 	AGENT_DIR,
@@ -21,7 +21,6 @@ import {
 	RESUME_TEXT,
 	restoreKeptFile,
 	runTurnStep,
-	StepAppTransport,
 	type StepState,
 	type TurnStepModel,
 	writeHandoverNote,

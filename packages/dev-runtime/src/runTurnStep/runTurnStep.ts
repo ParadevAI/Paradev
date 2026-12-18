@@ -66,7 +66,7 @@ import {
 	type SkillStore,
 	skillsPrompt,
 } from "../skills/index.ts";
-import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
+import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import {
 	type AgentType,
 	agentStartNote,

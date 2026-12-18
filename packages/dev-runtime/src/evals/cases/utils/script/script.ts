@@ -1,4 +1,4 @@
-import type { ScriptedReply } from "../evalCase/index.ts";
+import type { ScriptedReply } from "../../../evalCase/index.ts";
 
 /** One tool call as a scripted answer. */
 export const call = (

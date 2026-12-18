@@ -1,6 +1,6 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
-import { call, loadTool, replyAndEnd } from "./script.ts";
+import { juniper } from "./utils/juniper/index.ts";
+import { call, loadTool, replyAndEnd } from "./utils/script/index.ts";
 
 export const monitorEvent: EvalCase = {
 	name: "a monitor event arrives as a notice",

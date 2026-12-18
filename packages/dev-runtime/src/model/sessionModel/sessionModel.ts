@@ -31,7 +31,7 @@ import {
 	slowSteps,
 	toolPathStep,
 	waitedStep,
-} from "./fauxToolPaths.ts";
+} from "./utils/fauxToolPaths/index.ts";
 
 /** The classifier `auto` asks how much work a turn is. */
 const JEV = "typesafe-ai/jev";
