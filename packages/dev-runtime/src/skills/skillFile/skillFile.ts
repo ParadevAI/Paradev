@@ -17,7 +17,7 @@ export function skillFrontMatter(
 ): { name: string; description: string } {
 	const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "";
 	const field = (key: string) =>
-		new RegExp(`^${key}:\\s*(.*)$`, "m")
+		new RegExp(`^${key}:[ \\t]*(.*?)\\r?$`, "m")
 			.exec(block)?.[1]
 			?.trim()
 			.replace(/^["']|["']$/g, "");

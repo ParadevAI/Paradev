@@ -55,7 +55,13 @@ export interface DevDefinitionInput {
 }
 
 export const AGENT_DIR = "/agent";
-export const STEP_BUDGET_MS = 600_000;
+/**
+ * A step runs in a function stopped at 800 s. No model request starts after the budget; one that started before it
+ * gets the room, then the step stops it. Budget and room end at 690 s, which leaves time for the work before the step
+ * starts (box wake, reads) and the writes after it ends.
+ */
+export const STEP_BUDGET_MS = 450_000;
+export const MODEL_REQUEST_ROOM_MS = 240_000;
 
 /** The box image's user and the base image's PATH. */
 export const BOX_ENV = {

@@ -112,3 +112,30 @@ test("fails when the log already has a batch of this attempt: another run owns t
 	writer.update({ sessionUpdate: "agent_message_chunk" } as never);
 	await expect(writer.flush()).rejects.toThrow(STEP_OWNED_ELSEWHERE);
 });
+
+test("keeps a batch whose append failed and writes it again under the same key", async () => {
+	const tried: AppendInput[] = [];
+	const kept = new Set<string>();
+	let fail = true;
+	const log: SessionLog = {
+		read: async () => [],
+		append: async (input) => {
+			tried.push(input);
+			const duplicate = kept.has(input.stepKey);
+			kept.add(input.stepKey);
+			if (fail) throw new Error("connection reset");
+			return { duplicate };
+		},
+	};
+	const writer = createStepWriter({ log, turnId: "t1", step: 0, attempt: 0 });
+	writer.update({ sessionUpdate: "agent_message_chunk", n: 1 } as never);
+	await expect(writer.flush()).rejects.toThrow("connection reset");
+	fail = false;
+	writer.update({ sessionUpdate: "agent_message_chunk", n: 2 } as never);
+	await writer.flush();
+	expect(tried.map((a) => [a.stepKey, a.acp?.map((u) => u.n)])).toEqual([
+		["t1:0:0:0", [1]],
+		["t1:0:0:0", [1]],
+		["t1:0:0:1", [2]],
+	]);
+});

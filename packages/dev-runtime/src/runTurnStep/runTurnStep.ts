@@ -49,7 +49,10 @@ import {
 	reportEventsExtension,
 	updateExtension,
 } from "../chatTools/index.ts";
-import type { DevDefinition } from "../definition/index.ts";
+import {
+	type DevDefinition,
+	MODEL_REQUEST_ROOM_MS,
+} from "../definition/index.ts";
 import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
@@ -164,6 +167,8 @@ export interface TurnStepInput {
 	runLimits?: { modelCalls: number; untilMs: number };
 	model: TurnStepModel;
 	budgetMs?: number;
+	/** How long past the budget the step may run to end what it started; then it is stopped. MODEL_REQUEST_ROOM_MS by default. */
+	requestRoomMs?: number;
 	apps?: StepApps;
 	skills?: SkillStore;
 	/** Checked before each model request. */
@@ -356,6 +361,8 @@ export async function runTurnStep(
 	let session: AgentSession | undefined;
 	let started: number | undefined;
 	let logError: unknown;
+	let pastDeadline = false;
+	let stopDeadline = () => {};
 	const logged = async (write: () => Promise<void>) => {
 		try {
 			await write();
@@ -696,6 +703,21 @@ export async function runTurnStep(
 			};
 		}
 
+		const stoppable = session;
+		const deadline = setTimeout(
+			() => {
+				pastDeadline = true;
+				void stoppable.abort();
+			},
+			Math.max(
+				0,
+				budgetMs +
+					(input.requestRoomMs ?? MODEL_REQUEST_ROOM_MS) -
+					(now() - stepStartedAt),
+			),
+		);
+		stopDeadline = () => clearTimeout(deadline);
+
 		await session.bindExtensions({
 			uiContext: ui as unknown as ExtensionUIContext,
 			mode: "rpc",
@@ -714,6 +736,7 @@ export async function runTurnStep(
 				...unreadAtStart,
 			].join("\n\n"),
 		);
+		stopDeadline();
 		await writer.flush();
 		if (logError) throw logError;
 		await markLogged();
@@ -756,6 +779,14 @@ export async function runTurnStep(
 				...(error ? { error } : {}),
 			};
 		};
+		if (pastDeadline)
+			return {
+				state: "continue",
+				usage,
+				models,
+				rollover: null,
+				modelCalls: callsNow(),
+			};
 		if (last?.stopReason === "error")
 			return ended("failed", last.errorMessage ?? "The model failed");
 		if (superseded) return ended("superseded");
@@ -798,6 +829,7 @@ export async function runTurnStep(
 			};
 		return ended("done");
 	} finally {
+		stopDeadline();
 		turnAbort.abort();
 		await keptAgentsMd
 			?.then((kept) => kept.restore())

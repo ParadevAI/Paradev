@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
-mock.module("../publish", () => ({ publishChats: () => {} }));
+stub(await import("../publish"), { publishChats: () => {} });
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
@@ -175,7 +175,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a box replies and settles its Dev's turn, and the turn is given the chat", async () => {

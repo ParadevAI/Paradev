@@ -276,7 +276,8 @@ export async function verifyFileTicket(
 
 const AGENT_SESSION_KIND = "agent-session";
 
-export type AgentSessionTicketScope = "read" | "write";
+/** A write ticket reads too; a delete ticket only deletes. */
+export type AgentSessionTicketScope = "read" | "write" | "delete";
 
 export interface AgentSessionTicketClaims {
 	sessionId: string;
@@ -316,7 +317,7 @@ export async function verifyAgentSessionTicket(
 	if (
 		kind !== AGENT_SESSION_KIND ||
 		typeof sessionId !== "string" ||
-		(scope !== "read" && scope !== "write") ||
+		(scope !== "read" && scope !== "write" && scope !== "delete") ||
 		(userId !== undefined && typeof userId !== "string")
 	) {
 		return null;

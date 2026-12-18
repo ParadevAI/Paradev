@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: { type: string; status?: string; endsTurn?: boolean }[] = [];
-mock.module("../publish", () => ({
+stub(await import("../publish"), {
 	publishChats: (
 		_channel: string,
 		data: { type: string; status?: string; endsTurn?: boolean },
@@ -13,9 +13,9 @@ mock.module("../publish", () => ({
 			...(data.endsTurn ? { endsTurn: true } : {}),
 		});
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
@@ -66,6 +66,7 @@ const member = callerFor(MEMBER);
 
 /** Turns handed to the runner, to be answered by the test. */
 const started: TurnStart[] = [];
+let arrivals: { count: number; arrived: () => void }[] = [];
 const cancelled: string[] = [];
 let runs: ReturnType<typeof inlineTurnRuns>;
 let deps: TurnDeps;
@@ -75,11 +76,19 @@ const reply = async (turn: TurnStart, text: string) => {
 	await settleTurn(deps, turn, { answer: "" });
 };
 
+function startTurn(turn: TurnStart) {
+	started.push(turn);
+	arrivals = arrivals.filter((waiter) => {
+		if (started.length < waiter.count) return true;
+		waiter.arrived();
+		return false;
+	});
+}
+
 /** The turn the runner was handed as its `count`th, once it has been. */
 async function startedTurn(count: number): Promise<TurnStart> {
-	for (let tries = 0; tries < 400 && started.length < count; tries++) {
-		await new Promise((resolve) => setTimeout(resolve, 10));
-	}
+	if (started.length < count)
+		await new Promise<void>((arrived) => arrivals.push({ count, arrived }));
 	const turn = started[count - 1];
 	if (!turn) throw new Error(`turn ${count} never reached the runner`);
 	return turn;
@@ -123,6 +132,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	started.length = 0;
+	arrivals = [];
 	cancelled.length = 0;
 	published.length = 0;
 	runs = inlineTurnRuns(() => deps);
@@ -130,7 +140,7 @@ beforeEach(() => {
 		boxes: memoryBoxes(),
 		runner: {
 			start: async (_box, turn) => {
-				started.push(turn);
+				startTurn(turn);
 			},
 			cancel: async (_box, { sessionId }) => {
 				cancelled.push(sessionId);
@@ -152,7 +162,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a 1:1's Dev answers every message, and the chat hears each step", async () => {

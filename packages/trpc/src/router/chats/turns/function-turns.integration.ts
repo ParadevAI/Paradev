@@ -4,10 +4,14 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { stub } from "../../../../test/stub";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 let flagOn = true;
-stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
+const { LOOP_OUTSIDE_FLAG } = await import("./loop-outside");
+stub(posthog, {
+	isFeatureEnabled: (flag: string) =>
+		Promise.resolve(flag === LOOP_OUTSIDE_FLAG ? flagOn : true),
+});
 const {
 	chatsAgents,
 	chatsJobs,
@@ -209,7 +213,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
 	rmSync(folder, { recursive: true, force: true });
 });
 

@@ -4,7 +4,10 @@ import {
 	type SessionLog,
 	type TranscriptRow,
 } from "@superset/dev-runtime/sessionLog";
-import { signAgentSessionTicket } from "@superset/shared/usercontent";
+import {
+	type AgentSessionTicketScope,
+	signAgentSessionTicket,
+} from "@superset/shared/usercontent";
 
 const TICKET_SECONDS = 15 * 60;
 
@@ -13,16 +16,16 @@ export interface SessionLogs {
 	deleteSessionLog(sessionId: string): Promise<void>;
 }
 
-/** Sessions' logs on the realtime service, written and deleted with a ticket signed for each request. */
+/** Sessions' logs on the realtime service, written and deleted with a ticket signed for each request: a write ticket cannot delete. */
 export function realtimeSessionLogs(config: {
 	realtimeUrl: string;
 	secret: string;
 	fetch?: typeof fetch;
 }): SessionLogs {
-	const writeTicket = (sessionId: string) => () =>
+	const ticket = (sessionId: string, scope: AgentSessionTicketScope) =>
 		signAgentSessionTicket(config.secret, {
 			sessionId,
-			scope: "write",
+			scope,
 			exp: Math.floor(Date.now() / 1000) + TICKET_SECONDS,
 		});
 	return {
@@ -30,7 +33,7 @@ export function realtimeSessionLogs(config: {
 			httpSessionLog({
 				baseUrl: config.realtimeUrl,
 				sessionId,
-				writeTicket: writeTicket(sessionId),
+				writeTicket: () => ticket(sessionId, "write"),
 				fetch: config.fetch,
 			}),
 		async deleteSessionLog(sessionId) {
@@ -39,7 +42,7 @@ export function realtimeSessionLogs(config: {
 				{
 					method: "DELETE",
 					headers: {
-						Authorization: `Bearer ${await writeTicket(sessionId)()}`,
+						Authorization: `Bearer ${await ticket(sessionId, "delete")}`,
 					},
 				},
 			);

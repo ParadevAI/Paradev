@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { chatsAgents, chatsGroups, chatsMessages, organizations, users } =
 	await import("@superset/db/schema");
 const { eq } = await import("drizzle-orm");
@@ -62,7 +62,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a retried step reads the runtime from the turn, not the flag", async () => {

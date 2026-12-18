@@ -92,6 +92,8 @@ export interface TurnRuns {
 	settled(turnId: string): Promise<void>;
 	/** The Dev may be free: the queued turn should check again. */
 	free(turnId: string): Promise<void>;
+	/** Wakes the queued turn's run; false when no run holds the turn any more. */
+	wakeQueued?(turnId: string): Promise<boolean>;
 	/** Watches a background job in the Dev's box until it ends. One run per job. */
 	watchJob(agentId: string, jobId: string): Promise<void>;
 	/** At `at`, queues a turn for the trigger's events that still wait (its one late retry). */
@@ -1962,7 +1964,39 @@ export async function endStaleTurns(
 				console.error(`[chats] turn ${id} was not ended:`, error),
 		);
 	}
+	await restartQueuedTurns(deps, agentId);
 	return stale.length;
+}
+
+/** A queued turn's run makes its hook and claims within seconds; one still queued after this may have lost its run. */
+export const QUEUED_RUN_CHECK_MS = 60_000;
+
+/** Turns queued for a while: each is woken, and one that no run holds any more gets a new run. */
+async function restartQueuedTurns(deps: TurnDeps, agentId?: string) {
+	const { wakeQueued } = deps.turnRuns;
+	if (!wakeQueued) return;
+	const queued = await db
+		.select({ id: chatsTurns.id })
+		.from(chatsTurns)
+		.where(
+			and(
+				agentId ? eq(chatsTurns.agentId, agentId) : undefined,
+				eq(chatsTurns.status, "queued"),
+				lt(
+					chatsTurns.createdAt,
+					new Date(nowOf(deps).getTime() - QUEUED_RUN_CHECK_MS),
+				),
+			),
+		);
+	for (const { id } of queued) {
+		try {
+			if (await wakeQueued(id)) continue;
+			console.warn(`[chats] turn ${id}: no run held it, so it gets a new one`);
+			await deps.turnRuns.start(id);
+		} catch (error) {
+			console.error(`[chats] turn ${id} was not picked up again:`, error);
+		}
+	}
 }
 
 /** A line with no author, which clients show as a centred note. */
