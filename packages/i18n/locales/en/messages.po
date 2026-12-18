@@ -5198,6 +5198,9 @@ msgstr "Cloud usage is used up for this period. An owner can upgrade to Team or 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Cloud usage is used up for this period. Workspaces cannot start."
 
+msgid "Cloud usage limit reached"
+msgstr "Cloud usage limit reached"
+
 msgid "Cloud workspace"
 msgstr "Cloud workspace"
 
@@ -8678,6 +8681,9 @@ msgstr "Environment archived"
 
 msgid "Environment history"
 msgstr "Environment history"
+
+msgid "Environment limit reached"
+msgstr "Environment limit reached"
 
 msgid "Environment not found"
 msgstr "Environment not found"

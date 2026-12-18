@@ -5198,6 +5198,9 @@ msgstr "Penggunaan cloud untuk periode ini sudah habis. Pemilik dapat upgrade ke
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Penggunaan cloud untuk periode ini sudah habis. Workspace tidak dapat dimulai."
 
+msgid "Cloud usage limit reached"
+msgstr "Batas penggunaan cloud tercapai"
+
 msgid "Cloud workspace"
 msgstr "Workspace cloud"
 
@@ -8678,6 +8681,9 @@ msgstr "Environment diarsipkan"
 
 msgid "Environment history"
 msgstr "Riwayat environment"
+
+msgid "Environment limit reached"
+msgstr "Batas lingkungan tercapai"
 
 msgid "Environment not found"
 msgstr "Environment tidak ditemukan"

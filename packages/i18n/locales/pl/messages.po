@@ -5198,6 +5198,9 @@ msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Właściciel może 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Nie można uruchomić obszarów roboczych."
 
+msgid "Cloud usage limit reached"
+msgstr "Osiągnięto limit wykorzystania chmury"
+
 msgid "Cloud workspace"
 msgstr "Obszar roboczy w chmurze"
 
@@ -8678,6 +8681,9 @@ msgstr "Środowisko zarchiwizowane"
 
 msgid "Environment history"
 msgstr "Historia środowiska"
+
+msgid "Environment limit reached"
+msgstr "Osiągnięto limit środowisk"
 
 msgid "Environment not found"
 msgstr "Nie znaleziono środowiska"

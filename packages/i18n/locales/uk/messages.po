@@ -5192,6 +5192,9 @@ msgstr "Хмарне використання за цей період виче�
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Хмарне використання за цей період вичерпано. Робочі простори не можуть запуститися."
 
+msgid "Cloud usage limit reached"
+msgstr "Досягнуто ліміту хмарного використання"
+
 msgid "Cloud workspace"
 msgstr "Хмарний робочий простір"
 
@@ -8672,6 +8675,9 @@ msgstr "Середовище архівовано"
 
 msgid "Environment history"
 msgstr "Історія середовища"
+
+msgid "Environment limit reached"
+msgstr "Досягнуто ліміту середовищ"
 
 msgid "Environment not found"
 msgstr "Середовище не знайдено"

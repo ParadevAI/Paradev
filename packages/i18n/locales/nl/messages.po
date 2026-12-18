@@ -5198,6 +5198,9 @@ msgstr "Het cloudgebruik voor deze periode is op. Een eigenaar kan overstappen o
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Het cloudgebruik voor deze periode is op. Workspaces kunnen niet starten."
 
+msgid "Cloud usage limit reached"
+msgstr "Limiet voor cloudgebruik bereikt"
+
 msgid "Cloud workspace"
 msgstr "Cloudwerkruimte"
 
@@ -8678,6 +8681,9 @@ msgstr "Omgeving gearchiveerd"
 
 msgid "Environment history"
 msgstr "Omgevingsgeschiedenis"
+
+msgid "Environment limit reached"
+msgstr "Limiet voor omgevingen bereikt"
 
 msgid "Environment not found"
 msgstr "Omgeving niet gevonden"

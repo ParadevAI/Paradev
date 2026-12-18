@@ -5198,6 +5198,9 @@ msgstr "Bu dönemin bulut kullanımı tükendi. Bir sahip Ayarlar, Faturalandır
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Bu dönemin bulut kullanımı tükendi. Çalışma alanları başlatılamaz."
 
+msgid "Cloud usage limit reached"
+msgstr "Bulut kullanım sınırına ulaşıldı"
+
 msgid "Cloud workspace"
 msgstr "Bulut çalışma alanı"
 
@@ -8678,6 +8681,9 @@ msgstr "Ortam arşivlendi"
 
 msgid "Environment history"
 msgstr "Ortam geçmişi"
+
+msgid "Environment limit reached"
+msgstr "Ortam sınırına ulaşıldı"
 
 msgid "Environment not found"
 msgstr "Ortam bulunamadı"

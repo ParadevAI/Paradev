@@ -5198,6 +5198,9 @@ msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Chủ s�
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Không thể khởi động workspace."
 
+msgid "Cloud usage limit reached"
+msgstr "Đã đạt giới hạn sử dụng đám mây"
+
 msgid "Cloud workspace"
 msgstr "Workspace cloud"
 
@@ -8678,6 +8681,9 @@ msgstr "Đã lưu trữ environment"
 
 msgid "Environment history"
 msgstr "Lịch sử environment"
+
+msgid "Environment limit reached"
+msgstr "Đã đạt giới hạn môi trường"
 
 msgid "Environment not found"
 msgstr "Không tìm thấy environment"
