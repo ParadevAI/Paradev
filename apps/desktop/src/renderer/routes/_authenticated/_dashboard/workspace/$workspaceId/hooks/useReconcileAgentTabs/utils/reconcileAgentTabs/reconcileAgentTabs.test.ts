@@ -94,6 +94,47 @@ const shown = (state: Layout) =>
 	);
 
 describe("reconcileAgentTabs", () => {
+	it("refreshes an existing chat's automatic title as the host names and renames it", () => {
+		const opened = reconcile({ chats: [chat("s", { title: "Claude" })] });
+		const named = reconcile({
+			main: opened.main,
+			chats: [chat("s", { title: "Check build" })],
+		});
+		const renamed = reconcile({
+			main: named.main,
+			chats: [chat("s", { title: "Fix missing build inputs" })],
+		});
+		const pane = (state: Layout) =>
+			Object.values(state.tabs[0]?.panes ?? {})[0];
+		expect(pane(named.main)?.data).toMatchObject({ chatTitle: "Check build" });
+		expect(pane(renamed.main)).toMatchObject({
+			id: pane(opened.main)?.id,
+			data: { chatTitle: "Fix missing build inputs" },
+		});
+		for (const title of ["Fix missing build inputs", null, "  "]) {
+			expect(
+				reconcile({ main: renamed.main, chats: [chat("s", { title })] })
+					.changed,
+			).toBe(false);
+		}
+	});
+
+	it("refreshes a linked chat under manual pane and tab names without replacing them", () => {
+		const linked = layout([
+			{ ...chatPane("t", "s"), titleOverride: "My pane" },
+		]);
+		const tab = linked.tabs[0];
+		if (!tab) throw new Error("Expected a chat tab");
+		tab.titleOverride = "My tab";
+		const result = reconcile({ linked: [linked], chats: [chat("s")] });
+		const updated = result.linked[0]?.tabs[0];
+		expect(updated?.titleOverride).toBe("My tab");
+		expect(Object.values(updated?.panes ?? {})[0]).toMatchObject({
+			titleOverride: "My pane",
+			data: { chatTitle: "Chat s" },
+		});
+	});
+
 	it("gives every open chat and terminal a tab, oldest first", () => {
 		const result = reconcile({
 			chats: [chat("new", { updatedAt: 300 }), chat("old", { updatedAt: 100 })],
@@ -184,14 +225,14 @@ describe("reconcileAgentTabs", () => {
 			main,
 			linked: [right],
 			chats: [
-				chat("by-session"),
+				chat("by-session", { title: null }),
 				chat("creating"),
 				chat("pending-finished", {
 					live: false,
 					terminalId: null,
 					launchTerminalId: "terminal-pending",
 				}),
-				chat("right"),
+				chat("right", { title: null }),
 			],
 			terminals: [{ terminalId: "terminal-right" }],
 		});

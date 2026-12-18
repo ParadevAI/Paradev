@@ -38,6 +38,56 @@ const toolEnd: AcpUpdate = {
 };
 
 describe("AgentSessionLog", () => {
+	it("streams agent title updates and retains the latest name across turns and reloads", () => {
+		const { db, log } = newLog();
+		const name = (title: string) => ({
+			sessionUpdate: "session_info_update",
+			title,
+		});
+		log.append({
+			stepKey: "start",
+			turnId: "t1",
+			turnStart: { startedAtMs: 1_000 },
+			acp: [name("Check build")],
+		});
+		expect(log.head().session?.title).toBe("Check build");
+		const update = log.append({
+			stepKey: "rename",
+			turnId: "t1",
+			acp: [name("Fix missing build inputs"), name("   ")],
+			turnEnd: {
+				id: "t1",
+				status: "completed",
+				startedAtMs: 1_000,
+				completedAtMs: 2_000,
+			},
+		});
+		expect(update.envelopes[0]?.event).toMatchObject({
+			type: "session",
+			session: { title: "Fix missing build inputs", status: "running" },
+		});
+		expect(log.head().session).toMatchObject({
+			title: "Fix missing build inputs",
+			status: "idle",
+		});
+		log.append({
+			stepKey: "late",
+			turnId: "t1",
+			acp: [name("Restore build inputs")],
+		});
+		expect(log.head().session).toMatchObject({
+			title: "Restore build inputs",
+			status: "idle",
+		});
+		const reopened = newLog(db).log;
+		reopened.append({
+			stepKey: "next",
+			turnId: "t2",
+			turnStart: { startedAtMs: 3_000 },
+		});
+		expect(reopened.head().session?.title).toBe("Restore build inputs");
+	});
+
 	it("appends each step once and maps ACP updates to chat-v3 events", () => {
 		const { log } = newLog();
 		const first = log.append({

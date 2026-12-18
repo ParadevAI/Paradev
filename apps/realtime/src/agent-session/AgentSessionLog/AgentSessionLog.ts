@@ -273,7 +273,11 @@ export class AgentSessionLog {
 
 	private mapperFor(turnId: string): AcpEventMapper {
 		if (this.mapper?.turnId === turnId) return this.mapper.mapper;
-		const mapper = new AcpEventMapper({ harness: HARNESS, now: this.now });
+		const mapper = new AcpEventMapper({
+			harness: HARNESS,
+			now: this.now,
+			initialSession: this.head().session,
+		});
 		const rows = this.sql
 			.exec<{ update_json: string }>(
 				"SELECT update_json FROM acp WHERE turn_id = ? ORDER BY seq",
