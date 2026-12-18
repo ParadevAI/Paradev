@@ -89,7 +89,10 @@ async function finishStep(
 	opts: { timedOut: boolean; error?: string },
 ) {
 	"use step";
-	return finishTurn(runtime(), turnId, opts);
+	return finishTurn(runtime(), turnId, {
+		...opts,
+		retried: getStepMetadata().attempt > 1,
+	});
 }
 
 async function stopIfIdleStep(agentId: string) {

@@ -18,15 +18,14 @@ mock.module("../publish", () => ({
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsMessages, members, organizations, users } = await import(
-	"@superset/db/schema"
-);
+const { chatsAgents, chatsMessages, chatsTurns, members, organizations, users } =
+	await import("@superset/db/schema");
 const { mentionToken } = await import("@superset/chats-core");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
-const { postDevMessage, settleTurn } = await import("./engine");
+const { finishTurn, postDevMessage, settleTurn } = await import("./engine");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
@@ -311,6 +310,39 @@ test("two runs of one step that post the same tool call post it once", async () 
 	]);
 	await settleTurn(deps, turn, { answer: "" });
 	await runs.idle();
+});
+
+test("a retried finish of a turn its first attempt ended still frees the Dev and leaves the note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Retried",
+		color: COLOR,
+		description: "Ends twice",
+	});
+	await db
+		.update(chatsAgents)
+		.set({ status: "running" })
+		.where(eq(chatsAgents.id, dev.id));
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "ended",
+			error: "it broke",
+			startedAt: new Date(),
+			endedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, { timedOut: false, retried: true });
+	const [agent] = await db
+		.select({ status: chatsAgents.status })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, dev.id));
+	expect(agent?.status).toBe("stopped");
+	expect(await thread(group.id)).toEqual(["note: Retried couldn't reply: it broke"]);
+	expect(published).toContainEqual({ type: "turn.ended" });
 });
 
 test("a turn that fails leaves a note saying why", async () => {

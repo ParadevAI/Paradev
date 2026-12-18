@@ -1670,7 +1670,12 @@ function outcomeOf(turn: TurnRow | null): TurnOutcome {
 export async function finishTurn(
 	deps: TurnDeps,
 	turnId: string,
-	opts: { timedOut: boolean; error?: string },
+	opts: {
+		timedOut: boolean;
+		error?: string;
+		/** A retry of a finish whose first attempt may have ended the turn and then failed. */
+		retried?: boolean;
+	},
 ): Promise<TurnOutcome> {
 	const turn = await findTurn(turnId);
 	if (!turn) return { cancelled: true };
@@ -1679,30 +1684,40 @@ export async function finishTurn(
 	const boxUp = inFunction
 		? (await deps.boxes.status(turn.agentId)) !== null
 		: turn.boxId !== null;
-	if (turn.status !== "ended") {
-		const box =
-			turn.boxId && !inFunction ? await deps.boxes.status(turn.agentId) : null;
-		if (!turn.settledAt && box && (turn.superseded || opts.timedOut)) {
-			await deps.runner
-				.cancel(box, { sessionId: turn.groupId })
-				.catch((error: unknown) =>
-					console.error(`[chats] turn ${turnId} was not cancelled:`, error),
-				);
-		}
-		const error = turn.superseded
-			? null
-			: (turn.error ??
-				(opts.error ? shortReason(opts.error) : null) ??
-				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
+	const endedBefore =
+		turn.status === "ended" && opts.retried ? turn : undefined;
+	if (turn.status !== "ended" || endedBefore) {
 		const now = nowOf(deps);
-		const [, [ended]] = await Promise.all([
-			closeTurnQuestions(turnId),
-			db
-				.update(chatsTurns)
-				.set({ status: "ended", endedAt: now, error })
-				.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
-				.returning(),
-		]);
+		let ended = endedBefore;
+		let error = endedBefore?.error ?? null;
+		if (!endedBefore) {
+			const box =
+				turn.boxId && !inFunction
+					? await deps.boxes.status(turn.agentId)
+					: null;
+			if (!turn.settledAt && box && (turn.superseded || opts.timedOut)) {
+				await deps.runner
+					.cancel(box, { sessionId: turn.groupId })
+					.catch((error: unknown) =>
+						console.error(`[chats] turn ${turnId} was not cancelled:`, error),
+					);
+			}
+			error = turn.superseded
+				? null
+				: (turn.error ??
+					(opts.error ? shortReason(opts.error) : null) ??
+					(opts.timedOut && !turn.settledAt ? "it took too long" : null));
+			[, [ended]] = await Promise.all([
+				closeTurnQuestions(turnId),
+				db
+					.update(chatsTurns)
+					.set({ status: "ended", endedAt: now, error })
+					.where(
+						and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")),
+					)
+					.returning(),
+			]);
+		}
 		last = ended;
 		// Read after this turn's end, so of two turns that end together at least one sees the other ended.
 		const [other] = await db
