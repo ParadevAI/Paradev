@@ -375,6 +375,43 @@ test("a question ends a function turn as asked, and its answer starts one turn",
 	expect(started).toEqual([]);
 });
 
+test("an answer to a step's question that came before the step let go of it still starts a turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [running] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			userId: OWNER,
+			prompt: "## New message\ncan we ship",
+			status: "running",
+			runtime: "function",
+		})
+		.returning();
+	if (!running) throw new Error("the turn was not stored");
+	const { stepChatActions } = await import("./chat-actions");
+	const { id } = await stepChatActions({
+		agentId: devId,
+		groupId,
+		userId: OWNER,
+		turnId: running.id,
+	}).questions.ask({
+		kind: "select",
+		title: "Ship today?",
+		options: [{ label: "Yes" }, { label: "No" }],
+	});
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.id, running.id));
+	await owner.chats.answerQuestion({ questionId: id, answer: "Yes" });
+	await runs.idle();
+	expect(await turnsOf(devId)).toHaveLength(2);
+});
+
 test("a connect card asks the owner, lets the turn end, and connecting starts one turn", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);

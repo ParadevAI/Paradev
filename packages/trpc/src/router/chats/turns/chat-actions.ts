@@ -30,6 +30,8 @@ const REPLACED = "This turn was replaced by a newer message";
 
 export const CONNECTED = "Connected";
 
+const STEP_QUESTION = { turnWaiting: false };
+
 /** The request's link when it is the one the API builds for its connector; an app's own result may carry any link. */
 export function ownConnectLink(
 	request: PluginConnectRequest,
@@ -96,7 +98,11 @@ async function showConnectCard(
 		)
 		.limit(1);
 	if (open) return;
-	const question = await askQuestion(claims, askSchema.parse(card));
+	const question = await askQuestion(
+		claims,
+		askSchema.parse(card),
+		STEP_QUESTION,
+	);
 	await releaseQuestion(claims, question.id);
 }
 
@@ -132,7 +138,8 @@ export function stepChatActions(claims: BoxClaims): StepChatActions {
 		sendUpdate: (text, replyTo, toolCallId) =>
 			post(text, false, replyTo, toolCallId),
 		questions: {
-			ask: async (card) => askQuestion(claims, askSchema.parse(card)),
+			ask: async (card) =>
+				askQuestion(claims, askSchema.parse(card), STEP_QUESTION),
 			wait: async (id, signal) =>
 				(await Promise.race([
 					waitForAnswer(claims, id, MAX_WAIT_S),
