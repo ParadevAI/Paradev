@@ -43,6 +43,7 @@ import {
 } from "./engine";
 import { type StepResult, TURN_MAX_MS } from "./flow";
 import { subagentActions } from "./helpers";
+import { sessionActions, sessionSteering } from "./session-messages";
 import { openSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
 import { markBatchHanded, reportTriggerEvents } from "./trigger-turns";
@@ -309,11 +310,19 @@ export async function runFunctionStep(
 				}
 			: stepChatActions(claims),
 		background: backgroundHost(deps, scope),
-		subagents: subagentActions(deps, {
-			...scope,
-			userId: started.userId,
-			canBackground,
-		}),
+		subagents: {
+			...subagentActions(deps, {
+				...scope,
+				userId: started.userId,
+				canBackground,
+			}),
+			...(canBackground
+				? sessionActions(deps, { ...scope, userId: started.userId })
+				: {}),
+		},
+		...(turn.triggerId
+			? { steering: sessionSteering(turn.triggerId, now) }
+			: {}),
 		canBackground,
 		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),
