@@ -5,14 +5,16 @@ import {
 	AGENT_TYPES,
 	agentEnd,
 	agentStartNote,
+	type BackgroundSession,
 	createSubagents,
 	inTurnResult,
 	rolePrompt,
 	type SubagentActions,
 } from "./index.ts";
 
-function setup(canBackground = true) {
+function setup(canBackground = true, sessions?: BackgroundSession[]) {
 	const records: TaskRecord[] = [];
+	const sessionMessages: { id: string; message: string }[] = [];
 	const started: Parameters<SubagentActions["start"]>[0][] = [];
 	const messages: Parameters<SubagentActions["message"]>[0][] = [];
 	const waited: string[] = [];
@@ -40,6 +42,17 @@ function setup(canBackground = true) {
 			record.status = "running";
 			return "started";
 		},
+		...(sessions
+			? {
+					sessions: async () => sessions,
+					async messageSession(input) {
+						sessionMessages.push(input);
+						const session = sessions.find((s) => s.id === input.id)!;
+						if (session.paused) throw new Error(`${session.name} is paused`);
+						return session.running ? "queued" : "started";
+					},
+				}
+			: {}),
 	};
 	const host: BackgroundHost = {
 		start: async () => {},
@@ -63,7 +76,7 @@ function setup(canBackground = true) {
 			.execute("call-1", params as never, undefined, undefined, {} as never);
 		return (result.content as { text: string }[])[0]!.text;
 	};
-	return { records, started, messages, waited, call, tools };
+	return { records, started, messages, sessionMessages, waited, call, tools };
 }
 
 describe("agents", () => {
@@ -190,6 +203,110 @@ describe("agents", () => {
 		expect(await s.call("list_agents", {})).toContain(
 			"agent-1 · planner · stopped",
 		);
+	});
+});
+
+describe("a chat session's background sessions", () => {
+	const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+	const taskUpdates = (over: Partial<BackgroundSession> = {}) => ({
+		id: "s-task",
+		name: "Task updates",
+		paused: false,
+		running: false,
+		lastEndedAt: ago(3 * 60_000),
+		lastText: "Added the totals to the report.",
+		...over,
+	});
+
+	test("list_agents lists them after the agents, with their state and last turn's final text", async () => {
+		const s = setup(true, [
+			taskUpdates(),
+			taskUpdates({
+				id: "s-ci",
+				name: "CI",
+				running: true,
+				lastEndedAt: undefined,
+				lastText: undefined,
+			}),
+			taskUpdates({ id: "s-old", name: "Old", paused: true }),
+		]);
+		await s.call("agent", { description: "plan the week", prompt: "x" });
+		const lines = (await s.call("list_agents", {})).split("\n");
+		expect(lines).toHaveLength(4);
+		expect(lines[0]).toStartWith("- agent-1 · researcher");
+		expect(lines.slice(1)).toEqual([
+			'- Task updates (s-task) · background session · idle · last turn ended 3 min ago: "Added the totals to the report."',
+			"- CI (s-ci) · background session · a turn runs now · no turn ended yet",
+			'- Old (s-old) · background session · paused, takes no message · last turn ended 3 min ago: "Added the totals to the report."',
+		]);
+	});
+
+	test("a long last text is cut short, on one line", async () => {
+		const s = setup(true, [
+			taskUpdates({ lastText: `a\n\nb ${"x".repeat(600)}` }),
+		]);
+		const listed = await s.call("list_agents", {});
+		expect(listed).toContain('ago: "a b xxx');
+		expect(listed).toContain("… (104 more characters cut)");
+		expect(listed.split("\n")).toHaveLength(1);
+	});
+
+	test("with no agents, list_agents still lists them", async () => {
+		const s = setup(true, [taskUpdates()]);
+		expect(await s.call("list_agents", {})).toStartWith(
+			"- Task updates (s-task) · background session · idle",
+		);
+	});
+
+	test("send_message reaches one by id or name: queued for a running turn, or a turn of its own", async () => {
+		const s = setup(true, [
+			taskUpdates(),
+			taskUpdates({ id: "s-ci", name: "CI", running: true }),
+		]);
+		expect(
+			await s.call("send_message", { to: "Task updates", message: "Status?" }),
+		).toBe(
+			"Background session Task updates (s-task) took your message in a turn of its own. You'll get a notice with its answer when that turn ends: don't wait for it, check on it or guess what it will say. Tell people in a line what you asked, then end the turn or carry on with other work.",
+		);
+		expect(
+			await s.call("send_message", { to: "s-ci", message: "Stop the deploy" }),
+		).toBe(
+			"Message queued for background session CI (s-ci): the turn there reads it before its next step, and you'll get a notice with its answer when that turn ends.",
+		);
+		expect(s.sessionMessages).toEqual([
+			{ id: "s-task", message: "Status?" },
+			{ id: "s-ci", message: "Stop the deploy" },
+		]);
+	});
+
+	test("send_message to a paused one says why it takes no message", async () => {
+		const s = setup(true, [taskUpdates({ paused: true })]);
+		await expect(
+			s.call("send_message", { to: "s-task", message: "hi" }),
+		).rejects.toThrow("Task updates is paused");
+	});
+
+	test("an unknown target names the agents and background sessions there are", async () => {
+		const s = setup(true, [taskUpdates()]);
+		await expect(
+			s.call("send_message", { to: "nope", message: "hi" }),
+		).rejects.toThrow(
+			"No agent nope in this chat. There are no agents. Background sessions: Task updates (s-task)",
+		);
+		await s.call("agent", { description: "x", prompt: "x", name: "hotels" });
+		await expect(
+			s.call("send_message", { to: "nope", message: "hi" }),
+		).rejects.toThrow(
+			"No agent nope in this chat. Agents: hotels. Background sessions: Task updates (s-task)",
+		);
+	});
+
+	test("a session that can't reach them gets no such agent", async () => {
+		const s = setup(false);
+		await expect(
+			s.call("send_message", { to: "s-task", message: "hi" }),
+		).rejects.toThrow("No agent s-task in this chat. There are none.");
+		expect(await s.call("list_agents", {})).toBe("No agents in this chat.");
 	});
 });
 

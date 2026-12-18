@@ -28,6 +28,7 @@ import {
 	type TurnDeps,
 	TurnNotStarted,
 } from "../engine";
+import { endSessionMessages } from "../session-messages";
 import {
 	publishBatch,
 	type TriggerBatchRow,
@@ -443,6 +444,12 @@ export async function endTriggerTurn(deps: TurnDeps, turnId: string) {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
 	if (!turn?.triggerId) return;
+	await endSessionMessages(deps, turn).catch((error: unknown) =>
+		console.error(
+			`[chats] turn ${turnId}: the chat session's messages were not answered:`,
+			error,
+		),
+	);
 	const trigger = await findTrigger(turn.triggerId);
 	const [batch] = await db
 		.select()
