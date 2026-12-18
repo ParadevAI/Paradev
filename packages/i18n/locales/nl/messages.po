@@ -6900,6 +6900,9 @@ msgstr "Kan de Chat-instelling niet bijwerken"
 msgid "Couldn't update the follow-up setting"
 msgstr "Kan de instelling voor vervolgberichten niet bijwerken"
 
+msgid "Couldn't update the global naming setting"
+msgstr "Kan de globale naamgevingsinstelling niet bijwerken"
+
 msgid "Couldn't update the queue"
 msgstr "Kan de wachtrij niet bijwerken"
 
@@ -10397,6 +10400,12 @@ msgstr "Gidsen"
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "Stuurt de door AI gegenereerde namen van werkruimtes en branches voor dit project. Leeg gebruikt de standaardnaamgeving."
 
+msgid "Guides AI-generated workspace and branch names for this project. These are added after your global instructions and win where the two conflict. Empty uses the global instructions."
+msgstr "Stuurt de door AI gegenereerde namen van werkruimtes en branches voor dit project. Ze worden na je globale instructies toegevoegd en gaan voor bij een conflict. Leeg gebruikt de globale instructies."
+
+msgid "Guides AI-generated workspace and branch names in every project, on all your devices. A project's own instructions are added after these and win where the two conflict."
+msgstr "Stuurt de door AI gegenereerde namen van werkruimtes en branches in elk project, op al je apparaten. De instructies van een project worden hierna toegevoegd en gaan voor bij een conflict."
+
 msgid "Guides and references"
 msgstr "Gidsen en referenties"
 
@@ -10830,6 +10839,9 @@ msgstr "Als je overstapt, sla je branches op en exporteer de gegevens die je wil
 
 msgid "If you're enjoying Paradev so far, a GitHub star helps other developers discover it."
 msgstr "Als Paradev je tot nu toe bevalt, helpt een GitHub-ster andere ontwikkelaars het te ontdekken."
+
+msgid "Ignore global naming instructions"
+msgstr "Globale naamgevingsinstructies negeren"
 
 msgid "Illegal content"
 msgstr "Illegale inhoud"

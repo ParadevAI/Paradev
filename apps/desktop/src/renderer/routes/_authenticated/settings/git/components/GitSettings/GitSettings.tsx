@@ -28,6 +28,7 @@ import {
 import { useDefaultWorktreePath } from "../../../components/WorktreeLocationPicker/useDefaultWorktreePath";
 import { GitHubCliRow } from "../GitHubCliRow";
 import { ArchivedWorkspaceRetentionSelect } from "./components/ArchivedWorkspaceRetentionSelect";
+import { GlobalNamingInstructionsSection } from "./components/GlobalNamingInstructionsSection";
 
 interface GitSettingsProps {
 	hostId: string | null;
@@ -283,6 +284,8 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 					</SettingsRow>
 				)}
 			</section>
+
+			<GlobalNamingInstructionsSection />
 		</div>
 	);
 }
