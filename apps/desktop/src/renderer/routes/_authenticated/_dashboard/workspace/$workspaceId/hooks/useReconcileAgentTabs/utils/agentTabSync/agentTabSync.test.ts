@@ -98,14 +98,16 @@ describe("agentTabSync", () => {
 			read: async () => {
 				const pane = current();
 				if (!pane) throw new Error("Expected a chat pane");
-				stores.main.getState().setPaneData({
-					paneId: pane.id,
-					data: { ...(pane.data as ChatPaneData), chatTitle: "Live" },
-				});
-				return { chats: [initial] };
+				for (const chatTitle of ["Intermediate", "Initial"]) {
+					stores.main.getState().setPaneData({
+						paneId: pane.id,
+						data: { ...(pane.data as ChatPaneData), chatTitle },
+					});
+				}
+				return { chats: [chat("s", { title: "Intermediate" })] };
 			},
 		});
-		expect(current()?.data).toMatchObject({ chatTitle: "Live" });
+		expect(current()?.data).toMatchObject({ chatTitle: "Initial" });
 		await sync(state, stores, { chats: [chat("s", { title: "Next" })] });
 		expect(current()?.data).toMatchObject({ chatTitle: "Next" });
 	});

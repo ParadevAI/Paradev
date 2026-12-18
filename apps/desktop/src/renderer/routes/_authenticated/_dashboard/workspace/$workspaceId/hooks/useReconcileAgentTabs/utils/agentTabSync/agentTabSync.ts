@@ -61,7 +61,7 @@ export async function showStoredChats(
 	{ stores, workspaceId, signal, read }: ReadArgs<readonly ListedChatSession[]>,
 ): Promise<void> {
 	noteWorkspaceOpened(sync, stores);
-	const titlesAtRead = chatTitles(stores);
+	const dataAtRead = chatData(stores);
 	const chats = await read();
 	if (signal.aborted || sync.host.kind !== "awaited") return;
 	if (sync.openedEmpty !== true) {
@@ -73,7 +73,7 @@ export async function showStoredChats(
 		reconcileAgentTabs({
 			...baseInput(stores, workspaceId, true),
 			chats,
-			titlesAtRead,
+			dataAtRead,
 		}),
 	);
 	sync.host = {
@@ -87,7 +87,7 @@ export async function syncWithHost<Lists extends HostLists>(
 	{ stores, workspaceId, signal, read }: ReadArgs<Lists>,
 ): Promise<{ changed: boolean; lists: Lists }> {
 	noteWorkspaceOpened(sync, stores);
-	const titlesAtRead = chatTitles(stores);
+	const dataAtRead = chatData(stores);
 	const lists = await read();
 	const { chats, terminals } = lists;
 	if (signal.aborted || (!chats && !terminals)) {
@@ -98,7 +98,7 @@ export async function syncWithHost<Lists extends HostLists>(
 	const result = reconcileAgentTabs({
 		...baseInput(stores, workspaceId, sync.openedEmpty === true),
 		chats,
-		titlesAtRead,
+		dataAtRead,
 		terminals,
 		...(chats && stored?.size ? { shownFromStoredChats: stored } : {}),
 	});
@@ -110,17 +110,17 @@ export async function syncWithHost<Lists extends HostLists>(
 	return { changed: result.changed, lists };
 }
 
-function chatTitles(stores: WorkspacePaneStores) {
-	const titles = new Map<string, string | undefined>();
+function chatData(stores: WorkspacePaneStores) {
+	const data = new Map<string, ChatPaneData>();
 	for (const store of [stores.main, ...stores.linked]) {
 		for (const tab of store.getState().tabs) {
 			for (const pane of Object.values(tab.panes)) {
 				if (pane.kind !== "chat-v3") continue;
-				titles.set(pane.id, (pane.data as ChatPaneData).chatTitle);
+				data.set(pane.id, pane.data as ChatPaneData);
 			}
 		}
 	}
-	return titles;
+	return data;
 }
 
 function noteWorkspaceOpened(
