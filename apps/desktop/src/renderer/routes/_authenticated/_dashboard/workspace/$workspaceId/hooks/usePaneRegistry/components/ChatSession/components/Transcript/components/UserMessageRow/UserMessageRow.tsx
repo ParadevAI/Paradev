@@ -88,7 +88,7 @@ export function UserMessageRow({
 	);
 	const textRef = useRef<HTMLDivElement>(null);
 	const oneLine = useFitsOneLine(textRef);
-	const { editMessage, editableMessageIds } = useChatPaneActions();
+	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
 
@@ -170,8 +170,8 @@ export function UserMessageRow({
 				<Collapsible className="ml-auto w-full max-w-[min(100%,36rem)]">
 					<CollapsibleTrigger className="group/trigger ml-auto flex max-w-full items-center gap-1.5 rounded py-1 font-sans text-foreground/50 text-sm transition-colors hover:text-foreground/80">
 						<Zap className="size-3.5 shrink-0" />
-						{automation.id ? (
-							<AutomationName id={automation.id} />
+						{automation.id && sessionId ? (
+							<AutomationName id={automation.id} sessionId={sessionId} />
 						) : (
 							<Trans>Automation</Trans>
 						)}

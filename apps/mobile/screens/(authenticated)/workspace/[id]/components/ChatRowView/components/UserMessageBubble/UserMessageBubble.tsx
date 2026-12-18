@@ -28,6 +28,7 @@ function isViewableImage(mimeType: string): boolean {
 
 interface UserMessageBubbleProps {
 	content: UserContent[];
+	sessionId?: string | undefined;
 	harness: string | undefined;
 	hostUrl?: string;
 	pending?: {
@@ -39,6 +40,7 @@ interface UserMessageBubbleProps {
 
 export function UserMessageBubble({
 	content,
+	sessionId,
 	harness,
 	hostUrl,
 	pending,
@@ -52,6 +54,7 @@ export function UserMessageBubble({
 	const {
 		text,
 		automation,
+		quotes,
 		attachments: tags,
 		pastedTexts: pastes,
 	} = parseAttachmentTags(raw);
@@ -87,8 +90,8 @@ export function UserMessageBubble({
 							className="min-w-0 shrink text-muted-foreground text-sm"
 							numberOfLines={1}
 						>
-							{automation.id ? (
-								<AutomationName id={automation.id} />
+							{automation.id && sessionId ? (
+								<AutomationName id={automation.id} sessionId={sessionId} />
 							) : (
 								<Trans>Automation</Trans>
 							)}
@@ -109,6 +112,16 @@ export function UserMessageBubble({
 					</ScrollView>
 				</ToolCallRow>
 			) : null}
+			{quotes.map((quote, index) => (
+				<View
+					key={`${index}:${quote}`}
+					className="max-w-[82%] border-l-2 border-muted-foreground/50 pl-3"
+				>
+					<Text className="text-muted-foreground text-sm" selectable>
+						{quote}
+					</Text>
+				</View>
+			))}
 			<View className="flex-row items-center justify-end gap-2">
 				{failed ? (
 					<Animated.View

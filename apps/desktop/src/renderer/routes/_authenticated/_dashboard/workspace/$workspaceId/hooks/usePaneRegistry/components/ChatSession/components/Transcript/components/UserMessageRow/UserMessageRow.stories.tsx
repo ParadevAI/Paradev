@@ -264,10 +264,16 @@ export const Automation: Story = {
 		(Story) => (
 			<StoryCloudTrpcProvider
 				answers={{
-					"automation.get": (input) => {
-						if ((input as { id: string }).id !== AUTOMATION_ID)
+					"automation.listOrgRuns": (input) => {
+						if (
+							(input as { automationId: string }).automationId !== AUTOMATION_ID
+						)
 							throw new Error("Unknown automation");
-						return { name: AUTOMATION_NAME };
+						return {
+							runs: [
+								{ chatSessionId: "morning", automationName: AUTOMATION_NAME },
+							],
+						};
 					},
 				}}
 			>
@@ -295,7 +301,10 @@ export const Automation: Story = {
 			].join("\n"),
 		),
 	},
-	parameters: { paneWidth: NARROW_PANE_PX },
+	parameters: {
+		paneWidth: NARROW_PANE_PX,
+		paneActions: { workspaceId: STORY_WORKSPACE_ID, sessionId: "morning" },
+	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvasElement).not.toHaveTextContent(
