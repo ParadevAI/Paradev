@@ -6,6 +6,12 @@ import {
 	type SessionLog,
 	stepKey,
 } from "../sessionLog/sessionLog.ts";
+import { boundEntry } from "./utils/boundEntry/index.ts";
+
+export {
+	LEFT_OUT_OF_LOG,
+	MAX_LOG_ENTRY_CHARS,
+} from "./utils/boundEntry/index.ts";
 
 export interface StepWriter {
 	event(event: AgentSessionEvent): Promise<void>;
@@ -38,8 +44,10 @@ export function createStepWriter(options: {
 		await options.log.append({
 			stepKey: stepKey({ ...options, batch: batch++ }),
 			turnId: options.turnId,
-			...(acp.length ? { acp } : {}),
-			...(transcript.length ? { transcript } : {}),
+			...(acp.length ? { acp: acp.map((update) => boundEntry(update)) } : {}),
+			...(transcript.length
+				? { transcript: transcript.map((entry) => boundEntry(entry)) }
+				: {}),
 			...extra,
 		});
 	};
