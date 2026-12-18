@@ -98,12 +98,8 @@ function isLoopback(hostname: string): boolean {
 
 export function createExecClient(options: ExecClientOptions): ExecClient {
 	const base = options.baseUrl.replace(/\/+$/, "");
-	const target = new URL(base);
-	if (
-		!options.fetch &&
-		target.protocol === "http:" &&
-		!isLoopback(target.hostname)
-	) {
+	const target = options.fetch ? null : URL.parse(base);
+	if (target?.protocol === "http:" && !isLoopback(target.hostname)) {
 		throw new Error(
 			`Refusing to send an exec token over plain HTTP to ${target.host}: use https.`,
 		);
