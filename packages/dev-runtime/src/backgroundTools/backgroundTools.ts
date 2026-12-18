@@ -144,9 +144,20 @@ export function backgroundTools(
 		Math.min(Math.max(limits.minMs, value ?? fallback), max);
 
 	const commandsFull = `${limits.backgroundCommands} commands are running in the background already, the most at once. Don't retry: stop one you no longer need with \`task_stop\`, or wait for one's notice.`;
+	const monitorsFull = `${limits.monitors} monitors are running already, the most at once. Don't retry: stop one you no longer need with \`task_stop\`, or wait for one's notice.`;
+	const limitOf = (kind: "shell" | "monitor") =>
+		kind === "shell" ? limits.backgroundCommands : limits.monitors;
 	const hasRoomFor = async (kind: "shell" | "monitor") =>
-		(await background.running(kind)) <
-		(kind === "shell" ? limits.backgroundCommands : limits.monitors);
+		(await background.running(kind)) < limitOf(kind);
+	/** Records a started process within its kind's limit; one refused is stopped. */
+	const recordWithin = async (
+		record: Omit<Parameters<BackgroundHost["start"]>[0], "limit">,
+	) => {
+		if (await background.start({ ...record, limit: limitOf(record.kind) }))
+			return true;
+		await box.kill({ sessionId, jobId: record.id }).catch(() => {});
+		return false;
+	};
 
 	const backgroundNote = (id: string) =>
 		`Its output goes to ${opts.outputFile(id)}. You'll get a notice when it exits: don't poll that file or sleep. Read it only when someone asks how it's going or you need a line from it (a server's "ready", say); \`task_stop\` ${id} stops it.`;
@@ -207,12 +218,13 @@ export function backgroundTools(
 					notify: { exit: true },
 					maxRuntimeMs: lifeMs,
 				});
-				await background.start({
+				const recorded = await recordWithin({
 					id: job.jobId,
 					kind: "shell",
 					description,
 					lifeMs,
 				});
+				if (!recorded) throw new Error(commandsFull);
 				return {
 					content: text(
 						`Command running in the background with ID ${job.jobId}. ${backgroundNote(job.jobId)}`,
@@ -247,19 +259,20 @@ export function backgroundTools(
 					throw new Error("Stopped: the turn was cancelled");
 				}
 				if (!run.ended) {
-					const full = may && !(await hasRoomFor("shell"));
-					if (!may || full) {
+					const moved =
+						may &&
+						(await recordWithin({
+							id: job.jobId,
+							kind: "shell",
+							description,
+							lifeMs: limits.backgroundMs,
+						}));
+					if (!moved) {
 						kill();
 						throw new Error(
-							`${tail(run.output)}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.${full ? ` It couldn't move to the background: ${commandsFull}` : ""}`.trim(),
+							`${tail(run.output)}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.${may ? ` It couldn't move to the background: ${commandsFull}` : ""}`.trim(),
 						);
 					}
-					await background.start({
-						id: job.jobId,
-						kind: "shell",
-						description,
-						lifeMs: limits.backgroundMs,
-					});
 					const sofar = lastLines(run.output, 20);
 					return {
 						content: text(
@@ -295,10 +308,7 @@ export function backgroundTools(
 				throw new Error(
 					"A monitor needs a chat's own turn (not a trigger's or another Dev's question).",
 				);
-			if (!(await hasRoomFor("monitor")))
-				throw new Error(
-					`${limits.monitors} monitors are running already, the most at once. Don't retry: stop one you no longer need with \`task_stop\`, or wait for one's notice.`,
-				);
+			if (!(await hasRoomFor("monitor"))) throw new Error(monitorsFull);
 			const lifeMs = clamp(
 				params.timeout_ms,
 				limits.monitorMs,
@@ -314,13 +324,14 @@ export function backgroundTools(
 				notify: { exit: true, linePattern: MONITOR_LINE_PATTERN },
 				maxRuntimeMs: lifeMs,
 			});
-			await background.start({
+			const recorded = await recordWithin({
 				id: job.jobId,
 				kind: "monitor",
 				description,
 				pattern: MONITOR_LINE_PATTERN,
 				lifeMs,
 			});
+			if (!recorded) throw new Error(monitorsFull);
 			return {
 				content: text(
 					`Monitor started with ID ${job.jobId}: you'll get a notice for its new lines. Keep working; don't poll or sleep. \`task_stop\` ${job.jobId} stops it.`,

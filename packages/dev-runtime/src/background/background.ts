@@ -169,7 +169,11 @@ export function monitorEvent(
  * the Dev stops itself sends no notice.
  */
 export interface BackgroundHost {
-	/** Records a command or monitor that runs in the box now, so its end (and a monitor's lines) come as notices. */
+	/**
+	 * Records a command or monitor that runs in the box now, so its end (and a monitor's lines) come as notices. With
+	 * `limit`, only while fewer of its kind run for the Dev: the count and the record are one step, so calls at the same
+	 * time cannot pass the limit together. False when refused; true when recorded now or before.
+	 */
 	start(record: {
 		id: string;
 		kind: "shell" | "monitor";
@@ -178,7 +182,9 @@ export interface BackgroundHost {
 		pattern?: string;
 		/** How long it may run. */
 		lifeMs: number;
-	}): Promise<void>;
+		/** How many of its kind may run for the Dev at once, across its chats. */
+		limit?: number;
+	}): Promise<boolean>;
 	/** Stops running work in this chat by id, with no notice; undefined when it isn't running. */
 	stop(id: string): Promise<{ said?: string } | undefined>;
 	/** This chat's work by id, or an agent's name. */

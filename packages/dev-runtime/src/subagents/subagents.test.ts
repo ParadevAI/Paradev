@@ -55,7 +55,7 @@ function setup(canBackground = true, sessions?: BackgroundSession[]) {
 			: {}),
 	};
 	const host: BackgroundHost = {
-		start: async () => {},
+		start: async () => true,
 		stop: async () => undefined,
 		get: async (ref) => records.find((r) => r.id === ref || r.name === ref),
 		inChat: async () => records,

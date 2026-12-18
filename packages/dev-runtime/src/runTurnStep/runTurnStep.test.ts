@@ -49,7 +49,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const SESSION_ID = "0b6c1f7e-3a52-4d0e-9a51-8f1f6d6b2c11";
 
 const noBackground: BackgroundHost = {
-	start: async () => {},
+	start: async () => true,
 	stop: async () => undefined,
 	get: async () => undefined,
 	inChat: async () => [],

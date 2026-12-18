@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { chatsJobs, chatsSessions } from "@superset/db/schema";
+import { db, dbWs } from "@superset/db/client";
+import { chatsAgents, chatsJobs, chatsSessions } from "@superset/db/schema";
 import type {
 	BackgroundHost,
 	TaskKind,
@@ -98,10 +98,38 @@ export function backgroundHost(
 		return found;
 	};
 	return {
-		async start(record) {
-			const added = await db
-				.insert(chatsJobs)
-				.values({
+		async start({ limit, ...record }) {
+			// Under the Dev's row lock, so starts in its other sessions count and record in turn.
+			const outcome = await dbWs.transaction(async (tx) => {
+				await tx
+					.select({ id: chatsAgents.id })
+					.from(chatsAgents)
+					.where(eq(chatsAgents.id, scope.agentId))
+					.for("update");
+				const [known] = await tx
+					.select({ id: chatsJobs.id })
+					.from(chatsJobs)
+					.where(
+						and(
+							eq(chatsJobs.agentId, scope.agentId),
+							eq(chatsJobs.id, record.id),
+						),
+					);
+				if (known) return "known";
+				if (limit !== undefined) {
+					const [running] = await tx
+						.select({ n: count() })
+						.from(chatsJobs)
+						.where(
+							and(
+								eq(chatsJobs.agentId, scope.agentId),
+								eq(chatsJobs.kind, record.kind),
+								eq(chatsJobs.status, "running"),
+							),
+						);
+					if ((running?.n ?? 0) >= limit) return "full";
+				}
+				await tx.insert(chatsJobs).values({
 					id: record.id,
 					agentId: scope.agentId,
 					groupId: scope.groupId,
@@ -112,11 +140,12 @@ export function backgroundHost(
 					notifyPattern: record.pattern ?? null,
 					lifeMs: record.lifeMs,
 					startedAt: deps.now?.() ?? new Date(),
-				})
-				.onConflictDoNothing()
-				.returning({ id: chatsJobs.id });
-			if (added.length > 0)
+				});
+				return "added";
+			});
+			if (outcome === "added")
 				await deps.turnRuns.watchJob(scope.agentId, record.id);
+			return outcome !== "full";
 		},
 		async stop(id) {
 			const found = await find(id);
