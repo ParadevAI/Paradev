@@ -1,6 +1,10 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { Task } from "@superset/chats-core";
-import type { RealtimeEvent, SyncSignal } from "../api-types/api-types.ts";
+import type {
+	ApiRunningTurn,
+	RealtimeEvent,
+	SyncSignal,
+} from "../api-types/api-types.ts";
 import {
 	applySessionUpdate,
 	askedDevId,
@@ -203,6 +207,26 @@ function applyEvent(
 	}
 }
 
+/** A turn a bootstrap found running, shown as its `turn.started` would be, unless the app heard a newer one there. */
+function startFromBootstrap(
+	state: LiveTurns,
+	turn: ApiRunningTurn,
+	requestedAt: number,
+): LiveTurns {
+	const { devId, groupId, turnId } = turn;
+	if (turn.triggerId) return startQuiet(state, { devId, groupId, turnId });
+	const known = state.active.find((t) => same(t, devId, groupId));
+	if (known && (known.turnId === turnId || known.since > requestedAt))
+		return state;
+	return upsert(state, devId, groupId, (t) => ({
+		...(t ?? fresh(devId, groupId, requestedAt)),
+		...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
+		turnId,
+		parentTurnId: turn.parentTurnId ?? null,
+		phase: "running",
+	}));
+}
+
 /** The app's view of every Dev at work in its chats. Pure, so it's tested without sockets or React. */
 export function liveTurnsReducer(
 	state: LiveTurns,
@@ -229,9 +253,13 @@ export function liveTurnsReducer(
 					.map((m) => m.id),
 			);
 			const quiet = state.quiet.filter((q) => !resting.has(q.devId));
-			return finish(
+			const settled = finish(
 				quiet.length === state.quiet.length ? state : { ...state, quiet },
 				(t) => resting.has(t.devId) && t.since <= action.requestedAt,
+			);
+			return (action.runningTurns ?? []).reduce(
+				(next, turn) => startFromBootstrap(next, turn, action.requestedAt),
+				settled,
 			);
 		}
 		case "update":

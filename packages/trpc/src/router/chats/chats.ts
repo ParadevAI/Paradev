@@ -9,6 +9,7 @@ import type {
 	ApiGroup,
 	ApiMessage,
 	ApiMessagePage,
+	ApiRunningTurn,
 	Bootstrap,
 	CreatedChat,
 	SendResult,
@@ -48,6 +49,7 @@ import {
 	eq,
 	exists,
 	getTableColumns,
+	gt,
 	inArray,
 	isNotNull,
 	lte,
@@ -112,6 +114,7 @@ import {
 	sessionsOf,
 } from "./turns/cleanup";
 import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
+import { STALE_TURN_MS } from "./turns/flow";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import { turnTrace } from "./turnTrace";
 import { chatsProcedure } from "./utils/chatsProcedure";
@@ -405,6 +408,39 @@ async function withCards(rows: (typeof chatsMessages.$inferSelect)[]) {
 	);
 }
 
+/** The turns running now in the groups, by the Devs the person can see; a turn lost long ago is not running. */
+async function runningTurnsOf(
+	agentIds: string[],
+	groupIds: string[],
+	now: Date,
+): Promise<ApiRunningTurn[]> {
+	if (agentIds.length === 0 || groupIds.length === 0) return [];
+	const rows = await db
+		.select({
+			id: chatsTurns.id,
+			agentId: chatsTurns.agentId,
+			groupId: chatsTurns.groupId,
+			parentTurnId: chatsTurns.parentTurnId,
+			triggerId: chatsTurns.triggerId,
+		})
+		.from(chatsTurns)
+		.where(
+			and(
+				inArray(chatsTurns.agentId, agentIds),
+				eq(chatsTurns.status, "running"),
+				inArray(chatsTurns.groupId, groupIds),
+				gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
+			),
+		);
+	return rows.map((row) => ({
+		turnId: row.id,
+		devId: row.agentId,
+		groupId: row.groupId,
+		...(row.parentTurnId ? { parentTurnId: row.parentTurnId } : {}),
+		...(row.triggerId ? { triggerId: row.triggerId } : {}),
+	}));
+}
+
 /** Each group's newest `limit` messages, oldest first, and which groups have more before them. */
 async function latestMessages(groupIds: string[], limit: number) {
 	if (groupIds.length === 0) {
@@ -624,6 +660,7 @@ export const chatsRouter = {
 					reads: [],
 					unread: {},
 					briefs: [],
+					runningTurns: [],
 				};
 			}
 			const oldest = new Map(
@@ -636,22 +673,35 @@ export const chatsRouter = {
 				if (!known || known.getTime() === 0 || at < known)
 					oldest.set(message.groupId, at);
 			}
-			const [groups, links, reads, unread, briefs, tasks, triggerBatches] =
-				await Promise.all([
-					loadGroups(groupIds),
-					db
-						.select()
-						.from(chatsGroupAgents)
-						.where(inArray(chatsGroupAgents.groupId, groupIds)),
-					loadReads(groupIds),
-					unreadCounts(user.id, groupIds),
-					db
-						.select()
-						.from(chatsBriefs)
-						.where(inArray(chatsBriefs.groupId, groupIds)),
-					startTasks(groupIds, recent.messages),
-					groupTriggerBatches(groupIds, oldest),
-				]);
+			const [
+				groups,
+				links,
+				reads,
+				unread,
+				briefs,
+				tasks,
+				triggerBatches,
+				runningTurns,
+			] = await Promise.all([
+				loadGroups(groupIds),
+				db
+					.select()
+					.from(chatsGroupAgents)
+					.where(inArray(chatsGroupAgents.groupId, groupIds)),
+				loadReads(groupIds),
+				unreadCounts(user.id, groupIds),
+				db
+					.select()
+					.from(chatsBriefs)
+					.where(inArray(chatsBriefs.groupId, groupIds)),
+				startTasks(groupIds, recent.messages),
+				groupTriggerBatches(groupIds, oldest),
+				runningTurnsOf(
+					agents.map((agent) => agent.id),
+					groupIds,
+					new Date(),
+				),
+			]);
 			return {
 				...base,
 				tasks,
@@ -670,6 +720,7 @@ export const chatsRouter = {
 					topics: brief.topics,
 					updatedAt: brief.updatedAt.toISOString(),
 				})),
+				runningTurns,
 			};
 		}),
 

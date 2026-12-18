@@ -74,6 +74,47 @@ const play = (actions: LiveAction[], from: LiveTurns = EMPTY_LIVE) =>
 	actions.reduce(liveTurnsReducer, from);
 
 describe("live turns", () => {
+	test("a bootstrap's running turns show live, so a reloaded app follows them; a trigger's stays quiet", () => {
+		const loaded = play([
+			{
+				type: "bootstrapped",
+				devs: [{ id: "jun", status: "running" }],
+				runningTurns: [
+					{ turnId: "t1", devId: "jun", groupId: "g1" },
+					{ turnId: "t2", devId: "jun", groupId: "g2", triggerId: "tr1" },
+				],
+				requestedAt: 100,
+			},
+		]);
+		expect(loaded.active).toMatchObject([
+			{ devId: "jun", groupId: "g1", turnId: "t1", phase: "running" },
+		]);
+		expect(loaded.quiet).toEqual([
+			{ devId: "jun", groupId: "g2", turnId: "t2" },
+		]);
+	});
+
+	test("a turn heard starting after the bootstrap was asked for is kept over the bootstrap's older one", () => {
+		const heard = play([
+			event(
+				{
+					type: "turn.started",
+					devId: "jun",
+					groupId: "g1",
+					turnId: "t-new",
+				},
+				200,
+			),
+		]);
+		const loaded = liveTurnsReducer(heard, {
+			type: "bootstrapped",
+			devs: [{ id: "jun", status: "running" }],
+			runningTurns: [{ turnId: "t-old", devId: "jun", groupId: "g1" }],
+			requestedAt: 100,
+		});
+		expect(loaded.active).toMatchObject([{ turnId: "t-new" }]);
+	});
+
 	test("waking → running → streaming → ended: the turn moves to finished with its stream", () => {
 		const waking = play([status("jun", "waking")]);
 		expect(waking.active).toMatchObject([

@@ -199,6 +199,33 @@ test("a group deleted while its Dev works takes the Dev's session logs with it",
 	expect(deleted).toEqual([session?.id]);
 });
 
+test("a bootstrap names the turns running now in the person's chats, so an app that just started can follow them", async () => {
+	const { group, dev } = await sharedGroup();
+	const [running] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	await db.insert(chatsTurns).values({
+		agentId: dev.id,
+		groupId: group.id,
+		status: "running",
+		startedAt: new Date(Date.now() - 24 * 3_600_000),
+	});
+	const seen = await member.chats.bootstrap({ organizationId: ORG });
+	expect(
+		seen.runningTurns?.filter((turn) => turn.groupId === group.id),
+	).toEqual([{ turnId: running?.id ?? "", devId: dev.id, groupId: group.id }]);
+	const other = await outsider.chats.bootstrap({ organizationId: ORG });
+	expect(other.runningTurns?.some((turn) => turn.groupId === group.id)).toBe(
+		false,
+	);
+});
+
 test("the owner removes people and others leave; their Devs go with them", async () => {
 	const { group } = await sharedGroup();
 	const mine = await member.chats.createDev({
