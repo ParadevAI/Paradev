@@ -18631,10 +18631,10 @@ msgid "Run commands and navigate the application."
 msgstr "Opdrachten uitvoeren en door de app navigeren."
 
 msgid "Run history"
-msgstr "Runs"
+msgstr "Uitvoeringsgeschiedenis"
 
 msgid "Run History"
-msgstr "Runs"
+msgstr "Uitvoeringsgeschiedenis"
 
 msgid "Run in Workspace"
 msgstr "Uitvoeren in werkruimte"

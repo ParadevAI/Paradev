@@ -80,16 +80,9 @@ function AutomationRunsPage() {
 		hostId: string | null;
 	} | null>(null);
 
-	// The sidebar badge counts failures, and this is the screen that shows
-	// them. Clearing it on the automations list would spend the signal before
-	// the user saw what it pointed at.
-	const { markMyFailuresSeen } = useFailedAutomations();
-	useEffect(() => {
-		markMyFailuresSeen();
-	}, [markMyFailuresSeen]);
-
 	const {
 		data,
+		isSuccess,
 		isPending,
 		isError,
 		error,
@@ -105,6 +98,14 @@ function AutomationRunsPage() {
 			getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
 		},
 	);
+
+	// The sidebar badge counts failures, and this is the screen that shows
+	// them. Clearing it on the automations list would spend the signal before
+	// the user saw what it pointed at.
+	const { markMyFailuresSeen } = useFailedAutomations();
+	useEffect(() => {
+		if (isSuccess) markMyFailuresSeen();
+	}, [isSuccess, markMyFailuresSeen]);
 
 	const runs = useMemo(
 		() => data?.pages.flatMap((page) => page.runs) ?? [],

@@ -18631,10 +18631,10 @@ msgid "Run commands and navigate the application."
 msgstr "Jalankan perintah dan navigasi aplikasi."
 
 msgid "Run history"
-msgstr "Riwayat Run"
+msgstr "Riwayat eksekusi"
 
 msgid "Run History"
-msgstr "Riwayat Run"
+msgstr "Riwayat eksekusi"
 
 msgid "Run in Workspace"
 msgstr "Jalankan di Workspace"
