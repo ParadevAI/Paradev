@@ -7,6 +7,7 @@ const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
+	chatsAgents,
 	chatsAppCalls,
 	chatsMessages,
 	chatsModelUsage,
@@ -21,7 +22,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 const { appCaller, paradevCaller, recordAppCall } = await import(
 	"./app-access"
 );
-const { handleBoxRequest } = await import("./box-api");
+const { handleBoxRequest, spentToday } = await import("./box-api");
 const { generateBoxKeys } = await import("./box-tokens");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
@@ -509,6 +510,27 @@ test("a box's model call goes out with the server's key and is metered to the De
 		stopReason: "end_turn",
 	});
 	await runs.idle();
+});
+
+test("a Dev with no owner, on a turn nobody started, still has a daily limit", async () => {
+	const { turn } = await messaged("hello");
+	await fromBox(turn, `/cli/turns/${turn.turnId}/settled`, {
+		stopReason: "end_turn",
+	});
+	await runs.idle();
+	await db
+		.update(chatsAgents)
+		.set({ kind: "group", groupId: turn.groupId, ownerUserId: null })
+		.where(eq(chatsAgents.id, turn.agentId));
+	await db.insert(chatsModelUsage).values({
+		organizationId: ORG,
+		userId: null,
+		agentId: turn.agentId,
+		model: "anthropic/claude-sonnet-5.5",
+		inputTokens: 7,
+		outputTokens: 3,
+	});
+	expect(await spentToday({ agentId: turn.agentId, userId: null })).toBe(10);
 });
 
 test("a Dev adds a follow-up for a person from its box and finds it in the chat's tasks", async () => {
