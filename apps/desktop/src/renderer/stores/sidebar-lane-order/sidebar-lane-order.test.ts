@@ -27,21 +27,28 @@ describe("sanitizeSidebarLaneOrder", () => {
 });
 
 describe("moveSidebarLane", () => {
-	test("puts the lane at the target's position in either direction", () => {
-		expect(
-			moveSidebarLane(
-				["pinned", "workspaces", "sessions"],
-				"sessions",
-				"pinned",
-			),
-		).toEqual(["sessions", "pinned", "workspaces"]);
-		expect(
-			moveSidebarLane(
-				["pinned", "workspaces", "sessions"],
-				"pinned",
-				"sessions",
-			),
-		).toEqual(["workspaces", "sessions", "pinned"]);
+	const order = ["pinned", "workspaces", "sessions"] as const;
+
+	test("puts the lane before the target", () => {
+		expect(moveSidebarLane([...order], "sessions", "pinned", "before")).toEqual(
+			["sessions", "pinned", "workspaces"],
+		);
+		expect(moveSidebarLane([...order], "pinned", "sessions", "before")).toEqual(
+			["workspaces", "pinned", "sessions"],
+		);
+	});
+
+	test("puts the lane after the target", () => {
+		expect(moveSidebarLane([...order], "pinned", "sessions", "after")).toEqual([
+			"workspaces",
+			"sessions",
+			"pinned",
+		]);
+		expect(moveSidebarLane([...order], "sessions", "pinned", "after")).toEqual([
+			"pinned",
+			"sessions",
+			"workspaces",
+		]);
 	});
 
 	test("lands next to the target when a lane between them is not shown", () => {
@@ -50,12 +57,14 @@ describe("moveSidebarLane", () => {
 				["workspaces", "pinned", "sessions"],
 				"sessions",
 				"workspaces",
+				"before",
 			),
 		).toEqual(["sessions", "workspaces", "pinned"]);
 	});
 
 	test("returns the same order when nothing moves", () => {
-		const order = ["pinned", "workspaces", "sessions"] as const;
-		expect(moveSidebarLane([...order], "pinned", "pinned")).toEqual([...order]);
+		expect(moveSidebarLane([...order], "pinned", "pinned", "after")).toEqual([
+			...order,
+		]);
 	});
 });

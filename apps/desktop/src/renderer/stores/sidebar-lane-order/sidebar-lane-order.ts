@@ -16,23 +16,29 @@ export function sanitizeSidebarLaneOrder(persisted: unknown): SidebarLaneKey[] {
 	return [...known, ...SIDEBAR_LANES.filter((lane) => !known.includes(lane))];
 }
 
+export type SidebarLaneSide = "before" | "after";
+
 export function moveSidebarLane(
 	order: SidebarLaneKey[],
 	lane: SidebarLaneKey,
 	target: SidebarLaneKey,
+	side: SidebarLaneSide,
 ): SidebarLaneKey[] {
-	const targetIndex = order.indexOf(target);
-	if (lane === target || targetIndex === -1 || !order.includes(lane)) {
+	if (lane === target || !order.includes(target) || !order.includes(lane)) {
 		return order;
 	}
 	const next = order.filter((candidate) => candidate !== lane);
-	next.splice(targetIndex, 0, lane);
+	next.splice(next.indexOf(target) + (side === "after" ? 1 : 0), 0, lane);
 	return next;
 }
 
 interface SidebarLaneOrderState {
 	order: SidebarLaneKey[];
-	moveLane: (lane: SidebarLaneKey, target: SidebarLaneKey) => void;
+	moveLane: (
+		lane: SidebarLaneKey,
+		target: SidebarLaneKey,
+		side: SidebarLaneSide,
+	) => void;
 }
 
 /** A fixed-size singleton per profile. */
@@ -40,8 +46,10 @@ export const useSidebarLaneOrderStore = create<SidebarLaneOrderState>()(
 	persist(
 		(set) => ({
 			order: [...SIDEBAR_LANES],
-			moveLane: (lane, target) =>
-				set((state) => ({ order: moveSidebarLane(state.order, lane, target) })),
+			moveLane: (lane, target, side) =>
+				set((state) => ({
+					order: moveSidebarLane(state.order, lane, target, side),
+				})),
 		}),
 		{
 			name: SIDEBAR_LANE_ORDER_STORAGE_KEY,
