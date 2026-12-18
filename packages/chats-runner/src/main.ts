@@ -1,18 +1,26 @@
 #!/usr/bin/env node
-import { createTokenVerifier, importPublicKey } from "./auth/auth.ts";
-import { createBackgroundHost } from "./background/background.ts";
-import { Hub } from "./hub/hub.ts";
-import { addReplyNote, migrateOwnerNotes } from "./memory/memory.ts";
-import { createSessionModel } from "./model/model.ts";
+import { join } from "node:path";
 import {
 	AUTO,
+	createSessionModel,
 	routerTiersFromEnv,
 	unknownModels,
-} from "./model-router/model-router.ts";
-import { identityFromEnv } from "./orientation/orientation.ts";
+} from "@superset/dev-runtime/model";
+import { identityFromEnv } from "@superset/dev-runtime/prompt";
+import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
+import {
+	createExecTokenVerifier,
+	createTokenVerifier,
+	importPublicKey,
+} from "./auth/auth.ts";
+import { createBackgroundHost } from "./background/background.ts";
+import { createBoxExec } from "./exec/exec.ts";
+import { Hub } from "./hub/hub.ts";
+import { jobEventsOverHttp } from "./job-events/job-events.ts";
+import { createMcpBridge, mcpJsonServers } from "./mcp-bridge/mcp-bridge.ts";
+import { addReplyNote, migrateOwnerNotes } from "./memory/memory.ts";
 import { openPiSession } from "./pi/pi-session.ts";
 import { clearOldPublicSessions } from "./public-sessions/public-sessions.ts";
-import { DEFAULT_ROLLOVER } from "./rollover/rollover.ts";
 import { startRunnerServer } from "./server/server.ts";
 import { noticesOverHttp, settleOverHttp } from "./turn-http/turn-http.ts";
 
@@ -94,6 +102,7 @@ hub = new Hub(
 	notice,
 );
 
+const verifyExec = createExecTokenVerifier({ publicKey, boxId });
 await startRunnerServer({
 	port,
 	hub,
@@ -101,5 +110,16 @@ await startRunnerServer({
 	settle: settleOverHttp(apiUrl),
 	busy: () => background.busy(),
 	onTurn: registered,
+	exec: createBoxExec({
+		cwd: agentDir,
+		jobsDir: join(agentDir, ".exec", "jobs"),
+		verify: verifyExec,
+		notifier: jobEventsOverHttp(apiUrl),
+	}),
+	mcp: createMcpBridge({
+		servers: mcpJsonServers(agentDir),
+		verify: verifyExec,
+		cwd: agentDir,
+	}),
 });
 console.log(`dev-runner: box ${boxId} serving ACP on :${port}/acp`);
