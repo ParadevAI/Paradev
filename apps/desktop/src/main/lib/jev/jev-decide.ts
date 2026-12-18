@@ -19,6 +19,34 @@ const tabScore = (answers: JevAnswers, index: number) =>
 const says = (answers: JevAnswers, id: string) =>
 	(answers[id]?.noul ?? 0) > YES;
 
+const paneIds = (tab: JevTab) => tab.panes.map((pane) => pane.id);
+
+const CLOSE_PATTERN = /^close (?:the )?(.+?)(?: tab| pane)?$/;
+const FOCUS_PATTERN =
+	/^(?:go to|switch to|focus) (?:the )?(.+?)(?: tab| pane)?$/;
+
+const KIND_WORDS: Record<string, string> = {
+	files: "files",
+	changes: "diff",
+	diff: "diff",
+	browser: "browser",
+	pages: "pages-list",
+};
+
+/** The one tab with exactly this title, or the one tab of the kind this word names. */
+function tabCalled(input: JevCommand, name: string): JevTab | undefined {
+	const byTitle = input.tabs.filter(
+		(tab) => tab.title.trim().toLowerCase() === name,
+	);
+	if (byTitle.length > 0) return byTitle.length === 1 ? byTitle[0] : undefined;
+	const kind = KIND_WORDS[name];
+	if (!kind) return undefined;
+	const byKind = input.tabs.filter((tab) =>
+		tab.panes.some((pane) => pane.kind === kind),
+	);
+	return byKind.length === 1 ? byKind[0] : undefined;
+}
+
 const words = (command: string): string[] =>
 	command.toLowerCase().match(/[a-z]+/g) ?? [];
 
@@ -81,8 +109,17 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 			return input.focused
 				? run({ type: "closePanes", paneIds: [input.focused.paneId] })
 				: { status: "unsure" };
-		default:
-			return null;
+		default: {
+			const closing = text.match(CLOSE_PATTERN)?.[1];
+			const toClose = closing ? tabCalled(input, closing) : undefined;
+			if (toClose) {
+				return run({ type: "closePanes", paneIds: paneIds(toClose) });
+			}
+			const going = text.match(FOCUS_PATTERN)?.[1];
+			const toFocus = going ? tabCalled(input, going) : undefined;
+			const paneId = toFocus?.activePaneId ?? toFocus?.panes[0]?.id;
+			return paneId ? run({ type: "focusPane", paneId }) : null;
+		}
 	}
 }
 
@@ -130,8 +167,6 @@ function focusedTab(input: JevCommand, answers: JevAnswers) {
 	if (!says(answers, "this_pane") && !nothingNamed) return undefined;
 	return input.tabs.find((tab) => tab.id === input.focused?.tabId);
 }
-
-const paneIds = (tab: JevTab) => tab.panes.map((pane) => pane.id);
 
 function decideClose(input: JevCommand, answers: JevAnswers): JevDecision {
 	const picked = pickTabs(input, answers);
