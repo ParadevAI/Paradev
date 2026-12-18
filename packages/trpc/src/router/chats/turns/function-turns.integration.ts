@@ -7,7 +7,11 @@ import { stub } from "../../../../test/stub";
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 let flagOn = true;
-stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
+const { LOOP_OUTSIDE_FLAG } = await import("./loop-outside");
+stub(posthog, {
+	isFeatureEnabled: (flag: string) =>
+		Promise.resolve(flag === LOOP_OUTSIDE_FLAG ? flagOn : true),
+});
 const {
 	chatsJobs,
 	chatsMessages,
