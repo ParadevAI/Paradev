@@ -327,7 +327,7 @@ export function createSubagents(opts: SubagentOptions) {
 		if (session) return { session };
 		const known = (await background.inChat()).filter((r) => r.kind === "agent");
 		const agents = known.length
-			? `Agents: ${known.map((r) => r.name ?? r.id).join(", ")}`
+			? `Agents: ${known.map((r) => r.name ?? r.id).join(", ")}${all.length ? "." : ""}`
 			: all.length
 				? "There are no agents."
 				: "There are none.";

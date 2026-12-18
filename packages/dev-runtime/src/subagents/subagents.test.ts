@@ -293,6 +293,12 @@ describe("a chat session's background sessions", () => {
 		).rejects.toThrow(
 			"No agent nope in this chat. There are no agents. Background sessions: Task updates (s-task)",
 		);
+		await s.call("agent", { description: "x", prompt: "x", name: "hotels" });
+		await expect(
+			s.call("send_message", { to: "nope", message: "hi" }),
+		).rejects.toThrow(
+			"No agent nope in this chat. Agents: hotels. Background sessions: Task updates (s-task)",
+		);
 	});
 
 	test("a session that can't reach them gets no such agent", async () => {
