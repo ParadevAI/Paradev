@@ -1024,9 +1024,48 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("a queued successor waits for the selected steer to return", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...HELD_THEN_QUICK,
+			steer: false,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		sendPrompt(runtime, sessionId, "second");
+		const third = sendPrompt(runtime, sessionId, "third");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("Missing adapter");
+		adapter.steer = async () => {
+			answerApproval(runtime, sessionId);
+			await waitFor(
+				() =>
+					snapshotOf(runtime, sessionId).turns.get("t1")?.status ===
+					"completed",
+			);
+			return false;
+		};
+		runtime.commands.steerQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: third.itemId,
+		});
+		await waitFor(() => adapter.prompted.length === 3);
+		expect(adapter.prompted.slice(1)).toEqual([
+			[{ type: "text", text: "third" }],
+			[{ type: "text", text: "second" }],
+		]);
+		await runtime.dispose();
+	});
+
 	test("Stop keeps a selected queued prompt paused if the adapter gives it back", async () => {
 		const { runtime, sessionId, adapters } = startSessionWithAdapters({
 			...HELD_THEN_QUICK,
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
 			steer: false,
 		});
 		sendPrompt(runtime, sessionId, "first");
@@ -1035,6 +1074,7 @@ describe("LiveSession", () => {
 		const queued = sendPrompt(runtime, sessionId, "third");
 		const adapter = adapters[0];
 		if (!adapter) throw new Error("Missing adapter");
+		let snapshot: ReturnType<typeof runtime.live.unfinished> = [];
 		adapter.steer = async () => {
 			runtime.commands.cancelTurn({
 				commandId: randomUUID(),
@@ -1042,6 +1082,7 @@ describe("LiveSession", () => {
 				turnId: "t1",
 				pauseQueue: true,
 			});
+			snapshot = runtime.live.unfinished();
 			return false;
 		};
 
@@ -1056,6 +1097,13 @@ describe("LiveSession", () => {
 				adapter.prompted.length > 1,
 		);
 		expect(adapter.prompted).toHaveLength(1);
+		expect(snapshot[0]).toMatchObject({
+			prompts: [],
+			pausedPrompts: [
+				[{ type: "text", text: "third" }],
+				[{ type: "text", text: "second" }],
+			],
+		});
 		expect(runtime.commands.getQueue({ sessionId })).toMatchObject({
 			paused: true,
 			prompts: [{ itemId: queued.itemId }, { itemId: second.itemId }],

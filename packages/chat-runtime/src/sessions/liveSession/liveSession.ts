@@ -241,14 +241,14 @@ export class LiveSession {
 			this.currentTurn?.status === "running" ||
 			(this.sessionState.backgroundTasks?.length ?? 0) > 0;
 		const inFlight = this.inFlight();
+		const waiting = [...this.pendingSteers, ...this.queue];
 		const prompts = [
 			...(inFlight ? [inFlight] : []),
-			...this.pendingSteers,
-			...(this.queuePaused ? [] : this.queue),
+			...(this.queuePaused ? [] : waiting),
 		]
 			.map((pending) => pending.content)
 			.concat(this.heldUntilStarted);
-		const pausedPrompts = (this.queuePaused ? this.queue : [])
+		const pausedPrompts = (this.queuePaused ? waiting : [])
 			.map((pending) => pending.content)
 			.concat(this.heldPaused);
 		if (!interrupted && prompts.length === 0 && pausedPrompts.length === 0) {
@@ -1102,19 +1102,24 @@ export class LiveSession {
 			const index = this.pendingSteers.indexOf(prompt);
 			if (index === -1) return;
 			this.pendingSteers.splice(index, 1);
-			if (!taken) this.fallBack(prompt, selected);
+			if (!taken) this.fallBack(prompt, selected ? turn.id : undefined);
 			if (this.currentTurn?.status !== "running" && !this.inFlight()) {
 				this.deliverNextQueued();
 			}
 		});
 	}
 
-	private fallBack(prompt: PendingPrompt, selected: boolean): void {
+	private fallBack(prompt: PendingPrompt, selectedTurnId?: string): void {
 		const item: UserMessage = { ...prompt.item, queued: true };
 		const pending = { ...prompt, item };
 		this.appendDurable({ type: "item", item, turnId: prompt.turnId });
-		if (selected) {
-			if (this.queuePaused) this.queue.unshift(pending);
+		if (selectedTurnId !== undefined) {
+			if (
+				this.queuePaused ||
+				this.currentTurn?.id !== selectedTurnId ||
+				this.inFlight()
+			)
+				this.queue.unshift(pending);
 			else this.steerFirst(pending);
 			return;
 		}
@@ -1215,7 +1220,8 @@ export class LiveSession {
 	}
 
 	private deliverNextQueued(): void {
-		if (this.queuePaused || this.inFlight()) return;
+		if (this.queuePaused || this.inFlight() || this.pendingSteers.length > 0)
+			return;
 		const next = this.queue.shift();
 		if (!next) return;
 		this.deliver(next);

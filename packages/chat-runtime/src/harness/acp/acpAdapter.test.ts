@@ -4332,6 +4332,41 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("accepts new steers when background work reopens a turn after Stop", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "start background work" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "task-1",
+			name: "background",
+		});
+		await flush();
+		adapter.cancelTurn();
+		agent.releasePrompts("end_turn");
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "continuation",
+			taskType: "turn",
+			name: "continuation",
+		});
+		await flush();
+		const turns = events.flatMap((event) =>
+			event.kind === "turn" ? [event.turn] : [],
+		);
+		expect(turns.at(-1)).toMatchObject({ id: turns[0]?.id, status: "running" });
+		expect(await adapter.steer([{ type: "text", text: "new request" }])).toBe(
+			true,
+		);
+		await adapter.dispose();
+	});
+
 	it("reopens the latest turn for a turn the agent starts on its own", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;

@@ -602,7 +602,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private loginCommand: string | undefined;
 	private customAnswer: string | null = null;
 	private heldTurnId: string | null = null;
-	private cancellingTurnId: string | null = null;
+	private steeringTarget: symbol | null = null;
 	private readonly shellPids = new Map<string, number>();
 	private shellPoll: ReturnType<typeof setInterval> | null = null;
 	/** Claude aborts a running compaction when a steer arrives, so steers wait for these. */
@@ -706,7 +706,7 @@ export class AcpAdapter implements HarnessAdapter {
 			(this.supportsSteering || this.v2TurnIsCurrent()) &&
 			this.currentTurn?.status === "running" &&
 			this.heldTurnId !== this.currentTurn.id &&
-			this.cancellingTurnId !== this.currentTurn.id
+			this.steeringTarget !== null
 		);
 	}
 
@@ -714,10 +714,10 @@ export class AcpAdapter implements HarnessAdapter {
 		const client = this.client;
 		const sessionId = this.sessionId;
 		if (!client || !sessionId || !this.canSteer()) return false;
-		const turnId = this.currentTurn?.id;
+		const target = this.steeringTarget;
 		const prompt = await this.toAcpPrompt(content);
 		while (true) {
-			if (this.currentTurn?.id !== turnId || !this.canSteer()) return false;
+			if (this.steeringTarget !== target || !this.canSteer()) return false;
 			if (this.compactions.size === 0) break;
 			await this.compactionsSettled;
 		}
@@ -763,7 +763,7 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		if (!this.client || !this.sessionId) return;
 		const turnId = this.currentTurn.id;
-		this.cancellingTurnId = turnId;
+		this.steeringTarget = null;
 		const autonomousTask = [...this.autonomousTurns].find(
 			([, id]) => id === turnId,
 		)?.[0];
@@ -3365,6 +3365,12 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private emitTurn(turn: Turn): void {
+		if (turn.status !== "running") this.steeringTarget = null;
+		else if (
+			this.currentTurn?.status !== "running" ||
+			turn.id !== this.currentTurn.id
+		)
+			this.steeringTarget = Symbol(turn.id);
 		if (turn.status !== "running" || turn.id !== this.currentTurn?.id) {
 			this.cycleEnded = false;
 			this.steeredCyclePending = false;
