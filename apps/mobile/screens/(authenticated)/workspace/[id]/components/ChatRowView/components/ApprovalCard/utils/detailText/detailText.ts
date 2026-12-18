@@ -3,8 +3,17 @@ import { structuredPatch } from "diff";
 
 const MAX_PATCH_CHARS = 64 * 1024;
 
-function prefixLines(text: string, prefix: string): string {
-	return prefix + text.replace(/\r?\n$/, "").replace(/\r?\n/g, `\n${prefix}`);
+function prefixLines(
+	text: string,
+	prefix: string,
+	previewChars?: number,
+): string {
+	const visible = text.slice(0, previewChars);
+	const lines =
+		prefix + visible.replace(/\r?\n$/, "").replace(/\r?\n/g, `\n${prefix}`);
+	return visible.length === text.length && !text.endsWith("\n")
+		? `${lines}\n\\ No newline at end of file`
+		: lines;
 }
 
 export function detailText(
@@ -27,12 +36,12 @@ export function detailText(
 				});
 			if (!patch) {
 				const lines = [header];
-				if (before) lines.push(prefixLines(before.slice(0, previewChars), "-"));
+				if (before) lines.push(prefixLines(before, "-", previewChars));
 				if (
 					after &&
 					(previewChars === undefined || before.length < previewChars)
 				)
-					lines.push(prefixLines(after.slice(0, previewChars), "+"));
+					lines.push(prefixLines(after, "+", previewChars));
 				return lines.join("\n");
 			}
 			const changes = patch.hunks

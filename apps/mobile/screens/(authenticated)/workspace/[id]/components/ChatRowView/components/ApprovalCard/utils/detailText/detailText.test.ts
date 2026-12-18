@@ -40,3 +40,10 @@ test("bounds the collapsed preview and keeps the complete removal and replacemen
 	expect(expanded).toContain("-abc");
 	expect(expanded).toEndWith("+added");
 });
+
+test("shows a removed final newline even when a file is too long for a compact diff", () => {
+	const oldText = "foo\n".repeat(9000);
+	const change = [{ ...edit, oldText, newText: oldText.slice(0, -1) }];
+	expect(detailText(change)).toEndWith("+foo\n\\ No newline at end of file");
+	expect(detailText(change, 601)).not.toContain("No newline");
+});
