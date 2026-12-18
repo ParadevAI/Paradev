@@ -378,3 +378,37 @@ describe("pdev agent registration", () => {
 		expect(isAgentPresetEnabled("custom:pdev", [])).toBe(true);
 	});
 });
+
+describe("Throng launch", () => {
+	it("pipes the task as data and keeps the terminal interactive without a prompt", () => {
+		expect(getPresetById("throng")).toMatchObject({
+			command: "throng",
+			args: [],
+			promptTransport: "stdin",
+			promptArgs: ["--mode", "ask", "-p", "-"],
+			resumeArgs: ["--resume"],
+			forkArgs: [],
+		});
+		const prompt = "--yes\n$(echo injected)";
+		const command = buildAgentPromptCommand({
+			agent: "throng",
+			prompt,
+			randomId: "task-42",
+		});
+		expect(command).toBe(
+			"throng --mode ask -p - <<'SUPERSET_PROMPT_task42'\n--yes\n$(echo injected)\nSUPERSET_PROMPT_task42",
+		);
+	});
+
+	it("redirects prompt files and restricts one-shot background requests to plan mode", () => {
+		expect(
+			buildAgentFileCommand({
+				agent: "throng",
+				filePath: ".superset/task one.md",
+			}),
+		).toBe("throng --mode ask -p - < '.superset/task one.md'");
+		expect(getBuiltinAgentDefinition("throng").nonInteractiveCommand).toBe(
+			"throng --mode plan -p",
+		);
+	});
+});
