@@ -16,6 +16,7 @@ import {
 	gt,
 	inArray,
 	isNull,
+	lte,
 	notExists,
 } from "drizzle-orm";
 import { toUser } from "../../views";
@@ -23,6 +24,7 @@ import type { BoxClaims } from "../box-auth";
 import {
 	runtimeForTurn,
 	startRun,
+	TURN_WAIT_MS,
 	type TurnDeps,
 	TurnNotStarted,
 } from "../engine";
@@ -101,7 +103,9 @@ async function actingUser(trigger: TriggerRow): Promise<string | null> {
 /**
  * Queues a turn in the trigger's session, unless one is queued there: events
  * that arrive while it waits go into it, and those that arrive while it
- * runs queue the next. A Dev whose turns run in its box gets none.
+ * runs queue the next. A queued turn older than the turn wait lost its run:
+ * it is ended, so it does not hold the trigger. A Dev whose turns run in its
+ * box gets none.
  */
 export async function enqueueTriggerTurn(
 	deps: TurnDeps,
@@ -109,6 +113,7 @@ export async function enqueueTriggerTurn(
 	userId: string | null,
 ): Promise<string | null> {
 	if ((await runtimeForTurn(deps, trigger.agentId)) !== "function") return null;
+	const now = nowOf(deps);
 	const turnId = await dbWs.transaction(async (tx) => {
 		const [locked] = await tx
 			.select({ id: chatsTriggers.id })
@@ -116,16 +121,20 @@ export async function enqueueTriggerTurn(
 			.where(eq(chatsTriggers.id, trigger.id))
 			.for("update");
 		if (!locked) return null;
+		const queuedHere = and(
+			eq(chatsTurns.triggerId, trigger.id),
+			eq(chatsTurns.status, "queued"),
+			isNull(chatsTurns.prompt),
+		);
+		const lostBefore = new Date(now.getTime() - TURN_WAIT_MS);
+		await tx
+			.update(chatsTurns)
+			.set({ status: "ended", error: "it never started", endedAt: now })
+			.where(and(queuedHere, lte(chatsTurns.createdAt, lostBefore)));
 		const [queued] = await tx
 			.select({ id: chatsTurns.id })
 			.from(chatsTurns)
-			.where(
-				and(
-					eq(chatsTurns.triggerId, trigger.id),
-					eq(chatsTurns.status, "queued"),
-					isNull(chatsTurns.prompt),
-				),
-			)
+			.where(queuedHere)
 			.limit(1);
 		if (queued) return null;
 		const [turn] = await tx
@@ -136,7 +145,7 @@ export async function enqueueTriggerTurn(
 				triggerId: trigger.id,
 				userId,
 				runtime: "function",
-				createdAt: nowOf(deps),
+				createdAt: now,
 			})
 			.returning({ id: chatsTurns.id });
 		if (!turn) throw new Error("The trigger's turn was not stored");

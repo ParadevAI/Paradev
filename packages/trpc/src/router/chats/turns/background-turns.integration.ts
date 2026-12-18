@@ -40,9 +40,13 @@ const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { generateBoxKeys } = await import("./box-tokens");
 const { openSession, rollOverSession } = await import("./sessions");
-const { claimTurn, enqueueTurn, finishTurn, functionTurnInput } = await import(
-	"./engine"
-);
+const {
+	claimTurn,
+	enqueueTurn,
+	finishTurn,
+	functionTurnInput,
+	TURN_WAIT_MS,
+} = await import("./engine");
 const { DAILY_EVENT_CAP, recordEvent, taskTrigger } = await import(
 	"./trigger-store"
 );
@@ -891,4 +895,25 @@ test("closing a trigger's session for a fresh one ends the helpers it started", 
 	]);
 	expect(left).toHaveLength(0);
 	expect(job?.status).toBe("killed");
+});
+
+test("a trigger turn left queued past the turn wait is ended, and the next event queues a new one", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const clock = new Date("2026-12-17T10:00:00Z");
+	const { started } = useRecordedRuns({ now: () => clock });
+	const lost = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+		createdAt: new Date(clock.getTime() - TURN_WAIT_MS - 1),
+	});
+	const next = await enqueueTriggerTurn(deps, trigger, OWNER);
+	expect(next).not.toBeNull();
+	expect(started).toEqual([next]);
+	const [ended] = await db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, lost.id));
+	expect(ended).toMatchObject({ status: "ended", error: "it never started" });
 });
