@@ -178,31 +178,62 @@ describe("DetachedProcessResolver", () => {
 
 	it("does not retain ownership when a PID is reused with the same parent", async () => {
 		const { resolver, reads, env } = harness(new Map([[500, TERMINAL]]));
+		const listenerKeys = new Map([[502, "socket"]]);
+		const snapshot = (identity: string) =>
+			table.map((row) => ({
+				...row,
+				identity: row.pid === 500 ? identity : String(row.pid),
+			}));
 		const args = {
-			table,
+			candidatePids: [502],
+			listenerKeys,
 			excludePids: tree,
 			terminalIds: new Set([TERMINAL, OTHER]),
 		};
-		expect((await resolver.resolve(args)).get(502)).toBe(TERMINAL);
+		expect(
+			(await resolver.resolve({ ...args, table: snapshot("first") })).get(502),
+		).toBe(TERMINAL);
+		await resolver.resolve({ ...args, table: snapshot("first") });
 
 		// PID 500 exits and is reused between snapshots, still parented to PID 1.
 		env.set(500, OTHER);
-		const replaced = await resolver.resolve(args);
-		expect(replaced.get(500)).toBe(OTHER);
+		const replaced = await resolver.resolve({
+			...args,
+			table: snapshot("second"),
+		});
 		expect(replaced.get(502)).toBe(OTHER);
-		expect(reads).toHaveLength(2);
+		expect(reads).toEqual([[502, 501, 500], [502, 501], [500]]);
 
 		// Another replacement has no terminal owner at all.
 		env.delete(500);
-		expect((await resolver.resolve(args)).size).toBe(0);
+		expect(
+			(await resolver.resolve({ ...args, table: snapshot("third") })).size,
+		).toBe(0);
 	});
 
-	it("retries an unreadable environment on the next scan", async () => {
-		const { resolver, env } = harness(new Map());
-		const args = { table, excludePids: tree, terminalIds: new Set([TERMINAL]) };
+	it("retries the first unreadable environment and caches confirmed misses", async () => {
+		const { resolver, env, reads } = harness(new Map());
+		const args = {
+			table: [
+				{ pid: 500, ppid: 1, identity: "server" },
+				{ pid: 900, ppid: 1, identity: "other" },
+			],
+			excludePids: tree,
+			terminalIds: new Set([TERMINAL]),
+			candidatePids: [500, 900],
+			listenerKeys: new Map([
+				[500, "socket-a"],
+				[900, "socket-b"],
+			]),
+		};
 		expect((await resolver.resolve(args)).size).toBe(0);
 		env.set(500, TERMINAL);
 		expect((await resolver.resolve(args)).get(500)).toBe(TERMINAL);
+		expect((await resolver.resolve(args)).get(500)).toBe(TERMINAL);
+		expect(reads).toEqual([
+			[500, 900],
+			[500, 900],
+		]);
 	});
 
 	it("passes the abort signal to the reader", async () => {
