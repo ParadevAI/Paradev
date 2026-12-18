@@ -3,6 +3,7 @@ import { ExecError } from "../errors";
 import {
 	type ErrorCode,
 	isExecMethod,
+	MAX_REQUEST_BYTES,
 	methods,
 	PROTOCOL_VERSION,
 } from "../protocol";
@@ -30,8 +31,34 @@ function errorJson(code: ErrorCode, message: string, status?: number) {
 	);
 }
 
-async function readBody(request: Request): Promise<unknown> {
-	const text = await request.text();
+async function readText(request: Request, maxBytes: number): Promise<string> {
+	if (Number(request.headers.get("content-length") ?? 0) > maxBytes)
+		throw tooLarge(maxBytes);
+	if (!request.body) return "";
+	const reader = request.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > maxBytes) {
+			await reader.cancel().catch(() => {});
+			throw tooLarge(maxBytes);
+		}
+		chunks.push(value);
+	}
+	return Buffer.concat(chunks).toString("utf8");
+}
+
+const tooLarge = (maxBytes: number) =>
+	new ExecError(
+		"PAYLOAD_TOO_LARGE",
+		`The request body is larger than ${maxBytes} bytes.`,
+	);
+
+async function readBody(request: Request, maxBytes: number): Promise<unknown> {
+	const text = await readText(request, maxBytes);
 	if (text.trim() === "") return {};
 	try {
 		return JSON.parse(text);
@@ -43,7 +70,9 @@ async function readBody(request: Request): Promise<unknown> {
 export function execServerHandler(
 	server: ExecServer,
 	auth: ExecAuth,
+	options: { maxBodyBytes?: number } = {},
 ): (request: Request) => Promise<Response> {
+	const maxBodyBytes = options.maxBodyBytes ?? MAX_REQUEST_BYTES;
 	return async (request) => {
 		if (!(await auth(request))) {
 			return errorJson("UNAUTHORIZED", "Unauthorized");
@@ -58,7 +87,9 @@ export function execServerHandler(
 			return errorJson("BAD_REQUEST", "Use POST.", 405);
 		}
 		try {
-			const parsed = methods[method].params.safeParse(await readBody(request));
+			const parsed = methods[method].params.safeParse(
+				await readBody(request, maxBodyBytes),
+			);
 			if (!parsed.success) {
 				return errorJson("BAD_REQUEST", z.prettifyError(parsed.error));
 			}

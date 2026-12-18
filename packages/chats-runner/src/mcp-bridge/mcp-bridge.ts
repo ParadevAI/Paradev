@@ -1,7 +1,13 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAbsolute, join } from "node:path";
+import { MAX_REQUEST_BYTES } from "@superset/exec-server/protocol";
 import type { ExecGrant } from "../auth/auth.ts";
 import { fileServers, resolveEnv } from "../plugins/plugins.ts";
-import { bearerToken } from "../web-request/web-request.ts";
+import {
+	bearerToken,
+	guardedWebRequest,
+	sendWebResponse,
+} from "../web-request/web-request.ts";
 import { StdioBridge } from "./stdio-bridge/stdio-bridge.ts";
 import {
 	proxyMcpRequest,
@@ -30,10 +36,13 @@ export interface McpBridgeOptions {
 	cwd: string;
 	/** How long a command server may take to answer `initialize` before it is stopped. */
 	startTimeoutMs?: number;
+	maxBodyBytes?: number;
 }
 
 export interface McpBridge {
 	handle: (request: Request) => Promise<Response>;
+	/** `handle` on the runner's port: refuses a caller with no valid token before it reads the body, and a body over the limit. */
+	serve: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 	close: () => Promise<void>;
 }
 
@@ -96,39 +105,50 @@ export function createMcpBridge(opts: McpBridgeOptions): McpBridge {
 		return bridge;
 	}
 
-	async function authorized(request: Request) {
-		const token = bearerToken(request);
-		if (!token) return false;
-		return opts.verify(token).then(
+	const allowed = (token: string) =>
+		opts.verify(token).then(
 			() => true,
 			() => false,
 		);
+
+	async function authorized(request: Request) {
+		const token = bearerToken(request);
+		return token !== null && allowed(token);
 	}
 
+	const handle = async (request: Request): Promise<Response> => {
+		if (!(await authorized(request)))
+			return Response.json({ error: "Unauthorized" }, { status: 401 });
+		const { pathname } = new URL(request.url);
+		const name = decodeURIComponent(pathname.slice(MCP_PATH_PREFIX.length));
+		const server = opts.servers().find((s) => s.name === name);
+		if (!server)
+			return Response.json(
+				{ error: `No MCP server named "${name}"` },
+				{ status: 404 },
+			);
+		try {
+			if ("command" in server.config)
+				return (await stdioBridge(name, server.config)).handle(request);
+			return await proxyMcpRequest(request, server.config, (value) =>
+				resolveEnv(value, name),
+			);
+		} catch (err) {
+			return Response.json(
+				{ error: `MCP server "${name}": ${(err as Error).message}` },
+				{ status: 502 },
+			);
+		}
+	};
+
 	return {
-		handle: async (request) => {
-			if (!(await authorized(request)))
-				return Response.json({ error: "Unauthorized" }, { status: 401 });
-			const { pathname } = new URL(request.url);
-			const name = decodeURIComponent(pathname.slice(MCP_PATH_PREFIX.length));
-			const server = opts.servers().find((s) => s.name === name);
-			if (!server)
-				return Response.json(
-					{ error: `No MCP server named "${name}"` },
-					{ status: 404 },
-				);
-			try {
-				if ("command" in server.config)
-					return (await stdioBridge(name, server.config)).handle(request);
-				return await proxyMcpRequest(request, server.config, (value) =>
-					resolveEnv(value, name),
-				);
-			} catch (err) {
-				return Response.json(
-					{ error: `MCP server "${name}": ${(err as Error).message}` },
-					{ status: 502 },
-				);
-			}
+		handle,
+		serve: async (req, res) => {
+			const request = await guardedWebRequest(req, res, {
+				allowed,
+				maxBytes: opts.maxBodyBytes ?? MAX_REQUEST_BYTES,
+			});
+			if (request) await sendWebResponse(res, await handle(request));
 		},
 		close: async () => {
 			await Promise.all(

@@ -55,6 +55,30 @@ export interface TurnAppServers<Auth, Transport> {
 }
 
 /** The tool and arguments of a `tools/call` request body. */
+/** A request's headers as a new Headers; its type differs between runtimes, so its shape is read, not assumed. */
+function headersOf(init: unknown): Headers {
+	const headers = new Headers();
+	if (init instanceof Headers) {
+		init.forEach((value, name) => {
+			headers.append(name, value);
+		});
+	} else if (Array.isArray(init)) {
+		for (const pair of init) {
+			if (
+				Array.isArray(pair) &&
+				typeof pair[0] === "string" &&
+				typeof pair[1] === "string"
+			)
+				headers.append(pair[0], pair[1]);
+		}
+	} else if (init && typeof init === "object") {
+		for (const [name, value] of Object.entries(init)) {
+			if (typeof value === "string") headers.append(name, value);
+		}
+	}
+	return headers;
+}
+
 function calledTool(
 	body: RequestInit["body"],
 ): { name: string; arguments: unknown } | null {
@@ -119,7 +143,7 @@ export function turnAppServers<Auth, Transport>(input: {
 			headers: entry.config.headers,
 			authProvider,
 			fetch: async (url, init) => {
-				const headers = new Headers(init?.headers);
+				const headers = headersOf(init?.headers);
 				headers.set(TURN_TOKEN_HEADER, await token());
 				const call = calledTool(init?.body);
 				const id = call && calls.take(entry.name, call.name, call.arguments);

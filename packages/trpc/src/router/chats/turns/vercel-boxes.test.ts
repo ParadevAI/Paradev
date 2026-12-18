@@ -264,3 +264,53 @@ test("outside production the names are apart, and a deleted Dev loses its sandbo
 	]);
 	expect(DEV_BOX_NAME_PATTERN.test(`dev-preview-box-${AGENT}`)).toBe(true);
 });
+
+test("a wake that finds the box already up, or made by another wake, does not write its files over the Dev's", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	await wake(boxes(fake), "box_2");
+	let looks = 0;
+	const late = boxes({
+		...fake,
+		api: {
+			...fake.api,
+			get: async (name) => (looks++ === 0 ? null : fake.api.get(name)),
+			async create(made) {
+				if (fake.sandboxes.has(made.name)) throw new Error("name taken");
+				return fake.api.create(made);
+			},
+		},
+	});
+	expect((await wake(late, "box_3")).id).toBe("box_1");
+	expect(fake.log.filter((line) => line.startsWith("write"))).toEqual([
+		"write /agent/notes.md",
+	]);
+});
+
+test("a wake replacing a dead box leaves alone the box another wake put in its place", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	const [old] = [...fake.sandboxes.values()];
+	let replaced = false;
+	if (old)
+		old.stop = async () => {
+			replaced = true;
+			await fake.api.create({ ...old.made, boxId: "box_other" });
+		};
+	const provider = boxes(
+		{
+			...fake,
+			api: {
+				...fake.api,
+				async create(made) {
+					if (fake.sandboxes.has(made.name)) throw new Error("name taken");
+					return fake.api.create(made);
+				},
+			},
+		},
+		{ healthy: async () => replaced },
+	);
+
+	expect((await wake(provider, "box_mine")).id).toBe("box_other");
+	expect(fake.log.filter((line) => line.startsWith("delete"))).toEqual([]);
+});

@@ -90,8 +90,20 @@ const CODE_BY_STATUS: Record<number, ErrorCode> = {
 	413: "PAYLOAD_TOO_LARGE",
 };
 
+const LOOPBACK_HOSTS = new Set(["localhost", "[::1]"]);
+
+function isLoopback(hostname: string): boolean {
+	return LOOPBACK_HOSTS.has(hostname) || /^127\.\d+\.\d+\.\d+$/.test(hostname);
+}
+
 export function createExecClient(options: ExecClientOptions): ExecClient {
 	const base = options.baseUrl.replace(/\/+$/, "");
+	const target = options.fetch ? null : URL.parse(base);
+	if (target?.protocol === "http:" && !isLoopback(target.hostname)) {
+		throw new Error(
+			`Refusing to send an exec token over plain HTTP to ${target.host}: use https.`,
+		);
+	}
 	const send = options.fetch ?? ((url, init) => fetch(url, init));
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const maxResponseBytes = options.maxResponseBytes ?? MAX_RESPONSE_BYTES;
@@ -112,7 +124,6 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 			timeoutMs + (typeof waitMs === "number" ? waitMs : 0),
 		);
 		let response: Response;
-		let text: string;
 		try {
 			response = await send(`${base}/${PROTOCOL_VERSION}/${method}`, {
 				method: "POST",
@@ -120,14 +131,21 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 				body: JSON.stringify(params),
 				signal,
 			});
+		} catch (error) {
+			throw new ExecClientError(method, 0, "NETWORK", messageOf(error), {
+				cause: error,
+			});
+		}
+		let text: string;
+		try {
 			text = await readLimited(method, response, maxResponseBytes);
 		} catch (error) {
 			if (error instanceof ExecClientError) throw error;
 			throw new ExecClientError(
 				method,
-				0,
-				"NETWORK",
-				error instanceof Error ? error.message : String(error),
+				response.status,
+				response.ok ? "NETWORK" : codeForStatus(response.status),
+				`HTTP ${response.status}: the body could not be read: ${messageOf(error)}`,
 				{ cause: error },
 			);
 		}
@@ -152,8 +170,7 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 			throw new ExecClientError(
 				method,
 				response.status,
-				CODE_BY_STATUS[response.status] ??
-					(response.status >= 500 ? "INTERNAL" : "INVALID_RESPONSE"),
+				codeForStatus(response.status),
 				`HTTP ${response.status}: ${text.slice(0, 500)}`,
 			);
 		}
@@ -199,6 +216,16 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 		call,
 		callUnchecked: request,
 	};
+}
+
+function codeForStatus(status: number): ExecClientErrorCode {
+	return (
+		CODE_BY_STATUS[status] ?? (status >= 500 ? "INTERNAL" : "INVALID_RESPONSE")
+	);
+}
+
+function messageOf(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
 }
 
 async function readLimited(
