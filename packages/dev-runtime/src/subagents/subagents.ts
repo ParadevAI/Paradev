@@ -134,6 +134,8 @@ export function agentEnd(run: AgentRun): TaskEnd {
 
 const NOTICE =
 	"You'll get a notice when it ends: don't wait for it, check on it or guess what it will find. Tell people in a line what you started, then end the turn or carry on with other work.";
+const SESSION_NOTICE =
+	"You'll get a notice with its answer when that turn ends: don't wait for it, check on it or guess what it will say. Tell people in a line what you asked, then end the turn or carry on with other work.";
 
 /** A run kept in the turn ended, for the Dev's next step: its result and how to follow up, or why it failed. */
 export function inTurnResult(run: AgentRun): string {
@@ -158,6 +160,58 @@ export function waitedInput(parts: string[]): string {
 	].join("\n\n");
 }
 
+/** A background session of the Dev in this chat (a trigger's own session), as the chat's own session sees it. */
+export interface BackgroundSession {
+	/** Its open session's id. */
+	id: string;
+	/** Its trigger's title. */
+	name: string;
+	paused: boolean;
+	/** Whether a turn runs in it now. */
+	running: boolean;
+	lastEndedAt?: string;
+	/** Its last ended turn's final text, or why it failed. */
+	lastText?: string;
+}
+
+/** What `list_agents` shows of a background session's last text. */
+const LAST_TEXT_MAX = 500;
+
+const oneLine = (value: string, max: number) => {
+	const line = value.replace(/\s+/g, " ").trim();
+	return line.length > max
+		? `${line.slice(0, max)} … (${line.length - max} more characters cut)`
+		: line;
+};
+
+/** The ref's background session: its id, or its name in any case. */
+export function findSession(
+	sessions: BackgroundSession[],
+	ref: string,
+): BackgroundSession | undefined {
+	const key = ref.trim();
+	return (
+		sessions.find((s) => s.id === key) ??
+		sessions.find((s) => s.name.toLowerCase() === key.toLowerCase())
+	);
+}
+
+function sessionLine(session: BackgroundSession, now: number): string {
+	const state = session.paused
+		? "paused, takes no message"
+		: session.running
+			? "a turn runs now"
+			: "idle";
+	const last = session.lastEndedAt
+		? `last turn ended ${seconds(now - Date.parse(session.lastEndedAt))} ago${
+				session.lastText
+					? `: "${oneLine(session.lastText, LAST_TEXT_MAX)}"`
+					: ""
+			}`
+		: "no turn ended yet";
+	return `- ${session.name} (${session.id}) · background session · ${state} · ${last}`;
+}
+
 /** What the API does for the agent tools. A thrown error's message is the tool's answer to the model. */
 export interface SubagentActions {
 	/** Starts an agent's first run; refused past the limits. A retried call returns the agent it started. */
@@ -180,6 +234,13 @@ export interface SubagentActions {
 	findStarted?(
 		toolCallId: string,
 	): Promise<{ id: string; inTurn: boolean } | null>;
+	/** The chat's background sessions; only the chat's own session has them. */
+	sessions?(): Promise<BackgroundSession[]>;
+	/** Gives a background session a message: a turn there reads it before its next step, or it starts a turn. */
+	messageSession?(input: {
+		id: string;
+		message: string;
+	}): Promise<"queued" | "started">;
 }
 
 export interface SubagentOptions {
@@ -221,7 +282,9 @@ const AgentParams = Type.Object({
 });
 
 const SendParams = Type.Object({
-	to: Type.String({ description: "The agent: its name or id" }),
+	to: Type.String({
+		description: "The agent or background session: its name or id",
+	}),
 	message: Type.String({
 		description:
 			"What to tell it: more context, a correction, or (when it has finished) its next task; it keeps everything it did",
@@ -250,14 +313,28 @@ export function createSubagents(opts: SubagentOptions) {
 	const { actions, background } = opts;
 	const may = opts.canBackground;
 
-	async function find(ref: string): Promise<TaskRecord> {
+	const sessions = async () =>
+		actions.messageSession ? ((await actions.sessions?.()) ?? []) : [];
+
+	async function find(
+		ref: string,
+	): Promise<{ agent: TaskRecord } | { session: BackgroundSession }> {
 		const key = ref.trim();
 		const found = await background.get(key);
-		if (found?.kind === "agent") return found;
+		if (found?.kind === "agent") return { agent: found };
+		const all = await sessions();
+		const session = findSession(all, key);
+		if (session) return { session };
 		const known = (await background.inChat()).filter((r) => r.kind === "agent");
-		throw new Error(
-			`No agent ${ref} in this chat. ${known.length ? `Agents: ${known.map((r) => r.name ?? r.id).join(", ")}` : "There are none."}`,
-		);
+		const agents = known.length
+			? `Agents: ${known.map((r) => r.name ?? r.id).join(", ")}`
+			: all.length
+				? "There are no agents."
+				: "There are none.";
+		const others = all.length
+			? ` Background sessions: ${all.map((r) => `${r.name} (${r.id})`).join(", ")}`
+			: "";
+		throw new Error(`No agent ${ref} in this chat. ${agents}${others}`);
 	}
 
 	const inTurnText = (label: string, type: string) =>
@@ -332,13 +409,30 @@ export function createSubagents(opts: SubagentOptions) {
 			name: "send_message",
 			label: "Message an agent",
 			description:
-				"Tell an agent more, by name or id. While it works, it reads your message before its next step. After it ended (or was stopped), it takes your message as its next task with everything it did, in the background, and you get another notice.",
+				"Tell an agent more, by name or id. While it works, it reads your message before its next step. After it ended (or was stopped), it takes your message as its next task with everything it did, in the background, and you get another notice. A background session from `list_agents` takes a message the same way, and you get a notice with its answer.",
 			promptSnippet: "Message a working or finished agent",
 			parameters: SendParams,
 			executionMode: "sequential",
 			async execute(_toolCallId, params) {
-				const agent = await find(params.to);
+				const found = await find(params.to);
 				if (!params.message.trim()) throw new Error("The message is empty.");
+				if ("session" in found) {
+					const { session } = found;
+					const label = `${session.name} (${session.id})`;
+					const how = await actions.messageSession!({
+						id: session.id,
+						message: params.message,
+					});
+					return {
+						content: text(
+							how === "queued"
+								? `Message queued for background session ${label}: the turn there reads it before its next step, and you'll get a notice with its answer when that turn ends.`
+								: `Background session ${label} took your message in a turn of its own. ${SESSION_NOTICE}`,
+						),
+						details: undefined,
+					};
+				}
+				const { agent } = found;
 				const label = agentLabel(agent);
 				const how = await actions.message({
 					id: agent.id,
@@ -372,7 +466,7 @@ export function createSubagents(opts: SubagentOptions) {
 			label: "List agents",
 			exposure: "deferred",
 			description:
-				"List this chat's agents: name or id, kind, whether each is working or how it ended, and what it's for.",
+				"List this chat's agents: name or id, kind, whether each is working or how it ended, and what it's for. In the chat's own session it also lists your background sessions here (each trigger's own session, such as Task updates): whether a turn runs there, and what its last turn ended with.",
 			promptSnippet: "List this chat's agents",
 			parameters: NoParams,
 			async execute() {
@@ -385,13 +479,14 @@ export function createSubagents(opts: SubagentOptions) {
 						.filter((r) => r.status !== "running")
 						.slice(0, limits.keep),
 				];
-				if (!shown.length)
+				const inBackground = await sessions();
+				if (!shown.length && !inBackground.length)
 					return {
 						content: text("No agents in this chat."),
 						details: undefined,
 					};
 				const now = Date.now();
-				const lines = shown.map((r) => {
+				const agentLines = shown.map((r) => {
 					const state =
 						r.status === "running"
 							? r.background
@@ -400,6 +495,10 @@ export function createSubagents(opts: SubagentOptions) {
 							: r.status;
 					return `- ${agentLabel(r)} · ${r.agentType ?? "agent"} · ${state} · started ${seconds(now - Date.parse(r.startedAt))} ago · ${r.description}`;
 				});
+				const lines = [
+					...agentLines,
+					...inBackground.map((session) => sessionLine(session, now)),
+				];
 				return { content: text(lines.join("\n")), details: undefined };
 			},
 		};
