@@ -78,9 +78,6 @@ msgstr "„{name}“ pokračuje"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "„{name}“ byl přesunut nebo smazán. Připojte ho znovu."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Volba „Ihned“ vám dá 1 minutu na vrácení akce. Při smazání se větev zachová a necommitnuté změny se uloží."
-
 msgid "({aliveCount} running)"
 msgstr "(běží {aliveCount})"
 
@@ -4543,6 +4540,9 @@ msgstr "Změny uloženy"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Měním konfiguraci prostředí"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Změna tohoto nastavení se vztahuje i na stávající archivy. Volba „Ihned“ vám dá 1 minutu na vrácení akce. Při smazání se větev zachová a necommitnuté změny se uloží."
 
 msgid "Changing to {label}…"
 msgstr "Mění se na {label}…"

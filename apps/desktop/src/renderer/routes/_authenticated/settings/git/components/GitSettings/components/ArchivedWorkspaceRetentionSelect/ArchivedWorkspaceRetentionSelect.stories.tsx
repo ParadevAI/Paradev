@@ -22,6 +22,21 @@ export const ShortRetention: Story = {
 	},
 };
 
+export const PreviousDefaults: Story = {
+	args: { hasPreviousDefaults: true },
+	play: async ({ args, canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("combobox");
+		await expect(trigger).toHaveTextContent("After 1 day");
+		await userEvent.click(trigger);
+		await userEvent.keyboard("{Escape}");
+		await expect(args.onChange).not.toHaveBeenCalled();
+		await userEvent.click(trigger);
+		await userEvent.click(
+			await within(document.body).findByRole("option", { name: "After 1 day" }),
+		);
+		await expect(args.onChange).toHaveBeenCalledWith(24);
+	},
+};
 export const OlderHost: Story = {
 	args: { value: 72, supportsHours: false },
 	play: async ({ canvasElement }) => {

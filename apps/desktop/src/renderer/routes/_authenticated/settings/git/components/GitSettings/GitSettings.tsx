@@ -183,7 +183,8 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 
 	const unavailableMatch =
 		searchQuery.trim() &&
-		visibleItems.some(
+		visibleItems.length > 0 &&
+		visibleItems.every(
 			(id) =>
 				(id === SETTING_ITEM_ID.GIT_GITHUB_CLI && isRemoteTarget) ||
 				(id === SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION &&
@@ -300,11 +301,12 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 							label={t({ message: "Delete archived workspaces" })}
 							hint={t({
 								message:
-									"“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes.",
+									"Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes.",
 							})}
 						>
 							<ArchivedWorkspaceRetentionSelect
 								value={retention.hours}
+								hasPreviousDefaults={!!retention.overrides?.length}
 								supportsHours={retention.supportsHours}
 								disabled={
 									!targetHostUrl ||

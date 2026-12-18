@@ -78,9 +78,6 @@ msgstr "\"{name}\" dilanjutkan"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" telah dipindahkan atau dihapus. Lampirkan lagi."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Dengan opsi “Segera”, Anda punya 1 menit untuk membatalkan. Saat ruang kerja dihapus, branch tetap ada dan perubahan yang belum di-commit disimpan."
-
 msgid "({aliveCount} running)"
 msgstr "({aliveCount} berjalan)"
 
@@ -4543,6 +4540,9 @@ msgstr "Perubahan disimpan"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Sedang mengubah konfigurasi environment"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Perubahan pengaturan ini juga berlaku untuk arsip yang sudah ada. Dengan opsi “Segera”, Anda punya 1 menit untuk membatalkan. Saat ruang kerja dihapus, branch tetap ada dan perubahan yang belum di-commit disimpan."
 
 msgid "Changing to {label}…"
 msgstr "Mengubah ke {label}…"

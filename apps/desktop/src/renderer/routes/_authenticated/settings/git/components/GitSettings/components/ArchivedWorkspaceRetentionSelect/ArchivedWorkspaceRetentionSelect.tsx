@@ -10,6 +10,7 @@ import type { ArchivedWorkspaceRetentionHours } from "renderer/hooks/host-servic
 
 interface ArchivedWorkspaceRetentionSelectProps {
 	value: number | null;
+	hasPreviousDefaults?: boolean;
 	/** False for a host that only knows Immediately, 3 days and 7 days. */
 	supportsHours: boolean;
 	disabled: boolean;
@@ -18,6 +19,7 @@ interface ArchivedWorkspaceRetentionSelectProps {
 
 export function ArchivedWorkspaceRetentionSelect({
 	value,
+	hasPreviousDefaults,
 	supportsHours,
 	disabled,
 	onChange,
@@ -25,7 +27,7 @@ export function ArchivedWorkspaceRetentionSelect({
 	const { t } = useLingui();
 	return (
 		<Select
-			value={value === null ? undefined : String(value)}
+			value={value === null || hasPreviousDefaults ? "" : String(value)}
 			disabled={disabled}
 			onValueChange={(next) =>
 				onChange(Number(next) as ArchivedWorkspaceRetentionHours)
@@ -35,7 +37,11 @@ export function ArchivedWorkspaceRetentionSelect({
 				className="w-[180px]"
 				aria-label={t({ message: "Delete archived workspaces" })}
 			>
-				<SelectValue />
+				<SelectValue
+					placeholder={
+						hasPreviousDefaults ? <Trans>After 1 day</Trans> : undefined
+					}
+				/>
 			</SelectTrigger>
 			<SelectContent>
 				<SelectItem value="0">

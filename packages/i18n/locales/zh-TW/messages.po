@@ -78,9 +78,6 @@ msgstr "「{name}」已恢復"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "「{name}」已被移動或刪除。請重新附加。"
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
-
 msgid "({aliveCount} running)"
 msgstr "（{aliveCount}個執行中）"
 
@@ -4543,6 +4540,9 @@ msgstr "更改已儲存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在變更環境設定"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "變更此設定也會影響已封存的工作區。選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
 
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"

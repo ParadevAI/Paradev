@@ -78,9 +78,6 @@ msgstr "\"{name}\" reanudada"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" se movió o se eliminó. Vuelve a adjuntarlo."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Con «Inmediatamente» tienes 1 minuto para deshacer la acción. Al eliminar el espacio de trabajo se conserva la rama y se guardan los cambios sin confirmar."
-
 msgid "({aliveCount} running)"
 msgstr "({aliveCount} en marcha)"
 
@@ -4543,6 +4540,9 @@ msgstr "Cambios guardados"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Cambiando configuración del entorno"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Este cambio también se aplica a los espacios de trabajo ya archivados. Con «Inmediatamente» tienes 1 minuto para deshacer la acción. Al eliminar el espacio de trabajo se conserva la rama y se guardan los cambios sin confirmar."
 
 msgid "Changing to {label}…"
 msgstr "Cambiando a {label}…"

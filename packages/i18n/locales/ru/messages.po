@@ -78,9 +78,6 @@ msgstr "«{name}» возобновлена"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "«{name}» перемещён или удалён. Прикрепите его снова."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "При выборе «Сразу» у вас есть 1 минута на отмену. При удалении сохраняются ветка и незакоммиченные изменения."
-
 msgid "({aliveCount} running)"
 msgstr "(работает: {aliveCount})"
 
@@ -4543,6 +4540,9 @@ msgstr "Изменения сохранены"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Изменение конфигурации окружения"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Изменение этой настройки также влияет на уже архивированные рабочие пространства. При выборе «Сразу» у вас есть 1 минута на отмену. При удалении сохраняются ветка и незакоммиченные изменения."
 
 msgid "Changing to {label}…"
 msgstr "Переход на {label}…"

@@ -78,9 +78,6 @@ msgstr "\"{name}\" sürdürüldü"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" taşındı veya silindi. Yeniden ekle."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "“Hemen” seçeneğinde işlemi geri almak için 1 dakikanız vardır. Silme işlemi dalı korur ve commit edilmemiş değişiklikleri kaydeder."
-
 msgid "({aliveCount} running)"
 msgstr "({aliveCount} çalışıyor)"
 
@@ -4543,6 +4540,9 @@ msgstr "Değişiklikler kaydedildi"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Ortam yapılandırması değiştiriliyor"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Bu ayardaki değişiklik mevcut arşivler için de geçerlidir. “Hemen” seçeneğinde işlemi geri almak için 1 dakikanız vardır. Silme işlemi dalı korur ve commit edilmemiş değişiklikleri kaydeder."
 
 msgid "Changing to {label}…"
 msgstr "{label} boyutuna geçiliyor…"

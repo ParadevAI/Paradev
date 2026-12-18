@@ -78,9 +78,6 @@ msgstr "「{name}」を再開しました"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "「{name}」は移動または削除されました。もう一度添付してください。"
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "「すぐに」を選んでも、1 分以内なら取り消せます。削除時にはブランチが保持され、未コミットの変更が保存されます。"
-
 msgid "({aliveCount} running)"
 msgstr "({aliveCount}件実行中)"
 
@@ -4543,6 +4540,9 @@ msgstr "変更を保存しました"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "環境設定を変更中"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "この設定の変更は、アーカイブ済みのワークスペースにも適用されます。「すぐに」を選んでも、1 分以内なら取り消せます。削除時にはブランチが保持され、未コミットの変更が保存されます。"
 
 msgid "Changing to {label}…"
 msgstr "{label} に変更中…"

@@ -78,9 +78,6 @@ msgstr "Đã tiếp tục \"{name}\""
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" đã bị di chuyển hoặc xóa. Hãy đính kèm lại."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Với tùy chọn “Ngay lập tức”, bạn có 1 phút để hoàn tác. Khi xóa, nhánh được giữ lại và các thay đổi chưa commit được lưu."
-
 msgid "({aliveCount} running)"
 msgstr "(đang chạy {aliveCount})"
 
@@ -4543,6 +4540,9 @@ msgstr "Đã lưu thay đổi"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Đang thay đổi cấu hình môi trường"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Thay đổi này cũng áp dụng cho các không gian làm việc đã lưu trữ. Với tùy chọn “Ngay lập tức”, bạn có 1 phút để hoàn tác. Khi xóa, nhánh được giữ lại và các thay đổi chưa commit được lưu."
 
 msgid "Changing to {label}…"
 msgstr "Đang đổi sang {label}…"

@@ -199,7 +199,29 @@ describe("runArchivedWorkspaceCleanup", () => {
 		expect((await run()).sort()).toEqual([old, recent].sort());
 	});
 
-	test("a new user archive gets the one-day default without changing the host setting", async () => {
+	test.each([
+		{ stored: null, hours: 24, delay: DAY_MS },
+		{ stored: 0, hours: 0, delay: 60_000 },
+		{ stored: 3, hours: 72, delay: 3 * DAY_MS },
+		{ stored: 7, hours: 168, delay: 7 * DAY_MS },
+	])("archiving preserves a stored retention of $stored and uses $hours hours", async ({
+		stored,
+		hours,
+		delay,
+	}) => {
+		const db = scenario.host.db;
+		db.insert(hostSettings)
+			.values({ id: 1, archivedWorkspaceRetentionDays: stored })
+			.onConflictDoUpdate({
+				target: hostSettings.id,
+				set: { archivedWorkspaceRetentionDays: stored },
+			})
+			.run();
+		const caller = archivedWorkspaceRetentionRouter.createCaller({
+			db,
+			isAuthenticated: true,
+		} as unknown as HostServiceContext);
+		expect((await caller.get()).hours).toBe(hours);
 		const row = archiveLocalWorkspace(
 			{
 				db: scenario.host.db,
@@ -209,10 +231,21 @@ describe("runArchivedWorkspaceCleanup", () => {
 			"sidebar",
 		);
 		if (!row?.archivedAt) throw new Error("Archive failed");
-		expect(await run([], row.archivedAt + DAY_MS - 1)).toEqual([]);
-		expect(await run([], row.archivedAt + DAY_MS)).toEqual([
+		expect(await caller.get()).toEqual({
+			days: stored ?? 0,
+			hours,
+			overrides: [],
+		});
+		expect(await run([], row.archivedAt + delay - 1)).toEqual([]);
+		expect(await run([], row.archivedAt + delay)).toEqual([
 			scenario.workspaceId,
 		]);
+		expect(
+			db
+				.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+				.from(hostSettings)
+				.get()?.days,
+		).toBe(stored);
 	});
 
 	test("keeps archives for the host's retention setting", async () => {

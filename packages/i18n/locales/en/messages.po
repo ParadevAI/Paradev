@@ -78,9 +78,6 @@ msgstr "\"{name}\" resumed"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" was moved or deleted. Attach it again."
 
-msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-
 msgid "({aliveCount} running)"
 msgstr "({aliveCount} running)"
 
@@ -4543,6 +4540,9 @@ msgstr "Changes saved"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Changing environment config"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
 
 msgid "Changing to {label}…"
 msgstr "Changing to {label}…"
