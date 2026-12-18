@@ -133,9 +133,10 @@ export interface TurnStepInput {
 		startedAtMs: number;
 		/**
 		 * Nobody waits on a notice turn. A background turn handles a trigger's events in its own session: it never
-		 * replies, reports its events, starts no background jobs and keeps AGENTS.md as it is.
+		 * replies, reports its events, starts no background jobs and keeps AGENTS.md as it is. Another Dev's question
+		 * (`ask`) has no chat tools: its final message is the answer.
 		 */
-		kind?: "message" | "notice" | "background";
+		kind?: "message" | "notice" | "background" | "ask";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -447,7 +448,7 @@ export async function runTurnStep(
 
 	const personWaiting = turn.kind !== "notice" && turn.kind !== "background";
 	const background = turn.kind === "background";
-	const chat = input.chatActions;
+	const chat = turn.kind === "ask" ? undefined : input.chatActions;
 	const helper = input.helper;
 	const canBackground = input.canBackground ?? !background;
 	const withSkills =

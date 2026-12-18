@@ -496,6 +496,28 @@ describe("runTurnStep", () => {
 		expect(offered).not.toContain('"name":"report_events"');
 	});
 
+	test("another Dev's question offers no chat tools: its final message is the answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("Rent is 1200.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput(
+				{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+				{ input: "## Question from Juno\nWhat is the rent?", kind: "ask" },
+			),
+		);
+		expect(result).toMatchObject({ state: "done", answer: "Rent is 1200." });
+		for (const name of ["reply", "send_update", "question"])
+			expect(offered).not.toContain(`"name":"${name}"`);
+	});
+
 	test("a Dev's step offers agent, send_message and bash with the background; monitor, task_stop and list_agents load by search", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
