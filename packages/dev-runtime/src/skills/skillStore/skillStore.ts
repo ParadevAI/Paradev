@@ -43,7 +43,7 @@ export function createSkillStore(input: {
 	platform?: StoredSkill[];
 	/** Reads a plugin's files, as createPluginReader does. */
 	readPlugin: PluginReader;
-	/** The database copy of the Dev's own `/agent/skills`, by path under `/agent`. */
+	/** The Dev's own `/agent/skills` files, by path under `/agent`. */
 	devFiles: Record<string, string>;
 }): SkillStore {
 	const trees = new Map<string, Promise<ReadPlugin>>();

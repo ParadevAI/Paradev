@@ -1131,6 +1131,15 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{handled, plural, one {# event handled} other {# events handled}}"
+msgstr "{handled, plural, one {# událost zpracována} few {# události zpracovány} many {# události zpracováno} other {# událostí zpracováno}}"
+
+msgid "{handling, plural, one {{handledLabel} · handling # more…} other {{handledLabel} · handling # more…}}"
+msgstr "{handling, plural, one {{handledLabel} · zpracovává se ještě #…} few {{handledLabel} · zpracovávají se ještě #…} many {{handledLabel} · zpracovává se ještě #…} other {{handledLabel} · zpracovává se ještě #…}}"
+
+msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
+msgstr "{handling, plural, one {Zpracovává se # nová událost…} few {Zpracovávají se # nové události…} many {Zpracovává se # nové události…} other {Zpracovává se # nových událostí…}}"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# skrytý řádek} few {# skryté řádky} many {# skrytého řádku} other {# skrytých řádků}}"
 
@@ -5198,6 +5207,9 @@ msgstr "Cloudové využití je pro toto období vyčerpáno. Vlastník může p�
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Cloudové využití je pro toto období vyčerpáno. Pracovní prostory nelze spustit."
 
+msgid "Cloud usage limit reached"
+msgstr "Dosažen limit cloudového využití"
+
 msgid "Cloud workspace"
 msgstr "Cloudový pracovní prostor"
 
@@ -8679,6 +8691,9 @@ msgstr "Prostředí archivováno"
 msgid "Environment history"
 msgstr "Historie prostředí"
 
+msgid "Environment limit reached"
+msgstr "Dosažen limit prostředí"
+
 msgid "Environment not found"
 msgstr "Prostředí nebylo nalezeno"
 
@@ -8754,9 +8769,6 @@ msgstr "Každý placený plán zahrnuje Paradev Mobile, automatizace a cloudové
 msgid "Every publish is a version"
 msgstr "Každé zveřejnění je verze"
 
-msgid "Every run so far found a host online."
-msgstr "Zatím každý běh našel hostitele online."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Každá hvězda na <0>{repoSlug}</0>, vynesená od spuštění."
 
@@ -8768,6 +8780,9 @@ msgstr "Každou středu v 9:00 projdi sloučené PR za tento týden a aktualizuj
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Každý všední den v 9:00 přečti nové GitHub issues, přiřaď štítky a připrav první odpověď ke kontrole."
+
+msgid "Everyone"
+msgstr "Všichni"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Všichni se dohadují, jestli se to dá zobecnit. Právě ten spor je známkou toho, že úroveň byla dosažena."
@@ -12971,9 +12986,6 @@ msgstr "Minimální kontrast"
 msgid "missed"
 msgstr "zmeškáno"
 
-msgid "Missed"
-msgstr "Zmeškaná"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Zmeškaná <0>· 7 d</0>"
 
@@ -13329,9 +13341,6 @@ msgstr "Potřebuje živý stav chatu/volání nástrojů (ToolUIPart, streamy) n
 msgid "Needs"
 msgstr "Potřebuje"
 
-msgid "Needs a retry"
-msgstr "Vyžaduje opakování"
-
 msgid "Needs Action"
 msgstr "Vyžaduje akci"
 
@@ -13343,6 +13352,9 @@ msgstr "Čeká na vstup"
 
 msgid "Needs me"
 msgstr "Čeká na mě"
+
+msgid "Needs retry"
+msgstr "Vyžaduje opakování"
 
 msgid "Needs tests"
 msgstr "Chybí testy"
@@ -14766,6 +14778,9 @@ msgstr "Importujte motivy pouze z důvěryhodných zdrojů."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Tohoto agenta může změnit jen jeho tvůrce nebo správce organizace"
+
+msgid "Only me"
+msgstr "Jen já"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Jen na tomto počítači: ignorováno gitem a použito pro každý worktree tohoto repozitáře. Každý zde nastavený klíč nahradí sdílený."
@@ -18629,6 +18644,9 @@ msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Para
 
 msgid "Run commands and navigate the application."
 msgstr "Spouštějte příkazy a procházejte aplikaci."
+
+msgid "Run history"
+msgstr "Historie běhů"
 
 msgid "Run History"
 msgstr "Historie běhů"

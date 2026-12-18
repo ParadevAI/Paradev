@@ -58,7 +58,7 @@ export function useDashboardNavigation() {
 		openFailedAutomations: () =>
 			navigate({
 				to: "/automations/runs",
-				search: { status: "failed", scope: "mine" },
+				search: { status: "unsuccessful", scope: "mine" },
 			}),
 
 		isTasksOpen: !!matchRoute({ to: "/tasks", fuzzy: true }),

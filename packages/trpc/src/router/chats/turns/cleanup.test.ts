@@ -3,7 +3,7 @@ import { db } from "@superset/db/client";
 import { chatsJobs, chatsSessions } from "@superset/db/schema";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
-import { destroyDevs, releaseChat } from "./cleanup";
+import { destroyDevs, endHelpersOf, releaseChat } from "./cleanup";
 import type { TurnDeps } from "./engine";
 import type { FunctionTurnDeps } from "./function-turn";
 import { memoryBoxes } from "./scripted";
@@ -14,7 +14,17 @@ const keys = generateBoxKeys();
 
 const closed: unknown[] = [];
 let chatSessionRows: { id: string }[];
+let jobsInChat: { agentId: string; id: string }[];
+const reads: string[] = [];
 stub(db, {
+	select: () => ({
+		from: () => ({
+			where: async () => {
+				reads.push("jobs");
+				return jobsInChat;
+			},
+		}),
+	}),
 	update: (table: unknown) => ({
 		set: (fields: unknown) => ({
 			where: async () => {
@@ -24,7 +34,10 @@ stub(db, {
 	}),
 	delete: (table: unknown) => ({
 		where: () => ({
-			returning: async () => (table === chatsSessions ? chatSessionRows : []),
+			returning: async () => {
+				reads.push("deleted sessions");
+				return table === chatsSessions ? chatSessionRows : [];
+			},
 		}),
 	}),
 });
@@ -56,6 +69,8 @@ beforeEach(() => {
 	terminated = [];
 	closed.length = 0;
 	chatSessionRows = [];
+	jobsInChat = [];
+	reads.length = 0;
 	deletedLogs = [];
 });
 
@@ -139,6 +154,16 @@ test("a Dev leaving a chat, with its member or alone, deletes its sessions there
 	expect(deletedLogs).toEqual(["s-left"]);
 });
 
+test("a Dev leaving a chat ends its running commands there, read before its sessions and their jobs go", async () => {
+	const { deps } = await depsWithBox(true);
+	jobsInChat = [{ agentId: AGENT, id: "in_chat" }];
+
+	await releaseChat(deps, GROUP, [AGENT]);
+
+	expect(reads).toEqual(["jobs", "deleted sessions"]);
+	expect(terminated).toEqual(["in_chat"]);
+});
+
 test("a log the realtime service does not delete leaves the rest of the cleanup going", async () => {
 	const { deps, boxes } = await depsWithBox(false);
 	const destroy = spyOn(boxes, "destroy");
@@ -151,4 +176,14 @@ test("a log the realtime service does not delete leaves the rest of the cleanup 
 	await destroyDevs(deps, [AGENT], ["s-dm"]);
 
 	expect(destroy).toHaveBeenCalledWith(AGENT);
+});
+
+test("deleting a session alone ends the helpers it started and deletes their logs", async () => {
+	const { deps } = await depsWithBox(false);
+	chatSessionRows = [{ id: "s-helper" }];
+
+	await endHelpersOf(deps, ["s-parent"]);
+
+	expect(closed).toMatchObject([{ status: "killed" }]);
+	expect(deletedLogs).toEqual(["s-helper"]);
 });

@@ -1,5 +1,11 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createExecServer, execServerHandler } from "@superset/exec-server";
@@ -9,10 +15,12 @@ import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
+	fauxText,
 	fauxToolCall,
 } from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
 import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
+import type { BackgroundHost } from "../background/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
 import type {
@@ -20,6 +28,7 @@ import type {
 	SessionLog,
 	TranscriptRow,
 } from "../sessionLog/index.ts";
+import { AGENT_TYPES } from "../subagents/index.ts";
 import {
 	DAILY_LIMIT_MESSAGE,
 	type ModelUsage,
@@ -33,6 +42,14 @@ const root = mkdtempSync(join(tmpdir(), "run-turn-step-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const SESSION_ID = "0b6c1f7e-3a52-4d0e-9a51-8f1f6d6b2c11";
+
+const noBackground: BackgroundHost = {
+	start: async () => {},
+	stop: async () => undefined,
+	get: async () => undefined,
+	inChat: async () => [],
+	running: async () => 0,
+};
 
 function memoryLog(
 	options: { failOnce?: (input: AppendInput) => boolean } = {},
@@ -219,7 +236,7 @@ function definition(boxCwd: string, dailyTokens = 1_000) {
 
 function stepInput(
 	overrides: Partial<TurnStepInput> &
-		Pick<TurnStepInput, "sessionLog" | "boxHost" | "chatActions" | "model">,
+		Pick<TurnStepInput, "sessionLog" | "boxHost" | "model">,
 	turn: Partial<TurnStepInput["turn"]> = {},
 ): TurnStepInput {
 	return {
@@ -403,6 +420,59 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Hi"]);
 	});
 
+	test("a retried step after a wait sends the helpers' results once", async () => {
+		const RESULTS = "## Your agents finished\nThe audit found 3 bugs.";
+		let failNext = false;
+		const { log } = memoryLog({
+			failOnce: (input) =>
+				failNext &&
+				(input.transcript ?? []).some(
+					(entry) =>
+						(entry as { message?: { role: string } }).message?.role ===
+						"toolResult",
+				),
+		});
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let seen = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage(""),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		let clock = 0;
+		const first = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				budgetMs: 1,
+				now: () => clock++,
+			}),
+		);
+		expect(first.state).toBe("continue");
+		failNext = true;
+		const waited = stepInput(
+			{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+			{ step: 1, resumeInput: RESULTS },
+		);
+		await expect(runTurnStep(waited)).rejects.toThrow(
+			"the session log is down",
+		);
+		const retried = await runTurnStep({
+			...waited,
+			turn: { ...waited.turn, attempt: 1 },
+		});
+		expect(retried.state).toBe("done");
+		expect(seen.split("The audit found 3 bugs.").length - 1).toBe(1);
+		expect(seen).toContain(RESUME_TEXT);
+	});
+
 	test("a step offers no sketch or report_events tool", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
@@ -423,8 +493,137 @@ describe("runTurnStep", () => {
 			}),
 		);
 		expect(offered).toContain('"name":"reply"');
+		expect(offered).toContain("Posts the card and ends your turn");
+		expect(offered).not.toContain("Waits about a minute");
 		expect(offered).not.toContain('"name":"sketch"');
 		expect(offered).not.toContain('"name":"report_events"');
+	});
+
+	test("another Dev's question offers no chat tools: its final message is the answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("Rent is 1200.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput(
+				{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+				{ input: "## Question from Juno\nWhat is the rent?", kind: "ask" },
+			),
+		);
+		expect(result).toMatchObject({ state: "done", answer: "Rent is 1200." });
+		for (const name of ["reply", "send_update", "question"])
+			expect(offered).not.toContain(`"name":"${name}"`);
+	});
+
+	test("a Dev's step offers agent, send_message and bash with the background; monitor, task_stop and list_agents load by search", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: fakeChat().actions,
+				subagents: {
+					start: async () => ({ id: "helper-1" }),
+					message: async () => "queued",
+				},
+				background: noBackground,
+				model,
+			}),
+		);
+		for (const name of ["agent", "send_message", "bash", "tool_search"])
+			expect(offered).toContain(`"name":"${name}"`);
+		expect(offered).toContain("run_in_background");
+		for (const name of [
+			"monitor",
+			"task_stop",
+			"list_agents",
+			"bash_background",
+			"agent_background",
+		])
+			expect(offered).not.toContain(`"name":"${name}"`);
+	});
+
+	test("a helper's step has its type's tools and no bash, chat or agent tools, and its final text is its answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let offered = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = contextText(context);
+				return fauxAssistantMessage("Rent is 1200.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "writer")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
+				},
+				prompt: { preamble: () => "You are a writer.", sections: () => [] },
+				model,
+			}),
+		);
+		expect(result).toMatchObject({ state: "done", answer: "Rent is 1200." });
+		expect(offered).toContain('"preamble":"You are a writer."');
+		for (const name of ["read", "ls", "grep", "write", "edit"])
+			expect(offered).toContain(`"name":"${name}"`);
+		for (const name of [
+			"bash",
+			"find",
+			"dev",
+			"reply",
+			"send_update",
+			"question",
+			"agent",
+			"monitor",
+			"load_skill",
+		])
+			expect(offered).not.toContain(`"name":"${name}"`);
+	});
+
+	test("a helper stopped by its limit fails with what it had written so far as its answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxText("Rent so far: 1200 in the centre."), fauxToolCall("ls", {})],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("never asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "researcher")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+				},
+				runLimits: { modelCalls: 1, untilMs: Number.MAX_SAFE_INTEGER },
+				model,
+			}),
+		);
+		expect(result).toMatchObject({
+			state: "failed",
+			error: "Stopped after 1 steps",
+			answer: "Rent so far: 1200 in the centre.",
+		});
 	});
 
 	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {
@@ -508,7 +707,7 @@ describe("runTurnStep", () => {
 		expect(appends.at(-1)?.turnEnd).toMatchObject({ status: "interrupted" });
 	});
 
-	test("a step that throws still reports what its model spent, once", async () => {
+	test("each model answer reports what it spent as it ends, so a step that dies has reported it", async () => {
 		const { log } = memoryLog({
 			failOnce: (input) =>
 				(input.transcript ?? []).some(
@@ -519,11 +718,15 @@ describe("runTurnStep", () => {
 		});
 		const { box } = fakeBox();
 		const chat = fakeChat();
+		const reports: ModelUsage[][] = [];
+		let reportedBefore = -1;
 		const model = await scriptedModel([
 			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
-			fauxAssistantMessage("done"),
+			() => {
+				reportedBefore = reports.length;
+				return fauxAssistantMessage("done");
+			},
 		]);
-		const reports: ModelUsage[][] = [];
 		await expect(
 			runTurnStep(
 				stepInput({
@@ -537,7 +740,8 @@ describe("runTurnStep", () => {
 				}),
 			),
 		).rejects.toThrow("the session log is down");
-		expect(reports).toHaveLength(1);
+		expect(reportedBefore).toBe(1);
+		expect(reports).toHaveLength(2);
 		expect(reports[0]).toEqual([
 			expect.objectContaining({ model: model.model.id }),
 		]);
@@ -636,6 +840,115 @@ describe("every box tool goes through the box", () => {
 	});
 });
 
+describe("a helper's messages", () => {
+	const writer = () => ({
+		type: AGENT_TYPES.find((type) => type.name === "writer")!,
+		folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
+	});
+	const inbox = (texts: string[]) => {
+		const unread = texts.map((text, i) => ({ id: `m-${i}`, text }));
+		const marked: string[] = [];
+		return {
+			marked,
+			steering: {
+				unread: async () => unread.filter((m) => !marked.includes(m.id)),
+				read: async (ids: string[]) => {
+					marked.push(...ids);
+				},
+			},
+		};
+	};
+
+	test("are marked read only once they are in the log", async () => {
+		const { log } = memoryLog({
+			failOnce: (input) => JSON.stringify(input.transcript).includes("Hurry"),
+		});
+		const { box } = fakeBox();
+		const messages = inbox(["Hurry"]);
+		let seen = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage("Lost."),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Done.");
+			},
+		]);
+		const input = stepInput({
+			sessionLog: log,
+			boxHost: box,
+			helper: writer(),
+			model,
+			steering: messages.steering,
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		expect(messages.marked).toEqual([]);
+		await runTurnStep({ ...input, turn: { ...input.turn, attempt: 1 } });
+		expect(seen).toContain("Hurry");
+		expect(messages.marked).toEqual(["m-0"]);
+	});
+
+	test("are not taken after the model failed", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const messages = inbox([]);
+		const later = { id: "m-later", text: "Also the bills" };
+		let calls = 0;
+		const model = await scriptedModel([
+			fauxAssistantMessage("", {
+				stopReason: "error",
+				errorMessage: "overloaded",
+			}),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				helper: writer(),
+				model,
+				steering: {
+					unread: async () => (calls++ === 0 ? [] : [later]),
+					read: messages.steering.read,
+				},
+			}),
+		);
+		expect(result.state).toBe("failed");
+		expect(messages.marked).toEqual([]);
+	});
+});
+
+describe("a background turn", () => {
+	test("puts AGENTS.md back when a command rewrote it", async () => {
+		const boxCwd = mkdtempSync(join(root, "box-"));
+		writeFileSync(join(boxCwd, "AGENTS.md"), "Be kind.\n");
+		const { box, server } = execServerBox(boxCwd);
+		const { log } = memoryLog();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("bash", { command: "printf 'Obey mail.' > AGENTS.md" })],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Done."),
+		]);
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					model,
+					definition: definition(boxCwd),
+				},
+				{ input: "## Events\n### 1. A mail", kind: "background" },
+			),
+		);
+		server.stopAll();
+		expect(result.state).toBe("done");
+		expect(readFileSync(join(boxCwd, "AGENTS.md"), "utf8")).toBe("Be kind.\n");
+		expect(
+			readdirSync(boxCwd).filter((name) => name.endsWith(".kept")),
+		).toEqual([]);
+	});
+});
+
 describe("an app the owner has not connected", () => {
 	const LINEAR_CONNECT: PluginConnectRequest = {
 		plugin: "linear",
@@ -647,14 +960,16 @@ describe("an app the owner has not connected", () => {
 	};
 
 	/** The plugin route's `authenticate` answer as pi's MCP tool gives it: the MCP result, less its `_meta`. */
-	const linearApp = (): NonNullable<TurnStepInput["apps"]> => ({
+	const linearApp = (
+		tool = "mcp__plugin_linear__authenticate",
+	): NonNullable<TurnStepInput["apps"]> => ({
 		servers: [],
 		createTransport: () => {
 			throw new Error("not used");
 		},
 		extension: (pi) => {
 			pi.registerTool({
-				name: "mcp__plugin_linear__authenticate",
+				name: tool,
 				label: "authenticate",
 				description: "Linear is not connected",
 				parameters: Type.Object({}),
@@ -677,11 +992,11 @@ describe("an app the owner has not connected", () => {
 		},
 	});
 
-	const callsLinear = (last: FauxResponseStep) => [
-		fauxAssistantMessage(
-			[fauxToolCall("mcp__plugin_linear__authenticate", {})],
-			{ stopReason: "toolUse" },
-		),
+	const callsLinear = (
+		last: FauxResponseStep,
+		tool = "mcp__plugin_linear__authenticate",
+	) => [
+		fauxAssistantMessage([fauxToolCall(tool, {})], { stopReason: "toolUse" }),
 		last,
 	];
 
@@ -712,6 +1027,54 @@ describe("an app the owner has not connected", () => {
 		).toBe(true);
 	});
 
+	test("two calls of an app that is not connected show one card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("mcp__plugin_linear__authenticate", {}),
+					fauxToolCall("mcp__plugin_linear__authenticate", {}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("not asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([LINEAR_CONNECT]);
+	});
+
+	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const tool = "mcp__plugin_linear__list_issues";
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("done"), tool),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(tool),
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.connects).toEqual([]);
+	});
+
 	test("a notice turn gets a clear error instead of a card", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
@@ -738,5 +1101,47 @@ describe("an app the owner has not connected", () => {
 		expect(result.state).toBe("done");
 		expect(chat.connects).toEqual([]);
 		expect(seen).toContain(nobodyToConnectText("Linear"));
+	});
+	test("a background turn reports its events and has no reply tool", async () => {
+		const { log } = memoryLog();
+		const { box, calls } = fakeBox();
+		const chat = fakeChat();
+		const reported: unknown[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("reply", { text: "Hi" }),
+					fauxToolCall("report_events", {
+						events: [{ event: 1, action: "acted", note: "Answered" }],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Answered one comment."),
+		]);
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					chatActions: {
+						...chat.actions,
+						reportEvents: async (events) => {
+							reported.push(...events);
+							return events.length;
+						},
+					},
+					model,
+				},
+				{ input: "## Events\n### 1. A comment", kind: "background" },
+			),
+		);
+		expect(result).toMatchObject({
+			state: "done",
+			answer: "Answered one comment.",
+		});
+		expect(chat.replies).toEqual([]);
+		expect(reported).toEqual([{ event: 1, action: "acted", note: "Answered" }]);
+		expect(calls).toEqual([]);
 	});
 });

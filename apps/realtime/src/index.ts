@@ -748,7 +748,9 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 		return c.json({ error: "Invalid body" }, 400);
 	}
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
-	return c.json(await stub.append(input));
+	const result = await stub.append(input);
+	if (result.deleted) return c.json({ error: "The session was deleted" }, 410);
+	return c.json(result);
 });
 
 app.delete("/v2/agent-runtime/sessions/:sessionId", async (c) => {

@@ -39,7 +39,10 @@ const tx = {
 stub(dbWs, { transaction: (run: (t: typeof tx) => unknown) => run(tx) });
 stub(db, {
 	select: () => ({
-		from: () => ({ where: () => ({ orderBy: async () => [] }) }),
+		from: () => ({
+			where: () =>
+				Object.assign(Promise.resolve([]), { orderBy: async () => [] }),
+		}),
 	}),
 });
 

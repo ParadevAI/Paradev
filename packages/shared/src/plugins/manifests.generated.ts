@@ -1236,6 +1236,45 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"grafana": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "grafana",
+		"version": "1.0.1",
+		"description": "Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"grafana",
+			"dashboards",
+			"metrics",
+			"logs",
+			"traces",
+			"observability",
+			"alerting"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Grafana",
+					"category": "Developer tools",
+					"icon": "grafana"
+				},
+				"connector": {
+					"slug": "grafana_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.grafana.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 	"gitlab": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "gitlab",
@@ -1614,6 +1653,49 @@ export const FIRST_PARTY_MANIFESTS = {
 				"mcp": {
 					"type": "streamable-http",
 					"url": "https://mcp.clickhouse.cloud/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"tavily": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "tavily",
+		"version": "1.0.0",
+		"description": "Search the web with Tavily: get current search results, extract page content, crawl and map sites, and run deep research.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"tavily",
+			"search",
+			"web",
+			"crawl",
+			"extract",
+			"research"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Tavily",
+					"category": "Data & APIs",
+					"icon": "tavily"
+				},
+				"connector": {
+					"slug": "tavily_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.tavily.com/mcp"
 				}
 			}
 		},

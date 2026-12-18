@@ -27,8 +27,11 @@ import {
 	isNull,
 	lt,
 	ne,
+	or,
+	type SQL,
 	sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { env } from "../../../env";
 import { posthog } from "../../../lib/analytics";
 import { publishChats } from "../publish";
@@ -42,16 +45,32 @@ import { devPlugins, mayUseParadev, turnApps } from "./app-access";
 import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
-import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
+import {
+	type Claim,
+	type FinishOptions,
+	STALE_TURN_MS,
+	TURN_MAX_MS,
+	type TurnOutcome,
+} from "./flow";
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
-import { type Flags, runtimeForDev } from "./loop-outside";
+import type { HelperRun } from "./helper-flow";
+import { type Flags, runtimeForDev, type TurnRuntime } from "./loop-outside";
 import {
 	loadRoster,
 	mentionableDevs,
+	type RosterDev,
 	resolveMentions,
 	writeMentionTokens,
 } from "./roster";
+import { openRow } from "./sessions";
+import {
+	endTriggerTurn,
+	eventsTurnText,
+	finishedBatchLines,
+	queueHeldTaskEvents,
+	takeBatch,
+} from "./trigger-turns";
 import { formatTime, turnHeader } from "./turn-header";
 
 /** A request to run a Dev in a group because of a message. */
@@ -75,6 +94,12 @@ export interface TurnRuns {
 	free(turnId: string): Promise<void>;
 	/** Watches a background job in the Dev's box until it ends. One run per job. */
 	watchJob(agentId: string, jobId: string): Promise<void>;
+	/** At `at`, queues a turn for the trigger's events that still wait (its one late retry). */
+	retryTrigger(triggerId: string, at: Date): Promise<void>;
+	/** Runs one turn of a helper, beside the Dev's turns. One run per helper turn. */
+	runHelper(run: HelperRun): Promise<void>;
+	/** A helper the turn waits for ended: the turn should check its helpers again. */
+	agentsEnded(turnId: string): Promise<void>;
 }
 
 /** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
@@ -129,9 +154,7 @@ export interface TurnDeps {
 const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
-const TURN_WAIT_MS = TURN_MAX_MS;
-/** A running turn older than this no longer blocks its Dev: its run was lost, and a stuck row must not lock the Dev forever. */
-const STALE_TURN_MS = TURN_MAX_MS + 5 * 60_000;
+export const TURN_WAIT_MS = TURN_MAX_MS;
 const REASON_MAX = 160;
 
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -179,6 +202,7 @@ const turnEvent = (turn: TurnRow) => ({
 	groupId: turn.groupId,
 	turnId: turn.id,
 	...(turn.parentTurnId ? { parentTurnId: turn.parentTurnId } : {}),
+	...(turn.triggerId ? { triggerId: turn.triggerId } : {}),
 });
 
 /**
@@ -251,7 +275,7 @@ export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
 export class TurnNotStarted extends Error {}
 
 /** Starts a queued turn's run. A turn that gets none is ended: left queued, nothing would ever end it. */
-async function startRun(deps: TurnDeps, turnId: string) {
+export async function startRun(deps: TurnDeps, turnId: string) {
 	try {
 		return await deps.turnRuns.start(turnId);
 	} catch (failure) {
@@ -272,8 +296,17 @@ async function startRun(deps: TurnDeps, turnId: string) {
 					{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
+				await queueHeldEvents(deps, turn.id, turn.taskId);
 			}
-			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
+			if (turn.triggerId) {
+				await endTriggerTurn(deps, turn.id).catch((failure: unknown) =>
+					console.error(
+						`[chats] turn ${turn.id}: its events were not given back:`,
+						failure,
+					),
+				);
+			} else if (!turn.parentTurnId)
+				await postNote(turn, error).catch(() => {});
 		}
 		throw new TurnNotStarted(error, { cause: failure });
 	}
@@ -294,6 +327,7 @@ export async function enqueueTaskTurn(
 	},
 ): Promise<void> {
 	const runtime = await runtimeForTurn(deps, request.agentId);
+	await endStaleTurns(deps, request.agentId);
 	const turnId = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
@@ -322,14 +356,48 @@ export async function enqueueTaskTurn(
 }
 
 /**
- * Step 1: take the Dev if it is free. One turn runs per Dev at a time: the
- * Dev's row lock serializes claims, and a running turn of the Dev anywhere
- * makes this one wait. A superseded turn, or one that waited too long, ends here.
+ * Step 1: take the turn's session if it is free. A function turn waits only
+ * for a running turn in its own session: the Dev's chat session or one
+ * trigger's. A box turn waits for a running turn of the Dev anywhere. The
+ * Dev's row lock serializes claims. A superseded turn, or one that waited
+ * too long, ends here.
  */
 export async function claimTurn(
 	deps: TurnDeps,
 	turnId: string,
 ): Promise<Claim> {
+	const claim = await claimInTransaction(deps, turnId);
+	if (claim.kind === "done") {
+		const [turn] = await db
+			.select({ triggerId: chatsTurns.triggerId, taskId: chatsTurns.taskId })
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, turnId));
+		if (turn?.triggerId && "busy" in claim.outcome)
+			await endTriggerTurn(deps, turnId);
+		if (turn?.taskId) await queueHeldEvents(deps, turnId, turn.taskId);
+	}
+	return claim;
+}
+
+/** A task turn ended: the events about its task that it held get a trigger turn. */
+const queueHeldEvents = (deps: TurnDeps, turnId: string, taskId: string) =>
+	queueHeldTaskEvents(deps, taskId).catch((failure: unknown) =>
+		console.error(
+			`[chats] turn ${turnId}: held task events were not queued:`,
+			failure,
+		),
+	);
+
+/** The same session: the chat's (no trigger) or one trigger's. */
+const sameSession = (turn: TurnRow) =>
+	and(
+		eq(chatsTurns.groupId, turn.groupId),
+		turn.triggerId
+			? eq(chatsTurns.triggerId, turn.triggerId)
+			: isNull(chatsTurns.triggerId),
+	);
+
+function claimInTransaction(deps: TurnDeps, turnId: string) {
 	return dbWs.transaction(async (tx): Promise<Claim> => {
 		const [turn] = await tx
 			.select()
@@ -338,7 +406,8 @@ export async function claimTurn(
 		if (!turn || turn.status === "ended") {
 			return { kind: "done", outcome: { cancelled: true } };
 		}
-		if (turn.status === "running") return { kind: "run" };
+		if (turn.status === "running")
+			return { kind: "run", runtime: turn.runtime };
 		await tx
 			.select({ id: chatsAgents.id })
 			.from(chatsAgents)
@@ -365,6 +434,7 @@ export async function claimTurn(
 					eq(chatsTurns.status, "running"),
 					ne(chatsTurns.id, turnId),
 					gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
+					turn.runtime === "function" ? sameSession(turn) : undefined,
 				),
 			)
 			.limit(1);
@@ -384,7 +454,7 @@ export async function claimTurn(
 			.update(chatsTurns)
 			.set({ status: "running", startedAt: now })
 			.where(eq(chatsTurns.id, turnId));
-		return { kind: "run" };
+		return { kind: "run", runtime: turn.runtime };
 	});
 }
 
@@ -441,7 +511,11 @@ const boxStarts = new WeakMap<BoxProvider, Map<string, Promise<Box>>>();
 export async function ensureBox(
 	deps: TurnDeps,
 	boxKey: string,
-	opts: { onStart?: () => Promise<void> } = {},
+	opts: {
+		onStart?: () => Promise<void>;
+		/** The turn that starts here, so a box whose session would end during it is replaced. */
+		replaceExpiringFor?: string;
+	} = {},
 ): Promise<BoxAccess> {
 	let starts = boxStarts.get(deps.boxes);
 	if (!starts) {
@@ -450,7 +524,12 @@ export async function ensureBox(
 	}
 	let start = starts.get(boxKey);
 	if (!start) {
-		const own = liveBox(deps, boxKey, opts.onStart).finally(() => {
+		const own = liveBox(
+			deps,
+			boxKey,
+			opts.onStart,
+			opts.replaceExpiringFor,
+		).finally(() => {
 			if (starts.get(boxKey) === own) starts.delete(boxKey);
 		});
 		starts.set(boxKey, own);
@@ -484,29 +563,36 @@ async function liveBox(
 	deps: TurnDeps,
 	agentId: string,
 	onStart?: () => Promise<void>,
+	replaceExpiringFor?: string,
 ): Promise<Box> {
-	const running = await deps.boxes.status(agentId);
-	// A box whose session would end during the turn is replaced before it.
+	let running = await deps.boxes.status(agentId);
 	const expiring =
 		running?.expiresAt &&
 		running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
-	if (running && !expiring) return running;
-	if (expiring) await deps.boxes.stop(agentId);
+	if (running && expiring && replaceExpiringFor) {
+		const stopped = await stopExpiringBox(
+			deps,
+			agentId,
+			running.id,
+			replaceExpiringFor,
+		);
+		running = stopped ? null : await deps.boxes.status(agentId);
+	}
+	if (running) return running;
 	await onStart?.();
-	const [agent] = await db
-		.select()
-		.from(chatsAgents)
-		.where(eq(chatsAgents.id, agentId));
+	const [[agent], keys, seeds] = await Promise.all([
+		db.select().from(chatsAgents).where(eq(chatsAgents.id, agentId)),
+		deps.boxKeys(),
+		db
+			.select({
+				path: chatsAgentSeedFiles.path,
+				content: chatsAgentSeedFiles.content,
+			})
+			.from(chatsAgentSeedFiles)
+			.where(eq(chatsAgentSeedFiles.agentId, agentId)),
+	]);
 	if (!agent) throw new Error("the Dev is gone");
-	const keys = await deps.boxKeys();
 	const boxId = `box_${crypto.randomUUID()}`;
-	const seeds = await db
-		.select({
-			path: chatsAgentSeedFiles.path,
-			content: chatsAgentSeedFiles.content,
-		})
-		.from(chatsAgentSeedFiles)
-		.where(eq(chatsAgentSeedFiles.agentId, agentId));
 	const box = await deps.boxes.wake(agentId, {
 		boxId,
 		credential: await signBoxCredential(keys, { agentId, boxId }),
@@ -519,6 +605,11 @@ async function liveBox(
 		},
 		files: Object.fromEntries(seeds.map((seed) => [seed.path, seed.content])),
 	});
+	// The API accepts a box's credential only while it is the Dev's recorded box.
+	await db
+		.update(chatsAgents)
+		.set({ boxId: box.id })
+		.where(eq(chatsAgents.id, agentId));
 	// Written once: from here the files are the Dev's own to change.
 	if (seeds.length > 0) {
 		await db.delete(chatsAgentSeedFiles).where(
@@ -534,6 +625,49 @@ async function liveBox(
 	return box;
 }
 
+/**
+ * Stops a box before its session ends, only when no other turn and no job
+ * uses it and it is still the same box: a replacement would kill their
+ * processes.
+ */
+async function stopExpiringBox(
+	deps: TurnDeps,
+	agentId: string,
+	boxId: string,
+	turnId: string,
+): Promise<boolean> {
+	return dbWs.transaction(async (tx) => {
+		await tx
+			.select({ id: chatsAgents.id })
+			.from(chatsAgents)
+			.where(eq(chatsAgents.id, agentId))
+			.for("update");
+		const [turn] = await tx
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.agentId, agentId),
+					eq(chatsTurns.status, "running"),
+					ne(chatsTurns.id, turnId),
+				),
+			)
+			.limit(1);
+		if (turn) return false;
+		const [job] = await tx
+			.select({ id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(
+				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
+			)
+			.limit(1);
+		if (job) return false;
+		if ((await deps.boxes.status(agentId))?.id !== boxId) return false;
+		await deps.boxes.stop(agentId);
+		return true;
+	});
+}
+
 /** Step 2: the Dev's box, woken if stopped, and `turn.started`. False when the box did not start. */
 export async function wakeForTurn(
 	deps: TurnDeps,
@@ -545,6 +679,7 @@ export async function wakeForTurn(
 	try {
 		box = await ensureBox(deps, turn.agentId, {
 			onStart: () => setStatus(turn.agentId, turn.groupId, "waking"),
+			replaceExpiringFor: turnId,
 		});
 	} catch (error) {
 		console.error(`[chats] turn ${turnId}: the box did not start:`, error);
@@ -583,19 +718,15 @@ const INTERRUPTED_MAX = 5;
  */
 async function interrupted(
 	agentId: string,
-	message: typeof chatsMessages.$inferSelect,
+	message: { id: string; groupId: string },
 ) {
-	const [lastReply] = await db
-		.select({ createdAt: chatsMessages.createdAt })
-		.from(chatsMessages)
+	const reply = alias(chatsMessages, "last_reply");
+	const lastReplyAt = db
+		.select({ at: sql`max(${reply.createdAt})` })
+		.from(reply)
 		.where(
-			and(
-				eq(chatsMessages.groupId, message.groupId),
-				eq(chatsMessages.authorAgentId, agentId),
-			),
-		)
-		.orderBy(desc(chatsMessages.createdAt))
-		.limit(1);
+			and(eq(reply.groupId, message.groupId), eq(reply.authorAgentId, agentId)),
+		);
 	const rows = await db
 		.select({ text: chatsMessages.text, sender: users })
 		.from(chatsTurns)
@@ -608,9 +739,7 @@ async function interrupted(
 				eq(chatsTurns.superseded, true),
 				isNull(chatsTurns.taskId),
 				ne(chatsMessages.id, message.id),
-				lastReply
-					? gt(chatsMessages.createdAt, lastReply.createdAt)
-					: undefined,
+				sql`${chatsMessages.createdAt} > coalesce((${lastReplyAt}), '-infinity'::timestamptz)`,
 			),
 		)
 		.orderBy(asc(chatsMessages.createdAt));
@@ -651,23 +780,27 @@ async function spokeJustBefore(
  * or why it was picked, when, then the message with mentions as names. Null
  * when the message is gone.
  */
-async function messageTurnText(turn: TurnRow) {
+async function messageTurnText(
+	turn: TurnRow,
+	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
+) {
 	if (!turn.messageId) return null;
-	const [row] = await db
-		.select({ message: chatsMessages, author: users, chat: chatsGroups })
-		.from(chatsMessages)
-		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsMessages.groupId))
-		.leftJoin(users, eq(users.id, chatsMessages.authorId))
-		.where(eq(chatsMessages.id, turn.messageId));
-	if (!row) return null;
-	const [roster, people] = await Promise.all([
-		loadRoster(turn.groupId),
+	const [[row], roster, people, cut] = await Promise.all([
+		db
+			.select({ message: chatsMessages, author: users, chat: chatsGroups })
+			.from(chatsMessages)
+			.innerJoin(chatsGroups, eq(chatsGroups.id, chatsMessages.groupId))
+			.leftJoin(users, eq(users.id, chatsMessages.authorId))
+			.where(eq(chatsMessages.id, turn.messageId)),
+		devs,
 		db
 			.select({ user: users })
 			.from(chatsGroupMembers)
 			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
 			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
+		interrupted(turn.agentId, { id: turn.messageId, groupId: turn.groupId }),
 	]);
+	if (!row) return null;
 	const names = new Map<string, string>([
 		...roster.map((dev) => [dev.id, dev.name] as const),
 		...people.map(({ user }) => [user.id, toUser(user).displayName] as const),
@@ -707,7 +840,6 @@ async function messageTurnText(turn: TurnRow) {
 		renderMentions(row.message.text, (ref) => names.get(ref.id) ?? "someone"),
 		(await sharedFiles([row.message])).get(row.message.fileId ?? ""),
 	);
-	const cut = await interrupted(turn.agentId, row.message);
 	const unanswered = cut.length
 		? `\n\nYour turns for these earlier messages were cut off by newer ones before you replied. Answer them too, in the same reply:\n${cut
 				.map(
@@ -1009,6 +1141,8 @@ const boxBusy = (deps: TurnDeps, box: Box) =>
 	});
 
 const NOTICE_TITLE = "Background notice";
+const BACKGROUND_LEAD =
+	"Work you ran in the background ended (a system notice, not a message from anyone in the chat). Tell the chat what came of it if they're waiting on it; if it failed, say so and what you'll do.";
 
 /** A notice turn: nobody in the chat is waiting on it. */
 export const isNoticeTurn = (turn: Pick<TurnRow, "prompt">) =>
@@ -1022,9 +1156,11 @@ export async function enqueueNoticeTurn(
 	deps: TurnDeps,
 	claims: { agentId: string; groupId: string; userId: string | null },
 	notices: string,
+	runtimeRead: Promise<TurnRuntime> = runtimeForTurn(deps, claims.agentId),
+	lead: string | null = BACKGROUND_LEAD,
 ): Promise<void> {
 	const header = `${turnHeader(NOTICE_TITLE, [["Time", formatTime(nowOf(deps))]])}\n${REPLY_HINT}`;
-	const runtime = await runtimeForTurn(deps, claims.agentId);
+	const runtime = await runtimeRead;
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
@@ -1032,7 +1168,9 @@ export async function enqueueNoticeTurn(
 			agentId: claims.agentId,
 			groupId: claims.groupId,
 			userId: claims.userId,
-			prompt: `${header}\n\nWork you ran in the background ended (a system notice, not a message from anyone in the chat). Tell the chat what came of it if they're waiting on it; if it failed, say so and what you'll do.\n\n${notices}`,
+			prompt: [header, lead, notices]
+				.filter((part) => part !== null)
+				.join("\n\n"),
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The notice was not stored");
@@ -1069,10 +1207,18 @@ export async function enqueueAnswerTurn(
 	by: { id: string; name: string },
 ): Promise<void> {
 	if (!question.agentId) return;
-	const header = `${turnHeader("Answer to your question", [
+	const [asking] = question.turnId
+		? await db
+				.select({ triggerId: chatsTurns.triggerId })
+				.from(chatsTurns)
+				.where(eq(chatsTurns.id, question.turnId))
+		: [];
+	const triggerId = asking?.triggerId ?? null;
+	const title = turnHeader("Answer to your question", [
 		["From", by.name],
 		["Time", formatTime(question.answeredAt ?? question.createdAt)],
-	])}\n${REPLY_HINT}`;
+	]);
+	const header = triggerId ? title : `${title}\n${REPLY_HINT}`;
 	const said =
 		question.kind === "form"
 			? `${by.name} answered your questions:\n${formAnswered(question)}`
@@ -1092,6 +1238,7 @@ export async function enqueueAnswerTurn(
 			userId: by.id,
 			prompt: `${header}\n\n${said}`,
 			runtime,
+			triggerId,
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");
@@ -1215,21 +1362,28 @@ export async function chatForDev(groupId: string, limit: number) {
 const RECENT_MESSAGES = 20;
 const LINE_MAX = 600;
 
+const postingTurns = alias(chatsTurns, "posting_turn");
+
 /**
  * The chat around a turn: the latest messages before the turn's own, oldest
- * first, each `seen` when an earlier turn of this Dev here started after it,
- * and who is in the chat.
+ * first, and who is in the chat. A message is `seen` when an earlier turn
+ * in this turn's session started after it, or when this session posted it:
+ * what another session of the Dev posted is new here. A chat-session turn
+ * also gets a line per batch a background session finished since.
  */
-async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
+async function turnChat(
+	turn: TurnRow,
+	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
+): Promise<TurnStart["chat"]> {
 	const [roster, [previous], rows] = await Promise.all([
-		loadRoster(turn.groupId),
+		devs,
 		db
 			.select({ startedAt: chatsTurns.startedAt })
 			.from(chatsTurns)
 			.where(
 				and(
 					eq(chatsTurns.agentId, turn.agentId),
-					eq(chatsTurns.groupId, turn.groupId),
+					sameSession(turn),
 					ne(chatsTurns.id, turn.id),
 					isNotNull(chatsTurns.startedAt),
 				),
@@ -1237,10 +1391,16 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 			.orderBy(desc(chatsTurns.startedAt))
 			.limit(1),
 		db
-			.select({ message: chatsMessages, author: users, agent: chatsAgents })
+			.select({
+				message: chatsMessages,
+				author: users,
+				agent: chatsAgents,
+				postedIn: postingTurns.triggerId,
+			})
 			.from(chatsMessages)
 			.leftJoin(users, eq(users.id, chatsMessages.authorId))
 			.leftJoin(chatsAgents, eq(chatsAgents.id, chatsMessages.authorAgentId))
+			.leftJoin(postingTurns, eq(postingTurns.id, chatsMessages.turnId))
 			.where(
 				and(
 					eq(chatsMessages.groupId, turn.groupId),
@@ -1252,8 +1412,14 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 	]);
 	const names = new Map(roster.map((dev) => [dev.id, dev.name]));
 	const seenBefore = previous?.startedAt ?? null;
-	const recentFiles = await sharedFiles(rows.map(({ message }) => message));
+	const [recentFiles, background] = await Promise.all([
+		sharedFiles(rows.map(({ message }) => message)),
+		!turn.triggerId && seenBefore
+			? finishedBatchLines(turn, seenBefore)
+			: Promise.resolve([]),
+	]);
 	return {
+		...(background.length ? { background } : {}),
 		roster: roster
 			.map(
 				(dev) =>
@@ -1266,7 +1432,7 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 					].join(", ")})`,
 			)
 			.join("\n"),
-		recent: rows.reverse().map(({ message, author, agent }) => {
+		recent: rows.reverse().map(({ message, author, agent, postedIn }) => {
 			const who = agent?.name ?? (author ? toUser(author).displayName : "note");
 			const said = textWithFile(
 				renderMentions(message.text, (ref) => names.get(ref.id) ?? "someone"),
@@ -1274,9 +1440,9 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 			);
 			return {
 				line: `- ${who}: ${said.length > LINE_MAX ? `${said.slice(0, LINE_MAX - 1)}…` : said}`,
-				// What the Dev itself posted, it has seen: its session wrote it.
 				seen:
-					message.authorAgentId === turn.agentId ||
+					(message.authorAgentId === turn.agentId &&
+						(postedIn ?? null) === turn.triggerId) ||
 					(seenBefore !== null && message.createdAt < seenBefore),
 			};
 		}),
@@ -1297,10 +1463,23 @@ async function appsFor(agentId: string) {
 	);
 }
 
-/** What a turn says to the Dev: its message, task or prompt, and who it acts for. */
-async function turnText(deps: TurnDeps, turn: TurnRow) {
+/** What a turn says to the Dev: its message, task, prompt or trigger's events, and who it acts for. */
+async function turnText(
+	deps: TurnDeps,
+	turn: TurnRow,
+	devs?: Promise<RosterDev[]>,
+) {
+	if (turn.triggerId && turn.prompt === null) {
+		const taken = await takeBatch(turn);
+		return taken
+			? {
+					text: await eventsTurnText(taken, nowOf(deps)),
+					userId: turn.userId,
+				}
+			: null;
+	}
 	return turn.messageId
-		? await messageTurnText(turn)
+		? await messageTurnText(turn, devs)
 		: turn.taskId
 			? await taskTurnText(turn.taskId, nowOf(deps))
 			: turn.prompt
@@ -1359,18 +1538,28 @@ export async function startTurn(
 	}
 }
 
-/** A function turn's input: its text and the chat around it. Null when there is nothing to run. */
-export async function functionTurnInput(deps: TurnDeps, turnId: string) {
+/**
+ * A function turn's input: its text and the chat around it. Null when there
+ * is nothing to run; "superseded" when a newer message replaced the turn. Without `text`, only the turn: a step that goes on from
+ * the last one sends the resume note instead.
+ */
+export async function functionTurnInput(
+	deps: TurnDeps,
+	turnId: string,
+	opts: { text: boolean } = { text: true },
+) {
 	const turn = await findTurn(turnId);
-	if (!turn || turn.superseded || turn.status !== "running") return null;
-	const prompt = await turnText(deps, turn);
+	if (!turn || turn.superseded) return "superseded" as const;
+	if (turn.status !== "running") return null;
+	if (!opts.text)
+		return { turn, text: null, userId: turn.userId, chat: undefined };
+	const devs = loadRoster(turn.groupId);
+	const [prompt, chat] = await Promise.all([
+		turnText(deps, turn, devs),
+		turnChat(turn, devs),
+	]);
 	if (!prompt) return null;
-	return {
-		turn,
-		text: prompt.text,
-		userId: prompt.userId,
-		chat: await turnChat(turn),
-	};
+	return { turn, text: prompt.text, userId: prompt.userId, chat };
 }
 
 /**
@@ -1382,27 +1571,36 @@ export async function beginFunctionTurn(
 	turn: TurnRow,
 	userId: string | null,
 ): Promise<void> {
-	await db.update(chatsTurns).set({ userId }).where(eq(chatsTurns.id, turn.id));
-	if (turn.taskId) await markTaskStarted(turn.taskId, turn.agentId);
-	await setStatus(turn.agentId, turn.groupId, "running");
-	publishChats(chatsGroupChannel(turn.groupId), {
-		type: "turn.started",
-		...turnEvent(turn),
-	});
-	await markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
-		console.error(`[chats] turn ${turn.id}: the read was not stored:`, error),
-	);
+	const started = () =>
+		publishChats(chatsGroupChannel(turn.groupId), {
+			type: "turn.started",
+			...turnEvent(turn),
+		});
+	// A client keeps a trigger turn quiet only when it hears of it before the Dev's status.
+	const running = async () => {
+		if (turn.triggerId) started();
+		await setStatus(turn.agentId, turn.groupId, "running");
+		if (!turn.triggerId) started();
+	};
+	await Promise.all([
+		db.update(chatsTurns).set({ userId }).where(eq(chatsTurns.id, turn.id)),
+		turn.taskId ? markTaskStarted(turn.taskId, turn.agentId) : null,
+		running(),
+		markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
+			console.error(`[chats] turn ${turn.id}: the read was not stored:`, error),
+		),
+	]);
 }
 
 /** A function turn's step started the Dev's box: the turn and the Dev name it. */
-export async function boxForFunctionTurn(turnId: string, boxId: string) {
-	const [turn] = await db
-		.update(chatsTurns)
-		.set({ boxId })
-		.where(eq(chatsTurns.id, turnId))
-		.returning();
-	if (!turn) return;
-	await setStatus(turn.agentId, turn.groupId, "running", { boxId });
+export async function boxForFunctionTurn(
+	turn: Pick<TurnRow, "id" | "agentId" | "groupId">,
+	boxId: string,
+) {
+	await Promise.all([
+		db.update(chatsTurns).set({ boxId }).where(eq(chatsTurns.id, turn.id)),
+		setStatus(turn.agentId, turn.groupId, "running", { boxId }),
+	]);
 }
 
 /** A function turn's last step: how it ended, as the runner's callback records it for a box turn. */
@@ -1432,14 +1630,61 @@ export async function settleFunctionTurn(
  * the turn is no longer running or a newer message replaced it. `endsTurn`
  * marks its reply, which ends the turn's live view.
  */
+/** A message of the chat by the short id a turn's input names (`#1a2b3c4d`); null when none or more than one has it. */
+async function quotedMessageId(
+	groupId: string,
+	replyTo: string | undefined,
+): Promise<string | null> {
+	const prefix = replyTo
+		?.trim()
+		.match(/^#?([0-9a-f][0-9a-f-]{7,35})$/i)?.[1]
+		?.toLowerCase();
+	if (!prefix) return null;
+	const rows = await db
+		.select({ id: chatsMessages.id })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.groupId, groupId),
+				sql`${chatsMessages.id}::text like ${`${prefix}%`}`,
+			),
+		)
+		.limit(2);
+	return rows.length === 1 ? (rows[0]?.id ?? null) : null;
+}
+
 export async function postDevMessage(
-	claims: { turnId: string; agentId: string },
-	input: { text: string; endsTurn: boolean; toolCallId?: string },
+	claims: { turnId: string; agentId: string; groupId: string },
+	input: {
+		text: string;
+		endsTurn: boolean;
+		toolCallId?: string;
+		replyTo?: string;
+	},
 ): Promise<boolean | "task"> {
-	const turn = await findTurn(claims.turnId);
+	const posted = (match: SQL) =>
+		db
+			.select({ id: chatsMessages.id })
+			.from(chatsMessages)
+			.where(and(eq(chatsMessages.turnId, claims.turnId), match))
+			.limit(1)
+			.then(([row]) => row !== undefined);
+	const [turn, devs, people, postedByCall] = await Promise.all([
+		findTurn(claims.turnId),
+		loadRoster(claims.groupId),
+		db
+			.select({ user: users })
+			.from(chatsGroupMembers)
+			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
+			.where(eq(chatsGroupMembers.groupId, claims.groupId)),
+		input.toolCallId
+			? posted(eq(chatsMessages.toolCallId, input.toolCallId))
+			: null,
+	]);
 	if (
 		!turn ||
 		turn.agentId !== claims.agentId ||
+		turn.groupId !== claims.groupId ||
 		turn.status !== "running" ||
 		turn.superseded ||
 		turn.parentTurnId
@@ -1447,14 +1692,6 @@ export async function postDevMessage(
 		return false;
 	}
 	if (turn.taskId && input.endsTurn) return "task";
-	const [devs, people] = await Promise.all([
-		loadRoster(turn.groupId),
-		db
-			.select({ user: users })
-			.from(chatsGroupMembers)
-			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
-			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
-	]);
 	const text = writeMentionTokens(input.text, {
 		devs,
 		people: people.map(({ user }) => ({
@@ -1462,19 +1699,8 @@ export async function postDevMessage(
 			name: toUser(user).displayName,
 		})),
 	});
-	const [repeat] = await db
-		.select({ id: chatsMessages.id })
-		.from(chatsMessages)
-		.where(
-			and(
-				eq(chatsMessages.turnId, turn.id),
-				input.toolCallId
-					? eq(chatsMessages.toolCallId, input.toolCallId)
-					: eq(chatsMessages.text, text),
-			),
-		)
-		.limit(1);
-	if (repeat) return true;
+	if (postedByCall ?? (await posted(eq(chatsMessages.text, text)))) return true;
+	const replyToId = await quotedMessageId(turn.groupId, input.replyTo);
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
@@ -1483,9 +1709,11 @@ export async function postDevMessage(
 			turnId: turn.id,
 			text,
 			...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
+			...(replyToId ? { replyToId } : {}),
 		})
+		.onConflictDoNothing()
 		.returning();
-	if (!message) return false;
+	if (!message) return input.toolCallId !== undefined;
 	publishChats(chatsGroupChannel(turn.groupId), {
 		type: "message.created",
 		message: await messageView(message),
@@ -1554,49 +1782,83 @@ function outcomeOf(turn: TurnRow | null): TurnOutcome {
 export async function finishTurn(
 	deps: TurnDeps,
 	turnId: string,
-	opts: { timedOut: boolean; error?: string },
+	opts: FinishOptions & {
+		/** A retry of a finish whose first attempt may have ended the turn and then failed. */
+		retried?: boolean;
+	},
 ): Promise<TurnOutcome> {
 	const turn = await findTurn(turnId);
 	if (!turn) return { cancelled: true };
+	let last: TurnRow | undefined;
 	const inFunction = turn.runtime === "function";
 	const boxUp = inFunction
 		? (await deps.boxes.status(turn.agentId)) !== null
 		: turn.boxId !== null;
-	if (turn.status !== "ended") {
-		const box =
-			turn.boxId && !inFunction ? await deps.boxes.status(turn.agentId) : null;
-		if (!turn.settledAt && box && (turn.superseded || opts.timedOut)) {
-			await deps.runner
-				.cancel(box, { sessionId: turn.groupId })
-				.catch((error: unknown) =>
-					console.error(`[chats] turn ${turnId} was not cancelled:`, error),
-				);
-		}
-		const error = turn.superseded
-			? null
-			: (turn.error ??
-				opts.error ??
-				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
+	const endedBefore =
+		turn.status === "ended" && opts.retried ? turn : undefined;
+	if (turn.status !== "ended" || endedBefore) {
 		const now = nowOf(deps);
-		if (boxUp) {
-			await setStatus(turn.agentId, turn.groupId, "idle", {
-				lastActiveAt: now,
-			});
-		} else {
-			await setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null });
+		let ended = endedBefore;
+		let error = endedBefore?.error ?? null;
+		if (!endedBefore) {
+			const box =
+				turn.boxId && !inFunction
+					? await deps.boxes.status(turn.agentId)
+					: null;
+			if (!turn.settledAt && box && (turn.superseded || opts.timedOut)) {
+				await deps.runner
+					.cancel(box, { sessionId: turn.groupId })
+					.catch((error: unknown) =>
+						console.error(`[chats] turn ${turnId} was not cancelled:`, error),
+					);
+			}
+			error = turn.superseded
+				? null
+				: (turn.error ??
+					(opts.error ? shortReason(opts.error) : null) ??
+					(opts.timedOut && !turn.settledAt ? "it took too long" : null));
+			[, [ended]] = await Promise.all([
+				closeTurnQuestions(turnId),
+				db
+					.update(chatsTurns)
+					.set({ status: "ended", endedAt: now, error })
+					.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
+					.returning(),
+			]);
+		}
+		last = ended;
+		// Read after this turn's end, so of two turns that end together at least one sees the other ended.
+		const [other] = await db
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.agentId, turn.agentId),
+					eq(chatsTurns.status, "running"),
+					ne(chatsTurns.id, turnId),
+					gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
+				),
+			)
+			.limit(1);
+		if (!other) {
+			await (boxUp
+				? setStatus(turn.agentId, turn.groupId, "idle", { lastActiveAt: now })
+				: setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null }));
 		}
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.ended",
 			...turnEvent(turn),
 			...(error ? { error } : {}),
 		});
-		await closeTurnQuestions(turnId);
-		const ended = await db
-			.update(chatsTurns)
-			.set({ status: "ended", endedAt: now, error })
-			.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
-			.returning({ id: chatsTurns.id });
-		if (ended.length > 0 && turn.taskId) {
+		if (ended && inFunction && !opts.logged && !turn.settledAt) {
+			await endInSessionLog(deps, ended, now).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: its end is not in the session's log:`,
+					failure,
+				),
+			);
+		}
+		if (ended && turn.taskId) {
 			await markTaskTurnEnded(
 				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
 				{ error, superseded: turn.superseded, answer: turn.answer },
@@ -1607,22 +1869,100 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended.length > 0 && error && !turn.parentTurnId) {
+		if (ended && error && !turn.parentTurnId && !turn.triggerId) {
 			await postNote(turn, error);
 		}
+		if (ended && turn.triggerId) {
+			await endTriggerTurn(deps, turnId).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: its batch was not ended:`,
+					failure,
+				),
+			);
+		}
+		if (ended && turn.taskId) {
+			await queueHeldTaskEvents(deps, turn.taskId).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: held task events were not queued:`,
+					failure,
+				),
+			);
+		}
 	}
-	const queued = await db
+	// Read after the turn is ended: a turn queued before then is freed here, one queued after finds the Dev free.
+	const [queued, latest] = await Promise.all([
+		db
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.agentId, turn.agentId),
+					eq(chatsTurns.status, "queued"),
+				),
+			),
+		last ?? findTurn(turnId),
+	]);
+	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
+	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
+	return outcomeOf(latest);
+}
+
+/** A function turn that no step ended: its live view in the session's log ends too. */
+async function endInSessionLog(deps: TurnDeps, turn: TurnRow, now: Date) {
+	const fn = deps.functionTurns;
+	if (!fn || !turn.startedAt) return;
+	const session = await openRow(turn.agentId, turn.groupId, turn.triggerId);
+	if (!session) return;
+	await fn.sessionLog(session.id).append({
+		stepKey: `${turn.id}:end`,
+		turnId: turn.id,
+		turnEnd: {
+			id: turn.id,
+			status: turn.superseded ? "interrupted" : "failed",
+			startedAtMs: turn.startedAt.getTime(),
+			completedAtMs: now.getTime(),
+			...(turn.error ? { error: { message: turn.error } } : {}),
+		},
+	});
+}
+
+const RUN_LOST = "its run stopped";
+
+/**
+ * Ends turns queued or running for longer than any run keeps one: their run
+ * was lost, and nothing else would end them. One Dev's, or every Dev's.
+ */
+export async function endStaleTurns(
+	deps: TurnDeps,
+	agentId?: string,
+): Promise<number> {
+	const before = new Date(nowOf(deps).getTime() - STALE_TURN_MS);
+	const stale = await db
 		.select({ id: chatsTurns.id })
 		.from(chatsTurns)
 		.where(
 			and(
-				eq(chatsTurns.agentId, turn.agentId),
-				eq(chatsTurns.status, "queued"),
+				agentId ? eq(chatsTurns.agentId, agentId) : undefined,
+				or(
+					and(
+						eq(chatsTurns.status, "running"),
+						lt(chatsTurns.startedAt, before),
+					),
+					and(
+						eq(chatsTurns.status, "queued"),
+						lt(chatsTurns.createdAt, before),
+					),
+				),
 			),
 		);
-	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
-	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
-	return outcomeOf(await findTurn(turnId));
+	for (const { id } of stale) {
+		console.error(`[chats] turn ${id}: its run was lost, so it is ended`);
+		await finishTurn(deps, id, { timedOut: true, error: RUN_LOST }).catch(
+			(error: unknown) =>
+				console.error(`[chats] turn ${id} was not ended:`, error),
+		);
+	}
+	return stale.length;
 }
 
 /** A line with no author, which clients show as a centred note. */
@@ -1663,6 +2003,7 @@ export async function stopIfIdle(
 	deps: TurnDeps,
 	agentId: string,
 ): Promise<boolean> {
+	await endStaleTurns(deps, agentId);
 	const stopped = await dbWs.transaction(async (tx) => {
 		const [agent] = await tx
 			.select()

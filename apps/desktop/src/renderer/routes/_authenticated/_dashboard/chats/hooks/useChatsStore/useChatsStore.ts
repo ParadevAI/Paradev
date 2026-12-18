@@ -36,6 +36,7 @@ import { env } from "renderer/env.renderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { createActionBatcher, nextFrame } from "../../utils/actionBatch";
 import { createChatsApi } from "../../utils/chatsApi";
+import { followSessionLog } from "../../utils/sessionLogFollower";
 
 const applyAll = (state: LiveTurns, actions: LiveAction[]) =>
 	actions.reduce(liveTurnsReducer, state);
@@ -91,7 +92,8 @@ export function useChatsStore(organizationId: string) {
 	const [batcher] = useState(() =>
 		createActionBatcher<LiveAction>({
 			deliver: applyToTurns,
-			deferred: (action) => action.type === "update",
+			deferred: (action) =>
+				action.type === "update" || action.type === "stream",
 			schedule: nextFrame,
 		}),
 	);
@@ -102,6 +104,15 @@ export function useChatsStore(organizationId: string) {
 			ticket: (devId, groupId) => apiRef.current.watchToken(devId, groupId),
 			onUpdate: (turnId, update) =>
 				batcher.push({ type: "update", turnId, update }),
+			fallback: (turn, onStream) =>
+				followSessionLog({
+					ticket: () =>
+						apiRef.current.watchSessionLog(turn.devId, turn.groupId),
+					turnId: turn.turnId,
+					onStream,
+				}),
+			onStream: (turnId, stream) =>
+				batcher.push({ type: "stream", turnId, stream }),
 		}),
 	);
 	const [viewedChatId, watchChat] = useState<string | null>(null);
@@ -262,7 +273,7 @@ export function useChatsStore(organizationId: string) {
 		taskActions,
 		live,
 		turns,
-		/** Says which chat is on screen: its Devs' running turns are streamed from their boxes. */
+		/** Says which chat is on screen: its Devs' running turns are streamed from their boxes, or their session logs. */
 		watchChat,
 		retry,
 	};

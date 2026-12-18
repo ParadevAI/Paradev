@@ -3,15 +3,22 @@ import {
 	finishTurn,
 	isTurnSettled,
 	startTurn,
-	stopIfIdle,
 	type TurnDeps,
 	type TurnRuns,
 	wakeForTurn,
 } from "./engine";
 import { runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
+import { runHelperFlow } from "./helper-flow";
+import {
+	endHelper,
+	runHelperStep,
+	stopIdleDev,
+	waitedHelpers,
+} from "./helpers";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
+import { fireTriggerRetry } from "./trigger-turns";
 
 /** In this process a step is never retried: each runs once, as the Workflow's first attempt. */
 const FIRST_ATTEMPT = 1;
@@ -58,12 +65,16 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 } {
 	const signals = new Map<
 		string,
-		{ settled: ReturnType<typeof signal>; free: ReturnType<typeof signal> }
+		{
+			settled: ReturnType<typeof signal>;
+			free: ReturnType<typeof signal>;
+			agents: ReturnType<typeof signal>;
+		}
 	>();
 	const of = (turnId: string) => {
 		let entry = signals.get(turnId);
 		if (!entry) {
-			entry = { settled: signal(), free: signal() };
+			entry = { settled: signal(), free: signal(), agents: signal() };
 			signals.set(turnId, entry);
 		}
 		return entry;
@@ -72,10 +83,17 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 	return {
 		async start(turnId) {
 			const deps = getDeps();
+			of(turnId);
 			const run = runTurnFlow(turnId, {
 				claim: (id) => claimTurn(deps, id),
 				runtime: (id) => turnRuntime(id),
-				step: (id, step) => runFunctionStep(deps, id, step, FIRST_ATTEMPT),
+				step: (id, step, resumeInput) =>
+					runFunctionStep(deps, id, step, FIRST_ATTEMPT, resumeInput),
+				waited: (id, ids) => waitedHelpers(deps, id, ids),
+				untilAgents: async (ms) => {
+					const { agents, settled } = of(turnId);
+					await Promise.race([agents.wait(ms), settled.wait(ms)]);
+				},
 				wake: (id) => wakeForTurn(deps, id),
 				start: (id) => startTurn(deps, id),
 				isSettled: (id) => isTurnSettled(id),
@@ -95,7 +113,7 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 		async idleStop(agentId) {
 			const deps = getDeps();
 			const timer = setTimeout(() => {
-				void stopIfIdle(deps, agentId).catch((error: unknown) =>
+				void stopIdleDev(deps, agentId).catch((error: unknown) =>
 					console.error(`[chats] idle stop of ${agentId} failed:`, error),
 				);
 			}, deps.idleTimeoutMs + 1_000);
@@ -111,6 +129,35 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			}).catch((error: unknown) =>
 				console.error(`[chats] job ${jobId} of ${agentId} failed:`, error),
 			);
+		},
+		async retryTrigger(triggerId, at) {
+			const deps = getDeps();
+			const timer = setTimeout(
+				() => {
+					void fireTriggerRetry(deps, triggerId).catch((error: unknown) =>
+						console.error(
+							`[chats] trigger ${triggerId}: the retry failed:`,
+							error,
+						),
+					);
+				},
+				Math.max(0, at.getTime() - Date.now()),
+			);
+			(timer as { unref?: () => void }).unref?.();
+		},
+		async runHelper(run) {
+			const deps = getDeps();
+			const tracked = runHelperFlow({
+				step: (step) => runHelperStep(deps, run, step, FIRST_ATTEMPT),
+				end: (outcome) => endHelper(deps, run, outcome),
+			}).catch((error: unknown) =>
+				console.error(`[chats] helper ${run.sessionId} failed:`, error),
+			);
+			pending.add(tracked);
+			void tracked.finally(() => pending.delete(tracked));
+		},
+		async agentsEnded(turnId) {
+			signals.get(turnId)?.agents.fire();
 		},
 		async settled(turnId) {
 			of(turnId).settled.fire();

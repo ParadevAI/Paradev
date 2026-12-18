@@ -3,6 +3,10 @@ import { z } from "zod";
 export const PROTOCOL_VERSION = "exec/v1";
 export const MAX_WAIT_MS = 20_000;
 export const MAX_READ_BYTES = 25 * 1024 * 1024;
+export const MAX_REQUEST_BYTES = 40 * 1024 * 1024;
+export const MAX_CHUNK_BYTES = 256 * 1024;
+export const MAX_RESPONSE_BYTES =
+	Math.ceil(MAX_READ_BYTES / 3) * 4 + 1024 * 1024;
 export const MAX_RUNTIME_MS = 24 * 60 * 60 * 1000;
 export const FEATURES = ["env", "notify", "list"] as const;
 
@@ -109,6 +113,9 @@ export const processExitedEvent = z.object({
 	status: processStatusSchema,
 	exitCode: z.number().int().nullable(),
 });
+/** The most lines one `process/matched` event carries; later matches in its window are only in the job's log. */
+export const MAX_MATCHED_LINES = 20;
+
 export const processMatchedEvent = z.object({
 	processId,
 	sessionId: z.string(),

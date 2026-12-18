@@ -18,15 +18,22 @@ mock.module("../publish", () => ({
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsMessages, members, organizations, users } = await import(
-	"@superset/db/schema"
-);
+const {
+	chatsAgents,
+	chatsMessages,
+	chatsTurns,
+	members,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
 const { mentionToken } = await import("@superset/chats-core");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
-const { postDevMessage, settleTurn } = await import("./engine");
+const { finishTurn, postDevMessage, settleTurn, stopIfIdle } = await import(
+	"./engine"
+);
 const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
@@ -287,6 +294,116 @@ test("a newer message replaces the turn for the one before it", async () => {
 		"person: second",
 		"dev: answering both",
 	]);
+});
+
+test("two runs of one step that post the same tool call post it once", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Twice",
+		color: COLOR,
+		description: "Retried",
+	});
+	await owner.chats.sendMessage({ groupId: group.id, text: "once please" });
+	const turn = await startedTurn(1);
+	const post = () =>
+		postDevMessage(turn, {
+			text: "only once",
+			endsTurn: true,
+			toolCallId: "call-1",
+		});
+	expect(await Promise.all([post(), post()])).toEqual([true, true]);
+	expect(await thread(group.id)).toEqual([
+		"person: once please",
+		"dev: only once",
+	]);
+	await settleTurn(deps, turn, { answer: "" });
+	await runs.idle();
+});
+
+test("a retried finish of a turn its first attempt ended still frees the Dev and leaves the note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Retried",
+		color: COLOR,
+		description: "Ends twice",
+	});
+	await db
+		.update(chatsAgents)
+		.set({ status: "running" })
+		.where(eq(chatsAgents.id, dev.id));
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "ended",
+			error: "it broke",
+			startedAt: new Date(),
+			endedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, { timedOut: false, retried: true });
+	const [agent] = await db
+		.select({ status: chatsAgents.status })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, dev.id));
+	expect(agent?.status).toBe("stopped");
+	expect(await thread(group.id)).toEqual([
+		"note: Retried couldn't reply: it broke",
+	]);
+	expect(published).toContainEqual({ type: "turn.ended" });
+});
+
+test("the idle stop ends turns whose run was lost, and frees their Dev", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Lost",
+		color: COLOR,
+		description: "Lost its run",
+	});
+	await db
+		.update(chatsAgents)
+		.set({ status: "running" })
+		.where(eq(chatsAgents.id, dev.id));
+	const longAgo = new Date(Date.now() - 2 * 3_600_000);
+	const turns = await db
+		.insert(chatsTurns)
+		.values([
+			{
+				agentId: dev.id,
+				groupId: group.id,
+				status: "running" as const,
+				startedAt: longAgo,
+				createdAt: longAgo,
+			},
+			{
+				agentId: dev.id,
+				groupId: group.id,
+				status: "queued" as const,
+				createdAt: longAgo,
+			},
+		])
+		.returning({ id: chatsTurns.id });
+	await stopIfIdle(deps, dev.id);
+	const after = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(
+			inArray(
+				chatsTurns.id,
+				turns.map((turn) => turn.id),
+			),
+		);
+	expect(after).toEqual([
+		{ status: "ended", error: "its run stopped" },
+		{ status: "ended", error: "its run stopped" },
+	]);
+	const [agent] = await db
+		.select({ status: chatsAgents.status })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, dev.id));
+	expect(agent?.status).toBe("stopped");
 });
 
 test("a turn that fails leaves a note saying why", async () => {

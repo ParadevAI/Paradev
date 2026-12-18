@@ -11,6 +11,7 @@ import {
 	callPageTool,
 	pageToolAccess,
 	pinForGrant,
+	saveGrant,
 } from "./call-page-tool";
 
 const INPUT = {
@@ -557,5 +558,31 @@ describe("pageToolAccess", () => {
 
 	test("an org page is readable by a member", () => {
 		expect(pageToolAccess(page(), "viewer-1")).toBe("ok");
+	});
+});
+
+describe("saveGrant", () => {
+	test("saves nothing and asks for approval again when the connection changed", async () => {
+		let saved = false;
+		const result = await saveGrant(
+			async () => false,
+			async () => {
+				saved = true;
+			},
+		);
+		expect(result).toEqual({ ok: false, status: "needs_grant" });
+		expect(saved).toBe(false);
+	});
+
+	test("saves the grant when the connection still holds", async () => {
+		let saved = false;
+		const result = await saveGrant(
+			async () => true,
+			async () => {
+				saved = true;
+			},
+		);
+		expect(result).toEqual({ ok: true });
+		expect(saved).toBe(true);
 	});
 });

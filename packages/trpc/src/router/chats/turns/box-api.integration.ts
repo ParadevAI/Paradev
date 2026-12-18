@@ -7,21 +7,24 @@ const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
+	chatsAgents,
 	chatsAppCalls,
 	chatsMessages,
+	chatsTriggerEvents,
+	chatsTriggers,
 	chatsModelUsage,
 	members,
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { asc, eq, inArray } = await import("drizzle-orm");
+const { and, asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { appCaller, paradevCaller, recordAppCall } = await import(
 	"./app-access"
 );
-const { handleBoxRequest } = await import("./box-api");
+const { handleBoxRequest, spentToday } = await import("./box-api");
 const { generateBoxKeys } = await import("./box-tokens");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
@@ -203,6 +206,87 @@ test("a box replies and settles its Dev's turn, and the turn is given the chat",
 	expect((await fromBox(turn, "/cli/reply", { text: "again" })).status).toBe(
 		403,
 	);
+});
+
+test("a box's reply with replyTo quotes the message its id names", async () => {
+	const { groupId, turn } = await messaged("which one?");
+	const textIs = (text: string) =>
+		db
+			.select({ id: chatsMessages.id, replyToId: chatsMessages.replyToId })
+			.from(chatsMessages)
+			.where(
+				and(eq(chatsMessages.groupId, groupId), eq(chatsMessages.text, text)),
+			);
+	const [asked] = await textIs("which one?");
+	const replyTo = `#${asked?.id.slice(0, 8)}`;
+	expect(
+		(await fromBox(turn, "/cli/reply", { text: "this one", replyTo })).status,
+	).toBe(201);
+	const [reply] = await textIs("this one");
+	expect(reply?.replyToId).toBe(asked?.id ?? "missing");
+});
+
+test("a Dev reads its triggers and their events over the box API, a page at a time", async () => {
+	const { groupId, turn } = await messaged("what came in?");
+	await db
+		.insert(chatsTriggers)
+		.values({
+			groupId,
+			agentId: turn.agentId,
+			kind: "task_comments",
+			title: "Task updates",
+			instructions: "",
+		})
+		.onConflictDoNothing();
+	const [trigger] = await db
+		.select()
+		.from(chatsTriggers)
+		.where(
+			and(
+				eq(chatsTriggers.groupId, groupId),
+				eq(chatsTriggers.agentId, turn.agentId),
+			),
+		);
+	await db.insert(chatsTriggerEvents).values(
+		[0, 1, 2].map((minute) => ({
+			triggerId: trigger?.id ?? "",
+			agentId: turn.agentId,
+			deliveryId: crypto.randomUUID(),
+			title: `Comment ${minute}`,
+			payload: {},
+			receivedAt: new Date(Date.UTC(2026, 11, 18, 9, minute)),
+		})),
+	);
+	const get = (path: string) =>
+		handleBoxRequest(
+			{ keys, turns: deps },
+			new Request(`http://api.test${path}`, { headers: boxHeaders(turn) }),
+			path.split("?")[0] ?? path,
+		);
+	const titles = async (path: string) => {
+		const page = (await (await get(path)).json()) as {
+			items: { title: string }[];
+			nextCursor: string | null;
+		};
+		return {
+			titles: page.items.map((item) => item.title),
+			next: page.nextCursor,
+		};
+	};
+
+	expect(await (await get("/cli/triggers")).json()).toMatchObject({
+		triggers: [{ id: trigger?.id, title: "Task updates", running: false }],
+	});
+	const first = await titles("/cli/triggers/events?limit=2");
+	expect(first.titles).toEqual(["Comment 2", "Comment 1"]);
+	expect(
+		await titles(
+			`/cli/triggers/events?limit=2&cursor=${encodeURIComponent(first.next ?? "")}`,
+		),
+	).toEqual({ titles: ["Comment 0"], next: null });
+	expect(
+		(await get(`/cli/triggers/events?trigger=${crypto.randomUUID()}`)).status,
+	).toBe(404);
 });
 
 test("only the current box of the turn's Dev is let in", async () => {
@@ -509,6 +593,27 @@ test("a box's model call goes out with the server's key and is metered to the De
 		stopReason: "end_turn",
 	});
 	await runs.idle();
+});
+
+test("a Dev with no owner, on a turn nobody started, still has a daily limit", async () => {
+	const { turn } = await messaged("hello");
+	await fromBox(turn, `/cli/turns/${turn.turnId}/settled`, {
+		stopReason: "end_turn",
+	});
+	await runs.idle();
+	await db
+		.update(chatsAgents)
+		.set({ kind: "group", groupId: turn.groupId, ownerUserId: null })
+		.where(eq(chatsAgents.id, turn.agentId));
+	await db.insert(chatsModelUsage).values({
+		organizationId: ORG,
+		userId: null,
+		agentId: turn.agentId,
+		model: "anthropic/claude-sonnet-5.5",
+		inputTokens: 7,
+		outputTokens: 3,
+	});
+	expect(await spentToday({ agentId: turn.agentId, userId: null })).toBe(10);
 });
 
 test("a Dev adds a follow-up for a person from its box and finds it in the chat's tasks", async () => {

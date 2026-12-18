@@ -1131,6 +1131,15 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
 
+msgid "{handled, plural, one {# event handled} other {# events handled}}"
+msgstr "{handled, plural, other {已處理 # 個事件}}"
+
+msgid "{handling, plural, one {{handledLabel} · handling # more…} other {{handledLabel} · handling # more…}}"
+msgstr "{handling, plural, other {{handledLabel} · 還在處理 # 個…}}"
+
+msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
+msgstr "{handling, plural, other {正在處理 # 個新事件…}}"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隱藏} other {#行已隱藏}}"
 
@@ -5198,6 +5207,9 @@ msgstr "本週期的雲端用量已用完。擁有者可以在設定的帳單中
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "本週期的雲端用量已用完。工作區無法啟動。"
 
+msgid "Cloud usage limit reached"
+msgstr "已達到雲端用量上限"
+
 msgid "Cloud workspace"
 msgstr "雲端工作區"
 
@@ -8679,6 +8691,9 @@ msgstr "環境已封存"
 msgid "Environment history"
 msgstr "環境歷史"
 
+msgid "Environment limit reached"
+msgstr "已達到環境數量上限"
+
 msgid "Environment not found"
 msgstr "找不到環境"
 
@@ -8754,9 +8769,6 @@ msgstr "每個付費方案都包含 Paradev Mobile、自動化和雲端工作區
 msgid "Every publish is a version"
 msgstr "每次發佈都是一個版本"
 
-msgid "Every run so far found a host online."
-msgstr "到目前為止，每次執行都找到了線上主機。"
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "<0>{repoSlug}</0>的每一個星標，自發布起繪製。"
 
@@ -8768,6 +8780,9 @@ msgstr "每週三上午9點，回顧本週合併的PR，更新被它們改過時
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "每個工作日上午9點，閱讀新的GitHub議題，打上標籤，並起草初步回覆供我審閱。"
+
+msgid "Everyone"
+msgstr "所有人"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在爭論這能否推廣。這場爭論本身就說明這一級別已經達到了。"
@@ -12971,9 +12986,6 @@ msgstr "最小對比度"
 msgid "missed"
 msgstr "已錯過"
 
-msgid "Missed"
-msgstr "已錯過"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "已錯過 <0>· 7天</0>"
 
@@ -13329,9 +13341,6 @@ msgstr "需要即時的聊天或工具呼叫狀態（ToolUIPart、流），或�
 msgid "Needs"
 msgstr "需要"
 
-msgid "Needs a retry"
-msgstr "需要重試"
-
 msgid "Needs Action"
 msgstr "需要處理"
 
@@ -13343,6 +13352,9 @@ msgstr "需要輸入"
 
 msgid "Needs me"
 msgstr "需要我處理"
+
+msgid "Needs retry"
+msgstr "需要重試"
 
 msgid "Needs tests"
 msgstr "需要測試"
@@ -14766,6 +14778,9 @@ msgstr "請僅匯入來自可信來源的佈景主題。"
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "只有建立者或組織管理員可以變更此代理程式"
+
+msgid "Only me"
+msgstr "僅自己"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "僅限本機：會被 git 忽略，並套用至此儲存庫的每個 worktree。在此設定的任何鍵都會取代共享的值。"
@@ -18629,6 +18644,9 @@ msgstr "在 Paradev 雲端工作區中執行編碼代理，筆電闔上也能繼
 
 msgid "Run commands and navigate the application."
 msgstr "執行命令並在應用中導航。"
+
+msgid "Run history"
+msgstr "執行歷史"
 
 msgid "Run History"
 msgstr "執行歷史"

@@ -5,6 +5,7 @@ import { type UserMessage, wrapHiddenText } from "@superset/chat/protocol";
 import type { FakeHarnessScript } from "../../harness/fake";
 import { FakeHarness } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
+import type { LiveSession } from "../../sessions/liveSession";
 import { SubagentItems } from "../../stream";
 import { agentMessage, turn, userMessage } from "../../testing/fixtures";
 import { createTestRuntime } from "../../testing/testRuntime";
@@ -45,6 +46,68 @@ function createSession(runtime: ChatRuntime, scopeId = "workspace-1") {
 		harness: FAKE_HARNESS,
 		cwd: "/tmp/workspace",
 	});
+}
+
+function rewindTranscript(): Parameters<LiveSession["seed"]>[0] {
+	return [
+		{ type: "turn", turn: turn("t1") },
+		{ type: "item", item: userMessage("u1", "first"), turnId: "t1" },
+		{
+			type: "item",
+			item: { ...agentMessage("a1", "done"), agentMessageId: "msg_1" },
+			turnId: "t1",
+		},
+		{
+			type: "turn",
+			turn: turn("t1", { status: "completed", completedAtMs: 2 }),
+		},
+		{ type: "turn", turn: turn("t2", { startedAtMs: 3 }) },
+		{ type: "item", item: userMessage("u2", "second"), turnId: "t2" },
+		{
+			type: "turn",
+			turn: turn("t2", {
+				status: "completed",
+				startedAtMs: 3,
+				completedAtMs: 4,
+			}),
+		},
+	];
+}
+
+function failingForkRuntime() {
+	class FailingForkHarness extends FakeHarness {
+		override start(options: Parameters<FakeHarness["start"]>[0]) {
+			if (!options.fork) return super.start(options);
+			return (async function* () {
+				yield {
+					kind: "session" as const,
+					session: { status: "dead" as const },
+				};
+			})();
+		}
+		canFork() {
+			return true;
+		}
+	}
+	const runtime = createTestRuntime({
+		harnesses: new Map([
+			[
+				FAKE_HARNESS,
+				() =>
+					new FailingForkHarness({
+						...SCRIPT,
+						start: [
+							{
+								kind: "session",
+								session: { status: "idle", harnessSessionId: "agent-source" },
+							},
+						],
+					}),
+			],
+		]),
+	});
+	const source = createSession(runtime);
+	return { runtime, source };
 }
 
 describe("chat commands", () => {
@@ -624,20 +687,20 @@ describe("chat commands", () => {
 			{ kind: "session" as const, session: { status: "idle" as const } },
 		];
 		const cuts: (string | undefined)[] = [];
-		const resumes: unknown[] = [];
+		const forks: unknown[] = [];
 		const sent: unknown[] = [];
 		class CuttingHarness extends FakeHarness {
 			override start(options: Parameters<FakeHarness["start"]>[0]) {
-				resumes.push(options.resume);
+				forks.push(options.fork);
 				return super.start(options);
 			}
 			override prompt(content: Parameters<FakeHarness["prompt"]>[0]) {
 				sent.push(content);
 				return super.prompt(content);
 			}
-			async fork(cut?: { upToMessageId: string }) {
+			canFork(cut?: { upToMessageId: string }) {
 				cuts.push(cut?.upToMessageId);
-				return "agent-forked";
+				return true;
 			}
 		}
 		const runtime = createTestRuntime({
@@ -646,6 +709,12 @@ describe("chat commands", () => {
 					FAKE_HARNESS,
 					() =>
 						new CuttingHarness({
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
 							turns: [reply("t1", "msg_1"), reply("t2", "msg_2")],
 						}),
 				],
@@ -681,8 +750,9 @@ describe("chat commands", () => {
 
 		expect(retried.sessionId).toBe(rewound.sessionId);
 		expect(cuts).toEqual(["msg_1"]);
-		expect(resumes.at(-1)).toEqual({
-			harnessSessionId: "agent-forked",
+		expect(forks.at(-1)).toEqual({
+			harnessSessionId: "agent-source",
+			cut: { upToMessageId: "msg_1" },
 			quiet: true,
 		});
 		await waitFor(() => sent.length === 3);
@@ -698,8 +768,8 @@ describe("chat commands", () => {
 
 	test("forkSession gives the branch the terminal it asks for, so the source keeps its own", async () => {
 		class ForkingHarness extends FakeHarness {
-			async fork() {
-				return "agent-forked";
+			canFork() {
+				return true;
 			}
 		}
 		const runtime = createTestRuntime({
@@ -709,7 +779,12 @@ describe("chat commands", () => {
 					() =>
 						new ForkingHarness({
 							...SCRIPT,
-							start: [{ kind: "session", session: { status: "idle" } }],
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
 						}),
 				],
 			]),
@@ -741,8 +816,8 @@ describe("chat commands", () => {
 
 	test("forkSession without a terminal leaves the source's terminal to the source", async () => {
 		class ForkingHarness extends FakeHarness {
-			async fork() {
-				return "agent-forked";
+			canFork() {
+				return true;
 			}
 		}
 		const runtime = createTestRuntime({
@@ -752,7 +827,12 @@ describe("chat commands", () => {
 					() =>
 						new ForkingHarness({
 							...SCRIPT,
-							start: [{ kind: "session", session: { status: "idle" } }],
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
 						}),
 				],
 			]),
@@ -785,8 +865,8 @@ describe("chat commands", () => {
 				startModes.push(options.modeId);
 				return super.start(options);
 			}
-			async fork() {
-				return "agent-forked";
+			canFork() {
+				return true;
 			}
 		}
 		const runtime = createTestRuntime({
@@ -799,7 +879,11 @@ describe("chat commands", () => {
 							start: [
 								{
 									kind: "session",
-									session: { status: "idle", modeId: "bypassPermissions" },
+									session: {
+										status: "idle",
+										modeId: "bypassPermissions",
+										harnessSessionId: "agent-source",
+									},
 								},
 							],
 						}),
@@ -823,6 +907,104 @@ describe("chat commands", () => {
 		await runtime.dispose();
 	});
 
+	test("forkSession has the branch's own agent copy the source's session", async () => {
+		const starts: Parameters<FakeHarness["start"]>[0][] = [];
+		class ForkingHarness extends FakeHarness {
+			override start(options: Parameters<FakeHarness["start"]>[0]) {
+				starts.push(options);
+				return super.start(options);
+			}
+			canFork() {
+				return true;
+			}
+		}
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() =>
+						new ForkingHarness({
+							...SCRIPT,
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
+						}),
+				],
+			]),
+		});
+		const source = createSession(runtime);
+
+		const forked = await runtime.commands.forkSession({
+			commandId: randomUUID(),
+			sessionId: source.sessionId,
+			cwd: "/tmp/workspace",
+		});
+
+		expect(forked?.sessionId).not.toBe(source.sessionId);
+		expect(starts.at(-1)?.fork).toEqual({ harnessSessionId: "agent-source" });
+		expect(starts.at(-1)?.resume).toBeUndefined();
+		await runtime.dispose();
+	});
+
+	test("forkSession removes a branch whose agent cannot open the copy, and says so", async () => {
+		const { runtime, source } = failingForkRuntime();
+
+		await expect(
+			runtime.commands.forkSession({
+				commandId: randomUUID(),
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+			}),
+		).rejects.toThrow("Could not branch this conversation");
+		expect(
+			runtime.commands.listSessions({}).map((session) => session.sessionId),
+		).toEqual([source.sessionId]);
+		await runtime.dispose();
+	});
+
+	test("forkSession never removes a chat it did not create, even with a reused command id", async () => {
+		const { runtime, source } = failingForkRuntime();
+		const commandId = randomUUID();
+		const other = runtime.commands.createSession({
+			commandId,
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await runtime.commands.closeSession({ sessionId: other.sessionId });
+
+		await expect(
+			runtime.commands.forkSession({
+				commandId,
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+			}),
+		).rejects.toThrow("Could not branch this conversation");
+		expect(
+			runtime.commands.listSessions({}).map((session) => session.sessionId),
+		).toContain(other.sessionId);
+		await runtime.dispose();
+	});
+
+	test("forkSession declines a branch into another agent", async () => {
+		const { runtime, source } = failingForkRuntime();
+		await expect(
+			runtime.commands.forkSession({
+				commandId: randomUUID(),
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+				harness: "another-agent",
+			}),
+		).resolves.toBeNull();
+		expect(
+			runtime.commands.listSessions({}).map((session) => session.sessionId),
+		).toEqual([source.sessionId]);
+		await runtime.dispose();
+	});
+
 	test("forkSession waits for a session that is still starting", async () => {
 		let sourceId = "";
 		const statusesAtFork: (string | undefined)[] = [];
@@ -832,15 +1014,19 @@ describe("chat commands", () => {
 					FAKE_HARNESS,
 					() =>
 						new (class extends FakeHarness {
-							async fork() {
+							canFork() {
 								statusesAtFork.push(runtime.sessions.get(sourceId)?.status);
-								return "agent-forked";
+								return true;
 							}
 						})({
 							...SCRIPT,
 							start: [
 								{ kind: "session", session: { modeId: "default" } },
-								{ kind: "session", session: { status: "idle" }, delayMs: 20 },
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+									delayMs: 20,
+								},
 							],
 						}),
 				],
@@ -873,9 +1059,9 @@ describe("chat commands", () => {
 					FAKE_HARNESS,
 					() =>
 						new (class extends FakeHarness {
-							async fork() {
+							canFork() {
 								forkCalls += 1;
-								return "agent-forked";
+								return true;
 							}
 						})({
 							...SCRIPT,
@@ -915,9 +1101,9 @@ describe("chat commands", () => {
 							start() {
 								return (async function* () {})();
 							}
-							async fork() {
+							canFork() {
 								forkCalls += 1;
-								return "agent-forked";
+								return true;
 							}
 						})(SCRIPT),
 				],
@@ -944,9 +1130,9 @@ describe("chat commands", () => {
 	test("rewindSession hands over a message sent into a running turn instead of forking", async () => {
 		const cuts: (string | undefined)[] = [];
 		class CuttingHarness extends FakeHarness {
-			async fork(cut?: { upToMessageId: string }) {
+			canFork(cut?: { upToMessageId: string }) {
 				cuts.push(cut?.upToMessageId);
-				return "agent-forked";
+				return true;
 			}
 		}
 		const runtime = createTestRuntime({
@@ -999,9 +1185,9 @@ describe("chat commands", () => {
 	test("rewindSession forks at the main agent's message, not a subagent's", async () => {
 		const cuts: (string | undefined)[] = [];
 		class CuttingHarness extends FakeHarness {
-			async fork(cut?: { upToMessageId: string }) {
+			canFork(cut?: { upToMessageId: string }) {
 				cuts.push(cut?.upToMessageId);
-				return "agent-forked";
+				return true;
 			}
 		}
 		const runtime = createTestRuntime({
@@ -1010,7 +1196,12 @@ describe("chat commands", () => {
 					FAKE_HARNESS,
 					() =>
 						new CuttingHarness({
-							start: [{ kind: "session", session: { status: "idle" } }],
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
 							turns: [
 								[
 									{ kind: "turn", turn: turn("t9") },
@@ -1069,6 +1260,143 @@ describe("chat commands", () => {
 		});
 
 		expect(cuts).toEqual(["msg_1"]);
+		await runtime.dispose();
+	});
+
+	test("rewindSession opens no other chat when its attempt is stopped while it starts", async () => {
+		const sent: unknown[] = [];
+		class StallingForkHarness extends FakeHarness {
+			private stalled: FakeHarness | null = null;
+			override start(options: Parameters<FakeHarness["start"]>[0]) {
+				if (!options.fork) return super.start(options);
+				this.stalled = new FakeHarness({ ...SCRIPT, start: [] });
+				return this.stalled.start(options);
+			}
+			override prompt(content: Parameters<FakeHarness["prompt"]>[0]) {
+				sent.push(content);
+				return super.prompt(content);
+			}
+			override async dispose() {
+				await this.stalled?.dispose();
+				await super.dispose();
+			}
+			canFork() {
+				return true;
+			}
+		}
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() =>
+						new StallingForkHarness({
+							...SCRIPT,
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
+						}),
+				],
+			]),
+		});
+		const { sessionId } = createSession(runtime);
+		runtime.live.require(sessionId).seed(rewindTranscript());
+
+		const rewound = runtime.commands.rewindSession({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: "u2",
+			prompt: "second, edited",
+			handoffPrompt: "earlier conversation",
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(() => runtime.commands.listSessions({}).length === 2);
+		const attempt = runtime.commands
+			.listSessions({})
+			.find((session) => session.sessionId !== sessionId);
+		await runtime.commands.closeSession({
+			sessionId: attempt?.sessionId ?? "",
+		});
+
+		await expect(rewound).rejects.toThrow();
+		expect(runtime.commands.listSessions({})).toHaveLength(2);
+		expect(sent).toEqual([]);
+		await runtime.dispose();
+	});
+
+	test("rewindSession hands the conversation over when the fork does not start", async () => {
+		const forks: unknown[] = [];
+		const sent: unknown[] = [];
+		class FailingForkHarness extends FakeHarness {
+			override start(options: Parameters<FakeHarness["start"]>[0]) {
+				forks.push(options.fork);
+				if (!options.fork) return super.start(options);
+				return (async function* () {
+					yield {
+						kind: "session" as const,
+						session: { status: "dead" as const },
+					};
+				})();
+			}
+			override prompt(content: Parameters<FakeHarness["prompt"]>[0]) {
+				sent.push(content);
+				return super.prompt(content);
+			}
+			canFork() {
+				return true;
+			}
+		}
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() =>
+						new FailingForkHarness({
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
+							turns: [
+								[
+									{ kind: "turn", turn: turn("t9") },
+									{
+										kind: "turn",
+										turn: turn("t9", { status: "completed" }),
+									},
+									{ kind: "session", session: { status: "idle" } },
+								],
+							],
+						}),
+				],
+			]),
+		});
+		const { sessionId } = createSession(runtime);
+		runtime.live.require(sessionId).seed(rewindTranscript());
+
+		const rewound = await runtime.commands.rewindSession({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: "u2",
+			prompt: "second, edited",
+			handoffPrompt: "earlier conversation",
+			cwd: "/tmp/workspace",
+		});
+
+		expect(forks.at(-2)).toMatchObject({ harnessSessionId: "agent-source" });
+		expect(forks.at(-1)).toBeUndefined();
+		expect(runtime.live.get(rewound.sessionId)).toBeDefined();
+		await waitFor(() => sent.length === 1);
+		expect(sent[0]).toEqual([
+			{
+				type: "text",
+				text: "<superset-context>earlier conversation</superset-context>",
+			},
+			{ type: "text", text: "second, edited" },
+		]);
 		await runtime.dispose();
 	});
 

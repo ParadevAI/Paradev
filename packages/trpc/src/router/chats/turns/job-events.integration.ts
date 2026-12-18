@@ -1,9 +1,16 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
 const { db, dbWs } = await import("@superset/db/client");
-const { chatsAgents, chatsGroups, chatsJobs, organizations, users } =
-	await import("@superset/db/schema");
-const { and, eq } = await import("drizzle-orm");
+const {
+	chatsAgents,
+	chatsGroups,
+	chatsJobs,
+	chatsTurns,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
+const { and, desc, eq } = await import("drizzle-orm");
+const { memoryBoxes } = await import("./scripted");
 const { handleBoxRequest } = await import("./box-api");
 const { generateBoxKeys, signBoxCredential } = await import("./box-tokens");
 
@@ -17,13 +24,24 @@ const OWNER = crypto.randomUUID();
 const keys = await generateBoxKeys();
 const credentials = new Map<string, string>();
 const resumed: { token: string; event: JobEvent }[] = [];
+const NOW = new Date("2026-12-16T10:00:00Z");
+const turns = {
+	boxes: memoryBoxes(),
+	flags: { isFeatureEnabled: async () => true },
+	now: () => NOW,
+	turnRuns: {
+		start: async () => ({
+			outcome: async () => ({ cancelled: true as const }),
+		}),
+	},
+} as never;
 
 const post = (agentId: string, jobId: string, body: unknown) =>
 	handleBoxRequest(
 		{
 			keys,
-			turns: {} as never,
-			now: () => new Date("2026-12-16T10:00:00Z"),
+			turns,
+			now: () => NOW,
 			resumeJob: async (token, event) => {
 				resumed.push({ token, event });
 			},
@@ -44,13 +62,14 @@ const exited = (jobId: string, status: string, exitCode: number | null) => ({
 	params: { processId: jobId, sessionId: "s", status, exitCode },
 });
 
-async function runningJob() {
+async function runningJob(fields: Partial<typeof chatsJobs.$inferInsert> = {}) {
 	const id = `j_${crypto.randomUUID().replaceAll("-", "")}`;
 	await db.insert(chatsJobs).values({
 		id,
 		agentId: DEV,
 		groupId: GROUP,
 		kind: "shell",
+		...fields,
 	});
 	return id;
 }
@@ -62,6 +81,7 @@ const jobRow = async (id: string) =>
 				status: chatsJobs.status,
 				exitCode: chatsJobs.exitCode,
 				endedAt: chatsJobs.endedAt,
+				stopReason: chatsJobs.stopReason,
 			})
 			.from(chatsJobs)
 			.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)))
@@ -115,7 +135,8 @@ test("process/exited ends the job once, and a repeat changes nothing", async () 
 	expect(ended).toEqual({
 		status: "killed",
 		exitCode: 137,
-		endedAt: new Date("2026-12-16T10:00:00Z"),
+		endedAt: NOW,
+		stopReason: null,
 	});
 	expect((await post(DEV, job, exited(job, "done", 0))).status).toBe(204);
 	expect(await jobRow(job)).toEqual(ended);
@@ -133,6 +154,53 @@ test("process/matched resumes the job's hook and leaves it running", async () =>
 		event: event as JobEvent,
 	});
 	expect((await jobRow(job))?.status).toBe("running");
+});
+
+test("a command its box ended at its time limit records why", async () => {
+	const job = await runningJob();
+	await post(DEV, job, exited(job, "timed_out", null));
+	expect(await jobRow(job)).toMatchObject({
+		status: "exited",
+		stopReason: "limit",
+	});
+});
+
+const matched = (jobId: string, lines: string[]) => ({
+	event: "process/matched",
+	params: { processId: jobId, sessionId: "s", lines },
+});
+
+const lastNotice = async () =>
+	(
+		await db
+			.select({ prompt: chatsTurns.prompt })
+			.from(chatsTurns)
+			.where(eq(chatsTurns.agentId, DEV))
+			.orderBy(desc(chatsTurns.createdAt))
+			.limit(1)
+	)[0]?.prompt ?? "";
+
+test("a monitor's lines are a notice turn each, and past 30 notices in an hour it is stopped instead", async () => {
+	const job = await runningJob({ kind: "monitor", description: "deploys" });
+	expect((await post(DEV, job, matched(job, ["deployed v42"]))).status).toBe(
+		204,
+	);
+	const notice = await lastNotice();
+	expect(notice).toContain(
+		`<task-id>${job}</task-id>\n<task-type>monitor</task-type>\n<status>event</status>\n<summary>Monitor "deploys" saw 1 new line</summary>\n<result>deployed v42</result>`,
+	);
+	expect((await jobRow(job))?.status).toBe("running");
+
+	await db
+		.update(chatsJobs)
+		.set({ notices: 30, noticesSince: new Date(NOW.getTime() - 60_000) })
+		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, job)));
+	await post(DEV, job, matched(job, ["deployed v43"]));
+	expect(await jobRow(job)).toMatchObject({
+		status: "killed",
+		stopReason: "flooded",
+	});
+	expect(await lastNotice()).toBe(notice);
 });
 
 test("a body that is not an exec/v1 event is refused", async () => {

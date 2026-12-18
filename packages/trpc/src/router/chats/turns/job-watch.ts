@@ -1,11 +1,21 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsJobs, chatsTurns } from "@superset/db/schema";
+import { chatsAgents, chatsJobs } from "@superset/db/schema";
+import {
+	commandEnd,
+	jobLogPath,
+	monitorEnd,
+	noticeText,
+} from "@superset/dev-runtime/background";
+import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
 import type { BoxHost } from "@superset/dev-runtime/boxHost";
+import { MAX_CHUNK_BYTES } from "@superset/exec-server/protocol";
 import { and, eq } from "drizzle-orm";
+import { BOX_JOBS_DIR } from "./background-host";
 import { execIfUp } from "./box-exec";
-import { enqueueNoticeTurn, type TurnDeps } from "./engine";
+import type { TurnDeps } from "./engine";
+import { sendTaskNotice } from "./helpers";
 import type { JobState } from "./job-watch-flow";
-import { formatTime } from "./turn-header";
+import { forgetJob } from "./tidy";
 
 export {
 	JOB_BACKOFF_MS,
@@ -38,7 +48,11 @@ async function findJob(agentId: string, jobId: string) {
 async function closeJob(
 	deps: TurnDeps,
 	job: JobRow,
-	fields: { status: JobStatus; exitCode: number | null },
+	fields: {
+		status: JobStatus;
+		exitCode: number | null;
+		stopReason?: "limit";
+	},
 ) {
 	await db
 		.update(chatsJobs)
@@ -82,12 +96,42 @@ export async function checkJob(
 	await closeJob(deps, job, {
 		status: found ? statusOf(found.status) : "lost",
 		exitCode: found?.exitCode ?? null,
+		...(found?.status === "timed_out" ? { stopReason: "limit" as const } : {}),
 	});
 	return "ended";
 }
 
 const OUTPUT_TAIL_CHARS = 2000;
-const OUTPUT_READS = 8;
+const OUTPUT_TAIL_BYTES = OUTPUT_TAIL_CHARS * 4;
+const OUTPUT_END_READS = 64;
+
+type ReadAt = (
+	fromOffset: number,
+) => Promise<{ chunk: string; nextOffset: number }>;
+
+/**
+ * The byte length of an ended job's output. A read gives at most
+ * MAX_CHUNK_BYTES and stops at the end, and a read past the end is empty, so
+ * the end is found by doubling the offset and then halving the gap.
+ */
+async function outputEnd(read: ReadAt): Promise<number> {
+	let atLeast = 0;
+	let below: number | null = null;
+	let probe = 0;
+	for (let reads = 0; reads < OUTPUT_END_READS; reads++) {
+		const out = await read(probe);
+		if (out.chunk === "") {
+			if (probe <= atLeast) return atLeast;
+			below = probe;
+		} else if (out.nextOffset - probe < MAX_CHUNK_BYTES) {
+			return out.nextOffset;
+		} else {
+			atLeast = out.nextOffset;
+		}
+		probe = below === null ? atLeast * 2 : Math.floor((atLeast + below) / 2);
+	}
+	return atLeast;
+}
 
 /** The end of a job's output, read from its box; null when the box is down or does not answer. */
 export async function jobOutputTail(
@@ -101,52 +145,55 @@ export async function jobOutputTail(
 		const { processes } = await exec.processList({ status: "all" });
 		const found = processes.find((process) => process.processId === jobId);
 		if (!found) return null;
-		let tail = "";
-		let fromOffset = 0;
-		for (let read = 0; read < OUTPUT_READS; read++) {
-			const out = await exec.processRead({
+		const read: ReadAt = (fromOffset) =>
+			exec.processRead({
 				sessionId: found.sessionId,
 				processId: jobId,
 				fromOffset,
 				waitMs: 0,
 			});
-			tail = (tail + out.chunk).slice(-OUTPUT_TAIL_CHARS);
-			if (out.chunk === "" || out.nextOffset === fromOffset) break;
-			fromOffset = out.nextOffset;
-		}
-		return tail;
+		const end = await outputEnd(read);
+		const { chunk } = await read(Math.max(0, end - OUTPUT_TAIL_BYTES));
+		return chunk.slice(-OUTPUT_TAIL_CHARS);
 	} catch (error) {
 		console.error(`[chats] job ${jobId} of ${agentId}: no output:`, error);
 		return null;
 	}
 }
 
-/** What the Dev is told when one of its jobs ends, with the end of its output when it was read. */
-export function jobNotice(
-	job: JobRow,
-	outputTail: string | null = null,
-): string {
+/** What the Dev is told when one of its commands or monitors ends, with the end of its output when it was read. */
+export function jobNotice(job: JobRow, output: string | null = null): string {
 	const how =
-		job.status === "lost"
-			? "was lost: its box stopped or restarted before it ended, so its exit code is unknown"
-			: job.exitCode === null
-				? `ended (${job.status}) with no exit code`
-				: `exited with code ${job.exitCode}`;
-	const output =
-		outputTail === null
-			? `Its output: process/read with process id "${job.id}".`
-			: outputTail.trim() === ""
-				? "It wrote no output."
-				: `The end of its output:\n<output>\n${outputTail.trimEnd()}\n</output>`;
-	return [
-		`Your ${job.kind} job "${job.id}", started ${formatTime(job.startedAt)}, ${how}.`,
-		output,
-	].join("\n");
+		job.stopReason === "flooded"
+			? ("flooded" as const)
+			: job.stopReason === "limit"
+				? ("expired" as const)
+				: job.status === "lost"
+					? ("lost" as const)
+					: ("exited" as const);
+	const base = {
+		description: job.description ?? job.kind,
+		exitCode: job.exitCode,
+		lifeMs: job.lifeMs ?? 0,
+		outputFile: jobLogPath(BOX_JOBS_DIR, job.sessionId ?? "", job.id),
+		output: output ?? "",
+	};
+	return noticeText(
+		{ id: job.id, kind: job.kind === "helper" ? "agent" : job.kind },
+		job.kind === "monitor"
+			? monitorEnd({
+					...base,
+					how,
+					perHour: DEFAULT_COMMAND_LIMITS.monitorPerHour,
+				})
+			: commandEnd({ ...base, how: how === "flooded" ? "exited" : how }),
+	);
 }
 
 /**
  * A job ended: the Dev was busy until now, and hears of it in a notice turn
- * in the job's chat. A job that was killed on purpose brings no notice.
+ * in the job's chat. A job that was killed on purpose brings no notice. Then
+ * its row goes, as the notice has all of it; its log stays in the box.
  */
 export async function endJob(
 	deps: TurnDeps,
@@ -159,20 +206,20 @@ export async function endJob(
 		.update(chatsAgents)
 		.set({ lastActiveAt: job.endedAt ?? deps.now?.() ?? new Date() })
 		.where(eq(chatsAgents.id, agentId));
-	if (job.status !== "killed") {
-		const [turn] = job.turnId
-			? await db
-					.select({ userId: chatsTurns.userId })
-					.from(chatsTurns)
-					.where(eq(chatsTurns.id, job.turnId))
-			: [];
-		await enqueueNoticeTurn(
+	if (job.status !== "killed" || job.stopReason === "flooded") {
+		await sendTaskNotice(
 			deps,
-			{ agentId, groupId: job.groupId, userId: turn?.userId ?? null },
+			job,
 			jobNotice(job, await jobOutputTail(deps, agentId, jobId)),
-		).catch((error: unknown) =>
-			console.error(`[chats] job ${jobId} of ${agentId}: no notice:`, error),
 		);
 	}
-	await deps.turnRuns.idleStop(agentId);
+	await forgetJob(agentId, jobId).catch((error: unknown) =>
+		console.error(`[chats] job ${jobId} of ${agentId}: not dropped:`, error),
+	);
+	// A throw here retries the step, and the retry would send its notice again.
+	await deps.turnRuns
+		.idleStop(agentId)
+		.catch((error: unknown) =>
+			console.error(`[chats] job ${jobId} of ${agentId}: no idle stop:`, error),
+		);
 }

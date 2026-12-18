@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 import type { AppendInput, SessionLog } from "../sessionLog/sessionLog.ts";
-import { createStepWriter } from "./stepWriter.ts";
+import {
+	createStepWriter,
+	LEFT_OUT_OF_LOG,
+	MAX_LOG_ENTRY_CHARS,
+	STEP_OWNED_ELSEWHERE,
+} from "./stepWriter.ts";
 
 const text = (delta: string) =>
 	({
@@ -41,4 +46,69 @@ test("writes one batch at each model answer, keyed by turn, step, attempt and ba
 		sessionUpdate: "tool_call",
 		toolCallId: "call-1",
 	});
+});
+
+test("writes an entry too large for the log with its image left out, keeping its place in the session", async () => {
+	const appends: AppendInput[] = [];
+	const log: SessionLog = {
+		read: async () => [],
+		append: async (input) => (appends.push(input), { duplicate: false }),
+	};
+	const entry = {
+		type: "message",
+		id: "e3",
+		parentId: "e2",
+		timestamp: "2026-12-18T00:00:00.000Z",
+		message: {
+			role: "toolResult",
+			toolCallId: "call-1",
+			toolName: "read",
+			content: [
+				{ type: "text", text: "Read image file [image/png]" },
+				{ type: "image", data: "A".repeat(1_600_000), mimeType: "image/png" },
+			],
+			isError: false,
+			timestamp: 1,
+		},
+	};
+	const writer = createStepWriter({
+		log,
+		turnId: "t1",
+		step: 0,
+		attempt: 0,
+		transcript: () => [entry],
+	});
+	await writer.flush();
+	const [written] = appends[0]?.transcript ?? [];
+	expect(JSON.stringify(written).length).toBeLessThanOrEqual(
+		MAX_LOG_ENTRY_CHARS,
+	);
+	expect(written).toMatchObject({
+		type: "message",
+		id: "e3",
+		parentId: "e2",
+		message: {
+			role: "toolResult",
+			toolCallId: "call-1",
+			content: [
+				{ type: "text", text: "Read image file [image/png]" },
+				{ type: "text", text: LEFT_OUT_OF_LOG },
+			],
+		},
+	});
+});
+
+test("fails when the log already has a batch of this attempt: another run owns the step", async () => {
+	const keys = new Set(["t1:0:0:0"]);
+	const log: SessionLog = {
+		read: async () => [],
+		append: async (input) => {
+			const duplicate = keys.has(input.stepKey);
+			keys.add(input.stepKey);
+			return { duplicate };
+		},
+	};
+	const writer = createStepWriter({ log, turnId: "t1", step: 0, attempt: 0 });
+	writer.update({ sessionUpdate: "agent_message_chunk" } as never);
+	await expect(writer.flush()).rejects.toThrow(STEP_OWNED_ELSEWHERE);
 });

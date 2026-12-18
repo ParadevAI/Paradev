@@ -1,151 +1,135 @@
 import { join } from "node:path";
-import { ExecClientError } from "@superset/exec-server/client";
-import type { BoxHost } from "../boxHost/boxHost.ts";
+import type { HostClient } from "@superset_sh/harness/embed";
 import { AGENT_DIR } from "../definition/definition.ts";
 import type { ReadAgentFile } from "../prompt/memory/memory.ts";
 
-/** One file of the database copy, by its path under the agent folder. */
+/** One of the Dev's files, by its path under the agent folder. */
 export interface AgentFile {
 	path: string;
 	content: string;
-	version: number;
 }
 
-/**
- * A file that differs from the copy. `version` is the copy's version it replaces, 0 for a new file;
- * `content` is null for a file the box no longer has.
- */
-export interface AgentFileChange {
-	path: string;
-	content: string | null;
-	version: number;
+/** `boxHostClient` passes `maxBytes` on to exec/v1, which refuses a larger file. */
+export type AgentFilesHost = Pick<HostClient, "stat" | "readdir"> & {
+	readFile(input: {
+		path: string;
+		maxBytes?: number;
+	}): ReturnType<HostClient["readFile"]>;
+};
+
+/** exec/v1 reads a file whole or not at all, so a larger file is left out rather than read to be cut. */
+export const LARGEST_AGENT_FILE_READ = 1024 * 1024;
+
+/** A Dev's own skills read for a step; more are left out of its skill index. */
+export const MAX_DEV_SKILL_FILES = 100;
+export const AGENT_FILE_READS_AT_ONCE = 8;
+
+type Entry = { name: string; isDirectory: boolean };
+
+const byName = (a: Entry, b: Entry) => (a.name < b.name ? -1 : 1);
+
+const hasCode = (error: unknown, code: string) =>
+	error instanceof Error && "code" in error && error.code === code;
+
+const isMissing = (error: unknown) => hasCode(error, "NOT_FOUND");
+
+async function list(host: AgentFilesHost, path: string): Promise<Entry[]> {
+	try {
+		return (await host.readdir({ path })).sort(byName);
+	} catch (error) {
+		if (isMissing(error)) return [];
+		throw error;
+	}
 }
-
-export type AgentFilesBox = Pick<BoxHost, "fsReadFile" | "fsReadDirectory">;
-
-const NEW_FILE = 0;
-const MARKDOWN = /^[^/]+\.md$/;
-
-export function isAgentFile(path: string): boolean {
-	const parts = path.split("/");
-	if (parts.length === 1) return path === "AGENTS.md";
-	if (parts.length === 2)
-		return (
-			(parts[0] === "rules" || parts[0] === "memory") &&
-			MARKDOWN.test(parts[1] ?? "")
-		);
-	return parts.length === 3 && parts[0] === "skills" && parts[2] === "SKILL.md";
-}
-
-const missing = (error: unknown) =>
-	error instanceof ExecClientError && error.code === "NOT_FOUND";
 
 async function readText(
-	box: AgentFilesBox,
+	host: AgentFilesHost,
 	path: string,
+	maxBytes: number,
 ): Promise<string | null> {
+	const info = await host.stat({ path });
+	if (!info.exists || !info.isFile) return null;
+	if (info.size > LARGEST_AGENT_FILE_READ) {
+		console.warn(
+			`[dev-runtime] ${path} is ${info.size} bytes, over ${LARGEST_AGENT_FILE_READ}: left out of the prompt`,
+		);
+		return null;
+	}
 	try {
-		const { base64 } = await box.fsReadFile({ path });
-		return Buffer.from(base64, "base64").toString("utf8");
+		const { base64 } = await host.readFile({
+			path,
+			maxBytes: LARGEST_AGENT_FILE_READ,
+		});
+		return Buffer.from(base64, "base64").subarray(0, maxBytes).toString("utf8");
 	} catch (error) {
-		if (missing(error)) return null;
+		if (isMissing(error)) return null;
+		if (hasCode(error, "PAYLOAD_TOO_LARGE")) {
+			console.warn(
+				`[dev-runtime] ${path} is over ${LARGEST_AGENT_FILE_READ} bytes: left out of the prompt`,
+			);
+			return null;
+		}
 		throw error;
 	}
 }
 
-async function entries(box: AgentFilesBox, path: string) {
-	try {
-		return await box.fsReadDirectory({ path });
-	} catch (error) {
-		if (missing(error)) return [];
-		throw error;
-	}
-}
-
-async function boxFilePaths(
-	box: AgentFilesBox,
-	agentDir: string,
-): Promise<string[]> {
-	const [rules, memory, skills] = await Promise.all(
-		["rules", "memory", "skills"].map((folder) =>
-			entries(box, join(agentDir, folder)),
-		),
-	);
-	return [
-		"AGENTS.md",
-		...(rules ?? [])
-			.filter((entry) => !entry.isDirectory)
-			.map((entry) => `rules/${entry.name}`),
-		...(memory ?? [])
-			.filter((entry) => !entry.isDirectory)
-			.map((entry) => `memory/${entry.name}`),
-		...(skills ?? [])
-			.filter((entry) => entry.isDirectory)
-			.map((entry) => `skills/${entry.name}/SKILL.md`),
-	].filter(isAgentFile);
+async function inBatches<T, R>(
+	items: T[],
+	size: number,
+	each: (item: T) => Promise<R>,
+): Promise<R[]> {
+	const out: R[] = [];
+	for (let i = 0; i < items.length; i += size)
+		out.push(...(await Promise.all(items.slice(i, i + size).map(each))));
+	return out;
 }
 
 /**
- * Reads the Dev's files through the box host after a step that had the box up, and returns how they differ from the copy.
- * A box with no files, or without the copy's AGENTS.md, may have an unmounted Drive: that sync deletes nothing.
+ * The Dev's files a step's prompt reads, from its folder on the host: `AGENTS.md`, this chat's `rules/<chatId>.md`,
+ * `memory/you.md` and up to MAX_DEV_SKILL_FILES `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder
+ * that is not there is left out.
  */
-export async function changedAgentFiles(input: {
-	devId: string;
-	box: AgentFilesBox;
-	copy: AgentFile[];
-	agentDir?: string;
-	warn?: (line: string) => void;
-}): Promise<AgentFileChange[]> {
-	const agentDir = input.agentDir ?? AGENT_DIR;
-	const paths = await boxFilePaths(input.box, agentDir);
-	const read = await Promise.all(
-		paths.map(async (path) => ({
-			path,
-			content: await readText(input.box, join(agentDir, path)),
-		})),
+export async function readAgentFiles(
+	host: AgentFilesHost,
+	opts: { agentDir?: string; chatId: string; maxBytes: number },
+): Promise<AgentFile[]> {
+	const agentDir = opts.agentDir ?? AGENT_DIR;
+	const skills = await list(host, join(agentDir, "skills"));
+	const paths = [
+		"AGENTS.md",
+		`rules/${opts.chatId}.md`,
+		"memory/you.md",
+		...skills
+			.filter((entry) => entry.isDirectory)
+			.slice(0, MAX_DEV_SKILL_FILES)
+			.map((entry) => `skills/${entry.name}/SKILL.md`),
+	];
+	const read = await inBatches(
+		paths,
+		AGENT_FILE_READS_AT_ONCE,
+		async (path) => {
+			const content = await readText(host, join(agentDir, path), opts.maxBytes);
+			return content === null ? [] : [{ path, content }];
+		},
 	);
-	const inBox = new Map(
-		read.flatMap(({ path, content }) =>
-			content === null ? [] : [[path, content] as const],
-		),
-	);
-	const copied = new Map(input.copy.map((file) => [file.path, file]));
-	const changes: AgentFileChange[] = [];
-	for (const [path, content] of inBox) {
-		const file = copied.get(path);
-		if (file?.content === content) continue;
-		changes.push({ path, content, version: file?.version ?? NEW_FILE });
-	}
-	const removed = input.copy.filter((file) => !inBox.has(file.path));
-	if (removed.length === 0) return changes;
-	const unmounted =
-		inBox.size === 0 || (copied.has("AGENTS.md") && !inBox.has("AGENTS.md"));
-	if (unmounted) {
-		(input.warn ?? console.warn)(
-			`[chats] Dev ${input.devId}: the box has ${inBox.size === 0 ? "no agent files" : "no AGENTS.md"} under ${agentDir}; nothing is deleted from the copy in this sync`,
-		);
-		return changes;
-	}
-	for (const file of removed)
-		changes.push({ path: file.path, content: null, version: file.version });
-	return changes;
+	return read.flat();
 }
 
-/** The copy as the prompt reads files: by full path in the agent folder. */
-export function copyReader(
-	copy: AgentFile[],
+/** The files as the prompt reads them: by full path in the agent folder. */
+export function agentFileReader(
+	files: AgentFile[],
 	agentDir: string = AGENT_DIR,
 ): ReadAgentFile {
 	const byPath = new Map(
-		copy.map((file) => [join(agentDir, file.path), file.content]),
+		files.map((file) => [join(agentDir, file.path), file.content]),
 	);
 	return (path) => byPath.get(path) ?? null;
 }
 
-/** The copy's skill files, by path under the agent folder, as the skill store takes them. */
-export function copySkillFiles(copy: AgentFile[]): Record<string, string> {
+/** The skill files, by path under the agent folder, as the skill store takes them. */
+export function agentSkillFiles(files: AgentFile[]): Record<string, string> {
 	return Object.fromEntries(
-		copy
+		files
 			.filter((file) => file.path.startsWith("skills/"))
 			.map((file) => [file.path, file.content]),
 	);

@@ -6,6 +6,12 @@ import {
 	type SessionLog,
 	stepKey,
 } from "../sessionLog/sessionLog.ts";
+import { boundEntry } from "./utils/boundEntry/index.ts";
+
+export {
+	LEFT_OUT_OF_LOG,
+	MAX_LOG_ENTRY_CHARS,
+} from "./utils/boundEntry/index.ts";
 
 export interface StepWriter {
 	event(event: AgentSessionEvent): Promise<void>;
@@ -15,10 +21,14 @@ export interface StepWriter {
 	flush(extra?: Pick<AppendInput, "turnStart" | "turnEnd">): Promise<void>;
 }
 
+export const STEP_OWNED_ELSEWHERE =
+	"The session log already has this step's attempt: another run of it is writing";
+
 /**
  * Writes one step's live updates to the session log in batches, one at each model answer, so a step makes a few
- * writes rather than one per token. Batches are numbered from 0, so a retried step makes the same keys and the log
- * drops what it already has. `transcript` gives the session entries not written yet; each batch takes them.
+ * writes rather than one per token. Batches are numbered from 0 in each attempt. A key the log already has means
+ * another run of the same attempt writes too, so the write fails rather than mix the two runs' entries.
+ * `transcript` gives the session entries not written yet; each batch takes them.
  */
 export function createStepWriter(options: {
 	log: SessionLog;
@@ -35,13 +45,16 @@ export function createStepWriter(options: {
 		if (buffer.length === 0 && transcript.length === 0 && !extra) return;
 		const acp = buffer;
 		buffer = [];
-		await options.log.append({
+		const { duplicate } = await options.log.append({
 			stepKey: stepKey({ ...options, batch: batch++ }),
 			turnId: options.turnId,
-			...(acp.length ? { acp } : {}),
-			...(transcript.length ? { transcript } : {}),
+			...(acp.length ? { acp: acp.map((update) => boundEntry(update)) } : {}),
+			...(transcript.length
+				? { transcript: transcript.map((entry) => boundEntry(entry)) }
+				: {}),
 			...extra,
 		});
+		if (duplicate) throw new Error(STEP_OWNED_ELSEWHERE);
 	};
 	const flush = (extra?: Pick<AppendInput, "turnStart" | "turnEnd">) => {
 		writing = writing.then(() => write(extra));

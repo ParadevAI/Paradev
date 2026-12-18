@@ -8,7 +8,13 @@ import {
 	resultOutcome,
 	taggedErrorResult,
 	thrownOutcome,
+	thrownTag,
+	upstreamFailure,
 } from "./tool-outcome";
+
+const FETCH_FAILED = new TypeError("fetch failed", {
+	cause: new Error("connect ECONNREFUSED 10.0.0.1:443"),
+});
 
 describe("thrownOutcome", () => {
 	test.each([
@@ -45,9 +51,75 @@ describe("thrownOutcome", () => {
 			new StreamableHTTPError(429, "Too Many Requests"),
 			"vendor_error",
 		],
-		["a network failure", new TypeError("fetch failed"), "proxy_error"],
+		["a network failure", FETCH_FAILED, "proxy_error"],
 	] as const)("%s is %s", (_, error, outcome) => {
 		expect(thrownOutcome(error)).toBe(outcome);
+	});
+});
+
+describe("thrownTag", () => {
+	test.each([
+		[new StreamableHTTPError(502, "Bad Gateway"), "vendor", "http_502"],
+		[
+			new StreamableHTTPError(
+				400,
+				'Error POSTing to endpoint: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params"},"id":1}',
+			),
+			"vendor",
+			"jsonrpc_-32602",
+		],
+		[new StreamableHTTPError(429, "Too Many Requests"), "vendor", "http_429"],
+		[
+			new StreamableHTTPError(-1, "Unexpected content type: text/html"),
+			"vendor",
+			"unexpected_response",
+		],
+		[new McpError(ErrorCode.InternalError, "boom"), "vendor", "jsonrpc_-32603"],
+		[
+			new McpError(ErrorCode.RequestTimeout, "timed out"),
+			"proxy",
+			"upstream_timeout",
+		],
+		[
+			new McpError(ErrorCode.ConnectionClosed, "closed"),
+			"proxy",
+			"connection_closed",
+		],
+		[FETCH_FAILED, "proxy", "no_answer"],
+	] as const)("%s is %s / %s", (error, source, code) => {
+		expect(thrownTag(error)).toEqual({ source, code });
+	});
+
+	test.each([
+		new Error("boom"),
+		new TypeError("Cannot read properties of undefined (reading 'id')"),
+	])("an error of ours (%s) has no tag and is thrown on", (bug) => {
+		expect(thrownTag(bug)).toBeNull();
+		expect(() => upstreamFailure("linear", bug)).toThrow(bug);
+	});
+
+	test("a long vendor answer is cut in the result", () => {
+		const failure = upstreamFailure(
+			"notion",
+			new StreamableHTTPError(502, `<html>${"x".repeat(20_000)}</html>`),
+		);
+		const text = (failure.content[0] as { text: string }).text;
+		expect(text.length).toBeLessThan(600);
+		expect(text.endsWith("…")).toBe(true);
+	});
+
+	test("a vendor failure becomes a result the proxy tagged", () => {
+		const failure = upstreamFailure(
+			"notion",
+			new McpError(ErrorCode.RequestTimeout, "timed out"),
+		);
+		expect(failure.isError).toBe(true);
+		expect(failure._meta).toEqual({
+			[ERROR_META_KEY]: { source: "proxy", code: "upstream_timeout" },
+		});
+		expect(JSON.stringify(failure.content)).toContain("Could not reach notion");
+		expect(resultOutcome(failure)).toBe("proxy_error");
+		expect(resultErrorCode(failure)).toBe("upstream_timeout");
 	});
 });
 
@@ -99,12 +171,20 @@ describe("resultOutcome", () => {
 	});
 
 	test("no answer from our plugin's vendor is our error", () => {
-		const failure = caughtToolFailure(new TypeError("fetch failed"));
+		const failure = caughtToolFailure(FETCH_FAILED);
 		expect(resultOutcome(failure)).toBe("proxy_error");
 		expect(resultErrorCode(failure)).toBe("no_answer");
 		expect(
 			resultOutcome(caughtToolFailure(new Error("labelIds must be a list"))),
 		).toBe("tool_error");
+	});
+
+	test("a hosted tool's own bug is thrown on, as on the remote path", () => {
+		const bug = new TypeError(
+			"Cannot read properties of undefined (reading 'id')",
+		);
+		expect(() => caughtToolFailure(bug)).toThrow(bug);
+		expect(thrownOutcome(bug)).toBe("proxy_error");
 	});
 
 	test("a vendor cannot claim the proxy's tag", () => {

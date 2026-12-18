@@ -1,5 +1,6 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { WatchTicket } from "../api-types/api-types.ts";
+import type { TurnStream } from "../live-turn/live-turn.ts";
 
 /** The browser's or React Native's WebSocket: both take subprotocols and dispatch open, message and close events. */
 interface Socket {
@@ -137,13 +138,25 @@ interface WatchedTurn {
 }
 
 /**
+ * Follows a turn that no box serves (a function turn) from somewhere else, its session log; returns a function that
+ * stops. It gives up quietly when that isn't there either.
+ */
+export type FollowTurn = (
+	turn: { turnId: string; devId: string; groupId: string },
+	onStream: (stream: TurnStream) => void,
+) => () => void;
+
+/**
  * Which turns to stream, for both apps: every running turn of the chat on screen, nested `dev ask` turns included.
  * `update` starts the turns that came on screen and stops the ones that left or ended; a turn the box won't serve
- * (no permission, dropped twice) isn't tried again, and shows without its stream.
+ * (no permission, dropped twice, a function turn) isn't asked of the box again: it goes to `fallback` each time it
+ * comes on screen when there is one, else shows without its stream.
  */
 export function createTurnWatches(opts: {
 	ticket: (devId: string, groupId: string) => Promise<WatchTicket>;
 	onUpdate: (turnId: string, update: SessionUpdate) => void;
+	fallback?: FollowTurn;
+	onStream?: (turnId: string, stream: TurnStream) => void;
 	WebSocket?: SocketConstructor;
 }) {
 	const watches = new Map<string, () => void>();
@@ -163,13 +176,27 @@ export function createTurnWatches(opts: {
 				watches.delete(turnId);
 			}
 			for (const [turnId, turn] of wanted) {
-				if (watches.has(turnId) || givenUp.has(turnId)) continue;
+				if (watches.has(turnId)) continue;
+				const follow = () => {
+					if (!opts.fallback) return;
+					watches.set(
+						turnId,
+						opts.fallback({ ...turn, turnId }, (stream) =>
+							opts.onStream?.(turnId, stream),
+						),
+					);
+				};
+				if (givenUp.has(turnId)) {
+					follow();
+					continue;
+				}
 				const stop = watchSession({
 					ticket: () => opts.ticket(turn.devId, turn.groupId),
 					onUpdate: (update) => opts.onUpdate(turnId, update),
 					onLost: () => {
 						givenUp.add(turnId);
 						watches.delete(turnId);
+						follow();
 					},
 					WebSocket: opts.WebSocket,
 				});

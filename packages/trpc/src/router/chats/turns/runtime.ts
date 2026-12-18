@@ -18,7 +18,12 @@ import { CHATS_BOX_API_PATH } from "./box-path";
 import { type BoxKeys, generateBoxKeys, loadBoxKeys } from "./box-tokens";
 import { recoverAfterRestart } from "./cleanup";
 import { dockerBoxes } from "./docker-boxes";
-import { postDevMessage, settleTurn, type TurnDeps } from "./engine";
+import {
+	endStaleTurns,
+	postDevMessage,
+	settleTurn,
+	type TurnDeps,
+} from "./engine";
 import type { FunctionTurnDeps } from "./function-turn";
 import { gatewayKey } from "./gateway-key";
 import { httpRunner } from "./http-runner";
@@ -326,11 +331,15 @@ export function rearmChatTasks() {
 	);
 }
 
-/** For a schedule: tasks whose durable run is missing get one. Nothing to do where timers are in-process. */
+/**
+ * For a schedule: tasks whose durable run is missing get one, and turns
+ * whose run was lost are ended.
+ */
 export async function armMissedChatTasks() {
 	const runtime = chatsTurnRuntime();
-	if (!runtime) return { handled: 0, failed: 0 };
-	const result = await armMissedTasks(runtime);
+	if (!runtime) return { handled: 0, failed: 0, lostTurns: 0 };
+	const lostTurns = await endStaleTurns(runtime);
+	const result = { ...(await armMissedTasks(runtime)), lostTurns };
 	if (result.failed > 0) {
 		throw new Error(
 			`${result.failed} tasks were not handled, ${result.handled} were`,

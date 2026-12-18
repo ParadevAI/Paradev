@@ -25,7 +25,13 @@ import {
 	routerTiersFromEnv,
 } from "../modelRouter/modelRouter.ts";
 import { budgetApp } from "./fauxApps.ts";
-import { isFunctionStep, toolPathStep } from "./fauxToolPaths.ts";
+import {
+	helperStep,
+	SLOW_STEP_MS,
+	slowSteps,
+	toolPathStep,
+	waitedStep,
+} from "./fauxToolPaths.ts";
 
 /** The classifier `auto` asks how much work a turn is. */
 const JEV = "typesafe-ai/jev";
@@ -111,12 +117,16 @@ export async function createSessionModel(
 	return { runtime, model };
 }
 
+/** Where the keyless dev model runs: a box's pi session, or a function turn's step. */
+export type DevRuntime = "box" | "function";
+
 /** The keyless dev model as a faux provider's first step: a box's sessions and a function turn's steps both run it. */
 export function devModelSteps(
 	agentDir: string,
 	append: (steps: FauxResponseStep[]) => void,
+	runtime: DevRuntime = "box",
 ): FauxResponseStep {
-	return replying(devScript(agentDir), append);
+	return replying(devScript(agentDir, runtime), append);
 }
 
 /** Slow enough that a person watching the stream sees it arrive, fast enough that tests stay quick. */
@@ -159,8 +169,6 @@ function turnSoFar(context: FauxContext) {
 /** Where a turn's input moves on from what happened to the chat around it (see turnInput). */
 const CONTEXT_BLOCK =
 	/\n\n(?:New session:|Since your last turn here|In this chat)/;
-/** How a subagent's prompt starts (see subagents); it has no bash, so the dev model just answers. */
-const SUBAGENT_TASK = "Task: ";
 /** How a `dev ask` turn's header starts (see the server's turn prompts). */
 const QUESTION = "## Question from";
 const NEW_DEV = "## New Dev";
@@ -270,14 +278,12 @@ const quote = (text: string) => `"${text.replace(/["\\$`]/g, "\\$&")}"`;
  * - Anything else: read the chat, then answer "hello from <name>"; a message containing `greet @<name>` makes it
  *   "hello @<name>, from <name>" (the server turns a unique @name into a mention).
  */
-function devScript(cwd: string): DevStep {
+function devScript(cwd: string, runtime: DevRuntime): DevStep {
 	return (context) => {
 		const { prompt, results } = turnSoFar(context);
 		if (prompt === HANDOVER_REQUEST) return handoverNote(context);
-		if (prompt.startsWith(SUBAGENT_TASK))
-			return fauxAssistantMessage(
-				`Done: ${prompt.slice(SUBAGENT_TASK.length).split("\n")[0]}`,
-			);
+		const helper = helperStep(context) ?? waitedStep(context, results);
+		if (helper) return helper;
 		// What happened comes first in the input; the chat's messages and roster below it must not re-trigger an ask.
 		const message = prompt.split(CONTEXT_BLOCK)[0] ?? "";
 		if (message.includes(FAUX_ERROR_TRIGGER)) {
@@ -378,7 +384,7 @@ function devScript(cwd: string): DevStep {
 			return updateBudget(results, cwd);
 		const name = process.env.DEV_NAME ?? "Dev";
 		// A function turn's input already holds the chat, and reading it again would start the box.
-		if (results.length === 0 && !isFunctionStep(context)) {
+		if (results.length === 0 && runtime === "box") {
 			return fauxAssistantMessage(
 				[
 					fauxThinking("A new message. I'll read the chat first, then answer."),
@@ -420,6 +426,10 @@ function replying(
 		if (last?.role === "toolResult" && last.toolName === "reply")
 			return fauxAssistantMessage([]);
 		const response = script(context);
+		if (slowSteps.has(response))
+			return new Promise<AssistantMessage>((done) =>
+				setTimeout(() => done(response), SLOW_STEP_MS),
+			);
 		if (
 			!CHAT_TURN.test(turnSoFar(context).prompt) ||
 			response.stopReason !== "stop"

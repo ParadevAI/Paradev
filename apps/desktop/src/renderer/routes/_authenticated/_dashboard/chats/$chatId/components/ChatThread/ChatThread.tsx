@@ -2,6 +2,7 @@ import {
 	type ChatState,
 	messagesOf,
 	toThreadItems,
+	triggerBatchesOf,
 } from "@superset/chats-core";
 import type { LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
@@ -16,7 +17,9 @@ import {
 import { LuLoader } from "react-icons/lu";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
+import { EventsLine } from "./components/EventsLine";
 import { WorkingRow } from "./components/WorkingRow";
+import { newestOutcome } from "./utils/newestOutcome";
 
 const NEAR_BOTTOM_PX = 120;
 
@@ -54,7 +57,14 @@ export function ChatThread({
 	live,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
-	const items = useMemo(() => toThreadItems(messages), [messages]);
+	const batches = useMemo(
+		() => triggerBatchesOf(state, chatId),
+		[state, chatId],
+	);
+	const items = useMemo(
+		() => toThreadItems(messages, batches),
+		[messages, batches],
+	);
 	const older = olderMessagesOf(state, chatId);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
@@ -152,6 +162,16 @@ export function ChatThread({
 								at={item.at}
 								now={now}
 								showsDay={item.kind === "day"}
+							/>
+						);
+					}
+					if (item.kind === "events") {
+						return (
+							<EventsLine
+								key={item.key}
+								count={item.count}
+								handling={item.handling}
+								outcome={newestOutcome(batches, item.batchIds)}
 							/>
 						);
 					}

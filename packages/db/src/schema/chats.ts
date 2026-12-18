@@ -222,6 +222,9 @@ export const chatsMessages = chatsSchema.table(
 		uniqueIndex("messages_group_client_idx")
 			.on(t.groupId, t.clientId)
 			.where(sql`${t.clientId} is not null`),
+		uniqueIndex("messages_turn_tool_call_idx")
+			.on(t.turnId, t.toolCallId)
+			.where(sql`${t.toolCallId} is not null`),
 	],
 );
 
@@ -359,6 +362,11 @@ export const chatsTurns = chatsSchema.table(
 		taskId: uuid("task_id").references(() => tasks.id, {
 			onDelete: "set null",
 		}),
+		/** Set for a turn in a trigger's own session. */
+		triggerId: uuid("trigger_id").references(
+			(): AnyPgColumn => chatsTriggers.id,
+			{ onDelete: "set null" },
+		),
 		status: chatsTurnStatus("status").notNull().default("queued"),
 		/** Set once when the turn is queued; a retried step reads it, so a turn never changes runtime. */
 		runtime: chatsTurnRuntime("runtime").notNull().default("box"),
@@ -388,6 +396,9 @@ export const chatsTurns = chatsSchema.table(
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
+		index("turns_trigger_status_idx")
+			.on(t.triggerId, t.status)
+			.where(sql`${t.triggerId} is not null`),
 	],
 );
 
@@ -703,6 +714,36 @@ export const chatsJobs = chatsSchema.table(
 			.notNull()
 			.defaultNow(),
 		endedAt: timestamp("ended_at", { withTimezone: true }),
+		/** When a helper's run took the job; a helper job that stays running without it lost its run. */
+		claimedAt: timestamp("claimed_at", { withTimezone: true }),
+		/** The helper run that owns the job now; an older run of the same helper finds it gone. */
+		runId: uuid("run_id"),
+		/** The session that started it: its notices go to that session's chat. */
+		sessionId: uuid("session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		/** The few words the Dev gave it, for its notices and `list_agents`. */
+		description: text("description"),
+		/** A helper's type: researcher, planner, writer or reviewer. */
+		agentType: text("agent_type"),
+		/** False while a helper works for the turn that waits for it; its end then goes to that turn, not to a notice. */
+		background: boolean("background").notNull().default(true),
+		/** The turn whose next step takes this helper's result. */
+		waitingTurnId: uuid("waiting_turn_id").references(() => chatsTurns.id, {
+			onDelete: "set null",
+		}),
+		/** A helper's last message, or why it failed. */
+		result: text("result"),
+		/** A helper run's model calls. */
+		steps: integer("steps"),
+		/** How long it may run. */
+		lifeMs: integer("life_ms"),
+		/** Why the API stopped it: `limit` (its time ran out) or `flooded` (a monitor sent too many notices). */
+		stopReason: text("stop_reason"),
+		/** A monitor's notices in the hour from `noticesSince`. */
+		notices: integer("notices").notNull().default(0),
+		noticesSince: timestamp("notices_since", { withTimezone: true }),
 	},
 	(t) => [
 		primaryKey({ columns: [t.agentId, t.id] }),
@@ -711,12 +752,36 @@ export const chatsJobs = chatsSchema.table(
 			.where(sql`${t.status} = 'running'`),
 		index("jobs_group_idx").on(t.groupId),
 		index("jobs_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
+		index("jobs_waiting_turn_idx")
+			.on(t.waitingTurnId)
+			.where(sql`${t.waitingTurnId} is not null`),
+		index("jobs_session_idx")
+			.on(t.sessionId)
+			.where(sql`${t.sessionId} is not null`),
 	],
 );
 
+/** A message the Dev sent a helper while it worked, read before its next model request. */
+export const chatsHelperMessages = chatsSchema.table(
+	"helper_messages",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		sessionId: uuid("session_id")
+			.notNull()
+			.references((): AnyPgColumn => chatsSessions.id, {
+				onDelete: "cascade",
+			}),
+		text: text("text").notNull(),
+		createdAt: createdAt(),
+		readAt: timestamp("read_at", { withTimezone: true }),
+	},
+	(t) => [index("helper_messages_session_idx").on(t.sessionId, t.createdAt)],
+);
+
 /**
- * An agent's session in a group; its id keys the session log. One is open per
- * agent and group: a rollover archives it and opens the next generation.
+ * An agent's session in a group; its id keys the session log. One chat session
+ * is open per agent and group: a rollover archives it and opens the next
+ * generation. A helper's session names the session that started it.
  */
 export const chatsSessions = chatsSchema.table(
 	"sessions",
@@ -728,41 +793,181 @@ export const chatsSessions = chatsSchema.table(
 		groupId: uuid("group_id")
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		/** Set for a trigger's own session; null for the chat's session. */
+		triggerId: uuid("trigger_id").references(
+			(): AnyPgColumn => chatsTriggers.id,
+			{ onDelete: "cascade" },
+		),
 		generation: integer("generation").notNull().default(0),
 		/** The note the archived generation left for the next one. */
 		handover: text("handover"),
+		parentSessionId: uuid("parent_session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		/** A helper's short name, given by the agent that started it. */
+		name: text("name"),
 		createdAt: createdAt(),
 		archivedAt: timestamp("archived_at", { withTimezone: true }),
 	},
 	(t) => [
 		uniqueIndex("sessions_one_open_idx")
 			.on(t.agentId, t.groupId)
-			.where(sql`${t.archivedAt} is null`),
-		uniqueIndex("sessions_agent_group_generation_idx").on(
-			t.agentId,
-			t.groupId,
-			t.generation,
-		),
+			.where(
+				sql`${t.triggerId} is null and ${t.parentSessionId} is null and ${t.archivedAt} is null`,
+			),
+		uniqueIndex("sessions_trigger_open_idx")
+			.on(t.triggerId)
+			.where(sql`${t.triggerId} is not null and ${t.archivedAt} is null`),
+		uniqueIndex("sessions_agent_group_generation_idx")
+			.on(t.agentId, t.groupId, t.generation)
+			.where(sql`${t.triggerId} is null and ${t.parentSessionId} is null`),
+		uniqueIndex("sessions_trigger_generation_idx")
+			.on(t.triggerId, t.generation)
+			.where(sql`${t.triggerId} is not null`),
 		index("sessions_group_idx").on(t.groupId),
+		index("sessions_agent_idx").on(t.agentId),
+		index("sessions_parent_idx")
+			.on(t.parentSessionId)
+			.where(sql`${t.parentSessionId} is not null`),
+		// A helper's job id is its session's id as text: the helper joins match on this.
+		index("sessions_id_text_idx").on(sql`(${t.id}::text)`),
 	],
 );
 
+export const chatsTriggerKind = chatsSchema.enum("trigger_kind", [
+	"task_comments",
+]);
+export const chatsTriggerEventStatus = chatsSchema.enum(
+	"trigger_event_status",
+	["pending", "handled", "dropped", "capped"],
+);
+export const chatsTriggerEventAction = chatsSchema.enum(
+	"trigger_event_action",
+	["told", "acted", "skipped"],
+);
+
 /**
- * The database copy of an agent's AGENTS.md, rules, memory and skills files,
- * so a prompt can read them with no box. A write must give the version it read.
+ * What an agent listens to in a group. Its events run in turns of its own
+ * session. A built-in kind has one trigger per agent and group.
  */
-export const chatsAgentFiles = chatsSchema.table(
-	"agent_files",
+export const chatsTriggers = chatsSchema.table(
+	"triggers",
 	{
+		id: uuid("id").primaryKey().defaultRandom(),
 		agentId: uuid("agent_id")
 			.notNull()
 			.references(() => chatsAgents.id, { onDelete: "cascade" }),
-		path: text("path").notNull(),
-		content: text("content").notNull(),
-		version: integer("version").notNull().default(1),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		kind: chatsTriggerKind("kind").notNull(),
+		/** The agent's owner for a personal agent; null for a group's agent. */
+		userId: uuid("user_id").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		title: text("title").notNull(),
+		instructions: text("instructions").notNull().default(""),
+		paused: boolean("paused").notNull().default(false),
+		/** When the one late retry after a turn that never ran a step is due. */
+		retryAt: timestamp("retry_at", { withTimezone: true }),
+		createdAt: createdAt(),
 		updatedAt: timestamp("updated_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
 	},
-	(t) => [primaryKey({ columns: [t.agentId, t.path] })],
+	(t) => [
+		uniqueIndex("triggers_agent_group_kind_idx").on(
+			t.agentId,
+			t.groupId,
+			t.kind,
+		),
+		index("triggers_group_idx").on(t.groupId),
+		index("triggers_user_idx").on(t.userId).where(sql`${t.userId} is not null`),
+	],
+);
+
+/** One turn's events. The id is the turn's id. */
+export const chatsTriggerBatches = chatsSchema.table(
+	"trigger_batches",
+	{
+		id: uuid("id")
+			.primaryKey()
+			.references(() => chatsTurns.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		triggerId: uuid("trigger_id").references(() => chatsTriggers.id, {
+			onDelete: "set null",
+		}),
+		count: integer("count").notNull(),
+		outcome: text("outcome"),
+		/** When the model got the events: a turn that fails after this does not give them back. */
+		handedAt: timestamp("handed_at", { withTimezone: true }),
+		finishedAt: timestamp("finished_at", { withTimezone: true }),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		index("trigger_batches_group_created_idx").on(t.groupId, t.createdAt),
+		index("trigger_batches_trigger_idx").on(t.triggerId),
+	],
+);
+
+export const chatsTriggerEvents = chatsSchema.table(
+	"trigger_events",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		triggerId: uuid("trigger_id")
+			.notNull()
+			.references(() => chatsTriggers.id, { onDelete: "cascade" }),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		/** Unique per trigger, so a repeat delivery is stored once. */
+		deliveryId: text("delivery_id").notNull(),
+		/** The task the event is about, if any. */
+		taskId: uuid("task_id").references(() => tasks.id, {
+			onDelete: "set null",
+		}),
+		title: text("title").notNull(),
+		subtitle: text("subtitle"),
+		url: text("url"),
+		payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+		status: chatsTriggerEventStatus("status").notNull().default("pending"),
+		action: chatsTriggerEventAction("action"),
+		note: text("note"),
+		batchId: uuid("batch_id").references(() => chatsTriggerBatches.id, {
+			onDelete: "set null",
+		}),
+		/** Who caused it; the turn acts for them when the trigger has no person. */
+		byUserId: uuid("by_user_id").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		receivedAt: timestamp("received_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		uniqueIndex("trigger_events_delivery_idx").on(t.triggerId, t.deliveryId),
+		index("trigger_events_trigger_status_idx").on(
+			t.triggerId,
+			t.status,
+			t.receivedAt,
+		),
+		index("trigger_events_trigger_received_idx").on(
+			t.triggerId,
+			t.receivedAt,
+			t.id,
+		),
+		index("trigger_events_agent_received_idx").on(t.agentId, t.receivedAt),
+		index("trigger_events_batch_idx")
+			.on(t.batchId)
+			.where(sql`${t.batchId} is not null`),
+		index("trigger_events_task_idx")
+			.on(t.taskId)
+			.where(sql`${t.taskId} is not null`),
+		index("trigger_events_by_user_idx")
+			.on(t.byUserId)
+			.where(sql`${t.byUserId} is not null`),
+	],
 );

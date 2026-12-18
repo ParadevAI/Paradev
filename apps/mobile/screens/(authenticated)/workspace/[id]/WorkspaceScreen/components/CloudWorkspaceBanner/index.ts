@@ -1,1 +1,0 @@
-export { CloudWorkspaceBanner } from "./CloudWorkspaceBanner";

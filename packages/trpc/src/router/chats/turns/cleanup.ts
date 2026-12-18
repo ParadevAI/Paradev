@@ -149,7 +149,8 @@ export async function destroyDevs(
 
 /**
  * Devs that stay but are out of a chat: the chat's files leave their folders,
- * and their sessions there go with their logs. `atWork` is what ran there,
+ * and their sessions there go with their logs. Their jobs there end, read
+ * first, as their rows go with the sessions. `atWork` is what ran there,
  * whose rows went with the chat, so nothing would end it: the jobs are ended,
  * the session logs deleted, and the boxes of Devs that had a turn there stop,
  * so the next turn elsewhere wakes a fresh one.
@@ -161,6 +162,24 @@ export async function releaseChat(
 	atWork: ChatWork = { devs: [], jobs: [], sessions: [] },
 ) {
 	if (!deps) return;
+	const running =
+		agentIds.length > 0
+			? await db
+					.select({ agentId: chatsJobs.agentId, id: chatsJobs.id })
+					.from(chatsJobs)
+					.where(
+						and(
+							eq(chatsJobs.groupId, groupId),
+							inArray(chatsJobs.agentId, agentIds),
+							eq(chatsJobs.status, "running"),
+						),
+					)
+					.catch((error: unknown) => {
+						logged(`jobs of chat ${groupId} not read`)(error);
+						return [];
+					})
+			: [];
+	const jobs = [...atWork.jobs, ...running];
 	const left =
 		agentIds.length > 0
 			? await db
@@ -185,9 +204,7 @@ export async function releaseChat(
 			await terminateJobs(
 				deps,
 				agentId,
-				atWork.jobs
-					.filter((job) => job.agentId === agentId)
-					.map((job) => job.id),
+				jobs.filter((job) => job.agentId === agentId).map((job) => job.id),
 			).catch(logged(`jobs of Dev ${agentId} in chat ${groupId} not ended`));
 			if (atWork.devs.includes(agentId)) {
 				await deps.boxes
@@ -207,11 +224,47 @@ export async function releaseChat(
 }
 
 /**
+ * Sessions that go on their own, not with their chat or Dev: the helpers they
+ * started stop, and the helpers' sessions go with their logs.
+ */
+export async function endHelpersOf(
+	deps: TurnDeps | null,
+	parentSessionIds: string[],
+) {
+	if (!deps || parentSessionIds.length === 0) return;
+	const helpers = await db
+		.delete(chatsSessions)
+		.where(inArray(chatsSessions.parentSessionId, parentSessionIds))
+		.returning({ id: chatsSessions.id });
+	if (helpers.length === 0) return;
+	const ids = helpers.map((helper) => helper.id);
+	await Promise.all([
+		db
+			.update(chatsJobs)
+			.set({ status: "killed", endedAt: deps.now?.() ?? new Date() })
+			.where(
+				and(
+					inArray(chatsJobs.id, ids),
+					eq(chatsJobs.kind, "helper"),
+					eq(chatsJobs.status, "running"),
+				),
+			)
+			.catch(logged("helpers not ended")),
+		deleteSessionLogs(deps, ids),
+	]);
+}
+
+/**
  * Once per process, where turns run inside it: a restart loses the runs, so
- * every open turn ends saying why, and each Dev left waking or working takes
- * the state of its box (still up: idle, with its idle stop; gone: stopped).
+ * every open turn ends saying why, helpers that worked are lost, and each Dev
+ * left waking or working takes the state of its box (still up: idle, with its
+ * idle stop; gone: stopped).
  */
 export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
+	await db
+		.update(chatsJobs)
+		.set({ status: "lost", endedAt: new Date() })
+		.where(and(eq(chatsJobs.kind, "helper"), eq(chatsJobs.status, "running")));
 	const lost = await db
 		.update(chatsTurns)
 		.set({

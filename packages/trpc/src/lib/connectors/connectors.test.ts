@@ -591,6 +591,102 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	describe("grafana_mcp", () => {
+		const grafanaToken = (stackId: string, backendUrl: string) =>
+			fakeJwt({
+				iss: "https://mcp.grafana.com/mcp",
+				sub: "user-0001-0000-0000-0000-0000-0000-00000",
+				aud: ["https://mcp.grafana.com/mcp"],
+				exp: 1_900_000_000,
+				iat: 1_899_996_400,
+				grant_id: "00000000-0000-4000-8000-000000000001",
+				stack_id: stackId,
+				scopes: ["grafana:read", "grafana:query"],
+				backend_url: backendUrl,
+			});
+
+		const respondUserInfo = () => {
+			const calls: { url: string; method?: string; name?: string }[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string };
+						})
+					: {};
+				calls.push({ url, method: body.method, name: body.params?.name });
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const userInfo = {
+					login: "example-user",
+					email: "user@example.test",
+					name: "Example User",
+					isGrafanaAdmin: false,
+					currentOrgId: 1,
+					orgs: [{ orgId: 1, name: "Main Org.", role: "Admin" }],
+				};
+				const result =
+					body.method === "tools/call"
+						? { content: [{ type: "text", text: JSON.stringify(userInfo) }] }
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (token: string) =>
+			probeIdentity(
+				"grafana_mcp",
+				connectorMethod(requireConnector("grafana_mcp")),
+				token,
+			);
+
+		test("calls user_info and names the account by the token's stack", async () => {
+			const calls = respondUserInfo();
+
+			const identity = await probe(
+				grafanaToken("1000001", "https://stack-a.grafana.net"),
+			);
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.grafana.com/mcp",
+				method: "tools/call",
+				name: "user_info",
+			});
+			expect(identity.account).toEqual({
+				id: "1000001",
+				label: "https://stack-a.grafana.net",
+			});
+			expect(identity.user).toEqual({
+				id: "user-0001-0000-0000-0000-0000-0000-00000",
+				label: "user@example.test",
+			});
+		});
+
+		test("two stacks of one user are two accounts, and one stack is one", async () => {
+			respondUserInfo();
+
+			const stackA = await probe(
+				grafanaToken("1000001", "https://stack-a.grafana.net"),
+			);
+			const stackB = await probe(
+				grafanaToken("1000002", "https://stack-b.grafana.net"),
+			);
+			const stackAAgain = await probe(
+				grafanaToken("1000001", "https://stack-a.grafana.net"),
+			);
+
+			expect(stackB.account.id).not.toBe(stackA.account.id);
+			expect(stackAAgain.account.id).toBe(stackA.account.id);
+			expect(stackB.user?.id).toBe(stackA.user?.id);
+		});
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],
@@ -1326,6 +1422,38 @@ describe("probeIdentity", () => {
 
 		expect(identity.account).toEqual({ id: "Bearer", label: null });
 		expect(identity.user).toEqual({ id: "Bearer", label: null });
+	});
+
+	test("tavily_mcp keeps one account id for every Tavily grant, as its token response names no account", async () => {
+		const tokenResponse = (accessToken: string) => ({
+			access_token: accessToken,
+			refresh_token: `${accessToken}-refresh`,
+			token_type: "Bearer",
+			expires_in: 86400,
+			scope: "openid offline_access",
+		});
+		const method = connectorMethod(requireConnector("tavily_mcp"));
+
+		const first = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-first",
+			undefined,
+			tokenResponse("tavily-first"),
+		);
+		const reconnect = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-second",
+			undefined,
+			tokenResponse("tavily-second"),
+		);
+
+		expect(first).toEqual({
+			account: { id: "Bearer", label: null },
+			user: { id: "Bearer", label: null },
+		});
+		expect(reconnect).toEqual(first);
 	});
 
 	test("stripe survives an account with no name", async () => {

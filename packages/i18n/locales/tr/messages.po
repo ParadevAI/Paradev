@@ -1131,6 +1131,15 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{handled, plural, one {# event handled} other {# events handled}}"
+msgstr "{handled, plural, one {# olay işlendi} other {# olay işlendi}}"
+
+msgid "{handling, plural, one {{handledLabel} · handling # more…} other {{handledLabel} · handling # more…}}"
+msgstr "{handling, plural, one {{handledLabel} · # tane daha işleniyor…} other {{handledLabel} · # tane daha işleniyor…}}"
+
+msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
+msgstr "{handling, plural, one {# yeni olay işleniyor…} other {# yeni olay işleniyor…}}"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# gizli satır} other {# gizli satır}}"
 
@@ -5198,6 +5207,9 @@ msgstr "Bu dönemin bulut kullanımı tükendi. Bir sahip Ayarlar, Faturalandır
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Bu dönemin bulut kullanımı tükendi. Çalışma alanları başlatılamaz."
 
+msgid "Cloud usage limit reached"
+msgstr "Bulut kullanım sınırına ulaşıldı"
+
 msgid "Cloud workspace"
 msgstr "Bulut çalışma alanı"
 
@@ -8679,6 +8691,9 @@ msgstr "Ortam arşivlendi"
 msgid "Environment history"
 msgstr "Ortam geçmişi"
 
+msgid "Environment limit reached"
+msgstr "Ortam sınırına ulaşıldı"
+
 msgid "Environment not found"
 msgstr "Ortam bulunamadı"
 
@@ -8754,9 +8769,6 @@ msgstr "Her ücretli plan Paradev Mobile, otomasyonlar ve bulut çalışma alanl
 msgid "Every publish is a version"
 msgstr "Her yayın bir sürümdür"
 
-msgid "Every run so far found a host online."
-msgstr "Şimdiye kadar her çalıştırma çevrimiçi bir ana makine buldu."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "<0>{repoSlug}</0> üzerindeki her yıldız, lansmandan bu yana grafikte."
 
@@ -8768,6 +8780,9 @@ msgstr "Her çarşamba 09.00'da bu haftanın birleştirilen PR'larını incele v
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Her hafta içi 09.00'da yeni GitHub issue'larını oku, etiket uygula ve incelemem için ilk yanıt taslağını hazırla."
+
+msgid "Everyone"
+msgstr "Herkes"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Herkes bunun genellenebilir olup olmadığını tartışır. Bu tartışma, düzeye ulaşıldığının işaretidir."
@@ -12971,9 +12986,6 @@ msgstr "En düşük kontrast"
 msgid "missed"
 msgstr "kaçırıldı"
 
-msgid "Missed"
-msgstr "Kaçırılan"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Kaçırılan <0>· 7g</0>"
 
@@ -13329,9 +13341,6 @@ msgstr "Canlı sohbet/araç çağrısı durumu (ToolUIPart, akışlar) veya bir 
 msgid "Needs"
 msgstr "Gerekenler"
 
-msgid "Needs a retry"
-msgstr "Yeniden denenmeli"
-
 msgid "Needs Action"
 msgstr "İşlem gerekiyor"
 
@@ -13343,6 +13352,9 @@ msgstr "Giriş gerekiyor"
 
 msgid "Needs me"
 msgstr "Bana ihtiyaç duyuyor"
+
+msgid "Needs retry"
+msgstr "Yeniden denenmeli"
 
 msgid "Needs tests"
 msgstr "Test gerekiyor"
@@ -14766,6 +14778,9 @@ msgstr "Yalnızca güvendiğiniz kaynaklardan tema içe aktarın."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Bu ajanı yalnızca oluşturan kişi veya bir kuruluş yöneticisi değiştirebilir"
+
+msgid "Only me"
+msgstr "Yalnızca ben"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Yalnızca bu makinede: git tarafından yok sayılır ve bu deponun her worktree'sine uygulanır. Burada ayarlanan her anahtar paylaşılanın yerini alır."
@@ -18629,6 +18644,9 @@ msgstr "Kodlama ajanlarını, dizüstünüz kapalıyken de çalışan Paradev bu
 
 msgid "Run commands and navigate the application."
 msgstr "Komutları çalıştırın ve uygulamada gezinin."
+
+msgid "Run history"
+msgstr "Çalıştırma geçmişi"
 
 msgid "Run History"
 msgstr "Çalıştırma geçmişi"

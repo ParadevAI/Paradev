@@ -1,6 +1,9 @@
 import { db } from "@superset/db/client";
 import { chatsTurns } from "@superset/db/schema";
-import { copyReader } from "@superset/dev-runtime/agentFiles";
+import {
+	agentFileReader,
+	readAgentFiles,
+} from "@superset/dev-runtime/agentFiles";
 import { turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
@@ -10,7 +13,9 @@ import type {
 	RolloverReason,
 } from "@superset/dev-runtime/rollover";
 import {
+	boxHostClient,
 	type ModelUsage,
+	RESUME_TEXT,
 	runTurnStep,
 	StepAppTransport,
 	type StepState,
@@ -21,8 +26,8 @@ import type { SessionLog } from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { syncAgentFiles } from "./agent-files";
-import { recordUsage, spentToday } from "./box-api";
+import { BOX_JOBS_DIR, backgroundHost } from "./background-host";
+import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
@@ -36,8 +41,12 @@ import {
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
-import { insertJob, jobSink } from "./job-sink";
+import { type StepResult, TURN_MAX_MS } from "./flow";
+import { subagentActions } from "./helpers";
+import { sessionActions, sessionSteering } from "./session-messages";
 import { openSession, rollOverSession } from "./sessions";
+import { stepChecks } from "./step-checks";
+import { markBatchHanded, reportTriggerEvents } from "./trigger-turns";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -58,67 +67,145 @@ export interface FunctionTurnDeps {
 }
 
 const NOT_HERE = "function turns don't run in this deployment";
+const NOTHING_TO_RUN = "there was nothing to run";
 
-async function isSuperseded(turnId: string) {
+/** As much of one of the Dev's files as a prompt takes. */
+const AGENT_FILE_MAX_BYTES = 64 * 1024;
+
+async function isTriggerTurn(turnId: string) {
 	const [turn] = await db
-		.select({ superseded: chatsTurns.superseded })
+		.select({ triggerId: chatsTurns.triggerId })
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
-	return turn?.superseded ?? true;
+	return Boolean(turn?.triggerId);
 }
+
+const turnChecks = (turnId: string, claims: BoxClaims, now: () => Date) =>
+	stepChecks(async () => {
+		const [turn] = await db
+			.select({
+				superseded: chatsTurns.superseded,
+				spent: spentTodaySql(claims, now()),
+			})
+			.from(chatsTurns)
+			.where(eq(chatsTurns.id, turnId));
+		return {
+			superseded: turn?.superseded ?? true,
+			spent: Number(turn?.spent ?? 0),
+		};
+	});
 
 /**
  * One step of a function turn, as a Workflow step: checks for a newer
- * message, then runs runTurnStep on the chat's open session. The box starts
- * only when a tool needs it; after a step that had it up, the copy of the
- * Dev's files follows the box.
+ * message, then runs runTurnStep on the chat's open session. The Dev's files
+ * are read from its folder through the box, so each step starts the box.
  */
 export async function runFunctionStep(
 	deps: TurnDeps,
 	turnId: string,
 	step: number,
 	attempt: number,
-): Promise<StepState> {
+	resumeInput?: string,
+): Promise<StepResult> {
+	const state = (value: StepState): StepResult => ({ state: value });
 	const fn = deps.functionTurns;
 	if (!fn) {
 		await settleFunctionTurn(deps, turnId, { error: NOT_HERE });
-		return "failed";
+		return state("failed");
 	}
-	if (await isSuperseded(turnId)) return "superseded";
-	const started = await functionTurnInput(deps, turnId);
+	const started = await functionTurnInput(deps, turnId, {
+		text: step === 0,
+	});
+	if (started === "superseded") return state("superseded");
 	if (!started) {
-		await settleFunctionTurn(deps, turnId, {
-			error: "there was nothing to run",
-		});
-		return "failed";
+		if (await isTriggerTurn(turnId)) {
+			await settleFunctionTurn(deps, turnId, {});
+			return state("done");
+		}
+		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
+		return state("failed");
 	}
 	const { turn } = started;
-	if (step === 0) await beginFunctionTurn(turn, started.userId);
+	if (turn.settledAt) return state(turn.error ? "failed" : "done");
+	const now = () => deps.now?.() ?? new Date();
+	const untilMs = (turn.startedAt ?? now()).getTime() + TURN_MAX_MS;
+	if (now().getTime() >= untilMs) return { state: "continue", timedOut: true };
+	const background = turn.triggerId !== null;
+	const begun = step === 0 ? beginFunctionTurn(turn, started.userId) : null;
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
 		userId: started.userId,
 		turnId,
 	};
-	const now = () => deps.now?.() ?? new Date();
-	const session = await openSession(turn.agentId, turn.groupId);
+	const checks = turnChecks(turnId, claims, now);
+	checks.readAhead();
+	const opened = openSession(turn.agentId, turn.groupId, turn.triggerId);
+	let namedBox = turn.boxId;
+	let naming: Promise<void> = Promise.resolve();
+	let replaceExpiringFor = step === 0 ? turnId : undefined;
+	const ensureNamedBox = async (key: string) => {
+		const access = await ensureBox(deps, key, { replaceExpiringFor });
+		replaceExpiringFor = undefined;
+		if (namedBox !== access.boxId) {
+			namedBox = access.boxId;
+			naming = boxForFunctionTurn(turn, access.boxId);
+			naming.catch(() => {});
+		}
+		return access;
+	};
+	const ensureTurnBox = async (key: string) => {
+		const access = await ensureNamedBox(key);
+		await naming;
+		return access;
+	};
+	// Reading the Dev's files needs no API call from the box, so it does not wait for the box's name.
+	const readHost = createBoxHost({
+		boxKey: turn.agentId,
+		ensureBox: ensureNamedBox,
+		fetch: deps.execFetch,
+		now: () => now().getTime(),
+	});
+	const [session, logged, { definition, store, files }] = await Promise.all([
+		opened,
+		opened.then((row) => fn.sessionLog(row.id).read()),
+		resolveTurnDev(
+			{ devId: turn.agentId, turnId, turn },
+			{
+				readFiles: async () =>
+					readAgentFiles(boxHostClient(readHost, (await opened).id), {
+						chatId: turn.groupId,
+						maxBytes: AGENT_FILE_MAX_BYTES,
+					}),
+				readPlugin: fn.readPlugin,
+			},
+		),
+	]);
 	const sessionLog = fn.sessionLog(session.id);
-	const fresh = (await sessionLog.read()).length === 0;
-	const { definition, store, copy } = await resolveTurnDev(
-		{ devId: turn.agentId, turnId },
-		{ readPlugin: fn.readPlugin },
-	);
+	const fresh = logged.length === 0;
+	const resumed = logged.some((row) => row.stepKey.startsWith(`${turnId}:`));
+	const input =
+		started.text !== null || resumed
+			? started
+			: await functionTurnInput(deps, turnId);
+	if (input === "superseded") return state("superseded");
+	if (!input) {
+		if (background) {
+			await settleFunctionTurn(deps, turnId, {});
+			return state("done");
+		}
+		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
+		return state("failed");
+	}
 
-	let boxUp = false;
 	const boxHost = createBoxHost({
 		boxKey: turn.agentId,
-		ensureBox: async (key) => {
-			const access = await ensureBox(deps, key);
-			if (!boxUp) await boxForFunctionTurn(turnId, access.boxId);
-			boxUp = true;
-			return access;
+		ensureBox: ensureTurnBox,
+		env: {
+			...definition.boxEnv,
+			DEV_GROUP_ID: turn.groupId,
+			DEV_TURN_ID: turnId,
 		},
-		env: { ...definition.boxEnv, DEV_GROUP_ID: turn.groupId },
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 		prepare: async (client) => {
@@ -152,7 +239,7 @@ export async function runFunctionStep(
 			models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
 		);
 	};
-	const prompt = stepPrompt(definition, copyReader(copy));
+	const prompt = stepPrompt(definition, agentFileReader(files));
 	const rollOver = async (reason: RolloverReason) => {
 		const handover =
 			reason === "overflow"
@@ -165,52 +252,108 @@ export async function runFunctionStep(
 					});
 		await record(handover.models);
 		await rollOverSession(
-			{ ...session, agentId: turn.agentId, groupId: turn.groupId },
+			{
+				...session,
+				agentId: turn.agentId,
+				groupId: turn.groupId,
+				triggerId: turn.triggerId,
+			},
 			handover.note,
 			now(),
+			deps,
 		);
+	};
+	await Promise.all([
+		begun,
+		naming,
+		background && step === 0 ? markBatchHanded(turnId) : null,
+	]);
+	// A trigger's turn and another Dev's question have no chat turn to read a notice: their helpers work in the turn.
+	const canBackground = !background && !turn.parentTurnId;
+	const scope = {
+		agentId: turn.agentId,
+		groupId: turn.groupId,
+		turnId,
+		sessionId: session.id,
 	};
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
 			step,
 			attempt,
-			input: turnInput(started.text, started.chat, {
-				fresh,
-				handover: fresh ? session.handover : null,
-			}),
+			input:
+				input.text !== null
+					? turnInput(input.text, input.chat, {
+							fresh,
+							handover: fresh ? session.handover : null,
+						})
+					: RESUME_TEXT,
+			...(resumeInput ? { resumeInput } : {}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
-			...(isNoticeTurn(turn) ? { kind: "notice" as const } : {}),
+			...(background
+				? { kind: "background" as const }
+				: turn.parentTurnId
+					? { kind: "ask" as const }
+					: isNoticeTurn(turn)
+						? { kind: "notice" as const }
+						: {}),
 		},
 		session: { id: session.id },
 		definition,
 		prompt,
 		sessionLog,
 		boxHost,
-		chatActions: stepChatActions(claims),
+		chatActions: background
+			? {
+					...stepChatActions(claims),
+					reportEvents: (events) => reportTriggerEvents(claims, events),
+				}
+			: stepChatActions(claims),
+		background: backgroundHost(deps, scope),
+		subagents: {
+			...subagentActions(deps, {
+				...scope,
+				userId: started.userId,
+				canBackground,
+			}),
+			...(canBackground
+				? sessionActions(deps, { ...scope, userId: started.userId })
+				: {}),
+		},
+		...(turn.triggerId
+			? { steering: sessionSteering(turn.triggerId, now) }
+			: {}),
+		canBackground,
+		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
+		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },
 		...(apps ? { apps } : {}),
 		skills: store,
-		isSuperseded: () => isSuperseded(turnId),
-		spentToday: () => spentToday(claims, now()),
-		onJobStarted: jobSink(
-			{ insert: insertJob, watch: deps.turnRuns.watchJob },
-			{ agentId: turn.agentId, groupId: turn.groupId, turnId },
-		),
+		isSuperseded: checks.isSuperseded,
+		spentToday: checks.spentToday,
 		onUsage: record,
 		...(fn.rollover ? { rollover: fn.rollover } : {}),
 		now: () => now().getTime(),
 	});
 
-	if (boxUp) {
-		await syncAgentFiles(turn.agentId, boxHost).catch((error: unknown) =>
-			console.error(
-				`[chats] turn ${turnId}: the Dev's files were not copied:`,
-				error,
-			),
-		);
-	}
+	await Promise.all([
+		db
+			.update(chatsTurns)
+			.set({ steps: step + 1 })
+			.where(eq(chatsTurns.id, turnId)),
+		result.state === "failed"
+			? settleFunctionTurn(deps, turnId, {
+					error: result.error ?? "the step failed",
+				})
+			: null,
+		result.state === "done" || result.state === "asked"
+			? settleFunctionTurn(deps, turnId, {
+					...(result.answer ? { answer: result.answer } : {}),
+				})
+			: null,
+	]);
+	// After the step's result is stored: a retry then finds the turn settled, not a fresh session.
 	if (result.rollover) {
 		await rollOver(result.rollover).catch((error: unknown) =>
 			console.error(
@@ -219,18 +362,8 @@ export async function runFunctionStep(
 			),
 		);
 	}
-
-	await db
-		.update(chatsTurns)
-		.set({ steps: step + 1 })
-		.where(eq(chatsTurns.id, turnId));
-	if (result.state === "failed")
-		await settleFunctionTurn(deps, turnId, {
-			error: result.error ?? "the step failed",
-		});
-	if (result.state === "done" || result.state === "asked")
-		await settleFunctionTurn(deps, turnId, {
-			...(result.answer ? { answer: result.answer } : {}),
-		});
-	return result.state;
+	const leftMs = untilMs - now().getTime();
+	return result.state === "waiting"
+		? { state: "waiting", waiting: result.waiting ?? [], leftMs }
+		: { state: result.state, leftMs };
 }

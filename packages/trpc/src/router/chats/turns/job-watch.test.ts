@@ -1,10 +1,20 @@
 import { beforeEach, expect, spyOn, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { db } from "@superset/db/client";
 import type { chatsJobs } from "@superset/db/schema";
+import { createExecServer, execServerHandler } from "@superset/exec-server";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import type { TurnDeps } from "./engine";
-import { checkJob, jobNotice, runJobWatch } from "./job-watch";
+import {
+	checkJob,
+	endJob,
+	jobNotice,
+	jobOutputTail,
+	runJobWatch,
+} from "./job-watch";
 import { memoryBoxes } from "./scripted";
 
 type JobRow = typeof chatsJobs.$inferSelect;
@@ -22,6 +32,19 @@ const job = (fields: Partial<JobRow> = {}): JobRow => ({
 	notifyPattern: null,
 	startedAt: STARTED,
 	endedAt: null,
+	claimedAt: null,
+	runId: null,
+	sessionId: "s1",
+	description: "the build",
+	agentType: null,
+	background: true,
+	waitingTurnId: null,
+	result: null,
+	steps: null,
+	lifeMs: 30 * 60_000,
+	stopReason: null,
+	notices: 0,
+	noticesSince: null,
 	...fields,
 });
 
@@ -111,17 +134,76 @@ test("a job the box lists as done is closed with its exit code", async () => {
 	expect(closed).toMatchObject([{ status: "exited", exitCode: 3 }]);
 });
 
-test("a job's notice names it, says how it ended, and where its output is", () => {
-	expect(jobNotice(job({ status: "exited", exitCode: 0 }))).toBe(
-		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nIts output: process/read with process id "build_1".',
+test("a job's notice is a task notification: how it ended, its output file and last lines", () => {
+	const done = jobNotice(job({ status: "exited", exitCode: 0 }), "a\nb\n");
+	expect(done).toContain(
+		"<task-id>build_1</task-id>\n<task-type>shell</task-type>",
 	);
-	expect(jobNotice(job({ status: "exited", exitCode: 0 }), "done\n")).toBe(
-		'Your shell job "build_1", started 2026-12-16 09:30 UTC, exited with code 0.\nThe end of its output:\n<output>\ndone\n</output>',
+	expect(done).toContain(
+		'<summary>Command "the build" exited with code 0</summary>\n<output-file>/agent/.exec/jobs/s1/build_1.log</output-file>\n<result>a\nb</result>',
 	);
-	expect(jobNotice(job({ status: "exited", exitCode: 0 }), "")).toContain(
-		"It wrote no output.",
+	expect(
+		jobNotice(job({ status: "exited", exitCode: null, stopReason: "limit" })),
+	).toContain('Command "the build" was stopped after its 30 min limit');
+	expect(
+		jobNotice(
+			job({ kind: "monitor", status: "killed", stopReason: "flooded" }),
+		),
+	).toContain(
+		'Monitor "the build" was stopped: more than 30 notices in an hour',
 	);
-	expect(jobNotice(job({ status: "lost" }))).toContain(
-		"was lost: its box stopped or restarted before it ended",
-	);
+	expect(jobNotice(job({ status: "lost" }))).toContain("<status>lost</status>");
+});
+
+test("a job's end whose idle stop cannot be scheduled still ends, so no retry sends its notice again", async () => {
+	row = job({ status: "killed", endedAt: STARTED });
+	const deps = {
+		turnRuns: {
+			idleStop: async () => {
+				throw new Error("no runs");
+			},
+		} as Partial<TurnDeps["turnRuns"]> as TurnDeps["turnRuns"],
+	} as Partial<TurnDeps> as TurnDeps;
+	await expect(endJob(deps, AGENT, "build_1")).resolves.toBeUndefined();
+});
+
+test("a job's notice shows the real end of a large output", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "job-tail-"));
+	const server = createExecServer({ root: join(dir, "jobs"), cwd: dir });
+	try {
+		const handle = execServerHandler(server, () => true);
+		const execFetch = (url: string, init: RequestInit) =>
+			handle(new Request(`http://box${url}`, init));
+		const boxes = memoryBoxes();
+		await boxes.wake(AGENT, { boxId: "box_1", credential: "", env: {} });
+		await server.call("process/start", {
+			processId: "big_1",
+			callId: "c1",
+			sessionId: "s1",
+			command:
+				"head -c 3000000 /dev/zero | tr '\\0' a; echo; echo the-real-end",
+		});
+		for (let fromOffset = 0; ; ) {
+			const out = await server.call("process/read", {
+				sessionId: "s1",
+				processId: "big_1",
+				fromOffset,
+				waitMs: 2_000,
+			});
+			if (out.status !== "running") break;
+			fromOffset = out.nextOffset;
+		}
+
+		const tail = await jobOutputTail(
+			depsWith(boxes, execFetch),
+			AGENT,
+			"big_1",
+		);
+
+		expect(tail?.endsWith("a\nthe-real-end\n")).toBe(true);
+		expect(tail?.length).toBeLessThanOrEqual(2000);
+	} finally {
+		server.stopAll();
+		rmSync(dir, { recursive: true, force: true });
+	}
 });

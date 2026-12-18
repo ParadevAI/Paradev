@@ -5,21 +5,33 @@ import {
 	finishTurn,
 	isTurnSettled,
 	startTurn,
-	stopIfIdle,
 	type TurnDeps,
 	wakeForTurn,
 } from "./engine";
-import { runTurnFlow, type TurnOutcome } from "./flow";
+import { type FinishOptions, runTurnFlow, type TurnOutcome } from "./flow";
 import { runFunctionStep } from "./function-turn";
+import {
+	type HelperOutcome,
+	type HelperRun,
+	runHelperFlow,
+} from "./helper-flow";
+import {
+	endHelper,
+	runHelperStep,
+	stopIdleDev,
+	waitedHelpers,
+} from "./helpers";
 import { jobToken } from "./job-token";
 import { checkJob, endJob } from "./job-watch";
 import { type JobState, runJobWatch } from "./job-watch-flow";
 import { turnRuntime } from "./loop-outside";
 import { chatsTurnRuntime } from "./runtime";
+import { fireTriggerRetry } from "./trigger-turns";
 
 /** Hook tokens: the API resumes a waiting run by its turn's id. */
 export const settledToken = (turnId: string) => `chats-turn-settled:${turnId}`;
 export const freeToken = (turnId: string) => `chats-turn-free:${turnId}`;
+export const agentsToken = (turnId: string) => `chats-turn-agents:${turnId}`;
 
 function runtime(): TurnDeps {
 	const deps = chatsTurnRuntime();
@@ -37,9 +49,24 @@ async function runtimeStep(turnId: string) {
 	return turnRuntime(turnId);
 }
 
-async function functionStep(turnId: string, step: number) {
+async function functionStep(
+	turnId: string,
+	step: number,
+	resumeInput?: string,
+) {
 	"use step";
-	return runFunctionStep(runtime(), turnId, step, getStepMetadata().attempt);
+	return runFunctionStep(
+		runtime(),
+		turnId,
+		step,
+		getStepMetadata().attempt,
+		resumeInput,
+	);
+}
+
+async function waitedStep(turnId: string, ids: string[]) {
+	"use step";
+	return waitedHelpers(runtime(), turnId, ids);
 }
 
 async function wakeStep(turnId: string) {
@@ -57,17 +84,17 @@ async function isSettledStep(turnId: string) {
 	return isTurnSettled(turnId);
 }
 
-async function finishStep(
-	turnId: string,
-	opts: { timedOut: boolean; error?: string },
-) {
+async function finishStep(turnId: string, opts: FinishOptions) {
 	"use step";
-	return finishTurn(runtime(), turnId, opts);
+	return finishTurn(runtime(), turnId, {
+		...opts,
+		retried: getStepMetadata().attempt > 1,
+	});
 }
 
 async function stopIfIdleStep(agentId: string) {
 	"use step";
-	return stopIfIdle(runtime(), agentId);
+	return stopIdleDev(runtime(), agentId);
 }
 
 async function checkJobStep(agentId: string, jobId: string) {
@@ -80,9 +107,24 @@ async function endJobStep(agentId: string, jobId: string) {
 	await endJob(runtime(), agentId, jobId);
 }
 
+async function helperStep(run: HelperRun, step: number) {
+	"use step";
+	return runHelperStep(runtime(), run, step, getStepMetadata().attempt);
+}
+
+async function endHelperStep(run: HelperRun, outcome: HelperOutcome) {
+	"use step";
+	await endHelper(runtime(), run, outcome);
+}
+
 async function fireTaskStep(taskId: string, version: number) {
 	"use step";
 	await fireTask(runtime(), taskId, version);
+}
+
+async function triggerRetryStep(triggerId: string) {
+	"use step";
+	await fireTriggerRetry(runtime(), triggerId);
 }
 
 const FREE_RECHECK_MS = 60_000;
@@ -94,6 +136,9 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 	const settled = createHook<null>({ token: settledToken(turnId) });
 	const free = createHook<null>({ token: freeToken(turnId) });
 	const freeEvents = free[Symbol.asyncIterator]();
+	const agents = createHook<null>({ token: agentsToken(turnId) });
+	const agentEvents = agents[Symbol.asyncIterator]();
+	let nextAgents: Promise<unknown> | null = null;
 	// One pending wait on `free` at a time: a wait that lost to the re-check timer keeps the next event.
 	let nextFree: Promise<unknown> | null = null;
 	const settledOnce = settled.then(() => true);
@@ -101,6 +146,13 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 		claim: claimStep,
 		runtime: runtimeStep,
 		step: functionStep,
+		waited: waitedStep,
+		async untilAgents(ms) {
+			nextAgents ??= agentEvents.next().then(() => {
+				nextAgents = null;
+			});
+			await Promise.race([nextAgents, settledOnce, sleep(ms)]);
+		},
 		wake: wakeStep,
 		start: startStep,
 		isSettled: isSettledStep,
@@ -114,6 +166,9 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 		},
 		untilSettled: (ms) =>
 			Promise.race([settledOnce, sleep(ms).then(() => false)]),
+	}).catch((error: unknown) => {
+		console.error(`[chats] turn ${turnId}: its run failed:`, error);
+		throw error;
 	});
 }
 
@@ -151,6 +206,15 @@ export async function jobWatchWorkflow(
 	});
 }
 
+/** One turn of a helper, beside the Dev's turns: its steps on the helper's session, then its notice. */
+export async function agentRunWorkflow(run: HelperRun): Promise<HelperOutcome> {
+	"use workflow";
+	return runHelperFlow({
+		step: (step) => helperStep(run, step),
+		end: (outcome) => endHelperStep(run, outcome),
+	});
+}
+
 /** A task's time: sleeps until then and fires it. A task that changed since is left alone by `fireTask`. */
 export async function taskRunWorkflow(
 	taskId: string,
@@ -160,4 +224,14 @@ export async function taskRunWorkflow(
 	"use workflow";
 	await sleep(new Date(at));
 	await fireTaskStep(taskId, version);
+}
+
+/** A trigger's one late retry: sleeps until then and queues a turn for its events that still wait. */
+export async function triggerRetryWorkflow(
+	triggerId: string,
+	at: string,
+): Promise<void> {
+	"use workflow";
+	await sleep(new Date(at));
+	await triggerRetryStep(triggerId);
 }

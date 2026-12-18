@@ -29,6 +29,7 @@ import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecI
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
 import { SuperhumanIcon } from "../src/renderer/components/PluginIcon/components/SuperhumanIcon";
+import { TavilyIcon } from "../src/renderer/components/PluginIcon/components/TavilyIcon";
 import { TraceRootIcon } from "../src/renderer/components/PluginIcon/components/TraceRootIcon";
 import { WisprIcon } from "../src/renderer/components/PluginIcon/components/WisprIcon";
 import { ZapierIcon } from "../src/renderer/components/PluginIcon/components/ZapierIcon";
@@ -54,6 +55,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	tavily: { icon: TavilyIcon },
 	traceroot: { icon: TraceRootIcon },
 	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },

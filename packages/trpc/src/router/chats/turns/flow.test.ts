@@ -1,16 +1,29 @@
 import { describe, expect, test } from "bun:test";
 import type { StepState } from "@superset/dev-runtime/runTurnStep";
+import { waitedInput } from "@superset/dev-runtime/subagents";
 import { MAX_STEPS, runTurnFlow, type TurnFlow } from "./flow";
 import type { TurnRuntime } from "./loop-outside";
 
-function recorded(runtime: TurnRuntime, states: StepState[]) {
+function recorded(
+	runtime: TurnRuntime,
+	states: StepState[],
+	waits: (string[] | null)[] = [],
+) {
 	const calls: string[] = [];
 	const flow: TurnFlow = {
 		claim: async () => ({ kind: "run" }),
 		runtime: async () => runtime,
-		step: async (_turnId, step) => {
-			calls.push(`step ${step}`);
-			return states[step] ?? "continue";
+		step: async (_turnId, step, resumeInput) => {
+			calls.push(`step ${step}${resumeInput ? `: ${resumeInput}` : ""}`);
+			const state = states[step] ?? "continue";
+			return state === "waiting" ? { state, waiting: ["agent-1"] } : { state };
+		},
+		waited: async (_turnId, ids) => {
+			calls.push(`waited ${ids.join(",")}`);
+			return waits.shift() ?? null;
+		},
+		untilAgents: async () => {
+			calls.push("until agents");
 		},
 		wake: async () => {
 			calls.push("wake");
@@ -51,6 +64,23 @@ describe("runTurnFlow", () => {
 		expect(calls).toEqual(["step 0", "step 1", "step 2", "finish"]);
 	});
 
+	test("a step that waits for helpers: the turn waits until each has a result, and the next step gets them", async () => {
+		const { flow, calls } = recorded(
+			"function",
+			["waiting", "done"],
+			[null, ["Rent is 1200."]],
+		);
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual([
+			"step 0",
+			"waited agent-1",
+			"until agents",
+			"waited agent-1",
+			`step 1: ${waitedInput(["Rent is 1200."])}`,
+			"finish",
+		]);
+	});
+
 	test("a function turn that never ends stops after its last step", async () => {
 		const { flow, calls } = recorded("function", []);
 		await runTurnFlow("turn-1", flow);
@@ -60,13 +90,55 @@ describe("runTurnFlow", () => {
 		expect(calls.at(-1)).toBe("finish (timed out)");
 	});
 
-	test("a step that throws on every attempt finishes the turn with an error", async () => {
+	test("a step that throws on every attempt finishes the turn with its reason", async () => {
 		const { flow, calls } = recorded("function", []);
 		flow.step = async () => {
 			throw new Error("down");
 		};
 		await runTurnFlow("turn-1", flow);
-		expect(calls).toEqual(["finish (a step of it kept failing)"]);
+		expect(calls).toEqual(["finish (a step of it kept failing: down)"]);
+	});
+
+	test("a step past the turn's time limit ends the turn as timed out", async () => {
+		const { flow, calls } = recorded("function", []);
+		flow.step = async (_turnId, step) => {
+			calls.push(`step ${step}`);
+			return { state: "continue", timedOut: true };
+		};
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual(["step 0", "finish (timed out)"]);
+	});
+
+	test("a turn waits for its helpers only as long as the turn has left", async () => {
+		const { flow, calls } = recorded("function", [], [null, null, null]);
+		flow.step = async (_turnId, step) => {
+			calls.push(`step ${step}`);
+			return { state: "waiting", waiting: ["agent-1"], leftMs: 1 };
+		};
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual([
+			"step 0",
+			"waited agent-1",
+			"until agents",
+			"waited agent-1",
+			"finish (timed out)",
+		]);
+	});
+
+	test("a turn superseded while it waits for its helpers ends at its next check", async () => {
+		const { flow, calls } = recorded("function", ["waiting"], [null, null]);
+		flow.isSettled = async () => {
+			calls.push("is settled");
+			return true;
+		};
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual([
+			"step 0",
+			"waited agent-1",
+			"until agents",
+			"is settled",
+			"finish",
+		]);
 	});
 
 	test("a box turn wakes, starts and waits for the runner as before", async () => {

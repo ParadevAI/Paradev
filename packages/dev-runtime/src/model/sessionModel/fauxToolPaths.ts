@@ -57,9 +57,93 @@ const reply = (text: string) => call("reply", { text });
 export const hasTool = (context: ToolContext, name: string) =>
 	toolNames(context).has(name);
 
-/** A function turn's step: its shell jobs are `bash_background`, a box session's are `bash` in the background. */
-export const isFunctionStep = (context: ToolContext) =>
-	hasTool(context, "bash_background");
+const userTexts = (context: ToolContext) =>
+	(context.messages as { role: string; content?: unknown }[])
+		.filter((m) => m.role === "user")
+		.map((m) =>
+			typeof m.content === "string"
+				? m.content
+				: Array.isArray(m.content)
+					? (m.content as { text?: string }[]).map((b) => b.text ?? "").join("")
+					: "",
+		);
+
+/** How many model calls a `slowly` helper makes before it answers, and how long each takes. */
+const SLOW_ROUNDS = 5;
+export const SLOW_STEP_MS = 4000;
+/** The steps the model sends after `SLOW_STEP_MS`. */
+export const slowSteps = new WeakSet<AssistantMessage>();
+
+/**
+ * A helper's run: its first input is `Task: …`, a later one is its Dev's message to it.
+ * A task with `slowly` works for a while first, so its Dev can reach or stop it while it works.
+ * It answers with its task and the last thing its Dev told it.
+ */
+export function helperStep(context: ToolContext): AssistantMessage | undefined {
+	const users = userTexts(context);
+	if (!users[0]?.startsWith("Task: ")) return undefined;
+	const task = firstLine(users[0].slice("Task: ".length));
+	const sinceLast = (context.messages as { role: string }[])
+		.slice(
+			(context.messages as { role: string }[])
+				.map((m) => m.role)
+				.lastIndexOf("user") + 1,
+		)
+		.filter((m) => m.role === "assistant").length;
+	if (/\bslowly\b/i.test(task) && sinceLast < SLOW_ROUNDS) {
+		const step = call("ls", { path: "." });
+		slowSteps.add(step);
+		return step;
+	}
+	const heard = users.length > 1 ? lastLine(users.at(-1)!) : "";
+	return say(`Done: ${task}${heard ? ` (heard: ${heard})` : ""}`);
+}
+
+/** How the input starts when a turn goes on after the agents it kept (see subagents' waitedInput). */
+const WAITED = "(Agents you kept in this turn";
+
+/**
+ * A turn going on after the agents it kept, for "with subagents": after the planner, a writer kept in the turn;
+ * after the writer, its result as the reply.
+ */
+export function waitedStep(
+	context: ToolContext,
+	results: string[],
+): AssistantMessage | undefined {
+	const users = userTexts(context);
+	if (!users.at(-1)?.startsWith(WAITED)) return undefined;
+	let askedAt = users.length - 1;
+	while (askedAt >= 0 && users[askedAt]?.startsWith(WAITED)) askedAt--;
+	const asked = users[askedAt] ?? "";
+	if (!/\bwith subagents\b/i.test(asked)) return undefined;
+	if (results.length > 0) return say("");
+	const waits = users.length - 1 - askedAt;
+	const result = firstLine(users.at(-1)!.split("\n\n").slice(1).join("\n\n"));
+	return waits === 1
+		? call("agent", {
+				description: "write it up",
+				prompt: `Write this plan up for the chat: ${result}`,
+				run_in_background: false,
+			})
+		: reply(result);
+}
+
+/** Calls a deferred tool, loading it with `tool_search` first when it isn't loaded yet. */
+function deferred(
+	context: ToolContext,
+	results: string[],
+	name: string,
+	args: Record<string, unknown>,
+	answer: (output: string) => AssistantMessage,
+) {
+	if (results.length === 0)
+		return hasTool(context, name)
+			? call(name, args)
+			: call("tool_search", { query: name, limit: 3 });
+	const searched =
+		results.length === 1 && /^Loaded \d+ tools?\b/.test(results[0]!);
+	return searched ? call(name, args) : answer(results.at(-1)!);
+}
 
 const firstLine = (text: string) =>
 	text
@@ -93,6 +177,12 @@ function instructions(parts: string[]) {
  * - `in the background: <command>`: starts it as a background job and replies; its notice turn replies with the end.
  * - `ask me: <question>`: a question card; the answer's turn replies with what was chosen.
  * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
+ * - `connect twice <app>`: calls the app's `authenticate` tool twice in one step.
+ * - `quote me: <text>`: replies with the text, quoting the message the turn's input names.
+ * - `start helper <name>: <task>`: starts a helper in the background (`agent`); `list helpers` calls `list_agents`;
+ *   `tell <name>: <message>` calls `send_message`; `stop <id or name>` calls `task_stop`.
+ * - `watch: <command>`: watches it with `monitor`.
+ * - `run with timeout <ms>: <command>`: runs it with `bash` and that timeout.
  * Undefined for any other message.
  */
 export function toolPathStep(
@@ -102,13 +192,24 @@ export function toolPathStep(
 ): AssistantMessage | undefined {
 	const n = results.length;
 	if (message.startsWith("## Background notice")) {
+		const tasks = [
+			...message.matchAll(
+				/<task-notification>([\s\S]*?)<\/task-notification>/g,
+			),
+		].map(([, task]) => {
+			const tag = (name: string) =>
+				new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(task!)?.[1];
+			return lastLine(tag("result") ?? tag("summary") ?? task!);
+		});
 		const ended =
-			/<output>([\s\S]*?)<\/output>/.exec(message)?.[1] ??
-			/Its output[^\n]*:\n([\s\S]*)$/.exec(message)?.[1] ??
-			message;
-		return n === 0
-			? reply(`Background work ended: ${lastLine(ended)}`)
-			: say("");
+			tasks.length > 0
+				? tasks.join("; ")
+				: lastLine(
+						/<output>([\s\S]*?)<\/output>/.exec(message)?.[1] ??
+							/Its output[^\n]*:\n([\s\S]*)$/.exec(message)?.[1] ??
+							message,
+					);
+		return n === 0 ? reply(`Background work ended: ${ended}`) : say("");
 	}
 	if (message.startsWith("## Answer to your question")) {
 		const answer = /(?:chose|said|wrote): (.+)$/m.exec(message)?.[1];
@@ -171,12 +272,47 @@ export function toolPathStep(
 		return say(`Paradev answered: ${results[1]!.trim().slice(0, 300)}`);
 	}
 	const background = /^in the background: (.+)$/m.exec(message)?.[1];
-	if (background) {
-		if (n > 0) return say("Started it in the background.");
-		return isFunctionStep(context)
-			? call("bash_background", { command: background })
-			: call("bash", { command: background, run_in_background: true });
-	}
+	if (background)
+		return n === 0
+			? call("bash", { command: background, run_in_background: true })
+			: say(`Started it in the background. ${firstLine(results[0]!)}`);
+	const timed = /^run with timeout (\d+): (.+)$/m.exec(message);
+	if (timed)
+		return n === 0
+			? call("bash", { command: timed[2], timeout: Number(timed[1]) })
+			: say(`Output: ${results[0]!.trim()}`);
+	const helper = /^start helper ([\w-]+): (.+)$/m.exec(message);
+	if (helper)
+		return n === 0
+			? call("agent", {
+					description: helper[2]!.split(" ").slice(0, 4).join(" "),
+					prompt: helper[2],
+					name: helper[1],
+				})
+			: say(`Started helper ${helper[1]}: ${firstLine(results[0]!)}`);
+	if (/^list helpers$/m.test(message))
+		return deferred(context, results, "list_agents", {}, (out) =>
+			say(`Helpers: ${out.trim().slice(0, 400)}`),
+		);
+	const tell = /^tell ([\w-]+): (.+)$/m.exec(message);
+	if (tell)
+		return n === 0
+			? call("send_message", { to: tell[1], message: tell[2] })
+			: say(`Told ${tell[1]}: ${firstLine(results[0]!)}`);
+	const stop = /^stop (\S+)$/m.exec(message)?.[1];
+	if (stop)
+		return deferred(context, results, "task_stop", { task_id: stop }, (out) =>
+			say(`Stopped ${stop}: ${firstLine(out)}`),
+		);
+	const watch = /^watch: (.+)$/m.exec(message)?.[1];
+	if (watch)
+		return deferred(
+			context,
+			results,
+			"monitor",
+			{ description: "the watched command", command: watch },
+			(out) => say(`Watching it: ${firstLine(out)}`),
+		);
 	const question = /^ask me: (.+)$/m.exec(message)?.[1];
 	if (question)
 		return n === 0
@@ -186,6 +322,25 @@ export function toolPathStep(
 					],
 				})
 			: say("");
+	const quoted = /^quote me: (.+)$/m.exec(message)?.[1];
+	if (quoted) {
+		const replyTo = /\bMessage id: (#[0-9a-f]{8})/.exec(message)?.[1];
+		return n === 0 ? call("reply", { text: quoted, replyTo }) : say("");
+	}
+	const twice = /^connect twice (\S+)$/m.exec(message)?.[1];
+	if (twice) {
+		if (n === 0)
+			return call("tool_search", { query: `${twice} authenticate`, limit: 5 });
+		const tool = new RegExp(`mcp__\\w*${twice}\\w*__authenticate\\b`, "i").exec(
+			results[0]!,
+		)?.[0];
+		if (n > 1) return say("");
+		return tool
+			? fauxAssistantMessage([fauxToolCall(tool, {}), fauxToolCall(tool, {})], {
+					stopReason: "toolUse",
+				})
+			: say(`I found no ${twice} tool: ${results[0]!.slice(0, 200)}`);
+	}
 	const app = /^connect (\S+)$/m.exec(message)?.[1];
 	if (app) {
 		if (n === 0)

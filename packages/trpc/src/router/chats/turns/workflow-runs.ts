@@ -2,11 +2,14 @@ import { resumeHook, start } from "workflow/api";
 import type { TaskRuns, TurnRuns } from "./engine";
 import type { TurnOutcome } from "./flow";
 import {
+	agentRunWorkflow,
+	agentsToken,
 	freeToken,
 	idleStopWorkflow,
 	jobWatchWorkflow,
 	settledToken,
 	taskRunWorkflow,
+	triggerRetryWorkflow,
 	turnWorkflow,
 } from "./turn-workflow";
 
@@ -29,8 +32,15 @@ export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
 		},
 		settled: (turnId) => resumeIfWaiting(settledToken(turnId)),
 		free: (turnId) => resumeIfWaiting(freeToken(turnId)),
+		agentsEnded: (turnId) => resumeIfWaiting(agentsToken(turnId)),
 		async watchJob(agentId, jobId) {
 			await start(jobWatchWorkflow, [agentId, jobId]);
+		},
+		async retryTrigger(triggerId, at) {
+			await start(triggerRetryWorkflow, [triggerId, at.toISOString()]);
+		},
+		async runHelper(run) {
+			await start(agentRunWorkflow, [run]);
 		},
 	};
 }
