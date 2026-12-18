@@ -18,8 +18,14 @@ mock.module("../publish", () => ({
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsAgents, chatsMessages, chatsTurns, members, organizations, users } =
-	await import("@superset/db/schema");
+const {
+	chatsAgents,
+	chatsMessages,
+	chatsTurns,
+	members,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
 const { mentionToken } = await import("@superset/chats-core");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
@@ -343,7 +349,9 @@ test("a retried finish of a turn its first attempt ended still frees the Dev and
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, dev.id));
 	expect(agent?.status).toBe("stopped");
-	expect(await thread(group.id)).toEqual(["note: Retried couldn't reply: it broke"]);
+	expect(await thread(group.id)).toEqual([
+		"note: Retried couldn't reply: it broke",
+	]);
 	expect(published).toContainEqual({ type: "turn.ended" });
 });
 

@@ -151,7 +151,7 @@ test("a job's end whose idle stop cannot be scheduled still ends, so no retry se
 			idleStop: async () => {
 				throw new Error("no runs");
 			},
-		},
+		} as Partial<TurnDeps["turnRuns"]> as TurnDeps["turnRuns"],
 	} as Partial<TurnDeps> as TurnDeps;
 	await expect(endJob(deps, AGENT, "build_1")).resolves.toBeUndefined();
 });

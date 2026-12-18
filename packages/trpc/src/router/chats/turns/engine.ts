@@ -63,6 +63,7 @@ import {
 	resolveMentions,
 	writeMentionTokens,
 } from "./roster";
+import { openRow } from "./sessions";
 import {
 	endTriggerTurn,
 	eventsTurnText,
@@ -70,7 +71,6 @@ import {
 	queueHeldTaskEvents,
 	takeBatch,
 } from "./trigger-turns";
-import { openRow } from "./sessions";
 import { formatTime, turnHeader } from "./turn-header";
 
 /** A request to run a Dev in a group because of a message. */
@@ -1714,9 +1714,7 @@ export async function finishTurn(
 				db
 					.update(chatsTurns)
 					.set({ status: "ended", endedAt: now, error })
-					.where(
-						and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")),
-					)
+					.where(and(eq(chatsTurns.id, turnId), ne(chatsTurns.status, "ended")))
 					.returning(),
 			]);
 		}

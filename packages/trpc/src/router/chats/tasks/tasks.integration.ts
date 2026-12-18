@@ -11,14 +11,7 @@ mock.module("../publish", () => ({
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const {
-	chatsMessages,
-	chatsTasks,
-	chatsTurns,
-	members,
-	organizations,
-	users,
-} =
+const { chatsMessages, chatsTasks, chatsTurns, members, organizations, users } =
 	await import("@superset/db/schema");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");

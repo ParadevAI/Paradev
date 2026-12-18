@@ -186,7 +186,9 @@ export async function endJob(
 		);
 	}
 	// A throw here retries the step, and the retry would send its notice again.
-	await deps.turnRuns.idleStop(agentId).catch((error: unknown) =>
-		console.error(`[chats] job ${jobId} of ${agentId}: no idle stop:`, error),
-	);
+	await deps.turnRuns
+		.idleStop(agentId)
+		.catch((error: unknown) =>
+			console.error(`[chats] job ${jobId} of ${agentId}: no idle stop:`, error),
+		);
 }
