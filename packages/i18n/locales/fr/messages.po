@@ -15285,29 +15285,56 @@ msgstr "Ouvrir le terminal"
 msgid "Open Terminal Script 1"
 msgstr "Ouvrir le script de terminal 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Ouvrir le script de terminal 1 dans un volet divisé"
+
 msgid "Open Terminal Script 2"
 msgstr "Ouvrir le script de terminal 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Ouvrir le script de terminal 2 dans un volet divisé"
 
 msgid "Open Terminal Script 3"
 msgstr "Ouvrir le script de terminal 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Ouvrir le script de terminal 3 dans un volet divisé"
+
 msgid "Open Terminal Script 4"
 msgstr "Ouvrir le script de terminal 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Ouvrir le script de terminal 4 dans un volet divisé"
 
 msgid "Open Terminal Script 5"
 msgstr "Ouvrir le script de terminal 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Ouvrir le script de terminal 5 dans un volet divisé"
+
 msgid "Open Terminal Script 6"
 msgstr "Ouvrir le script de terminal 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Ouvrir le script de terminal 6 dans un volet divisé"
 
 msgid "Open Terminal Script 7"
 msgstr "Ouvrir le script de terminal 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Ouvrir le script de terminal 7 dans un volet divisé"
+
 msgid "Open Terminal Script 8"
 msgstr "Ouvrir le script de terminal 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Ouvrir le script de terminal 8 dans un volet divisé"
+
 msgid "Open Terminal Script 9"
 msgstr "Ouvrir le script de terminal 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Ouvrir le script de terminal 9 dans un volet divisé"
 
 msgid "Open terminals and prompt agents"
 msgstr "Ouvrir des terminaux et donner des instructions aux agents"
@@ -18644,6 +18671,9 @@ msgstr "Historique des exécutions"
 
 msgid "Run History"
 msgstr "Historique des exécutions"
+
+msgid "Run in split pane"
+msgstr "Exécuter dans un volet divisé"
 
 msgid "Run in Workspace"
 msgstr "Exécuter dans un espace de travail"

@@ -15285,29 +15285,56 @@ msgstr "ターミナルを開く"
 msgid "Open Terminal Script 1"
 msgstr "ターミナルスクリプト1を開く"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "ターミナルスクリプト1を分割ペインで開く"
+
 msgid "Open Terminal Script 2"
 msgstr "ターミナルスクリプト2を開く"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "ターミナルスクリプト2を分割ペインで開く"
 
 msgid "Open Terminal Script 3"
 msgstr "ターミナルスクリプト3を開く"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "ターミナルスクリプト3を分割ペインで開く"
+
 msgid "Open Terminal Script 4"
 msgstr "ターミナルスクリプト4を開く"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "ターミナルスクリプト4を分割ペインで開く"
 
 msgid "Open Terminal Script 5"
 msgstr "ターミナルスクリプト5を開く"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "ターミナルスクリプト5を分割ペインで開く"
+
 msgid "Open Terminal Script 6"
 msgstr "ターミナルスクリプト6を開く"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "ターミナルスクリプト6を分割ペインで開く"
 
 msgid "Open Terminal Script 7"
 msgstr "ターミナルスクリプト7を開く"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "ターミナルスクリプト7を分割ペインで開く"
+
 msgid "Open Terminal Script 8"
 msgstr "ターミナルスクリプト8を開く"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "ターミナルスクリプト8を分割ペインで開く"
+
 msgid "Open Terminal Script 9"
 msgstr "ターミナルスクリプト9を開く"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "ターミナルスクリプト9を分割ペインで開く"
 
 msgid "Open terminals and prompt agents"
 msgstr "ターミナルを開いてエージェントに指示"
@@ -18644,6 +18671,9 @@ msgstr "実行履歴"
 
 msgid "Run History"
 msgstr "実行履歴"
+
+msgid "Run in split pane"
+msgstr "分割ペインで実行"
 
 msgid "Run in Workspace"
 msgstr "ワークスペースで実行"

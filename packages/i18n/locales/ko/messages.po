@@ -15285,29 +15285,56 @@ msgstr "터미널 열기"
 msgid "Open Terminal Script 1"
 msgstr "터미널 스크립트 1 열기"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 1 열기"
+
 msgid "Open Terminal Script 2"
 msgstr "터미널 스크립트 2 열기"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 2 열기"
 
 msgid "Open Terminal Script 3"
 msgstr "터미널 스크립트 3 열기"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 3 열기"
+
 msgid "Open Terminal Script 4"
 msgstr "터미널 스크립트 4 열기"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 4 열기"
 
 msgid "Open Terminal Script 5"
 msgstr "터미널 스크립트 5 열기"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 5 열기"
+
 msgid "Open Terminal Script 6"
 msgstr "터미널 스크립트 6 열기"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 6 열기"
 
 msgid "Open Terminal Script 7"
 msgstr "터미널 스크립트 7 열기"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 7 열기"
+
 msgid "Open Terminal Script 8"
 msgstr "터미널 스크립트 8 열기"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 8 열기"
+
 msgid "Open Terminal Script 9"
 msgstr "터미널 스크립트 9 열기"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "분할 패널에서 터미널 스크립트 9 열기"
 
 msgid "Open terminals and prompt agents"
 msgstr "터미널을 열고 에이전트에 지시"
@@ -18644,6 +18671,9 @@ msgstr "실행 기록"
 
 msgid "Run History"
 msgstr "실행 기록"
+
+msgid "Run in split pane"
+msgstr "분할 패널에서 실행"
 
 msgid "Run in Workspace"
 msgstr "워크스페이스에서 실행"
