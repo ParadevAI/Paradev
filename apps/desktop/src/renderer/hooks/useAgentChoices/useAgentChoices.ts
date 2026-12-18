@@ -31,6 +31,7 @@ export function useAgentChoices(
 				chatPresetId: resolveChatLaunchPresetId(
 					config.presetId,
 					config.command,
+					config.args,
 				),
 			})),
 		[query.data],

@@ -402,6 +402,19 @@ describe("resolveChatLaunchPresetId", () => {
 		).toBe("codex");
 	});
 
+	it("keeps a custom config with its own arguments on the launch preset", () => {
+		expect(
+			resolveChatLaunchPresetId("custom", "claude", [
+				"--settings",
+				"/tmp/settings.json",
+			]),
+		).toBe("custom");
+		expect(resolveChatLaunchPresetId("custom", "codex", [])).toBe("codex");
+		expect(resolveChatLaunchPresetId("claude", "claude", ["--x"])).toBe(
+			"claude",
+		);
+	});
+
 	it("keeps non-custom presets and custom non-claude/codex commands unchanged", () => {
 		expect(resolveChatLaunchPresetId("custom", "aider")).toBe("custom");
 		expect(resolveChatLaunchPresetId("custom", "")).toBe("custom");

@@ -1302,7 +1302,12 @@ describe("continuationTarget", () => {
 
 	it("chats as a custom agent that runs the claude or codex CLI", () => {
 		const db = createTestDb();
-		const seedCustom = (id: string, label: string, command: string) =>
+		const seedCustom = (
+			id: string,
+			label: string,
+			command: string,
+			argsJson = "[]",
+		) =>
 			db
 				.insert(schema.hostAgentConfigs)
 				.values({
@@ -1310,7 +1315,7 @@ describe("continuationTarget", () => {
 					presetId: "custom",
 					label,
 					command,
-					argsJson: '["--permission-mode","auto"]',
+					argsJson,
 					promptTransport: "argv",
 					promptArgsJson: "[]",
 					envJson: JSON.stringify({ CLAUDE_CONFIG_DIR: "/tmp/personal" }),
@@ -1320,6 +1325,12 @@ describe("continuationTarget", () => {
 		seedCustom("00000000-0000-0000-0000-0000000000c1", "Personal", "claude");
 		seedCustom("00000000-0000-0000-0000-0000000000c2", "Codex", "/bin/codex");
 		seedCustom("00000000-0000-0000-0000-0000000000c3", "Other", "aider");
+		seedCustom(
+			"00000000-0000-0000-0000-0000000000c4",
+			"With args",
+			"claude",
+			'["--settings","/tmp/settings.json"]',
+		);
 		const chat = (agent: string) =>
 			chatLaunchTarget(db, { workspaceId, agent, prompt: "", surface: "chat" });
 
@@ -1336,6 +1347,7 @@ describe("continuationTarget", () => {
 			attachments: [],
 		});
 		expect(chat("00000000-0000-0000-0000-0000000000c3")).toBeNull();
+		expect(chat("00000000-0000-0000-0000-0000000000c4")).toBeNull();
 	});
 
 	// A hook-recorded binding carries only the binary's builtin id, while a

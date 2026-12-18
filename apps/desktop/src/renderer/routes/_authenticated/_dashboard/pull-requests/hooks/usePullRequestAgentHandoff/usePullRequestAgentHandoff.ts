@@ -73,7 +73,7 @@ export function usePullRequestAgentHandoff(
 				return { opened: "existing" as const };
 			}
 			const openAsChat = await resolveOpenAsChat(
-				resolveChatLaunchPresetId(agent.presetId, agent.command),
+				resolveChatLaunchPresetId(agent.presetId, agent.command, agent.args),
 			);
 			const { completed } = submitWorkspaceCreate({
 				hostId: target.hostId,

@@ -640,9 +640,11 @@ export function NewWorkspaceScreen({
 	const modeSupport = selectedLaunchPresetId
 		? getAgentModeSupport(selectedLaunchPresetId)
 		: undefined;
-	const startModes = acpChatEnabled
-		? acpStartModes(selectedChatPresetId)
-		: undefined;
+	const chatModesSupported = selectedLaunchPresetId === selectedChatPresetId;
+	const startModes =
+		acpChatEnabled && chatModesSupported
+			? acpStartModes(selectedChatPresetId)
+			: undefined;
 	const pickerModes = useMemo(
 		() =>
 			startModes?.modes ??

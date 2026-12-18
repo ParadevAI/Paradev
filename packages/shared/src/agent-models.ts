@@ -801,9 +801,11 @@ export function resolveAgentLaunchPresetId(
 export function resolveChatLaunchPresetId(
 	presetId: string,
 	command: string,
+	args: readonly string[] = [],
 ): string {
 	const launchPresetId = resolveAgentLaunchPresetId(presetId, command);
 	if (!presetId.startsWith("custom")) return launchPresetId;
+	if (args.length > 0) return launchPresetId;
 	const [commandToken = ""] = command.trim().split(/\s+/);
 	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
 		.toLowerCase()
