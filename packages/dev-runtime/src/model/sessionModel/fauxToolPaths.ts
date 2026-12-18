@@ -103,6 +103,34 @@ export function helperStep(context: ToolContext): AssistantMessage | undefined {
 	return say(`Done: ${task}${heard ? ` (heard: ${heard})` : ""}`);
 }
 
+/** How the input starts when a turn goes on after the agents it kept (see subagents' waitedInput). */
+const WAITED = "(Agents you kept in this turn";
+
+/**
+ * A turn going on after the agents it kept, for "with subagents": after the planner, a writer kept in the turn;
+ * after the writer, its result as the reply.
+ */
+export function waitedStep(
+	context: ToolContext,
+	results: string[],
+): AssistantMessage | undefined {
+	const users = userTexts(context);
+	if (!users.at(-1)?.startsWith(WAITED)) return undefined;
+	const asked = users.findLast((text) => !text.startsWith(WAITED)) ?? "";
+	if (!/\bwith subagents\b/i.test(asked)) return undefined;
+	if (results.length > 0) return say("");
+	const waits =
+		users.length - 1 - users.findLastIndex((text) => !text.startsWith(WAITED));
+	const result = firstLine(users.at(-1)!.split("\n\n").slice(1).join("\n\n"));
+	return waits === 1
+		? call("agent", {
+				description: "write it up",
+				prompt: `Write this plan up for the chat: ${result}`,
+				run_in_background: false,
+			})
+		: reply(result);
+}
+
 /** Calls a deferred tool, loading it with `tool_search` first when it isn't loaded yet. */
 function deferred(
 	context: ToolContext,

@@ -31,6 +31,7 @@ import {
 	SLOW_STEP_MS,
 	slowSteps,
 	toolPathStep,
+	waitedStep,
 } from "./fauxToolPaths.ts";
 
 /** The classifier `auto` asks how much work a turn is. */
@@ -278,7 +279,7 @@ function devScript(cwd: string): DevStep {
 	return (context) => {
 		const { prompt, results } = turnSoFar(context);
 		if (prompt === HANDOVER_REQUEST) return handoverNote(context);
-		const helper = helperStep(context);
+		const helper = helperStep(context) ?? waitedStep(context, results);
 		if (helper) return helper;
 		// What happened comes first in the input; the chat's messages and roster below it must not re-trigger an ask.
 		const message = prompt.split(CONTEXT_BLOCK)[0] ?? "";

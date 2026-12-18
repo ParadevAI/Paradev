@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { helperStep, isFunctionStep, toolPathStep } from "./fauxToolPaths.ts";
+import {
+	helperStep,
+	isFunctionStep,
+	toolPathStep,
+	waitedStep,
+} from "./fauxToolPaths.ts";
 
 test("the instructions answer reads past a heading inside AGENTS.md", () => {
 	const context = {
@@ -125,6 +130,46 @@ test("a deferred tool is loaded with tool_search before it is called", () => {
 		expect.objectContaining({
 			name: "task_stop",
 			arguments: { task_id: "scout" },
+		}),
+	]);
+});
+
+test("a turn that kept a planner goes on to a writer, then replies with what the writer wrote", () => {
+	const waited = (result: string) => ({
+		role: "user",
+		content: `(Agents you kept in this turn: what came of them. This is the system, not a message from anyone in the chat.)\n\n${result}\n\n(agent a: 1 steps, 1 s)`,
+	});
+	const asked = {
+		role: "user",
+		content: "## New message\n\nplan a picnic with subagents",
+	};
+	const afterPlan = waitedStep(
+		{ messages: [asked, waited("Done: Plan this")] },
+		[],
+	);
+	expect(afterPlan?.content).toEqual([
+		expect.objectContaining({
+			name: "agent",
+			arguments: expect.objectContaining({
+				prompt: "Write this plan up for the chat: Done: Plan this",
+				run_in_background: false,
+			}),
+		}),
+	]);
+	const afterWrite = waitedStep(
+		{
+			messages: [
+				asked,
+				waited("Done: Plan this"),
+				waited("Done: Write this plan up"),
+			],
+		},
+		[],
+	);
+	expect(afterWrite?.content).toEqual([
+		expect.objectContaining({
+			name: "reply",
+			arguments: { text: "Done: Write this plan up" },
 		}),
 	]);
 });
