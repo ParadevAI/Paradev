@@ -602,6 +602,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private loginCommand: string | undefined;
 	private customAnswer: string | null = null;
 	private heldTurnId: string | null = null;
+	private cancellingTurnId: string | null = null;
 	private readonly shellPids = new Map<string, number>();
 	private shellPoll: ReturnType<typeof setInterval> | null = null;
 	/** Claude aborts a running compaction when a steer arrives, so steers wait for these. */
@@ -700,9 +701,12 @@ export class AcpAdapter implements HarnessAdapter {
 
 	canSteer(): boolean {
 		return (
+			!this.dead &&
+			!this.disposed &&
 			(this.supportsSteering || this.v2TurnIsCurrent()) &&
 			this.currentTurn?.status === "running" &&
-			this.heldTurnId !== this.currentTurn.id
+			this.heldTurnId !== this.currentTurn.id &&
+			this.cancellingTurnId !== this.currentTurn.id
 		);
 	}
 
@@ -710,9 +714,13 @@ export class AcpAdapter implements HarnessAdapter {
 		const client = this.client;
 		const sessionId = this.sessionId;
 		if (!client || !sessionId || !this.canSteer()) return false;
+		const turnId = this.currentTurn?.id;
 		const prompt = await this.toAcpPrompt(content);
-		while (this.compactions.size > 0) await this.compactionsSettled;
-		if (!this.canSteer()) return false;
+		while (true) {
+			if (this.currentTurn?.id !== turnId || !this.canSteer()) return false;
+			if (this.compactions.size === 0) break;
+			await this.compactionsSettled;
+		}
 		const v2TurnId = this.v2TurnIsCurrent() ? this.v2Turn?.id : undefined;
 		if (v2TurnId) {
 			const response = await client.request("session/prompt", {
@@ -755,6 +763,7 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		if (!this.client || !this.sessionId) return;
 		const turnId = this.currentTurn.id;
+		this.cancellingTurnId = turnId;
 		const autonomousTask = [...this.autonomousTurns].find(
 			([, id]) => id === turnId,
 		)?.[0];
@@ -1040,6 +1049,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const run = subagentSessionId && this.subagents.get(subagentSessionId);
 		if (subagentSessionId) {
 			if (!run || run.item.canStop !== true) return false;
+			run.steers.clear();
 			this.client.notify("session/cancel", { sessionId: subagentSessionId });
 			this.cancelSubagentApprovals(subagentSessionId, run);
 			return true;
@@ -1066,9 +1076,18 @@ export class AcpAdapter implements HarnessAdapter {
 		for (const other of run.steers) other.shared = true;
 		run.steers.add(steer);
 		try {
+			const prompt = await this.toAcpPrompt(content);
+			if (
+				this.disposed ||
+				this.dead ||
+				this.subagents.get(subagentSessionId) !== run ||
+				!run.steers.has(steer) ||
+				!run.item.canSteer
+			)
+				return false;
 			await client.request("session/prompt", {
 				sessionId: subagentSessionId,
-				prompt: await this.toAcpPrompt(content),
+				prompt,
 			});
 			return true;
 		} catch (error) {

@@ -615,6 +615,7 @@ function startAdapter(
 		| "startOptionsGraceMs"
 		| "launch"
 		| "protocolVersion"
+		| "resolveAttachment"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -941,6 +942,85 @@ describe("AcpAdapter", () => {
 				_meta: { steering: { idleBehavior: "promptRequired" } },
 			},
 		});
+		await adapter.dispose();
+	});
+
+	it("does not send a steer after Stop during its attachment read", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.promptCapabilities = { embeddedContext: true };
+		agent.holdPrompts = true;
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: async () => {
+					adapter.cancelTurn();
+					return {
+						path: "/tmp/note.txt",
+						mimeType: "text/plain",
+						data: "",
+						text: "private",
+					};
+				},
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		const taken = await adapter.steer([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		expect(agent.sent.map((frame) => frame.method)).toContain("session/cancel");
+		expect(taken).toBe(false);
+		expect(agent.sent.map((frame) => frame.method)).not.toContain(
+			"_session/steering",
+		);
+		await adapter.dispose();
+	});
+
+	it("does not forward a pending steer into the next turn", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.holdPrompts = true;
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: async () => {
+					agent.releasePrompts("end_turn");
+					await flush();
+					adapter.prompt([{ type: "text", text: "next" }]);
+					await flush();
+					return { path: "/tmp/note.txt", mimeType: "text/plain", data: "" };
+				},
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		const taken = await adapter.steer([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		expect(adapter.canSteer()).toBe(true);
+		expect(taken).toBe(false);
+		expect(agent.sent.map((frame) => frame.method)).not.toContain(
+			"_session/steering",
+		);
 		await adapter.dispose();
 	});
 
@@ -5735,6 +5815,23 @@ describe("AcpAdapter on protocol v2", () => {
 				),
 			).toBe(false);
 
+			await adapter.dispose();
+		});
+
+		it("does not send a pending steer to a stopped child", async () => {
+			const agent = new FakeAcpAgent();
+			const { adapter } = startAdapter(agent);
+			await flush();
+			agent.notify("sess-1", announce("child-1"));
+			await flush();
+			const pending = adapter.steerSubagent("subagent:child-1", [
+				{ type: "text", text: "follow up" },
+			]);
+			expect(await adapter.stopBackgroundTask("subagent:child-1")).toBe(true);
+			expect(await pending).toBe(false);
+			expect(agent.sent.map((frame) => frame.method)).not.toContain(
+				"session/prompt",
+			);
 			await adapter.dispose();
 		});
 
