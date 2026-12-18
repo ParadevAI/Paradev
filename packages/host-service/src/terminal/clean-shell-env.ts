@@ -1,7 +1,10 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import * as os from "node:os";
 import { withAppToolsOnPath } from "@superset/agent-setup/paths";
-import { signalProcessTreeAndGroups } from "@superset/pty-daemon/process-tree";
+import {
+	readProcessTableAsync,
+	signalProcessTreeAndGroups,
+} from "@superset/pty-daemon/process-tree";
 import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import { resolveConfiguredShell } from "./user-shell.ts";
 
@@ -198,14 +201,21 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 		});
 
 		const timeout = setTimeout(() => {
-			if (child.pid) {
-				signalProcessTreeAndGroups(child.pid, "SIGKILL");
-			} else {
+			const pid = child.pid;
+			const killShell = () => {
 				try {
 					child.kill("SIGKILL");
 				} catch {
 					// Already exited.
 				}
+			};
+			if (pid) {
+				void readProcessTableAsync().then((table) => {
+					if (table) signalProcessTreeAndGroups(pid, "SIGKILL", { table });
+					else killShell();
+				});
+			} else {
+				killShell();
 			}
 
 			settle(() =>
@@ -257,6 +267,7 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 
 let cache: Record<string, string> | null = null;
 let cacheTime = 0;
+let inFlight: Promise<Record<string, string>> | null = null;
 
 export async function getStrictShellEnvironment(): Promise<
 	Record<string, string>
@@ -265,10 +276,21 @@ export async function getStrictShellEnvironment(): Promise<
 		return { ...cache };
 	}
 
-	const env = await spawnCleanShellEnv();
-	cache = env;
-	cacheTime = Date.now();
-	return { ...cache };
+	if (!inFlight) {
+		const probe = spawnCleanShellEnv()
+			.then((env) => {
+				if (inFlight === probe) {
+					cache = env;
+					cacheTime = Date.now();
+				}
+				return env;
+			})
+			.finally(() => {
+				if (inFlight === probe) inFlight = null;
+			});
+		inFlight = probe;
+	}
+	return { ...(await inFlight) };
 }
 
 /**
@@ -291,4 +313,5 @@ export async function getToolEnvironment(): Promise<Record<string, string>> {
 export function clearStrictShellEnvCache(): void {
 	cache = null;
 	cacheTime = 0;
+	inFlight = null;
 }
