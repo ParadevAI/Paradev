@@ -1,17 +1,17 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: string[] = [];
-mock.module("../publish", () => ({
+stub(await import("../publish"), {
 	publishChats: (_channel: string, data: { type: string }) => {
 		published.push(data.type);
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsMessages, chatsTasks, members, organizations, users } =
+const { chatsMessages, chatsTasks, chatsTurns, members, organizations, users } =
 	await import("@superset/db/schema");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
@@ -101,6 +101,7 @@ beforeEach(() => {
 			busy: async () => false,
 		},
 		turnRuns: runs,
+		flags: { isFeatureEnabled: async () => false },
 		boxKeys: () => keys,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
@@ -114,7 +115,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the task's note, and it ends done", async () => {
@@ -164,6 +164,44 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 	const after = await owner.chats.bootstrap({ organizationId: ORG });
 	expect(after.tasks.find((task) => task.id === taskId)?.status).toBe("done");
 	expect(published).toContain("task.updated");
+});
+
+test("a comment whose turn gets no run keeps the comment, and its turn ends with a note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Commented",
+		color: "#F2B23E",
+		description: "Reads comments",
+	});
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task tidy the notes",
+		task: { title: "tidy the notes" },
+	});
+	const taskId = sent.task?.id ?? "";
+	const turn = await startedTurn(1);
+	await settleTurn(deps, turn, { answer: "" });
+	await runs.idle();
+
+	deps.turnRuns = {
+		...runs,
+		start: async () => {
+			throw new Error("no runs today");
+		},
+	};
+	await owner.chats.commentOnTask({ taskId, text: "also the old ones" });
+	const open = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.agentId, dev.id))
+		.orderBy(asc(chatsTurns.createdAt));
+	expect(open.at(-1)).toEqual({
+		status: "ended",
+		error: "it could not start",
+	});
+	expect((await thread(group.id)).at(-1)).toContain(
+		"couldn't reply: it could not start",
+	);
 });
 
 test("a person's task with a time posts a reminder card when the time comes, once", async () => {

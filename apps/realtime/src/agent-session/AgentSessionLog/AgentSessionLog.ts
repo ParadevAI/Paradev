@@ -36,6 +36,7 @@ export interface AppendInput {
 
 export interface AppendResult {
 	duplicate: boolean;
+	deleted?: true;
 	envelopes: DurableEnvelope[];
 	deltas: DeltaEnvelope[];
 }
@@ -92,8 +93,22 @@ export class AgentSessionLog {
 		return epoch;
 	}
 
+	/** A deleted log stays empty: a step still at work must not bring it back. */
+	markDeleted(): void {
+		this.ensureSchema();
+		this.sql.exec(
+			"INSERT OR REPLACE INTO meta (key, value) VALUES ('deleted', ?)",
+			String(this.now()),
+		);
+	}
+
 	append(input: AppendInput): AppendResult {
 		this.ensureSchema();
+		const [deleted] = this.sql
+			.exec("SELECT 1 FROM meta WHERE key = 'deleted'")
+			.toArray();
+		if (deleted)
+			return { duplicate: false, deleted: true, envelopes: [], deltas: [] };
 		const [seen] = this.sql
 			.exec("SELECT 1 FROM steps WHERE step_key = ?", input.stepKey)
 			.toArray();

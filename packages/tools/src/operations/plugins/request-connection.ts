@@ -56,6 +56,8 @@ export const pluginsRequestConnection = defineOperation({
 		if (status === "ready") {
 			return {
 				status,
+				plugin: row.name,
+				displayName: row.displayName,
 				message: `${row.displayName} is ready. If its tools are missing, ask the user to start a new chat.`,
 			};
 		}

@@ -28,6 +28,7 @@ import {
 	isRealtimeUpdate,
 } from "@superset/shared/realtime";
 import {
+	type AgentSessionTicketScope,
 	signPageConnectTicket,
 	verifyAgentSessionTicket,
 	verifyPageConnectTicket,
@@ -48,6 +49,7 @@ import type { RealtimeEnv } from "./types";
 import { UserHub } from "./user-hub";
 import { encodeClaimsHeader } from "./utils/claimsHeader";
 import { readBodyWithin } from "./utils/readBodyWithin";
+import { ticketAllows } from "./utils/sessionTicketScope";
 import { WORKSPACE_CLAIMS_HEADER, WorkspaceHub } from "./workspace-hub";
 
 type AppContext = { Bindings: RealtimeEnv };
@@ -664,7 +666,7 @@ const MAX_AGENT_APPEND_BYTES = 4 * 1024 * 1024;
 async function agentSessionTicket(
 	c: Context<AppContext>,
 	token: string | null,
-	scope: "read" | "write",
+	scope: AgentSessionTicketScope,
 ) {
 	if (!token) return null;
 	const claims = await verifyAgentSessionTicket(
@@ -672,7 +674,7 @@ async function agentSessionTicket(
 		token,
 	);
 	if (!claims || claims.sessionId !== c.req.param("sessionId")) return null;
-	if (scope === "write" && claims.scope !== "write") return null;
+	if (!ticketAllows(claims.scope, scope)) return null;
 	return claims;
 }
 
@@ -748,7 +750,17 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 		return c.json({ error: "Invalid body" }, 400);
 	}
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
-	return c.json(await stub.append(input));
+	const result = await stub.append(input);
+	if (result.deleted) return c.json({ error: "The session was deleted" }, 410);
+	return c.json(result);
+});
+
+app.delete("/v2/agent-runtime/sessions/:sessionId", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "delete");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	await stub.deleteLog();
+	return c.body(null, 204);
 });
 
 function isPeerGone(message: string): boolean {

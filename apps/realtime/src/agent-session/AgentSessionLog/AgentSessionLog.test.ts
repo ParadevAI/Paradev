@@ -145,4 +145,23 @@ describe("AgentSessionLog", () => {
 			session: { status: "running", queueControls: false },
 		});
 	});
+
+	it("refuses appends once deleted, so a step still at work does not bring the log back", () => {
+		const { log } = newLog();
+		log.markDeleted();
+		const late = log.append({
+			stepKey: "t1/retry",
+			turnId: "t1",
+			turnStart: { startedAtMs: 1_000 },
+			transcript: [{ role: "user", content: "run the tests" }],
+		});
+		expect(late).toEqual({
+			duplicate: false,
+			deleted: true,
+			envelopes: [],
+			deltas: [],
+		});
+		expect(log.transcript({})).toEqual([]);
+		expect(log.head().cursor).toBeNull();
+	});
 });

@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { stub } from "../../../test/stub";
 
 const objectStore = new Map<string, Uint8Array>();
-mock.module("../../lib/r2", () => ({
+stub(await import("../../lib/r2"), {
 	getObject: async (key: string) =>
 		objectStore.has(key) ? new Response(objectStore.get(key)) : null,
 	headObject: async (key: string) => {
@@ -15,21 +15,25 @@ mock.module("../../lib/r2", () => ({
 	deleteObjects: async (keys: string[]) => {
 		for (const key of keys) objectStore.delete(key);
 	},
+	listObjects: async (prefix: string) =>
+		[...objectStore.keys()]
+			.filter((key) => key.startsWith(prefix))
+			.map((key) => ({ key, lastModified: undefined })),
 	presignedGetUrl: async (key: string) => `https://storage.test/${key}`,
 	presignedPutUrl: async ({ key }: { key: string }) => ({
 		url: `https://storage.test/${key}`,
 		headers: {},
 	}),
-}));
+});
 
 const published: { channel: string; type: string }[] = [];
-mock.module("./publish", () => ({
+stub(await import("./publish"), {
 	publishChats: (channel: string, data: { type: string }) => {
 		published.push({ channel, type: data.type });
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../lib/analytics");
 let chatsFlag: boolean | "unreachable" = true;
 stub(posthog, {
@@ -38,14 +42,23 @@ stub(posthog, {
 			? Promise.reject(new Error("PostHog is down"))
 			: Promise.resolve(chatsFlag),
 });
-const { chatsAgentSeedFiles, files, members, organizations, users } =
-	await import("@superset/db/schema");
+const {
+	chatsAgentSeedFiles,
+	chatsSessions,
+	chatsTurns,
+	files,
+	members,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
 const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
 const { fileOriginalKey } = await import("@superset/shared/usercontent");
 const { eq, inArray } = await import("drizzle-orm");
 const { attachmentRouter } = await import("../attachment");
 const { chatsRouter } = await import("./chats");
 const { forgetChatsFlagAnswers } = await import("./utils/chatsProcedure");
+const { setChatsTurnRuntime } = await import("./turns/runtime");
+const { memoryBoxes } = await import("./turns/scripted");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -116,7 +129,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a group comes with its own Dev, and a non-member cannot tell it exists", async () => {
@@ -156,6 +168,61 @@ test("only a group's owner renames or deletes it", async () => {
 		"FORBIDDEN",
 	);
 	expect(await code(owner.chats.deleteGroup({ groupId: group.id }))).toBe("OK");
+});
+
+test("a group deleted while its Dev works takes the Dev's session logs with it", async () => {
+	const { group, dev } = await sharedGroup();
+	const [session] = await db
+		.insert(chatsSessions)
+		.values({ agentId: dev.id, groupId: group.id, generation: 0 })
+		.returning({ id: chatsSessions.id });
+	await db
+		.insert(chatsTurns)
+		.values({ agentId: dev.id, groupId: group.id, status: "running" });
+	const deleted: string[] = [];
+	setChatsTurnRuntime({
+		boxes: memoryBoxes(),
+		functionTurns: {
+			deleteSessionLog: async (sessionId: string) => {
+				deleted.push(sessionId);
+			},
+		},
+	} as never);
+	try {
+		expect(await code(owner.chats.deleteGroup({ groupId: group.id }))).toBe(
+			"OK",
+		);
+	} finally {
+		setChatsTurnRuntime(null);
+	}
+	expect(deleted).toEqual([session?.id]);
+});
+
+test("a bootstrap names the turns running now in the person's chats, so an app that just started can follow them", async () => {
+	const { group, dev } = await sharedGroup();
+	const [running] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	await db.insert(chatsTurns).values({
+		agentId: dev.id,
+		groupId: group.id,
+		status: "running",
+		startedAt: new Date(Date.now() - 24 * 3_600_000),
+	});
+	const seen = await member.chats.bootstrap({ organizationId: ORG });
+	expect(
+		seen.runningTurns?.filter((turn) => turn.groupId === group.id),
+	).toEqual([{ turnId: running?.id ?? "", devId: dev.id, groupId: group.id }]);
+	const other = await outsider.chats.bootstrap({ organizationId: ORG });
+	expect(other.runningTurns?.some((turn) => turn.groupId === group.id)).toBe(
+		false,
+	);
 });
 
 test("the owner removes people and others leave; their Devs go with them", async () => {
