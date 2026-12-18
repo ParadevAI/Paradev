@@ -317,6 +317,19 @@ export function eventsPrompt(input: {
 	return `${header}\n\n${TASK_UPDATES_GUIDE}${instructions}\n\n${listed}`;
 }
 
+/** The model has the batch from now: a failure after this hands the events in, and does not give them to another turn. */
+export async function markBatchHanded(turnId: string) {
+	await db
+		.update(chatsTriggerBatches)
+		.set({ handedAt: new Date() })
+		.where(
+			and(
+				eq(chatsTriggerBatches.id, turnId),
+				isNull(chatsTriggerBatches.handedAt),
+			),
+		);
+}
+
 export async function eventsTurnText(
 	taken: TakenBatch,
 	now: Date,
@@ -432,7 +445,7 @@ export async function endTriggerTurn(deps: TurnDeps, turnId: string) {
 		.from(chatsTriggerBatches)
 		.where(eq(chatsTriggerBatches.id, turnId));
 	const failed = turn.error !== null;
-	const stepRan = turn.steps > 0;
+	const stepRan = turn.steps > 0 || batch?.handedAt != null;
 	if (failed && !stepRan) {
 		if (batch) {
 			await db

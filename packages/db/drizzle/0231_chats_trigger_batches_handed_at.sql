@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."trigger_batches" ADD COLUMN "handed_at" timestamp with time zone;

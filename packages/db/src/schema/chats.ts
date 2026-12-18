@@ -894,6 +894,8 @@ export const chatsTriggerBatches = chatsSchema.table(
 		}),
 		count: integer("count").notNull(),
 		outcome: text("outcome"),
+		/** When the model got the events: a turn that fails after this does not give them back. */
+		handedAt: timestamp("handed_at", { withTimezone: true }),
 		finishedAt: timestamp("finished_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},

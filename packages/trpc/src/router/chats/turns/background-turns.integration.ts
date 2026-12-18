@@ -57,6 +57,7 @@ const {
 	endTriggerTurn,
 	enqueueTriggerTurn,
 	fireTriggerRetry,
+	markBatchHanded,
 	RETRY_AFTER_MS,
 	ReportError,
 	reportTriggerEvents,
@@ -1037,4 +1038,27 @@ test("pausing a trigger drops the events that wait, and a paused trigger's turn 
 		.where(eq(chatsTriggers.id, trigger.id));
 	await fireTriggerRetry(deps, trigger.id);
 	expect(started).toEqual([]);
+});
+
+test("a turn that failed after its batch was handed to the model does not hand the batch in again", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const { retries } = useRecordedRuns();
+	await addEvents(trigger, 1);
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+	});
+	await takeBatch(turn);
+	await markBatchHanded(turn.id);
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", error: "the step failed" })
+		.where(eq(chatsTurns.id, turn.id));
+	await endTriggerTurn(deps, turn.id);
+	expect((await eventsOf(devId)).map((event) => event.status)).toEqual([
+		"handled",
+	]);
+	expect(retries).toEqual([]);
 });

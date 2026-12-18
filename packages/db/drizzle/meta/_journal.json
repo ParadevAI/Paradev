@@ -1618,6 +1618,13 @@
       "when": 1797569173948,
       "tag": "0230_chats_trigger_lookup_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1797569896003,
+      "tag": "0231_chats_trigger_batches_handed_at",
+      "breakpoints": true
     }
   ]
 }
