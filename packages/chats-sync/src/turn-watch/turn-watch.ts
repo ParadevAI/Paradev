@@ -149,8 +149,8 @@ export type FollowTurn = (
 /**
  * Which turns to stream, for both apps: every running turn of the chat on screen, nested `dev ask` turns included.
  * `update` starts the turns that came on screen and stops the ones that left or ended; a turn the box won't serve
- * (no permission, dropped twice, a function turn) goes to `fallback` when given, else isn't tried again and shows
- * without its stream.
+ * (no permission, dropped twice, a function turn) isn't asked of the box again: it goes to `fallback` each time it
+ * comes on screen when there is one, else shows without its stream.
  */
 export function createTurnWatches(opts: {
 	ticket: (devId: string, groupId: string) => Promise<WatchTicket>;
@@ -176,20 +176,27 @@ export function createTurnWatches(opts: {
 				watches.delete(turnId);
 			}
 			for (const [turnId, turn] of wanted) {
-				if (watches.has(turnId) || givenUp.has(turnId)) continue;
+				if (watches.has(turnId)) continue;
+				const follow = () => {
+					if (!opts.fallback) return;
+					watches.set(
+						turnId,
+						opts.fallback({ ...turn, turnId }, (stream) =>
+							opts.onStream?.(turnId, stream),
+						),
+					);
+				};
+				if (givenUp.has(turnId)) {
+					follow();
+					continue;
+				}
 				const stop = watchSession({
 					ticket: () => opts.ticket(turn.devId, turn.groupId),
 					onUpdate: (update) => opts.onUpdate(turnId, update),
 					onLost: () => {
 						givenUp.add(turnId);
 						watches.delete(turnId);
-						if (!opts.fallback) return;
-						watches.set(
-							turnId,
-							opts.fallback({ ...turn, turnId }, (stream) =>
-								opts.onStream?.(turnId, stream),
-							),
-						);
+						follow();
 					},
 					WebSocket: opts.WebSocket,
 				});
