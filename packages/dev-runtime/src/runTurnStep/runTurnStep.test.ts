@@ -1142,6 +1142,32 @@ describe("an app the owner has not connected", () => {
 		expect(chat.connects).toEqual([LINEAR_CONNECT]);
 	});
 
+	test("Paradev's own plugins_request_connection shows the owner the card it says it showed", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const tool = "mcp__paradev__plugins_request_connection";
+		const missing: PluginConnectRequest = {
+			...LINEAR_CONNECT,
+			connectUrl: null,
+			reason: "not_installed",
+		};
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("not asked"), tool),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(tool, missing),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([missing]);
+	});
+
 	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();

@@ -21,9 +21,13 @@ export function connectRequestOf(
 	);
 }
 
-/** Only the plugin route's own `authenticate` tool carries a connect request; an app's other tools pass on what its vendor says. */
-const isAuthenticateTool = (toolName: string) =>
-	toolName.startsWith("mcp__") && toolName.endsWith("__authenticate");
+/** Paradev's own tool that asks the user to set up a plugin; its result claims the user sees a card. */
+const PARADEV_CONNECT_TOOL = "mcp__paradev__plugins_request_connection";
+
+/** Only our own tools carry a connect request: the plugin route's `authenticate` and Paradev's. An app's other tools pass on what its vendor says. */
+const asksToConnect = (toolName: string) =>
+	toolName === PARADEV_CONNECT_TOOL ||
+	(toolName.startsWith("mcp__") && toolName.endsWith("__authenticate"));
 
 const SETUP: Record<
 	PluginConnectRequest["reason"],
@@ -67,7 +71,7 @@ export function connectCardExtension(opts: {
 	const shown = new Map<string, Promise<void>>();
 	return (pi: ExtensionAPI) => {
 		pi.on("tool_result", async (event) => {
-			if (!isAuthenticateTool(event.toolName)) return undefined;
+			if (!asksToConnect(event.toolName)) return undefined;
 			const request = connectRequestOf(event.structuredContent);
 			if (!request) return undefined;
 			if (!opts.connect)
