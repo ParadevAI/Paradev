@@ -323,13 +323,16 @@ test("a helper whose log could not be deleted keeps its rows, and goes at a late
 	expect(deletedLogs).toContain(done.id);
 });
 
-test("a trigger session's helpers, ended at its rollover, lose their job rows at the next idle stop", async () => {
+test("a trigger session's helpers, ended at its rollover, lose their job rows at the next idle stop, and the trigger session keeps its messages", async () => {
 	const [trigger] = await db
 		.insert(chatsTriggers)
 		.values({ agentId: DEV, groupId: GROUP, kind: "task_comments", title: "t" })
 		.returning({ id: chatsTriggers.id });
 	const triggerId = trigger?.id ?? null;
 	const own = await openSession(DEV, GROUP, triggerId);
+	await db
+		.insert(chatsHelperMessages)
+		.values({ sessionId: own.id, text: "from the chat" });
 	const working = await startOne(own.id, false);
 	await rollOverSession(
 		{ ...own, agentId: DEV, groupId: GROUP, triggerId },
@@ -343,6 +346,13 @@ test("a trigger session's helpers, ended at its rollover, lose their job rows at
 
 	expect(await jobOf(working.id)).toBeNull();
 	expect(await sessionRow(working.id)).toBeNull();
+	expect(await sessionRow(own.id)).not.toBeNull();
+	expect(
+		await db
+			.select({ text: chatsHelperMessages.text })
+			.from(chatsHelperMessages)
+			.where(eq(chatsHelperMessages.sessionId, own.id)),
+	).toEqual([{ text: "from the chat" }]);
 });
 
 test("a chat's archived sessions and turns are kept for good", async () => {
