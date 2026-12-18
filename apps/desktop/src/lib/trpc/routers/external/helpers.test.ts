@@ -7,6 +7,7 @@ import {
 	pathIsMissing,
 	RelativePathWithoutCwdError,
 	resolvePath,
+	shellOpenError,
 	stripPathWrappers,
 } from "./helpers";
 
@@ -799,5 +800,29 @@ describe("pathIsMissing", () => {
 		// ENAMETOOLONG: we cannot tell whether the path is there, so the app
 		// still gets to try and its failure still reports.
 		expect(await pathIsMissing(`/${"a".repeat(5000)}`)).toBe(false);
+	});
+});
+
+describe("shellOpenError", () => {
+	test("keeps any other failure a 500", () => {
+		for (const message of [
+			"Failed to open URL: x",
+			"failed to open url",
+			"Failed to open",
+			"constructor",
+			"",
+		]) {
+			expect(shellOpenError(message).code).toBe("INTERNAL_SERVER_ERROR");
+		}
+	});
+
+	test("types the macOS refusals Electron reports", () => {
+		expect(shellOpenError("Invalid URL").code).toBe("BAD_REQUEST");
+		expect(shellOpenError("Failed to open URL").code).toBe(
+			"PRECONDITION_FAILED",
+		);
+		expect(shellOpenError("Failed to open path").code).toBe(
+			"PRECONDITION_FAILED",
+		);
 	});
 });
