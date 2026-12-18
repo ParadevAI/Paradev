@@ -28,6 +28,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
+const { connectUrl } = await import("../../plugins/proxy/resolve-target");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
@@ -255,6 +256,32 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 	});
 });
 
+test("a reply with replyTo quotes the message its id names", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) => {
+				const [, id] = prompt.match(/Message id: #([0-9a-f]{8})/) ?? [];
+				return id
+					? { name: "reply", arguments: { text: "quoted", replyTo: `#${id}` } }
+					: undefined;
+			},
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "which one?" });
+	await runs.idle();
+	const rows = await db
+		.select()
+		.from(chatsMessages)
+		.where(eq(chatsMessages.groupId, groupId))
+		.orderBy(asc(chatsMessages.createdAt));
+	const asked = rows.find((row) => row.text === "which one?");
+	const reply = rows.find((row) => row.text === "quoted");
+	expect(reply?.replyToId).toBe(asked?.id ?? "missing");
+});
+
 test("with a 1 ms budget a turn runs several steps and ends done", async () => {
 	flagOn = true;
 	deps = testDeps(1, 3);
@@ -366,6 +393,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 		.returning();
 	if (!running) throw new Error("the turn was not stored");
 	const { stepChatActions, CONNECTED } = await import("./chat-actions");
+	const link = connectUrl("linear", ORG);
 	await stepChatActions({
 		agentId: devId,
 		groupId,
@@ -375,7 +403,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 		plugin: "linear",
 		connector: "linear",
 		connectorLabel: "Linear",
-		connectUrl: "https://api.test/connect/linear",
+		connectUrl: link,
 		reason: "not_connected",
 		accounts: [],
 	});
@@ -389,7 +417,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 		status: "open",
 		turnWaiting: false,
 	});
-	expect(card.body).toContain("https://api.test/connect/linear");
+	expect(card.body).toContain(link);
 
 	await db
 		.update(chatsTurns)

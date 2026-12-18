@@ -1545,9 +1545,37 @@ export async function settleFunctionTurn(
  * the turn is no longer running or a newer message replaced it. `endsTurn`
  * marks its reply, which ends the turn's live view.
  */
+/** A message of the chat by the short id a turn's input names (`#1a2b3c4d`); null when none or more than one has it. */
+async function quotedMessageId(
+	groupId: string,
+	replyTo: string | undefined,
+): Promise<string | null> {
+	const prefix = replyTo
+		?.trim()
+		.match(/^#?([0-9a-f][0-9a-f-]{7,35})$/i)?.[1]
+		?.toLowerCase();
+	if (!prefix) return null;
+	const rows = await db
+		.select({ id: chatsMessages.id })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.groupId, groupId),
+				sql`${chatsMessages.id}::text like ${`${prefix}%`}`,
+			),
+		)
+		.limit(2);
+	return rows.length === 1 ? (rows[0]?.id ?? null) : null;
+}
+
 export async function postDevMessage(
 	claims: { turnId: string; agentId: string; groupId: string },
-	input: { text: string; endsTurn: boolean; toolCallId?: string },
+	input: {
+		text: string;
+		endsTurn: boolean;
+		toolCallId?: string;
+		replyTo?: string;
+	},
 ): Promise<boolean | "task"> {
 	const posted = (match: SQL) =>
 		db
@@ -1587,6 +1615,7 @@ export async function postDevMessage(
 		})),
 	});
 	if (postedByCall ?? (await posted(eq(chatsMessages.text, text)))) return true;
+	const replyToId = await quotedMessageId(turn.groupId, input.replyTo);
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
@@ -1595,6 +1624,7 @@ export async function postDevMessage(
 			turnId: turn.id,
 			text,
 			...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
+			...(replyToId ? { replyToId } : {}),
 		})
 		.returning();
 	if (!message) return false;

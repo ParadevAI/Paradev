@@ -96,20 +96,23 @@ export function stepChatActions(claims: BoxClaims): StepChatActions {
 	const post = async (
 		input: string,
 		endsTurn: boolean,
+		replyTo: string | undefined,
 		toolCallId: string | undefined,
 	) => {
 		const { text } = devText.parse({ text: input });
 		const posted = await postDevMessage(claims, {
 			text,
 			endsTurn,
+			...(replyTo ? { replyTo } : {}),
 			...(toolCallId ? { toolCallId } : {}),
 		});
 		if (posted === "task") throw new Error(TASK_TURN);
 		if (!posted) throw new Error(REPLACED);
 	};
 	return {
-		reply: (text, _replyTo, toolCallId) => post(text, true, toolCallId),
-		sendUpdate: (text, _replyTo, toolCallId) => post(text, false, toolCallId),
+		reply: (text, replyTo, toolCallId) => post(text, true, replyTo, toolCallId),
+		sendUpdate: (text, replyTo, toolCallId) =>
+			post(text, false, replyTo, toolCallId),
 		questions: {
 			ask: async (card) => askQuestion(claims, askSchema.parse(card)),
 			wait: async (id, signal) =>
