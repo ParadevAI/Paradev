@@ -1,0 +1,68 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+
+export function JevHelp() {
+	const { t } = useLingui();
+	const rows = [
+		{
+			label: t`Open`,
+			examples: [
+				t`open changes`,
+				t`show the files`,
+				t`new terminal`,
+				t`open localhost:3000`,
+			],
+		},
+		{
+			label: t`Close`,
+			examples: [t`close this`, t`close this tab`, t`close the server tab`],
+		},
+		{ label: t`Go to a tab`, examples: [t`go to the server tab`] },
+		{ label: t`Split`, examples: [t`split right`, t`split down`] },
+		{
+			label: t`Sidebar`,
+			examples: [t`hide the sidebar`, t`show the sidebar`],
+		},
+		{
+			label: t`One word`,
+			examples: [
+				"terminal",
+				"changes",
+				"files",
+				"browser",
+				"split",
+				"sidebar",
+				"close",
+			],
+		},
+	];
+
+	return (
+		<div className="mb-2 max-h-[45vh] overflow-auto rounded-xl border border-border bg-popover px-4 py-3 text-popover-foreground shadow-xl">
+			<h3 className="text-sm font-semibold">
+				<Trans>What Jev can do here</Trans>
+			</h3>
+			<p className="pb-2 text-xs text-muted-foreground">
+				<Trans>Say it in your own words. These are examples.</Trans>
+			</p>
+			<dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
+				{rows.map((row) => (
+					<div key={row.label} className="contents">
+						<dt className="whitespace-nowrap text-muted-foreground">
+							{row.label}
+						</dt>
+						<dd className="flex flex-wrap gap-1">
+							{row.examples.map((example) => (
+								<span
+									key={example}
+									className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 text-xs"
+								>
+									{example}
+								</span>
+							))}
+						</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	);
+}

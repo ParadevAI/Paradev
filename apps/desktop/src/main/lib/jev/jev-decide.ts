@@ -39,6 +39,12 @@ function splitDirection(command: string, answers: JevAnswers) {
 export function decideShorthand(input: JevCommand): JevDecision | null {
 	const text = input.command.trim().toLowerCase().replace(/\s+/g, " ");
 	switch (text) {
+		case "i":
+		case "info":
+		case "menu":
+		case "help":
+		case "?":
+			return { status: "help" };
 		case "terminal":
 		case "term":
 		case "new terminal":

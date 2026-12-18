@@ -29,6 +29,7 @@ export type JevIntent =
 
 export type JevDecision =
 	| { status: "run"; intent: JevIntent }
+	| { status: "help" }
 	| { status: "not_layout" }
 	| { status: "unsure" }
 	| { status: "ambiguous"; titles: string[] };

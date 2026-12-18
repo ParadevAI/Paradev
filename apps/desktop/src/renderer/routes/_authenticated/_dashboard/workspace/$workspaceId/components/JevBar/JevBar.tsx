@@ -1,20 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { PaneRegistry, WorkspaceStore } from "@superset/panes";
 import { Button } from "@superset/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { type FormEvent, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { InfoIcon } from "lucide-react";
+import { type FormEvent, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { StoreApi } from "zustand";
 import type { PaneViewerData } from "../../types";
+import { JevHelp } from "./components/JevHelp";
 import { describeJevLayout } from "./utils/describeJevLayout";
 import { runJevIntent } from "./utils/runJevIntent";
 
@@ -46,6 +42,8 @@ export function JevBar({
 	const [open, setOpen] = useState(false);
 	const [text, setText] = useState("");
 	const [note, setNote] = useState<string | null>(null);
+	const [helpOpen, setHelpOpen] = useState(false);
+	const returnFocus = useRef<HTMLElement | null>(null);
 	const utils = electronTrpc.useUtils();
 	const hasKey = electronTrpc.jev.hasKey.useQuery(undefined, {
 		enabled: open,
@@ -56,10 +54,25 @@ export function JevBar({
 	const needsKey = hasKey.data === false;
 	const isBusy = ask.isPending || setKey.isPending;
 
+	const close = () => {
+		setOpen(false);
+		returnFocus.current?.focus();
+		returnFocus.current = null;
+	};
+
 	useHotkey("OPEN_JEV_BAR", () => {
+		if (open) {
+			close();
+			return;
+		}
+		returnFocus.current =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
 		setText("");
 		setNote(null);
-		setOpen((wasOpen) => !wasOpen);
+		setHelpOpen(false);
+		setOpen(true);
 	});
 
 	const saveKey = async () => {
@@ -92,6 +105,11 @@ export function JevBar({
 			.catch(() => ({ status: "failed" as const }));
 
 		switch (reply.status) {
+			case "help":
+				setText("");
+				setNote(null);
+				setHelpOpen(true);
+				return;
 			case "run":
 				try {
 					runJevIntent(reply.intent, {
@@ -101,7 +119,7 @@ export function JevBar({
 						addTerminalTab,
 						mintTerminalId,
 					});
-					setOpen(false);
+					close();
 				} catch {
 					setNote(t`That didn't work in this workspace.`);
 				}
@@ -139,60 +157,103 @@ export function JevBar({
 		void (needsKey ? saveKey() : runCommand());
 	};
 
-	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent
-				showCloseButton={false}
-				className="!max-w-[560px] sm:!max-w-[560px] translate-y-0 gap-0 rounded-xl p-3"
-				style={{ top: "max(16px, 22%)" }}
-			>
-				<DialogHeader className="sr-only">
-					<DialogTitle>
-						<Trans>Ask Jev</Trans>
-					</DialogTitle>
-					<DialogDescription>
-						<Trans>Type what to open or close in this workspace.</Trans>
-					</DialogDescription>
-				</DialogHeader>
-				<form onSubmit={onSubmit} className="flex items-center gap-2">
-					<Input
-						autoFocus
-						type={needsKey ? "password" : "text"}
-						value={text}
-						onChange={(event) => setText(event.target.value)}
-						disabled={isBusy}
-						placeholder={
-							needsKey
-								? t`Paste your TypeSafe API key`
-								: t`Open changes, new terminal, close this…`
-						}
-						aria-label={needsKey ? t`TypeSafe API key` : t`Command for Jev`}
-					/>
-					{needsKey && (
-						<Button type="submit" size="sm" disabled={isBusy || !text.trim()}>
-							<Trans>Save</Trans>
-						</Button>
-					)}
-				</form>
-				{needsKey && (
-					<p className="px-1 pt-2 text-xs text-muted-foreground">
-						<Trans>
-							Jev runs on TypeSafe and needs your own key. It is stored
-							encrypted on this computer.
-						</Trans>{" "}
-						<button
-							type="button"
-							className="text-link underline-offset-2 hover:underline"
-							onClick={() => openUrl.mutate(TYPESAFE_URL)}
+	const status = ask.isPending ? t`Asking Jev…` : note;
+
+	return createPortal(
+		<AnimatePresence>
+			{open && (
+				<motion.div
+					key="jev-bar"
+					role="dialog"
+					aria-modal="true"
+					aria-label={t`Ask Jev`}
+					initial={{ opacity: 0 }}
+					animate={{ opacity: 1 }}
+					exit={{ opacity: 0 }}
+					transition={{ duration: 0.16, ease: "easeOut" }}
+					className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 px-4 pt-4 pb-6"
+					onClick={(event) => {
+						if (event.target === event.currentTarget) close();
+					}}
+					onKeyDown={(event) => {
+						if (event.key !== "Escape") return;
+						event.stopPropagation();
+						close();
+					}}
+				>
+					<motion.div
+						initial={{ y: 10, scale: 0.97 }}
+						animate={{ y: 0, scale: 1 }}
+						exit={{ y: 10, scale: 0.97 }}
+						transition={{ type: "spring", duration: 0.22, bounce: 0.3 }}
+						className="flex max-h-[80vh] w-full max-w-[720px] flex-col"
+					>
+						{helpOpen && !needsKey && <JevHelp />}
+						<form
+							onSubmit={onSubmit}
+							className="flex items-center gap-1.5 rounded-2xl border border-border bg-popover py-2.5 pr-2.5 pl-5 shadow-2xl focus-within:border-ring/60"
 						>
-							<Trans>Get a key</Trans>
-						</button>
-					</p>
-				)}
-				{note && (
-					<p className="px-1 pt-2 text-xs text-muted-foreground">{note}</p>
-				)}
-			</DialogContent>
-		</Dialog>
+							<input
+								// biome-ignore lint/a11y/noAutofocus: the bar opens to be typed into
+								autoFocus
+								autoComplete="off"
+								spellCheck={false}
+								type={needsKey ? "password" : "text"}
+								value={text}
+								onChange={(event) => setText(event.target.value)}
+								disabled={isBusy}
+								placeholder={
+									needsKey
+										? t`Paste your TypeSafe API key`
+										: t`Open changes, new terminal, close this…`
+								}
+								aria-label={needsKey ? t`TypeSafe API key` : t`Command for Jev`}
+								className="min-w-0 flex-1 bg-transparent py-2.5 text-xl text-foreground outline-none placeholder:text-muted-foreground/60"
+							/>
+							{!needsKey && (
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									aria-label={t`What can Jev do?`}
+									aria-pressed={helpOpen}
+									onClick={() => setHelpOpen((wasOpen) => !wasOpen)}
+								>
+									<InfoIcon />
+								</Button>
+							)}
+							<Button
+								type="submit"
+								className="h-[38px] rounded-lg px-4"
+								disabled={isBusy || !text.trim()}
+							>
+								{needsKey ? <Trans>Save</Trans> : <Trans>Send</Trans>}
+							</Button>
+						</form>
+						<p className="min-h-[22px] px-5 pt-2.5 text-[13px] text-white/60 [text-shadow:0_1px_6px_#000]">
+							{status ??
+								(needsKey ? (
+									<>
+										<Trans>
+											Jev runs on TypeSafe and needs your own key. It is stored
+											encrypted on this computer.
+										</Trans>{" "}
+										<button
+											type="button"
+											className="text-white/85 underline underline-offset-2 hover:text-white"
+											onClick={() => openUrl.mutate(TYPESAFE_URL)}
+										>
+											<Trans>Get a key</Trans>
+										</button>
+									</>
+								) : (
+									<Trans>Enter to send. Type i to see what Jev can do.</Trans>
+								))}
+						</p>
+					</motion.div>
+				</motion.div>
+			)}
+		</AnimatePresence>,
+		document.body,
 	);
 }
