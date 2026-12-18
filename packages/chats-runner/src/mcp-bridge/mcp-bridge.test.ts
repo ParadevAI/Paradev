@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import type { Server } from "node:http";
+import { request as httpRequest, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,6 +18,7 @@ import {
 
 const { privateKey, publicKey } = await generateKeyPair("ES256");
 const BOX = "box-1";
+const MAX_BODY_BYTES = 64 * 1024;
 let dir: string;
 let bridge: McpBridge;
 let server: Server;
@@ -62,6 +63,21 @@ const post = (path: string, token: string) =>
 		body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
 	});
 
+/** Sends the headers and a body one byte over the limit, and never ends the body. */
+const openPost = (path: string, headers: Record<string, string>) =>
+	new Promise<number>((resolve, reject) => {
+		const req = httpRequest(`${base}${path}`, {
+			method: "POST",
+			headers: { "transfer-encoding": "chunked", ...headers },
+		});
+		req.on("response", (res) => {
+			resolve(res.statusCode ?? 0);
+			req.destroy();
+		});
+		req.on("error", reject);
+		req.write("x".repeat(MAX_BODY_BYTES + 1));
+	});
+
 const pidOf = (result: unknown) =>
 	(result as { content: { text: string }[] }).content[0]?.text;
 
@@ -97,6 +113,7 @@ beforeAll(async () => {
 		servers: mcpJsonServers(dir),
 		verify: createExecTokenVerifier({ publicKey, boxId: BOX }),
 		cwd: dir,
+		maxBodyBytes: MAX_BODY_BYTES,
 	});
 	server = await startRunnerServer({
 		port: 0,
@@ -157,6 +174,18 @@ describe("the box's MCP bridge", () => {
 	test("answers 404 for a name that is not in the list", async () => {
 		const res = await post("/mcp/missing", await execToken());
 		expect(res.status).toBe(404);
+	});
+
+	test("refuses a caller with no token before it reads the body", async () => {
+		expect(await openPost("/mcp/local", {})).toBe(401);
+	});
+
+	test("refuses a body over the limit", async () => {
+		expect(
+			await openPost("/mcp/local", {
+				authorization: `Bearer ${await execToken()}`,
+			}),
+		).toBe(413);
 	});
 
 	test("refuses a control token", async () => {
