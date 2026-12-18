@@ -1588,4 +1588,60 @@ describe("LiveSession", () => {
 		).toThrow("prompt missing is not queued");
 		await runtime.dispose();
 	});
+
+	test("clears awaitingTurn when a turn fails without first emitting running", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: turn("t1", {
+							status: "failed",
+							error: { message: "turn/start failed" },
+							completedAtMs: 2,
+						}),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+				[
+					{ kind: "turn", turn: turn("t2") },
+					{ kind: "item", item: agentMessage("a2", "recovered"), turnId: "t2" },
+					{
+						kind: "turn",
+						turn: turn("t2", { status: "completed", completedAtMs: 4 }),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+
+		const first = sendPrompt(runtime, sessionId, "first");
+		expect(first.queued).toBe(false);
+
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.status === "idle",
+			500,
+		);
+
+		const second = sendPrompt(runtime, sessionId, "second");
+		expect(second.queued).toBe(false);
+
+		await waitFor(
+			() =>
+				journalEnvelopes(runtime, sessionId).some(
+					(envelope) =>
+						envelope.event.type === "item" && envelope.event.item.id === "a2",
+				),
+			500,
+		);
+
+		const prompts = userMessages(journalEnvelopes(runtime, sessionId));
+		expect(
+			prompts.some((p) => p.item.id === first.itemId && p.turnId === "t1"),
+		).toBe(true);
+		expect(
+			prompts.some((p) => p.item.id === second.itemId && p.turnId === "t2"),
+		).toBe(true);
+		await runtime.dispose();
+	});
 });
