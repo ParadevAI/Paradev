@@ -13,7 +13,7 @@ import { AgentAccountRow } from "./components/AgentAccountRow";
 
 interface AgentAccountListProps {
 	agents: readonly CloudAccountAgent[];
-	pickedAgentId: string;
+	pickedAgentId: string | null;
 	loadError?: string | null;
 	onOpenAgent: (agentId: string) => void;
 	onContinue: () => void;

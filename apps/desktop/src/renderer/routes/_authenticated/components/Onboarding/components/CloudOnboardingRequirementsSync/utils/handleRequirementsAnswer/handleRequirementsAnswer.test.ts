@@ -51,7 +51,7 @@ describe("handleRequirementsAnswer", () => {
 			}),
 		).toBeNull();
 		expect(state.launchChecked).toBe(false);
-		expect(state.eligibleByOrganization.size).toBe(0);
+		expect(state.lastAnswer).toBeNull();
 	});
 
 	test("does not use up the start-up check on an answer with unknown eligibility", () => {
@@ -107,6 +107,29 @@ describe("handleRequirementsAnswer", () => {
 				organizationId: "org-2",
 				requirements: NEEDS_SETUP,
 				answeredAt: 2,
+				...CHOICE,
+			}),
+		).toBeNull();
+	});
+
+	test("does not use an organization's answer from before a switch as an upgrade baseline", () => {
+		const state = createRequirementsSyncState();
+		for (const [answeredAt, organizationId, requirements] of [
+			[1, "org-1", NOT_ELIGIBLE],
+			[2, "org-2", NOT_ELIGIBLE],
+		] as const) {
+			handleRequirementsAnswer(state, {
+				organizationId,
+				requirements,
+				answeredAt,
+				...CHOICE,
+			});
+		}
+		expect(
+			handleRequirementsAnswer(state, {
+				organizationId: "org-1",
+				requirements: NEEDS_SETUP,
+				answeredAt: 3,
 				...CHOICE,
 			}),
 		).toBeNull();

@@ -5,14 +5,15 @@ export interface RequirementsSyncState {
 	/** Answers fetched at or before this time were already handled, or belong to the last organization. */
 	handledUpTo: number;
 	launchChecked: boolean;
-	eligibleByOrganization: Map<string, boolean>;
+	/** The last answer; an answer for another organization has no baseline to upgrade from. */
+	lastAnswer: { organizationId: string; eligible: boolean } | null;
 }
 
 export function createRequirementsSyncState(): RequirementsSyncState {
 	return {
 		handledUpTo: 0,
 		launchChecked: false,
-		eligibleByOrganization: new Map(),
+		lastAnswer: null,
 	};
 }
 
@@ -44,12 +45,15 @@ export function handleRequirementsAnswer(
 	const trigger = onboardingOpenTrigger({
 		requirements,
 		firstAnswer: !state.launchChecked,
-		wasEligible: state.eligibleByOrganization.get(organizationId) ?? null,
+		wasEligible:
+			state.lastAnswer?.organizationId === organizationId
+				? state.lastAnswer.eligible
+				: null,
 		dismissed,
 		reachedFirstTask,
 	});
 	state.launchChecked = true;
-	state.eligibleByOrganization.set(organizationId, requirements.eligible);
+	state.lastAnswer = { organizationId, eligible: requirements.eligible };
 	if (!trigger) return null;
 	return {
 		trigger,

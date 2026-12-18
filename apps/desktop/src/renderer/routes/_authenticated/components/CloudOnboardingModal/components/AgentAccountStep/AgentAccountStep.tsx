@@ -28,13 +28,12 @@ type SignIn = "claude" | "chatgpt";
 type NewAccount = { token: string } | { key: string };
 
 interface AgentAccountStepProps {
-	agentId: string;
+	/** The agent picked for a held send, which must be set up to continue. Null when nothing is sent: any added agent will do. */
+	agentId: string | null;
 	onAccountAdded: (account: AddedAgentAccount) => void;
 	onContinue: () => void;
 	/** Leaves onboarding that the app opened on its own. */
 	onSkip?: () => void;
-	/** Opens the add form for the picked agent when it has no account, instead of the list. */
-	opensPickedAgent?: boolean;
 }
 
 export function AgentAccountStep({
@@ -42,7 +41,6 @@ export function AgentAccountStep({
 	onAccountAdded,
 	onContinue,
 	onSkip,
-	opensPickedAgent = true,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
 	const {
@@ -53,7 +51,7 @@ export function AgentAccountStep({
 	} = useCloudAccountAgents();
 	const { activeHostUrl } = useLocalHostService();
 	const [openAgentId, setOpenAgentId] = useState<string | null>(() => {
-		if (loadFailed || !opensPickedAgent) return null;
+		if (loadFailed || agentId === null) return null;
 		const picked = agents.find((agent) => agent.id === agentId);
 		return picked && !isCloudAgentReady(picked) ? picked.id : null;
 	});

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import type { SidebarCardEntry } from "renderer/components/SidebarCardSlot/types";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
-import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
+import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
@@ -30,10 +30,12 @@ export function useGettingStartedCard(): SidebarCardEntry | null {
 	const { data: githubUser } = cloudTrpc.githubUser.get.useQuery(undefined, {
 		enabled: visible,
 	});
-	const { onboarded: cloudOnboarded } = useCloudOnboarded({
+	const { data: settings } = cloudTrpc.userSettings.get.useQuery(undefined, {
 		enabled: visible,
 	});
 	const organizationId = useActiveOrganizationId();
+	const { data: session } = authClient.useSession();
+	const userId = session?.user?.id ?? null;
 	const requestOnboarding = useCloudOnboardingStore((s) => s.requestOpen);
 	const githubDone =
 		!!githubUser && (!!githubUser.connection || githubUser.available === false);
@@ -42,7 +44,7 @@ export function useGettingStartedCard(): SidebarCardEntry | null {
 		(remoteEnabled ? 2 : 0) |
 		(automations?.length ? 4 : 0) |
 		(githubDone ? 8 : 0) |
-		(cloudOnboarded ? 16 : 0);
+		(settings?.cloudOnboarded ? 16 : 0);
 	const allCompleted = GETTING_STARTED_STEPS.every(
 		(step) => (completed & (1 << step.progressIndex)) !== 0,
 	);
@@ -64,8 +66,12 @@ export function useGettingStartedCard(): SidebarCardEntry | null {
 					if (!step) return;
 					gateFeature(step.feature, () => {
 						if ("to" in step) return navigate({ to: step.to });
-						if (organizationId) {
-							requestOnboarding({ organizationId, trigger: "checklist" });
+						if (organizationId && userId) {
+							requestOnboarding({
+								userId,
+								organizationId,
+								trigger: "checklist",
+							});
 						}
 					});
 				}}

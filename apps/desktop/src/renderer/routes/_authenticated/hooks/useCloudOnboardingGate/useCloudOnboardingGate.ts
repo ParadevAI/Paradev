@@ -46,7 +46,9 @@ export function useCloudOnboardingGate({
 		enabled && !!organizationId && (onboarded === false || forLaunch);
 	const github = useGitHubConnection(organizationId ?? "", checking);
 	const accounts = useCloudAccountAgents({ enabled });
-	const [open, setOpen] = useState<{
+	const [openState, setOpen] = useState<{
+		/** The organization it opened for; a switch hides it. */
+		organizationId: string;
 		steps: CloudOnboardingStep[];
 		/** The steps that were not done when it opened. */
 		missing: CloudOnboardingStep[];
@@ -54,6 +56,12 @@ export function useCloudOnboardingGate({
 		agentId: string;
 		trigger: CloudOnboardingTrigger;
 	} | null>(null);
+	const open =
+		openState && openState.organizationId === organizationId ? openState : null;
+	const stale = openState !== null && open === null;
+	useEffect(() => {
+		if (stale) setOpen(null);
+	}, [stale]);
 	const setOnboardingOpen = useCloudOnboardingStore((s) => s.setOpen);
 	const isOpen = open !== null;
 	useEffect(() => {
@@ -132,17 +140,20 @@ export function useCloudOnboardingGate({
 			if (started) reportStarted(started.steps, "send");
 			return applyCloudOnboardingDecision(decision, {
 				markOnboarded,
-				openOnboarding: (steps) =>
+				openOnboarding: (steps) => {
+					if (!organizationId) return;
 					setOpen({
+						organizationId,
 						steps,
 						missing: steps,
 						firstTime: onboarded === false,
 						agentId,
 						trigger: "send",
-					}),
+					});
+				},
 			});
 		},
-		[decide, onboarded, markOnboarded, reportStarted],
+		[decide, onboarded, markOnboarded, reportStarted, organizationId],
 	);
 
 	/** `none`: nothing to set up, so the person goes straight to their first task. */
@@ -174,9 +185,17 @@ export function useCloudOnboardingGate({
 				markOnboarded();
 				return "none";
 			}
+			if (!organizationId) return "wait";
 			const missing = decision.kind === "steps" ? decision.steps : steps;
 			reportStarted(missing, trigger);
-			setOpen({ steps, missing, firstTime: true, agentId, trigger });
+			setOpen({
+				organizationId,
+				steps,
+				missing,
+				firstTime: true,
+				agentId,
+				trigger,
+			});
 			return "open";
 		},
 		[

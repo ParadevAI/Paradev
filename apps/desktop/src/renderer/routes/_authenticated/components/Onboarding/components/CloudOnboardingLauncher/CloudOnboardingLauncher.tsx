@@ -11,7 +11,11 @@ import {
 import { useCloudOnboardingGate } from "renderer/routes/_authenticated/hooks/useCloudOnboardingGate";
 import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
 import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
-import { dismissCloudOnboarding } from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
+import {
+	dismissCloudOnboarding,
+	markFirstCloudTaskReached,
+} from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
+import { trackProOnboardingView } from "renderer/routes/_authenticated/utils/trackProOnboardingView";
 
 /**
  * Opens cloud onboarding over the current page when the app asks for it. Only
@@ -27,7 +31,10 @@ export function CloudOnboardingLauncher() {
 	const clearRequest = useCloudOnboardingStore((s) => s.clearRequest);
 	const handOffFirstTask = useCloudOnboardingStore((s) => s.handOffFirstTask);
 	const modalOpen = useCloudOnboardingStore((s) => s.open);
-	const pending = request !== null && request.organizationId === organizationId;
+	const pending =
+		request !== null &&
+		request.organizationId === organizationId &&
+		request.userId === userId;
 	const active = pending || modalOpen;
 	const agentId = useDefaultCloudAgent({ enabled: active });
 	const onboarding = useCloudOnboardingGate({
@@ -63,7 +70,11 @@ export function CloudOnboardingLauncher() {
 
 	const startFirstTask = () => {
 		onboarding.finish();
-		handOffFirstTask({ agentId: null, showedGitHub });
+		markFirstCloudTaskReached(userId);
+		trackProOnboardingView("start", organizationId);
+		if (userId && organizationId) {
+			handOffFirstTask({ userId, organizationId, showedGitHub });
+		}
 		void navigate({ to: "/new-workspace" });
 	};
 

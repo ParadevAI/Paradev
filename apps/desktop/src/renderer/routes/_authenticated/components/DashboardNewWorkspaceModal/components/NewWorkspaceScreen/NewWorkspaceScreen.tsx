@@ -63,14 +63,12 @@ import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDe
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
-import { markFirstCloudTaskReached } from "renderer/routes/_authenticated/utils/cloudOnboardingChoices";
 import {
 	ENVIRONMENT_SETUP_PROMPT,
 	environmentSetupAgentPrompt,
 	withEnvironmentSetupSkill,
 } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { resolveCloudChoices } from "renderer/routes/_authenticated/utils/resolveCloudChoices";
-import { trackProOnboardingView } from "renderer/routes/_authenticated/utils/trackProOnboardingView";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import {
 	environmentBranchKey,
@@ -180,11 +178,15 @@ export function NewWorkspaceScreen({
 	const setLastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastHostId,
 	);
-	const [onboardingHostId, setOnboardingHostId] = useState<string | null>(null);
-	const firstTaskHandoff = useCloudOnboardingStore((s) => s.firstTask);
-	const takeFirstTask = useCloudOnboardingStore((s) => s.takeFirstTask);
+	const firstTask = useCloudOnboardingStore((s) => s.firstTask);
+	const clearFirstTask = useCloudOnboardingStore((s) => s.clearFirstTask);
+	const firstTaskFromOnboarding =
+		firstTask !== null &&
+		firstTask.userId === userId &&
+		firstTask.organizationId === activeOrganizationId;
 	const hostId = resolveLaunchHost({
-		intentHostId: preSelectedHostId ?? onboardingHostId,
+		intentHostId:
+			preSelectedHostId ?? (firstTaskFromOnboarding ? CLOUD_HOST_ID : null),
 		savedHostId: lastHostId,
 		machineId,
 	});
@@ -404,7 +406,6 @@ export function NewWorkspaceScreen({
 		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
 	});
-	const [firstTaskFromOnboarding, setFirstTaskFromOnboarding] = useState(false);
 	const [onboardingShowedGitHub, setOnboardingShowedGitHub] = useState(false);
 	const handleOnboardingStepShown = useCallback(
 		(step: CloudOnboardingScreen) => {
@@ -413,11 +414,6 @@ export function NewWorkspaceScreen({
 		},
 		[onboarding.stepShown],
 	);
-	const startFirstTask = useCallback(() => {
-		markFirstCloudTaskReached(userId);
-		setFirstTaskFromOnboarding(true);
-		trackProOnboardingView("start", activeOrganizationId);
-	}, [userId, activeOrganizationId]);
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const [heldSend, setHeldSend] = useState<{
 		fromOnboarding: boolean;
@@ -516,10 +512,10 @@ export function NewWorkspaceScreen({
 
 	const handleSelectHostId = useCallback(
 		(next: string | null) => {
-			setOnboardingHostId(null);
+			if (next !== CLOUD_HOST_ID) clearFirstTask();
 			setLastHostId(next);
 		},
-		[setLastHostId],
+		[setLastHostId, clearFirstTask],
 	);
 	const handleSelectProject = useCallback(
 		(selectedProjectId: string | null) => {
@@ -896,7 +892,7 @@ export function NewWorkspaceScreen({
 		async ({
 			cloudPrompt,
 			ignoreDraft,
-			fromOnboarding = false,
+			fromOnboarding = firstTaskFromOnboarding && isCloudHost,
 		}: {
 			cloudPrompt: (typed: string, environmentUrl: string) => string;
 			ignoreDraft: boolean;
@@ -944,7 +940,7 @@ export function NewWorkspaceScreen({
 				});
 				if (started) {
 					setPendingSetup(null);
-					if (fromOnboarding) setFirstTaskFromOnboarding(false);
+					if (fromOnboarding) clearFirstTask();
 				}
 			} catch (error) {
 				toast.error(
@@ -977,6 +973,9 @@ export function NewWorkspaceScreen({
 			closeModal,
 			navigate,
 			t,
+			firstTaskFromOnboarding,
+			isCloudHost,
+			clearFirstTask,
 		],
 	);
 
@@ -1033,7 +1032,7 @@ export function NewWorkspaceScreen({
 				return;
 			}
 			void createWorkspace({ fromOnboarding }).then((started) => {
-				if (started && fromOnboarding) setFirstTaskFromOnboarding(false);
+				if (started && fromOnboarding) clearFirstTask();
 			});
 		},
 		[
@@ -1058,27 +1057,9 @@ export function NewWorkspaceScreen({
 			submitBlocker,
 			t,
 			firstTaskFromOnboarding,
+			clearFirstTask,
 		],
 	);
-
-	useEffect(() => {
-		if (!isOpen || !firstTaskHandoff) return;
-		const handoff = takeFirstTask();
-		if (!handoff) return;
-		setOnboardingHostId(CLOUD_HOST_ID);
-		if (handoff.agentId) {
-			setSelectedAgent(handoff.agentId);
-			setPickedUnderCloud(true);
-		}
-		setOnboardingShowedGitHub(handoff.showedGitHub);
-		startFirstTask();
-	}, [
-		isOpen,
-		firstTaskHandoff,
-		takeFirstTask,
-		setSelectedAgent,
-		startFirstTask,
-	]);
 
 	useEffect(() => {
 		if (!sendAfterOnboarding || isCloudTargetLoading) return;
@@ -1247,7 +1228,10 @@ export function NewWorkspaceScreen({
 					other={cloudSelection.other}
 					projectName={isSession ? undefined : selectedProject?.name}
 					onSelectEnvironment={handleSelectEnvironment}
-					onCreateEnvironment={() => setIsCreatingEnvironment(true)}
+					onCreateEnvironment={() => {
+						setDialogFromOnboarding(firstTaskFromOnboarding);
+						setIsCreatingEnvironment(true);
+					}}
 					onManageEnvironments={() => {
 						closeModal();
 						void navigate({ to: "/settings/environments" });
@@ -1273,11 +1257,15 @@ export function NewWorkspaceScreen({
 					}}
 					agent={selectedAgent !== "none" ? selectedAgent : undefined}
 					onStarted={() => {
-						if (dialogFromOnboarding) setFirstTaskFromOnboarding(false);
+						if (dialogFromOnboarding) clearFirstTask();
 						(dialogSendsDraft ? closeAndResetDraft : closeModal)();
 					}}
 					fromOnboarding={dialogFromOnboarding}
-					githubStepPassed={dialogFromOnboarding && onboardingShowedGitHub}
+					githubStepPassed={
+						dialogFromOnboarding &&
+						(onboardingShowedGitHub ||
+							(firstTaskFromOnboarding && firstTask.showedGitHub))
+					}
 					setupPrompt={
 						dialogSendsDraft && !isPromptEmpty
 							? (environmentUrl) =>

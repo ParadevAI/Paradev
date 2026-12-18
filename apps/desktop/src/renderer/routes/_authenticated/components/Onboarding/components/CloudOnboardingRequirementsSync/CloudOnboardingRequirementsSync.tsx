@@ -73,7 +73,7 @@ export function CloudOnboardingRequirementsSync() {
 			.mutate({ key: open.claimKey })
 			.then((claimed) => {
 				if (!claimed) return;
-				requestOpen({ organizationId, trigger: open.trigger });
+				requestOpen({ userId, organizationId, trigger: open.trigger });
 			})
 			.catch(() => {});
 	}, [data, dataUpdatedAt, organizationId, userId, requestOpen]);

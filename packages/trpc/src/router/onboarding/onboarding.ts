@@ -24,13 +24,12 @@ import { firstRouterAccountAt } from "../analytics/router-accounts";
 /** The conversion window of the setup funnel in PostHog. */
 const FUNNEL_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
-type RecordedStep = Parameters<typeof recordRequirementMet>[2];
 type ProRequirements = NonNullable<Awaited<ReturnType<typeof proRequirements>>>;
 
-async function firstTime(
+async function stepFirstTime(
 	userId: string,
 	organizationId: string,
-	step: RecordedStep,
+	step: ProOnboardingStep,
 	completedAt: Date,
 ): Promise<boolean> {
 	try {
@@ -93,15 +92,22 @@ async function sendFunnelEvents({
 	client: ApiClientInfo | null;
 	now: Date;
 }): Promise<void> {
+	// Throws when it cannot be recorded, so no step is sent before the start of the funnel.
+	const eligibleAt = new Date();
 	const eligibleFirstTime =
 		eligibility.eligible &&
-		(await firstTime(userId, organizationId, ELIGIBLE_STEP, now));
+		(await recordRequirementMet(userId, organizationId, ELIGIBLE_STEP, now));
 	const stepsFirstTime = (
 		await Promise.all(
 			PRO_ONBOARDING_STEPS.map(async (step) => {
 				const met = requirements[step];
 				if (!met) return null;
-				return (await firstTime(userId, organizationId, step, met.completedAt))
+				return (await stepFirstTime(
+					userId,
+					organizationId,
+					step,
+					met.completedAt,
+				))
 					? { step, met }
 					: null;
 			}),
@@ -111,6 +117,8 @@ async function sendFunnelEvents({
 			sent !== null,
 	);
 	if (!eligibleFirstTime && stepsFirstTime.length === 0) return;
+	// After the claims: a concurrent call that recorded `eligible` stamped it before this.
+	const stepsAt = new Date();
 
 	const common = {
 		flow: "pro",
@@ -134,8 +142,8 @@ async function sendFunnelEvents({
 		posthog.capture({
 			distinctId: userId,
 			event: CLOUD_ONBOARDING_ELIGIBLE,
-			// Before the step events of this call, so a funnel sees it first.
-			timestamp: new Date(now.getTime() - 1000),
+			// Before any step event, so a funnel sees it first.
+			timestamp: new Date(eligibleAt.getTime() - 1000),
 			properties: {
 				...common,
 				plan_tier: eligibility.planTier,
@@ -151,7 +159,7 @@ async function sendFunnelEvents({
 		posthog.capture({
 			distinctId: userId,
 			event: ONBOARDING_REQUIREMENT_MET,
-			timestamp: now,
+			timestamp: stepsAt,
 			properties: {
 				...common,
 				step,
@@ -217,6 +225,8 @@ export const onboardingRouter = {
 					via: input?.via ?? "product",
 					client: ctx.client,
 					now,
+				}).catch((error) => {
+					console.error("[onboarding] could not send funnel events", error);
 				});
 			}
 

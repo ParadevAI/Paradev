@@ -5,7 +5,7 @@ import {
 
 /**
  * `launch` on the first answer after the app starts. `upgrade` when the active
- * organization was not eligible earlier in this session and now is.
+ * organization was not eligible in the previous answer and now is.
  */
 export function onboardingOpenTrigger({
 	requirements,
@@ -16,7 +16,7 @@ export function onboardingOpenTrigger({
 }: {
 	requirements: OnboardingRequirements | null | undefined;
 	firstAnswer: boolean;
-	/** The last answer for this organization in this session; null if none. */
+	/** The previous answer when it was for this organization; null otherwise. */
 	wasEligible: boolean | null;
 	dismissed: boolean;
 	/** Stops the open on app start, not the one after an upgrade. */

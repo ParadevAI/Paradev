@@ -18,7 +18,7 @@ let githubUser: { connection: unknown; available: boolean } | undefined = {
 let tried = 0;
 let cloudOnboarded: boolean | undefined = false;
 const requestOpen = mock(
-	(_request: { organizationId: string; trigger: string }) => {},
+	(_request: { userId: string; organizationId: string; trigger: string }) => {},
 );
 const navigate = mock(async (_options: { to: string }) => {});
 const gateFeature = mock((_feature: string, start: () => Promise<void>) => {
@@ -45,13 +45,17 @@ mock.module("renderer/lib/cloud-trpc", () => ({
 	cloudTrpc: {
 		automation: { list: { useQuery: () => ({ data: automations }) } },
 		githubUser: { get: { useQuery: () => ({ data: githubUser }) } },
+		userSettings: {
+			get: {
+				useQuery: () => ({
+					data: cloudOnboarded === undefined ? undefined : { cloudOnboarded },
+				}),
+			},
+		},
 	},
 }));
-mock.module("renderer/hooks/useCloudOnboarded", () => ({
-	useCloudOnboarded: () => ({
-		onboarded: cloudOnboarded,
-		markOnboarded: () => {},
-	}),
+mock.module("renderer/lib/auth-client", () => ({
+	authClient: { useSession: () => ({ data: { user: { id: "user-1" } } }) },
 }));
 mock.module("renderer/hooks/useActiveOrganizationId", () => ({
 	useActiveOrganizationId: () => "org-1",
@@ -150,6 +154,7 @@ describe("Pro getting-started card", () => {
 			expect.any(Function),
 		);
 		expect(requestOpen).toHaveBeenLastCalledWith({
+			userId: "user-1",
 			organizationId: "org-1",
 			trigger: "checklist",
 		});

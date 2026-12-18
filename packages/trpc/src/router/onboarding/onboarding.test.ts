@@ -20,6 +20,7 @@ const recorded = new Set<string>();
 let cloudAccess = true;
 let firstWorkspaceAt: Date | null = null;
 let workspaceLookupFails = false;
+let eligibleRecordFails = false;
 let environmentMet = false;
 let requirementLookups = 0;
 stub(billing, {
@@ -60,6 +61,9 @@ stub(how, {
 		_orgId: string,
 		step: string,
 	) => {
+		if (step === "eligible" && eligibleRecordFails) {
+			throw new Error("database unavailable");
+		}
 		if (recorded.has(step)) return false;
 		recorded.add(step);
 		return true;
@@ -96,6 +100,7 @@ beforeEach(() => {
 	cloudAccess = true;
 	firstWorkspaceAt = null;
 	workspaceLookupFails = false;
+	eligibleRecordFails = false;
 	environmentMet = false;
 	requirementLookups = 0;
 });
@@ -179,6 +184,20 @@ describe("onboarding.requirements", () => {
 		expect(eligible[0]?.timestamp?.getTime()).toBeLessThan(
 			stepEvents()[0]?.timestamp?.getTime() ?? 0,
 		);
+	});
+
+	test("sends and records no step when eligibility cannot be recorded, and still answers", async () => {
+		eligibleRecordFails = true;
+		const result = await callerIn("org-1").onboarding.requirements();
+
+		expect(captured).toEqual([]);
+		expect(recorded.size).toBe(0);
+		expect(result).toEqual({
+			github: true,
+			environment: false,
+			agent: true,
+			eligible: true,
+		});
 	});
 
 	test("is not eligible without cloud access or with a cloud workspace past the funnel window, and sends nothing", async () => {

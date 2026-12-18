@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 interface CloudOnboardingModalProps {
-	/** The agent picked for the send; it must be set up to continue. */
+	/** The agent picked for a held send; it must be set up to continue. Not used with `fromLaunch`. */
 	agentId: string;
 	organizationId: string;
 	steps: readonly CloudOnboardingStep[];
@@ -77,11 +77,10 @@ export function CloudOnboardingModal({
 			)}
 			{step === "account" && (
 				<AgentAccountStep
-					agentId={agentId}
+					agentId={fromLaunch ? null : agentId}
 					onAccountAdded={onAccountAdded}
 					onContinue={next}
 					onSkip={skip}
-					opensPickedAgent={!fromLaunch}
 				/>
 			)}
 		</CloudOnboardingDialog>
