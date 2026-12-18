@@ -711,6 +711,8 @@ export const chatsJobs = chatsSchema.table(
 		endedAt: timestamp("ended_at", { withTimezone: true }),
 		/** When a helper's run took the job; a helper job that stays running without it lost its run. */
 		claimedAt: timestamp("claimed_at", { withTimezone: true }),
+		/** The helper run that owns the job now; an older run of the same helper finds it gone. */
+		runId: uuid("run_id"),
 		/** The session that started it: its notices go to that session's chat. */
 		sessionId: uuid("session_id").references(
 			(): AnyPgColumn => chatsSessions.id,

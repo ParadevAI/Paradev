@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."jobs" ADD COLUMN "run_id" uuid;

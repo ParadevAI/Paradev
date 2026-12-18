@@ -129,6 +129,7 @@ const helperJob = (fields: Partial<JobRow> = {}): JobRow => ({
 	steps: null,
 	lifeMs: null,
 	stopReason: null,
+	runId: null,
 	notices: 0,
 	noticesSince: null,
 	...fields,
@@ -213,6 +214,7 @@ test("a helper under the limit gets its session and running job, and one run wit
 				background: false,
 				waitingTurnId: PARENT.turnId,
 				startedAt: NOW,
+				runId: runs[0]?.turnId,
 			},
 		},
 	]);

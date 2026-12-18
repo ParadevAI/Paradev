@@ -140,6 +140,11 @@ export async function startHelper(
 	input: Parameters<SubagentActions["start"]>[0],
 ): Promise<{ id: string }> {
 	const id = helperId(parent.sessionId, input.toolCallId);
+	const run = helperRun(deps, parent, {
+		id,
+		type: input.type,
+		prompt: input.prompt,
+	});
 	let lost: LostHelper[] = [];
 	const claimed = await dbWs.transaction(async (tx) => {
 		await lockDev(tx, parent.agentId);
@@ -170,15 +175,13 @@ export async function startHelper(
 			background: input.background,
 			waitingTurnId: input.background ? null : parent.turnId,
 			startedAt: nowOf(deps),
+			runId: run.turnId,
 		});
 		return "new" as const;
 	});
 	await noticeLostHelpers(deps, lost);
 	if (claimed !== "new" && claimed !== "known") throw new Error(claimed);
-	if (claimed === "new")
-		await deps.turnRuns.runHelper(
-			helperRun(deps, parent, { id, type: input.type, prompt: input.prompt }),
-		);
+	if (claimed === "new") await deps.turnRuns.runHelper(run);
 	return { id };
 }
 
@@ -192,6 +195,7 @@ export async function messageHelper(
 	parent: HelperParent,
 	input: Parameters<SubagentActions["message"]>[0],
 ): Promise<"queued" | "started"> {
+	const runId = crypto.randomUUID();
 	let lost: LostHelper[] = [];
 	const claimed = await dbWs.transaction(async (tx) => {
 		await lockDev(tx, parent.agentId);
@@ -230,6 +234,7 @@ export async function messageHelper(
 				startedAt: nowOf(deps),
 				endedAt: null,
 				claimedAt: null,
+				runId,
 			})
 			.where(
 				and(eq(chatsJobs.agentId, parent.agentId), eq(chatsJobs.id, job.id)),
@@ -240,11 +245,16 @@ export async function messageHelper(
 	if ("refused" in claimed) throw new Error(claimed.refused);
 	if (claimed.how === "started")
 		await deps.turnRuns.runHelper(
-			helperRun(deps, parent, {
-				id: claimed.job.id,
-				type: claimed.job.agentType ?? "researcher",
-				prompt: input.message,
-			}),
+			helperRun(
+				deps,
+				parent,
+				{
+					id: claimed.job.id,
+					type: claimed.job.agentType ?? "researcher",
+					prompt: input.message,
+				},
+				runId,
+			),
 		);
 	return claimed.how;
 }
@@ -253,13 +263,14 @@ function helperRun(
 	deps: TurnDeps,
 	parent: HelperParent,
 	helper: { id: string; type: string; prompt: string },
+	runId: string = crypto.randomUUID(),
 ): HelperRun {
 	return {
 		agentId: parent.agentId,
 		groupId: parent.groupId,
 		sessionId: helper.id,
 		type: helper.type,
-		turnId: crypto.randomUUID(),
+		turnId: runId,
 		parentTurnId: parent.turnId,
 		userId: parent.userId,
 		prompt: helper.prompt,
@@ -292,7 +303,7 @@ export function subagentActions(
  * chat, Dev or parent session stops it), and what its payer spent today.
  */
 function helperChecks(
-	run: Pick<HelperRun, "agentId" | "sessionId">,
+	run: Pick<HelperRun, "agentId" | "sessionId" | "turnId">,
 	claims: BoxClaims,
 	now: () => Date,
 ) {
@@ -309,6 +320,7 @@ function helperChecks(
 					eq(chatsJobs.agentId, run.agentId),
 					eq(chatsJobs.id, run.sessionId),
 					eq(chatsJobs.status, "running"),
+					eq(chatsJobs.runId, run.turnId),
 				),
 			);
 		return { superseded: !job, spent: Number(job?.spent ?? 0) };
@@ -341,9 +353,9 @@ export async function readHelperMessages(
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
 const NOT_HERE = "helpers don't run in this deployment";
 
-/** The run's first step takes its job; a job marked lost meanwhile is not taken. A retried step takes it again. */
+/** The run's first step takes its job; a job marked lost or given to a newer run meanwhile is not taken. A retried step takes it again. */
 async function claimHelperJob(
-	run: Pick<HelperRun, "agentId" | "sessionId">,
+	run: Pick<HelperRun, "agentId" | "sessionId" | "turnId">,
 	now: Date,
 ): Promise<boolean> {
 	const claimed = await db
@@ -354,6 +366,7 @@ async function claimHelperJob(
 				eq(chatsJobs.agentId, run.agentId),
 				eq(chatsJobs.id, run.sessionId),
 				eq(chatsJobs.status, "running"),
+				eq(chatsJobs.runId, run.turnId),
 			),
 		)
 		.returning({ id: chatsJobs.id });
@@ -645,6 +658,7 @@ export async function endHelper(
 	run: HelperRun,
 	outcome: HelperOutcome,
 ): Promise<void> {
+	if ("cancelled" in outcome) return;
 	const now = nowOf(deps);
 	const [closed] = await db
 		.update(chatsJobs)
@@ -665,10 +679,11 @@ export async function endHelper(
 				eq(chatsJobs.agentId, run.agentId),
 				eq(chatsJobs.id, run.sessionId),
 				eq(chatsJobs.status, "running"),
+				eq(chatsJobs.runId, run.turnId),
 			),
 		)
 		.returning();
-	if (!closed || "cancelled" in outcome) return;
+	if (!closed) return;
 	if (closed.waitingTurnId && !(await isTurnSettled(closed.waitingTurnId))) {
 		await deps.turnRuns.agentsEnded(closed.waitingTurnId);
 		return;

@@ -23,6 +23,7 @@ const job = (fields: Partial<JobRow> = {}): JobRow => ({
 	startedAt: STARTED,
 	endedAt: null,
 	claimedAt: null,
+	runId: null,
 	sessionId: "s1",
 	description: "the build",
 	agentType: null,
