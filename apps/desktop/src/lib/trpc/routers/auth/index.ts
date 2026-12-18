@@ -15,6 +15,7 @@ import {
 	authEvents,
 	clearToken,
 	loadToken,
+	persistPendingAuthStates,
 	saveOrganizationIds,
 	saveToken,
 	stateStore,
@@ -98,6 +99,8 @@ export const createAuthRouter = () => {
 					for (const [s, ts] of stateStore) {
 						if (ts < cutoff) stateStore.delete(s);
 					}
+					// The callback may arrive in another process; keep the state on disk.
+					await persistPendingAuthStates();
 
 					const connectUrl = new URL(
 						`${env.NEXT_PUBLIC_API_URL}/api/auth/desktop/connect`,
