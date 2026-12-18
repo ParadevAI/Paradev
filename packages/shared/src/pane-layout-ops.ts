@@ -37,6 +37,12 @@ export const paneLayoutOpSchema = z.discriminatedUnion("type", [
 	z.object({ type: z.literal("equalize"), tabId: z.string().optional() }),
 	z.object({ type: z.literal("focus"), paneId }),
 	z.object({
+		type: z.literal("renameTab"),
+		tabId: z.string().min(1),
+		/** Absent restores the tab's automatic title. */
+		title: z.string().trim().min(1).optional(),
+	}),
+	z.object({
 		type: z.literal("close"),
 		paneId,
 		keepTerminal: z.boolean().optional(),
