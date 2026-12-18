@@ -5177,6 +5177,9 @@ msgstr "Хмарні середовища клонують ваші репози
 msgid "Cloud GB-hours per seat each month"
 msgstr "Хмарні ГБ-години на місце щомісяця"
 
+msgid "Cloud is already set up."
+msgstr "Хмару вже налаштовано."
+
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
 
@@ -18663,9 +18666,6 @@ msgstr "Запуск за розкладом або за подіями, зап�
 msgid "Run on any machine"
 msgstr "На будь-якій машині"
 
-msgid "Run on this computer"
-msgstr "Запустити на цьому комп’ютері"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Запускайте кодинг-агентів паралельно з Paradev"
 
@@ -19725,6 +19725,9 @@ msgstr "Налаштувати хост через SSH"
 msgid "Set up an automation"
 msgstr "Налаштуйте автоматизацію"
 
+msgid "Set up cloud"
+msgstr "Налаштуйте хмару"
+
 msgid "Set up Environment"
 msgstr "Налаштувати середовище"
 
@@ -20482,6 +20485,9 @@ msgstr "Відкласти"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "тому рамка на двох сторонах повернутого квадрата завжди спрямована назовні."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Щоб хмарні робочі простори могли отримувати ваші репозиторії."
 
 msgid "So how did we get here?"
 msgstr "То як ми до цього дійшли?"
@@ -21323,9 +21329,6 @@ msgstr "Змінити робочий простір"
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Перемкнено на цей комп’ютер. Натисніть «Надіслати», щоб запустити промпт тут."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Тариф зміниться на {nextPlanName} {0}"
@@ -21723,6 +21726,9 @@ msgstr "Цей запуск пропущено, і його не буде пов
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026 рік"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Обліковий запис, який кожен агент використовує під час роботи в хмарі."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Обліковий запис досяг ліміту використання або витрат, тому цей запит зупинено. Дочекайтеся скидання ліміту, попросіть постачальника або адміністратора збільшити його чи перейдіть на інший обліковий запис."
@@ -23802,9 +23808,6 @@ msgstr "Використання: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Використати «{0}»"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Використати натомість {builtInAgentLabel}"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
 
@@ -24354,6 +24357,9 @@ msgstr "З поверненням"
 
 msgid "Welcome to {appName}"
 msgstr "Ласкаво просимо до {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Ласкаво просимо до хмари"
 
 msgid "Welcome to Paradev"
 msgstr "Ласкаво просимо до Paradev"
@@ -25213,14 +25219,14 @@ msgstr "Ваш тариф не передбачає хмарних середо�
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Ваш тариф не передбачає хмарних середовищ. Покращте тариф у розділі «Налаштування», «Оплата», щоб створити середовище."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Тепер ваш план містить хмарні робочі простори. Агенти працюють на машині в хмарі, тому продовжують роботу, навіть коли цей комп’ютер вимкнено."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Ваш тариф зміниться на {planName} {startDate}. Сьогодні нічого не списується."
 
 msgid "Your prompt"
 msgstr "Ваш промпт"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Промпт буде надіслано, коли ви завершите."
 
 msgid "Your rank"
 msgstr "Ваше місце"

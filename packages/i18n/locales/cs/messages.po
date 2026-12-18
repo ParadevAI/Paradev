@@ -5183,6 +5183,9 @@ msgstr "Cloudová prostředí si stahují vaše repozitáře z GitHubu. Nejdří
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloudové GB-hodiny na místo měsíčně"
 
+msgid "Cloud is already set up."
+msgstr "Cloud je už nastavený."
+
 msgid "Cloud sandboxes"
 msgstr "Cloudové sandboxy"
 
@@ -18669,9 +18672,6 @@ msgstr "Spouštění podle plánu nebo událostí, na vyžádání, pozastavení
 msgid "Run on any machine"
 msgstr "Na jakémkoli počítači"
 
-msgid "Run on this computer"
-msgstr "Spustit na tomto počítači"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Spouštějte paralelní coding agenty s Paradev"
 
@@ -19731,6 +19731,9 @@ msgstr "Nastavit host přes SSH"
 msgid "Set up an automation"
 msgstr "Nastavte automatizaci"
 
+msgid "Set up cloud"
+msgstr "Nastavte cloud"
+
 msgid "Set up Environment"
 msgstr "Nastavit prostředí"
 
@@ -20488,6 +20491,9 @@ msgstr "Odložit"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "takže okraj na dvou stranách otočeného čtverce vždy směřuje ven."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Aby si cloudové pracovní prostory mohly stáhnout vaše repozitáře."
 
 msgid "So how did we get here?"
 msgstr "Jak jsme se sem tedy dostali?"
@@ -21329,9 +21335,6 @@ msgstr "Přepnout pracovní prostor"
 msgid "Switch Workspace"
 msgstr "Přepnout pracovní prostor"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Přepnuto na tento počítač. Stiskněte Odeslat a prompt se spustí zde."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Přejde na {nextPlanName} dne {0}"
@@ -21729,6 +21732,9 @@ msgstr "Tento běh se vynechá a neopakuje se. Později ho spustíte tlačítkem
 
 msgid "The 2026 bet"
 msgstr "Sázka na rok 2026"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Účet, který každý agent používá, když běží v cloudu."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Účet dosáhl limitu využití nebo útraty, proto se tento požadavek zastavil. Počkejte na obnovení limitu, požádejte poskytovatele nebo správce o jeho navýšení, nebo přepněte na jiný účet."
@@ -23808,9 +23814,6 @@ msgstr "Použití: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Použít „{0}“"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Použít místo toho {builtInAgentLabel}"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Použijte cestu relativní k pracovnímu prostoru nebo absolutní složku."
 
@@ -24360,6 +24363,9 @@ msgstr "Vítejte zpět"
 
 msgid "Welcome to {appName}"
 msgstr "Vítejte v {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Vítejte v cloudu"
 
 msgid "Welcome to Paradev"
 msgstr "Vítejte v Paradev"
@@ -25219,14 +25225,14 @@ msgstr "Váš plán nezahrnuje cloudová prostředí."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Váš plán nezahrnuje cloudová prostředí. Pro vytvoření přejděte na vyšší plán v Nastavení, Fakturace."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Váš plán teď zahrnuje cloudové pracovní prostory. Agenti běží na stroji v cloudu, takže pracují dál, i když je tento počítač vypnutý."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Váš plán se změní na {planName} dne {startDate}. Dnes se nic neúčtuje."
 
 msgid "Your prompt"
 msgstr "Váš prompt"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Prompt se odešle, jakmile skončíte."
 
 msgid "Your rank"
 msgstr "Vaše pozice"

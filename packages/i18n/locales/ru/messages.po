@@ -5183,6 +5183,9 @@ msgstr "Облачные окружения получают ваши репоз
 msgid "Cloud GB-hours per seat each month"
 msgstr "Облачные ГБ-часы на место в месяц"
 
+msgid "Cloud is already set up."
+msgstr "Облако уже настроено."
+
 msgid "Cloud sandboxes"
 msgstr "Облачные песочницы"
 
@@ -18669,9 +18672,6 @@ msgstr "Запуск по расписанию или по событиям, з�
 msgid "Run on any machine"
 msgstr "На любой машине"
 
-msgid "Run on this computer"
-msgstr "Запустить на этом компьютере"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Запускайте параллельных агентов для кода в Paradev"
 
@@ -19731,6 +19731,9 @@ msgstr "Настроить хост по SSH"
 msgid "Set up an automation"
 msgstr "Настройте автоматизацию"
 
+msgid "Set up cloud"
+msgstr "Настройте облако"
+
 msgid "Set up Environment"
 msgstr "Настроить окружение"
 
@@ -20488,6 +20491,9 @@ msgstr "Отложить"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "поэтому рамка на двух сторонах повёрнутого квадрата всегда смотрит наружу."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Чтобы облачные рабочие области могли получать ваши репозитории."
 
 msgid "So how did we get here?"
 msgstr "Как мы сюда пришли?"
@@ -21329,9 +21335,6 @@ msgstr "Сменить рабочую область"
 msgid "Switch Workspace"
 msgstr "Сменить рабочую область"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Переключено на этот компьютер. Нажмите «Отправить», чтобы запустить промпт здесь."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Переход на {nextPlanName} {0}"
@@ -21729,6 +21732,9 @@ msgstr "Этот запуск пропускается и не повторяе�
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Аккаунт, который каждый агент использует при работе в облаке."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Аккаунт достиг лимита использования или расходов, поэтому этот запрос остановлен. Дождитесь сброса лимита, попросите поставщика или администратора увеличить его или переключитесь на другой аккаунт."
@@ -23808,9 +23814,6 @@ msgstr "Использование: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Использовать «{0}»"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Использовать {builtInAgentLabel} вместо этого"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Укажите путь относительно рабочей области или абсолютную папку."
 
@@ -24360,6 +24363,9 @@ msgstr "С возвращением"
 
 msgid "Welcome to {appName}"
 msgstr "Добро пожаловать в {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Добро пожаловать в облако"
 
 msgid "Welcome to Paradev"
 msgstr "Добро пожаловать в Paradev"
@@ -25219,14 +25225,14 @@ msgstr "Ваш тариф не включает облачные окружен�
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Ваш тариф не включает облачные окружения. Чтобы создать окружение, перейдите на другой тариф в разделе Настройки, Оплата."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Теперь ваш план включает облачные рабочие области. Агенты работают на машине в облаке, поэтому продолжают работу, даже когда этот компьютер выключен."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Ваш план перейдёт на {planName} {startDate}. Сегодня ничего не списывается."
 
 msgid "Your prompt"
 msgstr "Ваш промпт"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Промпт будет отправлен, когда вы закончите."
 
 msgid "Your rank"
 msgstr "Ваше место"
