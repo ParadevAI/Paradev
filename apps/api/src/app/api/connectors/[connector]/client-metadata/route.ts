@@ -7,12 +7,20 @@ export async function GET(
 	{ params }: { params: Promise<{ connector: string }> },
 ) {
 	const { connector: slug } = await params;
-	if (!getConnector(slug)) {
+	const connector = getConnector(slug);
+	if (!connector) {
 		return Response.json({ error: "Unknown connector" }, { status: 404 });
 	}
 
+	const dynamicMethod = connector.methods.find(
+		(method) => method.type === "oauth2" && method.client === "dynamic",
+	);
+	const vendorMetadata =
+		dynamicMethod?.type === "oauth2" ? dynamicMethod.client_metadata : {};
+
 	return Response.json(
 		{
+			...vendorMetadata,
 			client_id: clientMetadataUrl(slug),
 			client_name: "Paradev",
 			client_uri: CANONICAL_URLS.MARKETING,
