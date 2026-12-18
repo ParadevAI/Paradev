@@ -29,3 +29,14 @@ test("keeps both sides of a large replacement", () => {
 	expect(text).toContain("-old");
 	expect(text).toContain("+new");
 });
+
+test("bounds the collapsed preview and keeps the complete removal and replacement on expansion", () => {
+	const oldText = "abc\n".repeat(20000);
+	const change = [{ ...edit, oldText, newText: `${oldText}added\n` }];
+	const preview = detailText(change, 601);
+	const expanded = detailText(change);
+	expect(preview.slice(0, 601)).toEqual(expanded.slice(0, 601));
+	expect(preview.length).toBeLessThan(1300);
+	expect(expanded).toContain("-abc");
+	expect(expanded).toEndWith("+added");
+});

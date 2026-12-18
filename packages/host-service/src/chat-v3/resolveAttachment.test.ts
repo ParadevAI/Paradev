@@ -160,6 +160,20 @@ describe("createAttachmentResolver", () => {
 		}
 	});
 
+	it("checks the bytes on disk when a file has grown since upload", async () => {
+		const { resolve } = resolverWith(noImport);
+		for (const mediaType of ["text/plain", "audio/wav"]) {
+			const { attachmentId } = store({ mediaType, sizeBytes: 1 });
+			const result = await resolve(part({ attachmentId }), {
+				audio: true,
+				text: true,
+				usedBytes: MAX_INLINE_ATTACHMENT_BYTES - 2,
+			});
+			expect(result?.data).toBe("");
+			expect(result?.text).toBeUndefined();
+		}
+	});
+
 	it("keeps large text and audio as file links", async () => {
 		const { resolve } = resolverWith(noImport);
 		for (const mediaType of ["text/plain", "audio/wav"]) {

@@ -8,7 +8,6 @@ import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { AskerLabel } from "./components/AskerLabel";
 import { QuestionForm } from "./components/QuestionForm";
-
 import { detailText } from "./utils/detailText";
 
 const DETAIL_CHARS = 600;
@@ -55,9 +54,9 @@ export function ApprovalCard({
 	const detail = useMemo(
 		() =>
 			approval.status === "pending" && !approval.form
-				? detailText(approval.detail)
+				? detailText(approval.detail, expanded ? undefined : DETAIL_CHARS + 1)
 				: "",
-		[approval.status, approval.form, approval.detail],
+		[approval.status, approval.form, approval.detail, expanded],
 	);
 
 	if (approval.status !== "pending") {
