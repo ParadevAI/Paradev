@@ -245,31 +245,33 @@ describe("workspaceRemovalTracker", () => {
 		expect(removals).toEqual([]);
 	});
 
-	it.each([
-		[
-			"answers",
-			(t: WorkspaceRemovalTracker, target: typeof HOST, keep: string) =>
-				t.applyAnswer(target, [live(keep)]),
-		],
-		[
-			"deleted events",
-			(t: WorkspaceRemovalTracker, target: typeof HOST) =>
-				t.applyEvent(target, "ws-x", deleted),
-		],
-	])("when two machines list an id and both drop it by %s, the last drop reports removed after the window", (_name, drop) => {
-		const { tracker, removals, clock, passGrace } = setup();
-		tracker.applyAnswer(HOST, [live("ws-x"), live("ws-a")]);
-		tracker.applyAnswer(OTHER_MACHINE, [live("ws-x"), live("ws-b")]);
+	describe("two machines list an id and both drop it", () => {
+		it.each([
+			[
+				"answers",
+				(t: WorkspaceRemovalTracker, target: typeof HOST, keep: string) =>
+					t.applyAnswer(target, [live(keep)]),
+			],
+			[
+				"deleted events",
+				(t: WorkspaceRemovalTracker, target: typeof HOST, _keep: string) =>
+					t.applyEvent(target, "ws-x", deleted),
+			],
+		])("by %s: the last drop reports removed after the window", (_name, drop) => {
+			const { tracker, removals, clock, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-x"), live("ws-a")]);
+			tracker.applyAnswer(OTHER_MACHINE, [live("ws-x"), live("ws-b")]);
 
-		drop(tracker, HOST, "ws-a");
-		passGrace();
-		expect(removals).toEqual([]);
+			drop(tracker, HOST, "ws-a");
+			passGrace();
+			expect(removals).toEqual([]);
 
-		drop(tracker, OTHER_MACHINE, "ws-b");
-		clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
-		expect(removals).toEqual([]);
-		clock.advance(1);
-		expect(removals).toEqual([removed("ws-x")]);
+			drop(tracker, OTHER_MACHINE, "ws-b");
+			clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+			expect(removals).toEqual([]);
+			clock.advance(1);
+			expect(removals).toEqual([removed("ws-x")]);
+		});
 	});
 
 	it("leaves a pending deleted timer to the window unless an answer lists the id", () => {
