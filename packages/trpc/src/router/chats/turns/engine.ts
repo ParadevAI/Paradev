@@ -1599,8 +1599,9 @@ export async function postDevMessage(
 			text,
 			...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
 		})
+		.onConflictDoNothing()
 		.returning();
-	if (!message) return false;
+	if (!message) return input.toolCallId !== undefined;
 	publishChats(chatsGroupChannel(turn.groupId), {
 		type: "message.created",
 		message: await messageView(message),

@@ -222,6 +222,9 @@ export const chatsMessages = chatsSchema.table(
 		uniqueIndex("messages_group_client_idx")
 			.on(t.groupId, t.clientId)
 			.where(sql`${t.clientId} is not null`),
+		uniqueIndex("messages_turn_tool_call_idx")
+			.on(t.turnId, t.toolCallId)
+			.where(sql`${t.toolCallId} is not null`),
 	],
 );
 

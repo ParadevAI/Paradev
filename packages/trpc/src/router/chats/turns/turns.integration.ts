@@ -289,6 +289,30 @@ test("a newer message replaces the turn for the one before it", async () => {
 	]);
 });
 
+test("two runs of one step that post the same tool call post it once", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Twice",
+		color: COLOR,
+		description: "Retried",
+	});
+	await owner.chats.sendMessage({ groupId: group.id, text: "once please" });
+	const turn = await startedTurn(1);
+	const post = () =>
+		postDevMessage(turn, {
+			text: "only once",
+			endsTurn: true,
+			toolCallId: "call-1",
+		});
+	expect(await Promise.all([post(), post()])).toEqual([true, true]);
+	expect(await thread(group.id)).toEqual([
+		"person: once please",
+		"dev: only once",
+	]);
+	await settleTurn(deps, turn, { answer: "" });
+	await runs.idle();
+});
+
 test("a turn that fails leaves a note saying why", async () => {
 	const { group, dev } = await owner.chats.createDev({
 		organizationId: ORG,

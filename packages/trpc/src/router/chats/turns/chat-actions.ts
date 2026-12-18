@@ -107,7 +107,7 @@ export function stepChatActions(claims: BoxClaims): StepChatActions {
 				.from(chatsMessages)
 				.where(
 					and(
-						eq(chatsMessages.authorAgentId, claims.agentId),
+						eq(chatsMessages.turnId, claims.turnId),
 						eq(chatsMessages.toolCallId, toolCallId),
 					),
 				)
