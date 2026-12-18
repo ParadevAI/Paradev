@@ -48,6 +48,7 @@ export function JevBar({
 	const [isRunning, setIsRunning] = useState(false);
 	const returnFocus = useRef<HTMLElement | null>(null);
 	const ranCommand = useRef(false);
+	const lastCommand = useRef<string | null>(null);
 	const isOpenRef = useRef(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const boxRef = useRef<HTMLDivElement>(null);
@@ -118,11 +119,11 @@ export function JevBar({
 		}
 	};
 
-	const runCommand = async () => {
+	const runCommand = async (command: string) => {
 		const focused = getFocusedStore().getState().getActivePane();
 		const reply = await ask
 			.mutateAsync({
-				command: text,
+				command,
 				sidebarOpen,
 				focused: focused
 					? { tabId: focused.tabId, paneId: focused.pane.id }
@@ -138,6 +139,13 @@ export function JevBar({
 			.catch(() => ({ status: "failed" as const }));
 
 		switch (reply.status) {
+			case "repeat":
+				if (lastCommand.current) await runCommand(lastCommand.current);
+				else setNote(t`Nothing to repeat yet.`);
+				return;
+			case "need_two":
+				setNote(t`Merging needs at least two tabs in the main area.`);
+				return;
 			case "help":
 				setText("");
 				setNote(null);
@@ -155,6 +163,7 @@ export function JevBar({
 						launcher,
 					});
 					ranCommand.current = true;
+					lastCommand.current = command;
 					setText("");
 					setNote(t`Done. Type the next command, or press Esc to close.`);
 				} catch {
@@ -201,7 +210,7 @@ export function JevBar({
 	const onSubmit = (event: FormEvent) => {
 		event.preventDefault();
 		if (!text.trim() || isBusy || hasKey.data === undefined) return;
-		void (needsKey ? saveKey() : runCommand());
+		void (needsKey ? saveKey() : runCommand(text));
 	};
 
 	const status = ask.isPending ? t`Asking Jev…` : note;

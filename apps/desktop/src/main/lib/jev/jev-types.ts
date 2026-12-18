@@ -34,6 +34,7 @@ export type JevIntent =
 	| { type: "closePanes"; paneIds: string[] }
 	| { type: "focusPane"; paneId: string }
 	| { type: "renameTab"; tabId: string; title: string }
+	| { type: "mergeTabs"; tabIds: string[] }
 	| { type: "zen"; on?: boolean }
 	| { type: "split"; direction: "right" | "down" }
 	| { type: "sidebar"; open: boolean };
@@ -44,6 +45,8 @@ export type JevDecision =
 	| { status: "not_layout" }
 	| { status: "unsure" }
 	| { status: "no_name" }
+	| { status: "need_two" }
+	| { status: "repeat" }
 	| { status: "sidebar_tab" }
 	| { status: "ambiguous"; titles: string[] };
 

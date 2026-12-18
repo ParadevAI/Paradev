@@ -77,6 +77,51 @@ export async function runJevIntent(
 				titleOverride: intent.title,
 			});
 			return;
+		case "mergeTabs": {
+			const { tabs } = store.getState();
+			const [target, ...others] = intent.tabIds.flatMap(
+				(tabId) => tabs.find((tab) => tab.id === tabId) ?? [],
+			);
+			if (!target || others.length === 0) return;
+			const anchors = Object.keys(target.panes);
+			const incoming = others.flatMap((tab) => Object.keys(tab.panes));
+			const lastAnchor = anchors.at(-1);
+			if (!lastAnchor) return;
+			const move = (
+				paneId: string,
+				targetPaneId: string,
+				direction: "right" | "down",
+			) =>
+				runPaneLayoutOp(collections, workspaceId, {
+					type: "move",
+					paneId,
+					targetPaneId,
+					direction,
+				});
+			// Up to three panes sit in one row; more go into two rows.
+			const total = anchors.length + incoming.length;
+			const columns =
+				anchors.length > 1 || total <= 3 ? total : Math.ceil(total / 2);
+			const topRow = [lastAnchor];
+			let filledBelow = 0;
+			for (const paneId of incoming) {
+				const beside = topRow.at(-1);
+				const above = topRow[filledBelow];
+				if (topRow.length < columns - anchors.length + 1 && beside) {
+					move(paneId, beside, "right");
+					topRow.push(paneId);
+				} else if (above) {
+					move(paneId, above, "down");
+					filledBelow += 1;
+				}
+			}
+			runPaneLayoutOp(collections, workspaceId, {
+				type: "equalize",
+				tabId: target.id,
+			});
+			store.getState().setActiveTab(target.id);
+			return;
+		}
 		case "zen": {
 			const leftPanel = useWorkspaceSidebarStore.getState();
 			const zen = useZenModeStore.getState();

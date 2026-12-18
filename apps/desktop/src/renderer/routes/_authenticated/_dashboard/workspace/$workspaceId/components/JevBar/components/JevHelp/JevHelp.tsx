@@ -36,6 +36,15 @@ export function JevHelp() {
 				t`close all workers`,
 			],
 		},
+		{
+			label: t`Merge`,
+			examples: [
+				t`merge claude 1 and claude 2`,
+				t`merge the 2 latest tabs`,
+				t`merge all claude chats`,
+				t`merge all tabs`,
+			],
+		},
 		{ label: t`Go to a tab`, examples: [t`go to the server tab`] },
 		{ label: t`Split`, examples: [t`split right`, t`split down`] },
 		{
@@ -54,6 +63,7 @@ export function JevHelp() {
 				"split",
 				"sidebar",
 				"zen",
+				"one more",
 				"close",
 			],
 		},

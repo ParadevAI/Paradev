@@ -13,7 +13,7 @@ type JevPane = JevTab["panes"][number];
 
 const kindName = (pane: Pick<JevPane, "kind" | "agent">) => {
 	const kind = KIND_NAMES[pane.kind] ?? pane.kind;
-	return pane.agent ? `${kind} running ${pane.agent}` : kind;
+	return pane.agent ? `${pane.agent} agent chat` : kind;
 };
 
 const areaName = (area: JevTab["area"]) =>
@@ -101,9 +101,9 @@ export function buildJevQuestions(input: JevCommand) {
 		is_layout: {
 			type: "noul",
 			instructions:
-				"Does `command` ask to change what is open in the workspace window?",
+				"Is `command` an instruction about the tabs, panes or side panels of the workspace window?",
 			criteria: {
-				true: 'The user asks to open or close a tab, pane, terminal, browser, the changes view or the file tree, to start Claude in a new terminal, to rename a tab, to split a pane, to switch to a tab, to show or hide the sidebar, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
+				true: 'The user asks to open, close, rename, merge, split or switch to a tab, pane, terminal, agent chat, browser, the changes view or the file tree, to show or hide a side panel, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
 				false:
 					'The user asks a question, talks about code or a problem, or asks for work to be done, e.g. "why is the build failing?" or "fix the login bug".',
 			},
@@ -112,9 +112,11 @@ export function buildJevQuestions(input: JevCommand) {
 			type: "choice",
 			instructions: "What does the user want to do in the workspace window?",
 			criteria: {
-				open: "Open something new: a terminal, Claude, a browser, the changes view or the file tree",
+				open: "Open or start something new: a terminal, a Claude agent chat, a browser, the changes view or the file tree. Said with words like open, new, start, run, launch, another or one more",
 				close: "Close one or more tabs or panes that are open",
 				rename: "Give a tab that is already open a new name",
+				merge:
+					"Bring several open tabs together into one tab, as panes side by side. Said with words like merge, combine, join, group, tile or side by side",
 				focus: "Switch to a tab or pane that is already open",
 				split:
 					"Split the current pane to add another terminal beside or below it",
@@ -130,7 +132,8 @@ export function buildJevQuestions(input: JevCommand) {
 			instructions: "What does the user want opened?",
 			criteria: {
 				terminal: "A new terminal tab with an empty shell",
-				claude: "A new terminal tab running Claude, the coding agent",
+				claude:
+					"A new Claude agent chat: a terminal tab running Claude, the coding agent",
 				browser: "A web browser, or a web address to visit",
 				changes: "The changes view: the diff of the edited files",
 				files: "The file tree of the project",
@@ -157,6 +160,16 @@ export function buildJevQuestions(input: JevCommand) {
 				true: 'The command says all, every or each, or names the tabs in the plural, e.g. "close all workers" or "close the terminals".',
 				false:
 					'The command is about one tab, e.g. "close the server tab" or "close the latest chat".',
+			},
+		},
+		every_tab: {
+			type: "noul",
+			instructions:
+				"Does `command` ask for every open tab, whatever kind of tab it is?",
+			criteria: {
+				true: 'The command is about all the tabs, e.g. "merge all tabs" or "all open tabs in one".',
+				false:
+					'The command names particular tabs or one kind of tab, e.g. "all claude chats" or "claude 1 and claude 2".',
 			},
 		},
 		picks_latest: {

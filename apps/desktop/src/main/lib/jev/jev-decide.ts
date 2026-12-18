@@ -99,6 +99,16 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 			return run({ type: "split", direction: "down" });
 		case "sidebar":
 			return run({ type: "sidebar", open: !input.sidebarOpen });
+		case "one more":
+		case "another":
+		case "another one":
+		case "again":
+		case "repeat":
+			return { status: "repeat" };
+		case "merge all":
+		case "merge tabs":
+		case "merge all tabs":
+			return mergeOf(input.tabs.filter((tab) => tab.area === "main"));
 		case "zen":
 		case "zen mode":
 			return run({ type: "zen" });
@@ -137,19 +147,77 @@ function givenName(input: JevCommand, answers: JevAnswers): string | undefined {
 	return name || undefined;
 }
 
+const ALL_WORDS = ["all", "every", "each", "both"];
+const LATEST_WORDS = ["latest", "last", "newest", "recent"];
+const FIRST_WORDS = ["first", "oldest", "earliest"];
+const NUMBER_WORDS = ["two", "three", "four", "five", "six", "seven", "eight"];
+
+/** A cue said outright counts; Jev covers typos and other wordings. */
+const cued = (
+	input: JevCommand,
+	answers: JevAnswers,
+	said: string[],
+	question: string,
+) =>
+	words(input.command).some((word) => said.includes(word)) ||
+	says(answers, question);
+
+/** "2 latest", "last three": how many tabs a first or latest cue covers. */
+function countIn(command: string): number | undefined {
+	const digits = command.match(/\b\d{1,2}\b/)?.[0];
+	if (digits) return Number(digits);
+	const word = words(command).find((said) => NUMBER_WORDS.includes(said));
+	return word ? NUMBER_WORDS.indexOf(word) + 2 : undefined;
+}
+
+const byAge = (a: JevTab, b: JevTab) => a.createdAt - b.createdAt;
+
+/** The first or latest `count` of these tabs when the command says so. */
+function byCue(
+	input: JevCommand,
+	answers: JevAnswers,
+	tabs: JevTab[],
+	count: number,
+): JevTab[] | null {
+	const oldestFirst = [...tabs].sort(byAge);
+	if (cued(input, answers, LATEST_WORDS, "picks_latest")) {
+		return oldestFirst.slice(-count);
+	}
+	if (cued(input, answers, FIRST_WORDS, "picks_first")) {
+		return oldestFirst.slice(0, count);
+	}
+	return null;
+}
+
 /**
  * The tabs the command is about. Several tabs can fit one description
  * ("claude chat"), so the command has to say all, latest or first.
  */
 function pickTabs(input: JevCommand, answers: JevAnswers): JevTab[] | null {
 	const named = input.tabs.filter((_, index) => tabScore(answers, index) > YES);
-	if (named.length <= 1 || says(answers, "picks_all")) return named;
-	const oldestFirst = [...named].sort((a, b) => a.createdAt - b.createdAt);
-	const latest = oldestFirst.at(-1);
-	if (says(answers, "picks_latest") && latest) return [latest];
-	const [first] = oldestFirst;
-	if (says(answers, "picks_first") && first) return [first];
-	return null;
+	if (named.length <= 1) return named;
+	if (cued(input, answers, ALL_WORDS, "picks_all")) return named;
+	return byCue(input, answers, named, 1);
+}
+
+function mergeOf(tabs: JevTab[]): JevDecision {
+	return tabs.length < 2
+		? { status: "need_two" }
+		: run({ type: "mergeTabs", tabIds: tabs.map((tab) => tab.id) });
+}
+
+/** Merging takes several tabs, so more than one match is the plain case. */
+function decideMerge(input: JevCommand, answers: JevAnswers): JevDecision {
+	const main = input.tabs.filter((tab) => tab.area === "main");
+	const named = main.filter(
+		(tab) => tabScore(answers, input.tabs.indexOf(tab)) > YES,
+	);
+	const meant = named.length === 0 || says(answers, "every_tab") ? main : named;
+	const count = countIn(input.command) ?? 2;
+	const cuedTabs = byCue(input, answers, meant, count);
+	const inTabOrder = (tabs: JevTab[]) =>
+		main.filter((tab) => tabs.includes(tab));
+	return mergeOf(inTabOrder(cuedTabs ?? meant));
 }
 
 const ambiguous = (input: JevCommand, answers: JevAnswers): JevDecision => ({
@@ -249,6 +317,8 @@ export function decideJevCommand(
 			return decideFocus(input, answers);
 		case "rename":
 			return decideRename(input, answers);
+		case "merge":
+			return decideMerge(input, answers);
 		case "zen_on":
 			return run({ type: "zen", on: true });
 		case "zen_off":
