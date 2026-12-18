@@ -159,22 +159,138 @@ export function readProcessTable(): ProcessInfo[] {
 	return parseProcessTable(result.stdout);
 }
 
-/**
- * Resolves null when ps itself fails — callers making liveness decisions
- * (e.g. "no survivors, stop escalating") must treat null as unknown, never
- * as an empty table.
- */
-export function readProcessTableAsync(): Promise<ProcessInfo[] | null> {
+export interface ProcessTableChild {
+	kill(signal?: NodeJS.Signals | number): boolean;
+	unref(): void;
+	stdout?: { destroy(): void } | null;
+	stderr?: { destroy(): void } | null;
+}
+
+export type ProcessTableExecFile = (
+	file: string,
+	args: readonly string[],
+	options: { encoding: "utf8"; timeout: number },
+	callback: (error: Error | null, stdout: string) => void,
+) => ProcessTableChild;
+
+function runProcessTableRead(
+	timeoutMs: number,
+	runExecFile: ProcessTableExecFile,
+): Promise<ProcessInfo[] | null> {
 	return new Promise((resolve) => {
-		execFile(
-			"ps",
-			PS_TABLE_ARGS,
-			{ encoding: "utf8", timeout: PS_TIMEOUT_MS },
-			(error, stdout) => {
-				resolve(error ? null : parseProcessTable(stdout));
-			},
-		);
+		let settled = false;
+		let deadline: NodeJS.Timeout | undefined;
+		let child: ProcessTableChild | undefined;
+		const finish = (result: ProcessInfo[] | null) => {
+			if (settled) return;
+			settled = true;
+			if (deadline !== undefined) clearTimeout(deadline);
+			resolve(result);
+		};
+		try {
+			child = runExecFile(
+				"ps",
+				PS_TABLE_ARGS,
+				{ encoding: "utf8", timeout: timeoutMs },
+				(error, stdout) => {
+					finish(error ? null : parseProcessTable(stdout));
+				},
+			);
+		} catch {
+			finish(null);
+			return;
+		}
+		if (settled) return;
+		// execFile's timeout sends SIGTERM but waits for child exit before calling
+		// back; enforce an independent deadline so an unkillable ps cannot hang
+		// shutdown or handoff drain.
+		deadline = setTimeout(() => {
+			if (settled) return;
+			try {
+				child?.kill("SIGKILL");
+			} catch {
+				// Best-effort cleanup; child may already be gone or unkillable.
+			}
+			try {
+				child?.stdout?.destroy();
+				child?.stderr?.destroy();
+				child?.unref();
+			} catch {
+				// Best-effort cleanup.
+			}
+			finish(null);
+		}, timeoutMs);
 	});
+}
+
+function withNullTimeout<T>(
+	promise: Promise<T | null>,
+	timeoutMs: number,
+): Promise<T | null> {
+	return new Promise((resolve) => {
+		let settled = false;
+		const timer = setTimeout(() => {
+			if (settled) return;
+			settled = true;
+			resolve(null);
+		}, timeoutMs);
+		void promise.then((value) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			resolve(value);
+		});
+	});
+}
+
+// Coalesce concurrent default ps reads: closing a workspace with many sessions
+// at once would otherwise spawn N simultaneous `ps -axo` processes that contend
+// on the kernel process-table lock for seconds.
+export function createProcessTableReader(
+	runExecFile: ProcessTableExecFile = execFile,
+	sharedTimeoutMs = PS_TIMEOUT_MS,
+): (timeoutMs?: number) => Promise<ProcessInfo[] | null> {
+	let inFlight: Promise<ProcessInfo[] | null> | null = null;
+	return (timeoutMs = sharedTimeoutMs): Promise<ProcessInfo[] | null> => {
+		if (
+			!Number.isFinite(timeoutMs) ||
+			timeoutMs <= 0 ||
+			timeoutMs > sharedTimeoutMs
+		) {
+			return runProcessTableRead(timeoutMs, runExecFile);
+		}
+		if (!inFlight) {
+			const read = runProcessTableRead(sharedTimeoutMs, runExecFile).finally(
+				() => {
+					if (inFlight === read) {
+						inFlight = null;
+					}
+				},
+			);
+			inFlight = read;
+		}
+		const shared = inFlight;
+		return timeoutMs < sharedTimeoutMs
+			? withNullTimeout(shared, timeoutMs)
+			: shared;
+	};
+}
+
+const defaultProcessTableReader = createProcessTableReader();
+
+/**
+ * Resolves null when ps itself fails or misses its deadline — callers making
+ * liveness decisions (e.g. "no survivors, stop escalating") must treat null as
+ * unknown, never as an empty table.
+ */
+export function readProcessTableAsync(
+	timeoutMs = PS_TIMEOUT_MS,
+	runExecFile: ProcessTableExecFile = execFile,
+): Promise<ProcessInfo[] | null> {
+	if (runExecFile !== execFile) {
+		return runProcessTableRead(timeoutMs, runExecFile);
+	}
+	return defaultProcessTableReader(timeoutMs);
 }
 
 export function parseProcessTable(stdout: string): ProcessInfo[] {
