@@ -1,8 +1,4 @@
-import {
-	type MachineSize,
-	type PlanTier,
-	workspaceDriveGb,
-} from "@superset/shared/billing";
+import type { MachineSize, PlanTier } from "@superset/shared/billing";
 import {
 	CLOUD_ACCESS_FEATURE_ID,
 	ENTERPRISE_ACCESS_FEATURE_ID,
@@ -34,8 +30,4 @@ export function gatedMachineSizesFromFlags(flags: Flags): MachineSize[] {
 	return (
 		Object.entries(MACHINE_SIZE_FEATURE_IDS) as [MachineSize, string][]
 	).flatMap(([size, featureId]) => (flags?.[featureId] ? [size] : []));
-}
-
-export function workspaceDriveGbFromFlags(flags: Flags): number | null {
-	return workspaceDriveGb((featureId) => Boolean(flags?.[featureId]));
 }

@@ -11,7 +11,6 @@ import {
 	gatedMachineSizesFromFlags,
 	paidPlanIdFromFlags,
 	tierFromFlags,
-	workspaceDriveGbFromFlags,
 } from "./entitlements";
 import {
 	type EnvironmentLimit,
@@ -19,6 +18,7 @@ import {
 } from "./environment-limit";
 import { SEATS_FEATURE_ID } from "./features";
 import { seatRenewal } from "./seat-policy";
+import { workspaceDriveGbFromBalances } from "./workspace-drive";
 
 export type PaymentState =
 	| { kind: "ok" }
@@ -174,7 +174,7 @@ export function billingFromCustomer(
 		planTier: planTierOf(paid?.plan?.metadata, tier),
 		cloudAccess: cloudAccessFromFlags(customer.flags),
 		gatedMachineSizes: gatedMachineSizesFromFlags(customer.flags),
-		workspaceDriveGb: workspaceDriveGbFromFlags(customer.flags),
+		workspaceDriveGb: workspaceDriveGbFromBalances(customer.balances),
 		environmentLimit:
 			environmentLimitFromBalances(customer.balances) ??
 			(tier === "free" ? 0 : null),

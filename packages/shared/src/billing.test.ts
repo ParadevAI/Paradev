@@ -274,7 +274,7 @@ describe("planCatalogFromAutumn", () => {
 		expect(team?.largestMachineSize).toBe("xlarge");
 	});
 
-	test("a family's disk comes from its drive feature, and is null without one", () => {
+	test("a family's disk is the amount its drive feature includes, and is null without one", () => {
 		const [pro, team] = planCatalogFromAutumn([
 			seatLicense("pro_seat", 20, "month", 19200),
 			seatLicense("team_seat", 60, "month", 72000),
@@ -284,7 +284,7 @@ describe("planCatalogFromAutumn", () => {
 					family: "pro",
 					display_order: 1,
 				}),
-				items: [{ featureId: "workspace_drive_50gb" }],
+				items: [{ featureId: "workspace_drive_gb", included: 50 }],
 			},
 			parentPlan("team", "team_seat", {
 				self_serve: true,
