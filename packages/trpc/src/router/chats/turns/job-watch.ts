@@ -8,6 +8,7 @@ import {
 } from "@superset/dev-runtime/background";
 import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
 import type { BoxHost } from "@superset/dev-runtime/boxHost";
+import { MAX_CHUNK_BYTES } from "@superset/exec-server/protocol";
 import { and, eq } from "drizzle-orm";
 import { BOX_JOBS_DIR } from "./background-host";
 import { execIfUp } from "./box-exec";
@@ -100,7 +101,36 @@ export async function checkJob(
 }
 
 const OUTPUT_TAIL_CHARS = 2000;
-const OUTPUT_READS = 8;
+const OUTPUT_TAIL_BYTES = OUTPUT_TAIL_CHARS * 4;
+const OUTPUT_END_READS = 64;
+
+type ReadAt = (
+	fromOffset: number,
+) => Promise<{ chunk: string; nextOffset: number }>;
+
+/**
+ * The byte length of an ended job's output. A read gives at most
+ * MAX_CHUNK_BYTES and stops at the end, and a read past the end is empty, so
+ * the end is found by doubling the offset and then halving the gap.
+ */
+async function outputEnd(read: ReadAt): Promise<number> {
+	let atLeast = 0;
+	let below: number | null = null;
+	let probe = 0;
+	for (let reads = 0; reads < OUTPUT_END_READS; reads++) {
+		const out = await read(probe);
+		if (out.chunk === "") {
+			if (probe <= atLeast) return atLeast;
+			below = probe;
+		} else if (out.nextOffset - probe < MAX_CHUNK_BYTES) {
+			return out.nextOffset;
+		} else {
+			atLeast = out.nextOffset;
+		}
+		probe = below === null ? atLeast * 2 : Math.floor((atLeast + below) / 2);
+	}
+	return atLeast;
+}
 
 /** The end of a job's output, read from its box; null when the box is down or does not answer. */
 export async function jobOutputTail(
@@ -114,20 +144,16 @@ export async function jobOutputTail(
 		const { processes } = await exec.processList({ status: "all" });
 		const found = processes.find((process) => process.processId === jobId);
 		if (!found) return null;
-		let tail = "";
-		let fromOffset = 0;
-		for (let read = 0; read < OUTPUT_READS; read++) {
-			const out = await exec.processRead({
+		const read: ReadAt = (fromOffset) =>
+			exec.processRead({
 				sessionId: found.sessionId,
 				processId: jobId,
 				fromOffset,
 				waitMs: 0,
 			});
-			tail = (tail + out.chunk).slice(-OUTPUT_TAIL_CHARS);
-			if (out.chunk === "" || out.nextOffset === fromOffset) break;
-			fromOffset = out.nextOffset;
-		}
-		return tail;
+		const end = await outputEnd(read);
+		const { chunk } = await read(Math.max(0, end - OUTPUT_TAIL_BYTES));
+		return chunk.slice(-OUTPUT_TAIL_CHARS);
 	} catch (error) {
 		console.error(`[chats] job ${jobId} of ${agentId}: no output:`, error);
 		return null;
