@@ -59,7 +59,9 @@ export interface TurnAppServers<Auth, Transport> {
 function headersOf(init: unknown): Headers {
 	const headers = new Headers();
 	if (init instanceof Headers) {
-		init.forEach((value, name) => headers.append(name, value));
+		init.forEach((value, name) => {
+			headers.append(name, value);
+		});
 	} else if (Array.isArray(init)) {
 		for (const pair of init) {
 			if (
