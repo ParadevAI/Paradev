@@ -820,6 +820,7 @@ export const chatsSessions = chatsSchema.table(
 			.on(t.triggerId, t.generation)
 			.where(sql`${t.triggerId} is not null`),
 		index("sessions_group_idx").on(t.groupId),
+		index("sessions_agent_idx").on(t.agentId),
 		index("sessions_parent_idx")
 			.on(t.parentSessionId)
 			.where(sql`${t.parentSessionId} is not null`),
@@ -874,6 +875,7 @@ export const chatsTriggers = chatsSchema.table(
 			t.kind,
 		),
 		index("triggers_group_idx").on(t.groupId),
+		index("triggers_user_idx").on(t.userId).where(sql`${t.userId} is not null`),
 	],
 );
 
@@ -946,5 +948,11 @@ export const chatsTriggerEvents = chatsSchema.table(
 		index("trigger_events_batch_idx")
 			.on(t.batchId)
 			.where(sql`${t.batchId} is not null`),
+		index("trigger_events_task_idx")
+			.on(t.taskId)
+			.where(sql`${t.taskId} is not null`),
+		index("trigger_events_by_user_idx")
+			.on(t.byUserId)
+			.where(sql`${t.byUserId} is not null`),
 	],
 );
