@@ -25,7 +25,13 @@ import {
 	routerTiersFromEnv,
 } from "../modelRouter/modelRouter.ts";
 import { budgetApp } from "./fauxApps.ts";
-import { helperStep, isFunctionStep, toolPathStep } from "./fauxToolPaths.ts";
+import {
+	helperStep,
+	isFunctionStep,
+	SLOW_STEP_MS,
+	slowSteps,
+	toolPathStep,
+} from "./fauxToolPaths.ts";
 
 /** The classifier `auto` asks how much work a turn is. */
 const JEV = "typesafe-ai/jev";
@@ -416,6 +422,10 @@ function replying(
 		if (last?.role === "toolResult" && last.toolName === "reply")
 			return fauxAssistantMessage([]);
 		const response = script(context);
+		if (slowSteps.has(response))
+			return new Promise<AssistantMessage>((done) =>
+				setTimeout(() => done(response), SLOW_STEP_MS),
+			);
 		if (
 			!CHAT_TURN.test(turnSoFar(context).prompt) ||
 			response.stopReason !== "stop"

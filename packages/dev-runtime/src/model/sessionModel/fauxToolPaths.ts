@@ -72,10 +72,11 @@ const userTexts = (context: ToolContext) =>
 					: "",
 		);
 
-/** How many model calls a `slowly` helper makes before it answers, each streaming a long thought. */
+/** How many model calls a `slowly` helper makes before it answers, and how long each takes. */
 const SLOW_ROUNDS = 5;
-const SLOW_THOUGHT =
-	"I'll look through the folder once more before I answer. ".repeat(7);
+export const SLOW_STEP_MS = 4000;
+/** The steps the model sends after `SLOW_STEP_MS`. */
+export const slowSteps = new WeakSet<AssistantMessage>();
 
 /**
  * A helper's run: its first input is `Task: …`, a later one is its Dev's message to it.
@@ -93,16 +94,30 @@ export function helperStep(context: ToolContext): AssistantMessage | undefined {
 				.lastIndexOf("user") + 1,
 		)
 		.filter((m) => m.role === "assistant").length;
-	if (/\bslowly\b/i.test(task) && sinceLast < SLOW_ROUNDS)
-		return fauxAssistantMessage(
-			[
-				{ type: "thinking", thinking: SLOW_THOUGHT },
-				fauxToolCall("ls", { path: "." }),
-			],
-			{ stopReason: "toolUse" },
-		);
+	if (/\bslowly\b/i.test(task) && sinceLast < SLOW_ROUNDS) {
+		const step = call("ls", { path: "." });
+		slowSteps.add(step);
+		return step;
+	}
 	const heard = users.length > 1 ? lastLine(users.at(-1)!) : "";
 	return say(`Done: ${task}${heard ? ` (heard: ${heard})` : ""}`);
+}
+
+/** Calls a deferred tool, loading it with `tool_search` first when it isn't loaded yet. */
+function deferred(
+	context: ToolContext,
+	results: string[],
+	name: string,
+	args: Record<string, unknown>,
+	answer: (output: string) => AssistantMessage,
+) {
+	if (results.length === 0)
+		return hasTool(context, name)
+			? call(name, args)
+			: call("tool_search", { query: name, limit: 3 });
+	const searched =
+		results.length === 1 && /^Loaded \d+ tools?\b/.test(results[0]!);
+	return searched ? call(name, args) : answer(results.at(-1)!);
 }
 
 const firstLine = (text: string) =>
@@ -249,9 +264,9 @@ export function toolPathStep(
 				})
 			: say(`Started helper ${helper[1]}: ${firstLine(results[0]!)}`);
 	if (/^list helpers$/m.test(message))
-		return n === 0
-			? call("list_agents", {})
-			: say(`Helpers: ${results[0]!.trim().slice(0, 400)}`);
+		return deferred(context, results, "list_agents", {}, (out) =>
+			say(`Helpers: ${out.trim().slice(0, 400)}`),
+		);
 	const tell = /^tell ([\w-]+): (.+)$/m.exec(message);
 	if (tell)
 		return n === 0
@@ -259,14 +274,18 @@ export function toolPathStep(
 			: say(`Told ${tell[1]}: ${firstLine(results[0]!)}`);
 	const stop = /^stop (\S+)$/m.exec(message)?.[1];
 	if (stop)
-		return n === 0
-			? call("task_stop", { task_id: stop })
-			: say(`Stopped ${stop}: ${firstLine(results[0]!)}`);
+		return deferred(context, results, "task_stop", { task_id: stop }, (out) =>
+			say(`Stopped ${stop}: ${firstLine(out)}`),
+		);
 	const watch = /^watch: (.+)$/m.exec(message)?.[1];
 	if (watch)
-		return n === 0
-			? call("monitor", { description: "the watched command", command: watch })
-			: say(`Watching it: ${firstLine(results[0]!)}`);
+		return deferred(
+			context,
+			results,
+			"monitor",
+			{ description: "the watched command", command: watch },
+			(out) => say(`Watching it: ${firstLine(out)}`),
+		);
 	const question = /^ask me: (.+)$/m.exec(message)?.[1];
 	if (question)
 		return n === 0

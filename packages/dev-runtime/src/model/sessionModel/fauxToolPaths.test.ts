@@ -105,3 +105,26 @@ test("a background notice is answered with each ended task's result", () => {
 		}),
 	]);
 });
+
+test("a deferred tool is loaded with tool_search before it is called", () => {
+	const context = { messages: [tools(["bash", "agent", "tool_search"])] };
+	const first = toolPathStep(context, "list helpers", []);
+	expect(first?.content).toEqual([
+		expect.objectContaining({ name: "tool_search" }),
+	]);
+	const second = toolPathStep(context, "list helpers", [
+		"Loaded 3 tools. They are available from your next call:",
+	]);
+	expect(second?.content).toEqual([
+		expect.objectContaining({ name: "list_agents" }),
+	]);
+	const loaded = {
+		messages: [tools(["bash", "agent", "task_stop"])],
+	};
+	expect(toolPathStep(loaded, "stop scout", [])?.content).toEqual([
+		expect.objectContaining({
+			name: "task_stop",
+			arguments: { task_id: "scout" },
+		}),
+	]);
+});
