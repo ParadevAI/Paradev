@@ -10,8 +10,7 @@
  *
  *   bun run build.ts             build only; prints the bundle sha
  *   bun run build.ts --publish   also uploads the bundle and any asset the bucket lacks
- *   bun run build.ts --dry       prints what --publish would upload and which
- *                                step versions changed against dist/last-published.json
+ *   bun run build.ts --dry       prints what --publish would upload
  *
  * The sha is a pure function of the tree, so a build on any machine names
  * the same bundle. Publishing refuses to write the bundle until every asset
@@ -48,7 +47,6 @@ import { tarGzDirectory } from "./tarball";
 export const PACKAGE_ROOT = join(import.meta.dir, "..");
 export const BUNDLE_SRC = join(PACKAGE_ROOT, "bundle");
 export const DIST = join(PACKAGE_ROOT, "dist");
-const LAST_PUBLISHED = join(DIST, "last-published.json");
 /** Where a produced asset's bytes are cached locally between builds. */
 export const ASSET_CACHE = join(PACKAGE_ROOT, ".cache", "assets");
 
@@ -114,16 +112,6 @@ export function buildBundle(
 	return { sha256: hash, dir, tarball, assets, steps };
 }
 
-function stepDiff(steps: DerivedStep[]): string[] {
-	if (!existsSync(LAST_PUBLISHED)) return steps.map((s) => s.name);
-	const last = JSON.parse(readFileSync(LAST_PUBLISHED, "utf8")) as {
-		steps: Record<string, string>;
-	};
-	return steps
-		.filter((s) => last.steps[s.name] !== s.version)
-		.map((s) => s.name);
-}
-
 export async function publishBundle(
 	built: BuiltBundle,
 	options: { dry: boolean },
@@ -136,12 +124,8 @@ export async function publishBundle(
 	}
 	const bundleKey = `${built.sha256}.tar.gz`;
 	const bundleMissing = !(await bucket.exists(bundleKey));
-	const changed = stepDiff(built.steps);
 
 	console.log(`bundle ${built.sha256}`);
-	console.log(
-		`steps re-run on the next wake: ${changed.length ? changed.join(", ") : "none"}`,
-	);
 	console.log(
 		`assets to upload: ${missing.length ? missing.map((m) => m.name).join(", ") : "none"}`,
 	);
@@ -180,18 +164,6 @@ export async function publishBundle(
 		);
 		console.log(`uploaded bundle -> ${bucket.url(bundleKey)}`);
 	}
-	writeFileSync(
-		LAST_PUBLISHED,
-		`${JSON.stringify(
-			{
-				sha256: built.sha256,
-				steps: Object.fromEntries(built.steps.map((s) => [s.name, s.version])),
-				publishedAt: new Date().toISOString(),
-			},
-			null,
-			"\t",
-		)}\n`,
-	);
 }
 
 if (import.meta.main) {

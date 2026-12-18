@@ -43,13 +43,11 @@ import {
 	keepaliveWindowMs,
 	listActiveWorkspaceSandboxes,
 	listSandboxSessions,
-	promoteSandboxToEnvironment,
 	provisionOnDrive,
 	provisionSandbox,
 	type SandboxClaim,
 	SandboxCrashedError,
 	SandboxNotReadyError,
-	SandboxUnavailableError,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
 	stopIdleSandbox,
@@ -996,77 +994,6 @@ describe("forkDetachedDrive", () => {
 		).toBeNull();
 		expect(forked).toBe(false);
 		expect(deleted).toEqual([]);
-	});
-});
-
-describe("promoteSandboxToEnvironment", () => {
-	let fake = fakeBox("running");
-	let sourceSnapshot: string | undefined;
-	let createTags: unknown;
-	const golden = {
-		currentSnapshotId: "snap_golden_0",
-		runCommand: async () => {},
-		stop: async () => {},
-	};
-	stub(Sandbox, {
-		get: async ({ name }: { name: string }) =>
-			name === "ws-box"
-				? fake.get()
-				: { status: "stopped", currentSnapshotId: "snap_golden_1" },
-		create: async (params: {
-			tags: unknown;
-			source: { snapshotId: string };
-		}) => {
-			createTags = params.tags;
-			sourceSnapshot = params.source.snapshotId;
-			return golden;
-		},
-	});
-	const promote = () =>
-		promoteSandboxToEnvironment({
-			sourceSandbox: "ws-box",
-			goldenName: "env-1",
-			organizationId: "org_1",
-			environmentId: "env_1",
-		});
-
-	test("snapshots a running source through its session and leaves its restart to the caller", async () => {
-		fake = fakeBox("running");
-		expect(await promote()).toEqual({
-			goldenName: "env-1",
-			region: "iad1",
-			stopped: { sessionId: "sess_A" },
-		});
-		expect(sourceSnapshot).toBe("snap_now");
-		expect(createTags).toEqual({
-			kind: "environment",
-			org: "org_1",
-			environment: "env_1",
-		});
-		expect(fake.box.resumes).toEqual([]);
-	});
-
-	test("builds from a stopped source's last stop without resuming it", async () => {
-		fake = fakeBox("stopped");
-		expect((await promote()).stopped).toBeNull();
-		expect(sourceSnapshot).toBe("snap_stop_0");
-		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
-	});
-
-	test("a stopped source with no snapshot to build from fails at once", async () => {
-		fake = fakeBox("stopped");
-		fake.box.snapshotId = undefined;
-		sourceSnapshot = undefined;
-		await expect(promote()).rejects.toBeInstanceOf(SandboxUnavailableError);
-		expect(sourceSnapshot).toBeUndefined();
-		expect(fake.box.resumes).toEqual([]);
-	});
-
-	test("a source that stops before its snapshot is built from that stop's snapshot", async () => {
-		fake = stopsAfterRead(fakeBox("running"));
-		await promote();
-		expect(sourceSnapshot).toBe("snap_stop_1");
-		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
 	});
 });
 
