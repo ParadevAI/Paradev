@@ -5198,6 +5198,9 @@ msgstr "L’utilisation cloud de cette période est épuisée. Un propriétaire 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "L’utilisation cloud de cette période est épuisée. Les espaces de travail ne peuvent pas démarrer."
 
+msgid "Cloud usage limit reached"
+msgstr "Limite d'utilisation cloud atteinte"
+
 msgid "Cloud workspace"
 msgstr "Espace de travail cloud"
 
@@ -8678,6 +8681,9 @@ msgstr "Environnement archivé"
 
 msgid "Environment history"
 msgstr "Historique de l'environnement"
+
+msgid "Environment limit reached"
+msgstr "Limite d'environnements atteinte"
 
 msgid "Environment not found"
 msgstr "Environnement introuvable"

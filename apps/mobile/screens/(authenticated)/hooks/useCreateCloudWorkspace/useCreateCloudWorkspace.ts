@@ -18,6 +18,7 @@ import {
 import { gateOriginQuery } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import {
+	billingRefusal,
 	billingRefusalKey,
 	errorCopy,
 	transportFailureKind,
@@ -231,14 +232,15 @@ export function useCreateCloudWorkspace() {
 		},
 		onError: (error, { branch, source }) => {
 			captureFailure(error, branch, source);
-			const refusal = billingRefusalKey(error) !== null;
+			const refusal = billingRefusal(error);
 			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
 			Alert.alert(
-				i18n._(
-					msg({
-						message: "Could not create cloud workspace",
-					}),
-				),
+				refusal?.title ??
+					i18n._(
+						msg({
+							message: "Could not create cloud workspace",
+						}),
+					),
 				errorCopy(error),
 				refusal && canManagePlan
 					? [

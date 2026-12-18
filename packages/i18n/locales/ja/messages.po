@@ -5198,6 +5198,9 @@ msgstr "この期間のクラウド使用量を使い切りました。オーナ
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "この期間のクラウド使用量を使い切りました。ワークスペースを起動できません。"
 
+msgid "Cloud usage limit reached"
+msgstr "クラウド使用量の上限に達しました"
+
 msgid "Cloud workspace"
 msgstr "クラウドワークスペース"
 
@@ -8678,6 +8681,9 @@ msgstr "環境をアーカイブしました"
 
 msgid "Environment history"
 msgstr "環境の履歴"
+
+msgid "Environment limit reached"
+msgstr "環境の上限に達しました"
 
 msgid "Environment not found"
 msgstr "環境が見つかりません"

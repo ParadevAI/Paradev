@@ -5198,6 +5198,9 @@ msgstr "Облачное использование за этот период �
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Облачное использование за этот период исчерпано. Рабочие пространства не могут запуститься."
 
+msgid "Cloud usage limit reached"
+msgstr "Достигнут лимит облачного использования"
+
 msgid "Cloud workspace"
 msgstr "Облачная рабочая область"
 
@@ -8678,6 +8681,9 @@ msgstr "Окружение архивировано"
 
 msgid "Environment history"
 msgstr "История окружения"
+
+msgid "Environment limit reached"
+msgstr "Достигнут лимит окружений"
 
 msgid "Environment not found"
 msgstr "Окружение не найдено"

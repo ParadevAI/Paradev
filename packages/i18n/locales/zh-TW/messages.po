@@ -5198,6 +5198,9 @@ msgstr "本週期的雲端用量已用完。擁有者可以在設定的帳單中
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "本週期的雲端用量已用完。工作區無法啟動。"
 
+msgid "Cloud usage limit reached"
+msgstr "已達到雲端用量上限"
+
 msgid "Cloud workspace"
 msgstr "雲端工作區"
 
@@ -8678,6 +8681,9 @@ msgstr "環境已封存"
 
 msgid "Environment history"
 msgstr "環境歷史"
+
+msgid "Environment limit reached"
+msgstr "已達到環境數量上限"
 
 msgid "Environment not found"
 msgstr "找不到環境"

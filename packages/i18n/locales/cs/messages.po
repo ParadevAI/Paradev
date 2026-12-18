@@ -5198,6 +5198,9 @@ msgstr "Cloudové využití je pro toto období vyčerpáno. Vlastník může p�
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Cloudové využití je pro toto období vyčerpáno. Pracovní prostory nelze spustit."
 
+msgid "Cloud usage limit reached"
+msgstr "Dosažen limit cloudového využití"
+
 msgid "Cloud workspace"
 msgstr "Cloudový pracovní prostor"
 
@@ -8678,6 +8681,9 @@ msgstr "Prostředí archivováno"
 
 msgid "Environment history"
 msgstr "Historie prostředí"
+
+msgid "Environment limit reached"
+msgstr "Dosažen limit prostředí"
 
 msgid "Environment not found"
 msgstr "Prostředí nebylo nalezeno"
