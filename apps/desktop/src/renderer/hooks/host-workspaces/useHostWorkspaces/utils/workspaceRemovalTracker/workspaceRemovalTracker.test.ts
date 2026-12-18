@@ -201,6 +201,44 @@ describe("workspaceRemovalTracker", () => {
 			passGrace();
 			expect(removals).toEqual([removed("ws-a")]);
 		});
+
+		describe("an ignored answer that revives an id takes its archived state", () => {
+			const dropThenIgnoredAnswer = (
+				{ tracker, clock }: ReturnType<typeof setup>,
+				row: RemovalTrackerAnswerRow,
+			) => {
+				tracker.applyAnswer(HOST, [live("ws-b"), live("ws-c")]);
+				clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+				tracker.applyAnswer(HOST, [row]);
+			};
+
+			it("a live row ends a pending archive, so a later archive reports at 60 s", () => {
+				const context = setup();
+				const { tracker, removals, clock, passGrace } = context;
+				tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b"), live("ws-c")]);
+				tracker.applyEvent(HOST, "ws-a", updatedArchived);
+				dropThenIgnoredAnswer(context, live("ws-a"));
+				passGrace();
+				expect(removals).toEqual([]);
+
+				tracker.applyEvent(HOST, "ws-a", updatedArchived);
+				clock.advance(WORKSPACE_ARCHIVE_GRACE_MS - 1);
+				expect(removals).toEqual([]);
+				clock.advance(1);
+				expect(removals).toEqual([archived("ws-a")]);
+			});
+
+			it("a newly user-archived row reports archived at 60 s", () => {
+				const context = setup();
+				const { tracker, removals, clock } = context;
+				tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b"), live("ws-c")]);
+				dropThenIgnoredAnswer(context, userArchived("ws-a"));
+				clock.advance(WORKSPACE_ARCHIVE_GRACE_MS - 1);
+				expect(removals).toEqual([]);
+				clock.advance(1);
+				expect(removals).toEqual([archived("ws-a")]);
+			});
+		});
 	});
 
 	describe("an archive waits 60 s, a deletion 5 s", () => {
