@@ -61,7 +61,10 @@ interface ResolvedSource {
 interface ExtraTree {
 	destRelative: string;
 	src: string;
-	transform?: (relativePath: string, contents: string) => string;
+	transform?: (
+		relativePath: string,
+		contents: Uint8Array,
+	) => string | Uint8Array;
 }
 
 export interface ManagedSkillsOptions {
@@ -188,7 +191,7 @@ async function syncDir(
 	const copies: {
 		source: string;
 		relative: string;
-		contents?: string;
+		contents?: string | Uint8Array;
 	}[] = listFilesRecursive(src)
 		.filter((file) => !isExcluded?.(file))
 		.map((file) => ({ source: path.join(src, file), relative: file }));
@@ -197,10 +200,11 @@ async function syncDir(
 		for (const file of listFilesRecursive(tree.src)) {
 			const source = path.join(tree.src, file);
 			const relative = path.join(tree.destRelative, file);
+			const raw = fs.readFileSync(source);
 			copies.push({
 				source,
 				relative,
-				contents: tree.transform?.(file, fs.readFileSync(source, "utf-8")),
+				contents: tree.transform?.(file, raw) ?? raw,
 			});
 		}
 	}
@@ -212,7 +216,7 @@ async function syncDir(
 		const executable = (fs.statSync(source).mode & 0o111) !== 0;
 		writeFileIfChanged(
 			target,
-			contents ?? fs.readFileSync(source, "utf-8"),
+			contents ?? fs.readFileSync(source),
 			executable ? 0o755 : 0o644,
 		);
 	}
@@ -257,7 +261,7 @@ function claudeSkillTrees(
 				src: path.join(source.dir, "skills", skillName),
 				transform: (relativePath, contents) =>
 					relativePath === "SKILL.md"
-						? setFrontmatterName(contents, dirName)
+						? setFrontmatterName(contents.toString("utf-8"), dirName)
 						: contents,
 			});
 		}
