@@ -15,7 +15,7 @@ const {
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { asc, eq, inArray } = await import("drizzle-orm");
+const { and, asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
@@ -204,6 +204,24 @@ test("a box replies and settles its Dev's turn, and the turn is given the chat",
 	expect((await fromBox(turn, "/cli/reply", { text: "again" })).status).toBe(
 		403,
 	);
+});
+
+test("a box's reply with replyTo quotes the message its id names", async () => {
+	const { groupId, turn } = await messaged("which one?");
+	const textIs = (text: string) =>
+		db
+			.select({ id: chatsMessages.id, replyToId: chatsMessages.replyToId })
+			.from(chatsMessages)
+			.where(
+				and(eq(chatsMessages.groupId, groupId), eq(chatsMessages.text, text)),
+			);
+	const [asked] = await textIs("which one?");
+	const replyTo = `#${asked?.id.slice(0, 8)}`;
+	expect(
+		(await fromBox(turn, "/cli/reply", { text: "this one", replyTo })).status,
+	).toBe(201);
+	const [reply] = await textIs("this one");
+	expect(reply?.replyToId).toBe(asked?.id ?? "missing");
 });
 
 test("only the current box of the turn's Dev is let in", async () => {

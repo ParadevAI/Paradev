@@ -108,6 +108,8 @@ export const devText = z.object({
 		.pipe(z.string().min(1, "The message has nothing visible in it")),
 });
 
+const boxMessage = devText.extend({ replyTo: z.string().max(64).optional() });
+
 function parsed(text: string): unknown {
 	try {
 		return JSON.parse(text);
@@ -291,8 +293,8 @@ async function settled(deps: BoxApiDeps, request: Request, turnId: string) {
 
 async function message(deps: BoxApiDeps, request: Request, endsTurn: boolean) {
 	const claims = await boxTurn(deps.keys, request.headers);
-	const { text } = devText.parse(await request.json());
-	const posted = await postDevMessage(claims, { text, endsTurn });
+	const { text, replyTo } = boxMessage.parse(await request.json());
+	const posted = await postDevMessage(claims, { text, endsTurn, replyTo });
 	if (posted === "task") {
 		throw new BoxRequestError(
 			409,
