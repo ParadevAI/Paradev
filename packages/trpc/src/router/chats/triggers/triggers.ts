@@ -15,7 +15,6 @@ import { and, asc, desc, eq, gt, gte, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import {
 	batchView,
-	eventsToday,
 	eventView,
 	publishTrigger,
 	triggerView,
@@ -46,11 +45,7 @@ export async function groupTriggers(
 		.from(chatsTriggers)
 		.where(eq(chatsTriggers.groupId, groupId))
 		.orderBy(asc(chatsTriggers.createdAt));
-	return Promise.all(
-		rows.map(async (row) =>
-			triggerView(row, await eventsToday(row.agentId, now)),
-		),
-	);
+	return Promise.all(rows.map((row) => triggerView(row, now)));
 }
 
 /** Batches that took events, oldest first; from `since` when given, else the latest 200. */
@@ -168,5 +163,5 @@ export async function updateTrigger(
 	if (!updated) throw notFound("Trigger not found");
 	if (patch.paused) await dropWaitingEvents(triggerId);
 	await publishTrigger(updated, now);
-	return triggerView(updated, await eventsToday(updated.agentId, now));
+	return triggerView(updated, now);
 }

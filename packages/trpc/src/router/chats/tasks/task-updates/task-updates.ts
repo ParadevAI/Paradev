@@ -2,7 +2,11 @@ import { db } from "@superset/db/client";
 import { chatsAgents, chatsGroupAgents } from "@superset/db/schema";
 import { and, eq } from "drizzle-orm";
 import { runtimeForTurn, type TurnDeps } from "../../turns/engine";
-import { recordEvent, taskTrigger } from "../../turns/trigger-store";
+import {
+	recordEvent,
+	taskTrigger,
+	triggerOwner,
+} from "../../turns/trigger-store";
 import { queueIfWaiting } from "../../turns/trigger-turns";
 import type { ChatTask } from "../task-store";
 
@@ -112,7 +116,11 @@ export async function recordTaskUpdate(
 		now,
 	);
 	if (event?.status === "pending")
-		await queueIfWaiting(deps, trigger, trigger.userId ?? by.id);
+		await queueIfWaiting(
+			deps,
+			trigger,
+			(await triggerOwner(trigger.agentId)) ?? by.id,
+		);
 	else if (event)
 		console.info(
 			`[chats] trigger ${trigger.id}: event ${event.id} was stored ${event.status}`,

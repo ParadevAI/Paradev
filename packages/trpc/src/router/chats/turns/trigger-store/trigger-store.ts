@@ -40,12 +40,24 @@ export async function eventsToday(agentId: string, now: Date) {
 	return row?.count ?? 0;
 }
 
-export const triggerView = (row: TriggerRow, today: number): ApiTrigger => ({
+/** Whose account a trigger's turn acts for: its Dev's owner, none for a group's Dev. */
+export async function triggerOwner(agentId: string): Promise<string | null> {
+	const [agent] = await db
+		.select({ ownerUserId: chatsAgents.ownerUserId })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, agentId));
+	return agent?.ownerUserId ?? null;
+}
+
+export const triggerView = async (
+	row: TriggerRow,
+	now: Date,
+): Promise<ApiTrigger> => ({
 	id: row.id,
 	devId: row.agentId,
 	groupId: row.groupId,
 	kind: row.kind,
-	userId: row.userId,
+	userId: await triggerOwner(row.agentId),
 	toolkit: TASKS_TOOLKIT,
 	accountId: null,
 	accountLabel: "",
@@ -55,7 +67,7 @@ export const triggerView = (row: TriggerRow, today: number): ApiTrigger => ({
 	title: row.title,
 	instructions: row.instructions,
 	paused: row.paused,
-	eventsToday: today,
+	eventsToday: await eventsToday(row.agentId, now),
 	createdAt: row.createdAt.toISOString(),
 	updatedAt: row.updatedAt.toISOString(),
 });
@@ -89,7 +101,7 @@ export const eventView = (row: TriggerEventRow): ApiTriggerEvent => ({
 export async function publishTrigger(row: TriggerRow, now: Date) {
 	publishChats(chatsGroupChannel(row.groupId), {
 		type: "trigger.changed",
-		trigger: triggerView(row, await eventsToday(row.agentId, now)),
+		trigger: await triggerView(row, now),
 	});
 }
 
@@ -113,17 +125,12 @@ export async function taskTrigger(
 	);
 	const [found] = await db.select().from(chatsTriggers).where(where);
 	if (found) return found;
-	const [agent] = await db
-		.select({ ownerUserId: chatsAgents.ownerUserId })
-		.from(chatsAgents)
-		.where(eq(chatsAgents.id, agentId));
 	const [made] = await db
 		.insert(chatsTriggers)
 		.values({
 			agentId,
 			groupId,
 			kind: "task_comments",
-			userId: agent?.ownerUserId ?? null,
 			title: TASK_UPDATES_TITLE,
 		})
 		.onConflictDoNothing()

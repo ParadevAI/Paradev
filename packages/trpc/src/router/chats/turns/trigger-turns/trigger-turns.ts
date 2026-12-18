@@ -34,6 +34,7 @@ import {
 	type TriggerBatchRow,
 	type TriggerEventRow,
 	type TriggerRow,
+	triggerOwner,
 } from "../trigger-store";
 import { formatTime, turnHeader } from "../turn-header";
 
@@ -93,9 +94,10 @@ async function findTrigger(triggerId: string) {
 	return trigger ?? null;
 }
 
-/** Who a trigger's turn acts for: the trigger's person, else whoever caused its oldest waiting event. */
+/** Who a trigger's turn acts for: its Dev's owner, else whoever caused its oldest waiting event. */
 async function actingUser(trigger: TriggerRow): Promise<string | null> {
-	if (trigger.userId) return trigger.userId;
+	const owner = await triggerOwner(trigger.agentId);
+	if (owner) return owner;
 	const [oldest] = await db
 		.select({ byUserId: chatsTriggerEvents.byUserId })
 		.from(chatsTriggerEvents)
