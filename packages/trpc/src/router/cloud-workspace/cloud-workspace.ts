@@ -1028,6 +1028,7 @@ export const cloudWorkspaceRouter = {
 			const resumable =
 				row.status === "archived" &&
 				row.provider === "vercel" &&
+				Boolean(row.workspaceDrive) &&
 				(await sandboxExists(row.providerSandboxId));
 			const revived = await transitionCloudWorkspace(
 				resumable

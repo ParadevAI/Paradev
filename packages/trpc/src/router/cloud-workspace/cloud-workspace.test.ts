@@ -51,8 +51,9 @@ let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
 let sizeLookups: (string | null | undefined)[] = [];
 
+let foundRow: Record<string, unknown> = ROW;
 stub(db.query.cloudWorkspaces, {
-	findFirst: async () => ROW,
+	findFirst: async () => foundRow,
 	findMany: async () => [
 		{ ...ROW, status: "provisioning", sandboxUrl: null },
 		{ ...ROW, id: "other-org-row", organizationId: "org-2" },
@@ -194,6 +195,7 @@ stub(sandbox, {
 		};
 	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
+	sandboxExists: async () => true,
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
 		{ id: "repo-1", defaultBranch: "main" },
@@ -629,5 +631,31 @@ describe("cloudWorkspace.list for an organization without cloud access", () => {
 			const error = await listAs(client, NO_CLOUD_ORG_ID).catch((e) => e);
 			expect(error.code).toBe("FORBIDDEN");
 		}
+	});
+});
+
+describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
+	const archived = { ...ROW, status: "archived", deletedAt: new Date() };
+
+	test("a row with a drive comes back on its box; a row without one is provisioned on a new box", async () => {
+		foundRow = { ...archived, workspaceDrive: "drive-1" };
+		updated = [];
+		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
+		expect(updated).toEqual([expect.objectContaining({ status: "awake" })]);
+
+		foundRow = { ...archived, workspaceDrive: null };
+		updated = [];
+		queuedJobs = [];
+		expect(await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID })).toEqual(
+			{ unarchived: true },
+		);
+		expect(updated).toEqual([
+			expect.objectContaining({ status: "provisioning", sandboxUrl: null }),
+		]);
+		expect(updated[0]).not.toMatchObject({ providerSandboxId: "box-1" });
+		expect(queuedJobs).toEqual([
+			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
+		]);
+		foundRow = ROW;
 	});
 });
