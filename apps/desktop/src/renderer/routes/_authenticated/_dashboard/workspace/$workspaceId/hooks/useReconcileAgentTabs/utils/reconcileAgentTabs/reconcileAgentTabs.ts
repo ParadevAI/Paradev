@@ -42,6 +42,7 @@ export interface ReconcileAgentTabsInput {
 	terminals?: readonly ListedTerminalSession[];
 	presetFor: (harness: string) => string | null | undefined;
 	hiding: AgentTabHiding;
+	titlesAtRead?: ReadonlyMap<string, string | undefined>;
 	shownFromStoredChats?: ReadonlySet<string>;
 	openedEmpty: boolean;
 }
@@ -145,7 +146,9 @@ function paneChanges(input: ReconcileAgentTabsInput, areas: readonly Layout[]) {
 		if (terminalId) shownChatTerminals.add(terminalId);
 		const title = chatById.get(sessionId)?.title?.trim();
 		const data = pane.data as ChatPaneData;
-		if (title && title !== data.chatTitle) {
+		const unchanged =
+			!input.titlesAtRead || input.titlesAtRead.get(pane.id) === data.chatTitle;
+		if (unchanged && title && title !== data.chatTitle) {
 			titles.push({
 				area,
 				paneId: pane.id,

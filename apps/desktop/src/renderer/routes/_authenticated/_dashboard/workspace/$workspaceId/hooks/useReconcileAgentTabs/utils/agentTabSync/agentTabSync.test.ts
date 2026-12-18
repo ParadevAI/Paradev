@@ -84,6 +84,32 @@ const fileTab: { panes: [CreatePaneInput<PaneViewerData>] } = {
 };
 
 describe("agentTabSync", () => {
+	it("keeps a live title received while the host list was pending", async () => {
+		const stores = workspace();
+		const state = createAgentTabSync();
+		const initial = chat("s", { title: "Initial" });
+		await sync(state, stores, { chats: [initial] });
+		const current = () =>
+			Object.values(stores.main.getState().tabs[0]?.panes ?? {})[0];
+		await syncWithHost(state, {
+			stores,
+			workspaceId,
+			signal: live,
+			read: async () => {
+				const pane = current();
+				if (!pane) throw new Error("Expected a chat pane");
+				stores.main.getState().setPaneData({
+					paneId: pane.id,
+					data: { ...(pane.data as ChatPaneData), chatTitle: "Live" },
+				});
+				return { chats: [initial] };
+			},
+		});
+		expect(current()?.data).toMatchObject({ chatTitle: "Live" });
+		await sync(state, stores, { chats: [chat("s", { title: "Next" })] });
+		expect(current()?.data).toMatchObject({ chatTitle: "Next" });
+	});
+
 	it("a workspace that opened empty selects its newest chat, even when setup tabs land while the host is read", async () => {
 		const stores = workspace();
 		await syncWithHost(createAgentTabSync(), {

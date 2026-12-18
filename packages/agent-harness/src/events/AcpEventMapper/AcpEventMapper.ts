@@ -6,6 +6,8 @@ import type {
 } from "@superset/chat/protocol";
 import { SessionStream } from "@superset/chat-runtime/acp-stream";
 
+const MAX_TITLE_LENGTH = 4096;
+
 export type AcpUpdate = { sessionUpdate: string } & Record<string, unknown>;
 
 export interface MappedOutput {
@@ -86,7 +88,11 @@ export class AcpEventMapper {
 	apply(update: AcpUpdate, turnId: string): MappedOutput {
 		if (update.sessionUpdate === "session_info_update") {
 			const title = typeof update.title === "string" && update.title.trim();
-			if (title && title !== this.session.title) {
+			if (
+				title &&
+				title.length <= MAX_TITLE_LENGTH &&
+				title !== this.session.title
+			) {
 				this.pending.events.push(this.updateSession({ title }));
 			}
 		} else if (update.sessionUpdate !== "state_update") {
