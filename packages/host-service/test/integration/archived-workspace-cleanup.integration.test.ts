@@ -248,6 +248,37 @@ describe("runArchivedWorkspaceCleanup", () => {
 		).toBe(stored);
 	});
 
+	test("a longer setting saved during preparation stops a retention delete", async () => {
+		const { host, workspaceId } = scenario;
+		const ctx = {
+			db: host.db,
+			eventBus: host.eventBus,
+			api: host.api,
+		} as HostServiceContext;
+		const row = archiveLocalWorkspace(ctx, workspaceId, "sidebar");
+		if (!row?.archivedAt) throw new Error("Archive failed");
+		const count = await runArchivedWorkspaceCleanup(ctx, {
+			now: row.archivedAt + 25 * HOUR_MS,
+			prepare: async () => {
+				await host.trpc.settings.archivedWorkspaceRetention.set.mutate({
+					days: 7,
+				});
+				return true;
+			},
+		});
+		expect(
+			(await host.trpc.settings.archivedWorkspaceRetention.get.query()).hours,
+		).toBe(168);
+		expect(
+			host.db
+				.select({ reason: workspaces.archiveReason })
+				.from(workspaces)
+				.where(eq(workspaces.id, workspaceId))
+				.get()?.reason,
+		).toBe("user");
+		expect(count).toBe(0);
+	});
+
 	test("keeps archives for the host's retention setting", async () => {
 		seedArchived("two-days", NOW - 2 * DAY_MS, "user");
 		const fiveDaysOld = seedArchived("five-days", NOW - 5 * DAY_MS, "user");

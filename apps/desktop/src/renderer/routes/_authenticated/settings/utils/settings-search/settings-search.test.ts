@@ -177,6 +177,8 @@ describe("settings search - archived workspace retention", () => {
 		"hour",
 		"1 hour",
 		"1 day",
+		"After 1 hour",
+		"After 1 day",
 		"3 days",
 		"7 days",
 		"auto delete",

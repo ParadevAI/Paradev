@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ArchivedWorkspaceRetentionSelect } from "./ArchivedWorkspaceRetentionSelect";
 
 const meta = {
@@ -29,6 +29,9 @@ export const PreviousDefaults: Story = {
 		await expect(trigger).toHaveTextContent("After 1 day");
 		await userEvent.click(trigger);
 		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("listbox")).toBeNull(),
+		);
 		await expect(args.onChange).not.toHaveBeenCalled();
 		await userEvent.click(trigger);
 		await userEvent.click(

@@ -82,11 +82,11 @@ Toolbar controls live in two menus, shared by both layouts:
 
 ## Archived Workspaces
 
-By default, the host deletes a local workspace 1 day after you archive it. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too. The Archived list and board show the duration when it is the same for all local archives.
+By default, a local workspace is eligible for deletion 1 day after you archive it. The host keeps your saved setting when you upgrade. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too. The Archived list and board show the duration when it is the same for all local archives.
 
-Teardown runs 1 minute after archiving. **Immediately** deletes the workspace then. Restoring after teardown runs setup again.
+You have 1 minute to undo an archive before teardown starts. With **Immediately**, the host can delete the workspace after that minute. Cleanup can take longer. Restoring a workspace runs setup again if teardown succeeded.
 
-Older hosts may offer only Immediately, 3 days, and 7 days. Hosts that predate the setting keep archives for 15 days. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
+Older hosts may offer only Immediately, 3 days, and 7 days. Older versions without this setting used a fixed window of 7 or 15 days. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
 
 Before the delete, the host saves work that would be lost:
 

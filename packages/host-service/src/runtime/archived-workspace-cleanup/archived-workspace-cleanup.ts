@@ -215,6 +215,7 @@ export async function runArchivedWorkspaceCleanup(
 					force: false,
 					teardownMode: "best-effort",
 					expectedArchivedAt: archivedAt,
+					retentionUnchanged: () => readStoredRetention(ctx.db) === stored,
 					keepUnsavedWork: true,
 				});
 				deleted++;
