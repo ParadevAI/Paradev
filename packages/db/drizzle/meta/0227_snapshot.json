@@ -1,5 +1,5 @@
 {
-  "id": "25d5be31-b5f7-4976-a837-969c9b2833a0",
+  "id": "1666dd59-a889-4652-9a2e-1a984503cc5f",
   "prevId": "494b2dce-52ea-4074-be88-1c6d0d51886a",
   "version": "7",
   "dialect": "postgresql",
@@ -5625,12 +5625,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "tool_call_id": {
-          "name": "tool_call_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "edited_at": {
           "name": "edited_at",
           "type": "timestamp with time zone",
@@ -5781,28 +5775,6 @@
           ],
           "isUnique": true,
           "where": "\"chats\".\"messages\".\"client_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_turn_tool_call_idx": {
-          "name": "messages_turn_tool_call_idx",
-          "columns": [
-            {
-              "expression": "turn_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "tool_call_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"chats\".\"messages\".\"tool_call_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -20777,6 +20749,104 @@
           ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user_onboarding": {
+      "name": "user_onboarding",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "flow": {
+          "name": "flow",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step": {
+          "name": "step",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "user_onboarding_organization_id_idx": {
+          "name": "user_onboarding_organization_id_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "user_onboarding_user_id_users_id_fk": {
+          "name": "user_onboarding_user_id_users_id_fk",
+          "tableFrom": "user_onboarding",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "user_onboarding_organization_id_organizations_id_fk": {
+          "name": "user_onboarding_organization_id_organizations_id_fk",
+          "tableFrom": "user_onboarding",
+          "tableTo": "organizations",
+          "schemaTo": "auth",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "user_onboarding_user_id_organization_id_flow_step_pk": {
+          "name": "user_onboarding_user_id_organization_id_flow_step_pk",
+          "columns": [
+            "user_id",
+            "organization_id",
+            "flow",
+            "step"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

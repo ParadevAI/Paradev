@@ -5207,6 +5207,9 @@ msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Chủ s�
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Không thể khởi động workspace."
 
+msgid "Cloud usage limit reached"
+msgstr "Đã đạt giới hạn sử dụng đám mây"
+
 msgid "Cloud workspace"
 msgstr "Workspace cloud"
 
@@ -8688,6 +8691,9 @@ msgstr "Đã lưu trữ environment"
 msgid "Environment history"
 msgstr "Lịch sử environment"
 
+msgid "Environment limit reached"
+msgstr "Đã đạt giới hạn môi trường"
+
 msgid "Environment not found"
 msgstr "Không tìm thấy environment"
 
@@ -8763,9 +8769,6 @@ msgstr "Mọi gói trả phí đều có Paradev Mobile, tự động hóa và k
 msgid "Every publish is a version"
 msgstr "Mỗi lần xuất bản là một phiên bản"
 
-msgid "Every run so far found a host online."
-msgstr "Đến nay mọi lượt chạy đều tìm được host đang trực tuyến."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Mọi star trên <0>{repoSlug}</0>, vẽ từ ngày ra mắt."
 
@@ -8777,6 +8780,9 @@ msgstr "Mỗi thứ Tư lúc 9h sáng, xem lại các PR đã merge trong tuần
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Mỗi ngày trong tuần lúc 9h sáng, đọc issue GitHub mới, gán nhãn và soạn câu trả lời đầu tiên để tôi xem lại."
+
+msgid "Everyone"
+msgstr "Mọi người"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Ai cũng tranh cãi liệu điều này có khái quát được không. Chính cuộc tranh cãi đó là dấu hiệu mức này đã đạt được."
@@ -12980,9 +12986,6 @@ msgstr "Độ tương phản tối thiểu"
 msgid "missed"
 msgstr "bị bỏ lỡ"
 
-msgid "Missed"
-msgstr "Bị bỏ lỡ"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Bị bỏ lỡ <0>· 7 ngày</0>"
 
@@ -13338,9 +13341,6 @@ msgstr "Cần trạng thái chat/tool-call trực tiếp (ToolUIPart, stream) ho
 msgid "Needs"
 msgstr "Cần có"
 
-msgid "Needs a retry"
-msgstr "Cần chạy lại"
-
 msgid "Needs Action"
 msgstr "Cần xử lý"
 
@@ -13352,6 +13352,9 @@ msgstr "Cần nhập thêm"
 
 msgid "Needs me"
 msgstr "Cần tôi xử lý"
+
+msgid "Needs retry"
+msgstr "Cần chạy lại"
 
 msgid "Needs tests"
 msgstr "Cần kiểm thử"
@@ -14775,6 +14778,9 @@ msgstr "Chỉ nhập giao diện từ các nguồn đáng tin cậy."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Chỉ người tạo hoặc quản trị viên tổ chức mới có thể thay đổi agent này"
+
+msgid "Only me"
+msgstr "Chỉ mình tôi"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Chỉ trên máy này: được git bỏ qua và áp dụng cho mọi worktree của repository này. Mọi khóa đặt ở đây sẽ thay thế khóa dùng chung."
@@ -18638,6 +18644,9 @@ msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm
 
 msgid "Run commands and navigate the application."
 msgstr "Chạy lệnh và điều hướng trong ứng dụng."
+
+msgid "Run history"
+msgstr "Lịch sử chạy"
 
 msgid "Run History"
 msgstr "Lịch sử chạy"

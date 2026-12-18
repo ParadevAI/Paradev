@@ -191,6 +191,12 @@ async function archiveAutomation(
 	nudge(organizationId, "automation_runs");
 }
 
+const RUN_STATUS_FILTERS = {
+	failed: FAILED_RUN_STATUSES,
+	missed: MISSED_RUN_STATUSES,
+	unsuccessful: UNSUCCESSFUL_RUN_STATUSES,
+};
+
 /**
  * The one run query. Both run lists read through this: All runs org-wide, and
  * an automation's own history as the same list filtered to it. Two queries
@@ -200,7 +206,7 @@ function selectRuns(args: {
 	organizationId: string;
 	userId: string;
 	automationId?: string;
-	status?: "all" | "failed" | "missed";
+	status?: "all" | keyof typeof RUN_STATUS_FILTERS;
 	scope?: "all" | "mine";
 	cursor?: { createdAt: string; id: string };
 	limit: number;
@@ -240,11 +246,9 @@ function selectRuns(args: {
 				args.automationId
 					? eq(automationRuns.automationId, args.automationId)
 					: isNull(automations.archivedAt),
-				args.status === "failed"
-					? inArray(automationRuns.status, [...FAILED_RUN_STATUSES])
-					: args.status === "missed"
-						? inArray(automationRuns.status, [...MISSED_RUN_STATUSES])
-						: undefined,
+				args.status && args.status !== "all"
+					? inArray(automationRuns.status, [...RUN_STATUS_FILTERS[args.status]])
+					: undefined,
 				args.scope === "mine"
 					? eq(automations.ownerUserId, args.userId)
 					: undefined,

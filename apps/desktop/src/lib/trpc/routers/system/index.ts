@@ -1,10 +1,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { promisify } from "node:util";
-import {
-	getToolsBinDir,
-	withAppToolsOnPath,
-} from "@superset/agent-setup/paths";
+import { getToolsBinDir } from "@superset/agent-setup/paths";
 import {
 	COMMAND_LINE_TOOLS_INSTALLER_PATH,
 	detectGit,
@@ -14,10 +11,7 @@ import { observable } from "@trpc/server/observable";
 import { net } from "electron";
 import { publicProcedure, router } from "../..";
 import { macArch } from "../utils/mac-arch";
-import {
-	execWithShellEnv,
-	getProcessEnvWithShellEnv,
-} from "../utils/shell-env";
+import { execWithShellEnv, getToolEnv } from "../utils/shell-env";
 import {
 	createSingleInstall,
 	INSTALL_STALL_MS,
@@ -55,7 +49,7 @@ async function detectGhCli(): Promise<GhDetectResult> {
 	}
 	const version =
 		gh.versionOutput.split("\n")[0]?.match(/gh version (\S+)/)?.[1] ?? null;
-	const env = withAppToolsOnPath(await getProcessEnvWithShellEnv());
+	const env = await getToolEnv();
 	const authStatus = (args: string[]) =>
 		execFileAsync(gh.command, ["auth", "status", ...args], {
 			env,

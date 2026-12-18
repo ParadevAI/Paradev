@@ -5207,6 +5207,9 @@ msgstr "Cloud usage is used up for this period. An owner can upgrade to Team or 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Cloud usage is used up for this period. Workspaces cannot start."
 
+msgid "Cloud usage limit reached"
+msgstr "Cloud usage limit reached"
+
 msgid "Cloud workspace"
 msgstr "Cloud workspace"
 
@@ -8688,6 +8691,9 @@ msgstr "Environment archived"
 msgid "Environment history"
 msgstr "Environment history"
 
+msgid "Environment limit reached"
+msgstr "Environment limit reached"
+
 msgid "Environment not found"
 msgstr "Environment not found"
 
@@ -8763,9 +8769,6 @@ msgstr "Every paid plan includes Paradev Mobile, automations and cloud workspace
 msgid "Every publish is a version"
 msgstr "Every publish is a version"
 
-msgid "Every run so far found a host online."
-msgstr "Every run so far found a host online."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Every star on <0>{repoSlug}</0>, plotted since launch."
 
@@ -8777,6 +8780,9 @@ msgstr "Every Wednesday at 9am, review this week's merged PRs and update any doc
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
+
+msgid "Everyone"
+msgstr "Everyone"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
@@ -12980,9 +12986,6 @@ msgstr "Minimum contrast"
 msgid "missed"
 msgstr "missed"
 
-msgid "Missed"
-msgstr "Missed"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Missed <0>· 7d</0>"
 
@@ -13338,9 +13341,6 @@ msgstr "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgid "Needs"
 msgstr "Needs"
 
-msgid "Needs a retry"
-msgstr "Needs a retry"
-
 msgid "Needs Action"
 msgstr "Needs Action"
 
@@ -13352,6 +13352,9 @@ msgstr "Needs input"
 
 msgid "Needs me"
 msgstr "Needs me"
+
+msgid "Needs retry"
+msgstr "Needs retry"
 
 msgid "Needs tests"
 msgstr "Needs tests"
@@ -14775,6 +14778,9 @@ msgstr "Only import themes from sources you trust."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Only its creator or an organization admin can change this agent"
+
+msgid "Only me"
+msgstr "Only me"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
@@ -18638,6 +18644,9 @@ msgstr "Run coding agents in Paradev cloud workspaces that keep working when you
 
 msgid "Run commands and navigate the application."
 msgstr "Run commands and navigate the application."
+
+msgid "Run history"
+msgstr "Run history"
 
 msgid "Run History"
 msgstr "Run History"

@@ -100,3 +100,21 @@ export const Answered: Story = {
 		},
 	},
 };
+
+export const Deletion: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: "Delete legacy.ts",
+			detail: [
+				{
+					type: "diff",
+					path: "legacy.ts",
+					oldText: "export const legacy = true;\n",
+					newText: "",
+					deleted: true,
+				},
+			],
+		},
+	},
+};

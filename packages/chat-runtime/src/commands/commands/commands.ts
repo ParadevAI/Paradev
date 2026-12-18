@@ -117,6 +117,13 @@ export const createSessionCommandSchema = createSessionInputSchema
 				replacesSessionId: z.string().min(1).optional(),
 			})
 			.optional(),
+		fork: z
+			.object({
+				harnessSessionId: z.string().min(1),
+				cut: z.object({ upToMessageId: z.string().min(1) }).optional(),
+				quiet: z.boolean().optional(),
+			})
+			.optional(),
 	});
 export type CreateSessionCommandInput = z.input<
 	typeof createSessionCommandSchema
@@ -529,6 +536,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		}
 	};
 
+	const discardFailedStart = async (sessionId: string): Promise<void> => {
+		await closeChat(sessionId).catch(() => undefined);
+		options.journal.discard(sessionId);
+	};
+
 	const retireStopped = (
 		sharing: readonly ChatSessionRow[],
 		keptSessionId: string,
@@ -759,7 +771,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				const { modeId: rememberedModeId, ...remembered } =
 					options.selections?.get(parsed.harness) ?? {};
 				const selections: ChatSelections = {
-					...(parsed.resume ? {} : remembered),
+					...(parsed.resume || parsed.fork ? {} : remembered),
 					...(parsed.interactive && !continued && rememberedModeId
 						? { modeId: rememberedModeId }
 						: {}),
@@ -793,6 +805,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd: parsed.cwd,
 						...selections,
 						resume: parsed.resume,
+						fork: parsed.fork,
 						...(terminalId ? { terminalId } : {}),
 					});
 				} catch (error) {
@@ -1050,29 +1063,36 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		},
 
 		/**
-		 * Branching is two steps: the agent copies its own session, and a new
-		 * chat is opened onto the copy. Null when the harness cannot fork — the
-		 * caller shows the conversation it already has rather than a dead one.
+		 * The new chat's own agent copies the source's session and opens the
+		 * copy. Null when the harness cannot fork — the caller shows the
+		 * conversation it already has rather than a dead one.
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
-			const live = options.live.require(parsed.sessionId);
-			const forked = await live.fork();
-			if (!forked) return null;
-			const source = options.sessions.get(parsed.sessionId);
-			if (!source) return null;
-			const harness = parsed.harness ?? source.harness;
-			return this.createSession({
-				commandId: parsed.commandId,
-				scopeId: source.scopeId,
-				cwd: parsed.cwd,
-				harness,
-				...(harness === source.harness ? sessionSelections(live.state) : {}),
-				...(harness === source.harness && source.agentConfigId
-					? { agentConfigId: source.agentConfigId }
-					: {}),
-				resume: { harnessSessionId: forked },
-				...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+			return options.dedupe.run(`forkSession:${parsed.commandId}`, async () => {
+				const live = options.live.require(parsed.sessionId);
+				const source = options.sessions.get(parsed.sessionId);
+				if (!source) return null;
+				if (parsed.harness && parsed.harness !== source.harness) return null;
+				const forkFrom = await live.forkSource();
+				if (!forkFrom) return null;
+				const created = this.createSession({
+					commandId: randomUUID(),
+					scopeId: source.scopeId,
+					cwd: parsed.cwd,
+					harness: source.harness,
+					...sessionSelections(live.state),
+					...(source.agentConfigId
+						? { agentConfigId: source.agentConfigId }
+						: {}),
+					fork: { harnessSessionId: forkFrom },
+					...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+				});
+				if (await options.live.get(created.sessionId)?.whenStarted()) {
+					return created;
+				}
+				await discardFailedStart(created.sessionId);
+				throw new Error("Could not branch this conversation");
 			});
 		},
 
@@ -1107,33 +1127,41 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					const cutAt = before.midTurn
 						? null
 						: lastAgentMessageId(before.events);
-					const forked =
-						cutAt && sourceLive
-							? await sourceLive
-									.fork({ upToMessageId: cutAt })
-									.catch((error: unknown) => {
-										console.warn(
-											"[chat-runtime] could not fork the agent at the rewind point",
-											error,
-										);
-										return null;
-									})
-							: null;
-					const created = this.createSession({
-						commandId: parsed.commandId,
-						scopeId: source.scopeId,
-						cwd: parsed.cwd,
-						harness: source.harness,
-						...(source.agentConfigId
-							? { agentConfigId: source.agentConfigId }
-							: {}),
-						...sessionSelections(sourceLive?.state ?? replay.snapshot.session),
-						...explicitSelections(parsed),
-						terminalId: sourceLive?.terminalId,
-						...(forked
-							? { resume: { harnessSessionId: forked, quiet: true } }
-							: {}),
-					});
+					const cut = cutAt ? { upToMessageId: cutAt } : null;
+					const forkFrom =
+						cut && sourceLive ? await sourceLive.forkSource(cut) : null;
+					const open = (commandId: string, forked: boolean) =>
+						this.createSession({
+							commandId,
+							scopeId: source.scopeId,
+							cwd: parsed.cwd,
+							harness: source.harness,
+							...(source.agentConfigId
+								? { agentConfigId: source.agentConfigId }
+								: {}),
+							...sessionSelections(
+								sourceLive?.state ?? replay.snapshot.session,
+							),
+							...explicitSelections(parsed),
+							terminalId: sourceLive?.terminalId,
+							...(cut && forkFrom && forked
+								? { fork: { harnessSessionId: forkFrom, cut, quiet: true } }
+								: {}),
+						});
+					let forked = forkFrom !== null;
+					let created = open(randomUUID(), forked);
+					const attempt = forked ? options.live.get(created.sessionId) : null;
+					if (attempt && !(await attempt.whenStarted())) {
+						if (options.live.get(created.sessionId) !== attempt) {
+							throw new Error(sessionNotRunningMessage(created.sessionId));
+						}
+						console.warn(
+							"[chat-runtime] could not fork the agent at the rewind point",
+						);
+						await discardFailedStart(created.sessionId);
+						forked = false;
+						created = open(randomUUID(), false);
+					}
 					try {
 						const live = options.live.require(created.sessionId);
 						live.seed(before.events);

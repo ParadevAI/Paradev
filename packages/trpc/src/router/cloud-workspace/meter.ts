@@ -108,16 +108,16 @@ async function refusalError(refusal: Refusal, organizationId: string) {
 			i18nKey: "serverError.cloudWorkspace.cloudNeedsPaidPlan",
 		});
 	}
-	const next = offersGbHourPack(
-		(await organizationBilling(organizationId)).cloudUsage,
-	)
-		? "buy"
-		: "upgrade";
+	const { cloudUsage } = await organizationBilling(organizationId);
+	const next = offersGbHourPack(cloudUsage) ? "buy" : "upgrade";
 	return userError({
 		code: "FORBIDDEN",
 		message: LIMIT_MESSAGES[next],
 		i18nKey: "serverError.cloudWorkspace.usageLimitReached",
-		params: { next },
+		params: {
+			next,
+			...(cloudUsage?.resetsAt && { resetsAt: cloudUsage.resetsAt }),
+		},
 	});
 }
 

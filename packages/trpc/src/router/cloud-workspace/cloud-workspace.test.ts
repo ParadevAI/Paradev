@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
+import { TRPCError } from "@trpc/server";
 import { stub } from "../../../test/stub";
 import * as analytics from "../../lib/analytics";
 import * as attachments from "../../lib/attachments";
@@ -15,6 +16,7 @@ import * as chatMoves from "../chat-move/utils/failChatMovesTo";
 import * as access from "./access";
 import * as activity from "./activity";
 import * as environmentSource from "./environment-source";
+import * as hasCloudWorkspaces from "./has-cloud-workspaces";
 import * as jobs from "./jobs";
 import * as meter from "./meter";
 import * as priorDays from "./prior-cloud-days";
@@ -39,6 +41,9 @@ let boxVcpus = 8;
 let restartedWith: string[] = [];
 
 const ENVIRONMENT_ID = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
+const NO_CLOUD_ORG_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+const NO_CLOUD_ORG_WITH_ROWS_ID = "2f3e4d5c-6b7a-4980-8a1b-2c3d4e5f6a7b";
+const NO_CLOUD_ORG_IDS = [NO_CLOUD_ORG_ID, NO_CLOUD_ORG_WITH_ROWS_ID];
 let inserted: unknown[] = [];
 let updated: unknown[] = [];
 const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
@@ -106,7 +111,11 @@ stub(guards, {
 		enabled: organizationId === "org-1",
 		account: "",
 	}),
-	assertCloudAccess: async () => {},
+	assertCloudAccess: async (_ctx: unknown, organizationId: string) => {
+		if (NO_CLOUD_ORG_IDS.includes(organizationId)) {
+			throw new TRPCError({ code: "FORBIDDEN", message: "not enabled" });
+		}
+	},
 });
 stub(access, { canOpenWorkspace: async () => true });
 stub(plan, {
@@ -231,6 +240,10 @@ stub(priorDays, { priorCloudWorkspaceDays: async () => 0 });
 stub(environmentSource, {
 	environmentSource: async () => ({ projectId: null, repositoryId: null }),
 });
+stub(hasCloudWorkspaces, {
+	organizationHasCloudWorkspaces: async (organizationId: string) =>
+		organizationId === NO_CLOUD_ORG_WITH_ROWS_ID,
+});
 
 const { cloudWorkspaceRouter } = await import("./cloud-workspace");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
@@ -249,6 +262,21 @@ const caller = createCallerFactory(
 		sandboxCaller: null,
 	}),
 );
+
+const callerAs = (client: string | null) =>
+	createCallerFactory(
+		createTRPCRouter({ cloudWorkspace: cloudWorkspaceRouter }),
+	)(
+		createTRPCContext({
+			session: {
+				user: { id: "user-1", email: "user@example.com" },
+				session: { activeOrganizationId: NO_CLOUD_ORG_ID },
+			} as never,
+			auth: {} as never,
+			headers: new Headers(client ? { "x-superset-client": client } : {}),
+			sandboxCaller: null,
+		}),
+	);
 
 beforeEach(() => {
 	peakDescribing = 0;
@@ -582,5 +610,29 @@ describe("cloudWorkspace.tickets", () => {
 		expect(tickets.map((ticket) => ticket.id)).toEqual([WORKSPACE_ID]);
 		expect(mintedTargets).toEqual([undefined]);
 		expect(peakDescribing).toBe(0);
+	});
+});
+
+describe("cloudWorkspace.list for an organization without cloud access", () => {
+	const listAs = (client: string | null, organizationId: string) =>
+		callerAs(client).cloudWorkspace.list({ organizationId });
+
+	test("answers desktop with an empty list when the organization has no cloud workspaces", async () => {
+		expect(await listAs("desktop/2.0.19", NO_CLOUD_ORG_ID)).toEqual([]);
+	});
+
+	test("still refuses desktop when the organization has cloud workspaces", async () => {
+		const error = await listAs(
+			"desktop/2.0.19",
+			NO_CLOUD_ORG_WITH_ROWS_ID,
+		).catch((e) => e);
+		expect(error.code).toBe("FORBIDDEN");
+	});
+
+	test("still refuses every other client", async () => {
+		for (const client of ["cli/2.0.19", "mobile/1.3.0", "sdk/0.0.1", null]) {
+			const error = await listAs(client, NO_CLOUD_ORG_ID).catch((e) => e);
+			expect(error.code).toBe("FORBIDDEN");
+		}
 	});
 });

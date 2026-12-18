@@ -1,0 +1,23 @@
+---
+title: Tavily
+seoTitle: Tavily Plugin
+description: "Search the web with Tavily from your coding agent: get current search results, extract page content, crawl and map sites, and run deep research."
+---
+
+Search the web with Tavily: get current search results, extract page content, crawl and map sites, and run deep research.
+
+## MCP Server
+
+Tools come from Tavily's own MCP server at `https://mcp.tavily.com/mcp`. Paradev proxies each call and adds your credentials. Tavily decides which tools the server offers. See [Tavily's MCP docs](https://docs.tavily.com/documentation/mcp) for the current list. Calls use your Tavily API credits.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Tavily in your browser and select your personal account or one of your organizations. Tavily reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. Calls use that account's `mcp_auth_default` API key. Tavily creates the key if it does not exist. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+## Accounts
+
+You have one Tavily connection in each Paradev organization. Tavily does not give Paradev an account ID or email, so the connection shows as "Tavily account". If you connect a different Tavily account, or choose a different personal account or organization at the Tavily prompt, it replaces the current connection. Agents that are already running then use the new account, so stop them first. Pages that you gave Tavily access ask for access again after every reconnect, because Paradev cannot tell whether the account changed. If you connect the same account again, Paradev updates the current connection.
