@@ -12137,6 +12137,10 @@ msgid "Listed chat sessions"
 msgstr "チャットセッションを一覧表示しました"
 
 msgctxt "Paradev tool"
+msgid "Listed Dev triggers"
+msgstr "Dev のトリガーを一覧表示しました"
+
+msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "環境のビルドを一覧表示しました"
 
@@ -12197,6 +12201,10 @@ msgid "Listed terminals"
 msgstr "ターミナルを一覧表示しました"
 
 msgctxt "Paradev tool"
+msgid "Listed trigger events"
+msgstr "トリガーのイベントを一覧表示しました"
+
+msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "トリガーのオプションを一覧表示しました"
 
@@ -12239,6 +12247,10 @@ msgstr "オートメーションを一覧表示中"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "チャットセッションを一覧表示中"
+
+msgctxt "Paradev tool"
+msgid "Listing Dev triggers"
+msgstr "Dev のトリガーを一覧表示中"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12305,6 +12317,10 @@ msgstr "タスクを一覧表示中"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "ターミナルを一覧表示中"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger events"
+msgstr "トリガーのイベントを一覧表示中"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"
