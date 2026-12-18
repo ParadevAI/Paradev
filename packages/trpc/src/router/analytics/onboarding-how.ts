@@ -6,6 +6,7 @@ import {
 	githubInstallations,
 	members,
 	PRO_ONBOARDING_STEPS,
+	type ProOnboardingRecord,
 	type ProOnboardingStep,
 	userOnboarding,
 } from "@superset/db/schema";
@@ -13,7 +14,7 @@ import { and, asc, eq, isNull, min, or } from "drizzle-orm";
 
 export const ONBOARDING_REQUIREMENT_MET = "onboarding_requirement_met";
 export const CLOUD_ONBOARDING_ELIGIBLE = "cloud_onboarding_eligible";
-export const ELIGIBLE_STEP = "eligible";
+export const ELIGIBLE_STEP = "eligible" satisfies ProOnboardingRecord;
 export const REQUIREMENTS_VERSION = 1;
 
 export type OnboardingHow = "self" | "teammate" | "existing";
@@ -174,7 +175,7 @@ export async function firstCloudWorkspaceAt(
 export async function recordRequirementMet(
 	userId: string,
 	organizationId: string,
-	step: ProOnboardingStep | typeof ELIGIBLE_STEP,
+	step: ProOnboardingRecord,
 	completedAt: Date,
 ): Promise<boolean> {
 	const inserted = await db
