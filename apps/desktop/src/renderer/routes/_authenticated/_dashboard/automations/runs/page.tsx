@@ -70,8 +70,10 @@ function AutomationRunsPage() {
 	const utils = cloudTrpc.useUtils();
 	const { gateFeature } = usePaywall();
 
-	const { status: statusParam, scope = "mine" } = Route.useSearch();
-	const status = statusParam ? "unsuccessful" : "all";
+	// Your own runs are the ones you can act on: the retry controls are
+	// owner-gated, so an unfiltered org view opens on failures that are not
+	// yours to restart. The stat cards count the org and pass scope=all.
+	const { status = "all", scope = "mine" } = Route.useSearch();
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [expanded, setExpanded] = useState<Set<string>>(new Set());
 	const [hostOfflineRun, setHostOfflineRun] = useState<{
@@ -306,7 +308,11 @@ function AutomationRunsPage() {
 										<LuHistory />
 									</EmptyMedia>
 									<EmptyTitle>
-										{status === "unsuccessful" ? (
+										{status === "failed" ? (
+											<Trans>No failed runs.</Trans>
+										) : status === "missed" ? (
+											<Trans>Nothing was missed</Trans>
+										) : status === "unsuccessful" ? (
 											<Trans>Nothing needs a retry</Trans>
 										) : (
 											<Trans>No runs yet</Trans>

@@ -46,6 +46,21 @@ export const NeedsRetry: Story = {
 	},
 };
 
+export const FromFailedCard: Story = {
+	args: { status: "failed", scope: "all" },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("tab", { selected: true }),
+		).toHaveAccessibleName("Needs retry");
+		await userEvent.click(canvas.getByRole("button", { name: "Clear filter" }));
+		await expect(args.onChange).toHaveBeenCalledWith({
+			status: "unsuccessful",
+			scope: "all",
+		});
+	},
+};
+
 export const Selected: Story = {
 	args: { status: "unsuccessful", selectedCount: 2 },
 };

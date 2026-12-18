@@ -13835,6 +13835,9 @@ msgstr "Henüz olay yok"
 msgid "No extended thinking"
 msgstr "Genişletilmiş düşünme yok"
 
+msgid "No failed runs."
+msgstr "Başarısız çalıştırma yok."
+
 msgid "No favorite models"
 msgstr "Favori model yok"
 
@@ -14512,6 +14515,9 @@ msgstr "Yapılacak bir şey yok. Herhangi bir sohbetin artı menüsünden görev
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
+
+msgid "Nothing was missed"
+msgstr "Hiçbir şey kaçırılmadı"
 
 msgid "Nothing yet."
 msgstr "Henüz bir şey yok."
@@ -23206,9 +23212,6 @@ msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
-
-msgid "Turn on Sentry"
-msgstr "Sentry’yi etkinleştir"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."

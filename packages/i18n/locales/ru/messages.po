@@ -13835,6 +13835,9 @@ msgstr "Событий пока нет"
 msgid "No extended thinking"
 msgstr "Без расширенного мышления"
 
+msgid "No failed runs."
+msgstr "Неудачных запусков нет."
+
 msgid "No favorite models"
 msgstr "Нет избранных моделей"
 
@@ -14512,6 +14515,9 @@ msgstr "Делать нечего. Добавьте задачу из меню �
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Пока нечего открывать. Сначала отправьте сообщение."
+
+msgid "Nothing was missed"
+msgstr "Ничего не пропущено"
 
 msgid "Nothing yet."
 msgstr "Пока ничего."
@@ -23206,9 +23212,6 @@ msgstr "Включить {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Включите «Дизайн» и нажмите на ту часть страницы, которую хотите изменить."
-
-msgid "Turn on Sentry"
-msgstr "Включить Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Превращайте обсуждения в Slack в задачи, запускайте агентов из рабочей области и держите команду в курсе там, где начинается работа."

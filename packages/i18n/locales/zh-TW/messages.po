@@ -13835,6 +13835,9 @@ msgstr "尚無事件"
 msgid "No extended thinking"
 msgstr "不使用擴充套件思考"
 
+msgid "No failed runs."
+msgstr "沒有失敗的執行。"
+
 msgid "No favorite models"
 msgstr "沒有最愛的模型"
 
@@ -14512,6 +14515,9 @@ msgstr "沒有待辦事項。可從任一聊天的加號選單新增任務。"
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "目前沒有可開啟的內容。請先傳送一則訊息。"
+
+msgid "Nothing was missed"
+msgstr "沒有錯過的執行"
 
 msgid "Nothing yet."
 msgstr "尚無內容。"
@@ -23206,9 +23212,6 @@ msgstr "開啟 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "開啟「設計」，然後點擊頁面上想修改的部分。"
-
-msgid "Turn on Sentry"
-msgstr "啟用 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack對話變成任務，從工作區執行代理程式，讓隊友在工作開始的地方保持同步。"

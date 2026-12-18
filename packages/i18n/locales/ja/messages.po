@@ -13835,6 +13835,9 @@ msgstr "イベントはまだありません"
 msgid "No extended thinking"
 msgstr "拡張思考なし"
 
+msgid "No failed runs."
+msgstr "失敗した実行はありません。"
+
 msgid "No favorite models"
 msgstr "お気に入りのモデルはありません"
 
@@ -14512,6 +14515,9 @@ msgstr "やることはありません。任意のチャットのプラスメニ
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "まだ開く内容がありません。先にメッセージを送信してください。"
+
+msgid "Nothing was missed"
+msgstr "未実行はありません"
 
 msgid "Nothing yet."
 msgstr "まだ何もありません。"
@@ -23206,9 +23212,6 @@ msgstr "{displayName} をオンにする"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
-
-msgid "Turn on Sentry"
-msgstr "Sentry をオンにする"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slackの会話をタスクに変え、ワークスペースからエージェントを実行し、仕事が始まる場所でチームと共有できます。"

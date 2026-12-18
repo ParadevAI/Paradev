@@ -13835,6 +13835,9 @@ msgstr "No events yet"
 msgid "No extended thinking"
 msgstr "No extended thinking"
 
+msgid "No failed runs."
+msgstr "No failed runs."
+
 msgid "No favorite models"
 msgstr "No favorite models"
 
@@ -14512,6 +14515,9 @@ msgstr "Nothing to do. Add a task from any chat's plus menu."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Nothing to open yet. Send a message first."
+
+msgid "Nothing was missed"
+msgstr "Nothing was missed"
 
 msgid "Nothing yet."
 msgstr "Nothing yet."
@@ -23206,9 +23212,6 @@ msgstr "Turn on {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Turn on Design and click the part of the page you want to change."
-
-msgid "Turn on Sentry"
-msgstr "Turn on Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."

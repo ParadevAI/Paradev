@@ -13835,6 +13835,9 @@ msgstr "Ancora nessun evento"
 msgid "No extended thinking"
 msgstr "Nessun ragionamento esteso"
 
+msgid "No failed runs."
+msgstr "Nessuna esecuzione fallita."
+
 msgid "No favorite models"
 msgstr "Nessun modello preferito"
 
@@ -14512,6 +14515,9 @@ msgstr "Niente da fare. Aggiungi un task dal menu più di qualsiasi chat."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Ancora niente da aprire. Invia prima un messaggio."
+
+msgid "Nothing was missed"
+msgstr "Non è stato perso nulla"
 
 msgid "Nothing yet."
 msgstr "Ancora niente."
@@ -23206,9 +23212,6 @@ msgstr "Attiva {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Attiva Design e clicca sulla parte della pagina che vuoi modificare."
-
-msgid "Turn on Sentry"
-msgstr "Attiva Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Trasforma le conversazioni Slack in task, esegui agenti dal tuo workspace e tieni aggiornati i colleghi dove nasce il lavoro."

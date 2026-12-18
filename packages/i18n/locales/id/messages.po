@@ -13835,6 +13835,9 @@ msgstr "Belum ada peristiwa"
 msgid "No extended thinking"
 msgstr "Tanpa extended thinking"
 
+msgid "No failed runs."
+msgstr "Tidak ada eksekusi yang gagal."
+
 msgid "No favorite models"
 msgstr "Tidak ada model favorit"
 
@@ -14512,6 +14515,9 @@ msgstr "Tidak ada yang perlu dikerjakan. Tambahkan tugas dari menu plus di chat 
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Belum ada yang bisa dibuka. Kirim pesan dulu."
+
+msgid "Nothing was missed"
+msgstr "Tidak ada yang terlewat"
 
 msgid "Nothing yet."
 msgstr "Belum ada."
@@ -23206,9 +23212,6 @@ msgstr "Aktifkan {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
-
-msgid "Turn on Sentry"
-msgstr "Aktifkan Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."
