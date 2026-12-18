@@ -12,8 +12,10 @@
 import { Database as BunSqliteDatabase } from "bun:sqlite";
 import { execSync } from "node:child_process";
 import {
+	copyFileSync,
 	existsSync,
 	lstatSync,
+	readdirSync,
 	readFileSync,
 	readlinkSync,
 	renameSync,
@@ -252,6 +254,7 @@ export function main() {
 			currentName === DISPLAY_NAME &&
 			isRenamed &&
 			pathTxtCorrect &&
+			missingRingtones(ELECTRON_APP_PATH).length === 0 &&
 			hasValidSignature(ELECTRON_APP_PATH)
 		) {
 			console.log(
@@ -348,6 +351,14 @@ export function main() {
 		console.warn("[patch-dev-protocol] Failed to rename Electron.app:", err);
 	}
 
+	// The packaged app ships these in Resources (electron-builder.ts).
+	for (const ringtone of missingRingtones(actualAppPath)) {
+		copyFileSync(
+			resolve(RINGTONES_DIR, ringtone),
+			resolve(actualAppPath, "Contents/Resources", ringtone),
+		);
+	}
+
 	// Editing Info.plist breaks Electron's signature, and macOS then drops
 	// every notification the app shows without an error.
 	try {
@@ -392,6 +403,16 @@ export function main() {
 	}
 
 	return { worktreePath, workspaceName };
+}
+
+const RINGTONES_DIR = resolve(import.meta.dirname, "../src/resources/sounds");
+
+function missingRingtones(appPath: string): string[] {
+	return readdirSync(RINGTONES_DIR).filter(
+		(file) =>
+			file.endsWith(".mp3") &&
+			!existsSync(resolve(appPath, "Contents/Resources", file)),
+	);
 }
 
 function hasValidSignature(appPath: string): boolean {
