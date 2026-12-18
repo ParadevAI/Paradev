@@ -334,7 +334,6 @@ test("a person's comment on a function Dev's task runs in the Task updates trigg
 		groupId,
 		kind: "task_comments",
 		title: "Task updates",
-		userId: OWNER,
 		paused: false,
 	});
 	if (!trigger) throw new Error("no trigger");
