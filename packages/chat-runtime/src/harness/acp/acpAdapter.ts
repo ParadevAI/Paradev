@@ -1520,6 +1520,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const turnId = earlyTurnId ?? this.openTurn();
 		this.emitSession({ status: this.statusAfterApprovals() });
 		await this.selectionsApplied();
+		if (this.heldTurnId !== turnId) return;
 		if (this.unavailableStartModel) {
 			this.failTurn(turnId, {
 				kind: "model_unavailable",
@@ -1528,19 +1529,21 @@ export class AcpAdapter implements HarnessAdapter {
 			this.heldTurnId = null;
 			return;
 		}
-		if (this.heldTurnId !== turnId) return;
-		this.heldTurnId = null;
 		const client = this.client;
-		if (!client || !this.sessionId || this.currentTurn?.id !== turnId) return;
+		const sessionId = this.sessionId;
+		if (!client || !sessionId || this.currentTurn?.id !== turnId) return;
 		const v2 = this.negotiatedVersion >= 2;
-		if (v2) this.v2Turn = { id: turnId, inserted: false };
-		this.turnStderr = "";
-		this.turnReply = "";
-		this.turnUsedTools = false;
 		try {
+			const prompt = await this.toAcpPrompt(content, turnId);
+			if (this.heldTurnId !== turnId || this.dead || this.disposed) return;
+			this.heldTurnId = null;
+			if (v2) this.v2Turn = { id: turnId, inserted: false };
+			this.turnStderr = "";
+			this.turnReply = "";
+			this.turnUsedTools = false;
 			const response = await client.request("session/prompt", {
-				sessionId: this.sessionId,
-				prompt: await this.toAcpPrompt(content),
+				sessionId,
+				prompt,
 			});
 			const parsed = acpPromptResponseSchema.safeParse(response).data;
 			if (
@@ -1559,6 +1562,7 @@ export class AcpAdapter implements HarnessAdapter {
 			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
 			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
 		} catch (error) {
+			if (this.heldTurnId === turnId) this.heldTurnId = null;
 			this.endCompactions();
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
 			if (this.dead) return;
@@ -3077,7 +3081,10 @@ export class AcpAdapter implements HarnessAdapter {
 			: { outcome: { outcome: "cancelled" } };
 	}
 
-	private async toAcpPrompt(content: UserContent[]): Promise<unknown[]> {
+	private async toAcpPrompt(
+		content: UserContent[],
+		heldTurnId?: string,
+	): Promise<unknown[]> {
 		const blocks: unknown[] = [];
 		const dropped: string[] = [];
 		const capabilities = this.agentCapabilities.promptCapabilities as
@@ -3097,6 +3104,7 @@ export class AcpAdapter implements HarnessAdapter {
 			const attachment = await this.options
 				.resolveAttachment?.(entry, inline)
 				.catch(() => null);
+			if (heldTurnId !== undefined && this.heldTurnId !== heldTurnId) return [];
 			if (!attachment) {
 				dropped.push(entry.name);
 				continue;

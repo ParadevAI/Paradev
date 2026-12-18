@@ -7702,6 +7702,42 @@ describe("AcpAdapter attachments", () => {
 		]);
 	});
 
+	it("drops a prompt stopped while its attachment is being prepared", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptCapabilities = { embeddedContext: true };
+		const { adapter, events } = startWith(agent, async () => {
+			adapter.cancelTurn();
+			return {
+				path: "/tmp/note.txt",
+				mimeType: "text/plain",
+				data: "",
+				text: "private",
+			};
+		});
+		await flush();
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		await flush();
+		expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+			false,
+		);
+		expect(
+			events.some(
+				(event) => event.kind === "turn" && event.turn.status === "interrupted",
+			),
+		).toBe(true);
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush();
+		expect(promptBlocks(agent)).toEqual([{ type: "text", text: "next" }]);
+		await adapter.dispose();
+	});
+
 	it("embeds text and audio for agents that accept both", async () => {
 		const agent = new FakeAcpAgent();
 		agent.promptCapabilities = { embeddedContext: true, audio: true };

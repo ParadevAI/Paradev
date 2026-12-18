@@ -80,7 +80,10 @@ export function createAttachmentResolver({
 				? remaining
 				: Math.min(remaining, MAX_INLINE_TEXT_BYTES);
 			if (sizeBytes > limit) return link;
-			const bytes = await readInline(path, limit);
+			const bytes = await readInline(path, limit).catch((error) => {
+				report(error);
+				return null;
+			});
 			if (!bytes) return link;
 			if (audio) return { path, mimeType, data: bytes.toString("base64") };
 			const text = bytes.toString("utf8");

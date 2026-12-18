@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
 import type { AttachmentUploadResult } from "../trpc/router/attachments";
 import {
 	type AttachmentMetadata,
+	getAttachmentFilePath,
 	indexAttachmentFileId,
 	writeAttachment,
 } from "../trpc/router/attachments/storage";
@@ -172,6 +173,21 @@ describe("createAttachmentResolver", () => {
 			expect(result?.data).toBe("");
 			expect(result?.text).toBeUndefined();
 		}
+	});
+
+	it("keeps the resolved link and reports a failed inline read", async () => {
+		const { resolve, reported } = resolverWith(noImport);
+		const { attachmentId, mediaType } = store({ mediaType: "text/plain" });
+		const path = getAttachmentFilePath(attachmentId, mediaType);
+		rmSync(path);
+		mkdirSync(path);
+		const result = await resolve(part({ attachmentId }), {
+			audio: false,
+			text: true,
+			usedBytes: 0,
+		});
+		expect(reported).toHaveLength(1);
+		expect(result).toEqual({ path, mimeType: mediaType, data: "" });
 	});
 
 	it("keeps large text and audio as file links", async () => {
