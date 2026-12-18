@@ -91,7 +91,8 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 					runFunctionStep(deps, id, step, FIRST_ATTEMPT, resumeInput),
 				waited: (id, ids) => waitedHelpers(deps, id, ids),
 				untilAgents: async (ms) => {
-					await of(turnId).agents.wait(ms);
+					const { agents, settled } = of(turnId);
+					await Promise.race([agents.wait(ms), settled.wait(ms)]);
 				},
 				wake: (id) => wakeForTurn(deps, id),
 				start: (id) => startTurn(deps, id),

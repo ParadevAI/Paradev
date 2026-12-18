@@ -52,7 +52,7 @@ export interface TurnFlow {
 	step(turnId: string, step: number, resumeInput?: string): Promise<StepResult>;
 	/** The results of the helpers the turn waits for, or null while one still works. */
 	waited(turnId: string, ids: string[]): Promise<string[] | null>;
-	/** Resolves when a helper the turn waits for may have ended, or after `ms`. */
+	/** Resolves when a helper the turn waits for may have ended, the turn was superseded, or after `ms`. */
 	untilAgents(ms: number): Promise<void>;
 	wake(turnId: string): Promise<boolean>;
 	start(turnId: string): Promise<boolean>;
@@ -120,6 +120,8 @@ export async function runTurnFlow(
 				for (let waitedMs = 0; parts === null; waitedMs += AGENTS_RECHECK_MS) {
 					if (waitedMs >= waitMaxMs) return finish(turnId, { timedOut: true });
 					await untilAgents(AGENTS_RECHECK_MS);
+					if (await isSettled(turnId))
+						return finish(turnId, { timedOut: false });
 					parts = await waited(turnId, ids);
 				}
 				resumeInput = waitedInput(parts);

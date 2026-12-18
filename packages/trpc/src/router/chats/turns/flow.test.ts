@@ -125,6 +125,22 @@ describe("runTurnFlow", () => {
 		]);
 	});
 
+	test("a turn superseded while it waits for its helpers ends at its next check", async () => {
+		const { flow, calls } = recorded("function", ["waiting"], [null, null]);
+		flow.isSettled = async () => {
+			calls.push("is settled");
+			return true;
+		};
+		await runTurnFlow("turn-1", flow);
+		expect(calls).toEqual([
+			"step 0",
+			"waited agent-1",
+			"until agents",
+			"is settled",
+			"finish",
+		]);
+	});
+
 	test("a box turn wakes, starts and waits for the runner as before", async () => {
 		const { flow, calls } = recorded("box", []);
 		await runTurnFlow("turn-1", flow);

@@ -151,7 +151,7 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 			nextAgents ??= agentEvents.next().then(() => {
 				nextAgents = null;
 			});
-			await Promise.race([nextAgents, sleep(ms)]);
+			await Promise.race([nextAgents, settledOnce, sleep(ms)]);
 		},
 		wake: wakeStep,
 		start: startStep,
