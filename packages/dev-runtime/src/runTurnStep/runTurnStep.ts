@@ -128,7 +128,7 @@ export interface TurnStepInput {
 		attempt: number;
 		/** The prompt or the notice. A step that goes on from an earlier one sends `resumeInput` instead. */
 		input: string;
-		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents. */
+		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents, and on a retry. */
 		resumeInput?: string;
 		startedAtMs: number;
 		/**
@@ -283,6 +283,9 @@ export async function runTurnStep(
 	const now = input.now ?? Date.now;
 	const rows = await input.sessionLog.read();
 	const resumed = rows.some((row) => row.stepKey.startsWith(`${turn.id}:`));
+	const stepRetried = rows.some((row) =>
+		row.stepKey.startsWith(`${turn.id}:${turn.step}:`),
+	);
 
 	let sessionManager: SessionManager | undefined;
 	let written = 0;
@@ -631,7 +634,11 @@ export async function runTurnStep(
 		const unreadAtStart = steering ? await steering() : [];
 		await session.prompt(
 			[
-				resumed ? (turn.resumeInput ?? RESUME_TEXT) : turn.input,
+				!resumed
+					? turn.input
+					: stepRetried
+						? RESUME_TEXT
+						: (turn.resumeInput ?? RESUME_TEXT),
 				...unreadAtStart,
 			].join("\n\n"),
 		);

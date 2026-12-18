@@ -419,6 +419,59 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Hi"]);
 	});
 
+	test("a retried step after a wait sends the helpers' results once", async () => {
+		const RESULTS = "## Your agents finished\nThe audit found 3 bugs.";
+		let failNext = false;
+		const { log } = memoryLog({
+			failOnce: (input) =>
+				failNext &&
+				(input.transcript ?? []).some(
+					(entry) =>
+						(entry as { message?: { role: string } }).message?.role ===
+						"toolResult",
+				),
+		});
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let seen = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			fauxAssistantMessage(""),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		let clock = 0;
+		const first = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				budgetMs: 1,
+				now: () => clock++,
+			}),
+		);
+		expect(first.state).toBe("continue");
+		failNext = true;
+		const waited = stepInput(
+			{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+			{ step: 1, resumeInput: RESULTS },
+		);
+		await expect(runTurnStep(waited)).rejects.toThrow(
+			"the session log is down",
+		);
+		const retried = await runTurnStep({
+			...waited,
+			turn: { ...waited.turn, attempt: 1 },
+		});
+		expect(retried.state).toBe("done");
+		expect(seen.split("The audit found 3 bugs.").length - 1).toBe(1);
+		expect(seen).toContain(RESUME_TEXT);
+	});
+
 	test("a step offers no sketch or report_events tool", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
