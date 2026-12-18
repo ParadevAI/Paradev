@@ -8479,6 +8479,9 @@ msgstr "Редагувати скрипт запуску"
 msgid "Edit script"
 msgstr "Редагувати скрипт"
 
+msgid "Edit the title of the current tab"
+msgstr "Змінити заголовок поточної вкладки"
+
 msgid "Edit your comment…"
 msgstr "Відредагуйте коментар…"
 
@@ -17835,6 +17838,9 @@ msgstr "Перейменувати розділ"
 
 msgid "Rename session"
 msgstr "Перейменувати сеанс"
+
+msgid "Rename Tab"
+msgstr "Перейменувати вкладку"
 
 msgid "rename the branch"
 msgstr "перейменувати гілку"

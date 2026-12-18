@@ -8485,6 +8485,9 @@ msgstr "実行スクリプトを編集"
 msgid "Edit script"
 msgstr "スクリプトを編集"
 
+msgid "Edit the title of the current tab"
+msgstr "現在のタブのタイトルを編集"
+
 msgid "Edit your comment…"
 msgstr "コメントを編集…"
 
@@ -17841,6 +17844,9 @@ msgstr "セクション名を変更"
 
 msgid "Rename session"
 msgstr "セッションの名前を変更"
+
+msgid "Rename Tab"
+msgstr "タブの名前を変更"
 
 msgid "rename the branch"
 msgstr "ブランチ名を変更する"

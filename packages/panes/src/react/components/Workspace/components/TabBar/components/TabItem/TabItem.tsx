@@ -16,7 +16,13 @@ import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { PencilIcon, XIcon } from "lucide-react";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { useDrag, useDrop } from "react-dnd";
 import type { Tab } from "../../../../../../../types";
 import { usePaneAppearance } from "../../../../../../hooks/usePaneAppearance";
@@ -40,6 +46,9 @@ interface TabItemProps<TData> {
 	onCloseOthers: () => void;
 	onCloseAll: () => void;
 	onRename?: (title: string | undefined) => void;
+	isRenameRequested?: boolean;
+	onRenameRequestHandled?: () => void;
+	onFocusActivePane?: () => void;
 	onClick?: () => void;
 	isPreview?: boolean;
 	icon?: ReactNode;
@@ -58,6 +67,9 @@ export function TabItem<TData>({
 	onCloseOthers,
 	onCloseAll,
 	onRename,
+	isRenameRequested = false,
+	onRenameRequestHandled,
+	onFocusActivePane,
 	onClick,
 	isPreview = false,
 	icon,
@@ -71,10 +83,32 @@ export function TabItem<TData>({
 	const title = useTabTitle(tab, tabs, registry);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
+	const restoreFocusRef = useRef<(() => void) | undefined>(undefined);
+
 	const startEditing = () => {
+		const focused = document.activeElement;
+		restoreFocusRef.current =
+			focused instanceof HTMLElement && focused !== document.body
+				? () => focused.focus()
+				: isActive
+					? onFocusActivePane
+					: undefined;
 		setEditValue(title);
 		setIsEditing(true);
 	};
+
+	useEffect(() => {
+		if (!isRenameRequested) return;
+		onRenameRequestHandled?.();
+		if (onRename) startEditing();
+	});
+
+	useEffect(() => {
+		if (isEditing) return;
+		const restoreFocus = restoreFocusRef.current;
+		restoreFocusRef.current = undefined;
+		if (document.activeElement === document.body) restoreFocus?.();
+	}, [isEditing]);
 
 	const stopEditing = () => {
 		setIsEditing(false);

@@ -8485,6 +8485,9 @@ msgstr "Изменить скрипт запуска"
 msgid "Edit script"
 msgstr "Изменить скрипт"
 
+msgid "Edit the title of the current tab"
+msgstr "Изменить заголовок текущей вкладки"
+
 msgid "Edit your comment…"
 msgstr "Измените комментарий…"
 
@@ -17841,6 +17844,9 @@ msgstr "Переименовать раздел"
 
 msgid "Rename session"
 msgstr "Переименовать сессию"
+
+msgid "Rename Tab"
+msgstr "Переименовать вкладку"
 
 msgid "rename the branch"
 msgstr "переименовать ветку"

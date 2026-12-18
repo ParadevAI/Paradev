@@ -146,6 +146,10 @@ export interface WorkspaceStore<TData> extends WorkspaceState<TData> {
 		options?: { onlyIfNothingFocused?: boolean },
 	) => void;
 	clearFocusRequest: (seq: number) => void;
+	/** The tab whose title should enter inline edit. Never persisted. */
+	renameRequestTabId: string | null;
+	requestTabRename: (tabId: string) => void;
+	clearTabRenameRequest: (tabId: string) => void;
 	findPaneByKey: (key: string) => { tabId: string; pane: Pane<TData> } | null;
 
 	addTab: (args: CreateTabInput<TData>) => void;
@@ -364,6 +368,7 @@ export function createWorkspaceStore<TData>(
 		tabs: options?.initialState?.tabs ?? [],
 		activeTabId: options?.initialState?.activeTabId ?? null,
 		focusRequest: null,
+		renameRequestTabId: null,
 
 		focusPane: (paneId, options) => {
 			set((s) => {
@@ -384,6 +389,18 @@ export function createWorkspaceStore<TData>(
 
 		clearFocusRequest: (seq) => {
 			set((s) => (s.focusRequest?.seq === seq ? { focusRequest: null } : s));
+		},
+
+		requestTabRename: (tabId) => {
+			set((s) =>
+				s.tabs.some((t) => t.id === tabId) ? { renameRequestTabId: tabId } : s,
+			);
+		},
+
+		clearTabRenameRequest: (tabId) => {
+			set((s) =>
+				s.renameRequestTabId === tabId ? { renameRequestTabId: null } : s,
+			);
 		},
 
 		findPaneByKey: (key) => {

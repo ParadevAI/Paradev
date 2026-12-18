@@ -8485,6 +8485,9 @@ msgstr "编辑运行脚本"
 msgid "Edit script"
 msgstr "编辑脚本"
 
+msgid "Edit the title of the current tab"
+msgstr "编辑当前标签页的标题"
+
 msgid "Edit your comment…"
 msgstr "编辑你的评论…"
 
@@ -17841,6 +17844,9 @@ msgstr "重命名分区"
 
 msgid "Rename session"
 msgstr "重命名会话"
+
+msgid "Rename Tab"
+msgstr "重命名标签页"
 
 msgid "rename the branch"
 msgstr "重命名分支"
