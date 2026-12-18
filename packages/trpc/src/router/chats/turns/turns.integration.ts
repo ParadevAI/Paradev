@@ -25,7 +25,9 @@ const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
-const { finishTurn, postDevMessage, settleTurn } = await import("./engine");
+const { finishTurn, postDevMessage, settleTurn, stopIfIdle } = await import(
+	"./engine"
+);
 const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
@@ -343,6 +345,57 @@ test("a retried finish of a turn its first attempt ended still frees the Dev and
 	expect(agent?.status).toBe("stopped");
 	expect(await thread(group.id)).toEqual(["note: Retried couldn't reply: it broke"]);
 	expect(published).toContainEqual({ type: "turn.ended" });
+});
+
+test("the idle stop ends turns whose run was lost, and frees their Dev", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Lost",
+		color: COLOR,
+		description: "Lost its run",
+	});
+	await db
+		.update(chatsAgents)
+		.set({ status: "running" })
+		.where(eq(chatsAgents.id, dev.id));
+	const longAgo = new Date(Date.now() - 2 * 3_600_000);
+	const turns = await db
+		.insert(chatsTurns)
+		.values([
+			{
+				agentId: dev.id,
+				groupId: group.id,
+				status: "running" as const,
+				startedAt: longAgo,
+				createdAt: longAgo,
+			},
+			{
+				agentId: dev.id,
+				groupId: group.id,
+				status: "queued" as const,
+				createdAt: longAgo,
+			},
+		])
+		.returning({ id: chatsTurns.id });
+	await stopIfIdle(deps, dev.id);
+	const after = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(
+			inArray(
+				chatsTurns.id,
+				turns.map((turn) => turn.id),
+			),
+		);
+	expect(after).toEqual([
+		{ status: "ended", error: "its run stopped" },
+		{ status: "ended", error: "its run stopped" },
+	]);
+	const [agent] = await db
+		.select({ status: chatsAgents.status })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, dev.id));
+	expect(agent?.status).toBe("stopped");
 });
 
 test("a turn that fails leaves a note saying why", async () => {

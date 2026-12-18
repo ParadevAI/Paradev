@@ -27,6 +27,7 @@ import {
 	isNull,
 	lt,
 	ne,
+	or,
 	type SQL,
 	sql,
 } from "drizzle-orm";
@@ -323,6 +324,7 @@ export async function enqueueTaskTurn(
 	},
 ): Promise<void> {
 	const runtime = await runtimeForTurn(deps, request.agentId);
+	await endStaleTurns(deps, request.agentId);
 	const turnId = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
@@ -1728,6 +1730,7 @@ export async function finishTurn(
 					eq(chatsTurns.agentId, turn.agentId),
 					eq(chatsTurns.status, "running"),
 					ne(chatsTurns.id, turnId),
+					gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
 				),
 			)
 			.limit(1);
@@ -1790,6 +1793,45 @@ export async function finishTurn(
 	return outcomeOf(latest);
 }
 
+const RUN_LOST = "its run stopped";
+
+/**
+ * Ends turns queued or running for longer than any run keeps one: their run
+ * was lost, and nothing else would end them. One Dev's, or every Dev's.
+ */
+export async function endStaleTurns(
+	deps: TurnDeps,
+	agentId?: string,
+): Promise<number> {
+	const before = new Date(nowOf(deps).getTime() - STALE_TURN_MS);
+	const stale = await db
+		.select({ id: chatsTurns.id })
+		.from(chatsTurns)
+		.where(
+			and(
+				agentId ? eq(chatsTurns.agentId, agentId) : undefined,
+				or(
+					and(
+						eq(chatsTurns.status, "running"),
+						lt(chatsTurns.startedAt, before),
+					),
+					and(
+						eq(chatsTurns.status, "queued"),
+						lt(chatsTurns.createdAt, before),
+					),
+				),
+			),
+		);
+	for (const { id } of stale) {
+		console.error(`[chats] turn ${id}: its run was lost, so it is ended`);
+		await finishTurn(deps, id, { timedOut: true, error: RUN_LOST }).catch(
+			(error: unknown) =>
+				console.error(`[chats] turn ${id} was not ended:`, error),
+		);
+	}
+	return stale.length;
+}
+
 /** A line with no author, which clients show as a centred note. */
 const postNote = (turn: TurnRow, error: string) =>
 	postDevNote(turn, `couldn't reply: ${error}`);
@@ -1828,6 +1870,7 @@ export async function stopIfIdle(
 	deps: TurnDeps,
 	agentId: string,
 ): Promise<boolean> {
+	await endStaleTurns(deps, agentId);
 	const stopped = await dbWs.transaction(async (tx) => {
 		const [agent] = await tx
 			.select()

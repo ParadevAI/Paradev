@@ -169,6 +169,9 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 		},
 		untilSettled: (ms) =>
 			Promise.race([settledOnce, sleep(ms).then(() => false)]),
+	}).catch((error: unknown) => {
+		console.error(`[chats] turn ${turnId}: its run failed:`, error);
+		throw error;
 	});
 }
 
