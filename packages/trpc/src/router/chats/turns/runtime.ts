@@ -252,7 +252,7 @@ function previewBoxKeys(secret: string) {
 function vercelRuntime(): TurnDeps | null {
 	const image =
 		process.env.VERCEL_ENV === "preview"
-			? "paradev-dev-box:f86dd322b8e5"
+			? "paradev-dev-box:99825ee781c1"
 			: env.CHATS_BOX_IMAGE;
 	const preview =
 		process.env.VERCEL_ENV === "preview"
