@@ -17,6 +17,7 @@ export const userSettings = pgTable("user_settings", {
 	chatSendMode: text("chat_send_mode", { enum: CHAT_SEND_MODES })
 		.notNull()
 		.default("steer"),
+	namingInstructions: text("naming_instructions"),
 	updatedAt: timestamp("updated_at", { withTimezone: true })
 		.notNull()
 		.defaultNow()
