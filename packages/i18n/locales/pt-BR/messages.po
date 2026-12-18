@@ -5201,6 +5201,9 @@ msgstr "O uso de nuvem deste período se esgotou. Um proprietário pode mudar pa
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "O uso de nuvem deste período se esgotou. Os workspaces não podem iniciar."
 
+msgid "Cloud usage limit reached"
+msgstr "Limite de uso de nuvem atingido"
+
 msgid "Cloud workspace"
 msgstr "Área de trabalho na nuvem"
 
@@ -8682,6 +8685,9 @@ msgstr "Ambiente arquivado"
 msgid "Environment history"
 msgstr "Histórico do ambiente"
 
+msgid "Environment limit reached"
+msgstr "Limite de ambientes atingido"
+
 msgid "Environment not found"
 msgstr "Ambiente não encontrado"
 
@@ -8757,9 +8763,6 @@ msgstr "Todo plano pago inclui o Paradev Mobile, automações e workspaces na nu
 msgid "Every publish is a version"
 msgstr "Cada publicação é uma versão"
 
-msgid "Every run so far found a host online."
-msgstr "Até agora, toda execução encontrou um host online."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Cada estrela em <0>{repoSlug}</0>, no gráfico desde o lançamento."
 
@@ -8771,6 +8774,9 @@ msgstr "Toda quarta às 9h, revise os PRs mesclados da semana e atualize a docum
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Todo dia útil às 9h, leia as novas issues do GitHub, aplique labels e escreva uma primeira resposta para eu revisar."
+
+msgid "Everyone"
+msgstr "Todos"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Todo mundo discute se isso generaliza. Essa discussão é o sinal de que o nível foi alcançado."
@@ -12974,9 +12980,6 @@ msgstr "Contraste mínimo"
 msgid "missed"
 msgstr "perdida"
 
-msgid "Missed"
-msgstr "Perdidas"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Perdidas <0>· 7d</0>"
 
@@ -13332,9 +13335,6 @@ msgstr "Precisa de estado ao vivo de chat/chamada de ferramenta (ToolUIPart, str
 msgid "Needs"
 msgstr "Precisa de"
 
-msgid "Needs a retry"
-msgstr "Precisa de nova tentativa"
-
 msgid "Needs Action"
 msgstr "Precisa de ação"
 
@@ -13346,6 +13346,9 @@ msgstr "Precisa de resposta"
 
 msgid "Needs me"
 msgstr "Precisa de mim"
+
+msgid "Needs retry"
+msgstr "Precisa de nova tentativa"
 
 msgid "Needs tests"
 msgstr "Precisa de testes"
@@ -14769,6 +14772,9 @@ msgstr "Importe apenas temas de fontes confiáveis."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Só quem criou ou um administrador da organização pode alterar este agente"
+
+msgid "Only me"
+msgstr "Só eu"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Somente nesta máquina: ignorado pelo git e aplicado a cada worktree deste repositório. Qualquer chave definida aqui substitui a compartilhada."
@@ -18632,6 +18638,9 @@ msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que se
 
 msgid "Run commands and navigate the application."
 msgstr "Execute comandos e navegue pelo aplicativo."
+
+msgid "Run history"
+msgstr "Histórico de execuções"
 
 msgid "Run History"
 msgstr "Histórico de execuções"

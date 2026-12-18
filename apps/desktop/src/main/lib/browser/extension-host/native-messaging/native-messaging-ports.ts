@@ -38,12 +38,12 @@ export function createNativeMessagingPorts(deps: NativeMessagingPortsDeps) {
 	const ports = new Map<string, Port>();
 	const idOf = (owner: PortOwner, portId: number) => `${owner.key}#${portId}`;
 
-	const end = (id: string, error?: string) => {
+	const end = (id: string, error?: string, ownerStopped = false) => {
 		const port = ports.get(id);
 		if (!port) return;
 		ports.delete(id);
 		port.host?.close();
-		port.release();
+		if (!ownerStopped) port.release();
 		if (error === undefined) return;
 		const portId = Number(id.slice(id.lastIndexOf("#") + 1));
 		port.owner.send(portId, { type: "disconnect", error });
@@ -106,9 +106,12 @@ export function createNativeMessagingPorts(deps: NativeMessagingPortsDeps) {
 		port.queued.push(json);
 	};
 
-	const closeWhere = (matches: (owner: PortOwner) => boolean) => {
+	const closeWhere = (
+		matches: (owner: PortOwner) => boolean,
+		ownerStopped = false,
+	) => {
 		for (const [id, port] of [...ports]) {
-			if (matches(port.owner)) end(id);
+			if (matches(port.owner)) end(id, undefined, ownerStopped);
 		}
 	};
 	const closeOwners = (matches: (key: string) => boolean) =>
@@ -119,6 +122,9 @@ export function createNativeMessagingPorts(deps: NativeMessagingPortsDeps) {
 		post,
 		disconnect: (owner: PortOwner, portId: number) => end(idOf(owner, portId)),
 		closeOwners,
+		/** For owners that stopped: their keep-alive ended with them. */
+		closeStoppedOwners: (matches: (key: string) => boolean) =>
+			closeWhere((owner) => matches(owner.key), true),
 		closeExtension: (extensionId: string) =>
 			closeWhere((owner) => owner.extensionId === extensionId),
 		closeAll: () => closeWhere(() => true),

@@ -5195,6 +5195,9 @@ msgstr "Хмарне використання за цей період виче�
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Хмарне використання за цей період вичерпано. Робочі простори не можуть запуститися."
 
+msgid "Cloud usage limit reached"
+msgstr "Досягнуто ліміту хмарного використання"
+
 msgid "Cloud workspace"
 msgstr "Хмарний робочий простір"
 
@@ -8676,6 +8679,9 @@ msgstr "Середовище архівовано"
 msgid "Environment history"
 msgstr "Історія середовища"
 
+msgid "Environment limit reached"
+msgstr "Досягнуто ліміту середовищ"
+
 msgid "Environment not found"
 msgstr "Середовище не знайдено"
 
@@ -8751,9 +8757,6 @@ msgstr "Кожен платний тариф містить Paradev Mobile, ав
 msgid "Every publish is a version"
 msgstr "Кожна публікація стає версією"
 
-msgid "Every run so far found a host online."
-msgstr "Досі кожен запуск знаходив хост у мережі."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Кожна зірка на <0>{repoSlug}</0> з моменту запуску."
 
@@ -8765,6 +8768,9 @@ msgstr "Щосереди о 9:00 переглядай злиті цього ти
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Кожного буднього дня о 9:00 читай нові issues у GitHub, розставляй мітки й готуй першу чернетку відповіді мені на перевірку."
+
+msgid "Everyone"
+msgstr "Усі"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Усі сперечаються, чи це узагальнюється. Саме ця суперечка свідчить, що рівня досягнуто."
@@ -12968,9 +12974,6 @@ msgstr "Мінімальний контраст"
 msgid "missed"
 msgstr "пропущено"
 
-msgid "Missed"
-msgstr "Пропущено"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Пропущено <0>· 7 дн.</0>"
 
@@ -13326,9 +13329,6 @@ msgstr "Потрібен поточний стан чату чи викликі�
 msgid "Needs"
 msgstr "Потрібно"
 
-msgid "Needs a retry"
-msgstr "Потрібна повторна спроба"
-
 msgid "Needs Action"
 msgstr "Потрібна дія"
 
@@ -13340,6 +13340,9 @@ msgstr "Потрібне введення"
 
 msgid "Needs me"
 msgstr "Чекає на мене"
+
+msgid "Needs retry"
+msgstr "Потрібна повторна спроба"
 
 msgid "Needs tests"
 msgstr "Потрібні тести"
@@ -14763,6 +14766,9 @@ msgstr "Імпортуйте теми лише з надійних джерел.
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Змінити цього агента може лише його автор або адміністратор організації"
+
+msgid "Only me"
+msgstr "Тільки я"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Лише на цьому комп'ютері: додано до gitignore й застосовується до кожного worktree цього репозиторію. Будь-який ключ, заданий тут, замінює спільний."
@@ -18626,6 +18632,9 @@ msgstr "Запускайте кодинг-агентів у хмарних ро�
 
 msgid "Run commands and navigate the application."
 msgstr "Виконуйте команди й переходьте між розділами застосунку."
+
+msgid "Run history"
+msgstr "Історія запусків"
 
 msgid "Run History"
 msgstr "Історія запусків"
