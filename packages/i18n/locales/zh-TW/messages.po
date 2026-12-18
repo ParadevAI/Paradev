@@ -1158,6 +1158,12 @@ msgstr "{hostName}已離線"
 msgid "{hotkeyText} to hide"
 msgstr "按{hotkeyText}隱藏"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {封存 # 小時後刪除} other {封存 # 小時後刪除}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {你裝置上的工作區在封存 # 小時後刪除} other {你裝置上的工作區在封存 # 小時後刪除}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "每席位每月 {hours} 小時"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName}（此裝置）"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize}（不在你的方案中）"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {「{query}」的搜尋結果共 # 筆}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主機}}"
@@ -2530,6 +2534,12 @@ msgstr "將 v1 工作區遷入已匯入的對應 v2 專案。"
 
 msgid "After"
 msgstr "變更後"
+
+msgid "After 1 day"
+msgstr "1 天後"
+
+msgid "After 1 hour"
+msgstr "1 小時後"
 
 msgid "After 3 days"
 msgstr "3 天後"
@@ -4530,6 +4540,9 @@ msgstr "更改已儲存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在變更環境設定"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "變更此設定也會影響已封存的工作區。選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
 
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"
@@ -10877,9 +10890,6 @@ msgstr "圖片"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "立即"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "選擇「立即」時，工作區會在封存 1 分鐘後刪除。清理指令碼會在這 1 分鐘時執行，之後還原會重新執行設定指令碼。未提交的更改會被儲存，分支會保留。"
 
 msgid "Impersonates someone"
 msgstr "冒充他人"

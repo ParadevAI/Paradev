@@ -1158,6 +1158,12 @@ msgstr "{hostName}はオフラインです"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}で隠す"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {アーカイブから#時間後に削除されます} other {アーカイブから#時間後に削除されます}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {お使いのデバイス上のワークスペースはアーカイブから#時間後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#時間後に削除されます}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "1席あたり毎月 {hours} 時間"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName}（このデバイス）"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize}（ご利用のプランにはありません）"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {「{query}」の検索結果 # 件}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一度に選べるホストは#台まで}}"
@@ -2530,6 +2534,12 @@ msgstr "v1ワークスペースをインポート済みのv2プロジェクト�
 
 msgid "After"
 msgstr "変更後"
+
+msgid "After 1 day"
+msgstr "1日後"
+
+msgid "After 1 hour"
+msgstr "1時間後"
 
 msgid "After 3 days"
 msgstr "3日後"
@@ -4530,6 +4540,9 @@ msgstr "変更を保存しました"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "環境設定を変更中"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "この設定の変更は、アーカイブ済みのワークスペースにも適用されます。「すぐに」を選んでも、1 分以内なら取り消せます。削除時にはブランチが保持され、未コミットの変更が保存されます。"
 
 msgid "Changing to {label}…"
 msgstr "{label} に変更中…"
@@ -10877,9 +10890,6 @@ msgstr "画像"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "すぐに"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "「すぐに」を選ぶと、アーカイブから1分後にワークスペースが削除されます。その時点でティアダウンが実行され、その後に復元するとセットアップが再度実行されます。コミットされていない変更は保存され、ブランチは残ります。"
 
 msgid "Impersonates someone"
 msgstr "他人へのなりすまし"

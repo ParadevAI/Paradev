@@ -1158,6 +1158,12 @@ msgstr "{hostName} офлайн"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} — скрыть"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Удаляются через # час после архивации} few {Удаляются через # часа после архивации} many {Удаляются через # часов после архивации} other {Удаляются через # часа после архивации}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Рабочие области на ваших устройствах удаляются через # час после архивации} few {Рабочие области на ваших устройствах удаляются через # часа после архивации} many {Рабочие области на ваших устройствах удаляются через # часов после архивации} other {Рабочие области на ваших устройствах удаляются через # часа после архивации}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} часов на место в месяц"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (это устройство)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (нет в вашем тарифе)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# результат по запросу «{query}»} few {# результата по запросу «{query}»} many {# результатов по запросу «{query}»} other {# результата по запросу «{query}»}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Не больше # хоста одновременно} other {Не больше # хостов одновременно}}"
@@ -2530,6 +2534,12 @@ msgstr "Перенесите рабочие пространства v1 в со�
 
 msgid "After"
 msgstr "После"
+
+msgid "After 1 day"
+msgstr "Через 1 день"
+
+msgid "After 1 hour"
+msgstr "Через 1 час"
 
 msgid "After 3 days"
 msgstr "Через 3 дня"
@@ -4530,6 +4540,9 @@ msgstr "Изменения сохранены"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Изменение конфигурации окружения"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Изменение этой настройки также влияет на уже архивированные рабочие пространства. При выборе «Сразу» у вас есть 1 минута на отмену. При удалении сохраняются ветка и незакоммиченные изменения."
 
 msgid "Changing to {label}…"
 msgstr "Переход на {label}…"
@@ -10877,9 +10890,6 @@ msgstr "Изображения"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Сразу"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "«Сразу» удаляет рабочую область через минуту после архивации. В эту минуту запускается очистка, а восстановление после неё снова запускает настройку. Незакоммиченные изменения сохраняются, ветки остаются."
 
 msgid "Impersonates someone"
 msgstr "Выдаёт себя за другого"

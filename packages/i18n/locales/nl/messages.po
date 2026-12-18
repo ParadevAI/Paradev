@@ -1158,6 +1158,12 @@ msgstr "{hostName} is offline"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} om te verbergen"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Worden # uur na het archiveren verwijderd} other {Worden # uur na het archiveren verwijderd}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Werkruimten op je apparaten worden # uur na het archiveren verwijderd} other {Werkruimten op je apparaten worden # uur na het archiveren verwijderd}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} uur per gebruiker per maand"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (dit apparaat)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (niet in je abonnement)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# resultaat voor ‘{query}’} other {# resultaten voor ‘{query}’}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maximaal # host tegelijk} other {Maximaal # hosts tegelijk}}"
@@ -2530,6 +2534,12 @@ msgstr "Koppel v1-werkruimten aan hun geïmporteerde v2-project."
 
 msgid "After"
 msgstr "Na"
+
+msgid "After 1 day"
+msgstr "Na 1 dag"
+
+msgid "After 1 hour"
+msgstr "Na 1 uur"
 
 msgid "After 3 days"
 msgstr "Na 3 dagen"
@@ -4530,6 +4540,9 @@ msgstr "Wijzigingen opgeslagen"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Omgevingsconfiguratie wijzigen"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Deze wijziging geldt ook voor bestaande archieven. Bij ‘Meteen’ heb je 1 minuut om de actie ongedaan te maken. Bij verwijdering blijft de branch behouden en worden niet-gecommitte wijzigingen opgeslagen."
 
 msgid "Changing to {label}…"
 msgstr "Wijzigen naar {label}…"
@@ -10877,9 +10890,6 @@ msgstr "Afbeeldingen"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Meteen"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "‘Meteen’ verwijdert een werkruimte een minuut na het archiveren. Op dat moment draait teardown, en herstellen daarna draait setup opnieuw. Niet-gecommitte wijzigingen worden bewaard en branches blijven behouden."
 
 msgid "Impersonates someone"
 msgstr "Doet zich voor als iemand anders"

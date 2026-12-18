@@ -886,6 +886,13 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"worktree",
 			"disk space",
 			"days",
+			"hours",
+			"after 1 hour",
+			"after 1 day",
+			"after 3 days",
+			"after 7 days",
+			"immediately",
+			"auto delete",
 		],
 	},
 	{
