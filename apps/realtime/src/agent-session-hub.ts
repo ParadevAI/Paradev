@@ -32,8 +32,11 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 		);
 	}
 
-	async append(input: AppendInput): Promise<{ duplicate: boolean }> {
+	async append(
+		input: AppendInput,
+	): Promise<{ duplicate: boolean; deleted?: true }> {
 		const result = this.sessionLog().append(input);
+		if (result.deleted) return { duplicate: false, deleted: true };
 		const envelopes = result.envelopes.map((envelope) =>
 			JSON.stringify(envelope),
 		);
@@ -73,12 +76,13 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 		return this.sessionLog().transcript(query);
 	}
 
-	/** Drops the whole log, for a deleted Dev or chat; readers get a reset. */
+	/** Drops the whole log, for a deleted Dev or chat; readers get a reset, and later appends are refused. */
 	async deleteLog(): Promise<void> {
 		for (const connection of this.getConnections<Subscriber>())
 			this.sendReset(connection, "deleted");
 		await this.ctx.storage.deleteAll();
 		this.log = null;
+		this.sessionLog().markDeleted();
 	}
 
 	async onConnect(
