@@ -13,6 +13,12 @@ const MIN_ACTION = 0.5;
 
 const run = (intent: JevIntent): JevDecision => ({ status: "run", intent });
 
+const tabScore = (answers: JevAnswers, index: number) =>
+	answers[tabQuestionId(index)]?.noul ?? 0;
+
+const says = (answers: JevAnswers, id: string) =>
+	(answers[id]?.noul ?? 0) > YES;
+
 const words = (command: string): string[] =>
 	command.toLowerCase().match(/[a-z]+/g) ?? [];
 
@@ -65,6 +71,12 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 			return run({ type: "split", direction: "down" });
 		case "sidebar":
 			return run({ type: "sidebar", open: !input.sidebarOpen });
+		case "zen":
+		case "zen mode":
+			return run({ type: "zen" });
+		case "exit zen":
+		case "zen off":
+			return run({ type: "zen", on: false });
 		case "close":
 			return input.focused
 				? run({ type: "closePanes", paneIds: [input.focused.paneId] })
@@ -74,50 +86,11 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 	}
 }
 
-function namedTabs(input: JevCommand, answers: JevAnswers, above: number) {
-	return input.tabs.filter(
-		(_, index) => (answers[tabQuestionId(index)]?.noul ?? 0) > above,
-	);
-}
-
-const paneIds = (tab: JevTab) => tab.panes.map((pane) => pane.id);
-
-function decideClose(input: JevCommand, answers: JevAnswers): JevDecision {
-	const named = namedTabs(input, answers, YES);
-	if (named.length > 1) {
-		return { status: "ambiguous", titles: named.map((tab) => tab.title) };
-	}
-	const [tab] = named;
-	if (tab) return run({ type: "closePanes", paneIds: paneIds(tab) });
-
-	const nothingNamed = namedTabs(input, answers, NO).length === 0;
-	const pointsHere = (answers.this_pane?.noul ?? 0) > YES;
-	if (!input.focused || !(pointsHere || nothingNamed)) {
-		return { status: "unsure" };
-	}
-	const focusedTab = input.tabs.find((tab) => tab.id === input.focused?.tabId);
-	const wholeTab = words(input.command).includes("tab");
-	return run({
-		type: "closePanes",
-		paneIds:
-			wholeTab && focusedTab ? paneIds(focusedTab) : [input.focused.paneId],
-	});
-}
-
-function decideFocus(input: JevCommand, answers: JevAnswers): JevDecision {
-	const named = namedTabs(input, answers, YES);
-	if (named.length > 1) {
-		return { status: "ambiguous", titles: named.map((tab) => tab.title) };
-	}
-	const paneId = named[0]?.activePaneId ?? named[0]?.panes[0]?.id;
-	return paneId ? run({ type: "focusPane", paneId }) : { status: "unsure" };
-}
-
 const MAX_NAME_LENGTH = 60;
 
 /** The words of the command that Jev marked as the new tab's name. */
 function givenName(input: JevCommand, answers: JevAnswers): string | undefined {
-	if ((answers.gives_name?.noul ?? 0) <= YES) return undefined;
+	if (!says(answers, "gives_name")) return undefined;
 	const name = commandWords(input.command)
 		.filter((_, index) => (answers[wordQuestionId(index)]?.noul ?? 0) > YES)
 		.join(" ")
@@ -125,6 +98,72 @@ function givenName(input: JevCommand, answers: JevAnswers): string | undefined {
 		.slice(0, MAX_NAME_LENGTH)
 		.trim();
 	return name || undefined;
+}
+
+/**
+ * The tabs the command is about. Several tabs can fit one description
+ * ("claude chat"), so the command has to say all, latest or first.
+ */
+function pickTabs(input: JevCommand, answers: JevAnswers): JevTab[] | null {
+	const named = input.tabs.filter((_, index) => tabScore(answers, index) > YES);
+	if (named.length <= 1 || says(answers, "picks_all")) return named;
+	const oldestFirst = [...named].sort((a, b) => a.createdAt - b.createdAt);
+	const latest = oldestFirst.at(-1);
+	if (says(answers, "picks_latest") && latest) return [latest];
+	const [first] = oldestFirst;
+	if (says(answers, "picks_first") && first) return [first];
+	return null;
+}
+
+const ambiguous = (input: JevCommand, answers: JevAnswers): JevDecision => ({
+	status: "ambiguous",
+	titles: input.tabs
+		.filter((_, index) => tabScore(answers, index) > YES)
+		.map((tab) => tab.title),
+});
+
+/** The tab the user is in, when the command points at it or names no other. */
+function focusedTab(input: JevCommand, answers: JevAnswers) {
+	const nothingNamed = !input.tabs.some(
+		(_, index) => tabScore(answers, index) > NO,
+	);
+	if (!says(answers, "this_pane") && !nothingNamed) return undefined;
+	return input.tabs.find((tab) => tab.id === input.focused?.tabId);
+}
+
+const paneIds = (tab: JevTab) => tab.panes.map((pane) => pane.id);
+
+function decideClose(input: JevCommand, answers: JevAnswers): JevDecision {
+	const picked = pickTabs(input, answers);
+	if (!picked) return ambiguous(input, answers);
+	if (picked.length > 0) {
+		return run({ type: "closePanes", paneIds: picked.flatMap(paneIds) });
+	}
+	const here = focusedTab(input, answers);
+	if (!input.focused || !here) return { status: "unsure" };
+	const wholeTab = words(input.command).includes("tab");
+	return run({
+		type: "closePanes",
+		paneIds: wholeTab ? paneIds(here) : [input.focused.paneId],
+	});
+}
+
+function decideFocus(input: JevCommand, answers: JevAnswers): JevDecision {
+	const picked = pickTabs(input, answers);
+	if (!picked || picked.length > 1) return ambiguous(input, answers);
+	const paneId = picked[0]?.activePaneId ?? picked[0]?.panes[0]?.id;
+	return paneId ? run({ type: "focusPane", paneId }) : { status: "unsure" };
+}
+
+function decideRename(input: JevCommand, answers: JevAnswers): JevDecision {
+	const picked = pickTabs(input, answers);
+	if (!picked || picked.length > 1) return ambiguous(input, answers);
+	const tab = picked[0] ?? focusedTab(input, answers);
+	if (!tab) return { status: "unsure" };
+	if (tab.area !== "main") return { status: "sidebar_tab" };
+	const title = givenName(input, answers);
+	if (!title) return { status: "no_name" };
+	return run({ type: "renameTab", tabId: tab.id, title });
 }
 
 function decideOpen(input: JevCommand, answers: JevAnswers): JevDecision {
@@ -173,6 +212,12 @@ export function decideJevCommand(
 			return decideClose(input, answers);
 		case "focus":
 			return decideFocus(input, answers);
+		case "rename":
+			return decideRename(input, answers);
+		case "zen_on":
+			return run({ type: "zen", on: true });
+		case "zen_off":
+			return run({ type: "zen", on: false });
 		case "split":
 			return run({
 				type: "split",

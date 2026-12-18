@@ -4,8 +4,16 @@ export const jevTabSchema = z.object({
 	id: z.string().min(1),
 	title: z.string(),
 	area: z.enum(["main", "sidebar"]),
+	createdAt: z.number(),
 	activePaneId: z.string().nullable(),
-	panes: z.array(z.object({ id: z.string().min(1), kind: z.string() })),
+	panes: z.array(
+		z.object({
+			id: z.string().min(1),
+			kind: z.string(),
+			/** The agent running in a terminal pane, e.g. "claude". */
+			agent: z.string().optional(),
+		}),
+	),
 });
 
 export const jevCommandSchema = z.object({
@@ -25,6 +33,8 @@ export type JevIntent =
 	| { type: "openTool"; tool: "changes" | "files" | "browser"; url?: string }
 	| { type: "closePanes"; paneIds: string[] }
 	| { type: "focusPane"; paneId: string }
+	| { type: "renameTab"; tabId: string; title: string }
+	| { type: "zen"; on?: boolean }
 	| { type: "split"; direction: "right" | "down" }
 	| { type: "sidebar"; open: boolean };
 
@@ -33,6 +43,8 @@ export type JevDecision =
 	| { status: "help" }
 	| { status: "not_layout" }
 	| { status: "unsure" }
+	| { status: "no_name" }
+	| { status: "sidebar_tab" }
 	| { status: "ambiguous"; titles: string[] };
 
 export interface JevAnswer {

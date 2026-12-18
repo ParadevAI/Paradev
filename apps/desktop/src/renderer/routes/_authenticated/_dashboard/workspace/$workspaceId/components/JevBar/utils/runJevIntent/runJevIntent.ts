@@ -3,6 +3,8 @@ import { quoteShellToken } from "@superset/shared/agent-prompt-launch";
 import type { JevIntent } from "main/lib/jev/jev-types";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import { runPaneLayoutOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp";
+import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
+import { useZenModeStore } from "renderer/stores/zen-mode";
 import type { StoreApi } from "zustand";
 import type { TerminalLauncher } from "../../../../hooks/useTerminalLauncher";
 import type { PaneViewerData, TerminalPaneData } from "../../../../types";
@@ -15,12 +17,14 @@ export async function runJevIntent(
 		collections,
 		workspaceId,
 		store,
+		sidebarOpen,
 		addTerminalTab,
 		launcher,
 	}: {
 		collections: Pick<AppCollections, "workspaceLocalState">;
 		workspaceId: string;
 		store: StoreApi<WorkspaceStore<PaneViewerData>>;
+		sidebarOpen: boolean;
 		addTerminalTab: () => Promise<void>;
 		launcher: TerminalLauncher;
 	},
@@ -67,6 +71,34 @@ export async function runJevIntent(
 				paneId: intent.paneId,
 			});
 			return;
+		case "renameTab":
+			store.getState().setTabTitleOverride({
+				tabId: intent.tabId,
+				titleOverride: intent.title,
+			});
+			return;
+		case "zen": {
+			const leftPanel = useWorkspaceSidebarStore.getState();
+			const zen = useZenModeStore.getState();
+			const showRightPanel = (open: boolean) =>
+				runPaneLayoutOp(collections, workspaceId, { type: "sidebar", open });
+			if (intent.on ?? zen.panelsBefore === null) {
+				if (zen.panelsBefore === null) {
+					zen.setPanelsBefore({
+						left: !leftPanel.isCollapsed(),
+						right: sidebarOpen,
+					});
+				}
+				if (!leftPanel.isCollapsed()) leftPanel.toggleCollapsed();
+				showRightPanel(false);
+				return;
+			}
+			const before = zen.panelsBefore ?? { left: true, right: false };
+			zen.setPanelsBefore(null);
+			if (before.left && leftPanel.isCollapsed()) leftPanel.toggleCollapsed();
+			if (before.right) showRightPanel(true);
+			return;
+		}
 		case "split": {
 			const state = store.getState();
 			const active = state.getActivePane();

@@ -21,8 +21,20 @@ export function JevHelp() {
 			examples: [t`new terminal named api server`],
 		},
 		{
+			label: t`Rename`,
+			examples: [
+				t`rename this tab to Orca`,
+				t`rename latest claude chat to Orca`,
+			],
+		},
+		{
 			label: t`Close`,
-			examples: [t`close this`, t`close this tab`, t`close the server tab`],
+			examples: [
+				t`close this`,
+				t`close files`,
+				t`close latest claude chat`,
+				t`close all workers`,
+			],
 		},
 		{ label: t`Go to a tab`, examples: [t`go to the server tab`] },
 		{ label: t`Split`, examples: [t`split right`, t`split down`] },
@@ -30,6 +42,7 @@ export function JevHelp() {
 			label: t`Sidebar`,
 			examples: [t`hide the sidebar`, t`show the sidebar`],
 		},
+		{ label: t`Zen mode`, examples: [t`zen mode`, t`exit zen`] },
 		{
 			label: t`One word`,
 			examples: [
@@ -40,6 +53,7 @@ export function JevHelp() {
 				"browser",
 				"split",
 				"sidebar",
+				"zen",
 				"close",
 			],
 		},

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { InfoIcon } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -53,6 +54,9 @@ export function JevBar({
 	const setKey = electronTrpc.jev.setKey.useMutation();
 	const ask = electronTrpc.jev.ask.useMutation();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
+	const agentBindings = useTerminalAgentBindings(workspaceId, {
+		enabled: open,
+	});
 	const needsKey = hasKey.data === false;
 	const isBusy = ask.isPending || setKey.isPending || isRunning;
 
@@ -102,6 +106,7 @@ export function JevBar({
 					rightStore,
 					paneRegistry,
 					numberedTitle: (number) => t`Tab ${number}`,
+					agentOf: (terminalId) => agentBindings.get(terminalId)?.agentId,
 				}),
 			})
 			.catch(() => ({ status: "failed" as const }));
@@ -119,6 +124,7 @@ export function JevBar({
 						collections,
 						workspaceId,
 						store,
+						sidebarOpen,
 						addTerminalTab,
 						launcher,
 					});
@@ -135,9 +141,17 @@ export function JevBar({
 			case "unsure":
 				setNote(t`Not sure what you mean. Name what to open or close.`);
 				return;
+			case "no_name":
+				setNote(t`What should the new name be? Try: rename this tab to Orca.`);
+				return;
+			case "sidebar_tab":
+				setNote(t`Tabs in the right sidebar can't be renamed.`);
+				return;
 			case "ambiguous": {
 				const titles = reply.titles.join(", ");
-				setNote(t`More than one tab fits: ${titles}. Which one?`);
+				setNote(
+					t`More than one tab fits: ${titles}. Say which one, or latest, first or all.`,
+				);
 				return;
 			}
 			case "no_key":

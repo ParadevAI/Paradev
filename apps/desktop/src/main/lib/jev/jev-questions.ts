@@ -9,14 +9,19 @@ const KIND_NAMES: Record<string, string> = {
 	files: "file tree",
 };
 
-const kindName = (kind: string) => KIND_NAMES[kind] ?? kind;
+type JevPane = JevTab["panes"][number];
+
+const kindName = (pane: Pick<JevPane, "kind" | "agent">) => {
+	const kind = KIND_NAMES[pane.kind] ?? pane.kind;
+	return pane.agent ? `${kind} running ${pane.agent}` : kind;
+};
 
 const areaName = (area: JevTab["area"]) =>
 	area === "main" ? "main area" : "right sidebar";
 
-function describeTab(tab: JevTab, position: number): string {
-	const kinds = [...new Set(tab.panes.map((pane) => kindName(pane.kind)))];
-	return `"${tab.title}" (${kinds.join(" and ") || "empty"}, tab ${position} of the ${areaName(tab.area)})`;
+function describeTab(tab: JevTab): string {
+	const kinds = [...new Set(tab.panes.map(kindName))];
+	return `"${tab.title}" (${kinds.join(" and ") || "empty"}, in the ${areaName(tab.area)})`;
 }
 
 function positions(tabs: JevTab[]): number[] {
@@ -46,7 +51,7 @@ export function buildJevState(input: JevCommand) {
 		command: input.command,
 		focused:
 			focusedTab && focusedPane
-				? { tab: focusedTab.title, pane: kindName(focusedPane.kind) }
+				? { tab: focusedTab.title, pane: kindName(focusedPane) }
 				: "nothing is focused",
 		open_tabs: Object.fromEntries(
 			input.tabs.map((tab, index) => [
@@ -55,7 +60,7 @@ export function buildJevState(input: JevCommand) {
 					title: tab.title,
 					area: areaName(tab.area),
 					position: order[index],
-					panes: tab.panes.map((pane) => kindName(pane.kind)),
+					panes: tab.panes.map(kindName),
 				},
 			]),
 		),
@@ -64,13 +69,17 @@ export function buildJevState(input: JevCommand) {
 }
 
 export function buildJevQuestions(input: JevCommand) {
-	const order = positions(input.tabs);
 	const tabQuestions = Object.fromEntries(
 		input.tabs.map((tab, index) => [
 			tabQuestionId(index),
 			{
 				type: "noul",
-				instructions: `Does \`command\` refer to the tab ${describeTab(tab, order[index] ?? index + 1)}?`,
+				instructions: `Is the tab ${describeTab(tab)} one that \`command\` is about, by its name or by the kind of tab it is?`,
+				criteria: {
+					true: "The tab's title or what it holds fits what the command describes. Whether it is the first, the latest or one of several such tabs does not matter.",
+					false:
+						"The command is about a different tab or kind of tab, or about no open tab.",
+				},
 			},
 		]),
 	);
@@ -79,11 +88,11 @@ export function buildJevQuestions(input: JevCommand) {
 			wordQuestionId(index),
 			{
 				type: "noul",
-				instructions: `Is "${word}" (word ${index + 1} of \`command\`) part of the name the user gives to the new tab?`,
+				instructions: `Is "${word}" (word ${index + 1} of \`command\`) part of the new name the user gives to a tab?`,
 				criteria: {
-					true: "The word is part of the name itself.",
+					true: "The word is part of the new name itself.",
 					false:
-						'The word is part of the instruction, such as "open", "terminal", "called" or "named", or the command gives no name.',
+						'The word is part of the instruction, such as "open", "rename", "terminal", "called" or "to", or it describes which tab is meant, or the command gives no new name.',
 				},
 			},
 		]),
@@ -94,7 +103,7 @@ export function buildJevQuestions(input: JevCommand) {
 			instructions:
 				"Does `command` ask to change what is open in the workspace window?",
 			criteria: {
-				true: 'The user asks to open or close a tab, pane, terminal, browser, the changes view or the file tree, to start Claude in a new terminal, to split a pane, to switch to a tab, or to show or hide the sidebar. Terse commands count, e.g. "terminal", "close this", "changes".',
+				true: 'The user asks to open or close a tab, pane, terminal, browser, the changes view or the file tree, to start Claude in a new terminal, to rename a tab, to split a pane, to switch to a tab, to show or hide the sidebar, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
 				false:
 					'The user asks a question, talks about code or a problem, or asks for work to be done, e.g. "why is the build failing?" or "fix the login bug".',
 			},
@@ -104,12 +113,16 @@ export function buildJevQuestions(input: JevCommand) {
 			instructions: "What does the user want to do in the workspace window?",
 			criteria: {
 				open: "Open something new: a terminal, Claude, a browser, the changes view or the file tree",
-				close: "Close a tab or a pane that is open",
+				close: "Close one or more tabs or panes that are open",
+				rename: "Give a tab that is already open a new name",
 				focus: "Switch to a tab or pane that is already open",
 				split:
 					"Split the current pane to add another terminal beside or below it",
 				show_sidebar: "Show the right sidebar",
 				hide_sidebar: "Hide the right sidebar",
+				zen_on:
+					"Enter zen mode: hide the left and right panels so only the main area is left",
+				zen_off: "Leave zen mode: bring the hidden side panels back",
 			},
 		},
 		open_what: {
@@ -130,11 +143,38 @@ export function buildJevQuestions(input: JevCommand) {
 		},
 		gives_name: {
 			type: "noul",
-			instructions: "Does `command` say what to name the new tab?",
+			instructions: "Does `command` say what new name a tab should get?",
 			criteria: {
-				true: 'The user gives a name for it, e.g. "open claude called reviewer" or "new terminal named api server".',
+				true: 'The user gives a new name, e.g. "open claude called reviewer", "new terminal named api server" or "rename this tab to Orca".',
 				false:
-					'The command only says what to open, e.g. "new terminal" or "open claude".',
+					'The command gives no new name, e.g. "new terminal", "open claude" or "close the server tab".',
+			},
+		},
+		picks_all: {
+			type: "noul",
+			instructions: "Does `command` ask for all tabs of a kind at once?",
+			criteria: {
+				true: 'The command says all, every or each, or names the tabs in the plural, e.g. "close all workers" or "close the terminals".',
+				false:
+					'The command is about one tab, e.g. "close the server tab" or "close the latest chat".',
+			},
+		},
+		picks_latest: {
+			type: "noul",
+			instructions:
+				"Does `command` single out the most recently opened tab of a kind?",
+			criteria: {
+				true: 'The command says latest, last, newest or most recent, e.g. "close the latest chat".',
+				false: "The command does not single out the most recent tab.",
+			},
+		},
+		picks_first: {
+			type: "noul",
+			instructions:
+				"Does `command` single out the earliest opened tab of a kind?",
+			criteria: {
+				true: 'The command says first, oldest or earliest, e.g. "rename the first chat".',
+				false: "The command does not single out the earliest tab.",
 			},
 		},
 		this_pane: {
