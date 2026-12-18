@@ -61,7 +61,9 @@ export function createExecServer(options: ExecServerOptions): ExecServer {
 			homeDir: homedir(),
 			platform: process.platform,
 			shell: "bash",
-			features: [...FEATURES],
+			features: FEATURES.filter(
+				(feature) => feature !== "notify" || options.notifier !== undefined,
+			),
 		}),
 		"process/start": ({ processId, ...params }, context) => {
 			const meta = runner.start({

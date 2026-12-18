@@ -99,7 +99,7 @@ export async function runConformance(
 	await run("initialize returns the version and features", async () => {
 		const result = await call("initialize", { sessionId });
 		check(result.version === PROTOCOL_VERSION, `version ${result.version}`);
-		for (const feature of FEATURES) {
+		for (const feature of FEATURES.filter((name) => name !== "notify")) {
 			check(result.features.includes(feature), `no feature ${feature}`);
 		}
 		check(result.cwd.length > 0, "no cwd");
