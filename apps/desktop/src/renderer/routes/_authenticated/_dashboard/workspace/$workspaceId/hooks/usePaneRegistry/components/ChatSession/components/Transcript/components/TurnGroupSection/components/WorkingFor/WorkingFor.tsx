@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const CLOCK_SWEEP_SECONDS = 1;
-const PAUSE_BETWEEN_STEPS_SECONDS = 5;
+const SILENCE_BEFORE_THINKING_SECONDS = 5;
 
 function secondsBetween(startMs: number, endMs: number) {
 	return Math.max(0, Math.floor((endMs - startMs) / 1000));
@@ -15,8 +15,8 @@ function secondsBetween(startMs: number, endMs: number) {
  * The turn's one live line, at the end of the turn: it sweeps while the agent works
  * and stays afterwards as "Worked for 8s", so a finished turn still says what
  * it cost. It stops while the turn waits on the user or only on background
- * work. While the agent shows nothing, it says for how long the agent has been
- * thinking. `onToggle` hangs the turn's work off it.
+ * work. Once the agent has shown nothing for a few seconds, it says for how long
+ * the agent has been thinking. `onToggle` hangs the turn's work off it.
  */
 export function WorkingFor({
 	background = false,
@@ -62,7 +62,7 @@ export function WorkingFor({
 		thinkingSinceMs !== undefined && thinkingSinceMs <= startedAtMs;
 	const thinkingLabel =
 		thinkingSeconds === undefined ||
-		(!nothingShownYet && thinkingSeconds < PAUSE_BETWEEN_STEPS_SECONDS)
+		thinkingSeconds < SILENCE_BEFORE_THINKING_SECONDS
 			? undefined
 			: thinkingSeconds < 60
 				? t`Thinking for ${thinkingSeconds}s`
