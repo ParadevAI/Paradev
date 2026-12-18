@@ -1,5 +1,5 @@
 {
-  "id": "db463c11-e67b-4184-b3a5-b67ef729385a",
+  "id": "25d5be31-b5f7-4976-a837-969c9b2833a0",
   "prevId": "494b2dce-52ea-4074-be88-1c6d0d51886a",
   "version": "7",
   "dialect": "postgresql",
@@ -5554,182 +5554,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "chats.jobs": {
-      "name": "jobs",
-      "schema": "chats",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "group_id": {
-          "name": "group_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "turn_id": {
-          "name": "turn_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "job_kind",
-          "typeSchema": "chats",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "job_status",
-          "typeSchema": "chats",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'running'"
-        },
-        "exit_code": {
-          "name": "exit_code",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notify_pattern": {
-          "name": "notify_pattern",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "ended_at": {
-          "name": "ended_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "jobs_agent_running_idx": {
-          "name": "jobs_agent_running_idx",
-          "columns": [
-            {
-              "expression": "agent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"chats\".\"jobs\".\"status\" = 'running'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "jobs_group_idx": {
-          "name": "jobs_group_idx",
-          "columns": [
-            {
-              "expression": "group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "jobs_turn_idx": {
-          "name": "jobs_turn_idx",
-          "columns": [
-            {
-              "expression": "turn_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"chats\".\"jobs\".\"turn_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "jobs_agent_id_agents_id_fk": {
-          "name": "jobs_agent_id_agents_id_fk",
-          "tableFrom": "jobs",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "jobs_group_id_groups_id_fk": {
-          "name": "jobs_group_id_groups_id_fk",
-          "tableFrom": "jobs",
-          "tableTo": "groups",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "jobs_turn_id_turns_id_fk": {
-          "name": "jobs_turn_id_turns_id_fk",
-          "tableFrom": "jobs",
-          "tableTo": "turns",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "turn_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "jobs_agent_id_id_pk": {
-          "name": "jobs_agent_id_id_pk",
-          "columns": [
-            "agent_id",
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "chats.messages": {
       "name": "messages",
       "schema": "chats",
@@ -5957,6 +5781,28 @@
           ],
           "isUnique": true,
           "where": "\"chats\".\"messages\".\"client_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_turn_tool_call_idx": {
+          "name": "messages_turn_tool_call_idx",
+          "columns": [
+            {
+              "expression": "turn_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tool_call_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"tool_call_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6634,158 +6480,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "chats.sessions": {
-      "name": "sessions",
-      "schema": "chats",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "group_id": {
-          "name": "group_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "generation": {
-          "name": "generation",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "handover": {
-          "name": "handover",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "archived_at": {
-          "name": "archived_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "sessions_one_open_idx": {
-          "name": "sessions_one_open_idx",
-          "columns": [
-            {
-              "expression": "agent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"chats\".\"sessions\".\"archived_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "sessions_agent_group_generation_idx": {
-          "name": "sessions_agent_group_generation_idx",
-          "columns": [
-            {
-              "expression": "agent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "generation",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "sessions_group_idx": {
-          "name": "sessions_group_idx",
-          "columns": [
-            {
-              "expression": "group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "sessions_agent_id_agents_id_fk": {
-          "name": "sessions_agent_id_agents_id_fk",
-          "tableFrom": "sessions",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "sessions_group_id_groups_id_fk": {
-          "name": "sessions_group_id_groups_id_fk",
-          "tableFrom": "sessions",
-          "tableTo": "groups",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "chats.task_notes": {
       "name": "task_notes",
       "schema": "chats",
@@ -7369,21 +7063,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'queued'"
-        },
-        "runtime": {
-          "name": "runtime",
-          "type": "turn_runtime",
-          "typeSchema": "chats",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'box'"
-        },
-        "steps": {
-          "name": "steps",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
         },
         "superseded": {
           "name": "superseded",
@@ -21314,25 +20993,6 @@
         "group"
       ]
     },
-    "chats.job_kind": {
-      "name": "job_kind",
-      "schema": "chats",
-      "values": [
-        "shell",
-        "monitor",
-        "helper"
-      ]
-    },
-    "chats.job_status": {
-      "name": "job_status",
-      "schema": "chats",
-      "values": [
-        "running",
-        "exited",
-        "lost",
-        "killed"
-      ]
-    },
     "chats.member_role": {
       "name": "member_role",
       "schema": "chats",
@@ -21377,14 +21037,6 @@
         "reminded",
         "edited",
         "failed"
-      ]
-    },
-    "chats.turn_runtime": {
-      "name": "turn_runtime",
-      "schema": "chats",
-      "values": [
-        "box",
-        "function"
       ]
     },
     "chats.turn_status": {

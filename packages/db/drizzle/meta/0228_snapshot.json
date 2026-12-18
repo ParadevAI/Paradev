@@ -1,6 +1,6 @@
 {
-  "id": "cb230dbe-dd3a-48bb-8825-01c65b8d6a54",
-  "prevId": "db463c11-e67b-4184-b3a5-b67ef729385a",
+  "id": "526e849e-1ef2-45fc-b6fe-aad13f056ad6",
+  "prevId": "25d5be31-b5f7-4976-a837-969c9b2833a0",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -5554,6 +5554,88 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "chats.helper_messages": {
+      "name": "helper_messages",
+      "schema": "chats",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "read_at": {
+          "name": "read_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "helper_messages_session_idx": {
+          "name": "helper_messages_session_idx",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "helper_messages_session_id_sessions_id_fk": {
+          "name": "helper_messages_session_id_sessions_id_fk",
+          "tableFrom": "helper_messages",
+          "tableTo": "sessions",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "chats.jobs": {
       "name": "jobs",
       "schema": "chats",
@@ -5627,6 +5709,80 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "run_id": {
+          "name": "run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agent_type": {
+          "name": "agent_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "background": {
+          "name": "background",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "waiting_turn_id": {
+          "name": "waiting_turn_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "result": {
+          "name": "result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "steps": {
+          "name": "steps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "life_ms": {
+          "name": "life_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stop_reason": {
+          "name": "stop_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notices": {
+          "name": "notices",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "notices_since": {
+          "name": "notices_since",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -5676,6 +5832,38 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "jobs_waiting_turn_idx": {
+          "name": "jobs_waiting_turn_idx",
+          "columns": [
+            {
+              "expression": "waiting_turn_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"jobs\".\"waiting_turn_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "jobs_session_idx": {
+          "name": "jobs_session_idx",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"jobs\".\"session_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -5714,6 +5902,34 @@
           "schemaTo": "chats",
           "columnsFrom": [
             "turn_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "jobs_session_id_sessions_id_fk": {
+          "name": "jobs_session_id_sessions_id_fk",
+          "tableFrom": "jobs",
+          "tableTo": "sessions",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "jobs_waiting_turn_id_turns_id_fk": {
+          "name": "jobs_waiting_turn_id_turns_id_fk",
+          "tableFrom": "jobs",
+          "tableTo": "turns",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "waiting_turn_id"
           ],
           "columnsTo": [
             "id"
@@ -5963,6 +6179,28 @@
           ],
           "isUnique": true,
           "where": "\"chats\".\"messages\".\"client_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_turn_tool_call_idx": {
+          "name": "messages_turn_tool_call_idx",
+          "columns": [
+            {
+              "expression": "turn_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tool_call_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"tool_call_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6812,6 +7050,21 @@
           "method": "btree",
           "with": {}
         },
+        "sessions_agent_idx": {
+          "name": "sessions_agent_idx",
+          "columns": [
+            {
+              "expression": "agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "sessions_parent_idx": {
           "name": "sessions_parent_idx",
           "columns": [
@@ -6824,6 +7077,21 @@
           ],
           "isUnique": false,
           "where": "\"chats\".\"sessions\".\"parent_session_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sessions_id_text_idx": {
+          "name": "sessions_id_text_idx",
+          "columns": [
+            {
+              "expression": "(\"id\"::text)",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -7450,6 +7718,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "handed_at": {
+          "name": "handed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "finished_at": {
           "name": "finished_at",
           "type": "timestamp with time zone",
@@ -7737,6 +8011,38 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "trigger_events_task_idx": {
+          "name": "trigger_events_task_idx",
+          "columns": [
+            {
+              "expression": "task_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"trigger_events\".\"task_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trigger_events_by_user_idx": {
+          "name": "trigger_events_by_user_idx",
+          "columns": [
+            {
+              "expression": "by_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"trigger_events\".\"by_user_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -7932,6 +8238,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "triggers_user_idx": {
+          "name": "triggers_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"triggers\".\"user_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -8255,6 +8577,7 @@
             }
           ],
           "isUnique": false,
+          "where": "\"chats\".\"turns\".\"trigger_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}

@@ -396,7 +396,9 @@ export const chatsTurns = chatsSchema.table(
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
-		index("turns_trigger_status_idx").on(t.triggerId, t.status),
+		index("turns_trigger_status_idx")
+			.on(t.triggerId, t.status)
+			.where(sql`${t.triggerId} is not null`),
 	],
 );
 
