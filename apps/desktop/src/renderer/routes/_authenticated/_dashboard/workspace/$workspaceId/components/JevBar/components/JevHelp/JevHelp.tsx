@@ -3,22 +3,24 @@ import { Trans, useLingui } from "@lingui/react/macro";
 export function JevHelp({ agents }: { agents: string[] }) {
 	const { t } = useLingui();
 	const agent = (agents[0] ?? "Claude").toLowerCase();
+	// The examples are commands to type. They stay in English, like the
+	// words the bar looks for, so they are not translated.
 	const rows = [
 		{
 			label: t`Open`,
 			examples: [
-				t`open changes`,
-				t`show the files`,
-				t`new terminal`,
-				t`open localhost:3000`,
+				"open changes",
+				"show the files",
+				"new terminal",
+				"open localhost:3000",
 			],
 		},
 		{
 			label: t`Agents`,
 			examples: [
-				t`open ${agent}`,
-				t`start ${agent} called reviewer`,
-				t`close all agents`,
+				`open ${agent}`,
+				`start ${agent} called reviewer`,
+				"close all agents",
 			],
 		},
 		{
@@ -27,55 +29,55 @@ export function JevHelp({ agents }: { agents: string[] }) {
 		},
 		{
 			label: t`Name the tab`,
-			examples: [t`new terminal named api server`],
+			examples: ["new terminal named api server"],
 		},
 		{
 			label: t`Rename`,
 			examples: [
-				t`rename this tab to Orca`,
-				t`rename latest claude chat to Orca`,
+				"rename this tab to Orca",
+				"rename latest claude chat to Orca",
 			],
 		},
 		{
 			label: t`Close`,
 			examples: [
-				t`close this`,
-				t`close files`,
-				t`close latest claude chat`,
-				t`close all claude chats`,
-				t`close all workers`,
+				"close this",
+				"close files",
+				"close latest claude chat",
+				"close all claude chats",
+				"close all workers",
 			],
 		},
 		{
 			label: t`Merge`,
 			examples: [
-				t`merge claude 1 and claude 2`,
-				t`merge the 2 latest tabs`,
-				t`merge all claude chats`,
-				t`merge all tabs`,
+				"merge claude 1 and claude 2",
+				"merge the 2 latest tabs",
+				"merge all claude chats",
+				"merge all tabs",
 			],
 		},
 		{
 			label: t`Unmerge`,
-			examples: [t`unmerge`, t`pop out the terminal`],
+			examples: ["unmerge", "pop out the terminal"],
 		},
 		{
 			label: t`Layout`,
 			examples: [
-				t`2 on top, 1 at the bottom`,
-				t`3 columns`,
-				t`2x2 grid`,
-				t`stack them`,
-				t`terminal at the bottom`,
+				"2 on top, 1 at the bottom",
+				"3 columns",
+				"2x2 grid",
+				"stack them",
+				"terminal at the bottom",
 			],
 		},
-		{ label: t`Go to a tab`, examples: [t`go to the server tab`] },
-		{ label: t`Split`, examples: [t`split right`, t`split down`] },
+		{ label: t`Go to a tab`, examples: ["go to the server tab"] },
+		{ label: t`Split`, examples: ["split right", "split down"] },
 		{
 			label: t`Sidebar`,
-			examples: [t`hide the sidebar`, t`show the sidebar`],
+			examples: ["hide the sidebar", "show the sidebar"],
 		},
-		{ label: t`Zen mode`, examples: [t`zen mode`, t`exit zen`] },
+		{ label: t`Zen mode`, examples: ["zen mode", "exit zen"] },
 		{
 			label: t`One word`,
 			examples: [

@@ -36,15 +36,7 @@ export const createJevRouter = () => {
 				const key = readJevKey();
 				if (!key) return { status: "no_key" };
 				try {
-					const answers = await askJev(key, input);
-					const decision = decideJevCommand(input, answers);
-					if (process.env.NODE_ENV === "development") {
-						console.log(
-							"[jev] decided:",
-							JSON.stringify({ command: input.command, answers, decision }),
-						);
-					}
-					return decision;
+					return decideJevCommand(input, await askJev(key, input));
 				} catch (error) {
 					if (error instanceof JevKeyRejectedError) {
 						clearJevKey();
