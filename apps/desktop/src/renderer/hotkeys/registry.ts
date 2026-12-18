@@ -1046,6 +1046,18 @@ export const HOTKEYS_REGISTRY = {
 			message: "Open the global command palette",
 		}),
 	},
+	OPEN_JEV_BAR: {
+		key: {
+			mac: L("meta+y"),
+			windows: L("ctrl+shift+y"),
+			linux: L("ctrl+shift+y"),
+		},
+		label: msg({ message: "Ask Jev" }),
+		category: "Layout",
+		description: msg({
+			message: "Type what to open or close in the workspace",
+		}),
+	},
 	CHECK_RESOURCES: {
 		key: {
 			mac: L("meta+shift+u"),
