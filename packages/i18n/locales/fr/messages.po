@@ -12137,6 +12137,10 @@ msgid "Listed chat sessions"
 msgstr "Sessions de chat listées"
 
 msgctxt "Paradev tool"
+msgid "Listed Dev triggers"
+msgstr "Déclencheurs des Devs listés"
+
+msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Compilations de l'environnement listées"
 
@@ -12197,6 +12201,10 @@ msgid "Listed terminals"
 msgstr "Terminaux listés"
 
 msgctxt "Paradev tool"
+msgid "Listed trigger events"
+msgstr "Événements de déclencheurs listés"
+
+msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Options de déclencheur listées"
 
@@ -12239,6 +12247,10 @@ msgstr "Listage des automatisations"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Liste des sessions de chat"
+
+msgctxt "Paradev tool"
+msgid "Listing Dev triggers"
+msgstr "Listage des déclencheurs des Devs"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12305,6 +12317,10 @@ msgstr "Listage des tâches"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Listage des terminaux"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger events"
+msgstr "Listage des événements de déclencheurs"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

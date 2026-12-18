@@ -12137,6 +12137,10 @@ msgid "Listed chat sessions"
 msgstr "已列出聊天會話"
 
 msgctxt "Paradev tool"
+msgid "Listed Dev triggers"
+msgstr "已列出 Dev 的觸發器"
+
+msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "已列出環境建置"
 
@@ -12197,6 +12201,10 @@ msgid "Listed terminals"
 msgstr "已列出終端"
 
 msgctxt "Paradev tool"
+msgid "Listed trigger events"
+msgstr "已列出觸發器事件"
+
+msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "已列出觸發器選項"
 
@@ -12239,6 +12247,10 @@ msgstr "正在列出自動化"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "正在列出聊天會話"
+
+msgctxt "Paradev tool"
+msgid "Listing Dev triggers"
+msgstr "正在列出 Dev 的觸發器"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12305,6 +12317,10 @@ msgstr "正在列出任務"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "正在列出終端"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger events"
+msgstr "正在列出觸發器事件"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

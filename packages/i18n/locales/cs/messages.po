@@ -12137,6 +12137,10 @@ msgid "Listed chat sessions"
 msgstr "Chatovací relace vypsány"
 
 msgctxt "Paradev tool"
+msgid "Listed Dev triggers"
+msgstr "Triggery Devů vypsány"
+
+msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Sestavení prostředí vypsána"
 
@@ -12197,6 +12201,10 @@ msgid "Listed terminals"
 msgstr "Terminály vypsány"
 
 msgctxt "Paradev tool"
+msgid "Listed trigger events"
+msgstr "Události spouštěčů vypsány"
+
+msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Možnosti spouštěčů vypsány"
 
@@ -12239,6 +12247,10 @@ msgstr "Vypisuji automatizace"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Vypisuji chatovací relace"
+
+msgctxt "Paradev tool"
+msgid "Listing Dev triggers"
+msgstr "Vypisuji triggery Devů"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12305,6 +12317,10 @@ msgstr "Vypisuji úkoly"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Vypisuji terminály"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger events"
+msgstr "Vypisuji události spouštěčů"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

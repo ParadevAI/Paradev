@@ -12137,6 +12137,10 @@ msgid "Listed chat sessions"
 msgstr "채팅 세션 목록 조회 완료"
 
 msgctxt "Paradev tool"
+msgid "Listed Dev triggers"
+msgstr "Dev 트리거 목록 조회 완료"
+
+msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "환경 빌드 목록 조회 완료"
 
@@ -12197,6 +12201,10 @@ msgid "Listed terminals"
 msgstr "터미널 목록 조회 완료"
 
 msgctxt "Paradev tool"
+msgid "Listed trigger events"
+msgstr "트리거 이벤트 목록 조회 완료"
+
+msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "트리거 옵션 목록 조회 완료"
 
@@ -12239,6 +12247,10 @@ msgstr "자동화 목록 조회 중"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "채팅 세션 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing Dev triggers"
+msgstr "Dev 트리거 목록 조회 중"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12305,6 +12317,10 @@ msgstr "작업 목록 조회 중"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "터미널 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger events"
+msgstr "트리거 이벤트 목록 조회 중"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

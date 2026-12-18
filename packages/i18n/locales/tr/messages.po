@@ -12137,6 +12137,10 @@ msgid "Listed chat sessions"
 msgstr "Sohbet oturumları listelendi"
 
 msgctxt "Paradev tool"
+msgid "Listed Dev triggers"
+msgstr "Dev tetikleyicileri listelendi"
+
+msgctxt "Paradev tool"
 msgid "Listed environment builds"
 msgstr "Ortam derlemeleri listelendi"
 
@@ -12197,6 +12201,10 @@ msgid "Listed terminals"
 msgstr "Terminaller listelendi"
 
 msgctxt "Paradev tool"
+msgid "Listed trigger events"
+msgstr "Tetikleyici olayları listelendi"
+
+msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Tetikleyici seçenekleri listelendi"
 
@@ -12239,6 +12247,10 @@ msgstr "Otomasyonlar listeleniyor"
 msgctxt "Paradev tool"
 msgid "Listing chat sessions"
 msgstr "Sohbet oturumları listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing Dev triggers"
+msgstr "Dev tetikleyicileri listeleniyor"
 
 msgctxt "Paradev tool"
 msgid "Listing environment builds"
@@ -12305,6 +12317,10 @@ msgstr "Görevler listeleniyor"
 msgctxt "Paradev tool"
 msgid "Listing terminals"
 msgstr "Terminaller listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger events"
+msgstr "Tetikleyici olayları listeleniyor"
 
 msgctxt "Paradev tool"
 msgid "Listing trigger options"

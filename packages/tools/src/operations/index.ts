@@ -11,6 +11,7 @@ import { PROJECTS_OPERATIONS } from "./projects";
 import { SESSIONS_OPERATIONS } from "./sessions";
 import { TASKS_OPERATIONS } from "./tasks";
 import { TERMINALS_OPERATIONS } from "./terminals";
+import { TRIGGERS_OPERATIONS } from "./triggers";
 import { WORKSPACES_OPERATIONS } from "./workspaces";
 
 export const OPERATIONS: readonly AnyOperation[] = [
@@ -23,6 +24,7 @@ export const OPERATIONS: readonly AnyOperation[] = [
 	...PLUGINS_OPERATIONS,
 	...AUTOMATIONS_OPERATIONS,
 	...TASKS_OPERATIONS,
+	...TRIGGERS_OPERATIONS,
 	...PROJECTS_OPERATIONS,
 	...HOSTS_OPERATIONS,
 	...ORGANIZATION_OPERATIONS,
