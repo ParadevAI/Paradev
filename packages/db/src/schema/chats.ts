@@ -200,6 +200,8 @@ export const chatsMessages = chatsSchema.table(
 			(): AnyPgColumn => chatsMessages.id,
 			{ onDelete: "set null" },
 		),
+		/** The model's tool call that posted it, so a retried step can see the post was made. */
+		toolCallId: text("tool_call_id"),
 		editedAt: timestamp("edited_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -220,6 +222,9 @@ export const chatsMessages = chatsSchema.table(
 		uniqueIndex("messages_group_client_idx")
 			.on(t.groupId, t.clientId)
 			.where(sql`${t.clientId} is not null`),
+		uniqueIndex("messages_turn_tool_call_idx")
+			.on(t.turnId, t.toolCallId)
+			.where(sql`${t.toolCallId} is not null`),
 	],
 );
 
