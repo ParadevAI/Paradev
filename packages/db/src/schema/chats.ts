@@ -740,7 +740,7 @@ export const chatsJobs = chatsSchema.table(
 		/** How long it may run. */
 		lifeMs: integer("life_ms"),
 		/** Why the API stopped it: `limit` (its time ran out) or `flooded` (a monitor sent too many notices). */
-		stopReason: text("stop_reason"),
+		stopReason: text("stop_reason").$type<"limit" | "flooded">(),
 		/** A monitor's notices in the hour from `noticesSince`. */
 		notices: integer("notices").notNull().default(0),
 		noticesSince: timestamp("notices_since", { withTimezone: true }),
@@ -818,13 +818,15 @@ export const chatsSessions = chatsSchema.table(
 			),
 		uniqueIndex("sessions_trigger_open_idx")
 			.on(t.triggerId)
-			.where(sql`${t.triggerId} is not null and ${t.archivedAt} is null`),
+			.where(
+				sql`${t.triggerId} is not null and ${t.parentSessionId} is null and ${t.archivedAt} is null`,
+			),
 		uniqueIndex("sessions_agent_group_generation_idx")
 			.on(t.agentId, t.groupId, t.generation)
 			.where(sql`${t.triggerId} is null and ${t.parentSessionId} is null`),
 		uniqueIndex("sessions_trigger_generation_idx")
 			.on(t.triggerId, t.generation)
-			.where(sql`${t.triggerId} is not null`),
+			.where(sql`${t.triggerId} is not null and ${t.parentSessionId} is null`),
 		index("sessions_group_idx").on(t.groupId),
 		index("sessions_agent_idx").on(t.agentId),
 		index("sessions_parent_idx")
@@ -862,10 +864,6 @@ export const chatsTriggers = chatsSchema.table(
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
 		kind: chatsTriggerKind("kind").notNull(),
-		/** The agent's owner for a personal agent; null for a group's agent. */
-		userId: uuid("user_id").references(() => users.id, {
-			onDelete: "set null",
-		}),
 		title: text("title").notNull(),
 		instructions: text("instructions").notNull().default(""),
 		paused: boolean("paused").notNull().default(false),
@@ -883,7 +881,6 @@ export const chatsTriggers = chatsSchema.table(
 			t.kind,
 		),
 		index("triggers_group_idx").on(t.groupId),
-		index("triggers_user_idx").on(t.userId).where(sql`${t.userId} is not null`),
 	],
 );
 
