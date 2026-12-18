@@ -45,7 +45,9 @@ const {
 	enqueueTurn,
 	finishTurn,
 	functionTurnInput,
+	startRun,
 	TURN_WAIT_MS,
+	TurnNotStarted,
 } = await import("./engine");
 const { DAILY_EVENT_CAP, recordEvent, taskTrigger } = await import(
 	"./trigger-store"
@@ -956,4 +958,52 @@ test("a turn that failed after a step ran leaves the events beyond its batch a l
 	expect(retries).toEqual([
 		{ triggerId: trigger.id, at: new Date(clock.getTime() + RETRY_AFTER_MS) },
 	]);
+});
+
+test("a task turn that ends without running queues a trigger turn for the events it held", async () => {
+	const { groupId, devId } = await newDev();
+	const taskId = await newTask(groupId, devId);
+	const otherTask = await newTask(groupId, devId);
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const notStarted = await newTurn({ agentId: devId, groupId, taskId });
+	const { runs, started } = recordedRuns();
+	deps = testDeps({
+		...runs,
+		async start(turnId) {
+			if (turnId === notStarted.id) throw new Error("no run");
+			return runs.start(turnId);
+		},
+	});
+	await addEvents(trigger, 1, { taskId });
+	await expect(startRun(deps, notStarted.id)).rejects.toBeInstanceOf(
+		TurnNotStarted,
+	);
+	const [first] = await triggerTurnsOf(trigger.id);
+	expect(first).toMatchObject({ status: "queued" });
+	expect(started).toEqual([first?.id]);
+
+	const now = new Date();
+	await newTurn({
+		agentId: devId,
+		groupId,
+		status: "running",
+		startedAt: now,
+	});
+	const waitedTooLong = await newTurn({
+		agentId: devId,
+		groupId,
+		taskId: otherTask,
+		createdAt: new Date(now.getTime() - TURN_WAIT_MS - 1),
+	});
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: now })
+		.where(eq(chatsTurns.triggerId, trigger.id));
+	await addEvents(trigger, 1, { taskId: otherTask });
+	expect(await claimTurn(deps, waitedTooLong.id)).toMatchObject({
+		kind: "done",
+	});
+	expect((await triggerTurnsOf(trigger.id)).map((turn) => turn.status)).toEqual(
+		["ended", "queued"],
+	);
 });
