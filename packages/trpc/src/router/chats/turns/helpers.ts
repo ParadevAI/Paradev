@@ -63,6 +63,8 @@ export interface HelperParent {
 	userId: string | null;
 	/** Whether the turn may move work to the background: a chat's own turn. */
 	canBackground: boolean;
+	/** A trigger's turn: it starts no helpers. */
+	trigger?: boolean;
 }
 
 type JobRow = typeof chatsJobs.$inferSelect;
@@ -101,11 +103,15 @@ const FULL = `${MAX_BACKGROUND_HELPERS} agents are working in the background alr
 const TURN_FULL = `${MAX_IN_TURN_HELPERS} agents are working in this turn already, the most at once. Start this one in the background, or after their results come.`;
 
 /** Whether one more helper may work: all the Dev's working helpers, as any may move to the background, or this turn's own. */
+const NO_HELPERS_IN_TRIGGER =
+	"A trigger's turn starts no agents. Do this part yourself in this turn, or leave it for a turn in the chat.";
+
 async function hasRoom(
 	tx: HelperTx,
 	parent: HelperParent,
 	background: boolean,
 ): Promise<string | null> {
+	if (parent.trigger) return NO_HELPERS_IN_TRIGGER;
 	const [working] = await tx
 		.select({ n: count() })
 		.from(chatsJobs)

@@ -275,7 +275,7 @@ export async function runFunctionStep(
 		naming,
 		background && step === 0 ? markBatchHanded(turnId) : null,
 	]);
-	// A trigger's turn and another Dev's question have no chat turn to read a notice: their helpers work in the turn.
+	// A trigger's turn and another Dev's question have no chat turn to read a notice; a trigger's turn starts no helpers.
 	const canBackground = !background && !turn.parentTurnId;
 	const scope = {
 		agentId: turn.agentId,
@@ -322,6 +322,7 @@ export async function runFunctionStep(
 				...scope,
 				userId: started.userId,
 				canBackground,
+				trigger: background,
 			}),
 			...(canBackground
 				? sessionActions(deps, { ...scope, userId: started.userId })
