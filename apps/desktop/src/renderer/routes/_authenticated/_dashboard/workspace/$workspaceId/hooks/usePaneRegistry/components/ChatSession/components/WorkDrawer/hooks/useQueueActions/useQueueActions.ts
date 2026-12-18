@@ -33,11 +33,11 @@ export function useQueueActions(promptQueue: DrawerQueue | undefined) {
 	const updateQueued = useCallback(
 		async (prompt: UserMessage, text: string) => {
 			if (!promptQueue) return;
-			const { attachments, quotes } = parseAttachmentTags(
+			const { automation, attachments, quotes } = parseAttachmentTags(
 				userMessageText(prompt),
 			);
 			const content = [
-				withQuotedReplies(quotes, text.trim()),
+				(automation?.prefix ?? "") + withQuotedReplies(quotes, text.trim()),
 				...attachments.map((attachment) => formatAttachmentTag(attachment)),
 			]
 				.filter(Boolean)
