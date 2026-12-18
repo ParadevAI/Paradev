@@ -1588,4 +1588,53 @@ describe("LiveSession", () => {
 		).toThrow("prompt missing is not queued");
 		await runtime.dispose();
 	});
+
+	test("a synchronous throw from adapter.steer falls back to queuing without poisoning later steers", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...HELD_THEN_QUICK,
+			steer: true,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+
+		let calls = 0;
+		const accepted: string[] = [];
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("expected adapter");
+		adapter.steer = (content) => {
+			calls += 1;
+			if (calls === 1) throw new Error("sync steer boom");
+			const part = content[0];
+			if (part?.type === "text") accepted.push(part.text);
+			return Promise.resolve(true);
+		};
+
+		const firstSteer = sendPrompt(runtime, sessionId, "steer-1", {
+			softSteer: { expectedTurnId: "t1" },
+		});
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.queuedCount === 1,
+			500,
+		);
+		runtime.commands.removeQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: firstSteer.itemId,
+		});
+
+		sendPrompt(runtime, sessionId, "steer-2", {
+			steer: { expectedTurnId: "t1" },
+		});
+
+		await waitFor(() => calls >= 2, 500);
+		expect(accepted).toEqual(["steer-2"]);
+
+		answerApproval(runtime, sessionId);
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.status === "idle",
+			500,
+		);
+		expect(runtime.live.require(sessionId).busy).toBe(false);
+		await runtime.dispose();
+	});
 });
