@@ -954,6 +954,11 @@ export const chatsTriggerEvents = chatsSchema.table(
 			t.status,
 			t.receivedAt,
 		),
+		index("trigger_events_trigger_received_idx").on(
+			t.triggerId,
+			t.receivedAt,
+			t.id,
+		),
 		index("trigger_events_agent_received_idx").on(t.agentId, t.receivedAt),
 		index("trigger_events_batch_idx")
 			.on(t.batchId)
