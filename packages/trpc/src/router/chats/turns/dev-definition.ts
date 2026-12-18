@@ -38,7 +38,6 @@ import {
 } from "../../../lib/organization-plugins";
 import { getObject } from "../../../lib/r2";
 import { creatorPlugins } from "../../../lib/sandbox/plugins";
-import { findListing } from "../registry/registry";
 import { toUser } from "../views";
 import { devPlugins, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
@@ -210,7 +209,6 @@ export async function resolveTurnDev(
 					.where(eq(chatsGroups.id, agent.groupId))
 					.then(([group]) => group?.title ?? null)
 			: null;
-	const listing = agent.listingSlug ? findListing(agent.listingSlug) : null;
 	const store = createSkillStore({
 		readPlugin:
 			deps.readPlugin ??
@@ -220,7 +218,7 @@ export async function resolveTurnDev(
 					? organizationBundleReader(agent.organizationId, agent.ownerUserId)
 					: async () => null,
 			}),
-		devFiles: { ...listing?.skills, ...agentSkillFiles(files) },
+		devFiles: agentSkillFiles(files),
 	});
 	const [isOwnerOneToOne, isDevAsk] = asks;
 	const [skills, groupName] = await Promise.all([
