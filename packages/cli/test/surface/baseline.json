@@ -4552,6 +4552,93 @@
 			],
 			"args": []
 		},
+		"triggers": {
+			"runnable": false,
+			"aliases": ["trigger"],
+			"options": [],
+			"args": []
+		},
+		"triggers events": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "chat",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "cursor",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "limit",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"int": true
+				},
+				{
+					"name": "since",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "status",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["pending", "handled", "dropped", "capped"]
+				},
+				{
+					"name": "trigger",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				}
+			],
+			"args": []
+		},
+		"triggers list": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "chat",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "cursor",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "dev",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "limit",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"int": true
+				},
+				{
+					"name": "paused",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": []
+		},
 		"update": {
 			"runnable": true,
 			"sandbox": false,
