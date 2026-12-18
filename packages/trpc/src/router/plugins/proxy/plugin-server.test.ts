@@ -14,9 +14,14 @@ import { memoryRedis, unreachableRedis } from "../../../../test/session-redis";
 import {
 	buildPluginServer,
 	endUpstreamSessions,
+	notInstalledServer,
 	type ObserveToolCall,
 } from "./plugin-server";
-import { type PluginTarget, PluginTargetError } from "./resolve-target";
+import {
+	installUrl,
+	type PluginTarget,
+	PluginTargetError,
+} from "./resolve-target";
 import {
 	type ResumableSession,
 	type UpstreamSessions,
@@ -88,13 +93,18 @@ async function connect(
 	sessions?: UpstreamSessions,
 	observe?: ObserveToolCall,
 ) {
-	const server = await buildPluginServer(target, {
-		sessions,
-		observe,
-		recordRejection: async (connectionId) => {
-			rejected.push(connectionId);
-		},
-	});
+	return linked(
+		await buildPluginServer(target, {
+			sessions,
+			observe,
+			recordRejection: async (connectionId) => {
+				rejected.push(connectionId);
+			},
+		}),
+	);
+}
+
+async function linked(server: Server) {
 	const [clientTransport, serverTransport] =
 		InMemoryTransport.createLinkedPair();
 	const client = new Client({ name: "test", version: "1.0.0" });
@@ -667,6 +677,34 @@ describe("a plugin with no usable connection", () => {
 					connectionId: "conn-maya",
 				},
 			]);
+		} finally {
+			await close();
+		}
+	});
+});
+
+describe("a plugin the user has not installed", () => {
+	test("its only tool says where to install it, as a request the chat can render", async () => {
+		const { client, close } = await linked(notInstalledServer("linear"));
+		try {
+			const { tools } = await client.listTools();
+			expect(tools.map((tool) => tool.name)).toEqual(["authenticate"]);
+			expect(tools[0]?.description).toContain("Linear is not installed");
+
+			const result = await client.callTool({
+				name: "authenticate",
+				arguments: {},
+			});
+			expect(result.isError).toBe(true);
+			expect(JSON.stringify(result.content)).toContain(installUrl("linear"));
+			expect(readPluginConnectRequest(result.structuredContent)).toEqual({
+				plugin: "linear",
+				connector: "linear_mcp",
+				connectorLabel: "Linear",
+				connectUrl: installUrl("linear"),
+				reason: "not_installed",
+				accounts: [],
+			});
 		} finally {
 			await close();
 		}

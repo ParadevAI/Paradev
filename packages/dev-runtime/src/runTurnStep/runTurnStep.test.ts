@@ -1022,6 +1022,7 @@ describe("an app the owner has not connected", () => {
 	/** The plugin route's `authenticate` answer as pi's MCP tool gives it: the MCP result, less its `_meta`. */
 	const linearApp = (
 		tool = "mcp__plugin_linear__authenticate",
+		request: PluginConnectRequest = LINEAR_CONNECT,
 	): NonNullable<TurnStepInput["apps"]> => ({
 		servers: [],
 		createTransport: () => {
@@ -1044,7 +1045,7 @@ describe("an app the owner has not connected", () => {
 						structuredContent: {
 							content,
 							isError: true,
-							structuredContent: { paradevConnectRequest: LINEAR_CONNECT },
+							structuredContent: { paradevConnectRequest: request },
 						},
 					};
 				},
@@ -1082,9 +1083,36 @@ describe("an app the owner has not connected", () => {
 		const rows = await log.read();
 		expect(
 			rows.some((row) =>
-				JSON.stringify(row.entry).includes(cardShownText("Linear")),
+				JSON.stringify(row.entry).includes(cardShownText(LINEAR_CONNECT)),
 			),
 		).toBe(true);
+	});
+
+	test("an app that is not installed: the Dev hears so and its owner gets a card to install it", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const missing: PluginConnectRequest = {
+			...LINEAR_CONNECT,
+			reason: "not_installed",
+		};
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("not asked")),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(undefined, missing),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([missing]);
+		const logged = JSON.stringify(await log.read());
+		expect(logged).toContain("Linear isn't installed");
+		expect(logged).not.toContain("isn't connected");
 	});
 
 	test("two calls of an app that is not connected show one card", async () => {
@@ -1160,7 +1188,7 @@ describe("an app the owner has not connected", () => {
 		);
 		expect(result.state).toBe("done");
 		expect(chat.connects).toEqual([]);
-		expect(seen).toContain(nobodyToConnectText("Linear"));
+		expect(seen).toContain(nobodyToConnectText(LINEAR_CONNECT));
 	});
 	test("a background turn reports its events and has no reply tool", async () => {
 		const { log } = memoryLog();

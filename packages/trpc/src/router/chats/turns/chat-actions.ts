@@ -11,7 +11,7 @@ import type {
 import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq, gt } from "drizzle-orm";
-import { connectUrl } from "../../plugins/proxy/resolve-target";
+import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { postDevMessage, postDevNote } from "./engine";
@@ -32,32 +32,47 @@ export const CONNECTED = "Connected";
 
 const STEP_QUESTION = { turnWaiting: false };
 
-/** The request's link when it is the one the API builds for its connector; an app's own result may carry any link. */
+/** The link the card shows: one the API builds itself. An app's own result may carry any link. */
 export function ownConnectLink(
 	request: PluginConnectRequest,
 	organizationId: string,
 ): string | null {
+	if (request.reason === "not_installed" || request.reason === "disabled")
+		return installUrl(request.plugin);
 	return request.connector &&
 		request.connectUrl === connectUrl(request.connector, organizationId)
 		? request.connectUrl
 		: null;
 }
 
-/** The card that asks a Dev's owner to connect an app; picking `CONNECTED` starts the next turn. */
+const CARD_VERB: Record<PluginConnectRequest["reason"], string> = {
+	not_installed: "Install",
+	disabled: "Turn on",
+	not_connected: "Connect",
+	expired: "Connect",
+	rejected: "Connect",
+};
+
+const DONE = "Done";
+
+/** The card that asks a Dev's owner to set up an app; picking its one option starts the next turn. */
 export function connectCard(
 	request: PluginConnectRequest,
-	ownerUserId: string,
-	link: string | null,
+	opts: { ownerUserId: string; link: string | null; devHasPlugin: boolean },
 ): QuestionCard {
 	const app = request.connectorLabel;
+	const verb = CARD_VERB[request.reason];
+	const answer = verb === "Connect" ? CONNECTED : DONE;
+	const where = opts.link ? `at ${opts.link}` : "in Plugins";
+	const switchOn = opts.devHasPlugin
+		? ""
+		: " and switch it on for me in my settings";
 	return {
 		kind: "select",
-		title: `Connect ${app} so I can go on`,
-		body: link
-			? `Open ${link} to connect ${app}, then pick ${CONNECTED}.`
-			: `Connect ${app} in Plugins, then pick ${CONNECTED}.`,
-		options: [{ label: CONNECTED }],
-		answerer: ownerUserId,
+		title: `${verb} ${app} so I can go on`,
+		body: `${verb} ${app} ${where}${switchOn}, then pick ${answer}.`,
+		options: [{ label: answer }],
+		answerer: opts.ownerUserId,
 	};
 }
 
@@ -73,16 +88,17 @@ async function showConnectCard(
 		.select({
 			ownerUserId: chatsAgents.ownerUserId,
 			organizationId: chatsAgents.organizationId,
+			plugins: chatsAgents.plugins,
 		})
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
 	if (!agent?.ownerUserId)
 		throw new Error("This Dev has no owner to connect apps");
-	const card = connectCard(
-		request,
-		agent.ownerUserId,
-		ownConnectLink(request, agent.organizationId),
-	);
+	const card = connectCard(request, {
+		ownerUserId: agent.ownerUserId,
+		link: ownConnectLink(request, agent.organizationId),
+		devHasPlugin: agent.plugins.includes(request.plugin),
+	});
 	const [open] = await db
 		.select({ id: chatsQuestions.id })
 		.from(chatsQuestions)

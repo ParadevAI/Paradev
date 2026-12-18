@@ -25,11 +25,33 @@ export function connectRequestOf(
 const isAuthenticateTool = (toolName: string) =>
 	toolName.startsWith("mcp__") && toolName.endsWith("__authenticate");
 
-export const cardShownText = (app: string) =>
-	`${app} isn't connected. Your owner now has a card in the chat to connect it, and their answer starts a new turn here. End this turn now: don't reply, and don't call ${app}'s tools again.`;
+const SETUP: Record<
+	PluginConnectRequest["reason"],
+	{ state: string; verb: string }
+> = {
+	not_installed: { state: "isn't installed", verb: "install" },
+	disabled: { state: "is turned off", verb: "turn on" },
+	not_connected: { state: "isn't connected", verb: "connect" },
+	expired: { state: "isn't connected", verb: "connect" },
+	rejected: { state: "isn't connected", verb: "connect" },
+};
 
-export const nobodyToConnectText = (app: string) =>
-	`${app} isn't connected, and nobody is waiting on this turn to connect it. Don't call ${app}'s tools again in this turn. If the work needs ${app}, tell the chat that your owner has to connect it in Plugins.`;
+export function cardShownText(request: PluginConnectRequest) {
+	const app = request.connectorLabel;
+	const { state, verb } = SETUP[request.reason];
+	return `${app} ${state}. Your owner now has a card in the chat to ${verb} it, and their answer starts a new turn here. End this turn now: don't reply, and don't call ${app}'s tools again.`;
+}
+
+export function nobodyToConnectText(request: PluginConnectRequest) {
+	const app = request.connectorLabel;
+	const { state, verb } = SETUP[request.reason];
+	return `${app} ${state}, and nobody is waiting on this turn to ${verb} it. Don't call ${app}'s tools again in this turn. If the work needs ${app}, tell the chat that your owner has to ${verb} it in Plugins.`;
+}
+
+function noCardText(request: PluginConnectRequest, reason: string) {
+	const { state, verb } = SETUP[request.reason];
+	return `${request.connectorLabel} ${state}, and the card to ${verb} it could not be shown: ${reason}`;
+}
 
 const text = (t: string) => [{ type: "text" as const, text: t }];
 
@@ -48,9 +70,8 @@ export function connectCardExtension(opts: {
 			if (!isAuthenticateTool(event.toolName)) return undefined;
 			const request = connectRequestOf(event.structuredContent);
 			if (!request) return undefined;
-			const app = request.connectorLabel;
 			if (!opts.connect)
-				return { content: text(nobodyToConnectText(app)), isError: true };
+				return { content: text(nobodyToConnectText(request)), isError: true };
 			const key = `${request.marketplace ?? ""}/${request.plugin}/${request.connector ?? ""}`;
 			const card = shown.get(key) ?? opts.connect(request);
 			shown.set(key, card);
@@ -58,15 +79,10 @@ export function connectCardExtension(opts: {
 				await card;
 			} catch (error) {
 				const reason = error instanceof Error ? error.message : String(error);
-				return {
-					content: text(
-						`${app} isn't connected, and the card to connect it could not be shown: ${reason}`,
-					),
-					isError: true,
-				};
+				return { content: text(noCardText(request, reason)), isError: true };
 			}
 			opts.onAsked();
-			return { content: text(cardShownText(app)), isError: false };
+			return { content: text(cardShownText(request)), isError: false };
 		});
 	};
 }
