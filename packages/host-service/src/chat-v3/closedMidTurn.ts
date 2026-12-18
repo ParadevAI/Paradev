@@ -37,7 +37,7 @@ export function createClosedMidTurn(options: {
 		}
 		if (!chat.terminalId) return null;
 		const live = runtime.live.forTerminal(chat.terminalId);
-		if (!live || live.promptsSent > 0) return null;
+		if (!live || live.state?.status === "dead" || live.promptsSent > 0) return null;
 		const replacement = runtime.sessions.get(live.sessionId);
 		return {
 			sessionId: live.sessionId,
