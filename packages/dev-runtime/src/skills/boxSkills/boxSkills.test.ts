@@ -3,6 +3,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
+	readFileSync,
 	readlinkSync,
 	rmSync,
 	statSync,
@@ -15,14 +16,14 @@ import {
 	type ExecServer,
 	execServerHandler,
 } from "@superset/exec-server";
-import type { ExecFetch } from "@superset/exec-server/client";
+import { createExecClient, type ExecFetch } from "@superset/exec-server/client";
 import {
 	packPluginBundle,
 	unpackPluginBundle,
 } from "@superset/shared/plugins/bundle";
 import { type BoxHost, createBoxHost } from "../../boxHost/index.ts";
 import type { StoredSkill } from "../skillFile/skillFile.ts";
-import { buildSkillIndex } from "../skillIndex/skillIndex.ts";
+import { buildSkillIndex, skillFolder } from "../skillIndex/skillIndex.ts";
 import { createSkillStore } from "../skillStore/skillStore.ts";
 import { type BoxSkillPaths, syncBoxSkills } from "./boxSkills.ts";
 
@@ -173,5 +174,49 @@ test("a new plugin version is unpacked next to the old one and the link moves to
 	expect(readlinkSync(linked("check"))).toBe(join(cache, "check@1.1.0"));
 	expect(await run(host, join(linked("check"), "scripts", "check.sh"))).toBe(
 		"second",
+	);
+});
+
+test("a plugin skill whose folder is not its name is linked at its name, where the prompt says its files are", async () => {
+	const encode = (text: string) => new TextEncoder().encode(text);
+	const store = createSkillStore({
+		platform: [],
+		readPlugin: async ({ version }) => ({
+			version,
+			tree: unpackPluginBundle(
+				packPluginBundle(
+					new Map([
+						["plugin.json", encode('{"name":"tools"}')],
+						[
+							"skills/run-checks/SKILL.md",
+							encode("---\nname: check-all\ndescription: Checks.\n---\n"),
+						],
+						["skills/run-checks/notes.md", encode("from run-checks")],
+					]),
+					new Set(),
+				),
+			),
+		}),
+		devFiles: {},
+	});
+	const skills = await buildSkillIndex({
+		store,
+		plugins: [
+			{ name: "tools", marketplace: "organization-o1", version: "1.0.0" },
+		],
+	});
+	await syncBoxSkills({
+		client: createExecClient({ baseUrl: "http://box", token: "t", fetch }),
+		skills,
+		store,
+		sessionId: "s1",
+		paths,
+	});
+	expect(skillFolder("check-all")).toBe("~/.agents/skills/check-all");
+	expect(readdirSync(join(paths.home, ".agents", "skills"))).toEqual([
+		"check-all",
+	]);
+	expect(readFileSync(join(linked("check-all"), "notes.md"), "utf8")).toBe(
+		"from run-checks",
 	);
 });
