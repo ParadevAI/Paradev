@@ -9,6 +9,7 @@ stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
 	chatsAgents,
 	chatsAppCalls,
+	chatsGroupAgents,
 	chatsMessages,
 	chatsTriggerEvents,
 	chatsTriggers,
@@ -296,9 +297,16 @@ test("only the current box of the turn's Dev is let in", async () => {
 		(await fromBox(first.turn, "/cli/reply", { text: "x" }, "not-a-token"))
 			.status,
 	).toBe(401);
-	expect(
-		(await fromBox(first.turn, "/cli/reply", { text: "x" }, others)).status,
-	).toBe(403);
+	const crossed = await fromBox(
+		first.turn,
+		"/cli/reply",
+		{ text: "x" },
+		others,
+	);
+	expect(crossed.status).toBe(403);
+	expect(await crossed.json()).toMatchObject({
+		message: "This Dev is not in that chat",
+	});
 	expect(
 		(
 			await fromBox(first.turn, `/cli/turns/${second.turn.turnId}/settled`, {
@@ -312,6 +320,19 @@ test("only the current box of the turn's Dev is let in", async () => {
 		});
 	}
 	await runs.idle();
+	await db
+		.delete(chatsGroupAgents)
+		.where(
+			and(
+				eq(chatsGroupAgents.groupId, second.groupId),
+				eq(chatsGroupAgents.agentId, second.turn.agentId),
+			),
+		);
+	const left = await fromBox(second.turn, "/cli/reply", { text: "x" });
+	expect(left.status).toBe(403);
+	expect(await left.json()).toMatchObject({
+		message: "This Dev is no longer in that chat",
+	});
 });
 
 test("one Dev asks another in its chat and hears the answer; the asked Dev posts nothing", async () => {

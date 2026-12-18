@@ -106,10 +106,24 @@ export async function boxAgent(
 		throw new BoxRequestError(
 			403,
 			"forbidden",
-			"This Dev is no longer in that chat",
+			(await wasInChat(agentId, chat.data))
+				? "This Dev is no longer in that chat"
+				: "This Dev is not in that chat",
 		);
 	}
 	return { agentId, groupId: chat.data };
+}
+
+/** A Dev that left a chat keeps its turns there. */
+async function wasInChat(agentId: string, groupId: string) {
+	const [turn] = await db
+		.select({ id: chatsTurns.id })
+		.from(chatsTurns)
+		.where(
+			and(eq(chatsTurns.agentId, agentId), eq(chatsTurns.groupId, groupId)),
+		)
+		.limit(1);
+	return turn !== undefined;
 }
 
 /**
