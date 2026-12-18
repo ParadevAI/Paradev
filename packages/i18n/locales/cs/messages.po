@@ -78,6 +78,9 @@ msgstr "„{name}“ pokračuje"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "„{name}“ byl přesunut nebo smazán. Připojte ho znovu."
 
+msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Volba „Ihned“ vám dá 1 minutu na vrácení akce. Při smazání se větev zachová a necommitnuté změny se uloží."
+
 msgid "({aliveCount} running)"
 msgstr "(běží {aliveCount})"
 
@@ -1158,6 +1161,12 @@ msgstr "{hostName} je offline"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} skryje"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Smažou se # hodinu po archivaci} few {Smažou se # hodiny po archivaci} many {Smažou se # hodiny po archivaci} other {Smažou se # hodin po archivaci}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Pracovní prostory na vašich zařízeních se smažou # hodinu po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # hodin po archivaci}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} hodin na místo měsíčně"
 
@@ -1215,10 +1224,8 @@ msgstr "{localHostName} (toto zařízení)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (není ve vašem tarifu)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# výsledek pro „{query}“} few {# výsledky pro „{query}“} other {# výsledků pro „{query}“}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Najednou nejvýše # host} few {Najednou nejvýše # hosty} other {Najednou nejvýše # hostů}}"
@@ -2530,6 +2537,12 @@ msgstr "Přiřaďte pracovní prostory v1 k odpovídajícím importovaným proje
 
 msgid "After"
 msgstr "Po"
+
+msgid "After 1 day"
+msgstr "Po 1 dni"
+
+msgid "After 1 hour"
+msgstr "Po 1 hodině"
 
 msgid "After 3 days"
 msgstr "Po 3 dnech"
@@ -10877,9 +10890,6 @@ msgstr "Obrázky"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Okamžitě"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "„Okamžitě“ smaže pracovní prostor minutu po archivaci. V tu minutu se spustí teardown a obnovení po něm znovu spustí setup. Necommitnuté změny se uloží a větve zůstanou."
 
 msgid "Impersonates someone"
 msgstr "Vydává se za někoho jiného"
@@ -23235,6 +23245,9 @@ msgstr "Zapnout {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
+
+msgid "Turn on Sentry"
+msgstr "Zapnout Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."

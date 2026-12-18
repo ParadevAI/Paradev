@@ -16,21 +16,39 @@ function createContext() {
 	return { db, isAuthenticated: true } as unknown as HostServiceContext;
 }
 
+function storedValue(ctx: HostServiceContext) {
+	return ctx.db
+		.select({ days: schema.hostSettings.archivedWorkspaceRetentionDays })
+		.from(schema.hostSettings)
+		.get()?.days;
+}
+
 function createCaller() {
 	return archivedWorkspaceRetentionRouter.createCaller(createContext());
 }
 
 describe("settings.archivedWorkspaceRetention", () => {
-	it("keeps archived workspaces 3 days until set", async () => {
-		expect(await createCaller().get()).toEqual({ days: 3 });
+	it("keeps archived workspaces for 1 day until set", async () => {
+		expect(await createCaller().get()).toEqual({ days: 0, hours: 24 });
 	});
 
-	it("stores immediately, 3 or 7 days", async () => {
+	it("stores immediately, 3 or 7 days from a client that sends days", async () => {
 		const caller = createCaller();
-		expect(await caller.set({ days: 7 })).toEqual({ days: 7 });
-		expect(await caller.get()).toEqual({ days: 7 });
+		expect(await caller.set({ days: 7 })).toEqual({ days: 7, hours: 168 });
+		expect(await caller.get()).toEqual({ days: 7, hours: 168 });
 		await caller.set({ days: 0 });
-		expect(await caller.get()).toEqual({ days: 0 });
+		expect(await caller.get()).toEqual({ days: 0, hours: 0 });
+	});
+
+	it("stores 1 hour and 1 day, and shows clients without hours no longer retention", async () => {
+		const ctx = createContext();
+		const caller = archivedWorkspaceRetentionRouter.createCaller(ctx);
+		expect(await caller.set({ hours: 1 })).toEqual({ days: 0, hours: 1 });
+		expect(storedValue(ctx)).toBe(-1);
+		expect(await caller.set({ hours: 24 })).toEqual({ days: 0, hours: 24 });
+		expect(storedValue(ctx)).toBe(1);
+		expect(await caller.set({ hours: 72 })).toEqual({ days: 3, hours: 72 });
+		expect(storedValue(ctx)).toBe(3);
 	});
 
 	it("a first save keeps the worktree location a v1 install handed over", async () => {
@@ -49,7 +67,22 @@ describe("settings.archivedWorkspaceRetention", () => {
 	});
 
 	it("refuses other values", async () => {
-		await expect(createCaller().set({ days: 5 as 3 })).rejects.toMatchObject({
+		const caller = createCaller();
+		await expect(caller.set({ days: 5 as 3 })).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+		});
+		await expect(caller.set({ days: 1 as 3 })).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+		});
+		await expect(caller.set({ hours: 2 as 1 })).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+		});
+		// @ts-expect-error A client must send one unit.
+		await expect(caller.set({ days: 7, hours: 1 })).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+		});
+		// @ts-expect-error A client must send a duration.
+		await expect(caller.set({})).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 		});
 	});

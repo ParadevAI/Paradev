@@ -2,21 +2,24 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { hostSettings, projects, workspaces } from "../../src/db/schema";
 import {
+	isArchivedWorkspaceCleanupDue,
 	runArchivedWorkspaceCleanup,
 	selectExpiredArchivedWorkspaces,
+	storedValueToRetentionHours,
 } from "../../src/runtime/archived-workspace-cleanup";
 import type { HostServiceContext } from "../../src/types";
 import { type BasicScenario, createBasicScenario } from "../helpers/scenarios";
 import { seedProject, seedWorkspace } from "../helpers/seed";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 const NOW = 1_800_000_000_000;
 
-test("selectExpiredArchivedWorkspaces picks rows archived 3 or more days ago by default", () => {
+test("selectExpiredArchivedWorkspaces picks rows archived at least 1 day ago by default", () => {
 	const rows = [
 		{ id: "old", archivedAt: NOW - 4 * DAY_MS },
-		{ id: "edge", archivedAt: NOW - 3 * DAY_MS },
-		{ id: "new", archivedAt: NOW - 2 * DAY_MS },
+		{ id: "edge", archivedAt: NOW - DAY_MS },
+		{ id: "new", archivedAt: NOW - DAY_MS + 1 },
 	];
 	expect(
 		selectExpiredArchivedWorkspaces(rows, NOW).map((row) => row.id),
@@ -31,6 +34,49 @@ test("with a retention of 0 days it still waits out the archive's undo window", 
 	expect(
 		selectExpiredArchivedWorkspaces(rows, NOW, 0).map((row) => row.id),
 	).toEqual(["stopped"]);
+});
+
+test("a 1 hour or 1 day retention deletes at exactly its cutoff", () => {
+	const rows = [
+		{ id: "hour-edge", archivedAt: NOW - HOUR_MS },
+		{ id: "hour-early", archivedAt: NOW - HOUR_MS + 1 },
+		{ id: "day-edge", archivedAt: NOW - DAY_MS },
+		{ id: "day-early", archivedAt: NOW - DAY_MS + 1 },
+	];
+	expect(
+		selectExpiredArchivedWorkspaces(rows, NOW, 1).map((row) => row.id),
+	).toEqual(["hour-edge", "day-edge", "day-early"]);
+	expect(
+		selectExpiredArchivedWorkspaces(rows, NOW, 24).map((row) => row.id),
+	).toEqual(["day-edge"]);
+});
+
+test("reads the stored value: days, -1 for 1 hour, and the 1 day default for unknown values", () => {
+	expect(storedValueToRetentionHours(null)).toBe(24);
+	expect(storedValueToRetentionHours(0)).toBe(0);
+	expect(storedValueToRetentionHours(-1)).toBe(1);
+	expect(storedValueToRetentionHours(1)).toBe(24);
+	expect(storedValueToRetentionHours(3)).toBe(72);
+	expect(storedValueToRetentionHours(7)).toBe(168);
+	expect(storedValueToRetentionHours(5)).toBe(24);
+	expect(storedValueToRetentionHours(-2)).toBe(24);
+});
+
+test("a retention of an hour or less runs cleanup every tick, longer ones hourly", () => {
+	const lastRunAt = NOW - 5 * 60 * 1000;
+	expect(
+		isArchivedWorkspaceCleanupDue({ now: NOW, lastRunAt, retentionHours: 1 }),
+	).toBe(true);
+	expect(
+		isArchivedWorkspaceCleanupDue({ now: NOW, lastRunAt, retentionHours: 24 }),
+	).toBe(false);
+	expect(
+		isArchivedWorkspaceCleanupDue({
+			now: NOW,
+			lastRunAt: NOW - HOUR_MS,
+			retentionHours: 24,
+		}),
+	).toBe(true);
 });
 
 describe("runArchivedWorkspaceCleanup", () => {
@@ -88,7 +134,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 
 	test("deletes only expired user archives", async () => {
 		const expired = seedArchived("expired", NOW - 20 * DAY_MS, "user");
-		seedArchived("recent", NOW - 2 * DAY_MS, "user");
+		seedArchived("recent", NOW - DAY_MS + 1, "user");
 		seedArchived("tombstone", NOW - 100 * DAY_MS, "deleted");
 		const { id: deletedProjectId } = seedProject(scenario.host, {
 			repoPath: "/repos/gone",
@@ -110,6 +156,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 	});
 
 	test("keeps archives for the host's retention setting", async () => {
+		seedArchived("two-days", NOW - 2 * DAY_MS, "user");
 		const fiveDaysOld = seedArchived("five-days", NOW - 5 * DAY_MS, "user");
 		scenario.host.db
 			.insert(hostSettings)
@@ -126,5 +173,25 @@ describe("runArchivedWorkspaceCleanup", () => {
 			.set({ archivedWorkspaceRetentionDays: 3 })
 			.run();
 		expect(await run()).toEqual([fiveDaysOld]);
+	});
+
+	test("keeps archives 1 hour or 1 day for the stored -1 and 1", async () => {
+		const twoHoursOld = seedArchived("two-hours", NOW - 2 * HOUR_MS, "user");
+		const halfDayOld = seedArchived("half-day", NOW - 12 * HOUR_MS, "user");
+		scenario.host.db
+			.insert(hostSettings)
+			.values({ id: 1, archivedWorkspaceRetentionDays: 1 })
+			.onConflictDoUpdate({
+				target: hostSettings.id,
+				set: { archivedWorkspaceRetentionDays: 1 },
+			})
+			.run();
+		expect(await run()).toEqual([]);
+
+		scenario.host.db
+			.update(hostSettings)
+			.set({ archivedWorkspaceRetentionDays: -1 })
+			.run();
+		expect((await run()).sort()).toEqual([twoHoursOld, halfDayOld].sort());
 	});
 });

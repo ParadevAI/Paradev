@@ -13,24 +13,77 @@ import {
 } from "../git/save-uncommitted-changes";
 import { isMissingPath } from "../path-state";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = HOUR_MS;
+export const ARCHIVED_WORKSPACE_CLEANUP_TICK_MS = 5 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_RETENTION_OPTIONS = [0, 3, 7] as const;
 export type ArchivedWorkspaceRetentionDays =
 	(typeof ARCHIVED_WORKSPACE_RETENTION_OPTIONS)[number];
-export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS: ArchivedWorkspaceRetentionDays = 3;
+export const ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS = [
+	0, 1, 24, 72, 168,
+] as const;
+export type ArchivedWorkspaceRetentionHours =
+	(typeof ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS)[number];
+export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS: ArchivedWorkspaceRetentionHours = 24;
 
-export function getArchivedWorkspaceRetentionDays(
-	db: HostDb,
-): ArchivedWorkspaceRetentionDays {
-	const stored = db
-		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
-		.from(hostSettings)
-		.where(eq(hostSettings.id, 1))
-		.get()?.days;
+// The settings column holds days, and 1 hour is no whole day. Hosts that only
+// know 0, 3 and 7 read -1 and 1 as unknown and keep the 3 day default.
+const ONE_HOUR_STORED_VALUE = -1;
+
+export function retentionHoursToStoredValue(
+	hours: ArchivedWorkspaceRetentionHours,
+): number {
+	return hours === 1 ? ONE_HOUR_STORED_VALUE : hours / 24;
+}
+
+export function storedValueToRetentionHours(
+	stored: number | null | undefined,
+): ArchivedWorkspaceRetentionHours {
+	if (stored === ONE_HOUR_STORED_VALUE) return 1;
+	if (stored === null || stored === undefined) {
+		return DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
+	}
 	return (
-		ARCHIVED_WORKSPACE_RETENTION_OPTIONS.find((days) => days === stored) ??
-		DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS
+		ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS.find(
+			(hours) => hours === stored * 24,
+		) ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS
+	);
+}
+
+export function getArchivedWorkspaceRetentionHours(
+	db: HostDb,
+): ArchivedWorkspaceRetentionHours {
+	return storedValueToRetentionHours(
+		db
+			.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+			.from(hostSettings)
+			.where(eq(hostSettings.id, 1))
+			.get()?.days,
+	);
+}
+
+// An older desktop must never promise more time to restore than the host allows.
+export function legacyRetentionDays(
+	hours: ArchivedWorkspaceRetentionHours,
+): ArchivedWorkspaceRetentionDays {
+	if (hours === 168) return 7;
+	if (hours === 72) return 3;
+	return 0;
+}
+
+/** A retention of an hour or less is checked every tick, longer ones hourly. */
+export function isArchivedWorkspaceCleanupDue({
+	now,
+	lastRunAt,
+	retentionHours,
+}: {
+	now: number;
+	lastRunAt: number;
+	retentionHours: number;
+}): boolean {
+	return (
+		retentionHours <= 1 ||
+		now - lastRunAt >= ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS
 	);
 }
 
@@ -42,9 +95,10 @@ interface ArchivedRow {
 export function selectExpiredArchivedWorkspaces(
 	rows: { id: string; archivedAt: number | null }[],
 	now: number,
-	retentionDays: number = DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
+	retentionHours: number = DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
 ): ArchivedRow[] {
-	const cutoff = now - Math.max(retentionDays * DAY_MS, ARCHIVE_STOP_GRACE_MS);
+	const cutoff =
+		now - Math.max(retentionHours * HOUR_MS, ARCHIVE_STOP_GRACE_MS);
 	return rows.filter(
 		(row): row is ArchivedRow =>
 			row.archivedAt !== null && row.archivedAt <= cutoff,
@@ -124,7 +178,7 @@ export async function runArchivedWorkspaceCleanup(
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			rows,
 			now,
-			getArchivedWorkspaceRetentionDays(ctx.db),
+			getArchivedWorkspaceRetentionHours(ctx.db),
 		)) {
 			if (!(await prepare(ctx, id))) continue;
 			try {

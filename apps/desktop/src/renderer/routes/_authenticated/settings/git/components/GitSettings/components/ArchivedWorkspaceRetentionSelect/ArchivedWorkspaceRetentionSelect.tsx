@@ -6,16 +6,19 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
-import type { ArchivedWorkspaceRetentionDays } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
+import type { ArchivedWorkspaceRetentionHours } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 
 interface ArchivedWorkspaceRetentionSelectProps {
-	value: ArchivedWorkspaceRetentionDays | null;
+	value: number | null;
+	/** False for a host that only knows Immediately, 3 days and 7 days. */
+	supportsHours: boolean;
 	disabled: boolean;
-	onChange: (days: ArchivedWorkspaceRetentionDays) => void;
+	onChange: (hours: ArchivedWorkspaceRetentionHours) => void;
 }
 
 export function ArchivedWorkspaceRetentionSelect({
 	value,
+	supportsHours,
 	disabled,
 	onChange,
 }: ArchivedWorkspaceRetentionSelectProps) {
@@ -25,7 +28,7 @@ export function ArchivedWorkspaceRetentionSelect({
 			value={value === null ? undefined : String(value)}
 			disabled={disabled}
 			onValueChange={(next) =>
-				onChange(Number(next) as ArchivedWorkspaceRetentionDays)
+				onChange(Number(next) as ArchivedWorkspaceRetentionHours)
 			}
 		>
 			<SelectTrigger
@@ -38,10 +41,20 @@ export function ArchivedWorkspaceRetentionSelect({
 				<SelectItem value="0">
 					<Trans context="Delete archived workspaces">Immediately</Trans>
 				</SelectItem>
-				<SelectItem value="3">
+				{supportsHours && (
+					<SelectItem value="1">
+						<Trans>After 1 hour</Trans>
+					</SelectItem>
+				)}
+				{supportsHours && (
+					<SelectItem value="24">
+						<Trans>After 1 day</Trans>
+					</SelectItem>
+				)}
+				<SelectItem value="72">
 					<Trans>After 3 days</Trans>
 				</SelectItem>
-				<SelectItem value="7">
+				<SelectItem value="168">
 					<Trans>After 7 days</Trans>
 				</SelectItem>
 			</SelectContent>

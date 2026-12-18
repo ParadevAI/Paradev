@@ -78,6 +78,9 @@ msgstr "\"{name}\" ripresa"
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" è stato spostato o eliminato. Allegalo di nuovo."
 
+msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Con “Subito” hai 1 minuto per annullare. L’eliminazione mantiene il branch e salva le modifiche di cui non hai eseguito il commit."
+
 msgid "({aliveCount} running)"
 msgstr "({aliveCount} in esecuzione)"
 
@@ -1158,6 +1161,12 @@ msgstr "{hostName} è offline"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} per nascondere"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Eliminati # ora dopo l'archiviazione} other {Eliminati # ore dopo l'archiviazione}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Gli spazi di lavoro sui tuoi dispositivi vengono eliminati # ora dopo l'archiviazione} other {Gli spazi di lavoro sui tuoi dispositivi vengono eliminati # ore dopo l'archiviazione}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} ore per postazione al mese"
 
@@ -1215,10 +1224,8 @@ msgstr "{localHostName} (questo dispositivo)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (non incluso nel tuo piano)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# risultato per “{query}”} other {# risultati per “{query}”}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Fino a # host alla volta}}"
@@ -2530,6 +2537,12 @@ msgstr "Associa gli spazi di lavoro v1 ai rispettivi progetti v2 importati."
 
 msgid "After"
 msgstr "Dopo"
+
+msgid "After 1 day"
+msgstr "Dopo 1 giorno"
+
+msgid "After 1 hour"
+msgstr "Dopo 1 ora"
 
 msgid "After 3 days"
 msgstr "Dopo 3 giorni"
@@ -10877,9 +10890,6 @@ msgstr "Immagini"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Subito"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "«Subito» elimina uno spazio di lavoro un minuto dopo l'archiviazione. Il teardown viene eseguito in quel minuto e un ripristino successivo riesegue il setup. Le modifiche non committate vengono salvate e i branch vengono mantenuti."
 
 msgid "Impersonates someone"
 msgstr "Si spaccia per qualcun altro"
@@ -23235,6 +23245,9 @@ msgstr "Attiva {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Attiva Design e clicca sulla parte della pagina che vuoi modificare."
+
+msgid "Turn on Sentry"
+msgstr "Attiva Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Trasforma le conversazioni Slack in task, esegui agenti dal tuo workspace e tieni aggiornati i colleghi dove nasce il lavoro."

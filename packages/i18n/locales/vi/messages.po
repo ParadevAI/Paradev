@@ -78,6 +78,9 @@ msgstr "Đã tiếp tục \"{name}\""
 msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" đã bị di chuyển hoặc xóa. Hãy đính kèm lại."
 
+msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Với tùy chọn “Ngay lập tức”, bạn có 1 phút để hoàn tác. Khi xóa, nhánh được giữ lại và các thay đổi chưa commit được lưu."
+
 msgid "({aliveCount} running)"
 msgstr "(đang chạy {aliveCount})"
 
@@ -1158,6 +1161,12 @@ msgstr "{hostName} đang ngoại tuyến"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} để ẩn"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Bị xóa sau # giờ kể từ khi lưu trữ} other {Bị xóa sau # giờ kể từ khi lưu trữ}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} giờ cho mỗi người dùng mỗi tháng"
 
@@ -1215,10 +1224,8 @@ msgstr "{localHostName} (thiết bị này)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (không có trong gói của bạn)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {# kết quả cho “{query}”}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Tối đa # host cùng lúc}}"
@@ -2530,6 +2537,12 @@ msgstr "Chuyển không gian làm việc v1 vào dự án v2 tương ứng đã 
 
 msgid "After"
 msgstr "Sau"
+
+msgid "After 1 day"
+msgstr "Sau 1 ngày"
+
+msgid "After 1 hour"
+msgstr "Sau 1 giờ"
 
 msgid "After 3 days"
 msgstr "Sau 3 ngày"
@@ -10877,9 +10890,6 @@ msgstr "Hình ảnh"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Ngay lập tức"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "\"Ngay lập tức\" xóa không gian làm việc sau một phút kể từ khi lưu trữ. Teardown chạy vào phút đó, và khôi phục sau đó sẽ chạy lại setup. Thay đổi chưa commit được lưu và các nhánh được giữ lại."
 
 msgid "Impersonates someone"
 msgstr "Mạo danh người khác"
@@ -23235,6 +23245,9 @@ msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
+
+msgid "Turn on Sentry"
+msgstr "Bật Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."

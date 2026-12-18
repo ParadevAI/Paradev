@@ -12,20 +12,26 @@ function archived(
 
 function render(
 	workspaces: AccessibleV2Workspace[],
-	retentionDays: number | null,
+	retentionHours: number | null,
 ) {
 	return renderToStaticMarkup(
 		<ArchivedRetentionText
 			workspaces={workspaces}
-			retentionDays={retentionDays}
+			retentionHours={retentionHours}
 		/>,
 	);
 }
 
 describe("ArchivedRetentionText", () => {
 	test("shows this device's retention for a workspace the user archived", () => {
-		expect(render([archived("local-device", "user")], 3)).toContain(
+		expect(render([archived("local-device", "user")], 72)).toContain(
 			"Deleted 3 days after archiving",
+		);
+		expect(render([archived("local-device", "user")], 24)).toContain(
+			"Deleted 1 day after archiving",
+		);
+		expect(render([archived("local-device", "user")], 1)).toContain(
+			"Deleted 1 hour after archiving",
 		);
 		expect(render([archived("local-device", "user")], 0)).toContain(
 			"Deleted a minute after archiving",
@@ -34,9 +40,17 @@ describe("ArchivedRetentionText", () => {
 
 	test("names local workspaces when cloud archives share the section", () => {
 		expect(
-			render([archived("local-device", "user"), archived("cloud", "user")], 7),
+			render(
+				[archived("local-device", "user"), archived("cloud", "user")],
+				168,
+			),
 		).toContain(
 			"Workspaces on your devices are deleted 7 days after archiving",
+		);
+		expect(
+			render([archived("local-device", "user"), archived("cloud", "user")], 1),
+		).toContain(
+			"Workspaces on your devices are deleted 1 hour after archiving",
 		);
 	});
 
@@ -44,7 +58,7 @@ describe("ArchivedRetentionText", () => {
 		expect(
 			render(
 				[archived("local-device", "user"), archived("remote-device", "user")],
-				3,
+				72,
 			),
 		).toContain(
 			"Workspaces on your devices are deleted some time after archiving",
@@ -55,7 +69,7 @@ describe("ArchivedRetentionText", () => {
 		expect(
 			render(
 				[archived("cloud", "user"), archived("local-device", "deleted")],
-				3,
+				72,
 			),
 		).toBe("");
 	});
