@@ -133,12 +133,24 @@ export function monitorEnd(input: {
 	};
 }
 
-/** A monitor's new lines, as the notice of an event that doesn't end it. */
-export function monitorEvent(description: string, lines: string[]): TaskEnd {
+const EVENT_LINES = 40;
+const EVENT_CHARS = 8_000;
+
+/** A monitor's new lines, as the notice of an event that doesn't end it: only the last ones, the rest in its output file. */
+export function monitorEvent(
+	description: string,
+	lines: string[],
+	outputFile?: string,
+): TaskEnd {
+	const kept = lines.slice(-EVENT_LINES).join("\n").slice(-EVENT_CHARS);
+	const cut = kept.length < lines.join("\n").length;
 	return {
 		status: "event",
 		summary: `Monitor "${description}" saw ${lines.length} new line${lines.length === 1 ? "" : "s"}`,
-		result: lines.join("\n"),
+		...(outputFile ? { outputFile } : {}),
+		result: cut
+			? `(Only the end of what it printed; the rest is in its output file.)\n${kept}`
+			: kept,
 	};
 }
 

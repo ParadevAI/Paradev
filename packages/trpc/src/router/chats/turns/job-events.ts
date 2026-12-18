@@ -1,10 +1,15 @@
 import { db } from "@superset/db/client";
 import { chatsJobs } from "@superset/db/schema";
-import { monitorEvent, noticeText } from "@superset/dev-runtime/background";
+import {
+	jobLogPath,
+	monitorEvent,
+	noticeText,
+} from "@superset/dev-runtime/background";
 import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
 import { events, type ProcessStatus } from "@superset/exec-server/protocol";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { BOX_JOBS_DIR } from "./background-host";
 import { BoxRequestError, boxDev } from "./box-auth";
 import { execIfUp } from "./box-exec";
 import type { BoxKeys } from "./box-tokens";
@@ -116,7 +121,13 @@ async function monitorLines(
 			job,
 			noticeText(
 				{ id: job.id, kind: "monitor" },
-				monitorEvent(job.description ?? "monitor", lines),
+				monitorEvent(
+					job.description ?? "monitor",
+					lines,
+					job.sessionId
+						? jobLogPath(BOX_JOBS_DIR, job.sessionId, job.id)
+						: undefined,
+				),
 			),
 		);
 		return;

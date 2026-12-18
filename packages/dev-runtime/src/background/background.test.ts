@@ -89,6 +89,20 @@ describe("background notices", () => {
 		);
 	});
 
+	test("a monitor event keeps only its last lines and points to its output file for the rest", () => {
+		const lines = Array.from({ length: 500 }, (_, i) => `line ${i + 1}`);
+		const event = monitorEvent("logs", lines, "/jobs/s1/m1.log");
+		expect(event.summary).toBe('Monitor "logs" saw 500 new lines');
+		expect(event.outputFile).toBe("/jobs/s1/m1.log");
+		expect(event.result).toStartWith(
+			"(Only the end of what it printed; the rest is in its output file.)\nline 461\n",
+		);
+		expect(event.result).toEndWith("line 500");
+
+		const wide = monitorEvent("logs", ["x".repeat(50_000)]);
+		expect(wide.result?.length).toBeLessThan(9_000);
+	});
+
 	test("a job's output file is its exec/v1 log", () => {
 		expect(jobLogPath("/agent/.exec/jobs/", "s1", "j_1")).toBe(
 			"/agent/.exec/jobs/s1/j_1.log",
