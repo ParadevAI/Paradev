@@ -84,7 +84,8 @@ const isListed = (tracked: TrackedWorkspace | undefined) =>
  * a live id reports `archived`, and if it lists it live, a pending archive is
  * cancelled. An id first seen already archived is a baseline, not an archive.
  * An answer that drops every one of two or more listed ids removes nothing
- * and confirms none of its rows, but still cancels the deletions it lists.
+ * and confirms none of its rows, but still cancels the deletions it lists
+ * and takes their archived state as above.
  * A deletion never removes an id that another machine lists; it only drops
  * this machine's confirmation, so the last machine to drop it reports it.
  */
@@ -204,12 +205,19 @@ export function createWorkspaceRemovalTracker({
 		else if (tracked.archive?.due) reportArchived(tracked);
 	};
 
-	const markPresent = (tracked: TrackedWorkspace, archived: boolean) => {
+	const reviveWithArchiveState = (
+		tracked: TrackedWorkspace,
+		archived: boolean,
+	) => {
 		revive(tracked, archived);
 		const wasLive = tracked.confirmed && !tracked.archived;
 		if (archived && wasLive) scheduleArchive(tracked);
-		tracked.confirmed = true;
 		tracked.archived = archived;
+	};
+
+	const markPresent = (tracked: TrackedWorkspace, archived: boolean) => {
+		reviveWithArchiveState(tracked, archived);
+		tracked.confirmed = true;
 		tracked.removedReported = false;
 	};
 
@@ -234,7 +242,7 @@ export function createWorkspaceRemovalTracker({
 				for (const row of rows) {
 					const tracked = workspaces.get(row.id);
 					if (tracked?.removal) {
-						revive(tracked, isUserArchivedWorkspace(row));
+						reviveWithArchiveState(tracked, isUserArchivedWorkspace(row));
 					}
 				}
 				return;
