@@ -1,9 +1,10 @@
 import { homedir } from "node:os";
+import { dirname, join } from "node:path";
 import { createExecServer, type ExecServer } from "@superset/exec-server";
 import { stripTerminalRuntimeEnv } from "../../terminal/env-strip.ts";
 
 export function createHostExecServer(options: {
-	root: string;
+	dbPath: string;
 	env?: NodeJS.ProcessEnv;
 }): ExecServer {
 	const env: Record<string, string> = {};
@@ -11,7 +12,7 @@ export function createHostExecServer(options: {
 		if (typeof value === "string") env[key] = value;
 	}
 	return createExecServer({
-		root: options.root,
+		root: join(dirname(options.dbPath), "agent-jobs"),
 		cwd: homedir(),
 		baseEnv: stripTerminalRuntimeEnv(env),
 	});

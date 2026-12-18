@@ -12,7 +12,7 @@ function orgHost(env: NodeJS.ProcessEnv = {}) {
 	const root = mkdtempSync(join(tmpdir(), "host-exec-"));
 	roots.push(root);
 	const server = createHostExecServer({
-		root: join(root, "agent-jobs"),
+		dbPath: join(root, "host.db"),
 		env: { PATH: process.env.PATH, ...env },
 	});
 	servers.push(server);
@@ -65,5 +65,12 @@ describe("createHostExecServer", () => {
 				'echo "$AUTH_TOKEN:$HOST_SERVICE_SECRET:$ORGANIZATION_ID:$KEPT"',
 			),
 		).toBe(":::kept\n");
+	});
+
+	it("keeps each organization's jobs in its own folder", async () => {
+		const orgA = orgHost();
+		const orgB = orgHost();
+		await outputOf(orgB, "org-b-session", "echo private");
+		expect((await orgA.call("process/list", {})).processes).toEqual([]);
 	});
 });

@@ -1,8 +1,6 @@
-import { join } from "node:path";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import {
 	SUPERSET_LAUNCH_SOURCE_HEADER,
@@ -337,9 +335,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	});
 	pageWatch.subscribeToTerminalEvents(eventBus);
 
-	const execServer = createHostExecServer({
-		root: join(resolveAppHomeDir(), "agent-jobs"),
-	});
+	const execServer = createHostExecServer({ dbPath: config.dbPath });
 	const agentJobs = execServer.runner;
 
 	const chatSync = createChatSync({
