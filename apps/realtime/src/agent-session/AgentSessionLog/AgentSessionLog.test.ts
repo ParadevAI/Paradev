@@ -38,6 +38,39 @@ const toolEnd: AcpUpdate = {
 };
 
 describe("AgentSessionLog", () => {
+	it("keeps the committed title when replaying a truncated update", () => {
+		const { db, log } = newLog();
+		log.append({
+			stepKey: "start",
+			turnId: "t1",
+			turnStart: { startedAtMs: 1 },
+			acp: [
+				{ sessionUpdate: "session_info_update", title: "Initial" },
+				{
+					sessionUpdate: "session_info_update",
+					title: "Updated",
+					metadata: "x".repeat(1_500_001),
+				},
+			],
+		});
+		const reopened = newLog(db).log;
+		expect(reopened.head().session?.title).toBe("Updated");
+		reopened.append({
+			stepKey: "finish",
+			turnId: "t1",
+			turnEnd: {
+				id: "t1",
+				status: "completed",
+				startedAtMs: 1,
+				completedAtMs: 2,
+			},
+		});
+		expect(reopened.head().session).toMatchObject({
+			title: "Updated",
+			status: "idle",
+		});
+	});
+
 	it("keeps live and stored state consistent after an oversized title", () => {
 		const { db, log } = newLog();
 		const { envelopes } = log.append({

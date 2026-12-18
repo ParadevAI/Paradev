@@ -284,8 +284,12 @@ export class AgentSessionLog {
 				turnId,
 			)
 			.toArray();
-		for (const row of rows)
-			mapper.apply(JSON.parse(row.update_json) as AcpUpdate, turnId);
+		for (const row of rows) {
+			const update = JSON.parse(row.update_json) as AcpUpdate;
+			// The session head has the latest title even if a raw row was truncated.
+			if (update.sessionUpdate === "session_info_update") continue;
+			mapper.apply(update, turnId);
+		}
 		this.mapper = { turnId, mapper };
 		return mapper;
 	}
