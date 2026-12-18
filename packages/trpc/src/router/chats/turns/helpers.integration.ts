@@ -325,3 +325,34 @@ test("a message a helper had no step left to read comes back with its end, in it
 		"It ended before it read your message:\n- Also check the bills",
 	);
 });
+
+test("a helper's end retried after its job closed still sends its notice, and a stopped helper's sends none", async () => {
+	const { id } = await startOne();
+	const [run] = runs;
+	if (!run) throw new Error("no run");
+	await claim(id);
+	await db
+		.update(chatsJobs)
+		.set({
+			status: "exited",
+			exitCode: 0,
+			result: "Rent is 1200.",
+			endedAt: now,
+		})
+		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
+	await endHelper(deps, run, { answer: "Rent is 1200." });
+	expect(notices).toHaveLength(1);
+	expect(await promptOf(notices[0] ?? "")).toContain(
+		"<result>Rent is 1200.</result>",
+	);
+
+	const stopped = await startOne();
+	const stoppedRun = runs.at(-1);
+	if (!stoppedRun) throw new Error("no run");
+	await db
+		.update(chatsJobs)
+		.set({ status: "killed", endedAt: now })
+		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, stopped.id)));
+	await endHelper(deps, stoppedRun, { answer: "Rent is 1200." });
+	expect(notices).toHaveLength(1);
+});

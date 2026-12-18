@@ -664,7 +664,8 @@ export async function runHelperStep(
  * waits for wakes that turn, whose next step reads the result; one in the
  * background, or whose turn is over, sends a notice to its chat. A helper
  * stopped from outside sends nothing. The box the helper woke gets its idle
- * stop.
+ * stop. A retry after the job closed finds it closed by this run and goes
+ * on; the notice comes last, as nothing after it may fail and send it twice.
  */
 export async function endHelper(
 	deps: TurnDeps,
@@ -673,7 +674,12 @@ export async function endHelper(
 ): Promise<void> {
 	if ("cancelled" in outcome) return;
 	const now = nowOf(deps);
-	const [closed] = await db
+	const thisRun = and(
+		eq(chatsJobs.agentId, run.agentId),
+		eq(chatsJobs.id, run.sessionId),
+		eq(chatsJobs.runId, run.turnId),
+	);
+	const [updated] = await db
 		.update(chatsJobs)
 		.set({
 			status: "exited",
@@ -684,15 +690,14 @@ export async function endHelper(
 			steps: outcome.steps ?? null,
 			endedAt: now,
 		})
-		.where(
-			and(
-				eq(chatsJobs.agentId, run.agentId),
-				eq(chatsJobs.id, run.sessionId),
-				eq(chatsJobs.status, "running"),
-				eq(chatsJobs.runId, run.turnId),
-			),
-		)
+		.where(and(thisRun, eq(chatsJobs.status, "running")))
 		.returning();
+	const [closed] = updated
+		? [updated]
+		: await db
+				.select()
+				.from(chatsJobs)
+				.where(and(thisRun, eq(chatsJobs.status, "exited")));
 	if (!closed) return;
 	if (closed.waitingTurnId && !(await isTurnSettled(closed.waitingTurnId))) {
 		await deps.turnRuns.agentsEnded(closed.waitingTurnId);
@@ -719,6 +724,7 @@ export async function endHelper(
 					),
 				),
 	]);
+	if (box) await deps.turnRuns.idleStop(run.agentId);
 	const [[session], unread] = await Promise.all([
 		db
 			.select({ name: chatsSessions.name })
@@ -735,7 +741,6 @@ export async function endHelper(
 		),
 		runtime,
 	);
-	if (box) await deps.turnRuns.idleStop(run.agentId);
 }
 
 /** Whether a turn's work may end in a notice: a chat's own turn, not a trigger's or another Dev's question. */
