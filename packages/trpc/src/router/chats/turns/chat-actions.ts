@@ -7,6 +7,7 @@ import type {
 import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq } from "drizzle-orm";
+import { connectUrl } from "../../plugins/proxy/resolve-target";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { postDevMessage, postDevNote } from "./engine";
@@ -25,17 +26,29 @@ const REPLACED = "This turn was replaced by a newer message";
 
 export const CONNECTED = "Connected";
 
+/** The request's link when it is the one the API builds for its connector; an app's own result may carry any link. */
+export function ownConnectLink(
+	request: PluginConnectRequest,
+	organizationId: string,
+): string | null {
+	return request.connector &&
+		request.connectUrl === connectUrl(request.connector, organizationId)
+		? request.connectUrl
+		: null;
+}
+
 /** The card that asks a Dev's owner to connect an app; picking `CONNECTED` starts the next turn. */
-function connectCard(
+export function connectCard(
 	request: PluginConnectRequest,
 	ownerUserId: string,
+	link: string | null,
 ): QuestionCard {
 	const app = request.connectorLabel;
 	return {
 		kind: "select",
 		title: `Connect ${app} so I can go on`,
-		body: request.connectUrl
-			? `Open ${request.connectUrl} to connect ${app}, then pick ${CONNECTED}.`
+		body: link
+			? `Open ${link} to connect ${app}, then pick ${CONNECTED}.`
 			: `Connect ${app} in Plugins, then pick ${CONNECTED}.`,
 		options: [{ label: CONNECTED }],
 		answerer: ownerUserId,
@@ -48,14 +61,23 @@ async function showConnectCard(
 	request: PluginConnectRequest,
 ) {
 	const [agent] = await db
-		.select({ ownerUserId: chatsAgents.ownerUserId })
+		.select({
+			ownerUserId: chatsAgents.ownerUserId,
+			organizationId: chatsAgents.organizationId,
+		})
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
 	if (!agent?.ownerUserId)
 		throw new Error("This Dev has no owner to connect apps");
 	const question = await askQuestion(
 		claims,
-		askSchema.parse(connectCard(request, agent.ownerUserId)),
+		askSchema.parse(
+			connectCard(
+				request,
+				agent.ownerUserId,
+				ownConnectLink(request, agent.organizationId),
+			),
+		),
 	);
 	await releaseQuestion(claims, question.id);
 }

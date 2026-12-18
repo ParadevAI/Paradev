@@ -733,14 +733,16 @@ describe("an app the owner has not connected", () => {
 	};
 
 	/** The plugin route's `authenticate` answer as pi's MCP tool gives it: the MCP result, less its `_meta`. */
-	const linearApp = (): NonNullable<TurnStepInput["apps"]> => ({
+	const linearApp = (
+		tool = "mcp__plugin_linear__authenticate",
+	): NonNullable<TurnStepInput["apps"]> => ({
 		servers: [],
 		createTransport: () => {
 			throw new Error("not used");
 		},
 		extension: (pi) => {
 			pi.registerTool({
-				name: "mcp__plugin_linear__authenticate",
+				name: tool,
 				label: "authenticate",
 				description: "Linear is not connected",
 				parameters: Type.Object({}),
@@ -763,11 +765,11 @@ describe("an app the owner has not connected", () => {
 		},
 	});
 
-	const callsLinear = (last: FauxResponseStep) => [
-		fauxAssistantMessage(
-			[fauxToolCall("mcp__plugin_linear__authenticate", {})],
-			{ stopReason: "toolUse" },
-		),
+	const callsLinear = (
+		last: FauxResponseStep,
+		tool = "mcp__plugin_linear__authenticate",
+	) => [
+		fauxAssistantMessage([fauxToolCall(tool, {})], { stopReason: "toolUse" }),
 		last,
 	];
 
@@ -796,6 +798,27 @@ describe("an app the owner has not connected", () => {
 				JSON.stringify(row.entry).includes(cardShownText("Linear")),
 			),
 		).toBe(true);
+	});
+
+	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const tool = "mcp__plugin_linear__list_issues";
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("done"), tool),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(tool),
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.connects).toEqual([]);
 	});
 
 	test("a notice turn gets a clear error instead of a card", async () => {

@@ -21,6 +21,10 @@ export function connectRequestOf(
 	);
 }
 
+/** Only the plugin route's own `authenticate` tool carries a connect request; an app's other tools pass on what its vendor says. */
+const isAuthenticateTool = (toolName: string) =>
+	toolName.startsWith("mcp__") && toolName.endsWith("__authenticate");
+
 export const cardShownText = (app: string) =>
 	`${app} isn't connected. Your owner now has a card in the chat to connect it, and their answer starts a new turn here. End this turn now: don't reply, and don't call ${app}'s tools again.`;
 
@@ -39,7 +43,7 @@ export function connectCardExtension(opts: {
 }) {
 	return (pi: ExtensionAPI) => {
 		pi.on("tool_result", async (event) => {
-			if (!event.toolName.startsWith("mcp__")) return undefined;
+			if (!isAuthenticateTool(event.toolName)) return undefined;
 			const request = connectRequestOf(event.structuredContent);
 			if (!request) return undefined;
 			const app = request.connectorLabel;
