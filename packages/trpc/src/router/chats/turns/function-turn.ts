@@ -168,6 +168,7 @@ export async function runFunctionStep(
 			{
 				readFiles: async () =>
 					readAgentFiles(boxHostClient(readHost, (await opened).id), {
+						chatId: turn.groupId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
 					}),
 				readPlugin: fn.readPlugin,

@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { ownerNotesPrompt } from "../prompt/memory/memory.ts";
 import {
+	AGENT_FILE_READS_AT_ONCE,
 	type AgentFilesHost,
 	agentFileReader,
 	agentSkillFiles,
 	LARGEST_AGENT_FILE_READ,
+	MAX_DEV_SKILL_FILES,
 	readAgentFiles,
 } from "./agentFiles.ts";
 
@@ -71,6 +73,8 @@ function folderHost(
 const folder = {
 	"AGENTS.md": "Track bills and rent.",
 	"rules/chat-1.md": "- Be short.",
+	"rules/chat-2.md": "another chat's rules",
+	"memory/2026-12.md": "a note the prompt does not use",
 	"rules/old/chat-2.md": "in a folder",
 	"rules/notes.txt": "not markdown",
 	"memory/you.md": "- Mornings.",
@@ -81,9 +85,12 @@ const folder = {
 };
 
 describe("the Dev's files", () => {
-	test("are AGENTS.md, rules, memory and skills; nothing else is read", async () => {
+	test("are AGENTS.md, this chat's rules, memory/you.md and skills; nothing else is read", async () => {
 		const host = folderHost(folder);
-		const files = await readAgentFiles(host, { maxBytes: 1024 });
+		const files = await readAgentFiles(host, {
+			chatId: "chat-1",
+			maxBytes: 1024,
+		});
 		expect(files).toEqual([
 			{ path: "AGENTS.md", content: "Track bills and rent." },
 			{ path: "rules/chat-1.md", content: "- Be short." },
@@ -98,30 +105,75 @@ describe("the Dev's files", () => {
 		]);
 	});
 
+	test("are at most MAX_DEV_SKILL_FILES skill files, read a few at a time", async () => {
+		const skills = Object.fromEntries(
+			Array.from({ length: MAX_DEV_SKILL_FILES + 5 }, (_, i) => [
+				`skills/s${String(i).padStart(4, "0")}/SKILL.md`,
+				"skill",
+			]),
+		);
+		const host = folderHost(skills);
+		let open = 0;
+		let most = 0;
+		const read = host.readFile;
+		host.readFile = async (input) => {
+			most = Math.max(most, ++open);
+			await Promise.resolve();
+			open--;
+			return read(input);
+		};
+		const files = await readAgentFiles(host, {
+			chatId: "chat-1",
+			maxBytes: 64,
+		});
+		expect(files).toHaveLength(MAX_DEV_SKILL_FILES);
+		expect(most).toBeLessThanOrEqual(AGENT_FILE_READS_AT_ONCE);
+	});
+
+	test("asks the box to refuse a file over the largest read, and leaves it out", async () => {
+		const host = folderHost({ "AGENTS.md": "grew after stat" });
+		const asked: (number | undefined)[] = [];
+		host.readFile = async ({ maxBytes }) => {
+			asked.push(maxBytes);
+			throw Object.assign(new Error("too large"), {
+				code: "PAYLOAD_TOO_LARGE",
+			});
+		};
+		expect(
+			await readAgentFiles(host, { chatId: "chat-1", maxBytes: 64 }),
+		).toEqual([]);
+		expect(asked).toEqual([LARGEST_AGENT_FILE_READ]);
+	});
+
 	test("are cut to maxBytes, and one too large to read whole is left out", async () => {
 		const host = folderHost({
 			"AGENTS.md": "abcdefgh",
 			"memory/you.md": "x".repeat(LARGEST_AGENT_FILE_READ + 1),
 		});
-		expect(await readAgentFiles(host, { maxBytes: 3 })).toEqual([
-			{ path: "AGENTS.md", content: "abc" },
-		]);
+		expect(
+			await readAgentFiles(host, { chatId: "chat-1", maxBytes: 3 }),
+		).toEqual([{ path: "AGENTS.md", content: "abc" }]);
 		expect(host.reads).toEqual(["/agent/AGENTS.md"]);
 	});
 
 	test("are none when the folder is not there, and another error fails the read", async () => {
-		expect(await readAgentFiles(folderHost({}), { maxBytes: 64 })).toEqual([]);
+		expect(
+			await readAgentFiles(folderHost({}), { chatId: "chat-1", maxBytes: 64 }),
+		).toEqual([]);
 		const broken = folderHost(folder, {
-			path: "/agent/rules",
+			path: "/agent/skills",
 			error: new Error("the box went away"),
 		});
-		await expect(readAgentFiles(broken, { maxBytes: 64 })).rejects.toThrow(
-			"the box went away",
-		);
+		await expect(
+			readAgentFiles(broken, { chatId: "chat-1", maxBytes: 64 }),
+		).rejects.toThrow("the box went away");
 	});
 
 	test("the prompt reads AGENTS.md from them", async () => {
-		const files = await readAgentFiles(folderHost(folder), { maxBytes: 1024 });
+		const files = await readAgentFiles(folderHost(folder), {
+			chatId: "chat-1",
+			maxBytes: 1024,
+		});
 		const [section] = ownerNotesPrompt({
 			agentDir: "/agent",
 			identity: { kind: "personal", name: "Juniper", ownerName: "alice" },
@@ -132,7 +184,10 @@ describe("the Dev's files", () => {
 	});
 
 	test("give the skill store only the skill files", async () => {
-		const files = await readAgentFiles(folderHost(folder), { maxBytes: 1024 });
+		const files = await readAgentFiles(folderHost(folder), {
+			chatId: "chat-1",
+			maxBytes: 1024,
+		});
 		expect(agentSkillFiles(files)).toEqual({
 			"skills/budget/SKILL.md": "budget",
 		});

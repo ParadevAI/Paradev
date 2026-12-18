@@ -9,22 +9,29 @@ export interface AgentFile {
 	content: string;
 }
 
-export type AgentFilesHost = Pick<HostClient, "stat" | "readFile" | "readdir">;
+/** `boxHostClient` passes `maxBytes` on to exec/v1, which refuses a larger file. */
+export type AgentFilesHost = Pick<HostClient, "stat" | "readdir"> & {
+	readFile(input: {
+		path: string;
+		maxBytes?: number;
+	}): ReturnType<HostClient["readFile"]>;
+};
 
 /** exec/v1 reads a file whole or not at all, so a larger file is left out rather than read to be cut. */
 export const LARGEST_AGENT_FILE_READ = 1024 * 1024;
 
-type Entry = { name: string; isDirectory: boolean };
+/** A Dev's own skills read for a step; more are left out of its skill index. */
+export const MAX_DEV_SKILL_FILES = 100;
+export const AGENT_FILE_READS_AT_ONCE = 8;
 
-const MARKDOWN = /^.+\.md$/;
+type Entry = { name: string; isDirectory: boolean };
 
 const byName = (a: Entry, b: Entry) => (a.name < b.name ? -1 : 1);
 
-function isMissing(error: unknown): boolean {
-	return (
-		error instanceof Error && "code" in error && error.code === "NOT_FOUND"
-	);
-}
+const hasCode = (error: unknown, code: string) =>
+	error instanceof Error && "code" in error && error.code === code;
+
+const isMissing = (error: unknown) => hasCode(error, "NOT_FOUND");
 
 async function list(host: AgentFilesHost, path: string): Promise<Entry[]> {
 	try {
@@ -49,50 +56,61 @@ async function readText(
 		return null;
 	}
 	try {
-		const { base64 } = await host.readFile({ path });
+		const { base64 } = await host.readFile({
+			path,
+			maxBytes: LARGEST_AGENT_FILE_READ,
+		});
 		return Buffer.from(base64, "base64").subarray(0, maxBytes).toString("utf8");
 	} catch (error) {
 		if (isMissing(error)) return null;
+		if (hasCode(error, "PAYLOAD_TOO_LARGE")) {
+			console.warn(
+				`[dev-runtime] ${path} is over ${LARGEST_AGENT_FILE_READ} bytes: left out of the prompt`,
+			);
+			return null;
+		}
 		throw error;
 	}
 }
 
+async function inBatches<T, R>(
+	items: T[],
+	size: number,
+	each: (item: T) => Promise<R>,
+): Promise<R[]> {
+	const out: R[] = [];
+	for (let i = 0; i < items.length; i += size)
+		out.push(...(await Promise.all(items.slice(i, i + size).map(each))));
+	return out;
+}
+
 /**
- * The Dev's files a prompt reads, from its folder on the host: `AGENTS.md`, `rules/<name>.md`, `memory/<name>.md`
- * and `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder that is not there is left out.
+ * The Dev's files a step's prompt reads, from its folder on the host: `AGENTS.md`, this chat's `rules/<chatId>.md`,
+ * `memory/you.md` and up to MAX_DEV_SKILL_FILES `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder
+ * that is not there is left out.
  */
 export async function readAgentFiles(
 	host: AgentFilesHost,
-	opts: { agentDir?: string; maxBytes: number },
+	opts: { agentDir?: string; chatId: string; maxBytes: number },
 ): Promise<AgentFile[]> {
 	const agentDir = opts.agentDir ?? AGENT_DIR;
-	const top = await list(host, agentDir);
-	const has = (name: string, isDirectory: boolean) =>
-		top.some(
-			(entry) => entry.name === name && entry.isDirectory === isDirectory,
-		);
-	const inFolder = (name: string) =>
-		has(name, true) ? list(host, join(agentDir, name)) : Promise.resolve([]);
-	const [rules, memory, skills] = await Promise.all(
-		["rules", "memory", "skills"].map(inFolder),
-	);
-	const markdown = (folder: string, entries: Entry[] = []) =>
-		entries
-			.filter((entry) => !entry.isDirectory && MARKDOWN.test(entry.name))
-			.map((entry) => `${folder}/${entry.name}`);
+	const skills = await list(host, join(agentDir, "skills"));
 	const paths = [
-		...(has("AGENTS.md", false) ? ["AGENTS.md"] : []),
-		...markdown("rules", rules),
-		...markdown("memory", memory),
-		...(skills ?? [])
+		"AGENTS.md",
+		`rules/${opts.chatId}.md`,
+		"memory/you.md",
+		...skills
 			.filter((entry) => entry.isDirectory)
+			.slice(0, MAX_DEV_SKILL_FILES)
 			.map((entry) => `skills/${entry.name}/SKILL.md`),
 	];
-	const read = await Promise.all(
-		paths.map(async (path) => {
+	const read = await inBatches(
+		paths,
+		AGENT_FILE_READS_AT_ONCE,
+		async (path) => {
 			const content = await readText(host, join(agentDir, path), opts.maxBytes);
 			return content === null ? [] : [{ path, content }];
-		}),
+		},
 	);
 	return read.flat();
 }

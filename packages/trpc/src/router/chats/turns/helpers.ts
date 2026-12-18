@@ -548,6 +548,7 @@ export async function runHelperStep(
 		{
 			readFiles: () =>
 				readAgentFiles(boxHostClient(readHost, run.sessionId), {
+					chatId: run.groupId,
 					maxBytes: AGENT_FILE_MAX_BYTES,
 				}),
 			readPlugin: fn.readPlugin,
