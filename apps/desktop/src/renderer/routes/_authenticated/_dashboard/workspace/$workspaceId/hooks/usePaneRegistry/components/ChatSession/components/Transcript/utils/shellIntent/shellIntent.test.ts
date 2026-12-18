@@ -168,6 +168,15 @@ describe("toolCallIntent", () => {
 		expect(intent).toEqual({ verb: "read", path: "sample/example.txt" });
 	});
 
+	test("resolves a read relative to the command's working directory", () => {
+		const intent = toolCallIntent(
+			execute({
+				rawInput: { CommandLine: "cat example.txt", Cwd: "/repo/sample" },
+			}),
+		);
+		expect(intent && intentLocation(intent)).toBe("/repo/sample/example.txt");
+	});
+
 	test("only an execute call is reinterpreted", () => {
 		expect(
 			toolCallIntent(

@@ -244,14 +244,18 @@ export function unwrapShellCommand(command: string): string {
 	return current;
 }
 
+function shellInput(item: ToolCall): Record<string, unknown> {
+	const raw = item.rawInput;
+	return typeof raw === "object" && raw !== null && !Array.isArray(raw)
+		? (raw as Record<string, unknown>)
+		: {};
+}
+
 /** The command an execute call ran, from wherever the harness put it. */
 export function toolCallCommand(item: ToolCall): string | null {
-	const raw = item.rawInput;
-	if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
-		const input = raw as Record<string, unknown>;
-		const command = input.command ?? input.CommandLine;
-		if (typeof command === "string" && command.trim()) return command;
-	}
+	const input = shellInput(item);
+	const command = input.command ?? input.CommandLine;
+	if (typeof command === "string" && command.trim()) return command;
 	for (const content of item.content) {
 		if (content.type === "terminal" && content.command.trim()) {
 			return content.command;
@@ -264,11 +268,8 @@ export function toolCallIntent(item: ToolCall): ShellIntent | null {
 	if (item.toolKind !== "execute") return null;
 	const command = toolCallCommand(item);
 	const intent = command ? inferShellIntent(command) : null;
-	const raw = item.rawInput;
-	const cwd =
-		typeof raw === "object" && raw !== null && !Array.isArray(raw)
-			? (raw as Record<string, unknown>).cwd
-			: undefined;
+	const input = shellInput(item);
+	const cwd = input.cwd ?? input.Cwd;
 	return intent && typeof cwd === "string" && cwd ? { ...intent, cwd } : intent;
 }
 

@@ -197,7 +197,8 @@ export function parseCursorModels(output: string): CatalogModel[] {
 
 /** agy lists one id per effort level; a launch takes the family id plus `--effort`. */
 export function parseAgyModels(output: string): CatalogModel[] {
-	return agyModelFamilies(
+	return effortModelFamilies(
+		"agy",
 		lines(output).flatMap((line) => {
 			const [modelId, name] = line.split("\t").map((part) => part.trim());
 			return modelId && name ? [{ modelId, name }] : [];
@@ -205,10 +206,11 @@ export function parseAgyModels(output: string): CatalogModel[] {
 	);
 }
 
-export function agyModelFamilies(
+export function effortModelFamilies(
+	presetId: string,
 	models: { modelId: string; name: string }[],
 ): CatalogModel[] {
-	const bundled = getAgentModelSupport("agy")?.models ?? [];
+	const bundled = getAgentModelSupport(presetId)?.models ?? [];
 	const entries = models.map(({ modelId: id, name: label }): Listed => {
 		const parts = /^(.+)-([a-z]+)$/.exec(id);
 		const level = levelOf(parts?.[2]);
@@ -227,7 +229,7 @@ export function agyModelFamilies(
 				label:
 					bundled.find((entry) => entry.id === first.family)?.label ??
 					first.label,
-				...effortsOf("agy", members, false),
+				...effortsOf(presetId, members, false),
 			};
 		}),
 	);

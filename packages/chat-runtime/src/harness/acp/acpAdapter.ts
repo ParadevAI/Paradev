@@ -29,6 +29,7 @@ import {
 	isUsageLimitMessage,
 } from "@superset/chat/protocol";
 import { z } from "zod";
+import { attachedFilesBlock } from "../attachedFiles";
 import { BackgroundTasks } from "../backgroundTasks";
 import { EventQueue } from "../eventQueue";
 import { classifyTurnFailure } from "../turnFailure";
@@ -3100,12 +3101,18 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 			const { mimeType, data, path, text } = attachment;
 			const uri = pathToFileURL(path).href;
-			if (inline.text && text !== undefined) {
-				blocks.push({ type: "resource", resource: { uri, mimeType, text } });
-				continue;
-			}
-			if (inline.audio && mimeType.startsWith("audio/") && data) {
-				blocks.push({ type: "audio", mimeType, data });
+			const embedText = inline.text && text !== undefined;
+			const embedAudio = inline.audio && mimeType.startsWith("audio/") && data;
+			if (embedText || embedAudio) {
+				blocks.push({
+					type: "text",
+					text: attachedFilesBlock([{ name: entry.name, path }]),
+				});
+				blocks.push(
+					embedText
+						? { type: "resource", resource: { uri, mimeType, text } }
+						: { type: "audio", mimeType, data },
+				);
 				continue;
 			}
 			if (capabilities?.image === true && mimeType.startsWith("image/")) {

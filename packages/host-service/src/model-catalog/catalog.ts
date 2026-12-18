@@ -30,7 +30,7 @@ import {
 } from "../terminal-agents/agent-config";
 import { isTombstoned } from "../workspaces/archive-state";
 import { ModelCatalogCache } from "./cache";
-import { agyModelFamilies, CLI_MODEL_PARSERS } from "./cli-listings";
+import { CLI_MODEL_PARSERS, effortModelFamilies } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
 import { abortable, DISCOVERY_DEADLINE_MS, NoModelListing } from "./discovery";
 import { enrichModels, refreshModelMetadata } from "./metadata";
@@ -122,15 +122,26 @@ function bundledCatalog(presetId: string): AgentModelCatalog {
 
 export function fromConfigOptions(
 	options: SessionConfigOption[],
-	agyModels?: { modelId: string; name: string }[],
+	listing?: {
+		presetId: string;
+		availableModels?: { modelId: string; name: string }[];
+	},
 ): Discovered {
 	const model = options.find((entry) => entry.category === "model");
 	if (!model) throw new NoModelListing();
 	const current = model.options.find(
 		(entry) => entry.id === model.currentValue,
 	);
+	const selectable = new Set(model.options.map((option) => option.id));
+	const variants = listing?.availableModels?.filter(
+		(entry) => !selectable.has(entry.modelId),
+	);
+	const families =
+		listing && variants?.length
+			? effortModelFamilies(listing.presetId, variants)
+			: [];
 	const effortsByModel = new Map(
-		agyModelFamilies(agyModels ?? []).map((entry) => [entry.id, entry.efforts]),
+		families.map((entry) => [entry.id, entry.efforts]),
 	);
 	return {
 		models: model.options.map((option) => {
@@ -158,10 +169,7 @@ async function fromAcp(
 			adapter.discoverModels(cwd),
 			signal,
 		);
-		return fromConfigOptions(
-			configOptions,
-			presetId === "agy" ? availableModels : undefined,
-		);
+		return fromConfigOptions(configOptions, { presetId, availableModels });
 	} finally {
 		await adapter.dispose();
 	}

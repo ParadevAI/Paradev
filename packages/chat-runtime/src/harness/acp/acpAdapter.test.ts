@@ -7707,8 +7707,8 @@ describe("AcpAdapter attachments", () => {
 		agent.promptCapabilities = { embeddedContext: true, audio: true };
 		const { adapter } = startWith(
 			agent,
-			async ({ name, mimeType }, inline) => ({
-				path: `/tmp/${name}`,
+			async ({ attachmentId, mimeType }, inline) => ({
+				path: `/tmp/store #1/${attachmentId}`,
 				mimeType,
 				data: inline?.audio && mimeType === "audio/wav" ? "AQID" : "",
 				...(inline?.text && mimeType === "text/plain" ? { text: "hello" } : {}),
@@ -7732,12 +7732,20 @@ describe("AcpAdapter attachments", () => {
 		await flush();
 		expect(promptBlocks(agent)).toEqual([
 			{
+				type: "text",
+				text: expect.stringContaining("note #1.txt: /tmp/store #1/a1"),
+			},
+			{
 				type: "resource",
 				resource: {
-					uri: "file:///tmp/note%20%231.txt",
+					uri: "file:///tmp/store%20%231/a1",
 					mimeType: "text/plain",
 					text: "hello",
 				},
+			},
+			{
+				type: "text",
+				text: expect.stringContaining("clip.wav: /tmp/store #1/a2"),
 			},
 			{ type: "audio", mimeType: "audio/wav", data: "AQID" },
 		]);

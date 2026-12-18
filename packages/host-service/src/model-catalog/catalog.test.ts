@@ -21,15 +21,15 @@ test("the agent's default model is its current one only when that is a listed mo
 });
 
 test("Antigravity advertises effort per model even before the user selects one", () => {
-	const { models } = fromConfigOptions(
-		[model("opus")],
-		[
+	const { models } = fromConfigOptions([model("opus")], {
+		presetId: "agy",
+		availableModels: [
 			{ modelId: "sonnet-high", name: "Sonnet (High)" },
 			{ modelId: "sonnet-low", name: "Sonnet (Low)" },
 			{ modelId: "opus", name: "Opus" },
 			{ modelId: "unlisted-xhigh", name: "Unlisted (XHigh)" },
 		],
-	);
+	});
 	expect(models).toEqual([
 		{
 			id: "sonnet",
@@ -41,4 +41,15 @@ test("Antigravity advertises effort per model even before the user selects one",
 		},
 		{ id: "opus", label: "Opus" },
 	]);
+});
+
+test("independently selectable models are not effort levels", () => {
+	const option = model("sonnet");
+	option.options.push({ id: "sonnet-high", label: "Sonnet High" });
+	expect(
+		fromConfigOptions([option], {
+			presetId: "copilot",
+			availableModels: [{ modelId: "sonnet-high", name: "Sonnet High" }],
+		}).models,
+	).toEqual(option.options);
 });
