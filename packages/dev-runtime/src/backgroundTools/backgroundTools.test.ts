@@ -168,11 +168,9 @@ describe("bash", () => {
 		await expect(
 			s.run("bash", { command: "sleep 5", timeout: 60 }),
 		).rejects.toThrow("timed out after 0 s and was stopped");
-		const inTurn = await s.run("bash", {
-			command: "echo quick",
-			run_in_background: true,
-		});
-		expect(s.text(inTurn)).toBe("quick\n");
+		await expect(
+			s.run("bash", { command: "echo quick", run_in_background: true }),
+		).rejects.toThrow("Background commands need a chat's own turn");
 		expect(s.records).toEqual([]);
 	});
 

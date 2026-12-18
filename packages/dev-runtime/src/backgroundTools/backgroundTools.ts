@@ -63,26 +63,32 @@ export const MONITOR_LINE_PATTERN = "\\S";
 /** The longest one read of a process waits: exec/v1's limit. */
 const READ_WAIT_MS = 20_000;
 
-const BashParams = Type.Object({
-	command: Type.String({ description: "The bash command to run" }),
-	timeout: Type.Optional(
-		Type.Number({
-			description:
-				"In milliseconds. Kept in the turn: how long it may take before it moves to the background (default 2 min, at most 10). In the background: how long it may run (default 30 min, at most 2 h)",
-		}),
-	),
-	run_in_background: Type.Optional(
-		Type.Boolean({
-			description:
-				"Run it in the background (a server, a long build, a slow download): you get its id and output file at once, and a notice when it exits",
-		}),
-	),
-	description: Type.Optional(
-		Type.String({
-			description: "A few words for what it does, for its notice",
-		}),
-	),
-});
+const NO_BACKGROUND =
+	"Background commands need a chat's own turn (not a trigger's or another Dev's question). Run it here with a timeout (at most 10 min), or leave it for a turn in the chat.";
+
+const bashParams = (may: boolean) =>
+	Type.Object({
+		command: Type.String({ description: "The bash command to run" }),
+		timeout: Type.Optional(
+			Type.Number({
+				description: may
+					? "In milliseconds. Kept in the turn: how long it may take before it moves to the background (default 2 min, at most 10). In the background: how long it may run (default 30 min, at most 2 h)"
+					: "In milliseconds: how long it may take before it's stopped (default 2 min, at most 10)",
+			}),
+		),
+		run_in_background: Type.Optional(
+			Type.Boolean({
+				description: may
+					? "Run it in the background (a server, a long build, a slow download): you get its id and output file at once, and a notice when it exits"
+					: "Not in this turn: it can't run commands in the background",
+			}),
+		),
+		description: Type.Optional(
+			Type.String({
+				description: "A few words for what it does, for its notice",
+			}),
+		),
+	});
 
 const MonitorParams = Type.Object({
 	description: Type.String({
@@ -168,19 +174,23 @@ export function backgroundTools(
 	}
 
 	const bash: ToolDefinition<
-		typeof BashParams,
+		ReturnType<typeof bashParams>,
 		{ backgroundTaskId?: string; exitCode?: number }
 	> = {
 		name: "bash",
 		label: "bash",
-		description:
-			"Run a bash command in /agent, with this turn's env (so `dev` works). Kept in the turn it returns its output (the tail of a long one); one that outlasts its timeout moves to the background instead of being killed. With run_in_background (a server, a long build or download) you get its id and output file at once and a notice when it exits.",
-		promptSnippet: "Run bash commands, in the background for long ones",
-		parameters: BashParams,
+		description: may
+			? "Run a bash command in /agent, with this turn's env (so `dev` works). Kept in the turn it returns its output (the tail of a long one); one that outlasts its timeout moves to the background instead of being killed. With run_in_background (a server, a long build or download) you get its id and output file at once and a notice when it exits."
+			: "Run a bash command in /agent, with this turn's env (so `dev` works). It returns its output (the tail of a long one); one that outlasts its timeout is stopped. This turn can't run commands in the background.",
+		promptSnippet: may
+			? "Run bash commands, in the background for long ones"
+			: "Run bash commands",
+		parameters: bashParams(may),
 		async execute(toolCallId, params, signal) {
 			const description =
 				params.description?.trim() || firstLine(params.command);
-			if (params.run_in_background && may) {
+			if (params.run_in_background && !may) throw new Error(NO_BACKGROUND);
+			if (params.run_in_background) {
 				if (!(await hasRoomFor("shell"))) throw new Error(commandsFull);
 				const lifeMs = clamp(
 					params.timeout,
