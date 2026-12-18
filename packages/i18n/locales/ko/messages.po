@@ -18765,9 +18765,6 @@ msgstr "환경을 빌드할 때 bash 스크립트로 실행됩니다. 새 워크
 msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
 msgstr "이 에이전트와의 새 채팅 세션을 시작하기 전마다 실행됩니다. 출력하는 각 <0>KEY=value</0> 줄이 에이전트 환경에 추가됩니다(예: 비밀번호 관리자의 시크릿). 실패하면 채팅은 해당 값 없이 시작됩니다."
 
-msgid "Runs in"
-msgstr "실행 위치"
-
 msgid "Runs inside the Paradev app on that device, so updating it means updating the app there."
 msgstr "해당 기기의 Paradev 앱 안에서 실행되므로, 업데이트하려면 그 기기의 앱을 업데이트해야 합니다."
 

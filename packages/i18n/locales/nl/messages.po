@@ -18765,9 +18765,6 @@ msgstr "Wordt als bash-script uitgevoerd wanneer de omgeving wordt gebouwd. Nieu
 msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
 msgstr "Wordt uitgevoerd vóór elke nieuwe chatsessie met deze agent. Elke regel <0>KEY=value</0> die het commando afdrukt, wordt toegevoegd aan de omgeving van de agent, bijvoorbeeld geheimen uit een wachtwoordbeheerder. Als het commando mislukt, start de chat zonder deze."
 
-msgid "Runs in"
-msgstr "Draait in"
-
 msgid "Runs inside the Paradev app on that device, so updating it means updating the app there."
 msgstr "Draait in de Paradev-app op dat apparaat, dus bijwerken betekent de app daar bijwerken."
 

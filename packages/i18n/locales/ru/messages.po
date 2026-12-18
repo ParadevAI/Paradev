@@ -18765,9 +18765,6 @@ msgstr "Запускается как bash-скрипт при сборке ок
 msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
 msgstr "Выполняется перед каждым новым сеансом чата с этим агентом. Каждая выведенная строка <0>KEY=value</0> добавляется в окружение агента, например секреты из менеджера паролей. Если команда завершится ошибкой, чат запустится без них."
 
-msgid "Runs in"
-msgstr "Где работает"
-
 msgid "Runs inside the Paradev app on that device, so updating it means updating the app there."
 msgstr "Работает внутри приложения Paradev на том устройстве, поэтому для обновления нужно обновить приложение там."
 

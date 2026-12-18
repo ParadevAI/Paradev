@@ -18765,9 +18765,6 @@ msgstr "Se ejecuta como script de bash cuando se compila el entorno. Los nuevos 
 msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
 msgstr "Se ejecuta antes de cada nueva sesión de chat con este agente. Cada línea <0>KEY=value</0> que imprime se añade al entorno del agente, por ejemplo secretos de un gestor de contraseñas. Si falla, el chat se inicia sin ellos."
 
-msgid "Runs in"
-msgstr "Se ejecuta en"
-
 msgid "Runs inside the Paradev app on that device, so updating it means updating the app there."
 msgstr "Se ejecuta dentro de la app de Paradev en ese dispositivo, así que actualizarlo implica actualizar la app allí."
 
