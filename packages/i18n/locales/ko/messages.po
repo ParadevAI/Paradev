@@ -8754,9 +8754,6 @@ msgstr "모든 유료 플랜에는 Paradev Mobile, 자동화, 클라우드 워�
 msgid "Every publish is a version"
 msgstr "게시할 때마다 버전이 됩니다"
 
-msgid "Every run so far found a host online."
-msgstr "지금까지 모든 실행이 온라인 호스트를 찾았습니다."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "출시 이후 <0>{repoSlug}</0>의 모든 스타를 그래프로 나타냈습니다."
 
@@ -8768,6 +8765,9 @@ msgstr "매주 수요일 오전 9시에 이번 주 머지된 PR을 검토하고,
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "평일 오전 9시마다 새 GitHub 이슈를 읽고, 라벨을 적용하고, 검토용 첫 답변 초안을 작성합니다."
+
+msgid "Everyone"
+msgstr "모든 사용자"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "이것이 일반화될 수 있는지를 두고 모두가 논쟁합니다. 그 논쟁 자체가 해당 단계에 도달했다는 신호입니다."
@@ -12971,9 +12971,6 @@ msgstr "최소 대비"
 msgid "missed"
 msgstr "놓침"
 
-msgid "Missed"
-msgstr "놓침"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "놓침 <0>· 7일</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "실시간 채팅/툴 호출 상태(ToolUIPart, 스트림)나 앱 셸이 
 msgid "Needs"
 msgstr "필요 항목"
 
-msgid "Needs a retry"
-msgstr "재시도 필요"
-
 msgid "Needs Action"
 msgstr "조치 필요"
 
@@ -13343,6 +13337,9 @@ msgstr "입력 필요"
 
 msgid "Needs me"
 msgstr "내 확인 필요"
+
+msgid "Needs retry"
+msgstr "재시도 필요"
 
 msgid "Needs tests"
 msgstr "테스트 필요"
@@ -13837,9 +13834,6 @@ msgstr "아직 이벤트가 없습니다"
 
 msgid "No extended thinking"
 msgstr "확장 사고 없음"
-
-msgid "No failed runs."
-msgstr "실패한 실행이 없습니다."
 
 msgid "No favorite models"
 msgstr "즐겨찾는 모델이 없습니다"
@@ -14519,9 +14513,6 @@ msgstr "할 일이 없습니다. 아무 채팅의 더하기 메뉴에서 작업�
 msgid "Nothing to open yet. Send a message first."
 msgstr "아직 열 내용이 없습니다. 먼저 메시지를 보내세요."
 
-msgid "Nothing was missed"
-msgstr "놓친 실행이 없습니다"
-
 msgid "Nothing yet."
 msgstr "아직 없습니다."
 
@@ -14766,6 +14757,9 @@ msgstr "신뢰할 수 있는 출처의 테마만 가져오세요."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "이 에이전트는 만든 사람이나 조직 관리자만 변경할 수 있습니다"
+
+msgid "Only me"
+msgstr "나만"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "이 컴퓨터에서만: git에서 무시되며 이 리포지토리의 모든 worktree에 적용됩니다. 여기에서 설정한 키는 공유된 값을 대체합니다."
@@ -18629,6 +18623,9 @@ msgstr "노트북을 덮어도 계속 작업하는 Paradev 클라우드 워크�
 
 msgid "Run commands and navigate the application."
 msgstr "명령을 실행하고 앱을 탐색합니다."
+
+msgid "Run history"
+msgstr "실행 기록"
 
 msgid "Run History"
 msgstr "실행 기록"
@@ -23209,6 +23206,9 @@ msgstr "{displayName} 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
+
+msgid "Turn on Sentry"
+msgstr "Sentry 켜기"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이전트를 실행하고, 일이 시작되는 곳에서 팀원과 상황을 공유하세요."

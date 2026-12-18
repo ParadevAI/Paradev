@@ -8754,9 +8754,6 @@ msgstr "Каждый платный тариф включает Paradev Mobile, 
 msgid "Every publish is a version"
 msgstr "Каждая публикация становится версией"
 
-msgid "Every run so far found a host online."
-msgstr "Пока каждый запуск находил хост в сети."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Каждая звезда на <0>{repoSlug}</0> с момента запуска."
 
@@ -8768,6 +8765,9 @@ msgstr "Каждую среду в 9:00 просматривай объедин�
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Каждый будний день в 9:00 читай новые задачи GitHub, расставляй метки и готовь первый черновик ответа мне на проверку."
+
+msgid "Everyone"
+msgstr "Все"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Все спорят, обобщается ли это. Сам спор — признак того, что уровень достигнут."
@@ -12971,9 +12971,6 @@ msgstr "Минимальный контраст"
 msgid "missed"
 msgstr "пропущен"
 
-msgid "Missed"
-msgstr "Пропущенные"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Пропущенные <0>· 7 дн.</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "Нужно живое состояние чата или вызова и
 msgid "Needs"
 msgstr "Требуется"
 
-msgid "Needs a retry"
-msgstr "Требует повтора"
-
 msgid "Needs Action"
 msgstr "Требует действия"
 
@@ -13343,6 +13337,9 @@ msgstr "Нужен ввод"
 
 msgid "Needs me"
 msgstr "Требует моего внимания"
+
+msgid "Needs retry"
+msgstr "Требует повтора"
 
 msgid "Needs tests"
 msgstr "Нужны тесты"
@@ -13837,9 +13834,6 @@ msgstr "Событий пока нет"
 
 msgid "No extended thinking"
 msgstr "Без расширенного мышления"
-
-msgid "No failed runs."
-msgstr "Неудачных запусков нет."
 
 msgid "No favorite models"
 msgstr "Нет избранных моделей"
@@ -14519,9 +14513,6 @@ msgstr "Делать нечего. Добавьте задачу из меню �
 msgid "Nothing to open yet. Send a message first."
 msgstr "Пока нечего открывать. Сначала отправьте сообщение."
 
-msgid "Nothing was missed"
-msgstr "Ничего не пропущено"
-
 msgid "Nothing yet."
 msgstr "Пока ничего."
 
@@ -14766,6 +14757,9 @@ msgstr "Импортируйте темы только из доверенных
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Изменить этого агента может только его создатель или администратор организации"
+
+msgid "Only me"
+msgstr "Только я"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Только на этом компьютере: игнорируется git и применяется к каждому worktree этого репозитория. Любой заданный здесь ключ заменяет общий."
@@ -18629,6 +18623,9 @@ msgstr "Запускайте кодинг-агентов в облачных р�
 
 msgid "Run commands and navigate the application."
 msgstr "Выполняйте команды и перемещайтесь по приложению."
+
+msgid "Run history"
+msgstr "История запусков"
 
 msgid "Run History"
 msgstr "История запусков"
@@ -23209,6 +23206,9 @@ msgstr "Включить {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Включите «Дизайн» и нажмите на ту часть страницы, которую хотите изменить."
+
+msgid "Turn on Sentry"
+msgstr "Включить Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Превращайте обсуждения в Slack в задачи, запускайте агентов из рабочей области и держите команду в курсе там, где начинается работа."

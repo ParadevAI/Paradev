@@ -8754,9 +8754,6 @@ msgstr "Setiap paket berbayar mencakup Paradev Mobile, otomatisasi, dan ruang ke
 msgid "Every publish is a version"
 msgstr "Setiap publikasi adalah satu versi"
 
-msgid "Every run so far found a host online."
-msgstr "Sejauh ini setiap run menemukan host yang online."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Tiap star di <0>{repoSlug}</0>, diplot sejak peluncuran."
 
@@ -8768,6 +8765,9 @@ msgstr "Tiap Rabu jam 9 pagi, tinjau PR yang di-merge minggu ini dan perbarui do
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Tiap hari kerja jam 9 pagi, baca issue GitHub baru, terapkan label, dan susun draf balasan pertama untuk saya review."
+
+msgid "Everyone"
+msgstr "Semua orang"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Semua orang berdebat apakah ini bisa digeneralisasi. Perdebatan itu justru tanda bahwa levelnya sudah tercapai."
@@ -12971,9 +12971,6 @@ msgstr "Kontras minimum"
 msgid "missed"
 msgstr "terlewat"
 
-msgid "Missed"
-msgstr "Terlewat"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Terlewat <0>· 7h</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "Butuh status chat/tool-call langsung (ToolUIPart, stream) atau app shell
 msgid "Needs"
 msgstr "Membutuhkan"
 
-msgid "Needs a retry"
-msgstr "Perlu dicoba ulang"
-
 msgid "Needs Action"
 msgstr "Perlu Tindakan"
 
@@ -13343,6 +13337,9 @@ msgstr "Perlu input"
 
 msgid "Needs me"
 msgstr "Butuh saya"
+
+msgid "Needs retry"
+msgstr "Perlu dicoba ulang"
 
 msgid "Needs tests"
 msgstr "Butuh tes"
@@ -13837,9 +13834,6 @@ msgstr "Belum ada peristiwa"
 
 msgid "No extended thinking"
 msgstr "Tanpa extended thinking"
-
-msgid "No failed runs."
-msgstr "Tidak ada eksekusi yang gagal."
 
 msgid "No favorite models"
 msgstr "Tidak ada model favorit"
@@ -14519,9 +14513,6 @@ msgstr "Tidak ada yang perlu dikerjakan. Tambahkan tugas dari menu plus di chat 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Belum ada yang bisa dibuka. Kirim pesan dulu."
 
-msgid "Nothing was missed"
-msgstr "Tidak ada yang terlewat"
-
 msgid "Nothing yet."
 msgstr "Belum ada."
 
@@ -14766,6 +14757,9 @@ msgstr "Hanya impor tema dari sumber tepercaya."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Hanya pembuatnya atau admin organisasi yang dapat mengubah agen ini"
+
+msgid "Only me"
+msgstr "Hanya saya"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Hanya di mesin ini: diabaikan git dan diterapkan ke setiap worktree repositori ini. Setiap kunci yang diatur di sini menggantikan yang dibagikan."
@@ -18629,6 +18623,9 @@ msgstr "Jalankan agen coding di workspace cloud Paradev yang tetap bekerja saat 
 
 msgid "Run commands and navigate the application."
 msgstr "Jalankan perintah dan navigasi aplikasi."
+
+msgid "Run history"
+msgstr "Riwayat Run"
 
 msgid "Run History"
 msgstr "Riwayat Run"
@@ -23209,6 +23206,9 @@ msgstr "Aktifkan {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
+
+msgid "Turn on Sentry"
+msgstr "Aktifkan Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."

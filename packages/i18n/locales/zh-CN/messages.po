@@ -8754,9 +8754,6 @@ msgstr "每个付费套餐都包含 Paradev Mobile、自动化和云端工作区
 msgid "Every publish is a version"
 msgstr "每次发布都是一个版本"
 
-msgid "Every run so far found a host online."
-msgstr "到目前为止，每次运行都找到了在线主机。"
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "<0>{repoSlug}</0>的每一个星标，自发布起绘制。"
 
@@ -8768,6 +8765,9 @@ msgstr "每周三上午9点，回顾本周合并的PR，更新被它们改过时
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "每个工作日上午9点，阅读新的GitHub议题，打上标签，并起草初步回复供我审阅。"
+
+msgid "Everyone"
+msgstr "所有人"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在争论这能否推广。这场争论本身就说明这一级别已经达到了。"
@@ -12971,9 +12971,6 @@ msgstr "最小对比度"
 msgid "missed"
 msgstr "已错过"
 
-msgid "Missed"
-msgstr "已错过"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "已错过 <0>· 7天</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "需要实时的聊天或工具调用状态（ToolUIPart、流），或�
 msgid "Needs"
 msgstr "需要"
 
-msgid "Needs a retry"
-msgstr "需要重试"
-
 msgid "Needs Action"
 msgstr "需要处理"
 
@@ -13343,6 +13337,9 @@ msgstr "需要输入"
 
 msgid "Needs me"
 msgstr "需要我处理"
+
+msgid "Needs retry"
+msgstr "需要重试"
 
 msgid "Needs tests"
 msgstr "需要测试"
@@ -13837,9 +13834,6 @@ msgstr "暂无事件"
 
 msgid "No extended thinking"
 msgstr "不使用扩展思考"
-
-msgid "No failed runs."
-msgstr "没有失败的运行。"
 
 msgid "No favorite models"
 msgstr "没有收藏的模型"
@@ -14519,9 +14513,6 @@ msgstr "没有待办事项。可从任意聊天的加号菜单添加任务。"
 msgid "Nothing to open yet. Send a message first."
 msgstr "暂无可打开的内容。请先发送一条消息。"
 
-msgid "Nothing was missed"
-msgstr "没有错过的运行"
-
 msgid "Nothing yet."
 msgstr "暂无内容。"
 
@@ -14766,6 +14757,9 @@ msgstr "请仅导入来自可信来源的主题。"
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "只有创建者或组织管理员可以更改此智能体"
+
+msgid "Only me"
+msgstr "仅自己"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "仅限本机：被 git 忽略，并应用于该仓库的每个 worktree。此处设置的任何键都会替换共享的值。"
@@ -18629,6 +18623,9 @@ msgstr "在 Paradev 云工作区中运行编码智能体，笔记本合上也能
 
 msgid "Run commands and navigate the application."
 msgstr "运行命令并在应用中导航。"
+
+msgid "Run history"
+msgstr "运行历史"
 
 msgid "Run History"
 msgstr "运行历史"
@@ -23209,6 +23206,9 @@ msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"
+
+msgid "Turn on Sentry"
+msgstr "启用 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在工作开始的地方保持同步。"

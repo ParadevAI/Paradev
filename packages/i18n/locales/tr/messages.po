@@ -8754,9 +8754,6 @@ msgstr "Her ücretli plan Paradev Mobile, otomasyonlar ve bulut çalışma alanl
 msgid "Every publish is a version"
 msgstr "Her yayın bir sürümdür"
 
-msgid "Every run so far found a host online."
-msgstr "Şimdiye kadar her çalıştırma çevrimiçi bir ana makine buldu."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "<0>{repoSlug}</0> üzerindeki her yıldız, lansmandan bu yana grafikte."
 
@@ -8768,6 +8765,9 @@ msgstr "Her çarşamba 09.00'da bu haftanın birleştirilen PR'larını incele v
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Her hafta içi 09.00'da yeni GitHub issue'larını oku, etiket uygula ve incelemem için ilk yanıt taslağını hazırla."
+
+msgid "Everyone"
+msgstr "Herkes"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Herkes bunun genellenebilir olup olmadığını tartışır. Bu tartışma, düzeye ulaşıldığının işaretidir."
@@ -12971,9 +12971,6 @@ msgstr "En düşük kontrast"
 msgid "missed"
 msgstr "kaçırıldı"
 
-msgid "Missed"
-msgstr "Kaçırılan"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Kaçırılan <0>· 7g</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "Canlı sohbet/araç çağrısı durumu (ToolUIPart, akışlar) veya bir 
 msgid "Needs"
 msgstr "Gerekenler"
 
-msgid "Needs a retry"
-msgstr "Yeniden denenmeli"
-
 msgid "Needs Action"
 msgstr "İşlem gerekiyor"
 
@@ -13343,6 +13337,9 @@ msgstr "Giriş gerekiyor"
 
 msgid "Needs me"
 msgstr "Bana ihtiyaç duyuyor"
+
+msgid "Needs retry"
+msgstr "Yeniden denenmeli"
 
 msgid "Needs tests"
 msgstr "Test gerekiyor"
@@ -13837,9 +13834,6 @@ msgstr "Henüz olay yok"
 
 msgid "No extended thinking"
 msgstr "Genişletilmiş düşünme yok"
-
-msgid "No failed runs."
-msgstr "Başarısız çalıştırma yok."
 
 msgid "No favorite models"
 msgstr "Favori model yok"
@@ -14519,9 +14513,6 @@ msgstr "Yapılacak bir şey yok. Herhangi bir sohbetin artı menüsünden görev
 msgid "Nothing to open yet. Send a message first."
 msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
 
-msgid "Nothing was missed"
-msgstr "Hiçbir şey kaçırılmadı"
-
 msgid "Nothing yet."
 msgstr "Henüz bir şey yok."
 
@@ -14766,6 +14757,9 @@ msgstr "Yalnızca güvendiğiniz kaynaklardan tema içe aktarın."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Bu ajanı yalnızca oluşturan kişi veya bir kuruluş yöneticisi değiştirebilir"
+
+msgid "Only me"
+msgstr "Yalnızca ben"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Yalnızca bu makinede: git tarafından yok sayılır ve bu deponun her worktree'sine uygulanır. Burada ayarlanan her anahtar paylaşılanın yerini alır."
@@ -18629,6 +18623,9 @@ msgstr "Kodlama ajanlarını, dizüstünüz kapalıyken de çalışan Paradev bu
 
 msgid "Run commands and navigate the application."
 msgstr "Komutları çalıştırın ve uygulamada gezinin."
+
+msgid "Run history"
+msgstr "Çalıştırma geçmişi"
 
 msgid "Run History"
 msgstr "Çalıştırma geçmişi"
@@ -23209,6 +23206,9 @@ msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
+
+msgid "Turn on Sentry"
+msgstr "Sentry’yi etkinleştir"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."

@@ -8754,9 +8754,6 @@ msgstr "Mọi gói trả phí đều có Paradev Mobile, tự động hóa và k
 msgid "Every publish is a version"
 msgstr "Mỗi lần xuất bản là một phiên bản"
 
-msgid "Every run so far found a host online."
-msgstr "Đến nay mọi lượt chạy đều tìm được host đang trực tuyến."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Mọi star trên <0>{repoSlug}</0>, vẽ từ ngày ra mắt."
 
@@ -8768,6 +8765,9 @@ msgstr "Mỗi thứ Tư lúc 9h sáng, xem lại các PR đã merge trong tuần
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Mỗi ngày trong tuần lúc 9h sáng, đọc issue GitHub mới, gán nhãn và soạn câu trả lời đầu tiên để tôi xem lại."
+
+msgid "Everyone"
+msgstr "Mọi người"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Ai cũng tranh cãi liệu điều này có khái quát được không. Chính cuộc tranh cãi đó là dấu hiệu mức này đã đạt được."
@@ -12971,9 +12971,6 @@ msgstr "Độ tương phản tối thiểu"
 msgid "missed"
 msgstr "bị bỏ lỡ"
 
-msgid "Missed"
-msgstr "Bị bỏ lỡ"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Bị bỏ lỡ <0>· 7 ngày</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "Cần trạng thái chat/tool-call trực tiếp (ToolUIPart, stream) ho
 msgid "Needs"
 msgstr "Cần có"
 
-msgid "Needs a retry"
-msgstr "Cần chạy lại"
-
 msgid "Needs Action"
 msgstr "Cần xử lý"
 
@@ -13343,6 +13337,9 @@ msgstr "Cần nhập thêm"
 
 msgid "Needs me"
 msgstr "Cần tôi xử lý"
+
+msgid "Needs retry"
+msgstr "Cần chạy lại"
 
 msgid "Needs tests"
 msgstr "Cần kiểm thử"
@@ -13837,9 +13834,6 @@ msgstr "Chưa có sự kiện nào"
 
 msgid "No extended thinking"
 msgstr "Không suy nghĩ mở rộng"
-
-msgid "No failed runs."
-msgstr "Không có lần chạy thất bại."
 
 msgid "No favorite models"
 msgstr "Không có mô hình yêu thích"
@@ -14519,9 +14513,6 @@ msgstr "Không có việc gì cần làm. Thêm nhiệm vụ từ menu dấu c�
 msgid "Nothing to open yet. Send a message first."
 msgstr "Chưa có gì để mở. Hãy gửi tin nhắn trước."
 
-msgid "Nothing was missed"
-msgstr "Không có lần chạy nào bị bỏ lỡ"
-
 msgid "Nothing yet."
 msgstr "Chưa có gì."
 
@@ -14766,6 +14757,9 @@ msgstr "Chỉ nhập giao diện từ các nguồn đáng tin cậy."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Chỉ người tạo hoặc quản trị viên tổ chức mới có thể thay đổi agent này"
+
+msgid "Only me"
+msgstr "Chỉ mình tôi"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Chỉ trên máy này: được git bỏ qua và áp dụng cho mọi worktree của repository này. Mọi khóa đặt ở đây sẽ thay thế khóa dùng chung."
@@ -18629,6 +18623,9 @@ msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm
 
 msgid "Run commands and navigate the application."
 msgstr "Chạy lệnh và điều hướng trong ứng dụng."
+
+msgid "Run history"
+msgstr "Lịch sử chạy"
 
 msgid "Run History"
 msgstr "Lịch sử chạy"
@@ -23209,6 +23206,9 @@ msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
+
+msgid "Turn on Sentry"
+msgstr "Bật Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."

@@ -8754,9 +8754,6 @@ msgstr "Jeder kostenpflichtige Plan enthält Paradev Mobile, Automatisierungen u
 msgid "Every publish is a version"
 msgstr "Jede Veröffentlichung ist eine Version"
 
-msgid "Every run so far found a host online."
-msgstr "Bisher hat jeder Lauf einen Host online gefunden."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Jeder Star auf <0>{repoSlug}</0>, aufgetragen seit dem Launch."
 
@@ -8768,6 +8765,9 @@ msgstr "Jeden Mittwoch um 9 Uhr die diese Woche gemergten PRs durchsehen und die
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Jeden Werktag um 9 Uhr neue GitHub-Issues lesen, Labels vergeben und eine erste Antwort für mein Review entwerfen."
+
+msgid "Everyone"
+msgstr "Alle"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Alle streiten darüber, ob sich das verallgemeinern lässt. Genau dieser Streit ist das Zeichen, dass die Stufe erreicht wurde."
@@ -12971,9 +12971,6 @@ msgstr "Mindestkontrast"
 msgid "missed"
 msgstr "verpasst"
 
-msgid "Missed"
-msgstr "Verpasst"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Verpasst <0>· 7 T.</0>"
 
@@ -13329,9 +13326,6 @@ msgstr "Braucht Live-Chat-/Tool-Call-Zustand (ToolUIPart, Streams) oder eine App
 msgid "Needs"
 msgstr "Benötigt"
 
-msgid "Needs a retry"
-msgstr "Erneuter Versuch nötig"
-
 msgid "Needs Action"
 msgstr "Aktion nötig"
 
@@ -13343,6 +13337,9 @@ msgstr "Braucht Eingabe"
 
 msgid "Needs me"
 msgstr "Braucht mich"
+
+msgid "Needs retry"
+msgstr "Erneuter Versuch nötig"
 
 msgid "Needs tests"
 msgstr "Braucht Tests"
@@ -13837,9 +13834,6 @@ msgstr "Noch keine Ereignisse"
 
 msgid "No extended thinking"
 msgstr "Kein erweitertes Nachdenken"
-
-msgid "No failed runs."
-msgstr "Keine fehlgeschlagenen Läufe."
 
 msgid "No favorite models"
 msgstr "Keine Favoritenmodelle"
@@ -14519,9 +14513,6 @@ msgstr "Nichts zu tun. Füge über das Plus-Menü eines Chats eine Aufgabe hinzu
 msgid "Nothing to open yet. Send a message first."
 msgstr "Noch nichts zum Öffnen. Sende zuerst eine Nachricht."
 
-msgid "Nothing was missed"
-msgstr "Nichts wurde verpasst"
-
 msgid "Nothing yet."
 msgstr "Noch nichts."
 
@@ -14766,6 +14757,9 @@ msgstr "Importiere nur Themes aus vertrauenswürdigen Quellen."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Nur sein Ersteller oder ein Organisations-Admin kann diesen Agent ändern"
+
+msgid "Only me"
+msgstr "Nur ich"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Nur auf diesem Rechner: von Git ignoriert und für jeden Worktree dieses Repositorys verwendet. Jeder hier gesetzte Schlüssel ersetzt den gemeinsamen."
@@ -18629,6 +18623,9 @@ msgstr "Führe Coding-Agenten in Paradev-Cloud-Arbeitsbereichen aus, die bei zug
 
 msgid "Run commands and navigate the application."
 msgstr "Befehle ausführen und durch die Anwendung navigieren."
+
+msgid "Run history"
+msgstr "Ausführungsverlauf"
 
 msgid "Run History"
 msgstr "Ausführungsverlauf"
@@ -23209,6 +23206,9 @@ msgstr "{displayName} einschalten"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Schalte Design ein und klicke auf den Teil der Seite, den du ändern willst."
+
+msgid "Turn on Sentry"
+msgstr "Sentry aktivieren"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Mach aus Slack-Unterhaltungen Aufgaben, starte Agenten aus deinem Arbeitsbereich und halte dein Team dort auf dem Laufenden, wo die Arbeit beginnt."
