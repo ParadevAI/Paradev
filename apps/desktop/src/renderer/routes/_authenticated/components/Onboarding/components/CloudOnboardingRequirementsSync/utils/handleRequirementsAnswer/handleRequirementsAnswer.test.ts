@@ -146,6 +146,31 @@ describe("handleRequirementsAnswer", () => {
 		).toBeNull();
 	});
 
+	test("drops the baseline on an unknown answer from another organization", () => {
+		const state = createRequirementsSyncState();
+		for (const [answeredAt, organizationId, requirements] of [
+			[1, "org-1", NOT_ELIGIBLE],
+			[2, "org-2", { ...NEEDS_SETUP, eligible: null }],
+		] as const) {
+			handleRequirementsAnswer(state, {
+				userId: "user-1",
+				organizationId,
+				requirements,
+				answeredAt,
+				...CHOICE,
+			});
+		}
+		expect(
+			handleRequirementsAnswer(state, {
+				userId: "user-1",
+				organizationId: "org-1",
+				requirements: NEEDS_SETUP,
+				answeredAt: 3,
+				...CHOICE,
+			}),
+		).toBeNull();
+	});
+
 	test("does not use another person's answer as an upgrade baseline", () => {
 		const state = createRequirementsSyncState();
 		handleRequirementsAnswer(state, {

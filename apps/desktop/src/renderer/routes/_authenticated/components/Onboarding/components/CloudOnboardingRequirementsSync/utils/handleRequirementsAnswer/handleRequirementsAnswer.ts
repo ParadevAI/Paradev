@@ -47,15 +47,17 @@ export function handleRequirementsAnswer(
 ): OnboardingOpen | null {
 	if (answeredAt <= state.handledUpTo) return null;
 	state.handledUpTo = answeredAt;
+	if (
+		state.lastAnswer?.userId !== userId ||
+		state.lastAnswer.organizationId !== organizationId
+	) {
+		state.lastAnswer = null;
+	}
 	if (typeof requirements?.eligible !== "boolean") return null;
 	const trigger = onboardingOpenTrigger({
 		requirements,
 		firstAnswer: !state.launchChecked,
-		wasEligible:
-			state.lastAnswer?.userId === userId &&
-			state.lastAnswer.organizationId === organizationId
-				? state.lastAnswer.eligible
-				: null,
+		wasEligible: state.lastAnswer?.eligible ?? null,
 		dismissed,
 		reachedFirstTask,
 	});
