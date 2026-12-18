@@ -2791,6 +2791,9 @@ msgstr "未完了すべて"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "開いているターミナルセッションはすべて終了し、実行中のhost-serviceも停止します。次回の起動までサービスを実行し続けたい場合は、「{displayName}を閉じる」を使用してください。"
 
+msgid "All organizations"
+msgstr "すべての組織"
+
 msgid "All pages"
 msgstr "すべてのページ"
 

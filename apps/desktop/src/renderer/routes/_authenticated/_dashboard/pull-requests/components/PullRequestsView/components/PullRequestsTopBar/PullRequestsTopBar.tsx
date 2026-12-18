@@ -5,6 +5,7 @@ import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { cn } from "@superset/ui/utils";
 import { LuListFilter, LuRefreshCw } from "react-icons/lu";
+import type { HostProjectItem } from "renderer/hooks/host-projects/useHostProjects";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { ProjectFilter } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter";
 import { WorkItemsSearch } from "renderer/routes/_authenticated/_dashboard/components/WorkItemsSearch";
@@ -13,6 +14,7 @@ import { PullRequestDetailToggle } from "renderer/routes/_authenticated/_dashboa
 import { usePullRequestsSplitViewStore } from "renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsSplitViewStore";
 import type { PullRequestReviewFilter } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestReviewFilter";
 import { AuthorFilter } from "./components/AuthorFilter";
+import { OrganizationFilter } from "./components/OrganizationFilter";
 import { ReviewerFilter } from "./components/ReviewerFilter";
 import { ReviewFilter } from "./components/ReviewFilter";
 
@@ -21,7 +23,13 @@ type PullRequestsStateFilter = "open" | "all" | "merged";
 interface PullRequestsTopBarProps {
 	searchQuery: string;
 	onSearchChange: (query: string) => void;
+	hostProjects: HostProjectItem[];
+	areProjectsReady: boolean;
 	projectFilters: string[];
+	orgFilter: string | null;
+	organizations: string[];
+	allowedProjectIds: ReadonlySet<string>;
+	onOrgFilterChange: (orgs: string | null) => void;
 	onProjectFiltersChange: (projectIds: string[]) => void;
 	projectTargets: ProjectQueryTarget[];
 	authorFilter: string | null;
@@ -41,7 +49,13 @@ interface PullRequestsTopBarProps {
 export function PullRequestsTopBar({
 	searchQuery,
 	onSearchChange,
+	hostProjects,
+	areProjectsReady,
 	projectFilters,
+	orgFilter,
+	organizations,
+	allowedProjectIds,
+	onOrgFilterChange,
 	onProjectFiltersChange,
 	projectTargets,
 	authorFilter,
@@ -87,6 +101,7 @@ export function PullRequestsTopBar({
 	];
 	const activeFilterCount = [
 		projectFilters.length > 0,
+		!!orgFilter,
 		!!authorFilter,
 		!!reviewerFilter,
 		!!reviewFilter,
@@ -208,12 +223,20 @@ export function PullRequestsTopBar({
 						</Button>
 					</PopoverTrigger>
 					<PopoverContent align="end" className="w-80 p-2">
+						<OrganizationFilter
+							organizations={organizations}
+							value={orgFilter}
+							onChange={onOrgFilterChange}
+						/>
 						<div className="flex items-center justify-between gap-2">
 							<span className="pl-1 text-xs text-muted-foreground">
 								<Trans>Repository</Trans>
 							</span>
 							<ProjectFilter
+								hostProjects={hostProjects}
+								isReady={areProjectsReady}
 								value={projectFilters}
+								allowedProjectIds={orgFilter ? allowedProjectIds : undefined}
 								onChange={onProjectFiltersChange}
 								alwaysShowLabel
 							/>

@@ -2791,6 +2791,9 @@ msgstr "Vše otevřené"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Všechny otevřené relace terminálu budou ukončeny a všechny běžící host-services zastaveny. Pokud chcete, aby služby běžely dál do příštího spuštění, použijte místo toho „Zavřít {displayName}“."
 
+msgid "All organizations"
+msgstr "Všechny organizace"
+
 msgid "All pages"
 msgstr "Všechny stránky"
 

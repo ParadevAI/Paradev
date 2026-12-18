@@ -2791,6 +2791,9 @@ msgstr "全部未完成"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "所有打开的终端会话都会被结束，正在运行的主机服务也会停止。如果希望服务继续运行以便下次启动，请改用“关闭{displayName}”。"
 
+msgid "All organizations"
+msgstr "所有组织"
+
 msgid "All pages"
 msgstr "所有页面"
 
