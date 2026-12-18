@@ -4,9 +4,12 @@ import {
 	type ExecParams,
 	type ExecResult,
 	errorResponse,
+	MAX_RESPONSE_BYTES,
 	methods,
 	PROTOCOL_VERSION,
 } from "../protocol";
+
+const DEFAULT_TIMEOUT_MS = 60_000;
 
 export type ExecClientErrorCode = ErrorCode | "INVALID_RESPONSE" | "NETWORK";
 
@@ -18,6 +21,9 @@ export interface ExecClientOptions {
 	baseUrl: string;
 	token: ExecToken;
 	fetch?: ExecFetch;
+	/** Added to a call's own `waitMs`. */
+	timeoutMs?: number;
+	maxResponseBytes?: number;
 }
 
 export class ExecClientError extends Error {
@@ -87,6 +93,8 @@ const CODE_BY_STATUS: Record<number, ErrorCode> = {
 export function createExecClient(options: ExecClientOptions): ExecClient {
 	const base = options.baseUrl.replace(/\/+$/, "");
 	const send = options.fetch ?? ((url, init) => fetch(url, init));
+	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+	const maxResponseBytes = options.maxResponseBytes ?? MAX_RESPONSE_BYTES;
 
 	async function token(): Promise<string> {
 		return typeof options.token === "string" ? options.token : options.token();
@@ -99,14 +107,22 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 		const bearer = await token();
 		if (bearer !== "") headers.authorization = `Bearer ${bearer}`;
 
+		const waitMs = (params as { waitMs?: unknown } | null)?.waitMs;
+		const signal = AbortSignal.timeout(
+			timeoutMs + (typeof waitMs === "number" ? waitMs : 0),
+		);
 		let response: Response;
+		let text: string;
 		try {
 			response = await send(`${base}/${PROTOCOL_VERSION}/${method}`, {
 				method: "POST",
 				headers,
 				body: JSON.stringify(params),
+				signal,
 			});
+			text = await readLimited(method, response, maxResponseBytes);
 		} catch (error) {
+			if (error instanceof ExecClientError) throw error;
 			throw new ExecClientError(
 				method,
 				0,
@@ -116,7 +132,6 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 			);
 		}
 
-		const text = await response.text();
 		let body: unknown;
 		try {
 			body = text === "" ? undefined : JSON.parse(text);
@@ -184,4 +199,31 @@ export function createExecClient(options: ExecClientOptions): ExecClient {
 		call,
 		callUnchecked: request,
 	};
+}
+
+async function readLimited(
+	method: string,
+	response: Response,
+	maxBytes: number,
+): Promise<string> {
+	if (!response.body) return "";
+	const reader = response.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > maxBytes) {
+			await reader.cancel().catch(() => {});
+			throw new ExecClientError(
+				method,
+				response.status,
+				"INVALID_RESPONSE",
+				`The response is larger than ${maxBytes} bytes.`,
+			);
+		}
+		chunks.push(value);
+	}
+	return Buffer.concat(chunks).toString("utf8");
 }

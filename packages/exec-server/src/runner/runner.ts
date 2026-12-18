@@ -17,7 +17,11 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { ExecError } from "../errors";
-import type { ProcessExited, ProcessMatched } from "../protocol";
+import {
+	MAX_CHUNK_BYTES,
+	type ProcessExited,
+	type ProcessMatched,
+} from "../protocol";
 import {
 	type AgentJobMeta,
 	type AgentJobStatus,
@@ -28,7 +32,6 @@ import {
 
 const RUNNING_FOR_INTERVAL_MS = 5_000;
 const KILL_GRACE_MS = 3_000;
-const MAX_CHUNK_BYTES = 256 * 1024;
 const DEFAULT_MAX_RUNTIME_MS = 6 * 60 * 60 * 1000;
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 

@@ -85,4 +85,38 @@ describe("createExecClient", () => {
 			code: "INVALID_RESPONSE",
 		});
 	});
+
+	it("gives up on a box that does not answer", async () => {
+		const client = createExecClient({
+			baseUrl: "http://box",
+			token: "t0ken",
+			timeoutMs: 10,
+			fetch: (_url, init) =>
+				new Promise((_resolve, reject) =>
+					init.signal?.addEventListener("abort", () =>
+						reject(init.signal?.reason),
+					),
+				),
+		});
+		const error = await client
+			.processList({})
+			.catch((caught: unknown) => caught);
+		expect(error).toMatchObject({ method: "process/list", code: "NETWORK" });
+	});
+
+	it("refuses a reply larger than the limit", async () => {
+		const client = createExecClient({
+			baseUrl: "http://box",
+			token: "t0ken",
+			maxResponseBytes: 100,
+			fetch: async () => new Response(`{"processes":[]}${" ".repeat(100)}`),
+		});
+		const error = await client
+			.processList({})
+			.catch((caught: unknown) => caught);
+		expect(error).toMatchObject({
+			method: "process/list",
+			code: "INVALID_RESPONSE",
+		});
+	});
 });
