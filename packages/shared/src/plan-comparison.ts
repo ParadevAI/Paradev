@@ -307,10 +307,9 @@ export function familyComparisonValues(
 				})
 			: null,
 		workspaceDisk: diskGb
-			? i18n._({
-					...(diskGb % 1024 ? DISK_GB : DISK_TB),
-					values: { size: whole(diskGb % 1024 ? diskGb : diskGb / 1024) },
-				})
+			? diskGb % 1024
+				? i18n._({ ...DISK_GB, values: { size: whole(diskGb) } })
+				: i18n._({ ...DISK_TB, values: { size: whole(diskGb / 1024) } })
 			: null,
 		pack:
 			gbHoursPerSeat && family.pack

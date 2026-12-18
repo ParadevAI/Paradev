@@ -781,7 +781,7 @@ export const WORKSPACE_DRIVE_GB_FEATURE_IDS = {
 export const VERCEL_DEFAULT_DRIVE_GB = 1024;
 export const GIB = 1024 ** 3;
 
-/** The largest drive size granted, or null when no drive feature is: then the drive gets Vercel's default. */
+/** The largest drive size granted; null with none, so the drive gets Vercel's default. */
 export function workspaceDriveGb(
 	granted: (featureId: string) => boolean,
 ): number | null {

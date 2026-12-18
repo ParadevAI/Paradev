@@ -60,10 +60,7 @@ stub(sandbox, {
 		return { sessionId: null };
 	},
 	forkWorkspaceDrive: async (
-		from: string,
-		name: string,
-		_region: string,
-		maxSize?: number,
+		...[from, name, , maxSize]: Parameters<typeof sandbox.forkWorkspaceDrive>
 	) => {
 		if (forkError) throw forkError;
 		forks.push(`${from}->${name}`);
