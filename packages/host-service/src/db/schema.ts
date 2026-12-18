@@ -305,6 +305,19 @@ export const workspaces = sqliteTable(
 	],
 );
 
+// An older host may restore and re-archive the same workspace. Only a matching
+// archivedAt carries the default from this archive.
+export const workspaceArchiveDefaults = sqliteTable(
+	"workspace_archive_defaults",
+	{
+		workspaceId: text("workspace_id")
+			.primaryKey()
+			.references(() => workspaces.id, { onDelete: "cascade" }),
+		archivedAt: integer("archived_at").notNull(),
+		retentionHours: integer("retention_hours").notNull(),
+	},
+);
+
 /**
  * Host-local presentation for a tag folder. A row exists only once someone
  * customises the folder (same lifecycle as the old local row), beside the
