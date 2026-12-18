@@ -105,9 +105,7 @@ authorization server's metadata, and then gets a client identity one of two ways
 
 - the server advertises `client_id_metadata_document_supported`, so the client id is the URL of a
   document we host at `/api/connectors/<connector>/client-metadata` — nothing is registered or
-  stored. A vendor's own fields for that document go in the method's `client_metadata`
-  (PostHog reads `com.posthog.scopes` as the scopes a user cannot decline and
-  `com.posthog.optional_scopes` as the ones they can); or
+  stored; or
 - the server offers a `registration_endpoint`, so we register once per authorization server
   (RFC 7591) and keep the result in `plugin_oauth_clients`, keyed by issuer and redirect URI so
   every user shares one registration. The registration picks a client authentication method from
