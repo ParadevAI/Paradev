@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, jest, test } from "bun:test";
 import {
 	focusManager,
 	QueryClient,
@@ -6,9 +6,13 @@ import {
 } from "@tanstack/react-query";
 import { gitDetectionPolling } from "./gitDetectionPolling";
 
-afterEach(() => focusManager.setFocused(undefined));
+afterEach(() => {
+	focusManager.setFocused(undefined);
+	jest.useRealTimers();
+});
 
 async function countDetections(installed: boolean) {
+	jest.useFakeTimers();
 	focusManager.setFocused(false);
 	const client = new QueryClient();
 	let calls = 0;
@@ -21,7 +25,10 @@ async function countDetections(installed: boolean) {
 		...gitDetectionPolling({ reportedAt: null, intervalMs: 5 }),
 	});
 	const unsubscribe = observer.subscribe(() => {});
-	await new Promise((resolve) => setTimeout(resolve, 60));
+	for (let ms = 0; ms < 30; ms++) {
+		jest.advanceTimersByTime(1);
+		await Promise.resolve();
+	}
 	unsubscribe();
 	client.clear();
 	return calls;
