@@ -145,7 +145,6 @@ describe("comparisonAdditions", () => {
 		).toEqual([
 			["teamMembers", "Unlimited"],
 			["cloudGbHours", "1,200"],
-			["workspaceDisk", "1 TB"],
 		]);
 	});
 });

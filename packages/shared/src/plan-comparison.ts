@@ -30,6 +30,8 @@ export interface ComparisonRow {
 		| "pack";
 	/** Read from the plan's catalog values, falling back to `values[1]`. */
 	family?: "members";
+	/** Shown in the comparison tables only, never as something an upgrade adds. */
+	tableOnly?: true;
 }
 
 export interface ComparisonSection {
@@ -123,6 +125,7 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
 				label: msg({ message: "Disk per workspace" }),
 				values: [null, null, CUSTOM],
 				cloud: "workspaceDisk",
+				tableOnly: true,
 			},
 			{
 				id: "gbHourPacks",
@@ -354,6 +357,7 @@ export function comparisonAdditions(
 		: undefined;
 	return COMPARISON_SECTIONS.flatMap((section) => section.rows).flatMap(
 		(row) => {
+			if (row.tableOnly) return [];
 			const value = text(comparisonValue(row, "paid", familyValues));
 			const now = text(
 				comparisonValue(row, current ? "paid" : "free", currentValues),
