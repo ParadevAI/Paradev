@@ -20427,6 +20427,9 @@ msgstr "Pominięte"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "Pominięto adresy spoza {organizationName}: {blocked}. Tylko administratorzy mogą zapraszać nowe osoby."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Pominięto sprzątanie: brak folderu worktree"
+
 msgid "Slack Account Linked"
 msgstr "Konto Slack powiązane"
 

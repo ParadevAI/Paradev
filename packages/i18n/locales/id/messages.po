@@ -20427,6 +20427,9 @@ msgstr "Dilewati"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{blocked} email di luar {organizationName} dilewati. Hanya admin yang dapat mengundang orang baru."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Teardown dilewati: folder worktree hilang"
+
 msgid "Slack Account Linked"
 msgstr "Akun Slack Tertaut"
 

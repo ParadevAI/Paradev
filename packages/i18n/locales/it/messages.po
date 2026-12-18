@@ -20427,6 +20427,9 @@ msgstr "Saltati"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{blocked} saltati perché non in {organizationName}. Solo gli amministratori possono invitare nuove persone."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Teardown saltato: la cartella del worktree è mancante"
+
 msgid "Slack Account Linked"
 msgstr "Account Slack collegato"
 

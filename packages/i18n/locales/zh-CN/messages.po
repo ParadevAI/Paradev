@@ -20427,6 +20427,9 @@ msgstr "已跳过"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "已跳过 {blocked} 个不在 {organizationName} 中的地址。只有管理员可以邀请新成员。"
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "已跳过清理脚本：worktree 文件夹缺失"
+
 msgid "Slack Account Linked"
 msgstr "Slack账户已关联"
 

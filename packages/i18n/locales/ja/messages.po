@@ -20427,6 +20427,9 @@ msgstr "スキップ"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{organizationName}に所属していない{blocked}件をスキップしました。新しいユーザーを招待できるのは管理者のみです。"
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "ティアダウンをスキップしました: ワークツリーのフォルダが見つかりません"
+
 msgid "Slack Account Linked"
 msgstr "Slackアカウントを紐付けました"
 

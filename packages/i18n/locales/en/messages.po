@@ -20427,6 +20427,9 @@ msgstr "Skipped"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Skipped teardown: the worktree folder is missing"
+
 msgid "Slack Account Linked"
 msgstr "Slack Account Linked"
 
