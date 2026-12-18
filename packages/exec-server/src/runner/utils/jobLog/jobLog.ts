@@ -10,7 +10,7 @@ export interface AgentJobMeta {
 	jobId: string;
 	callId: string;
 	sessionId: string;
-	workspaceId: string;
+	workspaceId: string | null;
 	cwd: string;
 	command: string;
 	description: string | null;

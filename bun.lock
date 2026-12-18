@@ -1115,6 +1115,19 @@
         "typescript": "7.0.2",
       },
     },
+    "packages/exec-server": {
+      "name": "@superset/exec-server",
+      "version": "0.1.0",
+      "dependencies": {
+        "re2js": "2.10.0",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@superset/typescript": "workspace:*",
+        "bun-types": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
     "packages/host-client": {
       "name": "@superset/host-client",
       "version": "0.0.1",
@@ -1148,6 +1161,7 @@
         "@superset/agent-setup": "workspace:*",
         "@superset/chat": "workspace:*",
         "@superset/chat-runtime": "workspace:*",
+        "@superset/exec-server": "workspace:*",
         "@superset/port-scanner": "workspace:*",
         "@superset/pty-daemon": "workspace:*",
         "@superset/shared": "workspace:*",
@@ -3409,6 +3423,8 @@
     "@superset/docs": ["@superset/docs@workspace:apps/docs"],
 
     "@superset/email": ["@superset/email@workspace:packages/email"],
+
+    "@superset/exec-server": ["@superset/exec-server@workspace:packages/exec-server"],
 
     "@superset/gate": ["@superset/gate@workspace:apps/gate"],
 
@@ -6179,6 +6195,8 @@
     "rc9": ["rc9@3.1.0", "", { "dependencies": { "defu": "^6.1.7", "destr": "^2.0.5" } }, "sha512-ufjkNVzbRHKcCOmTahZkmVsyc3W+MSk3jY03m+a7tGHkIsdVMG9l10/3HvFbWkkKzY5VFp3pkRsIo/UYgmFL7Q=="],
 
     "rdndmb-html5-to-touch": ["rdndmb-html5-to-touch@8.1.2", "", { "dependencies": { "dnd-multi-backend": "^8.1.2", "react-dnd-html5-backend": "^16.0.1", "react-dnd-touch-backend": "^16.0.1" } }, "sha512-efi3MaXYxWaLMd5xzF1bVvmX8erTMhYHSlaMjQe+tynf4IdtgRYfKLwYg+4Z5eq4k7idrjKHQOIMDE6D8LjnOA=="],
+
+    "re2js": ["re2js@2.10.0", "", {}, "sha512-/P6FNnLbHjXJMRF1dPoZoVTyHvFcuVhbDpzml9DPMlbeErYlZ18GueAaG9GhYhAm/9AN7i7Y6crmDrLX0DeJ4Q=="],
 
     "react": ["react@19.3.0", "", {}, "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog=="],
 
