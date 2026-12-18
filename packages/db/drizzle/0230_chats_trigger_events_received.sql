@@ -1,0 +1,1 @@
+CREATE INDEX "trigger_events_trigger_received_idx" ON "chats"."trigger_events" USING btree ("trigger_id","received_at","id");
