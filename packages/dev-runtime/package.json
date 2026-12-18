@@ -69,10 +69,6 @@
 			"types": "./src/skills/index.ts",
 			"default": "./src/skills/index.ts"
 		},
-		"./stepBudget": {
-			"types": "./src/stepBudget/index.ts",
-			"default": "./src/stepBudget/index.ts"
-		},
 		"./subagentTools": {
 			"types": "./src/subagentTools/index.ts",
 			"default": "./src/subagentTools/index.ts"

@@ -1,5 +1,5 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
+import { juniper } from "./utils/juniper/index.ts";
 
 const NOTE = "Alice wants the launch on Friday; nothing else is open.";
 

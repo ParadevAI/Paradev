@@ -1,6 +1,6 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
-import { linear } from "./linear.ts";
+import { juniper } from "./utils/juniper/index.ts";
+import { linear } from "./utils/linear/index.ts";
 
 export const connectCard: EvalCase = {
 	name: "a connect card for an app the owner has not connected",

@@ -81,4 +81,24 @@ describe("execServerHandler", () => {
 			},
 		]);
 	});
+
+	it("refuses a body over the limit while it streams, before it ends", async () => {
+		const handle = execServerHandler(server, () => true, { maxBodyBytes: 10 });
+		const endless = new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.enqueue(new TextEncoder().encode("x".repeat(11)));
+			},
+		});
+		const response = await handle(
+			new Request("http://box/exec/v1/process/list", {
+				method: "POST",
+				body: endless,
+				duplex: "half",
+			} as RequestInit),
+		);
+		expect(response.status).toBe(413);
+		expect(await response.json()).toMatchObject({
+			error: { code: "PAYLOAD_TOO_LARGE" },
+		});
+	});
 });

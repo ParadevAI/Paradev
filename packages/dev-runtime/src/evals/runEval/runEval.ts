@@ -5,7 +5,7 @@ import {
 	agentSkillFiles,
 	readAgentFiles,
 } from "../../agentFiles/index.ts";
-import { turnAppServers } from "../../apps/index.ts";
+import { turnAppServers, StepAppTransport } from "../../apps/index.ts";
 import type { TaskRecord } from "../../background/index.ts";
 import {
 	buildDevDefinition,
@@ -17,7 +17,6 @@ import {
 	boxHostClient,
 	RESUME_TEXT,
 	runTurnStep,
-	StepAppTransport,
 	type StepState,
 	type TurnStepModel,
 	type TurnStepResult,

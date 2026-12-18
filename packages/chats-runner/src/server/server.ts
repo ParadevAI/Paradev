@@ -10,7 +10,6 @@ import {
 	type TurnHttpOptions,
 	turnRequests,
 } from "../turn-http/turn-http.ts";
-import { sendWebResponse, toWebRequest } from "../web-request/web-request.ts";
 
 export interface RunnerServerOptions extends TurnHttpOptions {
 	port: number;
@@ -65,13 +64,10 @@ export function startRunnerServer(opts: RunnerServerOptions): Promise<Server> {
 		}
 		const mcp = opts.mcp;
 		if (mcp && req.url?.startsWith(MCP_PATH_PREFIX)) {
-			toWebRequest(req)
-				.then(mcp.handle)
-				.then((response) => sendWebResponse(res, response))
-				.catch((err: unknown) => {
-					console.error("dev-runner: MCP request failed:", err);
-					if (!res.headersSent) res.writeHead(500).end();
-				});
+			mcp.serve(req, res).catch((err: unknown) => {
+				console.error("dev-runner: MCP request failed:", err);
+				if (!res.headersSent) res.writeHead(500).end();
+			});
 			return;
 		}
 		res.writeHead(404).end();

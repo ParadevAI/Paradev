@@ -1,4 +1,4 @@
-import { STEP_BUDGET_MS } from "../definition/definition.ts";
+import { STEP_BUDGET_MS } from "../../../definition/definition.ts";
 
 /** pi's agent: `finishTurn` runs after each tool round, before the next model request. */
 export interface TurnAgent<

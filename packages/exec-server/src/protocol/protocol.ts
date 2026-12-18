@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isLinePattern } from "../pattern";
 
 export const PROTOCOL_VERSION = "exec/v1";
 export const MAX_WAIT_MS = 20_000;
@@ -13,14 +14,7 @@ export const FEATURES = ["env", "notify", "list"] as const;
 export const patternSchema = z
 	.string()
 	.max(1_000)
-	.refine((value) => {
-		try {
-			new RegExp(value, "m");
-			return true;
-		} catch {
-			return false;
-		}
-	}, "Invalid regular expression");
+	.refine(isLinePattern, "Invalid regular expression (RE2 syntax)");
 
 export const processStatusSchema = z.enum([
 	"running",

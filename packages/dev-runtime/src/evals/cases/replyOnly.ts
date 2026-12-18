@@ -1,5 +1,5 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { JUNIPER_AGENTS_MD, juniper } from "./juniper.ts";
+import { JUNIPER_AGENTS_MD, juniper } from "./utils/juniper/index.ts";
 
 export const replyOnly: EvalCase = {
 	name: "a reply with no box call",

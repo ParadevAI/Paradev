@@ -4,9 +4,12 @@ import {
 	agentFileReader,
 	readAgentFiles,
 } from "@superset/dev-runtime/agentFiles";
-import { turnAppServers } from "@superset/dev-runtime/apps";
+import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
-import type { DevDefinition } from "@superset/dev-runtime/definition";
+import {
+	AGENT_DIR,
+	type DevDefinition,
+} from "@superset/dev-runtime/definition";
 import { stepPrompt, turnInput } from "@superset/dev-runtime/prompt/step";
 import type {
 	RolloverLimits,
@@ -16,8 +19,8 @@ import {
 	boxHostClient,
 	type ModelUsage,
 	RESUME_TEXT,
+	restoreKeptFile,
 	runTurnStep,
-	StepAppTransport,
 	type StepState,
 	type TurnStepModel,
 	writeHandoverNote,
@@ -172,11 +175,15 @@ export async function runFunctionStep(
 		resolveTurnDev(
 			{ devId: turn.agentId, turnId, turn },
 			{
-				readFiles: async () =>
-					readAgentFiles(boxHostClient(readHost, (await opened).id), {
+				readFiles: async () => {
+					const { id: sessionId } = await opened;
+					const host = boxHostClient(readHost, sessionId);
+					if (background) await restoreAgentsMd(host, sessionId, turnId);
+					return readAgentFiles(host, {
 						chatId: turn.groupId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
-					}),
+					});
+				},
 				readPlugin: fn.readPlugin,
 			},
 		),
@@ -366,4 +373,26 @@ export async function runFunctionStep(
 	return result.state === "waiting"
 		? { state: "waiting", waiting: result.waiting ?? [], leftMs }
 		: { state: result.state, leftMs };
+}
+
+/** A background step stopped before its end can leave AGENTS.md as a command changed it: put back before it is read. */
+async function restoreAgentsMd(
+	host: Parameters<typeof restoreKeptFile>[0],
+	sessionId: string,
+	turnId: string,
+) {
+	try {
+		if (
+			await restoreKeptFile(host, {
+				sessionId,
+				path: `${AGENT_DIR}/AGENTS.md`,
+				id: crypto.randomUUID(),
+			})
+		)
+			console.warn(
+				`[chats] turn ${turnId}: AGENTS.md was left changed by a stopped step and was put back`,
+			);
+	} catch (error) {
+		console.error(`[chats] turn ${turnId}: AGENTS.md not put back:`, error);
+	}
 }

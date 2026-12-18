@@ -1,6 +1,6 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
-import { call, loadTool, replyAndEnd } from "./script.ts";
+import { juniper } from "./utils/juniper/index.ts";
+import { call, loadTool, replyAndEnd } from "./utils/script/index.ts";
 
 export const agentStop: EvalCase = {
 	name: "task_stop stops a helper with no notice and a later message resumes it",

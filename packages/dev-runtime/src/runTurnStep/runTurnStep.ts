@@ -29,6 +29,7 @@ import {
 	connectCardExtension,
 	mayHaveRunText,
 	replayRule,
+	switchOnCardExtension,
 	type TurnAppServers,
 } from "../apps/index.ts";
 import { type BackgroundHost, jobLogPath } from "../background/index.ts";
@@ -65,7 +66,7 @@ import {
 	type SkillStore,
 	skillsPrompt,
 } from "../skills/index.ts";
-import { endAfterToolRound, stepBudget } from "../stepBudget/index.ts";
+import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import {
 	type AgentType,
 	agentStartNote,
@@ -575,6 +576,12 @@ export async function runTurnStep(
 					input.apps.extension,
 					connectCardExtension({
 						connect: personWaiting ? chat?.connect : undefined,
+						onAsked: () => {
+							asked = true;
+						},
+					}),
+					switchOnCardExtension({
+						switchOn: personWaiting ? chat?.switchOn : undefined,
 						onAsked: () => {
 							asked = true;
 						},

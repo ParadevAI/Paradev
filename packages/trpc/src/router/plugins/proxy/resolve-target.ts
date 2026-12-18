@@ -121,6 +121,10 @@ export function connectUrl(
 	return `${getBrowserApiUrl(env)}/api/connectors/${slug}/connect?${params}`;
 }
 
+/** Where a person installs a plugin: the web page that opens it in the desktop app. */
+export const installUrl = (plugin: string) =>
+	`${env.NEXT_PUBLIC_WEB_URL}/plugins/${encodeURIComponent(plugin)}`;
+
 async function pinnedConnection(
 	connectionId: string,
 	slug: string,

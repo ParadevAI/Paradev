@@ -1,6 +1,6 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
-import { call, replyAndEnd } from "./script.ts";
+import { juniper } from "./utils/juniper/index.ts";
+import { call, replyAndEnd } from "./utils/script/index.ts";
 
 export const agentResume: EvalCase = {
 	name: "send_message to an ended helper resumes it with its history",

@@ -1,5 +1,5 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
+import { juniper } from "./utils/juniper/index.ts";
 
 export const shellOutput: EvalCase = {
 	name: "a shell command whose output is in the reply",

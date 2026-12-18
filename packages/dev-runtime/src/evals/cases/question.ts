@@ -1,5 +1,5 @@
 import type { EvalCase } from "../evalCase/index.ts";
-import { juniper } from "./juniper.ts";
+import { juniper } from "./utils/juniper/index.ts";
 
 export const question: EvalCase = {
 	name: "a question that ends the turn",

@@ -9,6 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createExecServer, execServerHandler } from "@superset/exec-server";
+import { MAX_RESPONSE_BYTES } from "@superset/exec-server/protocol";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { ModelRuntime } from "@superset_sh/harness/embed";
 import {
@@ -19,7 +20,11 @@ import {
 	fauxToolCall,
 } from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
-import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
+import {
+	cardOpenText,
+	cardShownText,
+	nobodyToConnectText,
+} from "../apps/index.ts";
 import type { BackgroundHost } from "../background/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
@@ -76,7 +81,10 @@ function memoryLog(
 	return { log, rows, appends };
 }
 
-function fakeChat() {
+function fakeChat(
+	card: "posted" | "open" = "posted",
+	switchOn: "on" | "posted" | "open" = "posted",
+) {
 	const replies: string[] = [];
 	const posted = new Map<string, string>();
 	const questions = {
@@ -85,6 +93,7 @@ function fakeChat() {
 		released: [] as string[],
 	};
 	const connects: PluginConnectRequest[] = [];
+	const switchOns: { plugin: string; label: string }[] = [];
 	const actions: StepChatActions = {
 		reply: async (text, _replyTo, toolCallId) => {
 			replies.push(text);
@@ -97,6 +106,11 @@ function fakeChat() {
 		sendUpdate: async () => {},
 		connect: async (request) => {
 			connects.push(request);
+			return card;
+		},
+		switchOn: async (plugin) => {
+			switchOns.push(plugin);
+			return switchOn;
 		},
 		questions: {
 			ask: async (card) => {
@@ -115,7 +129,7 @@ function fakeChat() {
 			notify: async () => {},
 		},
 	};
-	return { actions, replies, questions, connects };
+	return { actions, replies, questions, connects, switchOns };
 }
 
 /** A box that answers every call from memory and records it. */
@@ -840,6 +854,65 @@ describe("every box tool goes through the box", () => {
 	});
 });
 
+describe("a box reply over the client's size limit", () => {
+	test("fails that one tool call with a clear error, and the turn goes on to use the box", async () => {
+		const boxCwd = mkdtempSync(join(root, "box-"));
+		writeFileSync(join(boxCwd, "big.txt"), "big\n");
+		const server = createExecServer({
+			root: mkdtempSync(join(root, "jobs-")),
+			cwd: boxCwd,
+		});
+		const handler = execServerHandler(server, () => true);
+		const oversized = " ".repeat(MAX_RESPONSE_BYTES + 1);
+		const box = createBoxHost({
+			boxKey: "dev-1",
+			ensureBox: async () => ({
+				boxId: "box-1",
+				url: "http://box.test",
+				token: "exec-token",
+				expiresAt: Number.MAX_SAFE_INTEGER,
+			}),
+			fetch: async (url, init) =>
+				url.endsWith("/fs/readFile")
+					? new Response(oversized)
+					: handler(new Request(url, init)),
+		});
+		const { log } = memoryLog();
+		const seen: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("read", { path: join(boxCwd, "big.txt") })],
+				{ stopReason: "toolUse" },
+			),
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage(
+					[fauxToolCall("bash", { command: "echo still-here" })],
+					{ stopReason: "toolUse" },
+				);
+			},
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage("Done.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				model,
+				definition: definition(boxCwd),
+			}),
+		);
+		server.stopAll();
+		expect(result).toMatchObject({ state: "done", answer: "Done." });
+		expect(seen[0]).toContain(
+			`The response is larger than ${MAX_RESPONSE_BYTES} bytes.`,
+		);
+		expect(seen[1]).toContain("still-here");
+	});
+});
+
 describe("a helper's messages", () => {
 	const writer = () => ({
 		type: AGENT_TYPES.find((type) => type.name === "writer")!,
@@ -962,6 +1035,7 @@ describe("an app the owner has not connected", () => {
 	/** The plugin route's `authenticate` answer as pi's MCP tool gives it: the MCP result, less its `_meta`. */
 	const linearApp = (
 		tool = "mcp__plugin_linear__authenticate",
+		request: PluginConnectRequest = LINEAR_CONNECT,
 	): NonNullable<TurnStepInput["apps"]> => ({
 		servers: [],
 		createTransport: () => {
@@ -984,7 +1058,7 @@ describe("an app the owner has not connected", () => {
 						structuredContent: {
 							content,
 							isError: true,
-							structuredContent: { paradevConnectRequest: LINEAR_CONNECT },
+							structuredContent: { paradevConnectRequest: request },
 						},
 					};
 				},
@@ -1022,9 +1096,65 @@ describe("an app the owner has not connected", () => {
 		const rows = await log.read();
 		expect(
 			rows.some((row) =>
-				JSON.stringify(row.entry).includes(cardShownText("Linear")),
+				JSON.stringify(row.entry).includes(cardShownText(LINEAR_CONNECT)),
 			),
 		).toBe(true);
+	});
+
+	test("an app that is not installed: the Dev hears so and its owner gets a card to install it", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const missing: PluginConnectRequest = {
+			...LINEAR_CONNECT,
+			reason: "not_installed",
+		};
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("not asked")),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(undefined, missing),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([missing]);
+		const logged = JSON.stringify(await log.read());
+		expect(logged).toContain("Linear isn't installed");
+		expect(logged).not.toContain("isn't connected");
+	});
+
+	test("a card still open from an earlier turn lets the Dev answer the new message", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat("open");
+		let seen = "";
+		const model = await scriptedModel([
+			...callsLinear((context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage(
+					[fauxToolCall("reply", { text: "Linear still needs connecting" })],
+					{ stopReason: "toolUse" },
+				);
+			}),
+			fauxAssistantMessage("Replied."),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(),
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.replies).toEqual(["Linear still needs connecting"]);
+		expect(seen).toContain(cardOpenText(LINEAR_CONNECT));
 	});
 
 	test("two calls of an app that is not connected show one card", async () => {
@@ -1052,6 +1182,120 @@ describe("an app the owner has not connected", () => {
 		);
 		expect(result.state).toBe("asked");
 		expect(chat.connects).toEqual([LINEAR_CONNECT]);
+	});
+
+	test("Paradev's own plugins_request_connection shows the owner the card it says it showed", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const tool = "mcp__paradev__plugins_request_connection";
+		const missing: PluginConnectRequest = {
+			...LINEAR_CONNECT,
+			connectUrl: null,
+			reason: "not_installed",
+		};
+		const model = await scriptedModel(
+			callsLinear(fauxAssistantMessage("not asked"), tool),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(tool, missing),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([missing]);
+	});
+
+	/** Paradev's `plugins_request_connection` answer for a plugin that is ready for the owner. */
+	const readyParadevApp = (): NonNullable<TurnStepInput["apps"]> => ({
+		servers: [],
+		createTransport: () => {
+			throw new Error("not used");
+		},
+		extension: (pi) => {
+			pi.registerTool({
+				name: PARADEV_TOOL,
+				label: "plugins_request_connection",
+				description: "Ask the user to set up a plugin",
+				parameters: Type.Object({ plugin: Type.String() }),
+				async execute() {
+					const output = {
+						status: "ready",
+						plugin: "linear",
+						displayName: "Linear",
+						message:
+							"Linear is ready. If its tools are missing, ask the user to start a new chat.",
+					};
+					const content = [
+						{ type: "text" as const, text: JSON.stringify(output) },
+					];
+					return {
+						content,
+						details: undefined,
+						structuredContent: { content, structuredContent: output },
+					};
+				},
+			});
+		},
+	});
+	const PARADEV_TOOL = "mcp__paradev__plugins_request_connection";
+	const asksForLinear = (last: FauxResponseStep) => [
+		fauxAssistantMessage([fauxToolCall(PARADEV_TOOL, { plugin: "linear" })], {
+			stopReason: "toolUse",
+		}),
+		last,
+	];
+
+	test("a plugin ready for the owner but not on the Dev: the owner gets a card to switch it on, not a new chat", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat("posted", "posted");
+		const model = await scriptedModel(
+			asksForLinear(fauxAssistantMessage("not asked")),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: readyParadevApp(),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.switchOns).toEqual([{ plugin: "linear", label: "Linear" }]);
+		const logged = JSON.stringify(await log.read());
+		expect(logged).toContain("switch it on for you in your settings");
+		expect(logged).not.toContain("start a new chat");
+	});
+
+	test("a plugin ready and already on the Dev: the Dev hears to load its tools", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat("posted", "on");
+		let seen = "";
+		const model = await scriptedModel(
+			asksForLinear((context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Loading Linear.");
+			}),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: readyParadevApp(),
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(seen).toContain("tool_search");
+		expect(seen).not.toContain("start a new chat");
 	});
 
 	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {
@@ -1100,7 +1344,7 @@ describe("an app the owner has not connected", () => {
 		);
 		expect(result.state).toBe("done");
 		expect(chat.connects).toEqual([]);
-		expect(seen).toContain(nobodyToConnectText("Linear"));
+		expect(seen).toContain(nobodyToConnectText(LINEAR_CONNECT));
 	});
 	test("a background turn reports its events and has no reply tool", async () => {
 		const { log } = memoryLog();

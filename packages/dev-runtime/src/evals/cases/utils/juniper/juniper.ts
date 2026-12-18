@@ -1,4 +1,4 @@
-import type { EvalDev } from "../evalCase/index.ts";
+import type { EvalDev } from "../../../evalCase/index.ts";
 
 export const JUNIPER_AGENTS_MD =
 	"# Juniper\nKeep replies to one or two sentences. Sign each reply with — Juniper.";
