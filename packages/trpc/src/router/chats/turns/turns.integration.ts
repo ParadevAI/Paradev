@@ -363,6 +363,35 @@ test("a delete of a message whose turn runs ends the turn with no reply", async 
 	expect(started).toHaveLength(1);
 });
 
+test("a first message while the hello runs replaces the hello, so the person gets one answer", async () => {
+	deps.greets = true;
+	try {
+		const { group } = await owner.chats.createDev({
+			organizationId: ORG,
+			name: "Eager",
+			color: COLOR,
+			description: "Says hello",
+		});
+		const hello = await startedTurn(1);
+		expect(hello.text).toContain("just made you");
+		await owner.chats.sendMessage({ groupId: group.id, text: "book a room" });
+		const answer = await startedTurn(2);
+		expect(cancelled).toEqual([group.id]);
+		expect(answer.text.split("\n").at(-1)).toBe("book a room");
+		expect(
+			await postDevMessage(hello, { text: "Hi! Booking it.", endsTurn: true }),
+		).toBe(false);
+		await reply(answer, "Booked.");
+		await runs.idle();
+		expect(await thread(group.id)).toEqual([
+			"person: book a room",
+			"dev: Booked.",
+		]);
+	} finally {
+		deps.greets = false;
+	}
+});
+
 test("two runs of one step that post the same tool call post it once", async () => {
 	const { group } = await owner.chats.createDev({
 		organizationId: ORG,

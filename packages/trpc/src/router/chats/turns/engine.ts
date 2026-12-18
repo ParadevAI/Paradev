@@ -25,6 +25,7 @@ import {
 	inArray,
 	isNotNull,
 	isNull,
+	like,
 	lt,
 	ne,
 	or,
@@ -207,10 +208,25 @@ const turnEvent = (turn: TurnRow) => ({
 	...(turn.triggerId ? { triggerId: turn.triggerId } : {}),
 });
 
+const HELLO_TITLES = { dev: "New Dev", group: "New group" };
+
+/** The hello a new Dev opens its chat with: a first message replaces it, so the person gets one answer. */
+const isHelloTurn = and(
+	isNull(chatsTurns.messageId),
+	isNull(chatsTurns.taskId),
+	isNull(chatsTurns.triggerId),
+	isNull(chatsTurns.parentTurnId),
+	or(
+		...Object.values(HELLO_TITLES).map((title) =>
+			like(chatsTurns.prompt, `## ${title}\n%`),
+		),
+	),
+);
+
 /**
  * A message for a Dev in a group: queues a turn and supersedes the one that
- * Dev has queued or running there, so a new message cancels and restarts.
- * Taken under the Dev's row lock, as claims are.
+ * Dev has queued or running there (its hello too), so a new message cancels
+ * and restarts. Taken under the Dev's row lock, as claims are.
  */
 export async function enqueueTurn(
 	deps: TurnDeps,
@@ -231,7 +247,7 @@ export async function enqueueTurn(
 					eq(chatsTurns.agentId, request.agentId),
 					eq(chatsTurns.groupId, request.groupId),
 					inArray(chatsTurns.status, ["queued", "running"]),
-					isNotNull(chatsTurns.messageId),
+					or(isNotNull(chatsTurns.messageId), isHelloTurn),
 				),
 			)
 			.returning(replacedColumns);
@@ -1114,7 +1130,7 @@ export async function enqueueInstalledTurn(
 					["Installed from", from],
 					["Time", formatTime(nowOf(deps))],
 				])
-			: turnHeader("New Dev", [
+			: turnHeader(HELLO_TITLES.dev, [
 					["Chat", `your 1:1 with ${input.byName}`],
 					["Installed from", from],
 					["Time", formatTime(nowOf(deps))],
@@ -1159,7 +1175,7 @@ export async function enqueueHelloTurn(
 	const time: [string, string] = ["Time", formatTime(nowOf(deps))];
 	const header = `${
 		input.groupTitle
-			? turnHeader("New group", [
+			? turnHeader(HELLO_TITLES.group, [
 					["Chat", `the group "${input.groupTitle}"`],
 					["Made by", input.byName],
 					time,
