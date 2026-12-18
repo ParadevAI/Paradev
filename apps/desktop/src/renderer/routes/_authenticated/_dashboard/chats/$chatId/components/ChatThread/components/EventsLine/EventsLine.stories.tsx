@@ -54,5 +54,9 @@ export const HandledWithOutcome: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("1 event handled")).toBeVisible();
 		await expect(canvas.getByText(/told Maya the PR is up/)).toBeVisible();
+		await expect(canvas.getByText(/told Maya the PR is up/)).toHaveAttribute(
+			"title",
+			"Moved “Fix the login redirect” to In review and told Maya the PR is up.",
+		);
 	},
 };

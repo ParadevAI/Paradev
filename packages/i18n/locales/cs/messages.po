@@ -1134,8 +1134,8 @@ msgstr "{gate}: {statusLabel}"
 msgid "{handled, plural, one {# event handled} other {# events handled}}"
 msgstr "{handled, plural, one {# událost zpracována} few {# události zpracovány} many {# události zpracováno} other {# událostí zpracováno}}"
 
-msgid "{handledLabel} · handling {handling} more…"
-msgstr "{handledLabel} · zpracovává se ještě {handling}…"
+msgid "{handling, plural, one {{handledLabel} · handling # more…} other {{handledLabel} · handling # more…}}"
+msgstr "{handling, plural, one {{handledLabel} · zpracovává se ještě #…} few {{handledLabel} · zpracovávají se ještě #…} many {{handledLabel} · zpracovává se ještě #…} other {{handledLabel} · zpracovává se ještě #…}}"
 
 msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
 msgstr "{handling, plural, one {Zpracovává se # nová událost…} few {Zpracovávají se # nové události…} many {Zpracovává se # nové události…} other {Zpracovává se # nových událostí…}}"

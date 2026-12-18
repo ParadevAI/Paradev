@@ -35,7 +35,12 @@ export function EventsLine({ count, handling, outcome }: EventsLineProps) {
 							other: "Handling # new events…",
 						}),
 					})
-				: t({ message: `${handledLabel} · handling ${handling} more…` });
+				: t({
+						message: plural(handling, {
+							one: `${handledLabel} · handling # more…`,
+							other: `${handledLabel} · handling # more…`,
+						}),
+					});
 	return (
 		<div className="flex flex-col items-center gap-0.5 px-5 pt-3 pb-1 text-center text-xs text-muted-foreground">
 			<output className="flex items-center gap-1.5 font-medium">
@@ -51,7 +56,10 @@ export function EventsLine({ count, handling, outcome }: EventsLineProps) {
 				<span className="tabular-nums">{label}</span>
 			</output>
 			{outcome && (
-				<p className="line-clamp-2 max-w-[480px] text-muted-foreground/80">
+				<p
+					title={outcome}
+					className="line-clamp-2 max-w-[480px] text-muted-foreground/80"
+				>
 					{outcome}
 				</p>
 			)}

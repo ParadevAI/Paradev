@@ -266,4 +266,30 @@ describe("which turns are watched", () => {
 		watches.update([], "g1");
 		expect(stopped).toEqual(["t1"]);
 	});
+
+	test("a turn on the fallback is followed again when its chat comes back on screen", async () => {
+		const box = fakeBox();
+		let tickets = 0;
+		const followed: string[] = [];
+		const watches = createTurnWatches({
+			ticket: async () => {
+				tickets++;
+				throw new Error("That Dev isn't working right now");
+			},
+			onUpdate: () => {},
+			fallback: (watched) => {
+				followed.push(watched.turnId);
+				return () => {};
+			},
+			WebSocket: box.WebSocket,
+		});
+		watches.update([turn("t1", "g1")], "g1");
+		await until(() => followed.length === 1);
+		watches.update([turn("t1", "g1")], "g2");
+		watches.update([turn("t1", "g1")], "g1");
+		expect({ tickets, followed }).toEqual({
+			tickets: 2,
+			followed: ["t1", "t1"],
+		});
+	});
 });

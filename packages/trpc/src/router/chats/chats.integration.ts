@@ -15,6 +15,10 @@ mock.module("../../lib/r2", () => ({
 	deleteObjects: async (keys: string[]) => {
 		for (const key of keys) objectStore.delete(key);
 	},
+	listObjects: async (prefix: string) =>
+		[...objectStore.keys()]
+			.filter((key) => key.startsWith(prefix))
+			.map((key) => ({ key, lastModified: undefined })),
 	presignedGetUrl: async (key: string) => `https://storage.test/${key}`,
 	presignedPutUrl: async ({ key }: { key: string }) => ({
 		url: `https://storage.test/${key}`,
@@ -38,14 +42,23 @@ stub(posthog, {
 			? Promise.reject(new Error("PostHog is down"))
 			: Promise.resolve(chatsFlag),
 });
-const { chatsAgentSeedFiles, files, members, organizations, users } =
-	await import("@superset/db/schema");
+const {
+	chatsAgentSeedFiles,
+	chatsSessions,
+	chatsTurns,
+	files,
+	members,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
 const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
 const { fileOriginalKey } = await import("@superset/shared/usercontent");
 const { eq, inArray } = await import("drizzle-orm");
 const { attachmentRouter } = await import("../attachment");
 const { chatsRouter } = await import("./chats");
 const { forgetChatsFlagAnswers } = await import("./utils/chatsProcedure");
+const { setChatsTurnRuntime } = await import("./turns/runtime");
+const { memoryBoxes } = await import("./turns/scripted");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -156,6 +169,34 @@ test("only a group's owner renames or deletes it", async () => {
 		"FORBIDDEN",
 	);
 	expect(await code(owner.chats.deleteGroup({ groupId: group.id }))).toBe("OK");
+});
+
+test("a group deleted while its Dev works takes the Dev's session logs with it", async () => {
+	const { group, dev } = await sharedGroup();
+	const [session] = await db
+		.insert(chatsSessions)
+		.values({ agentId: dev.id, groupId: group.id, generation: 0 })
+		.returning({ id: chatsSessions.id });
+	await db
+		.insert(chatsTurns)
+		.values({ agentId: dev.id, groupId: group.id, status: "running" });
+	const deleted: string[] = [];
+	setChatsTurnRuntime({
+		boxes: memoryBoxes(),
+		functionTurns: {
+			deleteSessionLog: async (sessionId: string) => {
+				deleted.push(sessionId);
+			},
+		},
+	} as never);
+	try {
+		expect(await code(owner.chats.deleteGroup({ groupId: group.id }))).toBe(
+			"OK",
+		);
+	} finally {
+		setChatsTurnRuntime(null);
+	}
+	expect(deleted).toEqual([session?.id]);
 });
 
 test("the owner removes people and others leave; their Devs go with them", async () => {
