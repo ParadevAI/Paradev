@@ -9,7 +9,7 @@ import {
 	type ProOnboardingStep,
 	userOnboarding,
 } from "@superset/db/schema";
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, isNull, min, or } from "drizzle-orm";
 
 export const ONBOARDING_REQUIREMENT_MET = "onboarding_requirement_met";
 export const CLOUD_ONBOARDING_ELIGIBLE = "cloud_onboarding_eligible";
@@ -21,10 +21,6 @@ export type OnboardingHow = "self" | "teammate" | "existing";
 export interface MetRequirement {
 	how: OnboardingHow;
 	completedAt: Date;
-}
-
-export function isProOnboardingStep(step: unknown): step is ProOnboardingStep {
-	return PRO_ONBOARDING_STEPS.some((candidate) => candidate === step);
 }
 
 export function howMet({
@@ -158,54 +154,20 @@ export async function proRequirements(
 	};
 }
 
-/** Null when the step is not met, or the person is not in the organization. */
-export async function metRequirement(
+export async function firstCloudWorkspaceAt(
 	userId: string,
 	organizationId: string,
-	step: ProOnboardingStep,
-	routerAccountAt: RouterAccountLookup = noRouterAccount,
-): Promise<MetRequirement | null> {
-	const joined = await joinedAt(userId, organizationId);
-	return joined
-		? stepMet(userId, organizationId, step, joined, routerAccountAt)
-		: null;
-}
-
-export async function hasCloudWorkspace(
-	userId: string,
-	organizationId: string,
-): Promise<boolean> {
+): Promise<Date | null> {
 	const [row] = await db
-		.select({ id: cloudWorkspaces.id })
+		.select({ at: min(cloudWorkspaces.createdAt) })
 		.from(cloudWorkspaces)
 		.where(
 			and(
 				eq(cloudWorkspaces.organizationId, organizationId),
 				eq(cloudWorkspaces.createdByUserId, userId),
 			),
-		)
-		.limit(1);
-	return row !== undefined;
-}
-
-export async function hasRecordedStep(
-	userId: string,
-	organizationId: string,
-	step: ProOnboardingStep | typeof ELIGIBLE_STEP,
-): Promise<boolean> {
-	const [row] = await db
-		.select({ step: userOnboarding.step })
-		.from(userOnboarding)
-		.where(
-			and(
-				eq(userOnboarding.userId, userId),
-				eq(userOnboarding.organizationId, organizationId),
-				eq(userOnboarding.flow, "pro"),
-				eq(userOnboarding.step, step),
-			),
-		)
-		.limit(1);
-	return row !== undefined;
+		);
+	return row?.at ?? null;
 }
 
 /** True only for the first call per person, organization and step. */

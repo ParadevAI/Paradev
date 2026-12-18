@@ -5,6 +5,7 @@ import * as analytics from "../../lib/analytics";
 import * as how from "../analytics/onboarding-how";
 
 const COMPLETED = new Date("2026-11-15T00:00:00Z");
+const DAY_MS = 24 * 60 * 60 * 1000;
 const captured: {
 	event: string;
 	timestamp?: Date;
@@ -17,7 +18,7 @@ const groupsIdentified: {
 }[] = [];
 const recorded = new Set<string>();
 let cloudAccess = true;
-let workspaceCreated = false;
+let firstWorkspaceAt: Date | null = null;
 let workspaceLookupFails = false;
 let environmentMet = false;
 let requirementLookups = 0;
@@ -35,6 +36,7 @@ stub(analytics.posthog, {
 	groupIdentify: (message: (typeof groupsIdentified)[number]) => {
 		groupsIdentified.push(message);
 	},
+	flush: async () => {},
 });
 stub(how, {
 	proRequirements: async (_userId: string, organizationId: string) => {
@@ -49,13 +51,10 @@ stub(how, {
 				}
 			: null;
 	},
-	hasCloudWorkspace: async () => {
+	firstCloudWorkspaceAt: async () => {
 		if (workspaceLookupFails) throw new Error("database unavailable");
-		return workspaceCreated;
+		return firstWorkspaceAt;
 	},
-	metRequirement: async () => ({ how: "self", completedAt: COMPLETED }),
-	hasRecordedStep: async (_userId: string, _orgId: string, step: string) =>
-		recorded.has(step),
 	recordRequirementMet: async (
 		_userId: string,
 		_orgId: string,
@@ -68,7 +67,6 @@ stub(how, {
 });
 
 const { onboardingRouter } = await import("./onboarding");
-const { analyticsRouter } = await import("../analytics/analytics");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -77,10 +75,7 @@ function callerIn(
 	headers: Record<string, string> = {},
 ) {
 	return createCallerFactory(
-		createTRPCRouter({
-			onboarding: onboardingRouter,
-			analytics: analyticsRouter,
-		}),
+		createTRPCRouter({ onboarding: onboardingRouter }),
 	)(
 		createTRPCContext({
 			session: {
@@ -99,7 +94,7 @@ beforeEach(() => {
 	groupsIdentified.length = 0;
 	recorded.clear();
 	cloudAccess = true;
-	workspaceCreated = false;
+	firstWorkspaceAt = null;
 	workspaceLookupFails = false;
 	environmentMet = false;
 	requirementLookups = 0;
@@ -160,7 +155,7 @@ describe("onboarding.requirements", () => {
 		);
 	});
 
-	test("sends eligibility once, before the steps, and puts the plan on the organization", async () => {
+	test("sends eligibility once, before the steps, and puts the plan on the organization only when it sends something", async () => {
 		const { onboarding } = callerIn("org-1");
 		await onboarding.requirements();
 		await onboarding.requirements();
@@ -174,23 +169,25 @@ describe("onboarding.requirements", () => {
 			autumn_plan_id: "pro_v2",
 			steps_met: ["github", "agent"],
 		});
-		expect(groupsIdentified[0]).toEqual({
-			groupType: "organization",
-			groupKey: "org-1",
-			properties: { plan_tier: "pro", autumn_plan_id: "pro_v2" },
-		});
+		expect(groupsIdentified).toEqual([
+			{
+				groupType: "organization",
+				groupKey: "org-1",
+				properties: { plan_tier: "pro", autumn_plan_id: "pro_v2" },
+			},
+		]);
 		expect(eligible[0]?.timestamp?.getTime()).toBeLessThan(
 			stepEvents()[0]?.timestamp?.getTime() ?? 0,
 		);
 	});
 
-	test("is not eligible without cloud access or with a cloud workspace, and sends nothing", async () => {
+	test("is not eligible without cloud access or with a cloud workspace past the funnel window, and sends nothing", async () => {
 		cloudAccess = false;
 		expect((await callerIn("org-1").onboarding.requirements())?.eligible).toBe(
 			false,
 		);
 		cloudAccess = true;
-		workspaceCreated = true;
+		firstWorkspaceAt = new Date(Date.now() - 31 * DAY_MS);
 		expect((await callerIn("org-1").onboarding.requirements())?.eligible).toBe(
 			false,
 		);
@@ -219,23 +216,6 @@ describe("onboarding.requirements", () => {
 		expect(captured).toEqual([]);
 	});
 
-	test("still sends a step that a released desktop reported before the person was eligible", async () => {
-		cloudAccess = false;
-		await callerIn("org-1").analytics.captureEvent({
-			source: "desktop",
-			event: "onboarding_requirement_met",
-			properties: { flow: "pro", step: "github", via: "product" },
-		});
-		cloudAccess = true;
-		await callerIn("org-1").onboarding.requirements();
-
-		expect(
-			stepEvents()
-				.filter(({ properties }) => properties.source === "api")
-				.map(({ properties }) => properties.step),
-		).toEqual(["github", "agent"]);
-	});
-
 	test("sends the plan of the organization on the event, not the session's", async () => {
 		await callerIn("org-1").onboarding.requirements();
 
@@ -243,6 +223,23 @@ describe("onboarding.requirements", () => {
 			"pro",
 			"pro",
 			"pro",
+		]);
+	});
+
+	test("says which app asked, so funnels can break down by it", async () => {
+		await callerIn("org-1", {
+			"x-superset-client": "desktop/2.0.19",
+		}).onboarding.requirements();
+
+		expect(
+			captured.map(({ properties }) => [
+				properties.app_name,
+				properties.app_version,
+			]),
+		).toEqual([
+			["desktop", "2.0.19"],
+			["desktop", "2.0.19"],
+			["desktop", "2.0.19"],
 		]);
 	});
 
@@ -255,7 +252,7 @@ describe("onboarding.requirements", () => {
 		const { onboarding } = callerIn("org-1");
 		await onboarding.requirements();
 		environmentMet = true;
-		workspaceCreated = true;
+		firstWorkspaceAt = new Date();
 		const result = await onboarding.requirements();
 
 		expect(result?.eligible).toBe(false);
