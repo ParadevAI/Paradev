@@ -85,7 +85,7 @@ describe("a Dev's definition for a turn", () => {
 			},
 		});
 		expect(definition.limits).toEqual({
-			stepBudgetMs: 600_000,
+			stepBudgetMs: 450_000,
 			dailyTokens: 20_000_000,
 		});
 		expect(definition.boxEnv.HOME).toBe("/home/dev");

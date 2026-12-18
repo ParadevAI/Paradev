@@ -52,7 +52,11 @@ const noBackground: BackgroundHost = {
 };
 
 function memoryLog(
-	options: { failOnce?: (input: AppendInput) => boolean } = {},
+	options: {
+		failOnce?: (input: AppendInput) => boolean;
+		/** Fails every append it matches: the log is down for them. */
+		down?: (input: AppendInput) => boolean;
+	} = {},
 ) {
 	const rows: TranscriptRow[] = [];
 	const appends: AppendInput[] = [];
@@ -61,6 +65,7 @@ function memoryLog(
 	const log: SessionLog = {
 		read: async () => rows.map((row) => ({ ...row })),
 		async append(input) {
+			if (options.down?.(input)) throw new Error("the session log is down");
 			if (!failed && options.failOnce?.(input)) {
 				failed = true;
 				throw new Error("the session log is down");
@@ -74,6 +79,20 @@ function memoryLog(
 		},
 	};
 	return { log, rows, appends };
+}
+
+/** The log goes down for the rest of attempt 0 at its first batch with a tool result: that attempt's later entries are lost. */
+function firstAttemptFromToolResult() {
+	let down = false;
+	return (input: AppendInput) => {
+		if (!input.stepKey.startsWith("turn-1:0:0:")) return false;
+		down ||= (input.transcript ?? []).some(
+			(entry) =>
+				(entry as { message?: { role: string } }).message?.role ===
+				"toolResult",
+		);
+		return down;
+	};
 }
 
 function fakeChat() {
@@ -333,17 +352,38 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Done"]);
 	});
 
+	test("a model request still running past the budget and its room is stopped, and the step ends as continue", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			(_context, options) =>
+				new Promise((_resolve, reject) =>
+					options?.signal?.addEventListener("abort", () =>
+						reject(new Error("aborted")),
+					),
+				),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				budgetMs: 1,
+				requestRoomMs: 5,
+				now: () => 0,
+			}),
+		);
+		expect(result.state).toBe("continue");
+		expect(chat.replies).toEqual([]);
+	});
+
 	test("a step that throws after a command ran, retried, runs the command once", async () => {
 		const boxCwd = mkdtempSync(join(root, "box-"));
 		const { box, server } = execServerBox(boxCwd);
-		const { log } = memoryLog({
-			failOnce: (input) =>
-				(input.transcript ?? []).some(
-					(entry) =>
-						(entry as { message?: { role: string } }).message?.role ===
-						"toolResult",
-				),
-		});
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
 		const chat = fakeChat();
 		let note = "";
 		const model = await scriptedModel([
@@ -383,14 +423,7 @@ describe("runTurnStep", () => {
 	});
 
 	test("a reply cut off by a throw is answered posted on retry, and not posted twice", async () => {
-		const { log } = memoryLog({
-			failOnce: (input) =>
-				(input.transcript ?? []).some(
-					(entry) =>
-						(entry as { message?: { role: string } }).message?.role ===
-						"toolResult",
-				),
-		});
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
 		const { box } = fakeBox();
 		const chat = fakeChat();
 		let note = "";
