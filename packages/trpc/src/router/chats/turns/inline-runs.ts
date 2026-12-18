@@ -80,10 +80,12 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 		return entry;
 	};
 	const pending = new Set<Promise<unknown>>();
+	const running = new Set<string>();
 	return {
 		async start(turnId) {
 			const deps = getDeps();
 			of(turnId);
+			running.add(turnId);
 			const run = runTurnFlow(turnId, {
 				claim: (id) => claimTurn(deps, id),
 				runtime: (id) => turnRuntime(id),
@@ -102,7 +104,10 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 					await of(turnId).free.wait(ms);
 				},
 				untilSettled: (ms) => of(turnId).settled.wait(ms),
-			}).finally(() => signals.delete(turnId));
+			}).finally(() => {
+				signals.delete(turnId);
+				running.delete(turnId);
+			});
 			const tracked = run.catch((error: unknown) =>
 				console.error(`[chats] turn ${turnId} failed:`, error),
 			);
@@ -164,6 +169,11 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 		},
 		async free(turnId) {
 			of(turnId).free.fire();
+		},
+		async wakeQueued(turnId) {
+			if (!running.has(turnId)) return false;
+			of(turnId).free.fire();
+			return true;
 		},
 		async idle() {
 			while (pending.size > 0) await Promise.all([...pending]);
