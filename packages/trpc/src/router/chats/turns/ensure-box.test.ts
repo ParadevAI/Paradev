@@ -9,7 +9,16 @@ import { memoryBoxes } from "./scripted";
 
 const AGENT = crypto.randomUUID();
 
+const recorded: unknown[] = [];
+
 stub(db, {
+	update: () => ({
+		set: (values: unknown) => ({
+			where: async () => {
+				recorded.push(values);
+			},
+		}),
+	}),
 	select: () => ({
 		from: (table: unknown) => ({
 			where: async () =>
@@ -28,7 +37,7 @@ stub(db, {
 	}),
 });
 
-test("two callers that find the box stopped at the same moment start one box", async () => {
+test("two callers that find the box stopped at the same moment start one box, and it is recorded as the Dev's", async () => {
 	const keys = await generateBoxKeys();
 	const boxes = memoryBoxes();
 	const wake = spyOn(boxes, "wake");
@@ -55,4 +64,5 @@ test("two callers that find the box stopped at the same moment start one box", a
 		audience: first.boxId,
 	});
 	expect(payload.scope).toBe("exec");
+	expect(recorded).toEqual([{ boxId: first.boxId }]);
 });

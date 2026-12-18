@@ -20,6 +20,7 @@ export interface ExecServerOptions {
 	cwd: string;
 	notifier?: JobNotifier;
 	now?: () => number;
+	baseEnv?: Record<string, string | undefined>;
 }
 
 export interface CallContext {
@@ -50,6 +51,7 @@ export function createExecServer(options: ExecServerOptions): ExecServer {
 		rootDir: options.root,
 		notifier: options.notifier,
 		now: options.now,
+		baseEnv: options.baseEnv,
 	});
 
 	const handlers: Handlers = {
@@ -59,7 +61,9 @@ export function createExecServer(options: ExecServerOptions): ExecServer {
 			homeDir: homedir(),
 			platform: process.platform,
 			shell: "bash",
-			features: [...FEATURES],
+			features: FEATURES.filter(
+				(feature) => feature !== "notify" || options.notifier !== undefined,
+			),
 		}),
 		"process/start": ({ processId, ...params }, context) => {
 			const meta = runner.start({
@@ -81,7 +85,7 @@ export function createExecServer(options: ExecServerOptions): ExecServer {
 		},
 		"process/terminate": ({ sessionId, processId }) => {
 			runner.get(sessionId, processId);
-			runner.kill(processId);
+			runner.kill(sessionId, processId);
 			return { status: runner.get(sessionId, processId).status };
 		},
 		"process/list": (params) => ({

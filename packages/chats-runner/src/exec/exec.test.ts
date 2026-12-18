@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
-import type { Server } from "node:http";
+import { request as httpRequest, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,6 +13,7 @@ import { type BoxExec, createBoxExec } from "./exec.ts";
 
 const { privateKey, publicKey } = await generateKeyPair("ES256");
 const BOX = "box-1";
+const MAX_BODY_BYTES = 64 * 1024;
 let dir: string;
 let exec: BoxExec;
 let server: Server;
@@ -48,12 +49,28 @@ const post = (
 		body: JSON.stringify(body),
 	});
 
+/** Sends the headers and a first piece of the body, and never ends the body. */
+const openPost = (path: string, headers: Record<string, string>) =>
+	new Promise<number>((resolve, reject) => {
+		const req = httpRequest(`${base}${path}`, {
+			method: "POST",
+			headers: { "transfer-encoding": "chunked", ...headers },
+		});
+		req.on("response", (res) => {
+			resolve(res.statusCode ?? 0);
+			req.destroy();
+		});
+		req.on("error", reject);
+		req.write("x".repeat(MAX_BODY_BYTES + 1));
+	});
+
 beforeAll(async () => {
 	dir = mkdtempSync(join(tmpdir(), "runner-exec-"));
 	exec = createBoxExec({
 		cwd: dir,
 		jobsDir: join(dir, ".exec", "jobs"),
 		verify: createExecTokenVerifier({ publicKey, boxId: BOX }),
+		maxBodyBytes: MAX_BODY_BYTES,
 	});
 	server = await startRunnerServer({
 		port: 0,
@@ -100,5 +117,18 @@ describe("exec/v1 on the runner's port", () => {
 	test("runs calls in the configured folder", async () => {
 		const res = await post("/exec/v1/initialize", await execToken());
 		expect(((await res.json()) as { cwd: string }).cwd).toBe(dir);
+	});
+
+	test("refuses a caller with no token before it reads the body", async () => {
+		expect(await openPost("/exec/v1/fs/writeFile", {})).toBe(401);
+	});
+
+	test("refuses a body over the limit", async () => {
+		const token = await execToken();
+		expect(
+			await openPost("/exec/v1/fs/writeFile", {
+				authorization: `Bearer ${token}`,
+			}),
+		).toBe(413);
 	});
 });

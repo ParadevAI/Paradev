@@ -1,10 +1,20 @@
 import { beforeEach, expect, spyOn, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { db } from "@superset/db/client";
 import type { chatsJobs } from "@superset/db/schema";
+import { createExecServer, execServerHandler } from "@superset/exec-server";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import type { TurnDeps } from "./engine";
-import { checkJob, endJob, jobNotice, runJobWatch } from "./job-watch";
+import {
+	checkJob,
+	endJob,
+	jobNotice,
+	jobOutputTail,
+	runJobWatch,
+} from "./job-watch";
 import { memoryBoxes } from "./scripted";
 
 type JobRow = typeof chatsJobs.$inferSelect;
@@ -155,4 +165,45 @@ test("a job's end whose idle stop cannot be scheduled still ends, so no retry se
 		} as Partial<TurnDeps["turnRuns"]> as TurnDeps["turnRuns"],
 	} as Partial<TurnDeps> as TurnDeps;
 	await expect(endJob(deps, AGENT, "build_1")).resolves.toBeUndefined();
+});
+
+test("a job's notice shows the real end of a large output", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "job-tail-"));
+	const server = createExecServer({ root: join(dir, "jobs"), cwd: dir });
+	try {
+		const handle = execServerHandler(server, () => true);
+		const execFetch = (url: string, init: RequestInit) =>
+			handle(new Request(`http://box${url}`, init));
+		const boxes = memoryBoxes();
+		await boxes.wake(AGENT, { boxId: "box_1", credential: "", env: {} });
+		await server.call("process/start", {
+			processId: "big_1",
+			callId: "c1",
+			sessionId: "s1",
+			command:
+				"head -c 3000000 /dev/zero | tr '\\0' a; echo; echo the-real-end",
+		});
+		for (let fromOffset = 0; ; ) {
+			const out = await server.call("process/read", {
+				sessionId: "s1",
+				processId: "big_1",
+				fromOffset,
+				waitMs: 2_000,
+			});
+			if (out.status !== "running") break;
+			fromOffset = out.nextOffset;
+		}
+
+		const tail = await jobOutputTail(
+			depsWith(boxes, execFetch),
+			AGENT,
+			"big_1",
+		);
+
+		expect(tail?.endsWith("a\nthe-real-end\n")).toBe(true);
+		expect(tail?.length).toBeLessThanOrEqual(2000);
+	} finally {
+		server.stopAll();
+		rmSync(dir, { recursive: true, force: true });
+	}
 });

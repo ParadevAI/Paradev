@@ -499,7 +499,11 @@ const boxStarts = new WeakMap<BoxProvider, Map<string, Promise<Box>>>();
 export async function ensureBox(
 	deps: TurnDeps,
 	boxKey: string,
-	opts: { onStart?: () => Promise<void> } = {},
+	opts: {
+		onStart?: () => Promise<void>;
+		/** The turn that starts here, so a box whose session would end during it is replaced. */
+		replaceExpiringFor?: string;
+	} = {},
 ): Promise<BoxAccess> {
 	let starts = boxStarts.get(deps.boxes);
 	if (!starts) {
@@ -508,7 +512,12 @@ export async function ensureBox(
 	}
 	let start = starts.get(boxKey);
 	if (!start) {
-		const own = liveBox(deps, boxKey, opts.onStart).finally(() => {
+		const own = liveBox(
+			deps,
+			boxKey,
+			opts.onStart,
+			opts.replaceExpiringFor,
+		).finally(() => {
 			if (starts.get(boxKey) === own) starts.delete(boxKey);
 		});
 		starts.set(boxKey, own);
@@ -542,14 +551,22 @@ async function liveBox(
 	deps: TurnDeps,
 	agentId: string,
 	onStart?: () => Promise<void>,
+	replaceExpiringFor?: string,
 ): Promise<Box> {
-	const running = await deps.boxes.status(agentId);
-	// A box whose session would end during the turn is replaced before it.
+	let running = await deps.boxes.status(agentId);
 	const expiring =
 		running?.expiresAt &&
 		running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
-	if (running && !expiring) return running;
-	if (expiring) await deps.boxes.stop(agentId);
+	if (running && expiring && replaceExpiringFor) {
+		const stopped = await stopExpiringBox(
+			deps,
+			agentId,
+			running.id,
+			replaceExpiringFor,
+		);
+		running = stopped ? null : await deps.boxes.status(agentId);
+	}
+	if (running) return running;
 	await onStart?.();
 	const [[agent], keys, seeds] = await Promise.all([
 		db.select().from(chatsAgents).where(eq(chatsAgents.id, agentId)),
@@ -576,6 +593,11 @@ async function liveBox(
 		},
 		files: Object.fromEntries(seeds.map((seed) => [seed.path, seed.content])),
 	});
+	// The API accepts a box's credential only while it is the Dev's recorded box.
+	await db
+		.update(chatsAgents)
+		.set({ boxId: box.id })
+		.where(eq(chatsAgents.id, agentId));
 	// Written once: from here the files are the Dev's own to change.
 	if (seeds.length > 0) {
 		await db.delete(chatsAgentSeedFiles).where(
@@ -591,6 +613,49 @@ async function liveBox(
 	return box;
 }
 
+/**
+ * Stops a box before its session ends, only when no other turn and no job
+ * uses it and it is still the same box: a replacement would kill their
+ * processes.
+ */
+async function stopExpiringBox(
+	deps: TurnDeps,
+	agentId: string,
+	boxId: string,
+	turnId: string,
+): Promise<boolean> {
+	return dbWs.transaction(async (tx) => {
+		await tx
+			.select({ id: chatsAgents.id })
+			.from(chatsAgents)
+			.where(eq(chatsAgents.id, agentId))
+			.for("update");
+		const [turn] = await tx
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.agentId, agentId),
+					eq(chatsTurns.status, "running"),
+					ne(chatsTurns.id, turnId),
+				),
+			)
+			.limit(1);
+		if (turn) return false;
+		const [job] = await tx
+			.select({ id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(
+				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
+			)
+			.limit(1);
+		if (job) return false;
+		if ((await deps.boxes.status(agentId))?.id !== boxId) return false;
+		await deps.boxes.stop(agentId);
+		return true;
+	});
+}
+
 /** Step 2: the Dev's box, woken if stopped, and `turn.started`. False when the box did not start. */
 export async function wakeForTurn(
 	deps: TurnDeps,
@@ -602,6 +667,7 @@ export async function wakeForTurn(
 	try {
 		box = await ensureBox(deps, turn.agentId, {
 			onStart: () => setStatus(turn.agentId, turn.groupId, "waking"),
+			replaceExpiringFor: turnId,
 		});
 	} catch (error) {
 		console.error(`[chats] turn ${turnId}: the box did not start:`, error);

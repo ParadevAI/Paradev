@@ -122,7 +122,7 @@ export const agentJobsRouter = router({
 		.mutation(({ ctx, input }) =>
 			asTrpc(() => {
 				const runner = runnerOf(ctx);
-				runner.kill(input.jobId);
+				runner.kill(input.sessionId, input.jobId);
 				return { status: runner.get(input.sessionId, input.jobId).status };
 			}),
 		),

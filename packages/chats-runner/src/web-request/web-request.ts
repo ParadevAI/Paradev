@@ -2,13 +2,31 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
-async function readBody(req: IncomingMessage): Promise<Buffer> {
+export class BodyTooLargeError extends Error {
+	constructor(readonly maxBytes: number) {
+		super(`The request body is larger than ${maxBytes} bytes.`);
+		this.name = "BodyTooLargeError";
+	}
+}
+
+async function readBody(
+	req: IncomingMessage,
+	maxBytes: number,
+): Promise<Buffer> {
 	const chunks: Buffer[] = [];
-	for await (const chunk of req) chunks.push(chunk as Buffer);
+	let size = 0;
+	for await (const chunk of req) {
+		size += (chunk as Buffer).length;
+		if (size > maxBytes) throw new BodyTooLargeError(maxBytes);
+		chunks.push(chunk as Buffer);
+	}
 	return Buffer.concat(chunks);
 }
 
-export async function toWebRequest(req: IncomingMessage): Promise<Request> {
+export async function toWebRequest(
+	req: IncomingMessage,
+	opts: { maxBytes?: number } = {},
+): Promise<Request> {
 	const headers = new Headers();
 	for (const [name, value] of Object.entries(req.headers)) {
 		if (typeof value === "string") headers.set(name, value);
@@ -18,7 +36,11 @@ export async function toWebRequest(req: IncomingMessage): Promise<Request> {
 	return new Request(new URL(req.url ?? "/", "http://box").href, {
 		method: req.method,
 		headers,
-		body: hasBody ? new Uint8Array(await readBody(req)) : undefined,
+		body: hasBody
+			? new Uint8Array(
+					await readBody(req, opts.maxBytes ?? Number.POSITIVE_INFINITY),
+				)
+			: undefined,
 	});
 }
 
@@ -41,8 +63,12 @@ export async function sendWebResponse(
 }
 
 export function bearerToken(request: Request): string | null {
-	const match = /^Bearer\s+(\S+)$/i.exec(
-		request.headers.get("authorization") ?? "",
-	);
-	return match?.[1] ?? null;
+	return bearerFromHeader(request.headers.get("authorization"));
+}
+
+export function bearerFromHeader(
+	value: string | string[] | null | undefined,
+): string | null {
+	if (typeof value !== "string") return null;
+	return /^Bearer\s+(\S+)$/i.exec(value)?.[1] ?? null;
 }

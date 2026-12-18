@@ -126,6 +126,10 @@ const payerId = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
 		sql`coalesce(${chatsAgents.ownerUserId}, ${claims.userId}::uuid)`,
 	);
 
+/** The usage charged to this turn's payer; with no payer, the Dev's usage that nobody was charged for. */
+const chargedTo = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
+	sql`(${chatsModelUsage.userId} = ${payerId(claims)} or (${payerId(claims)} is null and ${chatsModelUsage.userId} is null and ${chatsModelUsage.agentId} = ${claims.agentId}))`;
+
 export async function recordUsage(
 	claims: Pick<BoxClaims, "agentId" | "userId">,
 	model: string,
@@ -147,10 +151,10 @@ export function spentTodaySql(
 ): SQL<string> {
 	const dayStart = new Date(now);
 	dayStart.setUTCHours(0, 0, 0, 0);
-	return sql<string>`(select coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0) from ${chatsModelUsage} where ${chatsModelUsage.userId} = ${payerId(claims)} and ${chatsModelUsage.createdAt} >= ${dayStart})`;
+	return sql<string>`(select coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0) from ${chatsModelUsage} where ${chargedTo(claims)} and ${chatsModelUsage.createdAt} >= ${dayStart})`;
 }
 
-/** The model tokens the person charged for this turn spent since 00:00 UTC; 0 when nobody is charged. */
+/** The model tokens the person charged for this turn spent since 00:00 UTC. */
 export async function spentToday(
 	claims: Pick<BoxClaims, "agentId" | "userId">,
 	now: Date = new Date(),
@@ -162,12 +166,7 @@ export async function spentToday(
 			tokens: sql<string>`coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0)`,
 		})
 		.from(chatsModelUsage)
-		.where(
-			and(
-				eq(chatsModelUsage.userId, payerId(claims)),
-				gte(chatsModelUsage.createdAt, dayStart),
-			),
-		);
+		.where(and(chargedTo(claims), gte(chatsModelUsage.createdAt, dayStart)));
 	return Number(spent?.tokens ?? 0);
 }
 
