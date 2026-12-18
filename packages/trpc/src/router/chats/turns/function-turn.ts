@@ -139,8 +139,10 @@ export async function runFunctionStep(
 	const opened = openSession(turn.agentId, turn.groupId, turn.triggerId);
 	let namedBox = turn.boxId;
 	let naming: Promise<void> = Promise.resolve();
+	let replaceExpiringFor = step === 0 ? turnId : undefined;
 	const ensureNamedBox = async (key: string) => {
-		const access = await ensureBox(deps, key);
+		const access = await ensureBox(deps, key, { replaceExpiringFor });
+		replaceExpiringFor = undefined;
 		if (namedBox !== access.boxId) {
 			namedBox = access.boxId;
 			naming = boxForFunctionTurn(turn, access.boxId);
