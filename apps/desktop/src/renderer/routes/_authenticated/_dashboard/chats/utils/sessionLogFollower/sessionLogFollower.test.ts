@@ -27,7 +27,13 @@ const TICKET: SessionLogTicket = {
 	expiresInSeconds: 900,
 };
 
-const tool = (seq: number, turnId: string, status: string) => ({
+const ticketFor = (sessionId: string): SessionLogTicket => ({
+	...TICKET,
+	sessionId,
+	ticket: `ticket-for-${sessionId}`,
+});
+
+const tool = (seq: number, turnId: string, status: string, id = "call_1") => ({
 	v: 1,
 	sessionId: "s1",
 	ts: seq,
@@ -36,7 +42,7 @@ const tool = (seq: number, turnId: string, status: string) => ({
 		type: "item",
 		turnId,
 		item: {
-			id: "call_1",
+			id,
 			kind: "tool_call",
 			startedAtMs: 1,
 			title: "bun test",
@@ -50,9 +56,13 @@ const tool = (seq: number, turnId: string, status: string) => ({
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function follow(ticket: () => Promise<SessionLogTicket | null>) {
+function follow(
+	ticket: () => Promise<SessionLogTicket | null>,
+	clock = { now: 0 },
+) {
 	const sockets: FakeSocket[] = [];
 	const streams: TurnStream[] = [];
+	const rechecks: (() => void)[] = [];
 	const stop = followSessionLog({
 		ticket,
 		turnId: "t1",
@@ -66,14 +76,26 @@ function follow(ticket: () => Promise<SessionLogTicket | null>) {
 			callback();
 			return () => {};
 		},
-		now: () => 0,
+		recheck: (callback) => {
+			rechecks.push(callback);
+			return () => {};
+		},
+		now: () => clock.now,
 	});
 	const socket = (index: number) => {
 		const found = sockets[index];
 		if (!found) throw new Error(`no socket ${index}`);
 		return found;
 	};
-	return { sockets, socket, streams, stop };
+	const recheck = async () => {
+		rechecks.shift()?.();
+		await settle();
+	};
+	return { sockets, socket, streams, stop, recheck };
+}
+
+function tickets(...given: (SessionLogTicket | null)[]) {
+	return async () => (given.length > 1 ? given.shift() : given[0]) ?? null;
 }
 
 describe("followSessionLog", () => {
@@ -106,5 +128,53 @@ describe("followSessionLog", () => {
 		const older = follow(() => Promise.reject(new Error("No procedure")));
 		await settle();
 		expect([...none.sockets, ...older.sockets]).toEqual([]);
+	});
+
+	test("a session made after the turn started is followed once it is there", async () => {
+		const { sockets, recheck } = follow(tickets(null, TICKET));
+		await settle();
+		expect(sockets).toEqual([]);
+		await recheck();
+		expect(sockets[0]?.url).toBe(
+			"ws://realtime/v2/agent-runtime/sessions/s1/stream?ticket=jwt",
+		);
+	});
+
+	test("after a rollover inside the turn, the new session is followed and the old one's items stay", async () => {
+		const { socket, streams, recheck } = follow(
+			tickets(ticketFor("s1"), ticketFor("s2")),
+		);
+		await settle();
+		socket(0).push(tool(1, "t1", "completed"));
+		await recheck();
+		expect(socket(0).closed).toBe(true);
+		expect(socket(1).url).toBe(
+			"ws://realtime/v2/agent-runtime/sessions/s2/stream?ticket=ticket-for-s2",
+		);
+		socket(1).push({ reset: { reason: "invalid_cursor" } });
+		socket(1).push(tool(1, "t1", "running", "call_2"));
+		expect(streams.at(-1)?.blocks).toMatchObject([
+			{ status: "completed" },
+			{ status: "in_progress" },
+		]);
+	});
+
+	test("a redial after a rollover never takes the new session's ticket to the old one", async () => {
+		const clock = { now: 0 };
+		const { sockets, socket } = follow(
+			tickets(ticketFor("s1"), ticketFor("s2")),
+			clock,
+		);
+		await settle();
+		clock.now = 900_000;
+		socket(0).drop();
+		await settle();
+		await settle();
+		expect(sockets.map((s) => s.url)).not.toContain(
+			"ws://realtime/v2/agent-runtime/sessions/s1/stream?ticket=ticket-for-s2",
+		);
+		expect(sockets.at(-1)?.url).toBe(
+			"ws://realtime/v2/agent-runtime/sessions/s2/stream?ticket=ticket-for-s2",
+		);
 	});
 });
