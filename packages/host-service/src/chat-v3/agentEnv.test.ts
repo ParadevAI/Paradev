@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../db";
@@ -16,7 +17,7 @@ import {
 	resetTerminalBaseEnvForTests,
 } from "../terminal/env";
 import { setDefaultAccountSelection } from "../trpc/router/usage/default-account";
-import { buildChatAgentEnv } from "./agentEnv";
+import { buildChatAgentEnv, withReplacedKeys } from "./agentEnv";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
 const PERSONAL = "00000000-0000-0000-0000-0000000000c1";
@@ -128,5 +129,61 @@ describe("buildChatAgentEnv", () => {
 		const env = await build(db, PERSONAL);
 		expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
 		expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
+	});
+
+	function setEnvCommand(db: HostDb, envCommand: string) {
+		db.update(schema.hostAgentConfigs)
+			.set({ envCommand })
+			.where(eq(schema.hostAgentConfigs.id, PERSONAL))
+			.run();
+	}
+
+	it.skipIf(process.platform === "win32")(
+		"adds what the config's environment command prints",
+		async () => {
+			const db = createTestDb();
+			seed(db);
+			setEnvCommand(
+				db,
+				'echo FOO_TOKEN=from-command; echo "ANTHROPIC_API_KEY=sk-$CLAUDE_CONFIG_DIR"',
+			);
+			const env = await build(db, PERSONAL);
+			expect(env.FOO_TOKEN).toBe("from-command");
+			expect(env.ANTHROPIC_API_KEY).toBe("sk-/profiles/personal");
+		},
+	);
+
+	it.skipIf(process.platform === "win32")(
+		"starts without the command's env when it fails",
+		async () => {
+			const db = createTestDb();
+			seed(db);
+			setEnvCommand(db, "echo FOO_TOKEN=partial; exit 1");
+			const env = await build(db, PERSONAL);
+			expect(env.FOO_TOKEN).toBeUndefined();
+			expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
+		},
+	);
+});
+
+describe("withReplacedKeys", () => {
+	it("lets an empty credential replace the other base credential", () => {
+		expect(
+			withReplacedKeys(
+				{ ANTHROPIC_AUTH_TOKEN: "sandbox-token", PATH: "/usr/bin" },
+				{ ANTHROPIC_API_KEY: "" },
+				"linux",
+			),
+		).toEqual({ ANTHROPIC_API_KEY: "", PATH: "/usr/bin" });
+	});
+
+	it("matches credential names in any case on Windows only", () => {
+		const base = { anthropic_auth_token: "base-token", Path: "C:\\bin" };
+		const overlay = { Anthropic_Api_Key: "sk-own", PATH: "C:\\tools" };
+		expect(withReplacedKeys(base, overlay, "win32")).toEqual(overlay);
+		expect(withReplacedKeys(base, overlay, "linux")).toEqual({
+			...base,
+			...overlay,
+		});
 	});
 });

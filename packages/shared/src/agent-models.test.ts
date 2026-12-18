@@ -12,6 +12,7 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	resolveAgentLaunchPresetId,
+	resolveChatLaunchPresetId,
 	resolveLaunchSelection,
 	resolveModel,
 	SUPERSET_CHAT_MODELS,
@@ -872,5 +873,26 @@ describe("resolveLaunchSelection", () => {
 		expect(selection.models).toBeUndefined();
 		expect(selection.model).toBeNull();
 		expect(selection.effort?.id).toBe("high");
+	});
+});
+
+describe("resolveChatLaunchPresetId", () => {
+	it("chats as the CLI a custom agent's command runs", () => {
+		expect(resolveChatLaunchPresetId("custom", "/opt/My Agent/claude")).toBe(
+			"claude",
+		);
+		expect(
+			resolveChatLaunchPresetId(
+				"custom",
+				"C:\\Program Files\\Codex\\codex.exe",
+			),
+		).toBe("codex");
+		expect(resolveChatLaunchPresetId("custom", "claude --model opus")).toBe(
+			"claude",
+		);
+		expect(resolveChatLaunchPresetId("custom", "/opt/My Agent/ccr")).toBe(
+			"custom",
+		);
+		expect(resolveChatLaunchPresetId("amp", "/opt/claude")).toBe("amp");
 	});
 });

@@ -13,9 +13,11 @@ import { buildHostLaunchEnv, waitForTerminalBaseEnv } from "../terminal/env";
 import {
 	agentLaunchEnv,
 	chatLaunchPresetId,
+	type ResolvedHostAgentConfig,
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account";
+import { runEnvCommand } from "./envCommand";
 
 function workspacePaths(
 	db: HostDb,
@@ -40,41 +42,72 @@ function withAppPathDirs(env: Record<string, string>): Record<string, string> {
 	return withPathDirs(env, { first: [getBinDir()], last: [getToolsBinDir()] });
 }
 
+const CREDENTIAL_KEYS = new Set(["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]);
+
+/** Windows env names ignore case, so `anthropic_api_key` is `ANTHROPIC_API_KEY` there. */
+function envName(key: string, platform: NodeJS.Platform): string {
+	return platform === "win32" ? key.toUpperCase() : key;
+}
+
+function withoutCredentials(
+	env: Record<string, string>,
+	platform: NodeJS.Platform,
+): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(env).filter(
+			([key]) => !CREDENTIAL_KEYS.has(envName(key, platform)),
+		),
+	);
+}
+
 function withoutAmbientKeys(
 	env: Record<string, string>,
 ): Record<string, string> {
 	// In a sandbox these are the creator's sign-in, filled in by the firewall.
 	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return env;
-	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
-	return rest;
+	return withoutCredentials(env, process.platform);
 }
 
 /**
- * The launch env an agent config adds, account dir and keys included. A config
- * edited to run another CLI since the chat started adds nothing: its env
- * belongs to that CLI.
+ * The agent config a chat launches under. A config edited to run another CLI
+ * since the chat started does not apply: its env belongs to that CLI.
  */
-function configEnv(
+function chatAgentConfig(
 	db: HostDb,
 	agentConfigId: string | undefined,
 	presetId: string | undefined,
-): Record<string, string> {
+): ResolvedHostAgentConfig | null {
 	const config = agentConfigId
 		? resolveHostAgentConfig(db, agentConfigId)
 		: null;
 	if (!config || !presetId || chatLaunchPresetId(config) !== presetId)
-		return {};
-	return agentLaunchEnv(db, config);
+		return null;
+	return config;
 }
 
-/** A key the config brings replaces both base keys, so a sandbox token cannot win over it. */
-function withoutReplacedKeys(
+/**
+ * The overlay's keys replace the env's, in any case on Windows. A credential
+ * it sets, even to empty, replaces both base credentials, so a sandbox token
+ * cannot win over it.
+ */
+export function withReplacedKeys(
 	env: Record<string, string>,
 	overlay: Record<string, string>,
+	platform: NodeJS.Platform = process.platform,
 ): Record<string, string> {
-	if (!overlay.ANTHROPIC_API_KEY && !overlay.ANTHROPIC_AUTH_TOKEN) return env;
-	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
-	return rest;
+	const replaced = new Set(
+		Object.keys(overlay).map((key) => envName(key, platform)),
+	);
+	const kept = Object.fromEntries(
+		Object.entries(env).filter(
+			([key]) => !replaced.has(envName(key, platform)),
+		),
+	);
+	const setsCredential = [...CREDENTIAL_KEYS].some((key) => replaced.has(key));
+	return {
+		...(setsCredential ? withoutCredentials(kept, platform) : kept),
+		...overlay,
+	};
 }
 
 /**
@@ -85,6 +118,8 @@ function withoutReplacedKeys(
  * and the agent wrappers in reach. A chat opened with an agent config gets
  * that config's env on top, as its terminal would, so a "Claude (work)" chat
  * runs on the work account; a key set there is the user's own and stays.
+ * The config's environment command runs last, so a secret it loads wins; if
+ * it fails, the chat starts without it.
  */
 export async function buildChatAgentEnv(options: {
 	db: HostDb;
@@ -95,6 +130,9 @@ export async function buildChatAgentEnv(options: {
 	agentConfigId?: string;
 	/** The CLI the chat runs (`claude`, `codex`, …); a config applies only to its own. */
 	presetId?: string;
+	/** Leave the config's environment command unrun, for a caller that only reads paths. */
+	skipEnvCommand?: boolean;
+	envCommandTimeoutMs?: number;
 }): Promise<Record<string, string>> {
 	await Promise.all([
 		waitForTerminalBaseEnv(),
@@ -106,13 +144,13 @@ export async function buildChatAgentEnv(options: {
 		options.workspaceId,
 		options.projectId,
 	);
-	const overlay = configEnv(
+	const config = chatAgentConfig(
 		options.db,
 		options.agentConfigId,
 		options.presetId,
 	);
-	return withAppPathDirs({
-		...withoutReplacedKeys(
+	const env = withAppPathDirs(
+		withReplacedKeys(
 			withoutAmbientKeys({
 				...buildHostLaunchEnv({
 					cwd: options.cwd,
@@ -123,8 +161,21 @@ export async function buildChatAgentEnv(options: {
 				}),
 				...resolveDefaultAccountTerminalEnv(options.db),
 			}),
-			overlay,
+			config ? agentLaunchEnv(options.db, config) : {},
 		),
-		...overlay,
+	);
+	if (!config?.envCommand || options.skipEnvCommand) return env;
+	const loaded = await runEnvCommand({
+		command: config.envCommand,
+		cwd: options.cwd,
+		env,
+		timeoutMs: options.envCommandTimeoutMs,
 	});
+	if (!loaded.ok) {
+		console.warn(
+			`[chat-v3] environment command of agent "${config.label}" ${loaded.reason}; starting the chat without it`,
+		);
+		return env;
+	}
+	return withAppPathDirs(withReplacedKeys(env, loaded.env));
 }

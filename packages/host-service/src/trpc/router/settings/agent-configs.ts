@@ -34,6 +34,9 @@ export interface HostAgentConfig {
 	 * otherwise it is appended. Empty when native forks are unsupported. */
 	forkArgs: string[];
 	env: Record<string, string>;
+	/** Shell command run before each chat session; its `KEY=value` output is
+	 * added to the agent's env. Null when unset; absent from older hosts. */
+	envCommand?: string | null;
 	order: number;
 }
 
@@ -49,6 +52,7 @@ interface HostAgentConfigRow {
 	resumeArgsJson: string;
 	forkArgsJson: string;
 	envJson: string;
+	envCommand: string | null;
 	displayOrder: number;
 }
 
@@ -99,6 +103,7 @@ function toOutput(row: HostAgentConfigRow): HostAgentConfig {
 		resumeArgs: parseArgv(row.resumeArgsJson),
 		forkArgs: parseArgv(row.forkArgsJson),
 		env: parseEnv(row.envJson),
+		envCommand: row.envCommand ?? null,
 		order: row.displayOrder,
 	};
 }
@@ -215,6 +220,12 @@ const MAX_ICON_ID_LENGTH = 256 * 1024;
 const iconIdSchema = z.string().trim().min(1).max(MAX_ICON_ID_LENGTH);
 // `null` clears the icon override (fall back to `presetId`); a string sets it.
 const iconIdPatchSchema = iconIdSchema.nullable();
+// An empty command clears it.
+const envCommandSchema = z
+	.string()
+	.trim()
+	.transform((value) => value || null)
+	.nullable();
 
 const updatePatchSchema = z
 	.object({
@@ -227,6 +238,7 @@ const updatePatchSchema = z
 		forkArgs: argvSchema.optional(),
 		env: envSchema.optional(),
 		iconId: iconIdPatchSchema.optional(),
+		envCommand: envCommandSchema.optional(),
 	})
 	.refine(
 		(patch) =>
@@ -238,7 +250,8 @@ const updatePatchSchema = z
 			patch.resumeArgs !== undefined ||
 			patch.forkArgs !== undefined ||
 			patch.env !== undefined ||
-			patch.iconId !== undefined,
+			patch.iconId !== undefined ||
+			patch.envCommand !== undefined,
 		{ message: "Patch must update at least one field" },
 	);
 
@@ -254,6 +267,7 @@ const addInputSchema = z.object({
 	env: envSchema,
 	presetId: z.string().trim().min(1).optional(),
 	iconId: iconIdSchema.optional(),
+	envCommand: envCommandSchema.optional(),
 });
 
 export const agentConfigsRouter = router({
@@ -295,6 +309,7 @@ export const agentConfigsRouter = router({
 				resumeArgsJson: JSON.stringify(input.resumeArgs),
 				forkArgsJson: JSON.stringify(input.forkArgs),
 				envJson: JSON.stringify(input.env),
+				envCommand: input.envCommand ?? null,
 				displayOrder: nextOrder,
 			})
 			.run();
@@ -354,6 +369,8 @@ export const agentConfigsRouter = router({
 			if (input.patch.env !== undefined)
 				update.envJson = JSON.stringify(input.patch.env);
 			if (input.patch.iconId !== undefined) update.iconId = input.patch.iconId;
+			if (input.patch.envCommand !== undefined)
+				update.envCommand = input.patch.envCommand;
 			ctx.db
 				.update(hostAgentConfigs)
 				.set(update)
@@ -413,6 +430,7 @@ export const agentConfigsRouter = router({
 					resumeArgsJson: JSON.stringify(preset.resumeArgs),
 					forkArgsJson: JSON.stringify(preset.forkArgs),
 					envJson: JSON.stringify(preset.env),
+					envCommand: null,
 					updatedAt: Date.now(),
 				})
 				.where(eq(hostAgentConfigs.id, input.id))
