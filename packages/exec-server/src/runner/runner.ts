@@ -110,8 +110,9 @@ export class AgentJobRunner {
 
 	start(input: StartJobInput): AgentJobMeta {
 		const jobId = input.jobId ?? jobIdForCall(input.callId);
+		const key = liveKey(input.sessionId, jobId);
 		const existing =
-			this.live.get(jobId)?.meta ?? this.readMeta(input.sessionId, jobId);
+			this.live.get(key)?.meta ?? this.readMeta(input.sessionId, jobId);
 		if (existing) return existing;
 
 		const dir = join(this.options.rootDir, safeSegment(input.sessionId));
@@ -165,7 +166,7 @@ export class AgentJobRunner {
 			partialLine: "",
 		};
 		job.changed.setMaxListeners(0);
-		this.live.set(jobId, job);
+		this.live.set(key, job);
 
 		const append = (data: Buffer) => {
 			writeSync(job.fd, data, 0, data.length, job.headerBytes + job.bodyBytes);
@@ -188,7 +189,7 @@ export class AgentJobRunner {
 		job.timers.push(
 			setInterval(() => this.writeRunningFor(job), RUNNING_FOR_INTERVAL_MS),
 			setTimeout(
-				() => this.kill(jobId, "timed_out"),
+				() => this.kill(input.sessionId, jobId, "timed_out"),
 				input.maxRuntimeMs ?? DEFAULT_MAX_RUNTIME_MS,
 			),
 		);
@@ -201,7 +202,9 @@ export class AgentJobRunner {
 	}
 
 	get(sessionId: string, jobId: string): AgentJobMeta {
-		const meta = this.live.get(jobId)?.meta ?? this.readMeta(sessionId, jobId);
+		const meta =
+			this.live.get(liveKey(sessionId, jobId))?.meta ??
+			this.readMeta(sessionId, jobId);
 		if (!meta) throw new AgentJobNotFoundError(jobId);
 		return meta;
 	}
@@ -214,7 +217,8 @@ export class AgentJobRunner {
 		pattern?: string;
 	}): Promise<JobOutput> {
 		const regex = input.pattern ? new RegExp(input.pattern, "m") : null;
-		const live = this.live.get(input.jobId);
+		const key = liveKey(input.sessionId, input.jobId);
+		const live = this.live.get(key);
 		const ready = () => {
 			const meta = this.get(input.sessionId, input.jobId);
 			if (meta.status !== "running") return true;
@@ -240,7 +244,7 @@ export class AgentJobRunner {
 		}
 
 		const meta = this.get(input.sessionId, input.jobId);
-		const bodyBytes = this.live.get(input.jobId)?.bodyBytes ?? meta.bodyBytes;
+		const bodyBytes = this.live.get(key)?.bodyBytes ?? meta.bodyBytes;
 		const end = Math.min(bodyBytes, input.fromOffset + MAX_CHUNK_BYTES);
 		const chunk = this.readBody(meta, input.fromOffset, end);
 		return {
@@ -254,8 +258,12 @@ export class AgentJobRunner {
 		};
 	}
 
-	kill(jobId: string, status: AgentJobStatus = "killed"): void {
-		const job = this.live.get(jobId);
+	kill(
+		sessionId: string,
+		jobId: string,
+		status: AgentJobStatus = "killed",
+	): void {
+		const job = this.live.get(liveKey(sessionId, jobId));
 		if (!job || job.meta.status !== "running") return;
 		const pid = job.child.pid;
 		this.finish(job, status, null);
@@ -301,7 +309,7 @@ export class AgentJobRunner {
 			for (const file of safeReaddir(dir)) {
 				if (!file.endsWith(".json")) continue;
 				const meta = readJson(join(dir, file));
-				if (meta) byId.set(meta.jobId, meta);
+				if (meta) byId.set(liveKey(meta.sessionId, meta.jobId), meta);
 			}
 		}
 		for (const job of this.live.values()) {
@@ -309,7 +317,7 @@ export class AgentJobRunner {
 				input.sessionId === undefined ||
 				job.meta.sessionId === input.sessionId
 			)
-				byId.set(job.meta.jobId, job.meta);
+				byId.set(liveKey(job.meta.sessionId, job.meta.jobId), job.meta);
 		}
 		return [...byId.values()]
 			.filter((meta) => input.status === "all" || meta.status === "running")
@@ -317,7 +325,8 @@ export class AgentJobRunner {
 	}
 
 	stopAll(): void {
-		for (const jobId of [...this.live.keys()]) this.kill(jobId);
+		for (const job of [...this.live.values()])
+			this.kill(job.meta.sessionId, job.meta.jobId);
 	}
 
 	private finish(
@@ -343,7 +352,7 @@ export class AgentJobRunner {
 		writeSync(job.fd, footer, job.headerBytes + job.bodyBytes);
 		closeSync(job.fd);
 		this.writeMeta(job.meta);
-		this.live.delete(job.meta.jobId);
+		this.live.delete(liveKey(job.meta.sessionId, job.meta.jobId));
 		job.changed.emit("change");
 		this.options.onFinish?.(job.meta);
 		if (job.notifyExit) {
@@ -402,7 +411,7 @@ export class AgentJobRunner {
 	}
 
 	private headerBytesOf(meta: AgentJobMeta): number {
-		const live = this.live.get(meta.jobId);
+		const live = this.live.get(liveKey(meta.sessionId, meta.jobId));
 		if (live) return live.headerBytes;
 		return Buffer.byteLength(formatJobHeader(meta, 0).text);
 	}
@@ -436,7 +445,8 @@ export class AgentJobRunner {
 	}
 
 	private readMeta(sessionId: string, jobId: string): AgentJobMeta | null {
-		return readJson(this.metaPath(sessionId, jobId));
+		const meta = readJson(this.metaPath(sessionId, jobId));
+		return meta?.sessionId === sessionId ? meta : null;
 	}
 
 	private writeMeta(meta: AgentJobMeta): void {
@@ -445,6 +455,10 @@ export class AgentJobRunner {
 			JSON.stringify(meta),
 		);
 	}
+}
+
+function liveKey(sessionId: string, jobId: string): string {
+	return `${sessionId}\n${jobId}`;
 }
 
 function padStatus(status: AgentJobStatus): string {

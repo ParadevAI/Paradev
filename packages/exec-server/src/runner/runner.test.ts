@@ -146,7 +146,7 @@ describe("AgentJobRunner", () => {
 			cwd,
 			command: "sleep 30 & sleep 30",
 		});
-		runner.kill(job.jobId);
+		runner.kill("s1", job.jobId);
 		const out = await runner.output({
 			sessionId: "s1",
 			jobId: job.jobId,
@@ -258,5 +258,28 @@ describe("AgentJobRunner", () => {
 		} finally {
 			delete process.env.EXEC_SERVER_TEST_SECRET;
 		}
+	});
+
+	it("keeps each session's live jobs apart", async () => {
+		const a = runner.start({
+			jobId: "shared",
+			callId: "a:1",
+			sessionId: "A",
+			cwd,
+			command: "echo from-A; sleep 30",
+		});
+		const b = runner.start({
+			jobId: "shared",
+			callId: "b:1",
+			sessionId: "B.1",
+			cwd,
+			command: "echo from-B",
+		});
+		expect(b.sessionId).toBe("B.1");
+		expect((await waitForEnd("B.1", "shared")).chunk).toBe("from-B\n");
+		runner.kill("B.1", "shared");
+		expect(runner.get("A", a.jobId).status).toBe("running");
+		expect(() => runner.get("C", "shared")).toThrow();
+		expect(() => runner.get("B_1", "shared")).toThrow();
 	});
 });

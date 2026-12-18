@@ -83,7 +83,7 @@ export function createExecServer(options: ExecServerOptions): ExecServer {
 		},
 		"process/terminate": ({ sessionId, processId }) => {
 			runner.get(sessionId, processId);
-			runner.kill(processId);
+			runner.kill(sessionId, processId);
 			return { status: runner.get(sessionId, processId).status };
 		},
 		"process/list": (params) => ({
