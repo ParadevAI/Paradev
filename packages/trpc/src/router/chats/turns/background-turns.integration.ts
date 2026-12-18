@@ -62,6 +62,7 @@ const {
 	enqueueTriggerTurn,
 	fireTriggerRetry,
 	markBatchHanded,
+	queueIfWaiting,
 	RETRY_AFTER_MS,
 	ReportError,
 	reportTriggerEvents,
@@ -825,6 +826,33 @@ test("the chat's triggers, batches and events are read through the API, and only
 		patch: { instructions: "Reply on the task." },
 	});
 	expect(changed).toMatchObject({ instructions: "Reply on the task." });
+});
+
+test("when a Dev's owner changes, its trigger's person and the user its trigger turns act for follow the new owner", async () => {
+	const { groupId, devId } = await newDev();
+	const taskId = await newTask(groupId, devId);
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	await db
+		.update(chatsAgents)
+		.set({ ownerUserId: MEMBER })
+		.where(eq(chatsAgents.id, devId));
+	useRecordedRuns();
+
+	expect((await owner.chats.groupTriggers({ groupId })).triggers).toMatchObject(
+		[{ id: trigger.id, userId: MEMBER }],
+	);
+	await owner.chats.commentOnTask({ taskId, text: "Add the totals" });
+	const [fromComment] = await triggerTurnsOf(trigger.id);
+	expect(fromComment).toMatchObject({ status: "queued", userId: MEMBER });
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.id, fromComment?.id ?? ""));
+	const queued = await queueIfWaiting(deps, trigger);
+	expect(await triggerTurnsOf(trigger.id)).toMatchObject([
+		{ id: fromComment?.id },
+		{ id: queued, status: "queued", userId: MEMBER },
+	]);
 });
 
 test("an answer to a question a background turn asked starts a turn in that trigger's session", async () => {
