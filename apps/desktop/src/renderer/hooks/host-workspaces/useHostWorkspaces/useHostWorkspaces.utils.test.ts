@@ -14,9 +14,30 @@ import {
 } from "./useHostWorkspaces.utils";
 import {
 	createWorkspaceRemovalTracker,
+	type RemovalTrackerTimer,
 	type WorkspaceRemoval,
 	type WorkspaceRemovalTracker,
 } from "./utils/workspaceRemovalTracker";
+
+function manualTimer() {
+	const due = new Set<() => void>();
+	const timer: RemovalTrackerTimer = {
+		setTimeout(callback) {
+			due.add(callback);
+			return callback;
+		},
+		clearTimeout(handle) {
+			due.delete(handle as () => void);
+		},
+	};
+	const passGrace = () => {
+		for (const callback of [...due]) {
+			due.delete(callback);
+			callback();
+		}
+	};
+	return { timer, passGrace };
+}
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
 
@@ -462,8 +483,10 @@ describe("toHostWorkspaceItem archive stamp", () => {
 describe("toRemovalTrackerTarget", () => {
 	it("keys the same workspace id by organization and machine, not by host URL", () => {
 		const removals: WorkspaceRemoval[] = [];
+		const { timer, passGrace } = manualTimer();
 		const tracker = createWorkspaceRemovalTracker({
 			onRemoval: (removal) => removals.push(removal),
+			timer,
 		});
 		const row = (id: string) => ({ id, archivedAt: null, archiveReason: null });
 		const local = { ...HOST, hostUrl: "http://127.0.0.1:1", isLocal: true };
@@ -479,11 +502,13 @@ describe("toRemovalTrackerTarget", () => {
 				row("ws-2"),
 			]);
 			tracker.applyAnswer(toRemovalTrackerTarget(movedPort), [row("ws-2")]);
+			passGrace();
 			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
 			tracker.applyAnswer(toRemovalTrackerTarget(otherOrg), [
 				row("ws-1"),
 				row("ws-2"),
 			]);
+			passGrace();
 			expect(removals).toHaveLength(1);
 		} finally {
 			tracker.dispose();
@@ -576,8 +601,9 @@ describe("createWorkspaceRemovalSubscriptions", () => {
 
 	it("a throwing listener is reported, the other listeners still get the removal, and the answer does not throw", () => {
 		const errors: unknown[] = [];
+		const { timer, passGrace } = manualTimer();
 		const removals = createWorkspaceRemovalSubscriptions(
-			(onRemoval) => createWorkspaceRemovalTracker({ onRemoval }),
+			(onRemoval) => createWorkspaceRemovalTracker({ onRemoval, timer }),
 			(error) => errors.push(error),
 		);
 		const failure = new Error("listener failed");
@@ -591,6 +617,7 @@ describe("createWorkspaceRemovalSubscriptions", () => {
 		try {
 			removals.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
 			expect(() => removals.applyAnswer(HOST, [liveRow("ws-2")])).not.toThrow();
+			expect(passGrace).not.toThrow();
 			expect(received).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
 			expect(errors).toEqual([failure]);
 		} finally {
@@ -606,13 +633,14 @@ describe("createWorkspaceRemovalHub", () => {
 		archivedAt: null,
 		archiveReason: null,
 	});
-	const createHub = () =>
+	const createHub = (timer: RemovalTrackerTimer) =>
 		createWorkspaceRemovalHub((onRemoval) =>
-			createWorkspaceRemovalTracker({ onRemoval }),
+			createWorkspaceRemovalTracker({ onRemoval, timer }),
 		);
 
 	it("an answer applied through a connection with no listener reaches the listener of another connection", () => {
-		const hub = createHub();
+		const { timer, passGrace } = manualTimer();
+		const hub = createHub(timer);
 		const provider = hub.connect();
 		const scoped = hub.connect();
 		const removals: WorkspaceRemoval[] = [];
@@ -620,6 +648,7 @@ describe("createWorkspaceRemovalHub", () => {
 		try {
 			scoped.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
 			scoped.applyAnswer(HOST, [liveRow("ws-2")]);
+			passGrace();
 			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
 		} finally {
 			unsubscribe();
@@ -627,7 +656,8 @@ describe("createWorkspaceRemovalHub", () => {
 	});
 
 	it("keeps nothing from answers applied while no connection has a listener", () => {
-		const hub = createHub();
+		const { timer, passGrace } = manualTimer();
+		const hub = createHub(timer);
 		const provider = hub.connect();
 		const scoped = hub.connect();
 		scoped.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
@@ -635,6 +665,7 @@ describe("createWorkspaceRemovalHub", () => {
 		const unsubscribe = provider.subscribe((removal) => removals.push(removal));
 		try {
 			scoped.applyAnswer(HOST, [liveRow("ws-2")]);
+			passGrace();
 			expect(removals).toEqual([]);
 		} finally {
 			unsubscribe();
