@@ -28,6 +28,7 @@ import {
 import {
 	connectCardExtension,
 	mayHaveRunText,
+	pluginsSearchNoteExtension,
 	replayRule,
 	switchOnCardExtension,
 	type TurnAppServers,
@@ -49,7 +50,10 @@ import {
 	reportEventsExtension,
 	updateExtension,
 } from "../chatTools/index.ts";
-import type { DevDefinition } from "../definition/index.ts";
+import {
+	type DevDefinition,
+	MODEL_REQUEST_ROOM_MS,
+} from "../definition/index.ts";
 import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
@@ -66,7 +70,6 @@ import {
 	type SkillStore,
 	skillsPrompt,
 } from "../skills/index.ts";
-import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import {
 	type AgentType,
 	agentStartNote,
@@ -83,6 +86,7 @@ import {
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
 import { type KeptFile, keepFile } from "./utils/keptFile/index.ts";
 import { readOnlyFilesExtension } from "./utils/readOnlyFiles/index.ts";
+import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
 
@@ -164,6 +168,8 @@ export interface TurnStepInput {
 	runLimits?: { modelCalls: number; untilMs: number };
 	model: TurnStepModel;
 	budgetMs?: number;
+	/** How long past the budget the step may run to end what it started; then it is stopped. MODEL_REQUEST_ROOM_MS by default. */
+	requestRoomMs?: number;
 	apps?: StepApps;
 	skills?: SkillStore;
 	/** Checked before each model request. */
@@ -196,6 +202,8 @@ export interface TurnStepResult {
 	/** The model's final text when the turn ended done or asked: an ask's answer, a task's note. */
 	answer?: string;
 	error?: string;
+	/** The turn's reply was posted before `error`: the turn is done, and the error is kept but is not the turn's failure. */
+	replied?: true;
 	/** The agents a `waiting` step started or messaged in the turn. */
 	waiting?: string[];
 	/** The model requests the step made. */
@@ -259,6 +267,20 @@ const isAssistant = (entry: unknown) =>
 	(entry as { type?: string; message?: { role?: string } }).type ===
 		"message" &&
 	(entry as { message?: { role?: string } }).message?.role === "assistant";
+
+/** A `reply` that went through: the turn's answer is in the chat. */
+const isReply = (entry: unknown) => {
+	const { type, message } = entry as {
+		type?: string;
+		message?: { role?: string; toolName?: string; isError?: boolean };
+	};
+	return (
+		type === "message" &&
+		message?.role === "toolResult" &&
+		message.toolName === "reply" &&
+		!message.isError
+	);
+};
 
 const finalText = (message: AssistantMessage) =>
 	message.content
@@ -339,6 +361,26 @@ export async function runTurnStep(
 			modelCalls: 0,
 		};
 	}
+	const repliedBefore = rows.some(
+		(row) => row.stepKey.startsWith(`${turn.id}:`) && isReply(row.entry),
+	);
+	const failedAfterReply = (error: string) =>
+		console.warn(
+			`[dev-runtime] turn ${turn.id}: failed after its reply, so it ends done: ${error}`,
+		);
+	if (cappedAtStart && repliedBefore) {
+		failedAfterReply(DAILY_LIMIT_MESSAGE);
+		await end("done", DAILY_LIMIT_MESSAGE);
+		return {
+			state: "done",
+			usage: noUsage,
+			models: [],
+			rollover: null,
+			error: DAILY_LIMIT_MESSAGE,
+			replied: true,
+			modelCalls: 0,
+		};
+	}
 	if (cappedAtStart) {
 		await end("failed", DAILY_LIMIT_MESSAGE);
 		return {
@@ -356,6 +398,8 @@ export async function runTurnStep(
 	let session: AgentSession | undefined;
 	let started: number | undefined;
 	let logError: unknown;
+	let pastDeadline = false;
+	let stopDeadline = () => {};
 	const logged = async (write: () => Promise<void>) => {
 		try {
 			await write();
@@ -586,6 +630,13 @@ export async function runTurnStep(
 							asked = true;
 						},
 					}),
+					pluginsSearchNoteExtension({
+						devPlugins: new Set(
+							definition.apps.flatMap((app) =>
+								app.plugin ? [app.plugin] : [],
+							),
+						),
+					}),
 				]
 			: []),
 		...(deferredTools ? [createToolSearchExtension()] : []),
@@ -696,6 +747,21 @@ export async function runTurnStep(
 			};
 		}
 
+		const stoppable = session;
+		const deadline = setTimeout(
+			() => {
+				pastDeadline = true;
+				void stoppable.abort();
+			},
+			Math.max(
+				0,
+				budgetMs +
+					(input.requestRoomMs ?? MODEL_REQUEST_ROOM_MS) -
+					(now() - stepStartedAt),
+			),
+		);
+		stopDeadline = () => clearTimeout(deadline);
+
 		await session.bindExtensions({
 			uiContext: ui as unknown as ExtensionUIContext,
 			mode: "rpc",
@@ -714,6 +780,7 @@ export async function runTurnStep(
 				...unreadAtStart,
 			].join("\n\n"),
 		);
+		stopDeadline();
 		await writer.flush();
 		if (logError) throw logError;
 		await markLogged();
@@ -756,11 +823,27 @@ export async function runTurnStep(
 				...(error ? { error } : {}),
 			};
 		};
+		const replied =
+			repliedBefore || sessionManager.getEntries().slice(started).some(isReply);
+		const failed = async (error: string) => {
+			if (!replied) return ended("failed", error);
+			failedAfterReply(error);
+			return { ...(await ended("done", error)), replied: true as const };
+		};
+		if (pastDeadline)
+			return {
+				state: "continue",
+				usage,
+				models,
+				rollover: null,
+				modelCalls: callsNow(),
+			};
 		if (last?.stopReason === "error")
-			return ended("failed", last.errorMessage ?? "The model failed");
+			return failed(last.errorMessage ?? "The model failed");
 		if (superseded) return ended("superseded");
-		if (capped) return ended("failed", DAILY_LIMIT_MESSAGE);
+		if (capped) return failed(DAILY_LIMIT_MESSAGE);
 		if (asked) return ended("asked");
+		if (limited && replied) return failed(limited);
 		if (limited) {
 			const sofar = [
 				...rows
@@ -798,6 +881,7 @@ export async function runTurnStep(
 			};
 		return ended("done");
 	} finally {
+		stopDeadline();
 		turnAbort.abort();
 		await keptAgentsMd
 			?.then((kept) => kept.restore())

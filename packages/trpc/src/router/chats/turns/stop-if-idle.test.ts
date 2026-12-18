@@ -2,7 +2,7 @@ import { beforeEach, expect, spyOn, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
 import { chatsAgents, chatsJobs } from "@superset/db/schema";
 import { stub } from "../../../../test/stub";
-import { stopIfIdle, type TurnDeps } from "./engine";
+import { stopIfIdle, type TurnDeps, type TurnRuns } from "./engine";
 import { memoryBoxes } from "./scripted";
 
 const AGENT = crypto.randomUUID();
@@ -61,6 +61,7 @@ async function idleStop() {
 			cancel: async () => {},
 			busy: async () => false,
 		},
+		turnRuns: { wakeQueued: async () => true } as Partial<TurnRuns> as TurnRuns,
 		idleTimeoutMs: IDLE_MS,
 		now: () => NOW,
 	} as Partial<TurnDeps> as TurnDeps;

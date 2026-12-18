@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
@@ -116,7 +116,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a member gets a read ticket for the Dev's open session only", async () => {

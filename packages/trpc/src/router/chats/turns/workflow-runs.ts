@@ -32,6 +32,12 @@ export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
 		},
 		settled: (turnId) => resumeIfWaiting(settledToken(turnId)),
 		free: (turnId) => resumeIfWaiting(freeToken(turnId)),
+		wakeQueued: (turnId) =>
+			resumeHook(freeToken(turnId), null).then(
+				() => true,
+				(error: unknown) =>
+					!(error instanceof Error && error.name === "HookNotFoundError"),
+			),
 		agentsEnded: (turnId) => resumeIfWaiting(agentsToken(turnId)),
 		async watchJob(agentId, jobId) {
 			await start(jobWatchWorkflow, [agentId, jobId]);

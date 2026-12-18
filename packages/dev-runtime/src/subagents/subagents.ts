@@ -466,12 +466,14 @@ export function createSubagents(opts: SubagentOptions) {
 			label: "List agents",
 			exposure: "deferred",
 			description:
-				"List this chat's agents: name or id, kind, whether each is working or how it ended, and what it's for. In the chat's own session it also lists your background sessions here (each trigger's own session, such as Task updates): whether a turn runs there, and what its last turn ended with.",
+				"List this chat's agents: name or id, kind, whether each is working or how it ended, and what it's for. Then the commands and monitors you still run in the background here, with their ids for `task_stop`. In the chat's own session it also lists your background sessions here (each trigger's own session, such as Task updates): whether a turn runs there, and what its last turn ended with.",
 			promptSnippet: "List this chat's agents",
 			parameters: NoParams,
 			async execute() {
-				const records = (await background.inChat()).filter(
-					(r) => r.kind === "agent",
+				const all = await background.inChat();
+				const records = all.filter((r) => r.kind === "agent");
+				const jobs = all.filter(
+					(r) => r.kind !== "agent" && r.status === "running",
 				);
 				const shown = [
 					...records.filter((r) => r.status === "running"),
@@ -480,7 +482,7 @@ export function createSubagents(opts: SubagentOptions) {
 						.slice(0, limits.keep),
 				];
 				const inBackground = await sessions();
-				if (!shown.length && !inBackground.length)
+				if (!shown.length && !jobs.length && !inBackground.length)
 					return {
 						content: text("No agents in this chat."),
 						details: undefined,
@@ -495,8 +497,13 @@ export function createSubagents(opts: SubagentOptions) {
 							: r.status;
 					return `- ${agentLabel(r)} · ${r.agentType ?? "agent"} · ${state} · started ${seconds(now - Date.parse(r.startedAt))} ago · ${r.description}`;
 				});
+				const jobLines = jobs.map(
+					(r) =>
+						`- ${r.id} · ${r.kind === "shell" ? "command" : "monitor"} · running for ${seconds(now - Date.parse(r.startedAt))} · ${r.description}`,
+				);
 				const lines = [
 					...agentLines,
+					...jobLines,
 					...inBackground.map((session) => sessionLine(session, now)),
 				];
 				return { content: text(lines.join("\n")), details: undefined };

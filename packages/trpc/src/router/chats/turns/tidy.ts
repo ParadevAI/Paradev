@@ -1,6 +1,16 @@
 import { db, dbWs } from "@superset/db/client";
 import { chatsJobs, chatsSessions, chatsTurns } from "@superset/db/schema";
-import { and, eq, inArray, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
+import {
+	and,
+	eq,
+	inArray,
+	isNotNull,
+	isNull,
+	lt,
+	ne,
+	or,
+	sql,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { BOX_JOBS_DIR } from "./background-host";
 import { execIfUp } from "./box-exec";
@@ -49,22 +59,53 @@ export async function forgetStaleJobs(deps: TurnDeps, agentId: string) {
 }
 
 const parentSession = alias(chatsSessions, "parent_session");
+const helperSession = alias(chatsSessions, "helper_session");
+
+/** The shortest and the longest wait before a failed log delete is tried again. */
+export const LOG_RETRY_MIN_MS = 60_000;
+export const LOG_RETRY_MAX_MS = 6 * 60 * 60_000;
+
+/**
+ * Whether a helper's log delete is due: its first try, or a try after the last
+ * failed one once as long again has passed as the deletes have failed.
+ */
+export function logDeleteDue(
+	times: { droppableAt: Date; failedAt: Date | null },
+	now: Date,
+): boolean {
+	if (!times.failedAt) return true;
+	const failingMs = times.failedAt.getTime() - times.droppableAt.getTime();
+	const waitMs = Math.min(
+		LOG_RETRY_MAX_MS,
+		Math.max(LOG_RETRY_MIN_MS, failingMs),
+	);
+	return now.getTime() - times.failedAt.getTime() >= waitMs;
+}
 
 /**
  * Deletes the ended helpers whose starting session has ended (archived), of
  * one Dev or of these sessions: the job row, the helper's session with its
  * messages, and its session log. A helper a running turn still waits for is
- * kept. The logs go first, so a failed one leaves its rows to try again.
+ * kept. The logs go first, so a failed one leaves its rows to try again,
+ * later each time (`logDeleteDue`).
  */
 export async function dropEndedHelpers(
 	deps: TurnDeps,
 	of: { agentId: string } | { parentSessionIds: string[] },
 ): Promise<string[]> {
 	if ("parentSessionIds" in of && of.parentSessionIds.length === 0) return [];
+	const now = nowOf(deps);
 	const ended = await db
-		.select({ id: chatsJobs.id, agentId: chatsJobs.agentId })
+		.select({
+			id: chatsJobs.id,
+			agentId: chatsJobs.agentId,
+			endedAt: chatsJobs.endedAt,
+			parentArchivedAt: parentSession.archivedAt,
+			failedAt: helperSession.archivedAt,
+		})
 		.from(chatsJobs)
 		.innerJoin(parentSession, eq(parentSession.id, chatsJobs.sessionId))
+		.leftJoin(helperSession, sql`${helperSession.id}::text = ${chatsJobs.id}`)
 		.leftJoin(chatsTurns, eq(chatsTurns.id, chatsJobs.waitingTurnId))
 		.where(
 			and(
@@ -77,12 +118,27 @@ export async function dropEndedHelpers(
 				or(isNull(chatsTurns.id), eq(chatsTurns.status, "ended")),
 			),
 		);
-	return dropHelpers(deps, ended);
+	const due = ended.filter((helper) =>
+		logDeleteDue(
+			{
+				droppableAt: new Date(
+					Math.max(
+						helper.parentArchivedAt?.getTime() ?? 0,
+						helper.endedAt?.getTime() ?? 0,
+					),
+				),
+				failedAt: helper.failedAt,
+			},
+			now,
+		),
+	);
+	return dropHelpers(deps, due, now);
 }
 
 async function dropHelpers(
 	deps: TurnDeps,
 	helpers: { id: string; agentId: string }[],
+	now: Date,
 ): Promise<string[]> {
 	if (helpers.length === 0) return [];
 	const ids = helpers.map((helper) => helper.id);
@@ -106,6 +162,12 @@ async function dropHelpers(
 				}),
 			),
 		);
+	// A helper's session is archived at its last failed log delete: the next try waits on it.
+	if (failed.size > 0)
+		await db
+			.update(chatsSessions)
+			.set({ archivedAt: now })
+			.where(inArray(chatsSessions.id, [...failed]));
 	const ready = helpers.filter((helper) => !failed.has(helper.id));
 	if (ready.length === 0) return [];
 	return dbWs.transaction(async (tx) => {

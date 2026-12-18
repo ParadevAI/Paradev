@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroups,
@@ -127,7 +127,6 @@ beforeEach(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 const claim = (id: string) =>
@@ -163,6 +162,34 @@ test("a stopped helper that is messaged runs once: its old run neither goes on n
 	await endHelper(deps, old, { cancelled: true });
 	expect(await jobOf(id)).toMatchObject({ status: "running", result: null });
 	expect(notices).toEqual([]);
+});
+
+test("a trigger's turn starts no helper, new or by a message to an ended one", async () => {
+	const { id } = await startOne();
+	const [run] = runs;
+	if (!run) throw new Error("no run");
+	await endHelper(deps, run, { answer: "Rent is 1200." });
+	runs = [];
+	const trigger = { ...parent, canBackground: false, trigger: true };
+	const refusal = "A trigger's turn starts no agents";
+	await expect(
+		startHelper(deps, trigger, {
+			toolCallId: `call-${++calls}`,
+			type: "researcher",
+			description: "the rent",
+			prompt: "Task: Find the rent",
+			background: false,
+		}),
+	).rejects.toThrow(refusal);
+	await expect(
+		messageHelper(deps, trigger, {
+			id,
+			message: "And the deposit",
+			background: false,
+		}),
+	).rejects.toThrow(refusal);
+	expect(runs).toEqual([]);
+	expect((await jobOf(id))?.status).not.toBe("running");
 });
 
 test("a lost helper that is messaged runs once: its late run does not take the new run's job", async () => {

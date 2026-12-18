@@ -121,6 +121,11 @@ export function createEvalBackground(options: {
 	function host(sessionId: string, kill: (id: string) => Promise<void>) {
 		const background: BackgroundHost = {
 			async start(record) {
+				if (records.some((r) => r.id === record.id)) return true;
+				const running = records.filter(
+					(r) => r.kind === record.kind && r.status === "running",
+				).length;
+				if (record.limit !== undefined && running >= record.limit) return false;
 				records.unshift({
 					id: record.id,
 					kind: record.kind,
@@ -131,6 +136,7 @@ export function createEvalBackground(options: {
 					startedAt: new Date(options.now()).toISOString(),
 					lifeMs: record.lifeMs,
 				});
+				return true;
 			},
 			async stop(id) {
 				const record = records.find((r) => r.id === id);

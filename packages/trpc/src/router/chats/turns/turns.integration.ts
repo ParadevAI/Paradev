@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: { type: string; status?: string; endsTurn?: boolean }[] = [];
-mock.module("../publish", () => ({
+stub(await import("../publish"), {
 	publishChats: (
 		_channel: string,
 		data: { type: string; status?: string; endsTurn?: boolean },
@@ -13,9 +13,9 @@ mock.module("../publish", () => ({
 			...(data.endsTurn ? { endsTurn: true } : {}),
 		});
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
@@ -66,6 +66,7 @@ const member = callerFor(MEMBER);
 
 /** Turns handed to the runner, to be answered by the test. */
 const started: TurnStart[] = [];
+let arrivals: { count: number; arrived: () => void }[] = [];
 const cancelled: string[] = [];
 let runs: ReturnType<typeof inlineTurnRuns>;
 let deps: TurnDeps;
@@ -75,11 +76,19 @@ const reply = async (turn: TurnStart, text: string) => {
 	await settleTurn(deps, turn, { answer: "" });
 };
 
+function startTurn(turn: TurnStart) {
+	started.push(turn);
+	arrivals = arrivals.filter((waiter) => {
+		if (started.length < waiter.count) return true;
+		waiter.arrived();
+		return false;
+	});
+}
+
 /** The turn the runner was handed as its `count`th, once it has been. */
 async function startedTurn(count: number): Promise<TurnStart> {
-	for (let tries = 0; tries < 400 && started.length < count; tries++) {
-		await new Promise((resolve) => setTimeout(resolve, 10));
-	}
+	if (started.length < count)
+		await new Promise<void>((arrived) => arrivals.push({ count, arrived }));
 	const turn = started[count - 1];
 	if (!turn) throw new Error(`turn ${count} never reached the runner`);
 	return turn;
@@ -123,6 +132,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	started.length = 0;
+	arrivals = [];
 	cancelled.length = 0;
 	published.length = 0;
 	runs = inlineTurnRuns(() => deps);
@@ -130,7 +140,7 @@ beforeEach(() => {
 		boxes: memoryBoxes(),
 		runner: {
 			start: async (_box, turn) => {
-				started.push(turn);
+				startTurn(turn);
 			},
 			cancel: async (_box, { sessionId }) => {
 				cancelled.push(sessionId);
@@ -152,7 +162,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a 1:1's Dev answers every message, and the chat hears each step", async () => {
@@ -296,6 +305,93 @@ test("a newer message replaces the turn for the one before it", async () => {
 	]);
 });
 
+test("an edit of a message whose turn runs restarts the turn on the edited text", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Edited",
+		color: COLOR,
+		description: "Reads edits",
+	});
+	const { message } = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "book the 9am",
+	});
+	const first = await startedTurn(1);
+	await owner.chats.editMessage({
+		messageId: message.id,
+		text: "book the 10am",
+	});
+	const second = await startedTurn(2);
+	expect(cancelled).toEqual([group.id]);
+	expect(second.text.split("\n").at(-1)).toBe("book the 10am");
+	expect(second.text).not.toContain("cut off");
+	expect(
+		await postDevMessage(first, { text: "9am booked", endsTurn: true }),
+	).toBe(false);
+	await reply(second, "10am booked");
+	await runs.idle();
+	expect(await thread(group.id)).toEqual([
+		"person: book the 10am",
+		"dev: 10am booked",
+	]);
+});
+
+test("a delete of a message whose turn runs ends the turn with no reply", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Deleted",
+		color: COLOR,
+		description: "Stops",
+	});
+	const { message } = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "never mind this",
+	});
+	const turn = await startedTurn(1);
+	await owner.chats.deleteMessage({ messageId: message.id });
+	await runs.idle();
+	expect(cancelled).toEqual([group.id]);
+	expect(await postDevMessage(turn, { text: "on it", endsTurn: true })).toBe(
+		false,
+	);
+	const [row] = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	expect(row).toEqual({ status: "ended", error: null });
+	expect(await thread(group.id)).toEqual([]);
+	expect(started).toHaveLength(1);
+});
+
+test("a first message while the hello runs replaces the hello, so the person gets one answer", async () => {
+	deps.greets = true;
+	try {
+		const { group } = await owner.chats.createDev({
+			organizationId: ORG,
+			name: "Eager",
+			color: COLOR,
+			description: "Says hello",
+		});
+		const hello = await startedTurn(1);
+		expect(hello.text).toContain("just made you");
+		await owner.chats.sendMessage({ groupId: group.id, text: "book a room" });
+		const answer = await startedTurn(2);
+		expect(cancelled).toEqual([group.id]);
+		expect(answer.text.split("\n").at(-1)).toBe("book a room");
+		expect(
+			await postDevMessage(hello, { text: "Hi! Booking it.", endsTurn: true }),
+		).toBe(false);
+		await reply(answer, "Booked.");
+		await runs.idle();
+		expect(await thread(group.id)).toEqual([
+			"person: book a room",
+			"dev: Booked.",
+		]);
+	} finally {
+		deps.greets = false;
+	}
+});
+
 test("two runs of one step that post the same tool call post it once", async () => {
 	const { group } = await owner.chats.createDev({
 		organizationId: ORG,
@@ -353,6 +449,42 @@ test("a retried finish of a turn its first attempt ended still frees the Dev and
 		"note: Retried couldn't reply: it broke",
 	]);
 	expect(published).toContainEqual({ type: "turn.ended" });
+});
+
+test("a turn that failed after it posted its reply keeps the error and leaves no note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Replied",
+		color: COLOR,
+		description: "Replied, then hit the limit",
+	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			runtime: "function",
+			error: "Today's usage limit for Devs is reached.",
+			startedAt: new Date(),
+			settledAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, {
+		timedOut: false,
+		logged: true,
+		replied: true,
+	});
+	const [row] = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.id));
+	expect(row).toEqual({
+		status: "ended",
+		error: "Today's usage limit for Devs is reached.",
+	});
+	expect(await thread(group.id)).toEqual([]);
 });
 
 test("the idle stop ends turns whose run was lost, and frees their Dev", async () => {

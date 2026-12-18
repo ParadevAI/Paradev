@@ -55,7 +55,7 @@ function setup(canBackground = true, sessions?: BackgroundSession[]) {
 			: {}),
 	};
 	const host: BackgroundHost = {
-		start: async () => {},
+		start: async () => true,
 		stop: async () => undefined,
 		get: async (ref) => records.find((r) => r.id === ref || r.name === ref),
 		inChat: async () => records,
@@ -203,6 +203,38 @@ describe("agents", () => {
 		expect(await s.call("list_agents", {})).toContain(
 			"agent-1 · planner · stopped",
 		);
+	});
+});
+
+describe("the Dev's background commands and monitors", () => {
+	test("list_agents lists the ones still running after the agents: id, kind, since when, and what for", async () => {
+		const s = setup();
+		const since = (ms: number) => new Date(Date.now() - ms).toISOString();
+		const job = (over: Partial<TaskRecord>): TaskRecord => ({
+			id: "j_1",
+			kind: "shell",
+			sessionId: "s1",
+			description: "the build",
+			background: true,
+			status: "running",
+			startedAt: since(3 * 60_000),
+			...over,
+		});
+		s.records.push(
+			job({}),
+			job({ id: "j_2", kind: "monitor", description: "errors in the log" }),
+			job({ id: "j_3", status: "completed", description: "old" }),
+		);
+		expect(await s.call("list_agents", {})).toBe(
+			[
+				"- j_1 · command · running for 3 min · the build",
+				"- j_2 · monitor · running for 3 min · errors in the log",
+			].join("\n"),
+		);
+		await s.call("agent", { description: "plan the week", prompt: "x" });
+		const lines = (await s.call("list_agents", {})).split("\n");
+		expect(lines).toHaveLength(3);
+		expect(lines[0]).toStartWith("- agent-1 · researcher");
 	});
 });
 

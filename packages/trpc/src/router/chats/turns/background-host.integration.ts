@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroups,
@@ -75,7 +75,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a command is recorded once with one watcher, found by id, and task_stop ends it with no notice", async () => {
@@ -101,6 +100,29 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	expect(await background.stop("j_build")).toEqual({});
 	expect(await background.stop("j_build")).toBeUndefined();
 	expect((await background.get("j_build"))?.status).toBe("stopped");
+});
+
+test("commands started at once for one Dev stay within the limit, across its chats' sessions", async () => {
+	const background = host();
+	const record = (id: string) => ({
+		id,
+		kind: "monitor" as const,
+		description: id,
+		lifeMs: 60_000,
+		limit: 2,
+	});
+	const started = await Promise.all(
+		["m_1", "m_2", "m_3", "m_4"].map((id) => background.start(record(id))),
+	);
+	expect(started.filter(Boolean)).toHaveLength(2);
+	expect(await background.running("monitor")).toBe(2);
+	const kept = ["m_1", "m_2", "m_3", "m_4"].filter((_, i) => started[i]);
+	expect(await background.start(record(kept[0] ?? ""))).toBe(true);
+	expect(watched.filter((id) => id.startsWith("m_"))).toEqual(
+		expect.arrayContaining(kept),
+	);
+	expect(watched.filter((id) => id.startsWith("m_"))).toHaveLength(2);
+	for (const id of kept) await background.stop(id);
 });
 
 test("an agent is found by its name, listed with its type, and stopping it ends its job", async () => {

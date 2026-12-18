@@ -66,7 +66,12 @@ function setup(
 	);
 	const records: (TaskRecord & { lifeMs: number; pattern?: string })[] = [];
 	const host: BackgroundHost = {
-		async start(record) {
+		async start({ limit, ...record }) {
+			if (records.some((r) => r.id === record.id)) return true;
+			const running = records.filter(
+				(r) => r.kind === record.kind && r.status === "running",
+			).length;
+			if (limit !== undefined && running >= limit) return false;
 			records.push({
 				...record,
 				sessionId: SESSION,
@@ -74,6 +79,7 @@ function setup(
 				status: "running",
 				startedAt: new Date().toISOString(),
 			});
+			return true;
 		},
 		async stop(id) {
 			const record = records.find((r) => r.id === id);
@@ -125,6 +131,39 @@ function setup(
 }
 
 describe("bash", () => {
+	test("background commands and monitors started at once stay within their limits; the process of one refused is stopped", async () => {
+		const s = setup({ limits: { backgroundCommands: 2, monitors: 1 } });
+		const commands = await Promise.allSettled(
+			[1, 2, 3].map(() =>
+				s.run("bash", { command: "sleep 30", run_in_background: true }),
+			),
+		);
+		const monitors = await Promise.allSettled(
+			[1, 2].map((i) =>
+				s.run("monitor", { description: `watch ${i}`, command: "sleep 30" }),
+			),
+		);
+		const refused = (results: PromiseSettledResult<unknown>[]) =>
+			results
+				.filter((r) => r.status === "rejected")
+				.map((r) => String(r.reason));
+		expect(refused(commands)).toEqual([
+			expect.stringContaining(
+				"2 commands are running in the background already",
+			),
+		]);
+		expect(refused(monitors)).toEqual([
+			expect.stringContaining("1 monitors are running already"),
+		]);
+		const running = (kind: string) =>
+			s.records.filter((r) => r.kind === kind && r.status === "running");
+		expect(running("shell")).toHaveLength(2);
+		expect(running("monitor")).toHaveLength(1);
+		await s.until(() => s.exited.length === 2);
+		for (const record of s.records)
+			await s.box.kill({ sessionId: SESSION, jobId: record.id });
+	});
+
 	test("kept in the turn, returns its output with the turn's env; a failure is an error with its exit code", async () => {
 		const s = setup();
 		expect(

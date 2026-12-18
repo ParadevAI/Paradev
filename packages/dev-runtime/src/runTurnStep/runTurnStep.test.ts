@@ -49,7 +49,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const SESSION_ID = "0b6c1f7e-3a52-4d0e-9a51-8f1f6d6b2c11";
 
 const noBackground: BackgroundHost = {
-	start: async () => {},
+	start: async () => true,
 	stop: async () => undefined,
 	get: async () => undefined,
 	inChat: async () => [],
@@ -57,7 +57,11 @@ const noBackground: BackgroundHost = {
 };
 
 function memoryLog(
-	options: { failOnce?: (input: AppendInput) => boolean } = {},
+	options: {
+		failOnce?: (input: AppendInput) => boolean;
+		/** Fails every append it matches: the log is down for them. */
+		down?: (input: AppendInput) => boolean;
+	} = {},
 ) {
 	const rows: TranscriptRow[] = [];
 	const appends: AppendInput[] = [];
@@ -66,6 +70,7 @@ function memoryLog(
 	const log: SessionLog = {
 		read: async () => rows.map((row) => ({ ...row })),
 		async append(input) {
+			if (options.down?.(input)) throw new Error("the session log is down");
 			if (!failed && options.failOnce?.(input)) {
 				failed = true;
 				throw new Error("the session log is down");
@@ -79,6 +84,20 @@ function memoryLog(
 		},
 	};
 	return { log, rows, appends };
+}
+
+/** The log goes down for the rest of attempt 0 at its first batch with a tool result: that attempt's later entries are lost. */
+function firstAttemptFromToolResult() {
+	let down = false;
+	return (input: AppendInput) => {
+		if (!input.stepKey.startsWith("turn-1:0:0:")) return false;
+		down ||= (input.transcript ?? []).some(
+			(entry) =>
+				(entry as { message?: { role: string } }).message?.role ===
+				"toolResult",
+		);
+		return down;
+	};
 }
 
 function fakeChat(
@@ -347,17 +366,38 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Done"]);
 	});
 
+	test("a model request still running past the budget and its room is stopped, and the step ends as continue", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
+			(_context, options) =>
+				new Promise((_resolve, reject) =>
+					options?.signal?.addEventListener("abort", () =>
+						reject(new Error("aborted")),
+					),
+				),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				budgetMs: 1,
+				requestRoomMs: 5,
+				now: () => 0,
+			}),
+		);
+		expect(result.state).toBe("continue");
+		expect(chat.replies).toEqual([]);
+	});
+
 	test("a step that throws after a command ran, retried, runs the command once", async () => {
 		const boxCwd = mkdtempSync(join(root, "box-"));
 		const { box, server } = execServerBox(boxCwd);
-		const { log } = memoryLog({
-			failOnce: (input) =>
-				(input.transcript ?? []).some(
-					(entry) =>
-						(entry as { message?: { role: string } }).message?.role ===
-						"toolResult",
-				),
-		});
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
 		const chat = fakeChat();
 		let note = "";
 		const model = await scriptedModel([
@@ -397,14 +437,7 @@ describe("runTurnStep", () => {
 	});
 
 	test("a reply cut off by a throw is answered posted on retry, and not posted twice", async () => {
-		const { log } = memoryLog({
-			failOnce: (input) =>
-				(input.transcript ?? []).some(
-					(entry) =>
-						(entry as { message?: { role: string } }).message?.role ===
-						"toolResult",
-				),
-		});
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
 		const { box } = fakeBox();
 		const chat = fakeChat();
 		let note = "";
@@ -792,6 +825,88 @@ describe("runTurnStep", () => {
 		expect(appends.at(-1)?.turnEnd).toMatchObject({
 			status: "failed",
 			error: { message: DAILY_LIMIT_MESSAGE },
+		});
+	});
+});
+
+describe("a failure after the turn's reply", () => {
+	const replies = (last: FauxResponseStep) => [
+		fauxAssistantMessage([fauxToolCall("reply", { text: "Booked for 10." })], {
+			stopReason: "toolUse",
+		}),
+		last,
+	];
+
+	test("a model error after the reply leaves the turn done, with the error kept", async () => {
+		const { log, appends } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel(
+			replies(
+				fauxAssistantMessage("", {
+					stopReason: "error",
+					errorMessage: "overloaded",
+				}),
+			),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+			}),
+		);
+		expect(chat.replies).toEqual(["Booked for 10."]);
+		expect(result).toMatchObject({ state: "done", replied: true });
+		expect(result.error).toBeTruthy();
+		expect(appends.at(-1)?.turnEnd).toMatchObject({
+			status: "completed",
+			error: { message: result.error },
+		});
+	});
+
+	test("the daily cap reached after the reply leaves the turn done, in this step or the next", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let spent = 0;
+		const spentToday = async () => {
+			const today = spent;
+			spent = 1_000;
+			return today;
+		};
+		const model = await scriptedModel(replies(fauxAssistantMessage("Done.")));
+		const first = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				spentToday,
+			}),
+		);
+		expect(first).toMatchObject({
+			state: "done",
+			error: DAILY_LIMIT_MESSAGE,
+			replied: true,
+		});
+		const next = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					chatActions: chat.actions,
+					model: await scriptedModel([]),
+					spentToday,
+				},
+				{ step: 1 },
+			),
+		);
+		expect(next).toMatchObject({
+			state: "done",
+			error: DAILY_LIMIT_MESSAGE,
+			replied: true,
 		});
 	});
 });
@@ -1296,6 +1411,59 @@ describe("an app the owner has not connected", () => {
 		expect(result.state).toBe("done");
 		expect(seen).toContain("tool_search");
 		expect(seen).not.toContain("start a new chat");
+	});
+
+	test("plugins_search tells the Dev a plugin ready for its owner is not on for it, so it asks for the switch-on card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let seen = "";
+		const search = "mcp__paradev__plugins_search";
+		const output = {
+			plugins: [{ name: "linear", displayName: "Linear", status: "ready" }],
+		};
+		const model = await scriptedModel([
+			fauxAssistantMessage([fauxToolCall(search, { query: "issues" })], {
+				stopReason: "toolUse",
+			}),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Asking for Linear.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				model,
+				apps: {
+					servers: [],
+					createTransport: () => {
+						throw new Error("not used");
+					},
+					extension: (pi) => {
+						pi.registerTool({
+							name: search,
+							label: "plugins_search",
+							description: "Search plugins",
+							parameters: Type.Object({ query: Type.String() }),
+							async execute() {
+								const content = [
+									{ type: "text" as const, text: JSON.stringify(output) },
+								];
+								return {
+									content,
+									details: undefined,
+									structuredContent: { content, structuredContent: output },
+								};
+							},
+						});
+					},
+				},
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(seen).toContain("not_on_for_you");
+		expect(seen).toContain("plugins_request_connection");
 	});
 
 	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {

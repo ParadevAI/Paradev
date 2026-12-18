@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { stub } from "../../../test/stub";
 
 const objectStore = new Map<string, Uint8Array>();
-mock.module("../../lib/r2", () => ({
+stub(await import("../../lib/r2"), {
 	getObject: async (key: string) =>
 		objectStore.has(key) ? new Response(objectStore.get(key)) : null,
 	headObject: async (key: string) => {
@@ -24,16 +24,16 @@ mock.module("../../lib/r2", () => ({
 		url: `https://storage.test/${key}`,
 		headers: {},
 	}),
-}));
+});
 
 const published: { channel: string; type: string }[] = [];
-mock.module("./publish", () => ({
+stub(await import("./publish"), {
 	publishChats: (channel: string, data: { type: string }) => {
 		published.push({ channel, type: data.type });
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../lib/analytics");
 let chatsFlag: boolean | "unreachable" = true;
 stub(posthog, {
@@ -129,7 +129,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a group comes with its own Dev, and a non-member cannot tell it exists", async () => {

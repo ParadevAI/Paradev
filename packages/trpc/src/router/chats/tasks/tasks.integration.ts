@@ -1,14 +1,14 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: string[] = [];
-mock.module("../publish", () => ({
+stub(await import("../publish"), {
 	publishChats: (_channel: string, data: { type: string }) => {
 		published.push(data.type);
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const { chatsMessages, chatsTasks, chatsTurns, members, organizations, users } =
@@ -115,7 +115,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the task's note, and it ends done", async () => {

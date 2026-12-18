@@ -315,6 +315,11 @@ export function chatsTurnRuntime(): TurnDeps | null {
 			void recoverAfterRestart(state.runtime).catch((error: unknown) =>
 				console.error("[chats] turns were not recovered:", error),
 			);
+		} else if (state.runtime && env.NODE_ENV === "development") {
+			// A local workflow world can lose its runs with the machine; no scheduled sweep runs here.
+			void endStaleTurns(state.runtime).catch((error: unknown) =>
+				console.error("[chats] queued turns were not picked up:", error),
+			);
 		}
 	}
 	return state.runtime;

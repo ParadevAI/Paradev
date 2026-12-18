@@ -25,6 +25,7 @@ import {
 	inArray,
 	isNotNull,
 	isNull,
+	like,
 	lt,
 	ne,
 	or,
@@ -92,6 +93,8 @@ export interface TurnRuns {
 	settled(turnId: string): Promise<void>;
 	/** The Dev may be free: the queued turn should check again. */
 	free(turnId: string): Promise<void>;
+	/** Wakes the queued turn's run; false when no run holds the turn any more. */
+	wakeQueued?(turnId: string): Promise<boolean>;
 	/** Watches a background job in the Dev's box until it ends. One run per job. */
 	watchJob(agentId: string, jobId: string): Promise<void>;
 	/** At `at`, queues a turn for the trigger's events that still wait (its one late retry). */
@@ -205,10 +208,25 @@ const turnEvent = (turn: TurnRow) => ({
 	...(turn.triggerId ? { triggerId: turn.triggerId } : {}),
 });
 
+const HELLO_TITLES = { dev: "New Dev", group: "New group" };
+
+/** The hello a new Dev opens its chat with: a first message replaces it, so the person gets one answer. */
+const isHelloTurn = and(
+	isNull(chatsTurns.messageId),
+	isNull(chatsTurns.taskId),
+	isNull(chatsTurns.triggerId),
+	isNull(chatsTurns.parentTurnId),
+	or(
+		...Object.values(HELLO_TITLES).map((title) =>
+			like(chatsTurns.prompt, `## ${title}\n%`),
+		),
+	),
+);
+
 /**
  * A message for a Dev in a group: queues a turn and supersedes the one that
- * Dev has queued or running there, so a new message cancels and restarts.
- * Taken under the Dev's row lock, as claims are.
+ * Dev has queued or running there (its hello too), so a new message cancels
+ * and restarts. Taken under the Dev's row lock, as claims are.
  */
 export async function enqueueTurn(
 	deps: TurnDeps,
@@ -229,14 +247,10 @@ export async function enqueueTurn(
 					eq(chatsTurns.agentId, request.agentId),
 					eq(chatsTurns.groupId, request.groupId),
 					inArray(chatsTurns.status, ["queued", "running"]),
-					isNotNull(chatsTurns.messageId),
+					or(isNotNull(chatsTurns.messageId), isHelloTurn),
 				),
 			)
-			.returning({
-				id: chatsTurns.id,
-				status: chatsTurns.status,
-				runtime: chatsTurns.runtime,
-			});
+			.returning(replacedColumns);
 		const [turn] = await tx
 			.insert(chatsTurns)
 			.values({ ...request, runtime })
@@ -244,6 +258,24 @@ export async function enqueueTurn(
 		if (!turn) throw new Error("The turn was not stored");
 		return { turnId: turn.id, replaced };
 	});
+	await stopReplaced(deps, replaced);
+	await startRun(deps, turnId);
+}
+
+const replacedColumns = {
+	id: chatsTurns.id,
+	agentId: chatsTurns.agentId,
+	groupId: chatsTurns.groupId,
+	status: chatsTurns.status,
+	runtime: chatsTurns.runtime,
+};
+
+type ReplacedTurn = {
+	[K in keyof typeof replacedColumns]: TurnRow[K];
+};
+
+/** Turns marked superseded: their runs wake and end them, and a running function turn's commands stop. */
+async function stopReplaced(deps: TurnDeps, replaced: ReplacedTurn[]) {
 	await Promise.all(
 		replaced.map((turn) =>
 			turn.status === "running"
@@ -251,19 +283,67 @@ export async function enqueueTurn(
 				: deps.turnRuns.free(turn.id),
 		),
 	);
-	if (
-		replaced.some(
-			(turn) => turn.status === "running" && turn.runtime === "function",
-		)
-	) {
-		await stopFunctionTurnProcesses(deps, request).catch((error: unknown) =>
-			console.error(
-				`[chats] the replaced turn of ${request.agentId} kept its commands:`,
-				error,
+	const sessions = new Map(
+		replaced
+			.filter(
+				(turn) => turn.status === "running" && turn.runtime === "function",
+			)
+			.map((turn) => [`${turn.agentId}:${turn.groupId}`, turn]),
+	);
+	await Promise.all(
+		[...sessions.values()].map((turn) =>
+			stopFunctionTurnProcesses(deps, turn).catch((error: unknown) =>
+				console.error(
+					`[chats] the replaced turn of ${turn.agentId} kept its commands:`,
+					error,
+				),
 			),
-		);
-	}
-	await startRun(deps, turnId);
+		),
+	);
+}
+
+/** The turns answering a message now: queued or running, and not replaced yet. */
+const openTurnsOn = (messageId: string) =>
+	and(
+		eq(chatsTurns.messageId, messageId),
+		inArray(chatsTurns.status, ["queued", "running"]),
+		eq(chatsTurns.superseded, false),
+	);
+
+/**
+ * A person edited a message: each Dev with a turn on it queued or running
+ * gets a new turn on the edited text, as a new message gives one.
+ */
+export async function restartTurnsOn(
+	deps: TurnDeps,
+	messageId: string,
+): Promise<void> {
+	const open = await db
+		.selectDistinct({
+			agentId: chatsTurns.agentId,
+			groupId: chatsTurns.groupId,
+		})
+		.from(chatsTurns)
+		.where(openTurnsOn(messageId));
+	await Promise.all(
+		open.map((turn) => enqueueTurn(deps, { ...turn, messageId })),
+	);
+}
+
+/**
+ * A person deletes a message: its turns queued or running end with no reply.
+ * Call it before the message goes, which clears the turns' message.
+ */
+export async function endTurnsOn(
+	deps: TurnDeps,
+	messageId: string,
+): Promise<void> {
+	const replaced = await db
+		.update(chatsTurns)
+		.set({ superseded: true })
+		.where(openTurnsOn(messageId))
+		.returning(replacedColumns);
+	await stopReplaced(deps, replaced);
 }
 
 /** What a new turn of the Dev runs on: read from the flag once, when the turn is queued, and kept on its row. */
@@ -1050,7 +1130,7 @@ export async function enqueueInstalledTurn(
 					["Installed from", from],
 					["Time", formatTime(nowOf(deps))],
 				])
-			: turnHeader("New Dev", [
+			: turnHeader(HELLO_TITLES.dev, [
 					["Chat", `your 1:1 with ${input.byName}`],
 					["Installed from", from],
 					["Time", formatTime(nowOf(deps))],
@@ -1095,7 +1175,7 @@ export async function enqueueHelloTurn(
 	const time: [string, string] = ["Time", formatTime(nowOf(deps))];
 	const header = `${
 		input.groupTitle
-			? turnHeader("New group", [
+			? turnHeader(HELLO_TITLES.group, [
 					["Chat", `the group "${input.groupTitle}"`],
 					["Made by", input.byName],
 					time,
@@ -1869,7 +1949,9 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended && error && !turn.parentTurnId && !turn.triggerId) {
+		if (ended && error && opts.replied) {
+			console.warn(`[chats] turn ${turnId} failed after its reply: ${error}`);
+		} else if (ended && error && !turn.parentTurnId && !turn.triggerId) {
 			await postNote(turn, error);
 		}
 		if (ended && turn.triggerId) {
@@ -1962,7 +2044,39 @@ export async function endStaleTurns(
 				console.error(`[chats] turn ${id} was not ended:`, error),
 		);
 	}
+	await restartQueuedTurns(deps, agentId);
 	return stale.length;
+}
+
+/** A queued turn's run makes its hook and claims within seconds; one still queued after this may have lost its run. */
+export const QUEUED_RUN_CHECK_MS = 60_000;
+
+/** Turns queued for a while: each is woken, and one that no run holds any more gets a new run. */
+async function restartQueuedTurns(deps: TurnDeps, agentId?: string) {
+	const { wakeQueued } = deps.turnRuns;
+	if (!wakeQueued) return;
+	const queued = await db
+		.select({ id: chatsTurns.id })
+		.from(chatsTurns)
+		.where(
+			and(
+				agentId ? eq(chatsTurns.agentId, agentId) : undefined,
+				eq(chatsTurns.status, "queued"),
+				lt(
+					chatsTurns.createdAt,
+					new Date(nowOf(deps).getTime() - QUEUED_RUN_CHECK_MS),
+				),
+			),
+		);
+	for (const { id } of queued) {
+		try {
+			if (await wakeQueued(id)) continue;
+			console.warn(`[chats] turn ${id}: no run held it, so it gets a new one`);
+			await deps.turnRuns.start(id);
+		} catch (error) {
+			console.error(`[chats] turn ${id} was not picked up again:`, error);
+		}
+	}
 }
 
 /** A line with no author, which clients show as a centred note. */

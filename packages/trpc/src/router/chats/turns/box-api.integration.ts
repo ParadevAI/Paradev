@@ -1,14 +1,15 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
-mock.module("../publish", () => ({ publishChats: () => {} }));
+stub(await import("../publish"), { publishChats: () => {} });
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
 	chatsAgents,
 	chatsAppCalls,
+	chatsGroupAgents,
 	chatsMessages,
 	chatsTriggerEvents,
 	chatsTriggers,
@@ -175,7 +176,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a box replies and settles its Dev's turn, and the turn is given the chat", async () => {
@@ -297,9 +297,16 @@ test("only the current box of the turn's Dev is let in", async () => {
 		(await fromBox(first.turn, "/cli/reply", { text: "x" }, "not-a-token"))
 			.status,
 	).toBe(401);
-	expect(
-		(await fromBox(first.turn, "/cli/reply", { text: "x" }, others)).status,
-	).toBe(403);
+	const crossed = await fromBox(
+		first.turn,
+		"/cli/reply",
+		{ text: "x" },
+		others,
+	);
+	expect(crossed.status).toBe(403);
+	expect(await crossed.json()).toMatchObject({
+		message: "This Dev is not in that chat",
+	});
 	expect(
 		(
 			await fromBox(first.turn, `/cli/turns/${second.turn.turnId}/settled`, {
@@ -313,6 +320,19 @@ test("only the current box of the turn's Dev is let in", async () => {
 		});
 	}
 	await runs.idle();
+	await db
+		.delete(chatsGroupAgents)
+		.where(
+			and(
+				eq(chatsGroupAgents.groupId, second.groupId),
+				eq(chatsGroupAgents.agentId, second.turn.agentId),
+			),
+		);
+	const left = await fromBox(second.turn, "/cli/reply", { text: "x" });
+	expect(left.status).toBe(403);
+	expect(await left.json()).toMatchObject({
+		message: "This Dev is no longer in that chat",
+	});
 });
 
 test("one Dev asks another in its chat and hears the answer; the asked Dev posts nothing", async () => {

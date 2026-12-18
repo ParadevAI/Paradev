@@ -36,6 +36,8 @@ export interface StepResult {
 	leftMs?: number;
 	/** The turn reached its time limit before the step ran. */
 	timedOut?: true;
+	/** The turn's reply was posted before the step failed: the turn is done. */
+	replied?: true;
 }
 
 /** How a turn ends. `logged`: its last step wrote the turn's end to the session's log. */
@@ -43,6 +45,8 @@ export interface FinishOptions {
 	timedOut: boolean;
 	error?: string;
 	logged?: boolean;
+	/** The turn posted its reply before its error: the error stays on the turn, and no note says it couldn't reply. */
+	replied?: boolean;
 }
 
 /** A claim: the turn runs now, waits for its Dev, or is over. */
@@ -132,7 +136,11 @@ export async function runTurnFlow(
 				continue;
 			}
 			if (result.state !== "continue")
-				return finish(turnId, { timedOut: false, logged: true });
+				return finish(turnId, {
+					timedOut: false,
+					logged: true,
+					...(result.replied ? { replied: true } : {}),
+				});
 		}
 		return finish(turnId, { timedOut: true });
 	}
