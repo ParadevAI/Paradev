@@ -177,6 +177,8 @@ function instructions(parts: string[]) {
  * - `in the background: <command>`: starts it as a background job and replies; its notice turn replies with the end.
  * - `ask me: <question>`: a question card; the answer's turn replies with what was chosen.
  * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
+ * - `connect twice <app>`: calls the app's `authenticate` tool twice in one step.
+ * - `quote me: <text>`: replies with the text, quoting the message the turn's input names.
  * - `start helper <name>: <task>`: starts a helper in the background (`agent`); `list helpers` calls `list_agents`;
  *   `tell <name>: <message>` calls `send_message`; `stop <id or name>` calls `task_stop`.
  * - `watch: <command>`: watches it with `monitor`.
@@ -320,6 +322,25 @@ export function toolPathStep(
 					],
 				})
 			: say("");
+	const quoted = /^quote me: (.+)$/m.exec(message)?.[1];
+	if (quoted) {
+		const replyTo = /\bMessage id: (#[0-9a-f]{8})/.exec(message)?.[1];
+		return n === 0 ? call("reply", { text: quoted, replyTo }) : say("");
+	}
+	const twice = /^connect twice (\S+)$/m.exec(message)?.[1];
+	if (twice) {
+		if (n === 0)
+			return call("tool_search", { query: `${twice} authenticate`, limit: 5 });
+		const tool = new RegExp(`mcp__\\w*${twice}\\w*__authenticate\\b`, "i").exec(
+			results[0]!,
+		)?.[0];
+		if (n > 1) return say("");
+		return tool
+			? fauxAssistantMessage([fauxToolCall(tool, {}), fauxToolCall(tool, {})], {
+					stopReason: "toolUse",
+				})
+			: say(`I found no ${twice} tool: ${results[0]!.slice(0, 200)}`);
+	}
 	const app = /^connect (\S+)$/m.exec(message)?.[1];
 	if (app) {
 		if (n === 0)

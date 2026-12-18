@@ -164,3 +164,26 @@ test("a turn that kept a planner goes on to a writer, then replies with what the
 		}),
 	]);
 });
+
+test("connect twice calls the app's authenticate tool twice in one step", () => {
+	const context = { messages: [tools(["bash", "agent", "tool_search"])] };
+	const step = toolPathStep(context, "connect twice linear", [
+		"Loaded 1 tool: mcp__superset_linear__authenticate",
+	]);
+	expect(step?.content).toEqual([
+		expect.objectContaining({ name: "mcp__superset_linear__authenticate" }),
+		expect.objectContaining({ name: "mcp__superset_linear__authenticate" }),
+	]);
+});
+
+test("quote me replies with replyTo set to the message id the input names", () => {
+	const context = { messages: [tools(["bash", "agent", "reply"])] };
+	const message =
+		"## New message\nFrom: Local Admin\nMessage id: #1a2b3c4d\n\nquote me: noted";
+	expect(toolPathStep(context, message, [])?.content).toEqual([
+		expect.objectContaining({
+			name: "reply",
+			arguments: { text: "noted", replyTo: "#1a2b3c4d" },
+		}),
+	]);
+});
