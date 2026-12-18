@@ -49,11 +49,9 @@ echo '{"api_key":"..."}' | paradev plugins connect sentry --inputs -
 ```
 
 Prefer stdin for a real credential: an argument is visible in `ps` and in shell history.
-OAuth cannot finish headlessly: hand the URL to the user, then confirm with
-`paradev plugins list`.
-
-If a plugin offers more than one method, the command says so and lists them. Ask the user
-which they want rather than picking.
+Let the user choose among connection methods. For OAuth, give them the URL.
+Check the account with `paradev plugins list`. A connected status alone cannot
+confirm a new scope. Verify the grant on the same account or report it as unverified.
 
 ## 4. Call its tools
 
@@ -74,7 +72,7 @@ skill for account selection, arguments, and results.
 | What you see | What it means |
 | --- | --- |
 | `needs connection` in `plugins list` | Installed, not authorized. Run `plugins connect`. |
-| 401/403 from a tool call | Check permissions. Reconnect only for invalid, revoked, or expired credentials. |
+| Tool authorization error (401/403) | Offer to reconnect for invalid, revoked, or expired credentials or when the tool asks to reconnect for a new OAuth scope. Otherwise check account access. |
 | `is not installed` | Installed on the account but not resolvable here; run `plugins install --update`. |
 | More than one marketplace named | Two installs share the name. Re-run with `name@marketplace`. |
 
