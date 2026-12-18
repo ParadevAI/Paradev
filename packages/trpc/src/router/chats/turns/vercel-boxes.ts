@@ -56,8 +56,10 @@ const boxFor = (sandbox: DevBoxSandbox, id: string): Box => ({
 	...(sandbox.expiresAt ? { expiresAt: sandbox.expiresAt } : {}),
 });
 
+const boxIdOf = (sandbox: DevBoxSandbox) => sandbox.tags?.[DEV_BOX_ID_TAG];
+
 function boxOf(sandbox: DevBoxSandbox | null): Box | null {
-	const id = sandbox?.tags?.[DEV_BOX_ID_TAG];
+	const id = sandbox && boxIdOf(sandbox);
 	return sandbox?.status === "running" && id ? boxFor(sandbox, id) : null;
 }
 
@@ -142,31 +144,58 @@ export function vercelBoxes(opts: {
 		}
 	}
 
-	/** Stops and deletes the sandbox. A stop returns before the sandbox has ended, and its name and Drive stay taken until then. */
+	/**
+	 * Stops and deletes the sandbox. A stop returns before the sandbox has ended,
+	 * and its name and Drive stay taken until then. Done also when another wake
+	 * replaced it meanwhile.
+	 */
 	async function remove(name: string, sandbox: DevBoxSandbox) {
 		if (!ended(sandbox)) await sandbox.stop().catch(() => {});
+		const replaced = (current: DevBoxSandbox) =>
+			boxIdOf(current) !== boxIdOf(sandbox);
+		let replacement = false;
 		const stopped = await settled(async () => {
 			const current = await api.get(name);
-			return !current || ended(current);
+			replacement = current !== null && !ended(current) && replaced(current);
+			return !current || ended(current) || replaced(current);
 		});
 		if (!stopped) throw new Error(`${name} did not stop`);
-		await sandbox.delete();
+		// A delete goes by name, so it would end the replacement.
+		if (replacement) return;
+		await sandbox.delete().catch(async (error: unknown) => {
+			const after = await api.get(name);
+			if (after && !replaced(after)) throw error;
+		});
 	}
 
-	/** Creates the sandbox, trying again while the old one's name or Drive is not free yet. */
-	async function created(input: DevBoxCreate) {
+	/**
+	 * Creates the sandbox, trying again while the old one's name or Drive is not
+	 * free yet. When another wake took the name, its box is used once it answers.
+	 */
+	async function created(
+		input: DevBoxCreate,
+	): Promise<
+		{ sandbox: DevBoxSandbox } | { taken: { sandbox: DevBoxSandbox; box: Box } }
+	> {
 		let failure: unknown;
 		let sandbox: DevBoxSandbox | undefined;
+		let taken: { sandbox: DevBoxSandbox; box: Box } | undefined;
 		await settled(async () => {
 			try {
 				sandbox = await api.create(input);
+				return true;
 			} catch (error) {
 				failure = error;
 			}
-			return Boolean(sandbox);
+			const current = await api.get(input.name);
+			const box = boxOf(current);
+			if (current && box && (await answers(box.url)))
+				taken = { sandbox: current, box };
+			return Boolean(taken);
 		}, RETRY_MS);
-		if (!sandbox) throw failure;
-		return sandbox;
+		if (sandbox) return { sandbox };
+		if (taken) return { taken };
+		throw failure;
 	}
 
 	async function answers(url: string) {
@@ -301,15 +330,11 @@ export function vercelBoxes(opts: {
 			}
 			const running = boxOf(existing);
 			// Running and tagged is not proof of a runner: a wake can end between the two.
-			if (running && (await answers(running.url))) {
-				if (existing && files && Object.keys(files).length > 0) {
-					await existing.writeFiles(toFiles(files));
-				}
-				return running;
-			}
+			// Seed files go only into a box this wake makes: in a running one they would replace the Dev's edits.
+			if (running && (await answers(running.url))) return running;
 			// A stopped sandbox is not persistent and names are unique: replace it.
 			if (existing) await remove(name, existing);
-			const sandbox = await created({
+			const made = await created({
 				name,
 				image: opts.image,
 				region: opts.region,
@@ -336,6 +361,8 @@ export function vercelBoxes(opts: {
 					},
 				},
 			});
+			if ("taken" in made) return made.taken.box;
+			const { sandbox } = made;
 			// A tagged running sandbox counts as a box, so one whose runner did not come up must not stay.
 			try {
 				if (files && Object.keys(files).length > 0) {

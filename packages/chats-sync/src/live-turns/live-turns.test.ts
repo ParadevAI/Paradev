@@ -74,6 +74,47 @@ const play = (actions: LiveAction[], from: LiveTurns = EMPTY_LIVE) =>
 	actions.reduce(liveTurnsReducer, from);
 
 describe("live turns", () => {
+	test("a bootstrap's running turns show live, so a reloaded app follows them; a trigger's stays quiet", () => {
+		const loaded = play([
+			{
+				type: "bootstrapped",
+				devs: [{ id: "jun", status: "running" }],
+				runningTurns: [
+					{ turnId: "t1", devId: "jun", groupId: "g1" },
+					{ turnId: "t2", devId: "jun", groupId: "g2", triggerId: "tr1" },
+				],
+				requestedAt: 100,
+			},
+		]);
+		expect(loaded.active).toMatchObject([
+			{ devId: "jun", groupId: "g1", turnId: "t1", phase: "running" },
+		]);
+		expect(loaded.quiet).toEqual([
+			{ devId: "jun", groupId: "g2", turnId: "t2" },
+		]);
+	});
+
+	test("a turn heard starting after the bootstrap was asked for is kept over the bootstrap's older one", () => {
+		const heard = play([
+			event(
+				{
+					type: "turn.started",
+					devId: "jun",
+					groupId: "g1",
+					turnId: "t-new",
+				},
+				200,
+			),
+		]);
+		const loaded = liveTurnsReducer(heard, {
+			type: "bootstrapped",
+			devs: [{ id: "jun", status: "running" }],
+			runningTurns: [{ turnId: "t-old", devId: "jun", groupId: "g1" }],
+			requestedAt: 100,
+		});
+		expect(loaded.active).toMatchObject([{ turnId: "t-new" }]);
+	});
+
 	test("waking → running → streaming → ended: the turn moves to finished with its stream", () => {
 		const waking = play([status("jun", "waking")]);
 		expect(waking.active).toMatchObject([
@@ -179,6 +220,22 @@ describe("live turns", () => {
 		]);
 		expect(state.active).toHaveLength(1);
 		expect(state.active[0]!.stream.blocks).toEqual([]);
+	});
+
+	test("a function turn's stream from its session log replaces what it shows; a turn not running takes none", () => {
+		const stream = {
+			inTurn: true,
+			blocks: [{ kind: "text" as const, text: "Reading the issue" }],
+		};
+		const running = play([
+			started("jun", "t1"),
+			{ type: "stream", turnId: "t1", stream },
+			{ type: "stream", turnId: "t9", stream },
+		]);
+		expect(running.active).toMatchObject([{ turnId: "t1", stream }]);
+		expect(play([ended("jun", "t1")], running).finished).toMatchObject([
+			{ turnId: "t1", stream },
+		]);
 	});
 
 	test("idle or stopped ends a turn even when turn.ended was missed; a turn with nothing streamed isn't kept", () => {
@@ -349,16 +406,28 @@ describe("trigger turns", () => {
 		expect(state.active).toMatchObject([{ devId: "wren", turnId: "t2" }]);
 	});
 
-	test("a message turn after it shows as usual, even if its end was missed", () => {
-		const state = play([
+	test("a message turn beside it shows as usual, and the trigger turn stays quiet after it", () => {
+		const beside = play([
 			quietStart("jun", "t1"),
 			status("jun", "running"),
 			started("jun", "t2"),
 		]);
-		expect(state.quiet).toEqual([]);
-		expect(state.active).toMatchObject([
+		expect(beside.active).toMatchObject([
 			{ devId: "jun", turnId: "t2", phase: "running" },
 		]);
+		const after = play([ended("jun", "t2"), status("jun", "running")], beside);
+		expect(after.active).toEqual([]);
+	});
+
+	test("two at once stay quiet until both end", () => {
+		const state = play([
+			quietStart("jun", "t1"),
+			quietStart("jun", "t3"),
+			quietEnd("jun", "t3"),
+			status("jun", "running"),
+		]);
+		expect(state.active).toEqual([]);
+		expect(state.quiet).toMatchObject([{ turnId: "t1" }]);
 	});
 
 	test("the box going idle forgets it", () => {

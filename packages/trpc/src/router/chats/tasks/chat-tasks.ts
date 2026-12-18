@@ -29,6 +29,8 @@ import { insertTask } from "../../task/task";
 import { publishChats } from "../publish";
 import {
 	enqueueTaskTurn,
+	runtimeForTurn,
+	startRun,
 	type TurnDeps,
 	TurnNotStarted,
 } from "../turns/engine";
@@ -46,6 +48,7 @@ import {
 	taskNotes,
 	taskView,
 } from "./task-store";
+import { recordTaskUpdate, taskDev } from "./task-updates";
 
 export class TaskError extends Error {
 	constructor(
@@ -855,7 +858,17 @@ export async function updateChatTask(
 	await addNotes(found, actor, notes);
 	if (to) {
 		const current = await findChatTask(task.id);
-		if (current) await setTaskStatus(current, to, actor);
+		const moved = current ? await setTaskStatus(current, to, actor) : false;
+		const by =
+			actor.kind === "user"
+				? chat.people.find((person) => person.id === actor.userId)
+				: undefined;
+		const update =
+			to === "done" ? "done" : found.status === "done" ? "reopened" : null;
+		if (deps && moved && by && update) {
+			const after = await findChatTask(task.id);
+			if (after) await recordTaskUpdate(deps, after, by, { kind: update });
+		}
 	}
 	if (rearm) {
 		cancelRun(task.id);
@@ -891,45 +904,36 @@ export async function startChatTask(
 	return view;
 }
 
-/** A person's comment on a task its Dev works on, as a turn for that Dev. */
+/** A person's comment on a task its Dev works on, as a turn for a Dev whose turns run in its box. */
 async function wakeForComment(
 	deps: TurnDeps,
 	found: ChatTask,
 	by: { id: string; name: string },
 	text: string,
 ) {
-	const agentId = found.chat.assigneeAgentId ?? found.chat.createdByAgentId;
+	const agentId = await taskDev(found, by.id);
 	if (!agentId) return;
-	const [dev] = await db
-		.select({ kind: chatsAgents.kind, ownerUserId: chatsAgents.ownerUserId })
-		.from(chatsGroupAgents)
-		.innerJoin(chatsAgents, eq(chatsAgents.id, chatsGroupAgents.agentId))
-		.where(
-			and(
-				eq(chatsGroupAgents.groupId, found.chat.groupId),
-				eq(chatsGroupAgents.agentId, agentId),
-			),
-		);
-	if (!dev) return;
-	// A member's Dev that only made the task acts with its owner's access: only its owner's comment wakes it.
-	const isAssignee = found.chat.assigneeAgentId === agentId;
-	if (!isAssignee && dev.ownerUserId && dev.ownerUserId !== by.id) return;
 	const header = turnHeader("Task comment", [
 		["Task", `${found.task.id} "${found.task.title}"`],
 		["From", by.name],
 		["Status", found.status],
 		["Time", formatTime(new Date())],
 	]);
+	const runtime = await runtimeForTurn(deps, agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId,
 			groupId: found.chat.groupId,
 			userId: by.id,
 			prompt: `${header}\n\n${by.name} commented on this task:\n${text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
 		})
 		.returning({ id: chatsTurns.id });
-	if (turn) await deps.turnRuns.start(turn.id);
+	if (!turn) return;
+	await startRun(deps, turn.id).catch((error: unknown) => {
+		if (!(error instanceof TurnNotStarted)) throw error;
+	});
 }
 
 export async function commentOnChatTask(
@@ -945,7 +949,15 @@ export async function commentOnChatTask(
 	if (!activity) throw new Error("The comment was not stored");
 	if (deps && actor.kind === "user") {
 		const by = chat.people.find((person) => person.id === actor.userId);
-		if (by) await wakeForComment(deps, found, by, text);
+		if (
+			by &&
+			!(await recordTaskUpdate(deps, found, by, {
+				kind: "comment",
+				text,
+				noteId: activity.id,
+			}))
+		)
+			await wakeForComment(deps, found, by, text);
 	}
 	return activity;
 }

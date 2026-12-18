@@ -65,6 +65,90 @@ export function signBoxToken(
 		.sign(keys.privateKey);
 }
 
+const EXEC_TOKEN_TTL_S = 10 * 60;
+
+export async function signExecToken(
+	keys: BoxKeys,
+	input: { boxId: string; now?: number },
+): Promise<{ token: string; expiresAt: number }> {
+	const issuedAt = Math.floor((input.now ?? Date.now()) / 1000);
+	const expiresAt = issuedAt + EXEC_TOKEN_TTL_S;
+	const token = await new SignJWT({ scope: "exec" })
+		.setProtectedHeader({ alg: "ES256" })
+		.setSubject("chats-api")
+		.setAudience(input.boxId)
+		.setIssuedAt(issuedAt)
+		.setExpirationTime(expiresAt)
+		.sign(keys.privateKey);
+	return { token, expiresAt: expiresAt * 1000 };
+}
+
+const TURN_TOKEN_TTL_S = 5 * 60;
+
+export interface TurnTokenClaims {
+	turnId: string;
+	agentId: string;
+	groupId: string;
+	/** A helper's token: it acts while the helper works, after the turn that started it ended. */
+	helperId?: string;
+}
+
+/** A token for the API's app routes, for one turn of a Dev in one chat. The turn's step asks for a new one near its end. */
+export async function signTurnToken(
+	keys: BoxKeys,
+	input: TurnTokenClaims & { now?: number },
+): Promise<{ token: string; expiresAt: number }> {
+	const issuedAt = Math.floor((input.now ?? Date.now()) / 1000);
+	const expiresAt = issuedAt + TURN_TOKEN_TTL_S;
+	const token = await new SignJWT({
+		scope: "apps",
+		turn: input.turnId,
+		chat: input.groupId,
+		...(input.helperId ? { helper: input.helperId } : {}),
+	})
+		.setProtectedHeader({ alg: "ES256" })
+		.setSubject(input.agentId)
+		.setAudience(API_AUDIENCE)
+		.setIssuedAt(issuedAt)
+		.setExpirationTime(expiresAt)
+		.sign(keys.privateKey);
+	return { token, expiresAt: expiresAt * 1000 };
+}
+
+/** Null for anything that is not an unexpired turn token signed by this API. */
+export async function verifyTurnToken(
+	keys: BoxKeys,
+	token: string,
+	now?: Date,
+): Promise<TurnTokenClaims | null> {
+	try {
+		const { payload } = await jwtVerify(token, keys.publicKey, {
+			algorithms: ["ES256"],
+			audience: API_AUDIENCE,
+			requiredClaims: ["sub", "turn", "chat", "exp"],
+			currentDate: now,
+		});
+		if (payload.scope !== "apps") return null;
+		const { sub, turn, chat, helper } = payload;
+		if (
+			typeof sub !== "string" ||
+			typeof turn !== "string" ||
+			typeof chat !== "string" ||
+			(helper !== undefined && typeof helper !== "string")
+		) {
+			return null;
+		}
+		return {
+			turnId: turn,
+			agentId: sub,
+			groupId: chat,
+			...(helper ? { helperId: helper } : {}),
+		};
+	} catch {
+		return null;
+	}
+}
+
 /**
  * A box's credential: which Dev's box (`sub`) and which box (`box`, new at
  * every wake). It never enters the box: the box's network proxy adds it to

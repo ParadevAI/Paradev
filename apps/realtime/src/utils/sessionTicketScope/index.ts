@@ -1,0 +1,1 @@
+export { ticketAllows } from "./sessionTicketScope";

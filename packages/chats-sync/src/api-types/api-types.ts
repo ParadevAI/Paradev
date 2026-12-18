@@ -282,6 +282,17 @@ export interface Bootstrap {
 	unread?: Record<string, number>;
 	/** Each chat's Devs' briefs; absent from servers older than briefs. */
 	briefs?: ApiChatBrief[];
+	/** The turns running now in the person's chats, so an app that just started can follow them; absent from older servers. */
+	runningTurns?: ApiRunningTurn[];
+}
+
+/** A turn running in one of the person's chats, as a `turn.started` event would have named it. */
+export interface ApiRunningTurn {
+	turnId: string;
+	devId: string;
+	groupId: string;
+	parentTurnId?: string;
+	triggerId?: string;
 }
 
 /** How far someone has read a chat (`chat.read` events, the bootstrap): a person (`userId`) or a Dev (`devId`). */
@@ -638,6 +649,7 @@ export type SyncSignal =
 	| {
 			type: "bootstrapped";
 			devs: Pick<ApiDev, "id" | "status">[];
+			runningTurns?: ApiRunningTurn[];
 			requestedAt: number;
 	  };
 

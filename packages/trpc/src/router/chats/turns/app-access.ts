@@ -5,7 +5,12 @@ import {
 	chatsGroupAgents,
 } from "@superset/db/schema";
 import { and, eq } from "drizzle-orm";
-import { BoxRequestError, boxTurn } from "./box-auth";
+import {
+	BoxRequestError,
+	boxTurn,
+	TURN_TOKEN_HEADER,
+	tokenTurn,
+} from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
 
 /** The app a Dev reaches Paradev's own tools through. */
@@ -30,6 +35,8 @@ export interface TurnApp {
 	/** Where the app's tools are served, under the API's routes for boxes. */
 	path: string;
 	accounts: string[];
+	/** The owner's plugin this app serves; absent for Paradev itself. */
+	plugin?: string;
 }
 
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -73,6 +80,7 @@ export function turnApps(
 		description: `your owner's ${titled(plugin)}, through their Paradev plugin. Everything you do there is done as your owner.`,
 		path: `apps/plugins/${encodeURIComponent(plugin)}/mcp`,
 		accounts,
+		plugin,
 	}));
 	if (!mayUseParadev(agent)) return plugins;
 	return [
@@ -88,8 +96,9 @@ export function turnApps(
 }
 
 /**
- * The owner a box's request to an app's tools acts as: Paradev itself, or
- * one of the owner's plugins. Refused for a group's Dev, a Dev that left
+ * The owner a request to an app's tools acts as: Paradev itself, or one of
+ * the owner's plugins. The request comes from a Dev's box, or carries a
+ * turn token from the turn's step. Refused for a group's Dev, a Dev that left
  * the chat, and a Dev whose owner did not switch that app on.
  */
 export async function appCaller(
@@ -97,7 +106,9 @@ export async function appCaller(
 	headers: Headers,
 	app: string = PARADEV_APP,
 ): Promise<AppCaller> {
-	const claims = await boxTurn(keys, headers);
+	const claims = headers.has(TURN_TOKEN_HEADER)
+		? await tokenTurn(keys, headers)
+		: await boxTurn(keys, headers);
 	const [agent] = await db
 		.select()
 		.from(chatsAgents)

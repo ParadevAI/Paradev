@@ -1,8 +1,13 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { chatsAgents, chatsModelUsage, chatsTurns } from "@superset/db/schema";
+import {
+	type ReportedUsage,
+	toUsage,
+	usageFromStream,
+} from "@superset/dev-runtime/model/usage";
 import { waitUntil } from "@vercel/functions";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	chatTaskDetail,
@@ -22,6 +27,11 @@ import {
 	cliTasks,
 	listCliTasks,
 } from "../tasks/cli-tasks";
+import {
+	devTriggerEvents,
+	devTriggerEventsQuery,
+	devTriggers,
+} from "../triggers/list";
 import { type BoxClaims, BoxRequestError, boxAgent, boxTurn } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
 import {
@@ -40,6 +50,7 @@ import {
 	settleTurn,
 	type TurnDeps,
 } from "./engine";
+import { type JobEvent, jobEvent } from "./job-events";
 import {
 	askQuestion,
 	askSchema,
@@ -69,6 +80,7 @@ export interface BoxApiDeps {
 	/** The most model tokens one person's Devs spend in a UTC day; `DAILY_TOKEN_LIMIT` unless a test lowers it. */
 	dailyTokenLimit?: number;
 	now?: () => Date;
+	resumeJob?: (token: string, event: JobEvent) => Promise<void>;
 }
 
 /** Input and output together. A long working day of one person's Devs stays well under it. */
@@ -93,7 +105,7 @@ const settlement = z.object({
 		.optional(),
 });
 
-const devText = z.object({
+export const devText = z.object({
 	text: z
 		.string()
 		.max(TEXT_MAX)
@@ -101,26 +113,7 @@ const devText = z.object({
 		.pipe(z.string().min(1, "The message has nothing visible in it")),
 });
 
-type ReportedUsage = Partial<
-	Record<
-		| "input_tokens"
-		| "output_tokens"
-		| "cache_read_input_tokens"
-		| "cache_creation_input_tokens",
-		number
-	>
->;
-
-function toUsage(reported: ReportedUsage = {}) {
-	const cacheRead = reported.cache_read_input_tokens ?? 0;
-	const cacheWrite = reported.cache_creation_input_tokens ?? 0;
-	return {
-		inputTokens: (reported.input_tokens ?? 0) + cacheRead + cacheWrite,
-		outputTokens: reported.output_tokens ?? 0,
-		cacheReadTokens: cacheRead,
-		cacheWriteTokens: cacheWrite,
-	};
-}
+const boxMessage = devText.extend({ replyTo: z.string().max(64).optional() });
 
 function parsed(text: string): unknown {
 	try {
@@ -130,87 +123,65 @@ function parsed(text: string): unknown {
 	}
 }
 
-/** Usage from an Anthropic event stream. Each event's counts are cumulative, so the latest of each number wins. */
-export async function usageFromStream(body: ReadableStream<Uint8Array>) {
-	const latest: Record<string, number> = {};
-	const decoder = new TextDecoder();
-	let buffer = "";
-	for await (const chunk of body) {
-		buffer += decoder.decode(chunk, { stream: true });
-		const lines = buffer.split("\n");
-		buffer = lines.pop() ?? "";
-		for (const line of lines) {
-			if (!line.startsWith("data:")) continue;
-			const event = parsed(line.slice(5)) as {
-				type?: string;
-				message?: { usage?: Record<string, unknown> };
-				usage?: Record<string, unknown>;
-			} | null;
-			const reported =
-				event?.type === "message_start"
-					? event.message?.usage
-					: event?.type === "message_delta"
-						? event.usage
-						: undefined;
-			for (const [key, value] of Object.entries(reported ?? {})) {
-				if (typeof value === "number") latest[key] = value;
-			}
-		}
-	}
-	return toUsage(latest);
-}
+const ofDev = (claims: Pick<BoxClaims, "agentId">, column: SQL) =>
+	sql`(select ${column} from ${chatsAgents} where ${chatsAgents.id} = ${claims.agentId})`;
 
 /** A personal or custom Dev's owner is charged; a group's Dev charges whoever started the turn. */
-async function payer(claims: BoxClaims) {
-	const [agent] = await db
-		.select({
-			ownerUserId: chatsAgents.ownerUserId,
-			organizationId: chatsAgents.organizationId,
-		})
-		.from(chatsAgents)
-		.where(eq(chatsAgents.id, claims.agentId));
-	return agent
-		? {
-				organizationId: agent.organizationId,
-				userId: agent.ownerUserId ?? claims.userId,
-			}
-		: null;
-}
+const payerId = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
+	ofDev(
+		claims,
+		sql`coalesce(${chatsAgents.ownerUserId}, ${claims.userId}::uuid)`,
+	);
 
-async function recordUsage(
-	claims: BoxClaims,
+/** The usage charged to this turn's payer; with no payer, the Dev's usage that nobody was charged for. */
+const chargedTo = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
+	sql`(${chatsModelUsage.userId} = ${payerId(claims)} or (${payerId(claims)} is null and ${chatsModelUsage.userId} is null and ${chatsModelUsage.agentId} = ${claims.agentId}))`;
+
+export async function recordUsage(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
 	model: string,
 	usage: ReturnType<typeof toUsage>,
 ) {
-	const charged = await payer(claims);
-	if (!charged) return;
 	await db.insert(chatsModelUsage).values({
-		...charged,
+		organizationId: ofDev(claims, sql`${chatsAgents.organizationId}`),
+		userId: payerId(claims),
 		agentId: claims.agentId,
 		model,
 		...usage,
 	});
 }
 
-/** Whether the person charged for this turn has spent the day's tokens. */
-async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
-	const charged = await payer(claims);
-	if (!charged?.userId) return false;
-	const dayStart = new Date(deps.now?.() ?? new Date());
+/** `spentToday` as a value to select beside others. */
+export function spentTodaySql(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
+	now: Date,
+): SQL<string> {
+	const dayStart = new Date(now);
+	dayStart.setUTCHours(0, 0, 0, 0);
+	return sql<string>`(select coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0) from ${chatsModelUsage} where ${chargedTo(claims)} and ${chatsModelUsage.createdAt} >= ${dayStart})`;
+}
+
+/** The model tokens the person charged for this turn spent since 00:00 UTC. */
+export async function spentToday(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
+	now: Date = new Date(),
+): Promise<number> {
+	const dayStart = new Date(now);
 	dayStart.setUTCHours(0, 0, 0, 0);
 	const [spent] = await db
 		.select({
 			tokens: sql<string>`coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0)`,
 		})
 		.from(chatsModelUsage)
-		.where(
-			and(
-				eq(chatsModelUsage.userId, charged.userId),
-				gte(chatsModelUsage.createdAt, dayStart),
-			),
-		);
+		.where(and(chargedTo(claims), gte(chatsModelUsage.createdAt, dayStart)));
+	return Number(spent?.tokens ?? 0);
+}
+
+/** Whether the person charged for this turn has spent the day's tokens. */
+async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
 	return (
-		Number(spent?.tokens ?? 0) >= (deps.dailyTokenLimit ?? DAILY_TOKEN_LIMIT)
+		(await spentToday(claims, deps.now?.())) >=
+		(deps.dailyTokenLimit ?? DAILY_TOKEN_LIMIT)
 	);
 }
 
@@ -327,8 +298,8 @@ async function settled(deps: BoxApiDeps, request: Request, turnId: string) {
 
 async function message(deps: BoxApiDeps, request: Request, endsTurn: boolean) {
 	const claims = await boxTurn(deps.keys, request.headers);
-	const { text } = devText.parse(await request.json());
-	const posted = await postDevMessage(claims, { text, endsTurn });
+	const { text, replyTo } = boxMessage.parse(await request.json());
+	const posted = await postDevMessage(claims, { text, endsTurn, replyTo });
 	if (posted === "task") {
 		throw new BoxRequestError(
 			409,
@@ -475,7 +446,7 @@ const waitSeconds = z.coerce
 
 const readLimit = z.coerce.number().int().min(1).max(200).default(20);
 
-/** What a Dev reads of its turn's chat: `/cli/messages?limit=` and `/cli/members`. */
+/** What a Dev reads of its turn's chat: `/cli/messages?limit=`, `/cli/members`, `/cli/triggers` and its events. */
 async function read(deps: BoxApiDeps, request: Request, path: string) {
 	const claims = await boxTurn(deps.keys, request.headers, {
 		background: true,
@@ -531,6 +502,20 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		const { people, devs } = await chatForDev(claims.groupId, 1);
 		return json(200, { people, devs });
 	}
+	if (path === "/cli/triggers") {
+		return json(200, {
+			triggers: await devTriggers(claims.agentId, claims.groupId, new Date()),
+		});
+	}
+	if (path === "/cli/triggers/events") {
+		const query = devTriggerEventsQuery.parse(
+			Object.fromEntries(new URL(request.url).searchParams),
+		);
+		return json(
+			200,
+			await devTriggerEvents(claims.agentId, claims.groupId, query),
+		);
+	}
 	return json(404, { code: "not_found", message: "Unknown route" });
 }
 
@@ -538,7 +523,8 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
  * What a box calls the API for. `path` is the part after the mount point:
  * `/cli/reply` (the Dev's reply, which ends its turn's live view),
  * `/cli/messages` (an update mid-turn), `/cli/turns/:id/settled` (the
- * runner's callback) and `/model/*`.
+ * runner's callback), `/jobs/:processId/events` (a background process's
+ * events) and `/model/*`.
  */
 export async function handleBoxRequest(
 	deps: BoxApiDeps,
@@ -553,6 +539,8 @@ export async function handleBoxRequest(
 		}
 		const settle = /^\/cli\/turns\/([^/]+)\/settled$/.exec(path);
 		if (settle?.[1]) return await settled(deps, request, settle[1]);
+		const job = /^\/jobs\/([A-Za-z0-9_-]{1,100})\/events$/.exec(path);
+		if (job?.[1]) return await jobEvent(deps, request, job[1]);
 		if (path === "/cli/ask") return await ask(deps, request);
 		if (path === "/cli/notifications") return await notice(deps, request);
 		if (path === "/cli/files") return await shareFile(deps, request);

@@ -1,5 +1,9 @@
 import type { ChatState } from "@superset/chats-core";
-import type { RealtimeEvent, SyncSignal } from "../api-types/api-types.ts";
+import type {
+	ApiRunningTurn,
+	RealtimeEvent,
+	SyncSignal,
+} from "../api-types/api-types.ts";
 import { replayEvents } from "../apply-event/apply-event.ts";
 import { fromBootstrap } from "../from-api/from-api.ts";
 import { isUnauthorized } from "../http/http.ts";
@@ -40,6 +44,23 @@ interface Deps {
 	socket?: SocketFactory;
 }
 
+/** The bootstrap's running turns, less those the app heard end, or whose Dev went to rest there, while it loaded. */
+function stillRunning(
+	turns: ApiRunningTurn[],
+	heard: RealtimeEvent[],
+): ApiRunningTurn[] {
+	const over = (turn: ApiRunningTurn) =>
+		heard.some((event) =>
+			event.type === "turn.ended"
+				? event.turnId === turn.turnId
+				: event.type === "dev.status" &&
+					(event.status === "idle" || event.status === "stopped") &&
+					event.devId === turn.devId &&
+					event.groupId === turn.groupId,
+		);
+	return turns.filter((turn) => !over(turn));
+}
+
 /**
  * Keeps a client's state in step with the server: bootstraps, then applies realtime events. Channels resume by seq
  * after a drop, replaying what was missed; a first connection, or a gap older than a channel keeps, re-bootstraps
@@ -76,7 +97,12 @@ export function startSync(deps: Deps) {
 			const data = await deps.api.bootstrap();
 			if (seq !== refreshSeq) return;
 			inFlight = null;
-			deps.signal({ type: "bootstrapped", devs: data.devs, requestedAt });
+			deps.signal({
+				type: "bootstrapped",
+				devs: data.devs,
+				runningTurns: stillRunning(data.runningTurns ?? [], heard),
+				requestedAt,
+			});
 			const confirmedClientIds = new Set(
 				data.messages.flatMap((m) => (m.clientId ? [m.clientId] : [])),
 			);
