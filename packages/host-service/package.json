@@ -125,7 +125,7 @@
 		"node-pty": "1.2.0-beta.14",
 		"partysocket": "1.3.0",
 		"pi-acp": "0.0.34",
-		"semver": "7.7.4",
+		"semver": "7.8.6",
 		"shell-quote": "1.11.0",
 		"simple-git": "4.0.2",
 		"superjson": "2.2.6",
