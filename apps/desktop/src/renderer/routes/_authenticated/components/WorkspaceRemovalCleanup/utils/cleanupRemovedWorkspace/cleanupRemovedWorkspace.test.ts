@@ -122,10 +122,13 @@ describe("cleanupRemovedWorkspace", () => {
 		expect(rowA).toEqual(rowABefore);
 	});
 
-	test("an answer that no longer lists the workspace destroys its browser runtimes and releases its terminals", () => {
-		const { tracker, released, rowA, rowABefore } = setup();
+	test("an answer that no longer lists the workspace destroys its browser runtimes and releases its terminals after the grace window", () => {
+		const { tracker, passGrace, released, rowA, rowABefore } = setup();
 		tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
 		tracker.applyAnswer(HOST, [live("ws-b")]);
+		expect(unregistered).toEqual([]);
+		expect(released).toEqual([]);
+		passGrace();
 		expect(unregistered.sort()).toEqual(["p1", "p3"]);
 		expect(released.sort()).toEqual(["term-1", "term-2"]);
 		expect(rowA).toEqual(rowABefore);
@@ -153,6 +156,7 @@ describe("cleanupRemovedWorkspace", () => {
 		});
 		passGrace();
 		tracker.applyAnswer(HOST, [live("ws-a")]);
+		passGrace();
 		expect(logged).toEqual([
 			{ workspaceId: "ws-a", kind: "archived", destroyedPanes: 2 },
 			{ workspaceId: "ws-b", kind: "removed", destroyedPanes: 1 },
@@ -160,9 +164,10 @@ describe("cleanupRemovedWorkspace", () => {
 	});
 
 	test("a removed workspace with no local row releases no terminal", () => {
-		const { tracker, released } = setup();
+		const { tracker, passGrace, released } = setup();
 		tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
 		tracker.applyAnswer(HOST, [live("ws-a")]);
+		passGrace();
 		expect(unregistered).toEqual(["p2"]);
 		expect(released).toEqual([]);
 	});
