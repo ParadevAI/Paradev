@@ -428,15 +428,16 @@ export async function runTurnStep(
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
 				})
 			: [];
+	const waitFor = (id: string) => {
+		if (!waiting.includes(id)) waiting.push(id);
+	};
 	const subagents =
 		!helper && input.subagents && input.background
 			? createSubagents({
 					actions: input.subagents,
 					background: input.background,
 					canBackground,
-					waitFor: (id) => {
-						if (!waiting.includes(id)) waiting.push(id);
-					},
+					waitFor,
 				})
 			: undefined;
 	const deferredTools =
@@ -451,7 +452,7 @@ export async function runTurnStep(
 					: CHAT_POSTS.has(call.name)
 						? chatPostNote(input.chatActions, call)
 						: call.name === "agent"
-							? agentStartNote(input.subagents, call.id)
+							? agentStartNote(input.subagents, call.id, waitFor)
 							: undefined,
 			durableShells: false,
 			agentsMd: false,

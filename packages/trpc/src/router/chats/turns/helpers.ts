@@ -288,10 +288,14 @@ export function subagentActions(
 		async findStarted(toolCallId) {
 			const id = helperId(parent.sessionId, toolCallId);
 			const [known] = await db
-				.select({ id: chatsSessions.id })
-				.from(chatsSessions)
-				.where(eq(chatsSessions.id, id));
-			return known ?? null;
+				.select({ waitingTurnId: chatsJobs.waitingTurnId })
+				.from(chatsJobs)
+				.where(
+					and(eq(chatsJobs.agentId, parent.agentId), eq(chatsJobs.id, id)),
+				);
+			return known
+				? { id, inTurn: known.waitingTurnId === parent.turnId }
+				: null;
 		},
 	};
 }

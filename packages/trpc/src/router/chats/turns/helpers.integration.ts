@@ -20,6 +20,7 @@ const {
 	messageHelper,
 	runHelperStep,
 	startHelper,
+	subagentActions,
 	waitedHelpers,
 } = await import("./helpers");
 
@@ -243,4 +244,17 @@ test("a turn's helpers move to the background only while there is room there, an
 	const parts = await waitedHelpers(deps, parent.turnId, kept);
 	expect(parts?.[0]).toContain("moved to the background");
 	expect(parts?.[1]).toStartWith("Rent is 1200.");
+});
+
+test("an agent call cut off by a step that stopped finds its helper, and whether the turn waits for it", async () => {
+	const actions = subagentActions(deps, parent);
+	await startOne({ background: false });
+	await startOne();
+	expect(await actions.findStarted?.(`call-${calls - 1}`)).toMatchObject({
+		inTurn: true,
+	});
+	expect(await actions.findStarted?.(`call-${calls}`)).toMatchObject({
+		inTurn: false,
+	});
+	expect(await actions.findStarted?.("call-none")).toBeNull();
 });
