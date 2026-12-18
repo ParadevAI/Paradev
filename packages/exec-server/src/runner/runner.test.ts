@@ -346,4 +346,71 @@ describe("AgentJobRunner", () => {
 		expect(events[0]).toEqual(["ERROR first"]);
 		expect(events[1]?.length).toBeLessThanOrEqual(20);
 	});
+
+	it("an empty linePattern matches every line", async () => {
+		const matched: string[][] = [];
+		runner.stopAll();
+		runner = new AgentJobRunner({
+			rootDir: join(root, "agent-jobs"),
+			notifier: {
+				exited: () => {},
+				matched: (event) => matched.push(event.lines),
+			},
+		});
+		const job = runner.start({
+			callId: "s1:call_empty",
+			sessionId: "s1",
+			cwd,
+			command: "printf 'one\\ntwo\\n'",
+			notify: { linePattern: "" },
+		});
+		await waitForEnd("s1", job.jobId);
+		expect(matched.flat()).toEqual(["one", "two"]);
+	});
+
+	it("lists only the named session's finished jobs when two sessions share a folder name", async () => {
+		const other = runner.start({
+			callId: "a_b:1",
+			sessionId: "a_b",
+			cwd,
+			command: "true",
+		});
+		await waitForEnd("a_b", other.jobId);
+		expect(runner.list({ sessionId: "a:b", status: "all" })).toEqual([]);
+		expect(
+			runner.list({ sessionId: "a_b", status: "all" }).map((job) => job.jobId),
+		).toEqual([other.jobId]);
+	});
+
+	it("a pattern that backtracks on a long line does not stall the process", async () => {
+		const matched: string[][] = [];
+		runner.stopAll();
+		runner = new AgentJobRunner({
+			rootDir: join(root, "agent-jobs"),
+			notifier: {
+				exited: () => {},
+				matched: (event) => matched.push(event.lines),
+			},
+		});
+		const line = `${"a".repeat(5_000)}!`;
+		const job = runner.start({
+			callId: "s1:call_slow",
+			sessionId: "s1",
+			cwd,
+			command: `printf '${line}\\naaa\\n'`,
+			notify: { linePattern: "^(a+)+$" },
+		});
+		const started = performance.now();
+		const out = await runner.output({
+			sessionId: "s1",
+			jobId: job.jobId,
+			fromOffset: 0,
+			waitMs: 2_000,
+			pattern: ".*.*.*x",
+		});
+		await waitForEnd("s1", job.jobId);
+		expect(out.matched).toBe(false);
+		expect(matched.flat()).toEqual(["aaa"]);
+		expect(performance.now() - started).toBeLessThan(2_000);
+	});
 });

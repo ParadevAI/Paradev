@@ -17,6 +17,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { ExecError } from "../errors";
+import { compileLinePattern, type LinePattern } from "../pattern";
 import {
 	MAX_CHUNK_BYTES,
 	MAX_MATCHED_LINES,
@@ -80,7 +81,7 @@ interface LiveJob {
 	timers: Timer[];
 	changed: EventEmitter;
 	notifyExit: boolean;
-	linePattern: RegExp | null;
+	linePattern: LinePattern | null;
 	lineDecoder: StringDecoder;
 	partialLine: string;
 	logFull: boolean;
@@ -172,9 +173,10 @@ export class AgentJobRunner {
 			timers: [],
 			changed: new EventEmitter(),
 			notifyExit: input.notify?.exit ?? false,
-			linePattern: input.notify?.linePattern
-				? new RegExp(input.notify.linePattern)
-				: null,
+			linePattern:
+				input.notify?.linePattern === undefined
+					? null
+					: compileLinePattern(input.notify.linePattern),
 			lineDecoder: new StringDecoder("utf8"),
 			partialLine: "",
 			logFull: false,
@@ -249,7 +251,7 @@ export class AgentJobRunner {
 		waitMs: number;
 		pattern?: string;
 	}): Promise<JobOutput> {
-		const regex = input.pattern ? new RegExp(input.pattern, "m") : null;
+		const regex = input.pattern ? compileLinePattern(input.pattern) : null;
 		const key = liveKey(input.sessionId, input.jobId);
 		const live = this.live.get(key);
 		const scan = regex ? this.lineScan(regex) : null;
@@ -343,7 +345,11 @@ export class AgentJobRunner {
 			for (const file of safeReaddir(dir)) {
 				if (!file.endsWith(".json")) continue;
 				const meta = readJson(join(dir, file));
-				if (meta) byId.set(liveKey(meta.sessionId, meta.jobId), meta);
+				if (
+					meta &&
+					(input.sessionId === undefined || meta.sessionId === input.sessionId)
+				)
+					byId.set(liveKey(meta.sessionId, meta.jobId), meta);
 			}
 		}
 		for (const job of this.live.values()) {
@@ -440,7 +446,7 @@ export class AgentJobRunner {
 	}
 
 	/** Tests each new whole line once, so a wait does not read the log again on every chunk. */
-	private lineScan(regex: RegExp) {
+	private lineScan(regex: LinePattern) {
 		const decoder = new StringDecoder("utf8");
 		let offset = 0;
 		let partial = "";

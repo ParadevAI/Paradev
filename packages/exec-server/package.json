@@ -29,6 +29,7 @@
 		"generate:schema": "bun run scripts/generate-schema.ts"
 	},
 	"dependencies": {
+		"re2js": "2.10.0",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
