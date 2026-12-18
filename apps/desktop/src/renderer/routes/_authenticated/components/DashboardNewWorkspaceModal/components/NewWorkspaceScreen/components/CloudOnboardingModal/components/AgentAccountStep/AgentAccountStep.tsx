@@ -31,12 +31,14 @@ interface AgentAccountStepProps {
 	agentId: string;
 	onAccountAdded: (account: AddedAgentAccount) => void;
 	onContinue: () => void;
+	onOpenAgentChange?: (agentId: string | null) => void;
 }
 
 export function AgentAccountStep({
 	agentId,
 	onAccountAdded,
 	onContinue,
+	onOpenAgentChange,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
 	const {
@@ -64,6 +66,10 @@ export function AgentAccountStep({
 		setSignIn(null);
 		setError(null);
 	}, []);
+
+	useEffect(() => {
+		onOpenAgentChange?.(openAgentId);
+	}, [openAgentId, onOpenAgentChange]);
 
 	const mounted = useRef(true);
 	useEffect(

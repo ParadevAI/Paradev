@@ -23799,8 +23799,8 @@ msgstr "사용법: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” 사용"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "대신 {builtInAgentLabel} 사용"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "{builtInAgentLabel} 사용 후 보내기"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."

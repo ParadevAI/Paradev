@@ -5,6 +5,7 @@ import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGit
 import { AgentAccountStep } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
 import { WaysOut } from "./components/WaysOut";
+import { useAdvanceWhenMet } from "./hooks/useAdvanceWhenMet";
 import type { AddedAgentAccount, CloudOnboardingStep } from "./types";
 
 interface CloudOnboardingModalProps {
@@ -20,6 +21,8 @@ interface CloudOnboardingModalProps {
 	onFinished: () => void;
 	onRunOnThisComputer: (step: CloudOnboardingStep | null) => void;
 	onUseAgent: (agentId: string) => void;
+	/** How long the GitHub step shows "Connected" before it moves on. */
+	advanceDelayMs?: number;
 }
 
 export function CloudOnboardingModal({
@@ -32,8 +35,10 @@ export function CloudOnboardingModal({
 	onFinished,
 	onRunOnThisComputer,
 	onUseAgent,
+	advanceDelayMs = 900,
 }: CloudOnboardingModalProps) {
 	const [stepIndex, setStepIndex] = useState(0);
+	const [openAgentId, setOpenAgentId] = useState<string | null>(null);
 	const step = steps[stepIndex] ?? null;
 	const github = useGitHubConnection(organizationId, step === "github");
 	const { agents } = useCloudAccountAgents();
@@ -46,6 +51,13 @@ export function CloudOnboardingModal({
 		else onFinished();
 	};
 
+	useAdvanceWhenMet({
+		met:
+			step !== "github" || github.isLoading ? undefined : github.appInstalled,
+		delayMs: advanceDelayMs,
+		onAdvance: next,
+	});
+
 	return (
 		<CloudOnboardingDialog
 			currentStep={step}
@@ -53,6 +65,11 @@ export function CloudOnboardingModal({
 				<WaysOut
 					builtInAgentLabel={builtInAgent?.label ?? null}
 					onRunOnThisComputer={() => onRunOnThisComputer(step)}
+					sendsOnFinish={
+						step !== "account" ||
+						openAgentId === null ||
+						openAgentId === agentId
+					}
 					onUseBuiltInAgent={() => builtInAgent && onUseAgent(builtInAgent.id)}
 				/>
 			}
@@ -73,6 +90,7 @@ export function CloudOnboardingModal({
 					agentId={agentId}
 					onAccountAdded={onAccountAdded}
 					onContinue={next}
+					onOpenAgentChange={setOpenAgentId}
 				/>
 			)}
 		</CloudOnboardingDialog>

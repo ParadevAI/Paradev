@@ -8,7 +8,7 @@ import {
 } from "@superset/ui/dialog";
 import { Input } from "@superset/ui/input";
 import { RadioGroup } from "@superset/ui/radio-group";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { LuArrowLeft } from "react-icons/lu";
 import type { AgentAccountMethod, CloudAccountAgent } from "../../types";
 import { MethodOption } from "./components/MethodOption";
@@ -45,14 +45,24 @@ export function AgentAccountAdd({
 		methods[0] ?? "api-key",
 	);
 	const [value, setValue] = useState("");
+	const titleId = useId();
+	const methodsRef = useRef<HTMLDivElement>(null);
+	const focusField = useRef(false);
+
+	useEffect(() => {
+		methodsRef.current
+			?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+			?.focus();
+	}, []);
 	const needsValue = method === "setup-token" || method === "api-key";
 	const apiKeyProvider = API_KEY_PROVIDERS[agent.id];
 	const providerName = apiKeyProvider?.name;
 
-	const valueInput = (placeholder: string) => (
+	const valueInput = (option: AgentAccountMethod, placeholder: string) => (
 		<Input
+			aria-labelledby={`${titleId}-${option}`}
 			autoComplete="off"
-			autoFocus
+			autoFocus={focusField.current}
 			className="h-8 font-mono text-xs"
 			onChange={(event) => setValue(event.target.value)}
 			placeholder={placeholder}
@@ -79,7 +89,7 @@ export function AgentAccountAdd({
 							terminal and paste the token.
 						</Trans>
 					),
-					input: valueInput("sk-ant-oat01-…"),
+					input: valueInput(option, "sk-ant-oat01-…"),
 				};
 			case "chatgpt-sign-in":
 				return {
@@ -113,7 +123,7 @@ export function AgentAccountAdd({
 							)}
 						</>
 					),
-					input: valueInput(apiKeyProvider?.placeholder ?? "API key"),
+					input: valueInput(option, apiKeyProvider?.placeholder ?? "API key"),
 				};
 		}
 	};
@@ -124,16 +134,18 @@ export function AgentAccountAdd({
 				<div className="flex items-center gap-2">
 					<Button
 						aria-label={t({ message: "Back to agents" })}
-						className="-ml-1.5 size-7 text-muted-foreground"
+						className="-ml-1.5 text-muted-foreground"
 						disabled={isSaving}
 						onClick={onBack}
-						size="icon"
+						size="icon-xs"
 						variant="ghost"
 					>
 						<LuArrowLeft className="size-4" />
 					</Button>
 					<DialogTitle className="text-base leading-tight">
-						<Trans>Add an account for {agentLabel}</Trans>
+						<span id={titleId}>
+							<Trans>Add an account for {agentLabel}</Trans>
+						</span>
 					</DialogTitle>
 				</div>
 				<DialogDescription className="text-sm leading-snug">
@@ -144,9 +156,16 @@ export function AgentAccountAdd({
 			</DialogHeader>
 			{panel === null ? (
 				<>
-					<div className="px-5 pb-5">
+					<div className="px-5 pb-5" ref={methodsRef}>
 						<RadioGroup
+							aria-labelledby={titleId}
 							className="gap-0 divide-y divide-border overflow-hidden rounded-md border border-border"
+							onKeyDownCapture={(event) => {
+								focusField.current = event.key === " ";
+							}}
+							onPointerDownCapture={() => {
+								focusField.current = true;
+							}}
 							onValueChange={(next) => {
 								setMethod(next as AgentAccountMethod);
 								setValue("");
@@ -161,6 +180,7 @@ export function AgentAccountAdd({
 										key={option}
 										selected={method === option}
 										title={text.title}
+										titleId={`${titleId}-${option}`}
 										value={option}
 									>
 										{text.input}

@@ -23793,8 +23793,8 @@ msgstr "Використання: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Використати «{0}»"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Використати натомість {builtInAgentLabel}"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "Використати {builtInAgentLabel} й надіслати"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."

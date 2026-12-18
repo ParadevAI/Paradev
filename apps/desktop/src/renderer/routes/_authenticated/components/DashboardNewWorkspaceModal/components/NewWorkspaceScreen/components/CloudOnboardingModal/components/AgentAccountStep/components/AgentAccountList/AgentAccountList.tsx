@@ -33,6 +33,10 @@ export function AgentAccountList({
 		(agent) => agent.id === pickedAgentId && !isCloudAgentReady(agent),
 	);
 	const missingLabel = missingAgent?.label;
+	const canSend = !loadError && addedCount > 0 && !missingLabel;
+	const firstToAdd =
+		missingAgent ?? agents.find((agent) => !isCloudAgentReady(agent));
+
 	return (
 		<>
 			<DialogHeader className="px-5 pt-5 pb-4 text-left">
@@ -75,6 +79,7 @@ export function AgentAccountList({
 					{agents.map((agent) => (
 						<AgentAccountRow
 							agent={agent}
+							focusOnOpen={!canSend && agent.id === firstToAdd?.id}
 							key={agent.id}
 							onOpen={() => onOpenAgent(agent.id)}
 						/>
@@ -92,11 +97,12 @@ export function AgentAccountList({
 					)}
 				</span>
 				<Button
-					disabled={!!loadError || addedCount === 0 || !!missingLabel}
+					autoFocus={canSend}
+					disabled={!canSend}
 					onClick={onContinue}
 					size="sm"
 				>
-					<Trans>Continue</Trans>
+					<Trans>Send</Trans>
 				</Button>
 			</DialogFooter>
 		</>

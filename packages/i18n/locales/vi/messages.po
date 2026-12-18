@@ -23799,8 +23799,8 @@ msgstr "Cách dùng: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Dùng “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Dùng {builtInAgentLabel} thay thế"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "Dùng {builtInAgentLabel} và gửi"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư mục tuyệt đối."

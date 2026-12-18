@@ -23799,8 +23799,8 @@ msgstr "Gebruik: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” gebruiken"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "In plaats daarvan {builtInAgentLabel} gebruiken"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "{builtInAgentLabel} gebruiken en versturen"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Gebruik een pad relatief aan de werkruimte of een absolute map."

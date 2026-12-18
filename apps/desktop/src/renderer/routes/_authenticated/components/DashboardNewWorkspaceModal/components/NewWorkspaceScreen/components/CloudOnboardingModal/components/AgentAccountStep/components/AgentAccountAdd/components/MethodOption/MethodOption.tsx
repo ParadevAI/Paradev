@@ -6,6 +6,7 @@ interface MethodOptionProps {
 	value: string;
 	selected: boolean;
 	title: ReactNode;
+	titleId: string;
 	detail: ReactNode;
 	/** Shown under the option while it is selected, e.g. a key field. */
 	children?: ReactNode;
@@ -15,6 +16,7 @@ export function MethodOption({
 	value,
 	selected,
 	title,
+	titleId,
 	detail,
 	children,
 }: MethodOptionProps) {
@@ -24,7 +26,9 @@ export function MethodOption({
 			<label className="flex cursor-pointer items-start gap-3" htmlFor={id}>
 				<RadioGroupItem className="mt-0.5" id={id} value={value} />
 				<span className="min-w-0 flex-1">
-					<span className="block text-sm font-medium">{title}</span>
+					<span className="block text-sm font-medium" id={titleId}>
+						{title}
+					</span>
 					<span className="mt-0.5 block text-xs text-muted-foreground">
 						{detail}
 					</span>

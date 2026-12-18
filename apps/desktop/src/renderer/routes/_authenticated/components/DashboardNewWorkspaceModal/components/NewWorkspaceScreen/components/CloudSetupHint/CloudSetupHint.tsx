@@ -11,7 +11,7 @@ export function CloudSetupHint({ steps, agentLabel }: CloudSetupHintProps) {
 	const needsGitHub = steps.includes("github");
 	const needsAccount = steps.includes("account");
 	return (
-		<p className="flex items-center gap-2 text-xs text-muted-foreground">
+		<output className="flex items-center gap-2 text-xs text-muted-foreground">
 			<LuInfo className="size-3.5 shrink-0" />
 			<span>
 				{needsGitHub && needsAccount ? (
@@ -29,6 +29,6 @@ export function CloudSetupHint({ steps, agentLabel }: CloudSetupHintProps) {
 					</Trans>
 				)}
 			</span>
-		</p>
+		</output>
 	);
 }

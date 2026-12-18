@@ -23799,8 +23799,8 @@ msgstr "Kullanım: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” kullan"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Bunun yerine {builtInAgentLabel} kullan"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "{builtInAgentLabel} kullan ve gönder"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Çalışma alanına göreli bir yol ya da mutlak bir klasör kullanın."

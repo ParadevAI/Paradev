@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useThemeStore } from "renderer/stores/theme";
-import { darkTheme } from "shared/themes";
 import { expect, within } from "storybook/test";
 import { CloudSetupHint } from "./CloudSetupHint";
-
-useThemeStore.setState({ activeTheme: darkTheme });
 
 const meta = {
 	component: CloudSetupHint,
@@ -23,11 +19,9 @@ type Story = StoryObj<typeof meta>;
 
 export const GitHubAndAccount: Story = {
 	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText(
-				/install the Paradev GitHub App and add an account/,
-			),
-		).toBeVisible();
+		await expect(within(canvasElement).getByRole("status")).toHaveTextContent(
+			/install the Paradev GitHub App and add an account/,
+		);
 	},
 };
 

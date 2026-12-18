@@ -23799,8 +23799,8 @@ msgstr "Użycie: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Użyj „{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Użyj zamiast tego {builtInAgentLabel}"
+msgid "Use {builtInAgentLabel} and send"
+msgstr "Użyj {builtInAgentLabel} i wyślij"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Użyj ścieżki względem obszaru roboczego albo folderu bezwzględnego."
