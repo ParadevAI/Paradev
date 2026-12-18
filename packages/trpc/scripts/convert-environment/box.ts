@@ -239,7 +239,7 @@ export function identity(args: {
 		SUPERSET_SANDBOX_IMAGE_TAG: "superset-hostsvc",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
-		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.convert-check.invalid",
+		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 		...(args.overlay ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 	});
 }
