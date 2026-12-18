@@ -116,11 +116,12 @@ export function waitedStep(
 ): AssistantMessage | undefined {
 	const users = userTexts(context);
 	if (!users.at(-1)?.startsWith(WAITED)) return undefined;
-	const asked = users.findLast((text) => !text.startsWith(WAITED)) ?? "";
+	let askedAt = users.length - 1;
+	while (askedAt >= 0 && users[askedAt]?.startsWith(WAITED)) askedAt--;
+	const asked = users[askedAt] ?? "";
 	if (!/\bwith subagents\b/i.test(asked)) return undefined;
 	if (results.length > 0) return say("");
-	const waits =
-		users.length - 1 - users.findLastIndex((text) => !text.startsWith(WAITED));
+	const waits = users.length - 1 - askedAt;
 	const result = firstLine(users.at(-1)!.split("\n\n").slice(1).join("\n\n"));
 	return waits === 1
 		? call("agent", {
