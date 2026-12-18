@@ -5,6 +5,8 @@ import { z } from "zod";
 import {
 	DEFAULT_USER_SETTINGS,
 	loadUserSettings,
+	MAX_NAMING_INSTRUCTIONS_LENGTH,
+	type UserSettings,
 } from "../../lib/user-settings";
 import { personProcedure } from "../../trpc";
 
@@ -19,13 +21,22 @@ export const userSettingsRouter = {
 				experimentalChat: z.boolean().optional(),
 				cloudOnboarded: z.boolean().optional(),
 				chatSendMode: z.enum(CHAT_SEND_MODES).optional(),
+				namingInstructions: z
+					.string()
+					.max(MAX_NAMING_INSTRUCTIONS_LENGTH)
+					.nullable()
+					.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
+			const { namingInstructions, ...rest } = input;
 			const set = Object.fromEntries(
-				Object.entries(input).filter(([, value]) => value !== undefined),
-			) as Partial<typeof DEFAULT_USER_SETTINGS>;
+				Object.entries(rest).filter(([, value]) => value !== undefined),
+			) as Partial<UserSettings>;
+			if (namingInstructions !== undefined) {
+				set.namingInstructions = namingInstructions?.trim() || null;
+			}
 			if (Object.keys(set).length > 0) {
 				await db
 					.insert(userSettings)
