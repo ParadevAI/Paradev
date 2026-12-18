@@ -1024,6 +1024,48 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("Stop keeps a selected queued prompt paused if the adapter gives it back", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...HELD_THEN_QUICK,
+			steer: false,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const second = sendPrompt(runtime, sessionId, "second");
+		const queued = sendPrompt(runtime, sessionId, "third");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("Missing adapter");
+		adapter.steer = async () => {
+			runtime.commands.cancelTurn({
+				commandId: randomUUID(),
+				sessionId,
+				turnId: "t1",
+				pauseQueue: true,
+			});
+			return false;
+		};
+
+		runtime.commands.steerQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: queued.itemId,
+		});
+		await waitFor(
+			() =>
+				runtime.sessions.get(sessionId)?.queuedCount === 2 ||
+				adapter.prompted.length > 1,
+		);
+		expect(adapter.prompted).toHaveLength(1);
+		expect(runtime.commands.getQueue({ sessionId })).toMatchObject({
+			paused: true,
+			prompts: [{ itemId: queued.itemId }, { itemId: second.itemId }],
+		});
+		runtime.commands.resumeQueue({ commandId: randomUUID(), sessionId });
+		await waitFor(() => adapter.prompted.length === 3);
+		expect(adapter.prompted[1]).toEqual([{ type: "text", text: "third" }]);
+		await runtime.dispose();
+	});
+
 	test("a steer still waiting when the turn is stopped is not sent, and stays paused", async () => {
 		const { runtime, sessionId, adapters } = startSessionWithAdapters({
 			...HELD_THEN_QUICK,

@@ -1092,7 +1092,8 @@ export class LiveSession {
 			if (this.stopped) return;
 			const mayDispatch =
 				this.currentTurn?.id === turn.id &&
-				(selected || (this.queue.length === 0 && !this.queuePaused));
+				!this.queuePaused &&
+				(selected || this.queue.length === 0);
 			const taken =
 				mayDispatch &&
 				(await Promise.resolve(this.options.adapter.steer?.(prompt.content))
@@ -1113,7 +1114,8 @@ export class LiveSession {
 		const pending = { ...prompt, item };
 		this.appendDurable({ type: "item", item, turnId: prompt.turnId });
 		if (selected) {
-			this.steerFirst(pending);
+			if (this.queuePaused) this.queue.unshift(pending);
+			else this.steerFirst(pending);
 			return;
 		}
 		const later = this.queue.findIndex(
