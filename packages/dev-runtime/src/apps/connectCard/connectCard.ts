@@ -27,7 +27,7 @@ export function connectRequestOf(
 }
 
 /** Paradev's own tool that asks the user to set up a plugin; its result claims the user sees a card. */
-const PARADEV_CONNECT_TOOL = "mcp__paradev__plugins_request_connection";
+export const PARADEV_CONNECT_TOOL = "mcp__paradev__plugins_request_connection";
 
 /** Only our own tools carry a connect request: the plugin route's `authenticate` and Paradev's. An app's other tools pass on what its vendor says. */
 const asksToConnect = (toolName: string) =>

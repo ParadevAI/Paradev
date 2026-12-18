@@ -51,6 +51,10 @@ describe("plugins_request_connection", () => {
 		);
 
 		expect(readPluginConnectRequest(output)).toBeNull();
-		expect(output.status).toBe("ready");
+		expect(output).toMatchObject({
+			status: "ready",
+			plugin: "linear",
+			displayName: "Linear",
+		});
 	});
 });

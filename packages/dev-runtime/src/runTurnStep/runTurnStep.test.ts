@@ -81,7 +81,10 @@ function memoryLog(
 	return { log, rows, appends };
 }
 
-function fakeChat(card: "posted" | "open" = "posted") {
+function fakeChat(
+	card: "posted" | "open" = "posted",
+	switchOn: "on" | "posted" | "open" = "posted",
+) {
 	const replies: string[] = [];
 	const posted = new Map<string, string>();
 	const questions = {
@@ -90,6 +93,7 @@ function fakeChat(card: "posted" | "open" = "posted") {
 		released: [] as string[],
 	};
 	const connects: PluginConnectRequest[] = [];
+	const switchOns: { plugin: string; label: string }[] = [];
 	const actions: StepChatActions = {
 		reply: async (text, _replyTo, toolCallId) => {
 			replies.push(text);
@@ -103,6 +107,10 @@ function fakeChat(card: "posted" | "open" = "posted") {
 		connect: async (request) => {
 			connects.push(request);
 			return card;
+		},
+		switchOn: async (plugin) => {
+			switchOns.push(plugin);
+			return switchOn;
 		},
 		questions: {
 			ask: async (card) => {
@@ -121,7 +129,7 @@ function fakeChat(card: "posted" | "open" = "posted") {
 			notify: async () => {},
 		},
 	};
-	return { actions, replies, questions, connects };
+	return { actions, replies, questions, connects, switchOns };
 }
 
 /** A box that answers every call from memory and records it. */
@@ -1200,6 +1208,94 @@ describe("an app the owner has not connected", () => {
 		);
 		expect(result.state).toBe("asked");
 		expect(chat.connects).toEqual([missing]);
+	});
+
+	/** Paradev's `plugins_request_connection` answer for a plugin that is ready for the owner. */
+	const readyParadevApp = (): NonNullable<TurnStepInput["apps"]> => ({
+		servers: [],
+		createTransport: () => {
+			throw new Error("not used");
+		},
+		extension: (pi) => {
+			pi.registerTool({
+				name: PARADEV_TOOL,
+				label: "plugins_request_connection",
+				description: "Ask the user to set up a plugin",
+				parameters: Type.Object({ plugin: Type.String() }),
+				async execute() {
+					const output = {
+						status: "ready",
+						plugin: "linear",
+						displayName: "Linear",
+						message:
+							"Linear is ready. If its tools are missing, ask the user to start a new chat.",
+					};
+					const content = [
+						{ type: "text" as const, text: JSON.stringify(output) },
+					];
+					return {
+						content,
+						details: undefined,
+						structuredContent: { content, structuredContent: output },
+					};
+				},
+			});
+		},
+	});
+	const PARADEV_TOOL = "mcp__paradev__plugins_request_connection";
+	const asksForLinear = (last: FauxResponseStep) => [
+		fauxAssistantMessage([fauxToolCall(PARADEV_TOOL, { plugin: "linear" })], {
+			stopReason: "toolUse",
+		}),
+		last,
+	];
+
+	test("a plugin ready for the owner but not on the Dev: the owner gets a card to switch it on, not a new chat", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat("posted", "posted");
+		const model = await scriptedModel(
+			asksForLinear(fauxAssistantMessage("not asked")),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: readyParadevApp(),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.switchOns).toEqual([{ plugin: "linear", label: "Linear" }]);
+		const logged = JSON.stringify(await log.read());
+		expect(logged).toContain("switch it on for you in your settings");
+		expect(logged).not.toContain("start a new chat");
+	});
+
+	test("a plugin ready and already on the Dev: the Dev hears to load its tools", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat("posted", "on");
+		let seen = "";
+		const model = await scriptedModel(
+			asksForLinear((context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Loading Linear.");
+			}),
+		);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: readyParadevApp(),
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(seen).toContain("tool_search");
+		expect(seen).not.toContain("start a new chat");
 	});
 
 	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {

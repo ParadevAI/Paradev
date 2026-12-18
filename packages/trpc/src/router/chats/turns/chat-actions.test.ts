@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
-import { connectCard, ownConnectLink } from "./chat-actions";
+import { connectCard, ownConnectLink, switchOnCard } from "./chat-actions";
 
 const ORG = "6c1b9f43-8f9e-4a43-9d0f-7d1f0a0c1e11";
 
@@ -59,5 +59,19 @@ describe("the connect card", () => {
 			{ ownerUserId: "user-1", link: null, devHasPlugin: false },
 		);
 		expect(card.body).toContain("switch it on for me in my settings");
+	});
+});
+
+describe("the switch-on card", () => {
+	test("asks the owner to switch a ready plugin on for the Dev in its settings", () => {
+		const card = switchOnCard("Linear", "user-1");
+		expect(card).toMatchObject({
+			kind: "select",
+			title: "Switch on Linear for me so I can go on",
+			options: [{ label: "Done" }],
+			answerer: "user-1",
+		});
+		expect(card.body).toContain("in my settings");
+		expect(card.body).not.toContain("new chat");
 	});
 });

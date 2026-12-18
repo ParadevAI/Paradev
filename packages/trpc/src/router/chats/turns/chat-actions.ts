@@ -4,7 +4,11 @@ import {
 	chatsMessages,
 	chatsQuestions,
 } from "@superset/db/schema";
-import type { ConnectCardState } from "@superset/dev-runtime/apps";
+import type {
+	ConnectCardState,
+	ReadyPlugin,
+	SwitchOnState,
+} from "@superset/dev-runtime/apps";
 import type {
 	QuestionCard,
 	QuestionStatus,
@@ -60,7 +64,7 @@ const DONE = "Done";
 export function connectCard(
 	request: PluginConnectRequest,
 	opts: { ownerUserId: string; link: string | null; devHasPlugin: boolean },
-): QuestionCard {
+): QuestionCard & { answerer: string } {
 	const app = request.connectorLabel;
 	const verb = CARD_VERB[request.reason];
 	const answer = verb === "Connect" ? CONNECTED : DONE;
@@ -77,14 +81,21 @@ export function connectCard(
 	};
 }
 
-/**
- * Posts the connect card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
- * A card for the same app still open is enough: its answer starts the next turn, and this one answers the chat.
- */
-async function showConnectCard(
-	claims: BoxClaims,
-	request: PluginConnectRequest,
-): Promise<ConnectCardState> {
+/** A plugin ready for the owner that the Dev doesn't have: the owner switches it on in the Dev's settings. */
+export function switchOnCard(
+	label: string,
+	ownerUserId: string,
+): QuestionCard & { answerer: string } {
+	return {
+		kind: "select",
+		title: `Switch on ${label} for me so I can go on`,
+		body: `Switch on ${label} for me in my settings, then pick ${DONE}.`,
+		options: [{ label: DONE }],
+		answerer: ownerUserId,
+	};
+}
+
+async function devOf(claims: BoxClaims) {
 	const [agent] = await db
 		.select({
 			ownerUserId: chatsAgents.ownerUserId,
@@ -94,12 +105,18 @@ async function showConnectCard(
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
 	if (!agent?.ownerUserId)
-		throw new Error("This Dev has no owner to connect apps");
-	const card = connectCard(request, {
-		ownerUserId: agent.ownerUserId,
-		link: ownConnectLink(request, agent.organizationId),
-		devHasPlugin: agent.plugins.includes(request.plugin),
-	});
+		throw new Error("This Dev has no owner to set up apps");
+	return { ...agent, ownerUserId: agent.ownerUserId };
+}
+
+/**
+ * Posts a card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
+ * The same card still open is enough: its answer starts the next turn, and this one answers the chat.
+ */
+async function postOwnerCard(
+	claims: BoxClaims,
+	card: QuestionCard & { answerer: string },
+): Promise<ConnectCardState> {
 	const [open] = await db
 		.select({ id: chatsQuestions.id })
 		.from(chatsQuestions)
@@ -107,7 +124,7 @@ async function showConnectCard(
 			and(
 				eq(chatsQuestions.groupId, claims.groupId),
 				eq(chatsQuestions.agentId, claims.agentId),
-				eq(chatsQuestions.forUserId, agent.ownerUserId),
+				eq(chatsQuestions.forUserId, card.answerer),
 				eq(chatsQuestions.title, card.title),
 				eq(chatsQuestions.status, "open"),
 				gt(chatsQuestions.expiresAt, new Date()),
@@ -122,6 +139,30 @@ async function showConnectCard(
 	);
 	await releaseQuestion(claims, question.id);
 	return "posted";
+}
+
+async function showConnectCard(
+	claims: BoxClaims,
+	request: PluginConnectRequest,
+): Promise<ConnectCardState> {
+	const agent = await devOf(claims);
+	return postOwnerCard(
+		claims,
+		connectCard(request, {
+			ownerUserId: agent.ownerUserId,
+			link: ownConnectLink(request, agent.organizationId),
+			devHasPlugin: agent.plugins.includes(request.plugin),
+		}),
+	);
+}
+
+async function showSwitchOnCard(
+	claims: BoxClaims,
+	ready: ReadyPlugin,
+): Promise<SwitchOnState> {
+	const agent = await devOf(claims);
+	if (agent.plugins.includes(ready.plugin)) return "on";
+	return postOwnerCard(claims, switchOnCard(ready.label, agent.ownerUserId));
 }
 
 function aborted(signal: AbortSignal) {
@@ -169,6 +210,7 @@ export function stepChatActions(claims: BoxClaims): StepChatActions {
 			notify: (text) => postDevNote(claims, `says: ${text}`),
 		},
 		connect: (request) => showConnectCard(claims, request),
+		switchOn: (ready) => showSwitchOnCard(claims, ready),
 		async findByToolCall(toolCallId) {
 			const [message] = await db
 				.select({ id: chatsMessages.id })
