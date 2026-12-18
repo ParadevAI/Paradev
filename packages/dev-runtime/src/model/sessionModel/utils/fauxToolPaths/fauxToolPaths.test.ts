@@ -1,0 +1,189 @@
+import { expect, test } from "bun:test";
+import { helperStep, toolPathStep, waitedStep } from "./fauxToolPaths.ts";
+
+test("the instructions answer reads past a heading inside AGENTS.md", () => {
+	const context = {
+		messages: [
+			{
+				role: "system",
+				sections: {
+					owner:
+						"## Your owner's instructions\n\nFile: /agent/AGENTS.md.\n\n## Replying in chats\n\nUse `reply`.\nSign off with KIWI.",
+					next: "## Your connected apps\n\nNone.",
+				},
+			},
+		],
+	};
+	const step = toolPathStep(context, "what do your instructions say", []);
+	expect(step?.content).toEqual([
+		expect.objectContaining({
+			text: "My instructions end with: Sign off with KIWI.",
+		}),
+	]);
+});
+
+const tools = (names: string[]) => ({
+	role: "system",
+	toolsAdded: names.map((name) => ({ name })),
+});
+
+test("a function turn's step is told apart by its agent tool", () => {
+	const step = toolPathStep(
+		{ messages: [tools(["bash", "agent", "send_message"])] },
+		"start helper scout: find the rent",
+		[],
+	);
+	expect(step?.content).toEqual([
+		expect.objectContaining({
+			name: "agent",
+			arguments: expect.objectContaining({
+				name: "scout",
+				prompt: "find the rent",
+			}),
+		}),
+	]);
+});
+
+test("a slow helper works before it answers with what its Dev told it", () => {
+	const working = helperStep({
+		messages: [{ role: "user", content: "Task: slowly count the files" }],
+	});
+	expect(working?.stopReason).toBe("toolUse");
+	const told = helperStep({
+		messages: [
+			{ role: "user", content: "Task: slowly count the files" },
+			...Array.from({ length: 5 }, () => [
+				{ role: "assistant", content: [] },
+				{ role: "toolResult", content: [] },
+			]).flat(),
+			{ role: "user", content: "Message from your Dev:\nonly .ts files" },
+			{ role: "assistant", content: [] },
+			{ role: "toolResult", content: [] },
+			{ role: "assistant", content: [] },
+			{ role: "toolResult", content: [] },
+			{ role: "assistant", content: [] },
+			{ role: "toolResult", content: [] },
+			{ role: "assistant", content: [] },
+			{ role: "toolResult", content: [] },
+			{ role: "assistant", content: [] },
+			{ role: "toolResult", content: [] },
+		],
+	});
+	expect(told?.content).toEqual([
+		expect.objectContaining({
+			text: "Done: slowly count the files (heard: only .ts files)",
+		}),
+	]);
+	expect(
+		helperStep({ messages: [{ role: "user", content: "## New message" }] }),
+	).toBeUndefined();
+});
+
+test("a background notice is answered with each ended task's result", () => {
+	const notice = [
+		"## Background notice",
+		"<task-notification>",
+		"<task-id>j_1</task-id>",
+		'<summary>Command "echo a" exited with code 0</summary>',
+		"<output-file>/agent/.exec/jobs/s/j_1.log</output-file>",
+		"<result>done in e2</result>",
+		"</task-notification>",
+		"<task-notification>",
+		'<summary>Agent "scout" was stopped</summary>',
+		"</task-notification>",
+	].join("\n");
+	const step = toolPathStep({ messages: [] }, notice, []);
+	expect(step?.content).toEqual([
+		expect.objectContaining({
+			arguments: {
+				text: 'Background work ended: done in e2; Agent "scout" was stopped',
+			},
+		}),
+	]);
+});
+
+test("a deferred tool is loaded with tool_search before it is called", () => {
+	const context = { messages: [tools(["bash", "agent", "tool_search"])] };
+	const first = toolPathStep(context, "list helpers", []);
+	expect(first?.content).toEqual([
+		expect.objectContaining({ name: "tool_search" }),
+	]);
+	const second = toolPathStep(context, "list helpers", [
+		"Loaded 3 tools. They are available from your next call:",
+	]);
+	expect(second?.content).toEqual([
+		expect.objectContaining({ name: "list_agents" }),
+	]);
+	const loaded = {
+		messages: [tools(["bash", "agent", "task_stop"])],
+	};
+	expect(toolPathStep(loaded, "stop scout", [])?.content).toEqual([
+		expect.objectContaining({
+			name: "task_stop",
+			arguments: { task_id: "scout" },
+		}),
+	]);
+});
+
+test("a turn that kept a planner goes on to a writer, then replies with what the writer wrote", () => {
+	const waited = (result: string) => ({
+		role: "user",
+		content: `(Agents you kept in this turn: what came of them. This is the system, not a message from anyone in the chat.)\n\n${result}\n\n(agent a: 1 steps, 1 s)`,
+	});
+	const asked = {
+		role: "user",
+		content: "## New message\n\nplan a picnic with subagents",
+	};
+	const afterPlan = waitedStep(
+		{ messages: [asked, waited("Done: Plan this")] },
+		[],
+	);
+	expect(afterPlan?.content).toEqual([
+		expect.objectContaining({
+			name: "agent",
+			arguments: expect.objectContaining({
+				prompt: "Write this plan up for the chat: Done: Plan this",
+				run_in_background: false,
+			}),
+		}),
+	]);
+	const afterWrite = waitedStep(
+		{
+			messages: [
+				asked,
+				waited("Done: Plan this"),
+				waited("Done: Write this plan up"),
+			],
+		},
+		[],
+	);
+	expect(afterWrite?.content).toEqual([
+		expect.objectContaining({
+			name: "reply",
+			arguments: { text: "Done: Write this plan up" },
+		}),
+	]);
+});
+
+test("connect twice calls the app's authenticate tool twice in one step", () => {
+	const context = { messages: [tools(["bash", "agent", "tool_search"])] };
+	const step = toolPathStep(context, "connect twice linear", [
+		"Loaded 1 tool: mcp__superset_linear__authenticate",
+	]);
+	expect(step?.content).toEqual([
+		expect.objectContaining({ name: "mcp__superset_linear__authenticate" }),
+		expect.objectContaining({ name: "mcp__superset_linear__authenticate" }),
+	]);
+});
+
+test("quote me replies with replyTo set to the message id the input names", () => {
+	const context = { messages: [tools(["bash", "agent", "reply"])] };
+	const message =
+		"## New message\nFrom: Local Admin\nMessage id: #1a2b3c4d\n\nquote me: noted";
+	expect(toolPathStep(context, message, [])?.content).toEqual([
+		expect.objectContaining({
+			name: "reply",
+			arguments: { text: "noted", replyTo: "#1a2b3c4d" },
+		}),
+	]);
+});
