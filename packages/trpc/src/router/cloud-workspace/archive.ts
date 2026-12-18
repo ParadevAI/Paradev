@@ -1,7 +1,7 @@
 import { db } from "@superset/db/client";
 import type {
-	CloudWorkspaceStatus,
 	cloudWorkspaces,
+	StoredCloudWorkspaceStatus,
 } from "@superset/db/schema";
 import { waitUntil } from "@vercel/functions";
 import { logControl } from "../../lib/control-log";
@@ -33,7 +33,7 @@ export async function archiveCloudWorkspace(
 	actor: CloudWorkspaceActor,
 	trigger: "user" | "account_purge" | "snapshot_expired",
 	/** Archives only from these statuses and only while the row still names this box. */
-	guard?: { from: readonly CloudWorkspaceStatus[]; box: string },
+	guard?: { from: readonly StoredCloudWorkspaceStatus[]; box: string },
 ): Promise<boolean> {
 	const archivedAt = new Date();
 	// From any state, provisioning included: the job checks the row

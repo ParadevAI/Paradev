@@ -48,7 +48,7 @@ const defaultDeps: DriveCheckDeps = {
 			.where(
 				and(
 					eq(cloudWorkspaces.provider, "vercel"),
-					inArray(cloudWorkspaces.status, ["ready", "awake", "asleep"]),
+					inArray(cloudWorkspaces.status, ["awake", "asleep"]),
 					isNull(cloudWorkspaces.deletedAt),
 					lt(cloudWorkspaces.createdAt, createdBefore),
 				),

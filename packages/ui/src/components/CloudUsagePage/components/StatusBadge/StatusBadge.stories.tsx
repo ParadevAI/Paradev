@@ -19,9 +19,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Awake: Story = {};
-export const Ready: Story = {
-	args: { workspace: { status: "ready", deleted: false } },
-};
 export const Provisioning: Story = {
 	args: { workspace: { status: "provisioning", deleted: false } },
 };

@@ -17323,10 +17323,6 @@ msgstr "Çalışma alanı etkinliği okunuyor"
 msgid "Reading your local usage…"
 msgstr "Yerel kullanımınız okunuyor…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Hazır"
-
 msgid "Ready for review"
 msgstr "İncelemeye hazır"
 
@@ -17546,9 +17542,6 @@ msgstr "Değiştirmek için çalışan ajanları yeniden başlatın."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Röle erişimi etkinleştirildi, röleye bağlanılıyor…"
-
-msgid "Release"
-msgstr "Sürüm"
 
 msgid "Release control"
 msgstr "Kontrolü bırak"
@@ -22242,9 +22235,6 @@ msgstr "Kullanıcı ipucunun yalnızca kısayolu göstermesini istiyor.\n"
 
 msgid "The workspace could not be created."
 msgstr "Çalışma alanı oluşturulamadı."
-
-msgid "The workspace could not be queued to start."
-msgstr "Çalışma alanı başlatma sırasına alınamadı."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Çalışma alanına ulaşılamadı. Çalıştığından emin olun, ardından tekrar deneyin."

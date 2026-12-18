@@ -17323,10 +17323,6 @@ msgstr "Werkruimteactiviteit lezen"
 msgid "Reading your local usage…"
 msgstr "Je lokale gebruik wordt gelezen…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Gereed"
-
 msgid "Ready for review"
 msgstr "Klaar voor review"
 
@@ -17546,9 +17542,6 @@ msgstr "Herstart draaiende agents om ze te wisselen."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relaytoegang ingeschakeld, verbinden met de relay…"
-
-msgid "Release"
-msgstr "Release"
 
 msgid "Release control"
 msgstr "Besturing loslaten"
@@ -22242,9 +22235,6 @@ msgstr "De gebruiker wil dat de tooltip alleen de sneltoets toont.\n"
 
 msgid "The workspace could not be created."
 msgstr "De werkruimte kon niet worden gemaakt."
-
-msgid "The workspace could not be queued to start."
-msgstr "De werkruimte kon niet in de wachtrij worden gezet om te starten."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "De werkruimte kon niet worden bereikt. Controleer of hij draait en probeer het opnieuw."
