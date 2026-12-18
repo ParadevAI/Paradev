@@ -187,6 +187,20 @@ describe("workspaceRemovalTracker", () => {
 			passGrace();
 			expect(removals).toEqual([]);
 		});
+
+		it("an ignored answer still cancels the pending removal of an id it lists", () => {
+			const { tracker, removals, clock, passGrace } = setup();
+			tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b"), live("ws-c")]);
+			tracker.applyAnswer(HOST, [live("ws-b"), live("ws-c")]);
+			clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+			tracker.applyAnswer(HOST, [live("ws-a")]);
+			passGrace();
+			expect(removals).toEqual([]);
+
+			tracker.applyAnswer(HOST, [live("ws-b"), live("ws-c")]);
+			passGrace();
+			expect(removals).toEqual([removed("ws-a")]);
+		});
 	});
 
 	describe("an archive waits 60 s, a deletion 5 s", () => {
@@ -362,6 +376,43 @@ describe("workspaceRemovalTracker", () => {
 			expect(removals).toEqual([]);
 			clock.advance(1);
 			expect(removals).toEqual([archived("ws-a")]);
+		});
+
+		describe("an answer drops an archiving id, then lists it still archived inside the removal window", () => {
+			const dropAndReappear = (
+				{ tracker, clock, removals }: ReturnType<typeof setup>,
+				dropAtMs: number,
+			) => {
+				tracker.applyAnswer(HOST, [live("ws-a"), live("ws-b")]);
+				tracker.applyEvent(HOST, "ws-a", updatedArchived);
+				clock.advance(dropAtMs);
+				tracker.applyAnswer(HOST, [live("ws-b")]);
+				clock.advance(WORKSPACE_REMOVAL_GRACE_MS - 1);
+				expect(removals).toEqual([]);
+				tracker.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
+				return dropAtMs + WORKSPACE_REMOVAL_GRACE_MS - 1;
+			};
+
+			it("reports archived at the original deadline", () => {
+				const context = setup();
+				const { removals, clock, passGrace } = context;
+				const reappearedAtMs = dropAndReappear(context, 30_000);
+				clock.advance(WORKSPACE_ARCHIVE_GRACE_MS - reappearedAtMs - 1);
+				expect(removals).toEqual([]);
+				clock.advance(1);
+				expect(removals).toEqual([archived("ws-a")]);
+				passGrace();
+				expect(removals).toEqual([archived("ws-a")]);
+			});
+
+			it("reports archived at once when the deadline passed during the window", () => {
+				const context = setup();
+				const { removals, passGrace } = context;
+				dropAndReappear(context, WORKSPACE_ARCHIVE_GRACE_MS - 2_000);
+				expect(removals).toEqual([archived("ws-a")]);
+				passGrace();
+				expect(removals).toEqual([archived("ws-a")]);
+			});
 		});
 	});
 
