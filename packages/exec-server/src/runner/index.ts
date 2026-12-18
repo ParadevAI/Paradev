@@ -2,8 +2,9 @@ export {
 	AgentJobNotFoundError,
 	AgentJobRunner,
 	type AgentJobRunnerOptions,
+	type JobNotifier,
 	type JobOutput,
 	jobIdForCall,
 	type StartJobInput,
-} from "./agent-jobs";
-export type { AgentJobMeta, AgentJobStatus } from "./jobLog";
+} from "./runner";
+export type { AgentJobMeta, AgentJobStatus } from "./utils/jobLog";
