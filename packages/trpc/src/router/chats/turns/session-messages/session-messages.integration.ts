@@ -462,6 +462,34 @@ test("an events turn that read a message ends with a notice to the chat; one tha
 	expect(notice?.userId).toBe(OWNER);
 });
 
+test("once the chat heard back, the messages the ended turn read go; one read after it ended stays for the next turn", async () => {
+	const { devId, trigger, groupId } = await newDev();
+	useRecordedRuns();
+	const session = await openSession(devId, groupId, trigger.id);
+	const at = (s: number) => new Date(Date.UTC(2026, 11, 18, 10, 0, s));
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+		status: "ended",
+		startedAt: at(0),
+		endedAt: at(10),
+		answer: "Two tasks are open.",
+		steps: 2,
+	});
+	await db.insert(chatsHelperMessages).values([
+		{ sessionId: session.id, text: "Status?", readAt: at(5) },
+		{ sessionId: session.id, text: "And the totals?", readAt: at(12) },
+	]);
+	await endTriggerTurn(deps, turn.id);
+	expect(await noticesOf(devId)).toHaveLength(1);
+	const left = await db
+		.select({ text: chatsHelperMessages.text })
+		.from(chatsHelperMessages)
+		.where(eq(chatsHelperMessages.sessionId, session.id));
+	expect(left).toEqual([{ text: "And the totals?" }]);
+});
+
 test("a message the ended turn never read starts the next turn in that session", async () => {
 	const { devId, trigger, groupId } = await newDev();
 	const { started } = useRecordedRuns();

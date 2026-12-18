@@ -388,10 +388,30 @@ async function takeLeftovers(deps: TurnDeps, turn: TurnRow) {
 	if (turnId) await startMessageTurn(deps, turnId);
 }
 
+/** The messages the ended turn read: its session log holds them, and the chat has heard back. Later reads stay. */
+async function forgetReadMessages(turn: TurnRow) {
+	if (!turn.triggerId || !turn.endedAt) return;
+	await db
+		.delete(chatsHelperMessages)
+		.where(
+			and(
+				inArray(
+					chatsHelperMessages.sessionId,
+					db
+						.select({ id: chatsSessions.id })
+						.from(chatsSessions)
+						.where(eq(chatsSessions.triggerId, turn.triggerId)),
+				),
+				lte(chatsHelperMessages.readAt, turn.endedAt),
+			),
+		);
+}
+
 /** A trigger turn ended: the chat hears what came of its message, and a message it never read gets a turn. */
 export async function endSessionMessages(deps: TurnDeps, turn: TurnRow) {
 	await answerChatSession(deps, turn);
 	await takeLeftovers(deps, turn);
+	await forgetReadMessages(turn);
 }
 
 /** The background-session tools of a turn in the chat's own session. */
