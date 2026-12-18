@@ -11,7 +11,7 @@ import {
 	chatsTriggers,
 } from "@superset/db/schema";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, gt, gte, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import {
 	batchView,
@@ -106,11 +106,25 @@ export async function triggerBatchEvents(
 }
 
 /**
- * Pauses a trigger or changes its instructions. `assertMember` answers
+ * Pauses a trigger or changes its instructions. Pausing drops the events
+ * that wait, as it drops those that come while paused. `assertMember` answers
  * "not found" to anyone outside its chat. In the chat, anyone may change a
  * group's Dev's trigger; a Dev with an owner acts with its owner's access,
  * so only the owner may change its trigger.
  */
+async function dropWaitingEvents(triggerId: string) {
+	await db
+		.update(chatsTriggerEvents)
+		.set({ status: "dropped" })
+		.where(
+			and(
+				eq(chatsTriggerEvents.triggerId, triggerId),
+				eq(chatsTriggerEvents.status, "pending"),
+				isNull(chatsTriggerEvents.batchId),
+			),
+		);
+}
+
 export async function updateTrigger(
 	userId: string,
 	triggerId: string,
@@ -152,6 +166,7 @@ export async function updateTrigger(
 		.where(eq(chatsTriggers.id, triggerId))
 		.returning();
 	if (!updated) throw notFound("Trigger not found");
+	if (patch.paused) await dropWaitingEvents(triggerId);
 	await publishTrigger(updated, now);
 	return triggerView(updated, await eventsToday(updated.agentId, now));
 }

@@ -158,12 +158,13 @@ export async function enqueueTriggerTurn(
 	return turnId;
 }
 
-/** Queues a trigger turn when events wait that a batch may take now. */
+/** Queues a trigger turn when events wait that a batch may take now, unless the trigger is paused. */
 export async function queueIfWaiting(
 	deps: TurnDeps,
 	trigger: TriggerRow,
 	userId?: string | null,
 ) {
+	if (trigger.paused) return null;
 	const [row] = await db
 		.select({ count: count() })
 		.from(chatsTriggerEvents)
@@ -205,7 +206,8 @@ async function stillWaiting(triggerId: string) {
  * A trigger turn's batch: up to 50 waiting events, oldest first, taken
  * under SKIP LOCKED into a batch whose id is the turn's. A retried step
  * finds the batch it took. Events about a task whose task turn is queued or
- * running stay behind. Null for an answer's turn, and when nothing waits.
+ * running stay behind. Null for an answer's turn, when the trigger is
+ * paused, and when nothing waits.
  */
 export async function takeBatch(turn: TurnRow): Promise<TakenBatch | null> {
 	if (!turn.triggerId || turn.prompt !== null) return null;
@@ -223,6 +225,7 @@ export async function takeBatch(turn: TurnRow): Promise<TakenBatch | null> {
 			more: await stillWaiting(trigger.id),
 		};
 	}
+	if (trigger.paused) return null;
 	const batch = await dbWs.transaction(async (tx) => {
 		const picked = await tx
 			.select({ id: chatsTriggerEvents.id })

@@ -1007,3 +1007,34 @@ test("a task turn that ends without running queues a trigger turn for the events
 		["ended", "queued"],
 	);
 });
+
+test("pausing a trigger drops the events that wait, and a paused trigger's turn takes no batch", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const { started } = useRecordedRuns();
+	await addEvents(trigger, 2);
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+	});
+	await owner.chats.updateTrigger({
+		triggerId: trigger.id,
+		patch: { paused: true },
+	});
+	expect((await eventsOf(devId)).map((event) => event.status)).toEqual([
+		"dropped",
+		"dropped",
+	]);
+	await db
+		.update(chatsTriggerEvents)
+		.set({ status: "pending" })
+		.where(eq(chatsTriggerEvents.triggerId, trigger.id));
+	expect(await takeBatch(turn)).toBeNull();
+	await db
+		.update(chatsTriggers)
+		.set({ retryAt: new Date() })
+		.where(eq(chatsTriggers.id, trigger.id));
+	await fireTriggerRetry(deps, trigger.id);
+	expect(started).toEqual([]);
+});
