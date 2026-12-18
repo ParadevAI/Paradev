@@ -20,7 +20,8 @@ export type JevTab = z.infer<typeof jevTabSchema>;
 export type JevCommand = z.infer<typeof jevCommandSchema>;
 
 export type JevIntent =
-	| { type: "newTerminal" }
+	| { type: "newTerminal"; name?: string }
+	| { type: "newAgent"; agent: "claude"; name?: string }
 	| { type: "openTool"; tool: "changes" | "files" | "browser"; url?: string }
 	| { type: "closePanes"; paneIds: string[] }
 	| { type: "focusPane"; paneId: string }

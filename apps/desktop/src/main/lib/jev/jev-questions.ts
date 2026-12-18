@@ -29,6 +29,13 @@ function positions(tabs: JevTab[]): number[] {
 
 export const tabQuestionId = (index: number) => `tab_${index + 1}`;
 
+const MAX_NAME_WORDS = 24;
+
+export const wordQuestionId = (index: number) => `word_${index + 1}`;
+
+export const commandWords = (command: string): string[] =>
+	command.trim().split(/\s+/).filter(Boolean).slice(0, MAX_NAME_WORDS);
+
 export function buildJevState(input: JevCommand) {
 	const order = positions(input.tabs);
 	const focusedTab = input.tabs.find((tab) => tab.id === input.focused?.tabId);
@@ -67,13 +74,27 @@ export function buildJevQuestions(input: JevCommand) {
 			},
 		]),
 	);
+	const wordQuestions = Object.fromEntries(
+		commandWords(input.command).map((word, index) => [
+			wordQuestionId(index),
+			{
+				type: "noul",
+				instructions: `Is "${word}" (word ${index + 1} of \`command\`) part of the name the user gives to the new tab?`,
+				criteria: {
+					true: "The word is part of the name itself.",
+					false:
+						'The word is part of the instruction, such as "open", "terminal", "called" or "named", or the command gives no name.',
+				},
+			},
+		]),
+	);
 	return {
 		is_layout: {
 			type: "noul",
 			instructions:
 				"Does `command` ask to change what is open in the workspace window?",
 			criteria: {
-				true: 'The user asks to open or close a tab, pane, terminal, browser, the changes view or the file tree, to split a pane, to switch to a tab, or to show or hide the sidebar. Terse commands count, e.g. "terminal", "close this", "changes".',
+				true: 'The user asks to open or close a tab, pane, terminal, browser, the changes view or the file tree, to start Claude in a new terminal, to split a pane, to switch to a tab, or to show or hide the sidebar. Terse commands count, e.g. "terminal", "close this", "changes".',
 				false:
 					'The user asks a question, talks about code or a problem, or asks for work to be done, e.g. "why is the build failing?" or "fix the login bug".',
 			},
@@ -82,7 +103,7 @@ export function buildJevQuestions(input: JevCommand) {
 			type: "choice",
 			instructions: "What does the user want to do in the workspace window?",
 			criteria: {
-				open: "Open something new: a terminal, a browser, the changes view or the file tree",
+				open: "Open something new: a terminal, Claude, a browser, the changes view or the file tree",
 				close: "Close a tab or a pane that is open",
 				focus: "Switch to a tab or pane that is already open",
 				split:
@@ -95,7 +116,8 @@ export function buildJevQuestions(input: JevCommand) {
 			type: "choice",
 			instructions: "What does the user want opened?",
 			criteria: {
-				terminal: "A new terminal tab",
+				terminal: "A new terminal tab with an empty shell",
+				claude: "A new terminal tab running Claude, the coding agent",
 				browser: "A web browser, or a web address to visit",
 				changes: "The changes view: the diff of the edited files",
 				files: "The file tree of the project",
@@ -104,7 +126,16 @@ export function buildJevQuestions(input: JevCommand) {
 		open_named: {
 			type: "noul",
 			instructions:
-				"Does `command` name a kind of thing to open: a terminal, a browser or web address, the changes view, or the file tree?",
+				"Does `command` name a kind of thing to open: a terminal, Claude, a browser or web address, the changes view, or the file tree?",
+		},
+		gives_name: {
+			type: "noul",
+			instructions: "Does `command` say what to name the new tab?",
+			criteria: {
+				true: 'The user gives a name for it, e.g. "open claude called reviewer" or "new terminal named api server".',
+				false:
+					'The command only says what to open, e.g. "new terminal" or "open claude".',
+			},
 		},
 		this_pane: {
 			type: "noul",
@@ -120,5 +151,6 @@ export function buildJevQuestions(input: JevCommand) {
 			},
 		},
 		...tabQuestions,
+		...wordQuestions,
 	};
 }

@@ -9,6 +9,7 @@ import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { StoreApi } from "zustand";
+import type { TerminalLauncher } from "../../hooks/useTerminalLauncher";
 import type { PaneViewerData } from "../../types";
 import { JevHelp } from "./components/JevHelp";
 import { describeJevLayout } from "./utils/describeJevLayout";
@@ -25,7 +26,7 @@ export function JevBar({
 	paneRegistry,
 	sidebarOpen,
 	addTerminalTab,
-	mintTerminalId,
+	launcher,
 	getFocusedStore,
 }: {
 	workspaceId: string;
@@ -34,7 +35,7 @@ export function JevBar({
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	sidebarOpen: boolean;
 	addTerminalTab: () => Promise<void>;
-	mintTerminalId: () => string;
+	launcher: TerminalLauncher;
 	getFocusedStore: () => PaneStore;
 }) {
 	const { t } = useLingui();
@@ -43,6 +44,7 @@ export function JevBar({
 	const [text, setText] = useState("");
 	const [note, setNote] = useState<string | null>(null);
 	const [helpOpen, setHelpOpen] = useState(false);
+	const [isRunning, setIsRunning] = useState(false);
 	const returnFocus = useRef<HTMLElement | null>(null);
 	const utils = electronTrpc.useUtils();
 	const hasKey = electronTrpc.jev.hasKey.useQuery(undefined, {
@@ -52,7 +54,7 @@ export function JevBar({
 	const ask = electronTrpc.jev.ask.useMutation();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const needsKey = hasKey.data === false;
-	const isBusy = ask.isPending || setKey.isPending;
+	const isBusy = ask.isPending || setKey.isPending || isRunning;
 
 	const close = () => {
 		setOpen(false);
@@ -111,17 +113,20 @@ export function JevBar({
 				setHelpOpen(true);
 				return;
 			case "run":
+				setIsRunning(true);
 				try {
-					runJevIntent(reply.intent, {
+					await runJevIntent(reply.intent, {
 						collections,
 						workspaceId,
 						store,
 						addTerminalTab,
-						mintTerminalId,
+						launcher,
 					});
 					close();
 				} catch {
 					setNote(t`That didn't work in this workspace.`);
+				} finally {
+					setIsRunning(false);
 				}
 				return;
 			case "not_layout":

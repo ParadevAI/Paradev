@@ -13,6 +13,14 @@ export function JevHelp() {
 			],
 		},
 		{
+			label: t`Claude`,
+			examples: [t`open claude`, t`start claude called reviewer`],
+		},
+		{
+			label: t`Name the tab`,
+			examples: [t`new terminal named api server`],
+		},
+		{
 			label: t`Close`,
 			examples: [t`close this`, t`close this tab`, t`close the server tab`],
 		},
@@ -26,6 +34,7 @@ export function JevHelp() {
 			label: t`One word`,
 			examples: [
 				"terminal",
+				"claude",
 				"changes",
 				"files",
 				"browser",

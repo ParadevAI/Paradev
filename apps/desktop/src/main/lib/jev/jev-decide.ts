@@ -1,4 +1,4 @@
-import { tabQuestionId } from "./jev-questions";
+import { commandWords, tabQuestionId, wordQuestionId } from "./jev-questions";
 import type {
 	JevAnswers,
 	JevCommand,
@@ -45,6 +45,8 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 		case "help":
 		case "?":
 			return { status: "help" };
+		case "claude":
+			return run({ type: "newAgent", agent: "claude" });
 		case "terminal":
 		case "term":
 		case "new terminal":
@@ -111,11 +113,31 @@ function decideFocus(input: JevCommand, answers: JevAnswers): JevDecision {
 	return paneId ? run({ type: "focusPane", paneId }) : { status: "unsure" };
 }
 
+const MAX_NAME_LENGTH = 60;
+
+/** The words of the command that Jev marked as the new tab's name. */
+function givenName(input: JevCommand, answers: JevAnswers): string | undefined {
+	if ((answers.gives_name?.noul ?? 0) <= YES) return undefined;
+	const name = commandWords(input.command)
+		.filter((_, index) => (answers[wordQuestionId(index)]?.noul ?? 0) > YES)
+		.join(" ")
+		.replace(/^["'“”‘’]+|["'“”‘’,.;:!?]+$/g, "")
+		.slice(0, MAX_NAME_LENGTH)
+		.trim();
+	return name || undefined;
+}
+
 function decideOpen(input: JevCommand, answers: JevAnswers): JevDecision {
 	if ((answers.open_named?.noul ?? 0) < NO) return { status: "unsure" };
 	switch (answers.open_what?.choice) {
 		case "terminal":
-			return run({ type: "newTerminal" });
+			return run({ type: "newTerminal", name: givenName(input, answers) });
+		case "claude":
+			return run({
+				type: "newAgent",
+				agent: "claude",
+				name: givenName(input, answers),
+			});
 		case "browser":
 			return run({
 				type: "openTool",

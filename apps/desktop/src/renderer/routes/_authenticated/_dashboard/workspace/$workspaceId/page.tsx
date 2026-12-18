@@ -697,7 +697,7 @@ function WorkspaceContent() {
 				paneRegistry={paneRegistry}
 				sidebarOpen={sidebarOpen}
 				addTerminalTab={addTerminalTab}
-				mintTerminalId={launcher.mint}
+				launcher={launcher}
 				getFocusedStore={() => getCloseTarget().store}
 			/>
 			<RightPaneLinkTargetProvider value={rightPaneLinkTarget}>
