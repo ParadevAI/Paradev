@@ -1,13 +1,6 @@
-import {
-	decideLayout,
-	mergeOf,
-	paneIds,
-	popOutOf,
-	run,
-	unmergeOf,
-	workingTab,
-} from "./jev-decide";
-import type { JevCommand, JevDecision, JevTab } from "./jev-types";
+import { layoutOf, mergeOf, popOutOf, run, unmergeOf } from "./jev-decide";
+import { mainTabs, paneIds, tabCalled, workingTab } from "./jev-queries";
+import type { JevCommand, JevDecision } from "./jev-types";
 
 type Shortcut = (input: JevCommand) => JevDecision;
 
@@ -30,7 +23,7 @@ const PHRASES: [phrases: string, decide: Shortcut][] = [
 	["exit zen | zen off", () => run({ type: "zen", on: false })],
 	[
 		"merge all | merge tabs | merge all tabs",
-		(input) => mergeOf(input.tabs.filter((tab) => tab.area === "main")),
+		(input) => mergeOf(mainTabs(input)),
 	],
 	[
 		"unmerge | unmerge this | unmerge tab | unmerge this tab | split into tabs",
@@ -55,27 +48,6 @@ const SHORTCUTS = new Map(
 	),
 );
 
-const KIND_WORDS: Record<string, string> = {
-	files: "files",
-	changes: "diff",
-	diff: "diff",
-	browser: "browser",
-	pages: "pages-list",
-};
-
-/** The one tab with exactly this title, or the one tab of the kind this word names. */
-function tabCalled(input: JevCommand, name = ""): JevTab | undefined {
-	const byTitle = input.tabs.filter(
-		(tab) => tab.title.trim().toLowerCase() === name,
-	);
-	if (byTitle.length > 0) return byTitle.length === 1 ? byTitle[0] : undefined;
-	const kind = KIND_WORDS[name];
-	const byKind = input.tabs.filter((tab) =>
-		tab.panes.some((pane) => pane.kind === kind),
-	);
-	return byKind.length === 1 ? byKind[0] : undefined;
-}
-
 /**
  * Phrases with a part that varies. One that finds nothing to act on answers
  * null, and the command goes to Jev.
@@ -86,7 +58,7 @@ const PATTERNS: [
 ][] = [
 	[
 		/^(?:(?:layout|arrange)\b.*|stack(?: them)?|side by side|grid|\d\s*(?:x|by)\s*\d(?: grid)?|(?:\d|two|three|four|five|six) (?:columns|rows))$/,
-		(input) => decideLayout(input, null),
+		(input) => layoutOf(input),
 	],
 	[
 		/^close (?:the )?(.+?)(?: tab| pane)?$/,
