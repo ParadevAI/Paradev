@@ -173,6 +173,7 @@ export async function runFunctionStep(
 			{
 				readFiles: async () =>
 					readAgentFiles(boxHostClient(readHost, (await opened).id), {
+						chatId: turn.groupId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
 					}),
 				readPlugin: fn.readPlugin,
@@ -286,9 +287,11 @@ export async function runFunctionStep(
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
 			...(background
 				? { kind: "background" as const }
-				: isNoticeTurn(turn)
-					? { kind: "notice" as const }
-					: {}),
+				: turn.parentTurnId
+					? { kind: "ask" as const }
+					: isNoticeTurn(turn)
+						? { kind: "notice" as const }
+						: {}),
 		},
 		session: { id: session.id },
 		definition,

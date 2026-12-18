@@ -293,6 +293,7 @@ export async function runEval(
 					boxHostClient(readHost, session.id),
 					{
 						agentDir: box.agentDir,
+						chatId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
 					},
 				);

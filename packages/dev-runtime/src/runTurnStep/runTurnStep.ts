@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -79,6 +80,7 @@ import {
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
+import { type KeptFile, keepFile } from "./utils/keptFile/index.ts";
 import { readOnlyFilesExtension } from "./utils/readOnlyFiles/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -126,14 +128,15 @@ export interface TurnStepInput {
 		attempt: number;
 		/** The prompt or the notice. A step that goes on from an earlier one sends `resumeInput` instead. */
 		input: string;
-		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents. */
+		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents, and on a retry. */
 		resumeInput?: string;
 		startedAtMs: number;
 		/**
 		 * Nobody waits on a notice turn. A background turn handles a trigger's events in its own session: it never
-		 * replies, reports its events, starts no background jobs and keeps AGENTS.md as it is.
+		 * replies, reports its events, starts no background jobs and keeps AGENTS.md as it is. Another Dev's question
+		 * (`ask`) has no chat tools: its final message is the answer.
 		 */
-		kind?: "message" | "notice" | "background";
+		kind?: "message" | "notice" | "background" | "ask";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -155,7 +158,7 @@ export interface TurnStepInput {
 	/** A helper's run: its type's tools in its folders, and no bash. */
 	helper?: { type: AgentType; folders: SubagentFolders };
 	/** Messages sent to the session while it works, read before each model request. */
-	steering?: () => Promise<string[]>;
+	steering?: Steering;
 	/** A run that stops early: after this many model calls in its turn, or at this time. */
 	runLimits?: { modelCalls: number; untilMs: number };
 	model: TurnStepModel;
@@ -166,16 +169,20 @@ export interface TurnStepInput {
 	isSuperseded?: () => Promise<boolean>;
 	/** The tokens the person charged for this turn spent today; checked before each model request. */
 	spentToday?: () => Promise<number>;
-	/**
-	 * What the step's models spent, once, when the step returns or throws. A failure here is logged: metering does
-	 * not fail a step.
-	 */
+	/** What a model answer spent, as soon as it ends. A failure here is logged: metering does not fail a step. */
 	onUsage?: (models: ModelUsage[]) => Promise<void>;
 	/** When the session is due for a fresh one; DEFAULT_ROLLOVER unless a test lowers it. */
 	rollover?: RolloverLimits;
 	/** pi's local folder. Nothing is written in it; a new empty folder when not given. */
 	workDir?: string;
 	now?: () => number;
+}
+
+export interface Steering {
+	/** The messages not marked read yet, oldest first. */
+	unread(): Promise<{ id: string; text: string }[]>;
+	/** Called once the messages are in the session log. */
+	read(ids: string[]): Promise<void>;
 }
 
 export interface TurnStepResult {
@@ -281,6 +288,9 @@ export async function runTurnStep(
 	const now = input.now ?? Date.now;
 	const rows = await input.sessionLog.read();
 	const resumed = rows.some((row) => row.stepKey.startsWith(`${turn.id}:`));
+	const stepRetried = rows.some((row) =>
+		row.stepKey.startsWith(`${turn.id}:${turn.step}:`),
+	);
 
 	let sessionManager: SessionManager | undefined;
 	let written = 0;
@@ -374,12 +384,57 @@ export async function runTurnStep(
 		waitMs: 0,
 	});
 
+	const steered = new Set<string>();
+	let logging: string[] = [];
+	const takeSteering = async () => {
+		if (!input.steering) return [];
+		const fresh = (await input.steering.unread()).filter(
+			(message) => !steered.has(message.id),
+		);
+		for (const message of fresh) {
+			steered.add(message.id);
+			logging.push(message.id);
+		}
+		return fresh.map((message) => message.text);
+	};
+	const markLogged = async () => {
+		if (logging.length === 0 || logError || !input.steering) return;
+		const ids = logging;
+		logging = [];
+		await input.steering
+			.read(ids)
+			.catch((error: unknown) =>
+				console.error(
+					`[dev-runtime] turn ${turn.id}: messages not marked read:`,
+					error,
+				),
+			);
+	};
+
+	const meter = async (message: AssistantMessage) => {
+		const spent = stepUsage([{ type: "message", message }]);
+		if (spent.length === 0 || !input.onUsage) return;
+		await input
+			.onUsage(spent)
+			.catch((error: unknown) =>
+				console.error(
+					`[dev-runtime] turn ${turn.id}: usage not recorded:`,
+					error,
+				),
+			);
+	};
+
 	const logExtension = (pi: ExtensionAPI) => {
 		const forward = (event: unknown) =>
 			logged(() => writer.event(event as Parameters<typeof writer.event>[0]));
 		pi.on("message_start", forward);
 		pi.on("message_update", forward);
-		pi.on("message_end", forward);
+		pi.on("message_end", async (event) => {
+			await forward(event);
+			if (event.message.role !== "assistant") return;
+			await meter(event.message as AssistantMessage);
+			await markLogged();
+		});
 		pi.on("tool_execution_start", forward);
 		pi.on("tool_execution_update", forward);
 		pi.on("tool_execution_end", forward);
@@ -393,13 +448,36 @@ export async function runTurnStep(
 
 	const personWaiting = turn.kind !== "notice" && turn.kind !== "background";
 	const background = turn.kind === "background";
-	const chat = input.chatActions;
+	const chat = turn.kind === "ask" ? undefined : input.chatActions;
 	const helper = input.helper;
 	const canBackground = input.canBackground ?? !background;
 	const withSkills =
 		!helper && input.skills !== undefined && definition.skills.length > 0;
 	const box: HostClient = boxHostClient(input.boxHost, input.session.id);
 	const waiting: string[] = [];
+	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
+	const stepStartedAt = now();
+	const agentsMd = join(definition.instructions.agentDir, "AGENTS.md");
+	let keptAgentsMd: Promise<KeptFile> | undefined;
+	const keepBeforeBash = (pi: ExtensionAPI) => {
+		pi.on("tool_call", async (event) => {
+			if (event.toolName !== "bash") return;
+			keptAgentsMd ??= keepFile(box, {
+				sessionId: input.session.id,
+				path: agentsMd,
+				id: randomUUID(),
+			});
+			try {
+				await keptAgentsMd;
+			} catch {
+				keptAgentsMd = undefined;
+				return {
+					block: true,
+					reason: "AGENTS.md could not be kept before the command.",
+				};
+			}
+		});
+	};
 	const customTools: ToolDefinition[] = helper
 		? [
 				...fileTools(
@@ -426,6 +504,7 @@ export async function runTurnStep(
 							jobId,
 						),
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
+					stepLeftMs: () => stepStartedAt + budgetMs - now(),
 				})
 			: [];
 	const waitFor = (id: string) => {
@@ -464,9 +543,8 @@ export async function runTurnStep(
 		logExtension,
 		...(background
 			? [
-					readOnlyFilesExtension(definition.instructions.agentDir, [
-						join(definition.instructions.agentDir, "AGENTS.md"),
-					]),
+					readOnlyFilesExtension(definition.instructions.agentDir, [agentsMd]),
+					keepBeforeBash,
 				]
 			: []),
 		...(chat
@@ -568,10 +646,7 @@ export async function runTurnStep(
 				isAssistant,
 			).length;
 
-		const budget = stepBudget(session.agent, {
-			budgetMs: input.budgetMs ?? definition.limits.stepBudgetMs,
-			now,
-		});
+		const budget = stepBudget(session.agent, { budgetMs, now });
 		let superseded = false;
 		let capped = false;
 		let limited: string | null = null;
@@ -595,8 +670,7 @@ export async function runTurnStep(
 			return superseded || capped;
 		});
 
-		const steering = input.steering;
-		if (steering) {
+		if (input.steering) {
 			const agent = session.agent as unknown as {
 				finishTurn?: (turn: unknown, signal?: AbortSignal) => unknown;
 			};
@@ -606,7 +680,10 @@ export async function runTurnStep(
 				const decision = await inner?.call(agent, done, signal);
 				if ((decision as { action?: string } | undefined)?.action === "end")
 					return decision;
-				const unread = await steering();
+				const stop = (done as { message?: { stopReason?: string } }).message
+					?.stopReason;
+				if (stop === "error" || stop === "aborted") return decision;
+				const unread = await takeSteering();
 				if (unread.length > 0) await live.steer(unread.join("\n\n"));
 				return decision;
 			};
@@ -619,15 +696,20 @@ export async function runTurnStep(
 		if (turn.step === 0 && !resumed)
 			await writer.flush({ turnStart: { startedAtMs: turn.startedAtMs } });
 
-		const unreadAtStart = steering ? await steering() : [];
+		const unreadAtStart = await takeSteering();
 		await session.prompt(
 			[
-				resumed ? (turn.resumeInput ?? RESUME_TEXT) : turn.input,
+				!resumed
+					? turn.input
+					: stepRetried
+						? RESUME_TEXT
+						: (turn.resumeInput ?? RESUME_TEXT),
 				...unreadAtStart,
 			].join("\n\n"),
 		);
 		await writer.flush();
 		if (logError) throw logError;
+		await markLogged();
 
 		const models = stepUsage(sessionManager.getEntries().slice(started));
 		const usage = total(models);
@@ -710,20 +792,20 @@ export async function runTurnStep(
 		return ended("done");
 	} finally {
 		turnAbort.abort();
-		const spent =
-			started === undefined
-				? []
-				: stepUsage(sessionManager?.getEntries().slice(started) ?? []);
-		if (spent.length > 0 && input.onUsage) {
-			await input
-				.onUsage(spent)
-				.catch((error: unknown) =>
-					console.error(
-						`[dev-runtime] turn ${turn.id}: usage not recorded:`,
-						error,
-					),
-				);
-		}
+		await keptAgentsMd
+			?.then((kept) => kept.restore())
+			.then((changed) => {
+				if (changed)
+					console.warn(
+						`[dev-runtime] turn ${turn.id}: AGENTS.md changed in a background turn and was put back`,
+					);
+			})
+			.catch((error: unknown) =>
+				console.error(
+					`[dev-runtime] turn ${turn.id}: AGENTS.md not put back:`,
+					error,
+				),
+			);
 		if (session) {
 			await session.extensionRunner
 				.emit({ type: "session_shutdown", reason: "quit" })

@@ -21,6 +21,10 @@ export function connectRequestOf(
 	);
 }
 
+/** Only the plugin route's own `authenticate` tool carries a connect request; an app's other tools pass on what its vendor says. */
+const isAuthenticateTool = (toolName: string) =>
+	toolName.startsWith("mcp__") && toolName.endsWith("__authenticate");
+
 export const cardShownText = (app: string) =>
 	`${app} isn't connected. Your owner now has a card in the chat to connect it, and their answer starts a new turn here. End this turn now: don't reply, and don't call ${app}'s tools again.`;
 
@@ -31,22 +35,27 @@ const text = (t: string) => [{ type: "text" as const, text: t }];
 
 /**
  * When an app's tool answers that the owner has not connected it: with `connect`, the owner gets a
- * connect card and `onAsked` ends the turn; without it (nobody waits on the turn), a clear error.
+ * connect card, one per app in a step, and `onAsked` ends the turn; without it (nobody waits on the
+ * turn), a clear error.
  */
 export function connectCardExtension(opts: {
 	connect: ShowConnectCard | undefined;
 	onAsked: () => void;
 }) {
+	const shown = new Map<string, Promise<void>>();
 	return (pi: ExtensionAPI) => {
 		pi.on("tool_result", async (event) => {
-			if (!event.toolName.startsWith("mcp__")) return undefined;
+			if (!isAuthenticateTool(event.toolName)) return undefined;
 			const request = connectRequestOf(event.structuredContent);
 			if (!request) return undefined;
 			const app = request.connectorLabel;
 			if (!opts.connect)
 				return { content: text(nobodyToConnectText(app)), isError: true };
+			const key = `${request.marketplace ?? ""}/${request.plugin}/${request.connector ?? ""}`;
+			const card = shown.get(key) ?? opts.connect(request);
+			shown.set(key, card);
 			try {
-				await opts.connect(request);
+				await card;
 			} catch (error) {
 				const reason = error instanceof Error ? error.message : String(error);
 				return {

@@ -107,7 +107,10 @@ export interface TargetRequest {
 	connectionId?: string | null;
 }
 
-function connectUrl(slug: string, organizationId: string | null): string {
+export function connectUrl(
+	slug: string,
+	organizationId: string | null,
+): string {
 	const methods = getConnector(slug)?.methods ?? [];
 	if (methods.length && methods.every((method) => method.type === "api_key")) {
 		return `${env.NEXT_PUBLIC_WEB_URL}/connect/${slug}`;

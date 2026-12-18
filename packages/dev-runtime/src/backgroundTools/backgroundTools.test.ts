@@ -28,7 +28,11 @@ let n = 0;
 const SESSION = "s1";
 
 function setup(
-	opts: { canBackground?: boolean; limits?: Partial<CommandLimits> } = {},
+	opts: {
+		canBackground?: boolean;
+		limits?: Partial<CommandLimits>;
+		stepLeftMs?: () => number;
+	} = {},
 ) {
 	const dir = join(root, `box-${++n}`);
 	const agentDir = join(dir, "agent");
@@ -91,6 +95,7 @@ function setup(
 			canBackground: opts.canBackground ?? true,
 			outputFile: (jobId) => jobLogPath(jobsDir, SESSION, jobId),
 			limits: { minMs: 50, ...opts.limits },
+			...(opts.stepLeftMs ? { stepLeftMs: opts.stepLeftMs } : {}),
 		}).map((t) => [t.name, t as ToolDefinition]),
 	);
 	type Result = {
@@ -192,6 +197,13 @@ describe("bash", () => {
 			first.details.backgroundTaskId!,
 		]);
 		await s.run("task_stop", { task_id: first.details.backgroundTaskId! });
+	});
+
+	test("one kept in the turn waits no longer than the step has left", async () => {
+		const s = setup({ canBackground: false, stepLeftMs: () => 60 });
+		await expect(s.run("bash", { command: "sleep 5" })).rejects.toThrow(
+			"timed out after 0 s and was stopped",
+		);
 	});
 
 	test("cancelling the turn stops a command kept in it", async () => {

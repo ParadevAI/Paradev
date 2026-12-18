@@ -30,6 +30,7 @@ const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { runFunctionStep } = await import("./function-turn");
 const { finishTurn } = await import("./engine");
+const { connectUrl } = await import("../../plugins/proxy/resolve-target");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
@@ -257,6 +258,32 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 	});
 });
 
+test("a reply with replyTo quotes the message its id names", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) => {
+				const [, id] = prompt.match(/Message id: #([0-9a-f]{8})/) ?? [];
+				return id
+					? { name: "reply", arguments: { text: "quoted", replyTo: `#${id}` } }
+					: undefined;
+			},
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "which one?" });
+	await runs.idle();
+	const rows = await db
+		.select()
+		.from(chatsMessages)
+		.where(eq(chatsMessages.groupId, groupId))
+		.orderBy(asc(chatsMessages.createdAt));
+	const asked = rows.find((row) => row.text === "which one?");
+	const reply = rows.find((row) => row.text === "quoted");
+	expect(reply?.replyToId).toBe(asked?.id ?? "missing");
+});
+
 test("with a 1 ms budget a turn runs several steps and ends done", async () => {
 	flagOn = true;
 	deps = testDeps(1, 3);
@@ -451,6 +478,43 @@ test("a question ends a function turn as asked, and its answer starts one turn",
 	expect(started).toEqual([]);
 });
 
+test("an answer to a step's question that came before the step let go of it still starts a turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [running] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			userId: OWNER,
+			prompt: "## New message\ncan we ship",
+			status: "running",
+			runtime: "function",
+		})
+		.returning();
+	if (!running) throw new Error("the turn was not stored");
+	const { stepChatActions } = await import("./chat-actions");
+	const { id } = await stepChatActions({
+		agentId: devId,
+		groupId,
+		userId: OWNER,
+		turnId: running.id,
+	}).questions.ask({
+		kind: "select",
+		title: "Ship today?",
+		options: [{ label: "Yes" }, { label: "No" }],
+	});
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.id, running.id));
+	await owner.chats.answerQuestion({ questionId: id, answer: "Yes" });
+	await runs.idle();
+	expect(await turnsOf(devId)).toHaveLength(2);
+});
+
 test("a connect card asks the owner, lets the turn end, and connecting starts one turn", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
@@ -469,6 +533,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 		.returning();
 	if (!running) throw new Error("the turn was not stored");
 	const { stepChatActions, CONNECTED } = await import("./chat-actions");
+	const link = connectUrl("linear", ORG);
 	await stepChatActions({
 		agentId: devId,
 		groupId,
@@ -478,7 +543,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 		plugin: "linear",
 		connector: "linear",
 		connectorLabel: "Linear",
-		connectUrl: "https://api.test/connect/linear",
+		connectUrl: link,
 		reason: "not_connected",
 		accounts: [],
 	});
@@ -492,7 +557,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 		status: "open",
 		turnWaiting: false,
 	});
-	expect(card.body).toContain("https://api.test/connect/linear");
+	expect(card.body).toContain(link);
 
 	await db
 		.update(chatsTurns)
@@ -502,6 +567,46 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 	await runs.idle();
 	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
 	expect(await turnsOf(devId)).toHaveLength(2);
+});
+
+test("a connect card still open is not asked again by a later turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const { stepChatActions } = await import("./chat-actions");
+	for (let turn = 0; turn < 2; turn++) {
+		const [running] = await db
+			.insert(chatsTurns)
+			.values({
+				agentId: devId,
+				groupId,
+				userId: OWNER,
+				prompt: "## New message\nlist my issues",
+				status: "running",
+				runtime: "function",
+			})
+			.returning();
+		if (!running) throw new Error("the turn was not stored");
+		await stepChatActions({
+			agentId: devId,
+			groupId,
+			userId: OWNER,
+			turnId: running.id,
+		}).connect?.({
+			plugin: "linear",
+			connector: "linear",
+			connectorLabel: "Linear",
+			connectUrl: null,
+			reason: "not_connected",
+			accounts: [],
+		});
+		await db
+			.update(chatsTurns)
+			.set({ status: "ended", endedAt: new Date() })
+			.where(eq(chatsTurns.id, running.id));
+	}
+	expect(await questionsIn(groupId)).toHaveLength(1);
 });
 
 test("past the limit the session hands over, and the next turn starts from the note", async () => {
