@@ -77,7 +77,6 @@ const LEGACY_KEEPALIVE_INTERVAL_MS = 15 * 60 * 1000;
 const KEEPALIVE_MARGIN_MS = 5 * 60 * 1000;
 /** 2 GB of memory per vCPU; disk is 64 GB regardless. */
 export const MEMORY_MB_PER_VCPU = 2048;
-const GOLDEN_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const BOOT_COMMAND = "/usr/local/bin/superset-boot";
 
 /** How long an agent keepalive keeps a session running: past the box's next ping. */
@@ -1244,73 +1243,6 @@ export async function stopAndSnapshot(
 	else await sandbox.stop();
 	if (waitForSnapshot) await waitForStopSnapshot(name, before);
 	return { sessionId };
-}
-
-/**
- * A golden is a stopped sandbox whose current snapshot is what forks start
- * from. It is built from a snapshot of the source taken now (a fork alone
- * would start from the source's last stop) and created with an empty env.
- * Taking that snapshot ends the source's session. The source stays stopped:
- * the caller starts it again through a wake, which meters the new session.
- */
-export async function promoteSandboxToEnvironment(args: {
-	sourceSandbox: string;
-	goldenName: string;
-	organizationId: string;
-	environmentId: string;
-}): Promise<{
-	goldenName: string;
-	region: string;
-	/** The session the snapshot ended; null when the source was not running. */
-	stopped: { sessionId: string | null } | null;
-}> {
-	const source = await getSandbox(args.sourceSandbox);
-	if (!source) throw new SandboxUnavailableError(args.sourceSandbox);
-	const stopped =
-		source.status === "running" ? { sessionId: sessionIdOf(source) } : null;
-	const golden = await Sandbox.create({
-		...credentials(),
-		name: args.goldenName,
-		source: { type: "snapshot", snapshotId: await snapshotNow(source) },
-		ports: publishedPorts(),
-		timeout: GOLDEN_SESSION_TIMEOUT_MS,
-		region: source.region as SandboxRegion,
-		...(source.vcpus ? { resources: { vcpus: source.vcpus } } : {}),
-		env: {},
-		persistent: true,
-		snapshotExpiration: 0,
-		keepLastSnapshots: { count: 1 },
-		tags: sandboxTags({
-			kind: SANDBOX_KINDS.environment,
-			organizationId: args.organizationId,
-			environmentId: args.environmentId,
-		}),
-	});
-	await stripWorkspaceIdentity(golden);
-	const created = golden.currentSnapshotId;
-	await golden.stop();
-	await waitForStopSnapshot(args.goldenName, created);
-	return { goldenName: args.goldenName, region: source.region, stopped };
-}
-
-/**
- * A running box's disk, snapshotted now; a stopped box's disk is the snapshot
- * its stop took, so it is not resumed to take another.
- */
-async function snapshotNow(source: NonResumingSandbox): Promise<string> {
-	if (source.status === "running") {
-		try {
-			return (await source.currentSession().snapshot()).snapshotId;
-		} catch (error) {
-			if (!isSessionStopped(error)) throw error;
-		}
-	} else if (source.status === "stopped") {
-		if (source.currentSnapshotId) return source.currentSnapshotId;
-		throw new SandboxUnavailableError(source.name);
-	} else if (source.status !== "stopping" && source.status !== "snapshotting") {
-		throw new SandboxUnavailableError(source.name);
-	}
-	return waitForStopSnapshot(source.name, source.currentSnapshotId);
 }
 
 const STOP_POLL_MS = 500;
