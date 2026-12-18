@@ -32,6 +32,7 @@ class FakeAcpAgent {
 	silent = false;
 	/** What the agent answers `initialize` with; older agents answer 1. */
 	protocolVersion = 2;
+	promptCapabilities: Record<string, boolean> = { image: true };
 	/** agentInfo.name reported at initialize, as pdev reports "paradev". */
 	agentName: string | null = null;
 	/** v2 pdev names itself under `info`, not `agentInfo`. */
@@ -44,6 +45,7 @@ class FakeAcpAgent {
 	wholeMessageReplay = false;
 	replayUpdates: Record<string, unknown>[] | null = null;
 	foreignUpdateDuringLoad: Record<string, unknown> | null = null;
+	newSessionModels?: { availableModels: { modelId: string; name: string }[] };
 	newSessionConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** v1's session/new `modes` block; v2 agents report the mode as a config option. */
 	newSessionModes: Record<string, unknown> | null = null;
@@ -351,7 +353,7 @@ class FakeAcpAgent {
 						: {}),
 					protocolVersion: this.protocolVersion,
 					capabilities: {
-						promptCapabilities: { image: true },
+						promptCapabilities: this.promptCapabilities,
 						...(this.sessionCapabilities
 							? { sessionCapabilities: this.sessionCapabilities }
 							: {}),
@@ -369,6 +371,7 @@ class FakeAcpAgent {
 					...(this.newSessionConfigOptions
 						? { configOptions: this.newSessionConfigOptions }
 						: {}),
+					models: this.newSessionModels,
 					...(this.newSessionModes ? { modes: this.newSessionModes } : {}),
 				});
 			} else if (
@@ -2222,6 +2225,68 @@ describe("AcpAdapter", () => {
 			.filter((i) => i?.kind === "user_message");
 		expect(userMessages).toEqual([]);
 
+		await adapter.dispose();
+	});
+
+	it("keeps the proposed edit that Antigravity sends only with the approval", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const diff = {
+			type: "diff",
+			path: "/work/file.txt",
+			oldText: "before",
+			newText: "after",
+		};
+		agent.requestPermissionWith(
+			{
+				toolCall: {
+					toolCallId: "edit",
+					title: "File file.txt",
+					kind: "edit",
+					content: [diff],
+				},
+				options: [
+					{ optionId: "allow", name: "Allow", kind: "allow_once" },
+					{ optionId: "deny", name: "Deny", kind: "reject_once" },
+				],
+			},
+			9001,
+		);
+		await flush();
+		expect(
+			itemsOf(events).find((item) => item.kind === "approval_request"),
+		).toMatchObject({
+			targetItemId: "edit",
+			status: "pending",
+			detail: [diff],
+		});
+		await adapter.dispose();
+	});
+
+	it("does not create history turns for session settings or slash commands", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "config_option_update",
+			configOptions: [],
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "available_commands_update",
+			availableCommands: [{ name: "compact" }],
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		await flush();
+		expect(sessionsOf(events)).toContainEqual({
+			availableCommands: [{ name: "compact" }],
+		});
+		expect(sessionsOf(events).at(-1)?.modeId).toBe("plan");
+		expect(events.some((event) => event.kind === "turn")).toBe(false);
 		await adapter.dispose();
 	});
 
@@ -7637,6 +7702,48 @@ describe("AcpAdapter attachments", () => {
 		]);
 	});
 
+	it("embeds text and audio for agents that accept both", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptCapabilities = { embeddedContext: true, audio: true };
+		const { adapter } = startWith(
+			agent,
+			async ({ name, mimeType }, inline) => ({
+				path: `/tmp/${name}`,
+				mimeType,
+				data: inline?.audio && mimeType === "audio/wav" ? "AQID" : "",
+				...(inline?.text && mimeType === "text/plain" ? { text: "hello" } : {}),
+			}),
+		);
+		await flush();
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note #1.txt",
+				mimeType: "text/plain",
+			},
+			{
+				type: "attachment",
+				attachmentId: "a2",
+				name: "clip.wav",
+				mimeType: "audio/wav",
+			},
+		]);
+		await flush();
+		expect(promptBlocks(agent)).toEqual([
+			{
+				type: "resource",
+				resource: {
+					uri: "file:///tmp/note%20%231.txt",
+					mimeType: "text/plain",
+					text: "hello",
+				},
+			},
+			{ type: "audio", mimeType: "audio/wav", data: "AQID" },
+		]);
+		await adapter.dispose();
+	});
+
 	it("links a non-image so the agent can open it itself", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter } = startWith(agent, async () => ({
@@ -8509,9 +8616,16 @@ it("model discovery reads ACP options without prompting or changing modes", asyn
 		createTransport: (_launch, handlers) => agent.transport(handlers),
 	});
 	try {
-		const options = await adapter.discoverModels("/repo");
+		agent.newSessionModels = {
+			availableModels: [
+				{ modelId: "private/new-high", name: "Private model (High)" },
+			],
+		};
+		const { configOptions, availableModels } =
+			await adapter.discoverModels("/repo");
+		expect(availableModels).toEqual(agent.newSessionModels.availableModels);
 		expect(
-			options.find((option) => option.category === "model")?.options,
+			configOptions.find((option) => option.category === "model")?.options,
 		).toEqual([{ id: "private/new", label: "Private model" }]);
 		expect(
 			agent.sent.filter((frame) => frame.method).map((frame) => frame.method),
@@ -8618,7 +8732,9 @@ it("discovers model options announced after the native session opens", async () 
 		],
 	});
 	expect(
-		(await discovery).find((option) => option.category === "model")?.options,
+		(await discovery).configOptions.find(
+			(option) => option.category === "model",
+		)?.options,
 	).toEqual([{ id: "new", label: "New" }]);
 	await adapter.dispose();
 });

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
 import {
 	type ChatSelections,
 	type SelectionCategory,
@@ -33,6 +34,7 @@ import { EventQueue } from "../eventQueue";
 import { classifyTurnFailure } from "../turnFailure";
 import type {
 	AdapterEvent,
+	DiscoveredModels,
 	ForkCut,
 	HarnessAdapter,
 	HarnessStartOptions,
@@ -63,6 +65,7 @@ import {
 } from "./air";
 import { type AcpImageSource, imageSourceOf } from "./imageBlocks";
 import { imageDimensions } from "./imageDimensions";
+import { mapToolBody } from "./itemMapping";
 import type {
 	AcpNotification,
 	AcpServerRequest,
@@ -650,7 +653,7 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 	}
 
-	async discoverModels(cwd: string): Promise<SessionConfigOption[]> {
+	async discoverModels(cwd: string): Promise<DiscoveredModels> {
 		await this.ensureConnected(cwd);
 		if (!this.client) throw new Error("Agent did not connect");
 		// ACP exposes models on session/new; no prompt or mode change is sent.
@@ -663,7 +666,10 @@ export class AcpAdapter implements HarnessAdapter {
 		this.sessionId = session.sessionId;
 		this.handleConfigOptions(response);
 		if (this.configOptions.length === 0) await this.awaitStartOptions({});
-		return this.configOptions;
+		return {
+			configOptions: this.configOptions,
+			availableModels: session.models?.availableModels,
+		};
 	}
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
@@ -1795,8 +1801,6 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 		}
 
-		const turnId = this.resolveTurnId();
-
 		if (this.options.failureReply) {
 			if (variant === "agent_message_chunk" || variant === "agent_message")
 				this.turnReply += replyText(outer.data.update);
@@ -1813,15 +1817,19 @@ export class AcpAdapter implements HarnessAdapter {
 			case "plan":
 			case "plan_update":
 			case "notice":
-				this.main.handleUpdate(variant, outer.data.update, turnId);
+				this.main.handleUpdate(
+					variant,
+					outer.data.update,
+					this.resolveTurnId(),
+				);
 				return;
 			case "tool_call":
 			case "tool_call_update":
-				this.handleToolCall(outer.data.update, turnId);
+				this.handleToolCall(outer.data.update, this.resolveTurnId());
 				return;
 			case "compaction_update":
 			case "compaction_summary_chunk":
-				this.handleCompaction(variant, outer.data.update, turnId);
+				this.handleCompaction(variant, outer.data.update, this.resolveTurnId());
 				return;
 			case "available_commands_update":
 				this.handleAvailableCommands(outer.data.update);
@@ -2788,6 +2796,20 @@ export class AcpAdapter implements HarnessAdapter {
 			parsed.data.subject?.toolCall?.title ??
 			"Permission required";
 		const description = parsed.data.description;
+		const toolCall = parsed.data.toolCall;
+		const { content: detail } = mapToolBody(
+			toolCall?.content ?? [],
+			toolCall?.toolCallId ?? "",
+			() => null,
+		);
+		if (
+			description &&
+			description !== title &&
+			!detail.some(
+				(entry) => entry.type === "text" && entry.text === description,
+			)
+		)
+			detail.unshift({ type: "text", text: description });
 		const reason = airPermissionReason(request.params);
 		const asking = [...this.main.allToolCalls()].some(
 			(call) => call.status === "running" && call.title === "ask_user_question",
@@ -2823,9 +2845,7 @@ export class AcpAdapter implements HarnessAdapter {
 			kind: "approval_request",
 			...placement,
 			title,
-			...(description && description !== title
-				? { detail: [{ type: "text" as const, text: description }] }
-				: {}),
+			...(detail.length ? { detail } : {}),
 			...(reason ? { reason } : {}),
 			status: "pending",
 			startedAtMs: this.nextStartMs(),
@@ -3058,12 +3078,13 @@ export class AcpAdapter implements HarnessAdapter {
 	private async toAcpPrompt(content: UserContent[]): Promise<unknown[]> {
 		const blocks: unknown[] = [];
 		const dropped: string[] = [];
-		const takesImages =
-			(
-				this.agentCapabilities as {
-					promptCapabilities?: { image?: boolean };
-				}
-			).promptCapabilities?.image === true;
+		const capabilities = this.agentCapabilities.promptCapabilities as
+			| { image?: boolean; audio?: boolean; embeddedContext?: boolean }
+			| undefined;
+		const inline = {
+			audio: capabilities?.audio === true,
+			text: capabilities?.embeddedContext === true,
+		};
 
 		for (const entry of content) {
 			if (entry.type === "text") {
@@ -3071,25 +3092,31 @@ export class AcpAdapter implements HarnessAdapter {
 				continue;
 			}
 			const attachment = await this.options
-				.resolveAttachment?.(entry)
+				.resolveAttachment?.(entry, inline)
 				.catch(() => null);
 			if (!attachment) {
 				dropped.push(entry.name);
 				continue;
 			}
-			if (takesImages && attachment.mimeType.startsWith("image/")) {
-				blocks.push({
-					type: "image",
-					mimeType: attachment.mimeType,
-					data: attachment.data,
-				});
+			const { mimeType, data, path, text } = attachment;
+			const uri = pathToFileURL(path).href;
+			if (inline.text && text !== undefined) {
+				blocks.push({ type: "resource", resource: { uri, mimeType, text } });
+				continue;
+			}
+			if (inline.audio && mimeType.startsWith("audio/") && data) {
+				blocks.push({ type: "audio", mimeType, data });
+				continue;
+			}
+			if (capabilities?.image === true && mimeType.startsWith("image/")) {
+				blocks.push({ type: "image", mimeType, data });
 				continue;
 			}
 			blocks.push({
 				type: "resource_link",
-				uri: `file://${attachment.path}`,
+				uri,
 				name: entry.name,
-				mimeType: attachment.mimeType,
+				mimeType,
 			});
 		}
 

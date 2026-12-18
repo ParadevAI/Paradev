@@ -158,6 +158,16 @@ describe("toolCallIntent", () => {
 		expect(toolCallIntent(execute({}))).toBeNull();
 	});
 
+	test("recognizes an Antigravity shell read in a subdirectory", () => {
+		const intent = toolCallIntent(
+			execute({
+				toolName: "run_command",
+				rawInput: { CommandLine: "cd sample && cat example.txt" },
+			}),
+		);
+		expect(intent).toEqual({ verb: "read", path: "sample/example.txt" });
+	});
+
 	test("only an execute call is reinterpreted", () => {
 		expect(
 			toolCallIntent(

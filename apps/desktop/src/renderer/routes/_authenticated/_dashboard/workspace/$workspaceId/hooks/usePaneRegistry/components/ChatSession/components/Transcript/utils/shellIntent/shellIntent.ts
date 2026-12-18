@@ -248,7 +248,8 @@ export function unwrapShellCommand(command: string): string {
 export function toolCallCommand(item: ToolCall): string | null {
 	const raw = item.rawInput;
 	if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
-		const command = (raw as Record<string, unknown>).command;
+		const input = raw as Record<string, unknown>;
+		const command = input.command ?? input.CommandLine;
 		if (typeof command === "string" && command.trim()) return command;
 	}
 	for (const content of item.content) {

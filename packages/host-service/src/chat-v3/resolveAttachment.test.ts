@@ -131,6 +131,36 @@ describe("createAttachmentResolver", () => {
 		expect(reported).toEqual([failure]);
 	});
 
+	it("reads small text and audio only when the adapter asks for them", async () => {
+		const { resolve } = resolverWith(noImport);
+		const inline = { audio: true, text: true };
+		const text = store({ mediaType: "text/plain" });
+		const file = part({ attachmentId: text.attachmentId });
+		expect((await resolve(file))?.text).toBeUndefined();
+		expect((await resolve(file, inline))?.text).toBe("\u0001\u0002\u0003");
+		const audio = part({
+			attachmentId: store({ mediaType: "audio/wav" }).attachmentId,
+		});
+		expect((await resolve(audio))?.data).toBe("");
+		expect((await resolve(audio, inline))?.data).toBe("AQID");
+	});
+
+	it("keeps large text and audio as file links", async () => {
+		const { resolve } = resolverWith(noImport);
+		for (const mediaType of ["text/plain", "audio/wav"]) {
+			const { attachmentId } = store({
+				mediaType,
+				sizeBytes: 100 * 1024 * 1024,
+			});
+			const result = await resolve(part({ attachmentId }), {
+				audio: true,
+				text: true,
+			});
+			expect(result?.data).toBe("");
+			expect(result?.text).toBeUndefined();
+		}
+	});
+
 	it("hands a non-image over by path, without reading its bytes", async () => {
 		const entry = store({ mediaType: "application/pdf" });
 		const { resolve } = resolverWith(noImport);

@@ -18,16 +18,18 @@ export type AdapterEvent =
 
 export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;
 
-/** `data` is an image's bytes, base64; empty for any other file, which goes by `path`. */
+/** Images and inline audio use base64 data. Files without inline content go by path. */
 export type ResolvedAttachment = {
 	path: string;
 	mimeType: string;
 	data: string;
+	text?: string;
 };
 
 /** Null when the bytes cannot be had: the adapter tells the agent so. */
 export type ResolveAttachment = (
 	part: AttachmentPart,
+	inline?: { audio: boolean; text: boolean },
 ) => Promise<ResolvedAttachment | null>;
 
 export type ForkCut = { upToMessageId: string };
@@ -49,8 +51,13 @@ export type DiscoverNativeSessionsInput = {
 	cursor?: string;
 };
 
+export type DiscoveredModels = {
+	configOptions: SessionConfigOption[];
+	availableModels?: { modelId: string; name: string }[];
+};
+
 export interface HarnessAdapter {
-	discoverModels?(cwd: string): Promise<SessionConfigOption[]>;
+	discoverModels?(cwd: string): Promise<DiscoveredModels>;
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;

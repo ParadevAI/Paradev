@@ -19,3 +19,26 @@ test("the agent's default model is its current one only when that is a listed mo
 	});
 	expect(fromConfigOptions([model("default")]).defaultModel).toBeUndefined();
 });
+
+test("Antigravity advertises effort per model even before the user selects one", () => {
+	const { models } = fromConfigOptions(
+		[model("opus")],
+		[
+			{ modelId: "sonnet-high", name: "Sonnet (High)" },
+			{ modelId: "sonnet-low", name: "Sonnet (Low)" },
+			{ modelId: "opus", name: "Opus" },
+			{ modelId: "unlisted-xhigh", name: "Unlisted (XHigh)" },
+		],
+	);
+	expect(models).toEqual([
+		{
+			id: "sonnet",
+			label: "Sonnet",
+			efforts: [
+				{ id: "low", label: "Low" },
+				{ id: "high", label: "High" },
+			],
+		},
+		{ id: "opus", label: "Opus" },
+	]);
+});

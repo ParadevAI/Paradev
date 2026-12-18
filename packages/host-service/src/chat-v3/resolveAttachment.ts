@@ -1,10 +1,15 @@
 import { readFile } from "node:fs/promises";
 import type { ResolveAttachment } from "@superset/chat-runtime";
+import { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
 import type { AttachmentUploadResult } from "../trpc/router/attachments";
 import {
 	handOutAttachment,
 	handOutAttachmentByFileId,
 } from "../trpc/router/attachments/storage";
+
+const MAX_INLINE_TEXT_BYTES = 64 * 1024;
+const TEXT_MEDIA_TYPE =
+	/^(?:text\/|application\/(?:json|xml|yaml|javascript|[^;]+\+(?:json|xml))(?:;|$))/i;
 
 /**
  * One resolver for every adapter. A part names where it lives: `fileId` is a
@@ -26,7 +31,7 @@ export function createAttachmentResolver({
 		return imported ? handOutAttachment(imported.attachmentId) : null;
 	};
 
-	return async (part) => {
+	return async (part, inline) => {
 		try {
 			const found = part.fileId
 				? await fromCloud(part.fileId)
@@ -34,14 +39,29 @@ export function createAttachmentResolver({
 					? handOutAttachment(part.attachmentId)
 					: null;
 			if (!found) return null;
-			const mimeType = found.metadata.mediaType;
-			return {
-				path: found.path,
-				mimeType,
-				data: mimeType.startsWith("image/")
-					? (await readFile(found.path)).toString("base64")
-					: "",
-			};
+			const { mediaType: mimeType, sizeBytes } = found.metadata;
+			const { path } = found;
+			const audio =
+				inline?.audio &&
+				mimeType.startsWith("audio/") &&
+				sizeBytes <= MAX_INLINE_ATTACHMENT_BYTES;
+			if (mimeType.startsWith("image/") || audio) {
+				return {
+					path,
+					mimeType,
+					data: (await readFile(path)).toString("base64"),
+				};
+			}
+			if (
+				inline?.text &&
+				sizeBytes <= MAX_INLINE_TEXT_BYTES &&
+				TEXT_MEDIA_TYPE.test(mimeType)
+			) {
+				const text = await readFile(path, "utf8");
+				if (!text.includes("\uFFFD") && !text.includes("\0"))
+					return { path, mimeType, data: "", text };
+			}
+			return { path, mimeType, data: "" };
 		} catch (error) {
 			report(error);
 			return null;
