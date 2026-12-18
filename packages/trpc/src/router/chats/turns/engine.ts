@@ -586,6 +586,11 @@ async function liveBox(
 		},
 		files: Object.fromEntries(seeds.map((seed) => [seed.path, seed.content])),
 	});
+	// The API accepts a box's credential only while it is the Dev's recorded box.
+	await db
+		.update(chatsAgents)
+		.set({ boxId: box.id })
+		.where(eq(chatsAgents.id, agentId));
 	// Written once: from here the files are the Dev's own to change.
 	if (seeds.length > 0) {
 		await db.delete(chatsAgentSeedFiles).where(

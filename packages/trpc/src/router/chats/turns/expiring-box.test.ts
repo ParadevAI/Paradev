@@ -42,6 +42,7 @@ const tx = {
 
 stub(dbWs, { transaction: (run: (t: typeof tx) => unknown) => run(tx) });
 stub(db, {
+	update: () => ({ set: () => ({ where: async () => {} }) }),
 	select: () => ({
 		from: (table: unknown) => ({
 			where: async () => (table === chatsAgents ? [AGENT_ROW] : []),
