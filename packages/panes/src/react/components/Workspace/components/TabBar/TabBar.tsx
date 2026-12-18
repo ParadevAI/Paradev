@@ -41,6 +41,7 @@ import {
 	TAB_MAX_WIDTH,
 	TAB_MIN_WIDTH,
 	tabsFitWithAddSlot,
+	WIDE_TAB_WIDTH,
 } from "./utils";
 
 function drawnTabWidth(track: HTMLElement): number {
@@ -60,6 +61,7 @@ interface TabBarProps<TData> {
 	className?: string;
 	/** Keeps a window-drag gap after the tabs, for a bar in a window title bar. */
 	dragGutter?: boolean;
+	wideTabs?: boolean;
 	store: StoreApi<WorkspaceStore<TData>>;
 	tabs: Tab<TData>[];
 	registry: PaneRegistry<TData>;
@@ -148,6 +150,7 @@ function AddTabButton<_TData>({
 export function TabBar<TData>({
 	className,
 	dragGutter = false,
+	wideTabs = false,
 	store,
 	tabs,
 	registry,
@@ -186,6 +189,7 @@ export function TabBar<TData>({
 		tabWidthHold && tabs.length <= tabWidthHold.tabCount
 			? tabWidthHold.width
 			: null;
+	const fixedTabWidth = wideTabs ? WIDE_TAB_WIDTH : heldTabWidth;
 	useLayoutEffect(() => {
 		const track = tabsTrackRef.current;
 		const scroller = track?.parentElement;
@@ -194,7 +198,7 @@ export function TabBar<TData>({
 		const reveal = (behavior: ScrollBehavior) => {
 			const next = scrollLeftToRevealTab({
 				index: activeTabIndex,
-				tabWidth: heldTabWidth ?? layoutTabWidth(track),
+				tabWidth: fixedTabWidth ?? layoutTabWidth(track),
 				scrollLeft: scroller.scrollLeft,
 				viewportWidth: scroller.clientWidth,
 				endInset: TAB_BAR_FADE_WIDTH,
@@ -217,13 +221,13 @@ export function TabBar<TData>({
 			cancelAnimationFrame(frame);
 			observer.disconnect();
 		};
-	}, [activeTabIndex, hasHorizontalOverflow, heldTabWidth]);
+	}, [activeTabIndex, hasHorizontalOverflow, fixedTabWidth]);
 
 	const insertIndexRef = useRef<number | null>(null);
 	const [insertLineLeft, setInsertLineLeft] = useState<number | null>(null);
 	const closeTabHoldingWidths = (tabId: string) => {
 		const track = tabsTrackRef.current;
-		if (track && rootRef.current?.matches(":hover")) {
+		if (!wideTabs && track && rootRef.current?.matches(":hover")) {
 			setTabWidthHold({
 				width: layoutTabWidth(track),
 				tabCount: tabs.length - 1,
@@ -344,7 +348,7 @@ export function TabBar<TData>({
 			if (
 				tabsFitWithAddSlot({
 					tabCount,
-					tabWidth: heldTabWidth ?? TAB_MIN_WIDTH,
+					tabWidth: fixedTabWidth ?? TAB_MIN_WIDTH,
 					trackWidth,
 				})
 			) {
@@ -356,7 +360,7 @@ export function TabBar<TData>({
 		observer.observe(bar);
 		observer.observe(scroller);
 		return () => observer.disconnect();
-	}, [hasHorizontalOverflow, tabCount, heldTabWidth]);
+	}, [hasHorizontalOverflow, tabCount, fixedTabWidth]);
 
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: leaving the bar only releases held tab widths
@@ -411,14 +415,14 @@ export function TabBar<TData>({
 							data-tab-slot
 							key={tab.id}
 							style={
-								heldTabWidth === null
+								fixedTabWidth === null
 									? {
 											flex: `0 1 ${TAB_MAX_WIDTH}px`,
 											minWidth: TAB_MIN_WIDTH,
 											contain: "inline-size",
 										}
 									: {
-											flex: `0 0 ${heldTabWidth}px`,
+											flex: `0 0 ${fixedTabWidth}px`,
 											minWidth: 0,
 											contain: "inline-size",
 										}

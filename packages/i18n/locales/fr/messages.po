@@ -18998,6 +18998,9 @@ msgstr "Éditeur de script avec prise en charge du dépôt de fichiers"
 msgid "Scroll Area"
 msgstr "Zone de défilement"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Faites défiler la barre horizontalement pour voir plus d’onglets tout en gardant les titres lisibles."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Faire défiler le terminal actif jusqu'en bas"
 
@@ -24573,6 +24576,9 @@ msgstr "Qui utilise Claude Code, Codex et pdev, avec quel compte, et qui est blo
 
 msgid "Whole Task"
 msgstr "Tâche entière"
+
+msgid "Wider workspace tabs"
+msgstr "Onglets plus larges dans l’espace de travail"
 
 msgid "Width"
 msgstr "Largeur"

@@ -32,6 +32,7 @@ export const SETTING_ITEM_ID = {
 	APPEARANCE_THEME: "appearance-theme",
 	APPEARANCE_LANGUAGE: "appearance-language",
 	APPEARANCE_MARKDOWN: "appearance-markdown",
+	APPEARANCE_WIDE_TABS: "appearance-wide-tabs",
 	APPEARANCE_CUSTOM_THEMES: "appearance-custom-themes",
 	APPEARANCE_EDITOR_FONT: "appearance-editor-font",
 	APPEARANCE_TERMINAL_FONT: "appearance-terminal-font",
@@ -504,6 +505,14 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"md",
 			"readme",
 		],
+	},
+	{
+		id: SETTING_ITEM_ID.APPEARANCE_WIDE_TABS,
+		section: "appearance",
+		title: "Wider workspace tabs",
+		description:
+			"Scroll horizontally to see more tabs and keep titles readable",
+		keywords: ["appearance", "width", "chat", "size", "overflow"],
 	},
 	{
 		id: SETTING_ITEM_ID.APPEARANCE_CUSTOM_THEMES,

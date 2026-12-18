@@ -18998,6 +18998,9 @@ msgstr "Editor di script con supporto al rilascio di file"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Scorri in orizzontale per vedere altre schede e mantenere i titoli leggibili."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Scorri il terminale attivo fino in fondo"
 
@@ -24573,6 +24576,9 @@ msgstr "Chi usa Claude Code, Codex e pdev, con quale account e chi è bloccato."
 
 msgid "Whole Task"
 msgstr "Task intero"
+
+msgid "Wider workspace tabs"
+msgstr "Schede più larghe nel workspace"
 
 msgid "Width"
 msgstr "Ampiezza"

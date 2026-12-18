@@ -18998,6 +18998,9 @@ msgstr "Editor skrip dengan dukungan lepas file"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Gulir secara horizontal untuk melihat lebih banyak tab agar judul tetap mudah dibaca."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Gulir terminal aktif ke bawah"
 
@@ -24573,6 +24576,9 @@ msgstr "Siapa yang menggunakan Claude Code, Codex, dan pdev, dengan akun siapa, 
 
 msgid "Whole Task"
 msgstr "Tugas utuh"
+
+msgid "Wider workspace tabs"
+msgstr "Tab workspace lebih lebar"
 
 msgid "Width"
 msgstr "Lebar"

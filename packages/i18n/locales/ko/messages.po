@@ -18998,6 +18998,9 @@ msgstr "파일 끌어다 놓기를 지원하는 스크립트 편집기"
 msgid "Scroll Area"
 msgstr "스크롤 영역"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "탭 제목을 읽기 쉽게 유지하고 가로로 스크롤하여 다른 탭을 확인합니다."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "활성 터미널을 맨 아래로 스크롤합니다"
 
@@ -24573,6 +24576,9 @@ msgstr "누가 어떤 계정으로 Claude Code, Codex, pdev를 사용하는지, 
 
 msgid "Whole Task"
 msgstr "작업 완수"
+
+msgid "Wider workspace tabs"
+msgstr "워크스페이스 탭 넓게 표시"
 
 msgid "Width"
 msgstr "너비"
