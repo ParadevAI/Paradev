@@ -5174,6 +5174,9 @@ msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce bunları bağla
 msgid "Cloud GB-hours per seat each month"
 msgstr "Koltuk başına aylık bulut GB-saat"
 
+msgid "Cloud is already set up."
+msgstr "Bulut zaten ayarlandı."
+
 msgid "Cloud sandboxes"
 msgstr "Bulut sandbox'ları"
 
@@ -18660,9 +18663,6 @@ msgstr "Zamanlamayla veya olaylarla çalıştırın, isteğe bağlı çalıştı
 msgid "Run on any machine"
 msgstr "Herhangi bir makinede çalışır"
 
-msgid "Run on this computer"
-msgstr "Bu bilgisayarda çalıştır"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev ile paralel kodlama ajanları çalıştırın"
 
@@ -19722,6 +19722,9 @@ msgstr "SSH ile host kur"
 msgid "Set up an automation"
 msgstr "Bir otomasyon kur"
 
+msgid "Set up cloud"
+msgstr "Bulutu ayarla"
+
 msgid "Set up Environment"
 msgstr "Ortamı kur"
 
@@ -20479,6 +20482,9 @@ msgstr "Ertele"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "böylece döndürülmüş karenin iki kenarındaki çerçeve her zaman dışa bakar."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Bulut çalışma alanlarının depolarınızı çekebilmesi için."
 
 msgid "So how did we get here?"
 msgstr "Peki buraya nasıl geldik?"
@@ -21320,9 +21326,6 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Bu bilgisayara geçildi. İsteminizi burada çalıştırmak için Gönder'e basın."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0} tarihinde {nextPlanName} planına geçer"
@@ -21720,6 +21723,9 @@ msgstr "O çalıştırma kaçırılır ve yeniden denenmez. Daha sonra başlatma
 
 msgid "The 2026 bet"
 msgstr "2026 bahsi"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Her ajanın bulutta çalışırken kullandığı hesap."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Hesap kullanım veya harcama sınırına ulaştığı için bu istek durduruldu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan veya yöneticinizden sınırı yükseltmesini isteyin ya da başka bir hesaba geçin."
@@ -23799,9 +23805,6 @@ msgstr "Kullanım: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” kullan"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Bunun yerine {builtInAgentLabel} kullan"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Çalışma alanına göreli bir yol ya da mutlak bir klasör kullanın."
 
@@ -24351,6 +24354,9 @@ msgstr "Tekrar hoş geldiniz"
 
 msgid "Welcome to {appName}"
 msgstr "{appName}'e hoş geldiniz"
+
+msgid "Welcome to cloud"
+msgstr "Buluta hoş geldiniz"
 
 msgid "Welcome to Paradev"
 msgstr "Paradev'e hoş geldiniz"
@@ -25210,14 +25216,14 @@ msgstr "Planınız bulut ortamlarını içermiyor."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Planınız bulut ortamlarını içermiyor. Oluşturmak için Ayarlar, Faturalandırma bölümünden yükseltin."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Planınız artık bulut çalışma alanlarını içeriyor. Ajanlar buluttaki bir makinede çalışır, bu yüzden bu bilgisayar kapalıyken de çalışmaya devam eder."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Planınız {startDate} tarihinde {planName} olarak değişir. Bugün ücret alınmaz."
 
 msgid "Your prompt"
 msgstr "İsteminiz"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Bitirdiğinizde isteminiz gönderilir."
 
 msgid "Your rank"
 msgstr "Sıralamanız"

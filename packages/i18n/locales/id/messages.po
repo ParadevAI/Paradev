@@ -5174,6 +5174,9 @@ msgstr "Environment cloud mengambil repositori Anda dari GitHub. Hubungkan ini d
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-jam cloud per kursi setiap bulan"
 
+msgid "Cloud is already set up."
+msgstr "Cloud sudah disiapkan."
+
 msgid "Cloud sandboxes"
 msgstr "Sandbox cloud"
 
@@ -18660,9 +18663,6 @@ msgstr "Jalankan sesuai jadwal atau saat ada event, sesuai permintaan, jeda, lan
 msgid "Run on any machine"
 msgstr "Di mesin mana pun"
 
-msgid "Run on this computer"
-msgstr "Jalankan di komputer ini"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Jalankan agen coding paralel dengan Paradev"
 
@@ -19722,6 +19722,9 @@ msgstr "Siapkan host lewat SSH"
 msgid "Set up an automation"
 msgstr "Siapkan otomatisasi"
 
+msgid "Set up cloud"
+msgstr "Siapkan cloud"
+
 msgid "Set up Environment"
 msgstr "Siapkan lingkungan"
 
@@ -20479,6 +20482,9 @@ msgstr "Tunda"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "jadi garis pada dua sisi persegi yang diputar selalu menghadap ke luar."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Agar workspace cloud dapat mengambil repositori Anda."
 
 msgid "So how did we get here?"
 msgstr "Jadi, bagaimana kami sampai di sini?"
@@ -21320,9 +21326,6 @@ msgstr "Ganti workspace"
 msgid "Switch Workspace"
 msgstr "Ganti workspace"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Beralih ke komputer ini. Tekan Kirim untuk menjalankan prompt Anda di sini."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Beralih ke {nextPlanName} pada {0}"
@@ -21720,6 +21723,9 @@ msgstr "Run itu terlewat dan tidak diulang. Gunakan Jalankan sekarang untuk memu
 
 msgid "The 2026 bet"
 msgstr "Taruhan 2026"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Akun yang digunakan setiap agen saat berjalan di cloud."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Akun telah mencapai batas penggunaan atau pengeluaran, jadi permintaan ini dihentikan. Tunggu hingga batas direset, minta penyedia atau admin Anda untuk menaikkannya, atau beralih ke akun lain."
@@ -23799,9 +23805,6 @@ msgstr "Penggunaan: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Pakai “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Gunakan {builtInAgentLabel} saja"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Pakai path relatif terhadap workspace atau folder absolut."
 
@@ -24351,6 +24354,9 @@ msgstr "Selamat datang kembali"
 
 msgid "Welcome to {appName}"
 msgstr "Selamat datang di {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Selamat datang di cloud"
 
 msgid "Welcome to Paradev"
 msgstr "Selamat datang di Paradev"
@@ -25210,14 +25216,14 @@ msgstr "Paket Anda tidak mencakup lingkungan cloud."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Paket Anda tidak mencakup lingkungan cloud. Tingkatkan paket di Pengaturan, Penagihan untuk membuatnya."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Paket Anda kini mencakup workspace cloud. Agen berjalan di mesin di cloud, sehingga tetap bekerja saat komputer ini mati."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Paket Anda pindah ke {planName} pada {startDate}. Tidak ada tagihan hari ini."
 
 msgid "Your prompt"
 msgstr "Prompt Anda"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Prompt Anda dikirim setelah Anda selesai."
 
 msgid "Your rank"
 msgstr "Peringkat Anda"

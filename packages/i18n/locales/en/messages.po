@@ -5174,6 +5174,9 @@ msgstr "Cloud environments check out your repositories from GitHub. Connect thes
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloud GB-hours per seat each month"
 
+msgid "Cloud is already set up."
+msgstr "Cloud is already set up."
+
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
 
@@ -18660,9 +18663,6 @@ msgstr "Run on a schedule or on events, run on demand, pause, resume, and read l
 msgid "Run on any machine"
 msgstr "Run on any machine"
 
-msgid "Run on this computer"
-msgstr "Run on this computer"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "Run parallel coding agents with Paradev"
 
@@ -19722,6 +19722,9 @@ msgstr "Set up a host over SSH"
 msgid "Set up an automation"
 msgstr "Set up an automation"
 
+msgid "Set up cloud"
+msgstr "Set up cloud"
+
 msgid "Set up Environment"
 msgstr "Set up Environment"
 
@@ -20479,6 +20482,9 @@ msgstr "Snooze"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "so a border on two edges of the rotated square always faces outward."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "So cloud workspaces can check out your repositories."
 
 msgid "So how did we get here?"
 msgstr "So how did we get here?"
@@ -21320,9 +21326,6 @@ msgstr "Switch workspace"
 msgid "Switch Workspace"
 msgstr "Switch Workspace"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Switched to this computer. Press send to run your prompt here."
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Switches to {nextPlanName} on {0}"
@@ -21720,6 +21723,9 @@ msgstr "That run is missed and isn't retried. Use Run now to start it later."
 
 msgid "The 2026 bet"
 msgstr "The 2026 bet"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "The account each agent uses when it runs in the cloud."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
@@ -23799,9 +23805,6 @@ msgstr "Usage: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Use “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Use {builtInAgentLabel} instead"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Use a workspace-relative path or an absolute folder."
 
@@ -24351,6 +24354,9 @@ msgstr "Welcome back"
 
 msgid "Welcome to {appName}"
 msgstr "Welcome to {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Welcome to cloud"
 
 msgid "Welcome to Paradev"
 msgstr "Welcome to Paradev"
@@ -25210,14 +25216,14 @@ msgstr "Your plan does not include cloud environments."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 
 msgid "Your prompt"
 msgstr "Your prompt"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Your prompt is sent when you finish."
 
 msgid "Your rank"
 msgstr "Your rank"

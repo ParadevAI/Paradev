@@ -5174,6 +5174,9 @@ msgstr "云环境从 GitHub 检出你的仓库。请先连接这些;只需操作
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月云端 GB 小时"
 
+msgid "Cloud is already set up."
+msgstr "云已设置好。"
+
 msgid "Cloud sandboxes"
 msgstr "云端沙箱"
 
@@ -18660,9 +18663,6 @@ msgstr "按计划或事件运行、按需运行、暂停、恢复并查看日志
 msgid "Run on any machine"
 msgstr "在任意机器上运行"
 
-msgid "Run on this computer"
-msgstr "在这台电脑上运行"
-
 msgid "Run parallel coding agents with Paradev"
 msgstr "用 Paradev 并行运行编程智能体"
 
@@ -19722,6 +19722,9 @@ msgstr "通过 SSH 设置主机"
 msgid "Set up an automation"
 msgstr "设置自动化"
 
+msgid "Set up cloud"
+msgstr "设置云"
+
 msgid "Set up Environment"
 msgstr "设置环境"
 
@@ -20479,6 +20482,9 @@ msgstr "稍后提醒"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "因此旋转后方块两条边上的边框始终朝外。"
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "让云工作区可以检出你的仓库。"
 
 msgid "So how did we get here?"
 msgstr "那我们是怎么走到这一步的？"
@@ -21320,9 +21326,6 @@ msgstr "切换工作区"
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "已切换到这台电脑。点击发送即可在此运行你的提示词。"
-
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "将于 {0} 切换到 {nextPlanName}"
@@ -21720,6 +21723,9 @@ msgstr "这次运行会被错过，且不会重试。之后可用“立即运行
 
 msgid "The 2026 bet"
 msgstr "2026年的赌注"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "每个智能体在云中运行时使用的账号。"
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "该账户已达到用量或支出上限，因此此请求已停止。请等待上限重置、请提供商或管理员提高上限，或切换到其他账户。"
@@ -23799,9 +23805,6 @@ msgstr "用法：/{name} {hint}"
 msgid "Use “{0}”"
 msgstr "使用“{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "改用 {builtInAgentLabel}"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "使用相对于工作区的路径或绝对路径文件夹。"
 
@@ -24351,6 +24354,9 @@ msgstr "欢迎回来"
 
 msgid "Welcome to {appName}"
 msgstr "欢迎使用{appName}"
+
+msgid "Welcome to cloud"
+msgstr "欢迎使用云"
 
 msgid "Welcome to Paradev"
 msgstr "欢迎使用Paradev"
@@ -25210,14 +25216,14 @@ msgstr "你的套餐不包含云端环境。"
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "你的套餐不包含云端环境。请在设置的账单中升级后再创建。"
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "你的套餐现已包含云工作区。智能体在云端的机器上运行，因此即使这台电脑关机也会继续工作。"
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "您的方案将于 {startDate} 切换到 {planName}。今天不扣费。"
 
 msgid "Your prompt"
 msgstr "你的提示词"
-
-msgid "Your prompt is sent when you finish."
-msgstr "完成后会发送你的提示词。"
 
 msgid "Your rank"
 msgstr "你的排名"
