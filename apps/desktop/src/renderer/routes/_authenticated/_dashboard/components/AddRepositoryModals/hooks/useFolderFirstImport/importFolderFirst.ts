@@ -19,11 +19,18 @@ export interface ImportFolderFirstDeps {
 	waitForHostReady: () => Promise<string | null>;
 	getClient: (hostUrl: string) => FolderImportClient;
 	requestGitInit: (repoPath: string) => Promise<boolean>;
+	chooseProject?: (
+		repoIdentity: string | null,
+		projectName: string,
+	) => Promise<
+		{ id: string; name: string; repoUrl: string | null } | "create" | null
+	>;
 	finalizeSetup: (hostUrl: string, result: ProjectSetupResult) => void;
 	onError?: (message: string) => void;
 	onMultipleProjects?: (input: { candidates: MatchingProject[] }) => void;
 	messages: {
 		hostUnavailable: () => string;
+		hostNeedsUpdate?: () => string;
 		cloudUnreachable: (first: { url: string; message: string }) => string;
 		multipleProjects: (candidates: MatchingProject[]) => string;
 	};
@@ -34,6 +41,7 @@ export async function importFolderFirst({
 	waitForHostReady,
 	getClient,
 	requestGitInit,
+	chooseProject,
 	finalizeSetup,
 	onError,
 	onMultipleProjects,
@@ -59,6 +67,7 @@ export async function importFolderFirst({
 
 	const client = getClient(activeHostUrl);
 	let candidates: MatchingProject[];
+	let repoIdentity: string | null = null;
 	try {
 		const response = await client.project.findByPath.query({ repoPath });
 
@@ -76,8 +85,14 @@ export async function importFolderFirst({
 		}
 
 		candidates = response.candidates;
+		repoIdentity =
+			"repoIdentity" in response ? (response.repoIdentity ?? null) : null;
 		if (candidates.length === 0 && response.cloudErrors.length > 0) {
 			onError?.(messages.cloudUnreachable(response.cloudErrors[0]));
+			return null;
+		}
+		if (!candidates.length && !("repoIdentity" in response) && chooseProject) {
+			onError?.(messages.hostNeedsUpdate?.() ?? messages.hostUnavailable());
 			return null;
 		}
 	} catch (err) {
@@ -106,6 +121,22 @@ export async function importFolderFirst({
 				projectId: only.id,
 				repoPath: setupResult.repoPath,
 			};
+		} else if (chooseProject) {
+			const choice = await chooseProject(repoIdentity, getBaseName(repoPath));
+			if (!choice) return null;
+			if (choice === "create") {
+				result = await client.project.create.mutate({
+					name: getBaseName(repoPath),
+					mode: { kind: "importLocal", repoPath },
+				});
+			} else {
+				const setupResult = await client.project.setup.mutate({
+					projectId: choice.id,
+					origin: { name: choice.name, repoCloneUrl: null, repoIdentity },
+					mode: { kind: "import", repoPath },
+				});
+				result = { projectId: choice.id, repoPath: setupResult.repoPath };
+			}
 		} else {
 			result = await client.project.create.mutate({
 				name: getBaseName(repoPath),

@@ -2911,6 +2911,9 @@ msgstr "已在任務中"
 msgid "Already in this group"
 msgstr "已在此群組中"
 
+msgid "Already on this device"
+msgstr "已在此裝置上"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "也可用作CommandDialog，用於⌘K命令面板"
 
@@ -3949,6 +3952,9 @@ msgstr "帶邊框的chip是預設樣式（預設欄/HotkeyTooltip的樣式）；
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "借用自動駕駛汽車的分級方式，用來衡量軟體的構建方式。有意思的躍遷是F3到F4：從你委派的代理程式，變成你指揮的工廠。"
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "兩個專案在同一裝置上都有簽出目錄，目前無法合併。"
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "底部抽屜，在觸控螢幕裝置上便於滑動操作。"
 
@@ -4599,6 +4605,9 @@ msgstr "聊天和任務需要 {agents}。你可以稍後在 設定 → 代理程
 msgid "Check again"
 msgstr "重新檢查"
 
+msgid "Check existing projects"
+msgstr "檢查現有專案"
+
 msgid "Check for Update"
 msgstr "檢查更新"
 
@@ -4769,6 +4778,9 @@ msgstr "選擇一個分區。"
 
 msgid "Choose agent"
 msgstr "選擇代理程式"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "選擇現有專案來連結此儲存庫，或建立獨立專案。"
 
 msgid "Choose an existing repo folder"
 msgstr "選擇已有的儲存庫資料夾"
@@ -5615,6 +5627,9 @@ msgstr "請連線麥克風以使用語音輸入"
 
 msgid "Connect agents to your apps"
 msgstr "將代理程式連接到你的應用程式"
+
+msgid "Connect all devices before merging projects."
+msgstr "合併專案前，請連線所有裝置。"
 
 msgid "Connect an account"
 msgstr "連接帳號"
@@ -7046,6 +7061,9 @@ msgstr "建立拉取請求"
 
 msgid "Create section"
 msgstr "建立區段"
+
+msgid "Create separate project"
+msgstr "建立獨立專案"
 
 msgid "Create stack"
 msgstr "建立堆疊"
@@ -9678,6 +9696,9 @@ msgstr "請在瀏覽器中完成 {account} 登入。完成後代理程式會自�
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "請在瀏覽器中完成 {agentLabel} 登入"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "請先完成另一個組織中待處理的合併。"
+
 msgid "Finished"
 msgstr "已完成"
 
@@ -11650,6 +11671,9 @@ msgstr "保留 {planLabel}"
 msgid "Keep {planName}"
 msgstr "保留 {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "合併完成前，請保持所有裝置連線。"
+
 msgid "Keep current version"
 msgstr "保留目前版本"
 
@@ -12851,6 +12875,9 @@ msgstr "合併提交"
 msgid "Merge failed: {0}"
 msgstr "合併失敗：{0}"
 
+msgid "Merge projects"
+msgstr "合併專案"
+
 msgid "Merge pull request"
 msgstr "合併拉取請求"
 
@@ -13197,6 +13224,9 @@ msgstr "移到右側"
 msgid "Move to Tab"
 msgstr "移動到分頁"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "將工作區與參照移至此專案。儲存庫資料夾仍保留在各自的裝置上。"
+
 msgid "Move your agents."
 msgstr "遷移你的代理程式。"
 
@@ -13220,6 +13250,9 @@ msgstr "正在將 {name} 移至{destination}"
 
 msgid "Moving its terminals…"
 msgstr "正在移動其終端機…"
+
+msgid "Moving project references across your devices…"
+msgstr "正在跨裝置移動專案參照…"
 
 msgid "Moving this chat here"
 msgstr "正在將此聊天移到這裡"
@@ -13975,6 +14008,9 @@ msgstr "沒有匹配的組織成員。"
 
 msgid "No matching pages"
 msgstr "沒有符合的頁面"
+
+msgid "No matching projects were found on the available devices."
+msgstr "在可用裝置上找不到符合的專案。"
 
 msgid "No matching pull requests"
 msgstr "沒有符合的拉取請求"
@@ -16432,6 +16468,9 @@ msgstr "應用程式監聽的埠。預覽埠會取得可從工作區開啟的連
 msgid "Ports: {totalPortCount} live"
 msgstr "埠：{totalPortCount}個活動"
 
+msgid "Possible duplicate projects"
+msgstr "可能重複的專案"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "狀態好的時候能做到。監督成本成長仍然太快。"
 
@@ -16787,6 +16826,9 @@ msgstr "專案所在主機不可達，暫時無法重新命名"
 
 msgid "Projects"
 msgstr "專案"
+
+msgid "Projects merged."
+msgstr "專案已合併。"
 
 msgid "Prompt"
 msgstr "提示詞"
@@ -18347,6 +18389,12 @@ msgstr "重設後繼續"
 
 msgid "Resume automation"
 msgstr "恢復自動化"
+
+msgid "Resume project merge"
+msgstr "繼續合併專案"
+
+msgid "Resume the pending project merge."
+msgstr "繼續待處理的專案合併。"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20501,6 +20549,9 @@ msgstr "SOC 2 Type II報告"
 msgid "Some chat history could not be loaded."
 msgstr "無法載入部分聊天記錄。"
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "部分裝置無法使用或仍在載入，其他符合的專案可能不會顯示。"
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "部分檔案的型別不被允許，未新增。"
 
@@ -22040,6 +22091,9 @@ msgstr "本地主機服務剛剛啟動。正在重新連線。"
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多數已合併的代理程式PR只需審查，無需任何人工修改。"
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "合併未完成。請重新連線受影響的裝置後再試一次。"
+
 msgid "The model declined to continue"
 msgstr "模型拒絕繼續"
 
@@ -22299,6 +22353,9 @@ msgstr "這些資料夾中仍有你的檔案，但沒有自動移轉到新版 Pa
 
 msgid "These ports are still in use"
 msgstr "這些埠仍在使用中"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "這些專案使用相同的儲存庫。請在合併前檢查。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它們使用你已有的訂閱和金鑰執行。"
@@ -23649,6 +23706,9 @@ msgstr "更新設定指南"
 msgid "Update the value for <0>{key}</0>"
 msgstr "更新 <0>{key}</0> 的值"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "請更新此主機，以便在匯入前檢查現有專案。"
+
 msgid "Update this host to message subagents"
 msgstr "請更新此主機以傳送訊息給子代理程式"
 
@@ -24134,6 +24194,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "請等待合併完成後再建立工作區或執行自動化。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

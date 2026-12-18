@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { repositoryIdentity } from "@superset/shared/repository-identity";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
@@ -15,6 +16,7 @@ import { Label } from "@superset/ui/label";
 import { toast } from "@superset/ui/sonner";
 import { useEffect, useRef, useState } from "react";
 import { LuFolderOpen, LuLoaderCircle } from "react-icons/lu";
+import { useChooseProject } from "renderer/hooks/host-projects/useChooseProject";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
@@ -49,6 +51,7 @@ export function NewProjectModal({
 	const hostService = useLocalHostService();
 	const { activeHostUrl } = hostService;
 	const finalizeSetup = useFinalizeProjectSetup();
+	const chooseProject = useChooseProject();
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
 
@@ -144,13 +147,39 @@ export function NewProjectModal({
 				return;
 			}
 			const client = getHostServiceClientByUrl(activeHostUrl);
-			const result = await client.project.create.mutate(
-				{
-					name: trimmedName,
-					mode: { kind: "clone", parentDir: trimmedParent, url: trimmedUrl },
-				},
-				{ signal: abort.signal },
+			const choice = await chooseProject(
+				repositoryIdentity(trimmedUrl),
+				trimmedName,
 			);
+			if (!choice || abort.signal.aborted) return;
+			const result =
+				choice === "create"
+					? await client.project.create.mutate(
+							{
+								name: trimmedName,
+								mode: {
+									kind: "clone",
+									parentDir: trimmedParent,
+									url: trimmedUrl,
+								},
+							},
+							{ signal: abort.signal },
+						)
+					: {
+							projectId: choice.id,
+							...(await client.project.setup.mutate(
+								{
+									projectId: choice.id,
+									origin: {
+										name: choice.name,
+										repoCloneUrl: trimmedUrl,
+										allowAnyGitRemote: true,
+									},
+									mode: { kind: "clone", parentDir: trimmedParent },
+								},
+								{ signal: abort.signal },
+							)),
+						};
 			finalizeSetup(activeHostUrl, result);
 			onSuccess?.({ projectId: result.projectId });
 			reset();

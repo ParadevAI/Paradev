@@ -129,6 +129,13 @@ export const projects = sqliteTable(
 	(table) => [index("projects_repo_path_idx").on(table.repoPath)],
 );
 
+export const projectAliases = sqliteTable("project_aliases", {
+	oldId: text("old_id").primaryKey(),
+	projectId: text("project_id")
+		.notNull()
+		.references(() => projects.id, { onDelete: "cascade" }),
+});
+
 /**
  * Single-row host-wide settings (always `id = 1`). The host-service has no
  * generic settings store yet; this row holds host-wide knobs (worktree base

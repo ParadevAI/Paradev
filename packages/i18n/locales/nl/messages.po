@@ -2911,6 +2911,9 @@ msgstr "Staat al in taken"
 msgid "Already in this group"
 msgstr "Al in deze groep"
 
+msgid "Already on this device"
+msgstr "Staat al op dit apparaat"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "Ook beschikbaar als CommandDialog voor ⌘K-paletten"
 
@@ -3949,6 +3952,9 @@ msgstr "De omkaderde chip is de standaard (de preset-/HotkeyTooltip-stijl); de p
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Geleend van hoe zelfrijdende auto's worden beoordeeld, toegepast op hoe software wordt gebouwd. De interessante sprong is F3 naar F4: van agents waaraan je delegeert naar een fabriek die je aanstuurt."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Beide projecten hebben checkouts op hetzelfde apparaat. Ze kunnen nog niet worden samengevoegd."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Lade onderaan, swipevriendelijk op touchapparaten."
 
@@ -4599,6 +4605,9 @@ msgstr "Chats en taken hebben {agents} nodig. Je kunt het later installeren via 
 msgid "Check again"
 msgstr "Opnieuw controleren"
 
+msgid "Check existing projects"
+msgstr "Bestaande projecten controleren"
+
 msgid "Check for Update"
 msgstr "Controleren op update"
 
@@ -4769,6 +4778,9 @@ msgstr "Kies een onderdeel."
 
 msgid "Choose agent"
 msgstr "Kies agent"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Kies een bestaand project om deze repository te koppelen of maak een afzonderlijk project."
 
 msgid "Choose an existing repo folder"
 msgstr "Kies een bestaande repo-map"
@@ -5615,6 +5627,9 @@ msgstr "Sluit een microfoon aan om te dicteren"
 
 msgid "Connect agents to your apps"
 msgstr "Verbind agents met je apps"
+
+msgid "Connect all devices before merging projects."
+msgstr "Verbind alle apparaten voordat je projecten samenvoegt."
 
 msgid "Connect an account"
 msgstr "Een account verbinden"
@@ -7046,6 +7061,9 @@ msgstr "Pull request aanmaken"
 
 msgid "Create section"
 msgstr "Sectie maken"
+
+msgid "Create separate project"
+msgstr "Afzonderlijk project maken"
 
 msgid "Create stack"
 msgstr "Stack maken"
@@ -9678,6 +9696,9 @@ msgstr "Rond het aanmelden bij {account} af in je browser. Daarna gaat de agent 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Rond het inloggen bij {agentLabel} af in je browser"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Voltooi eerst de lopende samenvoeging in de andere organisatie."
+
 msgid "Finished"
 msgstr "Voltooid"
 
@@ -11650,6 +11671,9 @@ msgstr "{planLabel} behouden"
 msgid "Keep {planName}"
 msgstr "{planName} behouden"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Houd alle apparaten verbonden totdat de samenvoeging klaar is."
+
 msgid "Keep current version"
 msgstr "Huidige versie behouden"
 
@@ -12851,6 +12875,9 @@ msgstr "Merge-commit"
 msgid "Merge failed: {0}"
 msgstr "Mergen mislukt: {0}"
 
+msgid "Merge projects"
+msgstr "Projecten samenvoegen"
+
 msgid "Merge pull request"
 msgstr "Pull request mergen"
 
@@ -13197,6 +13224,9 @@ msgstr "Naar rechts verplaatsen"
 msgid "Move to Tab"
 msgstr "Verplaatsen naar tabblad"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Verplaats werkruimten en verwijzingen naar dit project. Repositorymappen blijven op hun apparaten staan."
+
 msgid "Move your agents."
 msgstr "Verhuis je agents."
 
@@ -13220,6 +13250,9 @@ msgstr "{name} wordt verplaatst naar {destination}"
 
 msgid "Moving its terminals…"
 msgstr "Terminals worden verplaatst…"
+
+msgid "Moving project references across your devices…"
+msgstr "Projectverwijzingen tussen je apparaten verplaatsen…"
 
 msgid "Moving this chat here"
 msgstr "Deze chat wordt hierheen verplaatst"
@@ -13975,6 +14008,9 @@ msgstr "Geen overeenkomende leden in de organisatie."
 
 msgid "No matching pages"
 msgstr "Geen overeenkomende pagina's"
+
+msgid "No matching projects were found on the available devices."
+msgstr "Geen overeenkomende projecten gevonden op de beschikbare apparaten."
 
 msgid "No matching pull requests"
 msgstr "Geen overeenkomende pull requests"
@@ -16432,6 +16468,9 @@ msgstr "Poorten waarop de app luistert. Previewpoorten krijgen een link die je v
 msgid "Ports: {totalPortCount} live"
 msgstr "Poorten: {totalPortCount} actief"
 
+msgid "Possible duplicate projects"
+msgstr "Mogelijk dubbele projecten"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "Mogelijk op goede dagen. De kosten van toezicht groeien nog te snel."
 
@@ -16787,6 +16826,9 @@ msgstr "De host van het project is onbereikbaar. Naam kan nu niet worden gewijzi
 
 msgid "Projects"
 msgstr "Projecten"
+
+msgid "Projects merged."
+msgstr "Projecten samengevoegd."
 
 msgid "Prompt"
 msgstr "Prompt"
@@ -18347,6 +18389,12 @@ msgstr "Hervatten bij reset"
 
 msgid "Resume automation"
 msgstr "Automatisering hervatten"
+
+msgid "Resume project merge"
+msgstr "Projecten samenvoegen hervatten"
+
+msgid "Resume the pending project merge."
+msgstr "De lopende samenvoeging van projecten hervatten."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20501,6 +20549,9 @@ msgstr "SOC 2 Type II-rapport"
 msgid "Some chat history could not be loaded."
 msgstr "Een deel van de chatgeschiedenis kon niet worden geladen."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Sommige apparaten zijn niet beschikbaar of worden nog geladen. Andere overeenkomende projecten worden mogelijk niet weergegeven."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Sommige bestanden hebben geen toegestaan type en zijn niet toegevoegd."
 
@@ -22040,6 +22091,9 @@ msgstr "De lokale hostservice is net gestart. Er wordt nu opnieuw verbinding mee
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "De meeste gemergede agent-PR's hoeven alleen gereviewd te worden, zonder menselijke bewerkingen."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "De samenvoeging is niet voltooid. Verbind de betreffende apparaten opnieuw en probeer het nog eens."
+
 msgid "The model declined to continue"
 msgstr "Het model weigerde verder te gaan"
 
@@ -22299,6 +22353,9 @@ msgstr "Deze mappen bevatten nog je bestanden, maar zijn niet vanzelf naar het n
 
 msgid "These ports are still in use"
 msgstr "Deze poorten zijn nog in gebruik"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "Deze projecten gebruiken dezelfde repository. Controleer ze voordat je ze samenvoegt."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Ze draaien op de abonnementen en sleutels die je al hebt."
@@ -23649,6 +23706,9 @@ msgstr "Werk de installatiehandleiding bij"
 msgid "Update the value for <0>{key}</0>"
 msgstr "Werk de waarde van <0>{key}</0> bij"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "Werk deze host bij om vóór het importeren naar bestaande projecten te zoeken."
+
 msgid "Update this host to message subagents"
 msgstr "Werk deze host bij om subagents berichten te sturen"
 
@@ -24134,6 +24194,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wachten op werkruimte-setup voordat agents starten"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Wacht tot het klaar is voordat je werkruimten maakt of automatiseringen uitvoert."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

@@ -2,6 +2,7 @@ import {
 	type ParsedGitHubRemote,
 	parseGitHubRemote,
 } from "@superset/shared/github-remote";
+import { repositoryIdentity } from "@superset/shared/repository-identity";
 import type { SimpleGit } from "simple-git";
 
 export type { ParsedGitHubRemote };
@@ -15,11 +16,15 @@ export type { ParsedGitHubRemote };
  */
 export async function getAllRemoteUrls(
 	git: SimpleGit,
+	strict = false,
 ): Promise<Map<string, string>> {
 	const remotes = new Map<string, string>();
 	const output = await git
 		.raw(["config", "--get-regexp", "^remote\\..*\\.url$"])
-		.catch(() => "");
+		.catch(async () => {
+			if (strict) await git.raw(["config", "--list"]);
+			return "";
+		});
 
 	for (const line of output.split(/\r?\n/)) {
 		const spaceIdx = line.indexOf(" ");
@@ -35,6 +40,14 @@ export async function getAllRemoteUrls(
 	}
 
 	return remotes;
+}
+
+export async function getRepositoryIdentity(
+	git: SimpleGit,
+): Promise<string | null> {
+	const remotes = await getAllRemoteUrls(git, true);
+	const url = remotes.get("origin") ?? remotes.values().next().value;
+	return url ? repositoryIdentity(url) : null;
 }
 
 /**

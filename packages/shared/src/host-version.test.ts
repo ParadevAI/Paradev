@@ -14,7 +14,9 @@ import {
 
 describe("deriveHostVersionState", () => {
 	test("same version is current", () => {
-		expect(deriveHostVersionState("1.27.0", "1.27.0")).toBe("current");
+		expect(deriveHostVersionState("1.27.0", "1.27.0", "1.21.0")).toBe(
+			"current",
+		);
 	});
 
 	test("older than the client but above the floor is behind", () => {
@@ -35,20 +37,20 @@ describe("deriveHostVersionState", () => {
 	});
 
 	test("newer than the client is ahead", () => {
-		expect(deriveHostVersionState("1.28.0", "1.27.0")).toBe("ahead");
+		expect(deriveHostVersionState("1.28.0", "1.27.0", "1.21.0")).toBe("ahead");
 	});
 
 	test("canary suffixes still compare on the base version", () => {
-		expect(deriveHostVersionState("1.27.0", "1.27.0-canary.20260907")).toBe(
-			"current",
-		);
+		expect(
+			deriveHostVersionState("1.27.0", "1.27.0-canary.20260907", "1.21.0"),
+		).toBe("current");
 	});
 
 	test("missing or unparseable versions are unknown, never behind", () => {
 		expect(deriveHostVersionState(null, "1.27.0")).toBe("unknown");
 		expect(deriveHostVersionState("", "1.27.0")).toBe("unknown");
 		expect(deriveHostVersionState("garbage", "1.27.0")).toBe("unknown");
-		expect(deriveHostVersionState("1.27.0", null)).toBe("unknown");
+		expect(deriveHostVersionState("1.27.0", null, "1.21.0")).toBe("unknown");
 	});
 
 	test("a host below the floor is incompatible even with an unknown client", () => {

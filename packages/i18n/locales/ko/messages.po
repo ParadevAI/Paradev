@@ -2911,6 +2911,9 @@ msgstr "이미 작업에 있습니다"
 msgid "Already in this group"
 msgstr "이미 이 그룹에 있음"
 
+msgid "Already on this device"
+msgstr "이 기기에 이미 있음"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "⌘K 팔레트용 CommandDialog로도 제공됩니다"
 
@@ -3949,6 +3952,9 @@ msgstr "테두리 칩이 기본값이며(preset/HotkeyTooltip 스타일), 화살
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "자율 주행차를 등급으로 나누는 방식을 빌려 소프트웨어를 만드는 방식에 적용했습니다. 흥미로운 도약은 F3에서 F4로, 즉 일을 맡기는 에이전트에서 방향을 지시하는 공장으로 넘어가는 지점입니다."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "두 프로젝트가 같은 기기에 체크아웃되어 있습니다. 아직 병합할 수 없습니다."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "하단 드로어로, 터치 기기에서 스와이프하기 좋습니다."
 
@@ -4599,6 +4605,9 @@ msgstr "채팅과 작업에는 {agents}이(가) 필요합니다. 나중에 설�
 msgid "Check again"
 msgstr "다시 확인"
 
+msgid "Check existing projects"
+msgstr "기존 프로젝트 확인"
+
 msgid "Check for Update"
 msgstr "업데이트 확인"
 
@@ -4769,6 +4778,9 @@ msgstr "섹션을 선택하세요."
 
 msgid "Choose agent"
 msgstr "에이전트 선택"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "이 저장소를 연결할 기존 프로젝트를 선택하거나 별도의 프로젝트를 만드세요."
 
 msgid "Choose an existing repo folder"
 msgstr "기존 리포지토리 폴더 선택"
@@ -5615,6 +5627,9 @@ msgstr "받아쓰기를 사용하려면 마이크를 연결하세요"
 
 msgid "Connect agents to your apps"
 msgstr "에이전트를 앱에 연결하세요"
+
+msgid "Connect all devices before merging projects."
+msgstr "프로젝트를 병합하기 전에 모든 기기를 연결하세요."
 
 msgid "Connect an account"
 msgstr "계정 연결"
@@ -7046,6 +7061,9 @@ msgstr "풀 리퀘스트 만들기"
 
 msgid "Create section"
 msgstr "섹션 만들기"
+
+msgid "Create separate project"
+msgstr "별도 프로젝트 만들기"
 
 msgid "Create stack"
 msgstr "스택 만들기"
@@ -9678,6 +9696,9 @@ msgstr "브라우저에서 {account} 로그인을 완료하세요. 완료하면 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "먼저 다른 조직에서 대기 중인 병합을 완료하세요."
+
 msgid "Finished"
 msgstr "완료"
 
@@ -11650,6 +11671,9 @@ msgstr "{planLabel} 유지"
 msgid "Keep {planName}"
 msgstr "{planName} 유지"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "병합이 끝날 때까지 모든 기기를 연결해 두세요."
+
 msgid "Keep current version"
 msgstr "현재 버전 유지"
 
@@ -12851,6 +12875,9 @@ msgstr "머지 커밋"
 msgid "Merge failed: {0}"
 msgstr "머지 실패: {0}"
 
+msgid "Merge projects"
+msgstr "프로젝트 병합"
+
 msgid "Merge pull request"
 msgstr "풀 리퀘스트 머지"
 
@@ -13197,6 +13224,9 @@ msgstr "오른쪽으로 이동"
 msgid "Move to Tab"
 msgstr "탭으로 이동"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "워크스페이스와 참조를 이 프로젝트로 이동합니다. 저장소 폴더는 각 기기에 그대로 남습니다."
+
 msgid "Move your agents."
 msgstr "에이전트를 옮기세요."
 
@@ -13220,6 +13250,9 @@ msgstr "{name}을(를) {destination}(으)로 옮기는 중"
 
 msgid "Moving its terminals…"
 msgstr "터미널을 이동하는 중…"
+
+msgid "Moving project references across your devices…"
+msgstr "기기 간에 프로젝트 참조를 이동하는 중…"
 
 msgid "Moving this chat here"
 msgstr "이 채팅을 여기로 옮기는 중"
@@ -13975,6 +14008,9 @@ msgstr "일치하는 조직 멤버가 없습니다."
 
 msgid "No matching pages"
 msgstr "일치하는 페이지가 없습니다"
+
+msgid "No matching projects were found on the available devices."
+msgstr "사용 가능한 기기에서 일치하는 프로젝트를 찾지 못했습니다."
 
 msgid "No matching pull requests"
 msgstr "일치하는 풀 리퀘스트가 없습니다"
@@ -16432,6 +16468,9 @@ msgstr "앱이 수신 대기하는 포트입니다. 미리 보기 포트에는 �
 msgid "Ports: {totalPortCount} live"
 msgstr "포트: {totalPortCount}개 활성"
 
+msgid "Possible duplicate projects"
+msgstr "중복 가능성이 있는 프로젝트"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "운이 좋은 날에는 가능합니다. 감독 비용이 여전히 너무 빠르게 늘어납니다."
 
@@ -16787,6 +16826,9 @@ msgstr "프로젝트 호스트에 연결할 수 없습니다. 지금은 이름�
 
 msgid "Projects"
 msgstr "프로젝트"
+
+msgid "Projects merged."
+msgstr "프로젝트를 병합했습니다."
 
 msgid "Prompt"
 msgstr "프롬프트"
@@ -18347,6 +18389,12 @@ msgstr "초기화 시 재개"
 
 msgid "Resume automation"
 msgstr "자동화 재개"
+
+msgid "Resume project merge"
+msgstr "프로젝트 병합 재개"
+
+msgid "Resume the pending project merge."
+msgstr "대기 중인 프로젝트 병합을 재개합니다."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20501,6 +20549,9 @@ msgstr "SOC 2 Type II 보고서"
 msgid "Some chat history could not be loaded."
 msgstr "일부 채팅 기록을 불러오지 못했습니다."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "일부 기기를 사용할 수 없거나 아직 불러오는 중입니다. 일치하는 다른 프로젝트가 표시되지 않을 수 있습니다."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "일부 파일이 허용되지 않는 형식이라 추가되지 않았습니다."
 
@@ -22040,6 +22091,9 @@ msgstr "로컬 호스트 서비스가 방금 올라왔습니다. 지금 다시 �
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "머지된 에이전트 PR의 대부분이 사람의 수정 없이 리뷰만으로 끝납니다."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "병합이 완료되지 않았습니다. 해당 기기를 다시 연결하고 다시 시도하세요."
+
 msgid "The model declined to continue"
 msgstr "모델이 계속하기를 거부했습니다"
 
@@ -22299,6 +22353,9 @@ msgstr "이 폴더들에는 아직 파일이 있지만 새 Paradev로 자동으�
 
 msgid "These ports are still in use"
 msgstr "이 포트들은 아직 사용 중입니다"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "이 프로젝트들은 같은 저장소를 사용합니다. 병합하기 전에 확인하세요."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "이미 가지고 있는 구독과 키로 실행됩니다."
@@ -23649,6 +23706,9 @@ msgstr "설정 가이드 업데이트"
 msgid "Update the value for <0>{key}</0>"
 msgstr "<0>{key}</0>의 값 업데이트"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "가져오기 전에 기존 프로젝트를 확인하려면 이 호스트를 업데이트하세요."
+
 msgid "Update this host to message subagents"
 msgstr "서브 에이전트에게 메시지를 보내려면 이 호스트를 업데이트하세요"
 
@@ -24134,6 +24194,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "에이전트를 시작하기 전에 워크스페이스 설정 기다리기"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "완료될 때까지 워크스페이스를 만들거나 자동화를 실행하지 마세요."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

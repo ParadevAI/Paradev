@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./repository-identity": "./src/repository-identity.ts",
 		"./legacy-integration-connect": "./src/legacy-integration-connect/index.ts",
 		"./domain-move": "./src/domain-move/index.ts",
 		"./oauth-resource": "./src/oauth-resource/index.ts",

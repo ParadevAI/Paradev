@@ -17,6 +17,8 @@ const findByPathMock = mock(
 		candidates: { id: string; name: string }[];
 		cloudErrors: (typeof cloudError)[];
 		needsGitInit?: boolean;
+		repoCloneUrl?: string | null;
+		repoIdentity?: string | null;
 	}> => ({
 		candidates: [],
 		cloudErrors: [],
@@ -71,6 +73,73 @@ describe("importFolderFirst", () => {
 		clientUrls.length = 0;
 		findByPathMock.mockResolvedValue({ candidates: [], cloudErrors: [] });
 		requestGitInitMock.mockResolvedValue(false);
+	});
+
+	it("links a matched project using its existing identity", async () => {
+		findByPathMock.mockResolvedValue({
+			candidates: [],
+			cloudErrors: [],
+			repoCloneUrl: "https://github.com/octocat/hello",
+			repoIdentity: "github.com/octocat/hello",
+		});
+		const result = await startImport({
+			chooseProject: async () => ({
+				id: "existing-project",
+				name: "Existing",
+				repoUrl: "https://github.com/octocat/hello",
+			}),
+		});
+		expect(result?.projectId).toBe("existing-project");
+		expect(setupMock).toHaveBeenCalledWith({
+			projectId: "existing-project",
+			origin: {
+				name: "Existing",
+				repoCloneUrl: null,
+				repoIdentity: "github.com/octocat/hello",
+			},
+			mode: { kind: "import", repoPath },
+		});
+		expect(createMock).not.toHaveBeenCalled();
+	});
+
+	it("does not silently create a project when an older host cannot check its remote", async () => {
+		findByPathMock.mockResolvedValue({ candidates: [], cloudErrors: [] });
+		const onError = mock(() => undefined);
+		const result = await startImport({
+			chooseProject: async () => "create",
+			onError,
+			messages: {
+				hostUnavailable: () => "host unavailable",
+				hostNeedsUpdate: () => "update host",
+				cloudUnreachable: () => "cloud unavailable",
+				multipleProjects: () => "multiple",
+			},
+		});
+		expect(result).toBeNull();
+		expect(onError).toHaveBeenCalledWith("update host");
+		expect(createMock).not.toHaveBeenCalled();
+	});
+
+	it("allows an explicit link when the repository has no recognized remote", async () => {
+		findByPathMock.mockResolvedValue({
+			candidates: [],
+			cloudErrors: [],
+			repoCloneUrl: null,
+			repoIdentity: null,
+		});
+		const result = await startImport({
+			chooseProject: async () => ({
+				id: "existing-project",
+				name: "Existing",
+				repoUrl: null,
+			}),
+		});
+		expect(result?.projectId).toBe("existing-project");
+		expect(setupMock).toHaveBeenCalledWith({
+			projectId: "existing-project",
+			origin: { name: "Existing", repoCloneUrl: null, repoIdentity: null },
+			mode: { kind: "import", repoPath },
+		});
 	});
 
 	it("reports cloud lookup errors instead of creating a duplicate local import when no candidates exist", async () => {

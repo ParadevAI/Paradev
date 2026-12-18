@@ -2911,6 +2911,9 @@ msgstr "Already in tasks"
 msgid "Already in this group"
 msgstr "Already in this group"
 
+msgid "Already on this device"
+msgstr "Already on this device"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "Also available as CommandDialog for ⌘K palettes"
 
@@ -3949,6 +3952,9 @@ msgstr "Bordered chip is the default (the preset/HotkeyTooltip style); arrow is 
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Both projects have checkouts on the same device. They cannot be merged yet."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Bottom drawer, swipe-friendly on touch devices."
 
@@ -4599,6 +4605,9 @@ msgstr "Chats and tasks need {agents}. You can install it later in Settings → 
 msgid "Check again"
 msgstr "Check again"
 
+msgid "Check existing projects"
+msgstr "Check existing projects"
+
 msgid "Check for Update"
 msgstr "Check for Update"
 
@@ -4769,6 +4778,9 @@ msgstr "Choose a section."
 
 msgid "Choose agent"
 msgstr "Choose agent"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Choose an existing project to link this repository, or create a separate project."
 
 msgid "Choose an existing repo folder"
 msgstr "Choose an existing repo folder"
@@ -5615,6 +5627,9 @@ msgstr "Connect a microphone to use dictation"
 
 msgid "Connect agents to your apps"
 msgstr "Connect agents to your apps"
+
+msgid "Connect all devices before merging projects."
+msgstr "Connect all devices before merging projects."
 
 msgid "Connect an account"
 msgstr "Connect an account"
@@ -7046,6 +7061,9 @@ msgstr "Create pull request"
 
 msgid "Create section"
 msgstr "Create section"
+
+msgid "Create separate project"
+msgstr "Create separate project"
 
 msgid "Create stack"
 msgstr "Create stack"
@@ -9678,6 +9696,9 @@ msgstr "Finish signing in to {account} in your browser. The agent picks up by it
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Finish signing in to {agentLabel} in your browser"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Finish the pending merge in the other organization first."
+
 msgid "Finished"
 msgstr "Finished"
 
@@ -11650,6 +11671,9 @@ msgstr "Keep {planLabel}"
 msgid "Keep {planName}"
 msgstr "Keep {planName}"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Keep all devices connected until the merge finishes."
+
 msgid "Keep current version"
 msgstr "Keep current version"
 
@@ -12851,6 +12875,9 @@ msgstr "Merge Commit"
 msgid "Merge failed: {0}"
 msgstr "Merge failed: {0}"
 
+msgid "Merge projects"
+msgstr "Merge projects"
+
 msgid "Merge pull request"
 msgstr "Merge pull request"
 
@@ -13197,6 +13224,9 @@ msgstr "Move to Right Side"
 msgid "Move to Tab"
 msgstr "Move to Tab"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Move workspaces and references into this project. Repository folders stay on their devices."
+
 msgid "Move your agents."
 msgstr "Move your agents."
 
@@ -13220,6 +13250,9 @@ msgstr "Moving {name} to {destination}"
 
 msgid "Moving its terminals…"
 msgstr "Moving its terminals…"
+
+msgid "Moving project references across your devices…"
+msgstr "Moving project references across your devices…"
 
 msgid "Moving this chat here"
 msgstr "Moving this chat here"
@@ -13975,6 +14008,9 @@ msgstr "No matching org members."
 
 msgid "No matching pages"
 msgstr "No matching pages"
+
+msgid "No matching projects were found on the available devices."
+msgstr "No matching projects were found on the available devices."
 
 msgid "No matching pull requests"
 msgstr "No matching pull requests"
@@ -16432,6 +16468,9 @@ msgstr "Ports the app listens on. Preview ports get a link you can open from the
 msgid "Ports: {totalPortCount} live"
 msgstr "Ports: {totalPortCount} live"
 
+msgid "Possible duplicate projects"
+msgstr "Possible duplicate projects"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "Possible on good days. Supervision cost still grows too fast."
 
@@ -16787,6 +16826,9 @@ msgstr "Project's host is unreachable. Cannot rename right now"
 
 msgid "Projects"
 msgstr "Projects"
+
+msgid "Projects merged."
+msgstr "Projects merged."
 
 msgid "Prompt"
 msgstr "Prompt"
@@ -18347,6 +18389,12 @@ msgstr "Resume at reset"
 
 msgid "Resume automation"
 msgstr "Resume automation"
+
+msgid "Resume project merge"
+msgstr "Resume project merge"
+
+msgid "Resume the pending project merge."
+msgstr "Resume the pending project merge."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20501,6 +20549,9 @@ msgstr "SOC 2 Type II report"
 msgid "Some chat history could not be loaded."
 msgstr "Some chat history could not be loaded."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Some devices are unavailable or still loading. Other matching projects may not appear."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Some files are not an accepted type and were not added."
 
@@ -22040,6 +22091,9 @@ msgstr "The local host service just came up. Reconnecting to it now."
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "The majority of merged agent PRs need review only, with zero human edits."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "The merge did not finish. Reconnect the affected devices and try again."
+
 msgid "The model declined to continue"
 msgstr "The model declined to continue"
 
@@ -22299,6 +22353,9 @@ msgstr "These folders still have your files, but they did not come over to the n
 
 msgid "These ports are still in use"
 msgstr "These ports are still in use"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "These projects use the same repository. Review them before merging."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "They run on the subscriptions and keys you already have."
@@ -23649,6 +23706,9 @@ msgstr "Update the setup guide"
 msgid "Update the value for <0>{key}</0>"
 msgstr "Update the value for <0>{key}</0>"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "Update this host to check for existing projects before importing."
+
 msgid "Update this host to message subagents"
 msgstr "Update this host to message subagents"
 
@@ -24134,6 +24194,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wait for workspace setup before starting agents"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Wait until it finishes before creating workspaces or running automations."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

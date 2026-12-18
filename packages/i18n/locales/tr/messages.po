@@ -2911,6 +2911,9 @@ msgstr "Zaten görevlerde"
 msgid "Already in this group"
 msgstr "Zaten bu grupta"
 
+msgid "Already on this device"
+msgstr "Bu cihazda zaten var"
+
 msgid "Also available as CommandDialog for ⌘K palettes"
 msgstr "⌘K paletleri için CommandDialog olarak da kullanılabilir"
 
@@ -3949,6 +3952,9 @@ msgstr "Çerçeveli çip varsayılandır (preset/HotkeyTooltip stili); ok, showA
 msgid "Borrowed from how self-driving cars are graded, applied to how software gets built. The interesting jump is F3 to F4: from agents you delegate to, to a factory you direct."
 msgstr "Otonom araçların notlandırılma biçiminden ödünç alındı, yazılımın üretilme biçimine uygulandı. İlginç sıçrama F3'ten F4'e: iş devrettiğiniz ajanlardan yönettiğiniz bir fabrikaya."
 
+msgid "Both projects have checkouts on the same device. They cannot be merged yet."
+msgstr "Her iki projenin de aynı cihazda çalışma kopyası var. Henüz birleştirilemezler."
+
 msgid "Bottom drawer, swipe-friendly on touch devices."
 msgstr "Alt çekmece, dokunmatik cihazlarda kaydırmaya uygun."
 
@@ -4599,6 +4605,9 @@ msgstr "Sohbetler ve görevler {agents} gerektirir. Bunu daha sonra Ayarlar → 
 msgid "Check again"
 msgstr "Yeniden denetle"
 
+msgid "Check existing projects"
+msgstr "Mevcut projeleri kontrol et"
+
 msgid "Check for Update"
 msgstr "Güncelleme denetle"
 
@@ -4769,6 +4778,9 @@ msgstr "Bir bölüm seçin."
 
 msgid "Choose agent"
 msgstr "Ajan seçin"
+
+msgid "Choose an existing project to link this repository, or create a separate project."
+msgstr "Bu depoyu bağlamak için mevcut bir proje seçin veya ayrı bir proje oluşturun."
 
 msgid "Choose an existing repo folder"
 msgstr "Mevcut bir depo klasörü seçin"
@@ -5615,6 +5627,9 @@ msgstr "Sesle yazmak için bir mikrofon bağlayın"
 
 msgid "Connect agents to your apps"
 msgstr "Ajanlarınızı uygulamalarınıza bağlayın"
+
+msgid "Connect all devices before merging projects."
+msgstr "Projeleri birleştirmeden önce tüm cihazları bağlayın."
 
 msgid "Connect an account"
 msgstr "Hesap bağla"
@@ -7046,6 +7061,9 @@ msgstr "Pull request oluştur"
 
 msgid "Create section"
 msgstr "Bölüm oluştur"
+
+msgid "Create separate project"
+msgstr "Ayrı proje oluştur"
 
 msgid "Create stack"
 msgstr "Yığın oluştur"
@@ -9678,6 +9696,9 @@ msgstr "{account} oturum açma işlemini tarayıcınızda tamamlayın. Ardından
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "{agentLabel} oturum açma işlemini tarayıcınızda tamamlayın"
 
+msgid "Finish the pending merge in the other organization first."
+msgstr "Önce diğer kuruluştaki bekleyen birleştirmeyi tamamlayın."
+
 msgid "Finished"
 msgstr "Tamamlandı"
 
@@ -11650,6 +11671,9 @@ msgstr "{planLabel} planını koru"
 msgid "Keep {planName}"
 msgstr "{planName} planını koru"
 
+msgid "Keep all devices connected until the merge finishes."
+msgstr "Birleştirme bitene kadar tüm cihazları bağlı tutun."
+
 msgid "Keep current version"
 msgstr "Mevcut sürümü koru"
 
@@ -12851,6 +12875,9 @@ msgstr "Birleştirme commit'i"
 msgid "Merge failed: {0}"
 msgstr "Birleştirme başarısız: {0}"
 
+msgid "Merge projects"
+msgstr "Projeleri birleştir"
+
 msgid "Merge pull request"
 msgstr "Pull request'i birleştir"
 
@@ -13197,6 +13224,9 @@ msgstr "Sağ tarafa taşı"
 msgid "Move to Tab"
 msgstr "Sekmeye taşı"
 
+msgid "Move workspaces and references into this project. Repository folders stay on their devices."
+msgstr "Çalışma alanlarını ve referansları bu projeye taşıyın. Depo klasörleri kendi cihazlarında kalır."
+
 msgid "Move your agents."
 msgstr "Ajanlarınızı taşıyın."
 
@@ -13220,6 +13250,9 @@ msgstr "{name}, {destination} hedefine taşınıyor"
 
 msgid "Moving its terminals…"
 msgstr "Terminaller taşınıyor…"
+
+msgid "Moving project references across your devices…"
+msgstr "Proje referansları cihazlar arasında taşınıyor…"
 
 msgid "Moving this chat here"
 msgstr "Bu sohbet buraya taşınıyor"
@@ -13975,6 +14008,9 @@ msgstr "Eşleşen kuruluş üyesi yok."
 
 msgid "No matching pages"
 msgstr "Eşleşen sayfa yok"
+
+msgid "No matching projects were found on the available devices."
+msgstr "Kullanılabilir cihazlarda eşleşen proje bulunamadı."
 
 msgid "No matching pull requests"
 msgstr "Eşleşen pull request yok"
@@ -16432,6 +16468,9 @@ msgstr "Uygulamanın dinlediği portlar. Önizleme portları, çalışma alanın
 msgid "Ports: {totalPortCount} live"
 msgstr "Portlar: {totalPortCount} canlı"
 
+msgid "Possible duplicate projects"
+msgstr "Olası yinelenen projeler"
+
 msgid "Possible on good days. Supervision cost still grows too fast."
 msgstr "İyi günlerde mümkün. Denetim maliyeti hâlâ çok hızlı büyüyor."
 
@@ -16787,6 +16826,9 @@ msgstr "Projenin host'una erişilemiyor. Şu anda yeniden adlandırılamaz"
 
 msgid "Projects"
 msgstr "Projeler"
+
+msgid "Projects merged."
+msgstr "Projeler birleştirildi."
 
 msgid "Prompt"
 msgstr "İstem"
@@ -18347,6 +18389,12 @@ msgstr "Sıfırlanınca devam et"
 
 msgid "Resume automation"
 msgstr "Otomasyonu sürdür"
+
+msgid "Resume project merge"
+msgstr "Proje birleştirmeye devam et"
+
+msgid "Resume the pending project merge."
+msgstr "Bekleyen proje birleştirmesine devam edin."
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -20501,6 +20549,9 @@ msgstr "SOC 2 Type II raporu"
 msgid "Some chat history could not be loaded."
 msgstr "Sohbet geçmişinin bir kısmı yüklenemedi."
 
+msgid "Some devices are unavailable or still loading. Other matching projects may not appear."
+msgstr "Bazı cihazlar kullanılamıyor veya hâlâ yükleniyor. Eşleşen diğer projeler görünmeyebilir."
+
 msgid "Some files are not an accepted type and were not added."
 msgstr "Bazı dosyalar kabul edilen türde değil ve eklenmedi."
 
@@ -22040,6 +22091,9 @@ msgstr "Yerel host hizmeti yeni açıldı. Şimdi ona yeniden bağlanılıyor."
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Birleştirilen ajan PR'larının çoğu yalnızca inceleme gerektirir, hiç insan düzenlemesi olmaz."
 
+msgid "The merge did not finish. Reconnect the affected devices and try again."
+msgstr "Birleştirme tamamlanmadı. Etkilenen cihazları yeniden bağlayıp tekrar deneyin."
+
 msgid "The model declined to continue"
 msgstr "Model devam etmeyi reddetti"
 
@@ -22299,6 +22353,9 @@ msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendili�
 
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
+
+msgid "These projects use the same repository. Review them before merging."
+msgstr "Bu projeler aynı depoyu kullanıyor. Birleştirmeden önce inceleyin."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Zaten sahip olduğunuz abonelikler ve anahtarlarla çalışırlar."
@@ -23649,6 +23706,9 @@ msgstr "Kurulum kılavuzunu güncelle"
 msgid "Update the value for <0>{key}</0>"
 msgstr "<0>{key}</0> değerini güncelleyin"
 
+msgid "Update this host to check for existing projects before importing."
+msgstr "İçe aktarmadan önce mevcut projeleri kontrol etmek için bu ana makineyi güncelleyin."
+
 msgid "Update this host to message subagents"
 msgstr "Alt ajanlara mesaj göndermek için bu ana makineyi güncelleyin"
 
@@ -24134,6 +24194,9 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ajanları başlatmadan önce çalışma alanı kurulumunu bekle"
+
+msgid "Wait until it finishes before creating workspaces or running automations."
+msgstr "Çalışma alanı oluşturmadan veya otomasyon çalıştırmadan önce bitmesini bekleyin."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
