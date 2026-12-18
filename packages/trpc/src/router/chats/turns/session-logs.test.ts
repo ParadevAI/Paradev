@@ -26,3 +26,12 @@ test("a session log is deleted with a delete ticket, and written with a write ti
 	await logs.sessionLog("sess").append({ stepKey: "t:0:0:0", turnId: "t" });
 	expect(scopes).toEqual({ DELETE: "delete", POST: "write" });
 });
+
+test("a delete the realtime service answers with 404 is a failed delete, not a done one", async () => {
+	const logs = realtimeSessionLogs({
+		realtimeUrl: "https://rt.test",
+		secret: "s1",
+		fetch: (async () => new Response(null, { status: 404 })) as never,
+	});
+	await expect(logs.deleteSessionLog("sess")).rejects.toThrow("404");
+});

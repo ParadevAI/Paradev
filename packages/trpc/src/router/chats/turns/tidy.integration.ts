@@ -39,13 +39,18 @@ let runs: HelperRun[] = [];
 let notices: string[] = [];
 let deletedLogs: string[] = [];
 let failLogs = false;
+let failedDeletes = 0;
+let clock = NOW;
 
 const boxes = memoryBoxes();
 const deps = {
 	boxes,
 	functionTurns: {
 		deleteSessionLog: async (sessionId: string) => {
-			if (failLogs) throw new Error("realtime is down");
+			if (failLogs) {
+				failedDeletes++;
+				throw new Error("The realtime service did not delete it: 404");
+			}
 			deletedLogs.push(sessionId);
 		},
 	},
@@ -68,7 +73,7 @@ const deps = {
 	},
 	idleTimeoutMs: 10 * 60_000,
 	flags: { isFeatureEnabled: async () => true },
-	now: () => NOW,
+	now: () => clock,
 } as unknown as TurnDeps;
 
 let session: { id: string; generation: number };
@@ -165,6 +170,8 @@ beforeEach(async () => {
 	notices = [];
 	deletedLogs = [];
 	failLogs = false;
+	failedDeletes = 0;
+	clock = NOW;
 	await boxes.stop(DEV);
 });
 
@@ -315,11 +322,40 @@ test("a helper whose log could not be deleted keeps its rows, and goes at a late
 	expect(await sessionRow(done.id)).not.toBeNull();
 
 	failLogs = false;
+	clock = new Date(NOW.getTime() + 60_000);
 	await stopIdleDev(deps, DEV);
 
 	expect(await jobOf(done.id)).toBeNull();
 	expect(await sessionRow(done.id)).toBeNull();
 	expect(deletedLogs).toContain(done.id);
+});
+
+test("a log whose delete keeps failing is tried again after as long again as it has failed, and its rows stay", async () => {
+	const done = await startOne(session.id);
+	await endHelper(deps, done.run, { answer: "Rent is 1200." });
+	failLogs = true;
+	await rollOver(session);
+	expect(failedDeletes).toBe(1);
+
+	const at = async (minutes: number) => {
+		clock = new Date(NOW.getTime() + minutes * 60_000);
+		await stopIdleDev(deps, DEV);
+		return failedDeletes;
+	};
+	expect(await at(0.5)).toBe(1);
+	expect(await at(1)).toBe(2);
+	expect(await at(1.5)).toBe(2);
+	expect(await at(2)).toBe(3);
+	expect(await at(3)).toBe(3);
+	expect(await at(4)).toBe(4);
+	expect(await jobOf(done.id)).not.toBeNull();
+	expect(await sessionRow(done.id)).not.toBeNull();
+
+	failLogs = false;
+	await at(8);
+	expect(await jobOf(done.id)).toBeNull();
+	expect(await sessionRow(done.id)).toBeNull();
+	expect(deletedLogs).toEqual([done.id]);
 });
 
 test("a trigger session's helpers, ended at its rollover, lose their job rows at the next idle stop, and the trigger session keeps its messages", async () => {
