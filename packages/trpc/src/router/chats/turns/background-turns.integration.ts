@@ -917,3 +917,21 @@ test("a trigger turn left queued past the turn wait is ended, and the next event
 		.where(eq(chatsTurns.id, lost.id));
 	expect(ended).toMatchObject({ status: "ended", error: "it never started" });
 });
+
+test("a comment on a task whose task turn runs queues no trigger turn: the task turn's end does", async () => {
+	const { groupId, devId } = await newDev();
+	const taskId = await newTask(groupId, devId);
+	await newTurn({
+		agentId: devId,
+		groupId,
+		taskId,
+		status: "running",
+		startedAt: new Date(),
+	});
+	const { started } = useRecordedRuns();
+	await owner.chats.commentOnTask({ taskId, text: "Add the totals" });
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	expect(await eventsOf(devId)).toMatchObject([{ status: "pending" }]);
+	expect(await triggerTurnsOf(trigger.id)).toEqual([]);
+	expect(started).toEqual([]);
+});

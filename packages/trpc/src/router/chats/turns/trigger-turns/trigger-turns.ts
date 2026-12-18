@@ -159,13 +159,21 @@ export async function enqueueTriggerTurn(
 }
 
 /** Queues a trigger turn when events wait that a batch may take now. */
-async function queueIfWaiting(deps: TurnDeps, trigger: TriggerRow) {
+export async function queueIfWaiting(
+	deps: TurnDeps,
+	trigger: TriggerRow,
+	userId?: string | null,
+) {
 	const [row] = await db
 		.select({ count: count() })
 		.from(chatsTriggerEvents)
 		.where(and(waiting(trigger.id), taskTurnOpen()));
 	if (!row?.count) return null;
-	return enqueueTriggerTurn(deps, trigger, await actingUser(trigger));
+	return enqueueTriggerTurn(
+		deps,
+		trigger,
+		userId === undefined ? await actingUser(trigger) : userId,
+	);
 }
 
 export interface TakenBatch {
