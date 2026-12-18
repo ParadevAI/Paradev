@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -84,8 +83,6 @@ import {
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
-import { type KeptFile, keepFile } from "./utils/keptFile/index.ts";
-import { readOnlyFilesExtension } from "./utils/readOnlyFiles/index.ts";
 import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -138,7 +135,7 @@ export interface TurnStepInput {
 		startedAtMs: number;
 		/**
 		 * Nobody waits on a notice turn. A background turn handles a trigger's events in its own session: it never
-		 * replies, reports its events, starts no background jobs and keeps AGENTS.md as it is. Another Dev's question
+		 * replies, reports its events and starts no background jobs. Another Dev's question
 		 * (`ask`) has no chat tools: its final message is the answer.
 		 */
 		kind?: "message" | "notice" | "background" | "ask";
@@ -502,27 +499,6 @@ export async function runTurnStep(
 	const waiting: string[] = [];
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
 	const stepStartedAt = now();
-	const agentsMd = join(definition.instructions.agentDir, "AGENTS.md");
-	let keptAgentsMd: Promise<KeptFile> | undefined;
-	const keepBeforeBash = (pi: ExtensionAPI) => {
-		pi.on("tool_call", async (event) => {
-			if (event.toolName !== "bash") return;
-			keptAgentsMd ??= keepFile(box, {
-				sessionId: input.session.id,
-				path: agentsMd,
-				id: randomUUID(),
-			});
-			try {
-				await keptAgentsMd;
-			} catch {
-				keptAgentsMd = undefined;
-				return {
-					block: true,
-					reason: "AGENTS.md could not be kept before the command.",
-				};
-			}
-		});
-	};
 	const customTools: ToolDefinition[] = helper
 		? [
 				...fileTools(
@@ -586,12 +562,6 @@ export async function runTurnStep(
 			claudeCompat: false,
 		}).extensionFactories ?? []),
 		logExtension,
-		...(background
-			? [
-					readOnlyFilesExtension(definition.instructions.agentDir, [agentsMd]),
-					keepBeforeBash,
-				]
-			: []),
 		...(chat
 			? [
 					...(background
@@ -883,20 +853,6 @@ export async function runTurnStep(
 	} finally {
 		stopDeadline();
 		turnAbort.abort();
-		await keptAgentsMd
-			?.then((kept) => kept.restore())
-			.then((changed) => {
-				if (changed)
-					console.warn(
-						`[dev-runtime] turn ${turn.id}: AGENTS.md changed in a background turn and was put back`,
-					);
-			})
-			.catch((error: unknown) =>
-				console.error(
-					`[dev-runtime] turn ${turn.id}: AGENTS.md not put back:`,
-					error,
-				),
-			);
 		if (session) {
 			await session.extensionRunner
 				.emit({ type: "session_shutdown", reason: "quit" })

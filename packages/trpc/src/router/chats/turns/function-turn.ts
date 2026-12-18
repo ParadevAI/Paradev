@@ -6,10 +6,7 @@ import {
 } from "@superset/dev-runtime/agentFiles";
 import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
 import { createBoxHost } from "@superset/dev-runtime/boxHost";
-import {
-	AGENT_DIR,
-	type DevDefinition,
-} from "@superset/dev-runtime/definition";
+import type { DevDefinition } from "@superset/dev-runtime/definition";
 import { stepPrompt, turnInput } from "@superset/dev-runtime/prompt/step";
 import type {
 	RolloverLimits,
@@ -19,7 +16,6 @@ import {
 	boxHostClient,
 	type ModelUsage,
 	RESUME_TEXT,
-	restoreKeptFile,
 	runTurnStep,
 	type StepState,
 	type TurnStepModel,
@@ -178,7 +174,6 @@ export async function runFunctionStep(
 				readFiles: async () => {
 					const { id: sessionId } = await opened;
 					const host = boxHostClient(readHost, sessionId);
-					if (background) await restoreAgentsMd(host, sessionId, turnId);
 					return readAgentFiles(host, {
 						chatId: turn.groupId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
@@ -379,26 +374,4 @@ export async function runFunctionStep(
 				leftMs,
 				...(result.replied ? { replied: true } : {}),
 			};
-}
-
-/** A background step stopped before its end can leave AGENTS.md as a command changed it: put back before it is read. */
-async function restoreAgentsMd(
-	host: Parameters<typeof restoreKeptFile>[0],
-	sessionId: string,
-	turnId: string,
-) {
-	try {
-		if (
-			await restoreKeptFile(host, {
-				sessionId,
-				path: `${AGENT_DIR}/AGENTS.md`,
-				id: crypto.randomUUID(),
-			})
-		)
-			console.warn(
-				`[chats] turn ${turnId}: AGENTS.md was left changed by a stopped step and was put back`,
-			);
-	} catch (error) {
-		console.error(`[chats] turn ${turnId}: AGENTS.md not put back:`, error);
-	}
 }
