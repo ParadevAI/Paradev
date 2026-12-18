@@ -38,6 +38,13 @@ export interface StepResult {
 	timedOut?: true;
 }
 
+/** How a turn ends. `logged`: its last step wrote the turn's end to the session's log. */
+export interface FinishOptions {
+	timedOut: boolean;
+	error?: string;
+	logged?: boolean;
+}
+
 /** A claim: the turn runs now, waits for its Dev, or is over. */
 export type Claim =
 	| { kind: "run"; runtime?: TurnRuntime | null }
@@ -58,10 +65,7 @@ export interface TurnFlow {
 	start(turnId: string): Promise<boolean>;
 	/** Whether the turn has settled or was superseded, by the database, for when a wake-up got lost. */
 	isSettled(turnId: string): Promise<boolean>;
-	finish(
-		turnId: string,
-		opts: { timedOut: boolean; error?: string },
-	): Promise<TurnOutcome>;
+	finish(turnId: string, opts: FinishOptions): Promise<TurnOutcome>;
 	/** Resolves when the Dev may have freed up, or after `ms`. */
 	untilFree(ms: number): Promise<void>;
 	/** True when the turn settled or was superseded, false after `ms`. */
@@ -128,7 +132,7 @@ export async function runTurnFlow(
 				continue;
 			}
 			if (result.state !== "continue")
-				return finish(turnId, { timedOut: false });
+				return finish(turnId, { timedOut: false, logged: true });
 		}
 		return finish(turnId, { timedOut: true });
 	}

@@ -29,6 +29,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { runFunctionStep } = await import("./function-turn");
+const { finishTurn } = await import("./engine");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
@@ -346,6 +347,57 @@ test("a retried step of a turn that already settled returns its end and does not
 	});
 	expect(woken).toEqual([]);
 	expect(await thread(groupId)).toEqual([]);
+});
+
+test("a function turn no step ended writes its end to the session's log", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	const appended: string[] = [];
+	const fn = deps.functionTurns;
+	if (!fn) throw new Error("no function turns");
+	const logOf = fn.sessionLog;
+	fn.sessionLog = (sessionId) => {
+		const log = logOf(sessionId);
+		return {
+			...log,
+			append: (input) => {
+				if (input.turnEnd)
+					appended.push(`${input.stepKey} ${input.turnEnd.status}`);
+				return log.append(input);
+			},
+		};
+	};
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await openSession(devId, groupId);
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			runtime: "function",
+			status: "running",
+			prompt: "a long one",
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, { timedOut: true });
+	expect(appended).toEqual([`${turn.id}:end failed`]);
+	const [stepEnded] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			runtime: "function",
+			status: "running",
+			prompt: "a short one",
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!stepEnded) throw new Error("no turn");
+	await finishTurn(deps, stepEnded.id, { timedOut: false, logged: true });
+	expect(appended).toHaveLength(1);
 });
 
 async function turnsOf(devId: string) {

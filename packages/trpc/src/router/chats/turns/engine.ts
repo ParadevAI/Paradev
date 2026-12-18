@@ -47,6 +47,7 @@ import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import {
 	type Claim,
+	type FinishOptions,
 	STALE_TURN_MS,
 	TURN_MAX_MS,
 	type TurnOutcome,
@@ -69,6 +70,7 @@ import {
 	queueHeldTaskEvents,
 	takeBatch,
 } from "./trigger-turns";
+import { openRow } from "./sessions";
 import { formatTime, turnHeader } from "./turn-header";
 
 /** A request to run a Dev in a group because of a message. */
@@ -1672,9 +1674,7 @@ function outcomeOf(turn: TurnRow | null): TurnOutcome {
 export async function finishTurn(
 	deps: TurnDeps,
 	turnId: string,
-	opts: {
-		timedOut: boolean;
-		error?: string;
+	opts: FinishOptions & {
 		/** A retry of a finish whose first attempt may have ended the turn and then failed. */
 		retried?: boolean;
 	},
@@ -1744,6 +1744,14 @@ export async function finishTurn(
 			...turnEvent(turn),
 			...(error ? { error } : {}),
 		});
+		if (ended && inFunction && !opts.logged && !turn.settledAt) {
+			await endInSessionLog(deps, ended, now).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: its end is not in the session's log:`,
+					failure,
+				),
+			);
+		}
 		if (ended && turn.taskId) {
 			await markTaskTurnEnded(
 				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
@@ -1791,6 +1799,25 @@ export async function finishTurn(
 	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
 	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
 	return outcomeOf(latest);
+}
+
+/** A function turn that no step ended: its live view in the session's log ends too. */
+async function endInSessionLog(deps: TurnDeps, turn: TurnRow, now: Date) {
+	const fn = deps.functionTurns;
+	if (!fn || !turn.startedAt) return;
+	const session = await openRow(turn.agentId, turn.groupId, turn.triggerId);
+	if (!session) return;
+	await fn.sessionLog(session.id).append({
+		stepKey: `${turn.id}:end`,
+		turnId: turn.id,
+		turnEnd: {
+			id: turn.id,
+			status: turn.superseded ? "interrupted" : "failed",
+			startedAtMs: turn.startedAt.getTime(),
+			completedAtMs: now.getTime(),
+			...(turn.error ? { error: { message: turn.error } } : {}),
+		},
+	});
 }
 
 const RUN_LOST = "its run stopped";

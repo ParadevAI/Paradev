@@ -8,7 +8,7 @@ import {
 	type TurnDeps,
 	wakeForTurn,
 } from "./engine";
-import { runTurnFlow, type TurnOutcome } from "./flow";
+import { type FinishOptions, runTurnFlow, type TurnOutcome } from "./flow";
 import { runFunctionStep } from "./function-turn";
 import {
 	type HelperOutcome,
@@ -84,10 +84,7 @@ async function isSettledStep(turnId: string) {
 	return isTurnSettled(turnId);
 }
 
-async function finishStep(
-	turnId: string,
-	opts: { timedOut: boolean; error?: string },
-) {
+async function finishStep(turnId: string, opts: FinishOptions) {
 	"use step";
 	return finishTurn(runtime(), turnId, {
 		...opts,
