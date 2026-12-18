@@ -798,9 +798,19 @@ export function resolveAgentLaunchPresetId(
 	return executable === "omp" || executable === "omp.exe" ? "omp" : presetId;
 }
 
+const CHAT_CLI_EXECUTABLES = new Set(["claude", "codex"]);
+
+function chatCliExecutable(commandToken: string): string | undefined {
+	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
+		.toLowerCase()
+		.replace(/\.exe$/, "");
+	return CHAT_CLI_EXECUTABLES.has(executable) ? executable : undefined;
+}
+
 /**
  * The preset a chat launches for an agent config. A custom agent whose command
- * runs `claude` or `codex` chats as that CLI.
+ * runs `claude` or `codex` chats as that CLI. The command is either one
+ * executable path, which can hold spaces, or an executable and its args.
  */
 export function resolveChatLaunchPresetId(
 	presetId: string,
@@ -808,13 +818,13 @@ export function resolveChatLaunchPresetId(
 ): string {
 	const launchPresetId = resolveAgentLaunchPresetId(presetId, command);
 	if (!presetId.startsWith("custom")) return launchPresetId;
-	const [commandToken = ""] = command.trim().split(/\s+/);
-	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
-		.toLowerCase()
-		.replace(/\.exe$/, "");
-	return executable === "claude" || executable === "codex"
-		? executable
-		: launchPresetId;
+	const trimmed = command.trim();
+	const [firstToken = ""] = trimmed.split(/\s+/);
+	return (
+		chatCliExecutable(trimmed) ??
+		chatCliExecutable(firstToken) ??
+		launchPresetId
+	);
 }
 
 export function getAgentModelSupport(
