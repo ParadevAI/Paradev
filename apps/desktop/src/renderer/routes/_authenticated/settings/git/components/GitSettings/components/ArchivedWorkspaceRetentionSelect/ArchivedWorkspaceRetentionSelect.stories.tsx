@@ -16,7 +16,7 @@ export const ShortRetention: Story = {
 		const menu = within(document.body);
 		await expect(
 			await menu.findByRole("option", { name: "After 1 day" }),
-		).toBeVisible();
+		).toHaveAttribute("data-state", "checked");
 		await userEvent.click(menu.getByRole("option", { name: "After 1 hour" }));
 		await expect(args.onChange).toHaveBeenCalledWith(1);
 	},

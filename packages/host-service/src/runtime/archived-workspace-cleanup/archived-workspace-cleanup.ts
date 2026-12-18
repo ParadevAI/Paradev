@@ -1,3 +1,4 @@
+import { closeSync, openSync, statSync } from "node:fs";
 import { and, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import { hostSettings, projects, workspaces } from "../../db/schema";
@@ -50,16 +51,30 @@ export function storedValueToRetentionHours(
 	);
 }
 
+function readStoredRetention(db: HostDb) {
+	return db
+		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+		.from(hostSettings)
+		.where(eq(hostSettings.id, 1))
+		.get()?.days;
+}
+
 export function getArchivedWorkspaceRetentionHours(
 	db: HostDb,
 ): ArchivedWorkspaceRetentionHours {
-	return storedValueToRetentionHours(
-		db
-			.select({ days: hostSettings.archivedWorkspaceRetentionDays })
-			.from(hostSettings)
-			.where(eq(hostSettings.id, 1))
-			.get()?.days,
-	);
+	return storedValueToRetentionHours(readStoredRetention(db));
+}
+
+// Opening in append mode creates the marker once and preserves its timestamp on restart.
+export function archiveDefaultChangedAt(dbPath: string): number {
+	const marker = `${dbPath}.one-day-retention`;
+	try {
+		closeSync(openSync(marker, "a", 0o600));
+		return statSync(marker).mtimeMs;
+	} catch (error) {
+		console.warn("[host-service] keeping the previous archive default", error);
+		return Number.POSITIVE_INFINITY;
+	}
 }
 
 // An older desktop must never promise more time to restore than the host allows.
@@ -156,10 +171,12 @@ export async function runArchivedWorkspaceCleanup(
 	ctx: HostServiceContext,
 	{
 		now = Date.now(),
+		defaultChangedAt = 0,
 		destroy = destroyWorkspace,
 		prepare = prepareArchivedWorkspaceForDelete,
 	}: {
 		now?: number;
+		defaultChangedAt?: number;
 		destroy?: typeof destroyWorkspace;
 		prepare?: typeof prepareArchivedWorkspaceForDelete;
 	} = {},
@@ -174,12 +191,19 @@ export async function runArchivedWorkspaceCleanup(
 			.leftJoin(projects, eq(projects.id, workspaces.projectId))
 			.where(and(userArchived, isNull(projects.deletedAt)))
 			.all();
+		const stored = readStoredRetention(ctx.db);
 		let deleted = 0;
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			rows,
 			now,
-			getArchivedWorkspaceRetentionHours(ctx.db),
+			storedValueToRetentionHours(stored),
 		)) {
+			if (
+				stored == null &&
+				archivedAt < defaultChangedAt &&
+				now - archivedAt < 72 * HOUR_MS
+			)
+				continue;
 			if (!(await prepare(ctx, id))) continue;
 			try {
 				await destroy(ctx, {

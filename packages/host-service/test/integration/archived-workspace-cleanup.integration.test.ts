@@ -109,12 +109,16 @@ describe("runArchivedWorkspaceCleanup", () => {
 		return id;
 	}
 
-	async function run(kept: string[] = []): Promise<string[]> {
+	async function run(
+		kept: string[] = [],
+		defaultChangedAt = 0,
+	): Promise<string[]> {
 		const inputs: { workspaceId: string }[] = [];
 		await runArchivedWorkspaceCleanup(
 			{ db: scenario.host.db } as unknown as HostServiceContext,
 			{
 				now: NOW,
+				defaultChangedAt,
 				prepare: async (_ctx, id) => !kept.includes(id),
 				destroy: async (_ctx, input) => {
 					inputs.push(input);
@@ -153,6 +157,22 @@ describe("runArchivedWorkspaceCleanup", () => {
 
 		expect(await run()).toEqual([expired]);
 		expect(await run([expired])).toEqual([]);
+	});
+
+	test("an upgrade keeps the old deadline for existing archives until the user sets retention", async () => {
+		const old = seedArchived("before", NOW - 36 * HOUR_MS, "user");
+		const recent = seedArchived("after", NOW - 25 * HOUR_MS, "user");
+		const upgrade = NOW - 30 * HOUR_MS;
+		expect(await run([], upgrade)).toEqual([recent]);
+		scenario.host.db
+			.insert(hostSettings)
+			.values({ id: 1, archivedWorkspaceRetentionDays: 1 })
+			.onConflictDoUpdate({
+				target: hostSettings.id,
+				set: { archivedWorkspaceRetentionDays: 1 },
+			})
+			.run();
+		expect((await run([], upgrade)).sort()).toEqual([old, recent].sort());
 	});
 
 	test("keeps archives for the host's retention setting", async () => {

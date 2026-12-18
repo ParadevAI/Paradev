@@ -181,6 +181,14 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 		}) ||
 		(mode === "author" ? "author-name" : mode === "github" ? "username" : null);
 
+	const unavailableMatch =
+		searchQuery.trim() &&
+		visibleItems.some(
+			(id) =>
+				(id === SETTING_ITEM_ID.GIT_GITHUB_CLI && isRemoteTarget) ||
+				(id === SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION &&
+					!retention.supported),
+		);
 	const controlsDisabled =
 		!targetHostUrl ||
 		!isHostOnline ||
@@ -308,6 +316,11 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 							/>
 						</SettingsRow>
 					)}
+				{unavailableMatch && (
+					<p className="py-2.5 text-sm text-muted-foreground">
+						<Trans>Settings are not available for this device</Trans>
+					</p>
+				)}
 			</section>
 		</div>
 	);

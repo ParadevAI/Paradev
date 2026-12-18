@@ -5,6 +5,7 @@ export {
 	ARCHIVED_WORKSPACE_RETENTION_OPTIONS,
 	type ArchivedWorkspaceRetentionDays,
 	type ArchivedWorkspaceRetentionHours,
+	archiveDefaultChangedAt,
 	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
 	getArchivedWorkspaceRetentionHours,
 	isArchivedWorkspaceCleanupDue,
