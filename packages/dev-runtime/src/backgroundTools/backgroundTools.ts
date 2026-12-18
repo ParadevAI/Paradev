@@ -23,6 +23,8 @@ export interface BackgroundToolsOptions {
 	/** Where the box keeps a process's output. */
 	outputFile: (jobId: string) => string;
 	limits?: Partial<CommandLimits>;
+	/** How long the step has left: a command kept in the turn waits no longer, so the step ends in time. */
+	stepLeftMs?: () => number;
 }
 
 export interface CommandLimits {
@@ -197,10 +199,9 @@ export function backgroundTools(
 					details: { backgroundTaskId: job.jobId },
 				};
 			}
-			const timeoutMs = clamp(
-				params.timeout,
-				limits.foregroundMs,
-				limits.foregroundMaxMs,
+			const timeoutMs = Math.min(
+				clamp(params.timeout, limits.foregroundMs, limits.foregroundMaxMs),
+				Math.max(limits.minMs, opts.stepLeftMs?.() ?? Infinity),
 			);
 			// Past its timeout the box stops it, unless it moved to the background: then its life is the background's.
 			const job = await box.exec({

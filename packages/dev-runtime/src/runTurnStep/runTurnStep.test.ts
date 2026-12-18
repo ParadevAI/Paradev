@@ -653,7 +653,7 @@ describe("runTurnStep", () => {
 		expect(appends.at(-1)?.turnEnd).toMatchObject({ status: "interrupted" });
 	});
 
-	test("a step that throws still reports what its model spent, once", async () => {
+	test("each model answer reports what it spent as it ends, so a step that dies has reported it", async () => {
 		const { log } = memoryLog({
 			failOnce: (input) =>
 				(input.transcript ?? []).some(
@@ -664,11 +664,15 @@ describe("runTurnStep", () => {
 		});
 		const { box } = fakeBox();
 		const chat = fakeChat();
+		const reports: ModelUsage[][] = [];
+		let reportedBefore = -1;
 		const model = await scriptedModel([
 			fauxAssistantMessage([fauxToolCall("ls", {})], { stopReason: "toolUse" }),
-			fauxAssistantMessage("done"),
+			() => {
+				reportedBefore = reports.length;
+				return fauxAssistantMessage("done");
+			},
 		]);
-		const reports: ModelUsage[][] = [];
 		await expect(
 			runTurnStep(
 				stepInput({
@@ -682,7 +686,8 @@ describe("runTurnStep", () => {
 				}),
 			),
 		).rejects.toThrow("the session log is down");
-		expect(reports).toHaveLength(1);
+		expect(reportedBefore).toBe(1);
+		expect(reports).toHaveLength(2);
 		expect(reports[0]).toEqual([
 			expect.objectContaining({ model: model.model.id }),
 		]);

@@ -168,10 +168,7 @@ export interface TurnStepInput {
 	isSuperseded?: () => Promise<boolean>;
 	/** The tokens the person charged for this turn spent today; checked before each model request. */
 	spentToday?: () => Promise<number>;
-	/**
-	 * What the step's models spent, once, when the step returns or throws. A failure here is logged: metering does
-	 * not fail a step.
-	 */
+	/** What a model answer spent, as soon as it ends. A failure here is logged: metering does not fail a step. */
 	onUsage?: (models: ModelUsage[]) => Promise<void>;
 	/** When the session is due for a fresh one; DEFAULT_ROLLOVER unless a test lowers it. */
 	rollover?: RolloverLimits;
@@ -413,6 +410,19 @@ export async function runTurnStep(
 			);
 	};
 
+	const meter = async (message: AssistantMessage) => {
+		const spent = stepUsage([{ type: "message", message }]);
+		if (spent.length === 0 || !input.onUsage) return;
+		await input
+			.onUsage(spent)
+			.catch((error: unknown) =>
+				console.error(
+					`[dev-runtime] turn ${turn.id}: usage not recorded:`,
+					error,
+				),
+			);
+	};
+
 	const logExtension = (pi: ExtensionAPI) => {
 		const forward = (event: unknown) =>
 			logged(() => writer.event(event as Parameters<typeof writer.event>[0]));
@@ -420,7 +430,9 @@ export async function runTurnStep(
 		pi.on("message_update", forward);
 		pi.on("message_end", async (event) => {
 			await forward(event);
-			if (event.message.role === "assistant") await markLogged();
+			if (event.message.role !== "assistant") return;
+			await meter(event.message as AssistantMessage);
+			await markLogged();
 		});
 		pi.on("tool_execution_start", forward);
 		pi.on("tool_execution_update", forward);
@@ -442,6 +454,8 @@ export async function runTurnStep(
 		!helper && input.skills !== undefined && definition.skills.length > 0;
 	const box: HostClient = boxHostClient(input.boxHost, input.session.id);
 	const waiting: string[] = [];
+	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
+	const stepStartedAt = now();
 	const agentsMd = join(definition.instructions.agentDir, "AGENTS.md");
 	const customTools: ToolDefinition[] = helper
 		? [
@@ -469,6 +483,7 @@ export async function runTurnStep(
 							jobId,
 						),
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
+					stepLeftMs: () => stepStartedAt + budgetMs - now(),
 				})
 			: [];
 	const subagents =
@@ -617,10 +632,7 @@ export async function runTurnStep(
 				isAssistant,
 			).length;
 
-		const budget = stepBudget(session.agent, {
-			budgetMs: input.budgetMs ?? definition.limits.stepBudgetMs,
-			now,
-		});
+		const budget = stepBudget(session.agent, { budgetMs, now });
 		let superseded = false;
 		let capped = false;
 		let limited: string | null = null;
@@ -763,20 +775,6 @@ export async function runTurnStep(
 					error,
 				),
 			);
-		const spent =
-			started === undefined
-				? []
-				: stepUsage(sessionManager?.getEntries().slice(started) ?? []);
-		if (spent.length > 0 && input.onUsage) {
-			await input
-				.onUsage(spent)
-				.catch((error: unknown) =>
-					console.error(
-						`[dev-runtime] turn ${turn.id}: usage not recorded:`,
-						error,
-					),
-				);
-		}
 		if (session) {
 			await session.extensionRunner
 				.emit({ type: "session_shutdown", reason: "quit" })
