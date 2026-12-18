@@ -20,7 +20,7 @@ export interface ExecServerOptions {
 	cwd: string;
 	notifier?: JobNotifier;
 	now?: () => number;
-	baseEnv?: Record<string, string | undefined>;
+	baseEnv?: NodeJS.ProcessEnv;
 }
 
 export interface CallContext {

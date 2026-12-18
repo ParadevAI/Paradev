@@ -94,7 +94,7 @@ export interface AgentJobRunnerOptions {
 	onFinish?: (meta: AgentJobMeta) => void;
 	notifier?: JobNotifier;
 	now?: () => number;
-	baseEnv?: Record<string, string | undefined>;
+	baseEnv?: NodeJS.ProcessEnv;
 	maxLogBytes?: number;
 	matchIntervalMs?: number;
 }

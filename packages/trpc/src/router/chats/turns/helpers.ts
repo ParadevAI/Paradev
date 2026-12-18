@@ -355,6 +355,19 @@ export async function markHelperMessagesRead(ids: string[], now: Date) {
 		.where(inArray(chatsHelperMessages.id, ids));
 }
 
+/** The messages an ended helper never read, as text, marked read so its end notice reports them once. */
+async function takeHelperMessages(
+	sessionId: string,
+	now: Date,
+): Promise<string[]> {
+	const unread = await unreadHelperMessages(sessionId);
+	await markHelperMessagesRead(
+		unread.map((message) => message.id),
+		now,
+	);
+	return unread.map((message) => message.text);
+}
+
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
 const NOT_HERE = "helpers don't run in this deployment";
 
@@ -736,7 +749,7 @@ export async function endHelper(
 			.select({ name: chatsSessions.name })
 			.from(chatsSessions)
 			.where(eq(chatsSessions.id, run.sessionId)),
-		readHelperMessages(run.sessionId, now),
+		takeHelperMessages(run.sessionId, now),
 	]);
 	await sendTaskNotice(
 		deps,
@@ -840,7 +853,7 @@ export async function waitedHelpers(
 					)
 				: inTurnResult({
 						...agentRunOf(row, name),
-						unread: await readHelperMessages(row.id, now),
+						unread: await takeHelperMessages(row.id, now),
 					}),
 		),
 	);
