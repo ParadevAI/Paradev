@@ -171,7 +171,6 @@ beforeEach(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 const host = () =>

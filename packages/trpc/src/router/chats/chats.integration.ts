@@ -129,7 +129,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a group comes with its own Dev, and a non-member cannot tell it exists", async () => {

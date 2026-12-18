@@ -75,7 +75,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a command is recorded once with one watcher, found by id, and task_stop ends it with no notice", async () => {

@@ -56,7 +56,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a Dev's own skills are the ones in its /agent folder, not its listing's", async () => {

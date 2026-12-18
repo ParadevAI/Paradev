@@ -118,7 +118,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("an event from another Dev's box is not found", async () => {

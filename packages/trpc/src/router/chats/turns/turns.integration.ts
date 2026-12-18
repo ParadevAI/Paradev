@@ -152,7 +152,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, PEOPLE));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a 1:1's Dev answers every message, and the chat hears each step", async () => {

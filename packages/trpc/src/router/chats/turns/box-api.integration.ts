@@ -175,7 +175,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("a box replies and settles its Dev's turn, and the turn is given the chat", async () => {

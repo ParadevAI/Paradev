@@ -77,7 +77,6 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
-	await dbWs.$client.end?.().catch(() => {});
 });
 
 test("the sweep gives a queued turn whose run is gone a new run, wakes one whose run is there, and leaves a new one alone", async () => {

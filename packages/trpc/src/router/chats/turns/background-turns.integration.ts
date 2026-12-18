@@ -312,7 +312,6 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER, MEMBER]));
-	await dbWs.$client.end?.().catch(() => {});
 	rmSync(folder, { recursive: true, force: true });
 });
 
