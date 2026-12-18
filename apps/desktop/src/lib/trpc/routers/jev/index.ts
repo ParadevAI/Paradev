@@ -1,11 +1,12 @@
 import { askJev, JevKeyRejectedError } from "main/lib/jev/ask-jev";
-import { decideJevCommand, decideShorthand } from "main/lib/jev/jev-decide";
+import { decideJevCommand } from "main/lib/jev/jev-decide";
 import {
 	clearJevKey,
 	hasJevKey,
 	readJevKey,
 	saveJevKey,
 } from "main/lib/jev/jev-key-store";
+import { decideShorthand } from "main/lib/jev/jev-shortcuts";
 import { type JevDecision, jevCommandSchema } from "main/lib/jev/jev-types";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";

@@ -12,7 +12,10 @@ const YES = 0.7;
 const NO = 0.3;
 const MIN_ACTION = 0.5;
 
-const run = (intent: JevIntent): JevDecision => ({ status: "run", intent });
+export const run = (intent: JevIntent): JevDecision => ({
+	status: "run",
+	intent,
+});
 
 const tabScore = (answers: JevAnswers, index: number) =>
 	answers[tabQuestionId(index)]?.noul ?? 0;
@@ -20,33 +23,7 @@ const tabScore = (answers: JevAnswers, index: number) =>
 const says = (answers: JevAnswers, id: string) =>
 	(answers[id]?.noul ?? 0) > YES;
 
-const paneIds = (tab: JevTab) => tab.panes.map((pane) => pane.id);
-
-const CLOSE_PATTERN = /^close (?:the )?(.+?)(?: tab| pane)?$/;
-const FOCUS_PATTERN =
-	/^(?:go to|switch to|focus) (?:the )?(.+?)(?: tab| pane)?$/;
-
-const KIND_WORDS: Record<string, string> = {
-	files: "files",
-	changes: "diff",
-	diff: "diff",
-	browser: "browser",
-	pages: "pages-list",
-};
-
-/** The one tab with exactly this title, or the one tab of the kind this word names. */
-function tabCalled(input: JevCommand, name: string): JevTab | undefined {
-	const byTitle = input.tabs.filter(
-		(tab) => tab.title.trim().toLowerCase() === name,
-	);
-	if (byTitle.length > 0) return byTitle.length === 1 ? byTitle[0] : undefined;
-	const kind = KIND_WORDS[name];
-	if (!kind) return undefined;
-	const byKind = input.tabs.filter((tab) =>
-		tab.panes.some((pane) => pane.kind === kind),
-	);
-	return byKind.length === 1 ? byKind[0] : undefined;
-}
+export const paneIds = (tab: JevTab) => tab.panes.map((pane) => pane.id);
 
 const words = (command: string): string[] =>
 	command.toLowerCase().match(/[a-z]+/g) ?? [];
@@ -68,81 +45,6 @@ function splitDirection(command: string, answers: JevAnswers) {
 	if (said.some((word) => ["right", "beside", "side"].includes(word)))
 		return "right" as const;
 	return answers.split_direction?.choice === "down" ? "down" : "right";
-}
-
-/** Commands typed as one exact word or phrase need no model. */
-export function decideShorthand(input: JevCommand): JevDecision | null {
-	const text = input.command.trim().toLowerCase().replace(/\s+/g, " ");
-	switch (text) {
-		case "i":
-		case "info":
-		case "menu":
-		case "help":
-		case "?":
-			return { status: "help" };
-		case "claude":
-			return run({ type: "newAgent", agent: "claude" });
-		case "terminal":
-		case "term":
-		case "new terminal":
-			return run({ type: "newTerminal" });
-		case "changes":
-		case "diff":
-			return run({ type: "openTool", tool: "changes" });
-		case "files":
-			return run({ type: "openTool", tool: "files" });
-		case "browser":
-			return run({ type: "openTool", tool: "browser" });
-		case "split":
-		case "split right":
-			return run({ type: "split", direction: "right" });
-		case "split down":
-			return run({ type: "split", direction: "down" });
-		case "sidebar":
-			return run({ type: "sidebar", open: !input.sidebarOpen });
-		case "one more":
-		case "another":
-		case "another one":
-		case "again":
-		case "repeat":
-			return { status: "repeat" };
-		case "merge all":
-		case "merge tabs":
-		case "merge all tabs":
-			return mergeOf(input.tabs.filter((tab) => tab.area === "main"));
-		case "unmerge":
-		case "unmerge this":
-		case "unmerge tab":
-		case "unmerge this tab":
-		case "split into tabs":
-			return unmergeOf(workingTab(input));
-		case "pop out":
-		case "pop out this":
-		case "pop out this pane":
-			return popOutOf(workingTab(input), input.focused?.paneId);
-		case "zen":
-		case "zen mode":
-			return run({ type: "zen" });
-		case "exit zen":
-		case "zen off":
-			return run({ type: "zen", on: false });
-		case "close":
-			return input.focused
-				? run({ type: "closePanes", paneIds: [input.focused.paneId] })
-				: { status: "unsure" };
-		default: {
-			if (LAYOUT_PATTERN.test(text)) return decideLayout(input, null);
-			const closing = text.match(CLOSE_PATTERN)?.[1];
-			const toClose = closing ? tabCalled(input, closing) : undefined;
-			if (toClose) {
-				return run({ type: "closePanes", paneIds: paneIds(toClose) });
-			}
-			const going = text.match(FOCUS_PATTERN)?.[1];
-			const toFocus = going ? tabCalled(input, going) : undefined;
-			const paneId = toFocus?.activePaneId ?? toFocus?.panes[0]?.id;
-			return paneId ? run({ type: "focusPane", paneId }) : null;
-		}
-	}
 }
 
 const MAX_NAME_LENGTH = 60;
@@ -213,19 +115,19 @@ function pickTabs(input: JevCommand, answers: JevAnswers): JevTab[] | null {
 }
 
 /** The main-area tab the user is looking at. */
-function workingTab(input: JevCommand): JevTab | undefined {
+export function workingTab(input: JevCommand): JevTab | undefined {
 	const focused = input.tabs.find((tab) => tab.id === input.focused?.tabId);
 	if (focused?.area === "main") return focused;
 	return input.tabs.find((tab) => tab.id === input.activeMainTabId);
 }
 
-function unmergeOf(tab: JevTab | undefined): JevDecision {
+export function unmergeOf(tab: JevTab | undefined): JevDecision {
 	if (!tab) return { status: "unsure" };
 	if (tab.panes.length < 2) return { status: "single_pane" };
 	return run({ type: "unmergeTab", tabId: tab.id });
 }
 
-function popOutOf(
+export function popOutOf(
 	tab: JevTab | undefined,
 	paneId: string | undefined,
 ): JevDecision {
@@ -249,13 +151,10 @@ function paneSaid(tab: JevTab | undefined, command: string) {
 	return named.length === 1 ? named[0]?.id : undefined;
 }
 
-const LAYOUT_PATTERN =
-	/^(?:(?:layout|arrange)\b.*|stack(?: them)?|side by side|grid|\d\s*(?:x|by)\s*\d(?: grid)?|(?:\d|two|three|four|five|six) (?:columns|rows))$/;
-
 const SHAPES: LayoutShape[] = ["columns", "stack", "grid"];
 
 /** Code reads the numbers and places; Jev's shape is the fallback. */
-function decideLayout(
+export function decideLayout(
 	input: JevCommand,
 	answers: JevAnswers | null,
 ): JevDecision {
@@ -275,7 +174,7 @@ function decideLayout(
 	});
 }
 
-function mergeOf(tabs: JevTab[]): JevDecision {
+export function mergeOf(tabs: JevTab[]): JevDecision {
 	return tabs.length < 2
 		? { status: "need_two" }
 		: run({ type: "mergeTabs", tabIds: tabs.map((tab) => tab.id) });
