@@ -82,3 +82,28 @@ export const HarnessNote: Story = {
 		),
 	},
 };
+
+export const Automation: Story = {
+	args: {
+		content: text(
+			[
+				"<automation_trigger_info>",
+				JSON.stringify(
+					{
+						automationId: "daily-review",
+						triggerId: null,
+						triggerContext: {
+							schedule: { scheduledFor: "2026-12-07T12:00:00Z" },
+						},
+					},
+					null,
+					2,
+				),
+				"</automation_trigger_info>",
+				"<timestamp>Mon, 07 Dec 2026 12:00:00 GMT</timestamp>",
+				"",
+				"Summarize yesterday’s changes.",
+			].join("\n"),
+		),
+	},
+};

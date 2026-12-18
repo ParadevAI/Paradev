@@ -7,15 +7,17 @@ import {
 } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import * as Haptics from "expo-haptics";
-import { CircleAlert } from "lucide-react-native";
+import { CircleAlert, Zap } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { SystemLine } from "../../../SystemLine";
 import { AttachmentFileCard } from "./components/AttachmentFileCard";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
+import { AutomationName } from "./components/AutomationName";
 import { OutgoingBubble } from "./components/OutgoingBubble";
 import { PastedTextCard } from "./components/PastedTextCard";
 
@@ -49,6 +51,7 @@ export function UserMessageBubble({
 
 	const {
 		text,
+		automation,
 		attachments: tags,
 		pastedTexts: pastes,
 	} = parseAttachmentTags(raw);
@@ -75,6 +78,37 @@ export function UserMessageBubble({
 	const wide = attachments.length > 0 || pastes.length > 0;
 	return (
 		<View className="items-end gap-1">
+			{automation ? (
+				<ToolCallRow
+					className="w-[82%]"
+					icon={Zap}
+					title={
+						<Text
+							className="min-w-0 shrink text-muted-foreground text-sm"
+							numberOfLines={1}
+						>
+							{automation.id ? (
+								<AutomationName id={automation.id} />
+							) : (
+								<Trans>Automation</Trans>
+							)}
+						</Text>
+					}
+				>
+					<ScrollView
+						className="max-h-80"
+						contentContainerClassName="py-1 pl-3"
+						nestedScrollEnabled
+					>
+						<Text
+							className="font-mono text-muted-foreground text-xs"
+							selectable
+						>
+							{automation.prefix.trimEnd()}
+						</Text>
+					</ScrollView>
+				</ToolCallRow>
+			) : null}
 			<View className="flex-row items-center justify-end gap-2">
 				{failed ? (
 					<Animated.View
