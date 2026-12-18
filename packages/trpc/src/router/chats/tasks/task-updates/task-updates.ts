@@ -113,5 +113,9 @@ export async function recordTaskUpdate(
 	);
 	if (event?.status === "pending")
 		await queueIfWaiting(deps, trigger, trigger.userId ?? by.id);
+	else if (event)
+		console.info(
+			`[chats] trigger ${trigger.id}: event ${event.id} was stored ${event.status}`,
+		);
 	return true;
 }
