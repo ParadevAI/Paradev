@@ -935,3 +935,25 @@ test("a comment on a task whose task turn runs queues no trigger turn: the task 
 	expect(await triggerTurnsOf(trigger.id)).toEqual([]);
 	expect(started).toEqual([]);
 });
+
+test("a turn that failed after a step ran leaves the events beyond its batch a late retry", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const clock = new Date("2026-12-17T10:00:00Z");
+	const { retries } = useRecordedRuns({ now: () => clock });
+	await addEvents(trigger, BATCH_MAX + 1);
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+	});
+	await takeBatch(turn);
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", steps: 2, error: "the step failed" })
+		.where(eq(chatsTurns.id, turn.id));
+	await endTriggerTurn(deps, turn.id);
+	expect(retries).toEqual([
+		{ triggerId: trigger.id, at: new Date(clock.getTime() + RETRY_AFTER_MS) },
+	]);
+});

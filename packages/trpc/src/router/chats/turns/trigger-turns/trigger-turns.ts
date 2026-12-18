@@ -379,6 +379,13 @@ async function retryLater(deps: TurnDeps, trigger: TriggerRow, turn: TurnRow) {
 				.update(chatsTriggers)
 				.set({ retryAt: null })
 				.where(eq(chatsTriggers.id, trigger.id));
+			const [left] = await db
+				.select({ count: count() })
+				.from(chatsTriggerEvents)
+				.where(waiting(trigger.id));
+			console.warn(
+				`[chats] trigger ${trigger.id}: its retry turn ${turn.id} failed before a step; ${left?.count ?? 0} events wait for the next one`,
+			);
 		}
 		return;
 	}
@@ -407,7 +414,8 @@ export async function fireTriggerRetry(deps: TurnDeps, triggerId: string) {
  * the batch's outcome is the Dev's final line or the error. When none did
  * (its box or its start failed, or it waited too long), the events wait
  * again, the batch goes, and one late retry is queued. Events still waiting
- * after a turn that did not fail get the next turn.
+ * after a turn that did not fail get the next turn; after one that failed,
+ * the late retry.
  */
 export async function endTriggerTurn(deps: TurnDeps, turnId: string) {
 	const [turn] = await db
@@ -469,6 +477,8 @@ export async function endTriggerTurn(deps: TurnDeps, turnId: string) {
 			.where(eq(chatsTriggers.id, trigger.id));
 	}
 	if (!failed) await queueIfWaiting(deps, trigger);
+	else if (await stillWaiting(trigger.id))
+		await retryLater(deps, { ...trigger, retryAt: null }, turn);
 }
 
 /** A task's own turn ended: the events about it that waited for it get a trigger turn. */
