@@ -3,7 +3,7 @@ import type { PaneRegistry, WorkspaceStore } from "@superset/panes";
 import { Button } from "@superset/ui/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { InfoIcon } from "lucide-react";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useHotkey } from "renderer/hotkeys";
@@ -47,6 +47,10 @@ export function JevBar({
 	const [helpOpen, setHelpOpen] = useState(false);
 	const [isRunning, setIsRunning] = useState(false);
 	const returnFocus = useRef<HTMLElement | null>(null);
+	const ranCommand = useRef(false);
+	const isOpenRef = useRef(false);
+	const inputRef = useRef<HTMLInputElement>(null);
+	const boxRef = useRef<HTMLDivElement>(null);
 	const utils = electronTrpc.useUtils();
 	const hasKey = electronTrpc.jev.hasKey.useQuery(undefined, {
 		enabled: open,
@@ -61,10 +65,30 @@ export function JevBar({
 	const isBusy = ask.isPending || setKey.isPending || isRunning;
 
 	const close = () => {
+		isOpenRef.current = false;
 		setOpen(false);
-		returnFocus.current?.focus();
+		// A command may have closed or replaced what had focus before.
+		const paneStore = getFocusedStore().getState();
+		const active = paneStore.getActivePane();
+		if (ranCommand.current && active) paneStore.focusPane(active.pane.id);
+		else returnFocus.current?.focus();
 		returnFocus.current = null;
 	};
+	const closeRef = useRef(close);
+	closeRef.current = close;
+
+	// Escape closes the bar wherever focus is, ahead of the pane under it.
+	useEffect(() => {
+		if (!open) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			event.preventDefault();
+			event.stopPropagation();
+			closeRef.current();
+		};
+		window.addEventListener("keydown", onKeyDown, true);
+		return () => window.removeEventListener("keydown", onKeyDown, true);
+	}, [open]);
 
 	useHotkey("OPEN_JEV_BAR", () => {
 		if (open) {
@@ -75,6 +99,8 @@ export function JevBar({
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: null;
+		ranCommand.current = false;
+		isOpenRef.current = true;
 		setText("");
 		setNote(null);
 		setHelpOpen(false);
@@ -128,7 +154,9 @@ export function JevBar({
 						addTerminalTab,
 						launcher,
 					});
-					close();
+					ranCommand.current = true;
+					setText("");
+					setNote(t`Done. Type the next command, or press Esc to close.`);
 				} catch {
 					setNote(t`That didn't work in this workspace.`);
 				} finally {
@@ -205,6 +233,7 @@ export function JevBar({
 						animate={{ y: 0, scale: 1 }}
 						exit={{ y: 10, scale: 0.97 }}
 						transition={{ type: "spring", duration: 0.22, bounce: 0.3 }}
+						ref={boxRef}
 						className="flex max-h-[80vh] w-full max-w-[720px] flex-col"
 					>
 						{helpOpen && !needsKey && <JevHelp />}
@@ -215,12 +244,20 @@ export function JevBar({
 							<input
 								// biome-ignore lint/a11y/noAutofocus: the bar opens to be typed into
 								autoFocus
+								ref={inputRef}
 								autoComplete="off"
 								spellCheck={false}
 								type={needsKey ? "password" : "text"}
 								value={text}
 								onChange={(event) => setText(event.target.value)}
-								disabled={isBusy}
+								readOnly={isBusy}
+								// A pane opened by a command takes focus; take it back.
+								onBlur={(event) => {
+									if (boxRef.current?.contains(event.relatedTarget)) return;
+									requestAnimationFrame(() => {
+										if (isOpenRef.current) inputRef.current?.focus();
+									});
+								}}
 								placeholder={
 									needsKey
 										? t`Paste your TypeSafe API key`
@@ -236,7 +273,10 @@ export function JevBar({
 									size="icon"
 									aria-label={t`What can Jev do?`}
 									aria-pressed={helpOpen}
-									onClick={() => setHelpOpen((wasOpen) => !wasOpen)}
+									onClick={() => {
+										setHelpOpen((wasOpen) => !wasOpen);
+										inputRef.current?.focus();
+									}}
 								>
 									<InfoIcon />
 								</Button>
