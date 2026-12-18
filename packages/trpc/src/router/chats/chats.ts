@@ -107,7 +107,12 @@ import {
 	releaseChat,
 	sessionsOf,
 } from "./turns/cleanup";
-import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
+import {
+	endTurnsOn,
+	enqueueHelloTurn,
+	enqueueInstalledTurn,
+	restartTurnsOn,
+} from "./turns/engine";
 import { STALE_TURN_MS } from "./turns/flow";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import { turnTrace } from "./turnTrace";
@@ -571,6 +576,23 @@ async function answer(message: typeof chatsMessages.$inferSelect) {
 		console.error("[chats] no Dev was woken for", message.id, error);
 		return [];
 	}
+}
+
+/** The Devs' turns on a message follow its edit or delete. A failure here never fails the edit or the delete. */
+async function followMessage(
+	messageId: string,
+	act: typeof restartTurnsOn | typeof endTurnsOn,
+) {
+	const runtime = chatsTurnRuntime();
+	if (!runtime) return;
+	await act(runtime, messageId).catch((error: unknown) =>
+		console.error(
+			"[chats] the turns on",
+			messageId,
+			"did not follow it:",
+			error,
+		),
+	);
 }
 
 async function memberMessage(userId: string, messageId: string) {
@@ -1252,6 +1274,7 @@ export const chatsRouter = {
 				type: "message.updated",
 				message: view,
 			});
+			await followMessage(updated.id, restartTurnsOn);
 			return { message: view };
 		}),
 
@@ -1265,6 +1288,7 @@ export const chatsRouter = {
 					"Only its author or the chat's owner can delete this message",
 				);
 			}
+			await followMessage(input.messageId, endTurnsOn);
 			const reap = await releaseFiles(eq(chatsMessages.id, input.messageId));
 			await db
 				.delete(chatsMessages)

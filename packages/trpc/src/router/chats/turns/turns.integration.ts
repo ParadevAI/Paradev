@@ -305,6 +305,64 @@ test("a newer message replaces the turn for the one before it", async () => {
 	]);
 });
 
+test("an edit of a message whose turn runs restarts the turn on the edited text", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Edited",
+		color: COLOR,
+		description: "Reads edits",
+	});
+	const { message } = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "book the 9am",
+	});
+	const first = await startedTurn(1);
+	await owner.chats.editMessage({
+		messageId: message.id,
+		text: "book the 10am",
+	});
+	const second = await startedTurn(2);
+	expect(cancelled).toEqual([group.id]);
+	expect(second.text.split("\n").at(-1)).toBe("book the 10am");
+	expect(second.text).not.toContain("cut off");
+	expect(
+		await postDevMessage(first, { text: "9am booked", endsTurn: true }),
+	).toBe(false);
+	await reply(second, "10am booked");
+	await runs.idle();
+	expect(await thread(group.id)).toEqual([
+		"person: book the 10am",
+		"dev: 10am booked",
+	]);
+});
+
+test("a delete of a message whose turn runs ends the turn with no reply", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Deleted",
+		color: COLOR,
+		description: "Stops",
+	});
+	const { message } = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "never mind this",
+	});
+	const turn = await startedTurn(1);
+	await owner.chats.deleteMessage({ messageId: message.id });
+	await runs.idle();
+	expect(cancelled).toEqual([group.id]);
+	expect(await postDevMessage(turn, { text: "on it", endsTurn: true })).toBe(
+		false,
+	);
+	const [row] = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	expect(row).toEqual({ status: "ended", error: null });
+	expect(await thread(group.id)).toEqual([]);
+	expect(started).toHaveLength(1);
+});
+
 test("two runs of one step that post the same tool call post it once", async () => {
 	const { group } = await owner.chats.createDev({
 		organizationId: ORG,
