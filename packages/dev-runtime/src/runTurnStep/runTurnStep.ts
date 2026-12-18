@@ -157,7 +157,7 @@ export interface TurnStepInput {
 	/** A helper's run: its type's tools in its folders, and no bash. */
 	helper?: { type: AgentType; folders: SubagentFolders };
 	/** Messages sent to the session while it works, read before each model request. */
-	steering?: () => Promise<string[]>;
+	steering?: Steering;
 	/** A run that stops early: after this many model calls in its turn, or at this time. */
 	runLimits?: { modelCalls: number; untilMs: number };
 	model: TurnStepModel;
@@ -178,6 +178,13 @@ export interface TurnStepInput {
 	/** pi's local folder. Nothing is written in it; a new empty folder when not given. */
 	workDir?: string;
 	now?: () => number;
+}
+
+export interface Steering {
+	/** The messages not marked read yet, oldest first. */
+	unread(): Promise<{ id: string; text: string }[]>;
+	/** Called once the messages are in the session log. */
+	read(ids: string[]): Promise<void>;
 }
 
 export interface TurnStepResult {
@@ -379,12 +386,42 @@ export async function runTurnStep(
 		waitMs: 0,
 	});
 
+	const steered = new Set<string>();
+	let logging: string[] = [];
+	const takeSteering = async () => {
+		if (!input.steering) return [];
+		const fresh = (await input.steering.unread()).filter(
+			(message) => !steered.has(message.id),
+		);
+		for (const message of fresh) {
+			steered.add(message.id);
+			logging.push(message.id);
+		}
+		return fresh.map((message) => message.text);
+	};
+	const markLogged = async () => {
+		if (logging.length === 0 || logError || !input.steering) return;
+		const ids = logging;
+		logging = [];
+		await input.steering
+			.read(ids)
+			.catch((error: unknown) =>
+				console.error(
+					`[dev-runtime] turn ${turn.id}: messages not marked read:`,
+					error,
+				),
+			);
+	};
+
 	const logExtension = (pi: ExtensionAPI) => {
 		const forward = (event: unknown) =>
 			logged(() => writer.event(event as Parameters<typeof writer.event>[0]));
 		pi.on("message_start", forward);
 		pi.on("message_update", forward);
-		pi.on("message_end", forward);
+		pi.on("message_end", async (event) => {
+			await forward(event);
+			if (event.message.role === "assistant") await markLogged();
+		});
 		pi.on("tool_execution_start", forward);
 		pi.on("tool_execution_update", forward);
 		pi.on("tool_execution_end", forward);
@@ -607,8 +644,7 @@ export async function runTurnStep(
 			return superseded || capped;
 		});
 
-		const steering = input.steering;
-		if (steering) {
+		if (input.steering) {
 			const agent = session.agent as unknown as {
 				finishTurn?: (turn: unknown, signal?: AbortSignal) => unknown;
 			};
@@ -618,7 +654,10 @@ export async function runTurnStep(
 				const decision = await inner?.call(agent, done, signal);
 				if ((decision as { action?: string } | undefined)?.action === "end")
 					return decision;
-				const unread = await steering();
+				const stop = (done as { message?: { stopReason?: string } }).message
+					?.stopReason;
+				if (stop === "error" || stop === "aborted") return decision;
+				const unread = await takeSteering();
 				if (unread.length > 0) await live.steer(unread.join("\n\n"));
 				return decision;
 			};
@@ -631,7 +670,7 @@ export async function runTurnStep(
 		if (turn.step === 0 && !resumed)
 			await writer.flush({ turnStart: { startedAtMs: turn.startedAtMs } });
 
-		const unreadAtStart = steering ? await steering() : [];
+		const unreadAtStart = await takeSteering();
 		await session.prompt(
 			[
 				!resumed
@@ -644,6 +683,7 @@ export async function runTurnStep(
 		);
 		await writer.flush();
 		if (logError) throw logError;
+		await markLogged();
 
 		const models = stepUsage(sessionManager.getEntries().slice(started));
 		const usage = total(models);

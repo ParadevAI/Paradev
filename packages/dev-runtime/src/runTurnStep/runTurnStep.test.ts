@@ -781,6 +781,82 @@ describe("every box tool goes through the box", () => {
 	});
 });
 
+describe("a helper's messages", () => {
+	const writer = () => ({
+		type: AGENT_TYPES.find((type) => type.name === "writer")!,
+		folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
+	});
+	const inbox = (texts: string[]) => {
+		const unread = texts.map((text, i) => ({ id: `m-${i}`, text }));
+		const marked: string[] = [];
+		return {
+			marked,
+			steering: {
+				unread: async () => unread.filter((m) => !marked.includes(m.id)),
+				read: async (ids: string[]) => {
+					marked.push(...ids);
+				},
+			},
+		};
+	};
+
+	test("are marked read only once they are in the log", async () => {
+		const { log } = memoryLog({
+			failOnce: (input) => JSON.stringify(input.transcript).includes("Hurry"),
+		});
+		const { box } = fakeBox();
+		const messages = inbox(["Hurry"]);
+		let seen = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage("Lost."),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Done.");
+			},
+		]);
+		const input = stepInput({
+			sessionLog: log,
+			boxHost: box,
+			helper: writer(),
+			model,
+			steering: messages.steering,
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		expect(messages.marked).toEqual([]);
+		await runTurnStep({ ...input, turn: { ...input.turn, attempt: 1 } });
+		expect(seen).toContain("Hurry");
+		expect(messages.marked).toEqual(["m-0"]);
+	});
+
+	test("are not taken after the model failed", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const messages = inbox([]);
+		const later = { id: "m-later", text: "Also the bills" };
+		let calls = 0;
+		const model = await scriptedModel([
+			fauxAssistantMessage("", {
+				stopReason: "error",
+				errorMessage: "overloaded",
+			}),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				helper: writer(),
+				model,
+				steering: {
+					unread: async () => (calls++ === 0 ? [] : [later]),
+					read: messages.steering.read,
+				},
+			}),
+		);
+		expect(result.state).toBe("failed");
+		expect(messages.marked).toEqual([]);
+	});
+});
+
 describe("a background turn", () => {
 	test("puts AGENTS.md back when a command rewrote it", async () => {
 		const boxCwd = mkdtempSync(join(root, "box-"));

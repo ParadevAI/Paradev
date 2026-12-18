@@ -10,7 +10,7 @@ import {
 	type TaskRecord,
 } from "../../../background/index.ts";
 import { DEFAULT_COMMAND_LIMITS } from "../../../backgroundTools/index.ts";
-import type { TurnStepResult } from "../../../runTurnStep/index.ts";
+import type { Steering, TurnStepResult } from "../../../runTurnStep/index.ts";
 import {
 	type AgentRun,
 	agentEnd,
@@ -30,7 +30,7 @@ export interface HelperStep {
 	turnId: string;
 	startedAtMs: number;
 	budget: { steps: number; timeMs: number };
-	steering: () => Promise<string[]>;
+	steering: Steering;
 	isSuperseded: () => Promise<boolean>;
 }
 
@@ -46,7 +46,7 @@ export interface EvalHelper {
 		startedAtMs: number;
 		waitingTurnId: string | null;
 	} | null;
-	unread: string[];
+	unread: { id: string; text: string }[];
 	output: string;
 }
 
@@ -204,7 +204,10 @@ export function createEvalBackground(options: {
 				const helper = helpers.get(input.id);
 				if (!helper) throw new Error(`No agent ${input.id} in this chat.`);
 				if (helper.record.status === "running") {
-					helper.unread.push(input.message);
+					helper.unread.push({
+						id: randomUUID(),
+						text: input.message,
+					});
 					return "queued";
 				}
 				begin(helper, input.message, input.background ? null : turnId);
@@ -276,7 +279,14 @@ export function createEvalBackground(options: {
 					turnId: run.turnId,
 					startedAtMs: run.startedAtMs,
 					budget: runBudget(canBackground),
-					steering: async () => helper.unread.splice(0),
+					steering: {
+						unread: async () => helper.unread,
+						read: async (ids) => {
+							helper.unread = helper.unread.filter(
+								(message) => !ids.includes(message.id),
+							);
+						},
+					},
 					isSuperseded: async () => helper.record.status !== "running",
 				});
 				run.step++;

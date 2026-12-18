@@ -315,27 +315,29 @@ function helperChecks(
 	});
 }
 
-/** The Dev's messages to a working helper that it has not read yet, oldest first; each is read once. */
-export async function readHelperMessages(
+/** The Dev's messages to a working helper that it has not read yet, oldest first. */
+export function unreadHelperMessages(
 	sessionId: string,
-	now: Date,
-): Promise<string[]> {
-	const read = await db
-		.update(chatsHelperMessages)
-		.set({ readAt: now })
+): Promise<{ id: string; text: string }[]> {
+	return db
+		.select({ id: chatsHelperMessages.id, text: chatsHelperMessages.text })
+		.from(chatsHelperMessages)
 		.where(
 			and(
 				eq(chatsHelperMessages.sessionId, sessionId),
 				isNull(chatsHelperMessages.readAt),
 			),
 		)
-		.returning({
-			text: chatsHelperMessages.text,
-			createdAt: chatsHelperMessages.createdAt,
-		});
-	return read
-		.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-		.map((message) => message.text);
+		.orderBy(asc(chatsHelperMessages.createdAt));
+}
+
+/** Marks the messages read once the helper's session log has them, so a step that dies first reads them again. */
+export async function markHelperMessagesRead(ids: string[], now: Date) {
+	if (ids.length === 0) return;
+	await db
+		.update(chatsHelperMessages)
+		.set({ readAt: now })
+		.where(inArray(chatsHelperMessages.id, ids));
 }
 
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
@@ -608,7 +610,10 @@ export async function runHelperStep(
 		sessionLog: fn.sessionLog(run.sessionId),
 		boxHost,
 		helper: { type, folders },
-		steering: () => readHelperMessages(run.sessionId, now()),
+		steering: {
+			unread: () => unreadHelperMessages(run.sessionId),
+			read: (ids) => markHelperMessagesRead(ids, now()),
+		},
 		runLimits: {
 			modelCalls: run.budget.steps,
 			untilMs: startedAtMs + run.budget.timeMs,
