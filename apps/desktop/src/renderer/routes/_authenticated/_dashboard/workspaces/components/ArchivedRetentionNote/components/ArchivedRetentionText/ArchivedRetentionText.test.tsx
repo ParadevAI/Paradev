@@ -7,17 +7,24 @@ function archived(
 	hostType: AccessibleV2Workspace["hostType"],
 	archiveReason: AccessibleV2Workspace["archiveReason"],
 ): AccessibleV2Workspace {
-	return { hostType, archiveReason } as AccessibleV2Workspace;
+	return {
+		id: "old",
+		archivedAt: 100,
+		hostType,
+		archiveReason,
+	} as AccessibleV2Workspace;
 }
 
 function render(
 	workspaces: AccessibleV2Workspace[],
 	retentionHours: number | null,
+	overrides?: { id: string; archivedAt: number; hours: number }[],
 ) {
 	return renderToStaticMarkup(
 		<ArchivedRetentionText
 			workspaces={workspaces}
 			retentionHours={retentionHours}
+			overrides={overrides}
 		/>,
 	);
 }
@@ -38,6 +45,22 @@ describe("ArchivedRetentionText", () => {
 		);
 	});
 
+	test("matches the previous default to the exact archive", () => {
+		const workspace = archived("local-device", "user");
+		const overrides = [{ id: workspace.id, archivedAt: 100, hours: 72 }];
+		expect(render([workspace], 24, overrides)).toContain(
+			"Deleted 3 days after archiving",
+		);
+		expect(
+			render([{ ...workspace, archivedAt: 200 }], 24, overrides),
+		).toContain("Deleted 1 day after archiving");
+		expect(render([workspace], 24, [])).toContain(
+			"Deleted 1 day after archiving",
+		);
+		expect(
+			render([workspace, { ...workspace, id: "new" }], 24, overrides),
+		).toContain("deleted some time after archiving");
+	});
 	test("names local workspaces when cloud archives share the section", () => {
 		expect(
 			render(

@@ -1,13 +1,20 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { hostSettings, projects, workspaces } from "../../src/db/schema";
+import {
+	hostSettings,
+	projects,
+	workspaceArchiveDefaults,
+	workspaces,
+} from "../../src/db/schema";
 import {
 	isArchivedWorkspaceCleanupDue,
 	runArchivedWorkspaceCleanup,
 	selectExpiredArchivedWorkspaces,
 	storedValueToRetentionHours,
 } from "../../src/runtime/archived-workspace-cleanup";
+import { archivedWorkspaceRetentionRouter } from "../../src/trpc/router/settings/archived-workspace-retention";
 import type { HostServiceContext } from "../../src/types";
+import { archiveLocalWorkspace } from "../../src/workspaces/local-workspace-store";
 import { type BasicScenario, createBasicScenario } from "../helpers/scenarios";
 import { seedProject, seedWorkspace } from "../helpers/seed";
 
@@ -109,16 +116,12 @@ describe("runArchivedWorkspaceCleanup", () => {
 		return id;
 	}
 
-	async function run(
-		kept: string[] = [],
-		defaultChangedAt = 0,
-	): Promise<string[]> {
+	async function run(kept: string[] = [], now = NOW): Promise<string[]> {
 		const inputs: { workspaceId: string }[] = [];
 		await runArchivedWorkspaceCleanup(
 			{ db: scenario.host.db } as unknown as HostServiceContext,
 			{
-				now: NOW,
-				defaultChangedAt,
+				now,
 				prepare: async (_ctx, id) => !kept.includes(id),
 				destroy: async (_ctx, input) => {
 					inputs.push(input);
@@ -162,8 +165,29 @@ describe("runArchivedWorkspaceCleanup", () => {
 	test("an upgrade keeps the old deadline for existing archives until the user sets retention", async () => {
 		const old = seedArchived("before", NOW - 36 * HOUR_MS, "user");
 		const recent = seedArchived("after", NOW - 25 * HOUR_MS, "user");
-		const upgrade = NOW - 30 * HOUR_MS;
-		expect(await run([], upgrade)).toEqual([recent]);
+		const db = scenario.host.db;
+		db.insert(workspaceArchiveDefaults)
+			.values({
+				workspaceId: recent,
+				archivedAt: NOW - 25 * HOUR_MS,
+				retentionHours: 24,
+			})
+			.run();
+		db.insert(workspaceArchiveDefaults)
+			.values({
+				workspaceId: old,
+				archivedAt: NOW - 48 * HOUR_MS,
+				retentionHours: 24,
+			})
+			.run();
+		const caller = archivedWorkspaceRetentionRouter.createCaller({
+			db,
+			isAuthenticated: true,
+		} as unknown as HostServiceContext);
+		expect((await caller.get()).overrides).toEqual([
+			{ id: old, archivedAt: NOW - 36 * HOUR_MS, hours: 72 },
+		]);
+		expect(await run()).toEqual([recent]);
 		scenario.host.db
 			.insert(hostSettings)
 			.values({ id: 1, archivedWorkspaceRetentionDays: 1 })
@@ -172,7 +196,23 @@ describe("runArchivedWorkspaceCleanup", () => {
 				set: { archivedWorkspaceRetentionDays: 1 },
 			})
 			.run();
-		expect((await run([], upgrade)).sort()).toEqual([old, recent].sort());
+		expect((await run()).sort()).toEqual([old, recent].sort());
+	});
+
+	test("a new user archive gets the one-day default without changing the host setting", async () => {
+		const row = archiveLocalWorkspace(
+			{
+				db: scenario.host.db,
+				eventBus: { broadcastWorkspaceChanged: () => {} } as never,
+			},
+			scenario.workspaceId,
+			"sidebar",
+		);
+		if (!row?.archivedAt) throw new Error("Archive failed");
+		expect(await run([], row.archivedAt + DAY_MS - 1)).toEqual([]);
+		expect(await run([], row.archivedAt + DAY_MS)).toEqual([
+			scenario.workspaceId,
+		]);
 	});
 
 	test("keeps archives for the host's retention setting", async () => {

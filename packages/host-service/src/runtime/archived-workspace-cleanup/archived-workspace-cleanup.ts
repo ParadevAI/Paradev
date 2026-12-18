@@ -1,12 +1,19 @@
-import { closeSync, openSync, statSync } from "node:fs";
 import { and, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../../db";
-import { hostSettings, projects, workspaces } from "../../db/schema";
+import {
+	hostSettings,
+	projects,
+	workspaceArchiveDefaults,
+	workspaces,
+} from "../../db/schema";
 import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
 import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../../types";
-import { userArchived } from "../../workspaces/archive-state";
+import {
+	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
+	userArchived,
+} from "../../workspaces/archive-state";
 import { ARCHIVE_STOP_GRACE_MS } from "../archived-workspace-stop/archived-workspace-stop";
 import {
 	archivedChangesMessage,
@@ -25,7 +32,7 @@ export const ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS = [
 ] as const;
 export type ArchivedWorkspaceRetentionHours =
 	(typeof ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS)[number];
-export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS: ArchivedWorkspaceRetentionHours = 24;
+const PREVIOUS_DEFAULT_HOURS = 72;
 
 // The settings column holds days, and 1 hour is no whole day. Hosts that only
 // know 0, 3 and 7 read -1 and 1 as unknown and keep the 3 day default.
@@ -51,7 +58,7 @@ export function storedValueToRetentionHours(
 	);
 }
 
-function readStoredRetention(db: HostDb) {
+export function readStoredRetention(db: HostDb) {
 	return db
 		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
 		.from(hostSettings)
@@ -59,22 +66,29 @@ function readStoredRetention(db: HostDb) {
 		.get()?.days;
 }
 
-export function getArchivedWorkspaceRetentionHours(
-	db: HostDb,
-): ArchivedWorkspaceRetentionHours {
+export function getArchivedWorkspaceRetentionHours(db: HostDb) {
 	return storedValueToRetentionHours(readStoredRetention(db));
 }
 
-// Opening in append mode creates the marker once and preserves its timestamp on restart.
-export function archiveDefaultChangedAt(dbPath: string): number {
-	const marker = `${dbPath}.one-day-retention`;
-	try {
-		closeSync(openSync(marker, "a", 0o600));
-		return statSync(marker).mtimeMs;
-	} catch (error) {
-		console.warn("[host-service] keeping the previous archive default", error);
-		return Number.POSITIVE_INFINITY;
-	}
+export function listArchiveDefaults(db: HostDb) {
+	return db
+		.select({
+			id: workspaces.id,
+			archivedAt: workspaces.archivedAt,
+			hours: workspaceArchiveDefaults.retentionHours,
+		})
+		.from(workspaces)
+		.leftJoin(projects, eq(projects.id, workspaces.projectId))
+		.leftJoin(
+			workspaceArchiveDefaults,
+			and(
+				eq(workspaceArchiveDefaults.workspaceId, workspaces.id),
+				eq(workspaceArchiveDefaults.archivedAt, workspaces.archivedAt),
+			),
+		)
+		.where(and(userArchived, isNull(projects.deletedAt)))
+		.all()
+		.map((row) => ({ ...row, hours: row.hours ?? PREVIOUS_DEFAULT_HOURS }));
 }
 
 // An older desktop must never promise more time to restore than the host allows.
@@ -108,16 +122,18 @@ interface ArchivedRow {
 }
 
 export function selectExpiredArchivedWorkspaces(
-	rows: { id: string; archivedAt: number | null }[],
+	rows: { id: string; archivedAt: number | null; hours?: number }[],
 	now: number,
-	retentionHours: number = DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
+	retentionHours: number | null = null,
 ): ArchivedRow[] {
-	const cutoff =
-		now - Math.max(retentionHours * HOUR_MS, ARCHIVE_STOP_GRACE_MS);
-	return rows.filter(
-		(row): row is ArchivedRow =>
-			row.archivedAt !== null && row.archivedAt <= cutoff,
-	);
+	return rows.filter((row): row is ArchivedRow => {
+		const hours =
+			retentionHours ?? row.hours ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
+		return (
+			row.archivedAt !== null &&
+			row.archivedAt <= now - Math.max(hours * HOUR_MS, ARCHIVE_STOP_GRACE_MS)
+		);
+	});
 }
 
 /**
@@ -171,12 +187,10 @@ export async function runArchivedWorkspaceCleanup(
 	ctx: HostServiceContext,
 	{
 		now = Date.now(),
-		defaultChangedAt = 0,
 		destroy = destroyWorkspace,
 		prepare = prepareArchivedWorkspaceForDelete,
 	}: {
 		now?: number;
-		defaultChangedAt?: number;
 		destroy?: typeof destroyWorkspace;
 		prepare?: typeof prepareArchivedWorkspaceForDelete;
 	} = {},
@@ -184,26 +198,15 @@ export async function runArchivedWorkspaceCleanup(
 	if (runningHosts.has(ctx)) return 0;
 	runningHosts.add(ctx);
 	try {
-		// A soft-deleted project keeps its workspaces until the project purge.
-		const rows = ctx.db
-			.select({ id: workspaces.id, archivedAt: workspaces.archivedAt })
-			.from(workspaces)
-			.leftJoin(projects, eq(projects.id, workspaces.projectId))
-			.where(and(userArchived, isNull(projects.deletedAt)))
-			.all();
 		const stored = readStoredRetention(ctx.db);
+		const configured =
+			stored == null ? null : storedValueToRetentionHours(stored);
 		let deleted = 0;
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
-			rows,
+			listArchiveDefaults(ctx.db),
 			now,
-			storedValueToRetentionHours(stored),
+			configured,
 		)) {
-			if (
-				stored == null &&
-				archivedAt < defaultChangedAt &&
-				now - archivedAt < 72 * HOUR_MS
-			)
-				continue;
 			if (!(await prepare(ctx, id))) continue;
 			try {
 				await destroy(ctx, {

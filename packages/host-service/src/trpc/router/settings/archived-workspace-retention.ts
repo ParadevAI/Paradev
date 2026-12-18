@@ -4,9 +4,11 @@ import { hostSettings } from "../../../db/schema";
 import {
 	ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS,
 	ARCHIVED_WORKSPACE_RETENTION_OPTIONS,
-	getArchivedWorkspaceRetentionHours,
 	legacyRetentionDays,
+	listArchiveDefaults,
+	readStoredRetention,
 	retentionHoursToStoredValue,
+	storedValueToRetentionHours,
 } from "../../../runtime/archived-workspace-cleanup";
 import { protectedProcedure, router } from "../../index";
 import { getHostWorktreeBaseDir } from "./worktree-location";
@@ -18,8 +20,13 @@ const retentionHours = z.literal(ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS);
 
 /** `hours` is new; a client that only reads `days` sees 0, 3 or 7. */
 function readRetention(db: HostDb) {
-	const hours = getArchivedWorkspaceRetentionHours(db);
-	return { days: legacyRetentionDays(hours), hours };
+	const stored = readStoredRetention(db);
+	const hours = storedValueToRetentionHours(stored);
+	const overrides =
+		stored == null
+			? listArchiveDefaults(db).filter((row) => row.hours !== hours)
+			: [];
+	return { days: legacyRetentionDays(hours), hours, overrides };
 }
 
 export const archivedWorkspaceRetentionRouter = router({

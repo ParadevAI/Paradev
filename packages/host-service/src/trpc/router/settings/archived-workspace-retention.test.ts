@@ -29,25 +29,45 @@ function createCaller() {
 
 describe("settings.archivedWorkspaceRetention", () => {
 	it("keeps archived workspaces for 1 day until set", async () => {
-		expect(await createCaller().get()).toEqual({ days: 0, hours: 24 });
+		expect(await createCaller().get()).toEqual({
+			days: 0,
+			hours: 24,
+			overrides: [],
+		});
 	});
 
 	it("stores immediately, 3 or 7 days from a client that sends days", async () => {
 		const caller = createCaller();
-		expect(await caller.set({ days: 7 })).toEqual({ days: 7, hours: 168 });
-		expect(await caller.get()).toEqual({ days: 7, hours: 168 });
+		expect(await caller.set({ days: 7 })).toEqual({
+			days: 7,
+			hours: 168,
+			overrides: [],
+		});
+		expect(await caller.get()).toEqual({ days: 7, hours: 168, overrides: [] });
 		await caller.set({ days: 0 });
-		expect(await caller.get()).toEqual({ days: 0, hours: 0 });
+		expect(await caller.get()).toEqual({ days: 0, hours: 0, overrides: [] });
 	});
 
 	it("stores 1 hour and 1 day, and shows clients without hours no longer retention", async () => {
 		const ctx = createContext();
 		const caller = archivedWorkspaceRetentionRouter.createCaller(ctx);
-		expect(await caller.set({ hours: 1 })).toEqual({ days: 0, hours: 1 });
+		expect(await caller.set({ hours: 1 })).toEqual({
+			days: 0,
+			hours: 1,
+			overrides: [],
+		});
 		expect(storedValue(ctx)).toBe(-1);
-		expect(await caller.set({ hours: 24 })).toEqual({ days: 0, hours: 24 });
+		expect(await caller.set({ hours: 24 })).toEqual({
+			days: 0,
+			hours: 24,
+			overrides: [],
+		});
 		expect(storedValue(ctx)).toBe(1);
-		expect(await caller.set({ hours: 72 })).toEqual({ days: 3, hours: 72 });
+		expect(await caller.set({ hours: 72 })).toEqual({
+			days: 3,
+			hours: 72,
+			overrides: [],
+		});
 		expect(storedValue(ctx)).toBe(3);
 	});
 

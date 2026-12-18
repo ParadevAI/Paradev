@@ -41,7 +41,6 @@ import type { HostAuthProvider } from "./providers/host-auth";
 import { AgentJobRunner } from "./runtime/agent-jobs";
 import {
 	ARCHIVED_WORKSPACE_CLEANUP_TICK_MS,
-	archiveDefaultChangedAt,
 	getArchivedWorkspaceRetentionHours,
 	isArchivedWorkspaceCleanupDue,
 	runArchivedWorkspaceCleanup,
@@ -459,10 +458,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		organizationId: config.organizationId,
 		isAuthenticated: true,
 	};
-	const defaultChangedAt =
-		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
-			? 0
-			: archiveDefaultChangedAt(config.dbPath);
 	let lastArchiveCleanupAt = Date.now();
 	const runArchiveCleanup = async (scheduled = false) => {
 		try {
@@ -477,10 +472,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			)
 				return;
 			lastArchiveCleanupAt = now;
-			await runArchivedWorkspaceCleanup(cleanupContext, {
-				now,
-				defaultChangedAt,
-			});
+			await runArchivedWorkspaceCleanup(cleanupContext, { now });
 		} catch (err) {
 			console.warn("[host-service] archived-workspace cleanup failed:", err);
 		}

@@ -79,7 +79,7 @@ msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "\"{name}\" is verplaatst of verwijderd. Voeg het opnieuw toe."
 
 msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Bij ‘Onmiddellijk’ heb je 1 minuut om de actie ongedaan te maken. Bij verwijdering blijft de branch behouden en worden niet-gecommitte wijzigingen opgeslagen."
+msgstr "Bij ‘Meteen’ heb je 1 minuut om de actie ongedaan te maken. Bij verwijdering blijft de branch behouden en worden niet-gecommitte wijzigingen opgeslagen."
 
 msgid "({aliveCount} running)"
 msgstr "({aliveCount} actief)"

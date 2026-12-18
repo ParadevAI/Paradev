@@ -3,7 +3,11 @@ import { cn } from "@superset/ui/utils";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 
 interface ArchivedRetentionTextProps {
-	workspaces: Pick<AccessibleV2Workspace, "hostType" | "archiveReason">[];
+	workspaces: Pick<
+		AccessibleV2Workspace,
+		"id" | "archivedAt" | "hostType" | "archiveReason"
+	>[];
+	overrides?: { id: string; archivedAt: number | null; hours: number }[];
 	/** This device's setting; null while unknown or on a host without it. */
 	retentionHours: number | null;
 	className?: string;
@@ -12,6 +16,7 @@ interface ArchivedRetentionTextProps {
 export function ArchivedRetentionText({
 	workspaces,
 	retentionHours,
+	overrides,
 	className,
 }: ArchivedRetentionTextProps) {
 	const localArchives = workspaces.filter(
@@ -22,12 +27,17 @@ export function ArchivedRetentionText({
 	const hasCloudArchive = workspaces.some(
 		(workspace) => workspace.hostType === "cloud",
 	);
-	const hours = localArchives.every(
-		(workspace) => workspace.hostType === "local-device",
-	)
-		? retentionHours
-		: null;
-
+	const byId = new Map(overrides?.map((row) => [row.id, row]));
+	const durations = new Set(
+		localArchives.map((workspace) => {
+			if (workspace.hostType !== "local-device") return null;
+			const override = byId.get(workspace.id);
+			return override && override.archivedAt === workspace.archivedAt
+				? override.hours
+				: retentionHours;
+		}),
+	);
+	const hours = durations.size === 1 ? [...durations][0] : null;
 	const days = (hours ?? 0) / 24;
 
 	return (

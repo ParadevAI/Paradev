@@ -21,6 +21,7 @@ export const ARCHIVE_REASONS = ["merged", "deleted", "user"] as const;
 export type ArchiveReason = (typeof ARCHIVE_REASONS)[number];
 /** Destroy's reasons: "merged" when the linked PR was observed merged. */
 export type TombstoneReason = Exclude<ArchiveReason, "user">;
+export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS = 24;
 export const USER_ARCHIVE_REASON = "user" satisfies ArchiveReason;
 
 export interface ArchiveState {

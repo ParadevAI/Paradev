@@ -73,7 +73,7 @@ msgid "\"{name}\" was moved or deleted. Attach it again."
 msgstr "«{name}» переміщено або видалено. Прикріпіть його знову."
 
 msgid "“Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Якщо вибрати «Негайно», ви матимете 1 хвилину на скасування. Під час видалення зберігаються гілка та незакомічені зміни."
+msgstr "Якщо вибрати «Одразу», ви матимете 1 хвилину на скасування. Під час видалення зберігаються гілка та незакомічені зміни."
 
 msgid "({aliveCount} running)"
 msgstr "(працює: {aliveCount})"

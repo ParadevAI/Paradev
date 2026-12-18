@@ -80,6 +80,7 @@ export function useArchivedWorkspaceRetention(
 	return {
 		hours,
 		supportsHours,
+		overrides: query.data?.overrides,
 		supported: !isMissingProcedureError(query.error),
 		isLoading: query.isLoading,
 		setHours: (next: ArchivedWorkspaceRetentionHours) =>
