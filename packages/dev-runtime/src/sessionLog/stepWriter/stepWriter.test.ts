@@ -5,6 +5,7 @@ import {
 	createStepWriter,
 	LEFT_OUT_OF_LOG,
 	MAX_LOG_ENTRY_CHARS,
+	STEP_OWNED_ELSEWHERE,
 } from "./stepWriter.ts";
 
 const text = (delta: string) =>
@@ -95,4 +96,19 @@ test("writes an entry too large for the log with its image left out, keeping its
 			],
 		},
 	});
+});
+
+test("fails when the log already has a batch of this attempt: another run owns the step", async () => {
+	const keys = new Set(["t1:0:0:0"]);
+	const log: SessionLog = {
+		read: async () => [],
+		append: async (input) => {
+			const duplicate = keys.has(input.stepKey);
+			keys.add(input.stepKey);
+			return { duplicate };
+		},
+	};
+	const writer = createStepWriter({ log, turnId: "t1", step: 0, attempt: 0 });
+	writer.update({ sessionUpdate: "agent_message_chunk" } as never);
+	await expect(writer.flush()).rejects.toThrow(STEP_OWNED_ELSEWHERE);
 });
