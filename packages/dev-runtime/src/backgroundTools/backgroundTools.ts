@@ -37,6 +37,9 @@ export interface CommandLimits {
 	monitorMaxMs: number;
 	/** Notices one monitor may send an hour before it's stopped: each can be a turn. */
 	monitorPerHour: number;
+	/** Commands and monitors running in the background at once for a Dev, across its chats; one more is refused. */
+	backgroundCommands: number;
+	monitors: number;
 	/** The shortest timeout a call may ask for. */
 	minMs: number;
 }
@@ -49,6 +52,8 @@ export const DEFAULT_COMMAND_LIMITS: CommandLimits = {
 	monitorMs: 5 * 60_000,
 	monitorMaxMs: 60 * 60_000,
 	monitorPerHour: 30,
+	backgroundCommands: 10,
+	monitors: 5,
 	minMs: 1_000,
 };
 
@@ -130,6 +135,11 @@ export function backgroundTools(
 	const clamp = (value: number | undefined, fallback: number, max: number) =>
 		Math.min(Math.max(limits.minMs, value ?? fallback), max);
 
+	const commandsFull = `${limits.backgroundCommands} commands are running in the background already, the most at once. Don't retry: stop one you no longer need with \`task_stop\`, or wait for one's notice.`;
+	const hasRoomFor = async (kind: "shell" | "monitor") =>
+		(await background.running(kind)) <
+		(kind === "shell" ? limits.backgroundCommands : limits.monitors);
+
 	const backgroundNote = (id: string) =>
 		`Its output goes to ${opts.outputFile(id)}. You'll get a notice when it exits: don't poll that file or sleep. Read it only when someone asks how it's going or you need a line from it (a server's "ready", say); \`task_stop\` ${id} stops it.`;
 
@@ -171,6 +181,7 @@ export function backgroundTools(
 			const description =
 				params.description?.trim() || firstLine(params.command);
 			if (params.run_in_background && may) {
+				if (!(await hasRoomFor("shell"))) throw new Error(commandsFull);
 				const lifeMs = clamp(
 					params.timeout,
 					limits.backgroundMs,
@@ -225,10 +236,11 @@ export function backgroundTools(
 					throw new Error("Stopped: the turn was cancelled");
 				}
 				if (!run.ended) {
-					if (!may) {
+					const full = may && !(await hasRoomFor("shell"));
+					if (!may || full) {
 						kill();
 						throw new Error(
-							`${tail(run.output)}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.`.trim(),
+							`${tail(run.output)}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.${full ? ` It couldn't move to the background: ${commandsFull}` : ""}`.trim(),
 						);
 					}
 					await background.start({
@@ -271,6 +283,10 @@ export function backgroundTools(
 			if (!may)
 				throw new Error(
 					"A monitor needs a chat's own turn (not a trigger's or another Dev's question).",
+				);
+			if (!(await hasRoomFor("monitor")))
+				throw new Error(
+					`${limits.monitors} monitors are running already, the most at once. Don't retry: stop one you no longer need with \`task_stop\`, or wait for one's notice.`,
 				);
 			const lifeMs = clamp(
 				params.timeout_ms,

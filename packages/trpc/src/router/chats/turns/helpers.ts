@@ -100,7 +100,7 @@ const runningHelpers = (agentId: string) =>
 const FULL = `${MAX_BACKGROUND_HELPERS} agents are working in the background already. Don't retry: wait for one's notice, or do this yourself.`;
 const TURN_FULL = `${MAX_IN_TURN_HELPERS} agents are working in this turn already, the most at once. Start this one in the background, or after their results come.`;
 
-/** Whether one more helper may work: the Dev's background helpers, or this turn's own. */
+/** Whether one more helper may work: all the Dev's working helpers, as any may move to the background, or this turn's own. */
 async function hasRoom(
 	tx: HelperTx,
 	parent: HelperParent,
@@ -112,9 +112,7 @@ async function hasRoom(
 		.where(
 			and(
 				runningHelpers(parent.agentId),
-				background
-					? eq(chatsJobs.background, true)
-					: eq(chatsJobs.waitingTurnId, parent.turnId),
+				background ? undefined : eq(chatsJobs.waitingTurnId, parent.turnId),
 			),
 		);
 	const n = working?.n ?? 0;
@@ -740,8 +738,9 @@ async function mayNotice(turnId: string): Promise<boolean> {
 /**
  * The helpers a turn waits for, once each has a result: null while one still
  * works. In a turn that may move work to the background, a helper that
- * worked past the auto-background time moves there, and its end comes as a
- * notice. The parts are for the next step's input.
+ * worked past the auto-background time moves there while the Dev has room
+ * there, and its end comes as a notice. The parts are for the next step's
+ * input.
  */
 export async function waitedHelpers(
 	deps: TurnDeps,
@@ -760,35 +759,46 @@ export async function waitedHelpers(
 			.leftJoin(chatsSessions, sql`${chatsSessions.id}::text = ${chatsJobs.id}`)
 			.where(and(eq(chatsJobs.kind, "helper"), inArray(chatsJobs.id, ids)))
 			.orderBy(asc(chatsJobs.startedAt));
-	const running = (await read()).filter(({ row }) => row.status === "running");
-	let moved: string[] = [];
-	if (running.length > 0) {
+	const running = (await read())
+		.map(({ row }) => row)
+		.filter((row) => row.status === "running" && row.waitingTurnId === turnId);
+	const [first] = running;
+	if (first) {
 		const due = running.every(
-			({ row }) =>
+			(row) =>
 				now.getTime() - row.startedAt.getTime() >=
 				DEFAULT_LIMITS.autoBackgroundMs,
 		);
 		if (!due || !(await mayNotice(turnId))) return null;
-		moved = (
-			await db
+		const moved = await dbWs.transaction(async (tx) => {
+			await lockDev(tx, first.agentId);
+			const [inBackground] = await tx
+				.select({ n: count() })
+				.from(chatsJobs)
+				.where(
+					and(runningHelpers(first.agentId), eq(chatsJobs.background, true)),
+				);
+			const room = MAX_BACKGROUND_HELPERS - (inBackground?.n ?? 0);
+			if (room <= 0) return [];
+			return tx
 				.update(chatsJobs)
 				.set({ background: true, waitingTurnId: null })
 				.where(
 					and(
-						eq(chatsJobs.kind, "helper"),
+						runningHelpers(first.agentId),
 						inArray(
 							chatsJobs.id,
-							running.map(({ row }) => row.id),
+							running.slice(0, room).map((row) => row.id),
 						),
 						eq(chatsJobs.waitingTurnId, turnId),
-						eq(chatsJobs.status, "running"),
 					),
 				)
-				.returning({ id: chatsJobs.id })
-		).map((row) => row.id);
+				.returning({ id: chatsJobs.id });
+		});
+		if (moved.length < running.length) return null;
 	}
 	return (await read()).map(({ row, name }) =>
-		moved.includes(row.id)
+		row.waitingTurnId !== turnId
 			? movedToBackground(
 					{ id: row.id, ...(name ? { name } : {}) },
 					now.getTime() - row.startedAt.getTime(),

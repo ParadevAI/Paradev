@@ -13,9 +13,15 @@ const {
 const { and, eq } = await import("drizzle-orm");
 const { backgroundHost } = await import("./background-host");
 const { memoryBoxes } = await import("./scripted");
-const { endHelper, messageHelper, runHelperStep, startHelper } = await import(
-	"./helpers"
-);
+const {
+	endHelper,
+	MAX_BACKGROUND_HELPERS,
+	MAX_IN_TURN_HELPERS,
+	messageHelper,
+	runHelperStep,
+	startHelper,
+	waitedHelpers,
+} = await import("./helpers");
 
 type TurnDeps = import("./engine").TurnDeps;
 type HelperRun = import("./helper-flow").HelperRun;
@@ -174,4 +180,67 @@ test("a lost helper that is messaged runs once: its late run does not take the n
 		state: "superseded",
 	});
 	expect(await jobOf(id)).toMatchObject({ status: "running", claimedAt: null });
+});
+
+/** Helper jobs as rows alone: `waiting` ones are kept in the parent turn. */
+async function helperJobs(
+	n: number,
+	fields: { waiting?: boolean; startedAt?: Date } = {},
+) {
+	const ids = Array.from({ length: n }, () => crypto.randomUUID());
+	await db.insert(chatsJobs).values(
+		ids.map((id, i) => ({
+			id,
+			agentId: DEV,
+			groupId: GROUP,
+			turnId: parent.turnId,
+			sessionId: parent.sessionId,
+			kind: "helper" as const,
+			description: "the rent",
+			agentType: "researcher",
+			background: !fields.waiting,
+			waitingTurnId: fields.waiting ? parent.turnId : null,
+			startedAt: new Date((fields.startedAt ?? now).getTime() + i),
+			claimedAt: now,
+		})),
+	);
+	return ids;
+}
+
+const end = (id: string) =>
+	db
+		.update(chatsJobs)
+		.set({
+			status: "exited",
+			exitCode: 0,
+			result: "Rent is 1200.",
+			endedAt: now,
+		})
+		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
+
+test(`helpers kept in turns count toward the Dev's ${MAX_BACKGROUND_HELPERS} in the background`, async () => {
+	await helperJobs(MAX_IN_TURN_HELPERS, { waiting: true });
+	await helperJobs(MAX_BACKGROUND_HELPERS - MAX_IN_TURN_HELPERS);
+	await expect(startOne()).rejects.toThrow(
+		`${MAX_BACKGROUND_HELPERS} agents are working in the background already`,
+	);
+	expect(runs).toEqual([]);
+});
+
+test("a turn's helpers move to the background only while there is room there, and the turn waits for the rest", async () => {
+	const threeMinutesAgo = new Date(now.getTime() - 3 * 60_000);
+	const busy = await helperJobs(MAX_BACKGROUND_HELPERS - 1);
+	const kept = await helperJobs(2, {
+		waiting: true,
+		startedAt: threeMinutesAgo,
+	});
+	expect(await waitedHelpers(deps, parent.turnId, kept)).toBeNull();
+	expect((await jobOf(kept[0] ?? ""))?.background).toBe(true);
+	expect((await jobOf(kept[1] ?? ""))?.waitingTurnId).toBe(parent.turnId);
+
+	await end(busy[0] ?? "");
+	await end(kept[1] ?? "");
+	const parts = await waitedHelpers(deps, parent.turnId, kept);
+	expect(parts?.[0]).toContain("moved to the background");
+	expect(parts?.[1]).toStartWith("Rent is 1200.");
 });

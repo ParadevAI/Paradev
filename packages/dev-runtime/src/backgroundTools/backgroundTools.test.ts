@@ -176,6 +176,26 @@ describe("bash", () => {
 		expect(s.records).toEqual([]);
 	});
 
+	test("past the Dev's limit of background commands, a new one is refused, and one that outlasts its timeout is stopped", async () => {
+		const s = setup({ limits: { backgroundCommands: 1 } });
+		const first = await s.run("bash", {
+			command: "sleep 5",
+			run_in_background: true,
+		});
+		await expect(
+			s.run("bash", { command: "sleep 5", run_in_background: true }),
+		).rejects.toThrow(
+			"1 commands are running in the background already, the most at once",
+		);
+		await expect(
+			s.run("bash", { command: "echo started; sleep 5", timeout: 60 }),
+		).rejects.toThrow("Command timed out after 0 s and was stopped");
+		expect(s.records.map((r) => r.id)).toEqual([
+			first.details.backgroundTaskId!,
+		]);
+		await s.run("task_stop", { task_id: first.details.backgroundTaskId! });
+	});
+
 	test("cancelling the turn stops a command kept in it", async () => {
 		const s = setup();
 		const abort = new AbortController();
@@ -207,6 +227,19 @@ describe("monitor and task_stop", () => {
 				command: "true",
 			}),
 		).rejects.toThrow("A monitor needs a chat's own turn");
+	});
+
+	test("past the Dev's limit of monitors, a new one is refused", async () => {
+		const s = setup({ limits: { monitors: 1 } });
+		const first = await s.run("monitor", {
+			description: "logs",
+			command: "sleep 5",
+		});
+		await expect(
+			s.run("monitor", { description: "more logs", command: "sleep 5" }),
+		).rejects.toThrow("1 monitors are running already, the most at once");
+		expect(s.records).toHaveLength(1);
+		await s.run("task_stop", { task_id: first.details.taskId! });
 	});
 
 	test("task_stop stops a command in this chat; one that isn't running or isn't known says so", async () => {
