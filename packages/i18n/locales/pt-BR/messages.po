@@ -1540,6 +1540,14 @@ msgstr "{shown} de {total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount} exibidas · {0} · {1} tokens"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8061,6 +8069,9 @@ msgstr "Descobrir e conectar a servidores de desenvolvimento na sua rede."
 
 msgid "Discovery index"
 msgstr "Índice de descoberta"
+
+msgid "Disk per workspace"
+msgstr "Disco por área de trabalho"
 
 msgid "Disk version"
 msgstr "Versão no disco"

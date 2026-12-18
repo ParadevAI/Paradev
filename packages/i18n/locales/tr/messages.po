@@ -1540,6 +1540,14 @@ msgstr "{total} içinden {shown}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount} gösteriliyor · {0} · {1} token"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8061,6 +8069,9 @@ msgstr "Ağınızdaki geliştirme sunucularını bulun ve bağlanın."
 
 msgid "Discovery index"
 msgstr "Keşif dizini"
+
+msgid "Disk per workspace"
+msgstr "Çalışma alanı başına disk"
 
 msgid "Disk version"
 msgstr "Diskteki sürüm"

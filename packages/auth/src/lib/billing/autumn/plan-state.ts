@@ -182,6 +182,12 @@ export async function organizationGatedMachineSizesFromAutumn(
 	return (await organizationBilling(organizationId)).gatedMachineSizes ?? [];
 }
 
+export async function organizationWorkspaceDriveGbFromAutumn(
+	organizationId: string,
+): Promise<number | null> {
+	return (await organizationBilling(organizationId)).workspaceDriveGb ?? null;
+}
+
 export async function organizationEnvironmentLimitFromAutumn(
 	organizationId: string,
 ): Promise<EnvironmentLimit> {

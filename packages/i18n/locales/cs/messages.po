@@ -1540,6 +1540,14 @@ msgstr "{shown} z {total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "zobrazeno {shownCount} · {0} · {1} tokenů"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8061,6 +8069,9 @@ msgstr "Najít vývojové servery ve vaší síti a připojit se k nim."
 
 msgid "Discovery index"
 msgstr "Index pro vyhledávání"
+
+msgid "Disk per workspace"
+msgstr "Disk na pracovní prostor"
 
 msgid "Disk version"
 msgstr "Verze na disku"

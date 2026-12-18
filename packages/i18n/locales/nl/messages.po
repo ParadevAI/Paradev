@@ -1540,6 +1540,14 @@ msgstr "{shown} van {total}"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount} getoond · {0} · {1} tokens"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8061,6 +8069,9 @@ msgstr "Ontwikkelservers op je netwerk vinden en ermee verbinden."
 
 msgid "Discovery index"
 msgstr "Discovery-index"
+
+msgid "Disk per workspace"
+msgstr "Schijf per werkruimte"
 
 msgid "Disk version"
 msgstr "Versie op schijf"

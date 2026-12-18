@@ -1540,6 +1540,14 @@ msgstr "{total}개 중 {shown}개"
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount}개 표시 · {0} · 토큰 {1}개"
 
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
+
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
 
@@ -8061,6 +8069,9 @@ msgstr "네트워크에 있는 개발 서버를 찾아 연결합니다."
 
 msgid "Discovery index"
 msgstr "디스커버리 인덱스"
+
+msgid "Disk per workspace"
+msgstr "워크스페이스당 디스크"
 
 msgid "Disk version"
 msgstr "디스크 버전"
