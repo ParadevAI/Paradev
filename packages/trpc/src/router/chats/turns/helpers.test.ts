@@ -6,7 +6,6 @@ import {
 	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
-import { waitedInput } from "@superset/dev-runtime/subagents";
 import { stub } from "../../../../test/stub";
 import type { TurnDeps } from "./engine";
 import type { HelperRun } from "./helper-flow";
@@ -129,6 +128,7 @@ const helperJob = (fields: Partial<JobRow> = {}): JobRow => ({
 	steps: null,
 	lifeMs: null,
 	stopReason: null,
+	runId: null,
 	notices: 0,
 	noticesSince: null,
 	...fields,
@@ -213,6 +213,7 @@ test("a helper under the limit gets its session and running job, and one run wit
 				background: false,
 				waitingTurnId: PARENT.turnId,
 				startedAt: NOW,
+				runId: runs[0]?.turnId,
 			},
 		},
 	]);
@@ -299,6 +300,38 @@ test("a background helper's end tells its chat in a task notification with its r
 	});
 });
 
+test("a helper stopped by its limit keeps what it had so far, and its notice says send_message lets it go on", async () => {
+	rows = closedRows(
+		helperJob({
+			status: "exited",
+			exitCode: 1,
+			result: "Rent so far: 1200 in the centre.",
+			stopReason: "limit",
+			steps: 60,
+			endedAt: NOW,
+		}),
+	);
+	await endHelper(await deps(true), run, {
+		error: "Stopped after 60 steps",
+		answer: "Rent so far: 1200 in the centre.",
+		steps: 60,
+	});
+	expect(
+		writes.find((write) => write.table === chatsJobs)?.fields,
+	).toMatchObject({
+		exitCode: 1,
+		result: "Rent so far: 1200 in the centre.",
+		stopReason: "limit",
+	});
+	const prompt = noticeOf();
+	expect(prompt).toContain(
+		'<summary>Agent "the rent" failed: it reached its limit of steps or time. `send_message` to it lets it go on with everything it did</summary>',
+	);
+	expect(prompt).toContain(
+		"What it had so far:\nRent so far: 1200 in the centre.",
+	);
+});
+
 test("a helper its turn waits for wakes that turn and sends no notice", async () => {
 	rows = closedRows(
 		helperJob({
@@ -348,7 +381,7 @@ test("a helper job that no run took is lost: the Dev hears so in a notice, and t
 	expect(startedTurns).toEqual(["notice-1"]);
 });
 
-test("a turn's helpers: none while one works, their results once each ended, and past 2 minutes the rest move to the background", async () => {
+test("a turn's helpers: none while one works, their results once each ended", async () => {
 	const waiting = { background: false, waitingTurnId: PARENT.turnId };
 	let jobs = [helperJob(waiting)];
 	rows = (table, fields) =>
@@ -373,24 +406,6 @@ test("a turn's helpers: none while one works, their results once each ended, and
 	expect(await waitedHelpers(d, PARENT.turnId, [run.sessionId])).toEqual([
 		`Rent is 1200.\n\n(agent scout (${run.sessionId}): 2 steps, 20 s; \`send_message\` to it for a follow-up)`,
 	]);
-
-	jobs = [
-		helperJob({ ...waiting, startedAt: new Date(NOW.getTime() - 3 * 60_000) }),
-	];
-	rows = (table, fields) =>
-		table === chatsJobs
-			? fields.update
-				? jobs.map(({ id }) => ({ id }))
-				: jobs.map((row) => ({ row, name: "scout" }))
-			: table === chatsTurns
-				? [{ triggerId: null, parentTurnId: null }]
-				: [];
-	const [moved] =
-		(await waitedHelpers(d, PARENT.turnId, [run.sessionId])) ?? [];
-	expect(moved).toStartWith(
-		`This took over 3 min, so agent scout (${run.sessionId}) moved to the background`,
-	);
-	expect(waitedInput([moved ?? ""])).toContain("Agents you kept in this turn");
 });
 
 test("a helper's run takes its job at its first step, and a job already lost is not taken", async () => {

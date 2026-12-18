@@ -714,6 +714,8 @@ export const chatsJobs = chatsSchema.table(
 		endedAt: timestamp("ended_at", { withTimezone: true }),
 		/** When a helper's run took the job; a helper job that stays running without it lost its run. */
 		claimedAt: timestamp("claimed_at", { withTimezone: true }),
+		/** The helper run that owns the job now; an older run of the same helper finds it gone. */
+		runId: uuid("run_id"),
 		/** The session that started it: its notices go to that session's chat. */
 		sessionId: uuid("session_id").references(
 			(): AnyPgColumn => chatsSessions.id,
@@ -751,6 +753,9 @@ export const chatsJobs = chatsSchema.table(
 		index("jobs_waiting_turn_idx")
 			.on(t.waitingTurnId)
 			.where(sql`${t.waitingTurnId} is not null`),
+		index("jobs_session_idx")
+			.on(t.sessionId)
+			.where(sql`${t.sessionId} is not null`),
 	],
 );
 
@@ -768,11 +773,7 @@ export const chatsHelperMessages = chatsSchema.table(
 		createdAt: createdAt(),
 		readAt: timestamp("read_at", { withTimezone: true }),
 	},
-	(t) => [
-		index("helper_messages_unread_idx")
-			.on(t.sessionId, t.createdAt)
-			.where(sql`${t.readAt} is null`),
-	],
+	(t) => [index("helper_messages_session_idx").on(t.sessionId, t.createdAt)],
 );
 
 /**
@@ -826,6 +827,8 @@ export const chatsSessions = chatsSchema.table(
 		index("sessions_parent_idx")
 			.on(t.parentSessionId)
 			.where(sql`${t.parentSessionId} is not null`),
+		// A helper's job id is its session's id as text: the helper joins match on this.
+		index("sessions_id_text_idx").on(sql`(${t.id}::text)`),
 	],
 );
 

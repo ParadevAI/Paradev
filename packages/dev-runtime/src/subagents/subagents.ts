@@ -77,6 +77,8 @@ export interface AgentRun {
 	error?: string;
 	steps: number;
 	ms: number;
+	/** The Dev's messages it ended before reading. */
+	unread?: string[];
 }
 
 /** How the Dev names an agent in text. */
@@ -85,17 +87,24 @@ export const agentLabel = (agent: Pick<TaskRecord, "id" | "name">) =>
 
 const usageLine = (run: AgentRun) => `${run.steps} steps, ${seconds(run.ms)}`;
 
-/** What the Dev reads of a run: its result, or why there's none. */
+function unreadText(run: AgentRun): string {
+	const unread = run.unread ?? [];
+	if (unread.length === 0) return "";
+	const one = unread.length === 1;
+	return `\n\nIt ended before it read your message${one ? "" : "s"}:\n${unread.map((text) => `- ${text}`).join("\n")}\nSend ${one ? "it" : "them"} again with \`send_message\` to go on.`;
+}
+
+/** What the Dev reads of a run: its result, or why there's none, and any message it didn't read. */
 export function resultText(run: AgentRun): string {
 	if (run.status === "completed")
-		return cut(run.output || "(no output)", OUTPUT_MAX);
+		return cut(run.output || "(no output)", OUTPUT_MAX) + unreadText(run);
 	const why =
 		run.status === "stopped"
 			? "Stopped"
 			: run.status === "lost"
 				? `Lost: ${run.error ?? "its run stopped"}`
 				: `Failed: ${run.error}`;
-	return `${why}${run.output ? `\n\nWhat it had so far:\n${cut(run.output, OUTPUT_MAX)}` : ""}`;
+	return `${why}${run.output ? `\n\nWhat it had so far:\n${cut(run.output, OUTPUT_MAX)}` : ""}${unreadText(run)}`;
 }
 
 /** An agent's background run ended: its notice. */
@@ -167,8 +176,10 @@ export interface SubagentActions {
 		message: string;
 		background: boolean;
 	}): Promise<"queued" | "started">;
-	/** The agent an `agent` call started, or null when it started none. */
-	findStarted?(toolCallId: string): Promise<{ id: string } | null>;
+	/** The agent an `agent` call started, and whether this turn waits for it; null when it started none. */
+	findStarted?(
+		toolCallId: string,
+	): Promise<{ id: string; inTurn: boolean } | null>;
 }
 
 export interface SubagentOptions {
@@ -401,16 +412,22 @@ export function createSubagents(opts: SubagentOptions) {
 	return { extension };
 }
 
-/** What a step that stopped during `agent` tells the model, so a retry does not start a second agent. */
+/**
+ * What a step that stopped during `agent` tells the model, so a retry does
+ * not start a second agent. An agent kept in the turn is waited for again.
+ */
 export async function agentStartNote(
 	actions: SubagentActions | undefined,
 	toolCallId: string,
+	waitFor: (id: string) => void,
 ): Promise<string | undefined> {
 	const found = await actions?.findStarted?.(toolCallId);
 	if (found === undefined) return undefined;
-	return found
-		? `it started the agent (id ${found.id}). Do not start it again.`
-		: "it did not start an agent.";
+	if (!found) return "it did not start an agent.";
+	if (!found.inTurn)
+		return `it started the agent (id ${found.id}). Do not start it again.`;
+	waitFor(found.id);
+	return `it started the agent (id ${found.id}), which works in this turn: its result comes before your next step. Do not start it again.`;
 }
 
 /** The tools' names, for the session's tool list. */

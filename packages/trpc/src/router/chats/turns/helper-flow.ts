@@ -32,7 +32,8 @@ export interface HelperStepResult {
 /** How a helper's run ended; `cancelled` when its job was ended from outside. */
 export type HelperOutcome = (
 	| { answer: string }
-	| { error: string }
+	/** `answer` is what it had so far when its limit stopped it. */
+	| { error: string; answer?: string }
 	| { cancelled: true }
 ) & { steps?: number };
 
@@ -64,7 +65,10 @@ export async function runHelperFlow(flow: HelperFlow): Promise<HelperOutcome> {
 			result.state === "superseded"
 				? { cancelled: true }
 				: result.state === "failed"
-					? { error: result.error ?? STEP_FAILED }
+					? {
+							error: result.error ?? STEP_FAILED,
+							...(result.answer !== undefined ? { answer: result.answer } : {}),
+						}
 					: { answer: result.answer ?? "" };
 		break;
 	}

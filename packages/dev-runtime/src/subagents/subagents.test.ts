@@ -4,6 +4,7 @@ import type { BackgroundHost, TaskRecord } from "../background/index.ts";
 import {
 	AGENT_TYPES,
 	agentEnd,
+	agentStartNote,
 	createSubagents,
 	inTurnResult,
 	rolePrompt,
@@ -230,5 +231,36 @@ describe("an agent's results", () => {
 		expect(inTurnResult({ ...run, status: "completed" })).toBe(
 			"Cheapest: the 12th\n\n(agent flights (a1): 3 steps, 20 s; `send_message` to it for a follow-up)",
 		);
+	});
+});
+
+describe("an agent call cut off by a step that stopped", () => {
+	const actions = (found: { id: string; inTurn: boolean } | null) =>
+		({ findStarted: async () => found }) as unknown as SubagentActions;
+
+	test("an agent kept in the turn is waited for, so its result comes before the next step", async () => {
+		const waited: string[] = [];
+		expect(
+			await agentStartNote(
+				actions({ id: "a1", inTurn: true }),
+				"call-1",
+				(id) => waited.push(id),
+			),
+		).toBe(
+			"it started the agent (id a1), which works in this turn: its result comes before your next step. Do not start it again.",
+		);
+		expect(waited).toEqual(["a1"]);
+	});
+
+	test("one in the background, or none, is not waited for", async () => {
+		const waited: string[] = [];
+		const wait = (id: string) => waited.push(id);
+		expect(
+			await agentStartNote(actions({ id: "a1", inTurn: false }), "c", wait),
+		).toBe("it started the agent (id a1). Do not start it again.");
+		expect(await agentStartNote(actions(null), "c", wait)).toBe(
+			"it did not start an agent.",
+		);
+		expect(waited).toEqual([]);
 	});
 });

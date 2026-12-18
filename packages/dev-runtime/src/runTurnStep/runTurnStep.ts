@@ -428,15 +428,16 @@ export async function runTurnStep(
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
 				})
 			: [];
+	const waitFor = (id: string) => {
+		if (!waiting.includes(id)) waiting.push(id);
+	};
 	const subagents =
 		!helper && input.subagents && input.background
 			? createSubagents({
 					actions: input.subagents,
 					background: input.background,
 					canBackground,
-					waitFor: (id) => {
-						if (!waiting.includes(id)) waiting.push(id);
-					},
+					waitFor,
 				})
 			: undefined;
 	const deferredTools =
@@ -451,7 +452,7 @@ export async function runTurnStep(
 					: CHAT_POSTS.has(call.name)
 						? chatPostNote(input.chatActions, call)
 						: call.name === "agent"
-							? agentStartNote(input.subagents, call.id)
+							? agentStartNote(input.subagents, call.id, waitFor)
 							: undefined,
 			durableShells: false,
 			agentsMd: false,
@@ -671,7 +672,24 @@ export async function runTurnStep(
 		if (superseded) return ended("superseded");
 		if (capped) return ended("failed", DAILY_LIMIT_MESSAGE);
 		if (asked) return ended("asked");
-		if (limited) return ended("failed", limited);
+		if (limited) {
+			const sofar = [
+				...rows
+					.filter((row) => row.stepKey.startsWith(`${turn.id}:`))
+					.map((row) => row.entry),
+				...sessionManager.getEntries().slice(started),
+			]
+				.filter(isAssistant)
+				.map((entry) =>
+					finalText((entry as { message: AssistantMessage }).message),
+				)
+				.filter(Boolean)
+				.at(-1);
+			return {
+				...(await ended("failed", limited)),
+				...(sofar ? { answer: sofar } : {}),
+			};
+		}
 		if (waiting.length > 0)
 			return {
 				state: "waiting",
