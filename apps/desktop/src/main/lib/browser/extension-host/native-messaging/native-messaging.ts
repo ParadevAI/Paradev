@@ -108,7 +108,9 @@ export function serveNativeMessaging(
 				keepAlive: () => {
 					try {
 						const task = worker.startTask();
-						return () => task.end();
+						return () => {
+							if (!worker.isDestroyed()) task.end();
+						};
 					} catch (error) {
 						console.warn(
 							`[native-messaging] Cannot keep worker ${versionId} alive:`,
