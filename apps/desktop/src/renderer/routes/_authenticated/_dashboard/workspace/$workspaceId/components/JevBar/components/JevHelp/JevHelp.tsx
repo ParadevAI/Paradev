@@ -45,6 +45,20 @@ export function JevHelp() {
 				t`merge all tabs`,
 			],
 		},
+		{
+			label: t`Unmerge`,
+			examples: [t`unmerge`, t`pop out the terminal`],
+		},
+		{
+			label: t`Layout`,
+			examples: [
+				t`2 on top, 1 at the bottom`,
+				t`3 columns`,
+				t`2x2 grid`,
+				t`stack them`,
+				t`terminal at the bottom`,
+			],
+		},
 		{ label: t`Go to a tab`, examples: [t`go to the server tab`] },
 		{ label: t`Split`, examples: [t`split right`, t`split down`] },
 		{

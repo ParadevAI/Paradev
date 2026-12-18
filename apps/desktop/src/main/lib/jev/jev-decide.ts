@@ -1,3 +1,4 @@
+import { type LayoutShape, parseLayout, shapeRows } from "./jev-layout";
 import { commandWords, tabQuestionId, wordQuestionId } from "./jev-questions";
 import type {
 	JevAnswers,
@@ -109,6 +110,16 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 		case "merge tabs":
 		case "merge all tabs":
 			return mergeOf(input.tabs.filter((tab) => tab.area === "main"));
+		case "unmerge":
+		case "unmerge this":
+		case "unmerge tab":
+		case "unmerge this tab":
+		case "split into tabs":
+			return unmergeOf(workingTab(input));
+		case "pop out":
+		case "pop out this":
+		case "pop out this pane":
+			return popOutOf(workingTab(input), input.focused?.paneId);
 		case "zen":
 		case "zen mode":
 			return run({ type: "zen" });
@@ -120,6 +131,7 @@ export function decideShorthand(input: JevCommand): JevDecision | null {
 				? run({ type: "closePanes", paneIds: [input.focused.paneId] })
 				: { status: "unsure" };
 		default: {
+			if (LAYOUT_PATTERN.test(text)) return decideLayout(input, null);
 			const closing = text.match(CLOSE_PATTERN)?.[1];
 			const toClose = closing ? tabCalled(input, closing) : undefined;
 			if (toClose) {
@@ -198,6 +210,69 @@ function pickTabs(input: JevCommand, answers: JevAnswers): JevTab[] | null {
 	if (named.length <= 1) return named;
 	if (cued(input, answers, ALL_WORDS, "picks_all")) return named;
 	return byCue(input, answers, named, 1);
+}
+
+/** The main-area tab the user is looking at. */
+function workingTab(input: JevCommand): JevTab | undefined {
+	const focused = input.tabs.find((tab) => tab.id === input.focused?.tabId);
+	if (focused?.area === "main") return focused;
+	return input.tabs.find((tab) => tab.id === input.activeMainTabId);
+}
+
+function unmergeOf(tab: JevTab | undefined): JevDecision {
+	if (!tab) return { status: "unsure" };
+	if (tab.panes.length < 2) return { status: "single_pane" };
+	return run({ type: "unmergeTab", tabId: tab.id });
+}
+
+function popOutOf(
+	tab: JevTab | undefined,
+	paneId: string | undefined,
+): JevDecision {
+	if (!tab) return { status: "unsure" };
+	if (tab.panes.length < 2) return { status: "single_pane" };
+	const pane = tab.panes.find((candidate) => candidate.id === paneId);
+	return pane
+		? run({ type: "popOutPane", paneId: pane.id })
+		: { status: "unsure" };
+}
+
+/** "pop out the terminal": the one pane of the tab the command names by kind. */
+function paneSaid(tab: JevTab | undefined, command: string) {
+	const said = words(command);
+	const named = (tab?.panes ?? []).filter(
+		(pane) =>
+			(pane.agent && said.includes(pane.agent)) ||
+			(pane.kind === "terminal" && !pane.agent && said.includes("terminal")) ||
+			(pane.kind !== "terminal" && said.includes(pane.kind)),
+	);
+	return named.length === 1 ? named[0]?.id : undefined;
+}
+
+const LAYOUT_PATTERN =
+	/^(?:(?:layout|arrange)\b.*|stack(?: them)?|side by side|grid|\d\s*(?:x|by)\s*\d(?: grid)?|(?:\d|two|three|four|five|six) (?:columns|rows))$/;
+
+const SHAPES: LayoutShape[] = ["columns", "stack", "grid"];
+
+/** Code reads the numbers and places; Jev's shape is the fallback. */
+function decideLayout(
+	input: JevCommand,
+	answers: JevAnswers | null,
+): JevDecision {
+	const tab = workingTab(input);
+	if (!tab) return { status: "unsure" };
+	const parsed = parseLayout(input.command, tab.panes);
+	if (parsed) return run({ type: "layout", tabId: tab.id, rows: parsed });
+	const shape = SHAPES.find((name) => name === answers?.layout_shape?.choice);
+	const certainty = shape
+		? (answers?.layout_shape?.probabilities?.[shape] ?? 0)
+		: 0;
+	if (!shape || certainty < MIN_ACTION) return { status: "unsure" };
+	return run({
+		type: "layout",
+		tabId: tab.id,
+		rows: shapeRows(shape, tab.panes),
+	});
 }
 
 function mergeOf(tabs: JevTab[]): JevDecision {
@@ -319,6 +394,20 @@ export function decideJevCommand(
 			return decideRename(input, answers);
 		case "merge":
 			return decideMerge(input, answers);
+		case "unmerge": {
+			const picked = pickTabs(input, answers);
+			if (!picked || picked.length > 1) return ambiguous(input, answers);
+			return unmergeOf(picked[0] ?? workingTab(input));
+		}
+		case "pop_out": {
+			const tab = workingTab(input);
+			return popOutOf(
+				tab,
+				paneSaid(tab, input.command) ?? input.focused?.paneId,
+			);
+		}
+		case "layout":
+			return decideLayout(input, answers);
 		case "zen_on":
 			return run({ type: "zen", on: true });
 		case "zen_off":

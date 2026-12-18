@@ -21,6 +21,8 @@ export const jevCommandSchema = z.object({
 	sidebarOpen: z.boolean(),
 	/** The pane the user is in, when there is one. */
 	focused: z.object({ tabId: z.string(), paneId: z.string() }).nullable(),
+	/** The tab shown in the main area, wherever focus is. */
+	activeMainTabId: z.string().nullable(),
 	tabs: z.array(jevTabSchema).max(40),
 });
 
@@ -35,6 +37,10 @@ export type JevIntent =
 	| { type: "focusPane"; paneId: string }
 	| { type: "renameTab"; tabId: string; title: string }
 	| { type: "mergeTabs"; tabIds: string[] }
+	| { type: "unmergeTab"; tabId: string }
+	| { type: "popOutPane"; paneId: string }
+	/** Rows of pane ids, top to bottom; null stands for a new terminal. */
+	| { type: "layout"; tabId: string; rows: (string | null)[][] }
 	| { type: "zen"; on?: boolean }
 	| { type: "split"; direction: "right" | "down" }
 	| { type: "sidebar"; open: boolean };
@@ -46,6 +52,7 @@ export type JevDecision =
 	| { status: "unsure" }
 	| { status: "no_name" }
 	| { status: "need_two" }
+	| { status: "single_pane" }
 	| { status: "repeat" }
 	| { status: "sidebar_tab" }
 	| { status: "ambiguous"; titles: string[] };

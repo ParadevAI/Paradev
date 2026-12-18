@@ -124,6 +124,7 @@ export function JevBar({
 		const reply = await ask
 			.mutateAsync({
 				command,
+				activeMainTabId: store.getState().activeTabId,
 				sidebarOpen,
 				focused: focused
 					? { tabId: focused.tabId, paneId: focused.pane.id }
@@ -142,6 +143,9 @@ export function JevBar({
 			case "repeat":
 				if (lastCommand.current) await runCommand(lastCommand.current);
 				else setNote(t`Nothing to repeat yet.`);
+				return;
+			case "single_pane":
+				setNote(t`That tab has only one pane.`);
 				return;
 			case "need_two":
 				setNote(t`Merging needs at least two tabs in the main area.`);

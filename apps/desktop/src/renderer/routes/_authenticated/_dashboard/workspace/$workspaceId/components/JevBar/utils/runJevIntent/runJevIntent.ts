@@ -122,6 +122,89 @@ export async function runJevIntent(
 			store.getState().setActiveTab(target.id);
 			return;
 		}
+		case "unmergeTab": {
+			const tab = store
+				.getState()
+				.tabs.find((candidate) => candidate.id === intent.tabId);
+			for (const paneId of Object.keys(tab?.panes ?? {}).slice(1)) {
+				runPaneLayoutOp(collections, workspaceId, {
+					type: "moveToNewTab",
+					paneId,
+				});
+			}
+			return;
+		}
+		case "popOutPane":
+			runPaneLayoutOp(collections, workspaceId, {
+				type: "moveToNewTab",
+				paneId: intent.paneId,
+			});
+			return;
+		case "layout": {
+			const { tabId, rows } = intent;
+			const tab = store
+				.getState()
+				.tabs.find((candidate) => candidate.id === tabId);
+			const anyPane = Object.keys(tab?.panes ?? {})[0];
+			if (!anyPane) return;
+			// Puts a pane next to another: an open one is moved there, an empty
+			// cell gets a new terminal.
+			const place = (
+				cell: string | null,
+				beside: string,
+				direction: "right" | "down",
+			): string => {
+				if (cell) {
+					if (cell !== beside) {
+						runPaneLayoutOp(collections, workspaceId, {
+							type: "move",
+							paneId: cell,
+							targetPaneId: beside,
+							direction,
+						});
+					}
+					return cell;
+				}
+				const paneId = `pane-${crypto.randomUUID()}`;
+				store.getState().splitPane({
+					tabId,
+					paneId: beside,
+					position: direction === "down" ? "bottom" : "right",
+					newPane: {
+						id: paneId,
+						kind: "terminal",
+						data: {
+							terminalId: launcher.mint(),
+							createOnAttach: true,
+						} as TerminalPaneData,
+					},
+					selectNewPane: false,
+				});
+				return paneId;
+			};
+			// The first pane of each row goes under the row above it, then
+			// every row fills out to the right. Each pane is placed once, so
+			// where it sat before does not matter.
+			const heads: string[] = [];
+			for (const row of rows) {
+				const above = heads.at(-1);
+				const first = row[0] ?? null;
+				heads.push(
+					above
+						? place(first, above, "down")
+						: (first ?? place(null, anyPane, "down")),
+				);
+			}
+			rows.forEach((row, index) => {
+				let previous = heads[index];
+				for (const cell of row.slice(1)) {
+					if (!previous) return;
+					previous = place(cell, previous, "right");
+				}
+			});
+			runPaneLayoutOp(collections, workspaceId, { type: "equalize", tabId });
+			return;
+		}
 		case "zen": {
 			const leftPanel = useWorkspaceSidebarStore.getState();
 			const zen = useZenModeStore.getState();

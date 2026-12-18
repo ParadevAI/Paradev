@@ -103,7 +103,7 @@ export function buildJevQuestions(input: JevCommand) {
 			instructions:
 				"Is `command` an instruction about the tabs, panes or side panels of the workspace window?",
 			criteria: {
-				true: 'The user asks to open, close, rename, merge, split or switch to a tab, pane, terminal, agent chat, browser, the changes view or the file tree, to show or hide a side panel, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
+				true: 'The user asks to open, close, rename, merge, unmerge, split, arrange or switch to a tab, pane, terminal, agent chat, browser, the changes view or the file tree, to show or hide a side panel, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
 				false:
 					'The user asks a question, talks about code or a problem, or asks for work to be done, e.g. "why is the build failing?" or "fix the login bug".',
 			},
@@ -117,6 +117,11 @@ export function buildJevQuestions(input: JevCommand) {
 				rename: "Give a tab that is already open a new name",
 				merge:
 					"Bring several open tabs together into one tab, as panes side by side. Said with words like merge, combine, join, group, tile or side by side",
+				unmerge:
+					"Take the panes of one tab apart, so that each pane gets its own tab. Said with words like unmerge, separate or split into tabs",
+				pop_out: "Move one pane out of its tab into a tab of its own",
+				layout:
+					'Arrange the panes inside the current tab into rows and columns, e.g. "2 on top, 1 at the bottom", "3 columns", "2x2 grid" or "stack them"',
 				focus: "Switch to a tab or pane that is already open",
 				split:
 					"Split the current pane to add another terminal beside or below it",
@@ -194,6 +199,15 @@ export function buildJevQuestions(input: JevCommand) {
 			type: "noul",
 			instructions:
 				'Does `command` point at the pane or tab the user is in right now, with a word like "this", "current" or "here"?',
+		},
+		layout_shape: {
+			type: "choice",
+			instructions: "How should the panes of the tab be arranged?",
+			criteria: {
+				columns: "All panes in one row, side by side",
+				stack: "All panes in one column, one above another",
+				grid: "An even grid of rows and columns",
+			},
 		},
 		split_direction: {
 			type: "choice",
