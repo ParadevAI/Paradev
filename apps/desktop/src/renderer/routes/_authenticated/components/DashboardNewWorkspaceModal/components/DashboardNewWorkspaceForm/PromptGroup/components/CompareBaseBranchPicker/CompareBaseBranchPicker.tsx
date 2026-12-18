@@ -157,11 +157,13 @@ export function CompareBaseBranchPicker({
 				</FormPickerTrigger>
 			</PopoverTrigger>
 			<PopoverContent
-				className={`w-[440px] p-0 ${FORM_PICKER_MENU_CLASS}`}
+				className={`flex h-fit max-h-[min(32rem,var(--radix-popover-content-available-height))] min-h-0 w-[440px] flex-col overflow-y-auto p-0 ${FORM_PICKER_MENU_CLASS}`}
 				align="start"
+				collisionPadding={8}
 				onWheel={(event) => event.stopPropagation()}
 			>
 				<Command
+					className="min-h-0 overflow-visible"
 					shouldFilter={false}
 					value={selectedValue}
 					onValueChange={setSelectedValue}
@@ -201,7 +203,7 @@ export function CompareBaseBranchPicker({
 							</TabsTrigger>
 						</TabsList>
 					</Tabs>
-					<CommandList className="max-h-[420px]">
+					<CommandList className="min-h-0 flex-1 max-h-[min(420px,var(--radix-popover-content-available-height))]">
 						{!isBranchesLoading &&
 							!isBranchesError &&
 							branches.length === 0 && (
