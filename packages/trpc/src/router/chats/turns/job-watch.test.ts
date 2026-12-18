@@ -4,7 +4,7 @@ import type { chatsJobs } from "@superset/db/schema";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import type { TurnDeps } from "./engine";
-import { checkJob, jobNotice, runJobWatch } from "./job-watch";
+import { checkJob, endJob, jobNotice, runJobWatch } from "./job-watch";
 import { memoryBoxes } from "./scripted";
 
 type JobRow = typeof chatsJobs.$inferSelect;
@@ -142,4 +142,16 @@ test("a job's notice is a task notification: how it ended, its output file and l
 		'Monitor "the build" was stopped: more than 30 notices in an hour',
 	);
 	expect(jobNotice(job({ status: "lost" }))).toContain("<status>lost</status>");
+});
+
+test("a job's end whose idle stop cannot be scheduled still ends, so no retry sends its notice again", async () => {
+	row = job({ status: "killed", endedAt: STARTED });
+	const deps = {
+		turnRuns: {
+			idleStop: async () => {
+				throw new Error("no runs");
+			},
+		},
+	} as Partial<TurnDeps> as TurnDeps;
+	await expect(endJob(deps, AGENT, "build_1")).resolves.toBeUndefined();
 });
