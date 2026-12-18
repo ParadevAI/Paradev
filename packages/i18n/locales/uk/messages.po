@@ -11626,6 +11626,9 @@ msgstr "Перейти до файлу"
 msgid "Jump to user message {position}"
 msgstr "Перейти до повідомлення користувача {position}"
 
+msgid "Jump to your last message"
+msgstr "Перейти до вашого останнього повідомлення"
+
 msgid "Just ask"
 msgstr "Просто запитайте"
 

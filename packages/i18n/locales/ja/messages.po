@@ -11632,6 +11632,9 @@ msgstr "ファイルへジャンプ"
 msgid "Jump to user message {position}"
 msgstr "ユーザーメッセージ{position}に移動"
 
+msgid "Jump to your last message"
+msgstr "自分の最後のメッセージに移動"
+
 msgid "Just ask"
 msgstr "頼むだけ"
 

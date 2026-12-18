@@ -11632,6 +11632,9 @@ msgstr "Lompat ke file"
 msgid "Jump to user message {position}"
 msgstr "Lompat ke pesan pengguna {position}"
 
+msgid "Jump to your last message"
+msgstr "Lompat ke pesan terakhir Anda"
+
 msgid "Just ask"
 msgstr "Tinggal minta"
 

@@ -11632,6 +11632,9 @@ msgstr "파일로 이동"
 msgid "Jump to user message {position}"
 msgstr "사용자 메시지 {position}(으)로 이동"
 
+msgid "Jump to your last message"
+msgstr "내 마지막 메시지로 이동"
+
 msgid "Just ask"
 msgstr "말만 하세요"
 

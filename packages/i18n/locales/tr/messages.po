@@ -11632,6 +11632,9 @@ msgstr "Dosyaya git"
 msgid "Jump to user message {position}"
 msgstr "{position} numaralı kullanıcı mesajına git"
 
+msgid "Jump to your last message"
+msgstr "Son mesajınıza git"
+
 msgid "Just ask"
 msgstr "Sadece sorun"
 

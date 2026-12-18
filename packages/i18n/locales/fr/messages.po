@@ -11632,6 +11632,9 @@ msgstr "Aller au fichier"
 msgid "Jump to user message {position}"
 msgstr "Aller au message utilisateur {position}"
 
+msgid "Jump to your last message"
+msgstr "Aller à votre dernier message"
+
 msgid "Just ask"
 msgstr "Demandez, tout simplement"
 

@@ -11632,6 +11632,9 @@ msgstr "Перейти к файлу"
 msgid "Jump to user message {position}"
 msgstr "Перейти к сообщению пользователя {position}"
 
+msgid "Jump to your last message"
+msgstr "Перейти к вашему последнему сообщению"
+
 msgid "Just ask"
 msgstr "Просто попросите"
 
