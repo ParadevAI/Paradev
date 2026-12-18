@@ -41,10 +41,9 @@ export function createAttachmentResolver({
 			if (!found) return null;
 			const { mediaType: mimeType, sizeBytes } = found.metadata;
 			const { path } = found;
-			const audio =
-				inline?.audio &&
-				mimeType.startsWith("audio/") &&
-				sizeBytes <= MAX_INLINE_ATTACHMENT_BYTES;
+			const fits =
+				inline && inline.usedBytes + sizeBytes <= MAX_INLINE_ATTACHMENT_BYTES;
+			const audio = fits && inline.audio && mimeType.startsWith("audio/");
 			if (mimeType.startsWith("image/") || audio) {
 				return {
 					path,
@@ -53,7 +52,8 @@ export function createAttachmentResolver({
 				};
 			}
 			if (
-				inline?.text &&
+				fits &&
+				inline.text &&
 				sizeBytes <= MAX_INLINE_TEXT_BYTES &&
 				TEXT_MEDIA_TYPE.test(mimeType)
 			) {

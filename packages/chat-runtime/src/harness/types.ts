@@ -29,7 +29,7 @@ export type ResolvedAttachment = {
 /** Null when the bytes cannot be had: the adapter tells the agent so. */
 export type ResolveAttachment = (
 	part: AttachmentPart,
-	inline?: { audio: boolean; text: boolean },
+	inline?: { audio: boolean; text: boolean; usedBytes: number },
 ) => Promise<ResolvedAttachment | null>;
 
 export type ForkCut = { upToMessageId: string };

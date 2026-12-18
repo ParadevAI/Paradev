@@ -7705,14 +7705,20 @@ describe("AcpAdapter attachments", () => {
 	it("embeds text and audio for agents that accept both", async () => {
 		const agent = new FakeAcpAgent();
 		agent.promptCapabilities = { embeddedContext: true, audio: true };
+		const usedBytes: number[] = [];
 		const { adapter } = startWith(
 			agent,
-			async ({ attachmentId, mimeType }, inline) => ({
-				path: `/tmp/store #1/${attachmentId}`,
-				mimeType,
-				data: inline?.audio && mimeType === "audio/wav" ? "AQID" : "",
-				...(inline?.text && mimeType === "text/plain" ? { text: "hello" } : {}),
-			}),
+			async ({ attachmentId, mimeType }, inline) => {
+				usedBytes.push(inline?.usedBytes ?? -1);
+				return {
+					path: `/tmp/store #1/${attachmentId}`,
+					mimeType,
+					data: inline?.audio && mimeType === "audio/wav" ? "AQID" : "",
+					...(inline?.text && mimeType === "text/plain"
+						? { text: "hello" }
+						: {}),
+				};
+			},
 		);
 		await flush();
 		adapter.prompt([
@@ -7730,6 +7736,7 @@ describe("AcpAdapter attachments", () => {
 			},
 		]);
 		await flush();
+		expect(usedBytes).toEqual([0, 5]);
 		expect(promptBlocks(agent)).toEqual([
 			{
 				type: "text",
@@ -7748,6 +7755,38 @@ describe("AcpAdapter attachments", () => {
 				text: expect.stringContaining("clip.wav: /tmp/store #1/a2"),
 			},
 			{ type: "audio", mimeType: "audio/wav", data: "AQID" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("keeps the upload name when the file link points to an opaque storage id", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter } = startWith(agent, async () => ({
+			path: "/tmp/123.txt",
+			mimeType: "text/plain",
+			data: "",
+		}));
+		await flush();
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "123",
+				name: "large.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		await flush();
+		expect(promptBlocks(agent)).toEqual([
+			{
+				type: "text",
+				text: expect.stringContaining("large.txt: /tmp/123.txt"),
+			},
+			{
+				type: "resource_link",
+				uri: "file:///tmp/123.txt",
+				name: "large.txt",
+				mimeType: "text/plain",
+			},
 		]);
 		await adapter.dispose();
 	});

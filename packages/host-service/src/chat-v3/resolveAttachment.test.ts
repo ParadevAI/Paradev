@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
 import type { AttachmentUploadResult } from "../trpc/router/attachments";
 import {
 	type AttachmentMetadata,
@@ -133,7 +134,7 @@ describe("createAttachmentResolver", () => {
 
 	it("reads small text and audio only when the adapter asks for them", async () => {
 		const { resolve } = resolverWith(noImport);
-		const inline = { audio: true, text: true };
+		const inline = { audio: true, text: true, usedBytes: 0 };
 		const text = store({ mediaType: "text/plain" });
 		const file = part({ attachmentId: text.attachmentId });
 		expect((await resolve(file))?.text).toBeUndefined();
@@ -145,6 +146,20 @@ describe("createAttachmentResolver", () => {
 		expect((await resolve(audio, inline))?.data).toBe("AQID");
 	});
 
+	it("links files that would exceed the prompt budget before reading them", async () => {
+		const { resolve } = resolverWith(noImport);
+		for (const mediaType of ["audio/wav", "text/plain"]) {
+			const { attachmentId } = store({ mediaType });
+			const result = await resolve(part({ attachmentId }), {
+				audio: true,
+				text: true,
+				usedBytes: MAX_INLINE_ATTACHMENT_BYTES - 2,
+			});
+			expect(result?.data).toBe("");
+			expect(result?.text).toBeUndefined();
+		}
+	});
+
 	it("keeps large text and audio as file links", async () => {
 		const { resolve } = resolverWith(noImport);
 		for (const mediaType of ["text/plain", "audio/wav"]) {
@@ -153,6 +168,7 @@ describe("createAttachmentResolver", () => {
 				sizeBytes: 100 * 1024 * 1024,
 			});
 			const result = await resolve(part({ attachmentId }), {
+				usedBytes: 0,
 				audio: true,
 				text: true,
 			});

@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { ShieldQuestion } from "lucide-react-native";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -9,19 +9,9 @@ import { cn } from "@/lib/utils";
 import { AskerLabel } from "./components/AskerLabel";
 import { QuestionForm } from "./components/QuestionForm";
 
-const DETAIL_CHARS = 600;
+import { detailText } from "./utils/detailText";
 
-function detailText(approval: ApprovalRequest): string {
-	return (approval.detail ?? [])
-		.map((content) =>
-			content.type === "terminal"
-				? `$ ${content.command}`
-				: content.type === "diff"
-					? `${content.path}\n${content.newText}`
-					: content.text,
-		)
-		.join("\n");
-}
+const DETAIL_CHARS = 600;
 
 function choices(
 	approval: ApprovalRequest,
@@ -62,6 +52,14 @@ export function ApprovalCard({
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 
+	const detail = useMemo(
+		() =>
+			approval.status === "pending" && !approval.form
+				? detailText(approval.detail)
+				: "",
+		[approval.status, approval.form, approval.detail],
+	);
+
 	if (approval.status !== "pending") {
 		return (
 			<View className="flex-row items-center gap-1.5">
@@ -88,7 +86,6 @@ export function ApprovalCard({
 		);
 	}
 
-	const detail = detailText(approval);
 	const long = detail.length > DETAIL_CHARS;
 	const link = approval.link?.url;
 	const openable = link ? /^https?:\/\//i.test(link) : false;

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type ChatSelections,
@@ -3085,6 +3086,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const inline = {
 			audio: capabilities?.audio === true,
 			text: capabilities?.embeddedContext === true,
+			usedBytes: 0,
 		};
 
 		for (const entry of content) {
@@ -3101,22 +3103,24 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 			const { mimeType, data, path, text } = attachment;
 			const uri = pathToFileURL(path).href;
-			const embedText = inline.text && text !== undefined;
-			const embedAudio = inline.audio && mimeType.startsWith("audio/") && data;
-			if (embedText || embedAudio) {
+			if (capabilities?.image === true && mimeType.startsWith("image/")) {
+				blocks.push({ type: "image", mimeType, data });
+				continue;
+			}
+			if (basename(path) !== entry.name) {
 				blocks.push({
 					type: "text",
 					text: attachedFilesBlock([{ name: entry.name, path }]),
 				});
-				blocks.push(
-					embedText
-						? { type: "resource", resource: { uri, mimeType, text } }
-						: { type: "audio", mimeType, data },
-				);
+			}
+			if (inline.text && text !== undefined) {
+				inline.usedBytes += Buffer.byteLength(text);
+				blocks.push({ type: "resource", resource: { uri, mimeType, text } });
 				continue;
 			}
-			if (capabilities?.image === true && mimeType.startsWith("image/")) {
-				blocks.push({ type: "image", mimeType, data });
+			if (inline.audio && mimeType.startsWith("audio/") && data) {
+				inline.usedBytes += Buffer.byteLength(data, "base64");
+				blocks.push({ type: "audio", mimeType, data });
 				continue;
 			}
 			blocks.push({
