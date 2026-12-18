@@ -113,6 +113,9 @@ export const processExitedEvent = z.object({
 	status: processStatusSchema,
 	exitCode: z.number().int().nullable(),
 });
+/** The most lines one `process/matched` event carries; later matches in its window are only in the job's log. */
+export const MAX_MATCHED_LINES = 20;
+
 export const processMatchedEvent = z.object({
 	processId,
 	sessionId: z.string(),

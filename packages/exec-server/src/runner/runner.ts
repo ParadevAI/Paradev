@@ -19,6 +19,7 @@ import { StringDecoder } from "node:string_decoder";
 import { ExecError } from "../errors";
 import {
 	MAX_CHUNK_BYTES,
+	MAX_MATCHED_LINES,
 	type ProcessExited,
 	type ProcessMatched,
 } from "../protocol";
@@ -36,7 +37,6 @@ const DEFAULT_MAX_RUNTIME_MS = 6 * 60 * 60 * 1000;
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_MAX_LOG_BYTES = 50 * 1024 * 1024;
 const DEFAULT_MATCH_INTERVAL_MS = 5_000;
-const MAX_MATCHED_LINES = 20;
 const MAX_MATCHED_LINE_CHARS = 1_000;
 
 type Timer = ReturnType<typeof setTimeout> | ReturnType<typeof setInterval>;

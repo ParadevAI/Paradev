@@ -136,21 +136,30 @@ export function monitorEnd(input: {
 const EVENT_LINES = 40;
 const EVENT_CHARS = 8_000;
 
-/** A monitor's new lines, as the notice of an event that doesn't end it: only the last ones, the rest in its output file. */
+/**
+ * A monitor's new lines, as the notice of an event that doesn't end it: only the last ones, the rest in its output file.
+ * `lineCap` is how many lines its box sends at most in one event; an event that reached it may have left lines out.
+ */
 export function monitorEvent(
 	description: string,
 	lines: string[],
 	outputFile?: string,
+	lineCap?: number,
 ): TaskEnd {
 	const kept = lines.slice(-EVENT_LINES).join("\n").slice(-EVENT_CHARS);
 	const cut = kept.length < lines.join("\n").length;
+	const capped = lineCap !== undefined && lines.length >= lineCap;
+	const count = `${capped ? "at least " : ""}${lines.length} new line${lines.length === 1 ? "" : "s"}`;
+	const note = capped
+		? `(The first ${lines.length} lines of this window; any after them are only in its output file.)\n`
+		: cut
+			? "(Only the end of what it printed; the rest is in its output file.)\n"
+			: "";
 	return {
 		status: "event",
-		summary: `Monitor "${description}" saw ${lines.length} new line${lines.length === 1 ? "" : "s"}`,
+		summary: `Monitor "${description}" saw ${count}`,
 		...(outputFile ? { outputFile } : {}),
-		result: cut
-			? `(Only the end of what it printed; the rest is in its output file.)\n${kept}`
-			: kept,
+		result: `${note}${kept}`,
 	};
 }
 

@@ -6,7 +6,11 @@ import {
 	noticeText,
 } from "@superset/dev-runtime/background";
 import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
-import { events, type ProcessStatus } from "@superset/exec-server/protocol";
+import {
+	events,
+	MAX_MATCHED_LINES,
+	type ProcessStatus,
+} from "@superset/exec-server/protocol";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { BOX_JOBS_DIR } from "./background-host";
@@ -127,6 +131,7 @@ async function monitorLines(
 					job.sessionId
 						? jobLogPath(BOX_JOBS_DIR, job.sessionId, job.id)
 						: undefined,
+					MAX_MATCHED_LINES,
 				),
 			),
 		);

@@ -103,6 +103,18 @@ describe("background notices", () => {
 		expect(wide.result?.length).toBeLessThan(9_000);
 	});
 
+	test("a monitor event that reached the box's line cap says it is not all, and where the rest is", () => {
+		const lines = Array.from({ length: 20 }, (_, i) => `hit ${i + 1}`);
+		const event = monitorEvent("logs", lines, "/jobs/s1/m1.log", 20);
+		expect(event.summary).toBe('Monitor "logs" saw at least 20 new lines');
+		expect(event.result).toStartWith(
+			"(The first 20 lines of this window; any after them are only in its output file.)\nhit 1\n",
+		);
+		expect(monitorEvent("logs", ["one"], "f", 20).summary).toBe(
+			'Monitor "logs" saw 1 new line',
+		);
+	});
+
 	test("a job's output file is its exec/v1 log", () => {
 		expect(jobLogPath("/agent/.exec/jobs/", "s1", "j_1")).toBe(
 			"/agent/.exec/jobs/s1/j_1.log",
