@@ -20,6 +20,7 @@ export interface ExecServerOptions {
 	cwd: string;
 	notifier?: JobNotifier;
 	now?: () => number;
+	baseEnv?: Record<string, string | undefined>;
 }
 
 export interface CallContext {
@@ -50,6 +51,7 @@ export function createExecServer(options: ExecServerOptions): ExecServer {
 		rootDir: options.root,
 		notifier: options.notifier,
 		now: options.now,
+		baseEnv: options.baseEnv,
 	});
 
 	const handlers: Handlers = {

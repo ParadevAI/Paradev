@@ -83,6 +83,7 @@ export interface AgentJobRunnerOptions {
 	onFinish?: (meta: AgentJobMeta) => void;
 	notifier?: JobNotifier;
 	now?: () => number;
+	baseEnv?: Record<string, string | undefined>;
 }
 
 export class AgentJobNotFoundError extends ExecError {
@@ -135,7 +136,7 @@ export class AgentJobRunner {
 
 		const child = spawn("bash", ["-c", input.command], {
 			cwd: input.cwd,
-			env: { ...process.env, ...input.env },
+			env: { ...(this.options.baseEnv ?? process.env), ...input.env },
 			detached: true,
 			stdio: ["ignore", "pipe", "pipe"],
 		});

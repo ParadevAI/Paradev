@@ -238,4 +238,25 @@ describe("AgentJobRunner", () => {
 		await waitForEnd("s1", job.jobId);
 		expect(matched.flat()).toEqual(["ERROR one", "ERROR two"]);
 	});
+
+	it("gives commands the base env it was made with, not the process env", async () => {
+		process.env.EXEC_SERVER_TEST_SECRET = "leaked";
+		runner.stopAll();
+		runner = new AgentJobRunner({
+			rootDir: join(root, "agent-jobs"),
+			baseEnv: { PATH: process.env.PATH ?? "", KEPT: "kept" },
+		});
+		try {
+			const job = runner.start({
+				callId: "s1:call_10",
+				sessionId: "s1",
+				cwd,
+				command: 'echo "$KEPT:$EXEC_SERVER_TEST_SECRET:$EXTRA"',
+				env: { EXTRA: "extra" },
+			});
+			expect((await waitForEnd("s1", job.jobId)).chunk).toBe("kept::extra\n");
+		} finally {
+			delete process.env.EXEC_SERVER_TEST_SECRET;
+		}
+	});
 });

@@ -1,4 +1,3 @@
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
@@ -16,7 +15,7 @@ import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 const MAX_DISPLAY_BUFFER_BYTES = 32 * 1024 * 1024;
 const MAX_DISPLAY_PENDING = 64;
 
-import { type AgentJobRunner, createExecServer } from "@superset/exec-server";
+import type { AgentJobRunner } from "@superset/exec-server";
 import { TRPCError } from "@trpc/server";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
@@ -31,7 +30,7 @@ import {
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
-import { registerExecRoutes } from "./exec-routes";
+import { createHostExecServer, registerExecRoutes } from "./exec-routes";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
 import { registerForwardMuxRoute } from "./ports/forward-mux-route";
 import { portManager } from "./ports/port-manager";
@@ -338,9 +337,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	});
 	pageWatch.subscribeToTerminalEvents(eventBus);
 
-	const execServer = createExecServer({
+	const execServer = createHostExecServer({
 		root: join(resolveAppHomeDir(), "agent-jobs"),
-		cwd: homedir(),
 	});
 	const agentJobs = execServer.runner;
 
