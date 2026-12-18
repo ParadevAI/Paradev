@@ -18998,6 +18998,9 @@ msgstr "Scripteditor met ondersteuning voor het slepen van bestanden"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Scrol horizontaal om meer tabbladen te zien en de titels leesbaar te houden."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "De actieve terminal naar beneden scrollen"
 
@@ -24573,6 +24576,9 @@ msgstr "Wie Claude Code, Codex en pdev gebruikt, op wiens account, en wie geblok
 
 msgid "Whole Task"
 msgstr "Hele taak"
+
+msgid "Wider workspace tabs"
+msgstr "Bredere tabbladen in de werkruimte"
 
 msgid "Width"
 msgstr "Breedte"

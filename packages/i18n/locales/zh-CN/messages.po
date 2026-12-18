@@ -18998,6 +18998,9 @@ msgstr "支持文件拖放的脚本编辑器"
 msgid "Scroll Area"
 msgstr "滚动区域"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "横向滚动即可查看更多标签页，同时保持标题清晰易读。"
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "将当前终端滚动到底部"
 
@@ -24573,6 +24576,9 @@ msgstr "谁在使用 Claude Code、Codex 和 pdev，使用谁的账户，以及�
 
 msgid "Whole Task"
 msgstr "完整任务"
+
+msgid "Wider workspace tabs"
+msgstr "加宽工作区标签页"
 
 msgid "Width"
 msgstr "宽度"

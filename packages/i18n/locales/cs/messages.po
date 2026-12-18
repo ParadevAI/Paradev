@@ -18998,6 +18998,9 @@ msgstr "Editor skriptu s podporou přetažení souboru"
 msgid "Scroll Area"
 msgstr "Oblast posuvu"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Vodorovným posouváním zobrazíte další karty a jejich názvy zůstanou čitelné."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Posunout aktivní terminál úplně dolů"
 
@@ -24573,6 +24576,9 @@ msgstr "Kdo používá Claude Code, Codex a pdev, na čím účtu a kdo je zablo
 
 msgid "Whole Task"
 msgstr "Celý úkol"
+
+msgid "Wider workspace tabs"
+msgstr "Širší karty pracovního prostoru"
 
 msgid "Width"
 msgstr "Šířka"

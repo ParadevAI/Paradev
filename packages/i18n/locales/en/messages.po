@@ -18998,6 +18998,9 @@ msgstr "Script editor with file drop support"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Scroll horizontally to see more tabs and keep titles readable."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Scroll the active terminal to the bottom"
 
@@ -24573,6 +24576,9 @@ msgstr "Who uses Claude Code, Codex and pdev, on whose account, and who is block
 
 msgid "Whole Task"
 msgstr "Whole Task"
+
+msgid "Wider workspace tabs"
+msgstr "Wider workspace tabs"
 
 msgid "Width"
 msgstr "Width"

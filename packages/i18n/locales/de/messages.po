@@ -18998,6 +18998,9 @@ msgstr "Skript-Editor mit Dateiablage"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Scrolle horizontal, um weitere Tabs zu sehen. Die Titel bleiben gut lesbar."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Das aktive Terminal nach ganz unten scrollen"
 
@@ -24573,6 +24576,9 @@ msgstr "Wer Claude Code, Codex und pdev nutzt, über wessen Konto und wer blocki
 
 msgid "Whole Task"
 msgstr "Ganze Aufgabe"
+
+msgid "Wider workspace tabs"
+msgstr "Breitere Tabs im Arbeitsbereich"
 
 msgid "Width"
 msgstr "Breite"

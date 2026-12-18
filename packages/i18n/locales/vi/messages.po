@@ -18998,6 +18998,9 @@ msgstr "Trình soạn script có hỗ trợ thả tệp"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Cuộn ngang để xem thêm thẻ mà vẫn dễ đọc tiêu đề."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Cuộn terminal đang mở xuống cuối"
 
@@ -24573,6 +24576,9 @@ msgstr "Ai dùng Claude Code, Codex và pdev, trên tài khoản của ai, và a
 
 msgid "Whole Task"
 msgstr "Trọn tác vụ"
+
+msgid "Wider workspace tabs"
+msgstr "Thẻ workspace rộng hơn"
 
 msgid "Width"
 msgstr "Chiều rộng"

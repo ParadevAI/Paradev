@@ -31,6 +31,7 @@ export interface UserPreferencesApi {
 	setDeleteLocalBranch: (next: boolean) => void;
 	setShowPresetsBar: (next: boolean | ((prev: boolean) => boolean)) => void;
 	toggleShowPresetsBar: () => void;
+	setWideTabs: (next: boolean) => void;
 	setChangesViewMode: (next: ChangesViewMode) => void;
 	setSidebarProjectSortMode: (next: SidebarProjectSortMode) => void;
 	setSidebarProjectHostFilter: (next: SidebarProjectHostFilter) => void;
@@ -259,6 +260,23 @@ export function useUserPreferences(): UserPreferencesApi {
 		setShowPresetsBar((prev) => !prev);
 	}, [setShowPresetsBar]);
 
+	const setWideTabs = useCallback(
+		(next: boolean) => {
+			const existing = collections.userPreferences.get(V2_USER_PREFERENCES_ID);
+			if (!existing) {
+				collections.userPreferences.insert({
+					...DEFAULT_V2_USER_PREFERENCES,
+					wideTabs: next,
+				});
+				return;
+			}
+			collections.userPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
+				draft.wideTabs = next;
+			});
+		},
+		[collections],
+	);
+
 	const setChangesViewMode = useCallback(
 		(next: ChangesViewMode) => {
 			const existing = collections.userPreferences.get(V2_USER_PREFERENCES_ID);
@@ -403,6 +421,7 @@ export function useUserPreferences(): UserPreferencesApi {
 		setDeleteLocalBranch,
 		setShowPresetsBar,
 		toggleShowPresetsBar,
+		setWideTabs,
 		setChangesViewMode,
 		setSidebarProjectSortMode,
 		setSidebarProjectHostFilter,
