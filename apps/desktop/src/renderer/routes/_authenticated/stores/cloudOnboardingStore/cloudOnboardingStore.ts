@@ -25,7 +25,8 @@ interface CloudOnboardingState {
 	/** Kept until the first task starts, so a failed create can be tried again. */
 	firstTask: CloudFirstTask | null;
 	handOffFirstTask: (firstTask: CloudFirstTask) => void;
-	clearFirstTask: () => void;
+	/** Clears it only if it is still this one. */
+	clearFirstTask: (firstTask: CloudFirstTask) => void;
 }
 
 export const useCloudOnboardingStore = create<CloudOnboardingState>((set) => ({
@@ -36,5 +37,8 @@ export const useCloudOnboardingStore = create<CloudOnboardingState>((set) => ({
 	clearRequest: () => set({ request: null }),
 	firstTask: null,
 	handOffFirstTask: (firstTask) => set({ firstTask }),
-	clearFirstTask: () => set({ firstTask: null }),
+	clearFirstTask: (firstTask) =>
+		set((state) =>
+			state.firstTask === firstTask ? { firstTask: null } : state,
+		),
 }));

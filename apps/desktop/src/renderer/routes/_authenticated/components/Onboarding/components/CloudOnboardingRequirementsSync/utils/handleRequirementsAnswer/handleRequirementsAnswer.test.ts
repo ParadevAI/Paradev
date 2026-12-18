@@ -23,6 +23,7 @@ describe("handleRequirementsAnswer", () => {
 		const state = createRequirementsSyncState();
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-1",
 				requirements: NEEDS_SETUP,
 				answeredAt: 1,
@@ -31,6 +32,7 @@ describe("handleRequirementsAnswer", () => {
 		).toEqual({ trigger: "launch", claimKey: "cloud-onboarding-launch" });
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-1",
 				requirements: NEEDS_SETUP,
 				answeredAt: 2,
@@ -44,6 +46,7 @@ describe("handleRequirementsAnswer", () => {
 		state.handledUpTo = 10;
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-2",
 				requirements: NEEDS_SETUP,
 				answeredAt: 9,
@@ -57,6 +60,7 @@ describe("handleRequirementsAnswer", () => {
 	test("does not use up the start-up check on an answer with unknown eligibility", () => {
 		const state = createRequirementsSyncState();
 		handleRequirementsAnswer(state, {
+			userId: "user-1",
 			organizationId: "org-1",
 			requirements: { ...NEEDS_SETUP, eligible: null },
 			answeredAt: 1,
@@ -64,6 +68,7 @@ describe("handleRequirementsAnswer", () => {
 		});
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-1",
 				requirements: NEEDS_SETUP,
 				answeredAt: 2,
@@ -75,6 +80,7 @@ describe("handleRequirementsAnswer", () => {
 	test("opens after an upgrade in that organization, with a key per organization", () => {
 		const state = createRequirementsSyncState();
 		handleRequirementsAnswer(state, {
+			userId: "user-1",
 			organizationId: "org-1",
 			requirements: NOT_ELIGIBLE,
 			answeredAt: 1,
@@ -82,6 +88,7 @@ describe("handleRequirementsAnswer", () => {
 		});
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-1",
 				requirements: NEEDS_SETUP,
 				answeredAt: 2,
@@ -97,6 +104,7 @@ describe("handleRequirementsAnswer", () => {
 	test("does not take an eligible answer in a newly switched-to organization as an upgrade", () => {
 		const state = createRequirementsSyncState();
 		handleRequirementsAnswer(state, {
+			userId: "user-1",
 			organizationId: "org-1",
 			requirements: NOT_ELIGIBLE,
 			answeredAt: 1,
@@ -104,6 +112,7 @@ describe("handleRequirementsAnswer", () => {
 		});
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-2",
 				requirements: NEEDS_SETUP,
 				answeredAt: 2,
@@ -119,6 +128,7 @@ describe("handleRequirementsAnswer", () => {
 			[2, "org-2", NOT_ELIGIBLE],
 		] as const) {
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId,
 				requirements,
 				answeredAt,
@@ -127,9 +137,30 @@ describe("handleRequirementsAnswer", () => {
 		}
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-1",
 				requirements: NEEDS_SETUP,
 				answeredAt: 3,
+				...CHOICE,
+			}),
+		).toBeNull();
+	});
+
+	test("does not use another person's answer as an upgrade baseline", () => {
+		const state = createRequirementsSyncState();
+		handleRequirementsAnswer(state, {
+			userId: "user-1",
+			organizationId: "org-1",
+			requirements: NOT_ELIGIBLE,
+			answeredAt: 1,
+			...CHOICE,
+		});
+		expect(
+			handleRequirementsAnswer(state, {
+				userId: "user-2",
+				organizationId: "org-1",
+				requirements: NEEDS_SETUP,
+				answeredAt: 2,
 				...CHOICE,
 			}),
 		).toBeNull();
@@ -139,6 +170,7 @@ describe("handleRequirementsAnswer", () => {
 		const state = createRequirementsSyncState();
 		expect(
 			handleRequirementsAnswer(state, {
+				userId: "user-1",
 				organizationId: "org-1",
 				requirements: NEEDS_SETUP,
 				answeredAt: 1,

@@ -62,6 +62,7 @@ export function CloudOnboardingRequirementsSync() {
 		if (!organizationId || !userId) return;
 		const choice = cloudOnboardingChoice(userId);
 		const open = handleRequirementsAnswer(syncState, {
+			userId,
 			organizationId,
 			requirements: data,
 			answeredAt: dataUpdatedAt,
@@ -75,7 +76,10 @@ export function CloudOnboardingRequirementsSync() {
 				if (!claimed) return;
 				requestOpen({ userId, organizationId, trigger: open.trigger });
 			})
-			.catch(() => {});
+			.catch(() => {
+				// The next answer tries again; a claim the main process already took returns false.
+				if (open.trigger === "launch") syncState.launchChecked = false;
+			});
 	}, [data, dataUpdatedAt, organizationId, userId, requestOpen]);
 
 	return null;

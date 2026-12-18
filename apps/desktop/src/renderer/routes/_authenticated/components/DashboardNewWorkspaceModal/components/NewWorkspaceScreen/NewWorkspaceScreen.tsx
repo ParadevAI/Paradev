@@ -180,10 +180,22 @@ export function NewWorkspaceScreen({
 	);
 	const firstTask = useCloudOnboardingStore((s) => s.firstTask);
 	const clearFirstTask = useCloudOnboardingStore((s) => s.clearFirstTask);
-	const firstTaskFromOnboarding =
-		firstTask !== null &&
-		firstTask.userId === userId &&
-		firstTask.organizationId === activeOrganizationId;
+	const ownFirstTask =
+		firstTask?.userId === userId &&
+		firstTask.organizationId === activeOrganizationId
+			? firstTask
+			: null;
+	const firstTaskFromOnboarding = ownFirstTask !== null;
+	const dropFirstTask = useCallback(() => {
+		if (ownFirstTask) clearFirstTask(ownFirstTask);
+	}, [ownFirstTask, clearFirstTask]);
+	const handleSelectHostId = useCallback(
+		(next: string | null) => {
+			if (next !== CLOUD_HOST_ID) dropFirstTask();
+			setLastHostId(next);
+		},
+		[setLastHostId, dropFirstTask],
+	);
 	const hostId = resolveLaunchHost({
 		intentHostId:
 			preSelectedHostId ?? (firstTaskFromOnboarding ? CLOUD_HOST_ID : null),
@@ -200,7 +212,7 @@ export function NewWorkspaceScreen({
 	useConsumeHostIntent({
 		isOpen,
 		intentHostId: preSelectedHostId,
-		saveHost: setLastHostId,
+		saveHost: handleSelectHostId,
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
@@ -510,13 +522,6 @@ export function NewWorkspaceScreen({
 		),
 	);
 
-	const handleSelectHostId = useCallback(
-		(next: string | null) => {
-			if (next !== CLOUD_HOST_ID) clearFirstTask();
-			setLastHostId(next);
-		},
-		[setLastHostId, clearFirstTask],
-	);
 	const handleSelectProject = useCallback(
 		(selectedProjectId: string | null) => {
 			const target = isCloudHost ? "cloud" : "device";
@@ -940,7 +945,7 @@ export function NewWorkspaceScreen({
 				});
 				if (started) {
 					setPendingSetup(null);
-					if (fromOnboarding) clearFirstTask();
+					if (fromOnboarding) dropFirstTask();
 				}
 			} catch (error) {
 				toast.error(
@@ -975,7 +980,7 @@ export function NewWorkspaceScreen({
 			t,
 			firstTaskFromOnboarding,
 			isCloudHost,
-			clearFirstTask,
+			dropFirstTask,
 		],
 	);
 
@@ -1032,7 +1037,7 @@ export function NewWorkspaceScreen({
 				return;
 			}
 			void createWorkspace({ fromOnboarding }).then((started) => {
-				if (started && fromOnboarding) clearFirstTask();
+				if (started && fromOnboarding) dropFirstTask();
 			});
 		},
 		[
@@ -1057,7 +1062,7 @@ export function NewWorkspaceScreen({
 			submitBlocker,
 			t,
 			firstTaskFromOnboarding,
-			clearFirstTask,
+			dropFirstTask,
 		],
 	);
 
@@ -1257,14 +1262,13 @@ export function NewWorkspaceScreen({
 					}}
 					agent={selectedAgent !== "none" ? selectedAgent : undefined}
 					onStarted={() => {
-						if (dialogFromOnboarding) clearFirstTask();
+						if (dialogFromOnboarding) dropFirstTask();
 						(dialogSendsDraft ? closeAndResetDraft : closeModal)();
 					}}
 					fromOnboarding={dialogFromOnboarding}
 					githubStepPassed={
 						dialogFromOnboarding &&
-						(onboardingShowedGitHub ||
-							(firstTaskFromOnboarding && firstTask.showedGitHub))
+						(onboardingShowedGitHub || ownFirstTask?.showedGitHub === true)
 					}
 					setupPrompt={
 						dialogSendsDraft && !isPromptEmpty
