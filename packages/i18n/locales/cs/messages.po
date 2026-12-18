@@ -22255,6 +22255,9 @@ msgstr "Pracovní prostor nebyl připraven."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Pracovní prostor ještě není připravený. Zkuste to znovu."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Pracovní prostor se stále vytváří. Zkuste to znovu, až bude připravený."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Pracovní prostor mohl přesto vzniknout. Tato obrazovka ho otevře, jakmile se objeví."
 

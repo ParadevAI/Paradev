@@ -22255,6 +22255,9 @@ msgstr "Çalışma alanı hazır hâle gelmedi."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Çalışma alanı henüz hazır değil. Yeniden deneyin."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Çalışma alanı hâlâ oluşturuluyor. Hazır olduğunda tekrar deneyin."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Çalışma alanı yine de oluşturulmuş olabilir. Göründüğünde bu ekran onu açar."
 

@@ -22255,6 +22255,9 @@ msgstr "Il workspace non è diventato pronto."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Il workspace non è ancora pronto. Riprova."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Il workspace è ancora in fase di creazione. Riprova quando sarà pronto."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Il workspace potrebbe essere stato creato comunque. Questa schermata lo apre se compare."
 

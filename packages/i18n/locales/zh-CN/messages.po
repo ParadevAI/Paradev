@@ -22255,6 +22255,9 @@ msgstr "工作区未能就绪。"
 msgid "The workspace is not ready yet. Try again."
 msgstr "工作区尚未就绪。请重试。"
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "工作区仍在创建中。请在它就绪后重试。"
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "工作区可能已经创建。如果出现，此界面会自动打开它。"
 
