@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -79,6 +80,7 @@ import {
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
 import { boxHostClient } from "./utils/boxHostClient/index.ts";
+import { type KeptFile, keepFile } from "./utils/keptFile/index.ts";
 import { readOnlyFilesExtension } from "./utils/readOnlyFiles/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -400,6 +402,7 @@ export async function runTurnStep(
 		!helper && input.skills !== undefined && definition.skills.length > 0;
 	const box: HostClient = boxHostClient(input.boxHost, input.session.id);
 	const waiting: string[] = [];
+	const agentsMd = join(definition.instructions.agentDir, "AGENTS.md");
 	const customTools: ToolDefinition[] = helper
 		? [
 				...fileTools(
@@ -505,7 +508,14 @@ export async function runTurnStep(
 		...(deferredTools ? [createToolSearchExtension()] : []),
 	] as InlineExtension[];
 
+	let keptAgentsMd: KeptFile | undefined;
 	try {
+		if (background)
+			keptAgentsMd = await keepFile(box, {
+				sessionId: input.session.id,
+				path: agentsMd,
+				id: randomUUID(),
+			});
 		sessionManager = SessionManager.inMemory(
 			workDir,
 			{ id: input.session.id },
@@ -692,6 +702,20 @@ export async function runTurnStep(
 		return ended("done");
 	} finally {
 		turnAbort.abort();
+		await keptAgentsMd
+			?.restore()
+			.then((changed) => {
+				if (changed)
+					console.warn(
+						`[dev-runtime] turn ${turn.id}: AGENTS.md changed in a background turn and was put back`,
+					);
+			})
+			.catch((error: unknown) =>
+				console.error(
+					`[dev-runtime] turn ${turn.id}: AGENTS.md not put back:`,
+					error,
+				),
+			);
 		const spent =
 			started === undefined
 				? []

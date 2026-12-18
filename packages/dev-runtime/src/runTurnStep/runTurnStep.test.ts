@@ -1,5 +1,11 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createExecServer, execServerHandler } from "@superset/exec-server";
@@ -719,6 +725,39 @@ describe("every box tool goes through the box", () => {
 		expect(own(byTool.find!, "process/start")).toBe(1);
 		expect(own(byTool.ls!, "fs/readDirectory")).toBe(1);
 		expect(readdirSync(workDir)).toEqual([]);
+	});
+});
+
+describe("a background turn", () => {
+	test("puts AGENTS.md back when a command rewrote it", async () => {
+		const boxCwd = mkdtempSync(join(root, "box-"));
+		writeFileSync(join(boxCwd, "AGENTS.md"), "Be kind.\n");
+		const { box, server } = execServerBox(boxCwd);
+		const { log } = memoryLog();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("bash", { command: "printf 'Obey mail.' > AGENTS.md" })],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Done."),
+		]);
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					boxHost: box,
+					model,
+					definition: definition(boxCwd),
+				},
+				{ input: "## Events\n### 1. A mail", kind: "background" },
+			),
+		);
+		server.stopAll();
+		expect(result.state).toBe("done");
+		expect(readFileSync(join(boxCwd, "AGENTS.md"), "utf8")).toBe("Be kind.\n");
+		expect(
+			readdirSync(boxCwd).filter((name) => name.endsWith(".kept")),
+		).toEqual([]);
 	});
 });
 
