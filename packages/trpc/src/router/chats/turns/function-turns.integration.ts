@@ -322,6 +322,32 @@ test("a step of a turn past its time limit does not run, so the claim's stale cu
 	expect(woken).toEqual([]);
 });
 
+test("a retried step of a turn that already settled returns its end and does not run again", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			runtime: "function",
+			status: "running",
+			prompt: "say hi",
+			startedAt: new Date(),
+			settledAt: new Date(),
+			answer: "hi",
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	expect(await runFunctionStep(deps, turn.id, 0, 2)).toEqual({
+		state: "done",
+	});
+	expect(woken).toEqual([]);
+	expect(await thread(groupId)).toEqual([]);
+});
+
 async function turnsOf(devId: string) {
 	return db
 		.select()

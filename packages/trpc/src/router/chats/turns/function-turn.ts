@@ -125,6 +125,7 @@ export async function runFunctionStep(
 		return state("failed");
 	}
 	const { turn } = started;
+	if (turn.settledAt) return state(turn.error ? "failed" : "done");
 	const now = () => deps.now?.() ?? new Date();
 	const untilMs = (turn.startedAt ?? now()).getTime() + TURN_MAX_MS;
 	if (now().getTime() >= untilMs) return { state: "continue", timedOut: true };
@@ -318,15 +319,6 @@ export async function runFunctionStep(
 		now: () => now().getTime(),
 	});
 
-	if (result.rollover) {
-		await rollOver(result.rollover).catch((error: unknown) =>
-			console.error(
-				`[chats] turn ${turnId}: the session was not rolled over:`,
-				error,
-			),
-		);
-	}
-
 	await Promise.all([
 		db
 			.update(chatsTurns)
@@ -343,6 +335,15 @@ export async function runFunctionStep(
 				})
 			: null,
 	]);
+	// After the step's result is stored: a retry then finds the turn settled, not a fresh session.
+	if (result.rollover) {
+		await rollOver(result.rollover).catch((error: unknown) =>
+			console.error(
+				`[chats] turn ${turnId}: the session was not rolled over:`,
+				error,
+			),
+		);
+	}
 	const leftMs = untilMs - now().getTime();
 	return result.state === "waiting"
 		? { state: "waiting", waiting: result.waiting ?? [], leftMs }
