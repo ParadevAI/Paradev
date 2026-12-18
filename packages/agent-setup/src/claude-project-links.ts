@@ -27,15 +27,16 @@ export function claudeProjectDirName(worktreePath: string): string {
 
 /**
  * After the app home moves, a worktree's real path changes, and Claude Code
- * files its sessions under a new project directory. Links each old directory
- * under its new name so `/resume` and `--continue` in an existing workspace
- * still list sessions from before the move. Covers every Claude config dir:
- * `~/.claude`, `CLAUDE_CONFIG_DIR` entries and the per-account dirs kept in
- * hidden folders under home or `~/.config`; only dirs whose `projects/` holds
- * old worktree entries are touched. Names Claude already hashed cannot be
- * mapped and are skipped.
+ * files its sessions under a new project directory. Moves each old directory
+ * to its new name so `/resume` and `--continue` in an existing workspace
+ * still list sessions from before the move, and replaces the links that
+ * earlier builds left under the new names. A second run changes nothing.
+ * Covers every Claude config dir: `~/.claude`, `CLAUDE_CONFIG_DIR` entries
+ * and the per-account dirs kept in hidden folders under home or `~/.config`;
+ * only dirs whose `projects/` holds old worktree entries are touched. Names
+ * Claude already hashed cannot be mapped and are skipped.
  */
-export function linkClaudeProjectsAfterHomeMove(args: {
+export function moveClaudeProjectsAfterHomeMove(args: {
 	legacyHomeDir: string;
 	homeDir: string;
 	claudeConfigDirs?: string[];
@@ -44,37 +45,109 @@ export function linkClaudeProjectsAfterHomeMove(args: {
 		from: claudeProjectDirName(path.join(args.legacyHomeDir, dir)),
 		to: claudeProjectDirName(path.join(args.homeDir, dir)),
 	}));
-	let linked = 0;
+	let changed = 0;
 	for (const configDir of args.claudeConfigDirs ??
 		claudeConfigDirCandidates()) {
-		linked += linkProjects(path.join(configDir, "projects"), renames);
+		changed += moveProjects(path.join(configDir, "projects"), renames);
 	}
-	return linked;
+	return changed;
 }
 
-function linkProjects(
+function moveProjects(
 	projectsDir: string,
 	renames: Array<{ from: string; to: string }>,
 ): number {
-	let entries: string[];
+	let entries: fs.Dirent[];
 	try {
-		entries = fs.readdirSync(projectsDir);
+		entries = fs.readdirSync(projectsDir, { withFileTypes: true });
 	} catch {
 		return 0;
 	}
-	let linked = 0;
+	let changed = 0;
 	for (const entry of entries) {
-		if (entry.length > PROJECT_DIR_MAX_LENGTH) continue;
-		const rename = renames.find(({ from }) => entry.startsWith(`${from}-`));
-		if (!rename) continue;
-		const target = rename.to + entry.slice(rename.from.length);
-		if (target.length > PROJECT_DIR_MAX_LENGTH) continue;
-		try {
-			fs.symlinkSync(entry, path.join(projectsDir, target), "dir");
-			linked++;
-		} catch {}
+		if (entry.name.length > PROJECT_DIR_MAX_LENGTH) continue;
+		for (const { from, to } of renames) {
+			if (entry.isDirectory() && entry.name.startsWith(`${from}-`)) {
+				const newName = to + entry.name.slice(from.length);
+				if (newName.length > PROJECT_DIR_MAX_LENGTH) continue;
+				if (moveProject(projectsDir, entry.name, newName)) changed++;
+			} else if (entry.isSymbolicLink() && entry.name.startsWith(`${to}-`)) {
+				const oldName = from + entry.name.slice(to.length);
+				if (removeBrokenLink(projectsDir, oldName, entry.name)) changed++;
+			}
+		}
 	}
-	return linked;
+	return changed;
+}
+
+function moveProject(
+	projectsDir: string,
+	oldName: string,
+	newName: string,
+): boolean {
+	const oldPath = path.join(projectsDir, oldName);
+	const newPath = path.join(projectsDir, newName);
+	const link = readLink(newPath);
+	const linkedByEarlierBuild = link === oldName;
+	if (linkedByEarlierBuild) {
+		if (!unlink(newPath)) return false;
+	} else if (link !== null || fs.existsSync(newPath)) {
+		return false;
+	}
+	if (rename(oldPath, newPath)) {
+		// Sessions that started before the move still write under the old name,
+		// so the move only stands with that link.
+		if (symlink(newName, oldPath)) return true;
+		rename(newPath, oldPath);
+	}
+	if (linkedByEarlierBuild) symlink(oldName, newPath);
+	return false;
+}
+
+/** Claude Code cannot make its project dir where a broken link is, so it saves no sessions. */
+function removeBrokenLink(
+	projectsDir: string,
+	oldName: string,
+	newName: string,
+): boolean {
+	const newPath = path.join(projectsDir, newName);
+	if (readLink(newPath) !== oldName || fs.existsSync(newPath)) return false;
+	return unlink(newPath);
+}
+
+function readLink(file: string): string | null {
+	try {
+		return fs.readlinkSync(file);
+	} catch {
+		return null;
+	}
+}
+
+function unlink(file: string): boolean {
+	try {
+		fs.unlinkSync(file);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function rename(from: string, to: string): boolean {
+	try {
+		fs.renameSync(from, to);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function symlink(target: string, file: string): boolean {
+	try {
+		fs.symlinkSync(target, file, "dir");
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 function claudeConfigDirCandidates(): string[] {
