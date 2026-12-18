@@ -46,9 +46,7 @@ import {
 	recordBootEnd,
 	recordBootTrace,
 	recordBoxStopped,
-	recordSandboxAsleep,
 } from "./sandbox-sleep";
-import { failCloudWorkspace } from "./transition";
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
 
@@ -72,7 +70,7 @@ export type WakeCaller =
 	| "automation.dispatch"
 	| "chatMove.workspaceHost";
 
-/** Resumes or extends the sandbox and records its current address. */
+/** Extends a running box, or replaces a stopped one on its drive, and records its current address. */
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
 	options: { caller: WakeCaller },
@@ -254,7 +252,6 @@ async function wake(
 		caller,
 	};
 	let bootId: string | null = null;
-	let resumed: { sessionId: string | null; expiresAt: Date | null } | undefined;
 	const wakeStartedAt = systemClock.now();
 	const sessionAtStart = row.sandboxSessionId;
 	const { workspaceDrive } = claim;
@@ -286,10 +283,7 @@ async function wake(
 			providerSandboxId: row.providerSandboxId,
 			claim,
 			onlyIfRunning: true,
-			beforeResume: async ({ resumedSession, ...box }) => {
-				resumed = resumedSession;
-				await authorize(box);
-			},
+			beforeResume: authorize,
 			bootId: () => bootId,
 		}).catch(async (error) => {
 			if (error instanceof SandboxUnavailableError) {
@@ -358,34 +352,6 @@ async function wake(
 				{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
 				"error",
 			);
-		}
-		// A call here resumed the box, and no boot meters that session.
-		if (resumed && refused) {
-			console.error(
-				`[cloud-workspace] ${row.id} was resumed past its limit; stopping it`,
-			);
-			try {
-				if (resumed.expiresAt) {
-					await recordSandboxAwake(row.id, {
-						expiresAt: resumed.expiresAt,
-						sessionId: resumed.sessionId,
-					});
-				}
-				const stopped = await stopSandbox(row.providerSandboxId);
-				await recordSandboxAsleep(row.id, {
-					sessionId: stopped.sessionId ?? resumed.sessionId,
-					reason: "usage_limit",
-					box: row.providerSandboxId,
-				});
-				logControl(
-					"meter.cap_stopped",
-					scope,
-					{ source: "wake", "end.reason": "usage_limit" },
-					"warn",
-				);
-			} catch (stopError) {
-				Sentry.captureException(stopError, { tags: controlTags(scope) });
-			}
 		}
 		throw error;
 	});
@@ -521,23 +487,4 @@ export async function wakeAfterStop(
 	);
 	await queueSettleWorkspace(row.id);
 	return wakeCloudWorkspace(row, { caller });
-}
-
-/**
- * For a sandbox that is gone or can never resume. An `awake` row nothing can
- * open would sit in the sidebar forever; failed is the state the client
- * already renders with a way out.
- */
-export async function markSandboxUnavailable(
-	row: CloudWorkspaceRow,
-	error: SandboxUnavailableError,
-): Promise<void> {
-	console.error(`[cloud-workspace] ${row.id} sandbox unavailable`, error);
-	await failCloudWorkspace({
-		scope: { cloudWorkspaceId: row.id, organizationId: row.organizationId },
-		from: ["awake", "asleep"],
-		set: { sandboxUrl: null },
-		reason: error.snapshotExpired ? "snapshot_expired" : "sandbox_gone",
-		error,
-	});
 }

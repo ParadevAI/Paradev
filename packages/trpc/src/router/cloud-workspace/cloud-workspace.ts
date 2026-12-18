@@ -139,9 +139,9 @@ async function loadReadyWorkspace(
 }
 
 /**
- * Where this workspace's host-service answers. A wake resumes a stopped
- * session and records a moved address, and a restart stops a running one
- * first. A box that is gone is reported as not started.
+ * Where this workspace's host-service answers. A wake replaces a stopped box
+ * on its drive and records the new address, and a restart stops a running
+ * one first. A box that is gone is reported as not started.
  */
 async function addressSandbox(
 	row: typeof cloudWorkspaces.$inferSelect,
@@ -687,7 +687,7 @@ export const cloudWorkspaceRouter = {
 	 * `wake` is the difference between addressing a workspace and using it: a
 	 * client keeps a live address for everything it lists, and that must not
 	 * keep every sandbox running. Only the open workspace asks to be woken,
-	 * which resumes a stopped session, re-applies the credential rules,
+	 * which replaces a stopped box on its drive, re-applies the credential rules,
 	 * extends a running session, and pushes the managed environment again.
 	 */
 	access: personProcedure
@@ -865,8 +865,8 @@ export const cloudWorkspaceRouter = {
 	/**
 	 * A ticket for host-service in this workspace's sandbox at its last known
 	 * address, without asking the provider. For callers that reach the box
-	 * right away (CLI, MCP, SDK): a stopped sandbox, or one whose address moved
-	 * on resume, does not answer it, and they then ask `access` with `wake`,
+	 * right away (CLI, MCP, SDK): a stopped sandbox, or one a wake replaced,
+	 * does not answer it, and they then ask `access` with `wake`,
 	 * which also records the current address.
 	 */
 	/**

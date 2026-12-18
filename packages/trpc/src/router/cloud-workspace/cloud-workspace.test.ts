@@ -204,11 +204,7 @@ stub(sandbox, {
 });
 const mintedTargets: (string | undefined)[] = [];
 let wakeFailure: Error | null = null;
-const markedUnavailable: string[] = [];
 stub(wake, {
-	markSandboxUnavailable: async (row: { id: string }) => {
-		markedUnavailable.push(row.id);
-	},
 	wakeCloudWorkspace: async () => {
 		if (wakeFailure) throw wakeFailure;
 		if (!running) return null;
@@ -587,7 +583,7 @@ describe("cloudWorkspace.access in one large batch", () => {
 });
 
 describe("cloudWorkspace.access with wake, past the wake deadline", () => {
-	test("answers the could-not-start key, and leaves the workspace as it was", async () => {
+	test("answers the could-not-start key", async () => {
 		wakeFailure = new sandbox.CloudWorkspaceNotStartedError();
 		const error = await caller.cloudWorkspace
 			.access({ id: WORKSPACE_ID, wake: true })
@@ -596,7 +592,6 @@ describe("cloudWorkspace.access with wake, past the wake deadline", () => {
 		expect(error.code).toBe("TIMEOUT");
 		expect(error.message).toBe("The cloud workspace could not start");
 		expect(error.cause.i18nKey).toBe(CLOUD_WORKSPACE_NOT_STARTED_KEY);
-		expect(markedUnavailable).toEqual([]);
 	});
 });
 
