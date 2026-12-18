@@ -1074,7 +1074,7 @@ describe("an app the owner has not connected", () => {
 	});
 	test("a background turn reports its events and has no reply tool", async () => {
 		const { log } = memoryLog();
-		const { box } = fakeBox();
+		const { box, calls } = fakeBox();
 		const chat = fakeChat();
 		const reported: unknown[] = [];
 		const model = await scriptedModel([
@@ -1112,5 +1112,6 @@ describe("an app the owner has not connected", () => {
 		});
 		expect(chat.replies).toEqual([]);
 		expect(reported).toEqual([{ event: 1, action: "acted", note: "Answered" }]);
+		expect(calls).toEqual([]);
 	});
 });

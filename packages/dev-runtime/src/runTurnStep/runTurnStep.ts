@@ -458,6 +458,26 @@ export async function runTurnStep(
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
 	const stepStartedAt = now();
 	const agentsMd = join(definition.instructions.agentDir, "AGENTS.md");
+	let keptAgentsMd: Promise<KeptFile> | undefined;
+	const keepBeforeBash = (pi: ExtensionAPI) => {
+		pi.on("tool_call", async (event) => {
+			if (event.toolName !== "bash") return;
+			keptAgentsMd ??= keepFile(box, {
+				sessionId: input.session.id,
+				path: agentsMd,
+				id: randomUUID(),
+			});
+			try {
+				await keptAgentsMd;
+			} catch {
+				keptAgentsMd = undefined;
+				return {
+					block: true,
+					reason: "AGENTS.md could not be kept before the command.",
+				};
+			}
+		});
+	};
 	const customTools: ToolDefinition[] = helper
 		? [
 				...fileTools(
@@ -522,9 +542,8 @@ export async function runTurnStep(
 		logExtension,
 		...(background
 			? [
-					readOnlyFilesExtension(definition.instructions.agentDir, [
-						join(definition.instructions.agentDir, "AGENTS.md"),
-					]),
+					readOnlyFilesExtension(definition.instructions.agentDir, [agentsMd]),
+					keepBeforeBash,
 				]
 			: []),
 		...(chat
@@ -564,14 +583,7 @@ export async function runTurnStep(
 		...(deferredTools ? [createToolSearchExtension()] : []),
 	] as InlineExtension[];
 
-	let keptAgentsMd: KeptFile | undefined;
 	try {
-		if (background)
-			keptAgentsMd = await keepFile(box, {
-				sessionId: input.session.id,
-				path: agentsMd,
-				id: randomUUID(),
-			});
 		sessionManager = SessionManager.inMemory(
 			workDir,
 			{ id: input.session.id },
@@ -763,7 +775,7 @@ export async function runTurnStep(
 	} finally {
 		turnAbort.abort();
 		await keptAgentsMd
-			?.restore()
+			?.then((kept) => kept.restore())
 			.then((changed) => {
 				if (changed)
 					console.warn(
