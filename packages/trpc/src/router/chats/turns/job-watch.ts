@@ -15,6 +15,7 @@ import { execIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 import { sendTaskNotice } from "./helpers";
 import type { JobState } from "./job-watch-flow";
+import { forgetJob } from "./tidy";
 
 export {
 	JOB_BACKOFF_MS,
@@ -191,7 +192,8 @@ export function jobNotice(job: JobRow, output: string | null = null): string {
 
 /**
  * A job ended: the Dev was busy until now, and hears of it in a notice turn
- * in the job's chat. A job that was killed on purpose brings no notice.
+ * in the job's chat. A job that was killed on purpose brings no notice. Then
+ * its row goes, as the notice has all of it; its log stays in the box.
  */
 export async function endJob(
 	deps: TurnDeps,
@@ -211,6 +213,9 @@ export async function endJob(
 			jobNotice(job, await jobOutputTail(deps, agentId, jobId)),
 		);
 	}
+	await forgetJob(agentId, jobId).catch((error: unknown) =>
+		console.error(`[chats] job ${jobId} of ${agentId}: not dropped:`, error),
+	);
 	// A throw here retries the step, and the retry would send its notice again.
 	await deps.turnRuns
 		.idleStop(agentId)
