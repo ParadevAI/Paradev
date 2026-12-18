@@ -2,12 +2,12 @@ import { db } from "@superset/db/client";
 import {
 	type ChatsTurnTrace,
 	chatsSessions,
-	type chatsTurns,
+	chatsTurns,
 } from "@superset/db/schema";
 import {
 	httpSessionLog,
-	readTurnTrace,
 	type SessionLog,
+	turnTraceOf,
 } from "@superset/dev-runtime/sessionLog";
 import { signAgentSessionTicket } from "@superset/shared/usercontent";
 import { and, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
@@ -32,6 +32,8 @@ export interface TurnTraceDeps {
 	/** The sessions of the turn's Dev and chat that were open while it ran, newest first. */
 	sessionsOf(turn: Turn): Promise<string[]>;
 	logOf(sessionId: string): Pick<SessionLog, "read">;
+	/** Stores an ended turn's trace on the turn, so its log is not read again. */
+	keep(turnId: string, trace: ChatsTurnTrace): Promise<void>;
 }
 
 export async function turnSessions(turn: Turn) {
@@ -72,25 +74,50 @@ const logOf = (sessionId: string) =>
 			}),
 	});
 
+export async function keepTurnTrace(turnId: string, trace: ChatsTurnTrace) {
+	await db
+		.update(chatsTurns)
+		.set({ trace })
+		.where(and(eq(chatsTurns.id, turnId), isNull(chatsTurns.trace)));
+}
+
 /**
- * A box turn's trace is the one its runner reported. A function turn's comes from its session log; a log that cannot be
- * read gives no trace, as a box turn that reported none.
+ * A box turn's trace is the one its runner reported. A function turn's comes from the logs of the sessions it ran in,
+ * oldest first, and is kept once the turn ended; a log that cannot be read gives no trace, as a box turn that reported
+ * none.
  */
 export async function turnTrace(
 	turn: Turn,
-	deps: TurnTraceDeps = { sessionsOf: turnSessions, logOf },
+	deps: TurnTraceDeps = {
+		sessionsOf: turnSessions,
+		logOf,
+		keep: keepTurnTrace,
+	},
 ): Promise<ChatsTurnTrace | null> {
 	if (turn.trace || turn.runtime !== "function") return turn.trace;
+	let trace: ChatsTurnTrace | null;
 	try {
-		for (const sessionId of await deps.sessionsOf(turn)) {
-			const trace = await readTurnTrace(deps.logOf(sessionId), {
-				id: turn.id,
-				startedAtMs: turn.startedAt?.getTime() ?? null,
-			});
-			if (trace) return trace;
-		}
+		const sessions = (await deps.sessionsOf(turn)).reverse();
+		const logs = await Promise.all(
+			sessions.map((sessionId) => deps.logOf(sessionId).read()),
+		);
+		trace = turnTraceOf(logs.flat(), {
+			id: turn.id,
+			startedAtMs: turn.startedAt?.getTime() ?? null,
+		});
 	} catch (error) {
 		console.error(`[chats] turn ${turn.id}: the trace was not read:`, error);
+		return null;
 	}
-	return null;
+	if (trace && turn.endedAt) {
+		await deps
+			.keep(turn.id, trace)
+			.catch((error: unknown) =>
+				console.error(
+					`[chats] turn ${turn.id}: the trace was not kept:`,
+					error,
+				),
+			);
+	}
+	return trace;
 }
