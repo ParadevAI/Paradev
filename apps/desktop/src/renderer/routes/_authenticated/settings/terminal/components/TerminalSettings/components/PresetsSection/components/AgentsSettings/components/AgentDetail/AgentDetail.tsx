@@ -24,7 +24,7 @@ import { Switch } from "@superset/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useMutation } from "@tanstack/react-query";
 import { Info, RotateCcw, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	getAgentCommandText,
 	isAgentCommandPatchChanged,
@@ -101,6 +101,11 @@ export function AgentDetail({
 		config.promptTransport,
 	);
 	const [envCommandText, setEnvCommandText] = useState(config.envCommand ?? "");
+	// Undefined after a failed save, so the next blur sends again.
+	const sentEnvCommand = useRef<string | null | undefined>(
+		config.envCommand ?? null,
+	);
+	const pendingEnvCommandSaves = useRef(0);
 	const supportsEnvCommand =
 		config.envCommand !== undefined &&
 		acpHarnessForPreset(
@@ -132,7 +137,11 @@ export function AgentDetail({
 	]);
 
 	useEffect(() => {
-		setEnvCommandText(config.envCommand ?? "");
+		const stored = config.envCommand ?? null;
+		if (pendingEnvCommandSaves.current > 0 || stored === sentEnvCommand.current)
+			return;
+		sentEnvCommand.current = stored;
+		setEnvCommandText(stored ?? "");
 	}, [config.envCommand]);
 
 	const updateMutation = useMutation({
@@ -273,9 +282,18 @@ export function AgentDetail({
 
 	const handleEnvCommandBlur = () => {
 		const envCommand = envCommandText.trim() || null;
-		if (envCommand !== (config.envCommand ?? null)) {
-			updateMutation.mutate({ envCommand });
-		}
+		if (envCommand === sentEnvCommand.current) return;
+		sentEnvCommand.current = envCommand;
+		pendingEnvCommandSaves.current += 1;
+		updateMutation
+			.mutateAsync({ envCommand })
+			.catch(() => {
+				if (sentEnvCommand.current === envCommand)
+					sentEnvCommand.current = undefined;
+			})
+			.finally(() => {
+				pendingEnvCommandSaves.current -= 1;
+			});
 	};
 
 	const handleTransportChange = (next: PromptTransport) => {
