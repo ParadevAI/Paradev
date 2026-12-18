@@ -492,6 +492,8 @@ describe("runTurnStep", () => {
 			}),
 		);
 		expect(offered).toContain('"name":"reply"');
+		expect(offered).toContain("Posts the card and ends your turn");
+		expect(offered).not.toContain("Waits about a minute");
 		expect(offered).not.toContain('"name":"sketch"');
 		expect(offered).not.toContain('"name":"report_events"');
 	});
