@@ -1688,7 +1688,7 @@ export async function finishTurn(
 		const error = turn.superseded
 			? null
 			: (turn.error ??
-				opts.error ??
+				(opts.error ? shortReason(opts.error) : null) ??
 				(opts.timedOut && !turn.settledAt ? "it took too long" : null));
 		const now = nowOf(deps);
 		const [, [ended]] = await Promise.all([

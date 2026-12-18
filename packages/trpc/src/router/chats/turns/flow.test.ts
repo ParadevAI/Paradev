@@ -90,13 +90,13 @@ describe("runTurnFlow", () => {
 		expect(calls.at(-1)).toBe("finish (timed out)");
 	});
 
-	test("a step that throws on every attempt finishes the turn with an error", async () => {
+	test("a step that throws on every attempt finishes the turn with its reason", async () => {
 		const { flow, calls } = recorded("function", []);
 		flow.step = async () => {
 			throw new Error("down");
 		};
 		await runTurnFlow("turn-1", flow);
-		expect(calls).toEqual(["finish (a step of it kept failing)"]);
+		expect(calls).toEqual(["finish (a step of it kept failing: down)"]);
 	});
 
 	test("a box turn wakes, starts and waits for the runner as before", async () => {

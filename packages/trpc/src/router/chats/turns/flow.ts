@@ -15,6 +15,9 @@ export const MAX_STEPS = 12;
 /** A step that failed on every attempt. */
 const STEP_FAILED = "a step of it kept failing";
 
+const errorLine = (error: unknown) =>
+	(error instanceof Error ? error.message : String(error)).split("\n")[0];
+
 /** How a turn ended: the Dev's final text, why it failed, or that a newer message replaced it. */
 export type TurnOutcome =
 	| { answer: string }
@@ -93,8 +96,12 @@ export async function runTurnFlow(
 			let result: StepResult;
 			try {
 				result = await step(turnId, next, resumeInput);
-			} catch {
-				return finish(turnId, { timedOut: false, error: STEP_FAILED });
+			} catch (error) {
+				console.error(`[chats] turn ${turnId}: step ${next} failed:`, error);
+				return finish(turnId, {
+					timedOut: false,
+					error: `${STEP_FAILED}: ${errorLine(error)}`,
+				});
 			}
 			resumeInput = undefined;
 			if (result.state === "waiting") {
