@@ -3416,6 +3416,9 @@ msgstr "承認を求める"
 msgid "Ask for this to be removed"
 msgstr "削除を依頼"
 
+msgid "Ask Jev"
+msgstr "Jev に聞く"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "エージェントに依頼、@でファイルを指定、/コマンドを実行"
 
@@ -3452,6 +3455,9 @@ msgstr "<0>{name}</0> に質問中"
 
 msgid "Asking anyone here"
 msgstr "ここにいる全員に質問中"
+
+msgid "Asking Jev…"
+msgstr "Jev に問い合わせ中…"
 
 msgid "Asking you"
 msgstr "あなたに質問中"
@@ -5375,6 +5381,9 @@ msgstr "コマンド「{title}」が失敗しました: {message}"
 msgid "Command cannot be empty"
 msgstr "コマンドは空にできません"
 
+msgid "Command for Jev"
+msgstr "Jev へのコマンド"
+
 msgid "Command Palette"
 msgstr "コマンドパレット"
 
@@ -6740,6 +6749,9 @@ msgstr "{vendor} に接続できませんでした。インターネット接続
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "{0}のクラウドに接続できませんでした: {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Jev に接続できませんでした。もう一度お試しください。"
+
 msgid "Couldn't reach the model provider"
 msgstr "モデルのプロバイダーに接続できませんでした"
 
@@ -6794,6 +6806,9 @@ msgstr "編集を保存できませんでした"
 
 msgid "Couldn't save the change"
 msgstr "変更を保存できませんでした"
+
+msgid "Couldn't save the key on this computer."
+msgstr "このコンピューターにキーを保存できませんでした。"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "選択を保存できませんでした。もう一度お試しください。"
@@ -8180,6 +8195,9 @@ msgstr "完了 — プリセットバーで使っていた枠線付きチップ�
 msgid "Done (isShimmering=false)"
 msgstr "完了(isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "完了しました。次のコマンドを入力するか、Esc で閉じます。"
+
 msgid "Download"
 msgstr "ダウンロード"
 
@@ -8663,6 +8681,9 @@ msgstr "ChatGPT のサインインページでこのコードを入力してく�
 
 msgid "Enter this code on the page we opened:"
 msgstr "開いたページでこのコードを入力してください："
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Enter で送信。i と入力すると Jev にできることを表示します。"
 
 msgid "Enter URL or search..."
 msgstr "URLを入力または検索..."
@@ -10303,6 +10324,9 @@ msgstr "ホームへ"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "初回セットアップの手順をもう一度行います。プロジェクトと設定はそのまま残ります。"
 
+msgid "Go to a tab"
+msgstr "タブに移動"
+
 msgid "Go to home"
 msgstr "ホームへ"
 
@@ -11580,6 +11604,9 @@ msgstr "日本は米国に次ぐ第 2 の市場で、1 万 3,000 人以上の開
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev は TypeSafe で動作し、ご自身のキーが必要です。キーはこのコンピューターに暗号化して保存されます。"
 
 msgid "Join"
 msgstr "参加"
@@ -12886,6 +12913,9 @@ msgstr "{0}がマージ"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "マージしましたが、PRの状態を更新できませんでした。少し待って再試行してください"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "マージするには、メインエリアにタブが 2 つ以上必要です。"
+
 msgid "Merging PR..."
 msgstr "PRをマージ中..."
 
@@ -13131,6 +13161,9 @@ msgstr "{connector} の接続が複数一致します。不要なほうの接続
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "複数のLinearアカウントが接続されています。Linearの接続を解除してから、使いたいアカウントを接続してください。"
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "複数のタブが該当します: {titles}。どれかを指定するか、latest、first、all を付けてください。"
+
 msgid "More ways to create"
 msgstr "その他の作成方法"
 
@@ -13277,6 +13310,9 @@ msgstr "名前を解決できません"
 
 msgid "Name of its Dev (optional)"
 msgstr "Dev の名前（任意）"
+
+msgid "Name the tab"
+msgstr "タブに名前を付ける"
 
 msgid "Name updated!"
 msgstr "名前を更新しました!"
@@ -13660,6 +13696,9 @@ msgstr "環境をセットアップできるエージェントがありません
 
 msgid "No agent is configured on this host"
 msgstr "このホストにはエージェントが設定されていません"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "このデバイスにはエージェントが設定されていません。設定で追加してください。"
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14473,6 +14512,9 @@ msgstr "未サインイン · プライベートリポジトリとプルリク�
 msgid "not sorted"
 msgstr "並べ替えなし"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "意味がわかりませんでした。開くもの、閉じるものを指定してください。"
+
 msgid "Not synced yet"
 msgstr "未同期"
 
@@ -14524,6 +14566,9 @@ msgstr "やることはありません。任意のチャットのプラスメニ
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "まだ開く内容がありません。先にメッセージを送信してください。"
+
+msgid "Nothing to repeat yet."
+msgstr "繰り返すコマンドはまだありません。"
 
 msgid "Nothing was missed"
 msgstr "未実行はありません"
@@ -14727,6 +14772,9 @@ msgstr "あと1ステップ"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "1 つの変数を保存できません。強調表示された行を確認してください"
+
+msgid "One word"
+msgstr "一語"
 
 msgid "online"
 msgstr "オンライン"
@@ -14989,6 +15037,9 @@ msgstr "変更を開く"
 
 msgid "Open Changes"
 msgstr "変更を開く"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "チャットを開く"
@@ -16015,6 +16066,9 @@ msgstr "添付ファイルをペースト"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "これをParadev CLIに貼り付けてください:"
+
+msgid "Paste your TypeSafe API key"
+msgstr "TypeSafe の APIキーを貼り付け"
 
 msgid "Path"
 msgstr "パス"
@@ -18914,6 +18968,9 @@ msgstr "保存中..."
 msgid "Saving…"
 msgstr "保存中…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "自分の言葉で入力してください。以下は例です。"
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "数百のエージェントに拡張しても、品質基準は維持"
 
@@ -21425,6 +21482,9 @@ msgstr "次の列の表:"
 msgid "Tabs"
 msgstr "Tabs"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "右サイドバーのタブは名前を変更できません。"
+
 msgid "Tailwind v4 theme reference"
 msgstr "Tailwind v4のテーマリファレンス"
 
@@ -21687,6 +21747,12 @@ msgstr "そのデバイス"
 msgid "That device can't be reached"
 msgstr "そのデバイスに接続できません"
 
+msgid "That didn't work in this workspace."
+msgstr "このワークスペースでは実行できませんでした。"
+
+msgid "That doesn't look like a layout command."
+msgstr "レイアウトのコマンドではないようです。"
+
 msgid "That endpoint could not be resolved."
 msgstr "そのエンドポイントを解決できませんでした。"
 
@@ -21720,6 +21786,9 @@ msgstr "そのプラグインソースは存在しません"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "その実行はスキップされ、再試行されません。あとで「今すぐ実行」で開始できます。"
+
+msgid "That tab has only one pane."
+msgstr "そのタブにはペインが 1 つしかありません。"
 
 msgid "The 2026 bet"
 msgstr "2026年の賭け"
@@ -23281,8 +23350,17 @@ msgstr "確認のため組織名を入力してください。"
 msgid "Type to search files..."
 msgstr "入力してファイルを検索..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "ワークスペースで開くもの、閉じるものを入力"
+
 msgid "Type your answer"
 msgstr "回答を入力"
+
+msgid "TypeSafe API key"
+msgstr "TypeSafe APIキー"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe がキーを拒否しました。もう一度入力してください。"
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23475,6 +23553,9 @@ msgstr "プロジェクトのリンクを解除"
 
 msgid "Unlink task"
 msgstr "タスクのリンクを解除"
+
+msgid "Unmerge"
+msgstr "マージを解除"
 
 msgid "Unmute"
 msgstr "ミュート解除"
@@ -24380,6 +24461,9 @@ msgstr "福利厚生は?"
 msgid "What builders say about Paradev"
 msgstr "ビルダーが語るParadev"
 
+msgid "What can Jev do?"
+msgstr "Jev にできること"
+
 msgid "What comes with you"
 msgstr "引き継げるもの"
 
@@ -24434,6 +24518,9 @@ msgstr "覚えておくために書き留めた内容。"
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "役割と作業の進め方。すべてのチャットでこれに従います。"
 
+msgid "What Jev can do here"
+msgstr "ここで Jev にできること"
+
 msgid "What needs doing"
 msgstr "やること"
 
@@ -24448,6 +24535,9 @@ msgstr "リリースした内容"
 
 msgid "What should run automatically?"
 msgstr "何を自動で実行しますか？"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "新しい名前は何にしますか？例: rename this tab to Orca"
 
 msgid "What should the page show?"
 msgstr "ページに何を表示しますか?"
@@ -24538,6 +24628,9 @@ msgstr "次に見る場所"
 
 msgid "Where? (optional)"
 msgstr "どこで？（任意）"
+
+msgid "Which agent? You have: {names}."
+msgstr "どのエージェントですか？利用可能: {names}"
 
 msgid "Which agents are supported?"
 msgstr "どのエージェントに対応していますか?"
@@ -25120,6 +25213,9 @@ msgstr "エージェントがデザインやレポートを公開します。チ
 msgid "Your agent subscriptions and keys"
 msgstr "エージェントのサブスクリプションとキー"
 
+msgid "Your agents"
+msgstr "あなたのエージェント"
+
 msgid "Your answer"
 msgstr "あなたの回答"
 
@@ -25289,6 +25385,9 @@ msgstr "あなたのワークスペース"
 
 msgid "Zap"
 msgstr "稲妻"
+
+msgid "Zen mode"
+msgstr "Zen モード"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "マージされたエージェントのPRの過半数が編集ゼロ"

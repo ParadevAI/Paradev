@@ -3416,6 +3416,9 @@ msgstr "승인 요청"
 msgid "Ask for this to be removed"
 msgstr "삭제 요청"
 
+msgid "Ask Jev"
+msgstr "Jev에게 묻기"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "에이전트에게 요청하고, @로 파일을 언급하고, /명령을 실행하세요"
 
@@ -3452,6 +3455,9 @@ msgstr "<0>{name}</0>에게 질문하는 중"
 
 msgid "Asking anyone here"
 msgstr "여기 있는 누구에게나 질문 중"
+
+msgid "Asking Jev…"
+msgstr "Jev에게 묻는 중…"
 
 msgid "Asking you"
 msgstr "나에게 질문 중"
@@ -5375,6 +5381,9 @@ msgstr "\"{title}\" 명령 실패: {message}"
 msgid "Command cannot be empty"
 msgstr "명령은 비워 둘 수 없습니다"
 
+msgid "Command for Jev"
+msgstr "Jev에게 보낼 명령"
+
 msgid "Command Palette"
 msgstr "명령 팔레트"
 
@@ -6740,6 +6749,9 @@ msgstr "{vendor}에 연결할 수 없습니다. 인터넷 연결을 확인하고
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "{0}에 대해 클라우드에 연결할 수 없습니다: {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Jev에 연결할 수 없습니다. 다시 시도하세요."
+
 msgid "Couldn't reach the model provider"
 msgstr "모델 제공자에 연결할 수 없습니다"
 
@@ -6794,6 +6806,9 @@ msgstr "편집을 저장하지 못했습니다"
 
 msgid "Couldn't save the change"
 msgstr "변경 사항을 저장하지 못했습니다"
+
+msgid "Couldn't save the key on this computer."
+msgstr "이 컴퓨터에 키를 저장할 수 없습니다."
 
 msgid "Couldn't save your choice. Try again."
 msgstr "선택을 저장하지 못했습니다. 다시 시도하세요."
@@ -8180,6 +8195,9 @@ msgstr "완료 — 프리셋 바에서 쓰던 테두리 칩 스타일이 이제 
 msgid "Done (isShimmering=false)"
 msgstr "완료 (isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "완료했습니다. 다음 명령을 입력하거나 Esc를 눌러 닫으세요."
+
 msgid "Download"
 msgstr "다운로드"
 
@@ -8663,6 +8681,9 @@ msgstr "ChatGPT 로그인 페이지에 이 코드를 입력하세요:"
 
 msgid "Enter this code on the page we opened:"
 msgstr "열린 페이지에 이 코드를 입력하세요:"
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Enter로 전송합니다. i를 입력하면 Jev가 할 수 있는 일을 볼 수 있습니다."
 
 msgid "Enter URL or search..."
 msgstr "URL 또는 검색어 입력..."
@@ -10303,6 +10324,9 @@ msgstr "홈으로"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "처음 실행 단계를 다시 진행합니다. 프로젝트와 설정은 그대로 유지됩니다."
 
+msgid "Go to a tab"
+msgstr "탭으로 이동"
+
 msgid "Go to home"
 msgstr "홈으로 이동"
 
@@ -11580,6 +11604,9 @@ msgstr "일본은 미국 다음으로 큰 시장으로 13,000명 이상의 개�
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev는 TypeSafe에서 실행되며 사용자의 키가 필요합니다. 키는 이 컴퓨터에 암호화되어 저장됩니다."
 
 msgid "Join"
 msgstr "참가"
@@ -12886,6 +12913,9 @@ msgstr "{0}이(가) 머지함"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "머지했지만 PR 상태를 새로 고치지 못했습니다. 잠시 후 다시 시도하세요"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "머지하려면 메인 영역에 탭이 두 개 이상 있어야 합니다."
+
 msgid "Merging PR..."
 msgstr "PR을 머지하는 중..."
 
@@ -13131,6 +13161,9 @@ msgstr "{connector} 연결이 두 개 이상 일치합니다. 원하지 않는 �
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Linear 계정이 두 개 이상 연결되어 있습니다. Linear 연결을 해제한 다음 원하는 계정을 연결하세요."
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "해당하는 탭이 여러 개입니다: {titles}. 어느 탭인지 지정하거나 latest, first, all을 붙이세요."
+
 msgid "More ways to create"
 msgstr "다른 생성 방법"
 
@@ -13277,6 +13310,9 @@ msgstr "이름을 확인할 수 없음"
 
 msgid "Name of its Dev (optional)"
 msgstr "Dev 이름(선택 사항)"
+
+msgid "Name the tab"
+msgstr "탭 이름 지정"
 
 msgid "Name updated!"
 msgstr "이름이 업데이트되었습니다!"
@@ -13660,6 +13696,9 @@ msgstr "환경을 설정할 수 있는 에이전트가 없습니다"
 
 msgid "No agent is configured on this host"
 msgstr "이 호스트에 구성된 에이전트가 없습니다"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "이 기기에 설정된 에이전트가 없습니다. 설정에서 추가하세요."
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14473,6 +14512,9 @@ msgstr "로그인되지 않음 · 비공개 저장소와 풀 리퀘스트에 필
 msgid "not sorted"
 msgstr "정렬 안 됨"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "무슨 뜻인지 잘 모르겠습니다. 열거나 닫을 대상을 지정하세요."
+
 msgid "Not synced yet"
 msgstr "아직 동기화되지 않음"
 
@@ -14524,6 +14566,9 @@ msgstr "할 일이 없습니다. 아무 채팅의 더하기 메뉴에서 작업�
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "아직 열 내용이 없습니다. 먼저 메시지를 보내세요."
+
+msgid "Nothing to repeat yet."
+msgstr "아직 반복할 명령이 없습니다."
 
 msgid "Nothing was missed"
 msgstr "놓친 실행이 없습니다"
@@ -14727,6 +14772,9 @@ msgstr "한 단계 남았습니다"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "변수 하나를 저장할 수 없습니다. 강조 표시된 행을 확인하세요"
+
+msgid "One word"
+msgstr "한 단어"
 
 msgid "online"
 msgstr "온라인"
@@ -14989,6 +15037,9 @@ msgstr "변경 열기"
 
 msgid "Open Changes"
 msgstr "변경 열기"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "채팅 열기"
@@ -16015,6 +16066,9 @@ msgstr "첨부 파일 붙여넣기"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "Paradev CLI에 붙여 넣으세요:"
+
+msgid "Paste your TypeSafe API key"
+msgstr "TypeSafe API 키 붙여넣기"
 
 msgid "Path"
 msgstr "경로"
@@ -18914,6 +18968,9 @@ msgstr "저장 중..."
 msgid "Saving…"
 msgstr "저장하는 중…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "원하는 말로 입력하세요. 아래는 예시입니다."
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "에이전트 수백 개로 확장해도 품질 기준은 그대로"
 
@@ -21425,6 +21482,9 @@ msgstr "다음 열의 표"
 msgid "Tabs"
 msgstr "탭"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "오른쪽 사이드바의 탭은 이름을 바꿀 수 없습니다."
+
 msgid "Tailwind v4 theme reference"
 msgstr "Tailwind v4 테마 참고 문서"
 
@@ -21687,6 +21747,12 @@ msgstr "그 기기"
 msgid "That device can't be reached"
 msgstr "그 기기에 연결할 수 없습니다"
 
+msgid "That didn't work in this workspace."
+msgstr "이 워크스페이스에서는 실행되지 않았습니다."
+
+msgid "That doesn't look like a layout command."
+msgstr "레이아웃 명령이 아닌 것 같습니다."
+
 msgid "That endpoint could not be resolved."
 msgstr "해당 엔드포인트를 확인할 수 없습니다."
 
@@ -21720,6 +21786,9 @@ msgstr "해당 플러그인 소스가 없습니다"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "해당 실행은 건너뛰며 재시도하지 않습니다. 나중에 지금 실행으로 시작하세요."
+
+msgid "That tab has only one pane."
+msgstr "해당 탭에는 창이 하나뿐입니다."
 
 msgid "The 2026 bet"
 msgstr "2026년의 베팅"
@@ -23281,8 +23350,17 @@ msgstr "확인하려면 조직 이름을 입력하세요."
 msgid "Type to search files..."
 msgstr "입력해서 파일 검색..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "워크스페이스에서 열거나 닫을 대상을 입력"
+
 msgid "Type your answer"
 msgstr "답변 입력"
+
+msgid "TypeSafe API key"
+msgstr "TypeSafe API 키"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe가 키를 거부했습니다. 다시 입력하세요."
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23475,6 +23553,9 @@ msgstr "프로젝트 연결 해제"
 
 msgid "Unlink task"
 msgstr "작업 연결 해제"
+
+msgid "Unmerge"
+msgstr "머지 해제"
 
 msgid "Unmute"
 msgstr "음소거 해제"
@@ -24380,6 +24461,9 @@ msgstr "복리후생은 어떤가요?"
 msgid "What builders say about Paradev"
 msgstr "빌더들이 말하는 Paradev"
 
+msgid "What can Jev do?"
+msgstr "Jev가 할 수 있는 일"
+
 msgid "What comes with you"
 msgstr "가져올 수 있는 것"
 
@@ -24434,6 +24518,9 @@ msgstr "기억하려고 적어 둔 내용."
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "무엇을 위한 것이며 어떻게 일하는지. 모든 채팅에서 이를 따릅니다."
 
+msgid "What Jev can do here"
+msgstr "여기서 Jev가 할 수 있는 일"
+
 msgid "What needs doing"
 msgstr "해야 할 일"
 
@@ -24448,6 +24535,9 @@ msgstr "출시된 내용"
 
 msgid "What should run automatically?"
 msgstr "무엇을 자동으로 실행할까요?"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "새 이름은 무엇인가요? 예: rename this tab to Orca"
 
 msgid "What should the page show?"
 msgstr "페이지에 무엇을 표시할까요?"
@@ -24538,6 +24628,9 @@ msgstr "다음으로 찾아볼 곳"
 
 msgid "Where? (optional)"
 msgstr "어디에서? (선택 사항)"
+
+msgid "Which agent? You have: {names}."
+msgstr "어떤 에이전트인가요? 사용 가능: {names}"
 
 msgid "Which agents are supported?"
 msgstr "어떤 에이전트를 지원하나요?"
@@ -25120,6 +25213,9 @@ msgstr "에이전트가 디자인과 보고서를 게시합니다. 팀이 댓글
 msgid "Your agent subscriptions and keys"
 msgstr "에이전트 구독과 키"
 
+msgid "Your agents"
+msgstr "내 에이전트"
+
 msgid "Your answer"
 msgstr "내 답변"
 
@@ -25289,6 +25385,9 @@ msgstr "내 워크스페이스"
 
 msgid "Zap"
 msgstr "번개"
+
+msgid "Zen mode"
+msgstr "젠 모드"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "머지된 에이전트 PR의 과반이 수정 없음"

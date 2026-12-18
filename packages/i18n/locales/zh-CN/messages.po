@@ -3416,6 +3416,9 @@ msgstr "请求批准"
 msgid "Ask for this to be removed"
 msgstr "请求移除"
 
+msgid "Ask Jev"
+msgstr "询问 Jev"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向智能体提问，用 @ 提及文件，运行 /命令"
 
@@ -3452,6 +3455,9 @@ msgstr "正在询问 <0>{name}</0>"
 
 msgid "Asking anyone here"
 msgstr "正在询问这里的任何人"
+
+msgid "Asking Jev…"
+msgstr "正在询问 Jev…"
 
 msgid "Asking you"
 msgstr "正在询问你"
@@ -5375,6 +5381,9 @@ msgstr "命令“{title}”执行失败：{message}"
 msgid "Command cannot be empty"
 msgstr "命令不能为空"
 
+msgid "Command for Jev"
+msgstr "给 Jev 的命令"
+
 msgid "Command Palette"
 msgstr "命令面板"
 
@@ -6740,6 +6749,9 @@ msgstr "无法连接到 {vendor}。请检查网络连接后重试。"
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "无法为{0}连接云端：{1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "无法连接 Jev。请重试。"
+
 msgid "Couldn't reach the model provider"
 msgstr "无法连接到模型提供商"
 
@@ -6794,6 +6806,9 @@ msgstr "无法保存编辑"
 
 msgid "Couldn't save the change"
 msgstr "无法保存更改"
+
+msgid "Couldn't save the key on this computer."
+msgstr "无法在此电脑上保存密钥。"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "无法保存你的选择。请重试。"
@@ -8180,6 +8195,9 @@ msgstr "完成——预设栏使用的带边框chip样式现在是所有tooltip�
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "完成。输入下一条命令，或按 Esc 关闭。"
+
 msgid "Download"
 msgstr "下载"
 
@@ -8663,6 +8681,9 @@ msgstr "在 ChatGPT 登录页面输入此代码："
 
 msgid "Enter this code on the page we opened:"
 msgstr "在我们打开的页面上输入此代码："
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "按 Enter 发送。输入 i 查看 Jev 能做什么。"
 
 msgid "Enter URL or search..."
 msgstr "输入URL或搜索..."
@@ -10303,6 +10324,9 @@ msgstr "回到首页"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "重新完成首次使用的步骤。你的项目和设置保持不变。"
 
+msgid "Go to a tab"
+msgstr "前往标签页"
+
 msgid "Go to home"
 msgstr "前往主页"
 
@@ -11580,6 +11604,9 @@ msgstr "日本是仅次于美国的第二大市场，拥有超过 13,000 名开�
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev 基于 TypeSafe 运行，需要你自己的密钥。密钥会加密保存在此电脑上。"
 
 msgid "Join"
 msgstr "加入"
@@ -12886,6 +12913,9 @@ msgstr "由{0}合并"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "已合并，但无法刷新PR状态。请稍后重试"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "合并至少需要主区域中的两个标签页。"
+
 msgid "Merging PR..."
 msgstr "正在合并PR..."
 
@@ -13131,6 +13161,9 @@ msgstr "匹配到多个 {connector} 连接；请断开你不需要的那个。"
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "已连接多个Linear账号。请断开Linear连接，然后连接你想要的账号。"
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "有多个标签页符合：{titles}。请指明是哪一个，或加上 latest、first 或 all。"
+
 msgid "More ways to create"
 msgstr "更多创建方式"
 
@@ -13277,6 +13310,9 @@ msgstr "域名无法解析"
 
 msgid "Name of its Dev (optional)"
 msgstr "它的 Dev 的名称（可选）"
+
+msgid "Name the tab"
+msgstr "为标签页命名"
 
 msgid "Name updated!"
 msgstr "姓名已更新！"
@@ -13660,6 +13696,9 @@ msgstr "没有可用于设置环境的代理"
 
 msgid "No agent is configured on this host"
 msgstr "此主机上未配置任何智能体"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "此设备上尚未设置智能体。请在设置中添加。"
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14473,6 +14512,9 @@ msgstr "未登录 · 私有仓库和拉取请求需要它"
 msgid "not sorted"
 msgstr "未排序"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "不确定你的意思。请说明要打开或关闭什么。"
+
 msgid "Not synced yet"
 msgstr "尚未同步"
 
@@ -14524,6 +14566,9 @@ msgstr "没有待办事项。可从任意聊天的加号菜单添加任务。"
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "暂无可打开的内容。请先发送一条消息。"
+
+msgid "Nothing to repeat yet."
+msgstr "还没有可重复的命令。"
 
 msgid "Nothing was missed"
 msgstr "没有错过的运行"
@@ -14727,6 +14772,9 @@ msgstr "还差一步"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "有一个变量无法保存。请查看高亮的行"
+
+msgid "One word"
+msgstr "单个词"
 
 msgid "online"
 msgstr "在线"
@@ -14989,6 +15037,9 @@ msgstr "打开更改"
 
 msgid "Open Changes"
 msgstr "打开更改"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "打开聊天"
@@ -16015,6 +16066,9 @@ msgstr "粘贴附件"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "把它粘贴到Paradev CLI："
+
+msgid "Paste your TypeSafe API key"
+msgstr "粘贴你的 TypeSafe API密钥"
 
 msgid "Path"
 msgstr "路径"
@@ -18914,6 +18968,9 @@ msgstr "正在保存..."
 msgid "Saving…"
 msgstr "正在保存…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "用你自己的话说即可。以下是示例。"
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "扩展到数百个智能体，质量标准不降"
 
@@ -21425,6 +21482,9 @@ msgstr "表格，包含"
 msgid "Tabs"
 msgstr "标签页"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "右侧边栏中的标签页无法重命名。"
+
 msgid "Tailwind v4 theme reference"
 msgstr "Tailwind v4主题参考"
 
@@ -21687,6 +21747,12 @@ msgstr "那台设备"
 msgid "That device can't be reached"
 msgstr "无法连接到那台设备"
 
+msgid "That didn't work in this workspace."
+msgstr "这在此工作区中没有成功。"
+
+msgid "That doesn't look like a layout command."
+msgstr "这看起来不像布局命令。"
+
 msgid "That endpoint could not be resolved."
 msgstr "无法解析该端点。"
 
@@ -21720,6 +21786,9 @@ msgstr "该插件来源不存在"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "这次运行会被错过，且不会重试。之后可用“立即运行”启动它。"
+
+msgid "That tab has only one pane."
+msgstr "该标签页只有一个窗格。"
 
 msgid "The 2026 bet"
 msgstr "2026年的赌注"
@@ -23281,8 +23350,17 @@ msgstr "输入组织名称以确认。"
 msgid "Type to search files..."
 msgstr "输入以搜索文件..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "输入要在工作区中打开或关闭的内容"
+
 msgid "Type your answer"
 msgstr "输入你的回答"
+
+msgid "TypeSafe API key"
+msgstr "TypeSafe API密钥"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe 拒绝了该密钥。请重新输入。"
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23475,6 +23553,9 @@ msgstr "取消关联项目"
 
 msgid "Unlink task"
 msgstr "取消关联任务"
+
+msgid "Unmerge"
+msgstr "取消合并"
 
 msgid "Unmute"
 msgstr "取消静音"
@@ -24380,6 +24461,9 @@ msgstr "有哪些福利？"
 msgid "What builders say about Paradev"
 msgstr "开发者怎么评价Paradev"
 
+msgid "What can Jev do?"
+msgstr "Jev 能做什么？"
+
 msgid "What comes with you"
 msgstr "哪些可以带走"
 
@@ -24434,6 +24518,9 @@ msgstr "它为了记住而写下的内容。"
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "它的用途和工作方式。它在每个聊天中都遵循这些。"
 
+msgid "What Jev can do here"
+msgstr "Jev 在这里能做什么"
+
 msgid "What needs doing"
 msgstr "需要做什么"
 
@@ -24448,6 +24535,9 @@ msgstr "已发布内容"
 
 msgid "What should run automatically?"
 msgstr "哪些事应该自动运行？"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "新名称是什么？试试：rename this tab to Orca"
 
 msgid "What should the page show?"
 msgstr "页面应展示什么?"
@@ -24538,6 +24628,9 @@ msgstr "接下来可以看这些"
 
 msgid "Where? (optional)"
 msgstr "在哪里？（可选）"
+
+msgid "Which agent? You have: {names}."
+msgstr "哪个智能体？你有：{names}。"
 
 msgid "Which agents are supported?"
 msgstr "支持哪些智能体？"
@@ -25120,6 +25213,9 @@ msgstr "你的智能体发布设计和报告。团队发表评论，智能体随
 msgid "Your agent subscriptions and keys"
 msgstr "你的智能体订阅和密钥"
 
+msgid "Your agents"
+msgstr "你的智能体"
+
 msgid "Your answer"
 msgstr "你的回答"
 
@@ -25289,6 +25385,9 @@ msgstr "你的工作区"
 
 msgid "Zap"
 msgstr "闪电"
+
+msgid "Zen mode"
+msgstr "禅模式"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "多数已合并的智能体PR零修改"
