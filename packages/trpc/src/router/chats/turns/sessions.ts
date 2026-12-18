@@ -3,6 +3,7 @@ import { chatsSessions } from "@superset/db/schema";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
 import { endHelpersOf } from "./cleanup";
 import type { TurnDeps } from "./engine";
+import { dropEndedHelpers } from "./tidy";
 
 /** The chat's own session, or a trigger's own session in it; never a helper's. */
 export const sessionOf = (
@@ -81,7 +82,7 @@ export async function openSession(
  * Closes a Dev's session in a chat for a fresh one: archives it and opens the
  * next generation with the note it wrote. A session another step already
  * closed stays as it is. A trigger's closed session ends the helpers it
- * started, whose notices nothing would read.
+ * started, whose notices nothing would read; a chat's drops those that ended.
  */
 export async function rollOverSession(
 	session: {
@@ -114,5 +115,10 @@ export async function rollOverSession(
 		return true;
 	});
 	if (rolled && session.triggerId) await endHelpersOf(deps, [session.id]);
+	else if (rolled && deps)
+		await dropEndedHelpers(deps, { parentSessionIds: [session.id] }).catch(
+			(error: unknown) =>
+				console.error(`[chats] helpers of session ${session.id}:`, error),
+		);
 	return rolled;
 }

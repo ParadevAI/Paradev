@@ -46,6 +46,7 @@ import {
 } from "./engine";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
 import { stepChecks } from "./step-checks";
+import { dropEndedHelpers, tidyDev } from "./tidy";
 
 /** Helpers of one Dev that may work in the background at once, across its chats. */
 export const MAX_BACKGROUND_HELPERS = DEFAULT_LIMITS.background;
@@ -529,11 +530,15 @@ export async function endLostHelpers(
 	return lost.length;
 }
 
-/** The idle stop, after any lost helper is ended: its notice brings a turn, whose end schedules the stop again. */
+/**
+ * The idle stop, after the Dev's ended work is tidied and any lost helper is
+ * ended: its notice brings a turn, whose end schedules the stop again.
+ */
 export async function stopIdleDev(
 	deps: TurnDeps,
 	agentId: string,
 ): Promise<boolean> {
+	await tidyDev(deps, agentId);
 	if ((await endLostHelpers(deps, agentId)) > 0) return false;
 	return stopIfIdle(deps, agentId);
 }
@@ -684,7 +689,8 @@ export async function runHelperStep(
  * background, or whose turn is over, sends a notice to its chat. A helper
  * stopped from outside sends nothing. The box the helper woke gets its idle
  * stop. A retry after the job closed finds it closed by this run and goes
- * on; the notice comes last, as nothing after it may fail and send it twice.
+ * on; the notice comes last but for dropping the helper when the session
+ * that started it has ended, which never throws.
  */
 export async function endHelper(
 	deps: TurnDeps,
@@ -760,6 +766,12 @@ export async function endHelper(
 		),
 		runtime,
 	);
+	if (closed.sessionId)
+		await dropEndedHelpers(deps, {
+			parentSessionIds: [closed.sessionId],
+		}).catch((error: unknown) =>
+			console.error(`[chats] helper ${closed.id}: not dropped:`, error),
+		);
 }
 
 /** Whether a turn's work may end in a notice: a chat's own turn, not a trigger's or another Dev's question. */
