@@ -72,7 +72,10 @@ function copyModuleIfSymlink(
 		if (existsSync(bunFlatModulePath)) {
 			console.log(`  ${moduleName}: materializing from Bun store index`);
 			mkdirSync(dirname(modulePath), { recursive: true });
-			cpSync(realpathSync(bunFlatModulePath), modulePath, { recursive: true });
+			cpSync(realpathSync(bunFlatModulePath), modulePath, {
+				dereference: true,
+				recursive: true,
+			});
 			console.log(`    Copied to: ${modulePath}`);
 			return true;
 		}
@@ -96,7 +99,7 @@ function copyModuleIfSymlink(
 		rmSync(modulePath);
 
 		// Copy the actual files
-		cpSync(realPath, modulePath, { recursive: true });
+		cpSync(realPath, modulePath, { dereference: true, recursive: true });
 
 		console.log(`    Copied to: ${modulePath}`);
 	} else {
@@ -164,7 +167,7 @@ function copyParcelWatcherPlatformPackages(nodeModulesDir: string): void {
 
 		console.log(`  ${platformPkg.name}: copying from Bun store`);
 		mkdirSync(dirname(destPath), { recursive: true });
-		cpSync(sourcePath, destPath, { recursive: true });
+		cpSync(sourcePath, destPath, { dereference: true, recursive: true });
 		resolvedPlatformPackage = true;
 	}
 
