@@ -186,7 +186,12 @@ test("a lost helper that is messaged runs once: its late run does not take the n
 /** Helper jobs as rows alone: `waiting` ones are kept in the parent turn. */
 async function helperJobs(
 	n: number,
-	fields: { waiting?: boolean; startedAt?: Date } = {},
+	fields: {
+		waiting?: boolean;
+		startedAt?: Date;
+		turnId?: string;
+		claimed?: boolean;
+	} = {},
 ) {
 	const ids = Array.from({ length: n }, () => crypto.randomUUID());
 	await db.insert(chatsJobs).values(
@@ -200,9 +205,9 @@ async function helperJobs(
 			description: "the rent",
 			agentType: "researcher",
 			background: !fields.waiting,
-			waitingTurnId: fields.waiting ? parent.turnId : null,
+			waitingTurnId: fields.waiting ? (fields.turnId ?? parent.turnId) : null,
 			startedAt: new Date((fields.startedAt ?? now).getTime() + i),
-			claimedAt: now,
+			claimedAt: fields.claimed === false ? null : now,
 		})),
 	);
 	return ids;
@@ -257,4 +262,27 @@ test("an agent call cut off by a step that stopped finds its helper, and whether
 		inTurn: false,
 	});
 	expect(await actions.findStarted?.("call-none")).toBeNull();
+});
+
+test("a turn whose helper's run never started gets that helper's end at once, in the turn and not as a notice", async () => {
+	const [question] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: DEV,
+			groupId: GROUP,
+			runtime: "function",
+			prompt: "q",
+			parentTurnId: parent.turnId,
+		})
+		.returning({ id: chatsTurns.id });
+	const turnId = question?.id ?? "";
+	const ids = await helperJobs(1, {
+		waiting: true,
+		turnId,
+		claimed: false,
+		startedAt: new Date(now.getTime() - 3 * 60_000),
+	});
+	const parts = await waitedHelpers(deps, turnId, ids);
+	expect(parts?.[0]).toContain("Lost: its run never started");
+	expect(notices).toEqual([]);
 });

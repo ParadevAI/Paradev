@@ -475,22 +475,25 @@ export async function sendTaskNotice(
 	);
 }
 
-/** Tells the Dev, in a notice for each, that these helpers' runs never started. */
+/** Tells the Dev that these helpers' runs never started: a turn that waits for one reads it, the rest come as notices. */
 async function noticeLostHelpers(
 	deps: TurnDeps,
 	lost: LostHelper[],
 ): Promise<void> {
 	await Promise.all(
-		lost.map((job) =>
-			sendTaskNotice(
+		lost.map(async (job) => {
+			if (job.waitingTurnId && !(await isTurnSettled(job.waitingTurnId)))
+				return deps.turnRuns.agentsEnded(job.waitingTurnId);
+			if (job.waitingTurnId && !(await mayNotice(job.waitingTurnId))) return;
+			await sendTaskNotice(
 				deps,
 				job,
 				noticeText(
 					{ id: job.id, kind: "agent" },
 					agentEnd(agentRunOf(job, job.name)),
 				),
-			),
-		),
+			);
+		}),
 	);
 }
 
@@ -767,7 +770,15 @@ export async function waitedHelpers(
 			.leftJoin(chatsSessions, sql`${chatsSessions.id}::text = ${chatsJobs.id}`)
 			.where(and(eq(chatsJobs.kind, "helper"), inArray(chatsJobs.id, ids)))
 			.orderBy(asc(chatsJobs.startedAt));
-	const running = (await read())
+	let rows = await read();
+	const unclaimed = rows.find(
+		({ row }) => row.status === "running" && !row.claimedAt,
+	);
+	if (unclaimed) {
+		await endLostHelpers(deps, unclaimed.row.agentId);
+		rows = await read();
+	}
+	const running = rows
 		.map(({ row }) => row)
 		.filter((row) => row.status === "running" && row.waitingTurnId === turnId);
 	const [first] = running;
