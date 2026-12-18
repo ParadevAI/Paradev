@@ -3,7 +3,7 @@ import { chatsAgents, chatsGroupAgents } from "@superset/db/schema";
 import { and, eq } from "drizzle-orm";
 import { runtimeForTurn, type TurnDeps } from "../../turns/engine";
 import { recordEvent, taskTrigger } from "../../turns/trigger-store";
-import { enqueueTriggerTurn } from "../../turns/trigger-turns";
+import { queueIfWaiting } from "../../turns/trigger-turns";
 import type { ChatTask } from "../task-store";
 
 /** What a person did to a task that its Dev hears of. */
@@ -79,7 +79,8 @@ function eventOf(
 
 /**
  * A person's update on a task, for a Dev whose turns run as functions: an
- * event on its "Task updates" trigger in the task's chat, and a turn for it.
+ * event on its "Task updates" trigger in the task's chat, and a turn for it
+ * unless the task's own turn holds it.
  * Done and reopen make one only when the task's description has a link or
  * the trigger has instructions: otherwise the Dev has nothing to do. False
  * when the Dev's turns run in its box, which hears of comments as before.
@@ -111,6 +112,10 @@ export async function recordTaskUpdate(
 		now,
 	);
 	if (event?.status === "pending")
-		await enqueueTriggerTurn(deps, trigger, trigger.userId ?? by.id);
+		await queueIfWaiting(deps, trigger, trigger.userId ?? by.id);
+	else if (event)
+		console.info(
+			`[chats] trigger ${trigger.id}: event ${event.id} was stored ${event.status}`,
+		);
 	return true;
 }

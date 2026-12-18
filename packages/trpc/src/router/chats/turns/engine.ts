@@ -154,7 +154,7 @@ export interface TurnDeps {
 const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
-const TURN_WAIT_MS = TURN_MAX_MS;
+export const TURN_WAIT_MS = TURN_MAX_MS;
 const REASON_MAX = 160;
 
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -296,6 +296,7 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 					{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
+				await queueHeldEvents(deps, turn.id, turn.taskId);
 			}
 			if (turn.triggerId) {
 				await endTriggerTurn(deps, turn.id).catch((failure: unknown) =>
@@ -366,15 +367,26 @@ export async function claimTurn(
 	turnId: string,
 ): Promise<Claim> {
 	const claim = await claimInTransaction(deps, turnId);
-	if (claim.kind === "done" && "busy" in claim.outcome) {
+	if (claim.kind === "done") {
 		const [turn] = await db
-			.select({ triggerId: chatsTurns.triggerId })
+			.select({ triggerId: chatsTurns.triggerId, taskId: chatsTurns.taskId })
 			.from(chatsTurns)
 			.where(eq(chatsTurns.id, turnId));
-		if (turn?.triggerId) await endTriggerTurn(deps, turnId);
+		if (turn?.triggerId && "busy" in claim.outcome)
+			await endTriggerTurn(deps, turnId);
+		if (turn?.taskId) await queueHeldEvents(deps, turnId, turn.taskId);
 	}
 	return claim;
 }
+
+/** A task turn ended: the events about its task that it held get a trigger turn. */
+const queueHeldEvents = (deps: TurnDeps, turnId: string, taskId: string) =>
+	queueHeldTaskEvents(deps, taskId).catch((failure: unknown) =>
+		console.error(
+			`[chats] turn ${turnId}: held task events were not queued:`,
+			failure,
+		),
+	);
 
 /** The same session: the chat's (no trigger) or one trigger's. */
 const sameSession = (turn: TurnRow) =>

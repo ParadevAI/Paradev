@@ -40,9 +40,15 @@ const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { generateBoxKeys } = await import("./box-tokens");
 const { openSession, rollOverSession } = await import("./sessions");
-const { claimTurn, enqueueTurn, finishTurn, functionTurnInput } = await import(
-	"./engine"
-);
+const {
+	claimTurn,
+	enqueueTurn,
+	finishTurn,
+	functionTurnInput,
+	startRun,
+	TURN_WAIT_MS,
+	TurnNotStarted,
+} = await import("./engine");
 const { DAILY_EVENT_CAP, recordEvent, taskTrigger } = await import(
 	"./trigger-store"
 );
@@ -51,6 +57,7 @@ const {
 	endTriggerTurn,
 	enqueueTriggerTurn,
 	fireTriggerRetry,
+	markBatchHanded,
 	RETRY_AFTER_MS,
 	ReportError,
 	reportTriggerEvents,
@@ -891,4 +898,167 @@ test("closing a trigger's session for a fresh one ends the helpers it started", 
 	]);
 	expect(left).toHaveLength(0);
 	expect(job?.status).toBe("killed");
+});
+
+test("a trigger turn left queued past the turn wait is ended, and the next event queues a new one", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const clock = new Date("2026-12-17T10:00:00Z");
+	const { started } = useRecordedRuns({ now: () => clock });
+	const lost = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+		createdAt: new Date(clock.getTime() - TURN_WAIT_MS - 1),
+	});
+	const next = await enqueueTriggerTurn(deps, trigger, OWNER);
+	expect(next).not.toBeNull();
+	expect(started).toEqual([next]);
+	const [ended] = await db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, lost.id));
+	expect(ended).toMatchObject({ status: "ended", error: "it never started" });
+});
+
+test("a comment on a task whose task turn runs queues no trigger turn: the task turn's end does", async () => {
+	const { groupId, devId } = await newDev();
+	const taskId = await newTask(groupId, devId);
+	await newTurn({
+		agentId: devId,
+		groupId,
+		taskId,
+		status: "running",
+		startedAt: new Date(),
+	});
+	const { started } = useRecordedRuns();
+	await owner.chats.commentOnTask({ taskId, text: "Add the totals" });
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	expect(await eventsOf(devId)).toMatchObject([{ status: "pending" }]);
+	expect(await triggerTurnsOf(trigger.id)).toEqual([]);
+	expect(started).toEqual([]);
+});
+
+test("a turn that failed after a step ran leaves the events beyond its batch a late retry", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const clock = new Date("2026-12-17T10:00:00Z");
+	const { retries } = useRecordedRuns({ now: () => clock });
+	await addEvents(trigger, BATCH_MAX + 1);
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+	});
+	await takeBatch(turn);
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", steps: 2, error: "the step failed" })
+		.where(eq(chatsTurns.id, turn.id));
+	await endTriggerTurn(deps, turn.id);
+	expect(retries).toEqual([
+		{ triggerId: trigger.id, at: new Date(clock.getTime() + RETRY_AFTER_MS) },
+	]);
+});
+
+test("a task turn that ends without running queues a trigger turn for the events it held", async () => {
+	const { groupId, devId } = await newDev();
+	const taskId = await newTask(groupId, devId);
+	const otherTask = await newTask(groupId, devId);
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const notStarted = await newTurn({ agentId: devId, groupId, taskId });
+	const { runs, started } = recordedRuns();
+	deps = testDeps({
+		...runs,
+		async start(turnId) {
+			if (turnId === notStarted.id) throw new Error("no run");
+			return runs.start(turnId);
+		},
+	});
+	await addEvents(trigger, 1, { taskId });
+	await expect(startRun(deps, notStarted.id)).rejects.toBeInstanceOf(
+		TurnNotStarted,
+	);
+	const [first] = await triggerTurnsOf(trigger.id);
+	expect(first).toMatchObject({ status: "queued" });
+	expect(started).toEqual([first?.id]);
+
+	const now = new Date();
+	await newTurn({
+		agentId: devId,
+		groupId,
+		status: "running",
+		startedAt: now,
+	});
+	const waitedTooLong = await newTurn({
+		agentId: devId,
+		groupId,
+		taskId: otherTask,
+		createdAt: new Date(now.getTime() - TURN_WAIT_MS - 1),
+	});
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: now })
+		.where(eq(chatsTurns.triggerId, trigger.id));
+	await addEvents(trigger, 1, { taskId: otherTask });
+	expect(await claimTurn(deps, waitedTooLong.id)).toMatchObject({
+		kind: "done",
+	});
+	expect((await triggerTurnsOf(trigger.id)).map((turn) => turn.status)).toEqual(
+		["ended", "queued"],
+	);
+});
+
+test("pausing a trigger drops the events that wait, and a paused trigger's turn takes no batch", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const { started } = useRecordedRuns();
+	await addEvents(trigger, 2);
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+	});
+	await owner.chats.updateTrigger({
+		triggerId: trigger.id,
+		patch: { paused: true },
+	});
+	expect((await eventsOf(devId)).map((event) => event.status)).toEqual([
+		"dropped",
+		"dropped",
+	]);
+	await db
+		.update(chatsTriggerEvents)
+		.set({ status: "pending" })
+		.where(eq(chatsTriggerEvents.triggerId, trigger.id));
+	expect(await takeBatch(turn)).toBeNull();
+	await db
+		.update(chatsTriggers)
+		.set({ retryAt: new Date() })
+		.where(eq(chatsTriggers.id, trigger.id));
+	await fireTriggerRetry(deps, trigger.id);
+	expect(started).toEqual([]);
+});
+
+test("a turn that failed after its batch was handed to the model does not hand the batch in again", async () => {
+	const { groupId, devId } = await newDev();
+	const trigger = await taskTrigger(devId, groupId, new Date());
+	const { retries } = useRecordedRuns();
+	await addEvents(trigger, 1);
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		triggerId: trigger.id,
+	});
+	await takeBatch(turn);
+	await markBatchHanded(turn.id);
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", error: "the step failed" })
+		.where(eq(chatsTurns.id, turn.id));
+	await endTriggerTurn(deps, turn.id);
+	expect((await eventsOf(devId)).map((event) => event.status)).toEqual([
+		"handled",
+	]);
+	expect(retries).toEqual([]);
 });

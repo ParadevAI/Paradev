@@ -45,7 +45,7 @@ import { type StepResult, TURN_MAX_MS } from "./flow";
 import { subagentActions } from "./helpers";
 import { openSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
-import { reportTriggerEvents } from "./trigger-turns";
+import { markBatchHanded, reportTriggerEvents } from "./trigger-turns";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -262,7 +262,11 @@ export async function runFunctionStep(
 			deps,
 		);
 	};
-	await Promise.all([begun, naming]);
+	await Promise.all([
+		begun,
+		naming,
+		background && step === 0 ? markBatchHanded(turnId) : null,
+	]);
 	// A trigger's turn and another Dev's question have no chat turn to read a notice: their helpers work in the turn.
 	const canBackground = !background && !turn.parentTurnId;
 	const scope = {
