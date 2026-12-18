@@ -20054,6 +20054,9 @@ msgstr "在侧边栏中显示"
 msgid "Show open items"
 msgstr "只显示打开的条目"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "显示或隐藏聊天和终端旁边的工作区动态面板"
+
 msgid "Show original"
 msgstr "显示原文"
 
@@ -22951,6 +22954,9 @@ msgstr "切换主题"
 
 msgid "Toggle value visibility"
 msgstr "切换值的可见性"
+
+msgid "Toggle Workspace Activity"
+msgstr "切换工作区动态"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "切换工作区侧边栏"

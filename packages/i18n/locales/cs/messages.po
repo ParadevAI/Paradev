@@ -20054,6 +20054,9 @@ msgstr "Zobrazit na postranním panelu"
 msgid "Show open items"
 msgstr "Zobrazit otevřené položky"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Zobrazit nebo skrýt panel aktivity pracovního prostoru vedle chatů a terminálů"
+
 msgid "Show original"
 msgstr "Zobrazit originál"
 
@@ -22951,6 +22954,9 @@ msgstr "Přepnout motiv"
 
 msgid "Toggle value visibility"
 msgstr "Přepnout zobrazení hodnoty"
+
+msgid "Toggle Workspace Activity"
+msgstr "Přepnout aktivitu pracovního prostoru"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Přepnout panel pracovních prostorů"

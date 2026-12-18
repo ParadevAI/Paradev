@@ -20054,6 +20054,9 @@ msgstr "Tampilkan di Sidebar"
 msgid "Show open items"
 msgstr "Tampilkan item yang terbuka"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Tampilkan atau sembunyikan panel aktivitas workspace di samping chat dan terminal"
+
 msgid "Show original"
 msgstr "Tampilkan asli"
 
@@ -22951,6 +22954,9 @@ msgstr "Alihkan tema"
 
 msgid "Toggle value visibility"
 msgstr "Alihkan visibilitas nilai"
+
+msgid "Toggle Workspace Activity"
+msgstr "Alihkan Aktivitas Workspace"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Alihkan Sidebar Workspace"

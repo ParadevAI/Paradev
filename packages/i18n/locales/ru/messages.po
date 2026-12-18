@@ -20054,6 +20054,9 @@ msgstr "Показать на боковой панели"
 msgid "Show open items"
 msgstr "Показывать только открытые"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Показать или скрыть панель активности рабочего пространства рядом с чатами и терминалами"
+
 msgid "Show original"
 msgstr "Показать оригинал"
 
@@ -22951,6 +22954,9 @@ msgstr "Переключить тему"
 
 msgid "Toggle value visibility"
 msgstr "Показать или скрыть значение"
+
+msgid "Toggle Workspace Activity"
+msgstr "Переключить активность рабочего пространства"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Переключить боковую панель рабочих областей"

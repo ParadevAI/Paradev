@@ -20054,6 +20054,9 @@ msgstr "In de zijbalk tonen"
 msgid "Show open items"
 msgstr "Open items tonen"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Het werkruimteactiviteitspaneel naast chats en terminals tonen of verbergen"
+
 msgid "Show original"
 msgstr "Origineel tonen"
 
@@ -22951,6 +22954,9 @@ msgstr "Thema wisselen"
 
 msgid "Toggle value visibility"
 msgstr "Waarde tonen/verbergen"
+
+msgid "Toggle Workspace Activity"
+msgstr "Werkruimteactiviteit tonen/verbergen"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Werkruimtezijbalk tonen/verbergen"

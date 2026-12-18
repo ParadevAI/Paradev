@@ -6,7 +6,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
-import { Ellipsis, EyeOff } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { useRef, useState } from "react";
 import {
 	VscGitCommit,
@@ -52,7 +52,6 @@ export function ShipActionsMenu({
 	onOpenView,
 	onPush,
 	onNoCommitsAhead,
-	onHide,
 	pullRequest,
 	triggerLabel,
 }: {
@@ -64,7 +63,6 @@ export function ShipActionsMenu({
 	onOpenView: (view: ShipView) => void;
 	onPush: () => void;
 	onNoCommitsAhead: () => void;
-	onHide?: () => void;
 	pullRequest?: PullRequestMenuActions;
 	triggerLabel?: string;
 }) {
@@ -72,7 +70,6 @@ export function ShipActionsMenu({
 	// Opening a form from a menu item has to wait for the menu's focus scope
 	// to close, or the menu takes focus back from the form's autofocused field.
 	const pendingViewRef = useRef<ShipView | null>(null);
-	const pendingHideRef = useRef(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const [placement, setPlacement] = useState<MenuPlacement>({
 		side: "bottom",
@@ -82,7 +79,7 @@ export function ShipActionsMenu({
 	const hasPullRequestActions =
 		pullRequest !== undefined &&
 		(pullRequest.canMarkReady || pullRequest.canMerge || pullRequest.isQueued);
-	if (!hasShipActions && !hasPullRequestActions && !onHide) return null;
+	if (!hasShipActions && !hasPullRequestActions) return null;
 
 	return (
 		<DropdownMenu
@@ -118,12 +115,6 @@ export function ShipActionsMenu({
 				sideOffset={placement.offset}
 				className="w-56"
 				onCloseAutoFocus={(event) => {
-					if (pendingHideRef.current) {
-						pendingHideRef.current = false;
-						event.preventDefault();
-						onHide?.();
-						return;
-					}
 					const pending = pendingViewRef.current;
 					if (!pending) return;
 					pendingViewRef.current = null;
@@ -190,21 +181,6 @@ export function ShipActionsMenu({
 								iconClassName="size-4"
 							/>
 						)}
-					</>
-				)}
-				{onHide && (
-					<>
-						{(hasShipActions || hasPullRequestActions) && (
-							<DropdownMenuSeparator />
-						)}
-						<DropdownMenuItem
-							onClick={() => {
-								pendingHideRef.current = true;
-							}}
-						>
-							<EyeOff className="size-4" />
-							<Trans>Hide workspace activity</Trans>
-						</DropdownMenuItem>
 					</>
 				)}
 			</DropdownMenuContent>
