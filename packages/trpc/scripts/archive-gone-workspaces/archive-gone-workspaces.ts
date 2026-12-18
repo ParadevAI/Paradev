@@ -19,11 +19,7 @@ import { Sandbox, Snapshot } from "@vercel/sandbox";
 import { and, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import { archiveCloudWorkspace } from "../../src/router/cloud-workspace/archive";
 import { createConcurrencyLimit } from "../../src/router/cloud-workspace/concurrency-limit";
-import {
-	assertTargets,
-	credentials,
-	unlessMissing,
-} from "../convert-environment/box";
+import { assertTargets, credentials, unlessMissing } from "./box";
 import { type GoneVerdict, goneVerdict } from "./select";
 
 const { values: flags } = parseArgs({

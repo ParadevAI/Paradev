@@ -1740,7 +1740,6 @@ export async function listActiveWorkspaceSandboxes(
 export interface ListedSandbox {
 	name: string;
 	createdAt: number;
-	movedAt?: number;
 }
 
 /** Every box in the project, whatever its status or database; throws if a page fails. */
@@ -1748,24 +1747,10 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 	const sandboxes = await (
 		await Sandbox.list({ ...credentials(), limit: 50 })
 	).toArray();
-	return sandboxes.map((sandbox) => {
-		const movedAt = Number(sandbox.tags?.[SANDBOX_TAG_KEYS.movedAt]);
-		return {
-			name: sandbox.name,
-			createdAt: sandbox.createdAt,
-			...(movedAt ? { movedAt } : {}),
-		};
-	});
-}
-
-/** When the box was tagged as a moved workspace's rollback; undefined when it is not, or is gone. */
-export async function sandboxMovedAt(
-	name: string,
-): Promise<number | undefined> {
-	const movedAt = Number(
-		(await getSandbox(name))?.tags?.[SANDBOX_TAG_KEYS.movedAt],
-	);
-	return movedAt || undefined;
+	return sandboxes.map((sandbox) => ({
+		name: sandbox.name,
+		createdAt: sandbox.createdAt,
+	}));
 }
 
 /** Every drive in the project; throws if a page fails. */
