@@ -208,7 +208,8 @@ export async function messageHelper(
 					eq(chatsJobs.id, input.id),
 					eq(chatsJobs.kind, "helper"),
 				),
-			);
+			)
+			.for("update");
 		if (!job) return { refused: `No agent ${input.id} in this chat.` };
 		if (job.status === "running") {
 			await tx
@@ -718,16 +719,19 @@ export async function endHelper(
 					),
 				),
 	]);
-	const [session] = await db
-		.select({ name: chatsSessions.name })
-		.from(chatsSessions)
-		.where(eq(chatsSessions.id, run.sessionId));
+	const [[session], unread] = await Promise.all([
+		db
+			.select({ name: chatsSessions.name })
+			.from(chatsSessions)
+			.where(eq(chatsSessions.id, run.sessionId)),
+		readHelperMessages(run.sessionId, now),
+	]);
 	await sendTaskNotice(
 		deps,
 		closed,
 		noticeText(
 			{ id: closed.id, kind: "agent" },
-			agentEnd(agentRunOf(closed, session?.name ?? null)),
+			agentEnd({ ...agentRunOf(closed, session?.name ?? null), unread }),
 		),
 		runtime,
 	);
@@ -816,12 +820,17 @@ export async function waitedHelpers(
 		});
 		if (moved.length < running.length) return null;
 	}
-	return (await read()).map(({ row, name }) =>
-		row.waitingTurnId !== turnId
-			? movedToBackground(
-					{ id: row.id, ...(name ? { name } : {}) },
-					now.getTime() - row.startedAt.getTime(),
-				)
-			: inTurnResult(agentRunOf(row, name)),
+	return Promise.all(
+		(await read()).map(async ({ row, name }) =>
+			row.waitingTurnId !== turnId
+				? movedToBackground(
+						{ id: row.id, ...(name ? { name } : {}) },
+						now.getTime() - row.startedAt.getTime(),
+					)
+				: inTurnResult({
+						...agentRunOf(row, name),
+						unread: await readHelperMessages(row.id, now),
+					}),
+		),
 	);
 }

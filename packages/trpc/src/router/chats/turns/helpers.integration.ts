@@ -286,3 +286,42 @@ test("a turn whose helper's run never started gets that helper's end at once, in
 	expect(parts?.[0]).toContain("Lost: its run never started");
 	expect(notices).toEqual([]);
 });
+
+const promptOf = async (turnId: string) => {
+	const [turn] = await db
+		.select({ prompt: chatsTurns.prompt })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turnId));
+	return turn?.prompt ?? "";
+};
+
+test("a message a helper had no step left to read comes back with its end, in its notice or its turn", async () => {
+	const tell = (id: string) =>
+		messageHelper(deps, parent, {
+			id,
+			message: "Also check the bills",
+			background: true,
+		});
+	const { id } = await startOne();
+	const [run] = runs;
+	if (!run) throw new Error("no run");
+	await claim(id);
+	expect(await tell(id)).toBe("queued");
+	await endHelper(deps, run, { answer: "Rent is 1200." });
+	const [notice] = notices;
+	expect(await promptOf(notice ?? "")).toContain(
+		"It ended before it read your message:\n- Also check the bills",
+	);
+
+	const kept = await startOne({ background: false });
+	const keptRun = runs.at(-1);
+	if (!keptRun) throw new Error("no run");
+	await claim(kept.id);
+	expect(await tell(kept.id)).toBe("queued");
+	await endHelper(deps, keptRun, { answer: "Rent is 1200." });
+	expect(ended).toEqual([parent.turnId]);
+	const [part] = (await waitedHelpers(deps, parent.turnId, [kept.id])) ?? [];
+	expect(part).toContain(
+		"It ended before it read your message:\n- Also check the bills",
+	);
+});

@@ -77,6 +77,8 @@ export interface AgentRun {
 	error?: string;
 	steps: number;
 	ms: number;
+	/** The Dev's messages it ended before reading. */
+	unread?: string[];
 }
 
 /** How the Dev names an agent in text. */
@@ -85,17 +87,24 @@ export const agentLabel = (agent: Pick<TaskRecord, "id" | "name">) =>
 
 const usageLine = (run: AgentRun) => `${run.steps} steps, ${seconds(run.ms)}`;
 
-/** What the Dev reads of a run: its result, or why there's none. */
+function unreadText(run: AgentRun): string {
+	const unread = run.unread ?? [];
+	if (unread.length === 0) return "";
+	const one = unread.length === 1;
+	return `\n\nIt ended before it read your message${one ? "" : "s"}:\n${unread.map((text) => `- ${text}`).join("\n")}\nSend ${one ? "it" : "them"} again with \`send_message\` to go on.`;
+}
+
+/** What the Dev reads of a run: its result, or why there's none, and any message it didn't read. */
 export function resultText(run: AgentRun): string {
 	if (run.status === "completed")
-		return cut(run.output || "(no output)", OUTPUT_MAX);
+		return cut(run.output || "(no output)", OUTPUT_MAX) + unreadText(run);
 	const why =
 		run.status === "stopped"
 			? "Stopped"
 			: run.status === "lost"
 				? `Lost: ${run.error ?? "its run stopped"}`
 				: `Failed: ${run.error}`;
-	return `${why}${run.output ? `\n\nWhat it had so far:\n${cut(run.output, OUTPUT_MAX)}` : ""}`;
+	return `${why}${run.output ? `\n\nWhat it had so far:\n${cut(run.output, OUTPUT_MAX)}` : ""}${unreadText(run)}`;
 }
 
 /** An agent's background run ended: its notice. */
