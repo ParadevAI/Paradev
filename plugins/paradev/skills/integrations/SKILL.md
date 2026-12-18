@@ -103,7 +103,7 @@ a good triage still applies. Only the transport changes.
 | `<plugin> has no tool "x".` | The name is not in the listing. Take the hint, or list the tools again. |
 | `Missing required argument: <tool>` | `call-tool` takes the tool name first; the plugin goes in `--plugin`. |
 | `Arguments must be JSON: ...` | The second positional is a JSON object, quoted as one shell word. Passing the plugin as a positional lands here. |
-| Tool authorization error (401/403) | Offer to reconnect for invalid, revoked, or expired credentials or when the tool asks to reconnect for a new OAuth scope. For resource permissions, check the selected account's access. |
+| Tool authorization error (401/403) | Offer to reconnect for invalid, revoked, or expired credentials or an explicit request for a new OAuth scope. Verify the grant on the same account. For resource denials, check account access. |
 | `needs connection` in `plugins list` | Installed, unauthorized. Nothing you pass to `mcp` fixes this. |
 
 ## Anti-patterns
