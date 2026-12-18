@@ -189,6 +189,7 @@ export async function createStepModel(
 			devModelSteps(
 				config.faux.agentDir,
 				faux.appendResponses as never,
+				"function",
 			) as FauxResponseStep,
 		]);
 		runtime.registerNativeProvider(faux.provider);

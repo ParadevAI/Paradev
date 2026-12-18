@@ -1,10 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-	helperStep,
-	isFunctionStep,
-	toolPathStep,
-	waitedStep,
-} from "./fauxToolPaths.ts";
+import { helperStep, toolPathStep, waitedStep } from "./fauxToolPaths.ts";
 
 test("the instructions answer reads past a heading inside AGENTS.md", () => {
 	const context = {
@@ -47,10 +42,6 @@ test("a function turn's step is told apart by its agent tool", () => {
 			}),
 		}),
 	]);
-	expect(isFunctionStep({ messages: [tools(["bash", "agent"])] })).toBe(true);
-	expect(
-		isFunctionStep({ messages: [tools(["bash", "bash_background"])] }),
-	).toBe(false);
 });
 
 test("a slow helper works before it answers with what its Dev told it", () => {

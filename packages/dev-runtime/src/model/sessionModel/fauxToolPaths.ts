@@ -57,10 +57,6 @@ const reply = (text: string) => call("reply", { text });
 export const hasTool = (context: ToolContext, name: string) =>
 	toolNames(context).has(name);
 
-/** A function turn's step: only it has the API's `agent` tool. */
-export const isFunctionStep = (context: ToolContext) =>
-	hasTool(context, "agent");
-
 const userTexts = (context: ToolContext) =>
 	(context.messages as { role: string; content?: unknown }[])
 		.filter((m) => m.role === "user")
