@@ -22,8 +22,10 @@ test("distinguishes a deleted file from an emptied one", () => {
 
 test("keeps both sides of a large replacement", () => {
 	const text = detailText([
-		{ ...edit, oldText: "old\n".repeat(501), newText: "new\n".repeat(501) },
+		{ ...edit, oldText: "old\r\n".repeat(501), newText: "new\n".repeat(501) },
 	]);
+	expect(text.split("\n")).toHaveLength(1003);
+	expect(text).not.toContain("\r");
 	expect(text).toContain("-old");
 	expect(text).toContain("+new");
 });

@@ -1,6 +1,10 @@
 import type { ApprovalRequest } from "@superset/chat/protocol";
 import { structuredPatch } from "diff";
 
+function prefixLines(text: string, prefix: string): string {
+	return prefix + text.replace(/\r?\n$/, "").replace(/\r?\n/g, `\n${prefix}`);
+}
+
 export function detailText(detail: ApprovalRequest["detail"]): string {
 	return (detail ?? [])
 		.map((content) => {
@@ -21,8 +25,8 @@ export function detailText(detail: ApprovalRequest["detail"]): string {
 			);
 			if (!patch) {
 				const lines = [header];
-				if (before) lines.push(before.replace(/^/gm, "-"));
-				if (after) lines.push(after.replace(/^/gm, "+"));
+				if (before) lines.push(prefixLines(before, "-"));
+				if (after) lines.push(prefixLines(after, "+"));
 				return lines.join("\n");
 			}
 			const changes = patch.hunks
