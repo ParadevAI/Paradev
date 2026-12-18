@@ -2531,6 +2531,9 @@ msgstr "Přiřaďte pracovní prostory v1 k odpovídajícím importovaným proje
 msgid "After"
 msgstr "Po"
 
+msgid "After 1 day"
+msgstr "Po 1 dni"
+
 msgid "After 3 days"
 msgstr "Po 3 dnech"
 

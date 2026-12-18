@@ -2531,6 +2531,9 @@ msgstr "Chuyển không gian làm việc v1 vào dự án v2 tương ứng đã 
 msgid "After"
 msgstr "Sau"
 
+msgid "After 1 day"
+msgstr "Sau 1 ngày"
+
 msgid "After 3 days"
 msgstr "Sau 3 ngày"
 

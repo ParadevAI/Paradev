@@ -2531,6 +2531,9 @@ msgstr "Koppel v1-werkruimten aan hun geïmporteerde v2-project."
 msgid "After"
 msgstr "Na"
 
+msgid "After 1 day"
+msgstr "Na 1 dag"
+
 msgid "After 3 days"
 msgstr "Na 3 dagen"
 

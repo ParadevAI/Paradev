@@ -2531,6 +2531,9 @@ msgstr "將 v1 工作區遷入已匯入的對應 v2 專案。"
 msgid "After"
 msgstr "變更後"
 
+msgid "After 1 day"
+msgstr "1 天後"
+
 msgid "After 3 days"
 msgstr "3 天後"
 

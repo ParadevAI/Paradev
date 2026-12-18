@@ -38,6 +38,9 @@ export function ArchivedWorkspaceRetentionSelect({
 				<SelectItem value="0">
 					<Trans context="Delete archived workspaces">Immediately</Trans>
 				</SelectItem>
+				<SelectItem value="1">
+					<Trans>After 1 day</Trans>
+				</SelectItem>
 				<SelectItem value="3">
 					<Trans>After 3 days</Trans>
 				</SelectItem>

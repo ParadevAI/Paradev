@@ -2531,6 +2531,9 @@ msgstr "v1 çalışma alanlarını içe aktarılan v2 projelerine bağlayın."
 msgid "After"
 msgstr "Sonra"
 
+msgid "After 1 day"
+msgstr "1 gün sonra"
+
 msgid "After 3 days"
 msgstr "3 gün sonra"
 

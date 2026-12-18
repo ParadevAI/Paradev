@@ -27,6 +27,9 @@ describe("ArchivedRetentionText", () => {
 		expect(render([archived("local-device", "user")], 3)).toContain(
 			"Deleted 3 days after archiving",
 		);
+		expect(render([archived("local-device", "user")], 1)).toContain(
+			"Deleted 1 day after archiving",
+		);
 		expect(render([archived("local-device", "user")], 0)).toContain(
 			"Deleted a minute after archiving",
 		);

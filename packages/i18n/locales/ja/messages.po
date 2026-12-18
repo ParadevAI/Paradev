@@ -2531,6 +2531,9 @@ msgstr "v1ワークスペースをインポート済みのv2プロジェクト�
 msgid "After"
 msgstr "変更後"
 
+msgid "After 1 day"
+msgstr "1日後"
+
 msgid "After 3 days"
 msgstr "3日後"
 

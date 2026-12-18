@@ -2525,6 +2525,9 @@ msgstr "Перенесіть робочі простори v1 до відпов�
 msgid "After"
 msgstr "Після"
 
+msgid "After 1 day"
+msgstr "Через 1 день"
+
 msgid "After 3 days"
 msgstr "Через 3 дні"
 

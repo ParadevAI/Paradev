@@ -12,6 +12,7 @@ const HOST_SETTINGS_ID = 1;
 const retentionDays = z.union(
 	ARCHIVED_WORKSPACE_RETENTION_OPTIONS.map((days) => z.literal(days)) as [
 		z.ZodLiteral<0>,
+		z.ZodLiteral<1>,
 		z.ZodLiteral<3>,
 		z.ZodLiteral<7>,
 	],

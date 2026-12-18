@@ -2531,6 +2531,9 @@ msgstr "Gabungkan ruang kerja v1 ke proyek v2 terkait yang telah diimpor."
 msgid "After"
 msgstr "Sesudah"
 
+msgid "After 1 day"
+msgstr "Setelah 1 hari"
+
 msgid "After 3 days"
 msgstr "Setelah 3 hari"
 

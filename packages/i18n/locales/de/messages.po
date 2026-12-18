@@ -2531,6 +2531,9 @@ msgstr "Ordnen Sie v1-Arbeitsbereiche ihrem importierten v2-Projekt zu."
 msgid "After"
 msgstr "Nachher"
 
+msgid "After 1 day"
+msgstr "Nach 1 Tag"
+
 msgid "After 3 days"
 msgstr "Nach 3 Tagen"
 

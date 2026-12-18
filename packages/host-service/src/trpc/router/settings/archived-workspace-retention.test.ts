@@ -25,10 +25,11 @@ describe("settings.archivedWorkspaceRetention", () => {
 		expect(await createCaller().get()).toEqual({ days: 3 });
 	});
 
-	it("stores immediately, 3 or 7 days", async () => {
+	it("stores immediately, 1, 3 or 7 days", async () => {
 		const caller = createCaller();
 		expect(await caller.set({ days: 7 })).toEqual({ days: 7 });
 		expect(await caller.get()).toEqual({ days: 7 });
+		expect(await caller.set({ days: 1 })).toEqual({ days: 1 });
 		await caller.set({ days: 0 });
 		expect(await caller.get()).toEqual({ days: 0 });
 	});

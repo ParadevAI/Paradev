@@ -5,7 +5,7 @@ import { toast } from "@superset/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
-export type ArchivedWorkspaceRetentionDays = 0 | 3 | 7;
+export type ArchivedWorkspaceRetentionDays = 0 | 1 | 3 | 7;
 
 /** A host older than this setting has no procedure for it: `supported` is false. */
 const retentionQueryKey = (hostUrl: string | null) =>

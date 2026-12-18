@@ -2531,6 +2531,9 @@ msgstr "Przypisz obszary robocze v1 do odpowiednich zaimportowanych projektów v
 msgid "After"
 msgstr "Po"
 
+msgid "After 1 day"
+msgstr "Po 1 dniu"
+
 msgid "After 3 days"
 msgstr "Po 3 dniach"
 

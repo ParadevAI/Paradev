@@ -2531,6 +2531,9 @@ msgstr "Rattachez les espaces de travail v1 à leur projet v2 importé."
 msgid "After"
 msgstr "Après"
 
+msgid "After 1 day"
+msgstr "Après 1 jour"
+
 msgid "After 3 days"
 msgstr "Après 3 jours"
 

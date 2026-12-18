@@ -15,7 +15,7 @@ import { isMissingPath } from "../path-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
-export const ARCHIVED_WORKSPACE_RETENTION_OPTIONS = [0, 3, 7] as const;
+export const ARCHIVED_WORKSPACE_RETENTION_OPTIONS = [0, 1, 3, 7] as const;
 export type ArchivedWorkspaceRetentionDays =
 	(typeof ARCHIVED_WORKSPACE_RETENTION_OPTIONS)[number];
 export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS: ArchivedWorkspaceRetentionDays = 3;
