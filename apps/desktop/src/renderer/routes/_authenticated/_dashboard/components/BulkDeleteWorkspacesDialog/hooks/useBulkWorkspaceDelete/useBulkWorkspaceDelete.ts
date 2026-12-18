@@ -194,9 +194,9 @@ export function useBulkWorkspaceDelete({
 					DestroyWorkspaceError
 				>({
 					targets,
-					oneAtATime: (workspace) => {
+					lineOf: (workspace) => {
 						const { hostUrl } = targetFor(workspace);
-						return hostUrl !== null && usesRelayJwt(hostUrl);
+						return hostUrl !== null && usesRelayJwt(hostUrl) ? hostUrl : null;
 					},
 					shouldForce: (workspace) => {
 						const inspection = inspections.get(workspace.id);
