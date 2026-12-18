@@ -148,7 +148,7 @@ test("after the first call each skill is linked and a skill script runs", async 
 	expect(readlinkSync(linked("standup"))).toBe(
 		join(paths.drive, "skills", "standup"),
 	);
-	expect(readdirSync(join(paths.drive, ".cache", "skills"))).toEqual([
+	expect(readdirSync(join(paths.drive, ".cache", "skills")).sort()).toEqual([
 		"check@1.0.0",
 		expect.stringMatching(/^guide@[0-9a-f]{12}$/),
 	]);
