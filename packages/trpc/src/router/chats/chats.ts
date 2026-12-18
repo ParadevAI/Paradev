@@ -94,6 +94,12 @@ import {
 	updateTrigger,
 } from "./triggers";
 import {
+	listTriggerEvents,
+	listTriggers,
+	triggerEventsListInputSchema,
+	triggersListInputSchema,
+} from "./triggers/list";
+import {
 	chatsTurnRuntime,
 	rearmChatTasks,
 	triggerTurns,
@@ -1012,6 +1018,22 @@ export const chatsRouter = {
 			return {
 				events: await triggerBatchEvents(input.groupId, input.batchId),
 			};
+		}),
+
+	/** Triggers in the caller's chats of the organization, newest first, a page at a time. */
+	triggersList: chatsProcedure
+		.input(triggersListInputSchema)
+		.query(async ({ ctx, input }) => {
+			await assertOrgMember(ctx.session.user.id, input.organizationId);
+			return listTriggers(ctx.session.user.id, input, new Date());
+		}),
+
+	/** One trigger's events, or every trigger's in one chat: newest first, a page at a time. */
+	triggerEventsList: chatsProcedure
+		.input(triggerEventsListInputSchema)
+		.query(async ({ ctx, input }) => {
+			await assertOrgMember(ctx.session.user.id, input.organizationId);
+			return listTriggerEvents(ctx.session.user.id, input);
 		}),
 
 	/** Pauses a trigger or changes its instructions. */
