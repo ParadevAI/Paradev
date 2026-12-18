@@ -1,4 +1,5 @@
-import type { JevCommand, JevTab } from "./jev-types";
+import { agentLabel } from "./jev-queries";
+import type { JevAgent, JevCommand, JevTab } from "./jev-types";
 
 const KIND_NAMES: Record<string, string> = {
 	terminal: "terminal",
@@ -11,16 +12,61 @@ const KIND_NAMES: Record<string, string> = {
 
 type JevPane = JevTab["panes"][number];
 
-const kindName = (pane: Pick<JevPane, "kind" | "agent">) => {
-	const kind = KIND_NAMES[pane.kind] ?? pane.kind;
-	return pane.agent ? `${pane.agent} agent chat` : kind;
-};
+const kindNameIn =
+	(input: JevCommand) => (pane: Pick<JevPane, "kind" | "agent">) =>
+		pane.agent
+			? `${agentLabel(input, pane.agent)} agent chat`
+			: (KIND_NAMES[pane.kind] ?? pane.kind);
+
+/** The user's agents as the options of a pick-one question, by a readable key. */
+export function agentOptions(agents: JevAgent[]): Map<string, JevAgent> {
+	const options = new Map<string, JevAgent>();
+	for (const agent of agents) {
+		const key = agent.label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+		options.set(options.has(key) ? `${key}_${options.size + 1}` : key, agent);
+	}
+	return options;
+}
+
+const describeAgent = ({ label, command }: JevAgent) =>
+	command && command.toLowerCase() !== label.toLowerCase()
+		? `${label} ("${command}")`
+		: label;
+
+/** Which of the user's agents to start; asked only when there is a choice. */
+function agentQuestions(agents: JevAgent[]) {
+	if (agents.length === 0) return {};
+	const labels = agents.map((agent) => agent.label).join(", ");
+	return {
+		names_agent: {
+			type: "noul",
+			instructions: `Does \`command\` name one of these coding agents: ${labels}?`,
+			criteria: {
+				true: "The command names one of them, by its name, a short form of it or a misspelling of it.",
+				false:
+					'The command names no agent, e.g. "open an agent" or "new terminal", or names an agent that is not one of these.',
+			},
+		},
+		...(agents.length > 1 && {
+			which_agent: {
+				type: "choice",
+				instructions: "Which coding agent does the user want started?",
+				criteria: Object.fromEntries(
+					[...agentOptions(agents)].map(([key, agent]) => [
+						key,
+						describeAgent(agent),
+					]),
+				),
+			},
+		}),
+	};
+}
 
 const areaName = (area: JevTab["area"]) =>
 	area === "main" ? "main area" : "right sidebar";
 
-function describeTab(tab: JevTab): string {
-	const kinds = [...new Set(tab.panes.map(kindName))];
+function describeTab(tab: JevTab, input: JevCommand): string {
+	const kinds = [...new Set(tab.panes.map(kindNameIn(input)))];
 	return `"${tab.title}" (${kinds.join(" and ") || "empty"}, in the ${areaName(tab.area)})`;
 }
 
@@ -42,6 +88,7 @@ export const commandWords = (command: string): string[] =>
 	command.trim().split(/\s+/).filter(Boolean).slice(0, MAX_NAME_WORDS);
 
 export function buildJevState(input: JevCommand) {
+	const kindName = kindNameIn(input);
 	const order = positions(input.tabs);
 	const focusedTab = input.tabs.find((tab) => tab.id === input.focused?.tabId);
 	const focusedPane = focusedTab?.panes.find(
@@ -74,7 +121,7 @@ export function buildJevQuestions(input: JevCommand) {
 			tabQuestionId(index),
 			{
 				type: "noul",
-				instructions: `Is the tab ${describeTab(tab)} one that \`command\` is about, by its name or by the kind of tab it is?`,
+				instructions: `Is the tab ${describeTab(tab, input)} one that \`command\` is about, by its name or by the kind of tab it is?`,
 				criteria: {
 					true: "The tab's title or what it holds fits what the command describes. Whether it is the first, the latest or one of several such tabs does not matter.",
 					false:
@@ -92,7 +139,7 @@ export function buildJevQuestions(input: JevCommand) {
 				criteria: {
 					true: "The word is part of the new name itself.",
 					false:
-						'The word is part of the instruction, such as "open", "rename", "terminal", "called" or "to", or it describes which tab is meant, or the command gives no new name.',
+						'The word is part of the instruction, such as "open", "rename", "terminal", "called" or "to", or it names what to open, such as an agent, or it describes which tab is meant, or the command gives no new name.',
 				},
 			},
 		]),
@@ -103,7 +150,7 @@ export function buildJevQuestions(input: JevCommand) {
 			instructions:
 				"Is `command` an instruction about the tabs, panes or side panels of the workspace window?",
 			criteria: {
-				true: 'The user asks to open, close, rename, merge, unmerge, split, arrange or switch to a tab, pane, terminal, agent chat, browser, the changes view or the file tree, to show or hide a side panel, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
+				true: 'The user asks to open or start, close, rename, merge, unmerge, split, arrange or switch to a tab, pane, terminal, agent chat, browser, the changes view or the file tree, to show or hide a side panel, or to enter or leave zen mode. Terse commands count, e.g. "terminal", "close this", "changes".',
 				false:
 					'The user asks a question, talks about code or a problem, or asks for work to be done, e.g. "why is the build failing?" or "fix the login bug".',
 			},
@@ -112,7 +159,7 @@ export function buildJevQuestions(input: JevCommand) {
 			type: "choice",
 			instructions: "What does the user want to do in the workspace window?",
 			criteria: {
-				open: "Open or start something new: a terminal, a Claude agent chat, a browser, the changes view or the file tree. Said with words like open, new, start, run, launch, another or one more",
+				open: "Open or start something new: a terminal, a chat with a coding agent, a browser, the changes view or the file tree. Said with words like open, new, start, run, launch, another or one more",
 				close: "Close one or more tabs or panes that are open",
 				rename: "Give a tab that is already open a new name",
 				merge:
@@ -137,8 +184,8 @@ export function buildJevQuestions(input: JevCommand) {
 			instructions: "What does the user want opened?",
 			criteria: {
 				terminal: "A new terminal tab with an empty shell",
-				claude:
-					"A new Claude agent chat: a terminal tab running Claude, the coding agent",
+				agent:
+					"A new agent chat: a terminal tab running an AI coding agent such as Claude, Codex or Gemini",
 				browser: "A web browser, or a web address to visit",
 				changes: "The changes view: the diff of the edited files",
 				files: "The file tree of the project",
@@ -147,7 +194,7 @@ export function buildJevQuestions(input: JevCommand) {
 		open_named: {
 			type: "noul",
 			instructions:
-				"Does `command` name a kind of thing to open: a terminal, Claude, a browser or web address, the changes view, or the file tree?",
+				"Does `command` name a kind of thing to open: a terminal, a coding agent, a browser or web address, the changes view, or the file tree?",
 		},
 		gives_name: {
 			type: "noul",
@@ -217,6 +264,7 @@ export function buildJevQuestions(input: JevCommand) {
 				down: "Below the current pane",
 			},
 		},
+		...agentQuestions(input.agents),
 		...tabQuestions,
 		...wordQuestions,
 	};

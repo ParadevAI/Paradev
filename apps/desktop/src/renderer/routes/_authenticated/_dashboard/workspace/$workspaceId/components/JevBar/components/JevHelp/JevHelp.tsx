@@ -1,7 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
-export function JevHelp() {
+export function JevHelp({ agents }: { agents: string[] }) {
 	const { t } = useLingui();
+	const agent = (agents[0] ?? "Claude").toLowerCase();
 	const rows = [
 		{
 			label: t`Open`,
@@ -13,8 +14,16 @@ export function JevHelp() {
 			],
 		},
 		{
-			label: t`Claude`,
-			examples: [t`open claude`, t`start claude called reviewer`],
+			label: t`Agents`,
+			examples: [
+				t`open ${agent}`,
+				t`start ${agent} called reviewer`,
+				t`close all agents`,
+			],
+		},
+		{
+			label: t`Your agents`,
+			examples: agents.map((label) => label.toLowerCase()),
 		},
 		{
 			label: t`Name the tab`,
@@ -33,6 +42,7 @@ export function JevHelp() {
 				t`close this`,
 				t`close files`,
 				t`close latest claude chat`,
+				t`close all claude chats`,
 				t`close all workers`,
 			],
 		},
@@ -70,7 +80,6 @@ export function JevHelp() {
 			label: t`One word`,
 			examples: [
 				"terminal",
-				"claude",
 				"changes",
 				"files",
 				"browser",
@@ -92,23 +101,25 @@ export function JevHelp() {
 				<Trans>Say it in your own words. These are examples.</Trans>
 			</p>
 			<dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
-				{rows.map((row) => (
-					<div key={row.label} className="contents">
-						<dt className="whitespace-nowrap text-muted-foreground">
-							{row.label}
-						</dt>
-						<dd className="flex flex-wrap gap-1">
-							{row.examples.map((example) => (
-								<span
-									key={example}
-									className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 text-xs"
-								>
-									{example}
-								</span>
-							))}
-						</dd>
-					</div>
-				))}
+				{rows
+					.filter((row) => row.examples.length > 0)
+					.map((row) => (
+						<div key={row.label} className="contents">
+							<dt className="whitespace-nowrap text-muted-foreground">
+								{row.label}
+							</dt>
+							<dd className="flex flex-wrap gap-1">
+								{row.examples.map((example) => (
+									<span
+										key={example}
+										className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 text-xs"
+									>
+										{example}
+									</span>
+								))}
+							</dd>
+						</div>
+					))}
 			</dl>
 		</div>
 	);

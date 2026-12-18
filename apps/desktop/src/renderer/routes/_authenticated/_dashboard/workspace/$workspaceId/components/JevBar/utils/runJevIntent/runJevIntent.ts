@@ -13,7 +13,7 @@ type Run<Type extends JevIntent["type"]> = (
 /** Which action carries out each decision. */
 const RUN: { [Type in JevIntent["type"]]: Run<Type> } = {
 	newTerminal: (actions, { name }) => actions.openTerminal(name),
-	newAgent: (actions, { name }) => actions.startClaude(name),
+	newAgent: (actions, { agentId, name }) => actions.startAgent(agentId, name),
 	openTool: (actions, { tool, url }) => actions.openTool(tool, url),
 	closePanes: (actions, { paneIds }) => actions.closePanes(paneIds),
 	focusPane: (actions, { paneId }) => actions.focusPane(paneId),

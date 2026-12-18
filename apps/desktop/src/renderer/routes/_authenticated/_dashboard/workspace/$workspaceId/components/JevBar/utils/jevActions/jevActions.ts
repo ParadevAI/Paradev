@@ -1,5 +1,4 @@
 import type { WorkspaceStore } from "@superset/panes";
-import { quoteShellToken } from "@superset/shared/agent-prompt-launch";
 import type { PaneLayoutOp } from "@superset/shared/pane-layout-ops";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import { runPaneLayoutOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp";
@@ -8,8 +7,6 @@ import { useZenModeStore } from "renderer/stores/zen-mode";
 import type { StoreApi } from "zustand";
 import type { TerminalLauncher } from "../../../../hooks/useTerminalLauncher";
 import type { PaneViewerData, TerminalPaneData } from "../../../../types";
-
-const CLAUDE_COMMAND = "claude --dangerously-skip-permissions";
 
 type Side = "right" | "down";
 
@@ -20,6 +17,10 @@ export interface JevActionContext {
 	sidebarOpen: boolean;
 	addTerminalTab: () => Promise<void>;
 	launcher: TerminalLauncher;
+	/** Starts one of the user's agents in a terminal of this workspace. */
+	launchAgent: (
+		agentId: string,
+	) => Promise<{ terminalId: string; label: string }>;
 }
 
 /** Everything the Jev bar can do to a workspace window, one function each. */
@@ -30,6 +31,7 @@ export function createJevActions({
 	sidebarOpen,
 	addTerminalTab,
 	launcher,
+	launchAgent,
 }: JevActionContext) {
 	const layoutOp = (op: PaneLayoutOp) =>
 		runPaneLayoutOp(collections, workspaceId, op);
@@ -108,14 +110,18 @@ export function createJevActions({
 			}
 		},
 
-		async startClaude(name?: string) {
-			const command = name
-				? `${CLAUDE_COMMAND} --name ${quoteShellToken(name)}`
-				: CLAUDE_COMMAND;
-			const terminalId = await launcher.create({ command });
+		/** Any agent from the user's settings, in a terminal tab of its own. */
+		async startAgent(agentId: string, name?: string) {
+			const { terminalId, label } = await launchAgent(agentId);
 			store.getState().addTab({
 				titleOverride: name,
-				panes: [{ kind: "terminal", data: { terminalId } as TerminalPaneData }],
+				panes: [
+					{
+						kind: "terminal",
+						titleOverride: label,
+						data: { terminalId } as TerminalPaneData,
+					},
+				],
 			});
 		},
 

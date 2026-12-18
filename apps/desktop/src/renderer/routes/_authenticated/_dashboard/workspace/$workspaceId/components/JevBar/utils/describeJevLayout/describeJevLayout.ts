@@ -5,7 +5,11 @@ import {
 } from "@superset/panes";
 import type { JevTab } from "main/lib/jev/jev-types";
 import type { StoreApi } from "zustand";
-import type { PaneViewerData, TerminalPaneData } from "../../../../types";
+import type {
+	ChatPaneData,
+	PaneViewerData,
+	TerminalPaneData,
+} from "../../../../types";
 
 type PaneStore = StoreApi<WorkspaceStore<PaneViewerData>>;
 
@@ -29,7 +33,9 @@ function describeArea(
 			agent:
 				pane.kind === "terminal"
 					? agentOf((pane.data as TerminalPaneData).terminalId)
-					: undefined,
+					: pane.kind === "chat-v3"
+						? (pane.data as ChatPaneData).agent?.id
+						: undefined,
 		})),
 	}));
 }

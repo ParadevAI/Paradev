@@ -1,13 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { PaneRegistry, WorkspaceStore } from "@superset/panes";
 import { Button } from "@superset/ui/button";
+import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
 import { AnimatePresence, motion } from "framer-motion";
 import { InfoIcon } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
+import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
+import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { terminalQueryColors } from "renderer/lib/terminal/terminal-query-colors";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { StoreApi } from "zustand";
 import type { TerminalLauncher } from "../../hooks/useTerminalLauncher";
@@ -17,6 +21,10 @@ import { describeJevLayout } from "./utils/describeJevLayout";
 import { runJevIntent } from "./utils/runJevIntent";
 
 const TYPESAFE_URL = "https://typesafe.ai";
+
+/** "/opt/bin/agy --flag" starts the program "agy". */
+const programOf = (command: string) =>
+	command.trim().split(/\s+/)[0]?.split(/[\\/]/).pop() ?? "";
 
 type PaneStore = StoreApi<WorkspaceStore<PaneViewerData>>;
 
@@ -62,6 +70,25 @@ export function JevBar({
 	const agentBindings = useTerminalAgentBindings(workspaceId, {
 		enabled: open,
 	});
+	const { hostUrl } = useWorkspaceClient();
+	const { data: agentConfigs = [] } = useAgentConfigs(hostUrl);
+	const agents = agentConfigs.slice(0, 60).map((config) => ({
+		id: config.id,
+		presetId: config.presetId,
+		label: config.label,
+		command: programOf(config.command),
+	}));
+	const { mutateAsync: runAgent } = workspaceTrpc.agents.run.useMutation();
+	const appearance = useTerminalAppearance();
+	const launchAgent = async (agentId: string) => {
+		const started = await runAgent({
+			workspaceId,
+			colors: terminalQueryColors(appearance.theme),
+			agent: agentId,
+			prompt: "",
+		});
+		return { terminalId: started.sessionId, label: started.label };
+	};
 	const needsKey = hasKey.data === false;
 	const isBusy = ask.isPending || setKey.isPending || isRunning;
 
@@ -124,6 +151,7 @@ export function JevBar({
 		const reply = await ask
 			.mutateAsync({
 				command,
+				agents,
 				activeMainTabId: store.getState().activeTabId,
 				sidebarOpen,
 				focused: focused
@@ -165,6 +193,7 @@ export function JevBar({
 						sidebarOpen,
 						addTerminalTab,
 						launcher,
+						launchAgent,
 					});
 					ranCommand.current = true;
 					lastCommand.current = command;
@@ -192,6 +221,15 @@ export function JevBar({
 				const titles = reply.titles.join(", ");
 				setNote(
 					t`More than one tab fits: ${titles}. Say which one, or latest, first or all.`,
+				);
+				return;
+			}
+			case "which_agent": {
+				const names = reply.agents.join(", ");
+				setNote(
+					names
+						? t`Which agent? You have: ${names}.`
+						: t`No agents are set up on this device. Add one in Settings.`,
 				);
 				return;
 			}
@@ -249,7 +287,9 @@ export function JevBar({
 						ref={boxRef}
 						className="flex max-h-[80vh] w-full max-w-[720px] flex-col"
 					>
-						{helpOpen && !needsKey && <JevHelp />}
+						{helpOpen && !needsKey && (
+							<JevHelp agents={agents.map((agent) => agent.label)} />
+						)}
 						<form
 							onSubmit={onSubmit}
 							className="flex items-center gap-1.5 rounded-2xl border border-border bg-popover py-2.5 pr-2.5 pl-5 shadow-2xl focus-within:border-ring/60"

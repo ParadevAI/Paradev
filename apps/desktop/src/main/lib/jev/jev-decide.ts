@@ -23,7 +23,7 @@ import type {
  *   is_layout ─ no ──────▶ not a layout command
  *       │ yes
  *     action
- *       ├─ open ─────── what to open ─▶ new name?
+ *       ├─ open ─────── what to open ─▶ which agent? ─▶ new name?
  *       ├─ close ────── which tabs ──▶ else the pane or tab you are in
  *       ├─ focus ────── which tab
  *       ├─ rename ───── which tab ───▶ new name
@@ -73,6 +73,12 @@ const whichOne = (said: Said): JevDecision => ({
 	titles: said.namedTabs.map((tab) => tab.title),
 });
 
+/** No agent of the user's was named: answer with the ones they have. */
+export const whichAgent = (input: JevCommand): JevDecision => ({
+	status: "which_agent",
+	agents: input.agents.map((agent) => agent.label),
+});
+
 // ── Outcomes shared with the shortcuts ────────────────────────────────────
 
 export function mergeOf(tabs: JevTab[]): JevDecision {
@@ -110,19 +116,19 @@ export function layoutOf(input: JevCommand, shape?: LayoutShape): JevDecision {
 
 // ── The branches ──────────────────────────────────────────────────────────
 
-const OPEN: Record<string, (said: Said) => JevIntent> = {
-	terminal: (said) => ({ type: "newTerminal", name: said.newName }),
-	claude: (said) => ({ type: "newAgent", agent: "claude", name: said.newName }),
-	browser: (said) => ({ type: "openTool", tool: "browser", url: said.url }),
-	changes: () => ({ type: "openTool", tool: "changes" }),
-	files: () => ({ type: "openTool", tool: "files" }),
+const OPEN: Record<string, Branch> = {
+	terminal: (said) => run({ type: "newTerminal", name: said.newName }),
+	agent: (said) =>
+		said.agent
+			? run({ type: "newAgent", agentId: said.agent.id, name: said.newName })
+			: whichAgent(said.input),
+	browser: (said) => run({ type: "openTool", tool: "browser", url: said.url }),
+	changes: () => run({ type: "openTool", tool: "changes" }),
+	files: () => run({ type: "openTool", tool: "files" }),
 };
 
 const TREE: Record<string, Branch> = {
-	open: (said) => {
-		const open = said.openWhat && OPEN[said.openWhat];
-		return open ? run(open(said)) : unsure;
-	},
+	open: (said) => OPEN[said.openWhat ?? ""]?.(said) ?? unsure,
 
 	close: (said) => {
 		const tabs = tabsMeant(said);

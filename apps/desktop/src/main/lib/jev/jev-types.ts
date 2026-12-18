@@ -10,10 +10,21 @@ export const jevTabSchema = z.object({
 		z.object({
 			id: z.string().min(1),
 			kind: z.string(),
-			/** The agent running in a terminal pane, e.g. "claude". */
+			/** The agent running in the pane, by its built-in id, e.g. "claude". */
 			agent: z.string().optional(),
 		}),
 	),
+});
+
+/** An agent set up on this device, as Settings lists it. */
+export const jevAgentSchema = z.object({
+	/** What a launch names. */
+	id: z.string().min(1),
+	/** The built-in agent it is set up from, e.g. "codex"; "custom" for the user's own. */
+	presetId: z.string(),
+	label: z.string().min(1),
+	/** The program it starts, e.g. "agy". */
+	command: z.string(),
 });
 
 export const jevCommandSchema = z.object({
@@ -24,14 +35,17 @@ export const jevCommandSchema = z.object({
 	/** The tab shown in the main area, wherever focus is. */
 	activeMainTabId: z.string().nullable(),
 	tabs: z.array(jevTabSchema).max(40),
+	/** The agents the user can start. */
+	agents: z.array(jevAgentSchema).max(60),
 });
 
 export type JevTab = z.infer<typeof jevTabSchema>;
+export type JevAgent = z.infer<typeof jevAgentSchema>;
 export type JevCommand = z.infer<typeof jevCommandSchema>;
 
 export type JevIntent =
 	| { type: "newTerminal"; name?: string }
-	| { type: "newAgent"; agent: "claude"; name?: string }
+	| { type: "newAgent"; agentId: string; name?: string }
 	| { type: "openTool"; tool: "changes" | "files" | "browser"; url?: string }
 	| { type: "closePanes"; paneIds: string[] }
 	| { type: "focusPane"; paneId: string }
@@ -55,7 +69,9 @@ export type JevDecision =
 	| { status: "single_pane" }
 	| { status: "repeat" }
 	| { status: "sidebar_tab" }
-	| { status: "ambiguous"; titles: string[] };
+	| { status: "ambiguous"; titles: string[] }
+	/** An agent is wanted but none of the user's was named; these are theirs. */
+	| { status: "which_agent"; agents: string[] };
 
 export interface JevAnswer {
 	noul?: number;

@@ -1,5 +1,11 @@
 import type { LayoutShape } from "./jev-layout";
-import { commandWords, tabQuestionId, wordQuestionId } from "./jev-questions";
+import { agentIn } from "./jev-queries";
+import {
+	agentOptions,
+	commandWords,
+	tabQuestionId,
+	wordQuestionId,
+} from "./jev-questions";
 import type { JevAnswers, JevCommand } from "./jev-types";
 
 /** A yes/no answer above YES is a yes, below NO a no, between them unsettled. */
@@ -61,6 +67,11 @@ export function readAnswers(input: JevCommand, answers: JevAnswers) {
 				.trim() || undefined
 		: undefined;
 
+	const pickedAgent =
+		input.agents.length === 1
+			? input.agents[0]
+			: agentOptions(input.agents).get(choice("which_agent") ?? "");
+
 	const sideOf = (said: string[]) => words.some((word) => said.includes(word));
 
 	return {
@@ -88,6 +99,12 @@ export function readAnswers(input: JevCommand, answers: JevAnswers) {
 		/** open_named + open_what: the kind of thing to open, when one is named. */
 		openWhat: noul("open_named") >= NO ? answers.open_what?.choice : undefined,
 		url: findUrl(input.command),
+		/**
+		 * names_agent + which_agent: the agent to start. One named outright
+		 * is found in code; Jev covers short forms and typos.
+		 */
+		agent:
+			agentIn(input, words) ?? (yes("names_agent") ? pickedAgent : undefined),
 		/** gives_name + word_N: the words Jev marked as the new name. */
 		newName,
 

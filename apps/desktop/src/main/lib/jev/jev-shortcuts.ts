@@ -1,5 +1,19 @@
-import { layoutOf, mergeOf, popOutOf, run, unmergeOf } from "./jev-decide";
-import { mainTabs, paneIds, tabCalled, workingTab } from "./jev-queries";
+import {
+	layoutOf,
+	mergeOf,
+	popOutOf,
+	run,
+	unmergeOf,
+	whichAgent,
+} from "./jev-decide";
+import {
+	agentNamed,
+	agentPanes,
+	mainTabs,
+	paneIds,
+	tabCalled,
+	workingTab,
+} from "./jev-queries";
 import type { JevCommand, JevDecision } from "./jev-types";
 
 type Shortcut = (input: JevCommand) => JevDecision;
@@ -12,7 +26,7 @@ const PHRASES: [phrases: string, decide: Shortcut][] = [
 		() => ({ status: "repeat" }),
 	],
 	["terminal | term | new terminal", () => run({ type: "newTerminal" })],
-	["claude", () => run({ type: "newAgent", agent: "claude" })],
+	["agent | agents | new agent", whichAgent],
 	["changes | diff", () => run({ type: "openTool", tool: "changes" })],
 	["files", () => run({ type: "openTool", tool: "files" })],
 	["browser", () => run({ type: "openTool", tool: "browser" })],
@@ -48,6 +62,9 @@ const SHORTCUTS = new Map(
 	),
 );
 
+/** "claude chats" and "codex agent" name the agent: "claude", "codex". */
+const bare = (name: string) => name.replace(/ (?:agents?|chats?)$/, "");
+
 /**
  * Phrases with a part that varies. One that finds nothing to act on answers
  * null, and the command goes to Jev.
@@ -60,11 +77,17 @@ const PATTERNS: [
 		/^(?:(?:layout|arrange)\b.*|stack(?: them)?|side by side|grid|\d\s*(?:x|by)\s*\d(?: grid)?|(?:\d|two|three|four|five|six) (?:columns|rows))$/,
 		(input) => layoutOf(input),
 	],
+	// "close files", "close codex", "close all agents", "close all claude chats"
 	[
-		/^close (?:the )?(.+?)(?: tab| pane)?$/,
-		(input, [, name]) => {
-			const tab = tabCalled(input, name);
-			return tab ? run({ type: "closePanes", paneIds: paneIds(tab) }) : null;
+		/^close (all )?(?:the )?(.+?)(?: tabs?| panes?)?$/,
+		(input, [, all, name = ""]) => {
+			const tab = tabCalled(input, name) ?? tabCalled(input, bare(name));
+			const closing = all
+				? agentPanes(input, bare(name)).map((pane) => pane.id)
+				: tab && paneIds(tab);
+			return closing?.length
+				? run({ type: "closePanes", paneIds: closing })
+				: null;
 		},
 	],
 	[
@@ -73,6 +96,14 @@ const PATTERNS: [
 			const tab = tabCalled(input, name);
 			const paneId = tab?.activePaneId ?? tab?.panes[0]?.id;
 			return paneId ? run({ type: "focusPane", paneId }) : null;
+		},
+	],
+	// "codex", "open gemini", "start a claude chat": any agent of the user's
+	[
+		/^(?:(?:open|new|start|run|launch) )?(?:an? )?(.+)$/,
+		(input, [, name = ""]) => {
+			const agent = agentNamed(input, name) ?? agentNamed(input, bare(name));
+			return agent ? run({ type: "newAgent", agentId: agent.id }) : null;
 		},
 	],
 ];
