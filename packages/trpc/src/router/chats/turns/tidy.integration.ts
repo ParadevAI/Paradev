@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroups,

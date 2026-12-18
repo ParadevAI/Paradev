@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroupAgents,

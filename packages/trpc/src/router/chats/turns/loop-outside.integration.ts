@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { chatsAgents, chatsGroups, chatsMessages, organizations, users } =
 	await import("@superset/db/schema");
 const { eq } = await import("drizzle-orm");

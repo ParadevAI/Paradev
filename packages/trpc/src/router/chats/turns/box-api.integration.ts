@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
-mock.module("../publish", () => ({ publishChats: () => {} }));
+stub(await import("../publish"), { publishChats: () => {} });
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {

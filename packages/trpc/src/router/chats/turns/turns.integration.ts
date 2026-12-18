@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: { type: string; status?: string; endsTurn?: boolean }[] = [];
-mock.module("../publish", () => ({
+stub(await import("../publish"), {
 	publishChats: (
 		_channel: string,
 		data: { type: string; status?: string; endsTurn?: boolean },
@@ -13,9 +13,9 @@ mock.module("../publish", () => ({
 			...(data.endsTurn ? { endsTurn: true } : {}),
 		});
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { stub } from "../../../../test/stub";
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 let flagOn = true;
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(flagOn) });
