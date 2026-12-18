@@ -372,6 +372,8 @@ async function claimHelperJob(
 }
 
 const LOST = "its run never started";
+const AT_LIMIT =
+	"it reached its limit of steps or time. `send_message` to it lets it go on with everything it did";
 
 type LostHelper = JobRow & { name: string | null };
 
@@ -419,14 +421,19 @@ export function agentRunOf(job: JobRow, name: string | null): AgentRun {
 					? "completed"
 					: "failed";
 	const failed = status === "failed" || status === "lost";
+	const limited = job.stopReason === "limit";
 	return {
 		id: job.id,
 		...(name ? { name } : {}),
 		type: job.agentType ?? "researcher",
 		description: job.description ?? "helper",
 		status,
-		output: failed ? "" : (job.result ?? ""),
-		...(failed && job.result ? { error: job.result } : {}),
+		output: failed && !limited ? "" : (job.result ?? ""),
+		...(limited
+			? { error: AT_LIMIT }
+			: failed && job.result
+				? { error: job.result }
+				: {}),
 		steps: job.steps ?? 0,
 		ms: (job.endedAt ?? job.startedAt).getTime() - job.startedAt.getTime(),
 	};
@@ -663,12 +670,9 @@ export async function endHelper(
 		.set({
 			status: "exited",
 			exitCode: "error" in outcome ? 1 : 0,
-			result:
-				"error" in outcome
-					? outcome.error
-					: "answer" in outcome
-						? outcome.answer
-						: null,
+			result: outcome.answer ?? ("error" in outcome ? outcome.error : null),
+			stopReason:
+				"error" in outcome && outcome.answer !== undefined ? "limit" : null,
 			steps: outcome.steps ?? null,
 			endedAt: now,
 		})

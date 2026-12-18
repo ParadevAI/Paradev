@@ -9,6 +9,7 @@ import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
 	fauxProvider,
+	fauxText,
 	fauxToolCall,
 } from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
@@ -511,6 +512,35 @@ describe("runTurnStep", () => {
 			"load_skill",
 		])
 			expect(offered).not.toContain(`"name":"${name}"`);
+	});
+
+	test("a helper stopped by its limit fails with what it had written so far as its answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxText("Rent so far: 1200 in the centre."), fauxToolCall("ls", {})],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("never asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "researcher")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+				},
+				runLimits: { modelCalls: 1, untilMs: Number.MAX_SAFE_INTEGER },
+				model,
+			}),
+		);
+		expect(result).toMatchObject({
+			state: "failed",
+			error: "Stopped after 1 steps",
+			answer: "Rent so far: 1200 in the centre.",
+		});
 	});
 
 	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {

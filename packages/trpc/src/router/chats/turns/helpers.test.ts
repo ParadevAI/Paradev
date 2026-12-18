@@ -300,6 +300,38 @@ test("a background helper's end tells its chat in a task notification with its r
 	});
 });
 
+test("a helper stopped by its limit keeps what it had so far, and its notice says send_message lets it go on", async () => {
+	rows = closedRows(
+		helperJob({
+			status: "exited",
+			exitCode: 1,
+			result: "Rent so far: 1200 in the centre.",
+			stopReason: "limit",
+			steps: 60,
+			endedAt: NOW,
+		}),
+	);
+	await endHelper(await deps(true), run, {
+		error: "Stopped after 60 steps",
+		answer: "Rent so far: 1200 in the centre.",
+		steps: 60,
+	});
+	expect(
+		writes.find((write) => write.table === chatsJobs)?.fields,
+	).toMatchObject({
+		exitCode: 1,
+		result: "Rent so far: 1200 in the centre.",
+		stopReason: "limit",
+	});
+	const prompt = noticeOf();
+	expect(prompt).toContain(
+		'<summary>Agent "the rent" failed: it reached its limit of steps or time. `send_message` to it lets it go on with everything it did</summary>',
+	);
+	expect(prompt).toContain(
+		"What it had so far:\nRent so far: 1200 in the centre.",
+	);
+});
+
 test("a helper its turn waits for wakes that turn and sends no notice", async () => {
 	rows = closedRows(
 		helperJob({
