@@ -8760,9 +8760,6 @@ msgstr "Chaque forfait payant inclut Paradev Mobile, les automatisations et les 
 msgid "Every publish is a version"
 msgstr "Chaque publication est une version"
 
-msgid "Every run so far found a host online."
-msgstr "Jusqu'ici, chaque exécution a trouvé un hôte en ligne."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Chaque étoile sur <0>{repoSlug}</0>, tracée depuis le lancement."
 
@@ -8774,6 +8771,9 @@ msgstr "Chaque mercredi à 9 h, passe en revue les pull requests fusionnées cet
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Chaque jour ouvré à 9 h, lis les nouvelles issues GitHub, applique des labels et rédige une première réponse pour ma revue."
+
+msgid "Everyone"
+msgstr "Tout le monde"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Tout le monde débat de savoir si cela se généralise. Ce débat est le signe que le niveau est atteint."
@@ -12977,9 +12977,6 @@ msgstr "Contraste minimal"
 msgid "missed"
 msgstr "manquée"
 
-msgid "Missed"
-msgstr "Manquées"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Manquées <0>· 7 j</0>"
 
@@ -13335,9 +13332,6 @@ msgstr "Nécessite un état de chat ou d'appel d'outil en direct (ToolUIPart, fl
 msgid "Needs"
 msgstr "Nécessite"
 
-msgid "Needs a retry"
-msgstr "À relancer"
-
 msgid "Needs Action"
 msgstr "Action requise"
 
@@ -13349,6 +13343,9 @@ msgstr "Saisie requise"
 
 msgid "Needs me"
 msgstr "Besoin de moi"
+
+msgid "Needs retry"
+msgstr "À relancer"
 
 msgid "Needs tests"
 msgstr "Nécessite des tests"
@@ -14772,6 +14769,9 @@ msgstr "Importez uniquement des thèmes provenant de sources fiables."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Seul son créateur ou un administrateur de l'organisation peut modifier cet agent"
+
+msgid "Only me"
+msgstr "Moi uniquement"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Uniquement sur cette machine : ignoré par git et appliqué à chaque worktree de ce dépôt. Toute clé définie ici remplace la clé partagée."
@@ -18635,6 +18635,9 @@ msgstr "Lancez des agents de code dans des espaces de travail cloud Paradev qui 
 
 msgid "Run commands and navigate the application."
 msgstr "Exécuter des commandes et naviguer dans l'application."
+
+msgid "Run history"
+msgstr "Historique des exécutions"
 
 msgid "Run History"
 msgstr "Historique des exécutions"

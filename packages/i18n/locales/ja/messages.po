@@ -8760,9 +8760,6 @@ msgstr "すべての有料プランに Paradev Mobile、オートメーション
 msgid "Every publish is a version"
 msgstr "公開するたびにバージョンが残る"
 
-msgid "Every run so far found a host online."
-msgstr "これまでの実行はすべてオンラインのホストで行われました。"
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "<0>{repoSlug}</0>のすべてのスターを、公開時からプロットしています。"
 
@@ -8774,6 +8771,9 @@ msgstr "毎週水曜午前9時に、今週マージされたPRを確認し、古
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "平日午前9時に、新しいGitHub issueを読み、ラベルを付け、レビュー用の返信を下書きする。"
+
+msgid "Everyone"
+msgstr "全員"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "これが一般化するかどうかで議論が起きます。その議論こそ、このレベルに到達した証拠です。"
@@ -12977,9 +12977,6 @@ msgstr "最小コントラスト"
 msgid "missed"
 msgstr "未実行"
 
-msgid "Missed"
-msgstr "未実行"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "未実行 <0>· 7日</0>"
 
@@ -13335,9 +13332,6 @@ msgstr "ライブのチャット/ツール呼び出し状態(ToolUIPart、スト
 msgid "Needs"
 msgstr "必要なもの"
 
-msgid "Needs a retry"
-msgstr "再実行が必要"
-
 msgid "Needs Action"
 msgstr "対応が必要"
 
@@ -13349,6 +13343,9 @@ msgstr "入力待ち"
 
 msgid "Needs me"
 msgstr "自分の対応が必要"
+
+msgid "Needs retry"
+msgstr "再実行が必要"
 
 msgid "Needs tests"
 msgstr "テストが必要"
@@ -14772,6 +14769,9 @@ msgstr "信頼できる提供元のテーマのみをインポートしてくだ
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "このエージェントを変更できるのは、作成者または組織の管理者のみです"
+
+msgid "Only me"
+msgstr "自分のみ"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "このマシンのみ: git で無視され、このリポジトリのすべてのワークツリーに適用されます。ここで設定したキーは共有の値を置き換えます。"
@@ -18635,6 +18635,9 @@ msgstr "ノートパソコンを閉じても動き続けるParadevのクラウ�
 
 msgid "Run commands and navigate the application."
 msgstr "コマンドを実行し、アプリ内を移動します。"
+
+msgid "Run history"
+msgstr "実行履歴"
 
 msgid "Run History"
 msgstr "実行履歴"

@@ -8760,9 +8760,6 @@ msgstr "Elk betaald abonnement bevat Paradev Mobile, automatiseringen en cloudwe
 msgid "Every publish is a version"
 msgstr "Elke publicatie is een versie"
 
-msgid "Every run so far found a host online."
-msgstr "Tot nu toe vond elke run een host online."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Elke ster op <0>{repoSlug}</0>, uitgezet sinds de lancering."
 
@@ -8774,6 +8771,9 @@ msgstr "Elke woensdag om 9 uur: bekijk de gemergede PR's van deze week en werk d
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Elke werkdag om 9 uur: lees nieuwe GitHub-issues, plaats labels en stel een eerste antwoord op voor mijn review."
+
+msgid "Everyone"
+msgstr "Iedereen"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Iedereen discussieert over de vraag of dit generaliseert. Die discussie is het teken dat het niveau is bereikt."
@@ -12977,9 +12977,6 @@ msgstr "Minimumcontrast"
 msgid "missed"
 msgstr "gemist"
 
-msgid "Missed"
-msgstr "Gemist"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Gemist <0>· 7d</0>"
 
@@ -13335,9 +13332,6 @@ msgstr "Vereist live chat/tool-call-state (ToolUIPart, streams) of een app-shell
 msgid "Needs"
 msgstr "Vereist"
 
-msgid "Needs a retry"
-msgstr "Moet opnieuw worden geprobeerd"
-
 msgid "Needs Action"
 msgstr "Actie nodig"
 
@@ -13349,6 +13343,9 @@ msgstr "Invoer nodig"
 
 msgid "Needs me"
 msgstr "Heeft mij nodig"
+
+msgid "Needs retry"
+msgstr "Moet opnieuw worden geprobeerd"
 
 msgid "Needs tests"
 msgstr "Heeft tests nodig"
@@ -14772,6 +14769,9 @@ msgstr "Importeer alleen thema’s uit vertrouwde bronnen."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Alleen de maker of een organisatiebeheerder kan deze agent wijzigen"
+
+msgid "Only me"
+msgstr "Alleen ik"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Alleen op deze machine: genegeerd door git en toegepast op elke worktree van deze repository. Elke sleutel die je hier instelt, vervangt de gedeelde."
@@ -18636,8 +18636,11 @@ msgstr "Draai coding agents in Paradev-cloudwerkruimtes die doorwerken als je la
 msgid "Run commands and navigate the application."
 msgstr "Opdrachten uitvoeren en door de app navigeren."
 
+msgid "Run history"
+msgstr "Uitvoeringsgeschiedenis"
+
 msgid "Run History"
-msgstr "Runs"
+msgstr "Uitvoeringsgeschiedenis"
 
 msgid "Run in Workspace"
 msgstr "Uitvoeren in werkruimte"
