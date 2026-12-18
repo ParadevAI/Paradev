@@ -1032,6 +1032,37 @@ describe("HostServiceCoordinator respawn after a crash", () => {
 		expect(delay).toBeLessThanOrEqual(1500);
 	});
 
+	function loggedCrash(): boolean {
+		return (log.error as ReturnType<typeof mock>).mock.calls.some((call) =>
+			String(call[0]).includes("crashed"),
+		);
+	}
+
+	test.each([
+		[null, "SIGSEGV"],
+		[null, "SIGTERM"],
+		[1, null],
+		[134, null],
+	] as const)("reports exit code %p signal %p as a crash", (code, signal) => {
+		trackRunning(1111);
+		(log.error as ReturnType<typeof mock>).mockClear();
+
+		internals.handleChildExit("org-1", 1111, code, signal);
+
+		expect(loggedCrash()).toBe(true);
+		expect(internals.respawns.get("org-1")?.attempts).toBe(1);
+	});
+
+	test("respawns without reporting a crash after a clean exit", () => {
+		trackRunning(1111);
+		(log.error as ReturnType<typeof mock>).mockClear();
+
+		internals.handleChildExit("org-1", 1111, 0, null);
+
+		expect(loggedCrash()).toBe(false);
+		expect(internals.respawns.get("org-1")?.attempts).toBe(1);
+	});
+
 	test("does not respawn after a deliberate stop", () => {
 		trackRunning(2222);
 		coordinator.stop("org-1");
