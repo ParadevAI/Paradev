@@ -569,12 +569,13 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 	expect(await turnsOf(devId)).toHaveLength(2);
 });
 
-test("a connect card still open is not asked again by a later turn", async () => {
+test("a connect card still open is not asked again by a later turn, which hears it is open", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
 	const { stepChatActions } = await import("./chat-actions");
+	const states: unknown[] = [];
 	for (let turn = 0; turn < 2; turn++) {
 		const [running] = await db
 			.insert(chatsTurns)
@@ -588,25 +589,28 @@ test("a connect card still open is not asked again by a later turn", async () =>
 			})
 			.returning();
 		if (!running) throw new Error("the turn was not stored");
-		await stepChatActions({
-			agentId: devId,
-			groupId,
-			userId: OWNER,
-			turnId: running.id,
-		}).connect?.({
-			plugin: "linear",
-			connector: "linear",
-			connectorLabel: "Linear",
-			connectUrl: null,
-			reason: "not_connected",
-			accounts: [],
-		});
+		states.push(
+			await stepChatActions({
+				agentId: devId,
+				groupId,
+				userId: OWNER,
+				turnId: running.id,
+			}).connect?.({
+				plugin: "linear",
+				connector: "linear",
+				connectorLabel: "Linear",
+				connectUrl: null,
+				reason: "not_connected",
+				accounts: [],
+			}),
+		);
 		await db
 			.update(chatsTurns)
 			.set({ status: "ended", endedAt: new Date() })
 			.where(eq(chatsTurns.id, running.id));
 	}
 	expect(await questionsIn(groupId)).toHaveLength(1);
+	expect(states).toEqual(["posted", "open"]);
 });
 
 test("past the limit the session hands over, and the next turn starts from the note", async () => {

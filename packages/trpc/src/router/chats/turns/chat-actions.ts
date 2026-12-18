@@ -4,6 +4,7 @@ import {
 	chatsMessages,
 	chatsQuestions,
 } from "@superset/db/schema";
+import type { ConnectCardState } from "@superset/dev-runtime/apps";
 import type {
 	QuestionCard,
 	QuestionStatus,
@@ -78,12 +79,12 @@ export function connectCard(
 
 /**
  * Posts the connect card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
- * A card for the same app still open is enough: its answer starts the next turn.
+ * A card for the same app still open is enough: its answer starts the next turn, and this one answers the chat.
  */
 async function showConnectCard(
 	claims: BoxClaims,
 	request: PluginConnectRequest,
-) {
+): Promise<ConnectCardState> {
 	const [agent] = await db
 		.select({
 			ownerUserId: chatsAgents.ownerUserId,
@@ -113,13 +114,14 @@ async function showConnectCard(
 			),
 		)
 		.limit(1);
-	if (open) return;
+	if (open) return "open";
 	const question = await askQuestion(
 		claims,
 		askSchema.parse(card),
 		STEP_QUESTION,
 	);
 	await releaseQuestion(claims, question.id);
+	return "posted";
 }
 
 function aborted(signal: AbortSignal) {

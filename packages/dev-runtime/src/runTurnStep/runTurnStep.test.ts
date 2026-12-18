@@ -20,7 +20,11 @@ import {
 	fauxToolCall,
 } from "@superset_sh/harness/embed/ai";
 import { Type } from "typebox";
-import { cardShownText, nobodyToConnectText } from "../apps/index.ts";
+import {
+	cardOpenText,
+	cardShownText,
+	nobodyToConnectText,
+} from "../apps/index.ts";
 import type { BackgroundHost } from "../background/index.ts";
 import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
@@ -77,7 +81,7 @@ function memoryLog(
 	return { log, rows, appends };
 }
 
-function fakeChat() {
+function fakeChat(card: "posted" | "open" = "posted") {
 	const replies: string[] = [];
 	const posted = new Map<string, string>();
 	const questions = {
@@ -98,6 +102,7 @@ function fakeChat() {
 		sendUpdate: async () => {},
 		connect: async (request) => {
 			connects.push(request);
+			return card;
 		},
 		questions: {
 			ask: async (card) => {
@@ -1113,6 +1118,35 @@ describe("an app the owner has not connected", () => {
 		const logged = JSON.stringify(await log.read());
 		expect(logged).toContain("Linear isn't installed");
 		expect(logged).not.toContain("isn't connected");
+	});
+
+	test("a card still open from an earlier turn lets the Dev answer the new message", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat("open");
+		let seen = "";
+		const model = await scriptedModel([
+			...callsLinear((context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage(
+					[fauxToolCall("reply", { text: "Linear still needs connecting" })],
+					{ stopReason: "toolUse" },
+				);
+			}),
+			fauxAssistantMessage("Replied."),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(),
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.replies).toEqual(["Linear still needs connecting"]);
+		expect(seen).toContain(cardOpenText(LINEAR_CONNECT));
 	});
 
 	test("two calls of an app that is not connected show one card", async () => {
