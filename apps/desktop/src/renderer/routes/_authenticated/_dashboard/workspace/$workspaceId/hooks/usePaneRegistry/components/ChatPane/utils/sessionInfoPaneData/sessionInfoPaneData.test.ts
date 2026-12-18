@@ -33,6 +33,20 @@ test("returns null when nothing changed", () => {
 	).toBeNull();
 });
 
+test("updates an agent session's automatic title and ignores blank updates", () => {
+	const current = {
+		terminalId: "t",
+		sessionId: null,
+		agentSession: { id: "s", agentName: "Builder" },
+		chatTitle: "Initial title",
+	};
+	expect(sessionInfoPaneData(current, { title: "  Fix the build  " })).toEqual({
+		...current,
+		chatTitle: "Fix the build",
+	});
+	expect(sessionInfoPaneData(current, { title: " " })).toBeNull();
+});
+
 test("replaces the agent label a chat was launched with by the session's generated title", () => {
 	expect(
 		sessionInfoPaneData(

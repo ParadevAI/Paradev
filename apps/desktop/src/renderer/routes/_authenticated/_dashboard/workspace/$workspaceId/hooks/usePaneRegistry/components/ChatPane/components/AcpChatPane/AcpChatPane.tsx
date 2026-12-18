@@ -1,7 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { createWhenReachable } from "@superset/chat/client";
 import { acpHarnessForPreset } from "@superset/chat/core";
-import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
+import {
+	AGENT_DEFAULT_MODE,
+	type SessionState,
+	type UserContent,
+} from "@superset/chat/protocol";
 import { useSessionGoneHandoff } from "@superset/chat/react";
 import { errorMessage } from "@superset/i18n/errors";
 import { getAgentModelSupport } from "@superset/shared/agent-models";
@@ -833,6 +837,15 @@ export function AcpChatPane({
 	});
 	const covered =
 		launching && (!stored?.session || (!!launchPrompt && chatFailure === null));
+	const onSessionState = useCallback(
+		(state: SessionState | null) => {
+			if (!mounted.current) return;
+			onSessionInfo(
+				sessionInfoFromState(covered ? null : state, agent?.sessionId),
+			);
+		},
+		[onSessionInfo, covered, agent?.sessionId],
+	);
 	useEffect(() => {
 		if (launching && !covered) onLaunchPromptDelivered?.();
 	}, [launching, covered, onLaunchPromptDelivered]);
@@ -1197,12 +1210,7 @@ export function AcpChatPane({
 				getOpenFilePaths={getOpenFilePaths}
 				onOpenHistory={onOpenHistory}
 				onNewChat={newChat}
-				onSessionState={(state) => {
-					if (!mounted.current) return;
-					onSessionInfo(
-						sessionInfoFromState(covered ? null : state, agent?.sessionId),
-					);
-				}}
+				onSessionState={onSessionState}
 				onStartFailed={onStartFailed}
 				pendingPrompts={pendingPrompts}
 				terminalId={terminalId}

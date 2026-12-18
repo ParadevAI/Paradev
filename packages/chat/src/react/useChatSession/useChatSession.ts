@@ -606,6 +606,15 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					cached ? withCachedBodies(seed, cached) : seed,
 					false,
 				);
+				if (
+					seed.kind === "page" &&
+					seeded?.cursor &&
+					!seeded.session &&
+					session.session?.title &&
+					session.session.epoch === seeded.cursor.epoch
+				) {
+					setSnapshot(withSessionRow(seeded, session.session));
+				}
 			} else if (!session.session) {
 				forgetSnapshot(client.sessionId);
 				setSnapshot(emptySnapshot());

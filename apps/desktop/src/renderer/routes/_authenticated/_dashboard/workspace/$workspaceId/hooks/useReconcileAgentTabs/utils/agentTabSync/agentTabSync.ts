@@ -2,7 +2,7 @@ import { presetForAcpHarness } from "@superset/chat/core";
 import type { WorkspaceState, WorkspaceStore } from "@superset/panes";
 import { getTerminalBackgroundMarkerIdsKey } from "renderer/lib/terminal/terminal-background-intents";
 import type { StoreApi } from "zustand/vanilla";
-import type { PaneViewerData } from "../../../../types";
+import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import { parseAttachedTerminalIdsKey } from "../../../../utils/backgroundTerminals";
 import { isTerminalReplacementCancelled } from "../../../../utils/cancelledTerminalReplacements";
 import {
@@ -61,6 +61,7 @@ export async function showStoredChats(
 	{ stores, workspaceId, signal, read }: ReadArgs<readonly ListedChatSession[]>,
 ): Promise<void> {
 	noteWorkspaceOpened(sync, stores);
+	const dataAtRead = chatData(stores);
 	const chats = await read();
 	if (signal.aborted || sync.host.kind !== "awaited") return;
 	if (sync.openedEmpty !== true) {
@@ -69,7 +70,11 @@ export async function showStoredChats(
 	}
 	apply(
 		stores,
-		reconcileAgentTabs({ ...baseInput(stores, workspaceId, true), chats }),
+		reconcileAgentTabs({
+			...baseInput(stores, workspaceId, true),
+			chats,
+			dataAtRead,
+		}),
 	);
 	sync.host = {
 		kind: "showedStored",
@@ -82,6 +87,7 @@ export async function syncWithHost<Lists extends HostLists>(
 	{ stores, workspaceId, signal, read }: ReadArgs<Lists>,
 ): Promise<{ changed: boolean; lists: Lists }> {
 	noteWorkspaceOpened(sync, stores);
+	const dataAtRead = chatData(stores);
 	const lists = await read();
 	const { chats, terminals } = lists;
 	if (signal.aborted || (!chats && !terminals)) {
@@ -92,6 +98,7 @@ export async function syncWithHost<Lists extends HostLists>(
 	const result = reconcileAgentTabs({
 		...baseInput(stores, workspaceId, sync.openedEmpty === true),
 		chats,
+		dataAtRead,
 		terminals,
 		...(chats && stored?.size ? { shownFromStoredChats: stored } : {}),
 	});
@@ -101,6 +108,19 @@ export async function syncWithHost<Lists extends HostLists>(
 	}
 	apply(stores, result);
 	return { changed: result.changed, lists };
+}
+
+function chatData(stores: WorkspacePaneStores) {
+	const data = new Map<string, ChatPaneData>();
+	for (const store of [stores.main, ...stores.linked]) {
+		for (const tab of store.getState().tabs) {
+			for (const pane of Object.values(tab.panes)) {
+				if (pane.kind !== "chat-v3") continue;
+				data.set(pane.id, pane.data as ChatPaneData);
+			}
+		}
+	}
+	return data;
 }
 
 function noteWorkspaceOpened(
