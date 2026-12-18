@@ -34,6 +34,10 @@ const RUNNING_FOR_INTERVAL_MS = 5_000;
 const KILL_GRACE_MS = 3_000;
 const DEFAULT_MAX_RUNTIME_MS = 6 * 60 * 60 * 1000;
 const RETENTION_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_MAX_LOG_BYTES = 50 * 1024 * 1024;
+const DEFAULT_MATCH_INTERVAL_MS = 5_000;
+const MAX_MATCHED_LINES = 20;
+const MAX_MATCHED_LINE_CHARS = 1_000;
 
 type Timer = ReturnType<typeof setTimeout> | ReturnType<typeof setInterval>;
 
@@ -79,6 +83,10 @@ interface LiveJob {
 	linePattern: RegExp | null;
 	lineDecoder: StringDecoder;
 	partialLine: string;
+	logFull: boolean;
+	pendingLines: string[];
+	lastMatchAt: number;
+	matchTimer: Timer | null;
 }
 
 export interface AgentJobRunnerOptions {
@@ -87,6 +95,8 @@ export interface AgentJobRunnerOptions {
 	notifier?: JobNotifier;
 	now?: () => number;
 	baseEnv?: Record<string, string | undefined>;
+	maxLogBytes?: number;
+	matchIntervalMs?: number;
 }
 
 export class AgentJobNotFoundError extends ExecError {
@@ -167,15 +177,35 @@ export class AgentJobRunner {
 				: null,
 			lineDecoder: new StringDecoder("utf8"),
 			partialLine: "",
+			logFull: false,
+			pendingLines: [],
+			lastMatchAt: Number.NEGATIVE_INFINITY,
+			matchTimer: null,
 		};
 		job.changed.setMaxListeners(0);
 		this.live.set(key, job);
 
-		const append = (data: Buffer) => {
+		const maxLogBytes = this.options.maxLogBytes ?? DEFAULT_MAX_LOG_BYTES;
+		const write = (data: Buffer) => {
 			writeSync(job.fd, data, 0, data.length, job.headerBytes + job.bodyBytes);
 			job.bodyBytes += data.length;
-			job.changed.emit("change");
+		};
+		const append = (data: Buffer) => {
 			this.matchLines(job, job.lineDecoder.write(data));
+			if (job.logFull) return;
+			const room = maxLogBytes - job.bodyBytes;
+			if (data.length <= room) {
+				write(data);
+			} else {
+				job.logFull = true;
+				write(data.subarray(0, room));
+				write(
+					Buffer.from(
+						`\n[The output passed ${maxLogBytes} bytes. The rest is not kept.]\n`,
+					),
+				);
+			}
+			job.changed.emit("change");
 		};
 		child.stdout?.on("data", append);
 		child.stderr?.on("data", append);
@@ -222,11 +252,12 @@ export class AgentJobRunner {
 		const regex = input.pattern ? new RegExp(input.pattern, "m") : null;
 		const key = liveKey(input.sessionId, input.jobId);
 		const live = this.live.get(key);
+		const scan = regex ? this.lineScan(regex) : null;
 		const ready = () => {
 			const meta = this.get(input.sessionId, input.jobId);
 			if (meta.status !== "running") return true;
 			const bodyBytes = live?.bodyBytes ?? meta.bodyBytes;
-			if (regex) return regex.test(this.readBody(meta, 0, bodyBytes));
+			if (scan) return scan(meta, bodyBytes);
 			return bodyBytes > input.fromOffset;
 		};
 
@@ -256,7 +287,7 @@ export class AgentJobRunner {
 			chunk,
 			nextOffset: Math.max(input.fromOffset, end),
 			exitCode: meta.exitCode,
-			matched: regex ? regex.test(this.readBody(meta, 0, bodyBytes)) : false,
+			matched: scan ? scan(meta, bodyBytes) : false,
 			logPath: meta.logPath,
 		};
 	}
@@ -340,6 +371,8 @@ export class AgentJobRunner {
 		if (job.meta.status !== "running") return;
 		const tail = job.lineDecoder.end();
 		if (job.partialLine + tail !== "") this.matchLines(job, `${tail}\n`);
+		if (job.matchTimer) clearTimeout(job.matchTimer);
+		this.sendMatches(job, true);
 		for (const timer of job.timers) clearInterval(timer);
 		const endedAt = this.now();
 		job.meta.status = status;
@@ -375,13 +408,55 @@ export class AgentJobRunner {
 		const pattern = job.linePattern;
 		if (!pattern || text === "") return;
 		const parts = (job.partialLine + text).split("\n");
-		job.partialLine = parts.pop() ?? "";
-		const lines = parts.filter((line) => pattern.test(line));
-		if (lines.length === 0) return;
+		job.partialLine = (parts.pop() ?? "").slice(-MAX_CHUNK_BYTES);
+		for (const line of parts) {
+			if (job.pendingLines.length >= MAX_MATCHED_LINES) break;
+			if (pattern.test(line))
+				job.pendingLines.push(line.slice(0, MAX_MATCHED_LINE_CHARS));
+		}
+		this.sendMatches(job, false);
+	}
+
+	private sendMatches(job: LiveJob, now: boolean) {
+		if (job.pendingLines.length === 0) return;
+		const interval = this.options.matchIntervalMs ?? DEFAULT_MATCH_INTERVAL_MS;
+		const wait = job.lastMatchAt + interval - this.now();
+		if (!now && wait > 0) {
+			if (job.matchTimer) return;
+			job.matchTimer = setTimeout(() => {
+				job.matchTimer = null;
+				this.sendMatches(job, false);
+			}, wait);
+			unref(job.matchTimer);
+			return;
+		}
+		const lines = job.pendingLines;
+		job.pendingLines = [];
+		job.lastMatchAt = this.now();
 		const { jobId, sessionId } = job.meta;
 		this.notify((notifier) =>
 			notifier.matched({ processId: jobId, sessionId, lines }),
 		);
+	}
+
+	/** Tests each new whole line once, so a wait does not read the log again on every chunk. */
+	private lineScan(regex: RegExp) {
+		const decoder = new StringDecoder("utf8");
+		let offset = 0;
+		let partial = "";
+		let matched = false;
+		return (meta: AgentJobMeta, bodyBytes: number): boolean => {
+			while (!matched && offset < bodyBytes) {
+				const end = Math.min(bodyBytes, offset + MAX_CHUNK_BYTES);
+				const lines = (
+					partial + decoder.write(this.readBodyBytes(meta, offset, end))
+				).split("\n");
+				offset = end;
+				partial = (lines.pop() ?? "").slice(-MAX_CHUNK_BYTES);
+				matched = lines.some((line) => regex.test(line));
+			}
+			return matched || regex.test(partial);
+		};
 	}
 
 	private notify(send: (notifier: JobNotifier) => void) {
@@ -401,13 +476,17 @@ export class AgentJobRunner {
 	}
 
 	private readBody(meta: AgentJobMeta, from: number, to: number): string {
-		if (to <= from || !existsSync(meta.logPath)) return "";
+		return this.readBodyBytes(meta, from, to).toString("utf8");
+	}
+
+	private readBodyBytes(meta: AgentJobMeta, from: number, to: number): Buffer {
+		if (to <= from || !existsSync(meta.logPath)) return Buffer.alloc(0);
 		const headerBytes = this.headerBytesOf(meta);
 		const fd = openSync(meta.logPath, "r");
 		try {
 			const buffer = Buffer.alloc(to - from);
 			const read = readSync(fd, buffer, 0, buffer.length, headerBytes + from);
-			return buffer.subarray(0, read).toString("utf8");
+			return buffer.subarray(0, read);
 		} finally {
 			closeSync(fd);
 		}
