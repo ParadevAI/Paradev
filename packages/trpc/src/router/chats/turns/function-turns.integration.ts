@@ -429,6 +429,46 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 	expect(await turnsOf(devId)).toHaveLength(2);
 });
 
+test("a connect card still open is not asked again by a later turn", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const { stepChatActions } = await import("./chat-actions");
+	for (let turn = 0; turn < 2; turn++) {
+		const [running] = await db
+			.insert(chatsTurns)
+			.values({
+				agentId: devId,
+				groupId,
+				userId: OWNER,
+				prompt: "## New message\nlist my issues",
+				status: "running",
+				runtime: "function",
+			})
+			.returning();
+		if (!running) throw new Error("the turn was not stored");
+		await stepChatActions({
+			agentId: devId,
+			groupId,
+			userId: OWNER,
+			turnId: running.id,
+		}).connect?.({
+			plugin: "linear",
+			connector: "linear",
+			connectorLabel: "Linear",
+			connectUrl: null,
+			reason: "not_connected",
+			accounts: [],
+		});
+		await db
+			.update(chatsTurns)
+			.set({ status: "ended", endedAt: new Date() })
+			.where(eq(chatsTurns.id, running.id));
+	}
+	expect(await questionsIn(groupId)).toHaveLength(1);
+});
+
 test("past the limit the session hands over, and the next turn starts from the note", async () => {
 	flagOn = true;
 	const note = "Handover: the owner likes green tea.";

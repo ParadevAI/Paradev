@@ -1,12 +1,16 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsMessages } from "@superset/db/schema";
+import {
+	chatsAgents,
+	chatsMessages,
+	chatsQuestions,
+} from "@superset/db/schema";
 import type {
 	QuestionCard,
 	QuestionStatus,
 } from "@superset/dev-runtime/chatTools";
 import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { connectUrl } from "../../plugins/proxy/resolve-target";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -55,7 +59,10 @@ export function connectCard(
 	};
 }
 
-/** Posts the connect card for the Dev's owner and lets go of it, so the turn can end and the answer start the next. */
+/**
+ * Posts the connect card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
+ * A card for the same app still open is enough: its answer starts the next turn.
+ */
 async function showConnectCard(
 	claims: BoxClaims,
 	request: PluginConnectRequest,
@@ -69,16 +76,27 @@ async function showConnectCard(
 		.where(eq(chatsAgents.id, claims.agentId));
 	if (!agent?.ownerUserId)
 		throw new Error("This Dev has no owner to connect apps");
-	const question = await askQuestion(
-		claims,
-		askSchema.parse(
-			connectCard(
-				request,
-				agent.ownerUserId,
-				ownConnectLink(request, agent.organizationId),
-			),
-		),
+	const card = connectCard(
+		request,
+		agent.ownerUserId,
+		ownConnectLink(request, agent.organizationId),
 	);
+	const [open] = await db
+		.select({ id: chatsQuestions.id })
+		.from(chatsQuestions)
+		.where(
+			and(
+				eq(chatsQuestions.groupId, claims.groupId),
+				eq(chatsQuestions.agentId, claims.agentId),
+				eq(chatsQuestions.forUserId, agent.ownerUserId),
+				eq(chatsQuestions.title, card.title),
+				eq(chatsQuestions.status, "open"),
+				gt(chatsQuestions.expiresAt, new Date()),
+			),
+		)
+		.limit(1);
+	if (open) return;
+	const question = await askQuestion(claims, askSchema.parse(card));
 	await releaseQuestion(claims, question.id);
 }
 

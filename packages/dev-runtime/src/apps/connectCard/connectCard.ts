@@ -35,12 +35,14 @@ const text = (t: string) => [{ type: "text" as const, text: t }];
 
 /**
  * When an app's tool answers that the owner has not connected it: with `connect`, the owner gets a
- * connect card and `onAsked` ends the turn; without it (nobody waits on the turn), a clear error.
+ * connect card, one per app in a step, and `onAsked` ends the turn; without it (nobody waits on the
+ * turn), a clear error.
  */
 export function connectCardExtension(opts: {
 	connect: ShowConnectCard | undefined;
 	onAsked: () => void;
 }) {
+	const shown = new Map<string, Promise<void>>();
 	return (pi: ExtensionAPI) => {
 		pi.on("tool_result", async (event) => {
 			if (!isAuthenticateTool(event.toolName)) return undefined;
@@ -49,8 +51,11 @@ export function connectCardExtension(opts: {
 			const app = request.connectorLabel;
 			if (!opts.connect)
 				return { content: text(nobodyToConnectText(app)), isError: true };
+			const key = `${request.marketplace ?? ""}/${request.plugin}/${request.connector ?? ""}`;
+			const card = shown.get(key) ?? opts.connect(request);
+			shown.set(key, card);
 			try {
-				await opts.connect(request);
+				await card;
 			} catch (error) {
 				const reason = error instanceof Error ? error.message : String(error);
 				return {

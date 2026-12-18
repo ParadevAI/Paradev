@@ -997,6 +997,33 @@ describe("an app the owner has not connected", () => {
 		).toBe(true);
 	});
 
+	test("two calls of an app that is not connected show one card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("mcp__plugin_linear__authenticate", {}),
+					fauxToolCall("mcp__plugin_linear__authenticate", {}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("not asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: chat.actions,
+				model,
+				apps: linearApp(),
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(chat.connects).toEqual([LINEAR_CONNECT]);
+	});
+
 	test("a connect request from an app's own tool, not its authenticate tool, shows no card", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
