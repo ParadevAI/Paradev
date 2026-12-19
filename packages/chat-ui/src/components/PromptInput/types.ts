@@ -19,7 +19,7 @@ export type ComposerActionContext = {
 };
 
 export type ComposerPanelControls = {
-	close(): void;
+	close(options?: { focusEditor?: boolean }): void;
 };
 
 export type ComposerPanelContent = {
