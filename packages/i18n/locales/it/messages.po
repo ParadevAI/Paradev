@@ -3068,6 +3068,9 @@ msgstr "Qualsiasi canale"
 msgid "Any CLI agent"
 msgstr "Qualsiasi agente CLI"
 
+msgid "Any comment"
+msgstr "Qualsiasi commento"
+
 msgid "Any conclusion"
 msgstr "Qualsiasi esito"
 
@@ -4192,6 +4195,9 @@ msgstr "Acquista questo importo"
 
 msgid "Buying…"
 msgstr "Acquisto in corso…"
+
+msgid "by"
+msgstr "da"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -5420,6 +5426,15 @@ msgstr "Azioni commento"
 msgid "Comment added"
 msgstr "Commento aggiunto"
 
+msgid "Comment added in"
+msgstr "Commento aggiunto in"
+
+msgid "Comment edited"
+msgstr "Commento modificato"
+
+msgid "Comment edited in"
+msgstr "Commento modificato in"
+
 msgid "Comment mentions user"
 msgstr "Il commento menziona un utente"
 
@@ -5866,6 +5881,9 @@ msgstr "Contattaci"
 
 msgid "Contact Us"
 msgstr "Contattaci"
+
+msgid "Contains \"{pattern}\""
+msgstr "Contiene \"{pattern}\""
 
 msgid "Contains this text..."
 msgstr "Contiene questo testo..."
@@ -11009,6 +11027,9 @@ msgstr "Migliora le istruzioni per gli agenti"
 
 msgid "Improved diff viewer"
 msgstr "Visualizzatore diff migliorato"
+
+msgid "in"
+msgstr "in"
 
 #. placeholder {0}: intent.path
 msgid "in {0}"
@@ -24608,6 +24629,9 @@ msgstr "Con freccia"
 
 msgid "With icon"
 msgstr "Con icona"
+
+msgid "with label"
+msgstr "con etichetta"
 
 msgid "With label"
 msgstr "Con etichetta"
