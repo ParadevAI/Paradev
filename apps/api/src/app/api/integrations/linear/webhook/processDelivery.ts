@@ -11,6 +11,7 @@ import { recordWebhookDelivery } from "@/lib/ingest/recordWebhookDelivery";
 import { stripNullChars } from "@/lib/strip-null-chars";
 import { connectionEventId, deliveryEventId } from "./deliveryIds";
 import { fetchCommentIssue } from "./fetchCommentIssue";
+import { listensForLinearComments } from "./listensForLinearComments";
 import {
 	type LinearDelivery,
 	matchableFrom,
@@ -211,6 +212,7 @@ async function ingest(
 	if (delivery.type === "Comment") {
 		const issueId = delivery.data.issueId;
 		if (!issueId) return;
+		if (!(await listensForLinearComments(connection))) return;
 		const commentIssue = await callLinearForConnection(
 			connection.id,
 			(client) => fetchCommentIssue(client, issueId),

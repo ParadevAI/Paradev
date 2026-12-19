@@ -7,6 +7,7 @@ import * as syncPolicy from "@superset/trpc/sync-policy";
 import * as automationEvent from "@/lib/automations/ingestAutomationEvent";
 import * as webhookDelivery from "@/lib/ingest/recordWebhookDelivery";
 import { stub } from "../../../../../../test/stub";
+import * as commentListeners from "./listensForLinearComments";
 
 const ORG = "org-1";
 const WORKSPACE = "linear-workspace-1";
@@ -69,6 +70,13 @@ stub(linear, {
 			issueReads.push(id);
 			return id === "conn-a" ? fn(issueClient) : null;
 		},
+	),
+});
+
+let commentListenerIds = new Set<string>();
+stub(commentListeners, {
+	listensForLinearComments: mock(async (c: { id: string }) =>
+		commentListenerIds.has(c.id),
 	),
 });
 
@@ -157,6 +165,7 @@ describe("one Linear delivery, two connections in the same organization", () => 
 		ingestCalls.length = 0;
 		eventSeq = 0;
 		issueReads.length = 0;
+		commentListenerIds = new Set(["conn-a", "conn-b"]);
 		subscribers = [
 			connection("conn-a", "user-a"),
 			connection("conn-b", "user-b"),
@@ -208,6 +217,22 @@ describe("one Linear delivery, two connections in the same organization", () => 
 				teamId: "team-1",
 			},
 		]);
+	});
+
+	test("comments for an owner with no comment trigger never fetch an issue", async () => {
+		commentListenerIds = new Set(["conn-b"]);
+		await processDelivery({
+			payload: {
+				organizationId: WORKSPACE,
+				type: "Comment",
+				action: "create",
+				webhookTimestamp: 123,
+				data: { id: "comment", issueId: "issue-1", body: "/superset fix this" },
+			} as never,
+			deliveryId: "unwatched-delivery",
+		});
+		expect(issueReads).toEqual(["conn-b"]);
+		expect(ingestCalls).toEqual([]);
 	});
 
 	test("comment updates without a body change never fetch an issue or dispatch", async () => {
