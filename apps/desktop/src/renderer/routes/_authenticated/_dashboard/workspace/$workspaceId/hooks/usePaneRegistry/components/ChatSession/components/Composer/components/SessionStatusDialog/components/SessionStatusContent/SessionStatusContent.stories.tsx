@@ -48,6 +48,7 @@ const meta = {
 	],
 	args: {
 		agent: "Claude Code",
+		account: { managed: true, name: "team@acme.example" },
 		model: "Sonnet 5.5",
 		effort: "High",
 		fast: false,
@@ -71,9 +72,14 @@ export const Cloud: Story = { args: { workspace: "cloud", fast: true } };
 
 export const Local: Story = { args: { workspace: "local", branch: undefined } };
 
+export const LocalLogin: Story = {
+	args: { account: { managed: false, name: "alice@personal.example" } },
+};
+
 export const NothingReported: Story = {
 	args: {
 		agent: undefined,
+		account: undefined,
 		model: undefined,
 		effort: undefined,
 		fast: undefined,
@@ -86,7 +92,10 @@ export const NothingReported: Story = {
 };
 
 export const ReadingUsage: Story = {
-	args: { limits: { windows: [], status: "Reading usage…", now: NOW } },
+	args: {
+		account: undefined,
+		limits: { windows: [], status: "Reading usage…", now: NOW },
+	},
 };
 
 export const StaleUsage: Story = {
@@ -104,6 +113,10 @@ export const LongValues: Story = {
 		model:
 			"claude-sonnet-5-5-20261201-extended-context-preview-with-a-long-identifier",
 		mode: "Plan first, then ask before every edit outside the workspace",
+		account: {
+			managed: true,
+			name: "someone.with.a.very.long.address@a-long-company-domain.example",
+		},
 		branch: UNBROKEN_BRANCH,
 		usage: {
 			contextUsed: 987_654_321,

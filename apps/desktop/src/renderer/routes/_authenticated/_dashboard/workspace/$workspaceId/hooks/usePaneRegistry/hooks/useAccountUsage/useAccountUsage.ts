@@ -6,6 +6,7 @@ import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHos
 import { useNow } from "renderer/hooks/useNow";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { routedAgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { getAccountUsageState } from "./utils/getAccountUsageState";
 import { getPdevUsageState } from "./utils/getPdevUsageState";
@@ -21,9 +22,15 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 		isPdev ? hostUrl : null,
 		binding?.agentSessionId ?? null,
 	);
-	const { accounts, quotaQuery: quota } = useAgentAccounts(
-		binding && supported ? hostUrl : null,
-	);
+	const {
+		accounts,
+		quotaQuery: quota,
+		routerQuery,
+	} = useAgentAccounts(binding && supported ? hostUrl : null);
+	const routed =
+		binding && supported
+			? routedAgentAccount(binding.agentId, accounts, routerQuery.data)
+			: undefined;
 	const identity = useQuery({
 		queryKey: [
 			"session-usage-account",
@@ -50,10 +57,16 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 	const login = getAccountUsageState({
 		supported,
 		identity: identity.isError ? null : identity.data,
+		chat: binding?.chatSessionId !== undefined,
+		routed,
+		routingKnown: routerQuery.data !== undefined,
 		accounts,
 		logins: quota.data ?? [],
-		loading: supported && (identity.isPending || quota.isPending),
-		failed: quota.isError,
+		loading:
+			supported &&
+			(identity.isPending || quota.isPending || routerQuery.isPending),
+		quotaFailed: quota.isError,
+		routerFailed: routerQuery.isError,
 		now: now.getTime(),
 	});
 	const { account, state, tightest } = isPdev
@@ -81,6 +94,7 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 		hostUrl,
 		now,
 		pdevSession: isPdev ? (pdev.data?.session ?? null) : null,
+		runsOn: isPdev ? undefined : login.runsOn,
 		state,
 		status,
 		tightest,
