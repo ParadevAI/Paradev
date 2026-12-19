@@ -21,7 +21,7 @@ import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProject
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import {
-	agentLaunchPreset,
+	agentChatPreset,
 	useResolveOpenAsChat,
 } from "renderer/hooks/useResolveOpenAsChat";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
@@ -244,7 +244,7 @@ export function RunIssuesInWorkspacePopover({
 		);
 		const openAsChat =
 			agentChoice !== undefined &&
-			(await resolveOpenAsChat(agentLaunchPreset(agentChoice)));
+			(await resolveOpenAsChat(agentChatPreset(agentChoice)));
 
 		const handles = issues.map((issue) =>
 			submit({

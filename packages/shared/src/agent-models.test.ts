@@ -12,6 +12,7 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	resolveAgentLaunchPresetId,
+	resolveChatLaunchPresetId,
 	resolveLaunchSelection,
 	resolveModel,
 	SUPERSET_CHAT_MODELS,
@@ -373,6 +374,54 @@ describe("resolveAgentLaunchPresetId", () => {
 		);
 		expect(resolveAgentLaunchPresetId("pi", "OMP.EXE --foo")).toBe("omp");
 		expect(resolveAgentLaunchPresetId("pi", "pi --foo")).toBe("pi");
+	});
+});
+
+describe("resolveChatLaunchPresetId", () => {
+	it("maps custom configs running claude or codex to that chat preset", () => {
+		expect(
+			resolveChatLaunchPresetId(
+				"custom",
+				"claude --settings ~/.config/commandclaude/settings.json",
+			),
+		).toBe("claude");
+		expect(
+			resolveChatLaunchPresetId("custom:work", "/usr/local/bin/claude"),
+		).toBe("claude");
+		expect(resolveChatLaunchPresetId("custom", "C:\\Tools\\CLAUDE.EXE")).toBe(
+			"claude",
+		);
+		expect(resolveChatLaunchPresetId("custom", "codex --profile work")).toBe(
+			"codex",
+		);
+		expect(resolveChatLaunchPresetId("custom", "/usr/local/bin/codex")).toBe(
+			"codex",
+		);
+		expect(
+			resolveChatLaunchPresetId("custom", "C:\\Tools\\CODEX.EXE --foo"),
+		).toBe("codex");
+	});
+
+	it("keeps a custom config with its own arguments on the launch preset", () => {
+		expect(
+			resolveChatLaunchPresetId("custom", "claude", [
+				"--settings",
+				"/tmp/settings.json",
+			]),
+		).toBe("custom");
+		expect(resolveChatLaunchPresetId("custom", "codex", [])).toBe("codex");
+		expect(resolveChatLaunchPresetId("claude", "claude", ["--x"])).toBe(
+			"claude",
+		);
+	});
+
+	it("keeps non-custom presets and custom non-claude/codex commands unchanged", () => {
+		expect(resolveChatLaunchPresetId("custom", "aider")).toBe("custom");
+		expect(resolveChatLaunchPresetId("custom", "")).toBe("custom");
+		expect(resolveChatLaunchPresetId("custom:omp", "omp --yolo")).toBe("omp");
+		expect(resolveChatLaunchPresetId("pi", "claude")).toBe("pi");
+		expect(resolveChatLaunchPresetId("pi", "omp --foo")).toBe("omp");
+		expect(resolveChatLaunchPresetId("claude", "claude")).toBe("claude");
 	});
 });
 
