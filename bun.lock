@@ -701,6 +701,16 @@
       "name": "@superset/review-host",
       "version": "0.0.0",
     },
+    "apps/router-ingress": {
+      "name": "@superset/router-ingress",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@cloudflare/workers-types": "5.20260801.1",
+        "@superset/typescript": "workspace:*",
+        "typescript": "7.0.2",
+        "wrangler": "4.172.1",
+      },
+    },
     "apps/storybook": {
       "name": "@superset/storybook",
       "version": "0.1.0",
@@ -3443,6 +3453,8 @@
     "@superset/relay": ["@superset/relay@workspace:apps/relay"],
 
     "@superset/review-host": ["@superset/review-host@workspace:apps/review-host"],
+
+    "@superset/router-ingress": ["@superset/router-ingress@workspace:apps/router-ingress"],
 
     "@superset/sandbox": ["@superset/sandbox@workspace:packages/sandbox"],
 
