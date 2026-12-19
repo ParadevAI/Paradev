@@ -446,6 +446,68 @@ describe("readHarnessTranscript", () => {
 			),
 		).toBeNull();
 	});
+
+	test("preserves opening request and follow-up corrections in multi-megabyte Claude sessions", () => {
+		const middle = Array.from({ length: 4_000 }, (_, i) =>
+			JSON.stringify({
+				type: "assistant",
+				message: {
+					role: "assistant",
+					content: [
+						{ type: "text", text: `assistant filler ${i} ${"x".repeat(900)}` },
+					],
+				},
+			}),
+		);
+		const { worktreePath, sessionId } = seedClaudeSession([
+			JSON.stringify({
+				type: "user",
+				message: {
+					role: "user",
+					content: "ORIGINAL-GOAL-MARKER implement auth",
+				},
+			}),
+			JSON.stringify({
+				type: "user",
+				message: {
+					role: "user",
+					content:
+						"Correction: do not store tokens in localStorage, use cookies instead",
+				},
+			}),
+			...middle,
+			JSON.stringify({
+				type: "user",
+				message: { role: "user", content: "latest status?" },
+			}),
+			JSON.stringify({
+				type: "assistant",
+				message: {
+					role: "assistant",
+					content: "LATEST-TAIL-MARKER ready for review",
+				},
+			}),
+		]);
+
+		const result = readHarnessTranscript(
+			{
+				agentId: "claude",
+				sessionId,
+				worktreePath,
+			},
+			BUDGET,
+		);
+		expect(result?.text).toBeDefined();
+		if (!result?.text) throw new Error("Expected Claude transcript text");
+		expect(result.text.length).toBeLessThanOrEqual(BUDGET);
+		expect(result.text).toContain("ORIGINAL-GOAL-MARKER implement auth");
+		expect(result.text).toContain(
+			"Correction: do not store tokens in localStorage, use cookies instead",
+		);
+		expect(result.text).toContain("[earlier middle turns omitted]");
+		expect(result.text).toContain("LATEST-TAIL-MARKER ready for review");
+		expect(result.text).not.toContain("assistant filler 10 ");
+	});
 });
 
 describe("Claude transcript lookup order", () => {
