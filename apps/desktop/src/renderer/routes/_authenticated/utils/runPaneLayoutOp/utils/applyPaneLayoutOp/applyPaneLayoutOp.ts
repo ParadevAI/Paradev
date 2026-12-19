@@ -449,6 +449,28 @@ export function applyPaneLayoutOp(
 			);
 		}
 
+		case "renameTab": {
+			if (areas.sidebar.tabs.some((tab) => tab.id === op.tabId)) {
+				throw new PaneLayoutOpError(
+					"BAD_REQUEST",
+					`Tab ${op.tabId} is in the right sidebar, where tabs cannot be renamed`,
+				);
+			}
+			if (!areas.main.tabs.some((tab) => tab.id === op.tabId)) {
+				throw new PaneLayoutOpError(
+					"NOT_FOUND",
+					`No tab ${op.tabId} in this workspace`,
+				);
+			}
+			const next = inArea("main", (store) =>
+				store.setTabTitleOverride({
+					tabId: op.tabId,
+					titleOverride: op.title,
+				}),
+			);
+			return done(next, null, op.tabId);
+		}
+
 		case "focus": {
 			const { area, tab } = locatePane(areas, op.paneId);
 			const next = inArea(area, (store) =>

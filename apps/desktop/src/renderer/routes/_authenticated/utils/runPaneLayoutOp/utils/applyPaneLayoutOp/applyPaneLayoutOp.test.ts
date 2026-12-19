@@ -287,6 +287,55 @@ describe("applyPaneLayoutOp", () => {
 		expect(layout?.type === "split" && layout.splitPercentage).toBe(50);
 	});
 
+	test("renameTab sets the tab title and keeps the selection", () => {
+		const { areas, tabId } = applyPaneLayoutOp(fixture(), {
+			type: "renameTab",
+			tabId: "tab-2",
+			title: "server",
+		});
+		expect(tabId).toBe("tab-2");
+		expect(areas.main.tabs[1]?.titleOverride).toBe("server");
+		expect(areas.main.activeTabId).toBe("tab-1");
+	});
+
+	test("renameTab without a title restores the automatic title", () => {
+		const renamed = applyPaneLayoutOp(fixture(), {
+			type: "renameTab",
+			tabId: "tab-1",
+			title: "review",
+		}).areas;
+		expect(renamed.main.tabs[0]?.titleOverride).toBe("review");
+		const cleared = applyPaneLayoutOp(renamed, {
+			type: "renameTab",
+			tabId: "tab-1",
+		}).areas;
+		expect(cleared.main.tabs[0]?.titleOverride).toBeUndefined();
+	});
+
+	test("renameTab rejects a sidebar tab", () => {
+		expectError(
+			() =>
+				applyPaneLayoutOp(fixture(), {
+					type: "renameTab",
+					tabId: "side-1",
+					title: "review",
+				}),
+			"BAD_REQUEST",
+		);
+	});
+
+	test("renameTab rejects an unknown tab", () => {
+		expectError(
+			() =>
+				applyPaneLayoutOp(fixture(), {
+					type: "renameTab",
+					tabId: "missing",
+					title: "server",
+				}),
+			"NOT_FOUND",
+		);
+	});
+
 	test("focus selects the pane and its tab", () => {
 		const {
 			areas: { main: state },
