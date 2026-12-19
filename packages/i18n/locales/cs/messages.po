@@ -3434,6 +3434,9 @@ msgstr "Žádat o schválení"
 msgid "Ask for this to be removed"
 msgstr "Požádat o odstranění"
 
+msgid "Ask Jev"
+msgstr "Dotaz pro Jev"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zeptejte se agenta, @zmiňte soubory, spusťte /příkazy"
 
@@ -3470,6 +3473,9 @@ msgstr "Dotazuje se <0>{name}</0>"
 
 msgid "Asking anyone here"
 msgstr "Ptá se kohokoli zde"
+
+msgid "Asking Jev…"
+msgstr "Posílám dotaz Jev…"
 
 msgid "Asking you"
 msgstr "Ptá se vás"
@@ -5396,6 +5402,9 @@ msgstr "Příkaz „{title}“ selhal: {message}"
 msgid "Command cannot be empty"
 msgstr "Příkaz nemůže být prázdný"
 
+msgid "Command for Jev"
+msgstr "Příkaz pro Jev"
+
 msgid "Command Palette"
 msgstr "Paleta příkazů"
 
@@ -6761,6 +6770,9 @@ msgstr "Nepodařilo se spojit s {vendor}. Zkontrolujte připojení k internetu a
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "Nepodařilo se spojit s cloudem pro {0}: {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Nepodařilo se spojit s Jev. Zkuste to znovu."
+
 msgid "Couldn't reach the model provider"
 msgstr "Nepodařilo se spojit s poskytovatelem modelu"
 
@@ -6815,6 +6827,9 @@ msgstr "Nepodařilo se uložit úpravy"
 
 msgid "Couldn't save the change"
 msgstr "Změnu se nepodařilo uložit"
+
+msgid "Couldn't save the key on this computer."
+msgstr "Klíč se na tomto počítači nepodařilo uložit."
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Volbu se nepodařilo uložit. Zkuste to znovu."
@@ -8204,6 +8219,9 @@ msgstr "Hotovo — orámovaný styl čipu z lišty přednastavení je teď vých
 msgid "Done (isShimmering=false)"
 msgstr "Hotovo (isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "Hotovo. Zadejte další příkaz, nebo zavřete klávesou Esc."
+
 msgid "Download"
 msgstr "Stáhnout"
 
@@ -8687,6 +8705,9 @@ msgstr "Zadejte tento kód na přihlašovací stránce ChatGPT:"
 
 msgid "Enter this code on the page we opened:"
 msgstr "Zadejte tento kód na stránce, kterou jsme otevřeli:"
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Enter odešle. Zadejte i a uvidíte, co Jev umí."
 
 msgid "Enter URL or search..."
 msgstr "Zadejte URL nebo hledejte..."
@@ -10327,6 +10348,9 @@ msgstr "Přejít domů"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Projděte znovu kroky prvního spuštění. Vaše projekty a nastavení zůstanou beze změny."
 
+msgid "Go to a tab"
+msgstr "Přejít na kartu"
+
 msgid "Go to home"
 msgstr "Přejít na úvod"
 
@@ -11601,6 +11625,9 @@ msgstr "Japonsko je po USA druhým největším trhem s více než 13 000 vývoj
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev běží na TypeSafe a potřebuje váš vlastní klíč. Je uložen šifrovaně na tomto počítači."
 
 msgid "Join"
 msgstr "Připojit se"
@@ -12907,6 +12934,9 @@ msgstr "Sloučil {0}"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Sloučeno, ale nepodařilo se obnovit stav PR. Zkuste to za chvíli znovu"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "Ke sloučení jsou potřeba aspoň dvě karty v hlavní oblasti."
+
 msgid "Merging PR..."
 msgstr "Slučuji PR..."
 
@@ -13152,6 +13182,9 @@ msgstr "Odpovídá více připojení {connector}; odpojte to, které nechcete."
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Je připojeno více účtů Linear. Odpojte Linear a pak připojte účet, který chcete."
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "Odpovídá víc karet: {titles}. Upřesněte, kterou myslíte, nebo přidejte latest, first či all."
+
 msgid "More ways to create"
 msgstr "Další způsoby vytvoření"
 
@@ -13298,6 +13331,9 @@ msgstr "Název se nepodařilo přeložit"
 
 msgid "Name of its Dev (optional)"
 msgstr "Jméno jejího Dev (volitelné)"
+
+msgid "Name the tab"
+msgstr "Pojmenovat kartu"
 
 msgid "Name updated!"
 msgstr "Jméno aktualizováno!"
@@ -13681,6 +13717,9 @@ msgstr "K nastavení prostředí není k dispozici žádný agent"
 
 msgid "No agent is configured on this host"
 msgstr "Na tomto hostiteli není nakonfigurován žádný agent"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "Na tomto zařízení není nastaven žádný agent. Přidejte ho v Nastavení."
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14494,6 +14533,9 @@ msgstr "Nepřihlášeno · potřeba pro soukromé repozitáře a pull requesty"
 msgid "not sorted"
 msgstr "neseřazeno"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "Není jasné, co myslíte. Uveďte, co otevřít nebo zavřít."
+
 msgid "Not synced yet"
 msgstr "Zatím nesynchronizováno"
 
@@ -14545,6 +14587,9 @@ msgstr "Není co dělat. Přidejte úkol z nabídky plus v kterémkoli chatu."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Zatím není co otevřít. Nejdřív pošlete zprávu."
+
+msgid "Nothing to repeat yet."
+msgstr "Zatím není co opakovat."
 
 msgid "Nothing was missed"
 msgstr "Nic nebylo zmeškáno"
@@ -14748,6 +14793,9 @@ msgstr "Zbývá jeden krok"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Jednu proměnnou nelze uložit. Podívejte se na zvýrazněný řádek"
+
+msgid "One word"
+msgstr "Jedno slovo"
 
 msgid "online"
 msgstr "online"
@@ -15010,6 +15058,9 @@ msgstr "Otevřít změny"
 
 msgid "Open Changes"
 msgstr "Otevřít změny"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "Otevřít chat"
@@ -16036,6 +16087,9 @@ msgstr "Vložit přílohu"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "Vložte to do Paradev CLI:"
+
+msgid "Paste your TypeSafe API key"
+msgstr "Vložte svůj API klíč TypeSafe"
 
 msgid "Path"
 msgstr "Cesta"
@@ -18935,6 +18989,9 @@ msgstr "Ukládání…"
 msgid "Saving…"
 msgstr "Ukládám…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "Řekněte to vlastními slovy. Toto jsou příklady."
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "Škálujte na stovky agentů a udržte laťku kvality"
 
@@ -21446,6 +21503,9 @@ msgstr "tabulka s"
 msgid "Tabs"
 msgstr "Karty"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "Karty v pravém postranním panelu nelze přejmenovat."
+
 msgid "Tailwind v4 theme reference"
 msgstr "Reference motivu Tailwind v4"
 
@@ -21708,6 +21768,12 @@ msgstr "to zařízení"
 msgid "That device can't be reached"
 msgstr "Toto zařízení není dostupné"
 
+msgid "That didn't work in this workspace."
+msgstr "V tomto pracovním prostoru to nefungovalo."
+
+msgid "That doesn't look like a layout command."
+msgstr "To nevypadá jako příkaz pro rozložení."
+
 msgid "That endpoint could not be resolved."
 msgstr "Tento koncový bod se nepodařilo přeložit."
 
@@ -21741,6 +21807,9 @@ msgstr "Tento zdroj pluginů neexistuje"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Tento běh se vynechá a neopakuje se. Později ho spustíte tlačítkem Spustit teď."
+
+msgid "That tab has only one pane."
+msgstr "Tato karta má jen jeden panel."
 
 msgid "The 2026 bet"
 msgstr "Sázka na rok 2026"
@@ -23302,8 +23371,17 @@ msgstr "Pro potvrzení napište název organizace."
 msgid "Type to search files..."
 msgstr "Pište pro hledání souborů..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "Napište, co otevřít nebo zavřít v pracovním prostoru"
+
 msgid "Type your answer"
 msgstr "Napište odpověď"
+
+msgid "TypeSafe API key"
+msgstr "API klíč TypeSafe"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe klíč odmítl. Zadejte ho znovu."
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23496,6 +23574,9 @@ msgstr "Zrušit propojení projektu"
 
 msgid "Unlink task"
 msgstr "Odpojit úkol"
+
+msgid "Unmerge"
+msgstr "Zrušit sloučení"
 
 msgid "Unmute"
 msgstr "Zrušit ztlumení"
@@ -24401,6 +24482,9 @@ msgstr "Jaké jsou benefity?"
 msgid "What builders say about Paradev"
 msgstr "Co o Paradev říkají tvůrci"
 
+msgid "What can Jev do?"
+msgstr "Co Jev umí?"
+
 msgid "What comes with you"
 msgstr "Co jde s vámi"
 
@@ -24455,6 +24539,9 @@ msgstr "Co si zapsalo, aby si to pamatovalo."
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "K čemu slouží a jak má pracovat. Řídí se tím v každém chatu."
 
+msgid "What Jev can do here"
+msgstr "Co tady Jev umí"
+
 msgid "What needs doing"
 msgstr "Co je potřeba udělat"
 
@@ -24469,6 +24556,9 @@ msgstr "Co bylo vydáno"
 
 msgid "What should run automatically?"
 msgstr "Co by mělo běžet automaticky?"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "Jaký má být nový název? Zkuste: rename this tab to Orca."
 
 msgid "What should the page show?"
 msgstr "Co má stránka zobrazovat?"
@@ -24559,6 +24649,9 @@ msgstr "Kam se podívat dál"
 
 msgid "Where? (optional)"
 msgstr "Kde? (nepovinné)"
+
+msgid "Which agent? You have: {names}."
+msgstr "Který agent? Máte: {names}."
 
 msgid "Which agents are supported?"
 msgstr "Kteří agenti jsou podporovaní?"
@@ -25141,6 +25234,9 @@ msgstr "Váš agent publikuje návrhy a reporty. Tým je okomentuje a agent se p
 msgid "Your agent subscriptions and keys"
 msgstr "Vaše předplatná agentů a klíče"
 
+msgid "Your agents"
+msgstr "Vaši agenti"
+
 msgid "Your answer"
 msgstr "Vaše odpověď"
 
@@ -25310,6 +25406,9 @@ msgstr "Vaše pracovní prostory"
 
 msgid "Zap"
 msgstr "Blesk"
+
+msgid "Zen mode"
+msgstr "Režim zen"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "Většina sloučených PR od agentů bez úprav"

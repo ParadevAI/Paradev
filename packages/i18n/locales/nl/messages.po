@@ -3434,6 +3434,9 @@ msgstr "Om goedkeuring vragen"
 msgid "Ask for this to be removed"
 msgstr "Vraag om verwijdering"
 
+msgid "Ask Jev"
+msgstr "Vraag Jev"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Vraag de agent, @vermeld bestanden, gebruik /commando's"
 
@@ -3470,6 +3473,9 @@ msgstr "Vraagt <0>{name}</0>"
 
 msgid "Asking anyone here"
 msgstr "Vraagt iedereen hier"
+
+msgid "Asking Jev…"
+msgstr "Jev wordt gevraagd…"
 
 msgid "Asking you"
 msgstr "Vraagt jou"
@@ -5396,6 +5402,9 @@ msgstr "Opdracht \"{title}\" mislukt: {message}"
 msgid "Command cannot be empty"
 msgstr "Commando mag niet leeg zijn"
 
+msgid "Command for Jev"
+msgstr "Opdracht voor Jev"
+
 msgid "Command Palette"
 msgstr "Opdrachtenpalet"
 
@@ -6761,6 +6770,9 @@ msgstr "Kan {vendor} niet bereiken. Controleer je internetverbinding en probeer 
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "Kan de cloud niet bereiken voor {0}: {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Kan Jev niet bereiken. Probeer het opnieuw."
+
 msgid "Couldn't reach the model provider"
 msgstr "Kon de modelprovider niet bereiken"
 
@@ -6815,6 +6827,9 @@ msgstr "Kan bewerkingen niet opslaan"
 
 msgid "Couldn't save the change"
 msgstr "Kon de wijziging niet opslaan"
+
+msgid "Couldn't save the key on this computer."
+msgstr "Kan de sleutel niet op deze computer opslaan."
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
@@ -8204,6 +8219,9 @@ msgstr "Klaar — de omkaderde chipstijl van de presetsbalk is nu de standaard v
 msgid "Done (isShimmering=false)"
 msgstr "Klaar (isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "Klaar. Typ de volgende opdracht of druk op Esc om te sluiten."
+
 msgid "Download"
 msgstr "Download"
 
@@ -8687,6 +8705,9 @@ msgstr "Voer deze code in op de inlogpagina van ChatGPT:"
 
 msgid "Enter this code on the page we opened:"
 msgstr "Voer deze code in op de pagina die we hebben geopend:"
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Enter om te verzenden. Typ i om te zien wat Jev kan."
 
 msgid "Enter URL or search..."
 msgstr "Voer URL of zoekterm in..."
@@ -10327,6 +10348,9 @@ msgstr "Naar home"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Doorloop de stappen van de eerste start opnieuw. Je projecten en instellingen blijven zoals ze zijn."
 
+msgid "Go to a tab"
+msgstr "Naar een tabblad gaan"
+
 msgid "Go to home"
 msgstr "Naar home"
 
@@ -11601,6 +11625,9 @@ msgstr "Japan is na de VS de op één na grootste markt, met meer dan 13.000 ont
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev draait op TypeSafe en heeft je eigen sleutel nodig. Die wordt versleuteld op deze computer opgeslagen."
 
 msgid "Join"
 msgstr "Meedoen"
@@ -12907,6 +12934,9 @@ msgstr "Gemerged door {0}"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Gemerged, maar de PR-status kon niet worden ververst. Probeer het zo opnieuw"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "Voor mergen zijn minstens twee tabbladen in het hoofdgebied nodig."
+
 msgid "Merging PR..."
 msgstr "PR mergen..."
 
@@ -13152,6 +13182,9 @@ msgstr "Meerdere {connector}-verbindingen komen overeen; koppel de verbinding lo
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Er is meer dan één Linear-account verbonden. Koppel Linear los en verbind daarna het account dat je wilt."
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "Meerdere tabbladen passen: {titles}. Geef aan welk tabblad, of voeg latest, first of all toe."
+
 msgid "More ways to create"
 msgstr "Meer manieren om te maken"
 
@@ -13298,6 +13331,9 @@ msgstr "Naam niet omgezet"
 
 msgid "Name of its Dev (optional)"
 msgstr "Naam van de Dev (optioneel)"
+
+msgid "Name the tab"
+msgstr "Tabblad een naam geven"
 
 msgid "Name updated!"
 msgstr "Naam bijgewerkt!"
@@ -13681,6 +13717,9 @@ msgstr "Er is geen agent beschikbaar om de omgeving in te richten"
 
 msgid "No agent is configured on this host"
 msgstr "Er is geen agent geconfigureerd op deze host"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "Er zijn geen agents ingesteld op dit apparaat. Voeg er een toe in Instellingen."
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14494,6 +14533,9 @@ msgstr "Niet ingelogd · nodig voor privérepository's en pull requests"
 msgid "not sorted"
 msgstr "niet gesorteerd"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "Niet duidelijk wat je bedoelt. Geef aan wat je wilt openen of sluiten."
+
 msgid "Not synced yet"
 msgstr "Nog niet gesynchroniseerd"
 
@@ -14545,6 +14587,9 @@ msgstr "Niets te doen. Voeg een taak toe via het plusmenu van een chat."
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Nog niets om te openen. Stuur eerst een bericht."
+
+msgid "Nothing to repeat yet."
+msgstr "Nog niets om te herhalen."
 
 msgid "Nothing was missed"
 msgstr "Er is niets gemist"
@@ -14748,6 +14793,9 @@ msgstr "Nog één stap"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Eén variabele kan niet worden opgeslagen. Zie de gemarkeerde rij"
+
+msgid "One word"
+msgstr "Eén woord"
 
 msgid "online"
 msgstr "online"
@@ -15010,6 +15058,9 @@ msgstr "Wijzigingen openen"
 
 msgid "Open Changes"
 msgstr "Wijzigingen openen"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "Chat openen"
@@ -16036,6 +16087,9 @@ msgstr "Bijlage plakken"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "Plak dit in de Paradev-CLI:"
+
+msgid "Paste your TypeSafe API key"
+msgstr "Plak je TypeSafe API-sleutel"
 
 msgid "Path"
 msgstr "Pad"
@@ -18935,6 +18989,9 @@ msgstr "Opslaan..."
 msgid "Saving…"
 msgstr "Opslaan…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "Zeg het in je eigen woorden. Dit zijn voorbeelden."
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "Schaal naar honderden agents en houd de kwaliteitslat hoog"
 
@@ -21446,6 +21503,9 @@ msgstr "tabel met"
 msgid "Tabs"
 msgstr "Tabbladen"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "Tabbladen in de rechterzijbalk kunnen niet worden hernoemd."
+
 msgid "Tailwind v4 theme reference"
 msgstr "Tailwind v4-themareferentie"
 
@@ -21708,6 +21768,12 @@ msgstr "dat apparaat"
 msgid "That device can't be reached"
 msgstr "Dat apparaat is niet bereikbaar"
 
+msgid "That didn't work in this workspace."
+msgstr "Dat werkte niet in deze werkruimte."
+
+msgid "That doesn't look like a layout command."
+msgstr "Dat lijkt geen indelingsopdracht."
+
 msgid "That endpoint could not be resolved."
 msgstr "Dat endpoint kon niet worden omgezet."
 
@@ -21741,6 +21807,9 @@ msgstr "Die pluginbron bestaat niet"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Die run wordt gemist en niet opnieuw geprobeerd. Gebruik Nu uitvoeren om hem later te starten."
+
+msgid "That tab has only one pane."
+msgstr "Dat tabblad heeft maar één paneel."
 
 msgid "The 2026 bet"
 msgstr "De weddenschap voor 2026"
@@ -23302,8 +23371,17 @@ msgstr "Typ de naam van de organisatie om te bevestigen."
 msgid "Type to search files..."
 msgstr "Typ om bestanden te zoeken..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "Typ wat je in de werkruimte wilt openen of sluiten"
+
 msgid "Type your answer"
 msgstr "Typ je antwoord"
+
+msgid "TypeSafe API key"
+msgstr "TypeSafe API-sleutel"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe heeft de sleutel geweigerd. Voer hem opnieuw in."
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23496,6 +23574,9 @@ msgstr "Project ontkoppelen"
 
 msgid "Unlink task"
 msgstr "Taak ontkoppelen"
+
+msgid "Unmerge"
+msgstr "Mergen ongedaan maken"
 
 msgid "Unmute"
 msgstr "Dempen opheffen"
@@ -24401,6 +24482,9 @@ msgstr "Wat zijn de voordelen?"
 msgid "What builders say about Paradev"
 msgstr "Wat bouwers over Paradev zeggen"
 
+msgid "What can Jev do?"
+msgstr "Wat kan Jev?"
+
 msgid "What comes with you"
 msgstr "Wat meegaat"
 
@@ -24455,6 +24539,9 @@ msgstr "Wat het heeft opgeschreven om te onthouden."
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Waarvoor het dient en hoe het moet werken. Het volgt dit in elke chat."
 
+msgid "What Jev can do here"
+msgstr "Wat Jev hier kan"
+
 msgid "What needs doing"
 msgstr "Wat er moet gebeuren"
 
@@ -24469,6 +24556,9 @@ msgstr "Wat er is uitgebracht"
 
 msgid "What should run automatically?"
 msgstr "Wat moet automatisch draaien?"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "Wat moet de nieuwe naam zijn? Probeer: rename this tab to Orca."
 
 msgid "What should the page show?"
 msgstr "Wat moet de pagina laten zien?"
@@ -24559,6 +24649,9 @@ msgstr "Waar je verder kunt kijken"
 
 msgid "Where? (optional)"
 msgstr "Waar? (optioneel)"
+
+msgid "Which agent? You have: {names}."
+msgstr "Welke agent? Je hebt: {names}."
 
 msgid "Which agents are supported?"
 msgstr "Welke agents worden ondersteund?"
@@ -25141,6 +25234,9 @@ msgstr "Je agent publiceert ontwerpen en rapporten. Je team geeft commentaar en 
 msgid "Your agent subscriptions and keys"
 msgstr "Je agentabonnementen en sleutels"
 
+msgid "Your agents"
+msgstr "Je agents"
+
 msgid "Your answer"
 msgstr "Jouw antwoord"
 
@@ -25310,6 +25406,9 @@ msgstr "Jouw werkruimten"
 
 msgid "Zap"
 msgstr "Bliksem"
+
+msgid "Zen mode"
+msgstr "Zen-modus"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "Meerderheid van gemergede agent-PR's zonder bewerkingen"

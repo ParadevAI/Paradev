@@ -40,6 +40,7 @@ import { AddTabMenu } from "./components/AddTabMenu";
 import { ChangesControl } from "./components/ChangesControl";
 import { CloudWorkspaceTabBarControls } from "./components/CloudWorkspaceTabBarControls";
 import { HostConnectionPill } from "./components/HostConnectionPill";
+import { JevBar } from "./components/JevBar";
 import { NotificationStatusIndicator } from "./components/NotificationStatusIndicator";
 import { PresetsBar } from "./components/PresetsBar";
 import { RightPaneArea } from "./components/RightPaneArea";
@@ -689,6 +690,16 @@ function WorkspaceContent() {
 	return (
 		<FileDocumentStoreProvider stores={fileDocumentStores}>
 			<WorkspaceAgentEffects store={store} rightStore={rightStore} />
+			<JevBar
+				workspaceId={workspaceId}
+				store={store}
+				rightStore={rightStore}
+				paneRegistry={paneRegistry}
+				sidebarOpen={sidebarOpen}
+				addTerminalTab={addTerminalTab}
+				launcher={launcher}
+				getFocusedStore={() => getCloseTarget().store}
+			/>
 			<RightPaneLinkTargetProvider value={rightPaneLinkTarget}>
 				<WorkspaceGitStatusProvider workspaceId={workspaceId}>
 					<WorkspaceSplitLayout

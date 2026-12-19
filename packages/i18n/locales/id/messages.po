@@ -3434,6 +3434,9 @@ msgstr "Minta persetujuan"
 msgid "Ask for this to be removed"
 msgstr "Minta ini dihapus"
 
+msgid "Ask Jev"
+msgstr "Tanya Jev"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Tanya agen, @sebut berkas, jalankan /perintah"
 
@@ -3470,6 +3473,9 @@ msgstr "Sedang bertanya kepada <0>{name}</0>"
 
 msgid "Asking anyone here"
 msgstr "Bertanya kepada siapa pun di sini"
+
+msgid "Asking Jev…"
+msgstr "Bertanya ke Jev…"
 
 msgid "Asking you"
 msgstr "Bertanya kepada Anda"
@@ -5396,6 +5402,9 @@ msgstr "Perintah \"{title}\" gagal: {message}"
 msgid "Command cannot be empty"
 msgstr "Perintah tidak boleh kosong"
 
+msgid "Command for Jev"
+msgstr "Perintah untuk Jev"
+
 msgid "Command Palette"
 msgstr "Command Palette"
 
@@ -6761,6 +6770,9 @@ msgstr "Tidak dapat menjangkau {vendor}. Periksa koneksi internet Anda, lalu cob
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "Tidak bisa menjangkau cloud untuk {0}: {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Tidak dapat menghubungi Jev. Coba lagi."
+
 msgid "Couldn't reach the model provider"
 msgstr "Tidak dapat menghubungi penyedia model"
 
@@ -6815,6 +6827,9 @@ msgstr "Tidak bisa menyimpan suntingan"
 
 msgid "Couldn't save the change"
 msgstr "Tidak dapat menyimpan perubahan"
+
+msgid "Couldn't save the key on this computer."
+msgstr "Tidak dapat menyimpan kunci di komputer ini."
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Pilihan Anda tidak dapat disimpan. Coba lagi."
@@ -8204,6 +8219,9 @@ msgstr "Selesai — gaya chip bergaris yang dipakai presets bar kini menjadi baw
 msgid "Done (isShimmering=false)"
 msgstr "Selesai (isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "Selesai. Ketik perintah berikutnya, atau tekan Esc untuk menutup."
+
 msgid "Download"
 msgstr "Unduh"
 
@@ -8687,6 +8705,9 @@ msgstr "Masukkan kode ini di halaman masuk ChatGPT:"
 
 msgid "Enter this code on the page we opened:"
 msgstr "Masukkan kode ini di halaman yang kami buka:"
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Enter untuk mengirim. Ketik i untuk melihat apa yang bisa dilakukan Jev."
 
 msgid "Enter URL or search..."
 msgstr "Masukkan URL atau cari..."
@@ -10327,6 +10348,9 @@ msgstr "Ke beranda"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Ulangi langkah-langkah penggunaan pertama. Proyek dan pengaturan Anda tetap seperti semula."
 
+msgid "Go to a tab"
+msgstr "Buka tab"
+
 msgid "Go to home"
 msgstr "Ke beranda"
 
@@ -11601,6 +11625,9 @@ msgstr "Jepang adalah pasar terbesar kedua setelah AS, dengan lebih dari 13.000 
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev berjalan di TypeSafe dan memerlukan kunci Anda sendiri. Kunci disimpan terenkripsi di komputer ini."
 
 msgid "Join"
 msgstr "Gabung"
@@ -12907,6 +12934,9 @@ msgstr "Di-merge oleh {0}"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Sudah di-merge, tapi status PR tidak bisa disegarkan. Coba lagi sebentar lagi"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "Merge memerlukan setidaknya dua tab di area utama."
+
 msgid "Merging PR..."
 msgstr "Me-merge PR..."
 
@@ -13152,6 +13182,9 @@ msgstr "Lebih dari satu koneksi {connector} cocok; putuskan yang tidak Anda ingi
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Lebih dari satu akun Linear terhubung. Putuskan Linear, lalu hubungkan akun yang kamu inginkan."
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "Lebih dari satu tab cocok: {titles}. Sebutkan yang mana, atau tambahkan latest, first, atau all."
+
 msgid "More ways to create"
 msgstr "Cara lain untuk membuat"
 
@@ -13298,6 +13331,9 @@ msgstr "Nama Tidak Ditemukan"
 
 msgid "Name of its Dev (optional)"
 msgstr "Nama Dev-nya (opsional)"
+
+msgid "Name the tab"
+msgstr "Beri nama tab"
 
 msgid "Name updated!"
 msgstr "Nama diperbarui!"
@@ -13681,6 +13717,9 @@ msgstr "Tidak ada agen yang tersedia untuk menyiapkan environment"
 
 msgid "No agent is configured on this host"
 msgstr "Tidak ada agen yang dikonfigurasi di host ini"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "Belum ada agen yang disiapkan di perangkat ini. Tambahkan di Pengaturan."
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14494,6 +14533,9 @@ msgstr "Belum masuk · diperlukan untuk repositori pribadi dan pull request"
 msgid "not sorted"
 msgstr "tidak diurutkan"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "Maksudnya kurang jelas. Sebutkan apa yang ingin dibuka atau ditutup."
+
 msgid "Not synced yet"
 msgstr "Belum disinkronkan"
 
@@ -14545,6 +14587,9 @@ msgstr "Tidak ada yang perlu dikerjakan. Tambahkan tugas dari menu plus di chat 
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Belum ada yang bisa dibuka. Kirim pesan dulu."
+
+msgid "Nothing to repeat yet."
+msgstr "Belum ada yang bisa diulang."
 
 msgid "Nothing was missed"
 msgstr "Tidak ada yang terlewat"
@@ -14748,6 +14793,9 @@ msgstr "Tinggal satu langkah"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Satu variabel tidak dapat disimpan. Lihat baris yang disorot"
+
+msgid "One word"
+msgstr "Satu kata"
 
 msgid "online"
 msgstr "online"
@@ -15010,6 +15058,9 @@ msgstr "Buka perubahan"
 
 msgid "Open Changes"
 msgstr "Buka Perubahan"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "Buka Chat"
@@ -16036,6 +16087,9 @@ msgstr "Tempel lampiran"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "Tempel ini ke Paradev CLI:"
+
+msgid "Paste your TypeSafe API key"
+msgstr "Tempel kunci API TypeSafe Anda"
 
 msgid "Path"
 msgstr "Path"
@@ -18935,6 +18989,9 @@ msgstr "Menyimpan..."
 msgid "Saving…"
 msgstr "Menyimpan…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "Katakan dengan kata-kata Anda sendiri. Ini hanya contoh."
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "Skalakan hingga ratusan agen, pertahankan standar kualitas"
 
@@ -21446,6 +21503,9 @@ msgstr "tabel dengan"
 msgid "Tabs"
 msgstr "Tab"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "Tab di sidebar kanan tidak dapat diganti namanya."
+
 msgid "Tailwind v4 theme reference"
 msgstr "Referensi tema Tailwind v4"
 
@@ -21708,6 +21768,12 @@ msgstr "perangkat itu"
 msgid "That device can't be reached"
 msgstr "Perangkat itu tidak dapat dijangkau"
 
+msgid "That didn't work in this workspace."
+msgstr "Itu tidak berhasil di workspace ini."
+
+msgid "That doesn't look like a layout command."
+msgstr "Itu tidak terlihat seperti perintah tata letak."
+
 msgid "That endpoint could not be resolved."
 msgstr "Endpoint itu tidak dapat ditemukan."
 
@@ -21741,6 +21807,9 @@ msgstr "Sumber plugin itu tidak ada"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Run itu terlewat dan tidak diulang. Gunakan Jalankan sekarang untuk memulainya nanti."
+
+msgid "That tab has only one pane."
+msgstr "Tab itu hanya memiliki satu panel."
 
 msgid "The 2026 bet"
 msgstr "Taruhan 2026"
@@ -23302,8 +23371,17 @@ msgstr "Ketik nama organisasinya untuk konfirmasi."
 msgid "Type to search files..."
 msgstr "Ketik untuk mencari file..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "Ketik apa yang ingin dibuka atau ditutup di workspace"
+
 msgid "Type your answer"
 msgstr "Ketik jawaban Anda"
+
+msgid "TypeSafe API key"
+msgstr "Kunci API TypeSafe"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe menolak kunci tersebut. Masukkan lagi."
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23496,6 +23574,9 @@ msgstr "Lepaskan tautan proyek"
 
 msgid "Unlink task"
 msgstr "Lepaskan tautan tugas"
+
+msgid "Unmerge"
+msgstr "Pisahkan"
 
 msgid "Unmute"
 msgstr "Bunyikan"
@@ -24401,6 +24482,9 @@ msgstr "Apa saja tunjangannya?"
 msgid "What builders say about Paradev"
 msgstr "Apa kata builder tentang Paradev"
 
+msgid "What can Jev do?"
+msgstr "Apa yang bisa dilakukan Jev?"
+
 msgid "What comes with you"
 msgstr "Yang ikut pindah"
 
@@ -24455,6 +24539,9 @@ msgstr "Apa yang telah dicatatnya untuk diingat."
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
 
+msgid "What Jev can do here"
+msgstr "Yang bisa dilakukan Jev di sini"
+
 msgid "What needs doing"
 msgstr "Apa yang perlu dikerjakan"
 
@@ -24469,6 +24556,9 @@ msgstr "Yang telah dirilis"
 
 msgid "What should run automatically?"
 msgstr "Apa yang perlu berjalan otomatis?"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "Apa nama barunya? Coba: rename this tab to Orca."
 
 msgid "What should the page show?"
 msgstr "Apa yang harus ditampilkan halaman ini?"
@@ -24559,6 +24649,9 @@ msgstr "Ke mana mencari berikutnya"
 
 msgid "Where? (optional)"
 msgstr "Di mana? (opsional)"
+
+msgid "Which agent? You have: {names}."
+msgstr "Agen yang mana? Anda memiliki: {names}."
 
 msgid "Which agents are supported?"
 msgstr "Agen mana saja yang didukung?"
@@ -25141,6 +25234,9 @@ msgstr "Agen Anda menerbitkan desain dan laporan. Tim Anda berkomentar, lalu age
 msgid "Your agent subscriptions and keys"
 msgstr "Langganan dan kunci agen Anda"
 
+msgid "Your agents"
+msgstr "Agen Anda"
+
 msgid "Your answer"
 msgstr "Jawaban Anda"
 
@@ -25310,6 +25406,9 @@ msgstr "Workspace Anda"
 
 msgid "Zap"
 msgstr "Petir"
+
+msgid "Zen mode"
+msgstr "Mode zen"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "Mayoritas PR agen di-merge tanpa suntingan"

@@ -3434,6 +3434,9 @@ msgstr "Onay iste"
 msgid "Ask for this to be removed"
 msgstr "Kaldırılmasını iste"
 
+msgid "Ask Jev"
+msgstr "Jev'e sor"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Aracıya sorun, @ile dosya belirtin, /komut çalıştırın"
 
@@ -3470,6 +3473,9 @@ msgstr "<0>{name}</0> adlı Dev'e soruluyor"
 
 msgid "Asking anyone here"
 msgstr "Buradaki herkese soruyor"
+
+msgid "Asking Jev…"
+msgstr "Jev'e soruluyor…"
 
 msgid "Asking you"
 msgstr "Size soruyor"
@@ -5396,6 +5402,9 @@ msgstr "\"{title}\" komutu başarısız oldu: {message}"
 msgid "Command cannot be empty"
 msgstr "Komut boş olamaz"
 
+msgid "Command for Jev"
+msgstr "Jev için komut"
+
 msgid "Command Palette"
 msgstr "Komut paleti"
 
@@ -6761,6 +6770,9 @@ msgstr "{vendor} sunucusuna ulaşılamadı. İnternet bağlantınızı denetleyi
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "{0} için buluta erişilemedi: {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Jev'e ulaşılamadı. Yeniden deneyin."
+
 msgid "Couldn't reach the model provider"
 msgstr "Model sağlayıcısına ulaşılamadı"
 
@@ -6815,6 +6827,9 @@ msgstr "Düzenlemeler kaydedilemedi"
 
 msgid "Couldn't save the change"
 msgstr "Değişiklik kaydedilemedi"
+
+msgid "Couldn't save the key on this computer."
+msgstr "Anahtar bu bilgisayara kaydedilemedi."
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Seçiminiz kaydedilemedi. Tekrar deneyin."
@@ -8204,6 +8219,9 @@ msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stil
 msgid "Done (isShimmering=false)"
 msgstr "Bitti (isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "Tamam. Sıradaki komutu yazın veya kapatmak için Esc'ye basın."
+
 msgid "Download"
 msgstr "İndir"
 
@@ -8687,6 +8705,9 @@ msgstr "Bu kodu ChatGPT oturum açma sayfasına girin:"
 
 msgid "Enter this code on the page we opened:"
 msgstr "Bu kodu açtığımız sayfaya girin:"
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Göndermek için Enter. Jev'in neler yapabildiğini görmek için i yazın."
 
 msgid "Enter URL or search..."
 msgstr "URL girin veya arayın..."
@@ -10327,6 +10348,9 @@ msgstr "Ana sayfaya git"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "İlk kullanım adımlarından yeniden geçin. Projeleriniz ve ayarlarınız olduğu gibi kalır."
 
+msgid "Go to a tab"
+msgstr "Bir sekmeye git"
+
 msgid "Go to home"
 msgstr "Ana sayfaya git"
 
@@ -11601,6 +11625,9 @@ msgstr "Japonya, 13.000'den fazla geliştiriciyle ABD'den sonra ikinci büyük p
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev, TypeSafe üzerinde çalışır ve kendi anahtarınıza ihtiyaç duyar. Anahtar bu bilgisayarda şifrelenmiş olarak saklanır."
 
 msgid "Join"
 msgstr "Katıl"
@@ -12907,6 +12934,9 @@ msgstr "{0} birleştirdi"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Birleştirildi, ancak PR durumu yenilenemedi. Birazdan yeniden deneyin"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "Birleştirme için ana alanda en az iki sekme gerekir."
+
 msgid "Merging PR..."
 msgstr "PR birleştiriliyor..."
 
@@ -13152,6 +13182,9 @@ msgstr "Birden fazla {connector} bağlantısı eşleşiyor; istemediğinizi kald
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Birden fazla Linear hesabı bağlı. Linear bağlantısını kesin, ardından istediğiniz hesabı bağlayın."
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "Birden fazla sekme uyuyor: {titles}. Hangisi olduğunu belirtin veya latest, first ya da all ekleyin."
+
 msgid "More ways to create"
 msgstr "Diğer oluşturma yolları"
 
@@ -13298,6 +13331,9 @@ msgstr "Ad çözümlenemedi"
 
 msgid "Name of its Dev (optional)"
 msgstr "Dev'inin adı (isteğe bağlı)"
+
+msgid "Name the tab"
+msgstr "Sekmeyi adlandır"
 
 msgid "Name updated!"
 msgstr "Ad güncellendi!"
@@ -13681,6 +13717,9 @@ msgstr "Ortamı kurmak için kullanılabilir ajan yok"
 
 msgid "No agent is configured on this host"
 msgstr "Bu ana makinede yapılandırılmış bir ajan yok"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "Bu cihazda ayarlanmış ajan yok. Ayarlar'dan bir tane ekleyin."
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14494,6 +14533,9 @@ msgstr "Oturum açılmadı · özel depolar ve pull request'ler için gerekli"
 msgid "not sorted"
 msgstr "sıralanmamış"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "Ne demek istediğiniz anlaşılmadı. Neyin açılacağını veya kapatılacağını belirtin."
+
 msgid "Not synced yet"
 msgstr "Henüz eşitlenmedi"
 
@@ -14545,6 +14587,9 @@ msgstr "Yapılacak bir şey yok. Herhangi bir sohbetin artı menüsünden görev
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
+
+msgid "Nothing to repeat yet."
+msgstr "Henüz tekrarlanacak bir şey yok."
 
 msgid "Nothing was missed"
 msgstr "Hiçbir şey kaçırılmadı"
@@ -14748,6 +14793,9 @@ msgstr "Bir adım kaldı"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Bir değişken kaydedilemiyor. Vurgulanan satıra bakın"
+
+msgid "One word"
+msgstr "Tek kelime"
 
 msgid "online"
 msgstr "çevrimiçi"
@@ -15010,6 +15058,9 @@ msgstr "Değişiklikleri aç"
 
 msgid "Open Changes"
 msgstr "Değişiklikleri aç"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "Sohbeti aç"
@@ -16036,6 +16087,9 @@ msgstr "Eki yapıştır"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "Bunu Paradev CLI'ye yapıştırın:"
+
+msgid "Paste your TypeSafe API key"
+msgstr "TypeSafe API anahtarınızı yapıştırın"
 
 msgid "Path"
 msgstr "Yol"
@@ -18935,6 +18989,9 @@ msgstr "Kaydediliyor..."
 msgid "Saving…"
 msgstr "Kaydediliyor…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "Kendi sözlerinizle söyleyin. Bunlar örnektir."
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "Kalite çıtasını koruyarak yüzlerce ajana ölçeklenin"
 
@@ -21446,6 +21503,9 @@ msgstr "şu sütunlarla tablo"
 msgid "Tabs"
 msgstr "Sekmeler"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "Sağ kenar çubuğundaki sekmeler yeniden adlandırılamaz."
+
 msgid "Tailwind v4 theme reference"
 msgstr "Tailwind v4 tema referansı"
 
@@ -21708,6 +21768,12 @@ msgstr "o cihaz"
 msgid "That device can't be reached"
 msgstr "Bu cihaza ulaşılamıyor"
 
+msgid "That didn't work in this workspace."
+msgstr "Bu, bu çalışma alanında işe yaramadı."
+
+msgid "That doesn't look like a layout command."
+msgstr "Bu bir düzen komutuna benzemiyor."
+
 msgid "That endpoint could not be resolved."
 msgstr "Bu uç nokta çözümlenemedi."
 
@@ -21741,6 +21807,9 @@ msgstr "Bu eklenti kaynağı yok"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "O çalıştırma kaçırılır ve yeniden denenmez. Daha sonra başlatmak için Şimdi çalıştır'ı kullanın."
+
+msgid "That tab has only one pane."
+msgstr "O sekmede yalnızca bir bölme var."
 
 msgid "The 2026 bet"
 msgstr "2026 bahsi"
@@ -23302,8 +23371,17 @@ msgstr "Onaylamak için kuruluş adını yazın."
 msgid "Type to search files..."
 msgstr "Dosya aramak için yazın..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "Çalışma alanında neyin açılacağını veya kapatılacağını yazın"
+
 msgid "Type your answer"
 msgstr "Yanıtınızı yazın"
+
+msgid "TypeSafe API key"
+msgstr "TypeSafe API anahtarı"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe anahtarı reddetti. Yeniden girin."
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23496,6 +23574,9 @@ msgstr "Projenin bağlantısını kaldır"
 
 msgid "Unlink task"
 msgstr "Görevin bağlantısını kaldır"
+
+msgid "Unmerge"
+msgstr "Ayır"
 
 msgid "Unmute"
 msgstr "Sesi aç"
@@ -24401,6 +24482,9 @@ msgstr "Yan haklar neler?"
 msgid "What builders say about Paradev"
 msgstr "Geliştiriciler Paradev hakkında ne diyor"
 
+msgid "What can Jev do?"
+msgstr "Jev neler yapabilir?"
+
 msgid "What comes with you"
 msgstr "Sizinle neler gelir"
 
@@ -24455,6 +24539,9 @@ msgstr "Hatırlamak için yazdıkları."
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Ne için olduğu ve nasıl çalışacağı. Her sohbette bunlara uyar."
 
+msgid "What Jev can do here"
+msgstr "Jev burada neler yapabilir"
+
 msgid "What needs doing"
 msgstr "Ne yapılması gerekiyor"
 
@@ -24469,6 +24556,9 @@ msgstr "Yayınlananlar"
 
 msgid "What should run automatically?"
 msgstr "Ne otomatik çalışmalı?"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "Yeni ad ne olsun? Deneyin: rename this tab to Orca."
 
 msgid "What should the page show?"
 msgstr "Sayfa ne göstermeli?"
@@ -24559,6 +24649,9 @@ msgstr "Sırada nereye bakmalı"
 
 msgid "Where? (optional)"
 msgstr "Nereden? (isteğe bağlı)"
+
+msgid "Which agent? You have: {names}."
+msgstr "Hangi ajan? Sizdekiler: {names}."
 
 msgid "Which agents are supported?"
 msgstr "Hangi ajanlar destekleniyor?"
@@ -25141,6 +25234,9 @@ msgstr "Ajanınız tasarımlar ve raporlar yayınlar. Ekibiniz yorum yapar, ajan
 msgid "Your agent subscriptions and keys"
 msgstr "Ajan abonelikleriniz ve anahtarlarınız"
 
+msgid "Your agents"
+msgstr "Ajanlarınız"
+
 msgid "Your answer"
 msgstr "Yanıtınız"
 
@@ -25310,6 +25406,9 @@ msgstr "Çalışma alanlarınız"
 
 msgid "Zap"
 msgstr "Şimşek"
+
+msgid "Zen mode"
+msgstr "Zen modu"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "Birleştirilen ajan PR'larında sıfır düzenleme çoğunluğu"

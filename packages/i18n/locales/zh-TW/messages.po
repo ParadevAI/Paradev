@@ -3434,6 +3434,9 @@ msgstr "要求批准"
 msgid "Ask for this to be removed"
 msgstr "請求移除"
 
+msgid "Ask Jev"
+msgstr "詢問 Jev"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向代理提問，用 @ 提及檔案，執行 /命令"
 
@@ -3470,6 +3473,9 @@ msgstr "正在詢問 <0>{name}</0>"
 
 msgid "Asking anyone here"
 msgstr "正在詢問這裡的任何人"
+
+msgid "Asking Jev…"
+msgstr "正在詢問 Jev…"
 
 msgid "Asking you"
 msgstr "正在詢問你"
@@ -5396,6 +5402,9 @@ msgstr "命令「{title}」執行失敗：{message}"
 msgid "Command cannot be empty"
 msgstr "命令不能為空"
 
+msgid "Command for Jev"
+msgstr "給 Jev 的指令"
+
 msgid "Command Palette"
 msgstr "命令面板"
 
@@ -6761,6 +6770,9 @@ msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "無法為{0}連線雲端：{1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "無法連線到 Jev。請再試一次。"
+
 msgid "Couldn't reach the model provider"
 msgstr "無法連線到模型供應商"
 
@@ -6815,6 +6827,9 @@ msgstr "無法儲存編輯"
 
 msgid "Couldn't save the change"
 msgstr "無法儲存變更"
+
+msgid "Couldn't save the key on this computer."
+msgstr "無法在這台電腦上儲存金鑰。"
 
 msgid "Couldn't save your choice. Try again."
 msgstr "無法儲存你的選擇。請再試一次。"
@@ -8204,6 +8219,9 @@ msgstr "完成——預設欄使用的帶邊框chip樣式現在是所有tooltip�
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "完成。輸入下一個指令，或按 Esc 關閉。"
+
 msgid "Download"
 msgstr "下載"
 
@@ -8687,6 +8705,9 @@ msgstr "在 ChatGPT 登入頁面輸入此代碼："
 
 msgid "Enter this code on the page we opened:"
 msgstr "在我們開啟的頁面上輸入此代碼："
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "按 Enter 送出。輸入 i 查看 Jev 能做什麼。"
 
 msgid "Enter URL or search..."
 msgstr "輸入URL或搜尋..."
@@ -10327,6 +10348,9 @@ msgstr "回到首頁"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "重新完成首次使用的步驟。你的專案和設定保持不變。"
 
+msgid "Go to a tab"
+msgstr "前往分頁"
+
 msgid "Go to home"
 msgstr "前往主頁"
 
@@ -11601,6 +11625,9 @@ msgstr "日本是僅次於美國的第二大市場，擁有超過 13,000 名開�
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev 以 TypeSafe 運作，需要你自己的金鑰。金鑰會加密儲存在這台電腦上。"
 
 msgid "Join"
 msgstr "加入"
@@ -12907,6 +12934,9 @@ msgstr "由{0}合併"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "已合併，但無法重新整理PR狀態。請稍後重試"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "合併至少需要主區域中的兩個分頁。"
+
 msgid "Merging PR..."
 msgstr "正在合併PR..."
 
@@ -13152,6 +13182,9 @@ msgstr "符合多個 {connector} 連接；請中斷你不需要的那個。"
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "已連線多個Linear帳號。請斷開Linear連線，然後連線你想要的帳號。"
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "有多個分頁符合：{titles}。請指明是哪一個，或加上 latest、first 或 all。"
+
 msgid "More ways to create"
 msgstr "更多建立方式"
 
@@ -13298,6 +13331,9 @@ msgstr "域名無法解析"
 
 msgid "Name of its Dev (optional)"
 msgstr "它的 Dev 的名稱（選填）"
+
+msgid "Name the tab"
+msgstr "為分頁命名"
 
 msgid "Name updated!"
 msgstr "姓名已更新！"
@@ -13681,6 +13717,9 @@ msgstr "沒有可用來設定環境的代理程式"
 
 msgid "No agent is configured on this host"
 msgstr "此主機上未設定任何代理程式"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "此裝置尚未設定代理程式。請在設定中新增。"
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14494,6 +14533,9 @@ msgstr "未登入 · 私人儲存庫和拉取請求需要它"
 msgid "not sorted"
 msgstr "未排序"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "不確定你的意思。請說明要開啟或關閉什麼。"
+
 msgid "Not synced yet"
 msgstr "尚未同步"
 
@@ -14545,6 +14587,9 @@ msgstr "沒有待辦事項。可從任一聊天的加號選單新增任務。"
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "目前沒有可開啟的內容。請先傳送一則訊息。"
+
+msgid "Nothing to repeat yet."
+msgstr "還沒有可重複的指令。"
 
 msgid "Nothing was missed"
 msgstr "沒有錯過的執行"
@@ -14748,6 +14793,9 @@ msgstr "還差一步"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "有一個變數無法儲存。請查看醒目標示的列"
+
+msgid "One word"
+msgstr "單一字詞"
 
 msgid "online"
 msgstr "線上"
@@ -15010,6 +15058,9 @@ msgstr "開啟更改"
 
 msgid "Open Changes"
 msgstr "開啟更改"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "開啟聊天"
@@ -16036,6 +16087,9 @@ msgstr "貼上附件"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "把它貼上到Paradev CLI："
+
+msgid "Paste your TypeSafe API key"
+msgstr "貼上你的 TypeSafe API金鑰"
 
 msgid "Path"
 msgstr "路徑"
@@ -18935,6 +18989,9 @@ msgstr "正在儲存..."
 msgid "Saving…"
 msgstr "正在儲存…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "用你自己的話說即可。以下是範例。"
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "擴展到數百個代理程式，品質標準不變"
 
@@ -21446,6 +21503,9 @@ msgstr "表格，包含"
 msgid "Tabs"
 msgstr "分頁"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "右側邊欄中的分頁無法重新命名。"
+
 msgid "Tailwind v4 theme reference"
 msgstr "Tailwind v4主題參考"
 
@@ -21708,6 +21768,12 @@ msgstr "那台裝置"
 msgid "That device can't be reached"
 msgstr "無法連線到那台裝置"
 
+msgid "That didn't work in this workspace."
+msgstr "這在此工作區中沒有成功。"
+
+msgid "That doesn't look like a layout command."
+msgstr "這看起來不像佈局指令。"
+
 msgid "That endpoint could not be resolved."
 msgstr "無法解析該端點。"
 
@@ -21741,6 +21807,9 @@ msgstr "該外掛來源不存在"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "這次執行會被錯過，且不會重試。之後可用「立即執行」啟動它。"
+
+msgid "That tab has only one pane."
+msgstr "該分頁只有一個窗格。"
 
 msgid "The 2026 bet"
 msgstr "2026年的賭注"
@@ -23302,8 +23371,17 @@ msgstr "輸入組織名稱以確認。"
 msgid "Type to search files..."
 msgstr "輸入以搜尋檔案..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "輸入要在工作區中開啟或關閉的內容"
+
 msgid "Type your answer"
 msgstr "輸入你的回答"
+
+msgid "TypeSafe API key"
+msgstr "TypeSafe API金鑰"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe 拒絕了該金鑰。請重新輸入。"
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23496,6 +23574,9 @@ msgstr "取消關聯專案"
 
 msgid "Unlink task"
 msgstr "取消連結任務"
+
+msgid "Unmerge"
+msgstr "取消合併"
 
 msgid "Unmute"
 msgstr "取消靜音"
@@ -24401,6 +24482,9 @@ msgstr "有哪些福利？"
 msgid "What builders say about Paradev"
 msgstr "開發者怎麼評價Paradev"
 
+msgid "What can Jev do?"
+msgstr "Jev 能做什麼？"
+
 msgid "What comes with you"
 msgstr "哪些可以帶走"
 
@@ -24455,6 +24539,9 @@ msgstr "它為了記住而寫下的內容。"
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
 
+msgid "What Jev can do here"
+msgstr "Jev 在這裡能做什麼"
+
 msgid "What needs doing"
 msgstr "需要做什麼"
 
@@ -24469,6 +24556,9 @@ msgstr "已發布內容"
 
 msgid "What should run automatically?"
 msgstr "哪些事應該自動執行？"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "新名稱是什麼？試試：rename this tab to Orca"
 
 msgid "What should the page show?"
 msgstr "頁面應顯示什麼?"
@@ -24559,6 +24649,9 @@ msgstr "接下來可以看這些"
 
 msgid "Where? (optional)"
 msgstr "在哪裡？（選填）"
+
+msgid "Which agent? You have: {names}."
+msgstr "哪個代理程式？你有：{names}。"
 
 msgid "Which agents are supported?"
 msgstr "支援哪些代理程式？"
@@ -25141,6 +25234,9 @@ msgstr "你的代理程式發布設計和報告。團隊留言，代理程式隨
 msgid "Your agent subscriptions and keys"
 msgstr "你的代理程式訂閱和金鑰"
 
+msgid "Your agents"
+msgstr "你的代理程式"
+
 msgid "Your answer"
 msgstr "你的回答"
 
@@ -25310,6 +25406,9 @@ msgstr "你的工作區"
 
 msgid "Zap"
 msgstr "閃電"
+
+msgid "Zen mode"
+msgstr "禪模式"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "多數已合併的代理程式PR零修改"

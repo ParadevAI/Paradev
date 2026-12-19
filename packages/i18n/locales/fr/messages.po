@@ -3434,6 +3434,9 @@ msgstr "Demander une approbation"
 msgid "Ask for this to be removed"
 msgstr "Demander la suppression"
 
+msgid "Ask Jev"
+msgstr "Demander à Jev"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Demandez à l'agent, @mentionnez des fichiers, lancez des /commandes"
 
@@ -3470,6 +3473,9 @@ msgstr "Demande à <0>{name}</0>"
 
 msgid "Asking anyone here"
 msgstr "Demande à tout le monde ici"
+
+msgid "Asking Jev…"
+msgstr "Question envoyée à Jev…"
 
 msgid "Asking you"
 msgstr "Vous demande"
@@ -5396,6 +5402,9 @@ msgstr "Échec de la commande « {title} » : {message}"
 msgid "Command cannot be empty"
 msgstr "La commande ne peut pas être vide"
 
+msgid "Command for Jev"
+msgstr "Commande pour Jev"
+
 msgid "Command Palette"
 msgstr "Palette de commandes"
 
@@ -6761,6 +6770,9 @@ msgstr "Impossible de joindre {vendor}. Vérifiez votre connexion Internet et r�
 msgid "Couldn't reach cloud for {0}: {1}"
 msgstr "Impossible de joindre le cloud pour {0} : {1}"
 
+msgid "Couldn't reach Jev. Try again."
+msgstr "Impossible de joindre Jev. Réessayez."
+
 msgid "Couldn't reach the model provider"
 msgstr "Impossible de joindre le fournisseur du modèle"
 
@@ -6815,6 +6827,9 @@ msgstr "Impossible d'enregistrer les modifications"
 
 msgid "Couldn't save the change"
 msgstr "Impossible d’enregistrer la modification"
+
+msgid "Couldn't save the key on this computer."
+msgstr "Impossible d'enregistrer la clé sur cet ordinateur."
 
 msgid "Couldn't save your choice. Try again."
 msgstr "Impossible d'enregistrer votre choix. Réessayez."
@@ -8204,6 +8219,9 @@ msgstr "Terminé — le style chip bordé utilisé par la barre de préréglages
 msgid "Done (isShimmering=false)"
 msgstr "Terminé (isShimmering=false)"
 
+msgid "Done. Type the next command, or press Esc to close."
+msgstr "Terminé. Saisissez la commande suivante ou appuyez sur Échap pour fermer."
+
 msgid "Download"
 msgstr "Télécharger"
 
@@ -8687,6 +8705,9 @@ msgstr "Saisissez ce code sur la page de connexion ChatGPT :"
 
 msgid "Enter this code on the page we opened:"
 msgstr "Saisissez ce code sur la page que nous avons ouverte :"
+
+msgid "Enter to send. Type i to see what Jev can do."
+msgstr "Entrée pour envoyer. Saisissez i pour voir ce que Jev sait faire."
 
 msgid "Enter URL or search..."
 msgstr "Saisir une URL ou rechercher..."
@@ -10327,6 +10348,9 @@ msgstr "Aller à l'accueil"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Refaites les étapes du premier lancement. Vos projets et réglages restent inchangés."
 
+msgid "Go to a tab"
+msgstr "Aller à un onglet"
+
 msgid "Go to home"
 msgstr "Aller à l'accueil"
 
@@ -11601,6 +11625,9 @@ msgstr "Le Japon est son deuxième marché après les États-Unis, avec plus de 
 
 msgid "JetBrains"
 msgstr "JetBrains"
+
+msgid "Jev runs on TypeSafe and needs your own key. It is stored encrypted on this computer."
+msgstr "Jev fonctionne avec TypeSafe et a besoin de votre propre clé. Elle est stockée chiffrée sur cet ordinateur."
 
 msgid "Join"
 msgstr "Rejoindre"
@@ -12907,6 +12934,9 @@ msgstr "Fusionnée par {0}"
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Fusionnée, mais impossible d'actualiser l'état de la pull request. Réessayez dans un instant"
 
+msgid "Merging needs at least two tabs in the main area."
+msgstr "La fusion nécessite au moins deux onglets dans la zone principale."
+
 msgid "Merging PR..."
 msgstr "Fusion de la pull request..."
 
@@ -13152,6 +13182,9 @@ msgstr "Plusieurs connexions {connector} correspondent ; déconnectez celle dont
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Plusieurs comptes Linear sont connectés. Déconnectez Linear, puis connectez le compte souhaité."
 
+msgid "More than one tab fits: {titles}. Say which one, or latest, first or all."
+msgstr "Plusieurs onglets correspondent : {titles}. Précisez lequel, ou ajoutez latest, first ou all."
+
 msgid "More ways to create"
 msgstr "Autres façons de créer"
 
@@ -13298,6 +13331,9 @@ msgstr "Nom non résolu"
 
 msgid "Name of its Dev (optional)"
 msgstr "Nom de son Dev (facultatif)"
+
+msgid "Name the tab"
+msgstr "Nommer l'onglet"
 
 msgid "Name updated!"
 msgstr "Nom mis à jour !"
@@ -13681,6 +13717,9 @@ msgstr "Aucun agent n’est disponible pour configurer l’environnement"
 
 msgid "No agent is configured on this host"
 msgstr "Aucun agent n'est configuré sur cet hôte"
+
+msgid "No agents are set up on this device. Add one in Settings."
+msgstr "Aucun agent n'est configuré sur cet appareil. Ajoutez-en un dans les Paramètres."
 
 #. placeholder {0}: host.name
 msgid "No agents configured on {0}"
@@ -14494,6 +14533,9 @@ msgstr "Non connecté · nécessaire pour les dépôts privés et les pull reque
 msgid "not sorted"
 msgstr "non trié"
 
+msgid "Not sure what you mean. Name what to open or close."
+msgstr "Demande pas claire. Indiquez quoi ouvrir ou fermer."
+
 msgid "Not synced yet"
 msgstr "Pas encore synchronisé"
 
@@ -14545,6 +14587,9 @@ msgstr "Rien à faire. Ajoutez une tâche depuis le menu plus de n’importe que
 
 msgid "Nothing to open yet. Send a message first."
 msgstr "Rien à ouvrir pour l’instant. Envoyez d’abord un message."
+
+msgid "Nothing to repeat yet."
+msgstr "Rien à répéter pour l'instant."
 
 msgid "Nothing was missed"
 msgstr "Rien n'a été manqué"
@@ -14748,6 +14793,9 @@ msgstr "Plus qu'une étape"
 
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Une variable ne peut pas être enregistrée. Voir la ligne en surbrillance"
+
+msgid "One word"
+msgstr "Un mot"
 
 msgid "online"
 msgstr "en ligne"
@@ -15010,6 +15058,9 @@ msgstr "Ouvrir les modifications"
 
 msgid "Open Changes"
 msgstr "Ouvrir les modifications"
+
+msgid "Open changes, new terminal, close this…"
+msgstr "Open changes, new terminal, close this…"
 
 msgid "Open Chat"
 msgstr "Ouvrir le chat"
@@ -16036,6 +16087,9 @@ msgstr "Coller la pièce jointe"
 
 msgid "Paste this into Paradev CLI:"
 msgstr "Collez ceci dans la CLI Paradev :"
+
+msgid "Paste your TypeSafe API key"
+msgstr "Collez votre clé API TypeSafe"
 
 msgid "Path"
 msgstr "Chemin"
@@ -18935,6 +18989,9 @@ msgstr "Enregistrement..."
 msgid "Saving…"
 msgstr "Enregistrement…"
 
+msgid "Say it in your own words. These are examples."
+msgstr "Dites-le avec vos propres mots. Voici des exemples."
+
 msgid "Scale to 100s of agents, maintain quality bar"
 msgstr "Passez à des centaines d’agents sans baisser votre niveau de qualité"
 
@@ -21446,6 +21503,9 @@ msgstr "tableau avec"
 msgid "Tabs"
 msgstr "Tabs"
 
+msgid "Tabs in the right sidebar can't be renamed."
+msgstr "Les onglets de la barre latérale droite ne peuvent pas être renommés."
+
 msgid "Tailwind v4 theme reference"
 msgstr "Référence du thème Tailwind v4"
 
@@ -21708,6 +21768,12 @@ msgstr "cet appareil"
 msgid "That device can't be reached"
 msgstr "Cet appareil est injoignable"
 
+msgid "That didn't work in this workspace."
+msgstr "Cela n'a pas fonctionné dans cet espace de travail."
+
+msgid "That doesn't look like a layout command."
+msgstr "Cela ne ressemble pas à une commande de disposition."
+
 msgid "That endpoint could not be resolved."
 msgstr "Ce point de terminaison n'a pas pu être résolu."
 
@@ -21741,6 +21807,9 @@ msgstr "Cette source de plugins n'existe pas"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Cette exécution est manquée et n'est pas relancée. Utilisez Exécuter maintenant pour la lancer plus tard."
+
+msgid "That tab has only one pane."
+msgstr "Cet onglet n'a qu'un seul volet."
 
 msgid "The 2026 bet"
 msgstr "Le pari 2026"
@@ -23302,8 +23371,17 @@ msgstr "Saisissez le nom de l'organisation pour confirmer."
 msgid "Type to search files..."
 msgstr "Tapez pour rechercher des fichiers..."
 
+msgid "Type what to open or close in the workspace"
+msgstr "Saisissez quoi ouvrir ou fermer dans l'espace de travail"
+
 msgid "Type your answer"
 msgstr "Saisissez votre réponse"
+
+msgid "TypeSafe API key"
+msgstr "Clé API TypeSafe"
+
+msgid "TypeSafe rejected the key. Enter it again."
+msgstr "TypeSafe a refusé la clé. Saisissez-la à nouveau."
 
 msgid "TypeScript"
 msgstr "TypeScript"
@@ -23496,6 +23574,9 @@ msgstr "Délier le projet"
 
 msgid "Unlink task"
 msgstr "Dissocier la tâche"
+
+msgid "Unmerge"
+msgstr "Dissocier"
 
 msgid "Unmute"
 msgstr "Réactiver le micro"
@@ -24401,6 +24482,9 @@ msgstr "Quels sont les avantages ?"
 msgid "What builders say about Paradev"
 msgstr "Ce que les créateurs disent de Paradev"
 
+msgid "What can Jev do?"
+msgstr "Que sait faire Jev ?"
+
 msgid "What comes with you"
 msgstr "Ce qui vous suit"
 
@@ -24455,6 +24539,9 @@ msgstr "Ce qu'il a noté pour s'en souvenir."
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "À quoi il sert et comment travailler. Il les suit dans chaque chat."
 
+msgid "What Jev can do here"
+msgstr "Ce que Jev sait faire ici"
+
 msgid "What needs doing"
 msgstr "Ce qu’il faut faire"
 
@@ -24469,6 +24556,9 @@ msgstr "Ce qui a été livré"
 
 msgid "What should run automatically?"
 msgstr "Qu'est-ce qui doit s'exécuter automatiquement ?"
+
+msgid "What should the new name be? Try: rename this tab to Orca."
+msgstr "Quel doit être le nouveau nom ? Essayez : rename this tab to Orca."
 
 msgid "What should the page show?"
 msgstr "Que doit montrer la page ?"
@@ -24559,6 +24649,9 @@ msgstr "Où chercher ensuite"
 
 msgid "Where? (optional)"
 msgstr "Où ? (facultatif)"
+
+msgid "Which agent? You have: {names}."
+msgstr "Quel agent ? Vous avez : {names}."
 
 msgid "Which agents are supported?"
 msgstr "Quels agents sont pris en charge ?"
@@ -25141,6 +25234,9 @@ msgstr "Votre agent publie des maquettes et des rapports. Votre équipe commente
 msgid "Your agent subscriptions and keys"
 msgstr "Vos abonnements et clés d'agents"
 
+msgid "Your agents"
+msgstr "Vos agents"
+
 msgid "Your answer"
 msgstr "Votre réponse"
 
@@ -25310,6 +25406,9 @@ msgstr "Vos espaces de travail"
 
 msgid "Zap"
 msgstr "Éclair"
+
+msgid "Zen mode"
+msgstr "Mode zen"
 
 msgid "Zero-edit majority on merged agent PRs"
 msgstr "Majorité sans retouche sur les PR d'agents fusionnées"
