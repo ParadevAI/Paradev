@@ -979,6 +979,32 @@ describe("focus requests", () => {
 	});
 });
 
+describe("tab rename requests", () => {
+	it("requests a rename for an open tab only", () => {
+		const store = makeStore();
+		store.getState().addTab({ id: "t1", panes: [tp("a")] });
+
+		store.getState().requestTabRename("missing");
+		expect(store.getState().renameRequestTabId).toBeNull();
+
+		store.getState().requestTabRename("t1");
+		expect(store.getState().renameRequestTabId).toBe("t1");
+	});
+
+	it("clearTabRenameRequest ignores a request for another tab", () => {
+		const store = makeStore();
+		store.getState().addTab({ id: "t1", panes: [tp("a")] });
+		store.getState().addTab({ id: "t2", panes: [tp("b")] });
+		store.getState().requestTabRename("t2");
+
+		store.getState().clearTabRenameRequest("t1");
+		expect(store.getState().renameRequestTabId).toBe("t2");
+
+		store.getState().clearTabRenameRequest("t2");
+		expect(store.getState().renameRequestTabId).toBeNull();
+	});
+});
+
 describe("pane keys", () => {
 	function makeKeyedStore() {
 		return createWorkspaceStore<TestData>({

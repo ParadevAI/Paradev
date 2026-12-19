@@ -8509,6 +8509,9 @@ msgstr "Sửa script chạy"
 msgid "Edit script"
 msgstr "Sửa script"
 
+msgid "Edit the title of the current tab"
+msgstr "Sửa tiêu đề của tab hiện tại"
+
 msgid "Edit your comment…"
 msgstr "Sửa bình luận của bạn…"
 
@@ -17862,6 +17865,9 @@ msgstr "Đổi tên mục"
 
 msgid "Rename session"
 msgstr "Đổi tên phiên"
+
+msgid "Rename Tab"
+msgstr "Đổi tên tab"
 
 msgid "rename the branch"
 msgstr "đổi tên nhánh"

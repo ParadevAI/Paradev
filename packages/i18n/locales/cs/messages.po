@@ -8509,6 +8509,9 @@ msgstr "Upravit run skript"
 msgid "Edit script"
 msgstr "Upravit skript"
 
+msgid "Edit the title of the current tab"
+msgstr "Upravit název aktuální karty"
+
 msgid "Edit your comment…"
 msgstr "Upravte komentář…"
 
@@ -17862,6 +17865,9 @@ msgstr "Přejmenovat sekci"
 
 msgid "Rename session"
 msgstr "Přejmenovat relaci"
+
+msgid "Rename Tab"
+msgstr "Přejmenovat kartu"
 
 msgid "rename the branch"
 msgstr "přejmenovat větev"

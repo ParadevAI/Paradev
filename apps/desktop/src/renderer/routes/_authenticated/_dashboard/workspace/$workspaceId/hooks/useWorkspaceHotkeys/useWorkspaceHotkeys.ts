@@ -145,6 +145,12 @@ export function useWorkspaceHotkeys({
 		}
 	});
 
+	useHotkey("RENAME_TAB", () => {
+		if (getCloseTarget().store !== store) return;
+		const state = store.getState();
+		if (state.activeTabId) state.requestTabRename(state.activeTabId);
+	});
+
 	useHotkey("PREV_TAB", () => cycleActiveTab(store, -1));
 	useHotkey("NEXT_TAB", () => cycleActiveTab(store, 1));
 	useHotkey("PREV_TAB_ALT", () => cycleActiveTab(store, -1));

@@ -8509,6 +8509,9 @@ msgstr "Run-script bewerken"
 msgid "Edit script"
 msgstr "Script bewerken"
 
+msgid "Edit the title of the current tab"
+msgstr "De titel van het huidige tabblad bewerken"
+
 msgid "Edit your comment…"
 msgstr "Bewerk je reactie…"
 
@@ -17862,6 +17865,9 @@ msgstr "Sectie hernoemen"
 
 msgid "Rename session"
 msgstr "Sessienaam wijzigen"
+
+msgid "Rename Tab"
+msgstr "Naam van tabblad wijzigen"
 
 msgid "rename the branch"
 msgstr "de branch hernoemen"

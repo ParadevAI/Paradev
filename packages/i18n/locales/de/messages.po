@@ -8509,6 +8509,9 @@ msgstr "Run-Skript bearbeiten"
 msgid "Edit script"
 msgstr "Skript bearbeiten"
 
+msgid "Edit the title of the current tab"
+msgstr "Den Titel des aktuellen Tabs bearbeiten"
+
 msgid "Edit your comment…"
 msgstr "Kommentar bearbeiten…"
 
@@ -17862,6 +17865,9 @@ msgstr "Abschnitt umbenennen"
 
 msgid "Rename session"
 msgstr "Sitzung umbenennen"
+
+msgid "Rename Tab"
+msgstr "Tab umbenennen"
 
 msgid "rename the branch"
 msgstr "den Branch umbenennen"

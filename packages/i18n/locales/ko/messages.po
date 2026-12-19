@@ -8509,6 +8509,9 @@ msgstr "실행 스크립트 편집"
 msgid "Edit script"
 msgstr "스크립트 편집"
 
+msgid "Edit the title of the current tab"
+msgstr "현재 탭의 제목을 편집합니다"
+
 msgid "Edit your comment…"
 msgstr "댓글 수정…"
 
@@ -17862,6 +17865,9 @@ msgstr "섹션 이름 바꾸기"
 
 msgid "Rename session"
 msgstr "세션 이름 변경"
+
+msgid "Rename Tab"
+msgstr "탭 이름 변경"
 
 msgid "rename the branch"
 msgstr "브랜치 이름을 변경할"

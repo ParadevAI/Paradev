@@ -8509,6 +8509,9 @@ msgstr "Edit Skrip Run"
 msgid "Edit script"
 msgstr "Edit skrip"
 
+msgid "Edit the title of the current tab"
+msgstr "Edit judul tab saat ini"
+
 msgid "Edit your comment…"
 msgstr "Edit komentar Anda…"
 
@@ -17862,6 +17865,9 @@ msgstr "Ganti nama bagian"
 
 msgid "Rename session"
 msgstr "Ganti nama sesi"
+
+msgid "Rename Tab"
+msgstr "Ganti Nama Tab"
 
 msgid "rename the branch"
 msgstr "mengganti nama branch"

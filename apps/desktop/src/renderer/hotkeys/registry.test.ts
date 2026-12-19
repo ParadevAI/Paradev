@@ -98,6 +98,17 @@ describe("HOTKEYS_REGISTRY shape", () => {
 		}
 	});
 
+	it("gives RENAME_TAB a default chord that no other hotkey uses", () => {
+		for (const platform of ["mac", "windows", "linux"] as const) {
+			const others = Object.entries(HOTKEYS_REGISTRY)
+				.filter(([id]) => id !== "RENAME_TAB")
+				.map(([, def]) => def.key[platform]);
+			expect(others).not.toContainEqual(
+				HOTKEYS_REGISTRY.RENAME_TAB.key[platform],
+			);
+		}
+	});
+
 	it("includes a canary letter, digit, and punctuation default in logical mode", () => {
 		// Sample three different terminal-token shapes so a partial regression
 		// (e.g. only digits revert to physical) gets caught here too.

@@ -36,6 +36,7 @@ export const FORWARDED_HOTKEYS: ReadonlySet<HotkeyId> = new Set<HotkeyId>([
 	"JUMP_TO_TAB_9",
 	"CLOSE_PANE",
 	"CLOSE_TAB",
+	"RENAME_TAB",
 	"REOPEN_TAB",
 	"SPLIT_RIGHT",
 	"SPLIT_DOWN",
