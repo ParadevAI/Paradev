@@ -1,0 +1,2 @@
+ALTER TABLE "chats"."messages" ADD COLUMN "tool_call_id" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "messages_turn_tool_call_idx" ON "chats"."messages" USING btree ("turn_id","tool_call_id") WHERE "chats"."messages"."tool_call_id" is not null;
