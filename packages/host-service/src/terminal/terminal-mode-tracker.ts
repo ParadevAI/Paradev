@@ -7,6 +7,7 @@ import {
 	SHELL_READY_OSC_ID,
 } from "@superset/shared/leaked-input-mode-reclaim";
 import { HeadlessTerminal } from "./headless-xterm.ts";
+import { OSC7_ID, parseOsc7Cwd } from "./osc7-cwd.ts";
 
 export interface ModeTracker {
 	feed(bytes: Uint8Array): void;
@@ -23,6 +24,8 @@ export interface ModeTracker {
 
 export interface ModeTrackerOptions {
 	onShellReady?: () => void;
+	/** The shell reported a new local working directory (OSC 7). */
+	onCwdChange?: (cwd: string) => void;
 	/**
 	 * Called with disarm bytes when a shell prompt marker (OSC 777) flows
 	 * through the stream while TUI-only input-reporting modes (kitty keyboard,
@@ -97,6 +100,14 @@ export function createModeTracker(
 		term.parser.registerOscHandler(SHELL_READY_OSC_ID, (data) => {
 			if (data !== SHELL_READY_MARKER_PAYLOAD) return false;
 			options.onShellReady?.();
+			return false;
+		});
+	}
+
+	if (options.onCwdChange) {
+		term.parser.registerOscHandler(OSC7_ID, (data) => {
+			const cwd = parseOsc7Cwd(data);
+			if (cwd) options.onCwdChange?.(cwd);
 			return false;
 		});
 	}
