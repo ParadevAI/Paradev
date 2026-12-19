@@ -212,7 +212,7 @@ async function ingest(
 	if (delivery.type === "Comment") {
 		const issueId = delivery.data.issueId;
 		if (!issueId) return;
-		if (!(await listensForLinearComments(connection))) return;
+		if (!(await listensForLinearComments(db, connection))) return;
 		const commentIssue = await callLinearForConnection(
 			connection.id,
 			(client) => fetchCommentIssue(client, issueId),

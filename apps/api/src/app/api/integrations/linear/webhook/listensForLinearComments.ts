@@ -1,25 +1,27 @@
-import { db } from "@superset/db/client";
 import {
 	agentRoutines,
 	agents,
 	automations,
 	automationTriggers,
 } from "@superset/db/schema";
+import type { LinearTriggerEvent } from "@superset/shared/automation-triggers";
 import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
-const COMMENT_EVENTS = ["comment.created", "comment.updated"];
+const COMMENT_EVENTS: LinearTriggerEvent[] = [
+	"comment.created",
+	"comment.updated",
+];
 
 /**
  * Whether the connection's owner has an enabled automation or routine with a
- * Linear comment trigger. Linear sends every comment in the workspace, and
- * each one would otherwise cost a Linear API call per connection.
+ * Linear comment trigger that this connection could fire.
  */
-export async function listensForLinearComments(connection: {
-	id: string;
-	organizationId: string;
-	connectedByUserId: string;
-}): Promise<boolean> {
-	const [trigger] = await db
+export async function listensForLinearComments(
+	database: PgDatabase<PgQueryResultHKT, Record<string, unknown>>,
+	connection: { id: string; organizationId: string; connectedByUserId: string },
+): Promise<boolean> {
+	const [trigger] = await database
 		.select({ id: automationTriggers.id })
 		.from(automationTriggers)
 		.innerJoin(automations, eq(automations.id, automationTriggers.automationId))
@@ -39,7 +41,11 @@ export async function listensForLinearComments(connection: {
 		.limit(1);
 	if (trigger) return true;
 
-	const [routine] = await db
+	const commentEvents = sql.join(
+		COMMENT_EVENTS.map((event) => sql`${event}`),
+		sql`, `,
+	);
+	const [routine] = await database
 		.select({ id: agentRoutines.id })
 		.from(agentRoutines)
 		.innerJoin(agents, eq(agents.id, agentRoutines.agentId))
@@ -53,7 +59,7 @@ export async function listensForLinearComments(connection: {
 				sql`exists (
 					select 1 from jsonb_array_elements(${agentRoutines.triggers}) as t
 					where t->'config'->>'kind' = 'linear'
-						and t->'config'->>'event' in ('comment.created', 'comment.updated')
+						and t->'config'->>'event' in (${commentEvents})
 				)`,
 			),
 		)

@@ -75,7 +75,7 @@ stub(linear, {
 
 let commentListenerIds = new Set<string>();
 stub(commentListeners, {
-	listensForLinearComments: mock(async (c: { id: string }) =>
+	listensForLinearComments: mock(async (_db: unknown, c: { id: string }) =>
 		commentListenerIds.has(c.id),
 	),
 });
@@ -220,7 +220,7 @@ describe("one Linear delivery, two connections in the same organization", () => 
 	});
 
 	test("comments for an owner with no comment trigger never fetch an issue", async () => {
-		commentListenerIds = new Set(["conn-b"]);
+		commentListenerIds = new Set(["conn-a"]);
 		await processDelivery({
 			payload: {
 				organizationId: WORKSPACE,
@@ -231,8 +231,8 @@ describe("one Linear delivery, two connections in the same organization", () => 
 			} as never,
 			deliveryId: "unwatched-delivery",
 		});
-		expect(issueReads).toEqual(["conn-b"]);
-		expect(ingestCalls).toEqual([]);
+		expect(issueReads).toEqual(["conn-a"]);
+		expect(ingestCalls.map((c) => c.connectionId)).toEqual(["conn-a"]);
 	});
 
 	test("comment updates without a body change never fetch an issue or dispatch", async () => {
