@@ -15372,6 +15372,9 @@ msgstr "görevi çalışma alanında açma"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Çalışma alanını \"Şununla aç\" menüsünde seçilen uygulamada aç (VS Code, Cursor vb.)"
 
+msgid "Open the Workspaces page"
+msgstr "Çalışma alanları sayfasını aç"
+
 msgid "Open this link?"
 msgstr "Bu bağlantı açılsın mı?"
 
@@ -15380,6 +15383,9 @@ msgstr "Bu çalıştırmanın çalışma alanını aç"
 
 msgid "Open workspace"
 msgstr "Çalışma alanını aç"
+
+msgid "Open Workspaces"
+msgstr "Çalışma alanlarını aç"
 
 msgid "Open your app."
 msgstr "Uygulamanızı açın."

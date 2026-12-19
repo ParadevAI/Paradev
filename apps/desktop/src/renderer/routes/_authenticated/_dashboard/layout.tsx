@@ -118,6 +118,7 @@ function DashboardLayout() {
 		ignoreEventWhen: (e) => e.defaultPrevented,
 	});
 	useHotkey("TOGGLE_WORKSPACE_SIDEBAR", toggleWorkspaceSidebarCollapsed);
+	useHotkey("OPEN_WORKSPACES", () => navigate({ to: "/workspaces" }));
 	useHotkey("NEW_WORKSPACE", () => openNewWorkspaceInViewedProject());
 	useHotkey("QUICK_CREATE_WORKSPACE", () =>
 		quickCreateWorkspace(currentWorkspace?.projectId ?? null),

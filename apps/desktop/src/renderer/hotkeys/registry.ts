@@ -241,6 +241,20 @@ export const HOTKEYS_REGISTRY = {
 			message: "Same as Switch Workspace",
 		}),
 	},
+	OPEN_WORKSPACES: {
+		key: {
+			mac: L("meta+shift+h"),
+			windows: L("ctrl+shift+alt+h"),
+			linux: L("ctrl+shift+alt+h"),
+		},
+		label: msg({
+			message: "Open Workspaces",
+		}),
+		category: "Workspace",
+		description: msg({
+			message: "Open the Workspaces page",
+		}),
+	},
 	CLOSE_WORKSPACE: {
 		key: {
 			mac: "meta+shift+backspace",
