@@ -38,8 +38,10 @@ export function terminalAttachUrl(
 	ws: HostWsEndpoint,
 	workspaceId: string,
 	terminalId: string,
+	parentTerminalId?: string,
 ): string {
 	const params = new URLSearchParams({ workspaceId, token: ws.token });
+	if (parentTerminalId) params.set("parentTerminalId", parentTerminalId);
 	return `${ws.baseWsUrl}/terminal/${encodeURIComponent(terminalId)}?${params}`;
 }
 
