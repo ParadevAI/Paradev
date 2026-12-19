@@ -3,5 +3,6 @@ export {
 	extractPaneLocations,
 	extractWorkspaceIds,
 	getRemovedPaneLocations,
+	getTerminalRuntimeId,
 	type PaneLifecycleRow,
 } from "./paneLifecycleRows";

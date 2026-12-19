@@ -2,12 +2,42 @@ import { describe, expect, it } from "bun:test";
 import type { WorkspaceSnapshotPayload } from "@superset/workspace-client";
 import {
 	applyWorkspaceChangedEvent,
+	createWorkspaceRemovalHub,
+	createWorkspaceRemovalSubscriptions,
+	feedsRemovalTracker,
 	type HostWorkspaceItem,
 	isEventBusReopen,
 	mergeHostWorkspaces,
 	splitArchivedWorkspaces,
 	toHostWorkspaceItem,
+	toRemovalTrackerTarget,
 } from "./useHostWorkspaces.utils";
+import {
+	createWorkspaceRemovalTracker,
+	type RemovalTrackerTimer,
+	type WorkspaceRemoval,
+	type WorkspaceRemovalTracker,
+} from "./utils/workspaceRemovalTracker";
+
+function manualTimer() {
+	const due = new Set<() => void>();
+	const timer: RemovalTrackerTimer = {
+		setTimeout(callback) {
+			due.add(callback);
+			return callback;
+		},
+		clearTimeout(handle) {
+			due.delete(handle as () => void);
+		},
+	};
+	const passGrace = () => {
+		for (const callback of [...due]) {
+			due.delete(callback);
+			callback();
+		}
+	};
+	return { timer, passGrace };
+}
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
 
@@ -447,5 +477,209 @@ describe("toHostWorkspaceItem archive stamp", () => {
 		);
 		expect(item.archivedAt).toBeNull();
 		expect(item.archiveReason).toBeNull();
+	});
+});
+
+describe("toRemovalTrackerTarget", () => {
+	it("keys the same workspace id by organization and machine, not by host URL", () => {
+		const removals: WorkspaceRemoval[] = [];
+		const { timer, passGrace } = manualTimer();
+		const tracker = createWorkspaceRemovalTracker({
+			onRemoval: (removal) => removals.push(removal),
+			timer,
+		});
+		const row = (id: string) => ({ id, archivedAt: null, archiveReason: null });
+		const local = { ...HOST, hostUrl: "http://127.0.0.1:1", isLocal: true };
+		const movedPort = { ...local, hostUrl: "http://127.0.0.1:2" };
+		const otherOrg = { ...local, organizationId: "org-2" };
+		try {
+			tracker.applyAnswer(toRemovalTrackerTarget(local), [
+				row("ws-1"),
+				row("ws-2"),
+			]);
+			tracker.applyAnswer(toRemovalTrackerTarget(otherOrg), [
+				row("ws-1"),
+				row("ws-2"),
+			]);
+			tracker.applyAnswer(toRemovalTrackerTarget(movedPort), [row("ws-2")]);
+			passGrace();
+			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+			tracker.applyAnswer(toRemovalTrackerTarget(otherOrg), [
+				row("ws-1"),
+				row("ws-2"),
+			]);
+			passGrace();
+			expect(removals).toHaveLength(1);
+		} finally {
+			tracker.dispose();
+		}
+	});
+});
+
+describe("createWorkspaceRemovalSubscriptions", () => {
+	const liveRow = (id: string) => ({
+		id,
+		archivedAt: null,
+		archiveReason: null,
+	});
+	const deleted = { eventType: "deleted" as const, workspace: null };
+
+	function recordingTrackers() {
+		const trackers: Array<{
+			onRemoval: (removal: WorkspaceRemoval) => void;
+			calls: string[];
+			disposed: boolean;
+		}> = [];
+		const createTracker = (
+			onRemoval: (removal: WorkspaceRemoval) => void,
+		): WorkspaceRemovalTracker => {
+			const tracker = { onRemoval, calls: [] as string[], disposed: false };
+			trackers.push(tracker);
+			return {
+				applyAnswer: (_target, rows) =>
+					tracker.calls.push(`answer ${rows.map((row) => row.id).join(",")}`),
+				applyEvent: (_target, workspaceId, event) =>
+					tracker.calls.push(`${event.eventType} ${workspaceId}`),
+				dispose: () => {
+					tracker.disposed = true;
+				},
+			};
+		};
+		return { trackers, createTracker };
+	}
+
+	it("an instance that never subscribes does no tracking work", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		removals.applyAnswer(HOST, [liveRow("ws-1")]);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers).toHaveLength(0);
+	});
+
+	it("the first subscribe creates the one tracker, which gets only later answers and events", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		removals.applyAnswer(HOST, [liveRow("ws-0")]);
+		removals.subscribe(() => {});
+		removals.subscribe(() => {});
+		removals.applyAnswer(HOST, [liveRow("ws-1")]);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers).toHaveLength(1);
+		expect(trackers[0]?.calls).toEqual(["answer ws-1", "deleted ws-1"]);
+	});
+
+	it("sends each removal to every listener", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		const first: WorkspaceRemoval[] = [];
+		const second: WorkspaceRemoval[] = [];
+		removals.subscribe((removal) => first.push(removal));
+		removals.subscribe((removal) => second.push(removal));
+		const removal: WorkspaceRemoval = { workspaceId: "ws-1", kind: "removed" };
+		trackers[0]?.onRemoval(removal);
+		expect(first).toEqual([removal]);
+		expect(second).toEqual([removal]);
+	});
+
+	it("the last unsubscribe disposes the tracker, and a later subscribe creates a fresh one", () => {
+		const { trackers, createTracker } = recordingTrackers();
+		const removals = createWorkspaceRemovalSubscriptions(createTracker);
+		const unsubscribeFirst = removals.subscribe(() => {});
+		const unsubscribeSecond = removals.subscribe(() => {});
+		unsubscribeFirst();
+		expect(trackers[0]?.disposed).toBe(false);
+		unsubscribeSecond();
+		expect(trackers[0]?.disposed).toBe(true);
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers[0]?.calls).toEqual([]);
+
+		removals.subscribe(() => {});
+		removals.applyEvent(HOST, "ws-1", deleted);
+		expect(trackers).toHaveLength(2);
+		expect(trackers[1]?.calls).toEqual(["deleted ws-1"]);
+	});
+
+	it("a throwing listener is reported, the other listeners still get the removal, and the answer does not throw", () => {
+		const errors: unknown[] = [];
+		const { timer, passGrace } = manualTimer();
+		const removals = createWorkspaceRemovalSubscriptions(
+			(onRemoval) => createWorkspaceRemovalTracker({ onRemoval, timer }),
+			(error) => errors.push(error),
+		);
+		const failure = new Error("listener failed");
+		const received: WorkspaceRemoval[] = [];
+		const unsubscribeThrowing = removals.subscribe(() => {
+			throw failure;
+		});
+		const unsubscribeHealthy = removals.subscribe((removal) =>
+			received.push(removal),
+		);
+		try {
+			removals.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
+			expect(() => removals.applyAnswer(HOST, [liveRow("ws-2")])).not.toThrow();
+			expect(passGrace).not.toThrow();
+			expect(received).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+			expect(errors).toEqual([failure]);
+		} finally {
+			unsubscribeThrowing();
+			unsubscribeHealthy();
+		}
+	});
+});
+
+describe("createWorkspaceRemovalHub", () => {
+	const liveRow = (id: string) => ({
+		id,
+		archivedAt: null,
+		archiveReason: null,
+	});
+	const createHub = (timer: RemovalTrackerTimer) =>
+		createWorkspaceRemovalHub((onRemoval) =>
+			createWorkspaceRemovalTracker({ onRemoval, timer }),
+		);
+
+	it("an answer applied through a connection with no listener reaches the listener of another connection", () => {
+		const { timer, passGrace } = manualTimer();
+		const hub = createHub(timer);
+		const provider = hub.connect();
+		const scoped = hub.connect();
+		const removals: WorkspaceRemoval[] = [];
+		const unsubscribe = provider.subscribe((removal) => removals.push(removal));
+		try {
+			scoped.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
+			scoped.applyAnswer(HOST, [liveRow("ws-2")]);
+			passGrace();
+			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+		} finally {
+			unsubscribe();
+		}
+	});
+
+	it("keeps nothing from answers applied while no connection has a listener", () => {
+		const { timer, passGrace } = manualTimer();
+		const hub = createHub(timer);
+		const provider = hub.connect();
+		const scoped = hub.connect();
+		scoped.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
+		const removals: WorkspaceRemoval[] = [];
+		const unsubscribe = provider.subscribe((removal) => removals.push(removal));
+		try {
+			scoped.applyAnswer(HOST, [liveRow("ws-2")]);
+			passGrace();
+			expect(removals).toEqual([]);
+		} finally {
+			unsubscribe();
+		}
+	});
+});
+
+describe("feedsRemovalTracker", () => {
+	const cases: Array<[string, { isSandbox?: boolean }, boolean]> = [
+		["a sandbox target", { isSandbox: true }, false],
+		["a host target", { isSandbox: false }, true],
+		["a host target without the sandbox flag", {}, true],
+	];
+	it.each(cases)("%s", (_name, target, expected) => {
+		expect(feedsRemovalTracker(target)).toBe(expected);
 	});
 });

@@ -6,6 +6,10 @@ import type {
 	WorkspaceSnapshotPayload,
 } from "@superset/workspace-client";
 import { get as idbGet, set as idbSet } from "idb-keyval";
+import type {
+	WorkspaceRemoval,
+	WorkspaceRemovalTracker,
+} from "./utils/workspaceRemovalTracker";
 
 /**
  * The frozen cloud row shape, widened for host-only capabilities the cloud
@@ -113,6 +117,78 @@ export function getHostWorkspacesQueryKey(
 		target.organizationId,
 		target.machineId,
 	] as const;
+}
+
+/** The removal tracker's key: the same host identity as the query key. */
+export function toRemovalTrackerTarget({
+	organizationId,
+	machineId,
+}: Pick<HostWorkspacesQueryTarget, "machineId" | "organizationId">) {
+	return { organizationId, machineId };
+}
+
+type WorkspaceRemovalListener = (removal: WorkspaceRemoval) => void;
+
+const logListenerError = (error: unknown) =>
+	console.error("[workspaceRemovals] listener failed:", error);
+
+/**
+ * Feeds a removal tracker only while something listens: the first subscribe
+ * creates it, the last unsubscribe disposes it, and with no listener the
+ * answers and events are dropped.
+ */
+export function createWorkspaceRemovalSubscriptions(
+	createTracker: (
+		onRemoval: WorkspaceRemovalListener,
+	) => WorkspaceRemovalTracker,
+	reportListenerError: (error: unknown) => void = logListenerError,
+): Pick<WorkspaceRemovalTracker, "applyAnswer" | "applyEvent"> & {
+	subscribe: (listener: WorkspaceRemovalListener) => () => void;
+} {
+	const listeners = new Set<WorkspaceRemovalListener>();
+	let tracker: WorkspaceRemovalTracker | null = null;
+	return {
+		subscribe(listener) {
+			listeners.add(listener);
+			tracker ??= createTracker((removal) => {
+				for (const notify of listeners) {
+					try {
+						notify(removal);
+					} catch (error) {
+						reportListenerError(error);
+					}
+				}
+			});
+			return () => {
+				listeners.delete(listener);
+				if (listeners.size > 0) return;
+				tracker?.dispose();
+				tracker = null;
+			};
+		},
+		applyAnswer: (target, rows) => tracker?.applyAnswer(target, rows),
+		applyEvent: (target, workspaceId, event) =>
+			tracker?.applyEvent(target, workspaceId, event),
+	};
+}
+
+/**
+ * Every source instance of a window connects to the same subscriptions, so an
+ * answer fetched by a subscriber-less instance still reaches the listeners.
+ */
+export function createWorkspaceRemovalHub(
+	createTracker: (
+		onRemoval: WorkspaceRemovalListener,
+	) => WorkspaceRemovalTracker,
+) {
+	const shared = createWorkspaceRemovalSubscriptions(createTracker);
+	return { connect: () => shared };
+}
+
+export function feedsRemovalTracker(
+	target: Pick<HostWorkspacesQueryTarget, "isSandbox">,
+): boolean {
+	return !target.isSandbox;
 }
 
 /**

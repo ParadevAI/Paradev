@@ -767,3 +767,62 @@ describe("browserRuntimeRegistry open page lookup", () => {
 		}
 	});
 });
+
+describe("browserRuntimeRegistry.destroyWorkspace", () => {
+	const unregisteredPaneIds = (since: number) =>
+		unregister.mock.calls
+			.slice(since)
+			.map((call) => (call as unknown as [{ paneId: string }])[0].paneId);
+
+	test("destroys the workspace's panes, background and layout-held, and leaves other workspaces alone", async () => {
+		const before = unregister.mock.calls.length;
+		browserRuntimeRegistry.openBackground(
+			"destroy-bg",
+			"https://example.com",
+			"destroy-ws-a",
+			() => {},
+		);
+		browserRuntimeRegistry.attach(
+			"destroy-layout",
+			placeholderAt({ top: 0, left: 0, width: 100, height: 100 }),
+			"https://example.com",
+			"destroy-ws-a",
+			() => {},
+			() => {},
+		);
+		browserRuntimeRegistry.openBackground(
+			"destroy-other",
+			"https://example.com",
+			"destroy-ws-b",
+			() => {},
+		);
+		await settle();
+		try {
+			expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-a")).toBe(2);
+			expect(unregisteredPaneIds(before).sort()).toEqual([
+				"destroy-bg",
+				"destroy-layout",
+			]);
+			expect(browserRuntimeRegistry.getWorkspaceId("destroy-bg")).toBeNull();
+			expect(browserRuntimeRegistry.getWorkspaceId("destroy-other")).toBe(
+				"destroy-ws-b",
+			);
+		} finally {
+			browserRuntimeRegistry.destroyWorkspace("destroy-ws-b");
+		}
+	});
+
+	test("does nothing for a workspace with no panes, or when called again", () => {
+		const before = unregister.mock.calls.length;
+		expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-empty")).toBe(0);
+		browserRuntimeRegistry.openBackground(
+			"destroy-once",
+			"https://example.com",
+			"destroy-ws-c",
+			() => {},
+		);
+		expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-c")).toBe(1);
+		expect(browserRuntimeRegistry.destroyWorkspace("destroy-ws-c")).toBe(0);
+		expect(unregisteredPaneIds(before)).toEqual(["destroy-once"]);
+	});
+});
