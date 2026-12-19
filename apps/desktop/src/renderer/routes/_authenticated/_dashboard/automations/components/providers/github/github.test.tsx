@@ -401,7 +401,7 @@ describe("a GitHub row's optional filters", () => {
 /**
  * The comment body filter, which carries the verb the sentence does not:
  *
- *   ⌥ [Matching "LGTM" ▾] by [Anyone ▾] on a PR by [Anyone ▾] in [superset ▾]
+ *   ⌥ [Contains "LGTM" ▾] by [Anyone ▾] on a PR by [Anyone ▾] in [superset ▾]
  */
 describe("a GitHub row filtering a comment body", () => {
 	test("starts matching any comment", async () => {
@@ -418,6 +418,6 @@ describe("a GitHub row filtering a comment body", () => {
 				commentFilter: { pattern: "LGTM", isRegex: false },
 			}),
 		);
-		expect(chip('Matching "LGTM"')).toBeDefined();
+		expect(chip('Contains "LGTM"')).toBeDefined();
 	});
 });

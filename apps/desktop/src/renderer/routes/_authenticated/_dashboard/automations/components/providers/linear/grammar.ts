@@ -24,9 +24,7 @@ export type Slot =
 	| "actor"
 	| "commentFilter";
 
-type SentencePart =
-	| { text: string | MessageDescriptor }
-	| { slot: Slot };
+type SentencePart = { text: string | MessageDescriptor } | { slot: Slot };
 
 const COMMENT_FILTERS: SentencePart[] = [
 	{ slot: "account" },
