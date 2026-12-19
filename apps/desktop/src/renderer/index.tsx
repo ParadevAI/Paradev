@@ -6,6 +6,10 @@ initSentry();
 
 import { createRouter } from "@tanstack/react-router";
 import ReactDom from "react-dom/client";
+import {
+	DEEP_LINK_NAVIGATE_CHANNEL,
+	DEEP_LINK_READY_CHANNEL,
+} from "shared/deep-link-ipc";
 import { RendererRouter } from "./components/RendererRouter";
 import {
 	cleanupBootErrorHandling,
@@ -58,8 +62,8 @@ const handleDeepLink = (path: string) => {
 };
 const ipcRenderer = window.ipcRenderer as typeof window.ipcRenderer | undefined;
 if (ipcRenderer) {
-	ipcRenderer.on("deep-link-navigate", handleDeepLink);
-	ipcRenderer.send("deep-link-ready");
+	ipcRenderer.on(DEEP_LINK_NAVIGATE_CHANNEL, handleDeepLink);
+	ipcRenderer.send(DEEP_LINK_READY_CHANNEL);
 } else {
 	reportBootError(
 		"Renderer preload not available (window.ipcRenderer missing)",
@@ -70,7 +74,7 @@ if (import.meta.hot) {
 	import.meta.hot.dispose(() => {
 		unsubscribe();
 		if (ipcRenderer) {
-			ipcRenderer.off("deep-link-navigate", handleDeepLink);
+			ipcRenderer.off(DEEP_LINK_NAVIGATE_CHANNEL, handleDeepLink);
 		}
 		cleanupBootErrorHandling();
 	});

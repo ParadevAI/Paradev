@@ -1,0 +1,1 @@
+export { remoteImageHost } from "./remoteImageHost";

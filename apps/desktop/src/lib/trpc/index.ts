@@ -1,4 +1,4 @@
-import { initTRPC } from "@trpc/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 
@@ -72,5 +72,17 @@ const sentryMiddleware = t.middleware(async ({ next, path, type }) => {
 	return result;
 });
 
+const senderGuard = t.middleware(({ ctx, next }) => {
+	if (ctx.untrustedSender) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "Calls are accepted only from app windows",
+		});
+	}
+	return next();
+});
+
 export const router = t.router;
-export const publicProcedure = t.procedure.use(sentryMiddleware);
+export const publicProcedure = t.procedure
+	.use(senderGuard)
+	.use(sentryMiddleware);
