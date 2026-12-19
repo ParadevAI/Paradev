@@ -5,7 +5,6 @@ export {
 } from "./sandbox-archive-hook";
 export {
 	getStartHookRunTerminalId,
-	getStartHookState,
 	launchSandboxAgentOnce,
 	readPendingSandboxLaunch,
 	readSandboxIdentity,
@@ -14,5 +13,4 @@ export {
 	runSandboxStartHook,
 	type SandboxIdentity,
 	type StartHookOutcome,
-	type StartHookState,
 } from "./sandbox-self-seed";

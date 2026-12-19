@@ -189,15 +189,6 @@ export const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 
 /**
- * Bundles released before 2.0.16 exit at boot without these two keys when
- * they have a Sentry DSN, and an environment can pin such a bundle. The hosts
- * are `.invalid`, so they send nothing.
- */
-export const LEGACY_SAZABI_SENTRY_DSN =
-	"https://sazabi@intake.sazabi.invalid/0";
-export const LEGACY_SAZABI_OTLP_URL = "https://otlp.intake.sazabi.invalid";
-
-/**
  * What the control plane writes into `sandbox.conf` when a workspace claims
  * a box, and rewrites on every wake. Identity and non-secret configuration
  * only; readable by everyone on the box. The host secret never lands here:
@@ -224,8 +215,6 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_IMAGE_TAG: z.string().min(1),
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
-	HOST_SERVICE_SAZABI_SENTRY_DSN: z.literal(LEGACY_SAZABI_SENTRY_DSN),
-	HOST_SERVICE_SAZABI_OTLP_URL: z.literal(LEGACY_SAZABI_OTLP_URL),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
 	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
 	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
