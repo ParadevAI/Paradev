@@ -518,10 +518,13 @@ export function ComposerBody({
 		return dropZone?.register((files) => addFilesRef.current(files));
 	}, [dropZone]);
 
-	const closePanel = useCallback(() => {
-		setPanel(null);
-		editor.focus();
-	}, [editor]);
+	const closePanel = useCallback(
+		(options?: { focusEditor?: boolean }) => {
+			setPanel(null);
+			if (options?.focusEditor !== false) editor.focus();
+		},
+		[editor],
+	);
 
 	const actionContext: ComposerActionContext = {
 		insertChip: (chip) => insertChip(editor, chip),
