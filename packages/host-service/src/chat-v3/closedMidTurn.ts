@@ -10,7 +10,7 @@ export type ClosedMidTurnChat = {
 	title: string | null;
 };
 
-type Paused = { sessionId: string; title: string | null; replaced: boolean };
+type Paused = { sessionId: string; title: string | null; running: boolean };
 
 export function createClosedMidTurn(options: {
 	runtime: () => ChatRuntime;
@@ -25,15 +25,20 @@ export function createClosedMidTurn(options: {
 	};
 
 	/**
-	 * Where a paused chat lives now: its own session, or the one a reopened pane
-	 * replaced it with, until someone continues it there.
+	 * Where a paused chat lives now: its own session, restarted or not, or the
+	 * one a reopened pane replaced it with, until someone continues it there.
 	 */
 	const pausedIn = (chat: ClosedChat): Paused | null => {
 		const runtime = options.runtime();
 		if (!runtime.live.supports(chat.harness)) return null;
 		const row = runtime.sessions.get(chat.sessionId);
 		if (row && !row.closedAt) {
-			return { sessionId: chat.sessionId, title: row.title, replaced: false };
+			const restarted = runtime.live.get(chat.sessionId);
+			if (!restarted || restarted.state.status === "dead") {
+				return { sessionId: chat.sessionId, title: row.title, running: false };
+			}
+			if (restarted.promptsSent > 0) return null;
+			return { sessionId: chat.sessionId, title: row.title, running: true };
 		}
 		if (!chat.terminalId) return null;
 		const live = runtime.live.forTerminal(chat.terminalId);
@@ -42,7 +47,7 @@ export function createClosedMidTurn(options: {
 		return {
 			sessionId: live.sessionId,
 			title: replacement?.title ?? null,
-			replaced: true,
+			running: true,
 		};
 	};
 
@@ -55,7 +60,7 @@ export function createClosedMidTurn(options: {
 		const onlyQueue = continued.length === 0;
 		const prompts = onlyQueue ? chat.pausedPrompts : continued;
 		const pausedPrompts = onlyQueue ? [] : chat.pausedPrompts;
-		if (paused.replaced) {
+		if (paused.running) {
 			runtime.live
 				.require(paused.sessionId)
 				.promptOnceStarted(prompts, pausedPrompts);
