@@ -45,6 +45,16 @@ describe("writeFileIfChanged", () => {
 		expect(fs.readdirSync(TEST_DIR)).toEqual(["rcfile"]);
 	});
 
+	it("compares bytes, so it repairs a binary file that was decoded as text", () => {
+		const target = path.join(TEST_DIR, "icon.png");
+		const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0x00, 0x80]);
+		fs.writeFileSync(target, bytes.toString("utf-8"));
+
+		expect(writeFileIfChanged(target, bytes, 0o644)).toBe(true);
+		expect(fs.readFileSync(target)).toEqual(bytes);
+		expect(writeFileIfChanged(target, bytes, 0o644)).toBe(false);
+	});
+
 	it("writes through a symlinked target instead of replacing the link", () => {
 		const realDir = path.join(TEST_DIR, "dotfiles");
 		fs.mkdirSync(realDir);
