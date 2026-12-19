@@ -368,8 +368,7 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				statuses.set(
 					binding.terminalId,
 					deriveTerminalAgentStatus({
-						lastEventType: binding.lastEventType,
-						lastEventAt: binding.lastEventAt,
+						binding,
 						lastSeenAt: terminalSeenAt[binding.terminalId],
 					}),
 				);

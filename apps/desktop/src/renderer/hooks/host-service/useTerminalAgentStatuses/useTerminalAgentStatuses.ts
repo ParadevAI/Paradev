@@ -23,8 +23,7 @@ export function useTerminalAgentStatuses(
 			map.set(
 				binding.terminalId,
 				deriveTerminalAgentStatus({
-					lastEventType: binding.lastEventType,
-					lastEventAt: binding.lastEventAt,
+					binding,
 					lastSeenAt: terminalSeenAt[binding.terminalId],
 				}),
 			);
