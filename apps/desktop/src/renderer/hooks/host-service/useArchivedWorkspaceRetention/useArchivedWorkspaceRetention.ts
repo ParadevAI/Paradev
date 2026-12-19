@@ -3,13 +3,18 @@ import { errorMessage } from "@superset/i18n/errors";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { toast } from "@superset/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { TRPCClientError } from "@trpc/client";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
 export type ArchivedWorkspaceRetentionDays = 0 | 1 | 3 | 7;
 
-/** A host older than this setting has no procedure for it: `supported` is false. */
 const retentionQueryKey = (hostUrl: string | null) =>
 	["host-archived-workspace-retention", hostUrl] as const;
+
+/** A host older than an option refuses it. */
+function isRejectedValue(error: unknown): boolean {
+	return error instanceof TRPCClientError && error.data?.code === "BAD_REQUEST";
+}
 
 /** A host older than this setting has no procedure for it: `supported` is false. */
 export function useArchivedWorkspaceRetention(
@@ -50,12 +55,15 @@ export function useArchivedWorkspaceRetention(
 		},
 		onError: (err) =>
 			toast.error(
-				errorMessage(
-					err,
-					t({
-						message: "Failed to update when archived workspaces are deleted",
-					}),
-				),
+				isRejectedValue(err)
+					? t({ message: "This host needs an update" })
+					: errorMessage(
+							err,
+							t({
+								message:
+									"Failed to update when archived workspaces are deleted",
+							}),
+						),
 			),
 	});
 
