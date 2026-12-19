@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
+import type { StoredCloudWorkspaceStatus } from "@superset/db/schema";
 import { cloudWorkspaces } from "@superset/db/schema";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { and, eq, inArray } from "drizzle-orm";
@@ -14,12 +14,12 @@ import { nudge } from "../../lib/realtime";
 
 type Move = {
 	id: string;
-	from: readonly CloudWorkspaceStatus[];
+	from: readonly StoredCloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
 };
 
 async function moveCloudWorkspace(
-	args: Move & { to: CloudWorkspaceStatus; box?: string },
+	args: Move & { to: StoredCloudWorkspaceStatus; box?: string },
 ): Promise<boolean> {
 	const moved = await db
 		.update(cloudWorkspaces)
@@ -45,7 +45,10 @@ async function moveCloudWorkspace(
  * `failCloudWorkspace` moves a row to `failed`.
  */
 export function transitionCloudWorkspace(
-	args: Move & { to: Exclude<CloudWorkspaceStatus, "failed">; box?: string },
+	args: Move & {
+		to: Exclude<StoredCloudWorkspaceStatus, "failed">;
+		box?: string;
+	},
 ): Promise<boolean> {
 	return moveCloudWorkspace(
 		args.to === "archived"
@@ -57,7 +60,7 @@ export function transitionCloudWorkspace(
 /** An Autumn refusal is an expected state: it is logged as a warning and opens no Sentry issue. */
 export async function failCloudWorkspace(args: {
 	scope: ControlScope;
-	from: readonly CloudWorkspaceStatus[];
+	from: readonly StoredCloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
 	box?: string;
 	reason: CloudWorkspaceFailureReason;

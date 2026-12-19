@@ -1,4 +1,7 @@
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
+import type {
+	CloudWorkspaceStatus,
+	StoredCloudWorkspaceStatus,
+} from "@superset/db/schema";
 import semver from "semver";
 import type { ApiClientInfo } from "../../trpc";
 
@@ -30,7 +33,7 @@ function readsOnlyLegacyStatus(client: ApiClientInfo): boolean {
 /** A cloud workspace's status as `client` reads it; null is web or a pre-header build. */
 export function cloudWorkspaceStatusFor(
 	client: ApiClientInfo | null,
-	status: CloudWorkspaceStatus,
+	status: StoredCloudWorkspaceStatus,
 ): CloudWorkspaceStatus {
 	if (!client || !readsOnlyLegacyStatus(client)) return status;
 	if (status === "awake" || status === "asleep") return "ready";
@@ -38,9 +41,22 @@ export function cloudWorkspaceStatusFor(
 	return status;
 }
 
-export function withClientStatus<Row extends { status: CloudWorkspaceStatus }>(
+export function withClientStatus<
+	Row extends { status: StoredCloudWorkspaceStatus },
+>(
 	client: ApiClientInfo | null,
 	row: Row,
-): Row {
+): Omit<Row, "status"> & { status: CloudWorkspaceStatus } {
 	return { ...row, status: cloudWorkspaceStatusFor(client, row.status) };
+}
+
+/** The stored statuses a status filter means, so a filter by an old name still matches. */
+export function storedCloudWorkspaceStatuses(
+	statuses: CloudWorkspaceStatus[],
+): StoredCloudWorkspaceStatus[] {
+	return statuses.flatMap((status) => {
+		if (status === "ready") return ["awake", "asleep"] as const;
+		if (status === "deleted") return ["archived"] as const;
+		return [status];
+	});
 }

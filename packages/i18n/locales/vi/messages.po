@@ -17344,10 +17344,6 @@ msgstr "Đang đọc hoạt động của workspace"
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Sẵn sàng"
-
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -17567,9 +17563,6 @@ msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài 
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Đã bật truy cập relay, đang kết nối tới relay…"
-
-msgid "Release"
-msgstr "Bản phát hành"
 
 msgid "Release control"
 msgstr "Ngừng điều khiển"
@@ -22263,9 +22256,6 @@ msgstr "Người dùng muốn chú giải chỉ hiển thị phím tắt.\n"
 
 msgid "The workspace could not be created."
 msgstr "Không thể tạo workspace."
-
-msgid "The workspace could not be queued to start."
-msgstr "Không thể đưa workspace vào hàng đợi để khởi động."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."

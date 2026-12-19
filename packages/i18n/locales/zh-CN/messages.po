@@ -17344,10 +17344,6 @@ msgstr "正在读取工作区活动"
 msgid "Reading your local usage…"
 msgstr "正在读取本地用量…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "就绪"
-
 msgid "Ready for review"
 msgstr "待审查"
 
@@ -17567,9 +17563,6 @@ msgstr "重新启动运行中的智能体才能切换。"
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "已启用中继访问，正在连接中继…"
-
-msgid "Release"
-msgstr "发布"
 
 msgid "Release control"
 msgstr "释放控制"
@@ -22263,9 +22256,6 @@ msgstr "用户希望提示框只显示快捷键。\n"
 
 msgid "The workspace could not be created."
 msgstr "无法创建工作区。"
-
-msgid "The workspace could not be queued to start."
-msgstr "无法将工作区加入启动队列。"
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "无法连接到工作区。请检查它是否正在运行，然后重试。"

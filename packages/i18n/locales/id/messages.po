@@ -17344,10 +17344,6 @@ msgstr "Sedang membaca aktivitas workspace"
 msgid "Reading your local usage…"
 msgstr "Membaca penggunaan lokal Anda…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Siap"
-
 msgid "Ready for review"
 msgstr "Siap direview"
 
@@ -17567,9 +17563,6 @@ msgstr "Jalankan ulang agen yang sedang berjalan untuk menggantinya."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Akses relay aktif, menghubungkan ke relay…"
-
-msgid "Release"
-msgstr "Rilis"
 
 msgid "Release control"
 msgstr "Lepaskan kendali"
@@ -22263,9 +22256,6 @@ msgstr "Pengguna ingin tooltip hanya menampilkan pintasan.\n"
 
 msgid "The workspace could not be created."
 msgstr "Workspace tidak dapat dibuat."
-
-msgid "The workspace could not be queued to start."
-msgstr "Workspace tidak dapat dimasukkan ke antrean untuk dimulai."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Workspace tidak dapat dijangkau. Pastikan workspace sedang berjalan, lalu coba lagi."

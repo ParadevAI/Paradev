@@ -38,7 +38,6 @@ import {
 	cloudWorkspaceBootEndReasonValues,
 	cloudWorkspaceBootOriginValues,
 	cloudWorkspaceFailureReasonValues,
-	cloudWorkspaceStatusValues,
 	cloudWorkspaceVisibilityValues,
 	commandStatusValues,
 	desktopNoticeCtaActionValues,
@@ -56,6 +55,7 @@ import {
 	pageReportStatusValues,
 	pageShareRoleValues,
 	pageVisibilityValues,
+	storedCloudWorkspaceStatusValues,
 	suggestionEntityValues,
 	suggestionKindValues,
 	suggestionStatusValues,
@@ -91,7 +91,7 @@ export const agentCredentialKind = pgEnum(
 );
 export const cloudWorkspaceStatus = pgEnum(
 	"cloud_workspace_status",
-	cloudWorkspaceStatusValues,
+	storedCloudWorkspaceStatusValues,
 );
 export const cloudWorkspaceVisibility = pgEnum(
 	"cloud_workspace_visibility",

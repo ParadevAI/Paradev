@@ -17344,10 +17344,6 @@ msgstr "Reading workspace activity"
 msgid "Reading your local usage…"
 msgstr "Reading your local usage…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Ready"
-
 msgid "Ready for review"
 msgstr "Ready for review"
 
@@ -17567,9 +17563,6 @@ msgstr "Relaunch running agents to switch them."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relay access enabled, connecting to the relay…"
-
-msgid "Release"
-msgstr "Release"
 
 msgid "Release control"
 msgstr "Release control"
@@ -22263,9 +22256,6 @@ msgstr "The user wants the tooltip to show only the shortcut.\n"
 
 msgid "The workspace could not be created."
 msgstr "The workspace could not be created."
-
-msgid "The workspace could not be queued to start."
-msgstr "The workspace could not be queued to start."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "The workspace couldn't be reached. Check that it is running, then try again."

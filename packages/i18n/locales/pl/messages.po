@@ -17344,10 +17344,6 @@ msgstr "Odczytywanie aktywności obszaru roboczego"
 msgid "Reading your local usage…"
 msgstr "Odczytywanie lokalnego zużycia…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Gotowy"
-
 msgid "Ready for review"
 msgstr "Gotowe do przeglądu"
 
@@ -17567,9 +17563,6 @@ msgstr "Uruchom ponownie działających agentów, aby ich przełączyć."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Dostęp przez przekaźnik włączony, łączenie z przekaźnikiem…"
-
-msgid "Release"
-msgstr "Wydanie"
 
 msgid "Release control"
 msgstr "Zwolnij kontrolę"
@@ -22263,9 +22256,6 @@ msgstr "Użytkownik chce, aby podpowiedź pokazywała tylko skrót.\n"
 
 msgid "The workspace could not be created."
 msgstr "Nie udało się utworzyć obszaru roboczego."
-
-msgid "The workspace could not be queued to start."
-msgstr "Nie udało się dodać uruchomienia obszaru roboczego do kolejki."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Nie udało się połączyć z obszarem roboczym. Sprawdź, czy działa, i spróbuj ponownie."

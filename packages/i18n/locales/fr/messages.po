@@ -17344,10 +17344,6 @@ msgstr "Lecture de l'activité de l'espace de travail"
 msgid "Reading your local usage…"
 msgstr "Lecture de votre utilisation locale…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Prêt"
-
 msgid "Ready for review"
 msgstr "Prêt pour la revue"
 
@@ -17567,9 +17563,6 @@ msgstr "Relancez les agents en cours pour les basculer."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Accès au relais activé, connexion au relais…"
-
-msgid "Release"
-msgstr "Version"
 
 msgid "Release control"
 msgstr "Rendre le contrôle"
@@ -22263,9 +22256,6 @@ msgstr "L’utilisateur veut que l’info-bulle n’affiche que le raccourci.\n"
 
 msgid "The workspace could not be created."
 msgstr "Impossible de créer l'espace de travail."
-
-msgid "The workspace could not be queued to start."
-msgstr "Impossible de mettre en file le démarrage de l'espace de travail."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Impossible de joindre l'espace de travail. Vérifiez qu'il est en cours d'exécution, puis réessayez."
