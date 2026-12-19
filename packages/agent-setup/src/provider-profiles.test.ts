@@ -157,6 +157,21 @@ describe("provisionClaudeProfile", () => {
 		});
 	});
 
+	it("shares skills from the CLAUDE_CONFIG_DIR the user exported", async () => {
+		seedDefaultAccount();
+		seedProfile();
+		const userDir = path.join(HOME, "work", "claude");
+		mkdirSync(path.join(userDir, "skills", "paradev"), { recursive: true });
+
+		await provisionClaudeProfile(PROFILE, {
+			homeDir: HOME,
+			env: { CLAUDE_CONFIG_DIR: userDir },
+		});
+
+		expect(existsSync(path.join(PROFILE, "skills", "paradev"))).toBe(true);
+		expect(existsSync(path.join(PROFILE, "skills", "redesign"))).toBe(false);
+	});
+
 	it("skips the state merge until the profile has logged in", async () => {
 		seedDefaultAccount();
 		mkdirSync(PROFILE, { recursive: true });
@@ -269,6 +284,11 @@ describe("default homes are never provisioning targets", () => {
 			const report = await provisionClaudeProfile(target, { homeDir: HOME });
 			expect(report.surfaces).toEqual({});
 		}
+		const ambient = await provisionClaudeProfile(DEFAULT_DIR, {
+			homeDir: HOME,
+			env: { CLAUDE_CONFIG_DIR: path.join(HOME, "work", "claude") },
+		});
+		expect(ambient.surfaces).toEqual({});
 		expect(existsSync(path.join(configClaude, "skills"))).toBe(false);
 		expect(existsSync(path.join(HOME, ".superset-profile.json"))).toBe(false);
 	});
