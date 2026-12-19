@@ -62,14 +62,19 @@ export function writeFileIfChanged(
 	const target = resolveWriteTarget(filePath);
 
 	let existing: string | null;
+	let finalMode = mode;
 	try {
 		existing = fs.existsSync(target) ? fs.readFileSync(target, "utf-8") : null;
+		if (existing !== null) {
+			// A user's tighter mode stays; only the exec bits asked for are restored.
+			finalMode = (fs.statSync(target).mode & mode) | (mode & 0o111);
+		}
 	} catch (error) {
 		throw inaccessibleLinkError(filePath, target, error);
 	}
 	if (existing === content) {
 		try {
-			fs.chmodSync(target, mode);
+			fs.chmodSync(target, finalMode);
 		} catch {
 			// Best effort.
 		}
@@ -78,7 +83,7 @@ export function writeFileIfChanged(
 
 	const tmpPath = `${target}.${process.pid}.tmp`;
 	try {
-		fs.writeFileSync(tmpPath, content, { mode });
+		fs.writeFileSync(tmpPath, content, { mode: finalMode });
 		fs.renameSync(tmpPath, target);
 	} catch (error) {
 		try {
@@ -89,7 +94,7 @@ export function writeFileIfChanged(
 		throw inaccessibleLinkError(filePath, target, error);
 	}
 	try {
-		fs.chmodSync(target, mode);
+		fs.chmodSync(target, finalMode);
 	} catch {
 		// Best effort.
 	}
