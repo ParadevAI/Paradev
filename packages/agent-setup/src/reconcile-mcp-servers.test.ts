@@ -109,6 +109,26 @@ describe("reconcileMcpServers", () => {
 		expect(codexServers()).toEqual(["linear"]);
 	});
 
+	test("treats a server named like an Object.prototype member as an ordinary entry", () => {
+		// "constructor" is a valid plugin name; bare `in` / indexing saw
+		// Object.prototype and hashing the inherited member threw.
+		reconcileMcpServers({ constructor: LINEAR }, opts());
+		expect(claudeServers()).toEqual(["constructor"]);
+		expect(pdevServers()).toEqual(["constructor"]);
+		expect(codexServers()).toEqual(["constructor"]);
+
+		expect(
+			reconcileMcpServers({ constructor: LINEAR }, opts()).every(
+				(report) => !report.wrote,
+			),
+		).toBe(true);
+
+		reconcileMcpServers({}, opts());
+		expect(claudeServers()).toEqual([]);
+		expect(pdevServers()).toEqual([]);
+		expect(codexServers()).toEqual([]);
+	});
+
 	test("an empty desired set reaps every managed entry", () => {
 		reconcileMcpServers({ linear: LINEAR, notion: NOTION }, opts());
 		reconcileMcpServers({}, opts());
