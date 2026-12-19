@@ -6,17 +6,26 @@ import {
 	CONTINUE_AFTER_UPDATE_PROMPT,
 	CONTINUE_PROMPT,
 } from "@superset/chat/core";
-import type {
-	ChatRuntime,
-	ResumeSessionInput,
-	UnfinishedSession,
+import {
+	type ChatRuntime,
+	FakeHarness,
+	type FakeHarnessScript,
+	type ResumeSessionInput,
+	type UnfinishedSession,
 } from "@superset/chat-runtime";
 import {
+	createTestRuntime,
+	FAKE_HARNESS,
+	waitFor,
+} from "@superset/chat-runtime/testing";
+import {
+	type ClosedChat,
 	closedChatsOf,
 	RESUME_MARKER_MAX_AGE_MS,
 	recordUnfinishedChats,
 	restoreClosedChats,
 	resumeUnfinishedChats,
+	settleResumedChats,
 	writeClosedChats,
 } from "./resumeAfterUpdate";
 
@@ -166,9 +175,84 @@ describe("resuming chats after an update", () => {
 		});
 
 		expect(result).toMatchObject({
-			resumed: 0,
+			resumed: [],
 			offer: [{ sessionId: "chat-1" }],
 		});
+	});
+});
+
+describe("chats resumed after an update", () => {
+	function resumeWith(start: FakeHarnessScript["start"]) {
+		const resuming = new Map<string, ClosedChat>();
+		const failed: ClosedChat[] = [];
+		const settle = () => failed.push(...settleResumedChats(runtime, resuming));
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[FAKE_HARNESS, () => new FakeHarness({ start, turns: [] })],
+			]),
+			observer: { started: () => {}, stopped: () => {}, published: settle },
+		});
+		const result = resumeUnfinishedChats({
+			markerPath: markerIn({
+				requestedAt: 1_000,
+				sessions: [{ ...UNFINISHED, harness: FAKE_HARNESS }],
+			}),
+			runtime: () => runtime,
+			resolveCwd: () => "/worktree",
+			now: 2_000,
+		});
+		for (const chat of result.resumed) resuming.set(chat.sessionId, chat);
+		settle();
+		return { runtime, resuming, failed, result };
+	}
+
+	test("a chat whose agent fails to start is handed back with its prompts", async () => {
+		const { runtime, resuming, failed, result } = resumeWith([
+			{ kind: "session", session: { status: "dead" } },
+		]);
+		await waitFor(() => resuming.size === 0);
+		await runtime.dispose();
+
+		expect(failed).toEqual(result.resumed);
+		expect(failed).toMatchObject([
+			{
+				harnessSessionId: "agent-1",
+				interrupted: true,
+				prompts: [[{ type: "text", text: "queued" }]],
+			},
+		]);
+		expect(failed[0]?.sessionId).not.toBe("chat-1");
+	});
+
+	test("a chat whose agent starts is left to the live session", async () => {
+		const { runtime, resuming, failed } = resumeWith([
+			{
+				kind: "session",
+				session: { status: "idle", harnessSessionId: "agent-1" },
+			},
+		]);
+		await waitFor(() => resuming.size === 0);
+		await runtime.dispose();
+
+		expect(failed).toEqual([]);
+	});
+
+	test("a stop while the agent is still starting records the chat for the next start", () => {
+		const markerPath = markerIn({ requestedAt: 1_000 });
+		const { runtime, resumed } = fakeRuntime([]);
+		const starting = { ...UNFINISHED, sessionId: "chat-starting" };
+
+		recordUnfinishedChats(runtime, markerPath, [starting]);
+		resumeUnfinishedChats({
+			markerPath,
+			runtime: () => runtime,
+			resolveCwd: () => "/worktree",
+			now: 2_000,
+		});
+
+		expect(resumed.map((input) => input.sourceSessionId)).toEqual([
+			"chat-starting",
+		]);
 	});
 });
 
