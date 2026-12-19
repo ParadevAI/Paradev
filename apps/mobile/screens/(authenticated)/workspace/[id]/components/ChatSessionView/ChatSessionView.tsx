@@ -1,22 +1,29 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-	approvalAsker,
-	deriveQueuedPrompts,
-	displayText,
-	launchConfigSelections,
+	composerAnswer,
+	promptSteer,
 	runningTurnId,
+	type SessionSnapshot,
 } from "@superset/chat/core";
-import type { Decision } from "@superset/chat/protocol";
+import {
+	type Decision,
+	notRunningSessionId,
+	type UserContent,
+} from "@superset/chat/protocol";
 import {
 	ItemBodiesProvider,
+	useApprovals,
 	useChatSession,
-	useTimeline,
+	usePendingPrompts,
+	useQueuedPrompts,
+	useStoredHistory,
 } from "@superset/chat/react";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { ListEnd } from "lucide-react-native";
 import {
+	type ComponentProps,
 	forwardRef,
 	useCallback,
 	useEffect,
@@ -25,9 +32,10 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { ActionSheetIOS, Alert, Pressable, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
+import { showActionSheet } from "@/lib/action-sheet";
 import type { ChatAttachmentPart } from "@/lib/attachments/chatParts";
 import {
 	type ChatHost,
@@ -35,45 +43,35 @@ import {
 	getChatTransport,
 } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
+import { useColumnInset } from "@/lib/layout";
+import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
-import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
-import { useActiveChatStore } from "../../stores/activeChatStore";
-import { useChatActivityStore } from "../../stores/chatActivityStore";
 import {
-	type ChatRow,
-	chatRows,
-	groupActivity,
-	groupPositions,
-	lastReplyKeys,
-} from "../../utils/chatRows";
+	useListTimingLog,
+	useRowsDrawnLog,
+	useStateChangeLog,
+	useTranscriptCommitLog,
+} from "../../hooks/useChatTimingLog";
+import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
+import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
+import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
+import { useTapHandlers } from "../../hooks/useTapHandlers";
+import { useActiveChatStore } from "../../stores/activeChatStore";
+import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
-import { ChatRowView } from "../ChatRowView";
+import { ChatNotice } from "../ChatNotice";
+import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
-import { useTapHandlers } from "./hooks/useTapHandlers";
-import { type TextRow, withRowText } from "./utils/withRowText";
+import { chatSessionChrome } from "./utils/chatSessionChrome";
+import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
-const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
-
-function activityTexts(
-	activity: ChatRow[],
-	snapshot: Parameters<typeof displayText>[0],
-): Record<string, string> {
-	return Object.fromEntries(
-		activity.flatMap((row) =>
-			row.kind === "item" &&
-			(row.item.kind === "reasoning" || row.item.kind === "agent_message")
-				? [[row.item.id, displayText(snapshot, row.item.id)]]
-				: [],
-		),
-	);
-}
 
 export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
 
@@ -81,8 +79,21 @@ export interface ChatSessionViewHandle {
 	send: (text: string, attachments?: ChatAttachment[]) => Promise<void>;
 }
 
-interface ChatSessionViewProps {
+export interface ChatSessionViewProps {
 	sessionId: string;
+	/** A cloud box: its stored copy shows, and its wake shows no connection state. */
+	cloud: boolean;
+	/** Turning true cuts a waiting first load short. */
+	hostReady?: boolean;
+	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
+	placeholder?: SessionSnapshot;
+	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
+	onSessionGone?: (prompts: UserContent[][]) => boolean;
+	onPromptsReturned?: (prompts: UserContent[][]) => void;
+	onLaunchEnd?: (lost: boolean) => void;
+	pendingPrompts: UserContent[][];
+	holdPendingPrompts: boolean;
+	onPendingPromptsSent: () => void;
 	workspaceId: string;
 	host: ChatHost;
 	hostUrl: string;
@@ -95,6 +106,9 @@ interface ChatSessionViewProps {
 		diffstat: PullRequestDiffstat | null;
 	};
 	onOpenPullRequests?: () => void;
+	fresh?: boolean;
+	onFreshEnd?: () => void;
+	notice?: ComponentProps<typeof ChatNotice>;
 }
 
 /**
@@ -108,6 +122,13 @@ export const ChatSessionView = forwardRef<
 >(function ChatSessionView(
 	{
 		sessionId,
+		placeholder,
+		onSessionGone,
+		onPromptsReturned,
+		onLaunchEnd,
+		pendingPrompts,
+		holdPendingPrompts,
+		onPendingPromptsSent,
 		workspaceId,
 		host,
 		hostUrl,
@@ -115,6 +136,11 @@ export const ChatSessionView = forwardRef<
 		onTap,
 		pullRequestChip,
 		onOpenPullRequests,
+		cloud,
+		hostReady,
+		fresh = false,
+		onFreshEnd,
+		notice,
 	},
 	ref,
 ) {
@@ -131,34 +157,97 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client });
-	const groups = useTimeline(chat.snapshot);
-	const rows = useMemo(
-		() => groupActivity(chatRows(groups, chat.outbox)),
-		[groups, chat.outbox],
+	const chat = useChatSession({ client, hostReady });
+	const steerByDefault = useChatSendMode() === "steer";
+	const stored = useStoredChatSnapshot({
+		workspaceId: cloud ? workspaceId : null,
+		sessionId,
+		kind: "chat",
+	});
+	const history = useStoredHistory(stored.snapshot, chat.snapshot);
+	const [settledId, setSettledId] = useState<string | null>(null);
+	const settled = settledId === sessionId;
+	if (chat.connection !== "connecting" && !settled) setSettledId(sessionId);
+	const chrome = chatSessionChrome({
+		hasPlaceholder: placeholder !== undefined,
+		historyShown: history.items.size > 0,
+		sessionStatus: chat.snapshot.session?.status,
+		settled,
+		connection: chat.connection,
+		sandbox: cloud,
+	});
+	const showPlaceholder = chrome.launch === "waiting";
+	const shown = placeholder && showPlaceholder ? placeholder : history;
+	useEffect(() => {
+		if (chrome.launch === "done" || chrome.launch === "lost")
+			onLaunchEnd?.(chrome.launch === "lost");
+	}, [chrome.launch, onLaunchEnd]);
+	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
+		held: holdPendingPrompts,
+		onSent: onPendingPromptsSent,
+		prompts: pendingPrompts,
+		ready: chat.status === "ready",
+		sendPrompt: chat.sendPrompt,
+	});
+	const sentOutbox = chat.outbox;
+	useStateChangeLog("outbox", __DEV__ ? outboxTiming(sentOutbox) : "");
+	useStateChangeLog(
+		"send gate",
+		__DEV__
+			? sendGateTiming({
+					sessionId,
+					connection: chat.connection,
+					status: chat.status,
+					hostReady,
+					held: holdPendingPrompts,
+					pending: pendingPrompts.length,
+				})
+			: "",
 	);
-	const [textRowCache] = useState(() => new WeakMap<ChatRow, TextRow>());
-	const textRows = useMemo(
+	const discardPrompt = chat.discardPrompt;
+	useEffect(() => {
+		const failed = sentOutbox.filter((entry) => entry.state === "failed");
+		if (failed.length === 0) return;
+		const gone = failed.filter(
+			(entry) => notRunningSessionId(entry.lastError) !== null,
+		);
+		for (const entry of gone) keepClientId(entry.content, entry.clientId);
+		const handedOver =
+			gone.length > 0 &&
+			onSessionGone?.(gone.map((entry) => entry.content)) === true;
+		const restored = handedOver
+			? failed.filter((entry) => !gone.includes(entry))
+			: failed;
+		for (const entry of failed) discardPrompt(entry.clientId);
+		if (restored.length > 0)
+			onPromptsReturned?.(restored.map((entry) => entry.content));
+	}, [
+		sentOutbox,
+		discardPrompt,
+		onSessionGone,
+		onPromptsReturned,
+		keepClientId,
+	]);
+	const outbox = useMemo(
 		() =>
-			withRowText(
-				rows,
-				(row) =>
-					row.kind === "item" &&
-					(row.item.kind === "agent_message" || row.item.kind === "reasoning")
-						? displayText(chat.snapshot, row.item.id)
-						: "",
-				textRowCache,
-			),
-		[rows, chat.snapshot, textRowCache],
+			pendingPrompts.length === 0
+				? chat.outbox
+				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
+		[chat.outbox, pendingPrompts, pendingIds],
 	);
-	const positions = useMemo(() => groupPositions(rows), [rows]);
-	const replyEnds = useMemo(() => lastReplyKeys(rows), [rows]);
+	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
+		shown,
+		outbox,
+		workspaceId,
+	);
+	useTranscriptCommitLog("live", textRows.length);
+	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
+	const logListTiming = useListTimingLog("live");
 	const [dockHeight, setDockHeight] = useState(0);
-	const queued = useMemo(
-		() => deriveQueuedPrompts(chat.snapshot),
-		[chat.snapshot],
-	);
+	const listKey = textRows.length === 0 ? "empty" : "rows";
+	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
+	const starting = session?.status === "starting";
 	const queuePaused = session?.queuePaused === true;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
 	const queueControls = session?.queueControls === true;
@@ -169,30 +258,13 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
-	const configOptions = session?.configOptions;
-	const agentStatus = session?.status;
 	useEffect(() => {
 		if (!hasPendingLaunch || launchStarted.current) return;
 		if (chat.status !== "ready") return;
-		const run = async (options: NonNullable<typeof configOptions>) => {
-			launchStarted.current = true;
-			const launch = usePendingChatLaunchStore.getState().take(sessionId);
-			if (!launch) return;
-			for (const selection of launchConfigSelections(options, launch)) {
-				await chat
-					.setConfigOption(selection.configId, selection.value)
-					.catch(() => {});
-			}
-			if (launch.content.length > 0) chat.sendPrompt(launch.content);
-		};
-		if (configOptions) {
-			void run(configOptions);
-			return;
-		}
-		if (agentStatus !== "idle") return;
-		const timer = setTimeout(() => void run([]), CONFIG_OPTIONS_GRACE_MS);
-		return () => clearTimeout(timer);
-	}, [hasPendingLaunch, chat, configOptions, agentStatus, sessionId]);
+		launchStarted.current = true;
+		const launch = usePendingChatLaunchStore.getState().take(sessionId);
+		if (launch && launch.content.length > 0) chat.sendPrompt(launch.content);
+	}, [hasPendingLaunch, chat, sessionId]);
 
 	const failAlert = useCallback(
 		(title: string) => (cause: unknown) => Alert.alert(title, errorCopy(cause)),
@@ -220,7 +292,7 @@ export const ChatSessionView = forwardRef<
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
-			ActionSheetIOS.showActionSheetWithOptions(
+			showActionSheet(
 				{
 					options: [
 						t({ message: "Branch from here" }),
@@ -276,6 +348,19 @@ export const ChatSessionView = forwardRef<
 		[chat, confirmedModeId, failAlert, t],
 	);
 
+	const sessionConfigOptions = session?.configOptions;
+	const configOptions = useMemo(
+		() => sessionConfigOptions ?? [],
+		[sessionConfigOptions],
+	);
+	const selectConfigOption = useCallback(
+		(configId: string, value: string) =>
+			void chat
+				.setConfigOption(configId, value)
+				.catch(failAlert(t({ message: "Could not change the setting" }))),
+		[chat, failAlert, t],
+	);
+
 	const steerQueued = useCallback(
 		(itemId: string) =>
 			void chat
@@ -300,6 +385,7 @@ export const ChatSessionView = forwardRef<
 
 	const actions = {
 		selectMode,
+		selectConfigOption,
 		stop,
 		steerQueued,
 		removeQueued,
@@ -311,12 +397,15 @@ export const ChatSessionView = forwardRef<
 		useActiveChatStore.getState().publish(sessionId, {
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
+			configOptions,
 			running: turnId !== null,
 			queued,
 			queuePaused,
 			queuePausedByShutdown,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
+			selectConfigOption: (configId, value) =>
+				actionsRef.current.selectConfigOption(configId, value),
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
@@ -327,6 +416,7 @@ export const ChatSessionView = forwardRef<
 		modes,
 		pendingModeId,
 		confirmedModeId,
+		configOptions,
 		turnId,
 		queued,
 		queuePaused,
@@ -338,97 +428,96 @@ export const ChatSessionView = forwardRef<
 		[sessionId],
 	);
 
+	const approvals = useApprovals(chat.snapshot);
 	useImperativeHandle(
 		ref,
 		() => ({
 			send: async (text: string, attachments: ChatAttachment[] = []) => {
 				if (!text.trim() && attachments.length === 0) return;
-				chat.sendPrompt([
+				const content: UserContent[] = [
 					...(text.trim() ? [{ type: "text" as const, text }] : []),
 					...attachments.map((attachment) => ({
 						...attachment,
 						type: "attachment" as const,
 					})),
-				]);
+				];
+				const pending = loaded
+					? approvals.filter((approval) => !approval.parentItemId)
+					: [];
+				const [question] = pending;
+				const answer =
+					pending.length === 1 && question
+						? composerAnswer(question, content)
+						: null;
+				if (question && answer) {
+					await chat.respondToApproval(question.id, answer);
+					return;
+				}
+				for (const approval of pending) {
+					void chat
+						.respondToApproval(approval.id, { type: "cancel" })
+						.catch(() => {});
+				}
+				chat.sendPrompt(
+					content,
+					promptSteer({
+						runningTurnId: turnId,
+						hasPendingApproval: pending.length > 0,
+						steer: steerByDefault,
+						softDefault: true,
+					}),
+				);
 			},
 		}),
-		[chat],
+		[chat, approvals, loaded, turnId, steerByDefault],
 	);
 
 	const router = useRouter();
 	const headerHeight = useHeaderHeight();
-	const latest = useRef({ rows, snapshot: chat.snapshot });
-	latest.current = { rows, snapshot: chat.snapshot };
-	const openActivity = useCallback(
-		(key: string) => {
-			const { rows: current, snapshot } = latest.current;
-			const row = current.find((candidate) => candidate.key === key);
-			if (row?.kind !== "activity") return;
-			useChatActivityStore
-				.getState()
-				.open(key, row.rows, activityTexts(row.rows, snapshot));
-			router.push(`/(authenticated)/workspace/${workspaceId}/activity`);
-		},
-		[router, workspaceId],
-	);
-	const openActivityKey = useChatActivityStore((state) => state.openKey);
-	useEffect(() => {
-		if (!openActivityKey) return;
-		const row = rows.find((candidate) => candidate.key === openActivityKey);
-		if (row?.kind !== "activity") return;
-		useChatActivityStore
-			.getState()
-			.publish(row.rows, activityTexts(row.rows, chat.snapshot));
-	}, [openActivityKey, rows, chat.snapshot]);
 
 	const renderRow = useCallback(
-		({ item: { row, text }, index }: { item: TextRow; index: number }) => {
-			const position = positions[index] ?? "single";
-			const parent =
-				row.kind === "item"
-					? approvalAsker(chat.snapshot.items, row.item)
-					: undefined;
-			const asker = parent
-				? parent.title || t({ message: "Subagent" })
-				: undefined;
-			const endsGroup = position === "single" || position === "last";
-			return (
-				<View className={endsGroup ? "pb-5" : "pb-2.5"}>
-					<ChatRowView
-						asker={asker}
-						harness={harness}
-						hostUrl={hostUrl}
-						onDiscardPrompt={chat.discardPrompt}
-						onLongPressMessage={branchFrom}
-						onOpenActivity={openActivity}
-						onRespond={onRespond}
-						onRetryPrompt={chat.retryPrompt}
-						isLastReply={replyEnds.has(row.key)}
-						row={row}
-						text={text}
-					/>
-				</View>
-			);
-		},
+		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
+			<ChatTranscriptRow
+				harness={harness}
+				hostUrl={hostUrl}
+				isLastReply={replyEnds.has(row.key)}
+				items={shown.items}
+				onDiscardPrompt={chat.discardPrompt}
+				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
+				onOpenActivity={openActivity}
+				onRespond={onRespond}
+				onRetryPrompt={chat.retryPrompt}
+				position={positions[index] ?? "single"}
+				row={row}
+				sessionId={sessionId}
+				text={text}
+			/>
+		),
 		[
+			sessionId,
 			harness,
 			hostUrl,
 			chat,
+			shown,
 			onRespond,
 			branchFrom,
+			showPlaceholder,
 			positions,
 			replyEnds,
 			openActivity,
-			t,
 		],
 	);
 
+	useEffect(() => {
+		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
+	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
 	const tapHandlers = useTapHandlers(onTap);
+	const columnInset = useColumnInset(16);
 
 	const banner =
-		session?.status === "dead"
+		chrome.banner === "ended"
 			? t({ message: "This chat has ended." })
-			: chat.connection !== "open" && chat.status === "ready"
+			: chrome.banner === "reconnecting"
 				? t({ message: "Reconnecting…" })
 				: null;
 
@@ -445,11 +534,12 @@ export const ChatSessionView = forwardRef<
 			<ItemBodiesProvider requestItemBodies={chat.requestItemBodies}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
-						contentContainerClassName="px-4"
 						contentContainerStyle={{
 							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
+							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
+						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
 							chat.hasOlder ? (
@@ -466,6 +556,8 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
+						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
@@ -474,10 +566,12 @@ export const ChatSessionView = forwardRef<
 				</View>
 			</ItemBodiesProvider>
 			<View
-				className="absolute inset-x-0 bottom-0 gap-2 px-3 pb-2"
+				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
+				style={{ paddingHorizontal: columnInset - 4 }}
 				onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)}
 				pointerEvents="box-none"
 			>
+				{notice ? <ChatNotice {...notice} /> : null}
 				{pullRequestChip || queued.length > 0 ? (
 					<View
 						className="flex-row flex-wrap gap-2"

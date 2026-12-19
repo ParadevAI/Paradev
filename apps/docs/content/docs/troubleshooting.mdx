@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Symptoms, causes, and fixes for common issues
+description: Symptoms, causes, and fixes for common issues, such as lost workspaces, updates, gh and git setup, missing dependencies, remote hosts, and failed automations.
 ---
 
 ## All My Workspaces or Projects Disappeared
@@ -56,13 +56,13 @@ One branch = one workspace. If the branch is already checked out in another work
 
 ## Agent Isn't Showing Up in the Launcher
 
-Paradev detects installed agents automatically, but each agent can be enabled or disabled.
+Paradev detects installed agents automatically.
 
-**Fix:** check **Settings → Agents**: confirm the agent is **Enabled** and its command is correct. **Reset to Defaults** restores the shipped configuration.
+**Fix:** open **Settings → Terminal → Agent settings** and confirm the agent's command is correct. **Restore defaults** on the agent restores its shipped configuration.
 
 ## Remote Host Won't Connect
 
-The host machine must be awake, online, and connected to the relay. On the host, enable **Settings → Remote Access → Allow remote access to this device via relay** (desktop), or run `superset start --daemon` (CLI).
+The host machine must be awake, online, and connected to the relay. On the host, enable **Settings → Remote Access → Allow remote access to this device via relay** (desktop), or run `paradev start --daemon` (CLI).
 
 In the mobile app:
 

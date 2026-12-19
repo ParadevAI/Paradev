@@ -38,6 +38,24 @@ describe("resolveTriggers", () => {
 		expect(result).toHaveLength(1);
 	});
 
+	it("keeps a Slack trigger's includeThreadReplies", () => {
+		const [trigger] =
+			resolveTriggers({
+				triggersFile: fileWith(
+					JSON.stringify([
+						{
+							config: {
+								...TRIGGER.config,
+								event: "message_in_channel",
+								includeThreadReplies: true,
+							},
+						},
+					]),
+				),
+			}) ?? [];
+		expect(trigger?.config).toMatchObject({ includeThreadReplies: true });
+	});
+
 	// A trigger write replaces the whole set, so silently preferring one source
 	// would delete whatever the ignored one held.
 	it("refuses both sources at once", () => {

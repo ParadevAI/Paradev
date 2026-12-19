@@ -1,22 +1,27 @@
-import { createHash } from "node:crypto";
 import matter from "gray-matter";
-import { fetchSkill, SKILL_NAMES } from "../skills-source";
+import {
+	fetchSkill,
+	SKILL_NAMES,
+	skillArchive,
+	skillArchiveUrl,
+} from "@/lib/skills-source";
 
 export async function GET() {
 	const skills = (
 		await Promise.all(
 			SKILL_NAMES.map(async (name) => {
-				const content = await fetchSkill(name);
-				if (!content) return null;
-				const { data } = matter(content);
-				const digest = createHash("sha256").update(content).digest("hex");
+				const [content, archive] = await Promise.all([
+					fetchSkill(name),
+					skillArchive(name),
+				]);
+				if (!content || !archive) return null;
 				return {
 					name,
-					type: "skill-md",
-					description: data.description,
-					url: `/.well-known/agent-skills/${name}/SKILL.md`,
-					files: ["SKILL.md"],
-					digest: `sha256:${digest}`,
+					type: "archive",
+					description: matter(content).data.description,
+					url: skillArchiveUrl(name),
+					files: archive.paths,
+					digest: archive.digest,
 				};
 			}),
 		)
@@ -28,7 +33,7 @@ export async function GET() {
 
 	return Response.json({
 		$schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-		repository: "https://github.com/paradevai/skills",
+		repository: "https://github.com/paradevai/paradev",
 		skills,
 	});
 }

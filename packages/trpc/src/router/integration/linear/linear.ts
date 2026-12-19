@@ -1,14 +1,18 @@
 import { db } from "@superset/db/client";
 import { connections, type LinearConfig } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
 	grantSharedWithAnotherConnection,
-	userConnection,
+	userConnections,
 } from "../../../lib/connectors";
 import { personProcedure } from "../../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../utils";
+import {
+	resolveLinearConnection,
+	rethrowAmbiguousLinearConnection,
+} from "./connection";
 import { linearLiveRouter } from "./live";
 import { callLinear, callLinearForConnection } from "./refresh";
 import { trackTasksInSupersetWithoutLinear } from "./tracker";
@@ -20,12 +24,10 @@ export const linearRouter = {
 		.input(z.object({ organizationId: z.uuid() }))
 		.query(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
-			const connection = await userConnection(
+			const connection = await resolveLinearConnection(
 				input.organizationId,
-				"linear",
 				ctx.session.user.id,
-				{ includeDisconnected: true },
-			);
+			).catch(rethrowAmbiguousLinearConnection);
 			if (!connection) return null;
 			return {
 				config:
@@ -40,24 +42,28 @@ export const linearRouter = {
 		.input(z.object({ organizationId: z.uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
-			const connection = await userConnection(
+			const owned = await userConnections(
 				input.organizationId,
 				"linear",
 				ctx.session.user.id,
 				{ includeDisconnected: true },
 			);
-			if (!connection) {
+			if (owned.length === 0) {
 				return { success: false, error: "No connection found" };
 			}
 
-			if (!(await grantSharedWithAnotherConnection(connection))) {
+			const leaving = owned.map((connection) => connection.id);
+			for (const connection of owned) {
+				if (await grantSharedWithAnotherConnection(connection, leaving)) {
+					continue;
+				}
 				try {
 					await callLinearForConnection(connection.id, (client) =>
 						client.logout(),
 					);
 				} catch {}
 			}
-			await db.delete(connections).where(eq(connections.id, connection.id));
+			await db.delete(connections).where(inArray(connections.id, leaving));
 			await trackTasksInSupersetWithoutLinear(input.organizationId);
 			return { success: true };
 		}),
@@ -70,7 +76,7 @@ export const linearRouter = {
 				input.organizationId,
 				ctx.session.user.id,
 				(client) => client.teams(),
-			);
+			).catch(rethrowAmbiguousLinearConnection);
 			if (!teams) return [];
 			return teams.nodes.map((t) => ({ id: t.id, name: t.name, key: t.key }));
 		}),

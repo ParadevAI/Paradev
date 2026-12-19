@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LuX } from "react-icons/lu";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { CloudTaskRow } from "./CloudTaskRow";
 
 const meta = {
@@ -16,8 +16,6 @@ const meta = {
 		task: {
 			id: "task-2463",
 			slug: "SUPER-2463",
-			externalProvider: null,
-			externalKey: null,
 			title: "Cloud workspace presence in the sidebar",
 			status: { type: "started", color: "#f2c94c", progressPercent: 60 },
 		},
@@ -64,5 +62,11 @@ export const WithTrailing: Story = {
 				<LuX className="size-3" />
 			</button>
 		),
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.tab();
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Unlink" }),
+		).toBeVisible();
 	},
 };

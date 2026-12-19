@@ -1,6 +1,6 @@
 ---
 title: "Keeping Terminal Sessions Alive Across Electron App Restarts"
-description: "How we built a process-isolated terminal host that survives app restarts, handles backpressure gracefully, and enables cold restore from disk."
+description: "How Paradev keeps terminal sessions alive across Electron app restarts with a detached daemon, NDJSON over Unix sockets, backpressure, and cold restore."
 author: avi
 date: 2026-01-26
 category: Engineering
@@ -9,7 +9,7 @@ relatedSlugs:
   - how-to-get-hit
 ---
 
-Paradev keeps terminal sessions running when the desktop app restarts. [Andreas Asprou](https://x.com/andyasprou) led the work. This post explains how we separated the terminals from the app process.
+Paradev [keeps terminal sessions running when the desktop app restarts](https://docs.paradev.com/keep-agents-running). [Andreas Asprou](https://x.com/andyasprou) led the work. This post explains how we separated the terminals from the app process.
 
 ---
 

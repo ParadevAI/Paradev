@@ -1,8 +1,8 @@
 ---
 title: "How to Run Multiple Claude Code Agents in Parallel"
-description: "Learn how to run multiple Claude Code sessions at once in separate worktrees. Compare terminal tabs, tmux, manual Git worktrees, and Paradev's orchestration workflow."
+description: "How to run several Claude Code sessions at once, each in its own Git worktree. Compare terminal tabs, tmux, manual worktrees, and Paradev."
 date: 2026-03-20
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "tutorial"
 competitors:
   - claude-code
@@ -16,7 +16,7 @@ keywords:
   - claude code tmux
 ---
 
-Run multiple Claude Code sessions by assigning each task its own Git worktree and branch. Install the project dependencies in each worktree, launch a session there, and review each diff before merging. Separate working directories prevent shared-checkout edits; they do not prevent merge conflicts or isolate shared services.
+Run multiple Claude Code sessions by assigning each task its own [Git worktree](https://git-scm.com/docs/git-worktree) and branch. Install the project dependencies in each worktree, launch a session there, and review each diff before merging. Separate working directories prevent shared-checkout edits; they do not prevent merge conflicts or isolate shared services. Paradev creates the worktree and branch for each task, starts Claude Code in it, and shows every session's diff in one place.
 
 ---
 
@@ -126,6 +126,8 @@ The right loop is:
 
 This is why worktrees matter so much: every agent's output stays on its own branch until you decide what lands.
 
+To compare approaches, give the same task to two agents, each in its own worktree from the same commit, then compare the two diffs and keep the better one. Paradev's [race agents recipe](https://docs.paradev.com/recipes/race-agents) creates one workspace per attempt, and [Compare coding agents side by side](/compare/compare-coding-agents-side-by-side) covers the method. Each attempt can use a different agent, such as Claude Code in one workspace and Codex or OpenCode in another; see [Supported agents](https://docs.paradev.com/supported-agents).
+
 ## Verify the setup before adding more agents
 
 In each session, run these commands and compare the output:
@@ -151,7 +153,7 @@ Paradev is useful here because it removes the boring parts of manual parallelism
 - separate worktree per task
 - separate branch per task
 - persistent terminal sessions that resume with `claude --resume` after a crash or reboot
-- a Workspaces page that groups sessions into Needs attention, Working, Needs review, Idle, and Merged
+- a Workspaces page that groups sessions into Needs attention, Working, Finished · unread, In review, Idle, and Merged
 - Claude Code subagents listed under their parent session
 - one interface for reviewing outputs, committing, pushing, and opening pull requests
 - a [chat interface](https://docs.paradev.com/chat) that shows a Claude Code session as a chat, with a CLI / Chat toggle that keeps the same session

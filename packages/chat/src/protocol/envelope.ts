@@ -133,6 +133,17 @@ export const turnErrorSchema = z.looseObject({
 });
 export type TurnError = z.infer<typeof turnErrorSchema>;
 
+const USAGE_LIMIT_MESSAGE =
+	/(?:usage|spend|spending|monthly|weekly|daily) limits? (?:reached|exceeded)|(?:reached|hit) your (?:[\w'-]+ ){0,4}(?:usage|spend|spending) limits?|hit your (?:usage )?limit|(?:quota|credits?) (?:exceeded|exhausted|depleted)|exceeded your current quota|insufficient[_ ](?:quota|credits)|usage credits (?:are |is )?required|(?:have|has) used (?:your|its) (?:monthly (?:budget|limit)|\$\d)|is out of credits|credits? balance is too low|hit your spend cap|reached (?:its|the) spend limit|reached the usage limit your|(?:today's|daily|weekly|monthly) usage limit (?:for [\w ]+ )?is reached|exhausted your (?:daily|weekly|monthly) quota/i;
+
+/** Gemini words a per-minute 429 as "exceeded your current quota" and links its rate-limit docs. */
+const RATE_LIMIT_MESSAGE = /rate[-_ ]?limit/i;
+
+/** Providers word a usage or spend refusal many ways; adapters often see only that text. */
+export function isUsageLimitMessage(message: string): boolean {
+	return USAGE_LIMIT_MESSAGE.test(message) && !RATE_LIMIT_MESSAGE.test(message);
+}
+
 export const turnSchema = z.looseObject({
 	id: z.string().min(1),
 	status: z.enum(["running", "completed", "failed", "interrupted"]),

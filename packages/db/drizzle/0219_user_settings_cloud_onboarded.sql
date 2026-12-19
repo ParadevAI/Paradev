@@ -1,0 +1,1 @@
+ALTER TABLE "user_settings" ADD COLUMN "cloud_onboarded" boolean DEFAULT false NOT NULL;

@@ -1,3 +1,4 @@
+import { isRemoteUser } from "../../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../../terminal/terminal";
 import type { HostServiceContext } from "../../../../types";
 import type { TerminalDescriptor } from "./types";
@@ -27,6 +28,7 @@ export async function startCommandTerminal(
 		workspaceId: args.workspaceId,
 		db: args.ctx.db,
 		eventBus: args.ctx.eventBus,
+		createdByRemoteUser: isRemoteUser(args.ctx.isLocalCaller),
 		initialCommand: args.command,
 	});
 	if ("error" in result) {

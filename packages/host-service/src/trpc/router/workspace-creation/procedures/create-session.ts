@@ -8,15 +8,18 @@ import { TRPCError } from "@trpc/server";
 import { isNull } from "drizzle-orm";
 import { z } from "zod";
 import { workspaces } from "../../../../db/schema";
+import { primeLaunchCatalogs } from "../../../../model-catalog/catalog";
 import type { HostServiceContext } from "../../../../types";
 import {
 	getLocalWorkspace,
 	insertLocalWorkspace,
 	toCloudShape,
 } from "../../../../workspaces/local-workspace-store";
-import { setWorkspaceNamingState } from "../../../../workspaces/workspace-naming-state";
 import { protectedProcedure } from "../../../index";
-import { validateAgentLaunchOptions } from "../../agents";
+import {
+	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
+} from "../../agents";
 import { initEmptyRepo } from "../../project/utils/resolve-repo";
 import { startCommandTerminal } from "../shared/command-terminal";
 import {
@@ -29,7 +32,7 @@ import {
 } from "../shared/session-paths";
 import { sanitizeBranchCandidate } from "../utils/ai-workspace-names";
 import { deduplicateBranchName } from "../utils/sanitize-branch";
-import { scheduleWorkspaceNaming } from "../utils/workspace-naming-job";
+import { startWorkspaceNaming } from "../utils/workspace-naming-job";
 
 const createSessionInputSchema = z.object({
 	// Optimistic-UI idempotency key; becomes the row id.
@@ -72,6 +75,7 @@ const NEW_SESSION_NAME = "New session";
 export const createSession = protectedProcedure
 	.input(createSessionInputSchema)
 	.mutation(async ({ ctx, input }) => {
+		await primeLaunchCatalogs(ctx.db, input.agents ?? []);
 		for (const launch of input.agents ?? []) {
 			validateAgentLaunchOptions(ctx.db, launch);
 		}
@@ -88,6 +92,9 @@ export const createSession = protectedProcedure
 					agents: [],
 				};
 			}
+		}
+		for (const launch of input.agents ?? []) {
+			validateChatLaunchOptions(launch);
 		}
 
 		// AI title, same contract as `workspaces.create`: only when the
@@ -172,13 +179,14 @@ export const createSession = protectedProcedure
 		}
 
 		if (wantAi) {
-			setWorkspaceNamingState(ctx.db, row.id, {
+			const chat = input.agents?.[0]?.surface === "chat";
+			startWorkspaceNaming(ctx, row.id, {
 				prompt: composerPrompt,
 				attempts: 0,
 				branch: null,
 				agent: namingAgent ?? null,
+				chat,
 			});
-			scheduleWorkspaceNaming(ctx, row.id);
 		}
 
 		const terminalsResult: Array<{ terminalId: string; label: string }> = [];

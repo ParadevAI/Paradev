@@ -28,13 +28,25 @@ export type ToolInputOf<Input extends ToolInput> = Input extends z.ZodType
 		? z.output<z.ZodObject<Input>>
 		: never;
 
+export type ToolHints = Omit<ToolAnnotations, "title"> & {
+	readOnlyHint: boolean;
+	destructiveHint: boolean;
+	openWorldHint: boolean;
+};
+
 export interface ToolDef<Input extends ToolInput, Output extends ZodRawShape> {
 	name: string;
+	title: string;
 	description: string;
-	annotations?: ToolAnnotations;
+	annotations: ToolHints;
+	_meta?: Record<string, unknown>;
 	inputSchema?: Input;
 	outputSchema?: Output;
-	handler: (input: ToolInputOf<Input>, ctx: McpContext) => Promise<unknown>;
+	handler: (
+		input: ToolInputOf<Input>,
+		ctx: McpContext,
+		signal?: AbortSignal,
+	) => Promise<unknown>;
 }
 
 export interface McpToolCallEvent {
@@ -46,6 +58,8 @@ export interface McpToolCallEvent {
 	durationMs: number;
 	success: boolean;
 	errorMessage?: string;
+	/** What the tool returned, when it succeeded. */
+	result?: unknown;
 }
 
 export type McpToolCallEmitter = (event: McpToolCallEvent) => void;
@@ -119,10 +133,12 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 	server.registerTool(
 		def.name,
 		{
+			title: def.title,
 			description: def.description,
-			...(def.annotations ? { annotations: def.annotations } : {}),
+			annotations: def.annotations,
 			inputSchema: (def.inputSchema ?? {}) as ZodRawShape,
 			...(def.outputSchema ? { outputSchema: def.outputSchema } : {}),
+			...(def._meta ? { _meta: def._meta } : {}),
 		},
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the SDK callback type depends on whether inputSchema is provided; we always invoke with two args.
 		(async (args: ToolInputOf<Input>, extra: McpRequestExtra) => {
@@ -138,7 +154,7 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 
 			const startedAt = Date.now();
 			try {
-				const result = await def.handler(args, ctx);
+				const result = await def.handler(args, ctx, extra.signal);
 				emitToolCall(server, {
 					toolName: def.name,
 					userId: ctx.userId,
@@ -147,6 +163,7 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 					clientLabel: ctx.clientLabel,
 					durationMs: Date.now() - startedAt,
 					success: true,
+					result,
 				});
 				return successResult(result);
 			} catch (e) {

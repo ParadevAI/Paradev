@@ -24,6 +24,8 @@ import { PageFrame } from "../PageFrame";
 import { PageToolConsentDialog } from "../PageToolConsentDialog";
 import { CommentBubble, pinClassName } from "./components/CommentBubble";
 import { CommentPopover } from "./components/CommentPopover";
+import { PageFindBar } from "./components/PageFindBar";
+import { type PageFindOptions, usePageFind } from "./hooks/usePageFind";
 import {
 	type PinPoint,
 	pinPointOf,
@@ -49,6 +51,8 @@ interface PageCommentsViewProps {
 	presenceUrl?: () => Promise<string | null>;
 	onPublished?: () => void;
 	toolHost?: PageToolHost;
+	/** Opt in to the find bar; a browser host leaves it to its own find. */
+	find?: PageFindOptions;
 }
 
 export function PageCommentsView({
@@ -64,6 +68,7 @@ export function PageCommentsView({
 	presenceUrl,
 	onPublished,
 	toolHost,
+	find: findOptions,
 }: PageCommentsViewProps) {
 	const onLinkClickRef = useRef(onLinkClick);
 	onLinkClickRef.current = onLinkClick;
@@ -171,6 +176,15 @@ export function PageCommentsView({
 		[frameOrigin],
 	);
 
+	const find = usePageFind({
+		frameRef,
+		frameOrigin,
+		send,
+		options: findOptions,
+	});
+	const findOpen = find.state.open;
+	const closeFind = find.close;
+
 	const popoverThread = panelOpen
 		? null
 		: threads.find((thread) => thread.id === activeThreadId);
@@ -256,7 +270,10 @@ export function PageCommentsView({
 					setActiveThreadId(null);
 				}
 			}
-			if (data.type === "escape") dismiss();
+			if (data.type === "escape") {
+				if (findOpen) closeFind();
+				else dismiss();
+			}
 			if (data.type === "rects")
 				setRects(
 					data.entries.map((entry) => ({
@@ -275,8 +292,10 @@ export function PageCommentsView({
 		window.addEventListener("message", onMessage);
 		return () => window.removeEventListener("message", onMessage);
 	}, [
+		closeFind,
 		discardDraft,
 		dismiss,
+		findOpen,
 		frameOrigin,
 		pinchZoomEnabled,
 		notifyFramePointerDown,
@@ -333,6 +352,8 @@ export function PageCommentsView({
 	);
 	const stackIndex = useMemo(() => stackPins(pins), [pins]);
 
+	const commentsButtonShown = !panelOpen && (threads.length > 0 || enabled);
+
 	const activePoint = popoverThread ? pinPoints.get(popoverThread.id) : null;
 	const draftRect = draft ? (rects[PENDING_ANCHOR_ID] ?? draft.rect) : null;
 	const draftPoint =
@@ -359,7 +380,7 @@ export function PageCommentsView({
 						}}
 						// Same reasoning as the pin: this outline sits on the reader's
 						// page, so it cannot borrow the app theme's colours.
-						className="absolute top-0 left-0 rounded-sm bg-blue-500/5 ring-1 ring-blue-500/70 transition-opacity duration-150"
+						className="absolute top-0 left-0 rounded-sm bg-blue-500/10 transition-opacity duration-150"
 					/>
 				) : null}
 
@@ -370,7 +391,7 @@ export function PageCommentsView({
 							width: draftRect.width,
 							height: draftRect.height,
 						}}
-						className="absolute top-0 left-0 rounded-sm bg-blue-500/10 ring-1 ring-blue-500/70"
+						className="absolute top-0 left-0 rounded-sm bg-blue-500/15"
 					/>
 				) : null}
 
@@ -409,7 +430,7 @@ export function PageCommentsView({
 				})}
 			</div>
 
-			<div className="pointer-events-none absolute inset-0">
+			<div className="pointer-events-none absolute inset-0 z-30">
 				{draft && draftPoint ? (
 					<CommentPopover
 						point={draftPoint}
@@ -459,6 +480,17 @@ export function PageCommentsView({
 					/>
 				) : null}
 			</div>
+
+			{findOpen ? (
+				<PageFindBar
+					state={find.state}
+					className={commentsButtonShown ? "top-14" : "top-3"}
+					onQueryChange={find.setQuery}
+					onNext={find.next}
+					onPrevious={find.previous}
+					onClose={closeFind}
+				/>
+			) : null}
 
 			<PageToolConsentDialog
 				key={

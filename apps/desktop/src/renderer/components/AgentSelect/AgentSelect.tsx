@@ -12,11 +12,12 @@ import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 
 const CONFIGURE_AGENTS_VALUE = "__configure_agents__";
 
-// v1 callers' `id` doubles as the icon key. v2 ids are UUIDs, so v2 callers
-// pass `iconId: presetId` to keep the preset-keyed icon lookup working.
+// Agent ids are UUIDs, so callers pass `iconId: presetId` to keep the
+// preset-keyed icon lookup working.
 export interface AgentSelectAgent {
 	id: string;
 	label: string;
@@ -58,6 +59,7 @@ export function AgentSelect<T extends string>({
 }: AgentSelectProps<T>) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
+	const clearSettingsSearch = useSetSettingsSearchQuery();
 	const resolvedNoneLabel = noneLabel ?? t({ message: "No agent" });
 	const isDark = useIsDarkTheme();
 	const selectableIds = new Set<string>(agents.map((agent) => agent.id));
@@ -71,7 +73,11 @@ export function AgentSelect<T extends string>({
 	const handleValueChange = (nextValue: string) => {
 		if (nextValue === CONFIGURE_AGENTS_VALUE) {
 			onBeforeConfigureAgents?.();
-			void navigate({ to: "/settings/agents" });
+			clearSettingsSearch("");
+			void navigate({
+				to: "/settings/terminal",
+				search: { configureAgents: true },
+			});
 			return;
 		}
 

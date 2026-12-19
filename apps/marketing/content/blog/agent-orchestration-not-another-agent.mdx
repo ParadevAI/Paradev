@@ -1,8 +1,9 @@
 ---
 title: "Managing Several Coding Agents at Once"
-description: "Give coding agents separate workspaces, keep track of blocked tasks, and review changes while other agents keep working."
+description: "Manage several coding agents at once in Paradev: give each task its own workspace, see which agent needs an answer, and review changes while others work."
 author: satya
 date: 2026-02-18
+lastUpdated: 2026-12-08
 category: Product
 relatedSlugs:
   - parallel-coding-agents-guide
@@ -24,7 +25,7 @@ The [parallel coding guide](/blog/parallel-coding-agents-guide) walks through th
 
 ## Give each task its own workspace
 
-Agents editing the same working directory can overwrite each other's changes or mix them in the staging area. A Git worktree gives each task a separate checkout and index while sharing the repository's history.
+Agents editing the same working directory can overwrite each other's changes or mix them in the staging area. A [Git worktree](https://git-scm.com/docs/git-worktree) gives each task a separate checkout and index while sharing the repository's history.
 
 In Paradev, create a workspace and branch for each independent task. The agent works there while you keep using your main checkout. When it's ready, review its diff before merging.
 
@@ -55,5 +56,27 @@ Paradev runs CLI agents in workspace terminals. You can use Claude Code for one 
 Give each agent a clear scope and a check it must run. When one finishes, review it while the other continues. If the review queue grows faster than you can clear it, start fewer tasks or make them smaller.
 
 The point is to finish useful work with less waiting. The number of open terminals is only part of that.
+
+## Frequently asked questions
+
+### When does an orchestration workspace fit?
+
+When you run two or more agents on independent tasks and the slow part is keeping track of them and reviewing their output. For one agent on one task, the agent's own CLI is enough.
+
+### Which agents can I run?
+
+The CLI agents you already use. Claude Code, Codex, OpenCode, and many others have built-in presets, and any other CLI agent runs as a custom agent. See [Supported agents](https://docs.paradev.com/supported-agents).
+
+### Does each agent get its own workspace?
+
+Yes. Each task gets a workspace with its own Git worktree, branch, and terminals. Worktrees separate files, not ports, databases, or credentials.
+
+### How do I review what an agent changed?
+
+Open the workspace's **Changes** pane to read the diff, then commit, push, and create a pull request from there. See [Diff viewer](https://docs.paradev.com/diff-viewer).
+
+### What license does Paradev use?
+
+Paradev is open source under the MIT License. It has a free tier, and some features, such as automations and the mobile app, need Pro.
 
 **Related:** [Working with Git Worktrees in Paradev](/blog/working-with-worktrees-in-superset) · [Best Agentic IDE in 2026](/compare/best-agentic-ide)

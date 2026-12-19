@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { ProductHeroActions } from "@/app/[lang]/components/ProductHeroActions";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
+import { env } from "@/env";
 import { AgentDrive } from "./components/AgentDrive";
 import { BrowserHeroVideo } from "./components/BrowserHeroVideo";
 import { HowItWorks } from "./components/HowItWorks";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Preview your dev server next to your terminals. Your agent can click through it and check its own work.",
+					"Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/browser"),
@@ -48,7 +49,11 @@ export default async function BrowserPage() {
 								click through it and check its own work.
 							</Trans>
 						</p>
-						<ProductHeroActions source="browser" docsPath="/browser" />
+						<ProductHeroActions
+							source="browser"
+							docsPath="/browser"
+							signInUrl={`${env.NEXT_PUBLIC_WEB_URL}/sign-in`}
+						/>
 					</div>
 					<BrowserHeroVideo />
 				</section>

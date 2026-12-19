@@ -1,23 +1,32 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { prompt } from "@superset/alert-prompt";
+import {
+	acpHarnessForPreset,
+	emptySnapshot,
+	presetForAnyHarness,
+	type SessionSnapshot,
+} from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
-	ComposerSessionTab,
 } from "@superset/composer";
 import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
+import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import { hostReadsAttachmentParts } from "@superset/shared/host-version";
-import { TitlePress } from "@superset/title-press";
+import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
-import { randomUUID } from "expo-crypto";
 import {
+	type NativeStackNavigationProp,
 	Stack,
 	useFocusEffect,
 	useLocalSearchParams,
+	useNavigation,
 	useRouter,
 } from "expo-router";
 import {
@@ -26,10 +35,17 @@ import {
 	SquareTerminal,
 	TriangleAlert,
 } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useEffectEvent,
+	useMemo,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import type { ViewInstance } from "react-native";
 import {
-	ActivityIndicator,
 	Alert,
 	Dimensions,
 	Keyboard,
@@ -43,7 +59,8 @@ import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
-import { getHostWorkspacesQueryKey } from "@/hooks/useHostWorkspaces";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
+import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { chatAttachmentParts } from "@/lib/attachments/chatParts";
 import {
@@ -51,15 +68,21 @@ import {
 	setDraftAttachmentHome,
 	toAttachmentFiles,
 } from "@/lib/attachments/upload";
-import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
+import { contentScrollsUnderHeader } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
+import { sandboxHostUrlFor } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
+import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
+import {
+	DEFAULT_AGENT_ID,
+	useNewSessionPreferencesStore,
+} from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import {
 	getHostTerminalsQueryKey,
 	useHostTerminals,
@@ -69,21 +92,34 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
-import { useAgentIconUris } from "@/screens/(authenticated)/hooks/useAgentIconUris";
+import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import {
+	agentLaunchPresetId,
+	currentAgentLaunchPreferences,
+	resolveAgentLaunchPreferences,
+	useAgentLaunchDescriptions,
+} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
+import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
-import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
-import { useLastSessionTabStore } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import {
+	useComposerDraftsStore,
+	workspaceDraftKey,
+} from "@/screens/(authenticated)/stores/composerDraftsStore";
+import {
+	type SessionTabKind,
+	savedTab,
+	useLastSessionTabStore,
+} from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePendingWorkspaceCreatesStore } from "@/screens/(authenticated)/stores/pendingWorkspaceCreatesStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
 import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/terminalTabOrderStore";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
-import {
-	ChatSessionView,
-	type ChatSessionViewHandle,
-} from "../components/ChatSessionView";
+import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
 import { ScrollToBottomButton } from "../components/ScrollToBottomButton";
 import {
@@ -97,21 +133,94 @@ import {
 	TerminalWebView,
 	type TerminalWebViewHandle,
 } from "../components/TerminalWebView";
+import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
+import { useChatComposerSettings } from "../hooks/useChatComposerSettings";
+import {
+	useScreenCommitLog,
+	useStateChangeLog,
+} from "../hooks/useChatTimingLog";
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
+import {
+	returnFailedLaunch,
+	useLaunchSession,
+} from "../hooks/useLaunchSession";
+import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
+import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
+import { useStoredChats } from "../hooks/useStoredChats";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
 import { useWorkspacePullRequests } from "../hooks/useWorkspacePullRequest";
-import { useActiveChat } from "../stores/activeChatStore";
+import {
+	useActiveChatRunning,
+	useActiveChatStore,
+} from "../stores/activeChatStore";
+import {
+	NO_PENDING_PROMPTS,
+	usePendingPromptsStore,
+} from "../stores/pendingPromptsStore";
+import {
+	activeTerminal,
+	pickedTerminal,
+	type TerminalPick,
+} from "../utils/activeTerminal";
+import { takeChatOpen } from "../utils/chatOpenStart";
+import {
+	chatStart,
+	releaseChatStart,
+	runningLaunch,
+	startOutlived,
+} from "../utils/chatStarts";
+import { hostJustStarted } from "../utils/hostJustStarted";
+import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
+import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
-import { resumeChat } from "../utils/resumeChat";
+import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
+import { startAgentChat, startStoredLaunch } from "../utils/startAgentChat";
+import { ChatPane, type ChatPaneHandle } from "./components/ChatPane";
+import { CloudWorkspaceRefusedState } from "./components/CloudWorkspaceRefusedState";
+import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
+import {
+	type WorkspaceHeaderActions,
+	WorkspaceHeaderToolbar,
+} from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { boxAnswers } from "./utils/boxAnswers";
+import { connectionShown } from "./utils/connectionShown";
+import { freshChatStuck } from "./utils/freshChatStuck";
+import { knownChats } from "./utils/knownChats";
+import { landedAfterAll } from "./utils/landedAfterAll";
+import { launchTranscript } from "./utils/launchTranscript";
+import { newSessionMenuItems } from "./utils/newSessionMenuItems";
+import { opensBlankChat } from "./utils/opensBlankChat";
+import {
+	dropLaunch,
+	LAUNCH_BACKSTOP_MS,
+	launchStage,
+} from "./utils/pendingLaunch";
+import { promptsText } from "./utils/promptsText";
+import { queuedTerminal } from "./utils/queuedTerminal";
+import { sameMenuRows } from "./utils/sameMenuRows";
+import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
+import { sendQueued } from "./utils/sendQueued";
+import { sessionPending } from "./utils/sessionPending";
+import { sessionsListed } from "./utils/sessionsListed";
+import { sessionsUnknown } from "./utils/sessionsUnknown";
+import { idleShellRestart, shellRestart } from "./utils/shellRestart";
+import { shellToRestart } from "./utils/shellToRestart";
+import { storedChatPick } from "./utils/storedChatPick";
+import { strandedPrompts } from "./utils/strandedPrompts";
+import { tabToRemember } from "./utils/tabToRemember";
+import { wakeLanded } from "./utils/wakeLanded";
+import { wakeStarts } from "./utils/wakeStarts";
 
 const NOTICE_MS = 1500;
+const WAKE_SETTLE_MS = 10_000;
+const NO_STORED_HISTORY = emptySnapshot();
 
 // No fullScreenGestureEnabled: false here. On iOS 26 the system's back swipe
 // IS the full-screen one, and react-native-screens reads that flag as "no back
@@ -141,26 +250,29 @@ const STATE_BANNERS: Partial<
 };
 
 /**
- * The workspace IS the terminal: sessions render as tabs (agent mark + name),
- * the active tab is the one live attached stream, and the + menu launches a
- * new session from the host's agent presets (or a plain shell). Chrome: the
- * compact header (name → action sheet) and the terminal composer, whose
- * quick-key row also carries this workspace's pull requests.
- *
- * The tab strip is drawn by the composer rather than here. It sits directly
- * above the quick keys, inside the composer's own view tree, because its
- * position depends on the composer's height — as a sibling it would have to
- * guess a number that only exists on the other side of the bridge, which is the
- * drift `ComposerQuickKeys` was moved native to fix. This screen still owns
- * every decision: which session is attached, what closing one costs, the order
- * they sit in.
+ * The workspace IS the terminal: one session is open at a time, and it is the
+ * one live attached stream. Chrome: the compact header (name → action sheet,
+ * sessions menu) and the terminal composer, whose quick-key row also carries
+ * this workspace's pull requests.
  */
+type WorkspaceParams = {
+	id: string;
+	tab?: string;
+	fresh?: string;
+};
+
 export function WorkspaceScreen() {
 	const { t } = useLingui();
 	const appName = BRAND.NAME;
-	const params = useLocalSearchParams<{ id: string; tab?: string }>();
+	const params = useLocalSearchParams<WorkspaceParams>();
 	const id = params.id;
 	const router = useRouter();
+	const navigation =
+		useNavigation<NativeStackNavigationProp<Record<string, WorkspaceParams>>>();
+	const setScreenParams = useCallback(
+		(next: { tab?: string; fresh?: string }) => navigation.setParams(next),
+		[navigation],
+	);
 	const insets = useSafeAreaInsets();
 	const queryClient = useQueryClient();
 
@@ -180,9 +292,17 @@ export function WorkspaceScreen() {
 		sandboxUnreachable,
 		sandboxWaking,
 		sandboxRefusal,
+		sandboxWakeFailed,
 		retrySandbox,
+		sandboxRetrying,
 		isResolving,
-	} = useWorkspaceHost(id ?? null);
+	} = useWorkspaceHost(id ?? null, { refresh: true, wake: true });
+	const { isResolved, canManagePlan, openBillingSettings } = useUpgrade();
+	const refusedForPlan = cloud !== null && sandboxRefusal !== null;
+	useEffect(() => {
+		if (refusedForPlan && isResolved && !canManagePlan)
+			recordUpgradeIntent("cloud-workspaces");
+	}, [refusedForPlan, isResolved, canManagePlan]);
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});
@@ -193,7 +313,7 @@ export function WorkspaceScreen() {
 		terminalsByWorkspace,
 		isReady: terminalsReady,
 		isError: terminalsFailed,
-	} = useHostTerminals(host);
+	} = useHostTerminals(host, id);
 	const pullRequests = useWorkspacePullRequests(id ?? null);
 
 	// Tabs hold the arrangement the user dragged in the sessions sheet, falling
@@ -213,53 +333,174 @@ export function WorkspaceScreen() {
 	);
 
 	// Active tab: the deep-linked ?tab= until the user switches, then the tab
-	// this workspace was left on, else the first session. A deep link names a
-	// session on purpose — a notification has to win over what the device
-	// remembers. Falls back gracefully when a candidate's terminal has died.
-	const [pickedTerminalId, setPickedTerminalId] = useState<string | null>(null);
+	// this workspace was left on, else the most recently active session. A deep
+	// link names a session on purpose — a notification has to win over what the
+	// device remembers. Falls back gracefully when a candidate's terminal has
+	// died.
+	const [pick, setPick] = useState<TerminalPick | null>(null);
+	const [autoPicked, setAutoPicked] = useState<string | null>(null);
+	const [failedLaunch, setFailedLaunch] = useState<string | null>(null);
+	const pickedTerminalId = pickedTerminal(pick, params.tab);
+	const pickUnder = useCallback(
+		(terminalId: string, tab: string | null) =>
+			setPick((prev) =>
+				prev?.terminalId === terminalId && prev.tab === tab
+					? prev
+					: { terminalId, tab },
+			),
+		[],
+	);
+	const [openStart] = useState(() => (id ? takeChatOpen(id) : null));
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
-		id ? state.tabByWorkspace[id] : undefined,
+		id ? savedTab(state, id)?.terminalId : undefined,
+	);
+	const rememberedKind = useLastSessionTabStore((state) =>
+		id ? savedTab(state, id)?.kind : undefined,
 	);
 	const tabsHydrated = useLastSessionTabStore((state) => state.hasHydrated);
-	useEffect(() => {
-		if (params.tab) setPickedTerminalId(null);
-	}, [params.tab]);
-	const activeTerminalId = useMemo(() => {
-		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
-		// picking the first row now attaches a stream to the wrong session and
-		// swaps it out from under the user when the remembered tab lands.
-		if (!tabsHydrated) return null;
-		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
-		// An unanswered or failed list says nothing about whether it is gone.
-		if (!terminalsReady || terminalsFailed) {
-			return candidates.find((candidate) => !!candidate) ?? null;
-		}
-		for (const candidate of candidates) {
-			if (candidate && rows.some((row) => row.terminalId === candidate)) {
-				return candidate;
-			}
-		}
-		return rows[0]?.terminalId ?? null;
-	}, [
-		tabsHydrated,
-		terminalsReady,
-		terminalsFailed,
-		pickedTerminalId,
-		params.tab,
-		rememberedTerminalId,
-		rows,
-	]);
-
-	// Remembered here rather than in the tab-strip handler: every route into a
-	// session ends at this value — the strip, the sessions sheet, a new
-	// session's ?tab=, the fallback when the one you were on exits — and the
-	// effect writes once per change instead of once per render.
-	const setLastSessionTab = useLastSessionTabStore(
-		(state) => state.setLastSessionTab,
+	const launch = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.launch) || null,
 	);
+	const stage = launchStage({
+		launch,
+		rows,
+		cloudStatus: cloud ? cloud.status : isResolving ? undefined : null,
+		unreachable: sandboxUnreachable,
+		picked: pickedTerminalId ?? params.tab ?? null,
+	});
+	const launching = stage === "starting" || stage === "unreachable";
+	const hostUrl = host
+		? hostServiceUrl(host.organizationId, host.machineId)
+		: null;
+	const hostCompatibility = useHostCompatibility(hostUrl);
+	const hostVersion = hostCompatibility.hostVersion;
+	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
+	const [wakeSettling, setWakeSettling] = useState(false);
+	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
+	const apiChats = useStoredChats(cloud ? (id ?? null) : null);
+	// The workspace status can say awake while the box slept, or after another
+	// client woke it. A host that just started, after a wake or a restart of
+	// the host itself, lists its sessions again late.
+	const [settledHostStart, setSettledHostStart] = useState<number | null>(null);
+	const hostRestarted =
+		cloud !== null &&
+		hostJustStarted({
+			startedAt: hostCompatibility.startedAt,
+			settledStart: settledHostStart,
+			expectsSessions:
+				rememberedTerminalId !== undefined ||
+				!!params.tab ||
+				(apiChats?.size ?? 0) > 0,
+			now: Date.now(),
+			windowMs: WAKE_SETTLE_MS,
+		});
+	if (hostRestarted) setSettledHostStart(hostCompatibility.startedAt);
+	if (wakeStarts({ wakingFromIdle, wakeSettling }) || hostRestarted) {
+		setWakeSettling(true);
+		dispatchRestart({ type: "wake" });
+	}
 	useEffect(() => {
-		if (id && activeTerminalId) setLastSessionTab(id, activeTerminalId);
-	}, [id, activeTerminalId, setLastSessionTab]);
+		if (!wakeSettling || wakingFromIdle) return;
+		const timer = setTimeout(() => setWakeSettling(false), WAKE_SETTLE_MS);
+		return () => clearTimeout(timer);
+	}, [wakeSettling, wakingFromIdle]);
+	const listed = sessionsListed({
+		ready: terminalsReady,
+		failed: terminalsFailed,
+		empty: rows.length === 0,
+		settling: wakeSettling,
+	});
+	const unknownSessions = sessionsUnknown({
+		listed,
+		cloud: cloud !== null,
+		resolving: isResolving,
+		hostKnown: host !== null,
+	});
+	const failedCreate = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.failure) || null,
+	);
+	const blankChat = opensBlankChat({
+		hostKnown: host !== null,
+		listed,
+		empty: rows.length === 0,
+		launching,
+		failedCreate: failedCreate !== null,
+	});
+	const [blankStart, setBlankStart] = useState<{
+		snapshot: SessionSnapshot;
+		session: Promise<string>;
+	} | null>(null);
+	if (!blankChat && blankStart !== null) setBlankStart(null);
+	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
+	const launchSnapshot = useMemo(
+		() => launch && launchTranscript(launch.prompt, launch.startedAt),
+		[launch],
+	);
+	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
+	const openingCandidate =
+		pickedTerminalId ?? params.tab ?? rememberedTerminalId ?? null;
+	const deadShell = shellToRestart({
+		afterWake: wakeSettling,
+		listed,
+		candidate: openingCandidate,
+		rememberedTerminalId,
+		rememberedKind,
+		rows,
+		abandoned: restart.abandoned,
+	});
+	const restartedShell = restart.restarting;
+	if (
+		restartedShell !== null &&
+		rows.some((row) => row.terminalId === restartedShell)
+	)
+		dispatchRestart({ type: "listed", id: restartedShell });
+	const restartingShell =
+		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
+	const storedChats = useMemo(
+		() =>
+			knownChats({
+				storedChats: apiChats,
+				rememberedTerminalId,
+				rememberedKind,
+			}),
+		[apiChats, rememberedTerminalId, rememberedKind],
+	);
+	const activeTerminalId = useMemo(
+		() =>
+			activeTerminal({
+				launchingSession,
+				tabsHydrated,
+				pick,
+				tab: params.tab,
+				fresh: params.fresh,
+				failedLaunch,
+				rememberedTerminalId,
+				listed,
+				rowsUnknown: unknownSessions,
+				settling: cloud !== null && wakeSettling,
+				storedChats,
+				autoPicked,
+				restartingShell,
+				rows,
+			}),
+		[
+			launchingSession,
+			tabsHydrated,
+			pick,
+			params.tab,
+			params.fresh,
+			failedLaunch,
+			rememberedTerminalId,
+			listed,
+			unknownSessions,
+			cloud,
+			wakeSettling,
+			storedChats,
+			autoPicked,
+			restartingShell,
+			rows,
+		],
+	);
 
 	// --- pending create (enqueued via `workspaces.createEnqueued`) ---
 	// The settled event only exists on the desktop's event bus, so poll the
@@ -274,6 +515,7 @@ export function WorkspaceScreen() {
 		(state) => state.fail,
 	);
 	const createWorkspace = useCreateTerminalWorkspace();
+	const createCloudWorkspace = useCreateCloudWorkspace();
 	// Latches while an unproven failure is being checked against the host, so
 	// a second tap cannot start the duplicate the check exists to prevent.
 	const [retryingCreate, setRetryingCreate] = useState(false);
@@ -299,10 +541,7 @@ export function WorkspaceScreen() {
 		if (!pollingActive || !pendingCreate) return;
 		const interval = setInterval(() => {
 			void queryClient.invalidateQueries({
-				queryKey: getHostWorkspacesQueryKey(
-					pendingCreate.hostId,
-					pendingCreate.hostUrl,
-				),
+				queryKey: getHostWorkspacesQueryPrefix(pendingCreate.hostId),
 			});
 			void queryClient.invalidateQueries({
 				queryKey: getHostTerminalsQueryKey(pendingCreate.hostId),
@@ -399,7 +638,7 @@ export function WorkspaceScreen() {
 				// screen onto the real workspace.
 				clearPendingCreate(workspaceId);
 				void queryClient.invalidateQueries({
-					queryKey: getHostWorkspacesQueryKey(hostId, hostUrl),
+					queryKey: getHostWorkspacesQueryPrefix(hostId),
 				});
 				return;
 			}
@@ -421,17 +660,30 @@ export function WorkspaceScreen() {
 		router.back();
 	}, [pendingCreate, clearPendingCreate, router]);
 
-	const hostUrl = host
-		? hostServiceUrl(host.organizationId, host.machineId)
-		: null;
-	const hostCompatibility = useHostCompatibility(hostUrl);
-	const hostVersion = hostCompatibility.hostVersion;
+	const agentConfigs = useHostAgentConfigs({
+		machineId: host?.machineId ?? cloud?.id ?? null,
+		hostUrl,
+	});
+	const launchDescriptions = useAgentLaunchDescriptions(agentConfigs.data);
+	const newSessionItems = useMemo(
+		() =>
+			newSessionMenuItems(agentConfigs.data, (config) =>
+				launchDescriptions.get(config.id),
+			),
+		[agentConfigs.data, launchDescriptions],
+	);
+	const { launch: launchSession } = useLaunchSession({
+		workspaceId: id ?? null,
+		hostUrl,
+		hostMachineId: host?.machineId ?? null,
+		cloudId: cloud?.id ?? null,
+	});
 	useEffect(() => {
 		if (!id || isResolving || !host) return;
 		setDraftAttachmentHome(workspaceDraftKey(id), cloud ? "cloud" : "host");
 	}, [id, isResolving, host, cloud]);
 	const { renameWorkspace, deleteWorkspace, copyId, copyLink, shareWorkspace } =
-		useWorkspaceHeaderActions(workspace, host);
+		useWorkspaceHeaderActions(workspace, host, cloud);
 	const pinned = usePinnedWorkspacesStore((state) =>
 		id ? id in state.pinnedAt : false,
 	);
@@ -463,15 +715,15 @@ export function WorkspaceScreen() {
 	const pickTerminal = useCallback(
 		(terminalId: string) => {
 			adoptedTabRef.current = params.tab ?? null;
-			setPickedTerminalId(terminalId);
+			pickUnder(terminalId, params.tab ?? null);
 			if (terminalId !== activeTerminalId) {
 				posthog.capture("session_switched", {
 					workspace_id: id ?? null,
-					source: "tab_strip",
+					source: "header_menu",
 				});
 			}
 		},
-		[params.tab, activeTerminalId, id],
+		[params.tab, activeTerminalId, id, pickUnder],
 	);
 	useEffect(() => {
 		if (
@@ -480,11 +732,11 @@ export function WorkspaceScreen() {
 			rows.some((row) => row.terminalId === params.tab)
 		) {
 			adoptedTabRef.current = params.tab;
-			setPickedTerminalId(params.tab);
+			pickUnder(params.tab, params.tab);
 			return;
 		}
-		if (activeTerminalId) setPickedTerminalId(activeTerminalId);
-	}, [params.tab, rows, activeTerminalId]);
+		if (activeTerminalId) pickUnder(activeTerminalId, params.tab ?? null);
+	}, [params.tab, rows, activeTerminalId, pickUnder]);
 
 	// Opening the workspace reads it, the way clicking a desktop sidebar row
 	// does — the mark is only there to bring you back here.
@@ -510,10 +762,226 @@ export function WorkspaceScreen() {
 		(state) => state.markTerminalSeen,
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
+	const listUnknown =
+		unknownSessions ||
+		sessionPending({
+			cloud: cloud !== null,
+			settling: wakeSettling,
+			sessionId: activeTerminalId,
+			listed: activeRow !== undefined,
+			stored:
+				activeTerminalId === null || storedChats === null
+					? null
+					: storedChats.has(activeTerminalId),
+		});
 	const activeIsChat = activeRow?.kind === "chat";
-	const { running: chatRunning, stop: stopChat } = useActiveChat(
-		activeIsChat ? activeTerminalId : null,
+	const freshChat =
+		activeTerminalId !== null &&
+		params.fresh === activeTerminalId &&
+		!activeIsChat;
+	const freshStuck =
+		freshChat &&
+		freshChatStuck({
+			listFailed: terminalsFailed,
+			unreachable: sandboxUnreachable,
+			waking: sandboxWaking,
+			wakeFailed: sandboxWakeFailed,
+		});
+	const listedAfterAll = failedCreate !== null && cloud !== null;
+	useEffect(() => {
+		const creates = usePendingCloudCreatesStore.getState();
+		const failure = id ? creates.byId[id]?.failure : null;
+		if (!id || !listedAfterAll || !failure) return;
+		const typed =
+			useComposerDraftsStore.getState().draftsByKey[workspaceDraftKey(id)]
+				?.text ?? "";
+		const { launch, draft } = landedAfterAll(failure, typed);
+		creates.put(id, { failure: null, draft: null, launch });
+		if (draft === null) return;
+		composerRef.current?.clear();
+		if (draft) composerRef.current?.appendDraft(draft);
+	}, [id, listedAfterAll]);
+	useEffect(
+		() => () => {
+			if (id) usePendingCloudCreatesStore.getState().put(id, { failure: null });
+		},
+		[id],
 	);
+	const returnDraft = useCallback(
+		(text: string) => {
+			if (!id || !text) return;
+			if (composerRef.current) return composerRef.current.appendDraft(text);
+			const creates = usePendingCloudCreatesStore.getState();
+			const waiting = creates.byId[id]?.draft;
+			creates.put(id, { draft: joinDrafts(waiting, text) });
+		},
+		[id],
+	);
+	const endLaunch = useCallback(
+		(lost: boolean) => {
+			if (!id) return;
+			returnDraft(dropLaunch(id, lost ? "lost" : "chat"));
+		},
+		[id, returnDraft],
+	);
+	const startedAt = launch?.startedAt;
+	useEffect(() => {
+		if (!id || stage === "chat") return;
+		if (stage === "ended") return returnDraft(dropLaunch(id));
+		if (!startedAt) return;
+		const timer = setTimeout(
+			() => returnDraft(dropLaunch(id)),
+			startedAt + LAUNCH_BACKSTOP_MS - Date.now(),
+		);
+		return () => clearTimeout(timer);
+	}, [id, stage, startedAt, returnDraft]);
+	const knownKind: SessionTabKind | null = activeRow
+		? activeRow.kind
+		: activeTerminalId !== null && activeTerminalId === rememberedTerminalId
+			? (rememberedKind ?? null)
+			: null;
+	const storedChat = useStoredChatSnapshot({
+		workspaceId: cloud ? (id ?? null) : null,
+		sessionId: activeTerminalId,
+		kind: knownKind,
+		openedAt: openStart ?? undefined,
+	});
+	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
+	const chatPath =
+		cloud !== null &&
+		(tabKind === "chat" || storedChat.isChat || storedChat.loading);
+	const queuePrompt = useCallback(
+		(content: UserContent[]) => {
+			if (activeTerminalId)
+				usePendingPromptsStore.getState().queue(activeTerminalId, content);
+		},
+		[activeTerminalId],
+	);
+	const pendingPrompts = usePendingPromptsStore((state) =>
+		activeTerminalId
+			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
+			: NO_PENDING_PROMPTS,
+	);
+	// Remembered here rather than in the menu handler: every route into a
+	// session ends at this value — the sessions menu, the sessions sheet, a new
+	// session's ?tab=, the fallback when the one you were on exits — and the
+	// effect writes once per change instead of once per render.
+	const setLastSessionTab = useLastSessionTabStore(
+		(state) => state.setLastSessionTab,
+	);
+	useEffect(() => {
+		const tab = tabToRemember({
+			terminalId: activeTerminalId,
+			starting: !!activeTerminalId && chatStart(activeTerminalId) !== null,
+			fresh: freshChat,
+			kind: tabKind,
+		});
+		if (id && tab) setLastSessionTab(id, tab.terminalId, tab.kind);
+	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
+	const mode = screenMode({
+		failedCreate: failedCreate !== null,
+		launching,
+		freshChat,
+		blankChat,
+	});
+	const chatOpen =
+		activeTerminalId !== null &&
+		!showsLaunchView(mode) &&
+		!hostCompatibility.incompatible &&
+		(activeIsChat || tabKind === "chat");
+	const storedOnly = chatOpen && cloud !== null && sandboxUnreachable;
+	const kindPending =
+		activeTerminalId !== null &&
+		host !== null &&
+		!showsLaunchView(mode) &&
+		tabKind === null &&
+		!hostCompatibility.incompatible &&
+		(listUnknown || storedChat.loading);
+	const chatShown = chatOpen || launching || failedCreate !== null;
+	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
+	const refusal = cloud && !failedCreate ? sandboxRefusal : null;
+	const storedPick = storedChatPick({
+		tabsHydrated,
+		sessionsUnknown: listUnknown,
+		activeTerminalId,
+		storedSessionId: storedChat.sessionId,
+	});
+	useEffect(() => {
+		if (!storedPick) return;
+		setAutoPicked(storedPick);
+		pickUnder(storedPick, params.tab ?? null);
+	}, [storedPick, params.tab, pickUnder]);
+	const shownSessionRef = useRef<string | null>(null);
+	const leftSessionsRef = useRef(new Set<string>());
+	useEffect(() => {
+		const shown = shownSessionRef.current;
+		if (shown && shown !== activeTerminalId) leftSessionsRef.current.add(shown);
+		shownSessionRef.current = activeTerminalId;
+		if (listUnknown) return;
+		const prompts = usePendingPromptsStore.getState();
+		const returned: UserContent[][] = [];
+		for (const previous of leftSessionsRef.current) {
+			leftSessionsRef.current.delete(previous);
+			const queued = prompts.bySession[previous];
+			if (
+				!queued ||
+				!strandedPrompts({
+					previous,
+					next: activeTerminalId,
+					previousListed: rows.some((row) => row.terminalId === previous),
+					queued: true,
+					launch: previous === launch?.sessionId,
+				})
+			)
+				continue;
+			prompts.clear(previous);
+			returned.push(...queued);
+		}
+		if (returned.length === 0) return;
+		returnDraft(promptsText(returned));
+		Alert.alert(
+			t({ message: "Could not send" }),
+			t({ message: "Couldn't send your message. It's back in the composer." }),
+		);
+	}, [activeTerminalId, listUnknown, rows, launch?.sessionId, returnDraft, t]);
+	const returnFailedPrompts = useCallback(
+		(prompts: UserContent[][]) => {
+			returnDraft(promptsText(prompts));
+			Alert.alert(
+				t({ message: "Could not send" }),
+				t({
+					message: "Couldn't send your message. It's back in the composer.",
+				}),
+			);
+		},
+		[returnDraft, t],
+	);
+	const clearPendingPrompts = useCallback(() => {
+		if (activeTerminalId) {
+			usePendingPromptsStore.getState().clear(activeTerminalId);
+		}
+	}, [activeTerminalId]);
+	const [replacement, setReplacement] = useState<{
+		sessionId: string;
+		key: string;
+	} | null>(null);
+	// A remounted native list draws a frame late, so a replaced chat keeps its pane.
+	const chatKey =
+		replacement?.sessionId === activeTerminalId
+			? replacement.key
+			: activeTerminalId;
+	const loadClock = useLoadClock(chatKey, openStart);
+	useScreenCommitLog(loadClock);
+	const activeChatId = chatOpen ? activeTerminalId : null;
+	const chatRunning = useActiveChatRunning(activeChatId);
+	const chatSettings = useChatComposerSettings({
+		workspaceId: id,
+		sessionId: activeChatId,
+		agentId: activeRow?.agentId,
+	});
+	const stopChat = useCallback(() => {
+		if (activeChatId) useActiveChatStore.getState().stop(activeChatId);
+	}, [activeChatId]);
 	const slashCommands = useSlashCommands({
 		machineId: host?.machineId ?? null,
 		hostUrl,
@@ -526,21 +994,15 @@ export function WorkspaceScreen() {
 		markTerminalSeen(activeRow.terminalId, activeRow.lastEventAt);
 	}, [activeRow, markTerminalSeen]);
 
-	// Brand marks as file URIs: the composer draws them, and neither SwiftUI nor
-	// the bridge can read a Metro asset reference.
-	const agentIds = useMemo(() => rows.map((row) => row.agentId), [rows]);
-	const agentIconUris = useAgentIconUris(agentIds);
-	const sessionTabs = useMemo<ComposerSessionTab[]>(
-		() =>
-			rows.map((row) => ({
-				id: row.terminalId,
-				label: row.title,
-				iconUri: row.agentId ? agentIconUris[row.agentId] : undefined,
-				selected: row.terminalId === activeTerminalId,
-				attention: row.attention ?? undefined,
-			})),
-		[rows, activeTerminalId, agentIconUris],
-	);
+	// A cloud workspace exists on screen before its sandbox is even addressed;
+	// the menu would offer sessions on one that isn't reachable yet.
+	const listedMenuRows = cloud && !host ? [] : rows;
+	const menuRowsRef = useRef(listedMenuRows);
+	if (!sameMenuRows(menuRowsRef.current, listedMenuRows))
+		menuRowsRef.current = listedMenuRows;
+	const menuRows = menuRowsRef.current;
+	const sessionsBadge = sessionsNeedingMe(menuRows, activeTerminalId);
+	const headerActions = useRef<WorkspaceHeaderActions | null>(null);
 
 	const invalidateTerminals = useCallback(() => {
 		if (!host) return;
@@ -548,42 +1010,201 @@ export function WorkspaceScreen() {
 			queryKey: getHostTerminalsQueryKey(host.machineId),
 		});
 	}, [host, queryClient]);
-
-	const openSession = useCallback(
-		(sessionId: string) => {
-			router.setParams({ tab: sessionId });
-			invalidateTerminals();
-		},
-		[router, invalidateTerminals],
+	const unreachableNotice = useMemo(
+		() => ({
+			message: t({ message: "Couldn't reach workspace" }),
+			action: t({ message: "Try again" }),
+			retrying: sandboxRetrying,
+			onRetry: () => {
+				retrySandbox();
+				invalidateTerminals();
+			},
+		}),
+		[t, sandboxRetrying, retrySandbox, invalidateTerminals],
 	);
 
-	// Opening a finished chat starts its agent session again, as reopening a
-	// desktop chat pane does. The resumed chat replaces the finished one.
-	const resumingChatRef = useRef<string | null>(null);
 	useEffect(() => {
-		const chat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
-		if (!activeRow || !chat || chat.live || !chat.harnessSessionId) return;
-		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
-			return;
-		resumingChatRef.current = activeRow.terminalId;
-		resumeChat({
-			transport: getChatTransport(hostUrl),
-			workspaceId: id,
-			chat: {
-				sessionId: activeRow.terminalId,
-				harness: chat.harness,
-				harnessSessionId: chat.harnessSessionId,
-			},
-			commandId: randomUUID(),
-		})
-			.then(openSession)
-			.catch((error: unknown) =>
-				Alert.alert(
-					t({ message: "Could not resume the chat" }),
-					errorCopy(error),
-				),
+		if (!deadShell || !hostUrl || !id) return;
+		dispatchRestart({ type: "start", id: deadShell });
+		getHostServiceClientByUrl(hostUrl)
+			.terminal.createSession.mutate({ workspaceId: id, terminalId: deadShell })
+			.then(invalidateTerminals, () =>
+				dispatchRestart({ type: "failed", id: deadShell }),
 			);
-	}, [activeRow, hostUrl, id, openSession, t]);
+	}, [deadShell, hostUrl, id, invalidateTerminals]);
+	useEffect(() => {
+		if (!restartedShell) return;
+		const timer = setTimeout(
+			() => dispatchRestart({ type: "lapsed", id: restartedShell }),
+			WAKE_SETTLE_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [restartedShell]);
+
+	const endFresh = useCallback(
+		() => setScreenParams({ fresh: undefined }),
+		[setScreenParams],
+	);
+	const freshStarted = useEffectEvent(
+		(terminalId: string, sessionId: string) => {
+			setScreenParams(
+				activeTerminalId === terminalId
+					? { tab: sessionId, fresh: sessionId }
+					: { fresh: undefined },
+			);
+			invalidateTerminals();
+		},
+	);
+	const freshFailed = useEffectEvent((terminalId: string, error: unknown) => {
+		setFailedLaunch(terminalId);
+		setScreenParams({ fresh: undefined });
+		Alert.alert(t({ message: "Could not start session" }), errorCopy(error));
+	});
+	useEffect(() => {
+		const terminalId = params.fresh;
+		const started = terminalId ? chatStart(terminalId) : null;
+		if (!terminalId || !started) return;
+		const launch = runningLaunch(terminalId);
+		if (id && launch)
+			useLastSessionTabStore.getState().setLaunchTab(id, launch);
+		let live = true;
+		started.then(
+			(sessionId) => live && freshStarted(terminalId, sessionId),
+			(error: unknown) => live && freshFailed(terminalId, error),
+		);
+		return () => {
+			live = false;
+			releaseChatStart(terminalId);
+		};
+	}, [params.fresh, id]);
+	const storedLaunch = useLastSessionTabStore((state) =>
+		id ? state.launchByWorkspace[id] : undefined,
+	);
+	const cloudId = cloud?.id;
+	useEffect(() => {
+		if (!id || !storedLaunch) return;
+		const { launchId } = storedLaunch;
+		const running = chatStart(launchId) !== null;
+		if (!running && startOutlived(storedLaunch.startedAt, Date.now())) {
+			useLastSessionTabStore.getState().launchSettled(id, launchId, null);
+			returnFailedLaunch(id, launchId);
+			return;
+		}
+		if (!cloudId && !hostUrl) return;
+		if (!running)
+			startStoredLaunch(storedLaunch, {
+				workspaceId: id,
+				boxUrl: () =>
+					cloudId
+						? (sandboxHostUrlFor(cloudId) ?? undefined)
+						: (hostUrl ?? undefined),
+				unreachable: t({ message: "Could not reach this workspace's machine" }),
+				onFailed: (failed) => returnFailedLaunch(id, failed),
+			});
+		if (!params.tab) setScreenParams({ tab: launchId, fresh: launchId });
+	}, [id, storedLaunch, cloudId, hostUrl, params.tab, setScreenParams, t]);
+	const openSession = useCallback(
+		(sessionId: string) => {
+			setScreenParams({ tab: sessionId });
+			invalidateTerminals();
+		},
+		[setScreenParams, invalidateTerminals],
+	);
+
+	const openReplacement = useCallback(
+		async (sessionId: string) => {
+			if (activeTerminalId)
+				usePendingPromptsStore.getState().move(activeTerminalId, sessionId);
+			if (host)
+				await queryClient.invalidateQueries({
+					queryKey: getHostTerminalsQueryKey(host.machineId),
+				});
+			if (chatKey) setReplacement({ sessionId, key: chatKey });
+			setScreenParams({ tab: sessionId });
+		},
+		[activeTerminalId, chatKey, host, queryClient, setScreenParams],
+	);
+	const startFresh = useCallback(
+		({
+			harness,
+			agentConfigId,
+		}: {
+			harness: string;
+			agentConfigId?: string;
+		}) => {
+			if (!id) return;
+			const configs = agentConfigs.data ?? [];
+			const preset =
+				configs.find((config) => config.id === agentConfigId) ??
+				configs.find(
+					(config) => config.presetId === presetForAnyHarness(harness),
+				);
+			const prefs = useNewSessionPreferencesStore.getState();
+			const launchId = startAgentChat({
+				workspaceId: id,
+				harness,
+				agentConfigId: preset?.id ?? agentConfigId,
+				launch: preset
+					? resolveAgentLaunchPreferences({
+							presetId: agentLaunchPresetId(preset),
+							modelByAgent: prefs.modelByAgent,
+							effortByAgent: prefs.effortByAgent,
+						})
+					: { launchModel: null, launchEffort: null },
+				boxUrl: () =>
+					cloud
+						? (sandboxHostUrlFor(cloud.id) ?? undefined)
+						: (hostUrl ?? undefined),
+				unreachable: t({ message: "Could not reach this workspace's machine" }),
+			});
+			setScreenParams({ tab: launchId, fresh: launchId });
+		},
+		[id, agentConfigs.data, cloud, hostUrl, t, setScreenParams],
+	);
+
+	// Prompts queued before the box said this session is a terminal go to it.
+	const sendQueuedToTerminal = useCallback(
+		(terminalId: string) => {
+			if (!hostUrl || !id) return;
+			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
+			void sendQueued({
+				key: terminalId,
+				next: () =>
+					usePendingPromptsStore.getState().bySession[terminalId]?.[0],
+				send: (content) =>
+					terminal.send.mutate({
+						terminalId,
+						workspaceId: id,
+						text: content
+							.flatMap((part) => (part.type === "text" ? [part.text] : []))
+							.join(""),
+					}),
+				sent: (content) =>
+					usePendingPromptsStore.getState().remove(terminalId, content),
+			}).catch((error: unknown) =>
+				Alert.alert(t({ message: "Could not send" }), errorCopy(error), [
+					{
+						text: t({ message: "Discard" }),
+						style: "destructive",
+						onPress: () => usePendingPromptsStore.getState().clear(terminalId),
+					},
+					{
+						text: t({ message: "Retry" }),
+						onPress: () => sendQueuedToTerminal(terminalId),
+					},
+				]),
+			);
+		},
+		[hostUrl, id, t],
+	);
+	const queuedTerminalId = queuedTerminal({
+		terminalId: activeRow?.terminalId ?? null,
+		isChat: activeRow?.kind === "chat",
+		queued: pendingPrompts.length > 0,
+	});
+	useEffect(() => {
+		if (queuedTerminalId) sendQueuedToTerminal(queuedTerminalId);
+	}, [queuedTerminalId, sendQueuedToTerminal]);
 
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
@@ -604,31 +1225,13 @@ export function WorkspaceScreen() {
 		router.push(`/(authenticated)/workspace/${id}/actions`);
 	}, [router, id]);
 
-	const openSessions = useCallback(() => {
-		router.push(
-			`/(authenticated)/workspace/${id}/sessions?active=${activeTerminalId ?? ""}`,
-		);
-	}, [router, id, activeTerminalId]);
-
 	const killTerminal = useCallback(
 		(terminalId: string) => {
 			if (!hostUrl || !id) return;
-			const row = rows.find((candidate) => candidate.terminalId === terminalId);
-			const closing =
-				row?.kind === "chat"
-					? getChatTransport(hostUrl).closeSession({
-							sessionId: terminalId,
-							userClosed: true,
-						})
-					: getHostServiceClientByUrl(hostUrl).terminal.killSession.mutate({
-							terminalId,
-							workspaceId: id,
-						});
-			void closing
-				// A kill that fails leaves the tab exactly where it was, which reads
-				// as the tap having missed. Cheap to ignore while closing was a
-				// long-press only; the strip now offers it on every selected tab and
-				// in the press-and-hold menu, so silence is no longer affordable.
+			void getHostServiceClientByUrl(hostUrl)
+				.terminal.killSession.mutate({ terminalId, workspaceId: id })
+				// A kill that fails leaves the session where it was, which reads as
+				// the tap having missed.
 				.catch((cause: unknown) =>
 					Alert.alert(
 						t({
@@ -639,12 +1242,10 @@ export function WorkspaceScreen() {
 				)
 				.finally(invalidateTerminals);
 		},
-		[id, hostUrl, rows, invalidateTerminals, t],
+		[id, hostUrl, invalidateTerminals, t],
 	);
 
-	// The composer reports the intent and stops there: it has no idea that
-	// closing a tab kills an agent mid-task, so the confirm lives here. Reached
-	// from the selected tab's close disc and from its press-and-hold menu.
+	// Closing a session kills an agent mid-task, so it asks first.
 	const confirmCloseTerminal = useCallback(
 		(terminalId: string) => {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
@@ -671,7 +1272,7 @@ export function WorkspaceScreen() {
 
 	// --- active terminal connection (one live stream; tabs switch it) ---
 	const terminalRef = useRef<TerminalWebViewHandle>(null);
-	const chatRef = useRef<ChatSessionViewHandle>(null);
+	const chatRef = useRef<ChatPaneHandle>(null);
 	const [connectionState, setConnectionState] =
 		useState<TerminalConnectionState>("connecting");
 	// Reported by the composer itself: it draws in an overlay and takes no
@@ -679,7 +1280,9 @@ export function WorkspaceScreen() {
 	const [composerHeight, setComposerHeight] = useState(0);
 	const [keyboardHeight, setKeyboardHeight] = useState(0);
 	const [composerActive, setComposerActive] = useState(false);
+	const [typingInTerminal, setTypingInTerminal] = useState<string | null>(null);
 	const composerRef = useRef<ComposerHandle>(null);
+	const reopenComposerOnReturn = useReopenComposerOnReturn(composerRef);
 	const shareAnchorRef = useRef<ViewInstance>(null);
 	const [select, setSelect] = useState<TerminalSelectState>({
 		active: false,
@@ -706,9 +1309,6 @@ export function WorkspaceScreen() {
 		[t],
 	);
 
-	// Press and hold a tab → Rename. The prompt lives here rather than in the
-	// composer for the same reason the close confirm does: a context menu
-	// cannot take text, and the name belongs to the host, not to the strip.
 	const renameTerminal = useCallback(
 		(terminalId: string, title: string) => {
 			if (!hostUrl || !id) return;
@@ -734,39 +1334,24 @@ export function WorkspaceScreen() {
 	const promptRenameTerminal = useCallback(
 		(terminalId: string) => {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
-			if (row?.kind === "chat") {
-				Alert.alert(t({ message: "A chat takes its name from the agent." }));
-				return;
-			}
-			Alert.prompt(
-				t({
+			void prompt({
+				title: t({
 					message: "Rename session",
 				}),
-				t({
+				message: t({
 					message:
 						"Leave it empty to go back to the name the terminal reports.",
 				}),
-				[
-					{
-						text: t({ message: "Cancel" }),
-						style: "cancel",
-					},
-					{
-						text: t({ message: "Save" }),
-						onPress: (value?: string) =>
-							renameTerminal(terminalId, value ?? ""),
-					},
-				],
-				"plain-text",
-				row?.customTitle ?? "",
-			);
+				defaultValue: row?.customTitle ?? "",
+				cancelText: t({ message: "Cancel" }),
+				confirmText: t({ message: "Save" }),
+			}).then((value) => {
+				if (value !== null) renameTerminal(terminalId, value);
+			});
 		},
 		[rows, renameTerminal, t],
 	);
 
-	// Press and hold a tab → Copy session ID. The pasteboard write lands here
-	// rather than natively so it shares the header notice every other copy on
-	// this screen already uses.
 	const copyTerminalId = useCallback(
 		(terminalId: string) => {
 			void Clipboard.setStringAsync(terminalId).then(handleCopied);
@@ -774,6 +1359,30 @@ export function WorkspaceScreen() {
 		},
 		[handleCopied, id],
 	);
+	headerActions.current = {
+		pickTerminal,
+		newSession: openAddMenu,
+		launchSession: (config) =>
+			void launchSession(config).then((launched) => {
+				if (!launched) return;
+				const { terminalId, fresh } = launched;
+				setScreenParams({
+					tab: terminalId,
+					fresh: fresh ? terminalId : undefined,
+				});
+			}),
+		renameSession: promptRenameTerminal,
+		copySessionId: copyTerminalId,
+		closeSession: confirmCloseTerminal,
+		details: openActions,
+		renameWorkspace: () => void renameWorkspace(),
+		togglePin: () => id && togglePin(id),
+		markUnread: () => id && setManualUnread(id),
+		copyLink: () => copyLink(handleCopied),
+		copyId: () => copyId(handleCopied),
+		share: () => shareWorkspace(anchorOf(shareAnchorRef)),
+		deleteWorkspace,
+	};
 
 	useEffect(() => {
 		const animate = (event: KeyboardEvent) =>
@@ -818,42 +1427,119 @@ export function WorkspaceScreen() {
 	// only when the running program actually has that mode on.
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
+			if (failedCreate && id) {
+				if (!text.trim()) return;
+				composerRef.current?.blur();
+				createCloudWorkspace.mutate({
+					...failedCreate.request,
+					message: { text, attachments: [] },
+				});
+				return;
+			}
+			if (mode === "blank" && hostUrl && id) {
+				if (!text.trim()) return;
+				composerRef.current?.blur();
+				if (blankStart) {
+					usePendingPromptsStore
+						.getState()
+						.queue(await blankStart.session, [{ type: "text", text }]);
+					return;
+				}
+				const session = (async () => {
+					const prefs = useNewSessionPreferencesStore.getState();
+					const configs = agentConfigs.data ?? [];
+					const preset =
+						configs.find((config) => config.presetId === prefs.agentId) ??
+						configs.find((config) => config.presetId === DEFAULT_AGENT_ID);
+					const agent = preset?.presetId ?? prefs.agentId;
+					const chat =
+						(await resolveAcpChatEnabled()) &&
+						acpHarnessForPreset(agent) !== undefined &&
+						hostStartsChats(hostVersion);
+					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
+						preset ?? { id: agent, presetId: agent },
+					);
+					const client = getHostServiceClientByUrl(hostUrl);
+					const result = await client.agents.run.mutate({
+						workspaceId: id,
+						agent,
+						prompt: text,
+						model: launchModel ?? undefined,
+						effort: launchEffort ?? undefined,
+						...(chat ? { surface: "chat" as const } : {}),
+					});
+					if (result.chatSessionId)
+						openDesktopChatTab(client, id, result.chatSessionId);
+					const sessionId = result.chatSessionId ?? result.sessionId;
+					openSession(sessionId);
+					return sessionId;
+				})();
+				setBlankStart({
+					snapshot: launchTranscript(text, Date.now()),
+					session,
+				});
+				await session.catch((error: unknown) => {
+					setBlankStart(null);
+					throw error;
+				});
+				return;
+			}
+			if (queuesMessage(mode) && activeTerminalId) {
+				if (attachments.length > 0)
+					throw new Error(
+						t({
+							message:
+								"Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer.",
+						}),
+					);
+				if (!text.trim()) return;
+				usePendingPromptsStore
+					.getState()
+					.queue(activeTerminalId, [{ type: "text", text }]);
+				composerRef.current?.blur();
+				return;
+			}
 			if (!hostUrl || !activeTerminalId || !id) {
 				throw new Error("Terminal is not connected");
 			}
-			if (activeIsChat) {
+			if (chatOpen) {
 				if (!chatRef.current) throw new Error("Chat is not connected");
 				const host = getHostServiceClientByUrl(hostUrl);
 				const home = cloud ? "cloud" : "host";
-				const parts = await chatAttachmentParts({
-					home,
-					readsParts: hostReadsAttachmentParts(hostVersion),
-					files: toAttachmentFiles(attachments),
-					deps: {
-						awaitUploads: () =>
-							awaitAttachmentUploads(workspaceDraftKey(id), attachments),
-						// A cloud box resolves only the files attached to it.
-						attachFiles: (fileIds) =>
-							apiClient.cloudWorkspace.attachFiles.mutate({ id, fileIds }),
-						importFromCloud: (fileIds) =>
-							host.attachments.importFromCloud.mutate({ fileIds }),
-						hostUpload: (input) => host.attachments.upload.mutate(input),
-					},
-				}).catch((error: unknown) => {
-					posthog.capture("attachments_send_failed", {
-						surface: "chat",
+				const parts = async () => {
+					const sent = await chatAttachmentParts({
 						home,
-						error: rawErrorMessage(error),
+						readsParts: hostReadsAttachmentParts(hostVersion),
+						files: toAttachmentFiles(attachments),
+						deps: {
+							awaitUploads: () =>
+								awaitAttachmentUploads(workspaceDraftKey(id), attachments),
+							// A cloud box resolves only the files attached to it.
+							attachFiles: (fileIds) =>
+								apiClient.cloudWorkspace.attachFiles.mutate({ id, fileIds }),
+							importFromCloud: (fileIds) =>
+								host.attachments.importFromCloud.mutate({ fileIds }),
+							hostUpload: (input) => host.attachments.upload.mutate(input),
+						},
+					}).catch((error: unknown) => {
+						posthog.capture("attachments_send_failed", {
+							surface: "chat",
+							home,
+							error: rawErrorMessage(error),
+						});
+						throw error;
 					});
-					throw error;
-				});
-				if (parts.length > 0)
 					posthog.capture("attachments_sent", {
 						surface: "chat",
 						home,
-						count: parts.length,
+						count: sent.length,
 					});
-				await chatRef.current.send(text, parts);
+					return sent;
+				};
+				await chatRef.current.send(
+					text,
+					attachments.length > 0 ? parts : undefined,
+				);
 				composerRef.current?.blur();
 				return;
 			}
@@ -863,7 +1549,22 @@ export function WorkspaceScreen() {
 				text,
 			});
 		},
-		[hostUrl, activeTerminalId, id, activeIsChat, cloud, hostVersion],
+		[
+			mode,
+			blankStart,
+			agentConfigs.data,
+			openSession,
+			resolveAcpChatEnabled,
+			hostUrl,
+			activeTerminalId,
+			id,
+			chatOpen,
+			cloud,
+			hostVersion,
+			failedCreate,
+			createCloudWorkspace,
+			t,
+		],
 	);
 
 	const handleQuickKey = useCallback(
@@ -886,36 +1587,50 @@ export function WorkspaceScreen() {
 		});
 	}, [connectionState, id, activeTerminalId]);
 
-	const wakingMessage = t({
-		message:
-			"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
+	const shownConnection = connectionShown({
+		cloud: cloud !== null,
+		state: connectionState,
 	});
-	const bannerDescriptor = STATE_BANNERS[connectionState];
-	const banner =
-		sandboxWaking &&
-		(connectionState === "connecting" || connectionState === "reconnecting")
-			? wakingMessage
-			: bannerDescriptor
-				? i18n._(bannerDescriptor)
-				: undefined;
+	const bannerDescriptor = shownConnection
+		? STATE_BANNERS[shownConnection]
+		: undefined;
+	const banner = bannerDescriptor ? i18n._(bannerDescriptor) : undefined;
 
 	// A stopped sandbox refused everything asked of it before the wake landed.
-	const wasWaking = useRef(sandboxWaking);
+	const wakeState = useMemo(
+		() => ({ waking: sandboxWaking, unreachable: sandboxUnreachable }),
+		[sandboxWaking, sandboxUnreachable],
+	);
+	const lastWakeState = useRef(wakeState);
 	useEffect(() => {
-		if (wasWaking.current && !sandboxWaking) {
+		if (wakeLanded(lastWakeState.current, wakeState)) {
 			invalidateTerminals();
+			void queryClient.invalidateQueries({ queryKey: ["host-info", hostUrl] });
 			void queryClient.invalidateQueries({
 				queryKey: ["host-service", "workspaces", "list"],
 			});
 			terminalRef.current?.retry();
 		}
-		wasWaking.current = sandboxWaking;
-	}, [sandboxWaking, invalidateTerminals, queryClient]);
+		lastWakeState.current = wakeState;
+	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
-		activeTerminalId !== null &&
-		host !== null &&
+		!wakeFailed &&
+		!refusal &&
+		(failedCreate !== null ||
+			blankChat ||
+			(activeTerminalId !== null &&
+				!kindPending &&
+				(host !== null || storedOnly || launching))) &&
 		!hostCompatibility.incompatible;
+	const returnedDraft = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.draft) || null,
+	);
+	useEffect(() => {
+		if (!id || !returnedDraft || !showComposer || !composerRef.current) return;
+		composerRef.current.appendDraft(returnedDraft);
+		usePendingCloudCreatesStore.getState().put(id, { draft: null });
+	}, [id, returnedDraft, showComposer]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -1002,9 +1717,19 @@ export function WorkspaceScreen() {
 		});
 	}, [id, pullRequests, router]);
 
+	const short = (terminalId: string | null | undefined) =>
+		terminalId ? terminalId.slice(0, 8) : "-";
+	useStateChangeLog(
+		"tab set",
+		__DEV__ ? `tab=${short(params.tab)} fresh=${short(params.fresh)}` : "",
+	);
+	useStateChangeLog(
+		"active",
+		__DEV__ ? `id=${short(activeTerminalId)} mode=${mode}` : "",
+	);
 	// Full-body takeover while the enqueued create is unresolved — the
 	// mobile equivalent of desktop's layout gate: same route, no navigation,
-	// and none of the chrome that assumes a workspace exists (tab strip,
+	// and none of the chrome that assumes a workspace exists (sessions menu,
 	// composer, sheets). The native header stays so back keeps working.
 	if ((isCreating || createFailed) && pendingCreate) {
 		const { projectName } = pendingCreate.input.target;
@@ -1049,8 +1774,12 @@ export function WorkspaceScreen() {
 			<Stack.Screen
 				options={{
 					...headerOptions,
-					headerTransparent: activeIsChat,
-					title: workspace?.name ?? cloud?.name ?? archivedCloud?.name ?? "",
+					headerTransparent: chatShown && contentScrollsUnderHeader,
+					title:
+						workspace?.name ??
+						cloud?.name ??
+						archivedCloud?.name ??
+						(failedCreate ? CLOUD_WORKSPACE_FALLBACK_NAME : ""),
 					headerTitle: notice
 						? () => (
 								<HeaderNotice
@@ -1060,95 +1789,37 @@ export function WorkspaceScreen() {
 									visibleFor={NOTICE_MS}
 								/>
 							)
-						: undefined,
+						: workspace || cloud
+							? pressableTitle(openActions)
+							: undefined,
 				}}
 			/>
 
-			{workspace ? <TitlePress onPress={openActions} /> : null}
-			{workspace ? (
-				<Stack.Toolbar placement="right">
-					<Stack.Toolbar.Button
-						accessibilityLabel={t({ message: "Manage sessions" })}
-						icon="rectangle.stack"
-						onPress={openSessions}
-					/>
-					<Stack.Toolbar.Menu
-						icon="ellipsis"
-						accessibilityLabel={t({ message: "Workspace actions" })}
-					>
-						<Stack.Toolbar.MenuAction icon="info.circle" onPress={openActions}>
-							{t({ message: "Workspace details" })}
-						</Stack.Toolbar.MenuAction>
-						<Stack.Toolbar.MenuAction
-							icon="pencil"
-							onPress={() => void renameWorkspace()}
-						>
-							{t({ message: "Rename" })}
-						</Stack.Toolbar.MenuAction>
-						<Stack.Toolbar.MenuAction
-							icon={pinned ? "pin.slash" : "pin"}
-							onPress={() => id && togglePin(id)}
-						>
-							{pinned ? t({ message: "Unpin" }) : t({ message: "Pin" })}
-						</Stack.Toolbar.MenuAction>
-						<Stack.Toolbar.MenuAction
-							icon="bell.badge"
-							onPress={() => id && setManualUnread(id)}
-						>
-							{t({ message: "Mark as Unread" })}
-						</Stack.Toolbar.MenuAction>
-						<Stack.Toolbar.Menu inline>
-							<Stack.Toolbar.Menu
-								icon="doc.on.doc"
-								title={t({ message: "Copy" })}
-								accessibilityLabel={t({ message: "Copy" })}
-							>
-								<Stack.Toolbar.MenuAction
-									onPress={() => copyLink(handleCopied)}
-								>
-									{t({ message: "Copy link" })}
-								</Stack.Toolbar.MenuAction>
-								<Stack.Toolbar.MenuAction onPress={() => copyId(handleCopied)}>
-									{t({ message: "Copy ID" })}
-								</Stack.Toolbar.MenuAction>
-							</Stack.Toolbar.Menu>
-							<Stack.Toolbar.MenuAction
-								icon="square.and.arrow.up"
-								onPress={() => shareWorkspace(anchorOf(shareAnchorRef))}
-							>
-								{t({ message: "Share" })}
-							</Stack.Toolbar.MenuAction>
-						</Stack.Toolbar.Menu>
-						<Stack.Toolbar.Menu inline>
-							{cloud ? (
-								<Stack.Toolbar.MenuAction
-									icon="archivebox"
-									onPress={deleteWorkspace}
-								>
-									{t({ message: "Archive workspace" })}
-								</Stack.Toolbar.MenuAction>
-							) : (
-								<Stack.Toolbar.MenuAction
-									icon="trash"
-									destructive
-									onPress={deleteWorkspace}
-								>
-									{t({ message: "Delete workspace" })}
-								</Stack.Toolbar.MenuAction>
-							)}
-						</Stack.Toolbar.Menu>
-					</Stack.Toolbar.Menu>
-				</Stack.Toolbar>
+			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
+			{workspace || cloud ? (
+				<WorkspaceHeaderToolbar
+					rows={menuRows}
+					newSessionItems={newSessionItems}
+					activeTerminalId={activeTerminalId}
+					badge={sessionsBadge}
+					pinned={pinned}
+					cloud={!!cloud}
+					actions={headerActions}
+				/>
 			) : null}
 
-			{banner && activeTerminalId && !activeIsChat ? (
+			{banner && activeTerminalId && host && !chatShown && !refusal ? (
 				<View className="bg-muted px-3 py-1.5">
 					<Text className="text-muted-foreground text-center text-xs">
 						{banner}
 					</Text>
 				</View>
 			) : null}
-			{connectionState === "error" && activeTerminalId && !activeIsChat ? (
+			{shownConnection === "error" &&
+			activeTerminalId &&
+			host &&
+			!chatShown &&
+			!refusal ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1171,184 +1842,243 @@ export function WorkspaceScreen() {
 						: composerBottom,
 				}}
 			>
-				{hostCompatibility.incompatible ? (
-					<WorkspacePlaceholder
-						body={t({
-							message: `${host?.name ?? t({ message: "This host" })} is running host service ${hostCompatibility.hostVersion} — this app needs ${hostCompatibility.minVersion} or newer. Update ${appName} on that machine.`,
-						})}
-						icon={TriangleAlert}
-						onRefresh={onRefresh}
-						refreshing={refreshing}
-						title={t({
-							message: "This host needs an update",
-						})}
-					/>
-				) : cloud && sandboxRefusal ? (
-					<WorkspacePlaceholder
-						action={
-							<Pressable
-								accessibilityRole="button"
-								className="bg-secondary h-[38px] flex-row items-center justify-center gap-1.5 rounded-md px-5 active:opacity-80"
-								onPress={retrySandbox}
-							>
-								<Text className="font-medium text-[15px]">
-									<Trans>Try again</Trans>
-								</Text>
-							</Pressable>
-						}
-						body={sandboxRefusal}
-						icon={CloudOff}
-						onRefresh={onRefresh}
-						refreshing={refreshing}
-						title={t({
-							message: "This cloud workspace can't start",
-						})}
-					/>
-				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
-					<ChatSessionView
-						host={host}
-						hostUrl={hostUrl}
-						key={activeTerminalId}
-						onOpenSession={openSession}
-						onOpenPullRequests={openPullRequests}
-						onTap={dismissComposer}
-						pullRequestChip={chatPullRequestChip}
-						ref={chatRef}
-						sessionId={activeTerminalId}
-						workspaceId={id}
-					/>
-				) : activeTerminalId && host && id ? (
-					<>
-						<TerminalWebView
-							ref={terminalRef}
-							workspaceId={id}
-							terminalId={activeTerminalId}
-							host={host}
-							onStateChange={setConnectionState}
-							onControl={handleControl}
-							onSelectChange={setSelect}
-							onCopied={handleCopied}
-							onScrollChange={setAtBottom}
-							// Tap-to-dismiss without an overlay: a Pressable stacked over
-							// the WebView also ate scroll drags, so the scrollback froze
-							// whenever the keyboard was up. The page reports plain taps
-							// instead, and drags stay with the terminal.
-							onTap={dismissComposer}
-						/>
-						{/* The WebView swallows every touch that lands on it, so the back
+				<LoadClockContext.Provider value={loadClock}>
+					<View className="flex-1">
+						{refusal ? (
+							<CloudWorkspaceRefusedState
+								message={refusal.message}
+								onManagePlan={canManagePlan ? openBillingSettings : undefined}
+								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
+								title={refusal.title}
+							/>
+						) : hostCompatibility.incompatible ? (
+							<WorkspacePlaceholder
+								body={t({
+									message: `${host?.name ?? t({ message: "This host" })} is running host service ${hostCompatibility.hostVersion} — this app needs ${hostCompatibility.minVersion} or newer. Update ${appName} on that machine.`,
+								})}
+								icon={TriangleAlert}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({
+									message: "This host needs an update",
+								})}
+							/>
+						) : showsLaunchView(mode) && id ? (
+							<StoredChatView
+								history="loaded"
+								key={failedCreate ? "failed-create" : "launch"}
+								notice={
+									failedCreate
+										? { message: failedCreate.message }
+										: stage === "unreachable" || freshStuck || sandboxWakeFailed
+											? unreachableNotice
+											: undefined
+								}
+								onRefresh={mode === "blank" ? onRefresh : undefined}
+								onRetryHistory={retrySandbox}
+								onTap={dismissComposer}
+								pendingPrompts={failedCreate ? [] : pendingPrompts}
+								refreshing={refreshing}
+								snapshot={
+									(!failedCreate && (launchSnapshot ?? blankStart?.snapshot)) ||
+									NO_STORED_HISTORY
+								}
+								workspaceId={id}
+							/>
+						) : wakeFailed && cloud ? (
+							<CloudWorkspaceProvisioningState
+								cloud={cloud}
+								unreachable={sandboxUnreachable}
+								wakeFailed
+								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
+							/>
+						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
+							<ChatPane
+								cloud={cloud !== null}
+								fresh={params.fresh === activeTerminalId}
+								onFreshEnd={endFresh}
+								hostReady={
+									cloud
+										? boxAnswers({
+												host: true,
+												terminalsReady,
+												terminalsFailed,
+												waking: sandboxWaking,
+											})
+										: undefined
+								}
+								onLaunchEnd={endLaunch}
+								placeholder={
+									launch?.sessionId === activeTerminalId
+										? (launchSnapshot ?? undefined)
+										: undefined
+								}
+								host={host}
+								hostUrl={hostUrl}
+								key={chatKey}
+								onOpenSession={openSession}
+								onPendingPromptsSent={clearPendingPrompts}
+								onPromptsReturned={returnFailedPrompts}
+								onQueuePrompt={queuePrompt}
+								onReplaced={(sessionId) => void openReplacement(sessionId)}
+								onStartNew={startFresh}
+								pendingPrompts={pendingPrompts}
+								onOpenPullRequests={openPullRequests}
+								onTap={dismissComposer}
+								pullRequestChip={chatPullRequestChip}
+								ref={chatRef}
+								sessionId={activeTerminalId}
+								workspaceId={id}
+							/>
+						) : storedOnly && activeTerminalId && id ? (
+							<StoredChatView
+								history={
+									!storedChat.failed
+										? "loaded"
+										: storedChat.retrying
+											? "retrying"
+											: "failed"
+								}
+								key={activeTerminalId}
+								onRetryHistory={storedChat.retry}
+								onTap={dismissComposer}
+								notice={unreachableNotice}
+								pendingPrompts={pendingPrompts}
+								snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
+								truncated={storedChat.truncated}
+								hasOlder={storedChat.hasOlder}
+								onLoadOlder={storedChat.loadOlder}
+								workspaceId={id}
+							/>
+						) : kindPending && !sandboxUnreachable ? (
+							<WorkspaceWaitState quiet={chatPath} />
+						) : activeTerminalId && host && id ? (
+							<>
+								<TerminalWebView
+									ref={terminalRef}
+									workspaceId={id}
+									terminalId={activeTerminalId}
+									host={host}
+									onStateChange={setConnectionState}
+									onControl={handleControl}
+									onSelectChange={setSelect}
+									onCopied={handleCopied}
+									onScrollChange={setAtBottom}
+									onKeyboardFocusChange={(focused) =>
+										setTypingInTerminal(focused ? activeTerminalId : null)
+									}
+									// Tap-to-dismiss without an overlay: a Pressable stacked over
+									// the WebView also ate scroll drags, so the scrollback froze
+									// whenever the keyboard was up. The page reports plain taps
+									// instead, and drags stay with the terminal.
+									onTap={dismissComposer}
+								/>
+								{/* The WebView swallows every touch that lands on it, so the back
 						    swipe never starts over the terminal. This strip keeps a
 						    finger's width of the left edge native, which is all UIKit
 						    needs. Dragging further right stays the terminal's — WebKit
 						    still owns those touches, so no drag over output can pop.
 						    A Pressable rather than a plain View because an undrawn View
 						    can be flattened away — leaving the edge to WebKit again. */}
-						<Pressable
-							// Silent to VoiceOver: it is always mounted, and a terminal
-							// tap already dismisses the keyboard.
-							accessible={false}
-							className="absolute bottom-0 left-0 top-0 w-5"
-							onPress={() => composerRef.current?.blur()}
-						/>
-						{/* After the dismiss target so it stays tappable with the
+								<Pressable
+									// Silent to VoiceOver: it is always mounted, and a terminal
+									// tap already dismisses the keyboard.
+									accessible={false}
+									className="absolute bottom-0 left-0 top-0 w-5"
+									onPress={() => composerRef.current?.blur()}
+								/>
+								{/* After the dismiss target so it stays tappable with the
 						    keyboard up, and hidden in select mode: the frozen snapshot
 						    covers the viewport this would move. Always mounted — it
 						    fades itself, which it cannot do if the parent unmounts it. */}
-						<ScrollToBottomButton
-							systemName="arrow.down"
-							visible={!atBottom && !select.active}
-							onPress={() => {
-								// The tap lands in SwiftUI, where RN autocapture cannot see
-								// it — this surface only exists if it is captured by hand.
-								posthog.capture("terminal_scrolled_to_bottom", {
-									workspace_id: id ?? null,
-									source: "button",
-								});
-								terminalRef.current?.scrollToBottom();
-							}}
-						/>
-					</>
-				) : archivedCloud ? (
-					<CloudWorkspaceProvisioningState
-						cloud={archivedCloud}
-						unreachable={false}
-						onRetry={retrySandbox}
-					/>
-				) : cloud && !host ? (
-					<CloudWorkspaceProvisioningState
-						cloud={cloud}
-						unreachable={sandboxUnreachable}
-						onRetry={retrySandbox}
-					/>
-				) : isResolving ||
-					((!terminalsReady ||
-						!tabsHydrated ||
-						(cloud && terminalsFailed && rows.length === 0)) &&
-						host) ? (
-					<Centered>
-						<ActivityIndicator />
-						{sandboxWaking ? (
-							<Text className="text-muted-foreground mt-4 max-w-[280px] text-center text-[13px] leading-relaxed">
-								{wakingMessage}
-							</Text>
-						) : null}
-					</Centered>
-				) : !host ? (
-					<WorkspacePlaceholder
-						body={t({
-							message:
-								"It will reconnect on its own once the machine is back. Pull to check again.",
-						})}
-						icon={CloudOff}
-						onRefresh={onRefresh}
-						refreshing={refreshing}
-						title={t({
-							message: "This workspace's host is offline",
-						})}
-					/>
-				) : (
-					<WorkspacePlaceholder
-						action={
-							<Pressable
-								accessibilityRole="button"
-								className="bg-secondary h-[38px] flex-row items-center justify-center gap-1.5 rounded-md px-5 active:opacity-80"
-								onPress={openAddMenu}
-							>
-								<Icon as={Plus} className="text-foreground size-4" />
-								<Text className="font-medium text-[15px]">
-									<Trans>Start a session</Trans>
-								</Text>
-							</Pressable>
-						}
-						body={t({
-							message:
-								"Start an agent or a terminal to begin working in this workspace.",
-						})}
-						icon={SquareTerminal}
-						onRefresh={onRefresh}
-						refreshing={refreshing}
-						title={t({
-							message: "No sessions yet",
-						})}
-					/>
-				)}
+								<ScrollToBottomButton
+									icon="arrowDown"
+									visible={!atBottom && !select.active}
+									onPress={() => {
+										// The tap lands in SwiftUI, where RN autocapture cannot see
+										// it — this surface only exists if it is captured by hand.
+										posthog.capture("terminal_scrolled_to_bottom", {
+											workspace_id: id ?? null,
+											source: "button",
+										});
+										terminalRef.current?.scrollToBottom();
+									}}
+								/>
+							</>
+						) : archivedCloud ? (
+							<CloudWorkspaceProvisioningState
+								cloud={archivedCloud}
+								unreachable={false}
+								onRetry={retrySandbox}
+							/>
+						) : cloud && !host ? (
+							<CloudWorkspaceProvisioningState
+								cloud={cloud}
+								unreachable={sandboxUnreachable}
+								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
+								quiet={chatPath}
+							/>
+						) : isResolving ||
+							((!terminalsReady ||
+								(wakeSettling && rows.length === 0) ||
+								!tabsHydrated ||
+								(cloud && terminalsFailed && rows.length === 0)) &&
+								host) ? (
+							<WorkspaceWaitState quiet={chatPath} />
+						) : !host ? (
+							<WorkspacePlaceholder
+								body={t({
+									message:
+										"It will reconnect on its own once the machine is back. Pull to check again.",
+								})}
+								icon={CloudOff}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({
+									message: "This workspace's host is offline",
+								})}
+							/>
+						) : (
+							<WorkspacePlaceholder
+								action={
+									<Pressable
+										accessibilityRole="button"
+										className="bg-secondary h-[38px] flex-row items-center justify-center gap-1.5 rounded-md px-5 active:opacity-80"
+										onPress={openAddMenu}
+									>
+										<Icon as={Plus} className="text-foreground size-4" />
+										<Text className="font-medium text-[15px]">
+											<Trans>Start a session</Trans>
+										</Text>
+									</Pressable>
+								}
+								body={t({
+									message:
+										"Start an agent or a terminal to begin working in this workspace.",
+								})}
+								icon={SquareTerminal}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({
+									message: "No sessions yet",
+								})}
+							/>
+						)}
+					</View>
+				</LoadClockContext.Provider>
 			</View>
 
 			{showComposer && !voiceActive ? (
 				<TerminalComposer
 					workspaceId={id}
-					allowAttachments={activeRow?.agentId != null}
+					allowAttachments={chatOpen || activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					// A cloud workspace exists on screen before its sandbox is
-					// even addressed; the strip would offer sessions on one that
-					// isn't reachable yet.
-					sessionTabs={cloud && !host ? [] : activeIsChat ? [] : sessionTabs}
-					onSessionTabPress={pickTerminal}
-					onSessionTabClose={confirmCloseTerminal}
-					onSessionTabRename={promptRenameTerminal}
-					onSessionTabCopyId={copyTerminalId}
-					onNewSessionPress={openAddMenu}
-					onAllSessionsPress={openSessions}
-					quickKeysAction={activeIsChat ? undefined : pullRequestAction}
+					quickKeysAction={
+						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
+					}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1359,17 +2089,30 @@ export function WorkspaceScreen() {
 					ref={composerRef}
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
-					hideQuickKeys={activeIsChat}
-					sendsAttachments={activeIsChat}
-					canStop={activeIsChat && chatRunning}
+					hideQuickKeys={
+						chatShown ||
+						showsLaunchView(mode) ||
+						(cloud !== null && listUnknown) ||
+						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
+					}
+					sendsAttachments={chatShown}
+					canStop={chatOpen && chatRunning}
 					onStop={stopChat}
+					selectedModel={chatSettings.selectedModel}
+					onModelPress={() => {
+						if (composerActive) reopenComposerOnReturn();
+						composerRef.current?.blur();
+						chatSettings.onModelPress();
+					}}
+					launchOptions={chatSettings.launchOptions}
+					onLaunchOptionPress={() => {
+						if (composerActive) reopenComposerOnReturn();
+						composerRef.current?.blur();
+						chatSettings.onLaunchOptionPress();
+					}}
 				/>
 			) : null}
 			<ToolbarAnchor ref={shareAnchorRef} />
 		</View>
 	);
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-	return <View className="flex-1 items-center justify-center">{children}</View>;
 }

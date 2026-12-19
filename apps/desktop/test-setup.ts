@@ -133,10 +133,19 @@ mock.module("electron", () => ({
 			loadURL: mock(),
 			on: mock(),
 		})),
-		{ getFocusedWindow: mock(() => null), getAllWindows: mock(() => []) },
+		{
+			getFocusedWindow: mock(() => null),
+			getAllWindows: mock(() => []),
+			fromWebContents: mock(() => null),
+		},
 	),
 	WebContentsView: mock(() => ({
+		setVisible: mock(),
 		webContents: {
+			id: 1,
+			isDestroyed: mock(() => false),
+			setVisualZoomLevelLimits: mock(() => Promise.resolve()),
+			on: mock(),
 			send: mock(),
 			once: mock(),
 			loadURL: mock(() => Promise.resolve()),
@@ -263,6 +272,7 @@ const localDbMock = () => ({
 	organizationMembers: mockTable("organization_members"),
 	tasks: mockTable("tasks"),
 	workspaceSections: mockTable("workspace_sections"),
+	screenshots: mockTable("screenshots"),
 	agentPresetOverrideSchema,
 	agentPresetOverrideEnvelopeSchema,
 	agentCustomDefinitionSchema,

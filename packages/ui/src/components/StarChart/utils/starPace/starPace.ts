@@ -24,8 +24,8 @@ const MIN_DAYS = 1 / 24;
 export function computePeriodDeltas(
 	points: StarHistoryPoint[],
 	periodMs: number = WEEK_MS,
+	now: number = Date.now(),
 ): PeriodDelta[] {
-	const now = Date.now();
 	const deltas: PeriodDelta[] = [];
 	for (let i = 1; i < points.length; i++) {
 		const prev = points[i - 1];
@@ -146,6 +146,24 @@ export function formatUTCDate(
 		},
 		locale,
 	);
+}
+
+const YEAR_MS = 365 * DAY_MS;
+
+export function axisDateFormat(
+	points: { date: string }[],
+	granularity: "day" | "week",
+): Intl.DateTimeFormatOptions {
+	const first = points[0];
+	const last = points[points.length - 1];
+	const spanMs =
+		first && last
+			? new Date(last.date).getTime() - new Date(first.date).getTime()
+			: 0;
+	if (spanMs < YEAR_MS) return { month: "short", day: "numeric" };
+	if (granularity === "day")
+		return { month: "short", day: "numeric", year: "numeric" };
+	return { month: "short", year: "numeric" };
 }
 
 // Rolls daily points up to one-per-Monday. Each point's value is cumulative

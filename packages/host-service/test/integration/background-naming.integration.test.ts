@@ -1,17 +1,28 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
-import { basename } from "node:path";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { eq } from "drizzle-orm";
-import { projects, terminalSessions, workspaces } from "../../src/db/schema";
+import {
+	hostAgentConfigs,
+	projects,
+	terminalSessions,
+	workspaces,
+} from "../../src/db/schema";
 import { PullRequestRuntimeManager } from "../../src/runtime/pull-requests/pull-requests";
 import * as agents from "../../src/trpc/router/agents";
 import * as naming from "../../src/trpc/router/workspace-creation/utils/ai-workspace-names";
 import {
-	archiveLocalWorkspace,
+	nameWorkspaceFromChatTitle,
+	namingTimings,
+} from "../../src/trpc/router/workspace-creation/utils/workspace-naming-job";
+import { LIVE_ARCHIVE_STATE } from "../../src/workspaces/archive-state";
+import {
 	deleteLocalWorkspace,
 	getLocalWorkspace,
-	unarchiveLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
+	tombstoneLocalWorkspace,
 	updateLocalWorkspace,
 } from "../../src/workspaces/local-workspace-store";
 import {
@@ -83,7 +94,11 @@ for (const kind of ["session", "worktree"] as const) {
 			extra: {
 				name?: string;
 				namingPrompt?: string;
-				agents?: Array<{ agent: string; prompt: string }>;
+				agents?: Array<{
+					agent: string;
+					prompt: string;
+					surface?: "chat";
+				}>;
 				branch?: string;
 			} = {},
 		) =>
@@ -212,9 +227,9 @@ for (const kind of ["session", "worktree"] as const) {
 					if (edit === "away-and-back")
 						updateLocalWorkspace(f.host, f.id, { name: result.workspace.name });
 				} else {
-					archiveLocalWorkspace(f.host, f.id, "deleted");
+					tombstoneLocalWorkspace(f.host, f.id, "deleted");
 					if (edit === "archive-and-restore")
-						unarchiveLocalWorkspace(f.host, f.id);
+						restoreLocalWorkspaceTombstone(f.host, f.id, LIVE_ARCHIVE_STATE);
 				}
 				f.deferred.resolve(title);
 				await new Promise((resolve) => setTimeout(resolve, 20));
@@ -340,6 +355,124 @@ for (const kind of ["session", "worktree"] as const) {
 			await f.hook("Stop", "done");
 			await settle();
 			expect(f.generator).toHaveBeenCalledTimes(2);
+		});
+	});
+
+	async function withChat(
+		f: Awaited<ReturnType<typeof fixture>>,
+		run: (
+			chatTitle: (title: string, chatSessionId?: string) => Promise<void>,
+		) => Promise<void>,
+	) {
+		const launch = spyOn(agents, "runAgentInWorkspace").mockResolvedValue({
+			kind: "terminal",
+			sessionId: "test-agent",
+			label: "Test agent",
+			chatSessionId: "chat-1",
+		});
+		try {
+			await f.create({
+				agents: [{ agent: "claude", prompt: "Fix login", surface: "chat" }],
+			});
+			f.host.db
+				.insert(terminalSessions)
+				.values({ id: "test-agent", originWorkspaceId: f.id })
+				.run();
+			const ctx = launch.mock.calls[0]?.[0];
+			if (!ctx) throw new Error("Chat was not launched");
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			await run((title, chatSessionId = "chat-1") =>
+				nameWorkspaceFromChatTitle(ctx, f.id, chatSessionId, title),
+			);
+		} finally {
+			launch.mockRestore();
+			await f.cleanup();
+		}
+	}
+
+	test(`${kind}: a chat launch is named by the chat's session title, with no headless call`, async () => {
+		const f = await fixture();
+		await withChat(f, async (chatTitle) => {
+			await f.hook("Start");
+			await settle();
+			expect(f.row()?.name).toBe(placeholder);
+			await chatTitle("Login token expiry");
+			await until(() => f.row()?.name === "Login token expiry");
+			await until(() => f.namingState() === undefined);
+			if (kind === "worktree")
+				expect(f.row()?.branch).toBe(`login-token-expiry-${f.id.slice(0, 8)}`);
+			await f.hook("Stop", "done");
+			await settle();
+			expect(f.generator).not.toHaveBeenCalled();
+		});
+	});
+
+	test(`${kind}: another chat's title does not name the workspace`, async () => {
+		const f = await fixture();
+		await withChat(f, async (chatTitle) => {
+			await chatTitle("Refactor the billing page", "chat-2");
+			await settle();
+			expect(f.row()?.name).toBe(placeholder);
+			await chatTitle("Login token expiry");
+			await until(() => f.row()?.name === "Login token expiry");
+		});
+	});
+
+	test(`${kind}: a chat launch that opens as a terminal is named by the headless call at once`, async () => {
+		const f = await fixture();
+		const launch = spyOn(agents, "runAgentInWorkspace").mockResolvedValue({
+			kind: "terminal",
+			sessionId: "test-agent",
+			label: "Test agent",
+		});
+		try {
+			f.generator.mockResolvedValueOnce(title);
+			await f.create({
+				agents: [{ agent: "claude", prompt: "Fix login", surface: "chat" }],
+			});
+			await until(() => f.row()?.name === title.title);
+		} finally {
+			launch.mockRestore();
+			await f.cleanup();
+		}
+	});
+
+	test(`${kind}: a chat that sends no title in time is named by the headless call`, async () => {
+		const f = await fixture();
+		const wait = namingTimings.chatTitleWaitMs;
+		namingTimings.chatTitleWaitMs = 30;
+		try {
+			await withChat(f, async () => {
+				f.deferred.resolve(title);
+				await until(() => f.row()?.name === title.title);
+			});
+		} finally {
+			namingTimings.chatTitleWaitMs = wait;
+		}
+	});
+
+	test(`${kind}: a chat turn that ends with no title of its own falls back to the headless call`, async () => {
+		const f = await fixture();
+		await withChat(f, async (chatTitle) => {
+			await chatTitle('"Fix login."');
+			await settle();
+			expect(f.row()?.name).toBe(placeholder);
+			f.generator.mockResolvedValueOnce(title);
+			await f.hook("Stop", "I traced the login failure to an expired token.");
+			await until(() => f.row()?.name === title.title);
+		});
+	});
+
+	test(`${kind}: a chat title that arrives during the headless fallback replaces it`, async () => {
+		const f = await fixture();
+		await withChat(f, async (chatTitle) => {
+			await f.hook("Stop", "done");
+			await until(() => f.generator.mock.calls.length === 1);
+			await chatTitle("Login token expiry");
+			await until(() => f.row()?.name === "Login token expiry");
+			f.deferred.resolve(title);
+			await settle();
+			expect(f.row()?.name).toBe("Login token expiry");
 		});
 	});
 
@@ -595,7 +728,7 @@ for (const kind of ["session", "worktree"] as const) {
 				try {
 					await f.create();
 					if (invalid === "archived")
-						archiveLocalWorkspace(f.host, f.id, "deleted");
+						tombstoneLocalWorkspace(f.host, f.id, "deleted");
 					else
 						f.host.db
 							.update(workspaces)
@@ -605,7 +738,8 @@ for (const kind of ["session", "worktree"] as const) {
 					await expect(f.create()).rejects.toThrow(
 						"Workspace ID is already in use",
 					);
-					if (invalid === "archived") unarchiveLocalWorkspace(f.host, f.id);
+					if (invalid === "archived")
+						restoreLocalWorkspaceTombstone(f.host, f.id, LIVE_ARCHIVE_STATE);
 					else updateLocalWorkspace(f.host, f.id, { projectId: f.projectId });
 					expect((await f.create()).workspace.id).toBe(f.id);
 				} finally {
@@ -774,3 +908,54 @@ test("host disposal prevents late naming from reading the closed database", asyn
 		warn.mockRestore();
 	}
 });
+
+test.skipIf(process.platform === "win32")(
+	"the headless naming call runs under the account the agent launches with",
+	async () => {
+		const scenario = await createBasicScenario();
+		const root = mkdtempSync(join(tmpdir(), "naming-account-"));
+		const shell = join(root, "shell");
+		const seen = join(root, "command");
+		const previousShell = process.env.SHELL;
+		try {
+			writeFileSync(
+				shell,
+				[
+					"#!/bin/sh",
+					"export CLAUDE_CONFIG_DIR=/accounts/startup-file",
+					`claude() { printf "%s|" "$CLAUDE_CONFIG_DIR" > "${seen}"; echo '{"title":"Fix login","branchName":"fix-login"}'; }`,
+					'eval "$2"',
+					`printf "%s" "$2" >> "${seen}"`,
+					"",
+				].join("\n"),
+				{ mode: 0o700 },
+			);
+			process.env.SHELL = shell;
+			scenario.host.db
+				.insert(hostAgentConfigs)
+				.values({
+					id: "work-claude",
+					presetId: "claude",
+					label: "Claude (work)",
+					command: "claude",
+					promptTransport: "argv",
+					envJson: JSON.stringify({ CLAUDE_CONFIG_DIR: "/accounts/work" }),
+					displayOrder: 0,
+				})
+				.run();
+			const names = await naming.generateWorkspaceNamesFromPrompt("Fix login", {
+				db: scenario.host.db,
+				agent: "work-claude",
+			});
+			expect(names?.title).toBe("Fix login");
+			const [configDir, commandLine] = readFileSync(seen, "utf8").split("|");
+			expect(configDir).toBe("/accounts/work");
+			expect(commandLine).not.toContain("/accounts/work");
+		} finally {
+			if (previousShell === undefined) delete process.env.SHELL;
+			else process.env.SHELL = previousShell;
+			rmSync(root, { recursive: true, force: true });
+			await scenario.dispose();
+		}
+	},
+);

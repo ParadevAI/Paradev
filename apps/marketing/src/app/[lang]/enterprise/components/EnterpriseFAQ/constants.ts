@@ -8,6 +8,7 @@ export interface EnterpriseFAQItem {
 	id: string;
 	question: MessageDescriptor;
 	answer: MessageDescriptor;
+	link?: { href: string; label: MessageDescriptor };
 }
 
 export const ENTERPRISE_FAQ_ITEMS: EnterpriseFAQItem[] = [
@@ -49,5 +50,16 @@ export const ENTERPRISE_FAQ_ITEMS: EnterpriseFAQItem[] = [
 		answer: msg({
 			message: `Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at ${trustHost}.`,
 		}),
+	},
+	{
+		id: "dpa",
+		question: msg({
+			message: "Do you offer a Data Processing Agreement?",
+		}),
+		answer: msg({
+			message:
+				"Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum.",
+		}),
+		link: { href: "/dpa", label: msg({ message: "Read the DPA" }) },
 	},
 ];

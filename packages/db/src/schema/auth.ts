@@ -36,7 +36,7 @@ export const users = authSchema.table(
 		// BCP 47 tag of the user's preferred UI language; null = auto-detect.
 		// Written by clients (desktop write-through, later web/mobile); read by
 		// web SSR and async surfaces like email, which cannot see a device
-		// setting. plans/20260826-i18n-strategy.md §4.
+		// setting.
 		locale: text("locale"),
 		deletionRequestedAt: timestamp("deletion_requested_at"),
 		// Set when the account is deleted. The row is kept and its PII scrubbed
@@ -99,7 +99,13 @@ export const accounts = authSchema.table(
 			.$onUpdate(() => new Date())
 			.notNull(),
 	},
-	(table) => [index("accounts_user_id_idx").on(table.userId)],
+	(table) => [
+		index("accounts_user_id_idx").on(table.userId),
+		index("accounts_provider_id_account_id_idx").on(
+			table.providerId,
+			table.accountId,
+		),
+	],
 );
 
 export const verifications = authSchema.table(

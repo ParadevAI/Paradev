@@ -5,7 +5,12 @@ import {
 	ListToolsRequestSchema,
 	type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
+import {
+	type PluginConnectRequest,
+	pluginConnectStructuredContent,
+} from "@superset/shared/plugins/connect-request";
 import { markNeedsReauth } from "../../../lib/connectors/refresh";
+import type { PluginToolOutcome } from "../../../lib/plugin-activation";
 import type { AccountRef } from "./account-argument";
 import {
 	accountArgName,
@@ -22,8 +27,20 @@ import {
 	PluginTargetError,
 	targetKey,
 } from "./resolve-target";
+import {
+	type AuthErrorCode,
+	type ErrorSource,
+	keepTag,
+	resultErrorCode,
+	resultOutcome,
+	taggedErrorResult,
+	thrownOutcome,
+	thrownTag,
+	upstreamFailure,
+} from "./tool-outcome";
 import { forgetUpstreamTools, upstreamTools } from "./upstream-catalog";
-import { upstreamClient } from "./upstream-client";
+import { callUpstream, upstreamClient } from "./upstream-client";
+import type { UpstreamSessions } from "./upstream-sessions";
 
 function authenticateTool(problem: string): Tool {
 	return {
@@ -38,8 +55,85 @@ function bare(name: string, version: string): Server {
 	return new Server({ name, version }, { capabilities: { tools: {} } });
 }
 
+export type ObserveToolCall = (call: {
+	tool: string;
+	outcome: PluginToolOutcome;
+	durationMs: number;
+	errorCode?: string;
+	connectionId?: string;
+}) => void;
+
+type SdkCallToolHandler = Parameters<
+	typeof Server.prototype.setRequestHandler<typeof CallToolRequestSchema>
+>[1];
+type CallToolHandler = (
+	request: Parameters<SdkCallToolHandler>[0],
+	extra: Parameters<SdkCallToolHandler>[1],
+	runsUnder: (connectionId: string) => void,
+) => Promise<CallToolResult>;
+
+function handleToolCalls(
+	server: Server,
+	observe: ObserveToolCall | undefined,
+	handler: CallToolHandler,
+): void {
+	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+		const tool = request.params.name;
+		const startedAt = performance.now();
+		let connectionId: string | undefined;
+		const report = (outcome: PluginToolOutcome, errorCode?: string) =>
+			observe?.({
+				tool,
+				outcome,
+				durationMs: Math.round(performance.now() - startedAt),
+				...(errorCode ? { errorCode } : {}),
+				...(connectionId ? { connectionId } : {}),
+			});
+		let result: CallToolResult;
+		try {
+			result = await handler(request, extra, (id) => {
+				connectionId = id;
+			});
+		} catch (error) {
+			if (extra.signal.aborted) report("cancelled");
+			else report(thrownOutcome(error), thrownTag(error)?.code);
+			throw error;
+		}
+		if (extra.signal.aborted) report("cancelled");
+		else report(resultOutcome(result), resultErrorCode(result));
+		return result;
+	});
+}
+
+// A vendor tool may declare an outputSchema, and clients validate
+// structuredContent against it even on errors, so only `authenticate`,
+// which we define, carries the connect request.
+function connectRequiredResult(
+	tool: string,
+	request: PluginConnectRequest,
+	text: string,
+): CallToolResult {
+	const result = authResult(
+		text,
+		request.reason === "rejected" ? "credential_rejected" : "needs_auth",
+	);
+	if (tool === "authenticate") {
+		result.structuredContent = pluginConnectStructuredContent(request);
+	}
+	return result;
+}
+
+function authResult(text: string, code: AuthErrorCode): CallToolResult {
+	return taggedErrorResult(text, "auth", code);
+}
+
+function rejectedResult(text: string): CallToolResult {
+	return authResult(text, "credential_rejected");
+}
+
 function needsAuthServer(
 	target: Extract<PluginTarget, { kind: "needs-auth" }>,
+	observe: ObserveToolCall | undefined,
 ): Server {
 	const server = bare(target.plugin, "0.0.0");
 	const detail = target.reason ? ` (${target.reason})` : "";
@@ -50,44 +144,62 @@ function needsAuthServer(
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: [tool],
 	}));
-	server.setRequestHandler(CallToolRequestSchema, async () => ({
-		isError: true,
-		content: [
+	handleToolCalls(server, observe, async (request, _extra, runsUnder) => {
+		if (target.account) runsUnder(target.account.connectionId);
+		return connectRequiredResult(
+			request.params.name,
 			{
-				type: "text" as const,
-				text: `Ask the user to open ${target.connectUrl} and authorize ${target.connector}, then retry.`,
+				plugin: target.plugin,
+				connector: target.connector,
+				connectorLabel: target.connectorLabel,
+				connectUrl: target.connectUrl,
+				reason: target.cause,
+				accounts: target.account
+					? [
+							{
+								connectionId: target.account.connectionId,
+								label: accountLabel(target.account),
+								connectUrl: target.connectUrl,
+							},
+						]
+					: [],
 			},
-		],
-	}));
+			`Ask the user to open ${target.connectUrl} and authorize ${target.connector}, then retry.`,
+		);
+	});
 	return server;
 }
 
 function firstPartyServer(
 	target: Extract<PluginTarget, { kind: "first-party" }>,
 	recordRejection: RecordRejection,
+	observe: ObserveToolCall | undefined,
 ): Server {
 	const server = bare(target.plugin, target.version);
 
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: target.build.getTools(),
 	}));
-	server.setRequestHandler(CallToolRequestSchema, async (request) => {
+	handleToolCalls(server, observe, async (request, _extra, runsUnder) => {
+		runsUnder(target.connectionId);
 		const checked = withoutStaleAccountArgument(
 			request.params.arguments ?? {},
 			accountNames(target),
 			toolProperties(target.build.getTools(), request.params.name),
 		);
-		if (!checked.ok) return errorResult(checked.message);
+		if (!checked.ok)
+			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
-			return await target.build.callTool(
-				request.params.name,
-				checked.args,
-				target.build.credential(target.secrets),
+			return await withRenewal(target, recordRejection, (held) =>
+				held.build.callTool(
+					request.params.name,
+					checked.args,
+					held.build.credential(held.secrets),
+				),
 			);
 		} catch (error) {
 			if (!credentialRejected(error)) throw error;
-			await recordRejection(target.connectionId, target.storedAccessToken);
-			return errorResult(
+			return rejectedResult(
 				`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
 			);
 		}
@@ -98,6 +210,8 @@ function firstPartyServer(
 function remoteServer(
 	target: Extract<PluginTarget, { kind: "remote" }>,
 	recordRejection: RecordRejection,
+	sessions: UpstreamSessions | undefined,
+	observe: ObserveToolCall | undefined,
 ): Server {
 	const server = bare(target.plugin, target.version);
 
@@ -106,11 +220,12 @@ function remoteServer(
 	// upstream session for a tool list nothing would read, then a second to
 	// make the call.
 	server.setRequestHandler(ListToolsRequestSchema, async () =>
-		rejectionAware(target, recordRejection, async () => ({
-			tools: await upstreamTools(target.connectionId, target.plugin, target),
+		withRenewal(target, recordRejection, async (held) => ({
+			tools: await upstreamTools(held.connectionId, held.plugin, held),
 		})),
 	);
-	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+	handleToolCalls(server, observe, async (request, extra, runsUnder) => {
+		runsUnder(target.connectionId);
 		const args = request.params.arguments ?? {};
 		const checked = withoutStaleAccountArgument(
 			args,
@@ -119,24 +234,24 @@ function remoteServer(
 				? await vendorProperties(target, request.params.name)
 				: new Set(),
 		);
-		if (!checked.ok) return errorResult(checked.message);
+		if (!checked.ok)
+			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
-			const session = await upstreamClient(target);
-			try {
-				return await session.client.callTool(
+			return await withRenewal(target, recordRejection, (held) =>
+				callUpstream(
+					held,
 					{ ...request.params, arguments: checked.args },
-					undefined,
-					{ signal: extra.signal },
-				);
-			} finally {
-				await session.close();
-			}
-		} catch (error) {
-			if (!credentialRejected(error)) throw error;
-			await recordRejection(target.connectionId, target.storedAccessToken);
-			return errorResult(
-				`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
+					extra.signal,
+					sessions,
+				),
 			);
+		} catch (error) {
+			if (credentialRejected(error))
+				return rejectedResult(
+					`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
+				);
+			if (extra.signal.aborted) throw error;
+			return upstreamFailure(target.plugin, error);
 		}
 	});
 	return server;
@@ -228,30 +343,56 @@ async function markRejected(
 	storedAccessToken: string | undefined,
 ): Promise<void> {
 	forgetUpstreamTools(connectionId);
-	await markNeedsReauth(connectionId, storedAccessToken);
+	await markNeedsReauth(
+		connectionId,
+		{ cause: "vendor_rejected" },
+		storedAccessToken,
+	);
 }
 
-async function rejectionAware<T>(
-	target: { connectionId: string; storedAccessToken?: string },
+type ConnectedTarget = Extract<
+	PluginTarget,
+	{ kind: "first-party" | "remote" }
+>;
+
+async function withRenewal<T extends ConnectedTarget, R>(
+	target: T,
 	recordRejection: RecordRejection,
-	run: () => Promise<T>,
-): Promise<T> {
+	use: (held: T) => Promise<R>,
+): Promise<R> {
 	try {
-		return await run();
+		return await use(target);
 	} catch (error) {
-		if (credentialRejected(error))
+		if (!credentialRejected(error)) throw error;
+		const renewed = target.kind === "remote" ? await target.renew?.() : null;
+		if (renewed?.kind !== target.kind) {
 			await recordRejection(target.connectionId, target.storedAccessToken);
-		throw error;
+			throw error;
+		}
+		const held = renewed as T;
+		try {
+			return await use(held);
+		} catch (again) {
+			if (credentialRejected(again))
+				await recordRejection(held.connectionId, held.storedAccessToken);
+			throw again;
+		}
 	}
 }
 
-function errorResult(text: string): CallToolResult {
-	return { isError: true, content: [{ type: "text" as const, text }] };
+function errorResult(
+	text: string,
+	source: Exclude<ErrorSource, "auth">,
+	code: string,
+): CallToolResult {
+	return taggedErrorResult(text, source, code);
 }
 
 function multiServer(
 	target: Extract<PluginTarget, { kind: "multi" }>,
 	recordRejection: RecordRejection,
+	sessions: UpstreamSessions | undefined,
+	observe: ObserveToolCall | undefined,
 ): Server {
 	const server = new Server(
 		{ name: target.plugin, version: target.version },
@@ -264,45 +405,47 @@ function multiServer(
 	type AccountTools = Tool[] | "rejected" | "unknown";
 
 	const listFor = async (account: AccountRef): Promise<AccountTools> => {
-		let resolved: PluginTarget | undefined;
 		try {
-			resolved = await target.resolve(account.connectionId);
+			const resolved = await target.resolve(account.connectionId);
 			if (resolved.kind === "first-party") return resolved.build.getTools();
 			if (resolved.kind === "remote") {
-				return await upstreamTools(
-					resolved.connectionId,
-					resolved.plugin,
-					resolved,
+				return await withRenewal(resolved, recordRejection, (held) =>
+					upstreamTools(held.connectionId, held.plugin, held),
 				);
 			}
 			return "rejected";
 		} catch (error) {
-			if (!credentialRejected(error)) return "unknown";
-			await recordRejection(
-				account.connectionId,
-				resolved && "storedAccessToken" in resolved
-					? resolved.storedAccessToken
-					: undefined,
-			);
-			return "rejected";
+			return credentialRejected(error) ? "rejected" : "unknown";
 		}
 	};
 
-	const reconnectLinks = async (): Promise<string> => {
-		const lines = await Promise.all(
+	const reconnectAccounts = () =>
+		Promise.all(
 			target.accounts.map(async (account) => {
 				const resolved = await target
 					.resolve(account.connectionId)
 					.catch(() => null);
-				const link =
-					resolved?.kind === "needs-auth" ? resolved.connectUrl : null;
-				return link
-					? `${accountLabel(account)}: ${link}`
-					: accountLabel(account);
+				return {
+					connectionId: account.connectionId,
+					label: accountLabel(account),
+					connectUrl:
+						resolved?.kind === "needs-auth" ? resolved.connectUrl : null,
+				};
 			}),
 		);
-		return lines.join("; ");
-	};
+
+	const connectRequest = (
+		reason: PluginConnectRequest["reason"],
+		accounts: PluginConnectRequest["accounts"],
+	): PluginConnectRequest => ({
+		plugin: target.plugin,
+		connector: target.connector,
+		connectorLabel: target.connectorLabel,
+		connectUrl:
+			accounts.find((account) => account.connectUrl)?.connectUrl ?? null,
+		reason,
+		accounts,
+	});
 
 	const listWithin = async (account: AccountRef): Promise<AccountTools> => {
 		let timer: ReturnType<typeof setTimeout> | undefined;
@@ -394,14 +537,24 @@ function multiServer(
 		}
 	};
 
-	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+	handleToolCalls(server, observe, async (request, extra, runsUnder) => {
 		const layout = await layoutForCall();
 		if (
 			layout?.accountsByTool.size === 0 &&
 			request.params.name === "authenticate"
 		) {
-			return errorResult(
-				`Ask the user to reconnect each ${target.connectorLabel} account, then retry: ${await reconnectLinks()}.`,
+			const accounts = await reconnectAccounts();
+			const links = accounts
+				.map((account) =>
+					account.connectUrl
+						? `${account.label}: ${account.connectUrl}`
+						: account.label,
+				)
+				.join("; ");
+			return connectRequiredResult(
+				request.params.name,
+				connectRequest("expired", accounts),
+				`Ask the user to reconnect each ${target.connectorLabel} account, then retry: ${links}.`,
 			);
 		}
 		const choice = chooseAccount(
@@ -410,7 +563,9 @@ function multiServer(
 			request.params.arguments ?? {},
 			layout?.argName ?? accountArgName(target.hosted?.getTools() ?? []),
 		);
-		if (!choice.ok) return errorResult(choice.message);
+		if (!choice.ok)
+			return errorResult(choice.message, "tool", "invalid_account_argument");
+		runsUnder(choice.connectionId);
 
 		const account = target.accounts.find(
 			(candidate) => candidate.connectionId === choice.connectionId,
@@ -423,17 +578,29 @@ function multiServer(
 			if (!(error instanceof PluginTargetError)) throw error;
 			return errorResult(
 				`${target.connectorLabel} could not be reached for ${label}: ${error.message}`,
+				"proxy",
+				"target_unresolved",
 			);
 		}
 
 		if (resolved.kind === "needs-auth") {
-			return errorResult(
+			return connectRequiredResult(
+				request.params.name,
+				connectRequest("expired", [
+					{
+						connectionId: choice.connectionId,
+						label,
+						connectUrl: resolved.connectUrl,
+					},
+				]),
 				`${label} needs to be reconnected. Ask the user to open ${resolved.connectUrl} then retry.`,
 			);
 		}
 		if (resolved.kind === "multi") {
 			return errorResult(
 				`${label} did not resolve to a single ${target.connectorLabel} account.`,
+				"proxy",
+				"account_unresolved",
 			);
 		}
 		const offering = layout?.accountsByTool.get(request.params.name);
@@ -444,49 +611,55 @@ function multiServer(
 				.join(", ");
 			return errorResult(
 				`${label} does not offer ${request.params.name}. Accounts that do: ${names}.`,
+				"tool",
+				"tool_not_offered",
 			);
 		}
 
 		const params = { ...request.params, arguments: choice.rest };
 		let result: CallToolResult;
 		try {
-			result =
-				resolved.kind === "first-party"
-					? await resolved.build.callTool(
+			result = await withRenewal(resolved, recordRejection, (held) =>
+				held.kind === "first-party"
+					? held.build.callTool(
 							params.name,
 							choice.rest,
-							resolved.build.credential(resolved.secrets),
+							held.build.credential(held.secrets),
 						)
-					: await (async () => {
-							const session = await upstreamClient(resolved);
-							try {
-								return (await session.client.callTool(params, undefined, {
-									signal: extra.signal,
-								})) as CallToolResult;
-							} finally {
-								await session.close();
-							}
-						})();
+					: callUpstream(held, params, extra.signal, sessions),
+			);
 		} catch (error) {
-			if (!credentialRejected(error)) throw error;
+			if (!credentialRejected(error)) {
+				if (extra.signal.aborted) throw error;
+				return upstreamFailure(target.plugin, error);
+			}
 			layouts.delete(layoutKey(target));
-			await recordRejection(resolved.connectionId, resolved.storedAccessToken);
 			const after = await target.resolve(choice.connectionId).catch(() => null);
-			return errorResult(
-				after?.kind === "needs-auth"
-					? `${target.connectorLabel} rejected ${label}. Ask the user to open ${after.connectUrl} to reconnect it, then retry.`
+			const reconnectUrl =
+				after?.kind === "needs-auth" ? after.connectUrl : null;
+			return connectRequiredResult(
+				request.params.name,
+				connectRequest("rejected", [
+					{
+						connectionId: choice.connectionId,
+						label,
+						connectUrl: reconnectUrl,
+					},
+				]),
+				reconnectUrl
+					? `${target.connectorLabel} rejected ${label}. Ask the user to open ${reconnectUrl} to reconnect it, then retry.`
 					: `${target.connectorLabel} rejected ${label}. Ask the user to reconnect it, then retry.`,
 			);
 		}
 
-		return {
+		return keepTag(result, {
 			...result,
 			content: [
 				...(Array.isArray(result.content) ? result.content : []),
 				{ type: "text" as const, text: `(acted as ${label})` },
 			],
 			_meta: { ...(result._meta ?? {}), superset_account: choice.connectionId },
-		};
+		});
 	});
 
 	return server;
@@ -494,16 +667,42 @@ function multiServer(
 
 export async function buildPluginServer(
 	target: PluginTarget,
-	recordRejection: RecordRejection = markRejected,
+	{
+		sessions,
+		recordRejection = markRejected,
+		observe,
+	}: {
+		sessions?: UpstreamSessions;
+		recordRejection?: RecordRejection;
+		observe?: ObserveToolCall;
+	} = {},
 ): Promise<Server> {
 	switch (target.kind) {
 		case "needs-auth":
-			return needsAuthServer(target);
+			return needsAuthServer(target, observe);
 		case "first-party":
-			return firstPartyServer(target, recordRejection);
+			return firstPartyServer(target, recordRejection, observe);
 		case "remote":
-			return remoteServer(target, recordRejection);
+			return remoteServer(target, recordRejection, sessions, observe);
 		case "multi":
-			return multiServer(target, recordRejection);
+			return multiServer(target, recordRejection, sessions, observe);
 	}
+}
+
+export async function endUpstreamSessions(
+	target: PluginTarget,
+	sessions: UpstreamSessions,
+): Promise<void> {
+	const stored = await sessions.takeAll();
+	// The caller's session is gone either way; a vendor that cannot be reached
+	// lets its own session expire.
+	await Promise.allSettled(
+		Object.entries(stored).map(async ([connectionId, session]) => {
+			const resolved =
+				target.kind === "multi" ? await target.resolve(connectionId) : target;
+			if (resolved.kind !== "remote" || resolved.connectionId !== connectionId)
+				return;
+			await (await upstreamClient(resolved, session)).close();
+		}),
+	);
 }

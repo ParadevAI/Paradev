@@ -16,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: i18n._(msg({ message: "Press" })),
 		description: i18n._(
-			msg({ message: `Articles and coverage about ${productName}.` }),
+			msg({
+				message: `Articles and news coverage about ${productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel.`,
+			}),
 		),
 		alternates: {
 			canonical: localeUrl(lang, "/press"),

@@ -1,13 +1,36 @@
 import { TabVisibilityContext } from "@superset/panes";
-import { cn } from "@superset/ui/utils";
-import { useEffect, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	type MutableRefObject,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import "./SidebarSlide.css";
 
 export type SidebarSlideMode = "closed" | "open" | "expanded";
+
+export interface SidebarSlideMove {
+	panel: HTMLElement | null;
+	path: { top: number; left: number; width: number; height: number };
+}
+
+export interface SidebarSlideHold {
+	start: (move: SidebarSlideMove) => Promise<void> | undefined;
+	layout: () => void;
+	end: () => void;
+}
+
+const MAX_HOLD_MS = 300;
+const SETTLE_SLACK_MS = 100;
 
 interface SidebarSlideProps {
 	mode: SidebarSlideMode;
 	width: number;
-	onLayoutFrame?: () => void;
+	hold?: SidebarSlideHold;
 	keepMounted?: boolean;
 	alwaysMounted?: boolean;
 	durationMs?: number;
@@ -18,128 +41,152 @@ interface SidebarSlideProps {
 export function SidebarSlide({
 	mode,
 	width,
-	onLayoutFrame,
+	hold,
 	keepMounted = false,
 	alwaysMounted = false,
 	durationMs = 300,
 	edge = "right",
 	children,
 }: SidebarSlideProps) {
-	const [settled, setSettled] = useState<SidebarSlideMode>(mode);
-	const [move, setMove] = useState<{
-		from: SidebarSlideMode;
-		to: SidebarSlideMode;
-		/** Where a move that reverses another one starts: the width on screen. */
-		fromWidth: number | undefined;
-	} | null>(null);
-	const [armed, setArmed] = useState(false);
+	const [shown, setShown] = useState(mode);
+	const [movedFrom, setMovedFrom] = useState(mode);
+	const [moving, setMoving] = useState(false);
 	const [hasOpened, setHasOpened] = useState(mode !== "closed");
-	const headingRef = useRef(mode);
-	const slideRef = useRef<HTMLDivElement>(null);
-	const movingRef = useRef(false);
-	const onLayoutFrameRef = useRef(onLayoutFrame);
-	onLayoutFrameRef.current = onLayoutFrame;
+	const boxRef = useRef<HTMLDivElement>(null);
+	const layerRef = useRef<HTMLDivElement>(null);
+	const shownRef = useRef(shown);
+	shownRef.current = shown;
+	const widthRef = useRef(width);
+	widthRef.current = width;
+	const holdRef = useRef(hold);
+	holdRef.current = hold;
+	const holdingRef = useRef(false);
 
 	useEffect(() => {
-		const from = headingRef.current;
+		const from = shownRef.current;
 		if (from === mode) return;
-		headingRef.current = mode;
-		const fromWidth = movingRef.current
-			? slideRef.current?.getBoundingClientRect().width
-			: undefined;
-		movingRef.current = true;
-		if (mode !== "closed") setHasOpened(true);
-		setMove({ from, to: mode, fromWidth });
-		setArmed(false);
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		let frame = requestAnimationFrame(() => {
-			frame = requestAnimationFrame(() => {
-				setArmed(true);
-				timer = setTimeout(() => {
-					cancelAnimationFrame(layoutFrame);
-					movingRef.current = false;
-					setSettled(mode);
-					setMove(null);
-				}, durationMs);
-			});
-		});
-		let layoutFrame = requestAnimationFrame(function follow() {
-			onLayoutFrameRef.current?.();
-			layoutFrame = requestAnimationFrame(follow);
-		});
-		return () => {
-			cancelAnimationFrame(frame);
-			cancelAnimationFrame(layoutFrame);
-			clearTimeout(timer);
+		let cancelled = false;
+		const show = () => {
+			if (cancelled) return;
+			if (mode !== "closed") setHasOpened(true);
+			setMovedFrom(from);
+			setShown(mode);
+			setMoving(true);
 		};
-	}, [mode, durationMs]);
+		holdingRef.current = true;
+		const wait = holdRef.current?.start({
+			panel: layerRef.current,
+			path: movePath(
+				boxRef.current,
+				widthRef.current,
+				edge,
+				from === "expanded" || mode === "expanded",
+			),
+		});
+		if (wait) {
+			void Promise.race([
+				wait.catch(() => {}),
+				new Promise((resolve) => setTimeout(resolve, MAX_HOLD_MS)),
+			]).then(show);
+		} else {
+			show();
+		}
+		return () => {
+			cancelled = true;
+		};
+	}, [mode, edge]);
+
+	const rest = useCallback(() => setMoving(false), []);
 
 	useEffect(() => {
-		if (!move) onLayoutFrameRef.current?.();
-	}, [move]);
+		if (!moving) {
+			if (mode === shown) endHold(holdingRef, holdRef);
+			return;
+		}
+		const timer = setTimeout(rest, durationMs + SETTLE_SLACK_MS);
+		return () => clearTimeout(timer);
+	}, [moving, mode, shown, durationMs, rest]);
 
-	if (!alwaysMounted && !hasOpened) return null;
-	if (!alwaysMounted && !keepMounted && !move && settled === "closed")
-		return null;
+	useEffect(() => () => endHold(holdingRef, holdRef), []);
 
-	// Settled open lays the panel out in flow so a drag-resize sizes everything
-	// from the panel itself. The element tree stays the same in every mode, so
-	// switching never remounts the panes.
-	const inFlow = !move && settled === "open";
-	const hidden = !move && settled === "closed";
-	const widthOf = (m: SidebarSlideMode) =>
-		m === "closed" ? 0 : m === "open" ? width : "100%";
-	const fill = move
-		? move.from === "expanded" || move.to === "expanded"
-		: settled === "expanded";
-	const panelWidth = move
-		? armed
-			? widthOf(move.to)
-			: (move.fromWidth ?? widthOf(move.from))
-		: widthOf(settled);
-	const contentWidth = fill ? "100%" : width;
-	const transition = {
-		transitionProperty: "width",
-		transitionDuration: move && armed ? `${durationMs}ms` : "0ms",
-		willChange: move ? "width" : undefined,
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new mode or a rest changes the layout
+	useLayoutEffect(() => {
+		if (holdingRef.current) holdRef.current?.layout();
+	}, [shown, moving]);
+
+	const onTransitionEnd = (event: React.TransitionEvent) => {
+		if (moving && event.target === event.currentTarget) rest();
 	};
+
+	const fill = shown === "expanded";
+	const hidden = !moving && shown === "closed";
+	const mounted =
+		alwaysMounted ||
+		(hasOpened && (keepMounted || moving || shown !== "closed"));
+	const content = useMemo(
+		() => (mounted ? children(fill) : null),
+		[children, fill, mounted],
+	);
+	const resizes = shown === "expanded" || movedFrom === "expanded";
 
 	return (
 		<div
-			ref={slideRef}
+			ref={boxRef}
 			data-sidebar-slide=""
-			className="relative flex h-full shrink-0 ease-[ease] motion-reduce:transition-none"
-			style={{ width: inFlow ? undefined : panelWidth, ...transition }}
+			data-edge={edge}
+			data-mode={shown}
+			data-moving={moving ? (resizes ? "resize" : "slide") : undefined}
+			onTransitionEnd={onTransitionEnd}
+			style={
+				{
+					"--slide-width": `${width}px`,
+					"--slide-time": `${durationMs}ms`,
+				} as CSSProperties
+			}
 		>
 			<div
-				data-browser-layer={inFlow ? undefined : "raised"}
-				className={cn(
-					"overflow-hidden",
-					inFlow ? "flex h-full" : "absolute inset-0 z-30",
-				)}
+				ref={layerRef}
+				className="sidebar-slide-layer"
+				data-browser-layer={moving || shown !== "open" ? "raised" : undefined}
+				inert={hidden}
+				onTransitionEnd={onTransitionEnd}
 			>
-				<div
-					inert={hidden}
-					className={cn(
-						"flex",
-						inFlow
-							? "h-full"
-							: cn(
-									"absolute inset-y-0",
-									edge === "left" ? "left-0" : "right-0",
-								),
-						hidden && "invisible",
-					)}
-					style={{
-						width: inFlow ? undefined : contentWidth,
-						contain: move ? "strict" : undefined,
-					}}
-				>
-					<TabVisibilityContext.Provider value={!hidden}>
-						{children(fill)}
-					</TabVisibilityContext.Provider>
-				</div>
+				<TabVisibilityContext.Provider value={!hidden}>
+					{content}
+				</TabVisibilityContext.Provider>
 			</div>
 		</div>
 	);
+}
+
+function endHold(
+	holdingRef: MutableRefObject<boolean>,
+	holdRef: MutableRefObject<SidebarSlideHold | undefined>,
+): void {
+	if (!holdingRef.current) return;
+	holdingRef.current = false;
+	holdRef.current?.end();
+}
+
+function movePath(
+	slide: HTMLElement | null,
+	width: number,
+	edge: "left" | "right",
+	expands: boolean,
+): SidebarSlideMove["path"] {
+	const box = (expands ? slide?.parentElement : slide)?.getBoundingClientRect();
+	if (!box) return { top: 0, left: 0, width: 0, height: 0 };
+	if (expands)
+		return {
+			top: box.top,
+			left: box.left,
+			width: box.width,
+			height: box.height,
+		};
+	return {
+		top: box.top,
+		left: edge === "left" ? box.left : box.right - width,
+		width,
+		height: box.height,
+	};
 }

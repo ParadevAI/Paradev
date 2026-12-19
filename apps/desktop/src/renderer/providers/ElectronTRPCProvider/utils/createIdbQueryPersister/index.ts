@@ -1,0 +1,1 @@
+export { createIdbQueryPersister } from "./createIdbQueryPersister";

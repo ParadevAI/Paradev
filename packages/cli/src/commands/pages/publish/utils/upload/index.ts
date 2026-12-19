@@ -1,1 +1,5 @@
-export { type UploadedAssets, uploadAssets, uploadDocument } from "./upload";
+export {
+	assertDocumentFits,
+	type UploadedAssets,
+	uploadAssets,
+} from "./upload";

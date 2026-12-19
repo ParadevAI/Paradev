@@ -160,11 +160,14 @@ export function ConnectorConnect({
 				}
 
 				return (
-					<div key={connection.id} className="flex items-center gap-3 p-3">
+					<div
+						key={connection.id}
+						className="flex flex-wrap items-center gap-3 p-3"
+					>
 						<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
 							{initials(title)}
 						</span>
-						<div className="min-w-0 flex-1">
+						<div className="min-w-0 flex-1 basis-40">
 							<div className="truncate font-medium text-sm">{title}</div>
 							{connection.needsReauth ? (
 								<p className="text-amber-600 text-xs dark:text-amber-500">
@@ -178,35 +181,37 @@ export function ConnectorConnect({
 								)
 							)}
 						</div>
-						{connection.needsReauth && (
-							<Button size="sm" variant="outline" onClick={redirect}>
-								<Trans>Reconnect</Trans>
+						<div className="ml-auto flex shrink-0 items-center gap-3">
+							{connection.needsReauth && (
+								<Button size="sm" variant="outline" onClick={redirect}>
+									<Trans>Reconnect</Trans>
+								</Button>
+							)}
+							<Button
+								size="sm"
+								variant="ghost"
+								onClick={() => {
+									setRenaming(connection.id);
+									setDraftName(connection.externalUserLabel ?? "");
+								}}
+							>
+								<Trans>Rename</Trans>
 							</Button>
-						)}
-						<Button
-							size="sm"
-							variant="ghost"
-							onClick={() => {
-								setRenaming(connection.id);
-								setDraftName(connection.externalUserLabel ?? "");
-							}}
-						>
-							<Trans>Rename</Trans>
-						</Button>
-						<Button
-							size="sm"
-							variant="ghost"
-							disabled={disconnect.isPending}
-							aria-label={t({ message: `Disconnect ${title}` })}
-							onClick={() =>
-								disconnect.mutate({
-									organizationId,
-									connectionId: connection.id,
-								})
-							}
-						>
-							<Unplug className="size-4" />
-						</Button>
+							<Button
+								size="sm"
+								variant="ghost"
+								disabled={disconnect.isPending}
+								aria-label={t({ message: `Disconnect ${title}` })}
+								onClick={() =>
+									disconnect.mutate({
+										organizationId,
+										connectionId: connection.id,
+									})
+								}
+							>
+								<Unplug className="size-4" />
+							</Button>
+						</div>
 					</div>
 				);
 			})}

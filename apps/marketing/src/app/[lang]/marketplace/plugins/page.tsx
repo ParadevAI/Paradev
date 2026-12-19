@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Browse the plugins every Paradev agent can use, and submit your own.",
+					"Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/marketplace/plugins"),

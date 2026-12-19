@@ -1,0 +1,52 @@
+import { Trans } from "@lingui/react/macro";
+import { Button } from "@superset/ui/button";
+import { cn } from "@superset/ui/utils";
+import { LuTrash2 } from "react-icons/lu";
+import { useBulkDeleteWorkspacesIntent } from "renderer/routes/_authenticated/_dashboard/stores/bulkDeleteWorkspacesIntent";
+import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
+
+interface DeleteArchivedWorkspacesButtonProps {
+	workspaces: AccessibleV2Workspace[];
+	className?: string;
+}
+
+/** Deletes the user-archived local workspaces in a list; cloud ones are skipped. */
+export function DeleteArchivedWorkspacesButton({
+	workspaces,
+	className,
+}: DeleteArchivedWorkspacesButtonProps) {
+	const isDeleting = useBulkDeleteWorkspacesIntent(
+		(state) => state.phase === "running",
+	);
+	const targets = workspaces.filter(
+		(workspace) =>
+			workspace.hostType !== "cloud" && workspace.archiveReason === "user",
+	);
+	if (targets.length === 0) return null;
+
+	return (
+		<Button
+			type="button"
+			variant="ghost"
+			size="sm"
+			disabled={isDeleting}
+			className={cn(
+				"h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive",
+				className,
+			)}
+			onClick={() =>
+				useBulkDeleteWorkspacesIntent.getState().request(
+					targets.map(({ id, name, branch, hostId }) => ({
+						id,
+						name,
+						branch,
+						hostId,
+					})),
+				)
+			}
+		>
+			<LuTrash2 className="size-3" />
+			<Trans>Delete all…</Trans>
+		</Button>
+	);
+}

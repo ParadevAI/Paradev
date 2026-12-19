@@ -1,20 +1,20 @@
 ---
 title: Cloud Workspaces
-description: Set up cloud workspaces, environments, and machine sizes
+description: Set up cloud workspaces, environments, and machine sizes. Add variables, save a workspace as an environment, and learn about lifecycle and billing.
 pro: true
 ---
 
 ## Overview
 
-A cloud workspace runs in a cloud sandbox instead of on your computer. Agents keep working when your laptop is closed, and you can open the workspace from desktop, iPhone, or iPad.
+A cloud workspace runs in a cloud sandbox instead of on your computer. Agents keep working when your laptop is closed, and you can open the workspace from desktop, iPhone, iPad, or Android.
 
 Every cloud workspace starts from an **environment**: the repositories to clone, the variables to set, and the region. Set up an environment once, then start as many workspaces from it as you need.
 
-To run agents on a server in your own cloud account instead, see [Bring Your Own Cloud](/bring-your-own-cloud).
+To run agents on a server in your own cloud account instead, see [Bring Your Own Cloud](/bring-your-own-cloud). Moving from Conductor Cloud? Follow [Migrate from Conductor Cloud](/migrate-from-conductor-cloud).
 
 ## Requirements
 
-- **Team or Ultra.** Cloud workspaces come with the Team and Ultra plans (see [pricing](https://paradev.com/pricing)). Usage counts against your organization's cloud usage limit (see [Usage and billing](#usage-and-billing)).
+- **A paid plan.** Cloud workspaces come with the Pro, Team, and Ultra plans (see [pricing](https://paradev.com/pricing)). Usage counts against your organization's cloud usage limit (see [Usage and billing](#usage-and-billing)).
 - **GitHub.** Connect GitHub in **Integrations** and give the Paradev GitHub App access to each repository you want to use. A cloud workspace clones its repositories through the app.
 - **Agent sign-in.** Sign in to your agents under **Settings → Agents**. Cloud workspaces use that sign-in; see [Credentials](#credentials).
 
@@ -24,15 +24,16 @@ To run agents on a server in your own cloud account instead, see [Bring Your Own
 
 Open **Settings → Environments** and click **New environment**. You can also pick a cloud project in the new-workspace screen, open the environment picker (it reads **Set up environment**), and choose **New environment**.
 
-![The New environment dialog with one repository, the region, and who can see it](/images/cloud-environment-editor.png)
+The **New cloud environment** dialog is one screen:
 
-- **Name**: how the environment appears in pickers.
-- **Repositories**: one to 20 GitHub repositories. The first one is the primary.
-- **Advanced → Opens on**: the primary repository, whose Paradev config (`.paradev/config.json`, or an existing `.superset/config.json`) sets the workspace's [setup scripts](/setup-teardown-scripts) and ports. Shown when there is more than one repository.
-- **Advanced → Region**: where the sandboxes run. The default is the region nearest to you. You can set it only when you create the environment.
-- **Advanced → Visible to**: **Organization** (default) or **Only you**.
+- **Repositories**: pick one to 20 GitHub repositories. The first one you pick is the primary; with two or more selected, click **Make primary** on another row to move it to the front. The primary repository's Paradev config (`.paradev/config.json`, or an existing `.superset/config.json`) sets the workspace's [setup scripts](/setup-teardown-scripts) and ports.
+- The line above the list says how many repositories the Paradev GitHub App can see. Click **Add more** to share more repositories with it.
+- **Set up with agent** saves the environment and starts a cloud workspace where an agent installs what the project needs and writes its config. Setup runs in the background and can take 30 minutes or more. You can leave the chat; Paradev notifies you when it is done.
+- **Save without setup** (in the menu next to **Set up with agent**) saves the environment with nothing installed. Start the agent later or write the install script yourself.
 
-Click **Create environment**. From **Settings → Environments** you can instead click **Set up with an agent**: it starts a cloud workspace where Claude installs what the project needs and writes its `.paradev/config.json`.
+A new environment is named after its primary repository, is visible only to you, and runs in the region nearest to you. Click it in **Settings → Environments** to change who can see it (**Organization** or **Only you**) and to see its region.
+
+An environment can also hold its own config: open it in **Settings → Environments** and edit **Config**. When it has one, its builds and cloud workspaces run it instead of the primary repository's file.
 
 ### 2. Add variables
 
@@ -63,16 +64,16 @@ Each cloud workspace runs on a machine size you pick when you create it. Every s
 
 | Size | Name in CLI | vCPU | Memory | Available on |
 | --- | --- | --- | --- | --- |
-| Small | `small` | 2 | 4 GB | Team and Ultra |
-| Medium | `medium` | 4 | 8 GB | Team and Ultra (default) |
-| Large | `large` | 8 | 16 GB | Team and Ultra |
-| X-Large | `xlarge` | 16 | 32 GB | On request |
-| 2X-Large | `2xlarge` | 32 | 64 GB | On request |
+| Small | `small` | 2 | 4 GB | Pro, Team, and Ultra |
+| Medium | `medium` | 4 | 8 GB | Pro, Team, and Ultra |
+| Large | `large` | 8 | 16 GB | Pro, Team, and Ultra (default) |
+| X-Large | `xlarge` | 16 | 32 GB | Team and Ultra |
+| 2X-Large | `2xlarge` | 32 | 64 GB | Ultra |
 
-- **Medium is the default.**
+- **Large is the default.**
 - **Usage scales with memory.** An hour on Large counts twice as much as an hour on Medium.
 - **You can't resize a workspace.** Start a new one instead.
-- **X-Large and 2X-Large** are off by default. To turn them on, email [support@paradev.com](mailto:support@paradev.com).
+- **X-Large** comes with Team and Ultra. **2X-Large** comes with Ultra.
 - If your organization loses access to a size, its workspaces wake on the default size.
 
 ### Choosing a size
@@ -95,7 +96,7 @@ Rule of thumb: if it runs well on an 8 GB laptop, use Medium; if it needs 16 GB,
 The new-workspace screen shows each size with its vCPU and memory. From the CLI, pass `--machine-size`:
 
 ```bash
-superset workspaces create --machine-size large \
+paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
@@ -103,7 +104,7 @@ If your account has cloud workspaces, `workspaces create` makes a cloud workspac
 
 If more than one environment has repositories, also pass `--environment <id>`. Run the command without it to see each environment's ID and name.
 
-Automations that target **Cloud** have a machine size picker too. Each run starts a new cloud workspace at that size, unless the automation reuses an existing cloud workspace. From the CLI, `superset automations create --machine-size <size>` implies a cloud target.
+Automations that target **Cloud** have a machine size picker too. Each run starts a new cloud workspace at that size, unless the automation reuses an existing cloud workspace. From the CLI, `paradev automations create --machine-size <size>` implies a cloud target.
 
 ## Usage and Billing
 
@@ -111,7 +112,7 @@ Cloud usage is metered in **GB-hours**: the machine's memory multiplied by the t
 
 **Settings → Billing** shows the GB-hours used this period, when it resets, and any usage over the plan. Paradev checks the limit each time a workspace starts or wakes, and while it runs. A running workspace that reaches the limit stops about 10 minutes later.
 
-- Without Team or Ultra: "Cloud workspaces need the Team or Ultra plan." Upgrade in **Settings → Billing**.
+- On the Free plan: "Cloud workspaces need a paid plan." Upgrade in **Settings → Billing**.
 - At the limit: "Your organization has reached its cloud usage limit." Raise the limit or upgrade in **Settings → Billing**.
 
 Each plan limits how many environments an organization can hold. When you reach the limit, archive one or upgrade in **Settings → Billing**.
@@ -119,7 +120,7 @@ Each plan limits how many environments an organization can hold. When you reach 
 ## Lifecycle
 
 - **Idle stop.** A workspace stops after about an hour with no one viewing it and no agent working. Its files are kept for 30 days, and opening it again resumes it.
-- **Sleep.** `superset workspaces sleep <id>` stops a workspace now. An agent can run it as its last step. Opening the workspace wakes it.
+- **Sleep.** `paradev workspaces sleep <id>` stops a workspace now. An agent can run it as its last step. Opening the workspace wakes it.
 - **Archive.** An archived workspace stops about a minute later. You can unarchive it within 7 days and keep its disk. After that, the sandbox is deleted.
 
 ## Credentials
@@ -132,8 +133,8 @@ The checkout lives at `/workspace`. An environment with more than one repository
 
 ## Troubleshooting
 
-- **No Cloud option**, or "Cloud sandboxes are not enabled" from the CLI: cloud workspaces come with the Team and Ultra plans. Upgrade in **Settings → Billing**.
+- **No Cloud option**, or "Cloud sandboxes are not enabled" from the CLI: cloud workspaces come with every paid plan. Upgrade in **Settings → Billing**.
 - **The project is missing from the Cloud picker**: link the project to a GitHub repository, and make sure the Paradev GitHub App can access it.
 - **The environment editor says a repository "isn't shared with the Paradev GitHub App yet"**: click **Configure GitHub App** and add the repository.
 - **"Your GitHub account cannot reach…"**: your connected GitHub account has no access to a repository in the environment. Ask for access, or pick another environment.
-- **"This machine size is not available for your organization"**: pick Small, Medium, or Large, or email [support@paradev.com](mailto:support@paradev.com) to turn on the larger sizes.
+- **"This machine size is not available for your organization"**: pick a size your plan includes. X-Large needs Team or Ultra, and 2X-Large needs Ultra.

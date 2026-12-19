@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ListGroupHeader } from "./ListGroupHeader";
 
 const meta = {
@@ -30,12 +31,43 @@ type Story = StoryObj<typeof meta>;
 
 export const Expanded: Story = {};
 
+const PORTRAIT = `data:image/svg+xml,${encodeURIComponent(
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#059669"/></svg>',
+)}`;
+
+export const PersonLeading: Story = {
+	args: {
+		leading: (
+			<AvatarStack
+				people={[{ id: "u1", name: "Satya Patel", image: PORTRAIT }]}
+				size={20}
+			/>
+		),
+		label: "Satya Patel",
+		count: 2,
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() =>
+			expect(canvasElement.querySelector("img")).not.toBeNull(),
+		);
+		await expect(
+			within(canvasElement).getByRole("button", { expanded: true }),
+		).toHaveAccessibleName("Satya Patel 2");
+	},
+};
+
 export const Collapsed: Story = {
 	args: { isCollapsed: true },
 };
 
 export const WithAction: Story = {
 	args: { action: { label: "New workspace", onClick: fn() } },
+	play: async ({ canvasElement }) => {
+		await userEvent.tab();
+		await expect(
+			within(canvasElement).getByRole("button", { name: "New workspace" }),
+		).toBeVisible();
+	},
 };
 
 export const Empty: Story = {

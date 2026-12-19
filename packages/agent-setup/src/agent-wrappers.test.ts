@@ -504,8 +504,8 @@ describe("agent-wrappers opencode tui plugin", () => {
 		const read = (): Notification[] =>
 			existsSync(log)
 				? readFileSync(log, "utf-8")
-						.trim()
 						.split("\n")
+						.slice(0, -1)
 						.map((line) => {
 							const separator = line.indexOf(" ");
 							return {
@@ -747,6 +747,48 @@ describe("agent-wrappers copilot", () => {
 		expect(updated).not.toContain("/tmp/old-hook.sh");
 	});
 
+	it("lets Omarchy select the account without resolving back to Paradev", () => {
+		createCodexWrapper();
+		const dispatcher = path.join(
+			TEST_HOME_DIR,
+			".local/state/omarchy/agent-accounts/bin",
+		);
+		const real = path.join(TEST_ROOT, "omarchy real");
+		mkdirSync(dispatcher, { recursive: true });
+		mkdirSync(real, { recursive: true });
+		writeFileSync(
+			path.join(dispatcher, "codex"),
+			`#!/bin/bash
+export CODEX_HOME="$HOME/selected"
+target=$(type -aP codex | grep -vF /omarchy/agent-accounts/bin/ | head -1)
+[ "$target" = "${real}/codex" ] || exit 42
+[ "\${PATH%:}" != "$PATH" ] || exit 43
+exec "$target" "$@"
+`,
+			{ mode: 0o755 },
+		);
+		writeFileSync(
+			path.join(real, "codex"),
+			`#!/bin/bash
+echo "$CODEX_HOME $SUPERSET_AGENT_ID $SUPERSET_WRAPPER_DEPTH_codex"
+`,
+			{ mode: 0o755 },
+		);
+
+		const output = execFileSync(
+			path.join(TEST_BIN_DIR, "codex"),
+			["--version"],
+			{
+				env: {
+					HOME: TEST_HOME_DIR,
+					PATH: `${TEST_BIN_DIR}:${dispatcher}:${TEST_BIN_DIR}:/unused\nentry:${real}:/usr/bin:/bin:`,
+				},
+				encoding: "utf-8",
+			},
+		);
+		expect(output.trim()).toBe(`${TEST_HOME_DIR}/selected codex 1`);
+	});
+
 	it("tails codex's process-scoped TUI session log to drive Start events", () => {
 		createCodexWrapper();
 
@@ -779,7 +821,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).not.toContain('export CODEX_HOME="$HOME');
 		expect(wrapper).not.toContain("rollout-*.jsonl");
 		expect(wrapper).not.toContain("_superset_sessions_dir");
-		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}");
+		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}/sessions");
 		expect(wrapper).toContain("SUPERSET_HOOK_DEBUG_LOG");
 		expect(wrapper).toContain("tail -n +1 -F");
 		expect(wrapper).toContain("_superset_cleanup_session_watcher");
@@ -960,6 +1002,55 @@ exit 0
 				"explain what --dangerously-bypass-hook-trust does",
 			].join("\n")}\n`,
 		);
+	});
+
+	function runCodexWrapperFor(variable: string, args: string[]): string {
+		const realBinDir = path.join(TEST_ROOT, "real-bin");
+		const realCodex = path.join(realBinDir, "codex");
+		const outFile = path.join(TEST_ROOT, "codex-wrapper-env.txt");
+		mkdirSync(realBinDir, { recursive: true });
+		writeFileSync(
+			realCodex,
+			`#!/bin/bash
+printf '%s' "\${${variable}:-unset}" > "${outFile}"
+`,
+			{ mode: 0o755 },
+		);
+		chmodSync(realCodex, 0o755);
+		createCodexWrapper();
+		execFileSync(path.join(TEST_BIN_DIR, "codex"), args, {
+			env: {
+				...process.env,
+				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
+				SUPERSET_WORKSPACE_PATH: "",
+				[variable]: "inherited",
+			},
+		});
+		return readFileSync(outFile, "utf-8");
+	}
+
+	it("tells the notify hook the last Default-mode questions option before --", () => {
+		const seen = (args: string[]) =>
+			runCodexWrapperFor("SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS", args);
+		const setting = "features.default_mode_request_user_input";
+
+		expect(seen([])).toBe("unset");
+		expect(seen(["--enable", "default_mode_request_user_input"])).toBe("1");
+		expect(seen(["-c", `${setting} = true`])).toBe("1");
+		expect(seen(["--disable=default_mode_request_user_input"])).toBe("0");
+		expect(seen(["-c", `${setting}=true`, "-c", `${setting}=false`])).toBe("0");
+		expect(seen(["--", "--enable", "default_mode_request_user_input"])).toBe(
+			"unset",
+		);
+	});
+
+	it("tells the notify hook the selected Codex profile", () => {
+		const seen = (args: string[]) =>
+			runCodexWrapperFor("SUPERSET_CODEX_PROFILE", args);
+
+		expect(seen([])).toBe("unset");
+		expect(seen(["-p", "work"])).toBe("work");
+		expect(seen(["--profile=work"])).toBe("work");
 	});
 
 	it("emits codex Start from the wrapper-owned TUI session log", () => {
@@ -1499,9 +1590,9 @@ exit 0
 	});
 
 	it("bumps hook script markers when hook semantics change", () => {
-		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v6");
-		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v8");
-		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v7");
+		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v7");
+		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v9");
+		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v8");
 	});
 
 	it("replaces stale Mastra hook commands from old superset paths", () => {
@@ -1893,6 +1984,33 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 	});
 
+	it("registers Claude's MCP elicitation hooks", () => {
+		const content = requireContent(
+			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+		);
+		const parsed = JSON.parse(content) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+
+		expect(parsed.hooks.Notification).toEqual([
+			{
+				matcher: "elicitation_dialog|elicitation_url_dialog",
+				hooks: [{ type: "command", command: managedClaudeHookCommand }],
+			},
+		]);
+		for (const event of ["Elicitation", "ElicitationResult"]) {
+			expect(parsed.hooks[event]).toEqual([
+				{ hooks: [{ type: "command", command: managedClaudeHookCommand }] },
+			]);
+		}
+	});
+
 	it("registers the Artifact guard as a PreToolUse hook", () => {
 		const content = requireContent(
 			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
@@ -2231,6 +2349,12 @@ describe("agent-wrappers codex hooks.json", () => {
 			},
 		]);
 		expect(parsed.hooks.PostToolUse).toEqual([
+			{
+				matcher: "*",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
+		expect(parsed.hooks.PermissionRequest).toEqual([
 			{
 				matcher: "*",
 				hooks: [{ type: "command", command: expectedCommand }],
@@ -3294,5 +3418,47 @@ describe("agent-wrappers omp", () => {
 		expect(readFileSync(extensionPath, "utf-8")).toBe(
 			"export default function userExtension() {}",
 		);
+	});
+});
+
+describe("buildWrapperScript fallbackBinary", () => {
+	const root = path.join(TEST_ROOT, "fallback");
+	const pathBin = path.join(root, "path-bin");
+	const fallback = path.join(root, "managed", "claude");
+	const wrapperPath = path.join(root, "wrapper", "claude");
+
+	beforeEach(() => {
+		mkdirSync(pathBin, { recursive: true });
+		mkdirSync(path.dirname(fallback), { recursive: true });
+		mkdirSync(path.dirname(wrapperPath), { recursive: true });
+		writeFileSync(fallback, "#!/bin/sh\necho managed\n", { mode: 0o755 });
+		writeFileSync(
+			wrapperPath,
+			buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
+				fallbackBinary: fallback,
+			}),
+			{ mode: 0o755 },
+		);
+	});
+
+	afterEach(() => {
+		rmSync(root, { recursive: true, force: true });
+	});
+
+	const run = () =>
+		execFileSync(wrapperPath, [], {
+			env: { ...process.env, PATH: `${pathBin}:/usr/bin:/bin` },
+			encoding: "utf-8",
+		}).trim();
+
+	it("runs the fallback only when PATH has no such binary", () => {
+		expect(run()).toBe("managed");
+	});
+
+	it("lets the user's own install on PATH win", () => {
+		writeFileSync(path.join(pathBin, "claude"), "#!/bin/sh\necho user\n", {
+			mode: 0o755,
+		});
+		expect(run()).toBe("user");
 	});
 });

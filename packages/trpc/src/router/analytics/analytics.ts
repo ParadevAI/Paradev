@@ -3,6 +3,10 @@ import { z } from "zod";
 
 import { posthog } from "../../lib/analytics";
 import { personProcedure } from "../../trpc";
+import { ONBOARDING_REQUIREMENT_MET } from "./onboarding-how";
+
+// Released desktops still send these; onboarding.requirements sends them now.
+const SENT_BY_THE_API = new Set([ONBOARDING_REQUIREMENT_MET]);
 
 export const analyticsRouter = {
 	captureEvent: personProcedure
@@ -14,9 +18,11 @@ export const analyticsRouter = {
 			}),
 		)
 		.mutation(({ ctx, input }) => {
+			if (SENT_BY_THE_API.has(input.event)) return { ok: true };
 			const augmented = ctx.session.session as typeof ctx.session.session & {
 				plan?: string | null;
 			};
+			const organizationId = ctx.activeOrganizationId;
 			posthog.capture({
 				distinctId: ctx.session.user.id,
 				event: input.event,
@@ -24,11 +30,9 @@ export const analyticsRouter = {
 					...(input.properties ?? {}),
 					source: input.source,
 					plan: augmented.plan ?? null,
-					active_organization_id: ctx.activeOrganizationId,
+					active_organization_id: organizationId,
 				},
-				groups: ctx.activeOrganizationId
-					? { organization: ctx.activeOrganizationId }
-					: undefined,
+				groups: organizationId ? { organization: organizationId } : undefined,
 			});
 			return { ok: true };
 		}),

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
 import { cn } from "@superset/ui/utils";
 import { useState } from "react";
@@ -82,7 +83,11 @@ export function UsageHistorySection({ hostUrl }: { hostUrl: string | null }) {
 				</h2>
 				{historyQuery.isFetching && history && (
 					<output className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-						<LuRefreshCw className="size-3 animate-spin" aria-hidden="true" />
+						<SpinningIcon
+							icon={LuRefreshCw}
+							className="size-3 animate-spin"
+							aria-hidden="true"
+						/>
 						<Trans>Scanning transcript logs…</Trans>
 					</output>
 				)}

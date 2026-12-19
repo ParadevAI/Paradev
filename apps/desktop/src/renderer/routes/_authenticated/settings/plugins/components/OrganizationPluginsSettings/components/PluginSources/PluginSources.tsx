@@ -2,26 +2,33 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { alert } from "@superset/ui/atoms/Alert";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { LuPlus, LuRefreshCw, LuTrash2 } from "react-icons/lu";
+import { useNow } from "renderer/hooks/useNow";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { AddPluginSourceDialog } from "renderer/routes/_authenticated/components/AddPluginSourceDialog";
 import { usePendingSourceSyncs } from "./hooks/usePendingSourceSyncs";
 
 export function PluginSources() {
+	const now = useNow(60_000);
 	const { t } = useLingui();
 	const { formatRelativeTime } = useFormat();
 	const utils = cloudTrpc.useUtils();
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const [isPolling, setIsPolling] = useState(false);
-	const { data: sources, isPending } =
-		cloudTrpc.plugins.organization.sources.list.useQuery(undefined, {
-			refetchInterval: isPolling ? 2_000 : false,
-		});
+	const {
+		data: sources,
+		isPending,
+		isError,
+		error,
+	} = cloudTrpc.plugins.organization.sources.list.useQuery(undefined, {
+		refetchInterval: isPolling ? 2_000 : false,
+	});
 
 	const refresh = () =>
 		Promise.all([
@@ -94,7 +101,7 @@ export function PluginSources() {
 					</h3>
 					<p className="text-sm text-muted-foreground mt-1">
 						<Trans>
-							GitHub repositories with a plugin marketplace file. Superset syncs
+							GitHub repositories with a plugin marketplace file. Paradev syncs
 							their plugins into your organization.
 						</Trans>
 					</p>
@@ -121,6 +128,13 @@ export function PluginSources() {
 						</div>
 					))}
 				</div>
+			) : isError && !sources ? (
+				<div className="rounded-md border border-dashed border-border py-10 text-center text-sm text-destructive">
+					<Trans>Could not load repositories.</Trans>
+					<p className="mt-1 text-xs text-muted-foreground">
+						{errorMessage(error)}
+					</p>
+				</div>
 			) : !sources?.length ? (
 				<div className="rounded-md border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
 					<Trans>No repositories yet.</Trans>
@@ -138,7 +152,7 @@ export function PluginSources() {
 						const ref = source.ref ?? t({ message: "Default branch" });
 						const path = source.path || "/";
 						const syncedAgo = source.syncedAt
-							? formatRelativeTime(new Date(source.syncedAt))
+							? formatRelativeTime(new Date(source.syncedAt), now)
 							: null;
 						return (
 							<div key={source.id} className="flex items-start gap-3 py-3">
@@ -147,22 +161,26 @@ export function PluginSources() {
 									<div className="truncate text-sm font-medium">
 										{source.repo}
 									</div>
-									<div className="mt-0.5 truncate text-xs text-muted-foreground">
-										<Trans>
-											Ref {ref} · Path {path}
-										</Trans>
-										{" · "}
-										{syncedAgo ? (
-											<Trans>Synced {syncedAgo}</Trans>
-										) : (
-											<Trans>Not synced yet</Trans>
-										)}
-										{syncsAs && (
-											<>
-												{" · "}
-												<Trans>Syncs as @{syncsAs}</Trans>
-											</>
-										)}
+									<div className="mt-0.5 flex min-w-0 text-xs text-muted-foreground">
+										<span className="min-w-0 shrink-[9999] truncate">
+											<Trans>
+												Ref {ref} · Path {path}
+											</Trans>
+										</span>
+										<span className="min-w-0 truncate whitespace-pre">
+											{" · "}
+											{syncedAgo ? (
+												<Trans>Synced {syncedAgo}</Trans>
+											) : (
+												<Trans>Not synced yet</Trans>
+											)}
+											{syncsAs && (
+												<>
+													{" · "}
+													<Trans>Syncs as @{syncsAs}</Trans>
+												</>
+											)}
+										</span>
 									</div>
 									{errors.length > 0 && (
 										<ul className="mt-2 space-y-0.5 text-xs text-destructive">
@@ -182,7 +200,8 @@ export function PluginSources() {
 										disabled={pendingSyncs.isPending(source.id)}
 										onClick={() => syncMutation.mutate({ id: source.id })}
 									>
-										<LuRefreshCw
+										<SpinningIcon
+											icon={LuRefreshCw}
 											className={
 												pendingSyncs.isPending(source.id)
 													? "size-3.5 animate-spin"

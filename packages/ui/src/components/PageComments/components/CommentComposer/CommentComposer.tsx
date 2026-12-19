@@ -9,6 +9,7 @@ import {
 } from "@superset/shared/page-comments";
 import { ImagePlus, Loader2, SendHorizontal, X } from "lucide-react";
 import { type Ref, useEffect, useRef, useState } from "react";
+import { SpinningIcon } from "../../../../atoms/SpinningIcon";
 import { isEnterSubmit } from "../../../../lib/keyboard";
 import { cn } from "../../../../lib/utils";
 import { Button } from "../../../ui/button";
@@ -271,7 +272,10 @@ export function CommentComposer({
 									)}
 								/>
 								{image.status === "uploading" ? (
-									<Loader2 className="absolute inset-0 m-auto size-4 animate-spin text-foreground" />
+									<SpinningIcon
+										icon={Loader2}
+										className="absolute inset-0 m-auto size-4 animate-spin text-foreground"
+									/>
 								) : null}
 								<button
 									type="button"
@@ -326,7 +330,7 @@ export function CommentComposer({
 					}
 				>
 					{uploading ? (
-						<Loader2 className="size-3.5 animate-spin" />
+						<SpinningIcon icon={Loader2} className="size-3.5 animate-spin" />
 					) : (
 						<SendHorizontal className="size-3.5" />
 					)}

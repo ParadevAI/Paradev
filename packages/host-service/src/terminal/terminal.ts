@@ -14,10 +14,18 @@ import {
 	sanitizePromptForPty,
 } from "@superset/shared/agent-prompt-launch";
 import {
+	SUPERSET_RELAYED_HEADER,
+	SUPERSET_RELAYED_QUERY_PARAM,
+} from "@superset/shared/host-routing";
+import {
 	boundTranscriptText,
 	buildBoundedTerminalSessionTranscript,
 	TERMINAL_HANDOFF_MAX_CHARS,
 } from "@superset/shared/session-handoff";
+import {
+	containsShellExitMarker,
+	SHELL_EXIT_MARKER_TAIL_BYTES,
+} from "@superset/shared/shell-exit-marker";
 import {
 	createScanState,
 	type ShellReadyScanState,
@@ -32,7 +40,7 @@ import {
 	scanForTerminalTitle,
 	type TerminalTitleScanState,
 } from "@superset/shared/terminal-title-scanner";
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import type { Hono } from "hono";
 import { getSupervisor } from "../daemon/index.ts";
 import { isProcessAlive, readPtyDaemonManifest } from "../daemon/manifest.ts";
@@ -41,10 +49,12 @@ import { terminalSessions, workspaces } from "../db/schema.ts";
 import type { EventBus } from "../events/index.ts";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager.ts";
 import { getProjectIncludingDeleted } from "../projects/local-project-store.ts";
+import { waitForAgentIntegrations } from "../runtime/agent-integrations-ready.ts";
 import {
 	getPathState,
 	inaccessiblePathMessage,
 } from "../runtime/path-state/index.ts";
+import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { issueAttributionToken } from "../terminal-agents/attribution-token.ts";
 import { sweepAgentBindingsAfterDaemonLoss } from "../terminal-agents/daemon-loss-sweep.ts";
 import { terminalHarnessSession } from "../terminal-agents/harness-session-ref.ts";
@@ -54,6 +64,12 @@ import { markTerminalAgentBindingEnded } from "../terminal-agents/persistence.ts
 import type { TerminalAgentStore } from "../terminal-agents/store.ts";
 import type { TerminalAgentBinding } from "../terminal-agents/types.ts";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account.ts";
+import { isUserArchived } from "../workspaces/archive-state.ts";
+import { unarchiveLocalWorkspace } from "../workspaces/local-workspace-store.ts";
+import {
+	getTerminalWorkspaceMismatchError,
+	planTerminalAttach,
+} from "./attach-plan.ts";
 import {
 	DaemonClient,
 	type Signal as DaemonSignal,
@@ -75,6 +91,8 @@ import {
 	TerminalLifecycleOperations,
 	terminalLifecycleState,
 } from "./lifecycle/lifecycle.ts";
+import { isRemoteUser } from "./remote-user.ts";
+import { repaintNudgeIntermediateSize } from "./repaint-nudge.ts";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
 import {
 	getShellReadyMarkerEvidence,
@@ -210,7 +228,9 @@ function getHostAgentHookUrl(): string {
 type TerminalClientMessage =
 	| { type: "input"; data: string }
 	| { type: "colors"; colors: TerminalColors; resetOverrides?: boolean }
-	| { type: "resize"; cols: number; rows: number }
+	// `repaint`: the client's screen may not match the PTY's, so the program
+	// must redraw even when the size does not change.
+	| { type: "resize"; cols: number; rows: number; repaint?: boolean }
 	// The client's current keyboard-focus state, sent on every attach. A
 	// reattaching client may hold focus the program last heard it lost (or
 	// vice versa) — a fresh xterm can't self-report because focus-reporting
@@ -252,7 +272,7 @@ type TerminalServerMessage =
 			message: string;
 			code?: "session-gone" | "attach-retryable";
 	  }
-	| { type: "exit"; exitCode: number; signal: number }
+	| { type: "exit"; exitCode: number; signal: number; shellExited?: boolean }
 	| { type: "title"; title: string | null }
 	// The PTY's size, the smallest box across visible clients. Sent to every
 	// client when it changes, and to a client after each of its resizes, so a
@@ -272,7 +292,15 @@ type TerminalServerMessage =
 	//               content bytes are sent — the client's screen is presumed
 	//               better than anything we could synthesize (see #6290) — and
 	//               a repaint nudge asks the running program to redraw itself.
-	| { type: "synced"; epoch: string; seq: number; mode: SyncedMode }
+	// Bytes from `seq` up to `head` are replayed: the client must not answer
+	// the queries in them.
+	| {
+			type: "synced";
+			epoch: string;
+			seq: number;
+			head: number;
+			mode: SyncedMode;
+	  }
 	// Liveness probe; the client answers with `pong`. Sent once on attach and
 	// then every CLIENT_PING_INTERVAL_MS while the socket is attached.
 	| { type: "ping" };
@@ -566,6 +594,7 @@ interface TerminalSession {
 	exited: boolean;
 	exitCode: number;
 	exitSignal: number;
+	shellExited: boolean;
 	listed: boolean;
 	/** Last title the shell reported over OSC. Lives and dies with the process. */
 	title: string | null;
@@ -606,11 +635,13 @@ interface TerminalSession {
 	 */
 	echoProbe: ((bytes: Uint8Array) => void) | null;
 	/**
-	 * Trailing bytes of the previous output chunk (up to 3), so a DSR cursor
-	 * query (`ESC[6n`) straddling a chunk boundary is still recognized.
+	 * Trailing bytes of the previous output chunk, so a CPR or DA1 query
+	 * split across chunks is still found.
 	 */
-	dsrCarry: Uint8Array;
+	queryCarry: Uint8Array;
 	initialCommandQueued: boolean;
+	trackCommandCompletion: boolean;
+	commandCompletionArmed: boolean;
 	/**
 	 * Basename of the launch shell. Picks the source keyword when a long
 	 * initialCommand is staged as a script (fish 4 removed `.`; sh/ksh
@@ -815,15 +846,21 @@ export function isLiveTerminalSession(terminalId: string): boolean {
 	return session !== undefined && !session.exited;
 }
 
+/** A renderer currently holds an open socket to this session. */
+export function isTerminalSessionAttached(terminalId: string): boolean {
+	const session = sessions.get(terminalId);
+	return session !== undefined && pruneAndCountOpenSockets(session) > 0;
+}
+
 /**
  * Whether a live session has a foreground command running (vs. sitting at an
  * idle shell prompt). Drives the "close anyway?" confirm on pane close. Unknown
  * sessions, idle prompts, and sessions owned by another workspace return false.
  */
-export function sessionHasRunningProcess(
+export async function sessionHasRunningProcess(
 	terminalId: string,
 	workspaceId: string,
-): boolean {
+): Promise<boolean> {
 	const session = sessions.get(terminalId);
 	if (!session || session.exited) return false;
 	// Ownership gate: don't let one workspace probe another's terminals.
@@ -895,7 +932,9 @@ export type TerminalSessionErrorKind =
 	 * Retrying will fail the same way; this is the only kind that means "we
 	 * have a bug or a broken install".
 	 */
-	| "TERMINAL_START_FAILED";
+	| "TERMINAL_START_FAILED"
+	/** The target is a chat, which has no input to hold unsent or empty text. */
+	| "CHAT_NEEDS_SUBMITTED_TEXT";
 
 export type TerminalSessionError = {
 	inputStaged?: true;
@@ -1016,6 +1055,39 @@ export async function listLiveTerminalSessions(
 		});
 	}
 	return merged;
+}
+
+/**
+ * Names users gave to sessions that are still open, whether or not their
+ * shell is alive. A daemon loss (reboot, crash) drops dead shells from the
+ * live list, but their tabs remain and reattach under the same id.
+ */
+export function listSavedTerminalNames(
+	db: HostDb,
+	options: { workspaceId?: string } = {},
+): { terminalId: string; customTitle: string }[] {
+	const rows = db
+		.select({
+			id: terminalSessions.id,
+			status: terminalSessions.status,
+			disposeRequestedAt: terminalSessions.disposeRequestedAt,
+			customTitle: terminalSessions.customTitle,
+		})
+		.from(terminalSessions)
+		.where(
+			and(
+				isNotNull(terminalSessions.customTitle),
+				options.workspaceId === undefined
+					? undefined
+					: eq(terminalSessions.originWorkspaceId, options.workspaceId),
+			),
+		)
+		.all();
+	return rows.flatMap((row) =>
+		row.customTitle && terminalLifecycleState(row) === "active"
+			? [{ terminalId: row.id, customTitle: row.customTitle }]
+			: [],
+	);
 }
 
 export function writeInputToSession({
@@ -1556,6 +1628,17 @@ function retainOutput(session: TerminalSession, data: Uint8Array) {
 	}
 }
 
+function readRetainedTail(
+	session: TerminalSession,
+	maxBytes: number,
+): Uint8Array {
+	const end = session.retainedStartSeq + session.retainedBytes;
+	return readRetainedFrom(
+		session,
+		Math.max(session.retainedStartSeq, end - maxBytes),
+	);
+}
+
 /** Concatenate the retained stream from absolute seq `from` to the present. */
 function readRetainedFrom(session: TerminalSession, from: number): Uint8Array {
 	let skip = from - session.retainedStartSeq;
@@ -1580,70 +1663,80 @@ function readRetainedFrom(session: TerminalSession, from: number): Uint8Array {
 	return out;
 }
 
+type UnattachedQuery = "cursor" | "deviceAttributes";
+
+const UNATTACHED_QUERIES: ReadonlyArray<{
+	bytes: Uint8Array;
+	query: UnattachedQuery;
+}> = [
+	{ bytes: new Uint8Array([0x1b, 0x5b, 0x36, 0x6e]), query: "cursor" }, // ESC [ 6 n
+	{ bytes: new Uint8Array([0x1b, 0x5b, 0x63]), query: "deviceAttributes" }, // ESC [ c
+	{
+		bytes: new Uint8Array([0x1b, 0x5b, 0x30, 0x63]), // ESC [ 0 c
+		query: "deviceAttributes",
+	},
+];
+
+const UNATTACHED_QUERY_CARRY_BYTES =
+	Math.max(...UNATTACHED_QUERIES.map(({ bytes }) => bytes.length)) - 1;
+
+// What the desktop xterm with its image addon answers (sixel).
+const DEVICE_ATTRIBUTES_REPLY = "\x1b[?62;4;9;22c";
+
+/**
+ * Find the CPR and DA1 queries in this chunk, joined with the previous
+ * chunk's tail so a query split across chunks is still found.
+ */
+function scanForUnattachedQueries(
+	session: TerminalSession,
+	chunk: Uint8Array,
+): UnattachedQuery[] {
+	const carry = session.queryCarry;
+	const joined = new Uint8Array(carry.length + chunk.length);
+	joined.set(carry, 0);
+	joined.set(chunk, carry.length);
+	const found: UnattachedQuery[] = [];
+	for (let i = 0; i < joined.length; i++) {
+		if (joined[i] !== 0x1b) continue;
+		for (const { bytes, query } of UNATTACHED_QUERIES) {
+			// A match that ends inside the carry was found with the last chunk.
+			if (i + bytes.length <= carry.length) continue;
+			if (i + bytes.length > joined.length) continue;
+			if (bytes.every((byte, j) => joined[i + j] === byte)) found.push(query);
+		}
+	}
+	session.queryCarry = joined.slice(
+		Math.max(0, joined.length - UNATTACHED_QUERY_CARRY_BYTES),
+	);
+	return found;
+}
+
+/**
+ * Answer CPR and DA1 when no client is attached to answer them. reedline
+ * (nushell) waits for CPR before it paints its prompt (#6024); fish waits for
+ * DA1. A client does not answer the queries in bytes it replays, so a program
+ * that asks while no client is attached gets its answer only from here.
+ */
+function answerUnattachedQueries(
+	session: TerminalSession,
+	queries: UnattachedQuery[],
+) {
+	if (queries.length === 0 || session.exited) return;
+	if (pruneAndCountOpenSockets(session) > 0) return;
+	const { x, y } = session.modeTracker.cursorPosition();
+	for (const query of queries) {
+		session.pty.write(
+			query === "cursor" ? `\x1b[${y + 1};${x + 1}R` : DEVICE_ATTRIBUTES_REPLY,
+		);
+	}
+}
+
 /**
  * Single choke point for PTY output: mode tracker, catch-up ring, then
  * broadcast (falling back to the legacy zero-socket FIFO). Every byte that
  * counts toward `outputSeq` MUST flow through here and nowhere else, or
  * seq-aware clients drift out of sync.
  */
-/** ESC [ 6 n — DSR cursor position report request. */
-const DSR_CURSOR_QUERY = new Uint8Array([0x1b, 0x5b, 0x36, 0x6e]);
-
-/**
- * Count DSR cursor queries in this chunk (joined with the previous chunk's
- * tail so boundary-straddling sequences still match) and update the carry.
- */
-function scanForDsrCursorQueries(
-	session: TerminalSession,
-	chunk: Uint8Array,
-): number {
-	const joined = new Uint8Array(session.dsrCarry.length + chunk.length);
-	joined.set(session.dsrCarry, 0);
-	joined.set(chunk, session.dsrCarry.length);
-	let count = 0;
-	// Start where a match could involve carried bytes; matches wholly inside
-	// the carry were already counted last chunk.
-	for (
-		let i = Math.max(
-			0,
-			session.dsrCarry.length - (DSR_CURSOR_QUERY.length - 1),
-		);
-		i + DSR_CURSOR_QUERY.length <= joined.length;
-		i++
-	) {
-		let matched = true;
-		for (let j = 0; j < DSR_CURSOR_QUERY.length; j++) {
-			if (joined[i + j] !== DSR_CURSOR_QUERY[j]) {
-				matched = false;
-				break;
-			}
-		}
-		if (matched) count++;
-	}
-	session.dsrCarry = joined.slice(
-		Math.max(0, joined.length - (DSR_CURSOR_QUERY.length - 1)),
-	);
-	return count;
-}
-
-/**
- * Answer a program's DSR cursor query when no renderer is attached to do it.
- * reedline (nushell) asks `ESC[6n` after init and will not paint its prompt —
- * or accept input — until the terminal answers; a preset launch into an
- * unattached session therefore wedged forever (#6024). An attached renderer's
- * xterm answers by itself (so we stay silent then, like tmux does for
- * attached clients); for unattached sessions the mirrored headless screen is
- * the truth and answers with the real cursor position.
- */
-function answerDsrCursorQueries(session: TerminalSession, count: number) {
-	if (count === 0 || session.exited) return;
-	if (pruneAndCountOpenSockets(session) > 0) return;
-	const { x, y } = session.modeTracker.cursorPosition();
-	for (let i = 0; i < count; i++) {
-		session.pty.write(`\x1b[${y + 1};${x + 1}R`);
-	}
-}
-
 function deliverOutput(session: TerminalSession, bytes: Uint8Array) {
 	session.modeTracker.feed(bytes);
 	retainOutput(session, bytes);
@@ -1656,19 +1749,23 @@ function deliverOutput(session: TerminalSession, bytes: Uint8Array) {
 }
 
 /**
- * Force the running program to repaint by toggling the PTY one row smaller
- * and back — two real SIGWINCHes (a same-dims resize emits none). Used after
- * a reanchor attach, where the renderer may hold a stale frame that only the
- * program itself can faithfully redraw (the v1 terminal-host's proven
- * recipe; never synthesize screen content the tracker may not have — #6290).
+ * Force the running program to repaint by toggling the PTY one column and
+ * one row smaller and back — two real SIGWINCHes (a same-dims resize emits
+ * none). Used after a reanchor attach, where the renderer may hold a stale
+ * frame that only the program itself can faithfully redraw (the v1
+ * terminal-host's proven recipe; never synthesize screen content the tracker
+ * may not have — #6290).
  */
 function nudgeRepaint(session: TerminalSession) {
 	if (!isCurrentLiveSession(session)) return;
 	const { cols, rows } = session;
-	// Shrink by a row, growing instead when already at the minimum.
-	const toggledRows = rows > MIN_TERMINAL_ROWS ? rows - 1 : rows + 1;
+	const intermediate = repaintNudgeIntermediateSize(
+		cols,
+		rows,
+		MIN_TERMINAL_ROWS,
+	);
 	const generation = session.resizeGeneration;
-	session.pty.resize(cols, toggledRows);
+	session.pty.resize(intermediate.cols, intermediate.rows);
 	setTimeout(() => {
 		// A real client resize landed mid-nudge; it owns the dims now.
 		if (!isCurrentLiveSession(session)) return;
@@ -1780,6 +1877,7 @@ function resumeHiddenSocket(session: TerminalSession, ws: TerminalSocket) {
 		sendMessage(ws, {
 			type: "synced",
 			epoch: session.epoch,
+			head: session.outputSeq,
 			seq: session.outputSeq,
 			mode: "reanchor",
 		});
@@ -2026,6 +2124,7 @@ function sendSeqAttach(
 		sendMessage(socket, {
 			type: "synced",
 			epoch: session.epoch,
+			head: session.outputSeq,
 			seq: request.seq,
 			mode: "exact",
 		});
@@ -2040,6 +2139,7 @@ function sendSeqAttach(
 		sendMessage(socket, {
 			type: "synced",
 			epoch: session.epoch,
+			head: session.outputSeq,
 			seq: session.retainedStartSeq,
 			mode: "tail",
 		});
@@ -2057,6 +2157,7 @@ function sendSeqAttach(
 	sendMessage(socket, {
 		type: "synced",
 		epoch: session.epoch,
+		head: session.outputSeq,
 		seq: session.outputSeq,
 		mode: "reanchor",
 	});
@@ -2364,6 +2465,15 @@ function tryTypeToPty(session: TerminalSession, data: string): boolean {
 	}
 }
 
+function submitInitialCommand(session: TerminalSession): boolean {
+	if (!tryTypeToPty(session, "\r")) return false;
+	const startupPromptCannotArriveLate =
+		session.shellReadyState !== "timed_out" || session.lateMarkerRecorded;
+	session.commandCompletionArmed =
+		session.trackCommandCompletion && startupPromptCannotArriveLate;
+	return true;
+}
+
 /**
  * Grace-window typing (learned `missing` evidence, no observed prompt): a
  * startup stdin reader can still be consuming the TTY when the grace fires —
@@ -2395,7 +2505,7 @@ async function typeInitialCommandVerifyingEcho(
 	}
 	await new Promise((r) => setTimeout(r, INITIAL_COMMAND_ENTER_DELAY_MS));
 	if (isDefunct()) return dropStagedFiles();
-	if (!tryTypeToPty(session, "\r")) dropStagedFiles();
+	if (!submitInitialCommand(session)) dropStagedFiles();
 }
 
 /**
@@ -2460,13 +2570,13 @@ async function typeInitialCommandUngated(
 		);
 		if (verified) {
 			if (isDefunct()) return dropStagedFiles();
-			if (!tryTypeToPty(session, "\r")) dropStagedFiles();
+			if (!submitInitialCommand(session)) dropStagedFiles();
 			return;
 		}
 	}
 	await new Promise((r) => setTimeout(r, INITIAL_COMMAND_ENTER_DELAY_MS));
 	if (isDefunct()) return dropStagedFiles();
-	if (!tryTypeToPty(session, "\r")) dropStagedFiles();
+	if (!submitInitialCommand(session)) dropStagedFiles();
 }
 
 /**
@@ -2629,7 +2739,7 @@ function queueInitialCommand(
 			return;
 		}
 		setTimeout(() => {
-			if (isDefunct() || !tryTypeToPty(session, "\r")) {
+			if (isDefunct() || !submitInitialCommand(session)) {
 				dropStagedFiles();
 			}
 		}, INITIAL_COMMAND_ENTER_DELAY_MS);
@@ -2745,10 +2855,24 @@ export async function disposeSessionAndWait(
 	);
 }
 
-async function disposeSessionUnlocked(
+interface KillSessionRuntimeResult {
+	/** The in-memory session that was torn down, if one existed. */
+	session: TerminalSession | undefined;
+	closeResult: DaemonCloseResult;
+}
+
+/**
+ * Kill a session's pty and tear down every piece of in-memory bookkeeping —
+ * sockets, daemon callbacks, mode tracker, the `sessions` entry, the port
+ * scanner registration. Falls back to closing the daemon-side session
+ * directly when nothing is in memory (an `active` row from a previous
+ * host-service process). Deliberately does NOT touch the `terminal_sessions`
+ * row: dispose marks it `disposed` (never comes back) and suspend marks it
+ * `suspended` (respawns on the next attach), and only they know which.
+ */
+async function killSessionRuntime(
 	terminalId: string,
-	db: HostDb,
-): Promise<DisposeSessionResult> {
+): Promise<KillSessionRuntimeResult> {
 	const session = sessions.get(terminalId);
 	let closePromise: Promise<DaemonCloseResult> | null = null;
 
@@ -2803,6 +2927,15 @@ async function disposeSessionUnlocked(
 		? await closePromise
 		: { attempted: false, succeeded: true };
 
+	return { session, closeResult };
+}
+
+async function disposeSessionUnlocked(
+	terminalId: string,
+	db: HostDb,
+): Promise<DisposeSessionResult> {
+	const { session, closeResult } = await killSessionRuntime(terminalId);
+
 	if (closeResult.succeeded) {
 		const endedAt = Date.now();
 		db.update(terminalSessions)
@@ -2831,6 +2964,95 @@ async function disposeSessionUnlocked(
 		daemonCloseAttempted: closeResult.attempted,
 		daemonCloseSucceeded: closeResult.succeeded,
 	};
+}
+
+/**
+ * Durable half of a suspend: flip an `active` row to `suspended` and end its
+ * agent binding as "terminal-exited" in one transaction. Only `active` rows
+ * flip — a pty that exited on its own in the meantime keeps `exited`.
+ *
+ * `suspended` is what keeps the row restorable: the reaper's stale-active
+ * sweep only touches `active` rows, so it can never flip this one to
+ * `exited` (which would dead-end the next attach with session-gone), and
+ * `resolveSessionForAttach` sends a `suspended` row straight to the respawn
+ * path. The binding is ended, never deleted: a surviving `agentSessionId`
+ * with `endReason === "terminal-exited"` is exactly what offers the agent
+ * for resume when the shell comes back. Returns whether the row flipped.
+ */
+export function markTerminalSessionSuspended(
+	db: HostDb,
+	terminalId: string,
+	endedAt: number = Date.now(),
+): boolean {
+	return db.transaction((tx) => {
+		const flipped = tx
+			.update(terminalSessions)
+			.set({ status: "suspended", endedAt })
+			.where(
+				and(
+					eq(terminalSessions.id, terminalId),
+					eq(terminalSessions.status, "active"),
+					isNull(terminalSessions.disposeRequestedAt),
+				),
+			)
+			.returning({ id: terminalSessions.id })
+			.all();
+		if (flipped.length === 0) return false;
+		markTerminalAgentBindingEnded(tx, terminalId, "terminal-exited", endedAt);
+		return true;
+	});
+}
+
+/**
+ * Suspend a session whose workspace has been archived past the undo grace:
+ * kill the pty and mark the row `suspended` so the shell respawns (with the
+ * "Session Contents Restored" notice and its agent offered for resume) when
+ * the workspace is unarchived and reopened. Unlike dispose this stamps no
+ * dispose intent and the row is only marked after a confirmed kill — a
+ * failed kill leaves it `active` so the next archived-workspace sweep retries.
+ */
+export function suspendSessionAndWait(
+	terminalId: string,
+	db: HostDb,
+	stillWanted: () => boolean = () => true,
+	owner?: { workspaceId: string; eventBus?: EventBus },
+): Promise<{ terminalId: string; suspended: boolean }> {
+	return lifecycleOperations.run(terminalId, () =>
+		stillWanted()
+			? suspendSessionUnlocked(terminalId, db, owner)
+			: Promise.resolve({ terminalId, suspended: false }),
+	);
+}
+
+async function suspendSessionUnlocked(
+	terminalId: string,
+	db: HostDb,
+	owner: { workspaceId: string; eventBus?: EventBus } | undefined,
+): Promise<{ terminalId: string; suspended: boolean }> {
+	const { session, closeResult } = await killSessionRuntime(terminalId);
+	if (!closeResult.succeeded) return { terminalId, suspended: false };
+
+	const endedAt = Date.now();
+	const suspended = markTerminalSessionSuspended(db, terminalId, endedAt);
+
+	// Same reasoning as dispose: the daemon callbacks are gone, so onExit will
+	// never announce this pty's death — tell any refetching reader now. A
+	// session never adopted after a restart has no in-memory entry, so the
+	// caller's owner carries the workspace and bus.
+	const eventBus = session?.eventBus ?? owner?.eventBus;
+	const workspaceId = session?.workspaceId ?? owner?.workspaceId;
+	if (suspended && !session?.exited && eventBus && workspaceId) {
+		eventBus.broadcastTerminalLifecycle({
+			workspaceId,
+			terminalId,
+			eventType: "exit",
+			exitCode: 0,
+			signal: 0,
+			occurredAt: endedAt,
+		});
+	}
+
+	return { terminalId, suspended };
 }
 
 /**
@@ -2915,6 +3137,7 @@ interface CreateTerminalSessionOptions {
 	db: HostDb;
 	eventBus?: EventBus;
 	initialCommand?: string;
+	trackCommandCompletion?: boolean;
 	cwd?: string;
 	/** Hidden sessions are process-internal and should not appear in user pickers. */
 	listed?: boolean;
@@ -2928,6 +3151,7 @@ interface CreateTerminalSessionOptions {
 	 * above a brand-new shell.
 	 */
 	restoredNotice?: boolean;
+	createdByRemoteUser?: boolean;
 }
 
 function resolveTerminalCwd(
@@ -2946,28 +3170,21 @@ function resolveTerminalCwd(
 	return existsSync(resolvedPath) ? resolvedPath : worktreePath;
 }
 
-function getTerminalWorkspaceMismatchError({
-	terminalId,
-	ownerWorkspaceId,
-	requestedWorkspaceId,
-}: {
-	terminalId: string;
-	ownerWorkspaceId: string | null | undefined;
-	requestedWorkspaceId: string;
-}): string | null {
-	if (!ownerWorkspaceId || ownerWorkspaceId === requestedWorkspaceId) {
-		return null;
-	}
-
-	return `Terminal session "${terminalId}" belongs to workspace "${ownerWorkspaceId}", not "${requestedWorkspaceId}".`;
-}
-
 type CreateSessionError = TerminalSessionError;
 
 export function getPendingTerminalWorkspaceId(
 	terminalId: string,
 ): string | undefined {
 	return lifecycleOperations.getWorkspaceId(terminalId);
+}
+
+function announceListed(session: TerminalSession): void {
+	session.eventBus?.broadcastTerminalLifecycle({
+		workspaceId: session.workspaceId,
+		terminalId: session.terminalId,
+		eventType: "listed",
+		occurredAt: Date.now(),
+	});
 }
 
 export function createTerminalSessionInternal(
@@ -3003,12 +3220,14 @@ async function createTerminalSessionUnlocked({
 	db,
 	eventBus,
 	initialCommand,
+	trackCommandCompletion = false,
 	cwd: cwdOverride,
 	listed = true,
 	cols: requestedCols,
 	rows: requestedRows,
 	adoptOnly = false,
 	restoredNotice = false,
+	createdByRemoteUser = false,
 }: CreateTerminalSessionOptions): Promise<
 	TerminalSession | CreateSessionError
 > {
@@ -3032,7 +3251,10 @@ async function createTerminalSessionUnlocked({
 		if (mismatchError)
 			return { kind: "SESSION_WRONG_WORKSPACE", error: mismatchError };
 
-		if (listed) existing.listed = true;
+		if (listed && !existing.listed) {
+			existing.listed = true;
+			announceListed(existing);
+		}
 		if (initialCommand) queueInitialCommand(existing, initialCommand);
 		return existing;
 	}
@@ -3052,6 +3274,8 @@ async function createTerminalSessionUnlocked({
 	if (!workspace) {
 		return { kind: "WORKSPACE_NOT_FOUND", error: "Workspace not found" };
 	}
+	if (!adoptOnly && !(cwdOverride && isAbsolute(cwdOverride)))
+		await awaitSandboxCheckout();
 	const worktreeState = getPathState(workspace.worktreePath);
 	if (worktreeState === "inaccessible") {
 		return {
@@ -3065,6 +3289,27 @@ async function createTerminalSessionUnlocked({
 			error: `Workspace worktree no longer exists: ${workspace.worktreePath}`,
 		};
 	}
+
+	// Opening a new, listed terminal in an archived workspace (CLI, MCP, an
+	// automation) means someone is using it again: bring it back. Otherwise
+	// the shell would run hidden. Adoption and unlisted (teardown) sessions are
+	// not "use" and leave the stamp alone. No `api` here, so this path emits
+	// no analytics; every user-facing unarchive goes through the router.
+	const reactivateIfArchived = () => {
+		if (!adoptOnly && listed && eventBus !== undefined) {
+			const current = db.query.workspaces
+				.findFirst({ where: eq(workspaces.id, workspaceId) })
+				.sync();
+			if (current && isUserArchived(current)) {
+				unarchiveLocalWorkspace(
+					{ db, eventBus },
+					workspaceId,
+					"terminal-create",
+				);
+			}
+		}
+	};
+	reactivateIfArchived();
 
 	// Derive root path from the workspace's project. Session workspaces
 	// (null projectId) have no main repo; the session dir is the only root.
@@ -3094,7 +3339,7 @@ async function createTerminalSessionUnlocked({
 	// Use the preserved shell snapshot — never live process.env. Resolution
 	// runs in the background at startup so the server can listen immediately;
 	// wait for it here before the first PTY needs the snapshot.
-	await waitForTerminalBaseEnv();
+	await Promise.all([waitForTerminalBaseEnv(), waitForAgentIntegrations()]);
 	const baseEnv = getTerminalBaseEnv();
 	// Fallback matters for hosts not spawned by the desktop (CLI/systemd):
 	// without it the wrapper paths, hook guard env, and shell bootstrap all
@@ -3111,6 +3356,7 @@ async function createTerminalSessionUnlocked({
 			workspacePath: workspace.worktreePath,
 			rootPath,
 			hostAgentHookUrl: getHostAgentHookUrl(),
+			createdByRemoteUser,
 		}),
 		// Usage-tab default account: provider CLIs typed or preset-launched in
 		// this terminal run on the selected login. Baked at spawn as the fast
@@ -3222,6 +3468,8 @@ async function createTerminalSessionUnlocked({
 	}
 	const pty: DaemonPty = makeDaemonPty(daemon, terminalId, openResult.pid);
 
+	// An archive can land while the daemon opens the pty; check again here.
+	if (!isAdopted) reactivateIfArchived();
 	const createdAt = Date.now();
 
 	db.insert(terminalSessions)
@@ -3269,19 +3517,28 @@ async function createTerminalSessionUnlocked({
 	// bytes, but the session literal below needs the tracker — close over a
 	// ref assigned right after construction.
 	let reclaimSession: TerminalSession | null = null;
-	const modeTracker = createModeTracker(
-		cols,
-		rows,
-		daemon.supportsModeSnapshots
+	const modeTracker = createModeTracker(cols, rows, {
+		onShellReady() {
+			const s = reclaimSession;
+			if (!s || !isCurrentLiveSession(s) || !s.commandCompletionArmed) return;
+			s.commandCompletionArmed = false;
+			s.eventBus?.broadcastTerminalLifecycle({
+				workspaceId: s.workspaceId,
+				terminalId: s.terminalId,
+				eventType: "command-finished",
+				occurredAt: Date.now(),
+			});
+		},
+		...(daemon.supportsModeSnapshots
 			? {}
 			: {
-					onLeakedInputModeDisarm(bytes) {
+					onLeakedInputModeDisarm(bytes: Uint8Array) {
 						const s = reclaimSession;
 						if (!s || !isCurrentLiveSession(s)) return;
 						deliverOutput(s, bytes);
 					},
-				},
-	);
+				}),
+	});
 
 	const session: TerminalSession = {
 		terminalId,
@@ -3303,6 +3560,7 @@ async function createTerminalSessionUnlocked({
 		exited: false,
 		exitCode: 0,
 		exitSignal: 0,
+		shellExited: false,
 		listed,
 		title: null,
 		customTitle,
@@ -3320,10 +3578,12 @@ async function createTerminalSessionUnlocked({
 		usedMissingMarkerGrace: false,
 		lateMarkerRecorded: false,
 		echoProbe: null,
-		dsrCarry: new Uint8Array(0),
+		queryCarry: new Uint8Array(0),
 		// Adopted sessions have already run their initialCommand in the prior
 		// host-service lifetime — flag it as queued so we don't double-fire it.
 		initialCommandQueued: isAdopted,
+		trackCommandCompletion,
+		commandCompletionArmed: false,
 		launchShellName: basename(shell),
 		portHintDecoder: new StringDecoder("utf8"),
 		modeTracker,
@@ -3343,6 +3603,7 @@ async function createTerminalSessionUnlocked({
 	reclaimSession = session;
 	sessions.set(terminalId, session);
 	portManager.upsertSession(terminalId, workspaceId, pty.pid);
+	if (session.listed) announceListed(session);
 
 	if (session.shellReadyState === "pending") {
 		// Size the wait to observed reality: on machines whose profile never
@@ -3422,11 +3683,11 @@ async function createTerminalSessionUnlocked({
 				// — the chunk is still output and must refresh the idle clock.
 				portManager.checkOutputForHint(terminalId, hintText);
 
-				const dsrQueries = scanForDsrCursorQueries(session, bytes);
+				const queries = scanForUnattachedQueries(session, bytes);
 				deliverOutput(session, bytes);
 				// After deliverOutput so the mirror has consumed this chunk and
 				// the reported cursor position is current.
-				answerDsrCursorQueries(session, dsrQueries);
+				answerUnattachedQueries(session, queries);
 			},
 			onExit({ code, signal }) {
 				if (sessions.get(terminalId) !== session) return;
@@ -3434,6 +3695,9 @@ async function createTerminalSessionUnlocked({
 				cancelShellReady(session);
 				session.exitCode = code ?? 0;
 				session.exitSignal = signal ?? 0;
+				session.shellExited = containsShellExitMarker(
+					readRetainedTail(session, SHELL_EXIT_MARKER_TAIL_BYTES),
+				);
 				const occurredAt = Date.now();
 
 				if (!chatPortTerminalIds.has(terminalId))
@@ -3470,6 +3734,7 @@ async function createTerminalSessionUnlocked({
 					type: "exit",
 					exitCode: session.exitCode,
 					signal: session.exitSignal,
+					shellExited: session.shellExited,
 				});
 
 				eventBus?.broadcastTerminalLifecycle({
@@ -3530,6 +3795,9 @@ export function registerWorkspaceTerminalRoute({
 			cwd: body.cwd,
 			cols: body.cols,
 			rows: body.rows,
+			createdByRemoteUser: isRemoteUser(
+				c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
+			),
 		});
 
 		if ("error" in result) {
@@ -3597,6 +3865,9 @@ export function registerWorkspaceTerminalRoute({
 			// never queues behind Chromium's 6-per-origin HTTP socket pool.
 			const createRequested = c.req.query("create") === "1";
 			const requestedThemeType = parseThemeType(c.req.query("themeType"));
+			const createdByRemoteUser = isRemoteUser(
+				c.req.query(SUPERSET_RELAYED_QUERY_PARAM) !== "1",
+			);
 			let requestedColors: TerminalColors | undefined;
 			try {
 				requestedColors = terminalColorsSchema.parse(
@@ -3642,6 +3913,7 @@ export function registerWorkspaceTerminalRoute({
 						type: "exit",
 						exitCode: session.exitCode,
 						signal: session.exitSignal,
+						shellExited: session.shellExited,
 					});
 				}
 				return true;
@@ -3684,6 +3956,7 @@ export function registerWorkspaceTerminalRoute({
 							colors: requestedColors,
 							db,
 							eventBus,
+							createdByRemoteUser,
 						});
 					}
 					return {
@@ -3691,55 +3964,47 @@ export function registerWorkspaceTerminalRoute({
 						code: "session-gone",
 					};
 				}
-				if (terminalLifecycleState(record) === "disposed") {
-					return {
-						error: `Terminal session "${terminalId}" is disposed.`,
-						code: "session-gone",
-					};
-				}
-				if (terminalLifecycleState(record) === "exited") {
-					return {
-						error: `Terminal session "${terminalId}" has exited.`,
-						code: "session-gone",
-					};
-				}
-				if (!record.originWorkspaceId) {
-					return {
-						error: `Terminal session "${terminalId}" is missing a workspace.`,
-					};
-				}
-				if (requestedWorkspaceId) {
-					const mismatchError = getTerminalWorkspaceMismatchError({
-						terminalId,
-						ownerWorkspaceId: record.originWorkspaceId,
-						requestedWorkspaceId,
-					});
-					if (mismatchError) return { error: mismatchError };
-				}
-
-				// Prefer adoption: if the daemon still owns the PTY across a
-				// host-service restart, we keep the live shell + ring buffer.
-				const adopted = await createTerminalSessionInternal({
+				const plan = planTerminalAttach({
 					terminalId,
-					workspaceId: record.originWorkspaceId,
-					themeType: requestedThemeType,
-					colors: requestedColors,
-					db,
-					eventBus,
-					adoptOnly: true,
+					record,
+					requestedWorkspaceId,
 				});
-				if (!("error" in adopted)) return adopted;
-				// Daemon unreachable ≠ PTY lost: the shell may still be alive behind
-				// the stall, so don't end agent bindings or respawn — let the
-				// renderer retry until the daemon answers.
-				if (adopted.kind !== "SESSION_NOT_ACTIVE") return adopted;
+				if (plan.kind === "session-gone") {
+					return { error: plan.error, code: "session-gone" };
+				}
+				if (plan.kind === "error") return { error: plan.error };
 
-				// Active row but daemon no longer owns the PTY (laptop sleep,
-				// daemon restart, machine reboot). Respawn rather than dead-end
-				// the pane — the renderer's xterm scrollback stays painted above.
-				// Any agent bound to the old PTY died with it without a goodbye;
-				// mark its binding ended so it surfaces as a resume candidate.
-				console.log(`[terminal] respawning lost session ${terminalId}`);
+				if (plan.kind === "adopt") {
+					// Prefer adoption: if the daemon still owns the PTY across a
+					// host-service restart, we keep the live shell + ring buffer.
+					const adopted = await createTerminalSessionInternal({
+						terminalId,
+						workspaceId: plan.workspaceId,
+						themeType: requestedThemeType,
+						colors: requestedColors,
+						db,
+						eventBus,
+						adoptOnly: true,
+					});
+					if (!("error" in adopted)) return adopted;
+					// Daemon unreachable ≠ PTY lost: the shell may still be alive
+					// behind the stall, so don't end agent bindings or respawn —
+					// let the renderer retry until the daemon answers.
+					if (adopted.kind !== "SESSION_NOT_ACTIVE") return adopted;
+					// Active row but daemon no longer owns the PTY (laptop sleep,
+					// daemon restart, machine reboot).
+					console.log(`[terminal] respawning lost session ${terminalId}`);
+				} else {
+					// This pty was suspended because its workspace was archived;
+					// there is nothing to adopt.
+					console.log(`[terminal] respawning suspended session ${terminalId}`);
+				}
+
+				// Respawn rather than dead-end the pane — the renderer's xterm
+				// scrollback stays painted above. Any agent bound to the old PTY
+				// died with it without a goodbye; mark its binding ended so it
+				// surfaces as a resume candidate (a no-op for a suspended row,
+				// whose binding was ended at suspend time).
 				try {
 					markTerminalAgentBindingEnded(db, terminalId, "terminal-exited");
 				} catch (error) {
@@ -3750,12 +4015,13 @@ export function registerWorkspaceTerminalRoute({
 				}
 				return createTerminalSessionInternal({
 					terminalId,
-					workspaceId: record.originWorkspaceId,
+					workspaceId: plan.workspaceId,
 					themeType: requestedThemeType,
 					colors: requestedColors,
 					db,
 					eventBus,
 					restoredNotice: true,
+					createdByRemoteUser,
 				});
 			};
 
@@ -3896,7 +4162,9 @@ export function registerWorkspaceTerminalRoute({
 							next === null ||
 							(next.cols === session.cols && next.rows === session.rows);
 						const needsForcedNudge =
-							session.pendingRepaintNudge !== null && dimsUnchanged;
+							(session.pendingRepaintNudge !== null ||
+								message.repaint === true) &&
+							dimsUnchanged;
 						clearPendingRepaintNudge(session);
 						const changed = applyEffectiveDims(session, { force: true });
 						if (!changed) sendMessage(ws, ptySizeMessage(session));

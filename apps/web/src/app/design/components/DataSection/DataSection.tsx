@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
@@ -47,12 +46,28 @@ import { ComponentCard } from "../ComponentCard";
 import { ShowcaseSection } from "../ShowcaseSection";
 
 const SESSIONS = [
-	{ workspace: "component-showcase", agent: "Claude", status: "Running" },
-	{ workspace: "fix-auth-redirect", agent: "Codex", status: "Idle" },
-	{ workspace: "bump-deps", agent: "Claude", status: "Done" },
+	{
+		workspace: "component-showcase",
+		agent: "Claude",
+		status: msg({ message: "Running" }),
+		running: true,
+	},
+	{
+		workspace: "fix-auth-redirect",
+		agent: "Codex",
+		status: msg({ message: "Idle" }),
+		running: false,
+	},
+	{
+		workspace: "bump-deps",
+		agent: "Claude",
+		status: msg({ message: "Done" }),
+		running: false,
+	},
 ];
 
 export function DataSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="data"
@@ -243,12 +258,8 @@ export function DataSection() {
 								</TableCell>
 								<TableCell>{session.agent}</TableCell>
 								<TableCell className="text-right">
-									<Badge
-										variant={
-											session.status === "Running" ? "default" : "secondary"
-										}
-									>
-										{session.status}
+									<Badge variant={session.running ? "default" : "secondary"}>
+										{i18n._(session.status)}
 									</Badge>
 								</TableCell>
 							</TableRow>

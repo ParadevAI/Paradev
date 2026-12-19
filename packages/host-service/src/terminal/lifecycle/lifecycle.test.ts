@@ -14,6 +14,7 @@ describe("terminal lifecycle authority", () => {
 			);
 		}
 		expect(terminalLifecycleState({ status: "active" })).toBe("active");
+		expect(terminalLifecycleState({ status: "suspended" })).toBe("suspended");
 		expect(terminalLifecycleState({ status: "exited" })).toBe("exited");
 		expect(terminalLifecycleState({ status: "unknown" })).toBe("exited");
 	});

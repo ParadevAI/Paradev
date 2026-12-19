@@ -58,6 +58,14 @@ export const acpListSessionsResponseSchema = z.looseObject({
 
 export const acpNewSessionResponseSchema = z.looseObject({
 	sessionId: z.string().min(1),
+	models: z
+		.object({
+			availableModels: z.array(
+				z.object({ modelId: z.string(), name: z.string() }),
+			),
+		})
+		.optional()
+		.catch(undefined),
 	modes: z
 		.looseObject({
 			currentModeId: z.string().optional(),
@@ -228,6 +236,30 @@ export const acpPlanUpdateSchema = z.looseObject({
 	}),
 });
 
+export const acpCompactionStatusSchema = z.enum([
+	"in_progress",
+	"completed",
+	"failed",
+	"cancelled",
+]);
+export type AcpCompactionStatus = z.infer<typeof acpCompactionStatusSchema>;
+
+export const acpCompactionUpdateSchema = z.looseObject({
+	compactionId: z.string().min(1),
+	status: acpCompactionStatusSchema,
+	error: z.string().nullable().optional(),
+});
+
+export const acpCompactionSummaryChunkSchema = z.looseObject({
+	compactionId: z.string().min(1),
+});
+
+export const acpNoticeSchema = z.looseObject({
+	severity: z.string(),
+	title: z.string().min(1),
+	description: z.string().nullable().optional(),
+});
+
 /**
  * v2 `state_update`: a snapshot of the agent's foreground work, not a mode.
  * `idle` carries the stop reason that ended it.
@@ -236,7 +268,11 @@ export const acpStateUpdateSchema = z.looseObject({
 	state: z.string(),
 	stopReason: z.string().nullable().optional(),
 	error: z
-		.looseObject({ message: z.string().optional() })
+		.looseObject({
+			code: z.number().optional(),
+			message: z.string().optional(),
+			data: z.unknown().optional(),
+		})
 		.nullable()
 		.optional(),
 });
@@ -435,6 +471,7 @@ export const acpCreateElicitationParamsSchema = z.looseObject({
 	sessionId: z.string().min(1).optional(),
 	mode: z.string().optional(),
 	message: z.string(),
+	url: z.string().optional(),
 	toolCallId: z.string().min(1).optional(),
 	requestedSchema: z
 		.looseObject({

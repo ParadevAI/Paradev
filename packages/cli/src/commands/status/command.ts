@@ -14,7 +14,10 @@ async function fetchHostName(
 	hostId: string,
 ): Promise<{ name: string | null; listed: boolean | null }> {
 	try {
-		const hosts = await api.host.list.query({ organizationId });
+		const hosts = await api.host.list.query({
+			organizationId,
+			presence: false,
+		});
 		const host = hosts.find((row) => row.id === hostId);
 		return { name: host?.name ?? null, listed: !!host };
 	} catch {
@@ -96,7 +99,7 @@ export default command({
 			health.healthy && cloudRegistered === false
 				? `\nWarning: not registered with the cloud for ${organization.name}${
 						health.registrationError ? ` (${health.registrationError})` : ""
-					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: superset stop && superset start`
+					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: paradev stop && paradev start`
 				: "";
 
 		return {

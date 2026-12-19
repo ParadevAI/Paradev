@@ -25,6 +25,7 @@ export type {
 	AdapterEvent,
 	AttachmentPart,
 	DiscoverNativeSessionsInput,
+	ForkCut,
 	HarnessAdapter,
 	HarnessStartOptions,
 	ResolveAttachment,

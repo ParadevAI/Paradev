@@ -24,7 +24,7 @@ export type Slot =
 	| "actor"
 	| "commentFilter";
 
-export type SentencePart =
+type SentencePart =
 	| { text: string | MessageDescriptor }
 	| { slot: Slot };
 

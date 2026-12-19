@@ -213,6 +213,20 @@ export const HOTKEYS_REGISTRY = {
 			message: "Navigate to the next workspace in the sidebar",
 		}),
 	},
+	OPEN_WORKSPACE_LIST: {
+		key: {
+			mac: L("meta+period"),
+			windows: L("ctrl+period"),
+			linux: L("ctrl+period"),
+		},
+		label: msg({
+			message: "Switch Workspace",
+		}),
+		category: "Workspace",
+		description: msg({
+			message: "Search your workspaces and open one, or start a new workspace",
+		}),
+	},
 	OPEN_ACTIVE_WORKSPACE_SWITCHER: {
 		key: {
 			mac: L("meta+semicolon"),
@@ -224,8 +238,7 @@ export const HOTKEYS_REGISTRY = {
 		}),
 		category: "Workspace",
 		description: msg({
-			message:
-				"Pick a workspace whose agent is waiting for your input, has finished since you last looked, or is still running",
+			message: "Same as Switch Workspace",
 		}),
 	},
 	CLOSE_WORKSPACE: {
@@ -239,7 +252,7 @@ export const HOTKEYS_REGISTRY = {
 		}),
 		category: "Workspace",
 		description: msg({
-			message: "Close or delete the current workspace",
+			message: "Archive the current workspace",
 		}),
 	},
 	UNDO: {
@@ -551,6 +564,20 @@ export const HOTKEYS_REGISTRY = {
 		category: "Navigation",
 		description: msg({
 			message: "Search text in the changes diff",
+		}),
+	},
+	FIND_IN_PAGE: {
+		key: {
+			mac: L("meta+f"),
+			windows: L("ctrl+shift+f"),
+			linux: L("ctrl+shift+f"),
+		},
+		label: msg({
+			message: "Find in Page",
+		}),
+		category: "Navigation",
+		description: msg({
+			message: "Search text in the active page",
 		}),
 	},
 	NEW_GROUP: {

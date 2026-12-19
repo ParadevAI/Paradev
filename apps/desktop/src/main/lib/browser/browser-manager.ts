@@ -1,17 +1,13 @@
 import { EventEmitter } from "node:events";
 import { totalmem } from "node:os";
-import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { PROTOCOL_SCHEMES } from "@superset/shared/constants";
-import { app, clipboard, Menu, webContents } from "electron";
+import { app, BrowserWindow, Menu, webContents } from "electron";
 import { writeClipboardImage } from "main/lib/clipboard-image";
-import { safeOpenExternal } from "main/lib/safe-url";
+import { isDeepLinkUrl } from "main/lib/deep-link";
 import type {
 	DesignModeRect,
 	DesignModeScreenshot,
 	DesignModeSelectionResult,
 } from "shared/browser-design-mode";
-import { PROTOCOL_SCHEME } from "shared/constants";
 import { chordFromInput, type ForwardedKey } from "shared/hotkey-chord";
 import { cookieRefusal, redactCookies } from "./cdp-cookie-guard";
 import { createExtensionWorldFilter } from "./cdp-extension-worlds";
@@ -24,6 +20,8 @@ import {
 import { DesignModeController } from "./design-mode-controller";
 import { captureDesignModeScreenshot } from "./design-mode-screenshot";
 import { buildDesignModeScript } from "./design-mode-script";
+import { watchGuestMouseDown } from "./focus-forward";
+import { buildGuestContextMenu } from "./guest-context-menu";
 import { markBrowserPanePopup, shouldOpenAsPopup } from "./popup-window";
 
 interface ConsoleEntry {
@@ -79,7 +77,7 @@ export interface BrowserOpenRequest {
 	requestId: string;
 }
 
-export interface CdpSession {
+interface CdpSession {
 	send: (rawMessage: string) => void;
 	detach: () => void;
 }
@@ -120,35 +118,6 @@ function sanitizeUrl(url: string): string {
 // the pane.
 const ALLOWED_GUEST_SCHEMES = new Set(["http:", "https:", "about:"]);
 
-// A published page links back with the shipped `superset://` scheme; a dev
-// instance registers `superset-<workspace>` and must honour both.
-const DEEP_LINK_SCHEMES = new Set([
-	`${PROTOCOL_SCHEMES.PROD}:`,
-	`${PROTOCOL_SCHEME}:`,
-]);
-
-/**
- * Resolves the next `mousedown` in the guest's current document. Installs a
- * single capture-phase listener the first time (idempotent across repeated
- * injections into the same document) and queues a resolver per call so a
- * fresh `executeJavaScript` await always gets the *next* press, not a stale
- * one. Never calls `stopPropagation`/`preventDefault` — purely observes.
- */
-const NEXT_MOUSEDOWN_SCRIPT = `(() => {
-	if (!window.__supersetMousedownHook) {
-		window.__supersetMousedownHook = { resolvers: [] };
-		document.addEventListener("mousedown", () => {
-			const hook = window.__supersetMousedownHook;
-			const resolvers = hook.resolvers;
-			hook.resolvers = [];
-			for (const resolve of resolvers) resolve();
-		}, true);
-	}
-	return new Promise((resolve) => {
-		window.__supersetMousedownHook.resolvers.push(resolve);
-	});
-})()`;
-
 function protocolOf(url: string): string | null {
 	try {
 		return new URL(url).protocol;
@@ -160,11 +129,6 @@ function protocolOf(url: string): string | null {
 export function isAllowedGuestUrl(url: string): boolean {
 	const protocol = protocolOf(url);
 	return protocol !== null && ALLOWED_GUEST_SCHEMES.has(protocol);
-}
-
-export function isDeepLinkUrl(url: string): boolean {
-	const protocol = protocolOf(url);
-	return protocol !== null && DEEP_LINK_SCHEMES.has(protocol);
 }
 
 /**
@@ -247,6 +211,15 @@ export function resolveGuestUrl(input: string): string {
 	return sanitizeUrl(trimmed);
 }
 
+/** For a URL restored from saved state, where there is no caller to tell. */
+export function guestUrlOrBlank(input: string): string {
+	try {
+		return resolveGuestUrl(input);
+	} catch {
+		return "about:blank";
+	}
+}
+
 /** Thrown when a pane already has a live CDP session (a single one is allowed). */
 export class CdpBusyError extends Error {}
 
@@ -286,6 +259,7 @@ class BrowserManager extends EventEmitter {
 	private popupListeners = new Map<string, () => void>();
 	private focusListeners = new Map<string, () => void>();
 	private formEditListeners = new Map<string, () => void>();
+	private deviceEmulationListeners = new Map<string, () => void>();
 	private cdpDetachers = new Map<string, () => void>();
 	private requestedPanes = new Set<string>();
 	// Ref-count of in-flight agent work per pane (a live CDP session, a
@@ -359,6 +333,7 @@ class BrowserManager extends EventEmitter {
 			this.popupListeners,
 			this.focusListeners,
 			this.formEditListeners,
+			this.deviceEmulationListeners,
 		]) {
 			const cleanup = map.get(paneId);
 			if (cleanup) {
@@ -570,6 +545,13 @@ class BrowserManager extends EventEmitter {
 		// Hold the wake for the whole session so input dispatch and screenshots
 		// keep working while the pane's workspace is not the visible view.
 		const releaseWake = this.acquireAgentWake(paneId);
+		// The user's keyboard focus stays where it is while an agent works, so
+		// the page must not see itself as blurred.
+		wc.debugger
+			.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true })
+			.catch(() => {
+				// pane may be mid-teardown
+			});
 
 		// A browser-level CDP client (browser-use, Playwright) expects one `page`
 		// target to attach to, but the guest debugger answers `Target.*` with the
@@ -1095,9 +1077,11 @@ class BrowserManager extends EventEmitter {
 	 */
 	setDeviceEmulation(
 		paneId: string,
-		params: { width: number; height: number } | null,
+		params: { width: number; height: number; scale?: number } | null,
 	): void {
 		const wc = this.getWebContents(paneId);
+		this.deviceEmulationListeners.get(paneId)?.();
+		this.deviceEmulationListeners.delete(paneId);
 		// Electron's emulation calls dereference the renderer's view, which a
 		// crashed guest no longer has.
 		if (!wc || wc.isCrashed()) return;
@@ -1105,13 +1089,22 @@ class BrowserManager extends EventEmitter {
 			wc.disableDeviceEmulation();
 			return;
 		}
-		wc.enableDeviceEmulation({
-			screenPosition: "mobile",
-			screenSize: { width: params.width, height: params.height },
-			viewPosition: { x: 0, y: 0 },
-			deviceScaleFactor: 0,
-			viewSize: { width: params.width, height: params.height },
-			scale: 1,
+		const apply = () => {
+			if (wc.isDestroyed() || wc.isCrashed()) return;
+			wc.enableDeviceEmulation({
+				screenPosition: "mobile",
+				screenSize: { width: params.width, height: params.height },
+				viewPosition: { x: 0, y: 0 },
+				deviceScaleFactor: 0,
+				viewSize: { width: params.width, height: params.height },
+				scale: params.scale ?? 1,
+			});
+		};
+		apply();
+		// A new document starts without the emulation.
+		wc.on("did-navigate", apply);
+		this.deviceEmulationListeners.set(paneId, () => {
+			if (!wc.isDestroyed()) wc.off("did-navigate", apply);
 		});
 	}
 
@@ -1186,6 +1179,12 @@ class BrowserManager extends EventEmitter {
 	 * A popup loads arbitrary web content in the pane's session, so it gets the
 	 * pane's scheme guard, and the same window-open policy so the nested consent
 	 * window Google opens mid-flow stays a popup too.
+	 *
+	 * `popup-created` is what makes the window a tab for extensions. Chrome
+	 * counts a popup as a tab of its own window; while the extension host knew
+	 * only about panes, a password manager asking `chrome.tabs.query({active:
+	 * true, currentWindow: true})` for the field it was filling got the pane
+	 * behind the popup instead.
 	 */
 	private configurePopupWindow(
 		paneId: string,
@@ -1193,6 +1192,9 @@ class BrowserManager extends EventEmitter {
 	): void {
 		const wc = window.webContents;
 		markBrowserPanePopup(wc);
+		wc.on("context-menu", (_event, params) => {
+			this.popupContextMenu(wc, params);
+		});
 		const detachGuard = attachNavigationGuard(wc, (url) =>
 			this.emit("deep-link", url),
 		);
@@ -1203,6 +1205,13 @@ class BrowserManager extends EventEmitter {
 			this.configurePopupWindow(paneId, child);
 		});
 		window.on("closed", detachGuard);
+		// Last, and guarded: a listener that throws must not leave the popup
+		// without its scheme guard and window-open policy.
+		try {
+			this.emit("popup-created", { window });
+		} catch (error) {
+			console.error("[browser-manager] A popup listener failed:", error);
+		}
 	}
 
 	/** Items extensions add with `chrome.contextMenus`, for the pane's right-click menu. */
@@ -1227,153 +1236,12 @@ class BrowserManager extends EventEmitter {
 			_event: Electron.Event,
 			params: Electron.ContextMenuParams,
 		) => {
-			const { linkURL, pageURL, selectionText, editFlags } = params;
-
-			const menuItems: (
-				| Electron.MenuItemConstructorOptions
-				| Electron.MenuItem
-			)[] = [];
-
-			if (linkURL) {
-				menuItems.push(
-					{
-						label: i18n._(
-							msg({
-								message: "Open Link in Default Browser",
-							}),
-						),
-						click: () => {
-							void safeOpenExternal(linkURL);
-						},
-					},
-					{
-						label: i18n._(
-							msg({
-								message: "Open Link as New Split",
-							}),
-						),
-						click: () =>
-							this.emit(`context-menu-action:${paneId}`, {
-								action: "open-in-split" as const,
-								url: linkURL,
-							}),
-					},
-					{
-						label: i18n._(
-							msg({
-								message: "Copy Link Address",
-							}),
-						),
-						click: () => void clipboard.writeText(linkURL),
-					},
-					{ type: "separator" },
-				);
-			}
-
-			if (selectionText) {
-				menuItems.push({
-					label: i18n._(
-						msg({
-							message: "Copy",
-						}),
-					),
-					enabled: editFlags.canCopy,
-					click: () => wc.copy(),
-				});
-			}
-
-			if (editFlags.canPaste) {
-				menuItems.push({
-					label: i18n._(
-						msg({
-							message: "Paste",
-						}),
-					),
-					click: () => wc.paste(),
-				});
-			}
-
-			if (editFlags.canSelectAll) {
-				menuItems.push({
-					label: i18n._(
-						msg({
-							message: "Select All",
-						}),
-					),
-					click: () => wc.selectAll(),
-				});
-			}
-
-			if (selectionText || editFlags.canPaste || editFlags.canSelectAll) {
-				menuItems.push({ type: "separator" });
-			}
-
-			const extensionItems = this.safeExtensionMenuItems(wc, params);
-			if (extensionItems.length > 0) {
-				menuItems.push(...extensionItems, { type: "separator" });
-			}
-
-			menuItems.push(
-				{
-					label: i18n._(
-						msg({
-							message: "Back",
-						}),
-					),
-					enabled: wc.canGoBack(),
-					click: () => wc.goBack(),
-				},
-				{
-					label: i18n._(
-						msg({
-							message: "Forward",
-						}),
-					),
-					enabled: wc.canGoForward(),
-					click: () => wc.goForward(),
-				},
-				{
-					label: i18n._(
-						msg({
-							message: "Reload",
-						}),
-					),
-					click: () => wc.reload(),
-				},
+			this.popupContextMenu(wc, params, (url) =>
+				this.emit(`context-menu-action:${paneId}`, {
+					action: "open-in-split" as const,
+					url,
+				}),
 			);
-
-			if (!linkURL) {
-				menuItems.push(
-					{ type: "separator" },
-					{
-						label: i18n._(
-							msg({
-								message: "Open Page in Default Browser",
-							}),
-						),
-						click: () => {
-							if (pageURL && pageURL !== "about:blank") {
-								void safeOpenExternal(pageURL);
-							}
-						},
-						enabled: !!pageURL && pageURL !== "about:blank",
-					},
-					{
-						label: i18n._(
-							msg({
-								message: "Copy Page URL",
-							}),
-						),
-						click: () => {
-							if (pageURL) void clipboard.writeText(pageURL);
-						},
-						enabled: !!pageURL && pageURL !== "about:blank",
-					},
-				);
-			}
-
-			const menu = Menu.buildFromTemplate(menuItems);
-			menu.popup();
 		};
 
 		wc.on("context-menu", handler);
@@ -1384,6 +1252,25 @@ class BrowserManager extends EventEmitter {
 				// webContents may be destroyed
 			}
 		});
+	}
+
+	private popupContextMenu(
+		wc: Electron.WebContents,
+		params: Electron.ContextMenuParams,
+		openInSplit?: (url: string) => void,
+	): void {
+		const menu = Menu.buildFromTemplate(
+			buildGuestContextMenu({
+				wc,
+				params,
+				extensionItems: this.safeExtensionMenuItems(wc, params),
+				openInSplit,
+			}),
+		);
+		// Without a window the menu goes to whichever one has focus, which is
+		// the window behind a popup that has not been clicked into yet.
+		const window = BrowserWindow.fromWebContents(wc.hostWebContents ?? wc);
+		menu.popup(window ? { window } : undefined);
 	}
 
 	/** The keystroke as a forwardable chord, or null when it is not one. */
@@ -1441,62 +1328,23 @@ class BrowserManager extends EventEmitter {
 	}
 
 	/**
-	 * A click inside the guest never bubbles a DOM event to the pane's own
-	 * mousedown handler — the webview is a separate WebContents, hoisted
-	 * outside the pane tree. `WebContents.on('focus')` looks like the fix
-	 * (Electron's documented signal for focus moving between WebContents in
-	 * the same window) but doesn't actually fire for a `<webview>` guest —
-	 * confirmed live: `wc.isFocused()` stayed false immediately after a click
-	 * that had already moved the host's `document.activeElement` onto the
-	 * webview element. `<webview>` uses the older guest-view plumbing, and its
-	 * focus doesn't route through the same WebContents-level signal a
-	 * WebContentsView would give.
-	 *
-	 * Instead, borrow the same no-preload technique design-mode already uses:
-	 * inject a script that resolves a Promise on the guest's next mousedown,
-	 * `executeJavaScript` awaits it, and re-arms immediately after. No
-	 * preload/nodeIntegration needed — the guest stays untrusted.
+	 * A click inside the guest never reaches the pane's own mousedown handler:
+	 * the webview is a separate WebContents, hoisted outside the pane tree.
+	 * `WebContents.on('focus')` does not fire for a `<webview>` guest, so watch
+	 * the guest's mouse input instead.
 	 */
 	private setupFocusForward(paneId: string, wc: Electron.WebContents): void {
-		let cancelled = false;
-		// Bumped on every main-frame document. A navigation does not reject
-		// the executeJavaScript that was awaiting a mousedown in the old
-		// document — that promise simply never settles — so a loop tied to the
-		// old generation can never notice on its own. dom-ready starts a fresh
-		// loop for the new document; the stale one exits at its next check and
-		// a late resolution from it is dropped rather than emitted.
-		let generation = 0;
-		const loop = async (gen: number): Promise<void> => {
-			while (!cancelled && gen === generation) {
-				if (wc.isDestroyed()) return;
-				try {
-					await wc.executeJavaScript(NEXT_MOUSEDOWN_SCRIPT);
-				} catch {
-					// Script failed to run (mid-navigation, crashed renderer):
-					// retry, but not in a hot spin.
-					await new Promise((resolve) => setTimeout(resolve, 100));
-					continue;
-				}
-				if (cancelled || gen !== generation) return;
-				this.emit(`pane-focus:${paneId}`);
-				this.emit("pane-focused", { paneId });
-			}
-		};
-		const rearm = (): void => {
-			generation += 1;
-			void loop(generation);
-		};
-
-		wc.on("dom-ready", rearm);
+		const stop = watchGuestMouseDown(wc, () => {
+			this.emit(`pane-focus:${paneId}`);
+			this.emit("pane-focused", { paneId });
+		});
 		this.focusListeners.set(paneId, () => {
-			cancelled = true;
 			try {
-				wc.off("dom-ready", rearm);
+				stop();
 			} catch {
 				// webContents may be destroyed
 			}
 		});
-		void loop(generation);
 	}
 
 	private setupFormEditTracking(

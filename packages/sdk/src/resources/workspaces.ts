@@ -1,5 +1,5 @@
 import type { APIPromise } from "../core/api-promise";
-import { SupersetError } from "../core/error";
+import { ParadevError } from "../core/error";
 import { APIResource } from "../core/resource";
 import type { RequestOptions } from "../internal/request-options";
 
@@ -21,14 +21,14 @@ type EnvironmentListWire = {
  * owns their records; terminals and agents run inside them (see
  * `terminals` and `agents`).
  *
- * Mirrors the CLI's `superset workspaces …` commands.
+ * Mirrors the CLI's `paradev workspaces …` commands.
  */
 export class Workspaces extends APIResource {
 	/**
 	 * List the organization's cloud workspaces, newest first. Provisioning and
 	 * failed workspaces are included; read `status`.
 	 *
-	 * Mirrors `superset workspaces list`.
+	 * Mirrors `paradev workspaces list`.
 	 */
 	list(
 		params?: WorkspaceListParams | null,
@@ -73,11 +73,11 @@ export class Workspaces extends APIResource {
 
 	/**
 	 * Create a cloud workspace. Provisioning runs in the background, so this
-	 * returns the row in `provisioning`; poll `retrieve(id)` until `ready`
+	 * returns the row in `provisioning`; poll `retrieve(id)` until it leaves `provisioning`
 	 * before creating terminals or agents in it. Pass `agent` and `prompt` to
 	 * launch an agent as soon as the sandbox boots.
 	 *
-	 * Mirrors `superset workspaces create`.
+	 * Mirrors `paradev workspaces create`.
 	 */
 	async create(
 		params: WorkspaceCreateParams = {},
@@ -86,11 +86,11 @@ export class Workspaces extends APIResource {
 		const organizationId = this._requireOrgId();
 		for (const field of ["prompt", "model", "effort"] as const) {
 			if (params[field] !== undefined && !params.agent) {
-				throw new SupersetError(`\`${field}\` requires \`agent\``);
+				throw new ParadevError(`\`${field}\` requires \`agent\``);
 			}
 		}
 		if (params.agent && !params.prompt) {
-			throw new SupersetError("`agent` requires `prompt`");
+			throw new ParadevError("`agent` requires `prompt`");
 		}
 
 		const { result } = await this._client.get<EnvironmentListWire>(
@@ -125,7 +125,7 @@ export class Workspaces extends APIResource {
 	/**
 	 * Rename a cloud workspace.
 	 *
-	 * Mirrors `superset workspaces update`.
+	 * Mirrors `paradev workspaces update`.
 	 */
 	update(
 		id: string,
@@ -143,7 +143,7 @@ export class Workspaces extends APIResource {
 	 * Archive a cloud workspace. Its sandbox stops within a minute and is
 	 * deleted after 7 days. `deleted` is false when no workspace has that id.
 	 *
-	 * Mirrors `superset workspaces archive`.
+	 * Mirrors `paradev workspaces archive`.
 	 */
 	delete(
 		id: string,
@@ -158,8 +158,8 @@ export class Workspaces extends APIResource {
 
 	private _requireOrgId(): string {
 		if (!this._client.organizationId) {
-			throw new SupersetError(
-				"organizationId is required. Set SUPERSET_ORGANIZATION_ID, or pass `organizationId` to the Superset constructor.",
+			throw new ParadevError(
+				"organizationId is required. Set PARADEV_ORGANIZATION_ID, or pass `organizationId` to the Paradev constructor.",
 			);
 		}
 		return this._client.organizationId;
@@ -173,7 +173,7 @@ function selectEnvironment<
 		(environment) => (environment.repositories ?? []).length > 0,
 	);
 	if (startable.length === 0) {
-		throw new SupersetError(
+		throw new ParadevError(
 			"No environment with repositories in this organization. Create one in Settings → Environments before creating a cloud workspace.",
 		);
 	}
@@ -188,7 +188,7 @@ function selectEnvironment<
 				);
 	if (!selected || !startable.includes(selected)) {
 		const names = startable.map((environment) => environment.name).join(", ");
-		throw new SupersetError(
+		throw new ParadevError(
 			selected
 				? `Environment "${selected.name}" has no repositories. Start from one with repositories: ${names}`
 				: `No environment "${requested}" in this organization. Start from one with repositories: ${names}`,
@@ -199,16 +199,17 @@ function selectEnvironment<
 
 export type CloudWorkspaceStatus =
 	| "provisioning"
-	| "ready"
+	| "awake"
+	| "asleep"
 	| "failed"
-	| "deleted";
+	| "archived";
 
 export interface CloudWorkspace {
 	id: string;
 	organizationId: string;
 	name: string;
 	branch: string;
-	/** Only `ready` workspaces accept terminals and agents. */
+	/** Only `awake` and `asleep` workspaces accept terminals and agents; an asleep one is woken. */
 	status: CloudWorkspaceStatus;
 	environmentId: string;
 	provider: string;
@@ -244,7 +245,7 @@ export interface WorkspaceCreateParams {
 	model?: string;
 	/** Reasoning effort for the agent. Supported values depend on the agent; omit to use its default. */
 	effort?: string;
-	/** `small` (2 vCPU, 4 GB), `medium` (4 vCPU, 8 GB; the default) or `large` (8 vCPU, 16 GB); `xlarge` and `2xlarge` where the plan includes them. */
+	/** `small` (2 vCPU, 4 GB), `medium` (4 vCPU, 8 GB) or `large` (8 vCPU, 16 GB); `xlarge` and `2xlarge` where the plan includes them. Omitted = the environment's size, else the organization's default. */
 	machineSize?: "small" | "medium" | "large" | "xlarge" | "2xlarge";
 }
 

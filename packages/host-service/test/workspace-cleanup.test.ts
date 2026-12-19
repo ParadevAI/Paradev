@@ -13,14 +13,18 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { workspaces } from "../src/db/schema";
 import { workspaceRouter } from "../src/trpc/router/workspace";
 import { cleanupGitOps } from "../src/trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../src/trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import {
 	__testDestroysInFlight,
+	cleanupQueueLimits,
 	cleanupTeardownOps,
+	destroyWorkspace,
 	workspaceCleanupRouter,
 } from "../src/trpc/router/workspace-cleanup/workspace-cleanup";
+import { isWorktreeBeingDeleted } from "../src/trpc/router/workspace-cleanup/worktrees-being-deleted";
 import type { HostServiceContext } from "../src/types";
 import { WorkerTaskError } from "../src/workers/WorkerTaskRunner";
 
@@ -32,6 +36,8 @@ type WorkspaceRow = {
 	type?: "local" | "worktree" | "session";
 	pullRequestId?: string | null;
 	archivedAt?: number | null;
+	archiveReason?: "user" | "merged" | "deleted" | null;
+	teardownRanAt?: number | null;
 };
 type ProjectRow = {
 	id: string;
@@ -52,13 +58,18 @@ interface ContextSpec {
 	worktreeState?: WorktreeState | (() => Promise<WorktreeState>);
 	// Simulates ctx.git()/env-resolution failure ("failed to open repo").
 	resolveGitEnvThrows?: boolean;
-	removeWorktree?: () => Promise<{
+	removeWorktree?: (input: { force?: boolean }) => Promise<{
 		stillRegistered: boolean;
 		removeError?: string;
 	}>;
 	deleteBranch?: () => Promise<{ deleted: boolean }>;
+	saveUncommittedChanges?: (input: {
+		ref: string;
+	}) => Promise<{ commit: string } | null>;
 	// Simulates sqlite failure at the archive UPDATE — the commit point.
 	dbUpdateThrows?: boolean | "once";
+	// A live workspace that adopted the worktree while the delete was queued.
+	liveWorktreeOwner?: { id: string; worktreePath: string };
 }
 
 // Mutable per-test behavior read by the patched ops; makeCtx resets it.
@@ -84,10 +95,14 @@ Object.assign(cleanupGitOps, {
 		if (typeof state === "function") return state();
 		return state ?? { hasChanges: false, hasUnpushedCommits: false };
 	},
-	removeWorktree: async () =>
+	removeWorktree: async (input) =>
 		gitOpsSpec.removeWorktree
-			? gitOpsSpec.removeWorktree()
+			? gitOpsSpec.removeWorktree(input)
 			: { stillRegistered: false },
+	saveUncommittedChanges: async (input) =>
+		gitOpsSpec.saveUncommittedChanges
+			? gitOpsSpec.saveUncommittedChanges(input)
+			: null,
 	deleteLocalBranch: async () =>
 		gitOpsSpec.deleteBranch ? gitOpsSpec.deleteBranch() : { deleted: true },
 } satisfies typeof realGitOps);
@@ -147,11 +162,14 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 				pullRequests: { findFirst: () => ({ sync: () => undefined }) },
 			},
 			select: () => ({
-				from: () => ({
-					// `.all` serves the terminal-session sweep; `.get` serves
-					// getHostWorktreeBaseDir when a spec sets no per-project
-					// worktreeBaseDir ("no host settings row" shape).
-					where: () => ({ all: terminalSelectAll, get: () => undefined }),
+				from: (table: unknown) => ({
+					where: () => ({
+						all:
+							table === workspaces && spec.liveWorktreeOwner
+								? () => [spec.liveWorktreeOwner]
+								: terminalSelectAll,
+						get: () => undefined,
+					}),
 				}),
 			}),
 			update: () => ({
@@ -913,6 +931,285 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 		}
 	});
 
+	test("a retention delete skips a workspace archived again after selection", async () => {
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const ctx = makeCtx({
+			workspace: {
+				id: "ws-1",
+				projectId: "p-1",
+				worktreePath: "/wt/feature",
+				branch: "feature",
+				archivedAt: 2_000,
+				archiveReason: "user",
+			},
+			project: { id: "p-1", repoPath: "/repo" },
+			removeWorktree,
+		});
+
+		await expect(
+			destroyWorkspace(ctx, {
+				workspaceId: "ws-1",
+				deleteBranch: false,
+				force: false,
+				teardownMode: "best-effort",
+				expectedArchivedAt: 1_000,
+				keepUnsavedWork: true,
+			}),
+		).rejects.toThrow(/changed after it was selected/);
+		expect(removeWorktree).not.toHaveBeenCalled();
+		expect(ctx.__mocks.broadcastWorkspaceChanged).not.toHaveBeenCalled();
+	});
+
+	function retentionDeleteFixture(spec: Partial<ContextSpec>) {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		const ctx = makeCtx({
+			workspace: {
+				id: "ws-1",
+				projectId: "p-1",
+				worktreePath: tmp,
+				branch: "feature",
+				archivedAt: 1_000,
+				archiveReason: "user",
+			},
+			project: { id: "p-1", repoPath: repo },
+			worktreeState: { hasChanges: true, hasUnpushedCommits: true },
+			...spec,
+		});
+		return {
+			destroy: () =>
+				destroyWorkspace(ctx, {
+					workspaceId: "ws-1",
+					deleteBranch: false,
+					force: false,
+					teardownMode: "skip",
+					expectedArchivedAt: 1_000,
+					keepUnsavedWork: true,
+				}),
+			dispose: () => {
+				rmSync(tmp, { recursive: true, force: true });
+				rmSync(repo, { recursive: true, force: true });
+			},
+		};
+	}
+
+	test("a retention delete saves uncommitted changes, then removes the worktree", async () => {
+		const calls: string[] = [];
+		const removeWorktree = mock(async (_input: { force?: boolean }) => {
+			calls.push("remove");
+			return { stillRegistered: false };
+		});
+		const fixture = retentionDeleteFixture({
+			removeWorktree,
+			saveUncommittedChanges: async ({ ref }) => {
+				calls.push(`save ${ref}`);
+				return { commit: "abc" };
+			},
+		});
+		try {
+			await fixture.destroy();
+			expect(calls).toEqual(["save refs/paradev/archived/ws-1", "remove"]);
+			expect(removeWorktree.mock.calls[0]?.[0].force).not.toBe(false);
+		} finally {
+			fixture.dispose();
+		}
+	});
+
+	test("a retention delete keeps the worktree when its changes cannot be saved", async () => {
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const fixture = retentionDeleteFixture({
+			removeWorktree,
+			saveUncommittedChanges: async () => {
+				throw new Error("disk full");
+			},
+		});
+		try {
+			await expect(fixture.destroy()).rejects.toThrow(
+				/could not save its uncommitted changes: disk full/,
+			);
+			expect(removeWorktree).not.toHaveBeenCalled();
+		} finally {
+			fixture.dispose();
+		}
+	});
+
+	test("a worktree adopted by a live workspace while queued is left alone", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		const teardown = mock(async () => ({ status: "ok" as const }));
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const deleteBranch = mock(async () => ({ deleted: true }));
+		cleanupTeardownOps.runTeardown = teardown;
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: tmp,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree,
+				deleteBranch,
+				liveWorktreeOwner: { id: "ws-2", worktreePath: tmp },
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const result = await caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.worktreeRemoved).toBe(false);
+			expect(teardown).not.toHaveBeenCalled();
+			expect(removeWorktree).not.toHaveBeenCalled();
+			expect(deleteBranch).not.toHaveBeenCalled();
+			expect(existsSync(tmp)).toBe(true);
+		} finally {
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(tmp, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	test("a delete that runs out of time before files go is cancelled and the workspace comes back", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		let teardownSignal: AbortSignal | undefined;
+		cleanupTeardownOps.runTeardown = mock(
+			async ({ abortSignal }: { abortSignal?: AbortSignal }) => {
+				teardownSignal = abortSignal;
+				return new Promise<never>(() => {});
+			},
+		) as never;
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const realLimit = cleanupQueueLimits.slotTimeoutMs;
+		cleanupQueueLimits.slotTimeoutMs = 20;
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: tmp,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree,
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const destroying = caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: false,
+				force: true,
+			});
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(isWorktreeBeingDeleted(tmp)).toBe(true);
+			await expect(destroying).rejects.toThrow("took too long");
+			expect(isWorktreeBeingDeleted(tmp)).toBe(false);
+
+			expect(teardownSignal?.aborted).toBe(true);
+			expect(removeWorktree).not.toHaveBeenCalled();
+			expect(existsSync(tmp)).toBe(true);
+			const eventTypes = ctx.__mocks.broadcastWorkspaceChanged.mock.calls.map(
+				(call) => (call as unknown as [{ eventType: string }])[0].eventType,
+			);
+			expect(eventTypes.at(-1)).toBe("created");
+		} finally {
+			cleanupQueueLimits.slotTimeoutMs = realLimit;
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(tmp, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	function setUpRemovalTimeout(removalMs: number | "never") {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		cleanupTeardownOps.runTeardown = mock(async () => ({
+			status: "ok" as const,
+		}));
+		let finishRemoval = () => {};
+		const removal = new Promise<{ stillRegistered: boolean }>((resolve) => {
+			finishRemoval = () => resolve({ stillRegistered: false });
+			if (removalMs !== "never") setTimeout(finishRemoval, removalMs);
+		});
+		const deleteBranch = mock(async () => ({ deleted: true }));
+		const realLimits = { ...cleanupQueueLimits };
+		cleanupQueueLimits.slotTimeoutMs = 20;
+		cleanupQueueLimits.reclaimGraceMs = 100;
+		const ctx = makeCtx({
+			workspace: {
+				id: "ws-1",
+				projectId: "p-1",
+				worktreePath: tmp,
+				branch: "feature",
+			},
+			project: { id: "p-1", repoPath: repo },
+			removeWorktree: () => removal,
+			deleteBranch,
+		});
+		return {
+			caller: workspaceCleanupRouter.createCaller(ctx),
+			ctx,
+			deleteBranch,
+			finishRemoval,
+			cleanUp: () => {
+				Object.assign(cleanupQueueLimits, realLimits);
+				Object.assign(cleanupTeardownOps, realTeardownOps);
+				rmSync(tmp, { recursive: true, force: true });
+				rmSync(repo, { recursive: true, force: true });
+			},
+		};
+	}
+
+	test("a delete that runs out of time while removing files lets the removal finish", async () => {
+		const setup = setUpRemovalTimeout(50);
+		try {
+			const result = await setup.caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.warnings.join(" ")).not.toContain("taking too long");
+			expect(setup.deleteBranch).toHaveBeenCalledTimes(1);
+			expect(setup.ctx.__mocks.broadcastWorkspaceChanged).toHaveBeenCalledTimes(
+				1,
+			);
+		} finally {
+			setup.cleanUp();
+		}
+	});
+
+	test("a removal that outlasts the grace stays deleted and keeps the workspace claimed until it ends", async () => {
+		const setup = setUpRemovalTimeout("never");
+		try {
+			const result = await setup.caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.warnings.join(" ")).toContain("taking too long");
+			expect(setup.ctx.__mocks.broadcastWorkspaceChanged).toHaveBeenCalledTimes(
+				1,
+			);
+			expect(__testDestroysInFlight.has("ws-1")).toBe(true);
+
+			setup.finishRemoval();
+			while (__testDestroysInFlight.has("ws-1")) {
+				await new Promise((resolve) => setImmediate(resolve));
+			}
+		} finally {
+			setup.cleanUp();
+		}
+	});
+
 	test("branch delete failure is reported as a warning after the local commit point", async () => {
 		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
 		try {
@@ -1139,6 +1436,41 @@ describe("workspace.delete (CLI/SDK/MCP surface)", () => {
 		const result = await caller.delete({ id: "5a17058b" });
 
 		expect(result).toMatchObject({ success: true, found: false });
+	});
+
+	test("a delete skips the teardown the archive already ran", async () => {
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-torn-down-"));
+		const worktreePath = join(repo, "worktree");
+		mkdirSync(worktreePath);
+		const steps: string[] = [];
+		cleanupTeardownOps.runTeardown = async () => {
+			steps.push("teardown");
+			return { status: "ok" };
+		};
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath,
+					branch: "feature",
+					teardownRanAt: 1,
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree: async () => {
+					steps.push("remove worktree");
+					rmSync(worktreePath, { recursive: true, force: true });
+					return { stillRegistered: false };
+				},
+			});
+
+			await workspaceRouter.createCaller(ctx).delete({ id: "ws-1" });
+
+			expect(steps).toEqual(["remove worktree"]);
+		} finally {
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(repo, { recursive: true, force: true });
+		}
 	});
 
 	test("teardown runs while the worktree exists, and its failure is reported", async () => {

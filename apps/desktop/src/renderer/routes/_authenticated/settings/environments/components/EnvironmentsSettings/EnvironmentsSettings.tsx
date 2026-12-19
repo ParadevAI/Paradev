@@ -8,19 +8,18 @@ import { useState } from "react";
 import {
 	HiOutlineArchiveBox,
 	HiOutlineCube,
-	HiOutlinePencil,
 	HiOutlinePlus,
 } from "react-icons/hi2";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { ArchiveEnvironmentDialog } from "renderer/routes/_authenticated/components/ArchiveEnvironmentDialog";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
-import { EnvironmentSecrets } from "./components/EnvironmentSecrets";
 
 interface EnvironmentsSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -33,8 +32,8 @@ export function EnvironmentsSettings({
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
 	const navigate = useNavigate();
+	const setSearchQuery = useSetSettingsSearchQuery();
 	const [isCreating, setIsCreating] = useState(false);
-	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [archiving, setArchiving] = useState<{
 		id: string;
 		name: string;
@@ -69,26 +68,16 @@ export function EnvironmentsSettings({
 				utils.environment.list.invalidate(),
 				utils.billing.environmentUsage.invalidate(),
 			]);
-			setSelectedId(null);
 		},
 		onError: (error) => toast.error(errorMessage(error)),
 	});
-
-	if (selectedId) {
-		return (
-			<EnvironmentSecrets
-				environmentId={selectedId}
-				onBack={() => setSelectedId(null)}
-			/>
-		);
-	}
 
 	if (!showList && !showSecrets) return null;
 
 	return (
 		<div className="p-6 max-w-4xl w-full">
-			<div className="mb-8 flex items-center justify-between gap-6">
-				<div>
+			<div className="mb-8 flex flex-wrap items-center justify-between gap-6">
+				<div className="min-w-0 flex-1 basis-64">
 					<h2 className="text-xl font-semibold">
 						<Trans>Environments</Trans>
 					</h2>
@@ -99,12 +88,13 @@ export function EnvironmentsSettings({
 						</Trans>
 					</p>
 				</div>
-				<div className="flex shrink-0 items-center gap-3">
+				<div className="flex min-w-0 items-center gap-3">
 					{usage?.limit === 0 ? (
 						<span className="text-xs text-muted-foreground">
 							<Trans>Your plan does not include cloud environments.</Trans>{" "}
 							<Link
-								to="/settings/billing/plans"
+								to="/settings/billing"
+								onClick={() => setSearchQuery("")}
 								className="font-medium text-foreground underline underline-offset-4"
 							>
 								<Trans>Upgrade</Trans>
@@ -155,15 +145,20 @@ export function EnvironmentsSettings({
 						>
 							<button
 								className="flex items-center gap-3 min-w-0 flex-1 text-left"
-								onClick={() => setSelectedId(environment.id)}
+								onClick={() =>
+									navigate({
+										to: "/settings/environments/$environmentId",
+										params: { environmentId: environment.id },
+									})
+								}
 								type="button"
 							>
 								<HiOutlineCube className="h-4 w-4 shrink-0 text-muted-foreground" />
 								<div className="min-w-0">
-									<div className="text-sm font-medium truncate">
-										{environment.name}
+									<div className="flex min-w-0 items-baseline gap-2 text-sm font-medium">
+										<span className="truncate">{environment.name}</span>
 										{environment.scope === "personal" && (
-											<span className="ml-2 text-xs font-normal text-muted-foreground">
+											<span className="shrink-0 text-xs font-normal text-muted-foreground">
 												<Trans>Personal</Trans>
 											</span>
 										)}
@@ -177,21 +172,7 @@ export function EnvironmentsSettings({
 									</div>
 								</div>
 							</button>
-							<div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-								<Button
-									aria-label={t({ message: "Edit environment" })}
-									className="h-8 w-8 text-muted-foreground"
-									onClick={() =>
-										navigate({
-											to: "/environments/$environmentId",
-											params: { environmentId: environment.id },
-										})
-									}
-									size="icon"
-									variant="ghost"
-								>
-									<HiOutlinePencil className="h-4 w-4" />
-								</Button>
+							<div className="flex items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
 								<Button
 									aria-label={t({ message: "Archive environment" })}
 									className="h-8 w-8 text-muted-foreground hover:text-destructive"

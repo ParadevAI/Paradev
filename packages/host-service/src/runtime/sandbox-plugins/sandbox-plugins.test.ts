@@ -22,6 +22,10 @@ import {
 	packPluginBundle,
 	pluginBundleHash,
 } from "@superset/shared/plugins/bundle";
+import {
+	setAgentIntegrationsReady,
+	waitForAgentIntegrations,
+} from "../agent-integrations-ready";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
 let home: string;
@@ -183,6 +187,83 @@ describe("seedSandboxPlugins", () => {
 			version: "2.0.0",
 			installPath: cached,
 		});
+	});
+
+	it("uses the tree already on the drive without a download when asked to", async () => {
+		const marketplace = "organization-org-1";
+		const cached = pluginCachePath(marketplace, "team-tools", "2.0.0");
+		mkdirSync(cached, { recursive: true });
+		writeFileSync(join(cached, "plugin.json"), '{"name":"team-tools"}');
+		mkdirSync(join(home, "plugins"), { recursive: true });
+		writeFileSync(
+			join(home, "plugins", "installed_plugins.json"),
+			JSON.stringify({
+				version: 1,
+				plugins: [
+					{
+						marketplace,
+						name: "team-tools",
+						version: "2.0.0",
+						installPath: cached,
+					},
+				],
+			}),
+		);
+		let downloads = 0;
+
+		const seeded = await seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{ marketplace, name: "team-tools", version: "1.0.0", enabled: true },
+				]),
+			},
+			async () => {
+				downloads++;
+				throw new Error("not called");
+			},
+			{ preferCache: true },
+		);
+
+		expect(downloads).toBe(0);
+		expect(seeded.incomplete).toBe(true);
+		expect(ledger().plugins[0]).toMatchObject({
+			version: "2.0.0",
+			installPath: cached,
+		});
+	});
+
+	it("holds an agent launch until the first pass ends at its deadline", async () => {
+		const deadline = AbortSignal.timeout(50);
+		const first = seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{
+						marketplace: "organization-org-1",
+						name: "team-tools",
+						version: "1.0.0",
+						enabled: true,
+					},
+				]),
+			},
+			() =>
+				new Promise((_, reject) =>
+					deadline.addEventListener("abort", () => reject(deadline.reason)),
+				),
+			{ preferCache: true },
+		);
+		setAgentIntegrationsReady(first);
+		let launched = false;
+		const launch = waitForAgentIntegrations().then(() => {
+			launched = true;
+		});
+
+		await Bun.sleep(10);
+		expect(launched).toBe(false);
+		await launch;
+		expect(deadline.aborted).toBe(true);
+		expect((await first).incomplete).toBe(true);
+		expect(ledger().plugins[0]).not.toHaveProperty("installPath");
+		setAgentIntegrationsReady(Promise.resolve());
 	});
 
 	it("leaves no partial tree behind when the copy fails", async () => {

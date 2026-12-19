@@ -1,5 +1,1 @@
-export {
-	failChatMovesTo,
-	queueChatMove,
-	queueChatMovesTo,
-} from "./queueChatMove";
+export { queueChatMove, queueChatMovesTo } from "./queueChatMove";

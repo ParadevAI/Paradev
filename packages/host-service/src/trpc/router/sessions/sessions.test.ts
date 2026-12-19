@@ -4,7 +4,9 @@ import { resolve } from "node:path";
 import {
 	type ChatRuntime,
 	FakeHarness,
+	type FakeHarnessScript,
 	type HarnessFactoryOptions,
+	type HarnessStartOptions,
 } from "@superset/chat-runtime";
 import { createTestRuntime, waitFor } from "@superset/chat-runtime/testing";
 import { eq } from "drizzle-orm";
@@ -23,12 +25,18 @@ let runtime: ChatRuntime;
 let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
+let harnesses: FakeHarness[];
+let script: Pick<FakeHarnessScript, "turns" | "steer">;
+let starts: HarnessStartOptions[];
 let caller: ReturnType<typeof sessionsRouter.createCaller>;
 let ctx: HostServiceContext;
 
 beforeEach(() => {
 	startDead = false;
 	launches = [];
+	harnesses = [];
+	script = { turns: [[], []] };
+	starts = [];
 	const sqlite = new Database(":memory:");
 	db = drizzle(sqlite, { schema }) as unknown as HostDb;
 	migrate(db as never, {
@@ -77,7 +85,7 @@ beforeEach(() => {
 				"claude-acp",
 				(options: HarnessFactoryOptions) => {
 					launches.push(options);
-					return new FakeHarness({
+					const harness = new FakeHarness({
 						start: [
 							{
 								kind: "session",
@@ -89,8 +97,15 @@ beforeEach(() => {
 								},
 							},
 						],
-						turns: [[], []],
+						...script,
 					});
+					harnesses.push(harness);
+					const start = harness.start.bind(harness);
+					harness.start = (startOptions) => {
+						starts.push(startOptions);
+						return start(startOptions);
+					};
+					return harness;
 				},
 			],
 		]),
@@ -136,7 +151,7 @@ describe("sessions router", () => {
 		expect(launches).toHaveLength(1);
 	});
 
-	test("does not continue or return a dead adapter as a live chat", async () => {
+	test("does not prompt a dead adapter, and resume restarts it under the same chat", async () => {
 		startDead = true;
 		const created = await caller.create({
 			workspaceId: WORKSPACE,
@@ -157,15 +172,63 @@ describe("sessions router", () => {
 			workspaceId: WORKSPACE,
 			sessionId: created.sessionId,
 		});
-		expect(resumed.sessionId).not.toBe(created.sessionId);
+		expect(resumed.sessionId).toBe(created.sessionId);
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
 		const continued = await caller.create({
 			workspaceId: WORKSPACE,
 			agent: "claude",
 			continueSessionId: created.sessionId,
 			prompt: "continue",
 		});
-		expect(continued.sessionId).not.toBe(created.sessionId);
+		expect(continued.sessionId).toBe(created.sessionId);
+		expect(launches).toHaveLength(2);
 	});
+	test("creating, sending to or resuming a chat in an archived workspace unarchives it", async () => {
+		(ctx as unknown as { eventBus: unknown }).eventBus = {
+			broadcastWorkspaceChanged: () => {},
+		};
+		const archive = () =>
+			db
+				.update(schema.workspaces)
+				.set({ archivedAt: Date.now(), archiveReason: "user" })
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.run();
+		const isArchived = () =>
+			db
+				.select({ archivedAt: schema.workspaces.archivedAt })
+				.from(schema.workspaces)
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.get()?.archivedAt != null;
+
+		archive();
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		expect(isArchived()).toBe(false);
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+
+		archive();
+		await caller.send({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+			prompt: "hello",
+		});
+		expect(isArchived()).toBe(false);
+
+		await runtime.live.get(created.sessionId)?.dispose();
+		archive();
+		await caller.resume({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+		expect(isArchived()).toBe(false);
+	});
+
 	test("rejects unsupported agents without terminal fallback", async () => {
 		expect(await caller.capabilities({ agent: "unsupported" })).toEqual({
 			supported: false,
@@ -207,6 +270,18 @@ describe("sessions router", () => {
 		).toHaveLength(1);
 	});
 
+	test("starts the agent at the reasoning effort the caller asked for", async () => {
+		const created = await createChatSessionInWorkspace(ctx, {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			prompt: "go",
+			effort: "high",
+		});
+		expect(created.kind).toBe("chat");
+		await waitFor(() => starts.length > 0);
+		expect(starts[0]?.effortId).toBe("high");
+	});
+
 	test("launches under the terminal id a cloud launch was promised", async () => {
 		const terminalId = crypto.randomUUID();
 		const created = await createChatSessionInWorkspace(
@@ -216,6 +291,88 @@ describe("sessions router", () => {
 		);
 		expect(created.terminalId).toBe(terminalId);
 		expect(runtime.live.get(created.sessionId)?.terminalId).toBe(terminalId);
+	});
+
+	test("send joins the running turn in steer mode and waits for it in queue mode", async () => {
+		script = {
+			steer: true,
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		expect(await caller.send({ ...input, prompt: "Start" })).toMatchObject({
+			queued: false,
+			steered: false,
+		});
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: false, steered: true });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+
+		expect(await caller.send({ ...input, prompt: "Later" })).toMatchObject({
+			queued: true,
+			steered: false,
+		});
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+	});
+
+	test("send in steer mode interrupts the turn of an agent that cannot steer", async () => {
+		script = {
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+				[
+					{
+						kind: "turn",
+						turn: { id: "t2", status: "running", startedAtMs: 2 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		await caller.send({ ...input, prompt: "Start" });
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: true, steered: true });
+		await waitFor(() => harnesses[0]?.prompted.length === 2);
+		expect(harnesses[0]?.steered).toEqual([]);
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.queuedCount === 0,
+		);
+		expect(runtime.live.get(created.sessionId)?.turn?.id).toBe("t2");
 	});
 
 	test("pages read with the before cursor without duplicate or lost events", async () => {
@@ -285,7 +442,7 @@ describe("sessions router", () => {
 		expect(runtime.live.get(created.sessionId)).not.toBeNull();
 	});
 
-	test("continues a live chat by session id and resumes a stopped provider conversation", async () => {
+	test("continues a live chat by session id and resumes a stopped one under the same id", async () => {
 		const created = await caller.create({
 			workspaceId: WORKSPACE,
 			agent: "claude",
@@ -316,11 +473,146 @@ describe("sessions router", () => {
 			workspaceId: WORKSPACE,
 			sessionId: created.sessionId,
 		});
-		expect(resumed.sessionId).not.toBe(created.sessionId);
+		expect(resumed.sessionId).toBe(created.sessionId);
+		expect(runtime.sessions.get(created.sessionId)?.closedAt).toBeNull();
 		expect(launches[1]?.resume?.harnessSessionId).toBe(
 			`native-${created.sessionId}`,
 		);
+		expect(await caller.list({ workspaceId: WORKSPACE })).toHaveLength(1);
 	});
+
+	test("resume hands back the chat that already runs the conversation", async () => {
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.harnessSessionId != null,
+		);
+		await runtime.live.dispose(created.sessionId);
+		const other = runtime.commands.createSession({
+			commandId: crypto.randomUUID(),
+			scopeId: WORKSPACE,
+			cwd: "/repo",
+			harness: "claude-acp",
+			agentConfigId: "claude-config",
+			resume: { harnessSessionId: `native-${created.sessionId}` },
+		});
+		await waitFor(
+			() => runtime.live.get(other.sessionId)?.state.status === "idle",
+		);
+
+		const resumed = await caller.resume({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+
+		expect(resumed.sessionId).toBe(other.sessionId);
+		expect(launches).toHaveLength(2);
+	});
+	test("continues a chat that stopped with the host by reopening its conversation", async () => {
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.harnessSessionId != null,
+		);
+		await runtime.live.dispose(created.sessionId);
+		expect(runtime.sessions.get(created.sessionId)?.closedAt).toBeNull();
+
+		const continued = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			continueSessionId: created.sessionId,
+			prompt: "Continue",
+		});
+
+		expect(continued.sessionId).toBe(created.sessionId);
+		expect(launches[1]?.resume?.harnessSessionId).toBe(
+			`native-${created.sessionId}`,
+		);
+		expect(launches[1]?.agentConfigId).toBe(launches[0]?.agentConfigId);
+		expect(await caller.list({ workspaceId: WORKSPACE })).toHaveLength(1);
+		const page = await caller.read({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+		expect(
+			page.ok &&
+				page.envelopes.filter(
+					(entry) =>
+						entry.event.type === "item" &&
+						entry.event.item.kind === "user_message",
+				),
+		).toHaveLength(1);
+	});
+
+	test("continues the chat that took over a stopped chat's conversation", async () => {
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.harnessSessionId != null,
+		);
+		await runtime.live.dispose(created.sessionId);
+		const successor = runtime.commands.createSession({
+			commandId: crypto.randomUUID(),
+			scopeId: WORKSPACE,
+			cwd: "/repo",
+			harness: "claude-acp",
+			agentConfigId: "claude-config",
+			terminalId: crypto.randomUUID(),
+			modelId: "claude-other-model",
+			resume: {
+				harnessSessionId: `native-${created.sessionId}`,
+				replacesSessionId: created.sessionId,
+			},
+		});
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.closedAt != null,
+		);
+		const input = {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			continueSessionId: created.sessionId,
+			prompt: "Continue",
+		};
+
+		await waitFor(
+			() => runtime.live.get(successor.sessionId)?.state.status === "idle",
+		);
+		expect((await caller.create(input)).sessionId).toBe(successor.sessionId);
+
+		await runtime.live.dispose(successor.sessionId);
+		expect((await caller.create(input)).sessionId).toBe(successor.sessionId);
+		expect(launches).toHaveLength(3);
+	});
+
+	test("starts a new chat when the one to continue was closed", async () => {
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.harnessSessionId != null,
+		);
+		await caller.close({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+
+		await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			continueSessionId: created.sessionId,
+			prompt: "Continue",
+		});
+
+		expect(launches[1]?.resume).toBeUndefined();
+	});
+
 	test("resumes on the stored config, else on the default account with a notice", async () => {
 		db.insert(schema.hostAgentConfigs)
 			.values({

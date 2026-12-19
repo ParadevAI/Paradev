@@ -1,5 +1,6 @@
 "use client";
 
+import { useLingui } from "@lingui/react/macro";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import {
@@ -213,6 +214,7 @@ export const CodeBlockCopyButton = ({
 	className,
 	...props
 }: CodeBlockCopyButtonProps) => {
+	const { t } = useLingui();
 	const [isCopied, setIsCopied] = useState(false);
 	const { code } = useContext(CodeBlockContext);
 
@@ -238,6 +240,7 @@ export const CodeBlockCopyButton = ({
 			onClick={copyToClipboard}
 			size="icon"
 			variant="ghost"
+			aria-label={t({ message: "Copy code" })}
 			{...props}
 		>
 			{children ?? (

@@ -1,6 +1,6 @@
 ---
 title: Automations
-description: Run agent sessions on a schedule or when something happens in GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, or a webhook
+description: Run agent sessions on a schedule or when something happens in GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, or a webhook, and manage their runs.
 pro: true
 ---
 
@@ -23,7 +23,7 @@ The list shows 7-day run health (successful, failed, and missed runs) and splits
 
 ## Requirements
 
-- **A Pro plan**: Automations are a [Pro feature](https://paradev.com/pricing). Creating, running, and resuming one needs a Pro or Enterprise subscription on the organization, from the app, CLI, or SDK. After a downgrade, automations stay and can be edited, paused, or archived, but they stop firing until the organization upgrades.
+- **A paid plan**: Your organization needs [Pro, Team, Ultra, or Enterprise](https://paradev.com/pricing) to create, run, or resume an automation from the app, CLI, or SDK. After a downgrade, automations stay and can be edited, paused, or archived, but they stop firing until the organization upgrades.
 - **A project, or session mode**: automations usually run against a v2 project linked to a GitHub repo. Pick **No project** and each run creates a [session workspace](/workspaces#sessions) instead.
 - **A target device**: the device you pick when creating the automation.
 - **A connected integration, for event triggers**: connect GitHub, Slack, Linear, Sentry, Notion, or Microsoft Teams from **Integrations** before you add one of its triggers. Microsoft Teams triggers need an Enterprise plan; every other trigger works on Pro.
@@ -35,9 +35,10 @@ Click **Automations → New automation** and fill in:
 - **Title**: how the automation appears in the list
 - **Prompt**: the instructions the agent receives. Supports markdown, `@file/path` mentions (scoped to the selected project), `:emoji:` shortcodes, and `/` slash commands.
 - **Device**: which host runs the session. Defaults to this device. Pick **Cloud** to run each session in a new [cloud workspace](/cloud-workspaces) at the [machine size](/cloud-workspaces#machine-sizes) you choose, or in an existing cloud workspace.
+- **Workspace**: **New workspace** (each run makes its own), **Same workspace** (the first run makes one and later runs reuse it), or a workspace you pick. With a shared workspace, **Session mode** chooses **Start fresh** (a new agent conversation each run) or **Continue** (the agent picks up where the last run left off).
 - **Project**: the v2 project the session runs against, or **No project** for a session per run.
 - **Trigger**: an event from a connected integration, a webhook, or a schedule. See [Triggers](#triggers).
-- **Agent**: Claude, Codex, Amp, or anything else you've set up under **Settings → Agents**.
+- **Agent**: Claude, Codex, Amp, or anything else you've set up under **Settings → Terminal → Agent settings**.
 
 ## Triggers
 
@@ -56,7 +57,7 @@ An event trigger starts a run when the event arrives. Pick the provider, the eve
 | Notion | Rows changed, comment added, comment mentions user | Data sources (required), pages, people |
 | Microsoft Teams | Message in channel, channel created | Team (required), channels (required for message in channel), message or channel name text, people |
 
-Text filters are plain, case-insensitive "contains" matches against the first 4,096 characters, not regular expressions. Thread replies in Slack don't count as a message in channel.
+Text filters are plain, case-insensitive "contains" matches against the first 4,096 characters, not regular expressions. Thread replies in Slack don't fire **Message in channel** unless you switch the trigger from **top-level only** to **including thread replies**.
 
 For a Linear comment command, add **Linear → Issue → Comment added**, select a team, and set the comment text filter to `/superset`. New issue comments containing that text start a run. Add **Linear → Issue → Comment edited** to also run when an existing issue comment’s body is edited and its updated text contains the filter. Use both triggers for creation and edits. Text filters ignore capitalization. Updates that do not change the body, and comments on projects or documents, do not trigger either option. The agent receives the comment and its parent issue context. This is a text command, not a native Linear agent @mention. The Linear OAuth application must have **Comment** webhook events enabled.
 
@@ -78,7 +79,7 @@ A webhook trigger runs the automation when something sends a POST to its URL.
 3. Send a JSON body to the URL, with the token as a bearer header or as a `?token=` query parameter:
 
 ```bash
-curl -X POST "https://api.superset.sh/api/automations/webhook/<automationId>" \
+curl -X POST "https://api.paradev.com/api/automations/webhook/<automationId>" \
   -H "Authorization: Bearer sset_wh_..." \
   -H "Content-Type: application/json" \
   -d '{"service": "checkout", "status": "failed"}'
@@ -106,6 +107,17 @@ Examples:
 - `FREQ=DAILY;BYHOUR=9;BYMINUTE=0`: every day at 9:00 AM
 - `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0`: weekdays at 9:00 AM
 - `FREQ=WEEKLY;BYDAY=FR;BYHOUR=17;BYMINUTE=0`: every Friday at 5:00 PM
+
+### Run maintenance while your laptop is off
+
+In **Automations → New automation**, choose a project and an agent. Set **Device** to **Cloud** and select **New workspace** to keep each run on its own branch. Cloud runs count toward your [cloud usage limit](/cloud-workspaces#usage-and-billing).
+
+| Task | Schedule | Example prompt |
+| --- | --- | --- |
+| Nightly maintenance | Daily at 3 AM | Check for patch updates. Try one update and run the tests. Leave the diff and test results for me to review. Do not merge. |
+| Flaky test investigation | Monday at 9 AM | Repeat the failing test 20 times. If it fails intermittently, try a fix and repeat the same checks. Report both failure counts. If you cannot reproduce it, leave the code unchanged. |
+
+Give the agent the test command and any failing test names. Use **Run now** to check that the cloud environment has the dependencies it needs. In **Run History**, open the workspace to review the diff and test output. The **created** status confirms only that the workspace started.
 
 ## Runs
 
@@ -165,38 +177,42 @@ On the **Mine** tab, **Retry all** appears in the header when any of your automa
 ## CLI
 
 ```bash
-superset automations list
-superset automations create --name "Nightly audit" --rrule "FREQ=DAILY;BYHOUR=3;BYMINUTE=0" --project <projectId> --prompt-file prompt.md --agent claude
+paradev automations list
+paradev automations create --name "Nightly audit" --rrule "FREQ=DAILY;BYHOUR=3;BYMINUTE=0" --project <projectId> --prompt-file prompt.md --agent claude
 
 # Omit --project and --workspace for session mode (a session workspace per run)
-superset automations create --name "Scratch triage" --rrule "FREQ=DAILY;BYHOUR=8;BYMINUTE=0" --prompt "…"
+paradev automations create --name "Scratch triage" --rrule "FREQ=DAILY;BYHOUR=8;BYMINUTE=0" --prompt "…"
 
 # Each run's workspace carries the automation's tags and groups into the matching
 # sidebar folders. Default tag: "automation". Runs collect in an "automation"
 # folder per project. --tag (repeatable) files them elsewhere; clearing the tags
 # in the editor opts out of grouping.
-superset automations create --name "Nightly audit" --rrule "FREQ=DAILY;BYHOUR=3;BYMINUTE=0" --project <projectId> --prompt "…" --tag audits
+paradev automations create --name "Nightly audit" --rrule "FREQ=DAILY;BYHOUR=3;BYMINUTE=0" --project <projectId> --prompt "…" --tag audits
 
 # Groups organize the automations list; they don't affect where runs go.
-superset automations update <automationId> --group "Nightly jobs"
-superset automations list --group "nightly jobs"
-superset automations update <automationId> --clear-group
+paradev automations update <automationId> --group "Nightly jobs"
+paradev automations list --group "nightly jobs"
+paradev automations update <automationId> --clear-group
 
 # Event triggers: pass the trigger set as a JSON array with --triggers or --triggers-file.
 # trigger-options lists the ids a provider's filters accept (channels, repos, teams, ...).
-superset automations trigger-options --group slack
-superset automations create --name "Triage #bugs" --project <projectId> --prompt-file triage.md \
+paradev automations trigger-options --group slack
+paradev automations create --name "Triage #bugs" --project <projectId> --prompt-file triage.md \
   --triggers '[{"config":{"kind":"slack","event":"reaction_added","channels":{"mode":"list","ids":["C123"]},"emoji":{"mode":"list","ids":["bug"]},"actor":{"mode":"any"}}}]'
 
 # update --triggers replaces the whole set: include each existing trigger's id to keep it.
 
-superset automations update <id> --session   # switch an existing automation to session mode
-superset automations get <id>
-superset automations run <id>
-superset automations pause <id>
-superset automations resume <id>
-superset automations archive <id>     # stops it and hides it; runs stay
-superset automations list --archived
-superset automations unarchive <id>   # restores it, paused
-superset automations delete <id>      # permanently deletes an archived automation
+paradev automations update <id> --session   # switch an existing automation to session mode
+paradev automations get <id>
+paradev automations run <id>
+paradev automations pause <id>
+paradev automations resume <id>
+paradev automations archive <id>     # stops it and hides it; runs stay
+paradev automations list --archived
+paradev automations unarchive <id>   # restores it, paused
+paradev automations delete <id>      # permanently deletes an archived automation
 ```
+
+## Related Guide
+
+- [Scheduled Coding Agents: Nightly Maintenance, Weekly Flaky-Test Fixes, and Team Runs](https://paradev.com/compare/scheduled-coding-agents)

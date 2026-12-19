@@ -1,4 +1,5 @@
 import type { TriggerScope } from "@superset/shared/automation-triggers";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Checkbox } from "@superset/ui/checkbox";
 import {
 	Command,
@@ -300,7 +301,7 @@ export function ScopeChip({
 								<CommandItem disabled>Loading…</CommandItem>
 							) : state?.isError ? (
 								<CommandItem onSelect={() => state.refetch()}>
-									Couldn't load — retry
+									Couldn't load. Retry
 								</CommandItem>
 							) : (
 								!allowCustom && (
@@ -335,7 +336,8 @@ export function ScopeChip({
 										action ? "ml-auto" : "w-full",
 									)}
 								>
-									<LuRefreshCw
+									<SpinningIcon
+										icon={LuRefreshCw}
 										className={cn(
 											"size-3.5",
 											state.isLoading && "animate-spin",

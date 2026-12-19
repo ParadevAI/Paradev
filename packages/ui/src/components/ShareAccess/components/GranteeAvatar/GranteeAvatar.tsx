@@ -19,7 +19,7 @@ export function GranteeAvatar(props: GranteeAvatarProps) {
 	if (props.kind === "person") {
 		return (
 			<Avatar className={cn(sizeClass, props.className)}>
-				{props.image ? <AvatarImage src={props.image} /> : null}
+				{props.image ? <AvatarImage src={props.image} alt="" /> : null}
 				<AvatarFallback
 					className={props.size === "sm" ? "text-[8px]" : "text-[10px]"}
 				>

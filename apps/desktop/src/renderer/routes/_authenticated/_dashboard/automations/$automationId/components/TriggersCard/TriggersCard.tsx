@@ -5,11 +5,10 @@ import type {
 } from "@superset/shared/automation-triggers";
 import type { MachineSize } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { nextOccurrenceAfter } from "@superset/shared/rrule";
 import type { RouterOutputs } from "@superset/trpc";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import type { apiTrpcClient } from "renderer/lib/api-trpc-client";
@@ -75,17 +74,16 @@ export function TriggersCard({
 }: TriggersCardProps) {
 	const { formatDateTime } = useFormat();
 	const cloud = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const { data: session } = authClient.useSession();
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const ownCloudWorkspaces = cloudWorkspaces?.filter(
 		(row) =>
-			row.status === "ready" && row.createdByUserId === session?.user?.id,
+			isLiveCloudWorkspaceStatus(row.status) &&
+			row.createdByUserId === session?.user?.id,
 	);
-	const { data: environmentRows } = cloudTrpc.environment.list.useQuery(
-		{ organizationId: automation.organizationId },
-		{ enabled: cloud || cloudEnabled === true },
-	);
+	const { data: environmentRows } = cloudTrpc.environment.list.useQuery({
+		organizationId: automation.organizationId,
+	});
 	const environments = startableCloudEnvironments(environmentRows ?? []);
 
 	const recentProjects = useRecentProjects();

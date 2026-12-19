@@ -55,7 +55,7 @@
 			},
 			"category": "development",
 			"source": "./plugins/sentry",
-			"version": "1.0.3"
+			"version": "1.0.4"
 		},
 		{
 			"name": "gmail",
@@ -238,6 +238,16 @@
 			"version": "1.0.0"
 		},
 		{
+			"name": "ahrefs",
+			"description": "Research SEO with Ahrefs: backlinks, organic keywords, rankings, site audits, and brand visibility in AI search.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/ahrefs",
+			"version": "1.0.0"
+		},
+		{
 			"name": "wispr",
 			"description": "Recall your meetings with Wispr Flow: search notes, transcripts, scratchpad notes, and calendar events.",
 			"author": {
@@ -245,6 +255,156 @@
 			},
 			"category": "productivity",
 			"source": "./plugins/wispr",
+			"version": "1.0.0"
+		},
+		{
+			"name": "planetscale",
+			"description": "Work with your PlanetScale databases: inspect organizations, databases, and branches, read schemas, run SQL, and review query insights.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/planetscale",
+			"version": "1.0.0"
+		},
+		{
+			"name": "traceroot",
+			"description": "The open-source platform that continuously improves your AI agents. Find the patterns in your agent's production issues. Ship verified fixes with your coding agent.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/traceroot",
+			"version": "1.0.1"
+		},
+		{
+			"name": "axiom",
+			"description": "Query production logs, traces and metrics in Axiom: explore datasets, run APL and MPL queries, and review dashboards and monitors.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/axiom",
+			"version": "1.0.0"
+		},
+		{
+			"name": "grafana",
+			"description": "Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/grafana",
+			"version": "1.0.1"
+		},
+		{
+			"name": "gitlab",
+			"description": "Work with GitLab.com projects: read and review merge requests, manage work items, browse repositories, and run CI/CD pipelines.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/gitlab",
+			"version": "1.0.0"
+		},
+		{
+			"name": "apify",
+			"description": "Scrape and extract web data with Apify: find and run Actors, read their datasets and runs, and search the Apify docs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/apify",
+			"version": "1.0.1"
+		},
+		{
+			"name": "cloudflare",
+			"description": "Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/cloudflare",
+			"version": "1.0.0"
+		},
+		{
+			"name": "context7",
+			"description": "Get current documentation and code examples for libraries, frameworks, SDKs and APIs from Context7.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/context7",
+			"version": "1.0.0"
+		},
+		{
+			"name": "prisma",
+			"description": "Manage Prisma Postgres databases, run SQL, restore backups, and work with Prisma Compute deployments and Object Storage in a Prisma workspace.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/prisma",
+			"version": "1.0.0"
+		},
+		{
+			"name": "airtable",
+			"description": "Read and update Airtable bases: find workspaces and bases, read schemas, list and edit records, and work with interface pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/airtable",
+			"version": "1.0.1"
+		},
+		{
+			"name": "betterstack",
+			"description": "Investigate incidents, logs, metrics, traces and errors in Better Stack, and manage uptime monitors, on-call schedules and status pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/betterstack",
+			"version": "1.0.0"
+		},
+		{
+			"name": "zapier",
+			"description": "Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/zapier",
+			"version": "1.0.4"
+		},
+		{
+			"name": "clickup",
+			"description": "Plan and track work in ClickUp: find, create and update tasks, log time, write docs and comments, and send chat messages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/clickup",
+			"version": "1.0.0"
+		},
+		{
+			"name": "clickhouse",
+			"description": "Explore ClickHouse Cloud: run read-only SQL queries, inspect databases and tables, and review services, backups, ClickPipes and costs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/clickhouse",
+			"version": "1.0.0"
+		},
+		{
+			"name": "tavily",
+			"description": "Tavily plugin.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/tavily",
 			"version": "1.0.0"
 		}
 	],

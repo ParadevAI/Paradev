@@ -1,19 +1,27 @@
-import { useQueries } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
+	usePendingCloudCreatesStore,
 } from "@/hooks/useCloudWorkspaces";
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	ownWorkspaceRefetchInterval,
+	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
+import type { BillingRefusal } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
+
+import { cloudRowOf } from "./utils/cloudRowOf";
 
 const SANDBOX_REFETCH_INTERVAL_MS = 30_000;
 
@@ -22,10 +30,11 @@ const SANDBOX_REFETCH_INTERVAL_MS = 30_000;
  * workspace's id: the sandbox reports the machine id of the container it
  * happens to run in, which addresses nothing from here.
  */
-function sandboxWorkspacesQuery(target: SandboxTarget) {
+function sandboxWorkspacesQuery(target: SandboxTarget, organizationId: string) {
 	return {
-		queryKey: getHostWorkspacesQueryKey(target.workspaceId, target.url),
+		queryKey: getHostWorkspacesQueryKey(target.workspaceId, organizationId),
 		refetchInterval: SANDBOX_REFETCH_INTERVAL_MS,
+		structuralSharing: shareEqualRows,
 		retry: 1,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<HostWorkspaceRow[]> => {
@@ -45,12 +54,14 @@ export interface WorkspaceHostResult {
 	 * moment it is created, long before a sandbox serves it. Null otherwise.
 	 */
 	cloud: CloudWorkspaceRow | null;
-	/** Cloud only: the API could not address or wake the sandbox. Attempts continue. */
+	/** Cloud only: the API could not address the sandbox and there is no host to try. Attempts continue. */
 	sandboxUnreachable: boolean;
-	/** Cloud only: addressed, but not yet woken since it was opened. */
+	/** Cloud only, on the screen that wakes it: not yet woken since it was opened. */
 	sandboxWaking: boolean;
-	sandboxRefusal: string | null;
+	sandboxRefusal: BillingRefusal | null;
+	sandboxWakeFailed: boolean;
 	retrySandbox: () => void;
+	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
 	isResolving: boolean;
 }
@@ -66,21 +77,35 @@ export interface WorkspaceHostResult {
  */
 export function useWorkspaceHost(
 	workspaceId: string | null,
+	{
+		refresh = false,
+		wake = false,
+	}: {
+		refresh?: boolean;
+		/** Wakes the sandbox: only the workspace screen, so one query owns the wake. */
+		wake?: boolean;
+	} = {},
 ): WorkspaceHostResult {
 	const { hosts, query: hostsQuery } = useOrgHosts();
+	const polling = useIsScreenVisible() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
+	const pending = usePendingCloudCreatesStore((state) =>
+		workspaceId ? state.byId[workspaceId] : undefined,
+	);
 	const cloud = useMemo(
-		() => cloudRows.find((row) => row.id === workspaceId) ?? null,
-		[cloudRows, workspaceId],
+		() => cloudRowOf(cloudRows, workspaceId, pending),
+		[cloudRows, workspaceId, pending],
 	);
 	const {
 		target: sandbox,
 		isError: sandboxUnreachable,
 		isWaking: sandboxWaking,
-		refusalMessage: sandboxRefusal,
+		refusal: sandboxRefusal,
+		wakeFailed: sandboxWakeFailed,
 		retry: retrySandbox,
-	} = useSandboxAccess(cloud);
+		retrying: sandboxRetrying,
+	} = useSandboxAccess(cloud, { owner: wake });
 
 	const targets = useMemo(
 		() =>
@@ -95,13 +120,43 @@ export function useWorkspaceHost(
 		[cloud, hosts],
 	);
 
+	const queryClient = useQueryClient();
+	const refetchStaleOwnList = useEffectEvent(() => {
+		for (const { host } of targets) {
+			void queryClient.refetchQueries(
+				{
+					queryKey: getHostWorkspacesQueryKey(
+						host.machineId,
+						host.organizationId,
+					),
+					stale: true,
+					predicate: (query) =>
+						(query.state.data as HostWorkspaceRow[] | undefined)?.some(
+							(row) => row.id === workspaceId,
+						) ?? false,
+				},
+				{ cancelRefetch: false },
+			);
+		}
+	});
+	useEffect(() => {
+		if (polling) refetchStaleOwnList();
+	}, [polling]);
+
 	const queries = useQueries({
 		queries: [
-			...(sandbox ? [sandboxWorkspacesQuery(sandbox)] : []),
+			...(sandbox && cloud
+				? [sandboxWorkspacesQuery(sandbox, cloud.organizationId)]
+				: []),
 			...targets.map(({ host, hostUrl }) => ({
-				queryKey: getHostWorkspacesQueryKey(host.machineId, hostUrl),
+				queryKey: getHostWorkspacesQueryKey(
+					host.machineId,
+					host.organizationId,
+				),
 				enabled: workspaceId !== null,
 				staleTime: 30_000,
+				structuralSharing: shareEqualRows,
+				refetchInterval: ownWorkspaceRefetchInterval(workspaceId, polling),
 				retry: 1,
 				networkMode: "always" as const,
 				queryFn: async (): Promise<HostWorkspaceRow[]> =>
@@ -110,19 +165,28 @@ export function useWorkspaceHost(
 		],
 	});
 
-	return useMemo(() => {
-		if (cloud) {
-			const served = sandbox ? queries[0] : undefined;
-			const servedRow =
-				served?.data?.find((row) => row.id === workspaceId) ?? null;
-			// The cloud row owns the name — it is what created, named and lists
-			// the workspace; the sandbox's own row is scratch that a rename
-			// never reaches. Live git state still comes from the sandbox.
-			const workspace = servedRow ? { ...servedRow, name: cloud.name } : null;
-			const host: OrgHost | null = sandbox
+	const served = sandbox && cloud ? queries[0] : undefined;
+	const servedRow = served?.data?.find((row) => row.id === workspaceId) ?? null;
+	const cloudName = cloud?.name ?? null;
+	// The cloud row owns the name — it is what created, named and lists
+	// the workspace; the sandbox's own row is scratch that a rename
+	// never reaches. Live git state still comes from the sandbox.
+	const cloudWorkspace = useMemo(
+		() =>
+			servedRow && cloudName !== null
+				? { ...servedRow, name: cloudName }
+				: null,
+		[servedRow, cloudName],
+	);
+	const cloudOrganizationId = cloud?.organizationId ?? null;
+	const cloudId = cloud?.id ?? null;
+	const hasSandbox = sandbox !== null;
+	const cloudHost = useMemo<OrgHost | null>(
+		() =>
+			hasSandbox && cloudOrganizationId !== null && cloudId !== null
 				? {
-						organizationId: cloud.organizationId,
-						machineId: cloud.id,
+						organizationId: cloudOrganizationId,
+						machineId: cloudId,
 						name: "Cloud",
 						version: null,
 						platform: null,
@@ -132,57 +196,54 @@ export function useWorkspaceHost(
 						// device behind it to report on.
 						isOnline: true,
 					}
-				: null;
-			return {
-				workspace,
-				host,
-				cloud,
-				sandboxUnreachable: !host && sandboxUnreachable,
-				sandboxWaking,
-				sandboxRefusal,
-				retrySandbox: () => {
-					retrySandbox();
-					void served?.refetch();
-				},
-				isResolving: !host && cloud.status === "ready",
-			};
-		}
-		let workspace: HostWorkspaceRow | null = null;
-		let host: OrgHost | null = null;
-		targets.forEach(({ host: target }, index) => {
-			if (workspace) return;
-			const match = queries[index]?.data?.find((row) => row.id === workspaceId);
-			if (match) {
-				workspace = match;
-				host = target;
-			}
-		});
-		const isResolving =
-			!workspace &&
-			(hostsQuery.isLoading ||
-				!cloudReady ||
-				queries.some((query) => query.isLoading));
+				: null,
+		[hasSandbox, cloudOrganizationId, cloudId],
+	);
+	const refetchServed = served?.refetch;
+	const retryCloud = useCallback(() => {
+		retrySandbox();
+		void refetchServed?.();
+	}, [retrySandbox, refetchServed]);
+
+	if (cloud) {
 		return {
-			workspace,
-			host,
-			cloud: null,
-			sandboxUnreachable: false,
-			sandboxWaking: false,
-			sandboxRefusal: null,
-			retrySandbox,
-			isResolving,
+			workspace: cloudWorkspace,
+			host: cloudHost,
+			cloud,
+			sandboxUnreachable: cloudHost === null && sandboxUnreachable,
+			sandboxWaking,
+			sandboxRefusal,
+			sandboxWakeFailed,
+			retrySandbox: retryCloud,
+			sandboxRetrying,
+			isResolving: !cloudHost && isLiveCloudWorkspaceStatus(cloud.status),
 		};
-	}, [
-		cloud,
-		sandbox,
-		sandboxUnreachable,
-		sandboxWaking,
-		sandboxRefusal,
+	}
+	let workspace: HostWorkspaceRow | null = null;
+	let host: OrgHost | null = null;
+	targets.forEach(({ host: target }, index) => {
+		if (workspace) return;
+		const match = queries[index]?.data?.find((row) => row.id === workspaceId);
+		if (match) {
+			workspace = match;
+			host = target;
+		}
+	});
+	const isResolving =
+		!workspace &&
+		(hostsQuery.isLoading ||
+			!cloudReady ||
+			queries.some((query) => query.isLoading));
+	return {
+		workspace,
+		host,
+		cloud: null,
+		sandboxUnreachable: false,
+		sandboxWaking: false,
+		sandboxRefusal: null,
+		sandboxWakeFailed: false,
 		retrySandbox,
-		targets,
-		queries,
-		workspaceId,
-		hostsQuery.isLoading,
-		cloudReady,
-	]);
+		sandboxRetrying: false,
+		isResolving,
+	};
 }

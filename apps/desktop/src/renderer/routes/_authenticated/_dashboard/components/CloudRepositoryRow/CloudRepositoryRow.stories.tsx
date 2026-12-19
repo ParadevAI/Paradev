@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { CloudRepositoryRow } from "./CloudRepositoryRow";
 
 const meta = {
@@ -30,4 +30,9 @@ export const LongName: Story = {
 
 export const NoOwner: Story = {
 	args: { fullName: "superset" },
+	play: async ({ canvasElement }) => {
+		const row = within(canvasElement).getByRole("button");
+		await expect(row.querySelector("img")).toBeNull();
+		await expect(row).toHaveTextContent(/^Ssuperset$/);
+	},
 };

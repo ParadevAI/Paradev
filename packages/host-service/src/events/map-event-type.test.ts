@@ -46,6 +46,11 @@ describe("mapEventType", () => {
 		expect(mapEventType("totally-made-up")).toBeNull();
 	});
 
+	it("maps Claude's MCP elicitation hooks", () => {
+		expect(mapEventType("Elicitation")).toBe("PermissionRequest");
+		expect(mapEventType("ElicitationResult")).toBe("Start");
+	});
+
 	it("maps Vibe hook events", () => {
 		expect(mapEventType("pre_tool")).toBe("Start");
 		expect(mapEventType("post_agent")).toBe("Stop");

@@ -1,86 +1,96 @@
-import type { TerminalAgentStore } from "../../terminal-agents/store";
+import { agentIsBusy } from "../../page-watch/trigger";
+import type { TerminalAgentBinding } from "../../terminal-agents/types";
 
-export interface SandboxKeepaliveTiming {
-	/** The box stops between one session timeout and this much longer after its agent's last activity. */
-	intervalMs: number;
-	retryBaseMs: number;
+// Use can begin a minute before the session ends, so look often and ping rarely.
+const TICK_MS = 60_000;
+const PING_EVERY_MS = 5 * 60_000;
+// A terminal agent killed mid-turn never sends its Stop hook.
+const MAX_QUIET_TURN_MS = 4 * 60 * 60_000;
+
+/** One kind of use that keeps the box running. */
+export type BusyCheck = (now: number) => boolean | Promise<boolean>;
+
+async function kindsInUse(
+	checks: Record<string, BusyCheck>,
+	now: number,
+): Promise<string[]> {
+	const kinds: string[] = [];
+	for (const [kind, check] of Object.entries(checks)) {
+		try {
+			if (await check(now)) kinds.push(kind);
+		} catch (error) {
+			console.warn(
+				`[sandbox-keepalive] ${kind} check failed:`,
+				error instanceof Error ? error.message : error,
+			);
+		}
+	}
+	return kinds;
 }
 
-const DEFAULT_TIMING: SandboxKeepaliveTiming = {
-	intervalMs: 15 * 60_000,
-	retryBaseMs: 30_000,
-};
-
-function httpStatus(error: unknown): number | undefined {
-	return (error as { data?: { httpStatus?: number } } | null)?.data?.httpStatus;
+export function agentTurnInProgress(
+	bindings: () => TerminalAgentBinding[],
+): BusyCheck {
+	return (now) =>
+		bindings().some(
+			(binding) =>
+				binding.endedAt === undefined &&
+				agentIsBusy(binding.lastEventType) &&
+				(binding.chatSessionId !== undefined ||
+					now - binding.lastEventAt < MAX_QUIET_TURN_MS),
+		);
 }
 
 /**
- * Asks the API for more session time while the box's agents are active. The
- * API tops the session up to a full timeout, so the box stops a timeout after
- * the last activity, whether or not anyone has the workspace open.
+ * Asks the API for more session time while the box is in use. The API tops
+ * the session up past the next ping, so the box stops soon after its last
+ * use, whether or not anyone has the workspace open. A client request pings
+ * at once.
  */
 export function startSandboxKeepalive(args: {
-	keepalive: () => Promise<unknown>;
-	store: Pick<TerminalAgentStore, "on" | "off">;
-	timing?: Partial<SandboxKeepaliveTiming>;
-}): () => void {
-	const timing = { ...DEFAULT_TIMING, ...args.timing };
-	let nextAt = 0;
-	let failures = 0;
-	let active = false;
-	let inFlight = false;
-	let stopped = false;
-	let timer: ReturnType<typeof setTimeout> | null = null;
-
-	const schedule = () => {
-		if (timer || inFlight || !active || stopped) return;
-		timer = setTimeout(() => void ping(), Math.max(0, nextAt - Date.now()));
-		timer.unref?.();
+	keepalive: (ping: {
+		pingsEveryMs: number;
+		busy: string[];
+	}) => Promise<unknown>;
+	busy: Record<string, BusyCheck>;
+	tickMs?: number;
+	pingEveryMs?: number;
+}): { noteClientRequest: () => void; stop: () => void } {
+	const pingEveryMs = args.pingEveryMs ?? PING_EVERY_MS;
+	let lastPingAt = Number.NEGATIVE_INFINITY;
+	let lastRequestAt = Number.NEGATIVE_INFINITY;
+	let ticking = false;
+	const checks: Record<string, BusyCheck> = {
+		client_request: (now) => now - lastRequestAt < pingEveryMs,
+		...args.busy,
 	};
 
-	const ping = async () => {
-		timer = null;
-		active = false;
-		inFlight = true;
+	const tick = async () => {
+		const now = Date.now();
+		if (ticking || now - lastPingAt < pingEveryMs) return;
+		ticking = true;
 		try {
-			await args.keepalive();
-			failures = 0;
-			nextAt = Date.now() + timing.intervalMs;
+			const busy = await kindsInUse(checks, now);
+			if (busy.length === 0) return;
+			await args.keepalive({ pingsEveryMs: pingEveryMs, busy });
+			lastPingAt = now;
 		} catch (error) {
-			const status = httpStatus(error);
 			console.warn(
 				"[sandbox-keepalive] failed:",
 				error instanceof Error ? error.message : error,
 			);
-			// A refusal will not change on retry; the next activity asks again.
-			if (status !== undefined && status < 500) {
-				failures = 0;
-				nextAt = Date.now() + timing.intervalMs;
-			} else {
-				active = true;
-				failures += 1;
-				const backoff = Math.min(
-					timing.intervalMs,
-					timing.retryBaseMs * 2 ** (failures - 1),
-				);
-				nextAt = Date.now() + backoff * (0.5 + Math.random() / 2);
-			}
 		} finally {
-			inFlight = false;
-			schedule();
+			ticking = false;
 		}
 	};
 
-	const onActivity = () => {
-		active = true;
-		schedule();
-	};
-
-	args.store.on("activity", onActivity);
-	return () => {
-		stopped = true;
-		args.store.off("activity", onActivity);
-		if (timer) clearTimeout(timer);
+	const timer = setInterval(() => void tick(), args.tickMs ?? TICK_MS);
+	timer.unref?.();
+	return {
+		noteClientRequest: () => {
+			lastRequestAt = Date.now();
+			void tick();
+		},
+		stop: () => clearInterval(timer),
 	};
 }

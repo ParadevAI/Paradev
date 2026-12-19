@@ -1,0 +1,19 @@
+---
+title: Axiom
+seoTitle: Axiom Plugin
+description: "Query production logs, traces and metrics in Axiom from your coding agent: explore datasets, run APL and MPL queries, and review dashboards and monitors."
+---
+
+Query production logs, traces and metrics in Axiom: explore datasets, run APL and MPL queries, and review dashboards and monitors.
+
+## MCP Server
+
+Tools come from Axiom's own MCP server at `https://mcp.axiom.co/mcp`. Paradev proxies each call and adds your credentials. Axiom decides which tools the server offers. See [Axiom's MCP docs](https://axiom.co/docs/console/intelligence/mcp-server) for the current list.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Axiom in your browser. Axiom reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. You can revoke the connection in Axiom under **Settings → Profile**.

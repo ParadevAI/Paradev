@@ -247,6 +247,7 @@ export const approvalRequestSchema = z.looseObject({
 	targetItemId: z.string().min(1).nullable(),
 	title: z.string(),
 	detail: z.array(toolContentSchema).optional(),
+	reason: z.string().optional(),
 	options: z
 		.array(
 			z.looseObject({
@@ -261,6 +262,7 @@ export const approvalRequestSchema = z.looseObject({
 	form: z
 		.looseObject({ message: z.string(), fields: z.array(formFieldSchema) })
 		.optional(),
+	link: z.looseObject({ url: z.string() }).optional(),
 	status: z.enum(["pending", "answered", "stale"]),
 	decision: decisionSchema.optional(),
 });

@@ -1,13 +1,14 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
+import { COMPANY } from "@superset/shared/constants";
 
 export const USE_CASES: {
-	path: string;
+	href: string;
 	name: MessageDescriptor;
 	outcome: MessageDescriptor;
 }[] = [
 	{
-		path: "/recipes/sentry-triage",
+		href: `${COMPANY.DOCS_URL}/recipes/sentry-triage`,
 		name: msg({ message: "Launch watch" }),
 		outcome: msg({
 			message:
@@ -15,7 +16,7 @@ export const USE_CASES: {
 		}),
 	},
 	{
-		path: "/recipes/review-requested-prs",
+		href: `${COMPANY.DOCS_URL}/recipes/review-requested-prs`,
 		name: msg({ message: "PR review" }),
 		outcome: msg({
 			message:
@@ -23,7 +24,7 @@ export const USE_CASES: {
 		}),
 	},
 	{
-		path: "/recipes/nightly-audit",
+		href: `${COMPANY.DOCS_URL}/recipes/nightly-audit`,
 		name: msg({ message: "Nightly audit" }),
 		outcome: msg({
 			message:
@@ -31,7 +32,7 @@ export const USE_CASES: {
 		}),
 	},
 	{
-		path: "/recipes/slack-bug-reports",
+		href: `${COMPANY.DOCS_URL}/recipes/slack-bug-reports`,
 		name: msg({ message: "Bug reports" }),
 		outcome: msg({
 			message: "Tries a fix for each bug someone posts in #bugs.",

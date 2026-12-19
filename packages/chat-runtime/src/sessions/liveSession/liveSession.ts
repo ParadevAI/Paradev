@@ -4,12 +4,14 @@ import {
 	CONTINUE_PROMPT,
 	sessionSelections,
 	userStopOf,
+	withoutWaitingContinues,
 } from "@superset/chat/core";
 import {
 	type DiscoverSessionsResult,
 	type DurableEvent,
 	type Envelope,
 	type Item,
+	isUsageLimitMessage,
 	type SessionState,
 	sessionStateSchema,
 	type Turn,
@@ -24,6 +26,7 @@ import type { SessionCheckpoints } from "../../checkpoints";
 import type {
 	AdapterEvent,
 	DiscoverNativeSessionsInput,
+	ForkCut,
 	HarnessAdapter,
 	HarnessStartOptions,
 } from "../../harness";
@@ -52,10 +55,6 @@ export const USAGE_LIMIT_GRACE_MS = 30_000;
 /** The most a timer can wait; a reset further out is re-armed when it fires. */
 const MAX_TIMER_MS = 2_147_483_647;
 
-/** Adapters that only see the refusal as an error carry its text. */
-const USAGE_LIMIT_TEXT =
-	/(?:usage|spending|monthly|weekly|daily) limit (?:reached|exceeded)|(?:quota|credits?) (?:exceeded|exhausted|depleted)|insufficient[_ ](?:quota|credits)|hit your (?:usage )?limit|credit balance is too low/i;
-
 const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 
 export type PromptResult = {
@@ -65,6 +64,8 @@ export type PromptResult = {
 
 export type QueueState = {
 	paused: boolean;
+	/** A usage limit holds the session. */
+	limited: boolean;
 	prompts: {
 		itemId: string;
 		clientId: string | undefined;
@@ -240,14 +241,14 @@ export class LiveSession {
 			this.currentTurn?.status === "running" ||
 			(this.sessionState.backgroundTasks?.length ?? 0) > 0;
 		const inFlight = this.inFlight();
+		const waiting = [...this.pendingSteers, ...this.queue];
 		const prompts = [
 			...(inFlight ? [inFlight] : []),
-			...this.pendingSteers,
-			...(this.queuePaused ? [] : this.queue),
+			...(this.queuePaused ? [] : waiting),
 		]
 			.map((pending) => pending.content)
 			.concat(this.heldUntilStarted);
-		const pausedPrompts = (this.queuePaused ? this.queue : [])
+		const pausedPrompts = (this.queuePaused ? waiting : [])
 			.map((pending) => pending.content)
 			.concat(this.heldPaused);
 		if (!interrupted && prompts.length === 0 && pausedPrompts.length === 0) {
@@ -260,9 +261,7 @@ export class LiveSession {
 			harnessSessionId,
 			terminalId: this.options.terminalId,
 			...sessionSelections(this.sessionState),
-			interrupted,
-			prompts,
-			pausedPrompts,
+			...withoutWaitingContinues({ interrupted, prompts, pausedPrompts }),
 		};
 	}
 
@@ -340,9 +339,13 @@ export class LiveSession {
 	prompt(
 		content: UserContent[],
 		clientId: string,
-		options: { steerTurnId?: string; snapshotWorktree?: boolean } = {},
+		options: {
+			steerTurnId?: string;
+			softSteer?: boolean;
+			snapshotWorktree?: boolean;
+		} = {},
 	): PromptResult {
-		const { steerTurnId, snapshotWorktree } = options;
+		const { steerTurnId, softSteer, snapshotWorktree } = options;
 		const itemId = this.mintId();
 		const seq = ++this.sent;
 		const shown = content.filter(
@@ -401,6 +404,7 @@ export class LiveSession {
 			}
 			if (
 				steerTurnId &&
+				!softSteer &&
 				this.currentTurn?.id === steerTurnId &&
 				this.currentTurn.status === "running"
 			) {
@@ -480,6 +484,7 @@ export class LiveSession {
 	get queueState(): QueueState {
 		return {
 			paused: this.queuePaused,
+			limited: this.sessionState.usageLimit !== undefined,
 			prompts: this.queue.map(({ item, typed }) => ({
 				itemId: item.id,
 				clientId: item.clientId,
@@ -501,10 +506,6 @@ export class LiveSession {
 		}
 	}
 
-	/**
-	 * Resuming after a limit continues the work the refusal cut short: the
-	 * next queued prompt if there is one, else a plain "Continue".
-	 */
 	respondToUsageLimit(action: UsageLimitAction): void {
 		const limit = this.sessionState.usageLimit;
 		if (this.stopped || !limit) return;
@@ -536,6 +537,11 @@ export class LiveSession {
 		}
 	}
 
+	/**
+	 * Continues the work the refusal cut short: the next queued prompt if
+	 * there is one, else a plain "Continue". Every way out of a limit that
+	 * keeps the session uses it.
+	 */
 	private resumeAfterLimit(): void {
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		this.resumeQueue();
@@ -597,8 +603,7 @@ export class LiveSession {
 		if (turn.status !== "failed" || !turn.error) return turn;
 		if (turn.error.kind === "usage_limit") return turn;
 		const limited =
-			turn.id === this.limitedTurnId ||
-			USAGE_LIMIT_TEXT.test(turn.error.message);
+			turn.id === this.limitedTurnId || isUsageLimitMessage(turn.error.message);
 		return limited
 			? { ...turn, error: { ...turn.error, kind: "usage_limit" } }
 			: turn;
@@ -657,7 +662,21 @@ export class LiveSession {
 		if (!this.options.adapter.setConfigOption) {
 			throw new Error("this agent has no settings to change");
 		}
-		return this.options.adapter.setConfigOption(configId, value);
+		const limited = this.sessionState.usageLimit !== undefined;
+		const picksOtherModel = this.sessionState.configOptions?.some(
+			(option) =>
+				option.id === configId &&
+				option.category === "model" &&
+				option.currentValue !== value,
+		);
+		const taken = this.options.adapter.setConfigOption(configId, value);
+		if (!limited || !picksOtherModel) return taken;
+		return taken.then((accepted) => {
+			if (accepted && !this.stopped && this.sessionState.usageLimit) {
+				this.resumeAfterLimit();
+			}
+			return accepted;
+		});
 	}
 
 	stopBackgroundTask(taskId: string): Promise<boolean> {
@@ -683,10 +702,17 @@ export class LiveSession {
 		);
 	}
 
-	/** An agent has no session to copy until it has started. */
-	async fork(cut?: { upToMessageId: string }): Promise<string | null> {
-		if (!this.options.adapter.fork || !(await this.started)) return null;
-		return this.options.adapter.fork(cut);
+	/** False when the agent died before it reported any other status. */
+	whenStarted(): Promise<boolean> {
+		return this.started;
+	}
+
+	/** Null when this agent cannot branch the session. */
+	async forkSource(cut?: ForkCut): Promise<string | null> {
+		if (!(await this.started)) return null;
+		const harnessSessionId = this.sessionState.harnessSessionId;
+		if (!harnessSessionId || !this.options.adapter.canFork?.(cut)) return null;
+		return harnessSessionId;
 	}
 
 	/** `error` says why the agent went away, when the user did not stop it. */
@@ -748,7 +774,7 @@ export class LiveSession {
 					return;
 				const limitText =
 					event.turn.status === "failed" &&
-					USAGE_LIMIT_TEXT.test(event.turn.error?.message ?? "");
+					isUsageLimitMessage(event.turn.error?.message ?? "");
 				if (limitText && !this.sessionState.usageLimit) {
 					this.limitReached({ hitAtMs: this.now() });
 				}
@@ -1066,7 +1092,8 @@ export class LiveSession {
 			if (this.stopped) return;
 			const mayDispatch =
 				this.currentTurn?.id === turn.id &&
-				(selected || (this.queue.length === 0 && !this.queuePaused));
+				!this.queuePaused &&
+				(selected || this.queue.length === 0);
 			const taken =
 				mayDispatch &&
 				(await Promise.resolve(this.options.adapter.steer?.(prompt.content))
@@ -1075,19 +1102,25 @@ export class LiveSession {
 			const index = this.pendingSteers.indexOf(prompt);
 			if (index === -1) return;
 			this.pendingSteers.splice(index, 1);
-			if (!taken) this.fallBack(prompt, selected);
+			if (!taken) this.fallBack(prompt, selected ? turn.id : undefined);
 			if (this.currentTurn?.status !== "running" && !this.inFlight()) {
 				this.deliverNextQueued();
 			}
 		});
 	}
 
-	private fallBack(prompt: PendingPrompt, selected: boolean): void {
+	private fallBack(prompt: PendingPrompt, selectedTurnId?: string): void {
 		const item: UserMessage = { ...prompt.item, queued: true };
 		const pending = { ...prompt, item };
 		this.appendDurable({ type: "item", item, turnId: prompt.turnId });
-		if (selected) {
-			this.steerFirst(pending);
+		if (selectedTurnId !== undefined) {
+			if (
+				this.queuePaused ||
+				this.currentTurn?.id !== selectedTurnId ||
+				this.inFlight()
+			)
+				this.queue.unshift(pending);
+			else this.steerFirst(pending);
 			return;
 		}
 		const later = this.queue.findIndex(
@@ -1187,7 +1220,8 @@ export class LiveSession {
 	}
 
 	private deliverNextQueued(): void {
-		if (this.queuePaused || this.inFlight()) return;
+		if (this.queuePaused || this.inFlight() || this.pendingSteers.length > 0)
+			return;
 		const next = this.queue.shift();
 		if (!next) return;
 		this.deliver(next);

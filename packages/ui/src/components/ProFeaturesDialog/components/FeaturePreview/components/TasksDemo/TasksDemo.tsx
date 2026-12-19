@@ -1,5 +1,6 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { HiCheck } from "react-icons/hi2";
+import { SpinningIcon } from "../../../../../../atoms/SpinningIcon";
 
 const TASKS = [
 	{
@@ -62,7 +63,7 @@ function SpinnerIcon({ className }: { className?: string }) {
 export function TasksDemo() {
 	return (
 		<div className="w-full h-full flex items-center justify-center">
-			<div className="w-[300px] bg-card/90 backdrop-blur-sm rounded-lg border border-border shadow-2xl overflow-hidden">
+			<div className="w-[300px] max-w-[calc(100%-2rem)] bg-card/90 backdrop-blur-sm rounded-lg border border-border shadow-2xl overflow-hidden">
 				{/* Header */}
 				<div className="flex items-center justify-between px-4 py-3 bg-muted/80 border-b border-border/50">
 					<div className="flex items-center gap-2">
@@ -90,10 +91,13 @@ export function TasksDemo() {
 							{/* Status indicator */}
 							{task.status === "done" ? (
 								<div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-									<HiCheck className="w-3 h-3 text-emerald-400" />
+									<HiCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
 								</div>
 							) : task.status === "in-progress" ? (
-								<SpinnerIcon className="w-5 h-5 text-amber-400 animate-spin shrink-0" />
+								<SpinningIcon
+									icon={SpinnerIcon}
+									className="w-5 h-5 text-amber-400 animate-spin shrink-0"
+								/>
 							) : (
 								<div className="w-5 h-5 rounded-full border-2 border-foreground/20 shrink-0 group-hover:border-foreground/40 transition-colors" />
 							)}

@@ -5,10 +5,12 @@ import type {
 	Envelope,
 	TurnError,
 } from "@superset/chat/protocol";
+import { sessionNotRunningMessage } from "@superset/chat/protocol";
 import type { ChatCheckpoints, SessionCheckpoints } from "../../checkpoints";
 import type {
 	DiscoverNativeSessionsInput,
 	HarnessAdapter,
+	HarnessStartOptions,
 } from "../../harness";
 import type { ChatJournal } from "../../journal";
 import { HOST_STOPPED } from "../../journal";
@@ -22,7 +24,8 @@ export type HarnessFactoryOptions = ChatSelections & {
 	/** The host agent config the harness launches with. */
 	agentConfigId?: string;
 	cwd: string;
-	resume?: { harnessSessionId: string; quiet?: boolean };
+	resume?: HarnessStartOptions["resume"];
+	fork?: HarnessStartOptions["fork"];
 	terminalId?: string;
 };
 
@@ -182,6 +185,7 @@ export class LiveSessionRegistry {
 				effortId: options.effortId,
 				...(options.fast ? { fast: options.fast } : {}),
 				resume: options.resume,
+				fork: options.fork,
 			});
 		} catch (error) {
 			this.live.delete(options.sessionId);
@@ -223,7 +227,7 @@ export class LiveSessionRegistry {
 
 	require(sessionId: string): LiveSession {
 		const session = this.live.get(sessionId);
-		if (!session) throw new Error(`chat session ${sessionId} is not running`);
+		if (!session) throw new Error(sessionNotRunningMessage(sessionId));
 		return session;
 	}
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { withQuotedReplies } from "../quotedReplies/quotedReplies";
 import {
 	attachmentDisplayName,
 	formatAttachmentTag,
@@ -37,6 +38,7 @@ describe("attachmentTags", () => {
 				{ path: ".superset/attachments/notes.txt", type: "" },
 			],
 			pastedTexts: [],
+			quotes: [],
 		});
 	});
 
@@ -62,6 +64,7 @@ describe("attachmentTags", () => {
 			text: message,
 			attachments: [],
 			pastedTexts: [],
+			quotes: [],
 		});
 	});
 
@@ -79,6 +82,7 @@ describe("attachmentTags", () => {
 				{ path: ".superset/attachments/shot.png", type: "image/png" },
 			],
 			pastedTexts: [paste],
+			quotes: [],
 		});
 	});
 
@@ -105,5 +109,63 @@ describe("attachmentTags", () => {
 			'Superset-arm64 (21) "final" <v2>.dmg',
 			"notes.txt",
 		]);
+	});
+
+	it("takes the leading quotes off, so a tag inside a quote stays in it", () => {
+		const tag = formatAttachmentTag({
+			path: ".superset/attachments/shot.png",
+			type: "image/png",
+		});
+		const quote = `see ${tag}`;
+		const message = [withQuotedReplies([quote], "why?"), tag].join("\n");
+
+		expect(parseAttachmentTags(message)).toEqual({
+			text: "why?",
+			attachments: [
+				{ path: ".superset/attachments/shot.png", type: "image/png" },
+			],
+			pastedTexts: [],
+			quotes: [quote],
+		});
+	});
+});
+
+describe("automation trigger info", () => {
+	const prefix = [
+		"<automation_trigger_info>",
+		JSON.stringify(
+			{
+				automationId: "d985bac2-dfa4-4e3c-88ca-aebf20f79f8e",
+				triggerId: "hook",
+				triggerContext: {
+					webhookPayload: { body: "example </automation_trigger_info>" },
+				},
+			},
+			null,
+			2,
+		),
+		"</automation_trigger_info>",
+		"<timestamp>Mon, 07 Dec 2026 12:00:00 GMT</timestamp>",
+		"",
+		"",
+	].join("\n");
+
+	it("separates the trigger and timestamp before parsing the prompt", () => {
+		const message = prefix + withQuotedReplies(["First draft"], "Review it");
+		expect(parseAttachmentTags(message)).toMatchObject({
+			automation: { prefix, id: "d985bac2-dfa4-4e3c-88ca-aebf20f79f8e" },
+			quotes: ["First draft"],
+			text: "Review it",
+		});
+	});
+
+	it("keeps an example in the middle of a message visible", () => {
+		const example = `Explain this:\n${prefix}Review it`;
+		expect(parseAttachmentTags(example).text).toBe(example);
+	});
+
+	it("leaves malformed trigger data visible", () => {
+		const malformed = prefix.replace('"automationId"', "automationId");
+		expect(parseAttachmentTags(malformed).text).toBe(malformed.trim());
 	});
 });

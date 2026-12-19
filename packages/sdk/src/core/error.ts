@@ -2,13 +2,18 @@
 
 import { castToError } from '../internal/errors';
 
-export class SupersetError extends Error {}
+export class ParadevError extends Error {}
+
+/** @deprecated Use `ParadevError`. */
+export const SupersetError = ParadevError;
+/** @deprecated Use `ParadevError`. */
+export type SupersetError = ParadevError;
 
 export class APIError<
   TStatus extends number | undefined = number | undefined,
   THeaders extends Headers | undefined = Headers | undefined,
   TError extends Object | undefined = Object | undefined,
-> extends SupersetError {
+> extends ParadevError {
   /** HTTP status for the response that caused the error */
   readonly status: TStatus;
   /** HTTP headers for the response that caused the error */

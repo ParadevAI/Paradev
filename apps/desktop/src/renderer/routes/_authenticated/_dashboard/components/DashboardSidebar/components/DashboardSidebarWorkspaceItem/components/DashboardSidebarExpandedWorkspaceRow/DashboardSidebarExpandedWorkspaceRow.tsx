@@ -1,7 +1,5 @@
-import type { MessageDescriptor } from "@lingui/core";
-import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -13,25 +11,26 @@ import {
 	useEffect,
 	useRef,
 } from "react";
-import { HiCheck, HiMiniXMark } from "react-icons/hi2";
+import { HiCheck } from "react-icons/hi2";
 import { LuArchive } from "react-icons/lu";
 import { WorkspaceNameMarquee } from "renderer/components/WorkspaceNameMarquee";
 import { useFocusVisible } from "renderer/hooks/useFocusVisible";
 import { HotkeyLabel } from "renderer/hotkeys";
 import { usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import { openPullRequestLink } from "renderer/lib/github/openPullRequestLink";
+import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { useDashboardSidebarWorkspacePorts } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
-import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { getStatusTooltip } from "renderer/screens/main/components/StatusIndicator";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
+import { useBoxPressure } from "renderer/stores/box-pressure";
 import { useInlineWorkspacePortsEnabled } from "renderer/stores/inline-workspace-ports";
 import { usePullRequestPaneIntent } from "renderer/stores/pull-request-pane-intent";
 import type { ActivePaneStatus } from "shared/tabs-types";
 import type {
 	DashboardSidebarWorkspace,
 	DashboardSidebarWorkspaceIndentation,
-	DashboardSidebarWorkspacePullRequest,
 } from "../../../../types";
 import { DashboardSidebarWorkspaceQueuedBadge } from "../DashboardSidebarWorkspaceQueuedBadge";
 import { DashboardSidebarOpenCloudHostGlyph } from "./components/DashboardSidebarOpenCloudHostGlyph";
@@ -40,28 +39,6 @@ import { DashboardSidebarRowEventBoundary } from "./components/DashboardSidebarR
 import { DashboardSidebarWorkspaceChips } from "./components/DashboardSidebarWorkspaceChips";
 import { DashboardSidebarWorkspaceHostGlyph } from "./components/DashboardSidebarWorkspaceHostGlyph";
 import { DashboardSidebarWorkspaceLeadIndicator } from "./components/DashboardSidebarWorkspaceLeadIndicator";
-
-const PR_STATE_LABEL: Record<
-	DashboardSidebarWorkspacePullRequest["state"],
-	MessageDescriptor
-> = {
-	open: msg({
-		message: "Open",
-		context: "status",
-	}),
-	merged: msg({
-		message: "Merged",
-	}),
-	closed: msg({
-		message: "Closed",
-	}),
-	draft: msg({
-		message: "Draft",
-	}),
-	queued: msg({
-		message: "Queued",
-	}),
-};
 
 interface DashboardSidebarExpandedWorkspaceRowProps
 	extends ComponentPropsWithoutRef<"div"> {
@@ -78,6 +55,8 @@ interface DashboardSidebarExpandedWorkspaceRowProps
 	/** Present when rendered in the Pinned section: shows the project avatar. */
 	/** projectName is null for pinned project-less "session" workspaces. */
 	pinnedContext?: { projectName: string | null; projectIconUrl: string | null };
+	/** The Dev that created the workspace, shown by its face. */
+	creatorDevId?: string | null;
 	onClick?: MouseEventHandler<HTMLDivElement>;
 	onKeyboardActivate?: KeyboardEventHandler<HTMLDivElement>;
 	onWorkspaceChipsClick?: MouseEventHandler<HTMLDivElement>;
@@ -106,6 +85,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 			isBulkSelectable = false,
 			isSelected = false,
 			pinnedContext,
+			creatorDevId,
 			onClick,
 			onKeyboardActivate,
 			onWorkspaceChipsClick,
@@ -130,6 +110,8 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 			branch,
 			pullRequest,
 			pendingTransaction,
+			isMine,
+			creator,
 		} = workspace;
 		const isPending = pendingTransaction?.type === "insert";
 		const localRef = useRef<HTMLDivElement>(null);
@@ -144,19 +126,20 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 		} = useFocusVisible();
 
 		useEffect(() => {
-			if (isActive) {
+			if (!isActive) return;
+			const frame = requestAnimationFrame(() => {
 				localRef.current?.scrollIntoView({
 					block: "nearest",
 					behavior: "smooth",
 				});
-			}
+			});
+			return () => cancelAnimationFrame(frame);
 		}, [isActive]);
 
 		const creationStatusText = isPending ? t({ message: "Creating…" }) : null;
 		const isCloudWorkspace = hostType === "cloud";
-		const closeLabel = isCloudWorkspace
-			? t({ message: "Archive workspace" })
-			: t({ message: "Delete workspace" });
+		const boxPressure = useBoxPressure(isCloudWorkspace ? workspace.id : null);
+		const closeLabel = t({ message: "Archive workspace" });
 		// The slot stays the PR's button whatever glyph precedence puts in it,
 		// so a working row's PR is one click away, as before.
 		const showsPullRequest = !isPending && pullRequest !== null;
@@ -234,64 +217,37 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 							<HiCheck className="size-3.5" />
 						</span>
 					) : showsPullRequest && pullRequest ? (
-						<Tooltip delayDuration={500}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={(event) => {
-										event.stopPropagation();
-										// Lands in the workspace with its PR pane open, rather
-										// than on GitHub; the pane keeps the GitHub link.
-										openPullRequestLink(
-											pullRequest.url,
-											linkPolicy.getAction(event),
-											(ref, placement) => {
-												usePullRequestPaneIntent.getState().request({
-													workspaceId: workspace.id,
-													...ref,
-													placement,
-												});
-												void navigateToV2Workspace(workspace.id, navigate);
-											},
-										);
-									}}
-									onKeyDown={(event) => {
-										if (event.key === "Enter" || event.key === " ") {
-											event.stopPropagation();
-										}
-									}}
-									aria-label={t({
-										message: `Open pull request #${pullRequest.number}`,
-									})}
-									className="mr-2 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-foreground/10"
-								>
-									{leadIndicator}
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side="right" sideOffset={8}>
-								<p className="text-xs font-medium">
-									<Trans>
-										PR #{pullRequest.number} —{" "}
-										{i18n._(PR_STATE_LABEL[pullRequest.state])}
-									</Trans>
-								</p>
-								{(sandboxLabel ??
-									(workspaceStatus && getStatusTooltip(workspaceStatus))) && (
-									<p className="text-xs text-muted-foreground">
-										{sandboxLabel ??
-											(workspaceStatus
-												? getStatusTooltip(workspaceStatus)
-												: null)}
-									</p>
-								)}
-								<p className="text-xs text-muted-foreground">
-									<Trans>Click to open the pull request</Trans>
-								</p>
-								<p className="text-xs text-muted-foreground">
-									{linkPolicy.hint}
-								</p>
-							</TooltipContent>
-						</Tooltip>
+						<button
+							type="button"
+							onClick={(event) => {
+								event.stopPropagation();
+								// Lands in the workspace with its PR pane open, rather
+								// than on GitHub; the pane keeps the GitHub link.
+								openPullRequestLink(
+									pullRequest.url,
+									linkPolicy.getAction(event),
+									(ref, placement) => {
+										usePullRequestPaneIntent.getState().request({
+											workspaceId: workspace.id,
+											...ref,
+											placement,
+										});
+										void navigateToWorkspace(workspace.id, navigate);
+									},
+								);
+							}}
+							onKeyDown={(event) => {
+								if (event.key === "Enter" || event.key === " ") {
+									event.stopPropagation();
+								}
+							}}
+							aria-label={t({
+								message: `Open pull request #${pullRequest.number}`,
+							})}
+							className="mr-2 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-foreground/10"
+						>
+							{leadIndicator}
+						</button>
 					) : sandboxLabel || (workspaceStatus && !isPending) ? (
 						<Tooltip delayDuration={500}>
 							<TooltipTrigger asChild>
@@ -312,6 +268,10 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 						<span className="mr-2 flex size-4 shrink-0 items-center justify-center">
 							{leadIndicator}
 						</span>
+					)}
+
+					{creatorDevId && (
+						<DevFace devId={creatorDevId} size={16} className="mr-2" />
 					)}
 
 					{pinnedContext && (
@@ -346,12 +306,13 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 								onChange={onRenameValueChange}
 								onSubmit={onSubmitRename}
 								onCancel={onCancelRename}
+								aria-label={t({ message: "Workspace name" })}
 								className={cn(
 									"h-5 w-full -ml-1 border-none bg-transparent px-1 py-0 text-[13px] leading-tight outline-none",
 								)}
 							/>
 						) : (
-							<>
+							<div className="flex min-w-0 items-center">
 								<WorkspaceNameMarquee
 									name={name || branch}
 									prefix={
@@ -364,7 +325,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 									}
 									forceActive={isFocused}
 									className={cn(
-										"text-[13px] leading-tight transition-colors",
+										"min-w-0 text-[13px] leading-tight transition-colors",
 										isActive || isSelected
 											? "text-foreground"
 											: "text-foreground/80",
@@ -375,7 +336,20 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 										<Trans>, selected</Trans>
 									</span>
 								)}
-							</>
+								{creator && isMine === false && (
+									<AvatarStack
+										people={[
+											{
+												id: creator.userId,
+												name: creator.name,
+												image: creator.image,
+											},
+										]}
+										size={16}
+										className="ml-1.5"
+									/>
+								)}
+							</div>
 						)}
 
 						<div className="col-start-2 row-start-1 flex h-5 shrink-0 items-center gap-2">
@@ -406,6 +380,10 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 										<DashboardSidebarWorkspaceHostGlyph
 											hostType={hostType}
 											hostIsOnline={hostIsOnline}
+											pressure={boxPressure?.level ?? null}
+											cloudState={
+												workspace.sandboxStatus === "asleep" ? "asleep" : "on"
+											}
 										/>
 									)}
 								</span>
@@ -436,11 +414,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 													className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
 													aria-label={closeLabel}
 												>
-													{isCloudWorkspace ? (
-														<LuArchive className="size-3.5" />
-													) : (
-														<HiMiniXMark className="size-3.5" />
-													)}
+													<LuArchive className="size-3.5" />
 												</button>
 											</TooltipTrigger>
 											<TooltipContent side="top">

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProjectDatePicker } from "./ProjectDatePicker";
 
 const meta = {
@@ -28,8 +28,32 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+const openCalendar: Story["play"] = async ({ canvasElement }) => {
+	await userEvent.click(
+		within(canvasElement).getByRole("button", { name: "Pick a date" }),
+	);
+	await waitFor(() =>
+		expect(within(document.body).getByRole("dialog")).toBeVisible(),
+	);
+};
+
+export const Empty: Story = {
+	play: async (context) => {
+		await openCalendar(context);
+		await expect(
+			within(document.body).queryByRole("button", { name: "Clear date" }),
+		).toBeNull();
+	},
+};
 
 export const Chosen: Story = {
 	args: { value: "2026-10-18" },
+	play: async (context) => {
+		await openCalendar(context);
+		const body = within(document.body);
+		await expect(body.getByText("October 2026")).toBeVisible();
+		await expect(
+			body.getByRole("button", { name: "Clear date" }),
+		).toBeVisible();
+	},
 };

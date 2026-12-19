@@ -6,40 +6,52 @@ import { Pressable, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
+import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
+import { SectionLabel } from "@/screens/(authenticated)/components/SectionLabel";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
-import { SectionLabel } from "./components/SectionLabel";
 
 /**
  * An agent's launch settings on one screen: the model, with the older pinned
  * releases a level down, and the reasoning effort under it. A pick sticks
- * immediately as the agent's remembered default; "Default" sends nothing and
- * the agent decides.
+ * immediately as the agent's remembered pick.
  */
 export function AgentOptionsScreen({
 	groupHref,
 }: {
 	/** Where a "Pinned releases ›" row goes — this stack's group screen. */
-	groupHref: (params: { presetId: string; group: string }) => Href;
+	groupHref: (params: {
+		presetId: string;
+		group: string;
+		hostUrl?: string;
+		projectId?: string;
+		agent?: string;
+	}) => Href;
 }) {
 	const { t } = useLingui();
 	const router = useRouter();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
-	const { presetId, agentLabel } = useLocalSearchParams<{
-		presetId?: string;
-		agentLabel?: string;
-	}>();
+	const { presetId, agentLabel, hostUrl, agent, projectId } =
+		useLocalSearchParams<{
+			presetId?: string;
+			hostUrl?: string;
+			projectId?: string;
+			agent?: string;
+			agentLabel?: string;
+		}>();
 	const launchPresetId = presetId || null;
-	const { models, model, efforts, effort } =
-		useAgentLaunchPreferences(launchPresetId);
+	const { models, model, efforts, effort } = useAgentLaunchPreferences(
+		launchPresetId,
+		{ hostUrl, agent, projectId },
+	);
 	const setModel = useNewSessionPreferencesStore((state) => state.setModel);
 	const setEffort = useNewSessionPreferencesStore((state) => state.setEffort);
 	const { inline, groups } = splitModelCatalog(models ?? []);
 
-	const pickModel = (id: string | null) => {
+	const pickModel = (id: string) => {
 		if (!launchPresetId) return;
 		setModel(launchPresetId, id);
 		posthog.capture("new_session_model_selected", {
@@ -47,7 +59,7 @@ export function AgentOptionsScreen({
 			model: id,
 		});
 	};
-	const pickEffort = (id: string | null) => {
+	const pickEffort = (id: string) => {
 		if (!launchPresetId) return;
 		setEffort(launchPresetId, id);
 		posthog.capture("new_session_effort_selected", {
@@ -67,18 +79,16 @@ export function AgentOptionsScreen({
 			<Stack.Screen
 				options={{ title: agentLabel || t({ message: "Model" }) }}
 			/>
-			<Stack.Toolbar placement="left">
-				<Stack.Toolbar.Button icon="xmark" onPress={() => router.back()} />
-			</Stack.Toolbar>
+			<HeaderToolbar placement="left">
+				<HeaderToolbar.Button
+					icon="close"
+					accessibilityLabel={t({ message: "Close" })}
+					onPress={() => router.back()}
+				/>
+			</HeaderToolbar>
 			{models !== undefined ? (
 				<>
 					<SectionLabel label={t({ message: "Model" })} />
-					<OptionRow
-						label={t({ message: "Default" })}
-						isSelected={model === null}
-						onPress={() => pickModel(null)}
-						phLabel="new-session-model-row"
-					/>
 					{inline.map((option) => (
 						<OptionRow
 							key={option.id}
@@ -93,7 +103,13 @@ export function AgentOptionsScreen({
 							key={group}
 							onPress={() =>
 								router.push(
-									groupHref({ presetId: launchPresetId ?? "", group }),
+									groupHref({
+										presetId: launchPresetId ?? "",
+										group,
+										hostUrl,
+										projectId,
+										agent,
+									}),
 								)
 							}
 							className="flex-row items-center gap-2.5 py-2.5"
@@ -132,12 +148,6 @@ export function AgentOptionsScreen({
 			{efforts.length > 0 ? (
 				<>
 					<SectionLabel label={t({ message: "Effort" })} />
-					<OptionRow
-						label={t({ message: "Default" })}
-						isSelected={effort === null}
-						onPress={() => pickEffort(null)}
-						phLabel="new-session-effort-row"
-					/>
 					{efforts.map((option) => (
 						<OptionRow
 							key={option.id}

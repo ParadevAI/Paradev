@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import type { ReactNode } from "react";
 import { LuLoaderCircle } from "react-icons/lu";
@@ -43,7 +44,10 @@ export function PullRequestStatePill({
 			aria-live="polite"
 		>
 			{pendingLabel ? (
-				<LuLoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+				<SpinningIcon
+					icon={LuLoaderCircle}
+					className="size-3.5 animate-spin motion-reduce:animate-none"
+				/>
 			) : (
 				<PullRequestStateGlyph state={state} className="size-3.5" />
 			)}

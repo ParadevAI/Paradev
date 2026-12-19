@@ -73,6 +73,7 @@ export function toPullRequestDetail(
 		reviewDecision: reviewDecision(read.mergeability.reviewDecision),
 		checksStatus: computeChecksStatus(checks),
 		checks,
+		checksUnavailable: read.checksUnavailable === true,
 		createdAt: activity?.createdAt ?? "",
 		updatedAt: activity?.updatedAt ?? "",
 		additions: pr.additions,
@@ -90,5 +91,11 @@ export function toPullRequestDetail(
 		labels: activity?.labels ?? [],
 		capabilities: read.capabilities,
 		mergeMethods: mergeMethodChoices(read.mergeability),
+		mergeQueue: {
+			enabled:
+				read.mergeability.queueEnabled === true ||
+				read.mergeability.queue !== null,
+			entry: read.mergeability.queue,
+		},
 	};
 }

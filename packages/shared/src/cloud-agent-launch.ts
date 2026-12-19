@@ -3,11 +3,18 @@ import { MAX_ATTACHMENTS } from "./attachment-limits";
 import { HOST_AGENT_PRESETS } from "./host-agent-presets";
 
 /**
- * The presets a sandbox can actually run: the CLIs the bundle installs
- * (`packages/sandbox/bundle/steps.json`, install-agent-clis). Adding one there
- * is what makes it launchable here.
+ * The presets a sandbox can launch. Their CLIs come from the agents drive
+ * (`AGENT_TOOLS` in `packages/sandbox/src/agent-tools.ts`), which also
+ * carries opencode and pi; carrying a CLI does not make it launchable here.
  */
-const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
+const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy"]);
+
+/**
+ * The installed presets that can run as a chat in the sandbox: claude and codex
+ * through the ACP adapters `packages/sandbox/src/assets/produce.ts` bundles,
+ * pdev and agy through their own ACP servers, `pdev acp` and `agy acp`.
+ */
+const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy"]);
 
 export const CLOUD_AGENT_IDS: readonly string[] = HOST_AGENT_PRESETS.filter(
 	(preset) => INSTALLED_IN_SANDBOX.has(preset.presetId),
@@ -21,8 +28,12 @@ export function isCloudAgentId(id: string): boolean {
 }
 
 export function supportsCloudAgentChat(agent: string | undefined): boolean {
-	return agent === "claude" || agent === "pdev";
+	return !!agent && CHAT_IN_SANDBOX.has(agent);
 }
+
+export const CLOUD_AGENT_LAUNCH_SURFACES = ["terminal", "chat"] as const;
+export type CloudAgentLaunchSurface =
+	(typeof CLOUD_AGENT_LAUNCH_SURFACES)[number];
 
 /**
  * What a cloud workspace launches on first boot: a built-in agent and its
@@ -43,7 +54,7 @@ export const cloudAgentLaunchSchema = z.object({
 	 * itself once host-service is up.
 	 */
 	attachmentFileIds: z.array(z.string().uuid()).max(MAX_ATTACHMENTS).optional(),
-	surface: z.enum(["terminal", "chat"]).optional(),
+	surface: z.enum(CLOUD_AGENT_LAUNCH_SURFACES).optional(),
 	/**
 	 * Set only by cloud automation dispatch. A manual create must not name a
 	 * run: the box reports this id, and the API trusts it as the correlation.
@@ -54,16 +65,23 @@ export const cloudAgentLaunchSchema = z.object({
 	 * workspace so it can open the agent's pane by that exact id.
 	 */
 	terminalId: z.string().uuid().optional(),
+	/** The chat session id a chat launch takes when it is free, so its creator can open the chat by that id. */
+	sessionId: z.string().uuid().optional(),
 });
 
 export type CloudAgentLaunch = z.infer<typeof cloudAgentLaunchSchema>;
 
 export type CloudAgentLaunchDescriptor = {
 	agent: string;
-	surface: "chat" | "terminal";
+	surface: CloudAgentLaunchSurface;
 	promptHash: string | null;
 	/** Null when the launch picks its own terminal id. */
 	terminalId: string | null;
+};
+
+/** A launch a box has not started yet, with the prompt its waiting pane shows. */
+export type PendingCloudAgentLaunch = CloudAgentLaunchDescriptor & {
+	prompt: string;
 };
 
 export async function hashCloudAgentPrompt(prompt: string): Promise<string> {
@@ -100,6 +118,7 @@ const ENV = {
 	surface: "SUPERSET_SANDBOX_AGENT_SURFACE",
 	automationRunId: "SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID",
 	terminalId: "SUPERSET_SANDBOX_AGENT_TERMINAL_ID",
+	sessionId: "SUPERSET_SANDBOX_AGENT_SESSION_ID",
 } as const;
 
 /** Every variable the launch travels in; stripped when a sandbox is promoted. */
@@ -124,6 +143,7 @@ export function cloudAgentLaunchToEnv(
 			? { [ENV.automationRunId]: launch.automationRunId }
 			: {}),
 		...(launch.terminalId ? { [ENV.terminalId]: launch.terminalId } : {}),
+		...(launch.sessionId ? { [ENV.sessionId]: launch.sessionId } : {}),
 	};
 }
 
@@ -142,6 +162,7 @@ export function readCloudAgentLaunch(
 		surface: env[ENV.surface] === "chat" ? "chat" : undefined,
 		automationRunId: readUuid(env[ENV.automationRunId]),
 		terminalId: readUuid(env[ENV.terminalId]),
+		sessionId: readUuid(env[ENV.sessionId]),
 	};
 }
 

@@ -28,10 +28,10 @@ export function WorkspaceUsageRow({
 	const content = (
 		<>
 			<div className="flex items-baseline justify-between gap-3 text-[11px]">
-				<span className="flex min-w-0 items-baseline gap-1.5 truncate">
-					{row.project}
+				<span className="flex min-w-0 items-baseline gap-1.5">
+					<span className="truncate">{row.project}</span>
 					{row.kind === "project" && (
-						<span className="text-[9px] uppercase text-muted-foreground">
+						<span className="shrink-0 text-[9px] uppercase text-muted-foreground">
 							<Trans>repo</Trans>
 						</span>
 					)}
