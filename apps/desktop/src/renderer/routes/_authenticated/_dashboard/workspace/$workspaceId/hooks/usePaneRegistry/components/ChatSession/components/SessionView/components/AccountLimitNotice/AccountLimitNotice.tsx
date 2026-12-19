@@ -5,17 +5,19 @@ import { Gauge, X } from "lucide-react";
 import { useEffect } from "react";
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 import { useAccountUsage } from "../../../../../../hooks/useAccountUsage";
+import {
+	CHAT_COLUMN_CLASSNAME,
+	CHAT_GUTTER_CLASSNAME,
+} from "../../../../constants";
 import { useDismissedLimitWarnings } from "./stores/dismissedLimitWarnings";
 
 const APPROACHING_LIMIT_PERCENT = 80;
 const NEAR_LIMIT_PERCENT = 95;
 
 export function AccountLimitNotice({
-	className,
 	terminalId,
 	workspaceId,
 }: {
-	className?: string;
 	terminalId: string;
 	workspaceId: string;
 }) {
@@ -52,25 +54,27 @@ export function AccountLimitNotice({
 			: null;
 	const text = t({ message: `${windowLabel} limit ${percent} used` });
 	return (
-		<div
-			data-testid="account-limit-notice"
-			className={cn(
-				"mb-1.5 flex items-center gap-2 px-3 text-muted-foreground text-xs",
-				className,
-			)}
-		>
-			<Gauge aria-hidden className="size-3.5 shrink-0 text-warning" />
-			<span className="min-w-0 flex-1 truncate tabular-nums">
-				{reset ? `${text} · ${reset}` : text}
-			</span>
-			<button
-				type="button"
-				aria-label={t({ message: "Dismiss" })}
-				onClick={() => dismiss(key)}
-				className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
+		<div className={cn(CHAT_GUTTER_CLASSNAME, "pt-1")}>
+			<div
+				data-testid="account-limit-notice"
+				className={cn(
+					CHAT_COLUMN_CLASSNAME,
+					"mb-1 flex items-center gap-2 px-3 text-muted-foreground text-xs",
+				)}
 			>
-				<X className="size-3" />
-			</button>
+				<Gauge aria-hidden className="size-3.5 shrink-0 text-warning" />
+				<span className="min-w-0 flex-1 truncate tabular-nums">
+					{reset ? `${text} · ${reset}` : text}
+				</span>
+				<button
+					type="button"
+					aria-label={t({ message: "Dismiss" })}
+					onClick={() => dismiss(key)}
+					className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
+				>
+					<X className="size-3" />
+				</button>
+			</div>
 		</div>
 	);
 }
