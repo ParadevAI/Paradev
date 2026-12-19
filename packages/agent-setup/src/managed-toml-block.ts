@@ -27,6 +27,8 @@ export interface ManagedTomlBlockSpec {
 	 * registered (e.g. Grok when the user already defines every compat table).
 	 */
 	buildBlock(base: string): string;
+	/** Removes the earlier managed content; by default everything between the markers. */
+	stripBlock?(existing: string): string;
 }
 
 function isTomlTableHeader(line: string): boolean {
@@ -75,6 +77,7 @@ function stripManagedBlock(
 	spec: ManagedTomlBlockSpec,
 	existing: string,
 ): string {
+	if (spec.stripBlock) return spec.stripBlock(existing);
 	const start = existing.indexOf(spec.markerStart);
 	if (start === -1) return existing;
 	const end = existing.indexOf(spec.markerEnd, start);
