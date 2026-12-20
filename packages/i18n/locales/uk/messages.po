@@ -6568,6 +6568,9 @@ msgstr "Не вдалося закрити термінал"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Не вдалося підтвердити статус зірки. Перевірте, що GitHub CLI (`gh`) встановлено, вхід у нього виконано і є з'єднання з мережею"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Не вдалося підтвердити зміну організації"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Не вдалося підключитися (помилка {status}). Спробуйте ще раз."
 

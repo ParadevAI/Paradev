@@ -6574,6 +6574,9 @@ msgstr "Tidak dapat menutup terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Tidak bisa memastikan status star. Pastikan GitHub CLI (`gh`) terpasang, sudah masuk, dan Anda punya koneksi jaringan"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Tidak dapat mengonfirmasi pergantian organisasi"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Tidak dapat terhubung (kesalahan {status}). Coba lagi."
 

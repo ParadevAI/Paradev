@@ -6574,6 +6574,9 @@ msgstr "Couldn't close the terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Couldn't confirm the organization switch"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Couldn't connect (error {status}). Please try again."
 

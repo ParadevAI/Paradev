@@ -6574,6 +6574,9 @@ msgstr "Không thể đóng terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Không xác nhận được trạng thái sao. Hãy kiểm tra GitHub CLI (`gh`) đã cài, đã đăng nhập và bạn có kết nối mạng"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Không thể xác nhận việc chuyển tổ chức"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Không thể kết nối (lỗi {status}). Vui lòng thử lại."
 

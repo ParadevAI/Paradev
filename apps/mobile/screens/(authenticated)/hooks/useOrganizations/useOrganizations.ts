@@ -44,13 +44,14 @@ export function useOrganizations() {
 		}
 
 		// The server may have committed the switch before the response was lost.
-		if (
-			await refreshOrganization(authClient.$store.atoms.session, organizationId)
-		) {
+		const sessionStore = authClient.$store.atoms.session;
+		if (await refreshOrganization(sessionStore, organizationId)) {
 			router.replace("/(authenticated)/(home)");
 		} else {
 			Alert.alert(
-				t({ message: "Couldn't switch organization" }),
+				sessionStore.get().error
+					? t({ message: "Couldn't confirm the organization switch" })
+					: t({ message: "Couldn't switch organization" }),
 				t({ message: "Check your connection and try again" }),
 			);
 		}

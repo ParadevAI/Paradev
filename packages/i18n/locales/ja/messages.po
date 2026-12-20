@@ -6574,6 +6574,9 @@ msgstr "ターミナルを閉じられませんでした"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "スター状態を確認できませんでした。GitHub CLI (`gh`) がインストール・サインイン済みで、ネットワーク接続があることを確認してください"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "組織の切り替えを確認できませんでした"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "接続できませんでした（エラー {status}）。もう一度お試しください。"
 

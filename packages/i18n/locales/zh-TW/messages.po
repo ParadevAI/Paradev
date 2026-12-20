@@ -6574,6 +6574,9 @@ msgstr "無法關閉終端機"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "無法確認加星狀態，請檢查是否已安裝並登入GitHub CLI（`gh`），以及網路是否連通"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "無法確認是否已切換組織"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "無法連線（錯誤 {status}）。請重試。"
 

@@ -6574,6 +6574,9 @@ msgstr "Terminál se nepodařilo zavřít"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Nepodařilo se ověřit stav hvězdy. Zkontrolujte, že je nainstalované GitHub CLI (`gh`), že jste přihlášeni a že máte připojení k síti"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Přepnutí organizace se nepodařilo potvrdit"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Připojení se nezdařilo (chyba {status}). Zkuste to znovu."
 

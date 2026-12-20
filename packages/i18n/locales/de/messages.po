@@ -6574,6 +6574,9 @@ msgstr "Terminal konnte nicht geschlossen werden"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Der Star-Status ließ sich nicht bestätigen. Prüfe, ob die GitHub-CLI (`gh`) installiert und angemeldet ist und ob du eine Netzwerkverbindung hast"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Wechsel der Organisation konnte nicht bestätigt werden"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Verbindung fehlgeschlagen (Fehler {status}). Bitte versuche es erneut."
 

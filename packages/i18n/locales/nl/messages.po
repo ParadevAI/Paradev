@@ -6574,6 +6574,9 @@ msgstr "Kon de terminal niet sluiten"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Kan de sterstatus niet bevestigen. Controleer of de GitHub-CLI (`gh`) is geïnstalleerd, of je bent ingelogd en of je een netwerkverbinding hebt"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "De wisseling van organisatie kon niet worden bevestigd"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Verbinden mislukt (fout {status}). Probeer het opnieuw."
 
