@@ -94,6 +94,24 @@ export const ListFailed: Story = {
 	},
 };
 
+export const Saving: Story = {
+	parameters: {
+		cloud: {
+			"agentCredential.list": () => [],
+		} satisfies StoryCloudAnswers,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const input = await canvas.findByLabelText("Key");
+		await userEvent.type(input, "sk-opencode-go-test");
+		await userEvent.click(canvas.getByRole("button", { name: "Add key" }));
+		await expect(
+			await canvas.findByRole("button", { name: "Saving…" }),
+		).toBeDisabled();
+		await expect(input).toBeDisabled();
+	},
+};
+
 export const SaveFailed: Story = {
 	parameters: {
 		cloud: {

@@ -107,6 +107,7 @@ export function OpenCodeGoAccount() {
 						aria-label={t({ message: "Key" })}
 						type="password"
 						autoComplete="off"
+						disabled={save.isPending}
 						value={key}
 						onChange={(event) => {
 							setKey(event.target.value);
