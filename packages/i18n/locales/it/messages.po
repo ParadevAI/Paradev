@@ -2275,6 +2275,9 @@ msgstr "Aggiungi un account nelle impostazioni"
 msgid "add an agent"
 msgstr "aggiungere un agente"
 
+msgid "Add an API key from OpenCode Console to use OpenCode Go in cloud workspaces."
+msgstr "Aggiungi una chiave API da OpenCode Console per usare OpenCode Go negli spazi di lavoro cloud."
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Aggiungi un ambiente nelle Impostazioni prima di creare un workspace cloud"
 
@@ -15389,6 +15392,12 @@ msgstr "OpenAI non ha completato l'accesso. Ricomincia."
 
 msgid "OpenAI rejected this API key."
 msgstr "OpenAI ha rifiutato questa chiave API."
+
+msgid "OpenCode Go"
+msgstr "OpenCode Go"
+
+msgid "OpenCode rejected this API key."
+msgstr "OpenCode ha rifiutato questa chiave API."
 
 msgid "Opened"
 msgstr "Aperta"

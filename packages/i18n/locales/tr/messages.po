@@ -2275,6 +2275,9 @@ msgstr "Ayarlardan hesap ekle"
 msgid "add an agent"
 msgstr "ajan ekleme"
 
+msgid "Add an API key from OpenCode Console to use OpenCode Go in cloud workspaces."
+msgstr "Bulut çalışma alanlarında OpenCode Go kullanmak için OpenCode Console'dan bir API anahtarı ekleyin."
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Bulut çalışma alanı oluşturmadan önce Ayarlar'da bir ortam ekleyin"
 
@@ -15389,6 +15392,12 @@ msgstr "OpenAI girişi tamamlamadı. Yeniden başlayın."
 
 msgid "OpenAI rejected this API key."
 msgstr "OpenAI bu API anahtarını reddetti."
+
+msgid "OpenCode Go"
+msgstr "OpenCode Go"
+
+msgid "OpenCode rejected this API key."
+msgstr "OpenCode bu API anahtarını reddetti."
 
 msgid "Opened"
 msgstr "Açıldı"

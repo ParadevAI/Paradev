@@ -2275,6 +2275,9 @@ msgstr "設定でアカウントを追加"
 msgid "add an agent"
 msgstr "エージェントを追加する"
 
+msgid "Add an API key from OpenCode Console to use OpenCode Go in cloud workspaces."
+msgstr "OpenCode Console で API キーを追加して、クラウドワークスペースで OpenCode Go を使用します。"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "クラウドワークスペースを作成する前に、設定で環境を追加してください"
 
@@ -15389,6 +15392,12 @@ msgstr "OpenAI がサインインを完了しませんでした。やり直し�
 
 msgid "OpenAI rejected this API key."
 msgstr "OpenAIがこのAPIキーを拒否しました。"
+
+msgid "OpenCode Go"
+msgstr "OpenCode Go"
+
+msgid "OpenCode rejected this API key."
+msgstr "OpenCode がこの API キーを拒否しました。"
 
 msgid "Opened"
 msgstr "オープン"

@@ -129,4 +129,35 @@ describe("signInsFromRows", () => {
 		);
 		expect(claim.files.map((file) => file.path)).toContain(CODEX_AUTH_PATH);
 	});
+
+	test("an OpenCode Go key reaches the box as the OpenCode placeholder", async () => {
+		const signIns = await signInsFromRows(
+			[
+				{
+					agent: "opencode",
+					kind: "api_key",
+					baseUrl: null,
+					provider: null,
+					value: "oc-mine",
+				},
+			],
+			{
+				value: (row) => row.value,
+				chatgptTokens: async () => null,
+			},
+		);
+		expect(signIns.env).toEqual({ OPENCODE_API_KEY: "oc-mine" });
+		const claim = await deriveSandboxCredentials({
+			workspaceId: "11111111-2222-4333-8444-555555555555",
+			environmentEnv: {},
+			userAgentEnv: signIns.env,
+			codexChatgpt: signIns.codexChatgpt,
+			githubToken: null,
+			gitAuthor: { name: "Ada", email: "ada@example.com" },
+		});
+		expect(claim.managedEnv.OPENCODE_API_KEY).toBe(
+			SANDBOX_CREDENTIAL_PLACEHOLDER,
+		);
+		expect(JSON.stringify(claim.managedEnv)).not.toContain("oc-mine");
+	});
 });

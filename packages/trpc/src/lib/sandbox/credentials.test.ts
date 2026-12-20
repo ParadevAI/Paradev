@@ -119,6 +119,45 @@ describe("deriveSandboxCredentials", () => {
 		);
 	});
 
+	test("an OpenCode key is swapped in every header OpenCode's model formats send, and never reaches the box", async () => {
+		const { networkPolicy, managedEnv } = await deriveSandboxCredentials({
+			workspaceId: WORKSPACE_ID,
+			environmentEnv: {},
+			userAgentEnv: { OPENCODE_API_KEY: "oc-mine" },
+			githubToken: null,
+			gitAuthor: author,
+		});
+		const swapOf = (header: string, placeholder: string, value: string) => ({
+			match: {
+				headers: [{ key: { exact: header }, value: { exact: placeholder } }],
+			},
+			transform: [{ headers: { [header]: value } }],
+		});
+		expect(rules(networkPolicy)["opencode.ai"]).toEqual([
+			swapOf(
+				"authorization",
+				`Bearer ${SANDBOX_CREDENTIAL_PLACEHOLDER}`,
+				"Bearer oc-mine",
+			),
+			swapOf("x-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+			swapOf("x-goog-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+		]);
+		expect(rules(networkPolicy)["*"]).toEqual([]);
+		expect(managedEnv.OPENCODE_API_KEY).toBe(SANDBOX_CREDENTIAL_PLACEHOLDER);
+		expect(JSON.stringify(managedEnv)).not.toContain("oc-mine");
+	});
+
+	test("an environment's OpenCode key is ignored: only the person's sign-in reaches the box", async () => {
+		const { managedEnv } = await deriveSandboxCredentials({
+			workspaceId: WORKSPACE_ID,
+			environmentEnv: { OPENCODE_API_KEY: "oc-app" },
+			userAgentEnv: {},
+			githubToken: null,
+			gitAuthor: author,
+		});
+		expect(managedEnv.OPENCODE_API_KEY).toBeUndefined();
+	});
+
 	test("the GitHub installation token is a rule for git and the API, never a value on the box", async () => {
 		const { networkPolicy, managedEnv } = await deriveSandboxCredentials({
 			workspaceId: WORKSPACE_ID,

@@ -40,6 +40,10 @@ OpenCode can also run as a [chat](/chat), which needs OpenCode 1.15.5 or later. 
 - **Model** - Pick a model when you launch. OpenCode model ids include the provider, such as `anthropic/claude-opus-5-5` or `openai/gpt-6-sol`. See [AI Agents](/agent-integration#models-and-reasoning-effort).
 - **Usage** - The [Usage](/usage) page shows token costs from OpenCode's local session history, and quota meters for the Anthropic and OpenAI accounts that OpenCode is signed in to.
 
+## Cloud workspaces
+
+Inside a cloud workspace, pick **OpenCode** for a new terminal or chat. Model ids such as `opencode/big-pickle` are free models and need no sign-in. To use OpenCode Go models (`opencode-go/...`), add an API key from OpenCode Console under **Settings → Agents**: Paradev keeps the key out of the box and adds it to requests to `opencode.ai`.
+
 ## Run Several Sessions
 
 Press **⌘N** for each task. Each workspace has its own worktree, so sessions don't edit the same files. To give the same task to OpenCode and another agent and keep the best result, see [Race Agents on One Task](/recipes/race-agents).

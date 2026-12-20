@@ -2275,6 +2275,9 @@ msgstr "在设置中添加账号"
 msgid "add an agent"
 msgstr "添加智能体"
 
+msgid "Add an API key from OpenCode Console to use OpenCode Go in cloud workspaces."
+msgstr "添加 OpenCode Console 的 API 密钥，以在云端工作区中使用 OpenCode Go。"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "创建云端工作区前，请先在设置中添加一个环境"
 
@@ -15389,6 +15392,12 @@ msgstr "OpenAI 未完成登录。请重新开始。"
 
 msgid "OpenAI rejected this API key."
 msgstr "OpenAI拒绝了此API密钥。"
+
+msgid "OpenCode Go"
+msgstr "OpenCode Go"
+
+msgid "OpenCode rejected this API key."
+msgstr "OpenCode 拒绝了这个 API 密钥。"
 
 msgid "Opened"
 msgstr "已创建"

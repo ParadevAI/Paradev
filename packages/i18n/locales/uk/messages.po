@@ -2269,6 +2269,9 @@ msgstr "Додайте обліковий запис у налаштування
 msgid "add an agent"
 msgstr "додати агента"
 
+msgid "Add an API key from OpenCode Console to use OpenCode Go in cloud workspaces."
+msgstr "Додайте API-ключ з OpenCode Console, щоб використовувати OpenCode Go в хмарних робочих просторах."
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Перш ніж створювати хмарний робочий простір, додайте середовище в налаштуваннях"
 
@@ -15383,6 +15386,12 @@ msgstr "OpenAI не завершив вхід. Почніть знову."
 
 msgid "OpenAI rejected this API key."
 msgstr "OpenAI відхилив цей ключ API."
+
+msgid "OpenCode Go"
+msgstr "OpenCode Go"
+
+msgid "OpenCode rejected this API key."
+msgstr "OpenCode відхилив цей API-ключ."
 
 msgid "Opened"
 msgstr "Відкрито"

@@ -277,6 +277,23 @@ export async function deriveSandboxCredentials(
 		managedEnv.OPENAI_BASE_URL = signIn.OPENAI_BASE_URL;
 	}
 
+	// OpenCode serves each model in its provider's wire format, so the one key
+	// leaves the box as a bearer, an Anthropic x-api-key or a Gemini
+	// x-goog-api-key depending on the model.
+	if (signIn.OPENCODE_API_KEY) {
+		const key = signIn.OPENCODE_API_KEY;
+		allow["opencode.ai"] = [
+			...swap(
+				"authorization",
+				`Bearer ${SANDBOX_CREDENTIAL_PLACEHOLDER}`,
+				`Bearer ${key}`,
+			),
+			...swap("x-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, key),
+			...swap("x-goog-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, key),
+		];
+		managedEnv.OPENCODE_API_KEY = SANDBOX_CREDENTIAL_PLACEHOLDER;
+	}
+
 	// Codex on a ChatGPT plan: the sign-in is the login file, and the bearer
 	// is swapped on the way out. Codex reads the login file before
 	// OPENAI_API_KEY, so an API key rewrites it too, or a box that was signed
