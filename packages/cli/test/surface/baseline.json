@@ -466,6 +466,13 @@
 					"required": false
 				},
 				{
+					"name": "include",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"variadic": true
+				},
+				{
 					"name": "name",
 					"aliases": ["n"],
 					"type": "string",

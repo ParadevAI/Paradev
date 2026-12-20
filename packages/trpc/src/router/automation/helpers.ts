@@ -11,7 +11,7 @@ import {
 	type TriggerConfig,
 } from "@superset/db/schema";
 import { nextOccurrenceAfter } from "@superset/shared/rrule";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 
 const PROMPT_VERSION_BUCKET_SECONDS = 600;
@@ -264,34 +264,48 @@ export function summarizeSchedules(triggers: TriggerRow[]): ScheduleSummary {
 export async function scheduleSummariesFor(
 	automationIds: string[],
 ): Promise<Map<string, ScheduleSummary & { triggerCount: number }>> {
-	if (automationIds.length === 0) return new Map();
-
-	const rows = await db
-		.select({
-			automationId: automationTriggers.automationId,
-			kind: automationTriggers.kind,
-			config: automationTriggers.config,
-			nextRunAt: automationTriggers.nextRunAt,
-		})
-		.from(automationTriggers)
-		.where(inArray(automationTriggers.automationId, automationIds));
-
-	const byAutomation = new Map<string, TriggerRow[]>();
-	for (const row of rows) {
-		const list = byAutomation.get(row.automationId) ?? [];
-		list.push(row);
-		byAutomation.set(row.automationId, list);
-	}
-
+	const triggersById = await triggersByAutomation(automationIds);
 	return new Map(
 		automationIds.map((id) => {
-			const triggers = byAutomation.get(id) ?? [];
+			const triggers = triggersById.get(id) ?? [];
 			return [
 				id,
 				{ ...summarizeSchedules(triggers), triggerCount: triggers.length },
 			];
 		}),
 	);
+}
+
+export type ListedTrigger = TriggerRow & {
+	id: string;
+	connectionId: string | null;
+};
+
+export async function triggersByAutomation(
+	automationIds: string[],
+): Promise<Map<string, ListedTrigger[]>> {
+	const byAutomation = new Map<string, ListedTrigger[]>();
+	if (automationIds.length === 0) return byAutomation;
+
+	const rows = await db
+		.select({
+			automationId: automationTriggers.automationId,
+			id: automationTriggers.id,
+			kind: automationTriggers.kind,
+			config: automationTriggers.config,
+			connectionId: automationTriggers.connectionId,
+			nextRunAt: automationTriggers.nextRunAt,
+		})
+		.from(automationTriggers)
+		.where(inArray(automationTriggers.automationId, automationIds))
+		.orderBy(asc(automationTriggers.createdAt));
+
+	for (const { automationId, ...trigger } of rows) {
+		const list = byAutomation.get(automationId) ?? [];
+		list.push(trigger);
+		byAutomation.set(automationId, list);
+	}
+	return byAutomation;
 }
 
 /**

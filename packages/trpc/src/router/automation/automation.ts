@@ -12,6 +12,7 @@ import {
 	v2Workspaces,
 } from "@superset/db/schema";
 import { escapeLikePattern } from "@superset/db/utils";
+import { AUTOMATION_LIST_INCLUDES } from "@superset/shared/automation-list";
 import type { DraftTrigger } from "@superset/shared/automation-triggers";
 import {
 	AUTOMATIONS_REQUIRED_PLAN,
@@ -83,6 +84,7 @@ import {
 	scheduleSummariesFor,
 	summarizeSchedules,
 	syncScheduleTrigger,
+	triggersByAutomation,
 } from "./helpers";
 import { assertSandboxTargetAccess } from "./sandboxTargetAccess";
 import {
@@ -477,7 +479,8 @@ export const automationRouter = {
 
 	/**
 	 * List automations scoped to the caller's active organization. The
-	 * `prompt` body is omitted — call `getPrompt` to fetch it for one row.
+	 * `prompt` body and the trigger set are omitted unless `include` asks
+	 * for them.
 	 */
 	list: personProcedure
 		.input(
@@ -493,14 +496,25 @@ export const automationRouter = {
 						.boolean()
 						.optional()
 						.describe("List archived automations instead of active ones."),
+					include: z
+						.array(z.enum(AUTOMATION_LIST_INCLUDES))
+						.optional()
+						.describe(
+							"Extra fields per row: `prompt` adds the prompt body, `triggers` the trigger set.",
+						),
 				})
 				.optional(),
 		)
 		.query(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
+			const withPrompt = input?.include?.includes("prompt") ?? false;
+			const withTriggers = input?.include?.includes("triggers") ?? false;
 
 			const rows = await db
-				.select(automationBaseColumns)
+				.select({
+					...automationBaseColumns,
+					...(withPrompt ? { prompt: automations.prompt } : {}),
+				})
 				.from(automations)
 				.where(
 					and(
@@ -517,17 +531,19 @@ export const automationRouter = {
 
 			// Fetched separately rather than joined: an automation can hold more
 			// than one schedule, and a join would list it once per schedule.
-			const summaries = await scheduleSummariesFor(rows.map((row) => row.id));
+			const triggersById = await triggersByAutomation(
+				rows.map((row) => row.id),
+			);
 
 			return rows.map((row) => {
-				const schedule = summaries.get(row.id) ?? {
-					...NO_SCHEDULE,
-					triggerCount: 0,
-				};
+				const triggers = triggersById.get(row.id) ?? [];
+				const schedule = summarizeSchedules(triggers);
 				return {
 					...row,
 					...schedule,
+					triggerCount: triggers.length,
 					scheduleText: safeDescribeRrule(schedule),
+					...(withTriggers ? { triggers } : {}),
 				};
 			});
 		}),

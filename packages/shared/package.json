@@ -659,6 +659,10 @@
 		"./automation-group": {
 			"types": "./src/automation-group.ts",
 			"default": "./src/automation-group.ts"
+		},
+		"./automation-list": {
+			"types": "./src/automation-list.ts",
+			"default": "./src/automation-list.ts"
 		}
 	},
 	"scripts": {
