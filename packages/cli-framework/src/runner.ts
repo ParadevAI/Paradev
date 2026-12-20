@@ -15,7 +15,7 @@ import type {
 	GenericBuilderInternals,
 	ProcessedBuilderConfig,
 } from "./option";
-import { formatOutput, isRawResult } from "./output";
+import { formatOutput, isRawResult, parseFieldsFlag } from "./output";
 import { camelToKebab, isAgentMode, parseArgv } from "./parser";
 import {
 	buildTree,
@@ -479,8 +479,10 @@ async function execute(
 	const jsonFlag = parsed.options.json as boolean | undefined;
 	const quietFlag = parsed.options.quiet as boolean | undefined;
 	const isQuiet = quietFlag ?? false;
-	// Agent-mode auto-JSON only when --quiet wasn't passed; --quiet beats it.
-	const isJson = jsonFlag ?? (!isQuiet && isAgentMode());
+	const fields = parseFieldsFlag(parsed.options.fields);
+	// --fields and agent mode imply JSON unless --quiet was passed.
+	const isJson =
+		jsonFlag ?? (!isQuiet && (fields !== undefined || isAgentMode()));
 
 	let result: CommandResult;
 	try {
@@ -505,6 +507,7 @@ async function execute(
 		const output = formatOutput(result, cmd.display, {
 			json: isJson,
 			quiet: isQuiet,
+			fields,
 		});
 		// All command output must leave through writeStream; a bare console.log
 		// here reintroduces truncation for any payload past the pipe buffer.

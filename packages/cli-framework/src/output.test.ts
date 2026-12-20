@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { formatOutput, table } from "./output";
+import { formatOutput, parseFieldsFlag, table } from "./output";
 
 const URL = "http://localhost:3000/page/schema-history-superset-7njjhq";
 const ROWS = [{ title: "Schema history", url: URL }];
@@ -161,5 +161,63 @@ describe("formatOutput --json", () => {
 			items: [{ id: "a" }],
 			nextCursor: "tok",
 		});
+	});
+});
+
+describe("--fields", () => {
+	const rows = [
+		{ id: "a", name: "one", prompt: "long text", status: "awake" },
+		{ id: "b", name: "two", prompt: "long text" },
+	];
+	const json = (data: unknown, fields: string[]) =>
+		JSON.parse(
+			formatOutput(data, undefined, { json: true, quiet: false, fields }),
+		);
+
+	test("keeps only the named keys in each row, in the order asked", () => {
+		expect(json(rows, ["status", "id"])).toEqual([
+			{ status: "awake", id: "a" },
+			{ id: "b" },
+		]);
+	});
+
+	test("selects inside a paginated envelope and on a single object", () => {
+		expect(json({ items: rows, nextCursor: "c" }, ["id"])).toEqual({
+			items: [{ id: "a" }, { id: "b" }],
+			nextCursor: "c",
+		});
+		expect(json(rows[0], ["name"])).toEqual({ name: "one" });
+	});
+
+	test("rejects a field that no row has, naming the close match", () => {
+		expect(() => json(rows, ["id", "nmae"])).toThrow("Unknown field: nmae");
+		try {
+			json(rows, ["nmae"]);
+		} catch (error) {
+			expect((error as { suggestion?: string }).suggestion).toContain(
+				"Did you mean name?",
+			);
+		}
+	});
+
+	test("an empty list stays empty", () => {
+		expect(json([], ["id"])).toEqual([]);
+	});
+
+	test("does not touch table or --quiet output", () => {
+		const flags = { json: false, quiet: true, fields: ["name"] };
+		expect(formatOutput(rows, undefined, flags)).toBe("a\nb");
+	});
+});
+
+describe("parseFieldsFlag", () => {
+	test("splits on commas and drops blanks", () => {
+		expect(parseFieldsFlag(" id, name,,branch ")).toEqual([
+			"id",
+			"name",
+			"branch",
+		]);
+		expect(parseFieldsFlag(" , ")).toBeUndefined();
+		expect(parseFieldsFlag(undefined)).toBeUndefined();
 	});
 });

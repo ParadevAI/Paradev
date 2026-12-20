@@ -1,4 +1,4 @@
-import { boolean, string, table } from "@superset/cli-framework";
+import { boolean, number, string, table } from "@superset/cli-framework";
 import { workspacesList } from "@superset/tools/operations/workspaces/list";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
@@ -6,9 +6,11 @@ import type { HostWorkspaceRow } from "../../../lib/host-workspaces";
 import { workspaceLinks } from "../../../lib/open-url";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
+type CloudWorkspaceRow = { id: string } & Record<string, unknown>;
+
 export default command({
 	description:
-		"List workspaces: cloud workspaces by default if your account has them, else this machine's; --local or --host picks a host",
+		"List workspaces, newest first: cloud workspaces by default if your account has them, else this machine's; --local or --host picks a host. On a large account, page with --limit/--offset and keep the JSON small with --fields, e.g. --limit 20 --fields id,name,branch,status,createdAt",
 	options: {
 		host: string().desc("List workspaces on this host (machineId), or `cloud`"),
 		local: boolean().desc("List workspaces on this machine"),
@@ -20,6 +22,14 @@ export default command({
 		archived: boolean().desc(
 			"List archived workspaces instead; restore one with workspaces unarchive",
 		),
+		sortBy: string()
+			.enum("createdAt", "updatedAt", "name")
+			.desc("Sort field (default: createdAt)"),
+		sortOrder: string()
+			.enum("asc", "desc")
+			.desc("Sort direction (default: desc for dates, asc for name)"),
+		limit: number().int().min(1).desc("Max results (default: all)"),
+		offset: number().int().min(0).desc("Skip this many results"),
 	},
 	// `display` gets the data alone, and the two listings are different rows;
 	// `status` is the cloud-only column, so it tells them apart.
@@ -58,11 +68,15 @@ export default command({
 				search: options.search || undefined,
 				tag: options.tag ?? undefined,
 				archived: options.archived ?? undefined,
+				sortBy: options.sortBy,
+				sortOrder: options.sortOrder,
+				limit: options.limit ?? undefined,
+				offset: options.offset ?? undefined,
 			},
 			tools,
 		);
 		if (!hostId) {
-			return data.map((workspace) => ({
+			return (data as CloudWorkspaceRow[]).map((workspace) => ({
 				...workspace,
 				...workspaceLinks(workspace.id),
 			}));

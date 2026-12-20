@@ -1,7 +1,21 @@
+import { CLIError, suggestSimilar } from "./errors";
+
 export type OutputFlags = {
 	json: boolean;
 	quiet: boolean;
+	/** Top-level keys to keep in each JSON row; all of them when absent. */
+	fields?: string[];
 };
+
+/** `--fields id, name,,branch` → `["id", "name", "branch"]`. */
+export function parseFieldsFlag(value: unknown): string[] | undefined {
+	if (typeof value !== "string") return undefined;
+	const fields = value
+		.split(",")
+		.map((field) => field.trim())
+		.filter(Boolean);
+	return fields.length > 0 ? fields : undefined;
+}
 
 /**
  * Output that is a document, not data: printed as-is under --json and
@@ -29,7 +43,8 @@ export function formatOutput(
 	const message = isResultWithMessage(result) ? result.message : undefined;
 
 	if (flags.json) {
-		return JSON.stringify(data, null, 2);
+		const selected = flags.fields ? selectFields(data, flags.fields) : data;
+		return JSON.stringify(selected, null, 2);
 	}
 
 	if (flags.quiet) {
@@ -46,6 +61,44 @@ export function formatOutput(
 
 	// Fallback: JSON
 	return JSON.stringify(data, null, 2);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Keeps only `fields` in each row of a list (or of a paginated envelope's
+ * items), or in a single object. A field that no row has is an error: it is
+ * a typo far more often than a column that happens to be empty.
+ */
+export function selectFields(data: unknown, fields: string[]): unknown {
+	if (isPaginatedEnvelope(data)) {
+		return { ...data, items: selectFields(data.items, fields) };
+	}
+	const rows = Array.isArray(data) ? data : [data];
+	const records = rows.filter(isRecord);
+	if (records.length === 0) return data;
+
+	const available = new Set(records.flatMap((row) => Object.keys(row)));
+	const unknown = fields.find((field) => !available.has(field));
+	if (unknown !== undefined) {
+		const similar = suggestSimilar(unknown, [...available]);
+		throw new CLIError(
+			`Unknown field: ${unknown}`,
+			`${similar ? `Did you mean ${similar}? ` : ""}Available fields: ${[...available].join(", ")}`,
+		);
+	}
+
+	const pick = (row: unknown) => {
+		if (!isRecord(row)) return row;
+		const picked: Record<string, unknown> = {};
+		for (const field of fields) {
+			if (field in row) picked[field] = row[field];
+		}
+		return picked;
+	};
+	return Array.isArray(data) ? data.map(pick) : pick(data);
 }
 
 function isResultWithData(result: unknown): result is { data: unknown } {

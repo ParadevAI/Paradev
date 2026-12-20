@@ -23,6 +23,9 @@ export default defineConfig({
 	globals: {
 		json: boolean().desc("Output as JSON (auto-on under CI/agent envs)"),
 		quiet: boolean().desc("Output IDs only"),
+		fields: string().desc(
+			"Comma-separated keys to keep in each JSON row, e.g. id,name,branch (implies --json)",
+		),
 		apiKey: string()
 			.env("SUPERSET_API_KEY")
 			.desc(
