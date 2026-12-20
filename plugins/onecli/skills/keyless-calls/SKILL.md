@@ -57,12 +57,15 @@ Run `onecli status`. Stop at the first line below that fits.
   ```
 
 - **`"token_source":"agent.env"`.** A session was connected here on purpose.
-  Use it.
+  Run `onecli services` to see what it covers. If it covers far more services
+  than the task needs, or runs far longer, say so to the user and offer a
+  narrower one; otherwise use it.
 
-Tell the user what `onecli connect` changes before you run it: until
-`onecli disconnect`, Claude Code on this computer sends its calls through
-OneCLI with this session, in every workspace. `--no-profile` leaves their
-shell profile alone.
+Tell the user what `onecli connect` changes before you run it, and run it only
+when they agree: until `onecli disconnect`, Claude Code on this computer sends
+its calls through OneCLI with this session, in every workspace. Propose the
+services and the end time with it. `--no-profile` leaves their shell profile
+alone.
 
 ## 3. Make the call
 
@@ -105,6 +108,9 @@ Paradev, open **Agent settings** and change the agent's launch command:
 onecli run --services github,stripe -- claude
 ```
 
+`github,stripe` is an example: the user puts the names of the services they
+have in the vault and this agent needs, nothing more.
+
 This needs the computer signed in with `onecli login` (the `onecli connect`
 link-and-code setup from step 2 is not enough: with only that session,
 `--services` is refused). Signed in, each terminal launch gets its own session
@@ -113,8 +119,8 @@ for those services only, and the session ends when the agent exits. Add
 OneCLI hook to Claude Code's settings and installs the OneCLI skill.
 
 With a `onecli connect` session already on this computer, leave out
-`--services`: `onecli run -- claude` uses that session as it is, and does not
-start a new one.
+`--services`: `onecli run -- claude` uses that session as it is (check its
+scope as in step 2), and does not start a new one.
 
 Paradev's native chat does not use the launch command, so this change gives it
 no session of its own and no `--enforce`. Native chat follows steps 1 and 2
