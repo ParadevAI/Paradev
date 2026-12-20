@@ -13,6 +13,8 @@ setup_main() {
     return 1
   fi
 
+  local close_pane=0
+  setup_runs_alone && close_pane=1
   echo "🚀 Setting up Paradev workspace..."
   echo ""
 
@@ -82,5 +84,6 @@ setup_main() {
     fi
   fi
 
-  print_summary "Setup" && close_setup_pane
+  print_summary "Setup" || return 1
+  if [ "$close_pane" = 1 ]; then close_setup_pane; fi
 }

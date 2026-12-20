@@ -3,14 +3,23 @@
 # shellcheck source=../admin.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../admin.sh"
 
+setup_runs_alone() {
+  local workspace="${PARADEV_WORKSPACE_ID:-${SUPERSET_WORKSPACE_ID:-}}"
+  local terminal="${PARADEV_TERMINAL_ID:-${SUPERSET_TERMINAL_ID:-}}"
+  [ -n "$workspace" ] && [ -n "$terminal" ] || return 1
+  command -v paradev >/dev/null && command -v jq >/dev/null || return 1
+
+  # The host appends " && <agent>" or types a wrapper for long commands.
+  # Check before setup output scrolls the launch command off the screen.
+  paradev terminals read --local --workspace "$workspace" --terminal "$terminal" --json 2>/dev/null |
+    jq -se --arg script "$0" '
+      length == 1 and (.[0].text | gsub("[[:space:]]"; "") | contains($script) and (contains("&&") | not))
+    ' >/dev/null 2>&1
+}
+
 close_setup_pane() {
   local workspace="${PARADEV_WORKSPACE_ID:-${SUPERSET_WORKSPACE_ID:-}}"
   local terminal="${PARADEV_TERMINAL_ID:-${SUPERSET_TERMINAL_ID:-}}"
-  [ -n "$workspace" ] && [ -n "$terminal" ] || return 0
-  command -v paradev >/dev/null || return 0
-
-  # A chained agent can take over this terminal after setup exits. Only close
-  # if the parent shell has regained the foreground.
   local shell_pid="$PPID" setup_group
   read -r setup_group < <(ps -o pgid= -p "$$") || return 0
   (
