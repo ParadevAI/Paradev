@@ -82,6 +82,5 @@ setup_main() {
     fi
   fi
 
-  # Print summary and exit with appropriate code
-  print_summary "Setup"
+  print_summary "Setup" && close_setup_pane
 }

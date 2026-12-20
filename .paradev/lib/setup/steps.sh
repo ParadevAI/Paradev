@@ -3,6 +3,30 @@
 # shellcheck source=../admin.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../admin.sh"
 
+close_setup_pane() {
+  local workspace="${PARADEV_WORKSPACE_ID:-${SUPERSET_WORKSPACE_ID:-}}"
+  local terminal="${PARADEV_TERMINAL_ID:-${SUPERSET_TERMINAL_ID:-}}"
+  [ -n "$workspace" ] && [ -n "$terminal" ] || return 0
+  command -v paradev >/dev/null || return 0
+
+  # A chained agent can take over this terminal after setup exits. Only close
+  # if the parent shell has regained the foreground.
+  local shell_pid="$PPID" setup_group
+  read -r setup_group < <(ps -o pgid= -p "$$") || return 0
+  (
+    pane="$(paradev panes list --workspace "$workspace" --json |
+      jq -er --arg terminal "$terminal" '
+        [.tabs[], .sidebar.tabs[]?][] | select(.title == "Workspace Setup")
+        | .panes[] | select(.kind == "terminal" and .terminalId == $terminal and .agent == null)
+        | .id
+      ')" || exit 0
+    read -r shell_group foreground < <(ps -o pgid=,tpgid= -p "$shell_pid") || exit 0
+    if [ "$shell_group" = "$foreground" ] && [ "$shell_group" != "$setup_group" ]; then
+      paradev panes close --workspace "$workspace" --pane "$pane"
+    fi
+  ) </dev/null >/dev/null 2>&1 &
+}
+
 step_load_env() {
   echo "📂 Loading environment variables..."
 

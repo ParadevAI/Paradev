@@ -359,7 +359,7 @@ local_setup_main() {
   fi
   local_write_config_overlay || step_failed "Write config overlay"
 
-  print_summary "Local setup"
+  print_summary "Local setup" && close_setup_pane
 }
 
 local_setup_main "$@"
