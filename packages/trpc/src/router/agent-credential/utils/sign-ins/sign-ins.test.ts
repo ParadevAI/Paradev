@@ -3,6 +3,7 @@ import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
 	CODEX_AUTH_PATH,
 	deriveSandboxCredentials,
+	OPENCODE_CREDENTIAL_PLACEHOLDER,
 } from "../../../../lib/sandbox/credentials";
 import { type SignInRow, signInsFromRows } from "./sign-ins";
 
@@ -156,7 +157,7 @@ describe("signInsFromRows", () => {
 			gitAuthor: { name: "Ada", email: "ada@example.com" },
 		});
 		expect(claim.managedEnv.OPENCODE_API_KEY).toBe(
-			SANDBOX_CREDENTIAL_PLACEHOLDER,
+			OPENCODE_CREDENTIAL_PLACEHOLDER,
 		);
 		expect(JSON.stringify(claim.managedEnv)).not.toContain("oc-mine");
 	});

@@ -6,6 +6,7 @@ import {
 	CODEX_SYSTEM_CONFIG_PATH,
 	deriveSandboxCredentials,
 	gitAuthorFor,
+	OPENCODE_CREDENTIAL_PLACEHOLDER,
 	sandboxApiUrl,
 } from "./credentials";
 
@@ -23,6 +24,13 @@ type Policy = {
 const rules = (
 	policy: Awaited<ReturnType<typeof deriveSandboxCredentials>>["networkPolicy"],
 ) => (policy as Policy).allow;
+
+const swapOf = (header: string, placeholder: string, value: string) => ({
+	match: {
+		headers: [{ key: { exact: header }, value: { exact: placeholder } }],
+	},
+	transform: [{ headers: { [header]: value } }],
+});
 
 function restore(key: string, value: string | undefined): void {
 	if (value === undefined) delete process.env[key];
@@ -127,24 +135,39 @@ describe("deriveSandboxCredentials", () => {
 			githubToken: null,
 			gitAuthor: author,
 		});
-		const swapOf = (header: string, placeholder: string, value: string) => ({
-			match: {
-				headers: [{ key: { exact: header }, value: { exact: placeholder } }],
-			},
-			transform: [{ headers: { [header]: value } }],
-		});
 		expect(rules(networkPolicy)["opencode.ai"]).toEqual([
 			swapOf(
 				"authorization",
-				`Bearer ${SANDBOX_CREDENTIAL_PLACEHOLDER}`,
+				`Bearer ${OPENCODE_CREDENTIAL_PLACEHOLDER}`,
 				"Bearer oc-mine",
 			),
-			swapOf("x-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, "oc-mine"),
-			swapOf("x-goog-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+			swapOf("x-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+			swapOf("x-goog-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, "oc-mine"),
 		]);
 		expect(rules(networkPolicy)["*"]).toEqual([]);
-		expect(managedEnv.OPENCODE_API_KEY).toBe(SANDBOX_CREDENTIAL_PLACEHOLDER);
+		expect(managedEnv.OPENCODE_API_KEY).toBe(OPENCODE_CREDENTIAL_PLACEHOLDER);
 		expect(JSON.stringify(managedEnv)).not.toContain("oc-mine");
+	});
+
+	test("a Claude endpoint on opencode.ai keeps its own key beside an OpenCode key", async () => {
+		const { networkPolicy } = await deriveSandboxCredentials({
+			workspaceId: WORKSPACE_ID,
+			environmentEnv: {},
+			userAgentEnv: {
+				ANTHROPIC_API_KEY: "zen-claude",
+				ANTHROPIC_BASE_URL: "https://opencode.ai/zen",
+				OPENCODE_API_KEY: "oc-mine",
+			},
+			githubToken: null,
+			gitAuthor: author,
+		});
+		const opencodeHost = rules(networkPolicy)["opencode.ai"];
+		expect(opencodeHost).toContainEqual(
+			swapOf("x-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, "zen-claude"),
+		);
+		expect(opencodeHost).toContainEqual(
+			swapOf("x-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+		);
 	});
 
 	test("an environment's OpenCode key is ignored: only the person's sign-in reaches the box", async () => {

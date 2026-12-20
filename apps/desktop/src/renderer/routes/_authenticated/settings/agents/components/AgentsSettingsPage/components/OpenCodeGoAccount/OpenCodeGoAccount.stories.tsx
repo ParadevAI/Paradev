@@ -18,11 +18,7 @@ const CONNECTED = {
 
 const meta = {
 	component: OpenCodeGoAccount,
-	parameters: {
-		cloud: {
-			"agentCredential.list": () => [],
-		} satisfies StoryCloudAnswers,
-	},
+	parameters: { cloud: {} satisfies StoryCloudAnswers },
 	decorators: [
 		(Story, { parameters }) => (
 			<StoryCloudTrpcProvider answers={parameters.cloud as StoryCloudAnswers}>
@@ -38,6 +34,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {
+	parameters: {
+		cloud: {
+			"agentCredential.list": () => [],
+		} satisfies StoryCloudAnswers,
+	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await canvas.findByText("OpenCode Go");
@@ -64,8 +65,12 @@ export const Connected: Story = {
 };
 
 export const Loading: Story = {
-	parameters: { cloud: {} },
 	play: async ({ canvasElement }) => {
+		await new Promise(requestAnimationFrame);
+		await new Promise(requestAnimationFrame);
+		await expect(
+			canvasElement.querySelector('[data-slot="skeleton"]'),
+		).not.toBeNull();
 		await expect(
 			within(canvasElement).queryByRole("button", { name: "Add key" }),
 		).toBeNull();
@@ -108,5 +113,9 @@ export const SaveFailed: Story = {
 		await expect(
 			await canvas.findByText("OpenCode rejected this API key."),
 		).toBeVisible();
+		await userEvent.type(canvas.getByLabelText("Key"), "x");
+		await expect(
+			canvas.queryByText("OpenCode rejected this API key."),
+		).toBeNull();
 	},
 };

@@ -19,15 +19,13 @@ export function OpenCodeGoAccount() {
 	const refresh = () => utils.agentCredential.list.invalidate();
 
 	const save = cloudTrpc.agentCredential.set.useMutation({
-		onSuccess: () => {
-			setKey("");
-			setError(null);
-		},
+		onMutate: () => setError(null),
+		onSuccess: () => setKey(""),
 		onError: (cause) => setError(errorMessage(cause)),
 		onSettled: refresh,
 	});
 	const remove = cloudTrpc.agentCredential.remove.useMutation({
-		onSuccess: () => setError(null),
+		onMutate: () => setError(null),
 		onError: (cause) => setError(errorMessage(cause)),
 		onSettled: refresh,
 	});
@@ -110,7 +108,10 @@ export function OpenCodeGoAccount() {
 						type="password"
 						autoComplete="off"
 						value={key}
-						onChange={(event) => setKey(event.target.value)}
+						onChange={(event) => {
+							setKey(event.target.value);
+							setError(null);
+						}}
 						className="h-8 w-64 text-sm"
 					/>
 					<Button type="submit" size="sm" disabled={!canSave}>

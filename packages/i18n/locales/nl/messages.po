@@ -2276,7 +2276,7 @@ msgid "add an agent"
 msgstr "een agent toevoegen"
 
 msgid "Add an API key from OpenCode Console to use OpenCode Go in cloud workspaces."
-msgstr "Voeg een API-sleutel van OpenCode Console toe om OpenCode Go te gebruiken in cloudwerkruimten."
+msgstr "Voeg een API-sleutel van OpenCode Console toe om OpenCode Go te gebruiken in cloudwerkruimtes."
 
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Voeg een omgeving toe in Instellingen voordat je een cloudwerkruimte aanmaakt"

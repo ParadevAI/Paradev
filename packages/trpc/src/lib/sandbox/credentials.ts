@@ -115,6 +115,9 @@ export const CODEX_AUTH_PATH = `${SANDBOX_PATHS.home}/.codex/auth.json`;
 /** Codex's system config layer: below the person's own `~/.codex/config.toml`. */
 export const CODEX_SYSTEM_CONFIG_PATH = "/etc/codex/config.toml";
 
+/** Distinct from the shared placeholder, so a Claude or Codex endpoint on opencode.ai keeps its own key. */
+export const OPENCODE_CREDENTIAL_PLACEHOLDER = `${SANDBOX_CREDENTIAL_PLACEHOLDER}-opencode`;
+
 /**
  * Codex's built-in provider speaks WebSockets to chatgpt.com, and the
  * firewall refuses an upgrade on a host whose headers it rewrites; Codex then
@@ -283,15 +286,16 @@ export async function deriveSandboxCredentials(
 	if (signIn.OPENCODE_API_KEY) {
 		const key = signIn.OPENCODE_API_KEY;
 		allow["opencode.ai"] = [
+			...(allow["opencode.ai"] ?? []),
 			...swap(
 				"authorization",
-				`Bearer ${SANDBOX_CREDENTIAL_PLACEHOLDER}`,
+				`Bearer ${OPENCODE_CREDENTIAL_PLACEHOLDER}`,
 				`Bearer ${key}`,
 			),
-			...swap("x-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, key),
-			...swap("x-goog-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, key),
+			...swap("x-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, key),
+			...swap("x-goog-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, key),
 		];
-		managedEnv.OPENCODE_API_KEY = SANDBOX_CREDENTIAL_PLACEHOLDER;
+		managedEnv.OPENCODE_API_KEY = OPENCODE_CREDENTIAL_PLACEHOLDER;
 	}
 
 	// Codex on a ChatGPT plan: the sign-in is the login file, and the bearer
