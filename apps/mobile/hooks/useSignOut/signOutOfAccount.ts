@@ -7,6 +7,7 @@ export function signOutOfAccount(
 ) {
 	// Expo clears the local session before sending the request, which can fail offline.
 	queryClient.clear();
+	// Cached scrollback belongs to the account that just left.
 	clearWarmTerminals();
 	return signOut();
 }

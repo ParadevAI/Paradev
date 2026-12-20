@@ -63,13 +63,7 @@ export function SwitchAccountSheet() {
 			return;
 		}
 		router.dismissAll();
-		void switchOrganization(organizationId).then((switched) => {
-			if (switched) return;
-			Alert.alert(
-				t({ message: "Couldn't switch organization" }),
-				t({ message: "Check your connection and try again" }),
-			);
-		});
+		void switchOrganization(organizationId);
 	};
 
 	const confirmAccountSwitch = () => {
