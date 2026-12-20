@@ -98,17 +98,27 @@ If it is not in your list, this is the short version:
 
 ## For the user: one session per agent
 
-Tell the user this once, when it helps. In Paradev, open **Agent settings**
-and change the agent's launch command:
+Tell the user this once, when it helps. It applies to terminal agents. In
+Paradev, open **Agent settings** and change the agent's launch command:
 
 ```sh
 onecli run --services github,stripe -- claude
 ```
 
-Each agent then gets its own session for those services only, and the session
-ends when the agent exits. Add `--enforce` and no call can skip OneCLI. The
-first run adds one OneCLI hook to Claude Code's settings and installs the
-OneCLI skill.
+This needs the computer signed in with `onecli login` (the `onecli connect`
+link-and-code setup from step 2 is not enough: with only that session,
+`--services` is refused). Signed in, each terminal launch gets its own session
+for those services only, and the session ends when the agent exits. Add
+`--enforce` and no call from that agent can skip OneCLI. The first run adds one
+OneCLI hook to Claude Code's settings and installs the OneCLI skill.
+
+With a `onecli connect` session already on this computer, leave out
+`--services`: `onecli run -- claude` uses that session as it is, and does not
+start a new one.
+
+Paradev's native chat does not use the launch command, so this change gives it
+no session of its own and no `--enforce`. Native chat follows steps 1 and 2
+above.
 
 ## Look things up
 
