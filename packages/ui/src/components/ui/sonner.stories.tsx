@@ -17,6 +17,7 @@ function toastStory(
 	label: string,
 	visibleText: string,
 	show: () => void,
+	checkLayout?: (title: HTMLElement) => void,
 ): Story {
 	return {
 		render: (args, { globals }) => (
@@ -37,6 +38,7 @@ function toastStory(
 			);
 			const title = await within(document.body).findByText(visibleText);
 			await waitFor(() => expect(title).toBeVisible());
+			checkLayout?.(title);
 		},
 	};
 }
@@ -97,4 +99,34 @@ export const WithAction: Story = toastStory(
 			description: "billing-page-redesign",
 			action: { label: "Undo", onClick: undoArchive },
 		}),
+	(title) => {
+		const undo = within(document.body).getByRole("button", { name: "Undo" });
+		expect(undo.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+			title.getBoundingClientRect().right,
+		);
+	},
+);
+
+export const LongAction: Story = toastStory(
+	"Reorder accounts",
+	"New agents use your accounts in this order.",
+	() =>
+		toast.success("New agents use your accounts in this order.", {
+			description: "Relaunch running agents to switch them.",
+			action: { label: "Restart 4 running agents", onClick: fn() },
+		}),
+	(title) => {
+		const body = within(document.body);
+		const description = body.getByText(
+			"Relaunch running agents to switch them.",
+		);
+		const restart = body.getByRole("button", {
+			name: "Restart 4 running agents",
+		});
+		const button = restart.getBoundingClientRect();
+		expect(button.top).toBeGreaterThan(
+			description.getBoundingClientRect().bottom,
+		);
+		expect(button.width).toBeCloseTo(title.getBoundingClientRect().width, 0);
+	},
 );

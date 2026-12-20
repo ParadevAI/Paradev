@@ -1,0 +1,28 @@
+.toaster
+	[data-sonner-toast][data-styled="true"]:has(> [data-action]):not(
+		:has(> [data-cancel])
+	) {
+	flex-wrap: wrap;
+	row-gap: 12px;
+
+	&:has(> [data-icon]) {
+		padding-inline-start: 40px;
+	}
+
+	> [data-icon] {
+		position: absolute;
+		inset-inline-start: 16px;
+		top: 18px;
+	}
+
+	> [data-content] {
+		flex: 1 1 70%;
+	}
+
+	> [data-action] {
+		flex: 1 1 auto;
+		justify-content: center;
+		height: auto;
+		padding-block: 4px;
+	}
+}
