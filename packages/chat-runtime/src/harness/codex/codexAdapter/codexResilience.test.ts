@@ -89,6 +89,46 @@ function notices(events: AdapterEvent[]): Notice[] {
 }
 
 describe("codex adapter resilience", () => {
+	test("a late tool start cannot reopen a canceled call, but its final result is delivered", async () => {
+		const harness = startAdapter();
+		await harness.settle();
+
+		const params = {
+			threadId: THREAD_ID,
+			turnId: TURN_ID,
+			item: {
+				type: "mcpToolCall",
+				id: "call-1",
+				server: "chrome-cdp",
+				tool: "cdp_list_pages",
+				status: "inProgress",
+			},
+		};
+		const start = { method: "item/started", params };
+		harness.receive(start);
+		harness.receive({
+			method: "turn/completed",
+			params: {
+				threadId: THREAD_ID,
+				turn: { id: TURN_ID, status: "interrupted", completedAt: 2 },
+			},
+		});
+		harness.receive(start);
+		harness.receive({
+			method: "item/completed",
+			params: { ...params, item: { ...params.item, status: "completed" } },
+		});
+		await harness.settle();
+		await harness.adapter.dispose();
+
+		const statuses = harness.events.flatMap((event) =>
+			event.kind === "item" && event.item.kind === "tool_call"
+				? [event.item.status]
+				: [],
+		);
+		expect(statuses).toEqual(["running", "canceled", "completed"]);
+	});
+
 	test("an unreadable notification becomes a notice, not a thrown frame", async () => {
 		const harness = startAdapter();
 		await harness.settle();

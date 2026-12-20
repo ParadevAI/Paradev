@@ -446,6 +446,8 @@ export class CodexAdapter implements HarnessAdapter {
 	private handleItemLifecycle(method: string, params: unknown): void {
 		const lifecycle = itemLifecycleSchema.parse(params);
 		const completed = method === "item/completed";
+		if (!completed && this.settledTurns.has(lifecycle.turnId)) return;
+
 		const startedAtMs =
 			lifecycle.startedAtMs ??
 			this.inFlight.get(lifecycle.item.id)?.startedAtMs ??
