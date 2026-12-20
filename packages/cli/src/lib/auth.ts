@@ -10,7 +10,7 @@ const CLIENT_ID = "superset-cli";
 const PASTE_REDIRECT_PATH = "/cli/auth/code";
 const SCOPE = "openid profile email offline_access";
 const LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
-const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
+export const AUTHORIZATION_TIMEOUT_MS = 5 * 60 * 1000;
 const LOGIN_AGAIN_SUGGESTION = "Run `paradev auth login` again.";
 
 export interface LoginResult {
@@ -103,7 +103,7 @@ function waitForCallback({
 
 		const timer = setTimeout(
 			() => finish(new CLIError("Authorization timed out")),
-			CALLBACK_TIMEOUT_MS,
+			AUTHORIZATION_TIMEOUT_MS,
 		);
 		const onAbort = () => finish(new CLIError("Login cancelled"));
 		signal.addEventListener("abort", onAbort);
