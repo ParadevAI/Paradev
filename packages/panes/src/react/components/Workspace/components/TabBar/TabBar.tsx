@@ -232,6 +232,30 @@ export function TabBar<TData>({
 		onCloseTab(tabId);
 	};
 
+	const latestTabActions = {
+		onSelectTab,
+		closeTabHoldingWidths,
+		onCloseOtherTabs,
+		onCloseAllTabs,
+		onRenameTab,
+		onTabClick,
+	};
+	const tabActionsRef = useRef(latestTabActions);
+	useLayoutEffect(() => {
+		tabActionsRef.current = latestTabActions;
+	});
+	const [tabActions] = useState(() => ({
+		select: (tabId: string) => tabActionsRef.current.onSelectTab(tabId),
+		close: (tabId: string) =>
+			tabActionsRef.current.closeTabHoldingWidths(tabId),
+		closeOthers: (tabId: string) =>
+			tabActionsRef.current.onCloseOtherTabs(tabId),
+		closeAll: () => tabActionsRef.current.onCloseAllTabs(),
+		rename: (tabId: string, title: string | undefined) =>
+			tabActionsRef.current.onRenameTab?.(tabId, title),
+		click: (tab: Tab<TData>) => tabActionsRef.current.onTabClick?.(tab),
+	}));
+
 	const [{ isOver }, connectDrop] = useDrop(
 		() => ({
 			accept: [TAB_DRAG_TYPE, PANE_DRAG_TYPE],
@@ -431,19 +455,15 @@ export function TabBar<TData>({
 								registry={registry}
 								index={i}
 								isActive={tab.id === activeTabId}
-								onSelect={() => onSelectTab(tab.id)}
-								onClose={() => closeTabHoldingWidths(tab.id)}
-								onCloseOthers={() => onCloseOtherTabs(tab.id)}
-								onCloseAll={onCloseAllTabs}
-								onRename={
-									onRenameTab
-										? (title) => onRenameTab(tab.id, title)
-										: undefined
-								}
-								onClick={onTabClick ? () => onTabClick(tab) : undefined}
+								onSelect={tabActions.select}
+								onClose={tabActions.close}
+								onCloseOthers={tabActions.closeOthers}
+								onCloseAll={tabActions.closeAll}
+								onRename={onRenameTab ? tabActions.rename : undefined}
+								onClick={onTabClick ? tabActions.click : undefined}
 								isPreview={isPreviewTab?.(tab) ?? false}
-								icon={renderTabIcon?.(tab)}
-								accessory={renderTabAccessory?.(tab)}
+								renderIcon={renderTabIcon}
+								renderAccessory={renderTabAccessory}
 							/>
 						</div>
 					))}
