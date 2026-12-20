@@ -49,8 +49,7 @@ function builtInRingtoneFilename(ringtoneId: string): string {
  * The `sound` a macOS notification carries so that the system plays the
  * ringtone: Focus, the app's notification settings and the alert volume then
  * apply to it. `null` when the notification must stay silent: sounds are
- * muted, or the app plays the ringtone itself (other platforms, and a custom
- * ringtone that macOS cannot play by name).
+ * muted, or the app plays the ringtone itself (other platforms).
  */
 export function getSystemNotificationSound(): string | null {
 	if (process.platform !== "darwin") return null;
@@ -62,7 +61,9 @@ export function systemSoundFor(
 	installedCustomSound: string | null,
 ): string | null {
 	if (muted || ringtoneId === null) return null;
-	if (ringtoneId === CUSTOM_RINGTONE_ID) return installedCustomSound;
+	if (ringtoneId === CUSTOM_RINGTONE_ID && installedCustomSound) {
+		return installedCustomSound;
+	}
 	return builtInRingtoneFilename(ringtoneId);
 }
 
@@ -72,7 +73,10 @@ export async function appMayChime(): Promise<boolean> {
 	return process.platform !== "linux" || !(await isLinuxDoNotDisturbOn());
 }
 
-/** Plays the selected ringtone with the platform's audio player. */
+/**
+ * Plays the selected ringtone with the platform's audio player: where the
+ * system does not play it, and on macOS when the notification failed to show.
+ */
 export function playNotificationSound(): void {
 	const { muted, volume, ringtoneId } = readSoundSettings();
 	if (muted || ringtoneId === null) return;
@@ -80,5 +84,6 @@ export function playNotificationSound(): void {
 	const soundPath =
 		(ringtoneId === CUSTOM_RINGTONE_ID ? getCustomRingtonePath() : null) ??
 		getSoundPath(builtInRingtoneFilename(ringtoneId));
-	playSoundFile(soundPath, volume);
+	// macOS has no volume setting: the system plays the ringtone there.
+	playSoundFile(soundPath, process.platform === "darwin" ? 100 : volume);
 }

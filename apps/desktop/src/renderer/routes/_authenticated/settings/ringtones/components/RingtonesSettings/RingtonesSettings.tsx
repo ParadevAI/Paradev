@@ -141,7 +141,7 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 	// macOS plays the ringtone as the notification's sound, at the alert volume.
 	const hasVolumeControl = platform !== undefined && platform !== "darwin";
 	const isMuted = isMutedData ?? false;
-	const volume = hasVolumeControl ? (volumeData ?? 100) : 100;
+	const volume = platform === "darwin" ? 100 : (volumeData ?? 100);
 	const customRingtone: Ringtone | null = customRingtoneData
 		? {
 				...customRingtoneData,

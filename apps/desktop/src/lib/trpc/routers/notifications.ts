@@ -8,6 +8,7 @@ import { setBadgeCount } from "main/lib/dock-icon";
 import {
 	appMayChime,
 	getSystemNotificationSound,
+	playNotificationSound,
 } from "main/lib/notification-sound";
 import { notificationsEmitter } from "main/lib/notifications/server";
 import { NOTIFICATION_EVENTS } from "shared/constants";
@@ -130,6 +131,7 @@ export const createNotificationsRouter = (
 				});
 				const key = getNativeNotificationKey(input);
 				trackNativeNotification(key, notification);
+				if (sound !== null) notification.on("failed", playNotificationSound);
 
 				const { replyTarget } = input;
 				if (replyTarget) {

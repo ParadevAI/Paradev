@@ -1,8 +1,17 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, utimesSync, writeFileSync } from "node:fs";
+import {
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	utimesSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { customSystemSoundName } from "./system-notification-sounds";
+import {
+	customSystemSoundName,
+	installSystemSound,
+} from "./system-notification-sounds";
 
 test("a re-imported custom ringtone gets a new system sound name", () => {
 	const file = join(mkdtempSync(join(tmpdir(), "ringtone-")), "custom.mp3");
@@ -15,8 +24,25 @@ test("a re-imported custom ringtone gets a new system sound name", () => {
 	expect(customSystemSoundName(file)).not.toBe(first);
 });
 
-test("audio macOS cannot play, or no custom ringtone, has no system sound", () => {
-	expect(customSystemSoundName("/missing/custom.ogg")).toBeNull();
+test("an Ogg ringtone is installed as a WAV", () => {
+	const file = join(mkdtempSync(join(tmpdir(), "ringtone-")), "custom.ogg");
+	writeFileSync(file, "ogg");
+
+	expect(customSystemSoundName(file)).toMatch(/\.wav$/);
+});
+
+test("an installed sound leaves no staging files behind", async () => {
+	const source = join(mkdtempSync(join(tmpdir(), "ringtone-")), "custom.mp3");
+	const soundsDir = mkdtempSync(join(tmpdir(), "sounds-"));
+	writeFileSync(source, "audio");
+
+	await installSystemSound(source, "installed.mp3", soundsDir);
+
+	expect(readdirSync(soundsDir)).toEqual(["installed.mp3"]);
+	expect(readFileSync(join(soundsDir, "installed.mp3"), "utf8")).toBe("audio");
+});
+
+test("a missing or absent custom ringtone has no system sound", () => {
 	expect(customSystemSoundName("/missing/custom.mp3")).toBeNull();
 	expect(customSystemSoundName(null)).toBeNull();
 });

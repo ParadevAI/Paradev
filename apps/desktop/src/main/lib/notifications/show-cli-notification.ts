@@ -30,6 +30,7 @@ export function showCliNotification(input: DesktopNotification): boolean {
 			source: { type: "terminal", id: input.target.terminalId },
 		});
 	});
+	if (systemSound !== null) notification.on("failed", playNotificationSound);
 	notification.show();
 	if (input.sound && systemSound === null) {
 		void appMayChime().then((may) => may && playNotificationSound());
