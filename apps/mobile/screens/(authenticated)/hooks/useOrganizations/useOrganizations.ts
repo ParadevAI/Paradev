@@ -14,7 +14,8 @@ export function useOrganizations() {
 		isPending,
 		isError,
 	} = useQuery({
-		queryKey: ["cloud", "user", "myOrganizations"],
+		queryKey: ["cloud", "user", "myOrganizations", session.data?.user.id],
+		enabled: !!session.data,
 		queryFn: () => apiClient.user.myOrganizations.query(),
 		staleTime: 30_000,
 	});
@@ -26,21 +27,31 @@ export function useOrganizations() {
 	const switchOrganization = async (
 		organizationId: string,
 	): Promise<boolean> => {
-		if (organizationId === activeOrganizationId) return true;
+		if (organizationId === activeOrganizationId) {
+			await session.refetch();
+			return true;
+		}
 		try {
 			const { error } = await authClient.organization.setActive({
 				organizationId,
 			});
 			if (error) throw error;
-			router.replace("/(authenticated)/(home)");
-			return true;
 		} catch (error) {
 			console.error(
 				"[organization/switch] Failed to switch organization:",
 				error,
 			);
-			return false;
+			// The server may have committed the switch before the response was lost.
+			await session.refetch({ query: { disableCookieCache: true } });
+			const current = authClient.$store.atoms.session.get().data;
+			if (current?.session.activeOrganizationId !== organizationId)
+				return false;
+			router.replace("/(authenticated)/(home)");
+			return true;
 		}
+		router.replace("/(authenticated)/(home)");
+		await session.refetch();
+		return true;
 	};
 
 	return {

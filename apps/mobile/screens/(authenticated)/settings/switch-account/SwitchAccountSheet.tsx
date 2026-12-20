@@ -19,7 +19,7 @@ export function SwitchAccountSheet() {
 	const { t } = useLingui();
 	const theme = useTheme();
 	const router = useRouter();
-	const { data: session, refetch } = useSession();
+	const { data: session } = useSession();
 	const {
 		organizations,
 		activeOrganizationId,
@@ -36,8 +36,12 @@ export function SwitchAccountSheet() {
 	}, []);
 
 	const { data: planNames } = useQuery({
-		queryKey: ["cloud", "user", "myOrganizationPlans"],
-		queryFn: () => apiClient.user.myOrganizationPlans.query(),
+		queryKey: ["cloud", "user", "myOrganizationPlans", session?.user.id],
+		enabled: !!session,
+		queryFn: () =>
+			apiClient.user.myOrganizationPlans.query(undefined, {
+				context: { skipBatch: true },
+			}),
 		staleTime: 30_000,
 	});
 	const planLabels = new Map([
@@ -60,10 +64,7 @@ export function SwitchAccountSheet() {
 		}
 		router.dismissAll();
 		void switchOrganization(organizationId).then((switched) => {
-			if (switched) {
-				void refetch();
-				return;
-			}
+			if (switched) return;
 			Alert.alert(
 				t({ message: "Couldn't switch organization" }),
 				t({ message: "Check your connection and try again" }),
