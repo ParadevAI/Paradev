@@ -6696,6 +6696,9 @@ msgstr "無法載入此次執行的酬載。"
 msgid "Couldn't load your chats. Trying again…"
 msgstr "無法載入你的聊天。正在重試…"
 
+msgid "Couldn't load your organizations."
+msgstr "無法載入你的組織。"
+
 msgid "Couldn't load your plugins."
 msgstr "無法載入你的外掛程式。"
 
@@ -6887,6 +6890,9 @@ msgstr "無法停止背景工作"
 
 msgid "Couldn't stop the chat"
 msgstr "無法停止聊天"
+
+msgid "Couldn't switch organization"
+msgstr "無法切換組織"
 
 msgid "Couldn't switch the account"
 msgstr "無法切換帳戶"
@@ -7290,6 +7296,9 @@ msgstr "目前的存取權限"
 
 msgid "Current level"
 msgstr "目前等級"
+
+msgid "Current organization"
+msgstr "目前的組織"
 
 msgid "Current pace"
 msgstr "目前速度"
@@ -15545,6 +15554,9 @@ msgstr "組織URL已更新！"
 msgid "Organization: <0>{0}</0>"
 msgstr "組織：<0>{0}</0>"
 
+msgid "Organizations"
+msgstr "組織"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "把工作組織到團隊中。任務和整合可以按團隊同步。"
 
@@ -21245,6 +21257,9 @@ msgstr "持續性 · 30 天內的活躍天數"
 msgid "Switch account"
 msgstr "切換帳號"
 
+msgid "Switch account?"
+msgstr "切換帳號？"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "從 Orca 切換到 {companyName}"
 
@@ -25074,6 +25089,10 @@ msgstr "你將位列<0>#{0}</0>，共{1}人。"
 
 msgid "You'd be one of the first on the board."
 msgstr "你會是最早上榜的人之一。"
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "你將登出帳號 {0}，以便使用其他帳號登入。"
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "你需要重新登入才能在此裝置上使用Paradev。"

@@ -6696,6 +6696,9 @@ msgstr "Não foi possível carregar a carga útil desta execução."
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Não foi possível carregar seus chats. Tentando novamente…"
 
+msgid "Couldn't load your organizations."
+msgstr "Não foi possível carregar suas organizações."
+
 msgid "Couldn't load your plugins."
 msgstr "Não foi possível carregar seus plugins."
 
@@ -6887,6 +6890,9 @@ msgstr "Não foi possível parar a tarefa em segundo plano"
 
 msgid "Couldn't stop the chat"
 msgstr "Não foi possível parar o chat"
+
+msgid "Couldn't switch organization"
+msgstr "Não foi possível trocar de organização"
 
 msgid "Couldn't switch the account"
 msgstr "Não foi possível trocar de conta"
@@ -7290,6 +7296,9 @@ msgstr "Acesso atual"
 
 msgid "Current level"
 msgstr "Nível atual"
+
+msgid "Current organization"
+msgstr "Organização atual"
 
 msgid "Current pace"
 msgstr "Ritmo atual"
@@ -15545,6 +15554,9 @@ msgstr "URL da organização atualizada!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Organização: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Organizações"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organize seu trabalho em equipes. Tarefas e integrações podem sincronizar por equipe."
 
@@ -21245,6 +21257,9 @@ msgstr "Constância · dias ativos em 30"
 msgid "Switch account"
 msgstr "Trocar de conta"
 
+msgid "Switch account?"
+msgstr "Trocar de conta?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Troque o Orca pelo {companyName}"
 
@@ -25074,6 +25089,10 @@ msgstr "Você seria o <0>#{0}</0> de {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Você seria um dos primeiros no ranking."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Você sairá da conta {0} para poder entrar com outra conta."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Você vai precisar entrar de novo para usar o Paradev neste dispositivo."

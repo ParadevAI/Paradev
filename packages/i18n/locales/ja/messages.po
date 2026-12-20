@@ -6696,6 +6696,9 @@ msgstr "この実行のペイロードを読み込めませんでした。"
 msgid "Couldn't load your chats. Trying again…"
 msgstr "チャットを読み込めませんでした。再試行しています…"
 
+msgid "Couldn't load your organizations."
+msgstr "組織を読み込めませんでした。"
+
 msgid "Couldn't load your plugins."
 msgstr "プラグインを読み込めませんでした。"
 
@@ -6887,6 +6890,9 @@ msgstr "バックグラウンドタスクを停止できませんでした"
 
 msgid "Couldn't stop the chat"
 msgstr "チャットを停止できませんでした"
+
+msgid "Couldn't switch organization"
+msgstr "組織を切り替えられませんでした"
 
 msgid "Couldn't switch the account"
 msgstr "アカウントを切り替えられませんでした"
@@ -7290,6 +7296,9 @@ msgstr "現在のアクセス"
 
 msgid "Current level"
 msgstr "現在のレベル"
+
+msgid "Current organization"
+msgstr "現在の組織"
 
 msgid "Current pace"
 msgstr "現在のペース"
@@ -15545,6 +15554,9 @@ msgstr "組織のURLを更新しました!"
 msgid "Organization: <0>{0}</0>"
 msgstr "組織: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "組織"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "作業をチームに整理します。タスクと連携はチームごとに同期できます。"
 
@@ -21245,6 +21257,9 @@ msgstr "継続 · 30日間のアクティブ日数"
 msgid "Switch account"
 msgstr "アカウントを切り替え"
 
+msgid "Switch account?"
+msgstr "アカウントを切り替えますか？"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca から {companyName} に乗り換える"
 
@@ -25074,6 +25089,10 @@ msgstr "{1}人中<0>#{0}</0>になります。"
 
 msgid "You'd be one of the first on the board."
 msgstr "ボードの最初のメンバーの一人になれます。"
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "別のアカウントでログインできるように、{0} からログアウトします。"
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "このデバイスでParadevを使うには、再度サインインが必要になります。"

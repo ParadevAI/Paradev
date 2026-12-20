@@ -6696,6 +6696,9 @@ msgstr "Не удалось загрузить полезную нагрузку
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Не удалось загрузить чаты. Повторная попытка…"
 
+msgid "Couldn't load your organizations."
+msgstr "Не удалось загрузить ваши организации."
+
 msgid "Couldn't load your plugins."
 msgstr "Не удалось загрузить ваши плагины."
 
@@ -6887,6 +6890,9 @@ msgstr "Не удалось остановить фоновую задачу"
 
 msgid "Couldn't stop the chat"
 msgstr "Не удалось остановить чат"
+
+msgid "Couldn't switch organization"
+msgstr "Не удалось сменить организацию"
 
 msgid "Couldn't switch the account"
 msgstr "Не удалось переключить аккаунт"
@@ -7290,6 +7296,9 @@ msgstr "Текущий доступ"
 
 msgid "Current level"
 msgstr "Текущий уровень"
+
+msgid "Current organization"
+msgstr "Текущая организация"
 
 msgid "Current pace"
 msgstr "Текущий темп"
@@ -15545,6 +15554,9 @@ msgstr "URL организации обновлён!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Организация: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Организации"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Организуйте работу по командам. Задачи и интеграции можно синхронизировать отдельно для каждой команды."
 
@@ -21245,6 +21257,9 @@ msgstr "Регулярность · активных дней из 30"
 msgid "Switch account"
 msgstr "Сменить аккаунт"
 
+msgid "Switch account?"
+msgstr "Сменить аккаунт?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Перейдите с Orca на {companyName}"
 
@@ -25074,6 +25089,10 @@ msgstr "Вы были бы <0>#{0}</0> из {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Вы были бы одним из первых в рейтинге."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Вы выйдете из аккаунта {0}, чтобы войти в другой аккаунт."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Чтобы снова пользоваться Paradev на этом устройстве, нужно будет войти заново."

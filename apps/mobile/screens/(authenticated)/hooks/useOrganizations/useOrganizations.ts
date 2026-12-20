@@ -9,7 +9,11 @@ export function useOrganizations() {
 	const session = authClient.useSession();
 	const activeOrganizationId = session.data?.session?.activeOrganizationId;
 
-	const { data: organizations, isPending } = useQuery({
+	const {
+		data: organizations,
+		isPending,
+		isError,
+	} = useQuery({
 		queryKey: ["cloud", "user", "myOrganizations"],
 		queryFn: () => apiClient.user.myOrganizations.query(),
 		staleTime: 30_000,
@@ -19,16 +23,23 @@ export function useOrganizations() {
 		(org) => org.id === activeOrganizationId,
 	);
 
-	const switchOrganization = async (organizationId: string) => {
-		if (organizationId === activeOrganizationId) return;
+	const switchOrganization = async (
+		organizationId: string,
+	): Promise<boolean> => {
+		if (organizationId === activeOrganizationId) return true;
 		try {
-			await authClient.organization.setActive({ organizationId });
+			const { error } = await authClient.organization.setActive({
+				organizationId,
+			});
+			if (error) throw error;
 			router.replace("/(authenticated)/(home)");
+			return true;
 		} catch (error) {
 			console.error(
 				"[organization/switch] Failed to switch organization:",
 				error,
 			);
+			return false;
 		}
 	};
 
@@ -38,6 +49,7 @@ export function useOrganizations() {
 		 * been told nothing, and an empty list would read as an answer.
 		 */
 		isLoadingOrganizations: isPending,
+		organizationsFailed: isError,
 		organizations: organizations ?? [],
 		activeOrganization,
 		activeOrganizationId,

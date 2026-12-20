@@ -1,5 +1,6 @@
 import { billingUsesAutumn } from "@superset/auth/autumn";
 import {
+	organizationBilling,
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
 	organizationPlanFromAutumn,
@@ -42,6 +43,13 @@ export async function organizationPlan(
 		.orderBy(desc(subscriptions.createdAt))
 		.limit(1);
 	return planTierFromSubscription(subscription);
+}
+
+export async function organizationPlanName(organizationId: string) {
+	const tier = billingUsesAutumn
+		? (await organizationBilling(organizationId)).planTier
+		: await organizationPlan(organizationId);
+	return tier.charAt(0).toUpperCase() + tier.slice(1);
 }
 
 export interface OrganizationMachineSizes {

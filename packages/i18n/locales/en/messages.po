@@ -6696,6 +6696,9 @@ msgstr "Couldn't load this run's payload."
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Couldn't load your chats. Trying again…"
 
+msgid "Couldn't load your organizations."
+msgstr "Couldn't load your organizations."
+
 msgid "Couldn't load your plugins."
 msgstr "Couldn't load your plugins."
 
@@ -6887,6 +6890,9 @@ msgstr "Couldn't stop the background task"
 
 msgid "Couldn't stop the chat"
 msgstr "Couldn't stop the chat"
+
+msgid "Couldn't switch organization"
+msgstr "Couldn't switch organization"
 
 msgid "Couldn't switch the account"
 msgstr "Couldn't switch the account"
@@ -7290,6 +7296,9 @@ msgstr "Current access"
 
 msgid "Current level"
 msgstr "Current level"
+
+msgid "Current organization"
+msgstr "Current organization"
 
 msgid "Current pace"
 msgstr "Current pace"
@@ -15545,6 +15554,9 @@ msgstr "Organization URL updated!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Organization: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Organizations"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organize your work into teams. Tasks and integrations can sync per-team."
 
@@ -21245,6 +21257,9 @@ msgstr "Sustain · active days in 30"
 msgid "Switch account"
 msgstr "Switch account"
 
+msgid "Switch account?"
+msgstr "Switch account?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Switch from Orca to {companyName}"
 
@@ -25074,6 +25089,10 @@ msgstr "You'd be <0>#{0}</0> of {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "You'd be one of the first on the board."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "You’ll be logged out of {0} so you can sign in with another account."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "You'll need to sign in again to use Paradev on this device."

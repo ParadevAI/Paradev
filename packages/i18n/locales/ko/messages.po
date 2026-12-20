@@ -6696,6 +6696,9 @@ msgstr "이 실행의 페이로드를 불러오지 못했습니다."
 msgid "Couldn't load your chats. Trying again…"
 msgstr "채팅을 불러오지 못했습니다. 다시 시도하는 중…"
 
+msgid "Couldn't load your organizations."
+msgstr "조직 목록을 불러올 수 없습니다."
+
 msgid "Couldn't load your plugins."
 msgstr "플러그인을 불러오지 못했습니다."
 
@@ -6887,6 +6890,9 @@ msgstr "백그라운드 작업을 중지할 수 없습니다"
 
 msgid "Couldn't stop the chat"
 msgstr "채팅을 중지할 수 없습니다"
+
+msgid "Couldn't switch organization"
+msgstr "조직을 전환할 수 없습니다"
 
 msgid "Couldn't switch the account"
 msgstr "계정을 전환할 수 없습니다"
@@ -7290,6 +7296,9 @@ msgstr "현재 접근 권한"
 
 msgid "Current level"
 msgstr "현재 단계"
+
+msgid "Current organization"
+msgstr "현재 조직"
 
 msgid "Current pace"
 msgstr "현재 속도"
@@ -15545,6 +15554,9 @@ msgstr "조직 URL을 업데이트했습니다!"
 msgid "Organization: <0>{0}</0>"
 msgstr "조직: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "조직"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "작업을 팀 단위로 정리하세요. 작업과 연동은 팀별로 동기화할 수 있습니다."
 
@@ -21245,6 +21257,9 @@ msgstr "지속성 · 30일 중 활동 일수"
 msgid "Switch account"
 msgstr "계정 전환"
 
+msgid "Switch account?"
+msgstr "계정을 전환할까요?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca에서 {companyName}(으)로 전환"
 
@@ -25074,6 +25089,10 @@ msgstr "{1}명 중 <0>#{0}</0>위가 됩니다."
 
 msgid "You'd be one of the first on the board."
 msgstr "순위표에 가장 먼저 오르는 사람 중 한 명이 됩니다."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "다른 계정으로 로그인할 수 있도록 {0} 계정에서 로그아웃합니다."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "이 기기에서 Paradev를 사용하려면 다시 로그인해야 합니다."
