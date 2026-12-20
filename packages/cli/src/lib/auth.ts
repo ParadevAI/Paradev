@@ -19,6 +19,8 @@ export interface LoginResult {
 	expiresAt: number;
 }
 
+export class LoginInputClosedError extends CLIError {}
+
 export interface LoginCallbacks {
 	onAuthorizationUrl?: (url: string) => void;
 	promptForPastedCode: (signal: AbortSignal) => Promise<string>;
@@ -321,9 +323,12 @@ export async function login(
 
 	callbacks.onAuthorizationUrl?.(pasteAuthorizeUrl);
 
-	if (shouldOpenBrowser()) {
-		void openUrl(browserAuthorizeUrl).catch(() => {});
-	}
+	const browserOpened = shouldOpenBrowser()
+		? openUrl(browserAuthorizeUrl).then(
+				() => true,
+				() => false,
+			)
+		: false;
 
 	if (signal.aborted) {
 		loopback?.server.close();
@@ -354,13 +359,15 @@ export async function login(
 			};
 			signal.addEventListener("abort", onOuterAbort);
 
+			let callback: Promise<string> | undefined;
 			if (loopback && loopbackRedirectUri) {
-				waitForCallback({
+				callback = waitForCallback({
 					server: loopback.server,
 					port: loopback.port,
 					expectedState: state,
 					signal: callbackController.signal,
-				})
+				});
+				callback
 					.then((code) => {
 						settle(() => {
 							pasteController.abort();
@@ -397,8 +404,17 @@ export async function login(
 						});
 					}
 				})
-				.catch((err) => {
+				.catch(async (err) => {
 					if (pasteController.signal.aborted) return;
+					if (
+						err instanceof LoginInputClosedError &&
+						callback &&
+						(await browserOpened)
+					) {
+						// EOF only closes the paste path. The browser can still finish login.
+						await callback.catch((error) => settle(() => reject(error)));
+						return;
+					}
 					settle(() => {
 						callbackController.abort();
 						reject(err);

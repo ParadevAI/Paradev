@@ -1,6 +1,9 @@
 import { createInterface } from "node:readline";
 import { CLIError } from "@superset/cli-framework";
-import { AUTHORIZATION_TIMEOUT_MS } from "../../../lib/auth";
+import {
+	AUTHORIZATION_TIMEOUT_MS,
+	LoginInputClosedError,
+} from "../../../lib/auth";
 
 export async function readLoginCode(
 	input: NodeJS.ReadableStream,
@@ -18,11 +21,13 @@ export async function readLoginCode(
 			if (line.trim()) return line;
 		}
 		if (signal.aborted) return "";
-		throw new CLIError(
-			deadline.aborted
-				? "Authorization timed out"
-				: "Input closed before sign-in completed",
-			"Run `paradev auth login` in a terminal or pipe an API key to `paradev auth login --api-key=-`.",
+		const suggestion =
+			"Run `paradev auth login` in a terminal or pipe an API key to `paradev auth login --api-key=-`.";
+		if (deadline.aborted)
+			throw new CLIError("Authorization timed out", suggestion);
+		throw new LoginInputClosedError(
+			"Input closed before sign-in completed",
+			suggestion,
 		);
 	} finally {
 		lines.close();
