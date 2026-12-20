@@ -10,6 +10,7 @@ import { SettingsRow } from "renderer/routes/_authenticated/settings/components/
 export function OpenCodeGoAccount() {
 	const { t } = useLingui();
 	const inputId = useId();
+	const errorId = useId();
 	const utils = cloudTrpc.useUtils();
 	const [key, setKey] = useState("");
 	const [error, setError] = useState<string | null>(null);
@@ -71,7 +72,11 @@ export function OpenCodeGoAccount() {
 						<Trans>Remove</Trans>
 					</Button>
 				</SettingsRow>
-				{error && <p className="text-xs text-destructive">{error}</p>}
+				{error && (
+					<p role="alert" className="text-xs text-destructive">
+						{error}
+					</p>
+				)}
 			</div>
 		);
 	}
@@ -107,7 +112,9 @@ export function OpenCodeGoAccount() {
 						aria-label={t({ message: "Key" })}
 						type="password"
 						autoComplete="off"
-						disabled={save.isPending}
+						readOnly={save.isPending}
+						aria-invalid={error ? true : undefined}
+						aria-describedby={error ? errorId : undefined}
 						value={key}
 						onChange={(event) => {
 							setKey(event.target.value);
@@ -120,7 +127,11 @@ export function OpenCodeGoAccount() {
 					</Button>
 				</form>
 			</SettingsRow>
-			{error && <p className="text-xs text-destructive">{error}</p>}
+			{error && (
+				<p id={errorId} role="alert" className="text-xs text-destructive">
+					{error}
+				</p>
+			)}
 		</div>
 	);
 }

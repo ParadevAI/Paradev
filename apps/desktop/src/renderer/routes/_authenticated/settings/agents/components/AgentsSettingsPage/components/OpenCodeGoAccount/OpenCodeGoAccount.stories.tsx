@@ -103,12 +103,12 @@ export const Saving: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const input = await canvas.findByLabelText("Key");
-		await userEvent.type(input, "sk-opencode-go-test");
-		await userEvent.click(canvas.getByRole("button", { name: "Add key" }));
+		await userEvent.type(input, "sk-opencode-go-test{Enter}");
 		await expect(
 			await canvas.findByRole("button", { name: "Saving…" }),
 		).toBeDisabled();
-		await expect(input).toBeDisabled();
+		await expect(input).toHaveAttribute("readonly");
+		await expect(input).toHaveFocus();
 	},
 };
 
@@ -128,12 +128,14 @@ export const SaveFailed: Story = {
 			"sk-opencode-go-bad",
 		);
 		await userEvent.click(canvas.getByRole("button", { name: "Add key" }));
-		await expect(
-			await canvas.findByText("OpenCode rejected this API key."),
-		).toBeVisible();
-		await userEvent.type(canvas.getByLabelText("Key"), "x");
-		await expect(
-			canvas.queryByText("OpenCode rejected this API key."),
-		).toBeNull();
+		const alert = await canvas.findByRole("alert");
+		await expect(alert).toHaveTextContent("OpenCode rejected this API key.");
+		const input = canvas.getByLabelText("Key");
+		await expect(input).toHaveAttribute("aria-invalid", "true");
+		await expect(input).toHaveAttribute("aria-describedby", alert.id);
+		await userEvent.type(input, "x");
+		await expect(canvas.queryByRole("alert")).toBeNull();
+		await expect(input).not.toHaveAttribute("aria-invalid");
+		await expect(input).not.toHaveAttribute("aria-describedby");
 	},
 };
