@@ -4,6 +4,7 @@
 	) {
 	flex-wrap: wrap;
 	row-gap: 12px;
+	overflow-y: auto;
 
 	&:has(> [data-icon]) {
 		padding-inline-start: 40px;
@@ -17,6 +18,9 @@
 
 	> [data-content] {
 		flex: 1 1 70%;
+		/* Leave room for the toast padding, row gap and a two-line action. */
+		max-height: calc(var(--toast-max-height) - 6rem);
+		overflow-y: auto;
 	}
 
 	> [data-action] {

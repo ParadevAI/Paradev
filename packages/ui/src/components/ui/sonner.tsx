@@ -37,11 +37,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
 				style: {
 					userSelect: "text",
 					WebkitUserSelect: "text",
-					maxHeight: "80dvh",
-					overflow: "hidden",
+					maxHeight: "var(--toast-max-height)",
 				},
 				classNames: {
-					toast: "group/toast data-[styled=true]:pe-10!",
+					toast: "group/toast overflow-hidden data-[styled=true]:pe-10!",
 					closeButton:
 						"start-auto! end-2! top-2! transform-none! [@media(hover:hover)]:opacity-0 group-hover/toast:opacity-100! group-focus-within/toast:opacity-100!",
 					description: "overflow-y-auto",
@@ -53,6 +52,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					"--normal-text": "var(--popover-foreground)",
 					"--normal-border": "var(--border)",
 					"--border-radius": "var(--radius)",
+					"--toast-max-height": "80dvh",
 				} as React.CSSProperties
 			}
 			{...props}
