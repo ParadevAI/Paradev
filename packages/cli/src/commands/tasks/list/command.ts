@@ -43,8 +43,12 @@ export default command({
 		dueTo: string().desc("Tasks due on or before this date (YYYY-MM-DD)"),
 		sortBy: string()
 			.enum("createdAt", "updatedAt", "dueDate", "priority")
-			.desc("Sort field (default: createdAt)"),
-		sortOrder: string().enum("asc", "desc").desc("Sort direction"),
+			.desc(
+				"Sort field (default: createdAt; for Linear without sort options: updatedAt). With --search on Linear, only the fetched issues are sorted",
+			),
+		sortOrder: string()
+			.enum("asc", "desc")
+			.desc("Sort direction (default: desc)"),
 		limit: number().int().min(1).max(500).default(50).desc("Max results"),
 		offset: number().int().min(0).default(0).desc("Skip results"),
 	},

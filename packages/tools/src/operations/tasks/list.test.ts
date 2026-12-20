@@ -33,4 +33,93 @@ describe("tasks_list", () => {
 			sortOrder: "asc",
 		});
 	});
+
+	function linearContext(issues: Array<Record<string, unknown>>) {
+		const queries: Record<string, unknown>[] = [];
+		const ctx = {
+			organizationId: "org-1",
+			api: {
+				integration: {
+					linear: {
+						issues: {
+							query: async (input: Record<string, unknown>) => {
+								queries.push(input);
+								return { issues, nextCursor: null };
+							},
+						},
+					},
+				},
+			},
+		} as unknown as ToolContext;
+		return { ctx, queries };
+	}
+
+	const issue = (
+		identifier: string,
+		fields: { priority?: string; dueDate?: string | null; createdAt?: string },
+	) => ({
+		identifier,
+		priority: "none",
+		dueDate: null,
+		createdAt: "2026-01-01T00:00:00.000Z",
+		updatedAt: "2026-01-01T00:00:00.000Z",
+		...fields,
+	});
+
+	async function listLinear(
+		issues: Array<Record<string, unknown>>,
+		input: Record<string, unknown>,
+	) {
+		const { ctx, queries } = linearContext(issues);
+		const result = (await tasksList.run(
+			tasksList.input.parse({ tracker: "linear", ...input }),
+			ctx,
+		)) as Array<{ identifier: string }>;
+		return { identifiers: result.map((row) => row.identifier), queries };
+	}
+
+	test("passes sorting to Linear and defaults the field and direction", async () => {
+		const { queries } = await listLinear([], { sortOrder: "asc" });
+		expect(queries[0]).toMatchObject({ sortBy: "createdAt", sortOrder: "asc" });
+		const unsorted = await listLinear([], {});
+		expect(unsorted.queries[0]?.sortBy).toBeUndefined();
+	});
+
+	test("sorts fetched Linear issues by priority like Paradev tasks", async () => {
+		const issues = [
+			issue("A", { priority: "low" }),
+			issue("B", { priority: "none" }),
+			issue("C", { priority: "urgent" }),
+		];
+		expect(
+			(await listLinear(issues, { search: "x", sortBy: "priority" }))
+				.identifiers,
+		).toEqual(["C", "A", "B"]);
+		expect(
+			(
+				await listLinear(issues, {
+					search: "x",
+					sortBy: "priority",
+					sortOrder: "asc",
+				})
+			).identifiers,
+		).toEqual(["B", "A", "C"]);
+	});
+
+	test("keeps Linear issues without a due date last in both directions", async () => {
+		const issues = [
+			issue("A", { dueDate: null }),
+			issue("B", { dueDate: "2026-03-01" }),
+			issue("C", { dueDate: "2026-02-01" }),
+		];
+		for (const [sortOrder, expected] of [
+			["asc", ["C", "B", "A"]],
+			["desc", ["B", "C", "A"]],
+		] as const) {
+			expect(
+				(await listLinear(issues, { sortBy: "dueDate", sortOrder }))
+					.identifiers,
+			).toEqual([...expected]);
+		}
+	});
 });
