@@ -40,6 +40,12 @@ export function SwitchAccountSheet() {
 		queryFn: () => apiClient.user.myOrganizationPlans.query(),
 		staleTime: 30_000,
 	});
+	const planLabels = new Map([
+		["Free", t({ message: "Free" })],
+		["Pro", t({ message: "Pro" })],
+		["Team", t({ message: "Team" })],
+		["Enterprise", t({ message: "Enterprise" })],
+	]);
 
 	const orderedOrganizations = [...organizations].sort(
 		(a, b) =>
@@ -138,7 +144,7 @@ export function SwitchAccountSheet() {
 									<View className="flex-row items-center gap-2">
 										{planName ? (
 											<Badge variant="secondary">
-												<Text>{planName}</Text>
+												<Text>{planLabels.get(planName) ?? planName}</Text>
 											</Badge>
 										) : null}
 										{isActive ? (
