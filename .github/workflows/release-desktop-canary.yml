@@ -11,6 +11,10 @@ on:
         required: false
         type: boolean
         default: false
+      test_linux:
+        description: "Build Linux artifacts without replacing the Canary release"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,35 +40,35 @@ jobs:
         id: check
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          echo "short_sha=$SHORT_SHA" >> $GITHUB_OUTPUT
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
 
           # Capture build timestamp (works for both scheduled and manual runs)
           BUILD_TIME=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
-          echo "build_time=$BUILD_TIME" >> $GITHUB_OUTPUT
+          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
 
           # Version timestamp for unique canary versions (YYYYMMDDHHMMSS format)
           # This ensures each canary build has a unique, incrementing version
           VERSION_TIMESTAMP=$(date -u +'%Y%m%d%H%M%S')
-          echo "version_timestamp=$VERSION_TIMESTAMP" >> $GITHUB_OUTPUT
+          echo "version_timestamp=$VERSION_TIMESTAMP" >> "$GITHUB_OUTPUT"
 
-          FORCE_BUILD="${{ github.event.inputs.force_build }}"
+          FORCE_BUILD="${{ inputs.force_build || inputs.test_linux }}"
 
           if [ "$FORCE_BUILD" = "true" ]; then
             echo "Force build requested, skipping change detection..."
-            echo "should_build=true" >> $GITHUB_OUTPUT
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
           else
             # Get the commit SHA of the last canary release
             LAST_CANARY_SHA=$(git rev-parse desktop-canary 2>/dev/null || echo "")
 
             if [ -z "$LAST_CANARY_SHA" ]; then
               echo "No previous canary release found, building..."
-              echo "should_build=true" >> $GITHUB_OUTPUT
+              echo "should_build=true" >> "$GITHUB_OUTPUT"
             elif [ "$LAST_CANARY_SHA" = "$(git rev-parse HEAD)" ]; then
               echo "No changes since last canary release, skipping..."
-              echo "should_build=false" >> $GITHUB_OUTPUT
+              echo "should_build=false" >> "$GITHUB_OUTPUT"
             else
               echo "Changes detected since last canary, building..."
-              echo "should_build=true" >> $GITHUB_OUTPUT
+              echo "should_build=true" >> "$GITHUB_OUTPUT"
             fi
           fi
 
@@ -74,6 +78,7 @@ jobs:
     uses: ./.github/workflows/build-desktop.yml
     with:
       channel: canary
+      linux_only: ${{ inputs.test_linux || false }}
       version_suffix: "-canary.${{ needs.check-changes.outputs.version_timestamp }}"
       electron_builder_config: electron-builder.canary.ts
       artifact_prefix: desktop-canary
@@ -84,9 +89,11 @@ jobs:
   release:
     name: Update Canary Release
     needs: [check-changes, build]
-    if: needs.check-changes.outputs.should_build == 'true'
+    if: needs.check-changes.outputs.should_build == 'true' && !inputs.test_linux
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    outputs:
+      release_id: ${{ steps.create.outputs.id }}
 
     steps:
       - name: Checkout code
@@ -108,24 +115,7 @@ jobs:
       - name: Create canary-named copies for updater URLs
         run: |
           cd release-artifacts
-          for file in *.AppImage; do
-            if [[ -f "$file" ]]; then
-              arch=$(echo "$file" | sed -E 's/.*-([^-]+)\.AppImage$/\1/')
-              for alias in "Paradev-Canary-${arch}.AppImage" "Superset-Canary-${arch}.AppImage"; do
-                cp "$file" "$alias"
-                echo "Created canary copy: $alias"
-              done
-            fi
-          done
-          # Prerelease builds may request canary-linux.yml; keep latest-linux.yml as fallback.
-          for file in *-linux.yml; do
-            if [[ -f "$file" && "$file" != "canary-linux.yml" && "$file" != "latest-linux.yml" ]]; then
-              cp "$file" "canary-linux.yml"
-              cp "$file" "latest-linux.yml"
-              echo "Created canary manifests: canary-linux.yml, latest-linux.yml from $file"
-              break
-            fi
-          done
+          bash ../scripts/release/linux-aliases.sh canary
 
       - name: List artifacts
         run: |
@@ -142,6 +132,7 @@ jobs:
           git push origin :refs/tags/desktop-canary || true
 
       - name: Create Canary Release
+        id: create
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: desktop-canary
@@ -160,3 +151,15 @@ jobs:
           files: release-artifacts/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  linux-repositories:
+    needs: release
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-linux.yml
+    with:
+      tag: desktop-canary
+      expected_release_id: ${{ needs.release.outputs.release_id }}
+      apply: true
+    secrets: inherit

@@ -1,0 +1,250 @@
+name: Publish Linux packages
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      apply:
+        type: boolean
+        required: true
+      expected_release_id:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published desktop-vX.Y.Z or desktop-canary
+        type: string
+        required: true
+      apply:
+        description: Publish the verified repositories
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  resolve:
+    if: >-
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'desktop-v')) ||
+      (github.event_name != 'release' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.checkout.outputs.commit }}
+      id: ${{ steps.release.outputs.release_id }}
+      channel: ${{ steps.release.outputs.channel }}
+      version: ${{ steps.release.outputs.version }}
+      checksums: ${{ steps.release.outputs.checksums }}
+    steps:
+      - id: checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_RELEASE_ID: ${{ inputs.expected_release_id }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          bash scripts/linux-repositories/release.sh "$TAG" release.json >> "$GITHUB_OUTPUT"
+          echo "checksums=$(base64 -w0 release.json.sha256)" >> "$GITHUB_OUTPUT"
+
+  install:
+    needs: resolve
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+        distro: [ubuntu, fedora]
+        include:
+          - runner: ubuntu-latest
+            distro: debian
+          - runner: ubuntu-latest
+            distro: opensuse
+          - runner: ubuntu-latest
+            distro: arch
+          - runner: ubuntu-latest
+            distro: nix
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
+      - name: Install, reinstall and remove
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISTRO: ${{ matrix.distro }}
+          CHANNEL: ${{ needs.resolve.outputs.channel }}
+          CHECKSUMS: ${{ needs.resolve.outputs.checksums }}
+        shell: bash
+        run: |
+          arch=$(uname -m)
+          case $DISTRO in
+            ubuntu) image=ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f ;;
+            debian) image=debian:12-slim@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b ;;
+            fedora) image=fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e ;;
+            opensuse) image=opensuse/tumbleweed:latest@sha256:798b4055fc301a5cf5477b16adf7520562b3e8d0981c485622cf4d5e6d6ccef1 ;;
+            nix) image=nixos/nix@sha256:0d27df6117ca4a3d8cf24ff931746dcaa0f3a3f1da7daab07e5599df34b30a6a ;;
+            arch) image=archlinux:base@sha256:02487d5634a88ef78f93874fa4008dfd60c20cd785cb7dccb0757b130cf49662 ;;
+          esac
+          case $DISTRO in
+            ubuntu|debian) suffix="$(dpkg --print-architecture).deb" ;;
+            fedora|opensuse) suffix="$arch.rpm" ;;
+            arch|nix) suffix="$arch.pkg.tar.zst" ;;
+          esac
+          gh release download "$TAG" --dir artifacts --pattern "*$suffix"
+          echo "$CHECKSUMS" | base64 -d | (cd artifacts && sha256sum -c --ignore-missing)
+          if [[ $DISTRO == nix ]]; then
+            cp -R scripts/linux-repositories/nix artifacts/flake
+            digest=$(sha256sum artifacts/*.zst)
+            file=$(basename artifacts/*.zst)
+            jq -n --arg name "${file%%-bin-*}" --arg version "${file#*-bin-}" \
+              --arg url "file:///input/$file" --arg hash "${digest%% *}" \
+              '{name: $name, version: ($version | split("-")[0]), sources: {"x86_64-linux": {url: $url, sha256: $hash}}}' \
+              > artifacts/flake/release.json
+            docker run --rm -v "$PWD/artifacts:/input:ro" "$image" \
+              nix --extra-experimental-features 'nix-command flakes' build --no-link /input/flake
+            exit
+          fi
+          docker run --rm -v "$PWD/scripts/linux-repositories:/scripts:ro" -v "$PWD/artifacts:/packages:ro" \
+            "$image" bash /scripts/smoke.sh "$CHANNEL" /packages
+
+  publish:
+    needs: [resolve, install]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ needs.resolve.outputs.channel == 'stable' && 'production' || 'linux-canary' }}
+    concurrency:
+      group: linux-repositories-${{ needs.resolve.outputs.channel }}
+      cancel-in-progress: false
+    env:
+      CHANNEL: ${{ needs.resolve.outputs.channel }}
+      VERSION: ${{ needs.resolve.outputs.version }}
+      GNUPGHOME: ${{ github.workspace }}/.signing
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
+      - name: Download the tested packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKSUMS: ${{ needs.resolve.outputs.checksums }}
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev gnupg rpm createrepo-c libarchive-tools
+          gh release download "$TAG" --dir artifacts -p '*.deb' -p '*.rpm' -p '*.pkg.tar.zst'
+          echo "$CHECKSUMS" | base64 -d | (cd artifacts && sha256sum -c)
+          test "$(find artifacts -type f | wc -l)" = 6
+      - name: Select publishing or dry run
+        id: mode
+        env:
+          USE_CDN: ${{ secrets.LINUX_PACKAGE_USE_CDN }}
+          BUCKET: ${{ secrets.LINUX_PACKAGE_BUCKET }}
+          AUR_KEY: ${{ secrets.LINUX_AUR_SSH_KEY }}
+          APPLY: ${{ github.event_name == 'release' || inputs.apply }}
+        run: |
+          if [[ $USE_CDN == true && -n $BUCKET ]]; then
+            echo "::error::Choose either the existing CDN or a dedicated Linux bucket"
+            exit 1
+          fi
+          if [[ $USE_CDN == true ]]; then echo 'cdn=true' >> "$GITHUB_OUTPUT"; fi
+          if [[ $APPLY == true && ( $USE_CDN == true || -n $BUCKET ) ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+            if [[ -n $AUR_KEY ]]; then echo 'aur=true' >> "$GITHUB_OUTPUT"; fi
+          else
+            echo '::notice::Dry run. No uploads or AUR push.'
+          fi
+      - name: Build and verify signed repositories
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ steps.mode.outputs.publish && secrets.LINUX_PACKAGE_SIGNING_KEY || '' }}
+          FINGERPRINT: ${{ secrets.LINUX_PACKAGE_FINGERPRINT }}
+          BASE_URL: ${{ secrets[steps.mode.outputs.cdn == 'true' && 'CDN_URL' || 'LINUX_PACKAGE_URL'] }}
+          USE_CDN: ${{ steps.mode.outputs.cdn }}
+          PUBLISH: ${{ steps.mode.outputs.publish }}
+        run: |
+          mkdir -m 700 "$GNUPGHOME"
+          trap 'gpgconf --kill all; rm -rf "$GNUPGHOME"' EXIT
+          if [[ $PUBLISH == true ]]; then
+            gpg --batch --import <<< "${SIGNING_KEY:?}"
+            unset SIGNING_KEY
+            : "${FINGERPRINT:?}" "${BASE_URL:?}"
+          else
+            gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'Paradev dry run' rsa2048 sign 1d
+            FINGERPRINT=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr" {print $10}')
+            BASE_URL=${BASE_URL:-https://packages.example.invalid}
+          fi
+          if [[ $USE_CDN == true ]]; then BASE_URL="${BASE_URL%/}/linux"; fi
+          bash scripts/linux-repositories/stage.sh "$CHANNEL" artifacts site "$FINGERPRINT" "$VERSION"
+          bash scripts/linux-repositories/recipes.sh "$CHANNEL" artifacts site "$BASE_URL"
+          for file in site/"$CHANNEL"/arch/*/*.zst site/"$CHANNEL"/paradev-flake.tar.gz; do
+            gpg --batch --local-user "$FINGERPRINT" --detach-sign "$file"
+          done
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD/site/$CHANNEL/arch:/packages" -v "$PWD/scripts/linux-repositories:/scripts:ro" \
+            archlinux:base-devel@sha256:3dde0fca7dc76d464db92f9efeeb5a2d0559719c94b7dbb646b52f73fc1bff5e \
+            bash /scripts/arch-index.sh "$CHANNEL" /packages
+          for file in site/"$CHANNEL"/arch/*/*.{db,files}; do
+            gpg --batch --local-user "$FINGERPRINT" --detach-sign "$file"
+          done
+      - name: Validate Arch recipe and generate AUR metadata
+        run: |
+          docker run --rm --network none --user nobody -e HOME=/tmp \
+            -v "$PWD/site/$CHANNEL:/input:ro" -w /tmp \
+            archlinux:base-devel@sha256:3dde0fca7dc76d464db92f9efeeb5a2d0559719c94b7dbb646b52f73fc1bff5e \
+            bash -ec 'cp /input/aur/PKGBUILD .
+              for file in /input/arch/*/*.zst; do ln -s "$file" "upstream-${file##*/}"; done
+              makepkg --verifysource --nodeps >&2
+              makepkg --printsrcinfo' > "site/$CHANNEL/aur/.SRCINFO"
+      - name: Check release is still current
+        env:
+          EXPECTED_RELEASE_ID: ${{ needs.resolve.outputs.id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/linux-repositories/release.sh "$TAG" current.json > current
+          (cd artifacts && sha256sum -c ../current.json.sha256)
+      - name: Upload versioned packages before indexes
+        if: steps.mode.outputs.publish == 'true'
+        env:
+          USE_CDN: ${{ steps.mode.outputs.cdn }}
+          LINUX_PACKAGE_BUCKET: ${{ secrets[steps.mode.outputs.cdn == 'true' && 'CDN_R2_BUCKET' || 'LINUX_PACKAGE_BUCKET'] }}
+          AWS_ACCESS_KEY_ID: ${{ secrets[steps.mode.outputs.cdn == 'true' && 'CDN_R2_ACCESS_KEY_ID' || 'LINUX_PACKAGE_ACCESS_KEY_ID'] }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets[steps.mode.outputs.cdn == 'true' && 'CDN_R2_SECRET_ACCESS_KEY' || 'LINUX_PACKAGE_SECRET_ACCESS_KEY'] }}
+          AWS_DEFAULT_REGION: ${{ secrets.LINUX_PACKAGE_REGION || 'auto' }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets[steps.mode.outputs.cdn == 'true' && 'CDN_R2_ENDPOINT' || 'LINUX_PACKAGE_ENDPOINT'] }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+        run: bash scripts/linux-repositories/upload.sh "$CHANNEL" site
+      - name: Verify published metadata before updating AUR
+        if: steps.mode.outputs.publish == 'true'
+        shell: bash
+        env:
+          BASE_URL: ${{ secrets[steps.mode.outputs.cdn == 'true' && 'CDN_URL' || 'LINUX_PACKAGE_URL'] }}
+          USE_CDN: ${{ steps.mode.outputs.cdn }}
+        run: |
+          root=${BASE_URL%/}
+          if [[ $USE_CDN == true ]]; then root="$root/linux"; fi
+          database=paradev
+          if [[ $CHANNEL == canary ]]; then database=paradev-canary; fi
+          for file in paradev.asc arch/{aarch64,x86_64}/"$database".db{,.sig} "apt/dists/$CHANNEL/InRelease" rpm/{aarch64,x86_64}/repodata/repomd.xml{,.asc} paradev-flake.tar.gz; do
+            curl -fsS --retry 3 "$root/$CHANNEL/$file" | cmp - "site/$CHANNEL/$file"
+          done
+      - name: Update AUR
+        if: steps.mode.outputs.aur == 'true'
+        env:
+          AUR_SSH_KEY: ${{ secrets.LINUX_AUR_SSH_KEY }}
+          AUR_KNOWN_HOSTS: ${{ secrets.LINUX_AUR_KNOWN_HOSTS }}
+        run: bash scripts/linux-repositories/aur.sh "$CHANNEL" site "$VERSION"
