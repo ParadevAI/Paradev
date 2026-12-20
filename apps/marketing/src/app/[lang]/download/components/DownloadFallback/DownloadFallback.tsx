@@ -4,7 +4,6 @@ import { Trans } from "@lingui/react/macro";
 import { DOWNLOAD_URL_MAC_X64 } from "@superset/shared/constants";
 import { type ArchSource, Platform } from "@/app/[lang]/hooks/useOS";
 import { track } from "@/lib/analytics";
-import { desktopUrlFor } from "../../utils/desktopUrlFor";
 
 const LINK_CLASS =
 	"text-foreground underline-offset-4 transition-colors hover:underline";
@@ -12,11 +11,13 @@ const LINK_CLASS =
 interface DownloadFallbackProps {
 	platform: Platform;
 	archSource: ArchSource;
+	url: string;
 }
 
 export function DownloadFallback({
 	platform,
 	archSource,
+	url,
 }: DownloadFallbackProps) {
 	const offerIntel =
 		platform === Platform.MacAppleSilicon || platform === Platform.Unknown;
@@ -27,7 +28,7 @@ export function DownloadFallback({
 				<Trans>Download didn't start?</Trans>
 			</span>
 			<a
-				href={desktopUrlFor(platform)}
+				href={url}
 				onClick={() => {
 					track("download_manual_clicked", { platform });
 					track("download_started", { platform, trigger: "manual" });

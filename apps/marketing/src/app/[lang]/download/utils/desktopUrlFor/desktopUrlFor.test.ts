@@ -12,6 +12,18 @@ import {
 } from "./desktopUrlFor";
 
 describe("shouldAutoDownload", () => {
+	test("offers Linux ARM64 only if the latest release contains it", () => {
+		const platform = Platform.LinuxArm64;
+		expect(shouldAutoDownload(platform)).toBe(false);
+		expect(hasDesktopBuild(platform)).toBe(false);
+		expect(desktopUrlFor(platform)).toBe("#all-downloads");
+
+		const url = "https://example.test/paradev-2.0.1-arm64.AppImage";
+		expect(shouldAutoDownload(platform, url)).toBe(true);
+		expect(desktopUrlFor(platform, url)).toBe(url);
+		expect(desktopUrlFor(Platform.Linux, url)).toBe(DOWNLOAD_URL_LINUX_X64);
+	});
+
 	// usePlatform starts at Unknown and resolves in an effect. Auto downloading
 	// on Unknown redirects every visitor to the Apple Silicon build before
 	// detection finishes: an unusable binary on Intel, a .dmg on Linux.

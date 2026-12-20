@@ -6,10 +6,7 @@ const OS_ORDER: readonly DownloadOs[] = ["macOS", "Windows", "Linux"];
 export type ReleaseAssetKey =
 	| "mac-arm64"
 	| "mac-x64"
-	| "linux-appimage-arm64"
-	| "linux-appimage-x64"
-	| "linux-deb"
-	| "linux-rpm"
+	| `linux-${"appimage" | "deb" | "rpm" | "arch"}-${"arm64" | "x64"}`
 	| "windows-x64"
 	| "windows-arm64";
 
@@ -40,10 +37,6 @@ interface Classified {
 	order: number;
 }
 
-function archLabel(name: string): string {
-	return /arm64|aarch64/i.test(name) ? "arm64" : "x64";
-}
-
 // Maps a release asset filename to the row it becomes. Returning null drops the
 // asset. Three kinds never reach the page: update manifests and checksums; the
 // unversioned "latest" aliases, which resolve to the very same files already
@@ -58,6 +51,7 @@ export function classifyAsset(
 	if (!name.includes(version)) return null;
 
 	const isArm = /arm64|aarch64/i.test(name);
+	const arch = isArm ? "arm64" : "x64";
 
 	if (name.endsWith(".dmg")) {
 		return {
@@ -70,32 +64,40 @@ export function classifyAsset(
 	if (name.endsWith(".AppImage")) {
 		return {
 			os: "Linux",
-			key: isArm ? "linux-appimage-arm64" : "linux-appimage-x64",
-			label: `Linux AppImage (${archLabel(name)})`,
+			key: `linux-appimage-${arch}`,
+			label: `Linux AppImage (${arch})`,
 			order: 0,
 		};
 	}
 	if (name.endsWith(".deb")) {
 		return {
 			os: "Linux",
-			key: "linux-deb",
-			label: `Linux .deb (${archLabel(name)})`,
+			key: `linux-deb-${arch}`,
+			label: `Linux .deb (${arch})`,
 			order: 1,
 		};
 	}
 	if (name.endsWith(".rpm")) {
 		return {
 			os: "Linux",
-			key: "linux-rpm",
-			label: `Linux RPM (${archLabel(name)})`,
+			key: `linux-rpm-${arch}`,
+			label: `Linux RPM (${arch})`,
 			order: 2,
+		};
+	}
+	if (name.endsWith(".pkg.tar.zst")) {
+		return {
+			os: "Linux",
+			key: `linux-arch-${arch}`,
+			label: `Arch Linux (${arch})`,
+			order: 3,
 		};
 	}
 	if (name.endsWith(".exe")) {
 		return {
 			os: "Windows",
 			key: isArm ? "windows-arm64" : "windows-x64",
-			label: `Windows (${archLabel(name)})`,
+			label: `Windows (${arch})`,
 			order: 0,
 		};
 	}

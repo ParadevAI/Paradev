@@ -2,7 +2,7 @@
 
 # Delete the link to the binary
 if type update-alternatives >/dev/null 2>&1; then
-    update-alternatives --remove '${executable}' '/usr/bin/${executable}'
+    update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}'
 else
     rm -f '/usr/bin/${executable}'
 fi
@@ -15,5 +15,8 @@ if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ] && [ -f "$APPARMOR_PROFILE_DEST" ]; then
 fi
 
 if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ]; then
-  rm -f "/usr/bin/$DPKG_MAINTSCRIPT_PACKAGE-desktop"
+  launcher="/usr/bin/$DPKG_MAINTSCRIPT_PACKAGE-desktop"
+  if [ "$(readlink "$launcher" || true)" = '/opt/${sanitizedProductName}/${executable}' ]; then
+    rm -f "$launcher"
+  fi
 fi

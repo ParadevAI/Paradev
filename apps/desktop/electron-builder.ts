@@ -29,6 +29,7 @@ export const displayName = process.env.DESKTOP_DISPLAY_NAME || productName;
 export const toInstallerFileName = (name: string) =>
 	name.trim().replace(/\s+/g, "-");
 const macIconPath = join(pkg.resources, "build/icons/icon.icns");
+const linuxExecutable = "superset";
 const linuxIconPath = join(pkg.resources, "build/icons");
 const winIconPath = join(pkg.resources, "build/icons/icon.ico");
 const dmgBackgroundPath = join(
@@ -51,6 +52,27 @@ const macElectronLanguages = SUPPORTED_LOCALES.flatMap((locale) => {
 		),
 	];
 });
+
+export function linuxDesktop(
+	name: string,
+	executable: string,
+	newWindowExecutable = executable,
+) {
+	return {
+		entry: {
+			Name: name,
+			// electron-builder writes the action group without the Actions key.
+			Actions: "new-window;",
+			StartupWMClass: executable,
+		},
+		desktopActions: {
+			"new-window": {
+				Name: "New Window",
+				Exec: `${newWindowExecutable} --new-window`,
+			},
+		},
+	};
+}
 
 const config: Configuration = {
 	appId: "com.superset.desktop",
@@ -188,6 +210,12 @@ const config: Configuration = {
 	deb: {
 		compression: "gz",
 		packageName: "paradev",
+		// A user-installed CLI can shadow superset on PATH.
+		desktop: linuxDesktop(
+			displayName,
+			linuxExecutable,
+			"/usr/bin/paradev-desktop",
+		),
 		fpm: [
 			"--provides",
 			"superset",
@@ -200,6 +228,10 @@ const config: Configuration = {
 		afterRemove: "linux/after-remove.tpl",
 		maintainer: "Paradev <support@paradev.com>",
 		depends: [
+			"git",
+			"libasound2t64 | libasound2",
+			"libgbm1",
+			"libxkbfile1",
 			"libgtk-3-0",
 			"libnotify4",
 			"libnss3",
@@ -224,7 +256,7 @@ const config: Configuration = {
 		...(existsSync(linuxIconPath) ? { icon: linuxIconPath } : {}),
 		// Otherwise the binary, and with it the window class the desktop entry
 		// must match, is the package name mangled to "@supersetdesktop".
-		executableName: "superset",
+		executableName: linuxExecutable,
 		category: "Utility",
 		synopsis: pkg.description,
 		// The AppImage runtime needs libfuse2, which Debian 12 / Ubuntu 22.04+
@@ -232,37 +264,8 @@ const config: Configuration = {
 		// the desktop entry and icon that the dock and deep links resolve.
 		target: ["AppImage", "deb"],
 		artifactName: `paradev-\${version}-\${arch}.\${ext}`,
-		// GNOME's app menus only show their heuristic "New Window" item
-		// intermittently for running apps; an explicit desktop action (the
-		// Chrome/VS Code approach) is always shown. The action relaunches with
-		// --new-window, which the second-instance handler answers by opening a
-		// window; a plain relaunch focuses the running app. `superset` is the
-		// deb's /usr/bin link; AppImage integration rewrites Exec lines to the
-		// image path, and the un-integrated AppImage never shows actions.
-		desktop: {
-			// electron-builder appends [Desktop Action] groups but never writes
-			// the Actions= key that exposes them, so declare it explicitly —
-			// launchers ignore action groups not listed under Actions.
-			entry: {
-				Name: displayName,
-				Actions: "new-window;",
-				// Electron sets the window class from package.json's desktopName,
-				// so the default (the product name) never matches and the dock
-				// shows a second, iconless entry for the running app.
-				StartupWMClass: "superset",
-			},
-			desktopActions: {
-				"new-window": {
-					Name: "New Window",
-					// Args must stay in sync with linux.executableArgs (the
-					// AppImage default is --no-sandbox when unset); %U is
-					// intentionally omitted. --new-window is what the
-					// second-instance handler keys on to open a window instead
-					// of focusing the running app.
-					Exec: "superset --new-window",
-				},
-			},
-		},
+		// AppImage integrators rewrite Exec lines to the image path.
+		desktop: linuxDesktop(displayName, linuxExecutable),
 	},
 
 	// Windows

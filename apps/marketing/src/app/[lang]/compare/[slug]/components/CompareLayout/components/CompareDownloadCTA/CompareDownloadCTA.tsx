@@ -10,7 +10,11 @@ import {
 	HiMiniEnvelope,
 } from "react-icons/hi2";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
-import { Platform, usePlatform } from "@/app/[lang]/hooks/useOS";
+import {
+	isLinuxPlatform,
+	Platform,
+	usePlatform,
+} from "@/app/[lang]/hooks/useOS";
 import { track } from "@/lib/analytics";
 import { type MobileStore, mobileStoreFor } from "./utils/mobileStoreFor";
 
@@ -47,7 +51,7 @@ function DownloadLabel({ platform }: { platform: Platform }) {
 	}
 	return (
 		<>
-			{platform === Platform.Linux ? (
+			{isLinuxPlatform(platform) ? (
 				<Trans>Download for Linux</Trans>
 			) : (
 				<Trans>Download for macOS</Trans>

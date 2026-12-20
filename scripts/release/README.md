@@ -79,6 +79,8 @@ auto-updater reads. Publishing (either way) also triggers
 `release-cli-lockstep.yml`, which tags `cli-v<version>` and ships the matching
 standalone CLI — no manual CLI step.
 
+Linux package repositories and AUR publication have a separate [operator guide](../linux-repositories/README.md).
+
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on

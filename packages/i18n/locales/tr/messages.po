@@ -23934,6 +23934,9 @@ msgstr "Sesli yazıya dökme ve bas-konuş özelliklerini kullanın."
 msgid "Use your ChatGPT plan."
 msgstr "ChatGPT planınızı kullanın."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Paradev’i güncellemek için sisteminizin paket yöneticisini kullanın."
+
 msgid "Used"
 msgstr "Kullanılan"
 

@@ -80,6 +80,7 @@ import { loadWebviewBrowserExtension } from "./lib/extensions";
 import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
+import { linuxInstall } from "./lib/linux-install";
 import { localDb } from "./lib/local-db";
 import { menuEmitter } from "./lib/menu-events";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
@@ -146,6 +147,8 @@ if (IS_DEV) {
 		);
 	}
 }
+
+if (linuxInstall?.desktopName) app.setDesktopName(linuxInstall.desktopName);
 
 // Dev mode: register with execPath + app script so macOS launches Electron with our entry point
 for (const scheme of REGISTERED_PROTOCOL_SCHEMES) {

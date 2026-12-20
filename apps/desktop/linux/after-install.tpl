@@ -1,6 +1,9 @@
 #!/bin/bash
 
 if type update-alternatives >/dev/null 2>&1; then
+    if [ "$DPKG_MAINTSCRIPT_PACKAGE" = paradev-canary ]; then
+        update-alternatives --remove superset '/opt/${sanitizedProductName}/superset'
+    fi
     # Remove previous link if it doesn't use update-alternatives
     if [ -L '/usr/bin/${executable}' -a -e '/usr/bin/${executable}' -a "`readlink '/usr/bin/${executable}'`" != '/etc/alternatives/${executable}' ]; then
         rm -f '/usr/bin/${executable}'
@@ -57,5 +60,12 @@ if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ] && apparmor_status --enabled > /dev/null 2
 fi
 
 if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ]; then
-    ln -sf '/opt/${sanitizedProductName}/${executable}' "/usr/bin/$DPKG_MAINTSCRIPT_PACKAGE-desktop"
+    launcher="/usr/bin/$DPKG_MAINTSCRIPT_PACKAGE-desktop"
+    target='/opt/${sanitizedProductName}/${executable}'
+    previous=$(readlink "$launcher" || true)
+    if [ "$DPKG_MAINTSCRIPT_PACKAGE" = paradev-canary ] && [ "$previous" = '/opt/${sanitizedProductName}/superset' ]; then
+        ln -sfT "$target" "$launcher"
+    elif [ "$previous" != "$target" ]; then
+        ln -sT "$target" "$launcher"
+    fi
 fi

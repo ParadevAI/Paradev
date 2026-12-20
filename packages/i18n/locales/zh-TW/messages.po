@@ -23934,6 +23934,9 @@ msgstr "使用語音轉寫和按住說話功能。"
 msgid "Use your ChatGPT plan."
 msgstr "使用你的 ChatGPT 方案。"
 
+msgid "Use your system package manager to update Paradev."
+msgstr "請使用系統套件管理員更新 Paradev。"
+
 msgid "Used"
 msgstr "已使用"
 

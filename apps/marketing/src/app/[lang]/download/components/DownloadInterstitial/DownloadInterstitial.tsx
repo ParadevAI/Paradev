@@ -25,6 +25,7 @@ const PLATFORM_LABELS: Record<Platform, string> = {
 	[Platform.MacIntel]: "macOS · Intel",
 	[Platform.Windows]: "Windows",
 	[Platform.Linux]: "Linux · x64",
+	[Platform.LinuxArm64]: "Linux · arm64",
 	[Platform.Mobile]: "Mobile browser",
 	[Platform.Unknown]: "macOS",
 };
@@ -32,7 +33,11 @@ const PLATFORM_LABELS: Record<Platform, string> = {
 const HEADING_CLASS =
 	"text-3xl font-medium tracking-tight text-foreground sm:text-4xl";
 
-export function DownloadInterstitial() {
+export function DownloadInterstitial({
+	linuxArm64Url,
+}: {
+	linuxArm64Url?: string;
+}) {
 	const { platform, archSource } = usePlatform();
 	const firedRef = useRef(false);
 
@@ -44,7 +49,9 @@ export function DownloadInterstitial() {
 	// A phone can't run the app, so mobile visitors get a link to open on their
 	// desktop. Windows has no published build and falls through to the waitlist.
 	const showEmailLink = platform === Platform.Mobile;
-	const canAutoDownload = !showEmailLink && shouldAutoDownload(platform);
+	const canAutoDownload =
+		!showEmailLink && shouldAutoDownload(platform, linuxArm64Url);
+	const url = desktopUrlFor(platform, linuxArm64Url);
 	const showWaitlist = platform === Platform.Windows;
 	// An undetected platform gets the macOS build, so the macOS steps apply
 	const showInstallSteps =
@@ -53,8 +60,6 @@ export function DownloadInterstitial() {
 	useEffect(() => {
 		if (firedRef.current) return;
 		if (!canAutoDownload) return;
-
-		const url = desktopUrlFor(platform);
 
 		// Latched in the callback, not here: if `platform` resolved again before
 		// the timer fired, latching early would strand the pending redirect on
@@ -65,7 +70,7 @@ export function DownloadInterstitial() {
 			window.location.href = url;
 		}, AUTO_DOWNLOAD_DELAY_MS);
 		return () => window.clearTimeout(timer);
-	}, [canAutoDownload, platform, archSource]);
+	}, [canAutoDownload, platform, archSource, url]);
 
 	return (
 		<>
@@ -122,7 +127,7 @@ export function DownloadInterstitial() {
 								</p>
 							) : (
 								<div className="mt-6">
-									<DesktopDownloadButton />
+									<DesktopDownloadButton linuxArm64Url={linuxArm64Url} />
 								</div>
 							)}
 						</div>
@@ -133,7 +138,11 @@ export function DownloadInterstitial() {
 				<div className="space-y-10 pb-8">
 					{showInstallSteps ? <InstallSteps /> : null}
 					{canAutoDownload ? (
-						<DownloadFallback platform={platform} archSource={archSource} />
+						<DownloadFallback
+							platform={platform}
+							archSource={archSource}
+							url={url}
+						/>
 					) : null}
 				</div>
 			) : null}

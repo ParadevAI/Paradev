@@ -2,6 +2,7 @@ export {
 	ArchSource,
 	detectPlatform,
 	isIPad,
+	isLinuxPlatform,
 	isMacPlatform,
 	normalizeArch,
 	Platform,

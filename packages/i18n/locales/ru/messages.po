@@ -23934,6 +23934,9 @@ msgstr "Использовать голосовую расшифровку и р
 msgid "Use your ChatGPT plan."
 msgstr "Используйте свой план ChatGPT."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Чтобы обновить Paradev, используйте системный менеджер пакетов."
+
 msgid "Used"
 msgstr "Использовано"
 

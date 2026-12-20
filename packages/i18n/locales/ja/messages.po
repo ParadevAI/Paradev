@@ -23934,6 +23934,9 @@ msgstr "音声文字起こしとプッシュトゥトーク機能を使用しま
 msgid "Use your ChatGPT plan."
 msgstr "ChatGPTのプランを使用します。"
 
+msgid "Use your system package manager to update Paradev."
+msgstr "システムのパッケージマネージャーを使って Paradev を更新してください。"
+
 msgid "Used"
 msgstr "使用済み"
 

@@ -64,6 +64,29 @@ describe("classifyAsset", () => {
 });
 
 describe("toReleasePlatforms", () => {
+	test("keeps both architectures for each Linux format and skips aliases and signatures", () => {
+		const names = ["Paradev-arm64.AppImage", "paradev-2.0.1-arm64.rpm.sig"];
+		for (const extension of ["AppImage", "deb", "rpm", "pkg.tar.zst"]) {
+			for (const arch of ["x86_64", "aarch64"]) {
+				names.push(`paradev-2.0.1-${arch}.${extension}`);
+			}
+		}
+		const [linux] = toReleasePlatforms(
+			names.map((name) => ({ name, size: 1, browser_download_url: name })),
+			"2.0.1",
+		);
+		expect(linux?.assets.map((asset) => asset.key)).toEqual([
+			"linux-appimage-arm64",
+			"linux-appimage-x64",
+			"linux-deb-arm64",
+			"linux-deb-x64",
+			"linux-rpm-arm64",
+			"linux-rpm-x64",
+			"linux-arch-arm64",
+			"linux-arch-x64",
+		]);
+	});
+
 	test("groups a real release into macOS then Linux, no duplicates", () => {
 		const platforms = toReleasePlatforms(REAL_ASSETS, "1.25.1");
 

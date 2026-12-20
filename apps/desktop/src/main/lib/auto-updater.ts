@@ -5,10 +5,15 @@ import * as Sentry from "@sentry/electron/main";
 import { i18n } from "@superset/i18n";
 import { app, dialog, autoUpdater as nativeUpdater } from "electron";
 import log from "electron-log/main";
-import { autoUpdater, type UpdateCheckResult } from "electron-updater";
+import {
+	AppImageUpdater,
+	autoUpdater as defaultUpdater,
+	type UpdateCheckResult,
+} from "electron-updater";
 import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
+import { linuxInstall } from "main/lib/linux-install";
 import { supersedeStagedUpdate } from "main/lib/supersede-staged-update";
 import {
 	isEnvironmentUpdateError,
@@ -74,6 +79,11 @@ function isPrereleaseBuild(): boolean {
 
 const IS_PRERELEASE = isPrereleaseBuild();
 const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
+// electron-builder can leave the deb marker in the shared AppImage staging tree.
+const autoUpdater =
+	linuxInstall?.updateSource === "appimage"
+		? new AppImageUpdater()
+		: defaultUpdater;
 
 // Use explicit feed URLs to ensure we always fetch platform-specific manifests
 // (for example latest-mac.yml and latest-linux.yml) from the correct release.
@@ -326,8 +336,22 @@ function showUpdateStagedDialog(): void {
 	});
 }
 
+function showSystemUpdateDialog(): void {
+	dialog.showMessageBox({
+		type: "info",
+		title: i18n._(msg({ message: "Updates" })),
+		message: i18n._(
+			msg({ message: "Use your system package manager to update Paradev." }),
+		),
+	});
+}
+
 export function checkForUpdates(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
+		return;
+	}
+	if (linuxInstall?.updateSource === "system") {
+		showSystemUpdateDialog();
 		return;
 	}
 	if (isUpdateCheckDisabledByEnvironment()) {
@@ -364,6 +388,10 @@ export function checkForUpdates(): void {
 }
 
 export function checkForUpdatesInteractive(): void {
+	if (linuxInstall?.updateSource === "system") {
+		showSystemUpdateDialog();
+		return;
+	}
 	if (env.NODE_ENV === "development") {
 		dialog.showMessageBox({
 			type: "info",
@@ -544,6 +572,9 @@ export function setupAutoUpdater(): void {
 		return;
 	}
 
+	const justUpdated = reportInstalledVersion();
+	if (linuxInstall?.updateSource === "system") return;
+
 	// Squirrel.Mac install failures happen in ShipIt out-of-process and never
 	// reach the lib's `error` event, so route both the lib's internal logger
 	// and our own handler narration through electron-log. Both halves of the
@@ -681,24 +712,6 @@ export function setupAutoUpdater(): void {
 		});
 	}
 
-	// If the version changed since the last launch, an update was just
-	// installed — surface a transient confirmation before the first check.
-	const lastRunVersion = appState.data.lastRunVersion;
-	const currentAppVersion = app.getVersion();
-	const justUpdated = !!lastRunVersion && lastRunVersion !== currentAppVersion;
-	if (justUpdated) {
-		log.info(
-			`[auto-updater] Updated: ${lastRunVersion} → ${currentAppVersion}`,
-		);
-		emitStatus(AUTO_UPDATE_STATUS.UPDATED, currentAppVersion);
-	}
-	if (lastRunVersion !== currentAppVersion) {
-		appState.data.lastRunVersion = currentAppVersion;
-		appState.write().catch((error) => {
-			log.error("[auto-updater] Failed to persist lastRunVersion:", error);
-		});
-	}
-
 	const interval = setInterval(checkForUpdates, UPDATE_CHECK_INTERVAL_MS);
 	interval.unref();
 
@@ -718,4 +731,23 @@ export function setupAutoUpdater(): void {
 				log.error("[auto-updater] Failed to start update checks:", error);
 			});
 	}
+}
+
+function reportInstalledVersion(): boolean {
+	const lastRunVersion = appState.data.lastRunVersion;
+	const currentAppVersion = app.getVersion();
+	const justUpdated = !!lastRunVersion && lastRunVersion !== currentAppVersion;
+	if (justUpdated) {
+		log.info(
+			`[auto-updater] Updated: ${lastRunVersion} → ${currentAppVersion}`,
+		);
+		emitStatus(AUTO_UPDATE_STATUS.UPDATED, currentAppVersion);
+	}
+	if (lastRunVersion !== currentAppVersion) {
+		appState.data.lastRunVersion = currentAppVersion;
+		appState.write().catch((error) => {
+			log.error("[auto-updater] Failed to persist lastRunVersion:", error);
+		});
+	}
+	return justUpdated;
 }

@@ -27,7 +27,7 @@ const CARD_COPY_CLASS =
 	"mt-2 min-h-[4.5rem] text-muted-foreground text-sm leading-relaxed";
 const CARD_ACTION_CLASS = "mt-5 flex min-h-10 w-full items-start";
 
-export function SurfaceCards() {
+export function SurfaceCards({ linuxArm64Url }: { linuxArm64Url?: string }) {
 	return (
 		<section className="border-border border-t pt-12 sm:pt-16">
 			<h2 className="font-mono text-brand text-xs uppercase tracking-wider">
@@ -55,7 +55,7 @@ export function SurfaceCards() {
 							</Trans>
 						</p>
 						<div className={CARD_ACTION_CLASS}>
-							<DesktopDownloadButton />
+							<DesktopDownloadButton linuxArm64Url={linuxArm64Url} />
 						</div>
 					</div>
 				</article>

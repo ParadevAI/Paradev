@@ -23934,6 +23934,9 @@ msgstr "Používat přepis řeči a funkce push-to-talk."
 msgid "Use your ChatGPT plan."
 msgstr "Použijte svůj plán ChatGPT."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "K aktualizaci aplikace Paradev použijte správce balíčků svého systému."
+
 msgid "Used"
 msgstr "Využito"
 

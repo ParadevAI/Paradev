@@ -23934,6 +23934,9 @@ msgstr "Sprachtranskription und Push-to-Talk nutzen."
 msgid "Use your ChatGPT plan."
 msgstr "Nutze dein ChatGPT-Abo."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Verwende die Paketverwaltung deines Systems, um Paradev zu aktualisieren."
+
 msgid "Used"
 msgstr "Verbraucht"
 

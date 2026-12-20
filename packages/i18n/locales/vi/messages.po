@@ -23934,6 +23934,9 @@ msgstr "Dùng tính năng chuyển giọng nói thành văn bản và nhấn đ�
 msgid "Use your ChatGPT plan."
 msgstr "Dùng gói ChatGPT của bạn."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Dùng trình quản lý gói của hệ thống để cập nhật Paradev."
+
 msgid "Used"
 msgstr "Đã dùng"
 

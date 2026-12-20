@@ -1,7 +1,16 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: ${executable} is an electron-builder template placeholder
-import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import {
+	lstatSync,
+	mkdtempSync,
+	readFileSync,
+	readlinkSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const upstreamDir = dirname(
@@ -16,6 +25,7 @@ const REPLACED_UPSTREAM_LINES: Record<string, string[]> = {
 		"  APPARMOR_PROFILE_TARGET='/etc/apparmor.d/${executable}'",
 	],
 	"after-remove.tpl": [
+		"    update-alternatives --remove '${executable}' '/usr/bin/${executable}'",
 		"APPARMOR_PROFILE_DEST='/etc/apparmor.d/${executable}'",
 		'if [ -f "$APPARMOR_PROFILE_DEST" ]; then',
 	],
@@ -49,4 +59,62 @@ describe("deb maintainer scripts", () => {
 			expect(missing).toEqual(replaced);
 		});
 	}
+});
+
+describe.skipIf(process.platform !== "linux")("deb launcher ownership", () => {
+	let dir: string;
+	let launcher: string;
+	beforeEach(() => {
+		dir = mkdtempSync(join(tmpdir(), "desktop-launcher-"));
+		launcher = join(dir, "paradev-canary-desktop");
+	});
+	afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+	function runLauncherBlock(action: "install" | "remove") {
+		const template = readFileSync(
+			join(import.meta.dir, `after-${action}.tpl`),
+			"utf8",
+		);
+		const block = template
+			.split('if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ]; then\n')[1]
+			?.split("\nfi")[0];
+		if (!block?.includes('launcher="/usr/bin/'))
+			throw new Error("Missing launcher block");
+		const script = block
+			.replaceAll("/usr/bin/", "$PWD/")
+			.replaceAll("${sanitizedProductName}", "Superset Canary")
+			.replaceAll("${executable}", "superset-canary");
+		return Bun.spawnSync(["bash", "-c", script], {
+			cwd: dir,
+			env: { DPKG_MAINTSCRIPT_PACKAGE: "paradev-canary" },
+		}).exitCode;
+	}
+
+	it("installs and removes its own link", () => {
+		expect(runLauncherBlock("install")).toBe(0);
+		expect(readlinkSync(launcher)).toBe("/opt/Superset Canary/superset-canary");
+		expect(runLauncherBlock("remove")).toBe(0);
+		expect(lstatSync(launcher, { throwIfNoEntry: false })).toBeUndefined();
+	});
+
+	it("migrates and reinstalls the legacy Canary link", () => {
+		symlinkSync("/opt/Superset Canary/superset", launcher);
+		expect(runLauncherBlock("install")).toBe(0);
+		expect(runLauncherBlock("install")).toBe(0);
+		expect(readlinkSync(launcher)).toBe("/opt/Superset Canary/superset-canary");
+	});
+
+	it("leaves an unrelated file untouched during install and removal", () => {
+		writeFileSync(launcher, "existing command");
+		expect(runLauncherBlock("install")).not.toBe(0);
+		expect(runLauncherBlock("remove")).toBe(0);
+		expect(readFileSync(launcher, "utf8")).toBe("existing command");
+	});
+
+	it("preserves a broken symlink owned by another program", () => {
+		symlinkSync("/opt/other/program", launcher);
+		expect(runLauncherBlock("install")).not.toBe(0);
+		expect(runLauncherBlock("remove")).toBe(0);
+		expect(readlinkSync(launcher)).toBe("/opt/other/program");
+	});
 });
