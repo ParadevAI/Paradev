@@ -6574,6 +6574,9 @@ msgstr "Kon de terminal niet sluiten"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Kan de sterstatus niet bevestigen. Controleer of de GitHub-CLI (`gh`) is geïnstalleerd, of je bent ingelogd en of je een netwerkverbinding hebt"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "De wisseling van organisatie kon niet worden bevestigd"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Verbinden mislukt (fout {status}). Probeer het opnieuw."
 
@@ -6695,6 +6698,9 @@ msgstr "Kan de payload van deze run niet laden."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Je chats konden niet worden geladen. Opnieuw proberen…"
+
+msgid "Couldn't load your organizations."
+msgstr "Je organisaties konden niet worden geladen."
 
 msgid "Couldn't load your plugins."
 msgstr "Je plugins konden niet worden geladen."
@@ -6887,6 +6893,9 @@ msgstr "Kan de achtergrondtaak niet stoppen"
 
 msgid "Couldn't stop the chat"
 msgstr "Kon de chat niet stoppen"
+
+msgid "Couldn't switch organization"
+msgstr "Wisselen van organisatie is mislukt"
 
 msgid "Couldn't switch the account"
 msgstr "Kon niet van account wisselen"
@@ -7290,6 +7299,9 @@ msgstr "Huidige toegang"
 
 msgid "Current level"
 msgstr "Huidig niveau"
+
+msgid "Current organization"
+msgstr "Huidige organisatie"
 
 msgid "Current pace"
 msgstr "Huidig tempo"
@@ -15545,6 +15557,9 @@ msgstr "URL van organisatie bijgewerkt!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Organisatie: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Organisaties"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organiseer je werk in teams. Taken en integraties kunnen per team synchroniseren."
 
@@ -21245,6 +21260,9 @@ msgstr "Continuïteit · actieve dagen van 30"
 msgid "Switch account"
 msgstr "Van account wisselen"
 
+msgid "Switch account?"
+msgstr "Van account wisselen?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Stap over van Orca naar {companyName}"
 
@@ -25074,6 +25092,10 @@ msgstr "Je zou <0>#{0}</0> van {1} zijn."
 
 msgid "You'd be one of the first on the board."
 msgstr "Je zou een van de eersten op de ranglijst zijn."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Je wordt uitgelogd bij {0} zodat je met een ander account kunt inloggen."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Je moet opnieuw inloggen om Paradev op dit apparaat te gebruiken."

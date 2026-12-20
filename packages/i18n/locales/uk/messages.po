@@ -6568,6 +6568,9 @@ msgstr "Не вдалося закрити термінал"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Не вдалося підтвердити статус зірки. Перевірте, що GitHub CLI (`gh`) встановлено, вхід у нього виконано і є з'єднання з мережею"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Не вдалося підтвердити зміну організації"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Не вдалося підключитися (помилка {status}). Спробуйте ще раз."
 
@@ -6689,6 +6692,9 @@ msgstr "Не вдалося завантажити дані цього запу�
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Не вдалося завантажити чати. Повторна спроба…"
+
+msgid "Couldn't load your organizations."
+msgstr "Не вдалося завантажити ваші організації."
 
 msgid "Couldn't load your plugins."
 msgstr "Не вдалося завантажити ваші плагіни."
@@ -6881,6 +6887,9 @@ msgstr "Не вдалося зупинити фонове завдання"
 
 msgid "Couldn't stop the chat"
 msgstr "Не вдалося зупинити чат"
+
+msgid "Couldn't switch organization"
+msgstr "Не вдалося змінити організацію"
 
 msgid "Couldn't switch the account"
 msgstr "Не вдалося перемкнути обліковий запис"
@@ -7284,6 +7293,9 @@ msgstr "Поточний доступ"
 
 msgid "Current level"
 msgstr "Поточний рівень"
+
+msgid "Current organization"
+msgstr "Поточна організація"
 
 msgid "Current pace"
 msgstr "Поточний темп"
@@ -15539,6 +15551,9 @@ msgstr "URL організації оновлено!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Організація: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Організації"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Організуйте роботу за командами. Завдання й інтеграції можуть синхронізуватися окремо для кожної команди."
 
@@ -21239,6 +21254,9 @@ msgstr "Регулярність · активних днів із 30"
 msgid "Switch account"
 msgstr "Змінити обліковий запис"
 
+msgid "Switch account?"
+msgstr "Змінити обліковий запис?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Перейдіть із Orca на {companyName}"
 
@@ -25068,6 +25086,10 @@ msgstr "Ваше місце було б <0>#{0}</0> із {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Ви були б одним із перших у рейтингу."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Ви вийдете з облікового запису {0}, щоб увійти в інший."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Щоб користуватися Paradev на цьому пристрої, потрібно знову ввійти."

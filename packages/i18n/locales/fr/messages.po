@@ -6574,6 +6574,9 @@ msgstr "Impossible de fermer le terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Impossible de confirmer l'état de l'étoile. Vérifiez que la CLI GitHub (`gh`) est installée, que vous y êtes connecté et que vous disposez d'une connexion réseau"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Impossible de confirmer le changement d’organisation"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Connexion impossible (erreur {status}). Réessayez."
 
@@ -6695,6 +6698,9 @@ msgstr "Impossible de charger la charge utile de cette exécution."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Impossible de charger vos discussions. Nouvelle tentative…"
+
+msgid "Couldn't load your organizations."
+msgstr "Impossible de charger vos organisations."
 
 msgid "Couldn't load your plugins."
 msgstr "Impossible de charger vos plugins."
@@ -6887,6 +6893,9 @@ msgstr "Impossible d'arrêter la tâche en arrière-plan"
 
 msgid "Couldn't stop the chat"
 msgstr "Impossible d'arrêter la discussion"
+
+msgid "Couldn't switch organization"
+msgstr "Impossible de changer d’organisation"
 
 msgid "Couldn't switch the account"
 msgstr "Impossible de changer de compte"
@@ -7290,6 +7299,9 @@ msgstr "Accès actuel"
 
 msgid "Current level"
 msgstr "Niveau actuel"
+
+msgid "Current organization"
+msgstr "Organisation actuelle"
 
 msgid "Current pace"
 msgstr "Rythme actuel"
@@ -15545,6 +15557,9 @@ msgstr "URL de l'organisation mise à jour !"
 msgid "Organization: <0>{0}</0>"
 msgstr "Organisation : <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Organisations"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organisez votre travail en équipes. Les tâches et les intégrations peuvent se synchroniser par équipe."
 
@@ -21245,6 +21260,9 @@ msgstr "Régularité · jours actifs sur 30"
 msgid "Switch account"
 msgstr "Changer de compte"
 
+msgid "Switch account?"
+msgstr "Changer de compte ?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Passez de Orca à {companyName}"
 
@@ -25074,6 +25092,10 @@ msgstr "Vous seriez <0>n°{0}</0> sur {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Vous seriez parmi les premiers du classement."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Vous serez déconnecté de {0} pour pouvoir vous connecter avec un autre compte."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Vous devrez vous reconnecter pour utiliser Paradev sur cet appareil."

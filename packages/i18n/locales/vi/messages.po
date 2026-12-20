@@ -6574,6 +6574,9 @@ msgstr "Không thể đóng terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Không xác nhận được trạng thái sao. Hãy kiểm tra GitHub CLI (`gh`) đã cài, đã đăng nhập và bạn có kết nối mạng"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Không thể xác nhận việc chuyển tổ chức"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Không thể kết nối (lỗi {status}). Vui lòng thử lại."
 
@@ -6695,6 +6698,9 @@ msgstr "Không thể tải payload của lần chạy này."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Không tải được các cuộc trò chuyện. Đang thử lại…"
+
+msgid "Couldn't load your organizations."
+msgstr "Không thể tải các tổ chức của bạn."
 
 msgid "Couldn't load your plugins."
 msgstr "Không thể tải các plugin của bạn."
@@ -6887,6 +6893,9 @@ msgstr "Không thể dừng tác vụ nền"
 
 msgid "Couldn't stop the chat"
 msgstr "Không thể dừng trò chuyện"
+
+msgid "Couldn't switch organization"
+msgstr "Không thể chuyển tổ chức"
 
 msgid "Couldn't switch the account"
 msgstr "Không thể chuyển tài khoản"
@@ -7290,6 +7299,9 @@ msgstr "Quyền truy cập hiện tại"
 
 msgid "Current level"
 msgstr "Mức hiện tại"
+
+msgid "Current organization"
+msgstr "Tổ chức hiện tại"
 
 msgid "Current pace"
 msgstr "Tốc độ hiện tại"
@@ -15545,6 +15557,9 @@ msgstr "Đã cập nhật URL tổ chức!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Tổ chức: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Tổ chức"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Sắp xếp công việc theo nhóm. Tác vụ và tích hợp có thể đồng bộ riêng cho từng nhóm."
 
@@ -21245,6 +21260,9 @@ msgstr "Duy trì · số ngày hoạt động trong 30 ngày"
 msgid "Switch account"
 msgstr "Chuyển tài khoản"
 
+msgid "Switch account?"
+msgstr "Chuyển tài khoản?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Chuyển từ Orca sang {companyName}"
 
@@ -25074,6 +25092,10 @@ msgstr "Bạn sẽ đứng <0>#{0}</0> trong {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Bạn sẽ là một trong những người đầu tiên trên bảng."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Bạn sẽ đăng xuất khỏi tài khoản {0} để có thể đăng nhập bằng tài khoản khác."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Bạn sẽ phải đăng nhập lại để dùng Paradev trên thiết bị này."

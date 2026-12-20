@@ -9,10 +9,7 @@ export function PostHogUserIdentifier() {
 	/** Who PostHog currently thinks this is, so neither call repeats itself. */
 	const identifiedUserId = useRef<string | null>(null);
 	const userId = session?.user?.id;
-	const { data: settings } = useQuery({
-		...userSettingsQuery,
-		enabled: !!userId,
-	});
+	const { data: settings } = useQuery(userSettingsQuery(userId));
 	const experimentalChat = settings?.experimentalChat;
 
 	useEffect(() => {

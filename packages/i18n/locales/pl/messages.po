@@ -6574,6 +6574,9 @@ msgstr "Nie udało się zamknąć terminala"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Nie udało się potwierdzić statusu gwiazdki. Sprawdź, czy GitHub CLI (`gh`) jest zainstalowane, zalogowane i czy masz połączenie z siecią"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Nie udało się potwierdzić zmiany organizacji"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Nie udało się połączyć (błąd {status}). Spróbuj ponownie."
 
@@ -6695,6 +6698,9 @@ msgstr "Nie udało się wczytać ładunku tego uruchomienia."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Nie udało się wczytać czatów. Ponawianie…"
+
+msgid "Couldn't load your organizations."
+msgstr "Nie udało się wczytać Twoich organizacji."
 
 msgid "Couldn't load your plugins."
 msgstr "Nie udało się wczytać Twoich wtyczek."
@@ -6887,6 +6893,9 @@ msgstr "Nie udało się zatrzymać zadania w tle"
 
 msgid "Couldn't stop the chat"
 msgstr "Nie udało się zatrzymać czatu"
+
+msgid "Couldn't switch organization"
+msgstr "Nie udało się zmienić organizacji"
 
 msgid "Couldn't switch the account"
 msgstr "Nie udało się przełączyć konta"
@@ -7290,6 +7299,9 @@ msgstr "Obecny dostęp"
 
 msgid "Current level"
 msgstr "Obecny poziom"
+
+msgid "Current organization"
+msgstr "Bieżąca organizacja"
 
 msgid "Current pace"
 msgstr "Obecne tempo"
@@ -15545,6 +15557,9 @@ msgstr "Zaktualizowano adres URL organizacji!"
 msgid "Organization: <0>{0}</0>"
 msgstr "Organizacja: <0>{0}</0>"
 
+msgid "Organizations"
+msgstr "Organizacje"
+
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organizuj pracę w zespoły. Zadania i integracje mogą synchronizować się per zespół."
 
@@ -21245,6 +21260,9 @@ msgstr "Regularność · aktywne dni z 30"
 msgid "Switch account"
 msgstr "Zmień konto"
 
+msgid "Switch account?"
+msgstr "Zmienić konto?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Przejdź z Orca na {companyName}"
 
@@ -25074,6 +25092,10 @@ msgstr "Twoje miejsce to <0>#{0}</0> z {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Znajdziesz się wśród pierwszych na tablicy."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Nastąpi wylogowanie z konta {0}, aby można było zalogować się na inne konto."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Trzeba będzie zalogować się ponownie, aby korzystać z Paradev na tym urządzeniu."
