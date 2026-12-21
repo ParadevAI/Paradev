@@ -1257,10 +1257,7 @@ describe("probeIdentity", () => {
 		relevantPeople: [{ id: "77", name: "Test Teammate" }],
 	});
 
-	const respondMonday = (
-		context: ReturnType<typeof mondayUserContext>,
-		{ structured }: { structured: boolean },
-	) => {
+	const respondMonday = (context: ReturnType<typeof mondayUserContext>) => {
 		const calls: {
 			url: string;
 			method?: string;
@@ -1286,7 +1283,7 @@ describe("probeIdentity", () => {
 			const result =
 				body.method === "tools/call"
 					? {
-							...(structured ? { structuredContent: context } : {}),
+							structuredContent: context,
 							content: [{ type: "text", text: JSON.stringify(context) }],
 						}
 					: { protocolVersion: "2025-06-18" };
@@ -1306,9 +1303,7 @@ describe("probeIdentity", () => {
 
 	test("monday_mcp asks the MCP server's get_user_context tool and tells two users apart", async () => {
 		const probe = async (id: string, name: string) => {
-			const calls = respondMonday(mondayUserContext(id, name), {
-				structured: true,
-			});
+			const calls = respondMonday(mondayUserContext(id, name));
 			const identity = await probeIdentity(
 				"monday_mcp",
 				connectorMethod(requireConnector("monday_mcp")),
@@ -1342,10 +1337,8 @@ describe("probeIdentity", () => {
 		expect(second.identity.account.id).not.toBe(first.identity.account.id);
 	});
 
-	test("monday_mcp names an API token by its user from the tool's text content", async () => {
-		const calls = respondMonday(mondayUserContext("40000003", "Test User"), {
-			structured: false,
-		});
+	test("monday_mcp names an API token by its user", async () => {
+		const calls = respondMonday(mondayUserContext("40000003", "Test User"));
 
 		const identity = await probeIdentity(
 			"monday_mcp",

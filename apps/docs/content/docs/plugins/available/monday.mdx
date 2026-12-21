@@ -12,16 +12,18 @@ Tools come from monday.com's own MCP server at `https://mcp.monday.com/mcp`. Par
 
 Some tools only read data, for example `get_user_context`, `search`, `get_board_info`, `get_board_items_page`, `get_updates`, `read_docs` and `list_workspaces`. Other tools change data, for example `create_item`, `change_item_column_values`, `create_update` and `create_doc`.
 
-Each tool runs as you. The agent can only reach the workspaces, boards and items that you can reach in monday.com. Each tool call counts against your account's daily API call limit. The sprint tools work only in monday dev accounts.
+Each tool runs as you. The agent can only reach the workspaces, boards and items that you can reach in monday.com. Tool calls count against your account's daily API call limit, and one tool call can use more than one API call. The limit depends on your plan. See [monday.com's rate limits](https://developer.monday.com/api-reference/docs/rate-limits). The sprint tools work only in monday dev accounts.
 
 ## Authentication
 
 | Method | Details |
 |:-------|:--------|
 | OAuth 2.0 | You sign in to monday.com in your browser. monday.com reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
-| API token | Paste your personal API token. In monday.com, select your profile picture → **Developers** → **API token** → **Show**. The token can do everything you can do in monday.com. If you regenerate the token, the connection stops working. |
+| API token | Paste your personal API token. In monday.com, select your profile picture → **Developers** → **API token** → **Show**. The token can do everything you can do in monday.com. If you regenerate the token, the connection stops working. Guests do not have an API token, so they must use OAuth. |
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+You must have MCP access in your monday.com account. Viewers cannot use the monday.com API, so they cannot use this plugin.
 
 ### Admin approval
 
@@ -30,11 +32,11 @@ Paradev is not one of monday.com's pre-approved AI clients, so an account admin 
 - When a member signs in for the first time, monday.com shows **Admin approval required** and sends the request to the account admins. The connection works after an admin approves it and the member connects again.
 - An admin who signs in approves Paradev for the account at the same time.
 - By default, members can ask for approval, and viewers and guests cannot. On the Enterprise plan, admins can choose which roles can ask.
-- Admins manage approvals in **Administration → Connections → AI connectors → Dynamic connectors**. If an admin revokes Paradev, the tools can work for up to 24 hours more, until the access token expires.
-- Admins can turn off AI connectors or limit MCP to some workspaces. Then the agent cannot reach those workspaces.
+- Admins manage approvals in **Administration → Connections → AI connectors → Dynamic connectors**. The approval does not give a member MCP access or more permissions in monday.com.
+- If an admin revokes Paradev, the tools stop at the next token refresh. While monday.com's dynamic connectors are in early access, this can take up to 24 hours.
 
 An API token does not need admin approval.
 
 ### Accounts
 
-Paradev shows each connection by your monday.com name. If you are in more than one monday.com account, each account is its own connection. Connect again while you are signed in to the other account.
+Paradev shows each connection by your monday.com name. If you are in more than one monday.com account, each account is its own connection. Connect again while you are signed in to the other account. monday.com does not tell Paradev the account name, so two connections can show the same name.
