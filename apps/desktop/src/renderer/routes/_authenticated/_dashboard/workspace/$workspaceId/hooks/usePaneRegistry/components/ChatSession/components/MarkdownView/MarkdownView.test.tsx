@@ -105,3 +105,26 @@ test("a workspace deep link opens the workspace in the app, with or without a mo
 	expect(router.history.location.pathname).toBe("/workspace/workspace-2");
 	expect(openLink).not.toHaveBeenCalled();
 });
+
+test("workspace images need a workspace, while HTTPS images retain Streamdown's viewer", () => {
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	});
+	const view = render(
+		<RouterContextProvider router={router}>
+			<MarkdownView
+				text={
+					"![Local](plans/local/shot.png) ![Web](https://example.com/shot.png) ![Escape](../private.png) ![](bad.svg)"
+				}
+			/>
+		</RouterContextProvider>,
+	);
+	expect(view.container.textContent).toContain("Local");
+	expect(view.container.textContent).toContain("Escape");
+	expect(view.container.textContent).toContain("Image blocked");
+	const images = view.container.querySelectorAll("img");
+	expect(images).toHaveLength(1);
+	expect(images[0]?.getAttribute("src")).toBe("https://example.com/shot.png");
+	expect(images[0]?.getAttribute("alt")).toBe("Web");
+});

@@ -5,6 +5,7 @@ export * from "./composerAnswer/composerAnswer";
 export * from "./config/sessionSelections";
 export * from "./continuePrompt/continuePrompt";
 export * from "./harness/harness";
+export * from "./markdown/chatImagePath";
 export * from "./markdown/fenceState";
 export * from "./markdown/splitBlocks";
 export * from "./outbox/outbox";
