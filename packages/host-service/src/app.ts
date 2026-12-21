@@ -1,6 +1,8 @@
+import { join } from "node:path";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
+import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import {
 	SUPERSET_LAUNCH_SOURCE_HEADER,
@@ -13,7 +15,6 @@ import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 const MAX_DISPLAY_BUFFER_BYTES = 32 * 1024 * 1024;
 const MAX_DISPLAY_PENDING = 64;
 
-import type { AgentJobRunner } from "@superset/exec-server";
 import { TRPCError } from "@trpc/server";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
@@ -28,7 +29,6 @@ import {
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
-import { createHostExecServer, registerExecRoutes } from "./exec-routes";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
 import { registerForwardMuxRoute } from "./ports/forward-mux-route";
 import { portManager } from "./ports/port-manager";
@@ -38,6 +38,7 @@ import {
 } from "./projects/project-deletion";
 import type { ApiAuthProvider } from "./providers/auth";
 import type { HostAuthProvider } from "./providers/host-auth";
+import { AgentJobRunner } from "./runtime/agent-jobs";
 import {
 	ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
 	runArchivedWorkspaceCleanup,
@@ -335,8 +336,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	});
 	pageWatch.subscribeToTerminalEvents(eventBus);
 
-	const execServer = createHostExecServer({ dbPath: config.dbPath });
-	const agentJobs = execServer.runner;
+	const agentJobs = new AgentJobRunner({
+		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
+	});
 
 	const chatSync = createChatSync({
 		runtime: () => chatV3.existingRuntime(),
@@ -597,7 +599,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		upgradeWebSocket,
 	});
 	registerChatV3Routes({ app, db, mount: chatV3, upgradeWebSocket });
-	registerExecRoutes(app, { server: execServer, hostAuth: providers.hostAuth });
 
 	// tRPC answers a streamed batch before it has read the request body, and
 	// a sandbox's ingress treats that early response as the end of the

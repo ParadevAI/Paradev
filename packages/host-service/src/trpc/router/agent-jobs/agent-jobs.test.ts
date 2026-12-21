@@ -2,24 +2,19 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	createExecServer,
-	type ExecServer,
-	type ProcessExited,
-} from "@superset/exec-server";
+import { AgentJobRunner } from "../../../runtime/agent-jobs";
 import type { HostServiceContext } from "../../../types";
 import { agentJobsRouter } from "./agent-jobs";
 
 let root: string;
 let cwd: string;
-let server: ExecServer;
-let exits: ProcessExited[];
+let runner: AgentJobRunner;
 
 function caller() {
 	const ctx = {
 		isAuthenticated: true,
 		runtime: {
-			agentJobs: server.runner,
+			agentJobs: runner,
 			filesystem: { resolveWorkspaceRoot: () => cwd },
 		},
 	} as unknown as HostServiceContext;
@@ -29,16 +24,13 @@ function caller() {
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), "agent-jobs-router-"));
 	cwd = mkdtempSync(join(tmpdir(), "agent-jobs-router-cwd-"));
-	exits = [];
-	server = createExecServer({
-		root: join(root, "jobs"),
-		cwd: root,
-		notifier: { exited: (event) => exits.push(event), matched: () => {} },
+	runner = new AgentJobRunner({
+		rootDir: join(root, "jobs"),
 	});
 });
 
 afterEach(() => {
-	server.stopAll();
+	runner.stopAll();
 	rmSync(root, { recursive: true, force: true });
 	rmSync(cwd, { recursive: true, force: true });
 });
@@ -105,36 +97,5 @@ describe("agentJobs router", () => {
 				waitMs: 0,
 			}),
 		).rejects.toThrow("not found");
-	});
-
-	it("is an alias of the exec server: list and exit notice", async () => {
-		const api = caller();
-		const job = await api.exec({
-			callId: "s1:c2",
-			sessionId: "s1",
-			workspaceId: "w1",
-			command: "sleep 1; echo hi",
-			notify: { exit: true },
-		});
-		const listed = await server.call("process/list", { status: "running" });
-		expect(listed.processes.map((p) => p.processId)).toEqual([job.jobId]);
-
-		const out = await api.output({
-			sessionId: "s1",
-			jobId: job.jobId,
-			fromOffset: 0,
-			waitMs: 5_000,
-		});
-		expect(out.chunk).toBe("hi\n");
-		const end = await api.output({
-			sessionId: "s1",
-			jobId: job.jobId,
-			fromOffset: out.nextOffset,
-			waitMs: 2_000,
-		});
-		expect(end.status).toBe("done");
-		expect(exits).toEqual([
-			{ processId: job.jobId, sessionId: "s1", status: "done", exitCode: 0 },
-		]);
 	});
 });

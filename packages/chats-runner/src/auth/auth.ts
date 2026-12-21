@@ -12,10 +12,6 @@ export interface Grant {
 	sessionId: string;
 }
 
-export interface ExecGrant {
-	scope: "exec";
-}
-
 /** The websocket subprotocol a client offers next to the token; the server answers with it. */
 export const ACP_PROTOCOL = "acp";
 
@@ -60,17 +56,6 @@ export function createTokenVerifier(opts: {
 			throw new TokenError("unknown scope");
 		if (typeof payload.sid !== "string") throw new TokenError("bad session");
 		return { scope: payload.scope, sessionId: payload.sid };
-	};
-}
-
-export function createExecTokenVerifier(opts: {
-	publicKey: CryptoKey;
-	boxId: string;
-}) {
-	return async function verify(token: string): Promise<ExecGrant> {
-		const payload = await verifyFor(opts, token, ["exp"]);
-		if (payload.scope !== "exec") throw new TokenError("unknown scope");
-		return { scope: "exec" };
 	};
 }
 
