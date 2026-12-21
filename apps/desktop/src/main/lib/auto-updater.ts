@@ -272,16 +272,22 @@ async function installUnlessSuperseded(): Promise<void> {
 		isInstalling = false;
 		return;
 	}
-	if (
-		linuxInstall?.updateSource === "deb" &&
-		!(await canInstallStandaloneDeb(app.getVersion()))
-	) {
-		isInstalling = false;
-		autoUpdater.autoInstallOnAppQuit = false;
-		usesSystemUpdates = true;
-		emitStatus(AUTO_UPDATE_STATUS.IDLE);
-		showSystemUpdateDialog();
-		return;
+	if (linuxInstall?.updateSource === "deb") {
+		const allowed = await canInstallStandaloneDeb(app.getVersion());
+		if (allowed === undefined) {
+			isInstalling = false;
+			log.warn("[auto-updater] Could not confirm deb ownership before install");
+			emitStatus(AUTO_UPDATE_STATUS.ERROR);
+			return;
+		}
+		if (!allowed) {
+			isInstalling = false;
+			autoUpdater.autoInstallOnAppQuit = false;
+			usesSystemUpdates = true;
+			emitStatus(AUTO_UPDATE_STATUS.IDLE);
+			showSystemUpdateDialog();
+			return;
+		}
 	}
 	setSkipQuitConfirmation();
 	if (isSquirrelStaging) {
@@ -709,7 +715,7 @@ function startAutoUpdater(request?: () => void): void {
 				return;
 			event.preventDefault();
 			void canInstallStandaloneDeb(app.getVersion()).then((allowed) => {
-				approved = allowed;
+				approved = allowed === true;
 				app.quit();
 			});
 		});

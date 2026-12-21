@@ -84,7 +84,7 @@ export async function isAptManaged(
 export async function canInstallStandaloneDeb(
 	version: string,
 	query = queryPackage,
-): Promise<boolean> {
+): Promise<boolean | undefined> {
 	const name = prerelease(version) ? "paradev-canary" : "paradev";
 	try {
 		const [sources, installed] = await Promise.all([
@@ -101,7 +101,7 @@ export async function canInstallStandaloneDeb(
 				`install ok installed ${version.replace("-canary.", "~canary.")}`
 		);
 	} catch {
-		return false;
+		return undefined;
 	}
 }
 

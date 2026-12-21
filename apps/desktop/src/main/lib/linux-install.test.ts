@@ -87,11 +87,18 @@ test("a staged deb cannot overwrite a new APT source or a changed installation",
 	expect(await check("install ok installed 1.2.0")).toBe(false);
 	expect(await check("hold ok installed 1.0.0")).toBe(false);
 	expect(await check("deinstall ok config-files 1.0.0")).toBe(false);
-	expect(
-		await canInstallStandaloneDeb("1.0.0", async () => {
-			throw new Error("unavailable");
-		}),
-	).toBe(false);
+});
+
+test("a failed install-time query leaves ownership unknown and retryable", async () => {
+	for (const command of ["apt-cache", "dpkg-query"]) {
+		const check = (failed: boolean) =>
+			canInstallStandaloneDeb("1.0.0", async (file) => {
+				if (failed && file.endsWith(command)) throw new Error("unavailable");
+				return file.endsWith("apt-cache") ? "" : "install ok installed 1.0.0";
+			});
+		expect(await check(true)).toBeUndefined();
+		expect(await check(false)).toBe(true);
+	}
 });
 
 test("Canary checks its own Debian version before installing", async () => {
