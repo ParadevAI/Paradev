@@ -14,6 +14,9 @@ type LinkTarget = { href: string; url: URL | null; isLocalPath: boolean };
 
 type LinkUnfurler = (target: LinkTarget, webUrl: string) => LinkUnfurl | null;
 
+const HUGGING_FACE_HOST = /(^|\.)(huggingface\.co|hf\.co|hf\.space)$/;
+const HUGGING_FACE_FILE_PATH = /\/(blob|resolve|raw)\//;
+
 const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)beeper\.com$/, "beeper"],
 	[/^mail\.google\.com$/, "gmail"],
@@ -56,7 +59,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)tavily\.com$/, "tavily"],
 	[/(^|\.)grafana\.(com|net)$/, "grafana"],
 	[/(^|\.)launchdarkly\.com$/, "launchdarkly"],
-	[/(^|\.)(huggingface\.co|hf\.co|hf\.space)$/, "huggingface"],
+	[HUGGING_FACE_HOST, "huggingface"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;
@@ -125,6 +128,16 @@ const linearIssue: LinkUnfurler = ({ url }) => {
 	return { icon: { kind: "plugin", name: "linear" }, label: identifier };
 };
 
+const huggingfaceFile: LinkUnfurler = (target, webUrl) => {
+	const { url } = target;
+	if (!url || !HUGGING_FACE_HOST.test(url.hostname)) return null;
+	if (!HUGGING_FACE_FILE_PATH.test(url.pathname)) return null;
+	const unfurl = file(target, webUrl);
+	return unfurl?.label
+		? { icon: { kind: "plugin", name: "huggingface" }, label: unfurl.label }
+		: null;
+};
+
 const service: LinkUnfurler = ({ url }) => {
 	if (!url) return null;
 	const entry = SERVICE_HOSTS.find(([host]) => host.test(url.hostname));
@@ -148,6 +161,7 @@ const UNFURLERS: LinkUnfurler[] = [
 	githubReference,
 	linearIssue,
 	googleDocs,
+	huggingfaceFile,
 	service,
 	file,
 ];
