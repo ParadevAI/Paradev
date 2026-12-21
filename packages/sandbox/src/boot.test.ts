@@ -215,6 +215,44 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 		});
 	});
 
+	test("a wake repairs an upper image e2fsck -p gives up on, and refuses only one -y cannot repair", () => {
+		const start = overlayRoot.indexOf("mount_upper_fs() {");
+		const dir = mkdtempSync(join(tmpdir(), "ovl-repair-"));
+		writeFileSync(join(dir, "upper.img"), "");
+		const log = join(dir, "boot.log");
+		writeFileSync(log, "");
+		const wake = (repairExit: number) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -euo pipefail
+refuse() { echo "$*" >&2; exit 1; }
+mountpoint() { return 1; }
+mkdir() { :; }
+e2fsck() { [ "$1" = -p ] && return 4; return ${repairExit}; }
+losetup() { echo /dev/loop7; }
+mount() { echo mounted; }
+${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
+mount_upper_fs`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						IMAGE: join(dir, "upper.img"),
+						UPPER_FS: "/upper",
+						SUPERSET_BOOT_LOG: log,
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(wake(4)).toMatchObject({ status: 1, stdout: "" });
+		expect(wake(1)).toMatchObject({ status: 0, stdout: "mounted\n" });
+		expect(readFileSync(log, "utf8")).toMatch(
+			/^\d{13} overlay\.repaired e2fsck=4\n$/,
+		);
+	});
+
 	const retireTmp = (shims: string) => {
 		const start = overlayRoot.indexOf("retire_tmp() {");
 		const end = overlayRoot.indexOf("\ninner() {", start);
@@ -778,6 +816,7 @@ describe("superset-quiesce", () => {
 				`mountpoint() { return 0; }
 timeout() { shift; "$@"; }
 sync() { echo sync >> ${calls}; }
+fstrim() { echo "fstrim $*" >> ${calls}; }
 sleep() { echo "sleep $*" >> ${calls}; }
 setsid() { echo "setsid $*" >> ${calls}; }
 fsfreeze() {
@@ -794,11 +833,12 @@ ${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}
 		return { status, calls: readFileSync(calls, "utf8").trim().split("\n") };
 	};
 
-	test("starts its own thaw before it syncs, then freezes the upper image's fs before the drive it lives on", () => {
+	test("starts its own thaw, trims the upper image before it syncs, then freezes the upper image's fs before the drive it lives on", () => {
 		expect(run(box(), "freeze")).toEqual({
 			status: 0,
 			calls: [
 				"setsid -f superset-quiesce __watchdog",
+				`fstrim ${UPPER}`,
 				"sync",
 				`fsfreeze -f ${UPPER}`,
 				`fsfreeze -f ${DRIVE}`,
@@ -867,6 +907,7 @@ ${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}
 			status: 1,
 			calls: [
 				"setsid -f superset-quiesce __watchdog",
+				`fstrim ${UPPER}`,
 				"sync",
 				`fsfreeze -f ${UPPER}`,
 				`fsfreeze -f ${DRIVE}`,

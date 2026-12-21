@@ -3,7 +3,7 @@
 # drive's snapshot holds no half-written journal. The upper image lives on the
 # drive, so it is frozen first and thawed last.
 #
-#   superset-quiesce freeze   sync, then freeze the upper image's fs and the drive's
+#   superset-quiesce freeze   trim the upper image, sync, then freeze the upper image's fs and the drive's
 #   superset-quiesce thaw     undo a freeze, for a stop that failed
 set -uo pipefail
 . /etc/superset/contract.sh
@@ -39,6 +39,9 @@ freeze() {
 	pkill -f -- "^bash ([^ ]*/)?superset-quiesce __watchdog$"
 	touch "$FROZEN"
 	setsid -f "$0" __watchdog < /dev/null > /dev/null 2>&1
+	if mountpoint -q "$UPPER_FS"; then
+		timeout "$STEP_SECONDS" fstrim "$UPPER_FS" || echo "superset-quiesce: cannot trim ${UPPER_FS}" >&2
+	fi
 	timeout "$STEP_SECONDS" sync || echo "superset-quiesce: sync did not finish" >&2
 	for fs in "$UPPER_FS" "$DRIVE"; do
 		mountpoint -q "$fs" || continue

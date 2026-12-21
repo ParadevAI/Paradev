@@ -46,7 +46,12 @@ mount_upper_fs() {
 	fi
 	local rc=0
 	e2fsck -p "$IMAGE" > /dev/null || rc=$?
-	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
+	if [ "$rc" -ge 4 ]; then
+		local repair=0
+		e2fsck -y "$IMAGE" > /dev/null || repair=$?
+		[ "$repair" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}, and ${repair} with -y"
+		printf '%s overlay.repaired e2fsck=%s\n' "$(date +%s%3N)" "$rc" >> "$SUPERSET_BOOT_LOG" || :
+	fi
 	mkdir -p "$UPPER_FS"
 	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
 }
