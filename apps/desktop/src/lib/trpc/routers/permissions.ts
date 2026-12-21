@@ -1,7 +1,7 @@
 import { shell } from "electron";
 import {
 	getNotificationAuthorization,
-	requestNotificationAuthorization,
+	openNotificationSettings,
 } from "main/lib/notification-permission";
 import { publicProcedure, router } from "..";
 import {
@@ -44,8 +44,8 @@ export const createPermissionsRouter = () => {
 			return getNotificationAuthorization();
 		}),
 
-		requestNotifications: publicProcedure.mutation(() => {
-			return requestNotificationAuthorization((url) => shell.openExternal(url));
+		openNotificationSettings: publicProcedure.mutation(async () => {
+			await openNotificationSettings((url) => shell.openExternal(url));
 		}),
 	});
 };

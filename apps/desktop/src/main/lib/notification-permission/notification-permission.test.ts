@@ -1,21 +1,21 @@
 import { expect, test } from "bun:test";
-import { parseNotificationAuthorization } from "./notification-permission";
+import {
+	notificationSettingsUrl,
+	toNotificationAuthorization,
+} from "./notification-permission";
 
-test("reads the authorization from the helper's JSON line", () => {
-	expect(
-		parseNotificationAuthorization(
-			'{"authorization":"authorized","sound":true}\n',
-		),
-	).toBe("authorized");
-	expect(
-		parseNotificationAuthorization('{"authorization":"notDetermined"}'),
-	).toBe("notDetermined");
+test("a value the native module does not define is unknown", () => {
+	expect(toNotificationAuthorization("authorized")).toBe("authorized");
+	expect(toNotificationAuthorization("notDetermined")).toBe("notDetermined");
+	expect(toNotificationAuthorization("later")).toBe("unknown");
+	expect(toNotificationAuthorization(undefined)).toBe("unknown");
 });
 
-test("output that is not a known authorization is unknown", () => {
-	expect(parseNotificationAuthorization("")).toBe("unknown");
-	expect(parseNotificationAuthorization("crash log")).toBe("unknown");
-	expect(parseNotificationAuthorization('{"authorization":"later"}')).toBe(
-		"unknown",
+test("the settings link opens the app's own page when its identifier is known", () => {
+	expect(notificationSettingsUrl("com.example.app")).toEndWith(
+		"Notifications-Settings.extension?id=com.example.app",
+	);
+	expect(notificationSettingsUrl("")).toEndWith(
+		"Notifications-Settings.extension",
 	);
 });

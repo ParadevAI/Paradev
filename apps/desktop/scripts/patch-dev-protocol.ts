@@ -254,7 +254,7 @@ export function main() {
 			currentName === DISPLAY_NAME &&
 			isRenamed &&
 			pathTxtCorrect &&
-			missingBundleFiles(ELECTRON_APP_PATH).length === 0 &&
+			missingRingtones(ELECTRON_APP_PATH).length === 0 &&
 			hasValidSignature(ELECTRON_APP_PATH)
 		) {
 			console.log(
@@ -351,9 +351,12 @@ export function main() {
 		console.warn("[patch-dev-protocol] Failed to rename Electron.app:", err);
 	}
 
-	// The packaged app ships these in the same places (electron-builder.ts).
-	for (const { from, to } of missingBundleFiles(actualAppPath)) {
-		copyFileSync(from, resolve(actualAppPath, to));
+	// The packaged app ships these in Resources (electron-builder.ts).
+	for (const ringtone of missingRingtones(actualAppPath)) {
+		copyFileSync(
+			resolve(RINGTONES_DIR, ringtone),
+			resolve(actualAppPath, "Contents/Resources", ringtone),
+		);
 	}
 
 	// Editing Info.plist breaks Electron's signature, and macOS then drops
@@ -403,28 +406,12 @@ export function main() {
 }
 
 const RINGTONES_DIR = resolve(import.meta.dirname, "../src/resources/sounds");
-const NOTIFICATION_SETTINGS_HELPER = resolve(
-	import.meta.dirname,
-	"../dist/native/paradev-notification-settings",
-);
 
-function missingBundleFiles(appPath: string): { from: string; to: string }[] {
-	const ringtones = readdirSync(RINGTONES_DIR)
-		.filter((file) => file.endsWith(".mp3"))
-		.map((file) => ({
-			from: resolve(RINGTONES_DIR, file),
-			to: `Contents/Resources/${file}`,
-		}));
-	const helper = existsSync(NOTIFICATION_SETTINGS_HELPER)
-		? [
-				{
-					from: NOTIFICATION_SETTINGS_HELPER,
-					to: "Contents/MacOS/paradev-notification-settings",
-				},
-			]
-		: [];
-	return [...ringtones, ...helper].filter(
-		({ to }) => !existsSync(resolve(appPath, to)),
+function missingRingtones(appPath: string): string[] {
+	return readdirSync(RINGTONES_DIR).filter(
+		(file) =>
+			file.endsWith(".mp3") &&
+			!existsSync(resolve(appPath, "Contents/Resources", file)),
 	);
 }
 

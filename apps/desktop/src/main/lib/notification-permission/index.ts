@@ -1,6 +1,7 @@
 export {
 	getNotificationAuthorization,
 	type NotificationAuthorization,
-	parseNotificationAuthorization,
-	requestNotificationAuthorization,
+	notificationSettingsUrl,
+	openNotificationSettings,
+	toNotificationAuthorization,
 } from "./notification-permission";

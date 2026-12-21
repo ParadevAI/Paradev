@@ -56,12 +56,12 @@ function builtInRingtoneFilename(ringtoneId: string): string {
  * muted, or the app plays the ringtone itself (other platforms, and macOS
  * while it does not allow the app's notifications and so plays no sound).
  */
-export async function getSystemNotificationSound(): Promise<string | null> {
+export function getSystemNotificationSound(): string | null {
 	if (process.platform !== "darwin") return null;
 	return systemSoundFor(
 		readSoundSettings(),
 		getInstalledCustomSystemSound(),
-		await getNotificationAuthorization(),
+		getNotificationAuthorization(),
 	);
 }
 

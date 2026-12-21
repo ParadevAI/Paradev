@@ -17,7 +17,7 @@ export function showCliNotification(input: DesktopNotification): boolean {
 }
 
 async function show(input: DesktopNotification): Promise<void> {
-	const systemSound = input.sound ? await getSystemNotificationSound() : null;
+	const systemSound = input.sound ? getSystemNotificationSound() : null;
 	const notification = new Notification({
 		title: input.title,
 		body: input.body ?? "",

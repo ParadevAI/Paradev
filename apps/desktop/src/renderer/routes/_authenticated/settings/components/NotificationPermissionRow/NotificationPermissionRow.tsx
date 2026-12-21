@@ -16,7 +16,8 @@ export function NotificationPermissionRow({
 		electronTrpc.permissions.getNotificationAuthorization.useQuery(undefined, {
 			refetchInterval: 2000,
 		});
-	const request = electronTrpc.permissions.requestNotifications.useMutation();
+	const openSettings =
+		electronTrpc.permissions.openNotificationSettings.useMutation();
 
 	if (authorization === undefined || authorization === "unknown") return null;
 	const granted = authorization === "authorized";
@@ -30,7 +31,7 @@ export function NotificationPermissionRow({
 					"macOS shows notifications and plays their sound, so Do Not Disturb can silence it.",
 			})}
 			granted={granted}
-			onRequest={() => request.mutate()}
+			onRequest={() => openSettings.mutate()}
 		/>
 	);
 }

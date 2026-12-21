@@ -1,82 +1,78 @@
-import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { app } from "electron";
 
-const BINARY_NAME = "paradev-notification-settings";
-const READ_TIMEOUT_MS = 3_000;
-// The system prompt stays until the user answers it.
-const REQUEST_TIMEOUT_MS = 120_000;
+const MODULE_NAME = "paradev-notification-settings.node";
 const CACHE_MS = 5_000;
 const NOTIFICATION_SETTINGS_URL =
 	"x-apple.systempreferences:com.apple.Notifications-Settings.extension";
 
+const AUTHORIZATIONS = ["authorized", "denied", "notDetermined"] as const;
+
 export type NotificationAuthorization =
-	| "authorized"
-	| "denied"
-	| "notDetermined"
-	/** Not macOS, or the helper is missing or failed. */
+	| (typeof AUTHORIZATIONS)[number]
+	/** Not macOS, or the native module is missing or failed. */
 	| "unknown";
 
-export function parseNotificationAuthorization(
-	stdout: string,
+interface NotificationSettingsModule {
+	getAuthorization(): string;
+	getBundleIdentifier(): string;
+}
+
+export function toNotificationAuthorization(
+	value: unknown,
 ): NotificationAuthorization {
+	return AUTHORIZATIONS.find((known) => known === value) ?? "unknown";
+}
+
+/** macOS only shows its permission prompt once; after that the user changes it here. */
+export function notificationSettingsUrl(bundleIdentifier: string): string {
+	return bundleIdentifier
+		? `${NOTIFICATION_SETTINGS_URL}?id=${bundleIdentifier}`
+		: NOTIFICATION_SETTINGS_URL;
+}
+
+let loaded: NotificationSettingsModule | null | undefined;
+
+function loadModule(): NotificationSettingsModule | null {
+	if (loaded !== undefined) return loaded;
+	loaded = null;
+	if (process.platform !== "darwin") return loaded;
+	const modulePath = app.isPackaged
+		? path.join(process.resourcesPath, "resources/bin", MODULE_NAME)
+		: path.join(app.getAppPath(), "dist/resources/bin", MODULE_NAME);
+	if (!existsSync(modulePath)) return loaded;
 	try {
-		const { authorization } = JSON.parse(
-			stdout.trim().split("\n").at(-1) ?? "",
-		);
-		return authorization === "authorized" ||
-			authorization === "denied" ||
-			authorization === "notDetermined"
-			? authorization
-			: "unknown";
-	} catch {
-		return "unknown";
+		const nativeModule = { exports: {} as NotificationSettingsModule };
+		process.dlopen(nativeModule, modulePath);
+		loaded = nativeModule.exports;
+	} catch (error) {
+		console.warn("[notification-permission] Failed to load", error);
 	}
+	return loaded;
 }
 
-/** The helper reads the settings of the app bundle that holds it. */
-function helperPath(): string | null {
-	if (process.platform !== "darwin") return null;
-	const candidate = path.join(path.dirname(process.execPath), BINARY_NAME);
-	return existsSync(candidate) ? candidate : null;
-}
-
-function runHelper(
-	args: string[],
-	timeout: number,
-): Promise<NotificationAuthorization> {
-	const binary = helperPath();
-	if (!binary) return Promise.resolve("unknown");
-	return new Promise((resolve) => {
-		execFile(binary, args, { timeout }, (error, stdout) => {
-			resolve(error ? "unknown" : parseNotificationAuthorization(stdout));
-		});
-	});
-}
-
-let cached: { at: number; value: Promise<NotificationAuthorization> } | null =
-	null;
+let cached: { at: number; value: NotificationAuthorization } | null = null;
 
 /** Whether macOS shows, and plays the sound of, the app's notifications. */
-export function getNotificationAuthorization(): Promise<NotificationAuthorization> {
+export function getNotificationAuthorization(): NotificationAuthorization {
 	if (!cached || Date.now() - cached.at > CACHE_MS) {
-		cached = { at: Date.now(), value: runHelper([], READ_TIMEOUT_MS) };
+		let value: NotificationAuthorization = "unknown";
+		try {
+			value = toNotificationAuthorization(loadModule()?.getAuthorization());
+		} catch (error) {
+			console.warn("[notification-permission] Failed to read", error);
+		}
+		cached = { at: Date.now(), value };
 	}
 	return cached.value;
 }
 
-/**
- * Shows the system prompt while the user has not answered it. After that only
- * System Settings can change the answer, so this opens it.
- */
-export async function requestNotificationAuthorization(
+export async function openNotificationSettings(
 	openExternal: (url: string) => Promise<void>,
-): Promise<NotificationAuthorization> {
-	const current = await runHelper([], READ_TIMEOUT_MS);
+): Promise<void> {
 	cached = null;
-	if (current === "notDetermined") {
-		return runHelper(["request"], REQUEST_TIMEOUT_MS);
-	}
-	await openExternal(NOTIFICATION_SETTINGS_URL);
-	return current;
+	await openExternal(
+		notificationSettingsUrl(loadModule()?.getBundleIdentifier() ?? ""),
+	);
 }

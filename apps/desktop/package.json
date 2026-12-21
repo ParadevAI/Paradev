@@ -253,6 +253,7 @@
 		"material-icon-theme": "5.32.0",
 		"mdast-util-to-string": "4.0.0",
 		"nanoid": "6.0.0",
+		"node-api-headers": "1.5.0",
 		"node-diff3": "3.2.1",
 		"pidtree": "0.6.0",
 		"pidusage": "4.0.1",
