@@ -227,3 +227,17 @@ test("a note about the owner is saved where update_owner_notes is offered, and r
 	]);
 	expect(ownerNoteStep(offered, "## New message\n\nhello", [])).toBeUndefined();
 });
+
+test("report event: calls report_event with its status and note, then ends without a reply", () => {
+	const message =
+		"## Automation\nAutomation: PR review\n\nreport event: did Commented on the PR";
+	const step = toolPathStep({ messages: [] }, message, []);
+	expect(step?.content).toEqual([
+		expect.objectContaining({
+			name: "report_event",
+			arguments: { status: "did", note: "Commented on the PR" },
+		}),
+	]);
+	const after = toolPathStep({ messages: [] }, message, ["Reported"]);
+	expect(after?.content).toEqual([expect.objectContaining({ text: "" })]);
+});
