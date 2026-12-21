@@ -14,8 +14,24 @@ const CONTENT_SURFACES: [file: string, marker: string][] = [
 		"packages/panes/src/react/components/Workspace/components/Tab/components/Pane/components/PaneContent/PaneContent.tsx",
 		MASK,
 	],
+	[
+		"packages/panes/src/react/components/Workspace/components/TabBar/components/TabItem/TabItem.tsx",
+		"isReportedByPane ? recordingMaskProps",
+	],
 	["packages/chat-ui/src/components/PromptInput/PromptInput.tsx", MASK],
+	[
+		`${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPaneTitle/ChatPaneTitle.tsx`,
+		MASK,
+	],
+	[
+		`${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/TerminalPane/components/TerminalSessionDropdown/TerminalSessionDropdown.tsx`,
+		MASK,
+	],
 	[`${AUTHENTICATED}/components/CommandTerminal/CommandTerminal.tsx`, MASK],
+	[
+		`${DESKTOP}/lib/terminal/terminal-parking.ts`,
+		"setAttribute(RECORDING_MASK_ATTRIBUTE",
+	],
 	[`${DESKTOP}/components/MarkdownRenderer/MarkdownRenderer.tsx`, MASK],
 	[`${DESKTOP}/components/MarkdownEditor/MarkdownEditor.tsx`, BLOCK],
 	[`${AUTHENTICATED}/components/CodeEditor/CodeEditor.tsx`, BLOCK],

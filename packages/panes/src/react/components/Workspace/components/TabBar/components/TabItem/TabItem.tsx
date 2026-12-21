@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import {
 	ContextMenu,
@@ -22,7 +23,7 @@ import type { Tab } from "../../../../../../../types";
 import { usePaneAppearance } from "../../../../../../hooks/usePaneAppearance";
 import { usePaneAreaFocused } from "../../../../../../hooks/usePaneAreaFocused";
 import type { PaneRegistry } from "../../../../../../types";
-import { useTabTitle } from "../../../../utils/useTabTitle";
+import { useResolvedTabTitle } from "../../../../utils/useTabTitle";
 import { PANE_DRAG_TYPE } from "../../../Tab/components/Pane/components/PaneHeader";
 import { TabRenameInput } from "./components/TabRenameInput";
 
@@ -70,7 +71,8 @@ function TabItemContent<TData>({
 	const isAreaFocused = usePaneAreaFocused();
 	const [isEditing, setIsEditing] = useState(false);
 	const [editValue, setEditValue] = useState("");
-	const title = useTabTitle(tab, tabs, registry);
+	const { title, isReportedByPane } = useResolvedTabTitle(tab, tabs, registry);
+	const titleMask = isReportedByPane ? recordingMaskProps : {};
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
 	const startEditing = () => {
@@ -134,6 +136,7 @@ function TabItemContent<TData>({
 				{/* biome-ignore lint/a11y/noStaticElementInteractions: clicking a tab selects it */}
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: tabs are pointer-driven; keyboard nav is out of scope here */}
 				<div
+					{...titleMask}
 					ref={setRef}
 					className={cn(
 						isCards
@@ -196,7 +199,9 @@ function TabItemContent<TData>({
 										</OverflowFadeText>
 									</div>
 								</TooltipTrigger>
-								<TooltipContent side="bottom">{title}</TooltipContent>
+								<TooltipContent {...titleMask} side="bottom">
+									{title}
+								</TooltipContent>
 							</Tooltip>
 							<div
 								className={cn(

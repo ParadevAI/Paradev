@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import type { WorkspaceStore } from "@superset/panes";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
@@ -153,7 +154,7 @@ export function ChatHistoryPicker({
 								}}
 							>
 								<div className="min-w-0 flex-1">
-									<div className="truncate text-sm">
+									<div {...recordingMaskProps} className="truncate text-sm">
 										{entry.title || t({ message: "Untitled chat" })}
 									</div>
 									{entry.updatedAt > 0 ? (

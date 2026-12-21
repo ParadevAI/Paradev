@@ -46,17 +46,29 @@ export function useTabTitle<TData>(
 	tabs: Tab<TData>[],
 	registry: PaneRegistry<TData>,
 ): string {
+	return useResolvedTabTitle(tab, tabs, registry).title;
+}
+
+export function useResolvedTabTitle<TData>(
+	tab: Tab<TData>,
+	tabs: Tab<TData>[],
+	registry: PaneRegistry<TData>,
+): { title: string; isReportedByPane: boolean } {
 	const { t } = useLingui();
 	const titlePane = pickTabTitlePane(tab);
 	const reactiveTitle = useReactivePaneTitle(titlePane, registry)?.trim();
 
-	if (tab.titleOverride) return tab.titleOverride;
-	if (titlePane?.titleOverride) return titlePane.titleOverride;
-	if (reactiveTitle) return reactiveTitle;
+	if (tab.titleOverride) {
+		return { title: tab.titleOverride, isReportedByPane: false };
+	}
+	if (titlePane?.titleOverride) {
+		return { title: titlePane.titleOverride, isReportedByPane: false };
+	}
+	if (reactiveTitle) return { title: reactiveTitle, isReportedByPane: true };
 	const staticTitle = titlePane
 		? registry[titlePane.kind]?.getTitle?.(titlePane)
 		: undefined;
-	if (staticTitle) return staticTitle;
+	if (staticTitle) return { title: staticTitle, isReportedByPane: false };
 	const number = tabs.indexOf(tab) + 1;
-	return t({ message: `Tab ${number}` });
+	return { title: t({ message: `Tab ${number}` }), isReportedByPane: false };
 }

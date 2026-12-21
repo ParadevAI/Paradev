@@ -170,6 +170,7 @@ export function maskRecordedInput(): string {
 type Attributes = Record<string, unknown>;
 
 interface SerializedNode {
+	id?: number;
 	type?: number;
 	tagName?: string;
 	textContent?: unknown;
@@ -186,6 +187,7 @@ interface RecordingEvent {
 		text?: unknown;
 		node?: SerializedNode;
 		adds?: { parentId?: number; node?: SerializedNode }[];
+		removes?: { id?: number }[];
 		texts?: { id?: number; value?: unknown }[];
 		attributes?: { id?: number; attributes?: Attributes }[];
 	};
@@ -256,16 +258,22 @@ function isMaskZone(attributes: Attributes | undefined): boolean {
 	);
 }
 
+const zoneOfRecordedNode = new Map<number, boolean>();
+
 function maskNodeTree(root: SerializedNode | undefined, rootInZone: boolean) {
 	type Entry = { node: SerializedNode; inZone: boolean; parentTag?: string };
 	const stack: Entry[] = root ? [{ node: root, inZone: rootInZone }] : [];
 	for (let entry = stack.pop(); entry; entry = stack.pop()) {
 		const { node, parentTag } = entry;
+		const inZone =
+			node.type === RRWEB_TEXT_NODE
+				? entry.inZone
+				: entry.inZone || isMaskZone(node.attributes);
+		if (node.id !== undefined) zoneOfRecordedNode.set(node.id, inZone);
 		if (node.type === RRWEB_TEXT_NODE) {
-			if (entry.inZone) maskTextNode(node, parentTag);
+			if (inZone) maskTextNode(node, parentTag);
 			continue;
 		}
-		const inZone = entry.inZone || isMaskZone(node.attributes);
 		maskAttributes(node.attributes, node.tagName, inZone);
 		for (const child of node.childNodes ?? []) {
 			stack.push({ node: child, inZone, parentTag: node.tagName });
@@ -288,13 +296,21 @@ function recorderMirror(): RecorderMirror | undefined {
 	return extensions?.rrweb?.record?.mirror;
 }
 
-function isRecordedNodeInZone(id: number | undefined): boolean {
-	const node = id === undefined ? null : recorderMirror()?.getNode(id);
+function isLiveNodeInZone(id: number): boolean | undefined {
+	const node = recorderMirror()?.getNode(id);
 	const element =
 		node?.nodeType === DOM_ELEMENT_NODE
 			? (node as Element)
 			: node?.parentElement;
-	return element ? isInMaskZone(element) : true;
+	return element ? isInMaskZone(element) : undefined;
+}
+
+function isRecordedNodeInZone(id: number | undefined): boolean {
+	if (id === undefined) return true;
+	const recorded = zoneOfRecordedNode.get(id);
+	const live = isLiveNodeInZone(id);
+	if (recorded === undefined && live === undefined) return true;
+	return recorded === true || live === true;
 }
 
 function isConsoleEvent(event: RecordingEvent): boolean {
@@ -305,6 +321,7 @@ function isConsoleEvent(event: RecordingEvent): boolean {
 
 function maskEvent(event: RecordingEvent): void {
 	if (event.type === RRWEB_FULL_SNAPSHOT) {
+		zoneOfRecordedNode.clear();
 		maskNodeTree(event.data?.node, false);
 		return;
 	}
@@ -314,6 +331,9 @@ function maskEvent(event: RecordingEvent): void {
 		return;
 	}
 	if (event.data.source !== RRWEB_MUTATION_SOURCE) return;
+	for (const { id } of event.data.removes ?? []) {
+		if (id !== undefined) zoneOfRecordedNode.delete(id);
+	}
 	for (const add of event.data.adds ?? []) {
 		maskNodeTree(add.node, isRecordedNodeInZone(add.parentId));
 	}

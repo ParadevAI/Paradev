@@ -289,7 +289,7 @@ describe("maskRecordingEvents", () => {
 		);
 	});
 
-	test("masks mutations in mask zones and on nodes the recorder cannot find", () => {
+	test("masks mutations in mask zones and on nodes never seen", () => {
 		const OUTSIDE = 1;
 		const INSIDE = 2;
 		const nodes = new Map<number, unknown>([
@@ -304,10 +304,16 @@ describe("maskRecordingEvents", () => {
 			texts: [{ id, value }],
 			attributes: [{ id, attributes: { "aria-label": value } }],
 		});
+		const removedLabel = { id: 10, type: 3, textContent: "Worktree" };
 		const capture = snapshot([
 			{ type: 3, data: { source: 0, ...mutation(OUTSIDE, "Done") } },
 			{ type: 3, data: { source: 0, ...mutation(INSIDE, "secret") } },
 			{ type: 3, data: { source: 0, ...mutation(99, "gone") } },
+			{
+				type: 3,
+				data: { source: 0, adds: [{ parentId: OUTSIDE, node: removedLabel }] },
+			},
+			{ type: 3, data: { source: 0, texts: [{ id: 10, value: "Local" }] } },
 		]);
 		const global = globalThis as { __PosthogExtensions__?: unknown };
 		global.__PosthogExtensions__ = {
@@ -337,6 +343,14 @@ describe("maskRecordingEvents", () => {
 							attributes: [{ id: 99, attributes: { "aria-label": "***" } }],
 						},
 					},
+					{
+						type: 3,
+						data: {
+							source: 0,
+							adds: [{ parentId: OUTSIDE, node: removedLabel }],
+						},
+					},
+					{ type: 3, data: { source: 0, texts: [{ id: 10, value: "Local" }] } },
 				]),
 			);
 		} finally {
