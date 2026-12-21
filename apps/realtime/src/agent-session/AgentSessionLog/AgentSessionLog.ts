@@ -34,6 +34,17 @@ export interface AppendInput {
 	turnEnd?: Turn;
 }
 
+/** A message sent to the session from outside a step: kept once per id until a step reads it. */
+export interface MessageInput {
+	messageId: string;
+	text: string;
+}
+
+export interface InboxMessage {
+	id: string;
+	text: string;
+}
+
 export interface AppendResult {
 	duplicate: boolean;
 	deleted?: true;
@@ -102,12 +113,50 @@ export class AgentSessionLog {
 		);
 	}
 
-	append(input: AppendInput): AppendResult {
+	isDeleted(): boolean {
 		this.ensureSchema();
-		const [deleted] = this.sql
-			.exec("SELECT 1 FROM meta WHERE key = 'deleted'")
+		return (
+			this.sql.exec("SELECT 1 FROM meta WHERE key = 'deleted'").toArray()
+				.length > 0
+		);
+	}
+
+	appendMessage(input: MessageInput): { duplicate: boolean; deleted?: true } {
+		if (this.isDeleted()) return { duplicate: false, deleted: true };
+		const added = this.sql
+			.exec(
+				"INSERT INTO inbox (message_id, text, at) VALUES (?, ?, ?) ON CONFLICT (message_id) DO NOTHING RETURNING seq",
+				input.messageId,
+				input.text,
+				this.now(),
+			)
 			.toArray();
-		if (deleted)
+		return { duplicate: added.length === 0 };
+	}
+
+	/** The messages no step has read yet, oldest first. */
+	inbox(): InboxMessage[] {
+		this.ensureSchema();
+		return this.sql
+			.exec<{ message_id: string; text: string }>(
+				"SELECT message_id, text FROM inbox WHERE read_at IS NULL ORDER BY seq",
+			)
+			.toArray()
+			.map((row) => ({ id: row.message_id, text: row.text }));
+	}
+
+	markRead(messageIds: string[]): void {
+		this.ensureSchema();
+		for (const id of messageIds)
+			this.sql.exec(
+				"UPDATE inbox SET read_at = ? WHERE message_id = ? AND read_at IS NULL",
+				this.now(),
+				id,
+			);
+	}
+
+	append(input: AppendInput): AppendResult {
+		if (this.isDeleted())
 			return { duplicate: false, deleted: true, envelopes: [], deltas: [] };
 		const [seen] = this.sql
 			.exec("SELECT 1 FROM steps WHERE step_key = ?", input.stepKey)
@@ -318,6 +367,9 @@ export class AgentSessionLog {
 		);
 		this.sql.exec(
 			"CREATE TABLE IF NOT EXISTS transcript (seq INTEGER PRIMARY KEY AUTOINCREMENT, step_key TEXT NOT NULL, entry TEXT NOT NULL)",
+		);
+		this.sql.exec(
+			"CREATE TABLE IF NOT EXISTS inbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, message_id TEXT NOT NULL UNIQUE, text TEXT NOT NULL, at INTEGER NOT NULL, read_at INTEGER)",
 		);
 		this.ready = true;
 	}
