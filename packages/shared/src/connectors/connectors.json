@@ -1791,6 +1791,80 @@
 				}
 			]
 		},
+		"huggingface_mcp": {
+			"displayName": "Hugging Face",
+			"icon": "huggingface",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://huggingface.co/mcp",
+					"scopes": [
+						"openid",
+						"profile",
+						"read-mcp",
+						"read-repos",
+						"contribute-repos",
+						"write-repos",
+						"jobs"
+					],
+					"identity": {
+						"mcp": "https://huggingface.co/mcp",
+						"tool": "hf_whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						},
+						"user": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "Access token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Hugging Face access token",
+							"placeholder": "hf_...",
+							"description": "Hugging Face → Settings → Access Tokens → Create new token. The agent can only do what the token allows. With a Read token, the agent cannot create repos, write files, or run Jobs or sandboxes. A Write token allows all of these. A Fine-grained token allows only what its permissions allow.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://huggingface.co/mcp",
+						"tool": "hf_whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						},
+						"user": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",
