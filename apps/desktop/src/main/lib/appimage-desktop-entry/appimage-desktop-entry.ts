@@ -2,11 +2,15 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
 	access,
+	link,
 	lstat,
 	mkdir,
+	mkdtemp,
 	readdir,
 	readFile,
 	rename,
+	rm,
+	stat,
 	writeFile,
 } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -128,8 +132,9 @@ function checksum(data: string | Buffer) {
 	return createHash("sha256").update(data).digest("hex");
 }
 
-function withChecksums(entry: string, icon: Buffer) {
-	return `# Paradev ${checksum(entry)} ${checksum(icon)}\n${entry}`;
+function withChecksums(entry: string, icon: Buffer, previous?: Buffer) {
+	const extra = previous ? ` ${checksum(previous)}` : "";
+	return `# Paradev ${checksum(entry)} ${checksum(icon)}${extra}\n${entry}`;
 }
 
 function isUnmodified(
@@ -140,11 +145,13 @@ function isUnmodified(
 ) {
 	const [header, ...lines] = entry.split("\n");
 	if (!lines.includes(`${OWNER_KEY}=${identity}`)) return false;
-	const [, , entryHash, iconHash] = header.split(" ");
+	const [, , entryHash, iconHash, previousHash] = header.split(" ");
 	return (
 		header.startsWith("# Paradev ") &&
 		entryHash === checksum(lines.join("\n")) &&
-		(!icon || icon.equals(packagedIcon) || iconHash === checksum(icon))
+		(!icon ||
+			icon.equals(packagedIcon) ||
+			[iconHash, previousHash].includes(checksum(icon)))
 	);
 }
 
@@ -155,15 +162,47 @@ async function isFileOrMissing(file: string) {
 	);
 }
 
-async function writeAtomically(
+export async function publishIfUnchanged(
 	file: string,
 	data: string | Buffer,
-	mode: number,
+	expected: Buffer | null,
 ) {
-	await mkdir(path.dirname(file), { recursive: true });
-	const temp = `${file}.${process.pid}.tmp`;
-	await writeFile(temp, data, { mode, flag: "wx" });
-	await rename(temp, file);
+	const parent = path.dirname(file);
+	await mkdir(parent, { recursive: true });
+	const staging = await mkdtemp(path.join(parent, ".paradev-"));
+	const next = path.join(staging, "next");
+	const saved = path.join(staging, "previous");
+	let retain = false;
+	try {
+		await writeFile(next, data, { mode: 0o644, flag: "wx" });
+		if (expected) {
+			if (!(await isFileOrMissing(file))) return false;
+			// Inspect the file we actually displaced. A final read before rename still races a save.
+			await rename(file, saved);
+			retain = true;
+			if (
+				!(await lstat(saved)).isFile() ||
+				!(await readFile(saved)).equals(expected)
+			) {
+				return false;
+			}
+		}
+		await link(next, file);
+		retain = false;
+		return true;
+	} finally {
+		if (retain) {
+			await rm(next, { force: true });
+			try {
+				await link(saved, file);
+				await rm(staging, { recursive: true });
+			} catch {
+				console.warn("[main] Preserved previous launcher file at", saved);
+			}
+		} else {
+			await rm(staging, { recursive: true });
+		}
+	}
 }
 
 async function isManagedElsewhere(
@@ -177,7 +216,14 @@ async function isManagedElsewhere(
 	const paths = [escapeStringValue(appImagePath), quoteExecArg(appImagePath)];
 	for (const file of entries) {
 		const target = path.join(applicationsDir, file.name);
-		if (!file.isFile() || !file.name.endsWith(".desktop") || target === ownFile)
+		if (!file.name.endsWith(".desktop") || target === ownFile) continue;
+		if (
+			!file.isFile() &&
+			!(
+				file.isSymbolicLink() &&
+				(await stat(target).catch(() => null))?.isFile()
+			)
+		)
 			continue;
 		const text = await readFile(target, "utf8").catch(() => "");
 		for (const line of text.split(/\r?\n/)) {
@@ -241,7 +287,7 @@ export async function ensureAppImageDesktopEntry({
 
 	if (!(await isFileOrMissing(entryFile)) || !(await isFileOrMissing(iconFile)))
 		return "skipped";
-	const current = await readOptional(entryFile);
+	let current = await readOptional(entryFile);
 	const currentIcon = await readOptional(iconFile);
 	const source = await readOptional(path.join(appDir, "superset.desktop"));
 	const icon = await readOptional(path.join(appDir, ".DirIcon"));
@@ -267,16 +313,24 @@ export async function ensureAppImageDesktopEntry({
 		(await isManagedElsewhere(applicationsDir, entryFile, appImagePath))
 	)
 		return "skipped";
-	let changed = false;
-	if (!currentIcon?.equals(icon)) {
-		await writeAtomically(iconFile, icon, 0o644);
-		changed = true;
+	const iconChanged = !currentIcon?.equals(icon);
+	if (!iconChanged && !entryChanged) return "unchanged";
+	if (iconChanged && entryChanged) {
+		// Until both writes finish, either icon belongs to this entry, even across upgrades.
+		const pending = Buffer.from(
+			withChecksums(entry, icon, currentIcon ?? undefined),
+		);
+		if (!(await publishIfUnchanged(entryFile, pending, current)))
+			return "skipped";
+		current = pending;
 	}
-	if (entryChanged) {
-		await writeAtomically(entryFile, content, 0o644);
-		changed = true;
-	}
-	if (!changed) return "unchanged";
+	if (iconChanged && !(await publishIfUnchanged(iconFile, icon, currentIcon)))
+		return "skipped";
+	if (
+		current?.toString("utf8") !== content &&
+		!(await publishIfUnchanged(entryFile, content, current))
+	)
+		return "skipped";
 	onChanged(applicationsDir);
 	return "written";
 }

@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { createHash } from "node:crypto";
 import {
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +14,7 @@ import path from "node:path";
 import {
 	buildAppImageDesktopEntry,
 	ensureAppImageDesktopEntry,
+	publishIfUnchanged,
 	quoteExecArg,
 } from "./appimage-desktop-entry";
 
@@ -217,6 +221,49 @@ describe("ensureAppImageDesktopEntry", () => {
 		);
 		expect(await run("/opt/new.AppImage")).toBe("written");
 		expect(await run("/opt/new.AppImage")).toBe("unchanged");
+	});
+
+	it("recognizes another manager's symlink without writing through our own", async () => {
+		mkdirSync(appsDir(), { recursive: true });
+		const target = path.join(root, "other.desktop");
+		writeFileSync(target, "[Desktop Entry]\nExec=/opt/paradev.AppImage %U\n");
+		symlinkSync(target, path.join(appsDir(), "managed.desktop"));
+		expect(await run("/opt/paradev.AppImage")).toBe("skipped");
+		symlinkSync(target, path.join(appsDir(), "paradev-appimage.desktop"));
+		expect(await run("/opt/new.AppImage")).toBe("skipped");
+		expect(readFileSync(target, "utf8")).toContain(
+			"Exec=/opt/paradev.AppImage",
+		);
+	});
+
+	it("preserves a save between inspection and publication and clears staging", async () => {
+		const file = path.join(root, "launcher.desktop");
+		writeFileSync(file, "user edit");
+		expect(
+			await publishIfUnchanged(file, "update", Buffer.from("original")),
+		).toBe(false);
+		expect(readFileSync(file, "utf8")).toBe("user edit");
+		await expect(
+			publishIfUnchanged(file, "update", null),
+		).rejects.toMatchObject({ code: "EEXIST" });
+		expect(readFileSync(file, "utf8")).toBe("user edit");
+		expect(readdirSync(root)).toHaveLength(2);
+	});
+
+	it("recognizes an interrupted icon change even after a second upgrade", async () => {
+		await run("/opt/old.AppImage");
+		const file = path.join(appsDir(), "paradev-appimage.desktop");
+		const intermediate = createHash("sha256").update("second").digest("hex");
+		writeFileSync(
+			file,
+			readFileSync(file, "utf8").replace("\n", ` ${intermediate}\n`),
+		);
+		const icon = path.join(dataHome, "icons", "paradev-appimage.png");
+		writeFileSync(icon, "second");
+		writeFileSync(path.join(appDir, ".DirIcon"), "third");
+		expect(await run("/opt/third.AppImage")).toBe("written");
+		expect(readFileSync(icon, "utf8")).toBe("third");
+		expect(await run("/opt/third.AppImage")).toBe("unchanged");
 	});
 
 	it("skips outside an AppImage", async () => {
