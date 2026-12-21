@@ -1,5 +1,6 @@
 import type { BoxCommands } from "@superset/dev-runtime/boxClient";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
+import type { WakeLeases } from "./wake-lease";
 
 /** Boxes that exist only as a record in this process, for a runner that needs no sandbox. */
 export function memoryBoxes(
@@ -33,6 +34,23 @@ export function memoryBoxes(
 		async removeFiles() {},
 		async readFiles(_agentId, paths) {
 			return Object.fromEntries(paths.map((path) => [path, null]));
+		},
+	};
+}
+
+/** Wake leases kept in this process, by the clock `now`, for servers that share them. */
+export function memoryWakeLeases(now: () => number = Date.now): WakeLeases {
+	const held = new Map<string, number>();
+	return {
+		async take(agentId, ms) {
+			const until = held.get(agentId);
+			if (until !== undefined && until >= now()) return null;
+			const next = now() + ms;
+			held.set(agentId, next);
+			return new Date(next);
+		},
+		async release(agentId, until) {
+			if (held.get(agentId) === until.getTime()) held.delete(agentId);
 		},
 	};
 }

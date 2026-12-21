@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { describeDev, renderMentions } from "@superset/chats-core";
 import { db, dbWs } from "@superset/db/client";
 import {
@@ -66,6 +67,7 @@ import {
 } from "./roster";
 import { openRow } from "./sessions";
 import { formatTime, turnHeader } from "./turn-header";
+import { dbWakeLeases, type WakeLeases } from "./wake-lease";
 
 /** A request to run a Dev in a group because of a message. */
 export interface TurnRequest {
@@ -140,11 +142,18 @@ export interface TurnDeps {
 	now?: () => Date;
 	/** What a turn whose runtime is "function" runs on; absent where none run. */
 	functionTurns?: FunctionTurnDeps;
+	/** Where the claim to wake a Dev's box is kept: the Dev's row unless a test gives another place. */
+	wakeLeases?: WakeLeases;
+	/** How long a server waits between checks of a box that another server wakes. For tests. */
+	wakePollMs?: number;
 }
 
 /** How long one Dev's question to another waits for a busy Dev before giving up. */
 const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
+/** For a provider that does not give its own: longer than a wake of the slowest provider. */
+const WAKE_BUDGET_MS = 4 * 60_000;
+const WAKE_POLL_MS = 1_000;
 /** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
 export const TURN_WAIT_MS = TURN_MAX_MS;
 const REASON_MAX = 160;
@@ -514,9 +523,10 @@ export interface BoxAccess {
 const boxStarts = new WeakMap<BoxProvider, Map<string, Promise<Box>>>();
 
 /**
- * Callers in other processes are made safe by the provider, which uses the box
- * another start made under the same name. `onStart` runs only for the caller
- * that starts the box.
+ * Callers in one process share one start. Across processes the Dev's wake
+ * lease lets one server wake, create or remove the box at a time, and the
+ * others wait for its box. `onStart` runs only for the caller that starts the
+ * box.
  */
 export async function ensureBox(
 	deps: TurnDeps,
@@ -548,27 +558,67 @@ export async function ensureBox(
 	return { boxId: (await start).id };
 }
 
-/** The Dev's box, woken with a new id when it is stopped. */
+/** The Dev's box, woken with a new id when it is stopped. Only the server with the wake lease wakes it. */
 async function liveBox(
 	deps: TurnDeps,
 	agentId: string,
 	onStart?: () => Promise<void>,
 	replaceExpiringFor?: string,
 ): Promise<Box> {
-	let running = await deps.boxes.status(agentId);
-	const expiring =
-		running?.expiresAt &&
-		running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
-	if (running && expiring && replaceExpiringFor) {
+	const leases = deps.wakeLeases ?? dbWakeLeases;
+	for (;;) {
+		const running = await deps.boxes.status(agentId);
+		const expiring =
+			running?.expiresAt &&
+			running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
+		if (running && !(expiring && replaceExpiringFor)) return running;
+		const until = await leases.take(
+			agentId,
+			deps.boxes.wakeBudgetMs ?? WAKE_BUDGET_MS,
+		);
+		if (!until) {
+			await delay(deps.wakePollMs ?? WAKE_POLL_MS);
+			continue;
+		}
+		try {
+			return await wakeBox(deps, agentId, {
+				running,
+				onStart,
+				replaceExpiringFor,
+			});
+		} finally {
+			await leases
+				.release(agentId, until)
+				.catch((error: unknown) =>
+					console.error(`[chats] the wake lease of ${agentId} stays:`, error),
+				);
+		}
+	}
+}
+
+async function wakeBox(
+	deps: TurnDeps,
+	agentId: string,
+	{
+		running,
+		onStart,
+		replaceExpiringFor,
+	}: {
+		running: Box | null;
+		onStart?: () => Promise<void>;
+		replaceExpiringFor?: string;
+	},
+): Promise<Box> {
+	if (running && replaceExpiringFor) {
 		const stopped = await stopExpiringBox(
 			deps,
 			agentId,
 			running.id,
 			replaceExpiringFor,
 		);
-		running = stopped ? null : await deps.boxes.status(agentId);
+		const kept = stopped ? null : await deps.boxes.status(agentId);
+		if (kept) return kept;
 	}
-	if (running) return running;
 	await onStart?.();
 	const [[agent], keys, seeds] = await Promise.all([
 		db.select().from(chatsAgents).where(eq(chatsAgents.id, agentId)),

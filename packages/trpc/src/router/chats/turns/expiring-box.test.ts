@@ -5,7 +5,7 @@ import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import type { BoxProvider } from "./boxes";
 import { ensureBox, type TurnDeps } from "./engine";
-import { memoryBoxes } from "./scripted";
+import { memoryBoxes, memoryWakeLeases } from "./scripted";
 
 const AGENT = crypto.randomUUID();
 const NOW = new Date("2026-12-16T12:00:00Z");
@@ -80,6 +80,7 @@ async function expiringBox() {
 		boxApiUrl: "",
 		fauxModel: true,
 		now: () => NOW,
+		wakeLeases: memoryWakeLeases(),
 	} as Partial<TurnDeps> as TurnDeps;
 	return { deps, stop };
 }
