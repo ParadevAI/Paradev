@@ -25,6 +25,7 @@ import {
 	routerTiersFromEnv,
 } from "../modelRouter/modelRouter.ts";
 import { budgetApp } from "./fauxApps.ts";
+import { CHAT_TURN } from "./utils/chatTurn/index.ts";
 import {
 	helperStep,
 	ownerNoteStep,
@@ -367,10 +368,6 @@ function devScript({
 		]);
 	};
 }
-
-/** How the turns that reply in the chat open (see the server's turn prompts); a task's, an ask's or events' don't. */
-const CHAT_TURN =
-	/^## (?:New message|Answer to your question|New Dev|New group|Automation)\b/;
 
 type DevStep = (context: FauxContext) => AssistantMessage;
 
