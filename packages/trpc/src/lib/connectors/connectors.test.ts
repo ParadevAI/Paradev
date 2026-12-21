@@ -1242,7 +1242,10 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
-	const respondWebflowWorkspaces = (workspaces: unknown) => {
+	const respondWebflowWorkspaces = (
+		workspaces: unknown,
+		form: "text" | "structured" = "text",
+	) => {
 		const calls: {
 			url: string;
 			method?: string;
@@ -1265,10 +1268,13 @@ describe("probeIdentity", () => {
 			});
 			if (init.method === "DELETE") return new Response(null, { status: 204 });
 			if (body.id === undefined) return new Response(null, { status: 202 });
+			const text = { type: "text", text: JSON.stringify(workspaces) };
 			const result =
-				body.method === "tools/call"
-					? { content: [{ type: "text", text: JSON.stringify(workspaces) }] }
-					: { protocolVersion: "2025-06-18" };
+				body.method !== "tools/call"
+					? { protocolVersion: "2025-06-18" }
+					: form === "structured"
+						? { structuredContent: workspaces, content: [text] }
+						: { content: [text] };
 			return new Response(
 				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
 				{
@@ -1317,23 +1323,22 @@ describe("probeIdentity", () => {
 		});
 	});
 
-	test("webflow_mcp gives each Webflow workspace its own account id", async () => {
+	test("webflow_mcp reads another workspace from structuredContent as its own account", async () => {
 		respondWebflowWorkspaces(
 			webflowWorkspace("64f0000000000000000000a1", "Example Studio"),
 		);
 		const first = await probeWebflow();
 		respondWebflowWorkspaces(
 			webflowWorkspace("64f0000000000000000000b2", "Sample Agency"),
+			"structured",
 		);
 		const second = await probeWebflow();
-		respondWebflowWorkspaces(
-			webflowWorkspace("64f0000000000000000000a1", "Example Studio"),
-		);
-		const again = await probeWebflow();
 
-		expect(second.account.id).toBe("64f0000000000000000000b2");
+		expect(second.account).toEqual({
+			id: "64f0000000000000000000b2",
+			label: "Sample Agency",
+		});
 		expect(second.account.id).not.toBe(first.account.id);
-		expect(again.account.id).toBe(first.account.id);
 	});
 
 	test("webflow_mcp fails when the workspace list is empty", async () => {
