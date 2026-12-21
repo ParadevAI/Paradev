@@ -31,6 +31,7 @@ import {
 	type BoxClaims,
 	BoxRequestError,
 	boxAgent,
+	refuseHelperChange,
 	requestTurn,
 } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
@@ -535,6 +536,7 @@ export async function handleBoxRequest(
 		if (settle?.[1]) return await settled(deps, request, settle[1]);
 		const job = /^\/jobs\/([A-Za-z0-9_-]{1,100})\/events$/.exec(path);
 		if (job?.[1]) return await jobEvent(deps, request, job[1]);
+		await refuseHelperChange(deps.keys, request.headers);
 		if (path === "/cli/ask") return await ask(deps, request);
 		if (path === "/cli/notifications") return await notice(deps, request);
 		if (path === "/cli/files") return await shareFile(deps, request);

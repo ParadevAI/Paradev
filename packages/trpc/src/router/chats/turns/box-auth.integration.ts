@@ -300,7 +300,7 @@ test("a turn that runs in the box still acts with the box credential alone", asy
 	expect(routesNow.app.status).toBe(200);
 });
 
-test("a helper's token acts while its row in chats.helpers runs, after its turn ended", async () => {
+test("a helper's token reads, calls the model and apps while its row in chats.helpers runs, after its turn ended, and never posts or changes", async () => {
 	const { dev, turnId } = await devWithTurn("function");
 	const [parent] = await db
 		.insert(chatsSessions)
@@ -332,7 +332,21 @@ test("a helper's token acts while its row in chats.helpers runs, after its turn 
 		groupId: dev.groupId,
 		helperId,
 	});
-	expect((await routes(dev, { token })).read.status).toBe(200);
+	const working = await routes(dev, { token });
+	expect(working.read.status).toBe(200);
+	expect(working.model.status).toBe(200);
+	expect(working.app.status).toBe(200);
+	expect(working.post).toEqual(refusedAs("helper", 403));
+	for (const [path, body] of [
+		["/cli/reply", { text: "hi" }],
+		["/cli/messages", { text: "hi" }],
+		["/cli/ask", { dev: "other", question: "x" }],
+		["/cli/tasks", { title: "x" }],
+		["/cli/notifications", { text: "x" }],
+	] as const)
+		expect(await call(dev, { token }, "POST", path, body)).toEqual(
+			refusedAs("helper", 403),
+		);
 	await db
 		.update(chatsHelpers)
 		.set({ status: "ended", stopReason: "completed", endedAt: new Date() })

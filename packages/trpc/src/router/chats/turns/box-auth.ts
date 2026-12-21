@@ -212,6 +212,21 @@ export function requestTurn(
 		: boxTurn(keys, headers, opts);
 }
 
+/** A helper's token posts and changes nothing: what should happen goes in its result to the Dev. */
+export async function refuseHelperChange(
+	keys: BoxKeys,
+	headers: Headers,
+): Promise<void> {
+	const token = headers.get(TURN_TOKEN_HEADER);
+	const claims = token ? await verifyTurnToken(keys, token) : null;
+	if (claims?.helperId)
+		throw new BoxRequestError(
+			403,
+			"helper",
+			"A helper can only read the chat. Replying, asking, notices, tasks and files are for the Dev you work for: put what should happen in your result.",
+		);
+}
+
 export interface TurnRow {
 	id: string;
 	agentId: string;
