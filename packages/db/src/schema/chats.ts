@@ -118,6 +118,8 @@ export const chatsAgents = chatsSchema.table(
 		plugins: jsonb("plugins").$type<string[]>().notNull().default([]),
 		/** The sandbox serving its turns; a new id at every wake. */
 		boxId: text("box_id"),
+		/** Until when one server wakes or creates its box; null when none does. */
+		boxWakeUntil: timestamp("box_wake_until", { withTimezone: true }),
 		lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
