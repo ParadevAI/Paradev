@@ -5,8 +5,10 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "../../protocol/items";
+import { isKnownItem } from "../../protocol/items";
 import { claudeBookkeeping } from "../bookkeeping/claude";
 import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
+import { parseAgentReply } from "../replyMetadata/parseAgentReply";
 import { type UserStop, userStopOf, userStopReply } from "../userStop/userStop";
 
 export type TimelineEntry =
@@ -60,6 +62,15 @@ function isStopReply(item: Item, harness: string | undefined): boolean {
 	);
 }
 
+function timelineItem(item: Item, harness: string | undefined): Item | null {
+	if (!isKnownItem(item) || item.kind !== "agent_message") return item;
+	if (typeof item.text !== "string") return { ...item, text: "" };
+	const reply = parseAgentReply(item.text, harness);
+	if (reply.metadata.length === 0) return item;
+	if (!reply.text.trim() && !item.attachments?.length) return null;
+	return { ...item, text: reply.text };
+}
+
 export function collapseWorkLog(
 	items: readonly Item[],
 	harness?: string,
@@ -75,7 +86,9 @@ export function collapseWorkLog(
 		run = [];
 	};
 
-	for (const item of items) {
+	for (const source of items) {
+		const item = timelineItem(source, harness);
+		if (!item) continue;
 		if (isToolCall(item)) {
 			run.push(item);
 			continue;
@@ -152,7 +165,7 @@ function firstItemStart(group: TurnGroup): number {
 }
 
 export function deriveChildrenByParent(
-	snapshot: Pick<SessionSnapshot, "items">,
+	snapshot: Pick<SessionSnapshot, "items" | "session">,
 	previous?: ReadonlyMap<string, readonly Item[]>,
 ): ReadonlyMap<string, readonly Item[]> {
 	const grouped = new Map<string, Item[]>();
@@ -160,9 +173,11 @@ export function deriveChildrenByParent(
 		const parentItemId = stored.item.parentItemId;
 		if (!parentItemId || !snapshot.items.has(parentItemId)) continue;
 		if (isQueuedPrompt(stored.item) || isDiscardedPrompt(stored.item)) continue;
+		const item = timelineItem(stored.item, snapshot.session?.harness);
+		if (!item) continue;
 		const bucket = grouped.get(parentItemId);
-		if (bucket) bucket.push(stored.item);
-		else grouped.set(parentItemId, [stored.item]);
+		if (bucket) bucket.push(item);
+		else grouped.set(parentItemId, [item]);
 	}
 	const result = new Map<string, readonly Item[]>();
 	for (const [parentItemId, children] of grouped) {
