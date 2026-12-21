@@ -1,7 +1,6 @@
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
-import type { RouterInputs, RouterOutputs } from "@superset/trpc";
-
-type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
+import type { RouterInputs } from "@superset/trpc";
+import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 
 export interface CreatingCloudWorkspace {
 	input: RouterInputs["cloudWorkspace"]["create"] & { id: string };
@@ -34,29 +33,21 @@ function creatingRow({
 		name: input.name ?? CLOUD_WORKSPACE_FALLBACK_NAME,
 		branch: "",
 		baseBranch: input.branch ?? "",
-		provider: "vercel",
-		providerSandboxId: "",
 		sandboxUrl: null,
 		status: "provisioning",
 		visibility: "org",
 		environmentId: input.environmentId,
 		hostVersion: null,
-		bootAgentCredentialDigest: null,
 		agentStatus: null,
 		agentStatusAt: null,
 		prompt: input.typedPrompt ?? input.prompt ?? null,
 		description: null,
 		projectId: null,
 		deletedAt: null,
-		usageStopAt: null,
-		sandboxExpiresAt: null,
-		sandboxSessionId: null,
 		machineSize: input.machineSize ?? null,
 		createdByUserId: null,
 		failureReason: null,
 		failedAt: null,
-		workspaceDrive: null,
-		version: 1,
 		createdAt,
 		updatedAt: createdAt,
 		createdBy: null,
