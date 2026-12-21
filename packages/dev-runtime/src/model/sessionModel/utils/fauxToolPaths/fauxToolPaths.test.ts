@@ -49,6 +49,76 @@ test("a function turn's step is told apart by its agent tool", () => {
 	]);
 });
 
+test("start helper starts it in the background; with and wait it keeps it in the turn and replies with what came back", () => {
+	const background = toolPathStep(
+		{ messages: [tools(["bash", "agent"])] },
+		"start helper scout: find the rent",
+		[],
+	);
+	expect(background?.content).toEqual([
+		expect.objectContaining({
+			name: "agent",
+			arguments: expect.not.objectContaining({ run_in_background: false }),
+		}),
+	]);
+	const message = "start helper sleeper and wait: run: sleep 170";
+	const kept = toolPathStep(
+		{ messages: [tools(["bash", "agent"])] },
+		message,
+		[],
+	);
+	expect(kept?.content).toEqual([
+		expect.objectContaining({
+			name: "agent",
+			arguments: expect.objectContaining({
+				name: "sleeper",
+				prompt: "run: sleep 170",
+				run_in_background: false,
+			}),
+		}),
+	]);
+	const moved = toolPathStep(
+		{ messages: [tools(["bash", "agent"])] },
+		message,
+		["Moved to the background after 2 minutes.\n\nmore"],
+	);
+	expect(moved?.content).toEqual([
+		expect.objectContaining({
+			text: "Helper sleeper: Moved to the background after 2 minutes.",
+		}),
+	]);
+});
+
+test("a helper whose task says run runs the command with its timeout, then answers with its output", () => {
+	const task = {
+		role: "user",
+		content: "Task: run with timeout 240000: sleep 170 && echo woke",
+	};
+	expect(helperStep({ messages: [task] })?.content).toEqual([
+		expect.objectContaining({
+			name: "bash",
+			arguments: { command: "sleep 170 && echo woke", timeout: 240000 },
+		}),
+	]);
+	expect(
+		helperStep({
+			messages: [{ role: "user", content: "Task: run: ls" }],
+		})?.content,
+	).toEqual([
+		expect.objectContaining({ name: "bash", arguments: { command: "ls" } }),
+	]);
+	const done = helperStep({
+		messages: [
+			task,
+			{ role: "assistant", content: [] },
+			{ role: "toolResult", content: [{ type: "text", text: "woke\n" }] },
+		],
+	});
+	expect(done?.content).toEqual([
+		expect.objectContaining({ text: "Done: woke" }),
+	]);
+});
+
 test("a slow helper works before it answers with what its Dev told it", () => {
 	const working = helperStep({
 		messages: [{ role: "user", content: "Task: slowly count the files" }],

@@ -57,16 +57,16 @@ const reply = (text: string) => call("reply", { text });
 export const hasTool = (context: ToolContext, name: string) =>
 	toolNames(context).has(name);
 
+const textOf = (content: unknown) =>
+	typeof content === "string"
+		? content
+		: Array.isArray(content)
+			? (content as { text?: string }[]).map((b) => b.text ?? "").join("")
+			: "";
 const userTexts = (context: ToolContext) =>
 	(context.messages as { role: string; content?: unknown }[])
 		.filter((m) => m.role === "user")
-		.map((m) =>
-			typeof m.content === "string"
-				? m.content
-				: Array.isArray(m.content)
-					? (m.content as { text?: string }[]).map((b) => b.text ?? "").join("")
-					: "",
-		);
+		.map((m) => textOf(m.content));
 
 /** How many model calls a `slowly` helper makes before it answers, and how long each takes. */
 const SLOW_ROUNDS = 5;
@@ -77,12 +77,25 @@ export const slowSteps = new WeakSet<AssistantMessage>();
 /**
  * A helper's run: its first input is `Task: …`, a later one is its Dev's message to it.
  * A task with `slowly` works for a while first, so its Dev can reach or stop it while it works.
+ * A task with `run: <command>` or `run with timeout <ms>: <command>` runs it with `bash` first and answers with its output.
  * It answers with its task and the last thing its Dev told it.
  */
 export function helperStep(context: ToolContext): AssistantMessage | undefined {
 	const users = userTexts(context);
 	if (!users[0]?.startsWith("Task: ")) return undefined;
 	const task = firstLine(users[0].slice("Task: ".length));
+	const command =
+		/\brun with timeout (\d+): (.+)$/.exec(task) ?? /\brun: ()(.+)$/.exec(task);
+	if (command) {
+		const messages = context.messages as { role: string; content?: unknown }[];
+		const output = messages.findLast((m) => m.role === "toolResult");
+		if (!output)
+			return call("bash", {
+				command: command[2],
+				...(command[1] ? { timeout: Number(command[1]) } : {}),
+			});
+		return say(`Done: ${firstLine(textOf(output.content))}`);
+	}
 	const sinceLast = (context.messages as { role: string }[])
 		.slice(
 			(context.messages as { role: string }[])
@@ -199,7 +212,8 @@ function instructions(parts: string[]) {
  * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
  * - `connect twice <app>`: calls the app's `authenticate` tool twice in one step.
  * - `quote me: <text>`: replies with the text, quoting the message the turn's input names.
- * - `start helper <name>: <task>`: starts a helper in the background (`agent`); `list helpers` calls `list_agents`;
+ * - `start helper <name>: <task>`: starts a helper in the background (`agent`); `start helper <name> and wait: <task>`
+ *   keeps it in the turn and replies with its result, or with its move to the background past 2 minutes; `list helpers` calls `list_agents`;
  *   `tell <name>: <message>` calls `send_message`; `stop <id or name>` calls `task_stop`.
  * - `watch: <command>`: watches it with `monitor`.
  * - `run with timeout <ms>: <command>`: runs it with `bash` and that timeout.
@@ -317,6 +331,16 @@ export function toolPathStep(
 		return n === 0
 			? call("bash", { command: timed[2], timeout: Number(timed[1]) })
 			: say(`Output: ${results[0]!.trim()}`);
+	const kept = /^start helper ([\w-]+) and wait: (.+)$/m.exec(message);
+	if (kept)
+		return n === 0
+			? call("agent", {
+					description: kept[2]!.split(" ").slice(0, 4).join(" "),
+					prompt: kept[2],
+					name: kept[1],
+					run_in_background: false,
+				})
+			: say(`Helper ${kept[1]}: ${firstLine(results[0]!)}`);
 	const helper = /^start helper ([\w-]+): (.+)$/m.exec(message);
 	if (helper)
 		return n === 0
