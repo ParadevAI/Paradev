@@ -22,6 +22,8 @@ interface ConnectGitHubStepProps {
 	onContinue: () => void;
 	/** Without it there is no Cancel button. */
 	onCancel?: () => void;
+	/** Leaves onboarding that the app opened on its own. */
+	onSkip?: () => void;
 }
 
 export function ConnectGitHubStep({
@@ -31,6 +33,7 @@ export function ConnectGitHubStep({
 	isLoading,
 	onContinue,
 	onCancel,
+	onSkip,
 }: ConnectGitHubStepProps) {
 	const connectAccount = cloudTrpc.githubUser.connect.useMutation({
 		onSuccess: ({ url }) => {
@@ -122,6 +125,11 @@ export function ConnectGitHubStep({
 				{onCancel && (
 					<Button onClick={onCancel} size="sm" variant="ghost">
 						<Trans>Cancel</Trans>
+					</Button>
+				)}
+				{onSkip && (
+					<Button onClick={onSkip} size="sm" variant="ghost">
+						<Trans>Skip</Trans>
 					</Button>
 				)}
 				<Button

@@ -1,7 +1,10 @@
 import { SANDBOX_PATHS, SANDBOX_USER } from "@superset/shared/sandbox/contract";
 
-/** Runs a build command as the user inside the builder's overlay, keeping the command's env. */
-export const IN_OVERLAY = `sudo --preserve-env ${SANDBOX_PATHS.overlayRootCommand} run setpriv --reuid=${SANDBOX_USER} --regid=${SANDBOX_USER} --init-groups -- `;
+/**
+ * Runs a build command as the user inside the builder's overlay, keeping the
+ * command's env. sudo sets USER and LOGNAME to root and setpriv keeps them.
+ */
+export const IN_OVERLAY = `sudo --preserve-env ${SANDBOX_PATHS.overlayRootCommand} run setpriv --reuid=${SANDBOX_USER} --regid=${SANDBOX_USER} --init-groups -- env HOME=${SANDBOX_PATHS.home} USER=${SANDBOX_USER} LOGNAME=${SANDBOX_USER} `;
 
 export const TEMPLATE_LAYOUT_SCRIPT = `set -euo pipefail
 . ${SANDBOX_PATHS.contract}

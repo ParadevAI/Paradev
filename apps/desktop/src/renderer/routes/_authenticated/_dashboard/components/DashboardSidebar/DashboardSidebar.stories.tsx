@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+	expect,
+	fireEvent,
+	fn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import {
 	GROUPED_PROJECTS,
 	PINNED_WORKSPACE,
@@ -8,7 +15,11 @@ import {
 	SESSION_CHILDREN,
 	WEBHOOK_RETRIES,
 } from "./fixtures";
-import { dragWithMouse, laneOrder } from "./storybook/dragWithMouse";
+import {
+	dragWithMouse,
+	expectWithinFrames,
+	laneOrder,
+} from "./storybook/dragWithMouse";
 import { prepareSidebarStory } from "./storybook/prepareSidebarStory";
 import { SidebarLanesStory } from "./storybook/SidebarLanesStory";
 
@@ -136,7 +147,7 @@ export const PickingUpALaneAndReleasingItChangesNothing: Story = {
 			ghostText: "Projects",
 			travel: () => 0,
 		});
-		await waitFor(() =>
+		await expectWithinFrames(async () =>
 			expect(canvas.getByText("Fix tax rounding on refunds")).toBeVisible(),
 		);
 		await waitFor(() => expect(laneOrder(canvasElement, LANES)).toEqual(LANES));
@@ -156,6 +167,34 @@ export const DraggingAProjectOntoAnEmptySectionHeaderMovesItThere: Story = {
 			const project = top(canvas.getByText("Billing service"));
 			expect(project).toBeGreaterThan(top(canvas.getByText("Archive")));
 			expect(project).toBeLessThan(top(laneHeader(canvasElement, "Projects")));
+		});
+	},
+};
+
+export const DraggingTheFirstPinShowsTheTargetOnlyUnderThePointer: Story = {
+	args: { pinnedWorkspaces: [] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = "Fix tax rounding on refunds";
+		const pinTarget = () =>
+			canvasElement.querySelector<HTMLElement>("[data-pin-drop-target]");
+		await dragWithMouse(canvas.getByText(row), {
+			ghostText: row,
+			travel: (ghostTop) => {
+				const target = pinTarget();
+				if (!target) return 0;
+				expect(target).toHaveAttribute("data-pin-drop-target", "idle");
+				const rect = target.getBoundingClientRect();
+				return rect.top + rect.height / 2 - 14 - ghostTop;
+			},
+			beforeDrop: async () => {
+				await expect(pinTarget()).toHaveAttribute(
+					"data-pin-drop-target",
+					"over",
+				);
+				await expect(canvas.queryByText("Drop to pin")).not.toBeInTheDocument();
+				fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+			},
 		});
 	},
 };

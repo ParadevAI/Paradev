@@ -374,7 +374,7 @@ Có. Paradev CLI tạo workspace và khởi chạy agent trong đó từ một s
 <summary>Tôi có thể chạy coding agent trên máy từ xa hoặc trên đám mây và review thay đổi từ laptop không?</summary>
 <br />
 
-Có. Với truy cập từ xa của Paradev (gói Pro), bạn mở từ laptop các workspace được host trên một máy khác, như Mac mini hoặc một server. Workspace trên đám mây (gói Team và Ultra) chạy mỗi workspace trên một máy đám mây riêng, nên agent vẫn tiếp tục làm việc khi laptop của bạn gập lại. [Tài liệu truy cập từ xa](https://docs.paradev.com/remote-access)
+Có. Với truy cập từ xa của Paradev (gói Pro), bạn mở từ laptop các workspace được host trên một máy khác, như Mac mini hoặc một server. Workspace trên đám mây (gói trả phí) chạy mỗi workspace trên một máy đám mây riêng, nên agent vẫn tiếp tục làm việc khi laptop của bạn gập lại. [Tài liệu truy cập từ xa](https://docs.paradev.com/remote-access)
 
 </details>
 

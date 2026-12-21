@@ -7,7 +7,7 @@ const savedBox: ActionInput = {
 	sourceRef: "env-golden",
 	version: 1,
 	region: "iad1",
-	regionHasDrives: true,
+	regionDrives: { found: true },
 	liveTemplateOfGolden: false,
 	goldenPresent: true,
 	buildRunning: false,
@@ -25,7 +25,11 @@ test.each([
 	],
 	[
 		"a never-built one already on drives in a region with none now",
-		{ sourceKind: "image" as const, version: 2, regionHasDrives: false },
+		{
+			sourceKind: "image" as const,
+			version: 2,
+			regionDrives: { found: false },
+		},
 		"SKIP",
 	],
 	[
@@ -40,7 +44,7 @@ test.each([
 	],
 	[
 		"a never-built one whose region has no agents drive",
-		{ sourceKind: "image" as const, regionHasDrives: false },
+		{ sourceKind: "image" as const, regionDrives: { found: false } },
 		"REFUSE",
 	],
 	[
@@ -50,7 +54,7 @@ test.each([
 	],
 	[
 		"one whose region has no agents drive",
-		{ regionHasDrives: false },
+		{ regionDrives: { found: false } },
 		"REFUSE",
 	],
 	["an archived one", { archived: true }, "REFUSE"],

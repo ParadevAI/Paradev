@@ -21,6 +21,21 @@ async function untilStable(read: () => number): Promise<number> {
 	return value;
 }
 
+/** Checks once per frame, so a slow runner gets as many animation frames as a fast one. */
+export async function expectWithinFrames(
+	check: () => Promise<unknown>,
+): Promise<void> {
+	for (let frame = 0; ; frame++) {
+		try {
+			await check();
+			return;
+		} catch (error) {
+			if (frame >= MAX_FRAMES) throw error;
+			await nextFrame();
+		}
+	}
+}
+
 /** The lane headers from top to bottom. */
 export function laneOrder(root: HTMLElement, labels: string[]): string[] {
 	return labels
@@ -42,6 +57,8 @@ interface DragOptions {
 	 * the handle's place at pickup plus the pointer travel so far.
 	 */
 	travel: (ghostTop: number) => number;
+	/** Runs with the pointer still down at the end of the travel. */
+	beforeDrop?: () => Promise<void>;
 }
 
 /**
@@ -51,7 +68,7 @@ interface DragOptions {
  */
 export async function dragWithMouse(
 	handle: HTMLElement,
-	{ ghostText, travel }: DragOptions,
+	{ ghostText, travel, beforeDrop }: DragOptions,
 ): Promise<void> {
 	const rect = handle.getBoundingClientRect();
 	const clientX = rect.left + Math.min(rect.width / 2, 40);
@@ -79,6 +96,7 @@ export async function dragWithMouse(
 	await moveTo(end);
 	await moveTo(end + 1);
 	await nextFrame();
+	await beforeDrop?.();
 
 	fireEvent.mouseUp(document, { clientX, clientY, button: 0 });
 }

@@ -31,7 +31,6 @@ import {
 	readSubagentSearch,
 } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
-import { getNotificationSourcesForTab } from "renderer/stores/notifications";
 import { useRightPaneAreaEnabled } from "renderer/stores/right-pane-area";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useStore } from "zustand";
@@ -40,7 +39,7 @@ import { AddTabMenu } from "./components/AddTabMenu";
 import { ChangesControl } from "./components/ChangesControl";
 import { CloudWorkspaceTabBarControls } from "./components/CloudWorkspaceTabBarControls";
 import { HostConnectionPill } from "./components/HostConnectionPill";
-import { NotificationStatusIndicator } from "./components/NotificationStatusIndicator";
+import { renderTabStatus } from "./components/NotificationStatusIndicator";
 import { PresetsBar } from "./components/PresetsBar";
 import { RightPaneArea } from "./components/RightPaneArea";
 import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants";
@@ -75,6 +74,7 @@ import { useDefaultBrowserUrl } from "./hooks/useDefaultBrowserUrl";
 import { useDefaultContextMenuActions } from "./hooks/useDefaultContextMenuActions";
 import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
+import { useDirtyTabCloseGuard } from "./hooks/useDirtyTabCloseGuard";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
 import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
@@ -89,7 +89,6 @@ import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
-import { useTabCloseGuard } from "./hooks/useTabCloseGuard";
 import { useTabSessionNames } from "./hooks/useTabSessionNames";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
@@ -101,6 +100,7 @@ import { useWorkspaceRightPane } from "./hooks/useWorkspaceRightPane";
 import { useWorkspaceRun } from "./hooks/useWorkspaceRun";
 import { RightPaneLinkTargetProvider } from "./providers/RightPaneLinkTargetProvider";
 import { WorkspaceGitStatusProvider } from "./providers/WorkspaceGitStatusProvider";
+import { WorkspaceTabStatusProvider } from "./providers/WorkspaceTabStatusProvider";
 import { FileDocumentStoreProvider } from "./state/fileDocumentStore";
 import type {
 	ConsumeSearch,
@@ -198,7 +198,11 @@ function WorkspacePage() {
 		);
 	}
 
-	return <WorkspaceContent />;
+	return (
+		<WorkspaceTabStatusProvider workspaceId={workspace.id}>
+			<WorkspaceContent />
+		</WorkspaceTabStatusProvider>
+	);
 }
 
 function WorkspaceContent() {
@@ -479,6 +483,7 @@ function WorkspaceContent() {
 		launcher,
 		store,
 		linkedStores: linkedPaneStores,
+		revealLinkedStores: openRightSidebar,
 		onOpenSubagent: openSubagentPane,
 		onSearch: handleQuickOpen,
 		rightStore: isRightPaneAreaEnabled ? rightStore : undefined,
@@ -566,8 +571,8 @@ function WorkspaceContent() {
 	});
 
 	const defaultPaneActions = useDefaultPaneActions({ launcher });
-	const onBeforeCloseTab = useTabCloseGuard(store);
-	const onBeforeCloseRightTab = useTabCloseGuard(rightStore);
+	const onBeforeCloseTab = useDirtyTabCloseGuard(store);
+	const onBeforeCloseRightTab = useDirtyTabCloseGuard(rightStore);
 	const activeAreaRef = useRef<PaneArea>("center");
 	const [focusedArea, setFocusedArea] = useState<PaneArea>("center");
 	const isRightAreaFocused =
@@ -773,11 +778,7 @@ function WorkspaceContent() {
 										onPaneError={reportRendererError}
 										renderTabIcon={renderBrowserTabIcon}
 										onTabRenamed={onTabRenamed}
-										renderTabAccessory={(tab) => (
-											<NotificationStatusIndicator
-												sources={getNotificationSourcesForTab(tab)}
-											/>
-										)}
+										renderTabAccessory={renderTabStatus}
 										renderBelowTabBar={() =>
 											showPresetsBar ? (
 												<PresetsBar

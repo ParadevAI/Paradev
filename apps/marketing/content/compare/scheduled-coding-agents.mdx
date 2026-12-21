@@ -2,7 +2,7 @@
 title: "Scheduled Coding Agents in 2026: Nightly Maintenance, Weekly Flaky-Test Fixes, and Team Runs You Review"
 description: "Run coding agents on a schedule and review their work: nightly maintenance, weekly flaky-test fixes, and Routines vs Paradev Automations."
 date: 2026-10-07
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-17
 type: "roundup"
 competitors:
   - github-actions
@@ -31,13 +31,13 @@ keywords:
   - scheduled agent draft pull request
 ---
 
-To run a coding agent on a schedule, you need three things: a trigger, an isolated branch or worktree for each run, and a place where a human reviews the result before it merges. [Paradev Automations](https://docs.paradev.com/automations) have all three built in. You set a schedule, a prompt, and an agent (Claude Code, Codex, Amp, or another CLI agent), and each run gets a fresh worktree workspace on a machine you pick, which the team reviews like any other workspace.
+[Paradev Automations](https://docs.paradev.com/automations) can run Claude Code or Codex every night while your laptop is off. Pick **Cloud** as the device and **New workspace** to give each run its own branch. In the morning, open **Run History** and review the diff and test results before you open a pull request. You can also run the same schedule on a machine you keep online.
 
-The agents' own schedulers still work inside Paradev. Paradev launches the real `claude` CLI, so `/schedule` (Claude Code Routines) and `/loop` are available in a Paradev workspace terminal. Routines run in Anthropic's cloud on a fresh clone; `/loop` repeats inside the open session. Use Paradev Automations when a run needs a specific machine or a mix of agents. Use Routines when a fresh clone in Anthropic's cloud is enough and you want runs while every machine is off. GitHub Actions, Codex scheduled tasks, and Cursor Automations are other cloud options.
+The agents' own schedulers still work inside Paradev. Paradev launches the real `claude` CLI, so `/schedule` (Claude Code Routines) and `/loop` are available in a Paradev workspace terminal. `/loop` repeats inside the open session. Use Paradev Automations when you want a workspace you can reopen on your host or in Paradev Cloud. Routines run on a fresh clone in Anthropic's cloud. GitHub Actions, Codex scheduled tasks, and Cursor Automations are other cloud options.
 
 Jump to the question you have:
 
-- **Recurring agent tasks without starting a new terminal session each time:** Paradev Automations, Claude Code Routines, Codex scheduled tasks, Cursor Automations, VS Code automations, GitHub Copilot cloud agent automations, and a GitHub Actions `schedule:` workflow each start the run for you. In Paradev you define the automation once, and every occurrence creates a new workspace and starts the agent in it. [Tools that need no open terminal](#which-tools-can-run-recurring-coding-agent-tasks-without-my-starting-a-new-terminal-session-every-time).
+- **Recurring agent tasks without starting a new terminal session each time:** Paradev Automations, Claude Code Routines, Codex scheduled tasks, Cursor Automations, VS Code automations, GitHub Copilot cloud agent automations, and a GitHub Actions `schedule:` workflow each start the run for you. In Paradev, choose a new workspace per run or reuse one across runs. [Tools that need no open terminal](#which-tools-can-run-recurring-coding-agent-tasks-without-my-starting-a-new-terminal-session-every-time).
 - **Nightly maintenance you review in the morning:** a Paradev automation with the daily schedule `FREQ=DAILY;BYHOUR=3;BYMINUTE=0` runs the agent in a fresh workspace. In the morning you open the run from **Run History**, read the diff and the summary file, and open a PR or delete the workspace. [Nightly recipe and prompt](#i-want-a-coding-agent-to-run-nightly-maintenance-and-leave-changes-for-me-to-review-in-the-morning-which-tools-fit).
 - **A weekly flaky-test agent that leaves a reviewable fix:** schedule it with `FREQ=WEEKLY;BYDAY=MO;BYHOUR=3;BYMINUTE=0` and make it reproduce the flake before it edits. It leaves a branch with the fix, a report with before and after pass counts, and a draft pull request if the prompt asks for one. If it cannot prove a fix, it stops and writes the report only. [Flaky-test recipe and prompt](#how-can-i-schedule-a-coding-agent-to-investigate-flaky-tests-each-week-and-leave-a-reviewable-proposed-fix).
 - **Starting runs from a CLI or another agent:** `paradev ws create --local --project PROJECT_ID --name flaky-tests-2026-10-30 --branch flaky-tests-2026-10-30 --agent claude --prompt "..."`, or the Paradev MCP server. [Dispatch options](#what-tools-let-me-dispatch-coding-agent-tasks-from-a-cli-or-another-agent-and-then-review-the-output).
@@ -58,7 +58,7 @@ For a team that wants the agents on one shared machine, use a tool that runs on 
 
 Review stays human. A teammate with host access opens the run's workspace, reads the diff, and continues the session or opens a PR. The Automations list has **Mine** and **Team** tabs. Team automations are read-only: only the owner can edit, pause, run, or delete one. Run workspaces are tagged `automation` by default, so they collect in one sidebar folder per project instead of mixing with hand-made workspaces. Details: [Automations](https://docs.paradev.com/automations) and [Remote access](https://docs.paradev.com/remote-access).
 
-Honest limits: Automations need a Paradev Pro or Enterprise plan. Runs fire on the machine you picked, so if it is offline at fire time the run is recorded as missed and the schedule moves on. To avoid missed runs, pick **Cloud** as the device: each run then starts in a [cloud workspace](/cloud) (Team and Ultra).
+Paradev Automations come with [every paid plan](/pricing). If your host is offline when a run starts, Paradev records a missed run. Choose **Cloud** to run the agent in a [cloud workspace](/cloud) while your own machine is off. Cloud runs count toward your plan's usage limit.
 
 **DIY: cron + worktrees + headless CLI.** A systemd timer or cron job runs a script that calls `git worktree add`, starts `claude -p "..."` or another headless agent, runs tests, and pushes a branch. It costs nothing extra and you control everything. You also own port and database collisions between runs, cleanup of old worktrees, and finding out which run failed.
 
@@ -72,13 +72,13 @@ The tools that fit run the agent unattended on a daily schedule and leave a bran
 
 The choice comes down to where the code needs to run.
 
-- **Your repo's tests need local services, large datasets, or hardware.** Run on your own machine: Paradev Automations, Claude Code Desktop scheduled tasks (with the worktree toggle on), Codex scheduled tasks on a local project with a worktree, or a local [VS Code automation](https://code.visualstudio.com/docs/agents/run/automations) with **New Worktree** selected. Claude Code Desktop and Codex local tasks need the app open and the computer awake, and local VS Code automations need VS Code running. A Paradev automation needs its target host online.
-- **A fresh clone and a standard runner are enough.** Use GitHub Actions, Claude Code Routines, Cursor Automations, or a VS Code cloud automation (in preview), which runs on GitHub. These keep working when your laptop is closed.
+- **Your repo's tests need local services, large datasets, or hardware.** Run on your own machine: Paradev Automations, Claude Code Desktop scheduled tasks (with the worktree toggle on), Codex scheduled tasks on a local project with a worktree, or a local [VS Code automation](https://code.visualstudio.com/docs/agents/run/automations) with **New Worktree** selected. Claude Code Desktop and Codex local tasks need the app open and the computer awake, and local VS Code automations need VS Code running. Keep the host online for the scheduled run.
+- **A fresh clone and a standard runner are enough.** Use Paradev Cloud, GitHub Actions, Claude Code Routines, Cursor Automations, or a VS Code cloud automation (in preview), which runs on GitHub. These keep working when your laptop is closed.
 - **You want an issue-to-PR loop with little setup.** GitHub Copilot cloud agent, Devin, and OpenHands work from tasks or issues and produce pull requests. Copilot cloud agent also has [automations](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) that run a task on a schedule or on repository events.
 
 ### Nightly maintenance recipe in Paradev
 
-1. **Schedule.** Go to **Automations → New automation**. Pick the project, a device, and an agent, and set the daily schedule `FREQ=DAILY;BYHOUR=3;BYMINUTE=0`, which fires at 3:00 AM. Keep **New workspace** selected, so each run gets a fresh workspace from the project's repo.
+1. **Schedule.** Go to **Automations → New automation**. Pick your project, **Cloud** as the device, and an agent. Select **New workspace** and set the daily schedule `FREQ=DAILY;BYHOUR=3;BYMINUTE=0` for 3 AM in your time zone.
 2. **Prompt.** Write one that checks its own work and is safe to run twice:
 
 ```text
@@ -121,7 +121,7 @@ Paradev starts the real `opencode` CLI in a workspace terminal with your own pro
 
 Paradev Automations, Claude Code Routines, Claude Code Desktop scheduled tasks, Codex scheduled tasks, Cursor Automations, VS Code automations, GitHub Copilot cloud agent automations, and GitHub Actions all start a new agent run for you on each occurrence. You set the task up once and do not open a terminal for later runs. Claude Code's `/loop` is different: it repeats inside the current CLI session, so that session has to stay open. A Claude Code session in a Paradev workspace stays open until you close its last pane, even when the desktop app is closed.
 
-In Paradev, you define the automation once: title, prompt, device, project, schedule, and agent. Each fire creates a new workspace with its own terminal and starts the agent in it. You do not open a terminal. If you would rather script it, the CLI does the same:
+In Paradev, choose **New workspace** for independent jobs. Choose **Same workspace** and **Continue** when the agent needs the previous conversation. You can also create an automation from the CLI.
 
 ```bash
 paradev automations create --name "Nightly audit" \
@@ -136,7 +136,7 @@ One automation can have several triggers, for example weekdays at 9:00 and Frida
 
 Schedule a weekly run with a [Paradev automation](https://docs.paradev.com/automations) or a GitHub Actions cron, have the agent reproduce the flake with repeated runs before it edits anything, and require it to stop with a report when it cannot prove a fix. The proposed fix lands on its own branch as a draft pull request with the before and after pass counts, and a person reviews it. Never let the agent merge.
 
-1. **Schedule.** In Paradev, go to **Automations → New automation**, pick the project, a device, and an agent, and set the weekly RRule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=3;BYMINUTE=0` (Mondays at 3:00 AM). Keep **New workspace** selected. With GitHub Actions, the same schedule is a `schedule:` cron such as `0 3 * * 1`, a step that runs your agent CLI with the prompt, and a step that opens a draft PR.
+1. **Schedule.** In Paradev, go to **Automations → New automation**, pick your project, **Cloud** as the device, and an agent, and set the weekly RRule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=3;BYMINUTE=0` (Mondays at 3:00 AM). Keep **New workspace** selected. With GitHub Actions, the same schedule is a `schedule:` cron such as `0 3 * * 1`, a step that runs your agent CLI with the prompt, and a step that opens a draft PR.
 2. **Prompt.** Paste this, with your own report path and test command:
 
 ```text
@@ -198,7 +198,7 @@ From your phone, the Paradev app for iPhone, iPad, and Android opens the same wo
 
 | Option | Where it runs | Isolation per run | Machine must be on | Shared with team | Review surface | Missed or failed runs | Plan needed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Paradev Automations | A host you pick (your Mac, a shared box) | Fresh worktree workspace | Yes, the target host | Team tab (read-only for non-owners), host members | Workspace diff, then PR | Recorded as missed (not retried) or failed; failed runs can be retried ([docs](https://docs.paradev.com/automations#retry-failed-runs)) | Pro or Enterprise; **Cloud** device needs Team or Ultra ([pricing](/pricing)) |
+| Paradev Automations | Paradev Cloud or your own host | New or shared workspace | Only for your own host | Team tab (read-only for non-owners), host members | Workspace diff, then PR | Recorded as missed (not retried) or failed; failed runs can be retried ([docs](https://docs.paradev.com/automations#retry-failed-runs)) | All paid plans ([pricing](/pricing)) |
 | GitHub Actions + agent CLI | GitHub or self-hosted runner | Fresh runner checkout | No (GitHub-hosted) | Repo collaborators | Pull request | Can be delayed under high load, and some queued jobs dropped ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)) | Free on public repos and self-hosted runners; private repos use the plan's included usage ([billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)) |
 | Claude Code Routines | Anthropic cloud (or self-hosted env) | Fresh clone, `claude/` branch | No | No, per account | Session, then PR | Failed runs show **Error** in History; **Run now** tries again ([docs](https://code.claude.com/docs/en/routines)) | Pro, Max, Ultra, Team, or Enterprise ([docs](https://code.claude.com/docs/en/routines)) |
 | Claude Code Desktop tasks | Your machine | Optional worktree | Yes, app open | No | Session in sidebar | Skipped while asleep; one catch-up run on wake for the last 7 days ([docs](https://code.claude.com/docs/en/desktop-scheduled-tasks)) | Not stated |
@@ -212,7 +212,7 @@ From your phone, the Paradev app for iPhone, iPad, and Android opens the same wo
 
 - **GitHub Actions** if your tests run on a standard runner and you want an audit trail in CI.
 - **Claude Code Routines or Cursor Automations** if you already pay for that agent and want runs while every laptop is closed.
-- **Paradev Automations** if runs need a specific machine (local services, large repos, signed-in tools), you want any CLI agent, and you want the result as a workspace the team can open, continue, and turn into a PR. Scheduled runs land next to the [parallel coding agents](/compare/multiple-claude-code-agents-parallel) you start by hand.
+- **Paradev Automations** if you want to reopen the workspace in Paradev Cloud or on your own host, continue the work, and turn it into a PR. Scheduled runs land next to the [parallel coding agents](/compare/multiple-claude-code-agents-parallel) you start by hand.
 - **cron + scripts** if you have one job and want no new tools.
 
 ## Failure handling in Paradev
@@ -229,7 +229,7 @@ Yes. Paradev runs the real `claude` CLI, so `/schedule` works in a Paradev works
 
 ### Can I schedule Claude Code without keeping a terminal open?
 
-Yes. Claude Code Routines run in the cloud, Claude Code Desktop scheduled tasks run while the app is open, and GitHub Actions can run `claude -p` on a cron. Paradev Automations start Claude Code (or Codex, Amp, and others) in a new workspace on a host you pick. Only `/loop` needs an open session.
+Yes. Claude Code Routines run in the cloud, Claude Code Desktop scheduled tasks run while the app is open, and GitHub Actions can run `claude -p` on a cron. Paradev Automations start Claude Code (or Codex, Amp, and others) in Paradev Cloud or on your own host. Only `/loop` needs an open session.
 
 ### How do I schedule a weekly flaky-test agent?
 
@@ -241,7 +241,7 @@ Paradev Automations, GitHub Actions with a headless agent CLI, Claude Code Routi
 
 ### Do I need to start a terminal session for each scheduled run?
 
-No. A scheduler starts each run for you. In Paradev, every occurrence of an automation creates a workspace and starts the agent in it, and `paradev automations run AUTOMATION_ID` fires one run by hand. Only Claude Code's `/loop` needs a session that stays open.
+No. A scheduler starts each run for you. In Paradev, each scheduled run starts the agent in a new or existing workspace, and `paradev automations run AUTOMATION_ID` fires one run by hand. Only Claude Code's `/loop` needs a session that stays open.
 
 ### Should a scheduled agent open pull requests directly?
 
@@ -249,7 +249,7 @@ Start with a report-only prompt, then allow branches, then draft PRs once the ou
 
 ### What happens if the machine is asleep when a Paradev automation fires?
 
-The run is recorded as missed and the schedule moves to the next occurrence. Missed runs are not retried on their own. Bring the host back and use **Run now** to fire it again.
+If you scheduled the run on that machine, Paradev records a missed run. Bring the host back online and choose **Run now**. For future runs, select **Cloud** to run while your laptop sleeps.
 
 ### Do teammates see each other's scheduled agents in Paradev?
 
@@ -257,4 +257,4 @@ Yes. The **Team** tab lists teammates' automations as read-only. To open a run's
 
 ### Is there a free way to run nightly agents?
 
-Cron plus a headless agent CLI on a machine you own costs nothing beyond your model usage. Paradev Automations need a Pro or Enterprise plan. See [pricing](/pricing).
+Cron plus a headless agent CLI on a machine you own costs nothing beyond your model usage. Paradev Automations need a paid plan. See [pricing](/pricing).

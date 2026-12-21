@@ -18,6 +18,7 @@ import {
 import { gateOriginQuery } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import {
+	billingRefusal,
 	billingRefusalKey,
 	errorCopy,
 	transportFailureKind,
@@ -80,7 +81,8 @@ export function useCreateCloudWorkspace() {
 			source,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
-			const { branch, environmentId, agent, model, effort, reuse } = request;
+			const { branch, environmentId, agent, model, effort, mode, reuse } =
+				request;
 			if (!organizationId) throw new Error("No active organization");
 			if (!environmentId) {
 				throw new Error(
@@ -92,7 +94,7 @@ export function useCreateCloudWorkspace() {
 			const launchAgent = agent && prompt ? agent : undefined;
 			const chat =
 				supportsCloudAgentChat(launchAgent) &&
-				knownAcpChatEnabled(queryClient, userSettingsQuery);
+				knownAcpChatEnabled(queryClient, userSettingsQuery(session?.user.id));
 			const key = getCloudWorkspacesQueryKey(organizationId);
 			// Never in front of the create: without a known origin, this create is not held.
 			const gate = queryClient.getQueryData<GateOrigin>(
@@ -137,6 +139,7 @@ export function useCreateCloudWorkspace() {
 							agent: launchAgent,
 							model: launchAgent ? (model ?? undefined) : undefined,
 							effort: launchAgent ? (effort ?? undefined) : undefined,
+							mode: launchAgent && chat ? (mode ?? undefined) : undefined,
 							agentTerminalId: chat ? terminalId : undefined,
 							agentSessionId: chat ? sessionId : undefined,
 							// Only with an agent to hand them to.
@@ -229,14 +232,15 @@ export function useCreateCloudWorkspace() {
 		},
 		onError: (error, { branch, source }) => {
 			captureFailure(error, branch, source);
-			const refusal = billingRefusalKey(error) !== null;
+			const refusal = billingRefusal(error);
 			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
 			Alert.alert(
-				i18n._(
-					msg({
-						message: "Could not create cloud workspace",
-					}),
-				),
+				refusal?.title ??
+					i18n._(
+						msg({
+							message: "Could not create cloud workspace",
+						}),
+					),
 				errorCopy(error),
 				refusal && canManagePlan
 					? [

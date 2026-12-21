@@ -11,6 +11,25 @@ const MAX_IGNORED_DIRS = 200;
 const TIMEOUT_MS = 3_000;
 const MAX_BUFFER_BYTES = 10 * 1024 * 1024;
 
+/** Why git failed, without the command line: it holds the workspace's paths. */
+export function failureReason(error: unknown, timeoutMs: number): string {
+	const fields = (error ?? {}) as {
+		code?: unknown;
+		signal?: unknown;
+		killed?: unknown;
+		stderr?: unknown;
+	};
+	if (fields.killed === true) return `timed out after ${timeoutMs}ms`;
+	if (typeof fields.signal === "string") return `killed by ${fields.signal}`;
+	const stderr = String(fields.stderr ?? "")
+		.trim()
+		.split("\n")[0];
+	if (typeof fields.code === "number") {
+		return stderr ? `exit ${fields.code}: ${stderr}` : `exit ${fields.code}`;
+	}
+	return typeof fields.code === "string" ? fields.code : "unknown error";
+}
+
 /**
  * Worktree-relative directories that git ignores entirely, straight from
  * `git ls-files --others --ignored --exclude-standard --directory`. Asking
@@ -47,7 +66,9 @@ export async function listGitIgnoredDirs(
 			...(under ? ["--", ...under] : []),
 		],
 		{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES },
-	);
+	).catch((error: unknown) => {
+		throw new Error(`git ls-files failed: ${failureReason(error, TIMEOUT_MS)}`);
+	});
 	const dirs: string[] = [];
 	for (const entry of stdout.split("\0")) {
 		if (!entry.endsWith("/")) continue;

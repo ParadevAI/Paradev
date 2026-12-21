@@ -156,7 +156,7 @@ function startMiniHost(options?: {
 }
 
 function transportFor(): RelayForwardTransport {
-	return new RelayForwardTransport({ getToken: () => "token" });
+	return new RelayForwardTransport({ getToken: async () => "token" });
 }
 
 function target(hostUrl: string, remotePort = 3000) {

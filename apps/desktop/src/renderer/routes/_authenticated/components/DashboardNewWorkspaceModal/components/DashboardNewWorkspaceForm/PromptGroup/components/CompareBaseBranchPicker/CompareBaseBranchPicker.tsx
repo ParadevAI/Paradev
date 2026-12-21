@@ -12,13 +12,13 @@ import { useEffect, useState } from "react";
 import { GoGitBranch, GoGlobe } from "react-icons/go";
 import { HiCheck } from "react-icons/hi2";
 import { LuFolderOpen } from "react-icons/lu";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { PLATFORM } from "renderer/hotkeys";
 import { formatRelativeTime } from "renderer/lib/formatRelativeTime";
 import {
 	FORM_PICKER_MENU_CLASS,
 	FormPickerTrigger,
 } from "renderer/routes/_authenticated/components/FormPickerTrigger";
-import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { PickerChevron } from "../../../components/PickerChevron";
 import type { BranchFilter, BranchRow } from "../../../hooks/useBranchContext";
 import { BranchLoadFailure } from "./components/BranchLoadFailure";
@@ -79,7 +79,7 @@ export function CompareBaseBranchPicker({
 	onOpenWorkspace,
 }: CompareBaseBranchPickerProps) {
 	const { t } = useLingui();
-	const isNewPage = useNewWorkspacePageEnabled();
+	const isNewPage = useNewWorkspacePage();
 	const [open, setOpen] = useState(false);
 	// Mirror cmdk's selected row so Mod+Enter can resolve it without DOM lookup.
 	const [selectedValue, setSelectedValue] = useState("");

@@ -115,15 +115,6 @@ export async function SharedComponentsSection() {
 			),
 		},
 		{
-			name: "AgentModelSelect",
-			path: "renderer/components/AgentModelSelect",
-			note: i18n._(
-				msg({
-					message: "Model picker scoped to the selected agent",
-				}),
-			),
-		},
-		{
 			name: "MarkdownEditor",
 			path: "renderer/components/MarkdownEditor",
 			note: i18n._(

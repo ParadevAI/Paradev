@@ -129,15 +129,17 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 						>
 							{t({ message: "Copy session ID" })}
 						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon="close"
-							destructive
-							onPress={() =>
-								actions.current?.closeSession(activeRow.terminalId)
-							}
-						>
-							{t({ message: "Close session" })}
-						</HeaderToolbar.MenuAction>
+						{activeRow.kind === "chat" ? null : (
+							<HeaderToolbar.MenuAction
+								icon="close"
+								destructive
+								onPress={() =>
+									actions.current?.closeSession(activeRow.terminalId)
+								}
+							>
+								{t({ message: "Close session" })}
+							</HeaderToolbar.MenuAction>
+						)}
 					</HeaderToolbar.MenuSection>
 				) : null}
 			</HeaderToolbar.Menu>

@@ -6,6 +6,7 @@ import {
 	loadProjectConfig,
 } from "../../../../runtime/setup/config";
 import { trackConfigResolved } from "../../../../runtime/setup/track-config-resolved";
+import { isRemoteUser } from "../../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../../terminal/terminal";
 import type { HostServiceContext } from "../../../../types";
 import type { TerminalDescriptor } from "./types";
@@ -86,6 +87,7 @@ export async function startSetupTerminalIfPresent(
 		workspaceId: args.workspaceId,
 		db: args.ctx.db,
 		eventBus: args.ctx.eventBus,
+		createdByRemoteUser: isRemoteUser(args.ctx.isLocalCaller),
 		initialCommand,
 		...(resolved.cwd && { cwd: resolved.cwd }),
 	});

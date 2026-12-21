@@ -17,11 +17,6 @@ import {
 	CLOUD_HOST_ID,
 	SUPERSET_LAUNCH_SOURCE_HEADER,
 } from "@superset/shared/host-routing";
-import {
-	deduplicateBranchName,
-	sanitizeBranchNameWithMaxLength,
-	slugifyForBranch,
-} from "@superset/shared/workspace-launch";
 import { and, eq, like, sql } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
@@ -45,6 +40,7 @@ import {
 	type RunWorkspace,
 	replacePin,
 } from "./run";
+import { runBranchName } from "./runBranchName";
 import { recordDispatchedRun } from "./sessionRecord";
 import { promptWithTriggerContext } from "./triggerContext";
 
@@ -663,6 +659,7 @@ async function createWorkspaceOnHost(args: {
 				relayUrl: args.relayUrl,
 				hostId: args.hostId,
 				jwt: args.jwt,
+				headers: AUTOMATION_LAUNCH_HEADERS,
 				timeoutMs: 90_000,
 			},
 			"workspaces.createSession",
@@ -676,16 +673,11 @@ async function createWorkspaceOnHost(args: {
 		return { workspaceId: result.workspace.id };
 	}
 
-	// Full-precision timestamp keeps branch names readable AND collision-free
-	// for anything coarser than 1 second.
-	// e.g. "2026-04-19-17-30-00"
-	const timestamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
-	const baseSlug = slugifyForBranch(args.automation.name, 30);
-	const candidateBranch = sanitizeBranchNameWithMaxLength(
-		baseSlug ? `${baseSlug}-${timestamp}` : `automation-${timestamp}`,
-		60,
+	const branchName = runBranchName(
+		args.automation.name,
+		args.runId,
+		new Date(),
 	);
-	const branchName = deduplicateBranchName(candidateBranch, []);
 	const workspaceName = args.automation.name.slice(0, 100);
 	// Captured: the null check above does not narrow a property read inside
 	// the closure below.
@@ -716,6 +708,7 @@ async function createWorkspaceOnHost(args: {
 				relayUrl: args.relayUrl,
 				hostId: args.hostId,
 				jwt: args.jwt,
+				headers: AUTOMATION_LAUNCH_HEADERS,
 				// Workspace creation does git clone + worktree setup — bigger repos
 				// can comfortably take >25s. Give it real room.
 				timeoutMs: 90_000,
@@ -763,11 +756,12 @@ async function createWorkspaceOnHost(args: {
 	return { workspaceId: result.workspace.id };
 }
 
+const AUTOMATION_LAUNCH_HEADERS = {
+	[SUPERSET_LAUNCH_SOURCE_HEADER]: "automation",
+};
+
 function relayHostCaller(relay: RelayClientOptions): HostCaller {
-	const options = {
-		...relay,
-		headers: { [SUPERSET_LAUNCH_SOURCE_HEADER]: "automation" },
-	};
+	const options = { ...relay, headers: AUTOMATION_LAUNCH_HEADERS };
 	return {
 		mutation: <TOutput>(procedure: string, input: object) =>
 			relayMutation<object, TOutput>(options, procedure, input),

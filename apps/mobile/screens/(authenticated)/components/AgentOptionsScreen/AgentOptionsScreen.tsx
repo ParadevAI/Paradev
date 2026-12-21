@@ -10,14 +10,13 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
+import { SectionLabel } from "@/screens/(authenticated)/components/SectionLabel";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
-import { SectionLabel } from "./components/SectionLabel";
 
 /**
  * An agent's launch settings on one screen: the model, with the older pinned
  * releases a level down, and the reasoning effort under it. A pick sticks
- * immediately as the agent's remembered default; "Default" sends nothing and
- * the agent decides.
+ * immediately as the agent's remembered pick.
  */
 export function AgentOptionsScreen({
 	groupHref,
@@ -44,19 +43,15 @@ export function AgentOptionsScreen({
 			agentLabel?: string;
 		}>();
 	const launchPresetId = presetId || null;
-	const {
-		models,
-		model,
-		efforts,
-		effort,
-		defaultModelLabel,
-		defaultEffortLabel,
-	} = useAgentLaunchPreferences(launchPresetId, { hostUrl, agent, projectId });
+	const { models, model, efforts, effort } = useAgentLaunchPreferences(
+		launchPresetId,
+		{ hostUrl, agent, projectId },
+	);
 	const setModel = useNewSessionPreferencesStore((state) => state.setModel);
 	const setEffort = useNewSessionPreferencesStore((state) => state.setEffort);
 	const { inline, groups } = splitModelCatalog(models ?? []);
 
-	const pickModel = (id: string | null) => {
+	const pickModel = (id: string) => {
 		if (!launchPresetId) return;
 		setModel(launchPresetId, id);
 		posthog.capture("new_session_model_selected", {
@@ -64,7 +59,7 @@ export function AgentOptionsScreen({
 			model: id,
 		});
 	};
-	const pickEffort = (id: string | null) => {
+	const pickEffort = (id: string) => {
 		if (!launchPresetId) return;
 		setEffort(launchPresetId, id);
 		posthog.capture("new_session_effort_selected", {
@@ -94,13 +89,6 @@ export function AgentOptionsScreen({
 			{models !== undefined ? (
 				<>
 					<SectionLabel label={t({ message: "Model" })} />
-					<OptionRow
-						label={t({ message: "Default" })}
-						detail={defaultModelLabel}
-						isSelected={model === null}
-						onPress={() => pickModel(null)}
-						phLabel="new-session-model-row"
-					/>
 					{inline.map((option) => (
 						<OptionRow
 							key={option.id}
@@ -160,13 +148,6 @@ export function AgentOptionsScreen({
 			{efforts.length > 0 ? (
 				<>
 					<SectionLabel label={t({ message: "Effort" })} />
-					<OptionRow
-						label={t({ message: "Default" })}
-						detail={model === null ? defaultEffortLabel : undefined}
-						isSelected={effort === null}
-						onPress={() => pickEffort(null)}
-						phLabel="new-session-effort-row"
-					/>
 					{efforts.map((option) => (
 						<OptionRow
 							key={option.id}

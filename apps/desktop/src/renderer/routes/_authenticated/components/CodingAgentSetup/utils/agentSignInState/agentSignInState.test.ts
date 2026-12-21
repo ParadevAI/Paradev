@@ -72,7 +72,7 @@ describe("agentSignInState", () => {
 			}),
 		).toEqual({
 			signedIn: true,
-			account: "Claude Code …fgAA",
+			account: "Claude Code",
 			viaRouter: true,
 		});
 	});

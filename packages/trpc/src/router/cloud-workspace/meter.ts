@@ -59,7 +59,7 @@ const LOCK_TTL_MS = 70 * 60 * 1000;
 const MIN_SETTLE_DELAY_MS = 1000;
 const SETTLE_LEASE_MS = 2 * 60 * 1000;
 const UNATTACHED_BOOT_GRACE_MS = 60 * 60 * 1000;
-const UNATTACHED_RETRY_S = 60;
+const SETTLE_RETRY_S = 60;
 const ADOPT_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 const RECONCILE_CONCURRENCY = 25;
 
@@ -104,20 +104,20 @@ async function refusalError(refusal: Refusal, organizationId: string) {
 		return userError({
 			code: "FORBIDDEN",
 			message:
-				"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
+				"Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one.",
 			i18nKey: "serverError.cloudWorkspace.cloudNeedsPaidPlan",
 		});
 	}
-	const next = offersGbHourPack(
-		(await organizationBilling(organizationId)).cloudUsage,
-	)
-		? "buy"
-		: "upgrade";
+	const { cloudUsage } = await organizationBilling(organizationId);
+	const next = offersGbHourPack(cloudUsage) ? "buy" : "upgrade";
 	return userError({
 		code: "FORBIDDEN",
 		message: LIMIT_MESSAGES[next],
 		i18nKey: "serverError.cloudWorkspace.usageLimitReached",
-		params: { next },
+		params: {
+			next,
+			...(cloudUsage?.resetsAt && { resetsAt: cloudUsage.resetsAt }),
+		},
 	});
 }
 
@@ -291,8 +291,12 @@ export async function authorizeBoot(
 		},
 	);
 	if (result?.stopAt) {
-		await scheduleUsageStop({ ...scope, bootId }, result.stopAt).catch(
-			(error) => Sentry.captureException(error, { tags: controlTags(scope) }),
+		await scheduleUsageStop(
+			{ ...scope, bootId },
+			result.stopAt,
+			result.requiredBalance,
+		).catch((error) =>
+			Sentry.captureException(error, { tags: controlTags(scope) }),
 		);
 	}
 	return { bootId };
@@ -647,10 +651,13 @@ async function recordActiveCpu(boot: Boot, window: UsageWindow) {
 /**
  * Bills a boot's GB-minutes since its last settle against its current lock,
  * then takes the next lock while the box runs, or closes the boot once it
- * stopped. A refused renewal stops the box at the spend cap.
+ * stopped. A refused renewal stops the box at the spend cap. A session Vercel
+ * is still stopping has no stop reason or CPU yet, so its close is left to a
+ * settle queued a minute later, unless the caller is about to drop the box (`final`).
  */
 export async function settleBoot(
 	bootId: string,
+	{ final = false }: { final?: boolean } = {},
 ): Promise<"renewed" | "stopped" | "closed" | "skipped"> {
 	let boot = await claimSettle(bootId);
 	if (!boot) return "skipped";
@@ -695,7 +702,7 @@ export async function settleBoot(
 				if (!attached?.vercelSessionId || attached.stoppedAt) {
 					await clearLease(bootId);
 					if (!attached?.stoppedAt) {
-						await queueSettle(bootId, UNATTACHED_RETRY_S);
+						await queueSettle(bootId, SETTLE_RETRY_S);
 					}
 					return "skipped";
 				}
@@ -745,6 +752,13 @@ export async function settleBoot(
 			})
 			.where(eq(cloudWorkspaceBoots.id, bootId));
 
+		if (session.stopping && !final) {
+			await clearLease(bootId);
+			await queueSettle(bootId, SETTLE_RETRY_S).catch((error) =>
+				Sentry.captureException(error, { tags: { "boot.id": bootId } }),
+			);
+			return "skipped";
+		}
 		if (session.endedAt !== null) {
 			const cpuUnwritten = session.activeCpuMs
 				? await recordActiveCpu(boot, {
@@ -794,14 +808,21 @@ export async function settleBoot(
 			organizationId: boot.organizationId,
 			bootId,
 		};
-		if (renewal.stopAt) await scheduleUsageStop(scope, renewal.stopAt);
+		if (renewal.stopAt)
+			await scheduleUsageStop(scope, renewal.stopAt, renewal.requiredBalance);
 		if (renewal.allowed) return "renewed";
 		const stopped = await stopSandbox(workspace.providerSandboxId);
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
+			box: workspace.providerSandboxId,
 		});
-		logControl("meter.cap_stopped", scope, { source: "settle" }, "warn");
+		logControl(
+			"meter.cap_stopped",
+			scope,
+			{ source: "settle", "end.reason": "usage_limit" },
+			"warn",
+		);
 		return "stopped";
 	} catch (error) {
 		await clearLease(bootId);
@@ -827,9 +848,20 @@ async function openBootIds(cloudWorkspaceId?: string): Promise<string[]> {
 async function scheduleUsageStop(
 	scope: { cloudWorkspaceId: string; organizationId: string; bootId: string },
 	stopAt: Date,
+	heldGbMinutes: number | undefined,
 ): Promise<void> {
 	const stopInMs = stopAt.getTime() - Date.now();
-	logControl("meter.cap_reached", scope, { stop_in_ms: stopInMs }, "warn");
+	logControl(
+		"meter.cap_reached",
+		scope,
+		{
+			stop_in_ms: stopInMs,
+			...(heldGbMinutes !== undefined && {
+				"lock.gb_minutes": heldGbMinutes,
+			}),
+		},
+		"warn",
+	);
 	await queueSettle(scope.bootId, Math.max(1, Math.ceil(stopInMs / 1000)));
 }
 
@@ -890,6 +922,7 @@ export async function settleOrganizationNow(
 								{
 									sessionId: stopped.sessionId ?? vercelSessionId,
 									reason: "archived",
+									box: providerSandboxId,
 								},
 							),
 						)
@@ -907,7 +940,9 @@ export async function settleOrganizationNow(
 	);
 	const failures: unknown[] = [];
 	for (const { id } of rows) {
-		await settleBoot(id).catch((error) => failures.push(error));
+		await settleBoot(id, { final: true }).catch((error) =>
+			failures.push(error),
+		);
 	}
 	if (failures.length > 0) {
 		throw new AggregateError(
@@ -919,9 +954,10 @@ export async function settleOrganizationNow(
 
 export async function settleWorkspaceNow(
 	cloudWorkspaceId: string,
+	{ final = true }: { final?: boolean } = {},
 ): Promise<void> {
 	for (const id of await openBootIds(cloudWorkspaceId)) {
-		await settleBoot(id);
+		await settleBoot(id, { final });
 	}
 }
 
@@ -1031,21 +1067,21 @@ async function adoptRunningBoxes(
 			console.error(
 				`[cloud-workspace/meter] ${workspace.id} runs past its limit; stopping it`,
 			);
+			const scope = {
+				cloudWorkspaceId: workspace.id,
+				organizationId: workspace.organizationId,
+				bootId,
+			};
 			const stopped = await stopSandbox(workspace.providerSandboxId);
-			await recordBoxStopped(
-				{
-					cloudWorkspaceId: workspace.id,
-					organizationId: workspace.organizationId,
-				},
-				{ sessionId: stopped.sessionId ?? session.id, reason: "usage_limit" },
-			);
+			await recordBoxStopped(scope, {
+				sessionId: stopped.sessionId ?? session.id,
+				reason: "usage_limit",
+				box: workspace.providerSandboxId,
+			});
 			logControl(
 				"meter.cap_stopped",
-				{
-					cloudWorkspaceId: workspace.id,
-					organizationId: workspace.organizationId,
-				},
-				{ source: "reconcile" },
+				scope,
+				{ source: "reconcile", "end.reason": "usage_limit" },
 				"warn",
 			);
 		}

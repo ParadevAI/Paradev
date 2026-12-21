@@ -15,6 +15,7 @@ let accounts: Record<string, unknown>[] | null = null;
 let pinned: Record<string, unknown> | null = null;
 let pinnedCalls: Array<[string, unknown]> = [];
 let refreshError: Error | null = null;
+let renewed: Record<string, unknown> | null = null;
 
 setTestEnv({ NEXT_PUBLIC_API_URL: "https://api.superset.test" });
 
@@ -46,6 +47,7 @@ stub(upsert, {
 stub(refresh, {
 	ensureFreshConnection: (row: Record<string, unknown>) =>
 		refreshError ? Promise.reject(refreshError) : Promise.resolve(row),
+	renewRejectedConnection: () => Promise.resolve(renewed),
 });
 
 const { PluginTargetError, resolveTarget, targetKey } = await import(
@@ -105,6 +107,7 @@ beforeEach(() => {
 	accounts = null;
 	pinned = null;
 	refreshError = null;
+	renewed = null;
 	installedCalls = [];
 	pinnedCalls = [];
 });
@@ -139,6 +142,7 @@ describe("resolveTarget", () => {
 		expect(target).toMatchObject({
 			kind: "remote",
 			plugin: "acme",
+			marketplace: "superset",
 			version: "1.2.3",
 			url: "https://mcp.acme.test/mcp",
 			connectionId: "install-1",
@@ -216,6 +220,37 @@ describe("resolveTarget", () => {
 			headers: { Authorization: "Bearer token-for-conn-1" },
 			connectionId: "conn-1",
 		});
+	});
+
+	test("a refused credential is renewed into the same target, once", async () => {
+		install = installed("superset", {
+			connector: "acme-crm",
+			mcpUrl: "https://mcp.acme.test/mcp",
+		});
+		active = { id: "conn-1", authMethod: "oauth2", accessToken: "refused" };
+		renewed = { ...active, accessToken: "renewed" };
+
+		const target = await resolveTarget(request);
+		const again = target.kind === "remote" ? await target.renew?.() : null;
+
+		expect(again).toMatchObject({
+			kind: "remote",
+			connectionId: "conn-1",
+			storedAccessToken: "renewed",
+		});
+		expect(again).not.toHaveProperty("renew");
+	});
+
+	test("a grant that gives no new token renews into nothing", async () => {
+		install = installed("superset", {
+			connector: "acme-crm",
+			mcpUrl: "https://mcp.acme.test/mcp",
+		});
+		active = { id: "conn-1", authMethod: "oauth2", accessToken: "refused" };
+
+		const target = await resolveTarget(request);
+
+		expect(target.kind === "remote" && (await target.renew?.())).toBeNull();
 	});
 
 	test("serves a first-party hosted plugin from its in-tree server", async () => {
@@ -521,6 +556,7 @@ describe("targetKey", () => {
 			targetKey({
 				kind: "remote",
 				plugin: "acme",
+				marketplace: "superset",
 				version: "1.0.0",
 				url: "https://mcp.acme.test/mcp",
 				headers: {},
@@ -533,6 +569,7 @@ describe("targetKey", () => {
 		const base = {
 			kind: "multi" as const,
 			plugin: "acme",
+			marketplace: "superset",
 			version: "1.0.0",
 			connector: "acme-crm",
 			connectorLabel: "acme-crm",

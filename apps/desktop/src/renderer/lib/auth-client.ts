@@ -1,6 +1,7 @@
 import { apiKeyClient } from "@better-auth/api-key/client";
 import { stripeClient } from "@better-auth/stripe/client";
 import type { auth } from "@superset/auth/server";
+import { createSessionJwtCache } from "@superset/shared/session-jwt";
 import {
 	customSessionClient,
 	jwtClient,
@@ -9,8 +10,6 @@ import {
 import { createAuthClient } from "better-auth/react";
 import { useSyncExternalStore } from "react";
 import { env } from "renderer/env.renderer";
-import { decodeJwtExpiresAtMs } from "renderer/lib/jwt-expiry";
-import { electronTrpcClient } from "renderer/lib/trpc-client";
 
 let authToken: string | null = null;
 const authTokenListeners = new Set<() => void>();
@@ -42,92 +41,71 @@ export function useAuthToken(): string | null {
 	);
 }
 
-let jwt: string | null = null;
-let jwtExpiresAtMs: number | null = null;
-let jwtGeneration = 0;
-let jwtRefreshInFlight: Promise<string | null> | null = null;
-
-// Refresh ahead of expiry so a token handed to a WS URL is still valid by the
-// time the relay verifies it.
-const JWT_REFRESH_LEEWAY_MS = 60_000;
-// After a refresh fails, callers get the cached token at once for this long.
+// Refresh failures hand callers the cached token at once for this long.
 const JWT_REFRESH_COOLDOWN_MS = 10_000;
-let jwtRefreshBlockedUntilMs = 0;
 let jwtRefreshStartedAtMs = 0;
+let lastReportedRefreshError: unknown = null;
 
-export function setJwt(token: string | null) {
-	jwt = token;
-	jwtGeneration++;
-	jwtExpiresAtMs = token ? decodeJwtExpiresAtMs(token) : null;
-	// The main process dials the relay for port forwards with this same token
-	// and has no auth client of its own; keep its copy current.
-	electronTrpcClient.portForwards.setRelayToken
-		.mutate({ token })
-		.catch((err) => {
-			console.warn("[auth] failed to hand relay token to main:", err);
+const sessionJwts = createSessionJwtCache({
+	mint: async (sessionToken) => {
+		jwtRefreshStartedAtMs = Date.now();
+		const res = await authClient.$fetch<{ token?: string }>("/token", {
+			headers: { Authorization: `Bearer ${sessionToken}` },
 		});
+		const token = res.data?.token;
+		if (typeof token !== "string" || !token) {
+			throw new Error(
+				`No JWT in the /token response (${res.error?.status ?? "no status"})`,
+			);
+		}
+		return token;
+	},
+	retryBaseMs: JWT_REFRESH_COOLDOWN_MS,
+	retryMaxMs: JWT_REFRESH_COOLDOWN_MS,
+});
+
+/** Keeps a JWT the API minted for `sessionToken`, unless that session is no longer the current one. */
+export function rememberJwt(sessionToken: string, token: string): void {
+	if (sessionToken === authToken) sessionJwts.store(sessionToken, token);
 }
 
-function jwtIsFresh(): boolean {
-	if (!jwt) return false;
-	if (jwtExpiresAtMs === null) return true;
-	return Date.now() < jwtExpiresAtMs - JWT_REFRESH_LEEWAY_MS;
+export function forgetJwt(): void {
+	sessionJwts.clear();
 }
 
 /** A token is cached and its expiry has passed, so the relay will refuse it. */
 export function hasExpiredJwt(): boolean {
-	return (
-		jwt !== null && jwtExpiresAtMs !== null && Date.now() >= jwtExpiresAtMs
-	);
+	return sessionJwts.isExpired(authToken);
 }
 
 export function getJwt(): string | null {
-	// Relay JWTs rotate hourly, but this cache only updates when some API
-	// response happens to carry `set-auth-jwt`. Sync callers (WS URL builders,
-	// reconnect loops) can't await a refresh, so kick one off in the background
-	// and let their next attempt pick up the fresh token.
-	if (jwt && !jwtIsFresh()) void ensureFreshJwt();
-	return jwt;
+	// Sync callers (WS URL builders, reconnect loops) can't await a refresh, so
+	// kick one off in the background and let their next attempt pick up the
+	// fresh token.
+	if (authToken && !sessionJwts.isFresh(authToken)) void ensureFreshJwt();
+	return sessionJwts.peek(authToken);
 }
 
 /**
- * Returns the cached JWT if it's still valid, otherwise mints a fresh one from
- * better-auth's `/token` endpoint (deduped across concurrent callers). Falls
- * back to the stale cached token if the refresh fails.
+ * Returns the current session's JWT, minting one from better-auth's `/token`
+ * endpoint when the cached one is missing or near expiry (deduped across
+ * concurrent callers). Falls back to the stale cached token if the refresh
+ * fails. Null when signed out, or when the session changed during the wait.
  */
-export async function ensureFreshJwt(): Promise<string | null> {
-	if (jwtIsFresh()) return jwt;
-	if (!jwtRefreshInFlight && Date.now() < jwtRefreshBlockedUntilMs) return jwt;
-	if (!jwtRefreshInFlight) {
-		const generationAtStart = jwtGeneration;
-		jwtRefreshStartedAtMs = Date.now();
-		jwtRefreshInFlight = authClient
-			.$fetch<{ token?: string }>("/token")
-			.then((res) => {
-				const token = res.data?.token;
-				// Apply only if nothing (logout, a set-auth-jwt response header)
-				// replaced the cached token while this request was in flight.
-				if (
-					typeof token === "string" &&
-					token &&
-					jwtGeneration === generationAtStart
-				) {
-					setJwt(token);
-				}
-				return jwt;
-			})
-			.catch((err) => {
-				console.warn("[auth] JWT refresh failed:", err);
-				return jwt;
-			})
-			.finally(() => {
-				if (!jwtIsFresh() && jwtGeneration === generationAtStart) {
-					jwtRefreshBlockedUntilMs = Date.now() + JWT_REFRESH_COOLDOWN_MS;
-				}
-				jwtRefreshInFlight = null;
-			});
+export async function ensureFreshJwt(options?: {
+	forceRefresh?: boolean;
+}): Promise<string | null> {
+	const sessionToken = authToken;
+	if (!sessionToken) return null;
+	try {
+		await sessionJwts.get(sessionToken, options);
+	} catch (err) {
+		if (err !== lastReportedRefreshError) {
+			lastReportedRefreshError = err;
+			console.warn("[auth] JWT refresh failed:", err);
+		}
 	}
-	return jwtRefreshInFlight;
+	return sessionJwts.peek(authToken);
 }
 
 /**
@@ -172,14 +150,15 @@ export const authClient = createAuthClient({
 		credentials: "include",
 		onRequest: async (context) => {
 			const token = getAuthToken();
-			if (token) {
+			if (token && !context.headers.has("Authorization")) {
 				context.headers.set("Authorization", `Bearer ${token}`);
 			}
 		},
 		onResponse: async (context) => {
 			const token = context.response.headers.get("set-auth-jwt");
-			if (token) {
-				setJwt(token);
+			const sentAs = context.request.headers.get("Authorization");
+			if (token && sentAs?.startsWith("Bearer ")) {
+				rememberJwt(sentAs.slice("Bearer ".length), token);
 			}
 		},
 	},

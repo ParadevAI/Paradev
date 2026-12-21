@@ -4,8 +4,10 @@ import { formatCurrency, formatNumber } from "@superset/i18n/format";
 import {
 	finiteSeatLimit,
 	gbHourPackPricePerGbHour,
+	machineSpec,
 	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
+	VERCEL_DEFAULT_DRIVE_GB,
 } from "./billing";
 
 export type ComparisonValue = string | boolean | MessageDescriptor;
@@ -20,9 +22,16 @@ export interface ComparisonRow {
 		paid: ComparisonValue | null,
 		enterprise: ComparisonValue | null,
 	];
-	cloud?: "gbHours" | "environments" | "pack";
+	cloud?:
+		| "gbHours"
+		| "environments"
+		| "largestMachine"
+		| "workspaceDisk"
+		| "pack";
 	/** Read from the plan's catalog values, falling back to `values[1]`. */
 	family?: "members";
+	/** Shown in the comparison tables only, never as something an upgrade adds. */
+	tableOnly?: true;
 }
 
 export interface ComparisonSection {
@@ -35,6 +44,8 @@ export interface FamilyComparisonValues {
 	members: string | null;
 	gbHours: string | null;
 	environments: string | null;
+	largestMachine: string | null;
+	workspaceDisk: string | null;
 	pack: string | null;
 }
 
@@ -47,6 +58,12 @@ const CUSTOM = msg({ message: "Custom" });
 const MEMBERS_UP_TO = msg({ message: "Up to {count}", context: "members" });
 
 const PACK_PRICE = msg({ message: "{price} per GB-hour" });
+
+const MACHINE_SPEC = msg({ message: "{vcpuCount} vCPU · {memory} GB" });
+
+const DISK_GB = msg({ message: "{size} GB", context: "workspace disk" });
+
+const DISK_TB = msg({ message: "{size} TB", context: "workspace disk" });
 
 export const COMPARISON_SECTIONS: ComparisonSection[] = [
 	{
@@ -96,6 +113,19 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
 				label: msg({ message: "Cloud environments" }),
 				values: [null, null, CUSTOM],
 				cloud: "environments",
+			},
+			{
+				id: "largestMachine",
+				label: msg({ message: "Largest machine" }),
+				values: [null, null, CUSTOM],
+				cloud: "largestMachine",
+			},
+			{
+				id: "workspaceDisk",
+				label: msg({ message: "Disk per workspace" }),
+				values: [null, null, CUSTOM],
+				cloud: "workspaceDisk",
+				tableOnly: true,
 			},
 			{
 				id: "gbHourPacks",
@@ -254,6 +284,13 @@ export function familyComparisonValues(
 		formatNumber(value, { maximumFractionDigits: 0 }, locale);
 	const gbHoursPerSeat = family.advertisedGbHoursPerSeat;
 	const memberCap = finiteSeatLimit(family.maxSeats);
+	const diskGb =
+		family.gbMinutesPerSeat === null
+			? null
+			: (family.workspaceDriveGb ?? VERCEL_DEFAULT_DRIVE_GB);
+	const largest = family.largestMachineSize
+		? machineSpec(family.largestMachineSize)
+		: null;
 	return {
 		members:
 			family.maxSeats === null
@@ -263,6 +300,20 @@ export function familyComparisonValues(
 					: i18n._({ ...MEMBERS_UP_TO, values: { count: whole(memberCap) } }),
 		gbHours: gbHoursPerSeat ? whole(gbHoursPerSeat) : null,
 		environments: family.environments ? whole(family.environments) : null,
+		largestMachine: largest
+			? i18n._({
+					...MACHINE_SPEC,
+					values: {
+						vcpuCount: whole(largest.vcpus),
+						memory: whole(largest.memoryGb),
+					},
+				})
+			: null,
+		workspaceDisk: diskGb
+			? diskGb % 1024
+				? i18n._({ ...DISK_GB, values: { size: whole(diskGb) } })
+				: i18n._({ ...DISK_TB, values: { size: whole(diskGb / 1024) } })
+			: null,
 		pack:
 			gbHoursPerSeat && family.pack
 				? i18n._({
@@ -306,6 +357,7 @@ export function comparisonAdditions(
 		: undefined;
 	return COMPARISON_SECTIONS.flatMap((section) => section.rows).flatMap(
 		(row) => {
+			if (row.tableOnly) return [];
 			const value = text(comparisonValue(row, "paid", familyValues));
 			const now = text(
 				comparisonValue(row, current ? "paid" : "free", currentValues),

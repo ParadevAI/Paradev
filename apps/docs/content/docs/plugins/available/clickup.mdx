@@ -1,0 +1,23 @@
+---
+title: ClickUp
+seoTitle: ClickUp Plugin
+description: "Plan and track work in ClickUp from your coding agent: find, create and update tasks, log time, write docs and comments, and send chat messages."
+---
+
+Plan and track work in ClickUp: find, create and update tasks, log time, write docs and comments, and send chat messages.
+
+## MCP Server
+
+Tools come from ClickUp's own MCP server at `https://mcp.clickup.com/mcp`. Paradev proxies each call and adds your credentials. ClickUp decides which tools the server offers. See [ClickUp's MCP tools list](https://developer.clickup.com/docs/mcp-tools) for the current list.
+
+Each tool runs as you, with your ClickUp permissions. If you are in more than one ClickUp Workspace, tell the agent which Workspace to use.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to ClickUp in your browser. ClickUp reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. ClickUp does not accept API keys or personal tokens for its MCP server.
+
+ClickUp does not give a refresh token. Its access token is valid for a long time (ten years in our test), but Paradev cannot renew it. If ClickUp ends the sign-in, the tools stop working. Then connect ClickUp again from the plugin's page.

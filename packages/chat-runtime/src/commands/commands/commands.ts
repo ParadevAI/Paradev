@@ -3,6 +3,7 @@ import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
 	type ChatSelections,
+	CONTINUE_PROMPT,
 	deriveQueuedPrompts,
 	deriveTimeline,
 	emptySnapshot,
@@ -71,6 +72,7 @@ import {
 	stopBackgroundTaskInputSchema,
 	type UndoTurnFilesInput,
 	type UpdateQueuedPromptInput,
+	type UserContent,
 	undoTurnFilesInputSchema,
 	updateQueuedPromptInputSchema,
 } from "@superset/chat/protocol";
@@ -113,6 +115,13 @@ export const createSessionCommandSchema = createSessionInputSchema
 				harnessSessionId: z.string().min(1),
 				quiet: z.boolean().optional(),
 				replacesSessionId: z.string().min(1).optional(),
+			})
+			.optional(),
+		fork: z
+			.object({
+				harnessSessionId: z.string().min(1),
+				cut: z.object({ upToMessageId: z.string().min(1) }).optional(),
+				quiet: z.boolean().optional(),
 			})
 			.optional(),
 	});
@@ -317,6 +326,8 @@ export type ChatCommands = {
 	setConfigOption(input: SetConfigOptionInput): void | Promise<void>;
 	closeSession(input: CloseSessionInput): Promise<void>;
 	closeScope(scopeId: string): Promise<void>;
+	canRelaunchSession(sessionId: string): boolean;
+	relaunchSession(sessionId: string): Promise<boolean>;
 	forkSession(
 		input: ForkSessionCommandInput,
 	): Promise<CreateSessionResult | null>;
@@ -472,6 +483,25 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const live = options.live.get(sessionId);
 		return live !== null && live.state.status !== "dead";
 	};
+	const relaunchable = (sessionId: string) => {
+		const live = options.live.get(sessionId);
+		if (!live || !options.sessions.get(sessionId)) return null;
+		const { status, harnessSessionId, backgroundTasks, usageLimit } =
+			live.state;
+		if (status === "dead" || status === "starting") return null;
+		if (!harnessSessionId || !live.cwd) return null;
+		if (live.busy || (backgroundTasks?.length ?? 0) > 0) return null;
+		if (live.queuedCount > 0 && !usageLimit) return null;
+		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
+	};
+	const heldForRelaunch = new Map<string, UserContent[][]>();
+	const promptHeldForRelaunch = (sessionId: string): void => {
+		const prompts = heldForRelaunch.get(sessionId);
+		if (!prompts) return;
+		options.live.require(sessionId).promptOnceStarted(prompts, [], () => {
+			heldForRelaunch.delete(sessionId);
+		});
+	};
 	const openOnAgentSession = (
 		input: z.output<typeof createSessionCommandSchema>,
 	): ChatSessionRow[] => {
@@ -494,6 +524,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const wasLive = options.live.get(sessionId) !== null;
 		options.sessions.markClosed(sessionId, { byUser: userClosed });
 		replays.delete(sessionId);
+		heldForRelaunch.delete(sessionId);
 		subagentItems.forget(sessionId);
 		for (const category of SELECTION_CATEGORIES) {
 			savedPicks.delete(`${sessionId}:${category}`);
@@ -503,6 +534,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		} finally {
 			if (wasLive) options.journal.announce(sessionId);
 		}
+	};
+
+	const discardFailedStart = async (sessionId: string): Promise<void> => {
+		await closeChat(sessionId).catch(() => undefined);
+		options.journal.discard(sessionId);
 	};
 
 	const retireStopped = (
@@ -735,7 +771,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				const { modeId: rememberedModeId, ...remembered } =
 					options.selections?.get(parsed.harness) ?? {};
 				const selections: ChatSelections = {
-					...(parsed.resume ? {} : remembered),
+					...(parsed.resume || parsed.fork ? {} : remembered),
 					...(parsed.interactive && !continued && rememberedModeId
 						? { modeId: rememberedModeId }
 						: {}),
@@ -769,6 +805,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd: parsed.cwd,
 						...selections,
 						resume: parsed.resume,
+						fork: parsed.fork,
 						...(terminalId ? { terminalId } : {}),
 					});
 				} catch (error) {
@@ -882,6 +919,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				resume: { harnessSessionId: input.harnessSessionId, quiet: true },
 				terminalId: input.terminalId,
 			});
+			promptHeldForRelaunch(input.sessionId);
 			return { sessionId: input.sessionId, epoch: opened.epoch };
 		},
 
@@ -1025,29 +1063,36 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		},
 
 		/**
-		 * Branching is two steps: the agent copies its own session, and a new
-		 * chat is opened onto the copy. Null when the harness cannot fork — the
-		 * caller shows the conversation it already has rather than a dead one.
+		 * The new chat's own agent copies the source's session and opens the
+		 * copy. Null when the harness cannot fork — the caller shows the
+		 * conversation it already has rather than a dead one.
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
-			const live = options.live.require(parsed.sessionId);
-			const forked = await live.fork();
-			if (!forked) return null;
-			const source = options.sessions.get(parsed.sessionId);
-			if (!source) return null;
-			const harness = parsed.harness ?? source.harness;
-			return this.createSession({
-				commandId: parsed.commandId,
-				scopeId: source.scopeId,
-				cwd: parsed.cwd,
-				harness,
-				...(harness === source.harness ? sessionSelections(live.state) : {}),
-				...(harness === source.harness && source.agentConfigId
-					? { agentConfigId: source.agentConfigId }
-					: {}),
-				resume: { harnessSessionId: forked },
-				...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+			return options.dedupe.run(`forkSession:${parsed.commandId}`, async () => {
+				const live = options.live.require(parsed.sessionId);
+				const source = options.sessions.get(parsed.sessionId);
+				if (!source) return null;
+				if (parsed.harness && parsed.harness !== source.harness) return null;
+				const forkFrom = await live.forkSource();
+				if (!forkFrom) return null;
+				const created = this.createSession({
+					commandId: randomUUID(),
+					scopeId: source.scopeId,
+					cwd: parsed.cwd,
+					harness: source.harness,
+					...sessionSelections(live.state),
+					...(source.agentConfigId
+						? { agentConfigId: source.agentConfigId }
+						: {}),
+					fork: { harnessSessionId: forkFrom },
+					...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+				});
+				if (await options.live.get(created.sessionId)?.whenStarted()) {
+					return created;
+				}
+				await discardFailedStart(created.sessionId);
+				throw new Error("Could not branch this conversation");
 			});
 		},
 
@@ -1082,33 +1127,41 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					const cutAt = before.midTurn
 						? null
 						: lastAgentMessageId(before.events);
-					const forked =
-						cutAt && sourceLive
-							? await sourceLive
-									.fork({ upToMessageId: cutAt })
-									.catch((error: unknown) => {
-										console.warn(
-											"[chat-runtime] could not fork the agent at the rewind point",
-											error,
-										);
-										return null;
-									})
-							: null;
-					const created = this.createSession({
-						commandId: parsed.commandId,
-						scopeId: source.scopeId,
-						cwd: parsed.cwd,
-						harness: source.harness,
-						...(source.agentConfigId
-							? { agentConfigId: source.agentConfigId }
-							: {}),
-						...sessionSelections(sourceLive?.state ?? replay.snapshot.session),
-						...explicitSelections(parsed),
-						terminalId: sourceLive?.terminalId,
-						...(forked
-							? { resume: { harnessSessionId: forked, quiet: true } }
-							: {}),
-					});
+					const cut = cutAt ? { upToMessageId: cutAt } : null;
+					const forkFrom =
+						cut && sourceLive ? await sourceLive.forkSource(cut) : null;
+					const open = (commandId: string, forked: boolean) =>
+						this.createSession({
+							commandId,
+							scopeId: source.scopeId,
+							cwd: parsed.cwd,
+							harness: source.harness,
+							...(source.agentConfigId
+								? { agentConfigId: source.agentConfigId }
+								: {}),
+							...sessionSelections(
+								sourceLive?.state ?? replay.snapshot.session,
+							),
+							...explicitSelections(parsed),
+							terminalId: sourceLive?.terminalId,
+							...(cut && forkFrom && forked
+								? { fork: { harnessSessionId: forkFrom, cut, quiet: true } }
+								: {}),
+						});
+					let forked = forkFrom !== null;
+					let created = open(randomUUID(), forked);
+					const attempt = forked ? options.live.get(created.sessionId) : null;
+					if (attempt && !(await attempt.whenStarted())) {
+						if (options.live.get(created.sessionId) !== attempt) {
+							throw new Error(sessionNotRunningMessage(created.sessionId));
+						}
+						console.warn(
+							"[chat-runtime] could not fork the agent at the rewind point",
+						);
+						await discardFailedStart(created.sessionId);
+						forked = false;
+						created = open(randomUUID(), false);
+					}
 					try {
 						const live = options.live.require(created.sessionId);
 						live.seed(before.events);
@@ -1146,10 +1199,39 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			});
 		},
 
+		canRelaunchSession: (sessionId) => relaunchable(sessionId) !== null,
+
+		async relaunchSession(sessionId) {
+			const found = relaunchable(sessionId);
+			if (!found) return false;
+			const { live, cwd, harnessSessionId, limited } = found;
+			const queued = live.unfinished()?.pausedPrompts ?? [];
+			await options.live.dispose(sessionId);
+			if (options.sessions.get(sessionId)?.closedAt) {
+				options.journal.announce(sessionId);
+				return false;
+			}
+			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
+			commands.continueSession({
+				sessionId,
+				cwd,
+				harnessSessionId,
+				agentConfigId: live.agentConfigId,
+				terminalId: live.terminalId,
+			});
+			if (limited && queued.length === 0) {
+				options.live
+					.require(sessionId)
+					.promptOnceStarted([[{ type: "text", text: CONTINUE_PROMPT }]]);
+			}
+			return true;
+		},
+
 		async closeScope(scopeId) {
 			const closed = await options.live.disposeScope(scopeId);
 			for (const sessionId of closed) {
 				replays.delete(sessionId);
+				heldForRelaunch.delete(sessionId);
 				subagentItems.forget(sessionId);
 				options.journal.announce(sessionId);
 			}
@@ -1213,7 +1295,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		getQueue(input) {
 			const parsed: GetSessionInput = getSessionInputSchema.parse(input);
 			const session = options.live.get(parsed.sessionId);
-			if (!session) return { live: false, paused: false, prompts: [] };
+			if (!session) {
+				return { live: false, paused: false, limited: false, prompts: [] };
+			}
 			return { live: true, ...session.queueState };
 		},
 

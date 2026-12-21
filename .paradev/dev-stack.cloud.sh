@@ -33,6 +33,8 @@ if [ "$MEMORY_MB" -ge "$DESKTOP_DEV_MIN_MB" ]; then
 else
   echo "dev-stack: ${MEMORY_MB} MB box; skipping the desktop dev build (needs ${DESKTOP_DEV_MIN_MB})"
 fi
+tmux new-window -t paradev -n api-restart -c "$ROOT_DIR" \
+  "export NODE_ENV=development; set -a; . '$ROOT_DIR/.env'; set +a; bash '$ROOT_DIR/.paradev/lib/api-restart.sh' '$ROOT_DIR' '$LOG_DIR' 2>&1 | tee '$LOG_DIR/api-restart.log'"
 tmux new-window -t paradev -n realtime -c "$ROOT_DIR" \
   "bash '$ROOT_DIR/apps/realtime/scripts/dev-local.sh' 2>&1 | tee '$LOG_DIR/realtime-dev.log'"
 # shellcheck source=/dev/null

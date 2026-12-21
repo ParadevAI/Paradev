@@ -9,6 +9,7 @@ import {
 const READY = {
 	kind: "first-party",
 	plugin: "slack",
+	marketplace: "superset",
 	version: "1.2.3",
 	connectionId: "c1",
 	build: FIRST_PARTY_SERVERS.slack,

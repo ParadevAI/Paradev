@@ -37,6 +37,18 @@ export default function NewSessionLayout() {
 			/>
 			<Stack.Screen name="model-group" />
 			<Stack.Screen
+				name="permissions"
+				options={{
+					title: t({ message: "Permissions" }),
+				}}
+			/>
+			<Stack.Screen
+				name="place"
+				options={{
+					title: t({ message: "Run on" }),
+				}}
+			/>
+			<Stack.Screen
 				name="project"
 				options={{
 					title: t({ message: "Project" }),

@@ -7,6 +7,7 @@ import * as workflow from "workflow";
 import { FatalError } from "workflow";
 import { stub } from "../../../../test/stub";
 import * as resolveEnvironmentModule from "../../../router/environment/resolve-environment";
+import * as plan from "../../billing/plan";
 import * as featureFlags from "../../feature-flags";
 import { TIMED_OUT_EXIT_CODE } from "../build-command";
 import * as credentials from "../credentials";
@@ -100,7 +101,7 @@ let boxesCreated: number;
 let boxes: Set<string>;
 let commands: Map<string, Command>;
 let stoppedAt: Map<string, number>;
-let templateInstallMs: number | null;
+let templateInstall: Partial<typeof install> | null;
 let activatedAt: number | null;
 let install: { durationMs: number; exitCode: number; output: string };
 let failNext: Partial<Record<string, number>>;
@@ -151,11 +152,20 @@ stub(Sandbox, {
 	},
 });
 
+const GIB = 1024 ** 3;
+stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * GIB });
+
 let currentTpl: string | null = null;
 const drives: string[] = [];
 stub(Drive, {
-	getOrCreate: async ({ name }: { name: string }) => {
-		drives.push(`empty:${name}`);
+	getOrCreate: async ({
+		name,
+		maxSize,
+	}: {
+		name: string;
+		maxSize?: number;
+	}) => {
+		drives.push(`empty:${name}${maxSize ? ` of ${maxSize / GIB} GiB` : ""}`);
 		return {};
 	},
 	get: async ({ name }: { name: string }) => {
@@ -185,8 +195,8 @@ stub(vercel, {
 		const spec =
 			key === "checkout"
 				? { durationMs: CHECKOUT_MS, exitCode: 0, output: COMMIT }
-				: inOverlay && templateInstallMs !== null
-					? { ...install, durationMs: templateInstallMs }
+				: inOverlay && templateInstall
+					? { ...install, ...templateInstall }
 					: install;
 		const timedOut = spec.durationMs > timeoutSeconds * 1000;
 		commands.set(`${name}:${key}`, {
@@ -392,7 +402,7 @@ beforeEach(() => {
 	boxes = new Set();
 	commands = new Map();
 	stoppedAt = new Map();
-	templateInstallMs = null;
+	templateInstall = null;
 	activatedAt = null;
 	install = { durationMs: 60_000, exitCode: 0, output: "installed" };
 	failNext = {};
@@ -561,7 +571,7 @@ describe("environmentBuildWorkflow", () => {
 		});
 
 		test("writes a template drive from the image beside the golden, and activates only once the template's builder let go of the drive", async () => {
-			templateInstallMs = install.durationMs + 120_000;
+			templateInstall = { durationMs: install.durationMs + 120_000 };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			const template = [
 				`create:image:${BOX}-tpl`,
@@ -586,14 +596,14 @@ describe("environmentBuildWorkflow", () => {
 			});
 		});
 
-		test("an incremental build's template forks the current golden's, so what was saved stays; a fresh build starts it empty", async () => {
+		test("an incremental build's template forks the current golden's, so what was saved stays; a fresh build starts it empty at the plan's drive size", async () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(drives).toEqual([`fork:${currentTpl}->${TEMPLATE}`]);
 			drives.length = 0;
 			boxes.clear();
 			build = makeBuild({ kind: "fresh" });
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(drives).toEqual([`empty:${TEMPLATE}`]);
+			expect(drives).toEqual([`empty:${TEMPLATE} of 50 GiB`]);
 		});
 
 		test("a failed build keeps the session of every box it made, the fork it threw away too; a lost record fails nothing", async () => {
@@ -662,6 +672,32 @@ describe("environmentBuildWorkflow", () => {
 					templateDrive: null,
 				});
 			}
+		});
+
+		test("a template whose [install] fails keeps its output on the failed build, and out of the log", async () => {
+			templateInstall = { exitCode: 1, output: "tpl-boom" };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(calls).not.toContain("activate");
+			expect(build.error).toBe(
+				`${BUILD_ERRORS.templateFailed}:\n[install] exited with 1:\ntpl-boom`,
+			);
+			expect(
+				logged.filter(([event]) => event === "build.template_dropped"),
+			).toEqual([
+				[
+					"build.template_dropped",
+					expect.objectContaining({ "build.reason": "[install] failed" }),
+				],
+			]);
+			expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+				[
+					"build.failed",
+					expect.objectContaining({
+						"build.reason": BUILD_ERRORS.templateFailed,
+					}),
+				],
+			]);
+			expect(JSON.stringify(logged)).not.toContain("tpl-boom");
 		});
 
 		test("a template whose drive is still attached after its builder stopped fails the build", async () => {

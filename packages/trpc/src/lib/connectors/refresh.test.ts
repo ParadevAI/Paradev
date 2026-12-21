@@ -4,6 +4,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
+import * as analytics from "../analytics";
 import { redirectUriFor } from "./client-identity";
 import * as discovery from "./discovery";
 import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
@@ -19,6 +20,7 @@ let reads: Array<Record<string, unknown> | null> = [];
 let updates: Array<Record<string, unknown>> = [];
 let swaps: boolean[] = [];
 let written: Array<Record<string, unknown>> = [];
+let updateConditions: unknown[][] = [];
 let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
@@ -26,6 +28,13 @@ let oauthClients: Array<Record<string, unknown>> = [];
 let lockAnswers: Array<ReleaseRefreshLock | null> = [];
 let lockAttempts: string[] = [];
 
+let events: Array<{
+	event: string;
+	distinctId: string;
+	properties: Record<string, unknown>;
+}> = [];
+
+let metadataDocuments = false;
 let limits: number[] = [];
 let clientQueryParams: unknown[] = [];
 let deletedClientParams: unknown[] = [];
@@ -77,7 +86,10 @@ const updateChain = {
 		updates.push(values);
 		return updateChain;
 	},
-	where: () => updateResult,
+	where: (condition: SQL) => {
+		updateConditions.push(dialect.sqlToQuery(condition).params);
+		return updateResult;
+	},
 };
 
 stub(db, {
@@ -102,6 +114,9 @@ stub(discovery, {
 				authorization_endpoint: `${ISSUER}/oauth2/authorize`,
 				token_endpoint: `${ISSUER}/oauth2/token`,
 				registration_endpoint: `${ISSUER}/oauth2/register`,
+				...(metadataDocuments
+					? { client_id_metadata_document_supported: true }
+					: {}),
 			},
 		}),
 });
@@ -111,6 +126,13 @@ stub(crypto, {
 	decryptOptional: (value: string | null) => Promise.resolve(value),
 	encryptSecret: (value: string) => Promise.resolve(value),
 	encryptOptional: (value: string | null) => Promise.resolve(value),
+});
+
+stub(analytics.posthog, {
+	capture: (event: (typeof events)[number]) => {
+		events.push(event);
+	},
+	flush: async () => {},
 });
 
 stub(refreshLock, {
@@ -125,6 +147,7 @@ const {
 	ConnectorUnavailableError,
 	ensureFreshConnection,
 	NEEDS_REAUTH,
+	renewRejectedConnection,
 	UnrefreshableConnectionError,
 } = await import("./refresh");
 const { AmbiguousConnectionError, orgConnection, userConnection } =
@@ -154,6 +177,10 @@ function connection(overrides: Record<string, unknown> = {}) {
 		accessToken: "old-access",
 		refreshToken: "refresh",
 		tokenExpiresAt: EXPIRED,
+		oauthClientId: null,
+		connectedByUserId: "user-1",
+		organizationId: "org-1",
+		createdAt: new Date(Date.now() - 20 * 24 * 3600_000),
 		config: null,
 		...overrides,
 	} as never;
@@ -165,10 +192,13 @@ afterAll(() => {
 });
 
 beforeEach(() => {
+	events = [];
+	metadataDocuments = false;
 	updates = [];
 	deletedClientParams = [];
 	swaps = [];
 	written = [];
+	updateConditions = [];
 	limits = [];
 	rows = [];
 	reads = [];
@@ -225,6 +255,91 @@ describe("a connection that cannot be refreshed", () => {
 			ensureFreshConnection(connection(), { raceSettleMs: 0 }),
 		).rejects.toBeInstanceOf(UnrefreshableConnectionError);
 		expect(updates[0]).toMatchObject({ disconnectReason: NEEDS_REAUTH });
+	});
+});
+
+describe("a connection marked as needing reauthorization", () => {
+	test("is reported with what the token endpoint answered", async () => {
+		response = {
+			ok: false,
+			status: 400,
+			body: { error: "invalid_grant", error_description: "Grant not found" },
+		};
+
+		await ensureFreshConnection(connection(), { raceSettleMs: 0 }).catch(
+			() => {},
+		);
+
+		expect(events).toMatchObject([
+			{
+				event: "plugin_disconnected",
+				distinctId: "user-1",
+				properties: {
+					connector: CONNECTOR,
+					reason: NEEDS_REAUTH,
+					cause: "refresh_refused",
+					oauth_error: "invalid_grant",
+					oauth_error_description: "Grant not found",
+					token_endpoint_status: 400,
+					token_valid: false,
+					connection_age_days: 20,
+					client_recorded: false,
+				},
+			},
+		]);
+	});
+
+	test("is not reported when another process marked it first", async () => {
+		response = { ok: false, status: 400, body: { error: "invalid_grant" } };
+		swaps = [false];
+
+		await ensureFreshConnection(connection(), { raceSettleMs: 0 }).catch(
+			() => {},
+		);
+
+		expect(events).toHaveLength(0);
+	});
+});
+
+describe("an access token the vendor refused before it expired", () => {
+	const VALID = new Date(Date.now() + 3600_000);
+
+	test("is replaced by a new one from the grant", async () => {
+		reads = [connection({ tokenExpiresAt: VALID })];
+		stored = connection({ accessToken: "new-access", tokenExpiresAt: VALID });
+		response = { ok: true, status: 200, body: { access_token: "new-access" } };
+
+		await expect(
+			renewRejectedConnection(connection({ tokenExpiresAt: VALID })),
+		).resolves.toBe(stored);
+		expect(tokenRequests).toHaveLength(1);
+		expect(events).toHaveLength(0);
+	});
+
+	test("marks the connection when the grant is refused too", async () => {
+		stored = connection({ tokenExpiresAt: VALID });
+		response = { ok: false, status: 400, body: { error: "invalid_grant" } };
+
+		await expect(
+			renewRejectedConnection(connection({ tokenExpiresAt: VALID }), {
+				raceSettleMs: 0,
+			}),
+		).resolves.toBeNull();
+		expect(updates[0]).toMatchObject({ disconnectReason: NEEDS_REAUTH });
+		expect(events[0]?.properties).toMatchObject({
+			cause: "refresh_refused",
+			token_valid: true,
+		});
+	});
+
+	test("has nothing to renew with when it holds no refresh token", async () => {
+		await expect(
+			renewRejectedConnection(
+				connection({ refreshToken: null, tokenExpiresAt: VALID }),
+			),
+		).resolves.toBeNull();
+		expect(tokenRequests).toHaveLength(0);
+		expect(updates).toHaveLength(0);
 	});
 });
 
@@ -427,6 +542,72 @@ describe("a refresh race the server let both sides win", () => {
 	});
 });
 
+describe("a refresh that a reconnect overtakes, for an identity that cannot tell accounts apart", () => {
+	const tavily = (overrides: Record<string, unknown> = {}) =>
+		connection({
+			connector: "tavily_mcp",
+			oauthClientId: "tavily-client",
+			...overrides,
+		});
+
+	beforeEach(() => {
+		oauthClients = [
+			{
+				issuer: ISSUER,
+				redirectUri: redirectUriFor("tavily_mcp"),
+				clientId: "tavily-client",
+				clientSecret: null,
+				clientSecretExpiresAt: null,
+				tokenEndpointAuthMethod: "none",
+				scopes: ["openid", "offline_access"],
+			},
+		];
+	});
+
+	test("writes only over the access token it read, even with no expiry to compare", async () => {
+		stored = tavily({ tokenExpiresAt: null });
+		response = {
+			status: 200,
+			ok: true,
+			body: { access_token: "refreshed", refresh_token: "next" },
+		};
+
+		await renewRejectedConnection(tavily({ tokenExpiresAt: null }));
+		expect(written).toEqual([
+			expect.objectContaining({ accessToken: "refreshed" }),
+		]);
+		expect(updateConditions.at(-1)).toContain("old-access");
+	});
+
+	test("keeps the reconnect's grant when its refresh token is refused, not the old grant's tokens", async () => {
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			if (sent.get("refresh_token") !== "refresh")
+				return Response.json({ error: "invalid_grant" }, { status: 400 });
+			return Response.json({
+				access_token: "old-grant-access",
+				refresh_token: "old-grant-refresh",
+				expires_in: 28800,
+			});
+		}) as typeof fetch;
+		const reconnected = tavily({
+			accessToken: "new-grant-access",
+			refreshToken: "new-grant",
+			tokenExpiresAt: new Date(Date.now() + 28_800_000),
+		});
+		reads = [tavily(), reconnected];
+		swaps = [false];
+
+		expect(await ensureFreshConnection(tavily())).toBe(reconnected);
+		expect(tokenRequests.map((sent) => sent.get("refresh_token"))).toEqual([
+			"refresh",
+			"new-grant",
+		]);
+		expect(written).toEqual([]);
+	});
+});
+
 describe("a token endpoint that is merely down", () => {
 	test("does not disconnect the connection", async () => {
 		response = { ok: false, status: 503, body: {} };
@@ -617,6 +798,94 @@ describe("a dynamic client's connection", () => {
 			expect(deletedClientParams).not.toContain(
 				`${registrationUrl}/api/connectors/callback/another_connector`,
 			);
+		} finally {
+			if (previousBrowserUrl === undefined) delete process.env.BROWSER_API_URL;
+			else process.env.BROWSER_API_URL = previousBrowserUrl;
+		}
+	});
+
+	test("from before client ids were recorded keeps its superset.sh metadata document on paradev.com", async () => {
+		const previousBrowserUrl = process.env.BROWSER_API_URL;
+		process.env.BROWSER_API_URL = "https://api.paradev.com";
+		metadataDocuments = true;
+		const issuedTo =
+			"https://api.superset.sh/api/connectors/autumn_mcp/client-metadata";
+		try {
+			stored = autumn({ oauthClientId: null });
+
+			await ensureFreshConnection(autumn({ oauthClientId: null }));
+			expect(tokenRequests[0]?.get("client_id")).toBe(issuedTo);
+			expect(updates[0]).toMatchObject({ oauthClientId: issuedTo });
+		} finally {
+			if (previousBrowserUrl === undefined) delete process.env.BROWSER_API_URL;
+			else process.env.BROWSER_API_URL = previousBrowserUrl;
+		}
+	});
+
+	test("from before client ids were recorded falls back to the oldest client when its metadata document is refused", async () => {
+		const previousBrowserUrl = process.env.BROWSER_API_URL;
+		process.env.BROWSER_API_URL = "https://api.superset.sh";
+		metadataDocuments = true;
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			return sent.get("client_id") === "legacy-client"
+				? Response.json({ access_token: "new-access", expires_in: 3600 })
+				: Response.json({ error: "invalid_grant" }, { status: 400 });
+		}) as typeof fetch;
+		try {
+			stored = autumn({ oauthClientId: null });
+
+			await ensureFreshConnection(autumn({ oauthClientId: null }), {
+				raceSettleMs: 0,
+			});
+			expect(tokenRequests.map((sent) => sent.get("client_id"))).toEqual([
+				"https://api.superset.sh/api/connectors/autumn_mcp/client-metadata",
+				"legacy-client",
+			]);
+			expect(updates).toHaveLength(1);
+			expect(updates[0]).toMatchObject({
+				accessToken: "new-access",
+				oauthClientId: "legacy-client",
+			});
+			expect(events).toHaveLength(0);
+		} finally {
+			if (previousBrowserUrl === undefined) delete process.env.BROWSER_API_URL;
+			else process.env.BROWSER_API_URL = previousBrowserUrl;
+		}
+	});
+
+	test("from before client ids were recorded keeps the oldest client when both are refused", async () => {
+		const previousBrowserUrl = process.env.BROWSER_API_URL;
+		process.env.BROWSER_API_URL = "https://api.superset.sh";
+		metadataDocuments = true;
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			const error =
+				sent.get("client_id") === "legacy-client"
+					? "invalid_client"
+					: "invalid_grant";
+			return Response.json({ error }, { status: 400 });
+		}) as typeof fetch;
+		try {
+			stored = autumn({ oauthClientId: null });
+
+			await expect(
+				ensureFreshConnection(autumn({ oauthClientId: null }), {
+					raceSettleMs: 0,
+				}),
+			).rejects.toBeInstanceOf(UnrefreshableConnectionError);
+			expect(tokenRequests).toHaveLength(2);
+			expect(deletedClientParams).toEqual([]);
+			expect(events).toMatchObject([
+				{
+					properties: {
+						cause: "refresh_refused",
+						oauth_error: "invalid_grant",
+					},
+				},
+			]);
 		} finally {
 			if (previousBrowserUrl === undefined) delete process.env.BROWSER_API_URL;
 			else process.env.BROWSER_API_URL = previousBrowserUrl;

@@ -45,7 +45,6 @@ export const VOICE_CONTEXT_TOKEN_LIMIT = 6000;
 export const VOICE_SHOW_SCREENS = [
 	"home",
 	"workspace",
-	"sessions",
 	"pull_requests",
 	"page",
 ] as const;

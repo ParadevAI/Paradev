@@ -8,6 +8,7 @@ import { command } from "../../../lib/command";
 import { readConfig, writeConfig } from "../../../lib/config";
 import { copyToClipboard } from "./copyToClipboard";
 import { LoginUI, type LoginUIProps } from "./LoginUI";
+import { readLoginCode } from "./readLoginCode";
 
 type LoginOutput =
 	| { loggedIn: false }
@@ -32,7 +33,7 @@ function apiKeyFlagInArgv(): boolean {
  * multi-org without a TTY) so the caller can bail before persisting
  * partial state.
  */
-async function pickOrganization({
+export async function pickOrganization({
 	api,
 	requested,
 }: {
@@ -61,7 +62,7 @@ async function pickOrganization({
 		if (organizations.length === 1) {
 			chosen = organizations[0] ?? null;
 		} else if (organizations.length > 1) {
-			if (!process.stdout.isTTY) {
+			if (!process.stdout.isTTY || !process.stdin.isTTY) {
 				throw new CLIError(
 					"Multiple organizations available; pass --organization <slug>",
 					`Available: ${organizations.map((o) => o.slug).join(", ")}`,
@@ -223,6 +224,10 @@ export default command({
 					}
 				},
 				promptForPastedCode: async (signal) => {
+					if (!process.stdin.isTTY) {
+						p.log.message("Paste code here if prompted");
+						return readLoginCode(process.stdin, signal);
+					}
 					if (!inkInstance) {
 						const pasted = await p.text({
 							message: "Paste code here if prompted",

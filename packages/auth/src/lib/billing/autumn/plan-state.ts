@@ -16,6 +16,9 @@ const CACHE_READ_TIMEOUT_MS = 500;
 
 const cacheReads = cacheReadRedis(CACHE_READ_TIMEOUT_MS);
 
+/** An entry cached before `cloudAccess` was stored reads it from its tier. */
+const TIERS_WITH_CLOUD = ["pro", "team", "ultra", "enterprise"];
+
 const FREE: OrganizationBilling = {
 	tier: "free",
 	autumnPlanId: null,
@@ -31,6 +34,7 @@ const FREE: OrganizationBilling = {
 	paymentState: { kind: "ok" },
 	cloudUsage: null,
 	planTier: "free",
+	cloudAccess: false,
 	gatedMachineSizes: [],
 	environmentLimit: 0,
 	seatLimit: null,
@@ -54,9 +58,11 @@ async function readShared(key: string): Promise<OrganizationBilling | null> {
 	try {
 		const value = await cacheReads.get<OrganizationBilling>(key);
 		if (!value) return value;
+		const planTier = value.planTier ?? value.tier;
 		return {
 			...value,
-			planTier: value.planTier ?? value.tier,
+			planTier,
+			cloudAccess: value.cloudAccess ?? TIERS_WITH_CLOUD.includes(planTier),
 			scheduledPlanId: value.scheduledPlanId ?? null,
 			scheduledAt: value.scheduledAt ?? null,
 			seatLimit: value.seatLimit ?? null,
@@ -174,6 +180,12 @@ export async function organizationGatedMachineSizesFromAutumn(
 	organizationId: string,
 ): Promise<MachineSize[]> {
 	return (await organizationBilling(organizationId)).gatedMachineSizes ?? [];
+}
+
+export async function organizationWorkspaceDriveGbFromAutumn(
+	organizationId: string,
+): Promise<number | null> {
+	return (await organizationBilling(organizationId)).workspaceDriveGb ?? null;
 }
 
 export async function organizationEnvironmentLimitFromAutumn(

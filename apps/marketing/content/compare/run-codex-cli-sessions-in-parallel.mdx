@@ -200,7 +200,7 @@ paradev agents create --local --workspace WORKSPACE_ID --agent codex --prompt "R
 paradev terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
 ```
 
-To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`paradev environments list` shows the IDs). The environment sets the repositories, and the workspace makes its own branch; add `--base-branch` to choose the branch it starts from. Cloud workspaces are on the Team and Ultra plans and run any agent, not only Codex:
+To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`paradev environments list` shows the IDs). The environment sets the repositories, and the workspace makes its own branch; add `--base-branch` to choose the branch it starts from. Cloud workspaces are on every paid plan and run any agent, not only Codex:
 
 ```bash
 paradev ws create --host cloud --environment ENV_ID \

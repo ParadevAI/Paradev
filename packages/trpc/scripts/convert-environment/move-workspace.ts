@@ -22,7 +22,7 @@ import {
 import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt } from "drizzle-orm";
 import { nudge } from "../../src/lib/realtime";
-import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
+import { regionDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
 import { currentBundleSha } from "../../src/router/environment/current-bundle";
@@ -48,6 +48,7 @@ import {
 } from "./convert";
 import { ManifestCache } from "./manifest-cache";
 import { LONGEST_RUN_MS, newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
+import { retryDatabaseConnects } from "./network";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
 import { switchBack, switchToDrive } from "./switch-row";
@@ -156,7 +157,7 @@ async function describe(id: string) {
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
-		regionHasDrives: await regionHasDrives(environment.region),
+		regionDrives: await regionDrives(environment.region),
 		box: box && {
 			status: box.status,
 			persistent: box.persistent,
@@ -477,6 +478,7 @@ const failed = (id: string, error: unknown) => {
 	return 1;
 };
 
+retryDatabaseConnects();
 log(await assertTargets(flags.project, flags.database));
 const [id, ...more] = flags.workspace ?? [];
 if (flags.plan) {

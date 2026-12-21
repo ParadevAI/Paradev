@@ -35,10 +35,12 @@ export function useWorkspaceHostTarget(
 ): WorkspaceHostTarget {
 	const { machineId, activeHostUrl } = useLocalHostService();
 	const relayUrl = useRelayUrl();
-	const { workspaces, isReady } = useHostWorkspaces();
+	const { findWorkspace, isReady } = useHostWorkspaces();
 	const { targets: sandboxes, isReady: sandboxesReady } = useSandboxAccess();
 
-	const match = workspaces.find((w) => w.id === workspaceId) ?? null;
+	// Archived rows still have a host: unarchive, delete, and the archived
+	// workspace screen resolve their target through here.
+	const match = workspaceId ? (findWorkspace(workspaceId) ?? null) : null;
 	const sandbox =
 		sandboxes.find((target) => target.workspaceId === workspaceId) ?? null;
 

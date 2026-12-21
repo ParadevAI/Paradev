@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@superset/ui/dialog";
 import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetFooter,
+	SheetHeader,
+	SheetTitle,
+} from "@superset/ui/sheet";
 import { useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import type { AccountAgent } from "../../utils/visibleQuotaAgents";
@@ -64,18 +64,18 @@ export function AddApiKeyDialog({
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={close}>
-			<DialogContent className="max-w-sm">
-				<DialogHeader>
-					<DialogTitle>
+		<Sheet open={open} onOpenChange={close}>
+			<SheetContent className="w-full overflow-y-auto p-5 sm:max-w-xl">
+				<SheetHeader className="p-0 pr-6">
+					<SheetTitle>
 						<Trans>Add a {providerLabel} API key</Trans>
-					</DialogTitle>
-					<DialogDescription>
+					</SheetTitle>
+					<SheetDescription>
 						<Trans>
 							Paradev keeps the key encrypted and never shows it again.
 						</Trans>
-					</DialogDescription>
-				</DialogHeader>
+					</SheetDescription>
+				</SheetHeader>
 				<div className="space-y-3">
 					<div className="space-y-1.5">
 						<Label htmlFor="router-api-key">
@@ -102,15 +102,15 @@ export function AddApiKeyDialog({
 					</div>
 					{error && <p className="text-sm text-destructive">{error}</p>}
 				</div>
-				<DialogFooter>
+				<SheetFooter className="mt-auto border-t px-0 pb-0">
 					<Button variant="ghost" onClick={() => close(false)}>
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button disabled={saving || key.trim().length < 8} onClick={save}>
 						<Trans>Add key</Trans>
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</SheetFooter>
+			</SheetContent>
+		</Sheet>
 	);
 }

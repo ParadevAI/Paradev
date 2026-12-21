@@ -9,7 +9,8 @@ describe("getVisibleBoardColumns", () => {
 	test("hides empty archived columns when archived workspaces are hidden", () => {
 		expect(getVisibleBoardColumns(false, () => 0)).toEqual(
 			BOARD_COLUMN_ORDER.filter(
-				(column) => column !== "merged" && column !== "deleted",
+				(column) =>
+					column !== "archived" && column !== "merged" && column !== "deleted",
 			),
 		);
 	});

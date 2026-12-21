@@ -11,8 +11,7 @@ export interface StoredLaunch {
 	harness: string;
 	agentConfigId: string | undefined;
 	modelId: string | undefined;
-	modelLabel: string | null;
-	effortLabel: string | null;
+	effortId?: string;
 	startedAt: number;
 }
 

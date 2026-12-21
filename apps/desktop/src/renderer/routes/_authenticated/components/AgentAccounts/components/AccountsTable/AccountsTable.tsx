@@ -1,58 +1,109 @@
+import {
+	closestCenter,
+	DndContext,
+	type DragEndEvent,
+	KeyboardSensor,
+	PointerSensor,
+	useSensor,
+	useSensors,
+} from "@dnd-kit/core";
+import {
+	arrayMove,
+	SortableContext,
+	sortableKeyboardCoordinates,
+	verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { LuRefreshCw } from "react-icons/lu";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { LuRefreshCw, LuRotateCw } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
-import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { QuotaAgent } from "../../utils/visibleQuotaAgents";
 import { AccountRow, type AccountRowActions } from "./components/AccountRow";
+import { SortableAccountRow } from "./components/SortableAccountRow";
+import { useReorderAnnouncements } from "./hooks/useReorderAnnouncements";
 import { quotaColumns } from "./utils/quotaColumns";
 import { rowButton } from "./utils/rowButton";
 
 export function AccountsTable({
 	agent,
 	accounts,
+	unorderedAccounts = [],
 	isPending = false,
-	addOptions,
-	addDisabled = false,
 	hideEmails = false,
 	focusedAccountKey,
 	actionsFor,
 	showLocalTag = false,
+	onReorder,
+	runningAgents,
+	toolbar,
 }: {
-	agent: QuotaAgent;
-	accounts: UsageAccount[];
+	/** Omit for a list that mixes agents. */
+	agent?: QuotaAgent;
+	accounts: AgentAccount[];
+	unorderedAccounts?: AgentAccount[];
 	isPending?: boolean;
-	addOptions?: { label: string; onSelect: () => void }[];
-	addDisabled?: boolean;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
-	actionsFor?: (account: UsageAccount) => AccountRowActions;
+	actionsFor?: (account: AgentAccount) => AccountRowActions | undefined;
 	showLocalTag?: boolean;
+	/** Rows can be dragged when this is set. It gets the accounts in their new order. */
+	onReorder?: (accounts: AgentAccount[]) => Promise<unknown>;
+	runningAgents?: { count: number; onRestart: () => void };
+	toolbar?: ReactNode;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const icon = getPresetIcon(agent, isDark);
 	const focusRef = useRef<HTMLDivElement>(null);
 	const focusedOnce = useRef<string | null>(null);
 	const [expanded, setExpanded] = useState<ReadonlySet<string>>(
 		() => new Set(focusedAccountKey ? [focusedAccountKey] : []),
 	);
-	const columns = quotaColumns(accounts);
-	const rows = accounts.map((account) => ({
+	const columns = quotaColumns([...accounts, ...unorderedAccounts]);
+	const total = accounts.length + unorderedAccounts.length;
+	const savedOrder = accounts.map((account) => account.accountKey).join("\n");
+	const [moved, setMoved] = useState<{
+		from: string;
+		keys: string[];
+	} | null>(null);
+	const ordered =
+		moved?.from === savedOrder
+			? moved.keys.flatMap(
+					(key) => accounts.find((account) => account.accountKey === key) ?? [],
+				)
+			: accounts;
+	const accessibility = useReorderAnnouncements(ordered, hideEmails);
+	const sensors = useSensors(
+		useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+		useSensor(KeyboardSensor, {
+			coordinateGetter: sortableKeyboardCoordinates,
+		}),
+	);
+	const sortable = !!onReorder && accounts.length > 1;
+	const runningCount = runningAgents?.count ?? 0;
+	const onDragEnd = ({ active, over }: DragEndEvent) => {
+		if (!over || active.id === over.id) return;
+		const from = ordered.findIndex((a) => a.accountKey === active.id);
+		const to = ordered.findIndex((a) => a.accountKey === over.id);
+		if (from === -1 || to === -1) return;
+		const next = arrayMove(ordered, from, to);
+		const pending = {
+			from: savedOrder,
+			keys: next.map((account) => account.accountKey),
+		};
+		setMoved(pending);
+		const showSaved = () =>
+			setMoved((current) => (current === pending ? null : current));
+		void Promise.resolve(onReorder?.(next)).then(showSaved, showSaved);
+	};
+	const rows = ordered.map((account) => ({
 		account,
 		actions: actionsFor?.(account),
 	}));
@@ -61,7 +112,7 @@ export function AccountsTable({
 	)
 		? "10rem"
 		: "3.5rem";
-	const gridTemplate = `minmax(8rem,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
+	const gridTemplate = `minmax(13rem,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
 
 	useEffect(() => {
 		if (!focusedAccountKey || focusedOnce.current === focusedAccountKey) return;
@@ -84,34 +135,31 @@ export function AccountsTable({
 			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
 				<span className="text-xs font-medium">
 					{t({
-						message: plural(accounts.length, {
+						message: plural(accounts.length + unorderedAccounts.length, {
 							one: "# account",
 							other: "# accounts",
 						}),
 					})}
 				</span>
-				{addOptions && (
-					<DropdownMenu modal={false}>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-6"
-								disabled={addDisabled}
-								aria-label={t({ message: "Add account" })}
-							>
-								<Plus className="size-3.5" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							{addOptions.map((option) => (
-								<DropdownMenuItem key={option.label} onClick={option.onSelect}>
-									{option.label}
-								</DropdownMenuItem>
-							))}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
+				<div className="ml-auto flex items-center gap-1">
+					{runningAgents && runningCount > 0 && (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
+							onClick={runningAgents.onRestart}
+						>
+							<LuRotateCw className="size-3" />
+							{t({
+								message: plural(runningCount, {
+									one: "Restart # running agent",
+									other: "Restart # running agents",
+								}),
+							})}
+						</Button>
+					)}
+					{toolbar}
+				</div>
 			</div>
 
 			{isPending ? (
@@ -119,12 +167,18 @@ export function AccountsTable({
 					<SpinningIcon icon={LuRefreshCw} className="size-3 animate-spin" />
 					<Trans>Reading usage…</Trans>
 				</div>
-			) : accounts.length === 0 ? (
+			) : total === 0 ? (
 				<div className="px-3 py-2.5 text-[11px] text-muted-foreground">
-					<Trans>
-						No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in and
-						usage appears here.
-					</Trans>
+					{agent ? (
+						<Trans>
+							No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in and
+							usage appears here.
+						</Trans>
+					) : (
+						<Trans>
+							No accounts on this host. Add one and usage appears here.
+						</Trans>
+					)}
 				</div>
 			) : (
 				<>
@@ -139,7 +193,11 @@ export function AccountsTable({
 							const label = column.label;
 							return (
 								<span key={column.id} className="truncate">
-									<Trans>{label} used</Trans>
+									{column.position === undefined ? (
+										<Trans>{label} used</Trans>
+									) : (
+										column.position === 0 && <Trans>Used</Trans>
+									)}
 								</span>
 							);
 						})}
@@ -149,24 +207,54 @@ export function AccountsTable({
 						</span>
 						<span />
 					</div>
-					{rows.map(({ account, actions }) => {
-						const focused = account.accountKey === focusedAccountKey;
-						return (
-							<AccountRow
-								key={account.accountKey}
-								account={account}
-								columns={columns}
-								gridTemplate={gridTemplate}
-								icon={icon}
-								expanded={expanded.has(account.accountKey)}
-								onToggle={() => toggle(account.accountKey)}
-								hideEmails={hideEmails}
-								actions={actions}
-								focusRef={focused ? focusRef : undefined}
-								showLocalTag={showLocalTag}
-							/>
-						);
-					})}
+					<DndContext
+						sensors={sensors}
+						collisionDetection={closestCenter}
+						onDragEnd={onDragEnd}
+						accessibility={accessibility}
+					>
+						<SortableContext
+							items={ordered.map((account) => account.accountKey)}
+							strategy={verticalListSortingStrategy}
+						>
+							{rows.map(({ account, actions }) => {
+								const focused = account.accountKey === focusedAccountKey;
+								const Row = sortable ? SortableAccountRow : AccountRow;
+								return (
+									<Row
+										key={account.accountKey}
+										account={account}
+										columns={columns}
+										gridTemplate={gridTemplate}
+										icon={getPresetIcon(account.agent, isDark)}
+										expanded={expanded.has(account.accountKey)}
+										onToggle={() => toggle(account.accountKey)}
+										hideEmails={hideEmails}
+										actions={actions}
+										focusRef={focused ? focusRef : undefined}
+										showLocalTag={showLocalTag}
+									/>
+								);
+							})}
+						</SortableContext>
+					</DndContext>
+					{unorderedAccounts.map((account) => (
+						<AccountRow
+							key={account.accountKey}
+							account={account}
+							columns={columns}
+							gridTemplate={gridTemplate}
+							icon={getPresetIcon(account.agent, isDark)}
+							expanded={expanded.has(account.accountKey)}
+							onToggle={() => toggle(account.accountKey)}
+							hideEmails={hideEmails}
+							focusRef={
+								account.accountKey === focusedAccountKey ? focusRef : undefined
+							}
+							showLocalTag={showLocalTag}
+							alignWithDragHandle={sortable}
+						/>
+					))}
 				</>
 			)}
 		</div>

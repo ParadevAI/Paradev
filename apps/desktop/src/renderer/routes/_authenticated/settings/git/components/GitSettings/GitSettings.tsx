@@ -8,11 +8,13 @@ import { toast } from "@superset/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import { BranchPrefixControl } from "../../../components/BranchPrefixControl";
 import {
 	HostSelect,
@@ -25,7 +27,12 @@ import {
 	WorktreeLocationPicker,
 } from "../../../components/WorktreeLocationPicker";
 import { useDefaultWorktreePath } from "../../../components/WorktreeLocationPicker/useDefaultWorktreePath";
+import {
+	getVisibleItemsForSection,
+	SETTING_ITEM_ID,
+} from "../../../utils/settings-search";
 import { GitHubCliRow } from "../GitHubCliRow";
+import { ArchivedWorkspaceRetentionSelect } from "./components/ArchivedWorkspaceRetentionSelect";
 
 interface GitSettingsProps {
 	hostId: string | null;
@@ -39,6 +46,11 @@ interface GitSettingsProps {
 export function GitSettings({ hostId }: GitSettingsProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
+	const searchQuery = useSettingsSearchQuery();
+	const visibleItems = useMemo(
+		() => getVisibleItemsForSection({ section: "git", searchQuery }),
+		[searchQuery],
+	);
 	const hostService = useLocalHostService();
 	const { machineId } = hostService;
 	const { currentDeviceName, localHostId, otherHosts } =
@@ -97,6 +109,9 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 		enabled: isHostOnline,
 	});
 	const setWorktreeBaseDir = useSetWorktreeBaseDir(targetHostUrl);
+	const retention = useArchivedWorkspaceRetention(targetHostUrl, {
+		enabled: isHostOnline,
+	});
 	const defaultWorktreePath = useDefaultWorktreePath();
 
 	const branchPrefixQuery = useQuery({
@@ -166,6 +181,15 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 		}) ||
 		(mode === "author" ? "author-name" : mode === "github" ? "username" : null);
 
+	const unavailableMatch =
+		searchQuery.trim() &&
+		visibleItems.length > 0 &&
+		visibleItems.every(
+			(id) =>
+				(id === SETTING_ITEM_ID.GIT_GITHUB_CLI && isRemoteTarget) ||
+				(id === SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION &&
+					!retention.supported),
+		);
 	const controlsDisabled =
 		!targetHostUrl ||
 		!isHostOnline ||
@@ -179,12 +203,14 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 					<h2 className="text-xl font-semibold">
 						<Trans>Git &amp; worktrees</Trans>
 					</h2>
-					<p className="mt-1 text-sm text-muted-foreground">
-						<Trans>
-							Branch behavior for new workspaces on this device. Projects can
-							override the prefix individually.
-						</Trans>
-					</p>
+					{!searchQuery.trim() && (
+						<p className="mt-1 text-sm text-muted-foreground">
+							<Trans>
+								Branch behavior for new workspaces on this device. Projects can
+								override the prefix individually.
+							</Trans>
+						</p>
+					)}
 				</div>
 				{hasMultipleHosts && targetHostId ? (
 					<HostSelect
@@ -202,61 +228,101 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 			</header>
 
 			<section>
-				{!isRemoteTarget && <GitHubCliRow />}
-				<SettingsRow
-					label={t({
-						message: "Branch prefix",
-					})}
-					hint={
-						<>
-							<Trans>Group new branches under a folder.</Trans>{" "}
-							<code className="rounded bg-muted px-1.5 py-0.5 text-foreground">
-								{previewPrefix ? `${previewPrefix}/branch-name` : "branch-name"}
-							</code>
-						</>
-					}
-				>
-					<BranchPrefixControl
-						mode={mode}
-						customPrefix={customPrefix}
-						disabled={controlsDisabled}
-						onChange={(next) =>
-							setMutation.mutate({
-								mode: next.mode ?? "none",
-								customPrefix: next.customPrefix,
-							})
-						}
-					/>
-				</SettingsRow>
-				<SettingsRow
-					label={t({
-						message: "Worktree location",
-					})}
-					hint={t({
-						message: `Base directory for new worktrees on ${selectedHostName}.`,
-					})}
-				>
-					<WorktreeLocationPicker
-						currentPath={worktreeQuery.data?.worktreeBaseDir ?? null}
-						fallbackPath={
-							worktreeQuery.data?.defaultWorktreeBaseDir ?? defaultWorktreePath
-						}
-						hostUrl={targetHostUrl}
-						hostName={selectedHostName}
-						isRemoteTarget={isRemoteTarget}
-						disabled={
-							!targetHostUrl ||
-							!isHostOnline ||
-							worktreeQuery.isLoading ||
-							setWorktreeBaseDir.isPending
-						}
-						browseTitle={t({
-							message: "Select default worktree location",
+				{!isRemoteTarget &&
+					visibleItems.includes(SETTING_ITEM_ID.GIT_GITHUB_CLI) && (
+						<GitHubCliRow />
+					)}
+				{visibleItems.includes(SETTING_ITEM_ID.GIT_BRANCH_PREFIX) && (
+					<SettingsRow
+						label={t({
+							message: "Branch prefix",
 						})}
-						onSelect={(path) => setWorktreeBaseDir.mutate(path)}
-						onReset={() => setWorktreeBaseDir.mutate(null)}
-					/>
-				</SettingsRow>
+						hint={
+							<>
+								<Trans>Group new branches under a folder.</Trans>{" "}
+								<code className="rounded bg-muted px-1.5 py-0.5 text-foreground">
+									{previewPrefix
+										? `${previewPrefix}/branch-name`
+										: "branch-name"}
+								</code>
+							</>
+						}
+					>
+						<BranchPrefixControl
+							mode={mode}
+							customPrefix={customPrefix}
+							disabled={controlsDisabled}
+							onChange={(next) =>
+								setMutation.mutate({
+									mode: next.mode ?? "none",
+									customPrefix: next.customPrefix,
+								})
+							}
+						/>
+					</SettingsRow>
+				)}
+				{visibleItems.includes(SETTING_ITEM_ID.GIT_WORKTREE_LOCATION) && (
+					<SettingsRow
+						label={t({
+							message: "Worktree location",
+						})}
+						hint={t({
+							message: `Base directory for new worktrees on ${selectedHostName}.`,
+						})}
+					>
+						<WorktreeLocationPicker
+							currentPath={worktreeQuery.data?.worktreeBaseDir ?? null}
+							fallbackPath={
+								worktreeQuery.data?.defaultWorktreeBaseDir ??
+								defaultWorktreePath
+							}
+							hostUrl={targetHostUrl}
+							hostName={selectedHostName}
+							isRemoteTarget={isRemoteTarget}
+							disabled={
+								!targetHostUrl ||
+								!isHostOnline ||
+								worktreeQuery.isLoading ||
+								setWorktreeBaseDir.isPending
+							}
+							browseTitle={t({
+								message: "Select default worktree location",
+							})}
+							onSelect={(path) => setWorktreeBaseDir.mutate(path)}
+							onReset={() => setWorktreeBaseDir.mutate(null)}
+						/>
+					</SettingsRow>
+				)}
+				{visibleItems.includes(
+					SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
+				) &&
+					retention.supported && (
+						<SettingsRow
+							label={t({ message: "Delete archived workspaces" })}
+							hint={t({
+								message:
+									"Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes.",
+							})}
+						>
+							<ArchivedWorkspaceRetentionSelect
+								value={retention.hours}
+								hasPreviousDefaults={!!retention.overrides?.length}
+								supportsHours={retention.supportsHours}
+								disabled={
+									!targetHostUrl ||
+									!isHostOnline ||
+									retention.isLoading ||
+									retention.isSaving
+								}
+								onChange={(hours) => retention.setHours(hours)}
+							/>
+						</SettingsRow>
+					)}
+				{unavailableMatch && (
+					<p className="py-2.5 text-sm text-muted-foreground">
+						<Trans>Settings are not available for this device</Trans>
+					</p>
+				)}
 			</section>
 		</div>
 	);

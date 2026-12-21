@@ -1,0 +1,27 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "context7",
+	"version": "1.0.0",
+	"description": "Get current documentation and code examples for libraries, frameworks, SDKs and APIs from Context7.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": ["context7", "documentation", "libraries", "frameworks", "sdk"],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "Context7",
+				"category": "Developer tools",
+				"icon": "context7"
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://mcp.context7.com/mcp"
+			}
+		}
+	}
+}

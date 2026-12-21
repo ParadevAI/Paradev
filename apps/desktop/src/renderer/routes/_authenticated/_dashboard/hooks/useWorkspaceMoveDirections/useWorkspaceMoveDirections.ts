@@ -24,7 +24,6 @@ const selectMachineIds = (hosts: { machineId: string }[]) =>
 export function useWorkspaceMoveDirections(
 	hostId: string,
 ): WorkspaceMoveDirection[] {
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const movesEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.WORKSPACE_MOVES);
 	const { machineId } = useLocalHostService();
 	const organizationId = useActiveOrganizationId();
@@ -35,16 +34,16 @@ export function useWorkspaceMoveDirections(
 		select: selectMachineIds,
 	});
 	const { data: cloudIds } = cloudTrpc.cloudWorkspace.list.useQuery(input, {
-		enabled: enabled && cloudEnabled === true,
+		enabled,
 		select: selectIds,
 	});
 	if (!movesEnabled) return [];
 	const directions: WorkspaceMoveDirection[] = [];
 	const isLocal = hostId === machineId;
-	const sandboxIds = cloudEnabled ? (cloudIds ?? []) : [];
+	const sandboxIds = cloudIds ?? [];
 	const computers = (rosterIds ?? []).filter((id) => !sandboxIds.includes(id));
 	const onOwnComputer = isLocal || computers.includes(hostId);
-	if (onOwnComputer && cloudEnabled) directions.push("to-cloud");
+	if (onOwnComputer) directions.push("to-cloud");
 	const hasOtherComputer = computers.some((id) => id !== hostId);
 	if (!isLocal || hasOtherComputer) {
 		directions.push("to-computer");

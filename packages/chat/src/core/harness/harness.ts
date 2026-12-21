@@ -60,6 +60,13 @@ const ACP_START_MODES: Record<
 	},
 };
 
+/** Modes an agent reports that no picker offers. A chat can still be in one. */
+export const HIDDEN_MODE_IDS: ReadonlySet<string> = new Set([
+	"plan",
+	"acceptEdits",
+	"workspace-write",
+]);
+
 export function acpStartModes(
 	presetId: string | null | undefined,
 ): { modes: readonly AcpStartMode[]; defaultModeId: string } | undefined {

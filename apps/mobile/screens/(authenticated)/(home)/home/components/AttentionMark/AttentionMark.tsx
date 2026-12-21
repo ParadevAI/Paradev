@@ -8,7 +8,7 @@ import type { TerminalAttention } from "../../hooks/useHostTerminals/attention";
 export function AttentionMark({ attention }: { attention: TerminalAttention }) {
 	const theme = useTheme();
 	if (attention === "working") return <WaveSpinner color={theme.foreground} />;
-	if (attention === "permission") return <PingDot color="#eab308" size={7} />;
-	if (attention === "failed") return <PingDot color="#ef4444" size={7} />;
+	if (attention === "permission") return <PingDot color="#eab308" size={8} />;
+	if (attention === "failed") return <PingDot color="#ef4444" size={8} />;
 	return <View className="bg-green-500 size-2 rounded-full" />;
 }

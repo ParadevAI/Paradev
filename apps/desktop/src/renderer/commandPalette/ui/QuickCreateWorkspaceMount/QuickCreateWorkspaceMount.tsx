@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useQuickCreateWorkspace } from "renderer/hooks/useQuickCreateWorkspace";
 import { useQuickCreateWorkspaceIntent } from "renderer/stores/quick-create-workspace-intent";
 
@@ -12,11 +12,9 @@ export function QuickCreateWorkspaceMount() {
 	const quickCreateWorkspace = useQuickCreateWorkspace();
 	const target = useQuickCreateWorkspaceIntent((state) => state.target);
 	const clear = useQuickCreateWorkspaceIntent((state) => state.clear);
-	const lastTickRef = useRef(0);
 
 	useEffect(() => {
-		if (!target || target.tick === lastTickRef.current) return;
-		lastTickRef.current = target.tick;
+		if (!target) return;
 		quickCreateWorkspace(target.projectId);
 		clear();
 	}, [target, quickCreateWorkspace, clear]);

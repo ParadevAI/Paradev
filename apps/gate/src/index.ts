@@ -33,6 +33,12 @@ const CORS_HEADERS: Record<string, string> = {
 	"access-control-expose-headers": SANDBOX_GATE_READDRESSED_HEADER,
 };
 
+// Chromium keeps a 410 without cache-control as fresh forever, so an asleep box's answer would outlive the box.
+const ERROR_HEADERS: Record<string, string> = {
+	...CORS_HEADERS,
+	"cache-control": "no-store",
+};
+
 function ticketFrom(request: Request, url: URL): string | null {
 	const header = request.headers.get("authorization");
 	if (header?.startsWith("Bearer ")) return header.slice(7);
@@ -52,7 +58,7 @@ function refused(
 	context?: Partial<LogContext>,
 ): Response {
 	console.warn({ event: "gate.refused", reason, ...context });
-	return new Response(null, { status: 401, headers: CORS_HEADERS });
+	return new Response(null, { status: 401, headers: ERROR_HEADERS });
 }
 
 function errorText(error: unknown): string {
@@ -72,7 +78,7 @@ const LOG_SAMPLE_RATE = 0.01;
 const TRPC_PREFIX = "/trpc/";
 
 function answer(status: number): Response {
-	return new Response(null, { status, headers: CORS_HEADERS });
+	return new Response(null, { status, headers: ERROR_HEADERS });
 }
 
 /** A new address, or what to answer instead; null when the API has no say (an unknown row, an error). */
@@ -138,10 +144,11 @@ async function askApi(
 	return null;
 }
 
-function withCors(response: Response): Response {
+function forBrowser(response: Response): Response {
 	if (response.webSocket) return response;
 	const out = new Response(response.body, response);
-	for (const [name, value] of Object.entries(CORS_HEADERS)) {
+	const headers = response.status >= 400 ? ERROR_HEADERS : CORS_HEADERS;
+	for (const [name, value] of Object.entries(headers)) {
 		if (!out.headers.has(name)) out.headers.set(name, value);
 	}
 	return out;
@@ -247,7 +254,7 @@ export default {
 			) {
 				report(sent, level);
 			}
-			return withCors(sent.response);
+			return forBrowser(sent.response);
 		};
 
 		if (!claims.target) {

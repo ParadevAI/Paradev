@@ -58,7 +58,7 @@ describe("applyUiDirective", () => {
 		const { router, calls } = fakeRouter();
 		applyUiDirective(
 			{ navigate: { screen: "page", slug: "usage-v2" } },
-			{ router, pathname: "/workspace/ws1/sessions" },
+			{ router, pathname: "/workspace/ws1/pull-requests" },
 		);
 		expect(calls).toEqual(["dismiss", "push /(authenticated)/pages/usage-v2"]);
 	});
@@ -66,10 +66,12 @@ describe("applyUiDirective", () => {
 	test("opens a sheet on top of its workspace", () => {
 		const { router, calls } = fakeRouter();
 		applyUiDirective(
-			{ navigate: { screen: "sessions", workspaceId: "ws1" } },
+			{ navigate: { screen: "pull_requests", workspaceId: "ws1" } },
 			{ router, pathname: "/workspace/ws1" },
 		);
-		expect(calls).toEqual(["push /(authenticated)/workspace/ws1/sessions"]);
+		expect(calls).toEqual([
+			"push /(authenticated)/workspace/ws1/pull-requests",
+		]);
 	});
 
 	test("a highlight-only directive navigates nowhere", () => {
