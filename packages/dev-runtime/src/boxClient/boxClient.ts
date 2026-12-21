@@ -105,6 +105,10 @@ export interface BoxClientOptions {
 	dirs?: BoxDirs;
 	/** Every command's env on top of the box's: the turn's. */
 	env?: Record<string, string>;
+	/** One command's own env on top of `env`, made as it starts, from how long it may run. */
+	commandEnv?: (command: {
+		maxRuntimeMs: number;
+	}) => Promise<Record<string, string>>;
 	/** Where a job's watcher reports its end and its matched lines. Without it, a job reports nothing. */
 	apiUrl?: string;
 	/** The largest file a read returns; MAX_READ_BYTES by default. */
@@ -268,18 +272,20 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 
 	async function exec(input: ExecInput) {
 		const jobId = jobIdFor(input.sessionId, input.callId);
+		const maxRuntimeMs = input.maxRuntimeMs ?? DEFAULT_MAX_RUNTIME_MS;
 		const started = (await runScript(START_SCRIPT, {
 			jobId,
 			alias: jobIdForCall(callKey(input.sessionId, input.callId)),
 			sessionId: input.sessionId,
 			command: input.command,
 			...(input.description ? { description: input.description } : {}),
-			maxRuntimeMs: input.maxRuntimeMs ?? DEFAULT_MAX_RUNTIME_MS,
+			maxRuntimeMs,
 			notify: input.notify ?? {},
 			...(options.apiUrl ? { apiUrl: options.apiUrl } : {}),
 		})) as { launch: boolean; status: JobStatus; logPath: string };
 		if (started.launch) {
 			const box = await reaching(open);
+			const commandEnv = await options.commandEnv?.({ maxRuntimeMs });
 			await reaching(() =>
 				box.run({
 					script: WATCHER_SCRIPT,
@@ -289,7 +295,11 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 							sessionId: input.sessionId,
 							jobId,
 						}),
-						[JOB_ENV]: JSON.stringify({ ...turnEnv, ...input.env }),
+						[JOB_ENV]: JSON.stringify({
+							...turnEnv,
+							...commandEnv,
+							...input.env,
+						}),
 					},
 					detached: true,
 					timeoutMs: CALL_SLACK_MS,

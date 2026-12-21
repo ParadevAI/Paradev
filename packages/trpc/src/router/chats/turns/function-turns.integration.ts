@@ -62,6 +62,8 @@ const { memorySessionLogs } = await import("./session-logs");
 const { openSession } = await import("./sessions");
 const { storedOwnerNotes } = await import("./owner-notes");
 const { generateBoxKeys, verifyTurnToken } = await import("./box-tokens");
+const { TURN_MAX_MS } = await import("./flow");
+const { decodeJwt } = await import("jose");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -400,13 +402,18 @@ test("a command a function turn runs in the box has the turn's token in its env"
 		agentId: devId,
 		groupId,
 	});
+	const { iat = 0, exp = 0 } = decodeJwt(token);
+	expect(exp - iat).toBeGreaterThan(5 * 60);
+	expect(exp - iat).toBeLessThanOrEqual(TURN_MAX_MS / 1000);
 	expect(commandEnvs.length).toBeGreaterThan(0);
 	for (const env of commandEnvs) {
 		expect(env).toMatchObject({
 			DEV_API_URL: "http://api.test",
 			DEV_GROUP_ID: groupId,
-			DEV_TURN_TOKEN: token,
 		});
+		expect(
+			await verifyTurnToken(await keys, env.DEV_TURN_TOKEN ?? ""),
+		).toMatchObject({ turnId: turn?.id });
 	}
 });
 
@@ -1111,6 +1118,39 @@ test("a helper in the background ends with a notice its Dev reads in the chat's 
 		["ended", null],
 		["ended", null],
 	]);
+});
+
+test("a helper's dev command has its own token, which names the helper", async () => {
+	flagOn = true;
+	const script = helperScript();
+	deps = testDeps(undefined, 0, {
+		script: {
+			...script,
+			act: (prompt) =>
+				prompt === "Task: Find the rent"
+					? { name: "dev", arguments: { args: ["chat", "read"] } }
+					: script.act?.(prompt),
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+
+	await owner.chats.sendMessage({ groupId, text: "research the rent" });
+	await runs.idle();
+
+	const [helper] = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(
+			and(eq(chatsSessions.agentId, devId), eq(chatsSessions.kind, "helper")),
+		);
+	const tokens = commandEnvs.map((env) => env.DEV_TURN_TOKEN ?? "");
+	expect(tokens).toHaveLength(1);
+	expect(await verifyTurnToken(await keys, tokens[0] ?? "")).toMatchObject({
+		agentId: devId,
+		groupId,
+		helperId: helper?.id,
+	});
 });
 
 test("send_message to an ended helper starts its next run, which ends with another notice", async () => {

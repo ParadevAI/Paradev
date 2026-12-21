@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	commandTokenMs,
 	generateBoxKeys,
 	signBoxCredential,
 	signBoxToken,
@@ -47,4 +48,25 @@ test("a turn token names its turn, Dev and chat until its end, and is not a box 
 		boxId: "box-1",
 	});
 	expect(await verifyTurnToken(keys, credential)).toBeNull();
+});
+
+test("a command's turn token lasts as long as the command may run, but not past its turn", async () => {
+	expect(commandTokenMs(600_000, 1_800_000)).toBe(600_000);
+	expect(commandTokenMs(7_200_000, 900_000)).toBe(900_000);
+	const keys = await generateBoxKeys();
+	const now = Date.UTC(2026, 11, 16, 12);
+	const claims = { turnId: "turn-1", agentId: "agent-1", groupId: "chat-1" };
+	const { expiresAt } = await signTurnToken(keys, {
+		...claims,
+		now,
+		ttlMs: 600_000,
+	});
+	expect(expiresAt - now).toBe(600_000);
+	expect(
+		await verifyTurnToken(
+			keys,
+			(await signTurnToken(keys, { ...claims, now, ttlMs: 600_000 })).token,
+			new Date(now + 540_000),
+		),
+	).toEqual(claims);
 });

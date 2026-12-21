@@ -32,7 +32,7 @@ import { BOX_JOBS_DIR, backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
-import { signTurnToken } from "./box-tokens";
+import { commandTokenMs, signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
 import { resolveTurnDev } from "./dev-definition";
 import {
@@ -199,12 +199,13 @@ export async function runFunctionStep(
 		return state("failed");
 	}
 
-	const turnToken = async () =>
+	const turnToken = async (ttlMs?: number) =>
 		signTurnToken(await deps.boxKeys(), {
 			turnId,
 			agentId: turn.agentId,
 			groupId: turn.groupId,
 			now: now().getTime(),
+			...(ttlMs === undefined ? {} : { ttlMs }),
 		});
 	const box = devBoxClient(
 		deps,
@@ -215,8 +216,14 @@ export async function runFunctionStep(
 				...definition.boxEnv,
 				...(deps.boxApiUrl ? { DEV_API_URL: deps.boxApiUrl } : {}),
 				DEV_GROUP_ID: turn.groupId,
-				DEV_TURN_TOKEN: (await turnToken()).token,
 			},
+			commandEnv: async ({ maxRuntimeMs }) => ({
+				DEV_TURN_TOKEN: (
+					await turnToken(
+						commandTokenMs(maxRuntimeMs, untilMs - now().getTime()),
+					)
+				).token,
+			}),
 			prepare: async (client) => {
 				await syncBoxSkills({
 					client,

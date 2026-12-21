@@ -7,7 +7,12 @@ import {
 	type JobOutput,
 } from "@superset_sh/harness/embed";
 import { localBox, localJobEvents } from "../localBox/index.ts";
-import { type BoxClient, createBoxClient, jobIdFor } from "./boxClient.ts";
+import {
+	type BoxClient,
+	type BoxClientOptions,
+	createBoxClient,
+	jobIdFor,
+} from "./boxClient.ts";
 
 const SESSION = "11111111-1111-4111-8111-111111111111";
 
@@ -23,12 +28,16 @@ const nextEvent = (count: number) =>
 	});
 afterAll(() => route.close());
 
-function setup(env: Record<string, string> = {}) {
+function setup(
+	env: Record<string, string> = {},
+	commandEnv?: BoxClientOptions["commandEnv"],
+) {
 	const box = localBox({ env: { DEV_BOX_MATCH_INTERVAL_MS: "50" } });
 	const client = createBoxClient({
 		box: async () => box.commands,
 		dirs: box.dirs,
 		env,
+		...(commandEnv ? { commandEnv } : {}),
 		apiUrl: route.url,
 	});
 	return { box, client };
@@ -163,6 +172,25 @@ describe("commands", () => {
 			env: { A: "call" },
 		});
 		expect((await untilEnd(client, jobId)).output).toBe("call turn-token-1\n");
+	});
+
+	test("each command gets its own env, made from how long it may run", async () => {
+		const asked: number[] = [];
+		const { client } = setup(
+			{ DEV_TURN_TOKEN: "step-token" },
+			async ({ maxRuntimeMs }) => {
+				asked.push(maxRuntimeMs);
+				return { DEV_TURN_TOKEN: `token-for-${maxRuntimeMs}` };
+			},
+		);
+		const { jobId } = await client.exec({
+			callId: "own-env",
+			sessionId: SESSION,
+			command: 'echo "$DEV_TURN_TOKEN"',
+			maxRuntimeMs: 600_000,
+		});
+		expect((await untilEnd(client, jobId)).output).toBe("token-for-600000\n");
+		expect(asked).toEqual([600_000]);
 	});
 
 	test("the job id is a uuid from the session and the call", async () => {

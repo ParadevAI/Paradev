@@ -36,7 +36,7 @@ import { and, asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
-import { signTurnToken } from "./box-tokens";
+import { commandTokenMs, signTurnToken } from "./box-tokens";
 import { resolveTurnDev } from "./dev-definition";
 import {
 	enqueueNoticeTurn,
@@ -623,21 +623,28 @@ export async function runHelperStep(
 		},
 	);
 	const folders = helperFolders(run.groupId);
-	const turnToken = async () =>
+	const startedAtMs = new Date(run.startedAt).getTime();
+	const untilMs = startedAtMs + run.budget.timeMs;
+	const turnToken = async (ttlMs?: number) =>
 		signTurnToken(await deps.boxKeys(), {
 			turnId: run.parentTurnId,
 			agentId: run.agentId,
 			groupId: run.groupId,
 			helperId: run.sessionId,
 			now: now().getTime(),
+			...(ttlMs === undefined ? {} : { ttlMs }),
 		});
 	const box = devBoxClient(deps, run.agentId, openBox, {
 		env: {
 			...definition.boxEnv,
 			...(deps.boxApiUrl ? { DEV_API_URL: deps.boxApiUrl } : {}),
 			DEV_GROUP_ID: run.groupId,
-			DEV_TURN_TOKEN: (await turnToken()).token,
 		},
+		commandEnv: async ({ maxRuntimeMs }) => ({
+			DEV_TURN_TOKEN: (
+				await turnToken(commandTokenMs(maxRuntimeMs, untilMs - now().getTime()))
+			).token,
+		}),
 		prepare: async (client) => {
 			await client.mkdir({ path: folders.scratch });
 			await syncBoxSkills({
@@ -658,7 +665,6 @@ export async function runHelperStep(
 					turnToken,
 				})
 			: undefined;
-	const startedAtMs = new Date(run.startedAt).getTime();
 	const log = fn.sessionLog(run.sessionId);
 	const result = await runTurnStep({
 		turn: {
@@ -678,7 +684,7 @@ export async function runHelperStep(
 		steering: { unread: () => log.unread(), read: (ids) => log.markRead(ids) },
 		runLimits: {
 			modelCalls: run.budget.steps,
-			untilMs: startedAtMs + run.budget.timeMs,
+			untilMs,
 		},
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,

@@ -13,7 +13,7 @@ export function devBoxClient(
 	deps: Pick<TurnDeps, "boxes" | "boxApiUrl">,
 	agentId: string,
 	open: () => Promise<unknown>,
-	opts: Pick<BoxClientOptions, "env" | "prepare"> = {},
+	opts: Pick<BoxClientOptions, "env" | "commandEnv" | "prepare"> = {},
 ): BoxClient {
 	return createBoxClient({
 		box: async () => {

@@ -75,13 +75,24 @@ export interface TurnTokenClaims {
 	helperId?: string;
 }
 
+/**
+ * How long a command's DEV_TURN_TOKEN lasts: as long as the command may run,
+ * but not past the end of its turn.
+ */
+export const commandTokenMs = (commandMs: number, turnLeftMs: number) =>
+	Math.max(1_000, Math.min(commandMs, turnLeftMs));
+
 /** A token for the API's app routes, for one turn of a Dev in one chat. The turn's step asks for a new one near its end. */
 export async function signTurnToken(
 	keys: BoxKeys,
-	input: TurnTokenClaims & { now?: number },
+	input: TurnTokenClaims & { now?: number; ttlMs?: number },
 ): Promise<{ token: string; expiresAt: number }> {
 	const issuedAt = Math.floor((input.now ?? Date.now()) / 1000);
-	const expiresAt = issuedAt + TURN_TOKEN_TTL_S;
+	const expiresAt =
+		issuedAt +
+		(input.ttlMs === undefined
+			? TURN_TOKEN_TTL_S
+			: Math.ceil(input.ttlMs / 1000));
 	const token = await new SignJWT({
 		scope: "apps",
 		turn: input.turnId,
