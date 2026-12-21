@@ -84,7 +84,6 @@ export interface SupersetChatModel extends AgentModelOption {
  */
 export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	{ id: "anthropic/claude-opus-5-6", label: "Opus 5.6", provider: "Anthropic" },
-	{ id: "anthropic/claude-opus-5-5", label: "Opus 5.5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5", label: "Opus 5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-8", label: "Opus 4.8", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-7", label: "Opus 4.7", provider: "Anthropic" },
@@ -100,8 +99,8 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	},
 	{ id: "anthropic/claude-fable-5", label: "Fable 5", provider: "Anthropic" },
 	{
-		id: "anthropic/claude-sonnet-5-5",
-		label: "Sonnet 5.5",
+		id: "anthropic/claude-sonnet-5-6",
+		label: "Sonnet 5.6",
 		provider: "Anthropic",
 	},
 	{ id: "anthropic/claude-sonnet-5", label: "Sonnet 5", provider: "Anthropic" },
@@ -156,9 +155,8 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "claude-fable-5-1", label: "Fable 5.1", group: PINNED_GROUP },
 			{ id: "claude-fable-5", label: "Fable 5", group: PINNED_GROUP },
 			{ id: "claude-opus-5-6", label: "Opus 5.6", group: PINNED_GROUP },
-			{ id: "claude-opus-5-5", label: "Opus 5.5", group: PINNED_GROUP },
 			{ id: "claude-opus-5", label: "Opus 5", group: PINNED_GROUP },
-			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: PINNED_GROUP },
+			{ id: "claude-sonnet-5-6", label: "Sonnet 5.6", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5", label: "Sonnet 5", group: PINNED_GROUP },
 			{ id: "claude-opus-4-8", label: "Opus 4.8", group: PINNED_GROUP },
 			{ id: "claude-opus-4-7", label: "Opus 4.7", group: PINNED_GROUP },
@@ -359,10 +357,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// models.dev directly (2026-09-01), the gpt-6 family likewise
 			// (2026-09-23), `claude-fable-5-2` and the gpt-6.2 family likewise
 			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12),
-			// `claude-opus-5-6` likewise (2026-12-21).
+			// `claude-opus-5-6` and `claude-sonnet-5-6` likewise (2026-12-21).
 			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
-			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
-			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
@@ -384,7 +381,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "omp",
-		defaultModel: "anthropic/claude-opus-5-5",
+		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
 		models: [
 			// OMP accepts configured role aliases as well as exact
@@ -392,13 +389,12 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// `omp models --json` in OMP 18.0.1; `claude-fable-5-1` against the
 			// catalog bundled in OMP 18.1.2; the gpt-6 family against
 			// pi-catalog 18.2.11; `claude-fable-5-2` against pi-catalog 18.18.5;
-			// `claude-opus-5-6` against pi-catalog 19.8.7.
+			// `claude-opus-5-6` and `claude-sonnet-5-6` against pi-catalog 19.8.7.
 			{ id: "@smol", label: "Configured fast model" },
 			{ id: "@slow", label: "Configured slow model" },
 			{ id: "@plan", label: "Configured plan model" },
 			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
-			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
-			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
