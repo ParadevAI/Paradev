@@ -153,6 +153,14 @@ msgstr "{0, plural, one {#件のコメント} other {#件のコメント}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {#件のコミット} other {#件のコミット}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, other {# 件は完了できませんでした。}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, other {# 件のイベントが届きました: {sources}。}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {既存のテーマを#件更新しました} other {既存のテーマを#件更新しました}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, other {# 個のラベル}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, other {# 件は対応不要でした。}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {#件のセッションが実行中} other {#件のセ�
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#件スキップ} other {#件スキップ}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, other {# 件はまだ実行中です。}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {差分は省略されています — ホストには�
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {#個のポートを閉じられませんでした} other {#個のポートを閉じられませんでした}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, other {# 件を自分で対応しました。}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {#件のオートメーションは「グループなし」に移動します。オートメーション自体は残ります。} other {#件のオートメーションは「グループなし」に移動します。オートメーション自体は残ります。}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {#件のワークスペースで実行} other {#件の�
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {さらに#行を表示} other {さらに#行を表示}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, other {# 件のイベントをすべて表示}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}分{rest}秒"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, other {ほか # 件}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "自分のオートメーションのうち{myFailedCount}件が前回の実行に失敗しました"
+
+msgid "{n} from {from}"
+msgstr "{from} から {n} 件"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} はチャットには古すぎます"
@@ -1591,6 +1621,9 @@ msgstr "{threshold, plural, other {#件のエージェントPRをマージ}}"
 
 msgid "{title} (copy)"
 msgstr "{title}（コピー）"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, other {# 件をお知らせしました: {toldTitles}。}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}が中断されました"
@@ -6260,6 +6293,9 @@ msgstr "テンプレートをダウンロードできませんでした。イン
 msgid "Could not duplicate this page"
 msgstr "このページを複製できませんでした"
 
+msgid "Could not finish"
+msgstr "完了できませんでした"
+
 msgid "Could not forget {domain}"
 msgstr "{domain}を削除できませんでした"
 
@@ -10425,6 +10461,9 @@ msgstr "エージェントに引き渡しています…"
 msgid "Handle"
 msgstr "ハンドル"
 
+msgid "Handled"
+msgstr "対応済み"
+
 msgid "Happened"
 msgstr "実現済み"
 
@@ -10512,6 +10551,9 @@ msgstr "詳細を隠す"
 
 msgid "Hide emails"
 msgstr "メールを隠す"
+
+msgid "Hide events"
+msgstr "イベントを隠す"
 
 msgid "Hide file tree"
 msgstr "ファイルツリーを隠す"
@@ -14519,6 +14561,9 @@ msgstr "何も実行されていません。アーカイブして新しく作成
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}には何もありません。"
+
+msgid "Nothing needed"
+msgstr "対応不要"
 
 msgid "Nothing needs a retry"
 msgstr "再実行が必要なものはありません"
@@ -21470,6 +21515,9 @@ msgstr "新しいエージェントセッションから有効になります。
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "いつもより時間がかかっています。画面を離れても処理は続きます。"
 
+msgid "Talk about this"
+msgstr "これについて話す"
+
 msgid "Talk to Paradev"
 msgstr "Paradevに相談する"
 
@@ -23009,6 +23057,9 @@ msgstr "直近30日のセッションあたりトークン"
 msgid "Tokens stay off your machine"
 msgstr "トークンはマシンに残らない"
 
+msgid "Told the chat"
+msgstr "チャットで知らせました"
+
 msgid "Tomorrow"
 msgstr "明日"
 
@@ -24313,6 +24364,9 @@ msgstr "ウェブ取得"
 msgid "Web Search"
 msgstr "ウェブ検索"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Webhookトリガーが見つかりません"
 
@@ -24649,6 +24703,9 @@ msgstr "作業時間 {0}分{1}秒"
 
 msgid "Working for {seconds}s"
 msgstr "作業時間 {seconds}秒"
+
+msgid "Working on it"
+msgstr "対応中"
 
 msgid "Working…"
 msgstr "処理中…"

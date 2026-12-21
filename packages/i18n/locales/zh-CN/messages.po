@@ -153,6 +153,14 @@ msgstr "{0, plural, one {#条评论} other {#条评论}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {#个提交} other {#个提交}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, other {# 个未能完成。}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, other {收到 # 个事件：{sources}。}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {已更新#个现有主题} other {已更新#个现有主题}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, other {# 个标签}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#项登录信息} other {#项登录信息}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, other {# 个无需处理。}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {#个会话运行中} other {#个会话运行中}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#项已跳过} other {#项已跳过}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, other {# 个仍在进行。}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {差异已截断 — 主机上还有#行} other {差异�
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {关闭#个端口失败} other {关闭#个端口失败}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, other {自行处理了 # 个。}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {其中 # 个自动化将移到“无分组”。自动化本身会保留。} other {其中 # 个自动化将移到“无分组”。自动化本身会保留。}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {运行#个工作区} other {运行#个工作区}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {再显示#行} other {再显示#行}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, other {显示全部 # 个事件}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, other {另外 # 个}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
+
+msgid "{n} from {from}"
+msgstr "来自 {from} 的 {n} 个"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} 版本太旧，无法用于聊天"
@@ -1591,6 +1621,9 @@ msgstr "{threshold, plural, other {已合并 # 个智能体 PR}}"
 
 msgid "{title} (copy)"
 msgstr "{title}（副本）"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, other {已告知你 # 个：{toldTitles}。}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中断"
@@ -6260,6 +6293,9 @@ msgstr "无法下载模板。请检查网络连接后重试。"
 msgid "Could not duplicate this page"
 msgstr "无法复制此页面"
 
+msgid "Could not finish"
+msgstr "未能完成"
+
 msgid "Could not forget {domain}"
 msgstr "无法忘记{domain}"
 
@@ -10425,6 +10461,9 @@ msgstr "正在交给智能体…"
 msgid "Handle"
 msgstr "昵称"
 
+msgid "Handled"
+msgstr "已处理"
+
 msgid "Happened"
 msgstr "已发生"
 
@@ -10512,6 +10551,9 @@ msgstr "隐藏详情"
 
 msgid "Hide emails"
 msgstr "隐藏邮箱"
+
+msgid "Hide events"
+msgstr "隐藏事件"
 
 msgid "Hide file tree"
 msgstr "隐藏文件树"
@@ -14519,6 +14561,9 @@ msgstr "没有任何东西在运行。归档它，再建一个。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}下没有任何内容。"
+
+msgid "Nothing needed"
+msgstr "无需处理"
 
 msgid "Nothing needs a retry"
 msgstr "没有需要重试的运行"
@@ -21470,6 +21515,9 @@ msgstr "会在新的智能体会话中生效。"
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "比平时久一些。你离开后它也会继续。"
 
+msgid "Talk about this"
+msgstr "讨论此事"
+
 msgid "Talk to Paradev"
 msgstr "联系Paradev"
 
@@ -23009,6 +23057,9 @@ msgstr "每次会话的 Token，近 30 天"
 msgid "Tokens stay off your machine"
 msgstr "令牌不会留在你的设备上"
 
+msgid "Told the chat"
+msgstr "已在聊天中告知"
+
 msgid "Tomorrow"
 msgstr "明天"
 
@@ -24313,6 +24364,9 @@ msgstr "网页获取"
 msgid "Web Search"
 msgstr "网页搜索"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "未找到Webhook触发器"
 
@@ -24649,6 +24703,9 @@ msgstr "已运行 {0} 分 {1} 秒"
 
 msgid "Working for {seconds}s"
 msgstr "已运行 {seconds} 秒"
+
+msgid "Working on it"
+msgstr "处理中"
 
 msgid "Working…"
 msgstr "处理中…"

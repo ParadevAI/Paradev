@@ -153,6 +153,14 @@ msgstr "{0, plural, one {# Kommentar} other {# Kommentare}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# Commit} other {# Commits}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, one {# konnte nicht abgeschlossen werden.} other {# konnten nicht abgeschlossen werden.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, one {# Ereignis ist eingegangen: {sources}.} other {# Ereignisse sind eingegangen: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# vorhandenes Theme aktualisiert} other {# vorhandene Themes aktualisiert}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, one {# Label} other {# Labels}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# Login} other {# Logins}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, one {# brauchte nichts.} other {# brauchten nichts.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {# Sitzung aktiv} other {# Sitzungen aktiv}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# übersprungen} other {# übersprungen}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, one {# läuft noch.} other {# laufen noch.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {Diff gekürzt — # weitere Zeile auf dem Host} other {
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {# Port konnte nicht geschlossen werden} other {# Ports konnten nicht geschlossen werden}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, one {# selbst erledigt.} other {# selbst erledigt.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Ihre # Automatisierung wechselt zu „Keine Gruppe“. Die Automatisierung selbst bleibt erhalten.} other {Ihre # Automatisierungen wechseln zu „Keine Gruppe“. Die Automatisierungen selbst bleiben erhalten.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {# Arbeitsbereich ausführen} other {# Arbeitsbereiche a
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {# weitere Zeile anzeigen} other {# weitere Zeilen anzeigen}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, one {Alle # Ereignisse anzeigen} other {Alle # Ereignisse anzeigen}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes} Min."
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} Min. {rest} Sek."
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, one {# weiteres} other {# weitere}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Bei {myFailedCount} deiner Automatisierungen ist der letzte Lauf fehlgeschlagen"
+
+msgid "{n} from {from}"
+msgstr "{n} von {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} ist zu alt für den Chat"
@@ -1591,6 +1621,9 @@ msgstr "{threshold, plural, one {# Agenten-PR gemergt} other {# Agenten-PRs geme
 
 msgid "{title} (copy)"
 msgstr "{title} (Kopie)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, one {Dir # gemeldet: {toldTitles}.} other {Dir # gemeldet: {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} unterbrochen"
@@ -6260,6 +6293,9 @@ msgstr "Die Vorlage konnte nicht heruntergeladen werden. Prüfe deine Internetve
 msgid "Could not duplicate this page"
 msgstr "Diese Seite konnte nicht dupliziert werden"
 
+msgid "Could not finish"
+msgstr "Konnte nicht abschließen"
+
 msgid "Could not forget {domain}"
 msgstr "{domain} konnte nicht vergessen werden"
 
@@ -10425,6 +10461,9 @@ msgstr "Wird an Agenten übergeben…"
 msgid "Handle"
 msgstr "Handle"
 
+msgid "Handled"
+msgstr "Erledigt"
+
 msgid "Happened"
 msgstr "Eingetreten"
 
@@ -10512,6 +10551,9 @@ msgstr "Details ausblenden"
 
 msgid "Hide emails"
 msgstr "E-Mails ausblenden"
+
+msgid "Hide events"
+msgstr "Ereignisse ausblenden"
 
 msgid "Hide file tree"
 msgstr "Dateibaum ausblenden"
@@ -14519,6 +14561,9 @@ msgstr "Es läuft nichts. Archiviere ihn und erstelle einen neuen."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Unter {pathname} liegt nichts."
+
+msgid "Nothing needed"
+msgstr "Nichts nötig"
 
 msgid "Nothing needs a retry"
 msgstr "Nichts muss erneut ausgeführt werden"
@@ -21470,6 +21515,9 @@ msgstr "Greift in neuen Agenten-Sitzungen."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Dauert länger als sonst. Es läuft weiter, auch wenn du weggehst."
 
+msgid "Talk about this"
+msgstr "Darüber sprechen"
+
 msgid "Talk to Paradev"
 msgstr "Sprich mit Paradev"
 
@@ -23009,6 +23057,9 @@ msgstr "Tokens pro Sitzung, letzte 30 Tage"
 msgid "Tokens stay off your machine"
 msgstr "Tokens bleiben nicht auf deiner Maschine"
 
+msgid "Told the chat"
+msgstr "Im Chat gemeldet"
+
 msgid "Tomorrow"
 msgstr "Morgen"
 
@@ -24313,6 +24364,9 @@ msgstr "Web-Abruf"
 msgid "Web Search"
 msgstr "Websuche"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Webhook-Trigger nicht gefunden"
 
@@ -24649,6 +24703,9 @@ msgstr "Arbeitet seit {0} Min. {1} Sek."
 
 msgid "Working for {seconds}s"
 msgstr "Arbeitet seit {seconds} Sek."
+
+msgid "Working on it"
+msgstr "Wird bearbeitet"
 
 msgid "Working…"
 msgstr "Arbeitet…"

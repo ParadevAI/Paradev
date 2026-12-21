@@ -153,6 +153,14 @@ msgstr "{0, plural, one {# yorum} other {# yorum}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} other {# commit}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, one {# tamamlanamadı.} other {# tamamlanamadı.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, one {# olay geldi: {sources}.} other {# olay geldi: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# mevcut tema güncellendi} other {# mevcut tema güncellendi}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, one {# etiket} other {# etiket}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# oturum bilgisi} other {# oturum bilgisi}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, one {# için bir şey gerekmedi.} other {# için bir şey gerekmedi.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {# oturum çalışıyor} other {# oturum çalışıyor}}
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# atlandı} other {# atlandı}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, one {# hâlâ sürüyor.} other {# hâlâ sürüyor.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {Fark kısaltıldı — host'ta # satır daha var} other
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {# port kapatılamadı} other {# port kapatılamadı}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, one {# tanesini kendisi halletti.} other {# tanesini kendisi halletti.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {İçindeki # otomasyon \"Grup yok\" bölümüne taşınır. Otomasyonun kendisi korunur.} other {İçindeki # otomasyon \"Grup yok\" bölümüne taşınır. Otomasyonların kendisi korunur.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {# çalışma alanı çalıştır} other {# çalışma a
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {# satır daha göster} other {# satır daha göster}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, one {# olayın tümünü göster} other {# olayın tümünü göster}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes}dk"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} dk {rest} sn"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, one {# tane daha} other {# tane daha}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
+
+msgid "{n} from {from}"
+msgstr "{from} kaynağından {n}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} sohbet için çok eski"
@@ -1591,6 +1621,9 @@ msgstr "{threshold, plural, one {# ajan PR'ı birleştirildi} other {# ajan PR'�
 
 msgid "{title} (copy)"
 msgstr "{title} (kopya)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, one {Sana # tanesini bildirdi: {toldTitles}.} other {Sana # tanesini bildirdi: {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} kesildi"
@@ -6260,6 +6293,9 @@ msgstr "Şablon indirilemedi. İnternet bağlantınızı kontrol edip tekrar den
 msgid "Could not duplicate this page"
 msgstr "Bu sayfa çoğaltılamadı"
 
+msgid "Could not finish"
+msgstr "Tamamlanamadı"
+
 msgid "Could not forget {domain}"
 msgstr "{domain} unutulamadı"
 
@@ -10425,6 +10461,9 @@ msgstr "Ajana devrediliyor…"
 msgid "Handle"
 msgstr "Kullanıcı adı"
 
+msgid "Handled"
+msgstr "Halledildi"
+
 msgid "Happened"
 msgstr "Gerçekleşti"
 
@@ -10512,6 +10551,9 @@ msgstr "Ayrıntıları gizle"
 
 msgid "Hide emails"
 msgstr "E-postaları gizle"
+
+msgid "Hide events"
+msgstr "Olayları gizle"
 
 msgid "Hide file tree"
 msgstr "Dosya ağacını gizle"
@@ -14519,6 +14561,9 @@ msgstr "Hiçbir şey çalışmıyor. Bunu arşivleyip yeni bir tane oluşturun."
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname} yolunda bir şey yok."
+
+msgid "Nothing needed"
+msgstr "Bir şey gerekmedi"
 
 msgid "Nothing needs a retry"
 msgstr "Yeniden denenecek bir şey yok"
@@ -21470,6 +21515,9 @@ msgstr "Yeni ajan oturumlarında geçerli olur."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Normalden uzun sürüyor. Ayrılsanız da devam eder."
 
+msgid "Talk about this"
+msgstr "Bunu konuş"
+
 msgid "Talk to Paradev"
 msgstr "Paradev ile konuşun"
 
@@ -23009,6 +23057,9 @@ msgstr "oturum başına token, son 30 gün"
 msgid "Tokens stay off your machine"
 msgstr "Belirteçler makinenizde saklanmaz"
 
+msgid "Told the chat"
+msgstr "Sohbete bildirildi"
+
 msgid "Tomorrow"
 msgstr "Yarın"
 
@@ -24313,6 +24364,9 @@ msgstr "Web getirme"
 msgid "Web Search"
 msgstr "Web araması"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Webhook tetikleyicisi bulunamadı"
 
@@ -24649,6 +24703,9 @@ msgstr "{0} dk {1} sn'dir çalışıyor"
 
 msgid "Working for {seconds}s"
 msgstr "{seconds} sn'dir çalışıyor"
+
+msgid "Working on it"
+msgstr "Üzerinde çalışılıyor"
 
 msgid "Working…"
 msgstr "Çalışıyor…"

@@ -153,6 +153,14 @@ msgstr "{0, plural, one {# komentář} few {# komentáře} many {# komentáře} 
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} few {# commity} many {# commitu} other {# commitů}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, one {# se nepodařilo dokončit.} few {# se nepodařilo dokončit.} many {# se nepodařilo dokončit.} other {# se nepodařilo dokončit.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, one {Přišla # událost: {sources}.} few {Přišly # události: {sources}.} many {Přišlo # události: {sources}.} other {Přišlo # událostí: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# existující motiv aktualizován} few {# existující motivy aktualizovány} many {# existujícího motivu aktualizováno} other {# existujících motivů aktualizováno}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, one {# štítek} few {# štítky} many {# štítku} other {#
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# přihlášení} few {# přihlášení} many {# přihlášení} other {# přihlášení}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, one {# nic nepotřebovala.} few {# nic nepotřebovaly.} many {# nic nepotřebovalo.} other {# nic nepotřebovalo.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {běží # relace} few {běží # relace} many {běží 
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# přeskočeno} few {# přeskočeno} many {# přeskočeno} other {# přeskočeno}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, one {# ještě běží.} few {# ještě běží.} many {# ještě běží.} other {# ještě běží.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {Rozdíl zkrácen — na hostu je ještě # řádek} few
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Nepodařilo se zavřít # port} few {Nepodařilo se zavřít # porty} many {Nepodařilo se zavřít # portu} other {Nepodařilo se zavřít # portů}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, one {Vyřízeno samostatně: #.} few {Vyřízeno samostatně: #.} many {Vyřízeno samostatně: #.} other {Vyřízeno samostatně: #.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Její # automatizace přejde do „Bez skupiny“. Samotná automatizace zůstane.} few {Její # automatizace přejdou do „Bez skupiny“. Samotné automatizace zůstanou.} many {Jejích # automatizace přejde do „Bez skupiny“. Samotné automatizace zůstanou.} other {Jejích # automatizací přejde do „Bez skupiny“. Samotné automatizace zůstanou.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {Spustit # pracovní prostor} few {Spustit # pracovní p
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Zobrazit ještě # řádek} few {Zobrazit ještě # řádky} many {Zobrazit ještě # řádku} other {Zobrazit ještě # řádků}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, one {Zobrazit všechny události (#)} few {Zobrazit všechny události (#)} many {Zobrazit všechny události (#)} other {Zobrazit všechny události (#)}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes} m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} m {rest} s"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, one {další #} few {další #} many {další #} other {další #}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Vaše automatizace s neúspěšným posledním během: {myFailedCount}"
+
+msgid "{n} from {from}"
+msgstr "{n} z {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} je pro chat příliš starý"
@@ -1591,6 +1621,9 @@ msgstr "{threshold, plural, one {sloučen # PR agenta} few {sloučeny # PR agent
 
 msgid "{title} (copy)"
 msgstr "{title} (kopie)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, one {Nahlášeno vám (#): {toldTitles}.} few {Nahlášeno vám (#): {toldTitles}.} many {Nahlášeno vám (#): {toldTitles}.} other {Nahlášeno vám (#): {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} přerušeno"
@@ -6260,6 +6293,9 @@ msgstr "Šablonu se nepodařilo stáhnout. Zkontrolujte připojení k internetu 
 msgid "Could not duplicate this page"
 msgstr "Tuto stránku se nepodařilo duplikovat"
 
+msgid "Could not finish"
+msgstr "Nepodařilo se dokončit"
+
 msgid "Could not forget {domain}"
 msgstr "Nepodařilo se zapomenout {domain}"
 
@@ -10425,6 +10461,9 @@ msgstr "Předává se agentovi…"
 msgid "Handle"
 msgstr "Přezdívka"
 
+msgid "Handled"
+msgstr "Vyřízeno"
+
 msgid "Happened"
 msgstr "Stalo se"
 
@@ -10512,6 +10551,9 @@ msgstr "Skrýt podrobnosti"
 
 msgid "Hide emails"
 msgstr "Skrýt e-maily"
+
+msgid "Hide events"
+msgstr "Skrýt události"
 
 msgid "Hide file tree"
 msgstr "Skrýt strom souborů"
@@ -14519,6 +14561,9 @@ msgstr "Nic neběží. Archivujte ho a vytvořte nový."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Na {pathname} nic není."
+
+msgid "Nothing needed"
+msgstr "Nic nebylo potřeba"
 
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
@@ -21470,6 +21515,9 @@ msgstr "Projeví se v nových relacích agenta."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Trvá to déle než obvykle. Pokračuje to, i když odejdete."
 
+msgid "Talk about this"
+msgstr "Probrat to"
+
 msgid "Talk to Paradev"
 msgstr "Napište nám"
 
@@ -23009,6 +23057,9 @@ msgstr "tokenů na relaci, posledních 30 dní"
 msgid "Tokens stay off your machine"
 msgstr "Tokeny zůstávají mimo váš počítač"
 
+msgid "Told the chat"
+msgstr "Nahlášeno v chatu"
+
 msgid "Tomorrow"
 msgstr "Zítra"
 
@@ -24313,6 +24364,9 @@ msgstr "Načtení webu"
 msgid "Web Search"
 msgstr "Vyhledávání na webu"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Webhook spouštěč nenalezen"
 
@@ -24649,6 +24703,9 @@ msgstr "Pracuje se {0} m {1} s"
 
 msgid "Working for {seconds}s"
 msgstr "Pracuje se {seconds} s"
+
+msgid "Working on it"
+msgstr "Pracuje se na tom"
 
 msgid "Working…"
 msgstr "Pracuji…"
