@@ -37,6 +37,14 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "launchdarkly" } },
 		],
 		[
+			"https://huggingface.co/acme/demo-model-0.5B",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://hf.co/datasets/acme/demo-data",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

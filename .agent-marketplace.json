@@ -416,6 +416,16 @@
 			"category": "development",
 			"source": "./plugins/launchdarkly",
 			"version": "1.0.0"
+		},
+		{
+			"name": "huggingface",
+			"description": "Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/huggingface",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

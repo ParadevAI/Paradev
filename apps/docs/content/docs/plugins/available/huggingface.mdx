@@ -1,0 +1,44 @@
+---
+title: Hugging Face
+seoTitle: Hugging Face Plugin
+description: "Work with the Hugging Face Hub from your coding agent: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes."
+---
+
+Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.
+
+## MCP Server
+
+Tools come from Hugging Face's own MCP server at `https://huggingface.co/mcp`. Paradev proxies each call and adds your credentials. Hugging Face decides which tools the server offers, and it shows only the tools that your sign-in allows. See [Hugging Face's MCP docs](https://huggingface.co/docs/hub/agents-mcp) for the current list. Today the tools are:
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `hf_whoami` | Shows the signed-in account and its organizations | No |
+| `hf_fs` | Searches and reads models, datasets, Spaces, collections, papers and docs, and reads repo files | No |
+| `hub_repo_details` | Gets the details of a model, dataset or Space, including dataset previews | No |
+| `create_repo` | Creates or duplicates a model, dataset, Space or bucket | Yes |
+| `hf_fs_write` | Writes and deletes files in your repos | Yes |
+| `hf_jobs` | Runs, schedules, inspects and cancels Jobs | Yes |
+| `hf_sandbox`, `hf_sandbox_exec`, `hf_sandbox_fs` | Creates sandboxes, runs commands in them and manages their files | Yes |
+| `dynamic_space` | Finds and runs Gradio Spaces | Yes |
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Hugging Face in your browser. Hugging Face reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+| Access token | Paste a token from Hugging Face under **Settings → Access Tokens**. With a **Read** token, the agent cannot create repos, write files, or run Jobs or sandboxes. A **Write** token allows all of these. A **Fine-grained** token allows only what its permissions allow. |
+
+With OAuth, Paradev asks for these permissions: your profile, MCP access, read access to your repos, create and write access to your repos, and Jobs. On the consent page, select the organizations that the agent can use. Paradev renews the sign-in for you.
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. The plugin does not work without a connection.
+
+## Accounts
+
+Paradev shows the connection by your Hugging Face username. If you connect the same account again, with OAuth or a token, Paradev updates the current connection.
+
+## Limits
+
+- **Jobs and sandboxes cost money.** They run on Hugging Face compute and need a positive [credit balance](https://huggingface.co/settings/billing). Hugging Face bills each minute on the hardware the agent selects. The monthly credits of a PRO, Team or Enterprise plan count toward the balance. See [Jobs pricing](https://huggingface.co/docs/hub/jobs-pricing).
+- **Paid Space hardware bills from creation.** If the agent creates or duplicates a Space on paid hardware, Hugging Face bills the owner from that moment. ZeroGPU Spaces need a PRO account, or a Team or Enterprise plan for an organization's Space.
+- **Organizations can block the sign-in.** An organization on a Team or Enterprise plan can require an admin to approve OAuth apps. Until an admin approves Paradev, the agent has no member rights in that organization. Use an access token, or ask an admin to approve the app.
+- **Rate limits apply.** Calls count toward your account's [Hub rate limits](https://huggingface.co/docs/hub/rate-limits). PRO, Team and Enterprise plans have higher limits.
