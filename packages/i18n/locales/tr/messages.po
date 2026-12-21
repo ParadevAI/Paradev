@@ -22517,6 +22517,9 @@ msgstr "Bu ortamda depo yok. Ayarlar'da depoları olan bir ortam oluşturun, ard
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Bu ortam {repository} değil, {environmentRepository} açar"
 
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Bu ortam eski depolama düzenini kullanıyor, bu yüzden artık çalışma alanı başlatamaz. Yeni bir ortam oluşturun, ardından çalışma alanını o ortamdan başlatın"
+
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Bu ortamın geçerli derlemesinde yeni çalışma alanları için şablon yok. Ortamın geçmişinden önceki bir derlemeyi geri yükleyin, ardından çalışma alanını yeniden başlatın"
 

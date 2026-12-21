@@ -477,6 +477,13 @@ export const serverErrorMessages: Record<
 					"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
 			}),
 		),
+	"serverError.cloudWorkspace.environmentPredatesDrives": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it",
+			}),
+		),
 	"serverError.environment.workspaceWithoutDrive": () =>
 		i18n._(
 			msg({

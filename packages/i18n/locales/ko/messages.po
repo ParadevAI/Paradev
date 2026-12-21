@@ -22517,6 +22517,9 @@ msgstr "이 환경에는 저장소가 없습니다. 설정에서 저장소가 �
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "이 환경은 {repository}이(가) 아니라 {environmentRepository}을(를) 엽니다"
 
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "이 환경은 이전 저장소 구조를 사용하므로 더 이상 워크스페이스를 시작할 수 없습니다. 새 환경을 만든 다음 그 환경에서 워크스페이스를 시작하세요"
+
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "이 환경의 현재 빌드에는 새 워크스페이스용 템플릿이 없습니다. 환경 기록에서 이전 빌드를 복원한 다음 워크스페이스를 다시 시작하세요"
 

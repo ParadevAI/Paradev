@@ -22517,6 +22517,9 @@ msgstr "此环境没有仓库。请先在设置中创建包含仓库的环境，
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "此环境打开的是 {environmentRepository}，而不是 {repository}"
 
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "此环境使用旧的存储布局，因此无法再启动工作区。请创建一个新环境，再从该环境启动工作区"
+
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "此环境的当前构建没有用于新工作区的模板。请在环境历史中恢复较早的构建，然后重新启动工作区"
 

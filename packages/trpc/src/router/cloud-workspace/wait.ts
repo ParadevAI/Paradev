@@ -28,7 +28,7 @@ export const WAIT = {
 	asleep: {
 		ms: 30 * DAY_MS,
 		failAs: "snapshot_expired",
-		// A wake writes its boot before Vercel resumes the box, so one in flight keeps the row.
+		// A wake writes its boot before it makes the box, so one in flight keeps the row.
 		since: (cutoff: Date) =>
 			and(
 				notArchived,
