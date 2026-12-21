@@ -17,17 +17,11 @@ import {
 	or,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { BOX_JOBS_DIR } from "./background-host";
-import { execIfUp } from "./box-exec";
+import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 
 /** How long an ended command or monitor may keep its row when its watcher never dropped it. */
 export const STALE_JOB_MS = 60 * 60_000;
-/** How long the box may take to remove the folders of ended sessions. */
-const CLEAR_WAIT_MS = 5_000;
-/** The box session the folder removal runs in, so it never writes into a folder it removes. */
-export const TIDY_SESSION = "tidy";
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const logged = (what: string) => (error: unknown) =>
@@ -202,20 +196,12 @@ async function dropHelpers(
 export async function clearJobFolders(
 	deps: TurnDeps,
 	agentId: string,
-	opts: { jobsDir?: string; waitMs?: number } = {},
 ): Promise<string[]> {
-	const jobsDir = (opts.jobsDir ?? BOX_JOBS_DIR).replace(/\/+$/, "");
-	const exec = await execIfUp(deps, agentId);
-	if (!exec) return [];
-	const listed = await exec
-		.fsReadDirectory({ path: jobsDir })
-		.catch(() => [] as { name: string; isDirectory: boolean }[]);
-	const named = listed
-		.filter((entry) => entry.isDirectory && UUID.test(entry.name))
-		.map((entry) => entry.name);
+	const box = await boxClientIfUp(deps, agentId);
+	if (!box) return [];
+	const named = (await box.jobSessions()).filter((name) => UUID.test(name));
 	if (named.length === 0) return [];
-	const [{ processes }, open, running] = await Promise.all([
-		exec.processList({ status: "running" }),
+	const [open, running] = await Promise.all([
 		db
 			.select({ id: chatsSessions.id })
 			.from(chatsSessions)
@@ -234,25 +220,12 @@ export async function clearJobFolders(
 			),
 	]);
 	const keep = new Set([
-		...processes.map((process) => process.sessionId),
 		...open.map((row) => row.id),
 		...running.map((row) => row.id ?? ""),
 	]);
 	const ended = named.filter((id) => !keep.has(id));
 	if (ended.length === 0) return [];
-	const started = await exec.processStart({
-		callId: crypto.randomUUID(),
-		sessionId: TIDY_SESSION,
-		command: `rm -rf ${ended.map((id) => `'${jobsDir}/${id}'`).join(" ")}`,
-		description: "remove the job folders of ended sessions",
-	});
-	await exec.processRead({
-		sessionId: TIDY_SESSION,
-		processId: started.processId,
-		fromOffset: 0,
-		waitMs: opts.waitMs ?? CLEAR_WAIT_MS,
-	});
-	return ended;
+	return box.clearJobFolders({ sessions: ended });
 }
 
 /**

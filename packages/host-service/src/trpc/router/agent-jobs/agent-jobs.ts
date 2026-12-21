@@ -1,22 +1,18 @@
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import {
-	type AgentJobRunner,
-	createDirectoryAt,
-	ExecError,
-	getMetadataAt,
-	MAX_READ_BYTES,
-	processStartParams,
-	readDirectoryAt,
-	readFileAt,
-	writeFileAt,
-} from "@superset/exec-server";
+import { dirname, isAbsolute, join, normalize } from "node:path";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import {
+	AgentJobNotFoundError,
+	type AgentJobRunner,
+} from "../../../runtime/agent-jobs";
 import { WorkspaceNotFoundError } from "../../../runtime/filesystem/filesystem";
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, router } from "../../index";
 
 const MAX_WAIT_MS = 20_000;
+const MAX_READ_BYTES = 25 * 1024 * 1024;
 
 function runnerOf(ctx: HostServiceContext): AgentJobRunner {
 	const runner = ctx.runtime.agentJobs;
@@ -40,13 +36,53 @@ function workspaceRoot(ctx: HostServiceContext, workspaceId: string): string {
 	}
 }
 
-async function asTrpc<T>(fn: () => Promise<T> | T): Promise<T> {
+function absolutePath(input: string): string {
+	const trimmed = input.trim();
+	if (trimmed === "~" || trimmed.startsWith("~/")) {
+		return normalize(join(homedir(), trimmed.slice(1)));
+	}
+	if (!isAbsolute(trimmed)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "Path must be absolute.",
+		});
+	}
+	return normalize(trimmed);
+}
+
+async function withJob<T>(fn: () => Promise<T> | T): Promise<T> {
 	try {
 		return await fn();
 	} catch (error) {
-		if (error instanceof ExecError && error.code !== "INTERNAL") {
-			const code = error.code === "METHOD_NOT_FOUND" ? "NOT_FOUND" : error.code;
-			throw new TRPCError({ code, message: error.message });
+		if (error instanceof AgentJobNotFoundError) {
+			throw new TRPCError({ code: "NOT_FOUND", message: error.message });
+		}
+		throw error;
+	}
+}
+
+async function withFs<T>(fn: () => Promise<T>): Promise<T> {
+	try {
+		return await fn();
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException | null)?.code;
+		if (code === "ENOENT") {
+			throw new TRPCError({
+				code: "NOT_FOUND",
+				message: (error as Error).message,
+			});
+		}
+		if (code === "EISDIR" || code === "ENOTDIR") {
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: (error as Error).message,
+			});
+		}
+		if (code === "EACCES" || code === "EPERM") {
+			throw new TRPCError({
+				code: "FORBIDDEN",
+				message: (error as Error).message,
+			});
 		}
 		throw error;
 	}
@@ -88,8 +124,6 @@ export const agentJobsRouter = router({
 					.positive()
 					.max(24 * 60 * 60 * 1000)
 					.optional(),
-				env: processStartParams.shape.env,
-				notify: processStartParams.shape.notify,
 			}),
 		)
 		.mutation(({ ctx, input }) => {
@@ -115,14 +149,14 @@ export const agentJobsRouter = router({
 				pattern: patternSchema.optional(),
 			}),
 		)
-		.mutation(({ ctx, input }) => asTrpc(() => runnerOf(ctx).output(input))),
+		.mutation(({ ctx, input }) => withJob(() => runnerOf(ctx).output(input))),
 
 	kill: protectedProcedure
 		.input(z.object({ sessionId: z.string().min(1), jobId: z.string().min(1) }))
 		.mutation(({ ctx, input }) =>
-			asTrpc(() => {
+			withJob(() => {
 				const runner = runnerOf(ctx);
-				runner.kill(input.sessionId, input.jobId);
+				runner.kill(input.jobId);
 				return { status: runner.get(input.sessionId, input.jobId).status };
 			}),
 		),
@@ -134,7 +168,21 @@ export const agentJobsRouter = router({
 				maxBytes: z.number().int().positive().max(MAX_READ_BYTES).optional(),
 			}),
 		)
-		.mutation(({ input }) => asTrpc(() => readFileAt(input))),
+		.mutation(({ input }) =>
+			withFs(async () => {
+				const path = absolutePath(input.path);
+				const info = await stat(path);
+				const limit = input.maxBytes ?? MAX_READ_BYTES;
+				if (info.size > limit) {
+					throw new TRPCError({
+						code: "PAYLOAD_TOO_LARGE",
+						message: `${path} is ${info.size} bytes, over the ${limit} byte limit.`,
+					});
+				}
+				const bytes = await readFile(path);
+				return { base64: bytes.toString("base64"), size: bytes.length };
+			}),
+		),
 
 	writeFile: protectedProcedure
 		.input(
@@ -144,17 +192,57 @@ export const agentJobsRouter = router({
 				createParents: z.boolean().default(true),
 			}),
 		)
-		.mutation(({ input }) => asTrpc(() => writeFileAt(input))),
+		.mutation(({ input }) =>
+			withFs(async () => {
+				const path = absolutePath(input.path);
+				if (input.createParents)
+					await mkdir(dirname(path), { recursive: true });
+				const bytes = Buffer.from(input.base64, "base64");
+				await writeFile(path, bytes);
+				return { size: bytes.length };
+			}),
+		),
 
 	mkdir: protectedProcedure
 		.input(z.object({ path: z.string().min(1) }))
-		.mutation(({ input }) => asTrpc(() => createDirectoryAt(input))),
+		.mutation(({ input }) =>
+			withFs(async () => {
+				await mkdir(absolutePath(input.path), { recursive: true });
+				return { ok: true as const };
+			}),
+		),
 
 	stat: protectedProcedure
 		.input(z.object({ path: z.string().min(1) }))
-		.mutation(({ input }) => asTrpc(() => getMetadataAt(input))),
+		.mutation(async ({ input }) => {
+			try {
+				const info = await stat(absolutePath(input.path));
+				return {
+					exists: true as const,
+					isFile: info.isFile(),
+					isDirectory: info.isDirectory(),
+					size: info.size,
+					mtimeMs: info.mtimeMs,
+				};
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+					return { exists: false as const };
+				}
+				throw error;
+			}
+		}),
 
 	readdir: protectedProcedure
 		.input(z.object({ path: z.string().min(1) }))
-		.mutation(({ input }) => asTrpc(() => readDirectoryAt(input))),
+		.mutation(({ input }) =>
+			withFs(async () => {
+				const entries = await readdir(absolutePath(input.path), {
+					withFileTypes: true,
+				});
+				return entries.map((entry) => ({
+					name: entry.name,
+					isDirectory: entry.isDirectory(),
+				}));
+			}),
+		),
 });

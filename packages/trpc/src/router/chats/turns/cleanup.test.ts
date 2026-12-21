@@ -1,6 +1,13 @@
-import { beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { rmSync } from "node:fs";
+import { dirname } from "node:path";
 import { db } from "@superset/db/client";
 import { chatsJobs, chatsSessions } from "@superset/db/schema";
+import {
+	type BoxClient,
+	createBoxClient,
+} from "@superset/dev-runtime/boxClient";
+import { type LocalBox, localBox } from "@superset/dev-runtime/localBox";
 import { stub } from "../../../../test/stub";
 import { generateBoxKeys } from "./box-tokens";
 import { destroyDevs, endHelpersOf, releaseChat } from "./cleanup";
@@ -42,31 +49,40 @@ stub(db, {
 	}),
 });
 
-let terminated: string[];
-const running = [
-	{ processId: "in_chat", sessionId: "s1" },
-	{ processId: "elsewhere", sessionId: "s2" },
-];
-const execFetch = async (url: string, init: RequestInit) => {
-	if (url.endsWith("/process/terminate")) {
-		terminated.push(JSON.parse(String(init.body)).processId);
-		return Response.json({ status: "killed" });
+const S1 = crypto.randomUUID();
+const S2 = crypto.randomUUID();
+let box: LocalBox;
+let client: BoxClient;
+let ids: { inChat: string; elsewhere: string };
+
+const terminated = async () =>
+	(await client.list({ status: "all" }))
+		.filter((job) => job.status === "killed")
+		.map((job) => job.jobId);
+const named = (jobIds: string[]) =>
+	jobIds.map((id) => (id === ids.inChat ? "in_chat" : "elsewhere")).sort();
+
+afterEach(async () => {
+	for (const sessionId of [S1, S2]) {
+		await client.stopSession({ sessionId, except: [] });
 	}
-	return Response.json({
-		processes: running.map((process) => ({
-			...process,
-			status: "running",
-			startedAt: new Date().toISOString(),
-			endedAt: null,
-			exitCode: null,
-		})),
-	});
-};
+	rmSync(dirname(box.dirs.agent), { recursive: true, force: true });
+});
 
 let deletedLogs: string[];
 
-beforeEach(() => {
-	terminated = [];
+beforeEach(async () => {
+	box = localBox();
+	client = createBoxClient({ box: async () => box.commands });
+	const start = async (sessionId: string) =>
+		(
+			await client.exec({
+				callId: crypto.randomUUID(),
+				sessionId,
+				command: "sleep 30",
+			})
+		).jobId;
+	ids = { inChat: await start(S1), elsewhere: await start(S2) };
 	closed.length = 0;
 	chatSessionRows = [];
 	jobsInChat = [];
@@ -75,12 +91,11 @@ beforeEach(() => {
 });
 
 async function depsWithBox(up: boolean) {
-	const boxes = memoryBoxes();
+	const boxes = memoryBoxes({ commands: () => box.commands });
 	if (up) await boxes.wake(AGENT, { boxId: "box_1", credential: "", env: {} });
 	const deps = {
 		boxes,
 		boxKeys: () => keys,
-		execFetch,
 		functionTurns: {
 			deleteSessionLog: async (sessionId: string) => {
 				deletedLogs.push(sessionId);
@@ -96,7 +111,7 @@ test("deleting a Dev terminates its running jobs and closes their rows", async (
 
 	await destroyDevs(deps, [AGENT], []);
 
-	expect(terminated.sort()).toEqual(["elsewhere", "in_chat"]);
+	expect(named(await terminated())).toEqual(["elsewhere", "in_chat"]);
 	expect(closed).toMatchObject([{ status: "killed" }]);
 	expect(destroy).toHaveBeenCalledWith(AGENT);
 });
@@ -106,11 +121,11 @@ test("deleting a chat terminates only that chat's jobs and closes their rows", a
 
 	await releaseChat(deps, GROUP, [AGENT], {
 		devs: [],
-		jobs: [{ agentId: AGENT, id: "in_chat" }],
+		jobs: [{ agentId: AGENT, id: ids.inChat }],
 		sessions: [],
 	});
 
-	expect(terminated).toEqual(["in_chat"]);
+	expect(named(await terminated())).toEqual(["in_chat"]);
 	expect(closed).toMatchObject([{ status: "killed" }]);
 });
 
@@ -121,7 +136,7 @@ test("a stopped box is not started to terminate its jobs", async () => {
 	await destroyDevs(deps, [AGENT], []);
 
 	expect(wake).not.toHaveBeenCalled();
-	expect(terminated).toEqual([]);
+	expect(await terminated()).toEqual([]);
 	expect(closed).toMatchObject([{ status: "killed" }]);
 });
 
@@ -156,12 +171,12 @@ test("a Dev leaving a chat, with its member or alone, deletes its sessions there
 
 test("a Dev leaving a chat ends its running commands there, read before its sessions and their jobs go", async () => {
 	const { deps } = await depsWithBox(true);
-	jobsInChat = [{ agentId: AGENT, id: "in_chat" }];
+	jobsInChat = [{ agentId: AGENT, id: ids.inChat }];
 
 	await releaseChat(deps, GROUP, [AGENT]);
 
 	expect(reads).toEqual(["jobs", "deleted sessions"]);
-	expect(terminated).toEqual(["in_chat"]);
+	expect(named(await terminated())).toEqual(["in_chat"]);
 });
 
 test("a log the realtime service does not delete leaves the rest of the cleanup going", async () => {

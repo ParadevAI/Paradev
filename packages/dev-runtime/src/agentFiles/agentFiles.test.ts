@@ -14,7 +14,7 @@ class NotFound extends Error {
 	readonly code = "NOT_FOUND";
 }
 
-/** A host with only these files, by path under `/agent`, as exec/v1 answers for them. */
+/** A host with only these files, by path under `/agent`, as the box client answers for them. */
 function folderHost(
 	files: Record<string, string>,
 	fail?: { path: string; error: Error },

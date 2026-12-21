@@ -1,0 +1,353 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+	createRemoteTools,
+	type HostClient,
+	type JobOutput,
+} from "@superset_sh/harness/embed";
+import { localBox, localJobEvents } from "../localBox/index.ts";
+import { type BoxClient, createBoxClient, jobIdFor } from "./boxClient.ts";
+
+const SESSION = "11111111-1111-4111-8111-111111111111";
+
+const waiting: (() => void)[] = [];
+const route = await localJobEvents(() => {
+	for (const wake of waiting.splice(0)) wake();
+});
+const nextEvent = (count: number) =>
+	new Promise<void>((resolve) => {
+		const check = () =>
+			route.events.length >= count ? resolve() : waiting.push(check);
+		check();
+	});
+afterAll(() => route.close());
+
+function setup(env: Record<string, string> = {}) {
+	const box = localBox({ env: { DEV_BOX_MATCH_INTERVAL_MS: "50" } });
+	const client = createBoxClient({
+		box: async () => box.commands,
+		dirs: box.dirs,
+		env,
+		apiUrl: route.url,
+	});
+	return { box, client };
+}
+
+async function untilEnd(
+	client: HostClient,
+	jobId: string,
+): Promise<{ last: JobOutput; output: string }> {
+	let output = "";
+	let offset = 0;
+	for (;;) {
+		const last = await client.output({
+			sessionId: SESSION,
+			jobId,
+			fromOffset: offset,
+			waitMs: 5_000,
+		});
+		output += last.chunk;
+		offset = last.nextOffset;
+		if (last.status !== "running" && last.chunk === "") return { last, output };
+	}
+}
+
+const run = async (client: HostClient, command: string, callId = command) => {
+	const { jobId } = await client.exec({
+		callId,
+		sessionId: SESSION,
+		command,
+	});
+	return untilEnd(client, jobId);
+};
+
+describe("pdev's tools on the box client", () => {
+	test("read, write, edit, ls, find, grep and bash work in a local box", async () => {
+		const { box, client } = setup();
+		const tools = new Map(
+			createRemoteTools(client, box.dirs.agent, () => SESSION).map((tool) => [
+				tool.name,
+				tool,
+			]),
+		);
+		const call = async (name: string, params: Record<string, unknown>) => {
+			const tool = tools.get(name);
+			if (!tool) throw new Error(`no ${name} tool`);
+			const result = await tool.execute(
+				`call-${name}-${Math.random()}`,
+				params as never,
+				undefined,
+				undefined,
+				{
+					cwd: box.dirs.agent,
+					sessionManager: {
+						getSessionId: () => SESSION,
+						getSessionFile: () => undefined,
+					},
+				} as never,
+			);
+			return result.content
+				.map((part) => ("text" in part ? part.text : ""))
+				.join("");
+		};
+		await call("write", { path: "notes/a.txt", content: "one\ntwo\n" });
+		expect(readFileSync(join(box.dirs.agent, "notes/a.txt"), "utf8")).toBe(
+			"one\ntwo\n",
+		);
+		expect(await call("read", { path: "notes/a.txt" })).toContain("two");
+		await call("edit", {
+			path: "notes/a.txt",
+			edits: [{ oldText: "two", newText: "three" }],
+		});
+		expect(readFileSync(join(box.dirs.agent, "notes/a.txt"), "utf8")).toBe(
+			"one\nthree\n",
+		);
+		expect(await call("ls", { path: "notes" })).toContain("a.txt");
+		expect(await call("find", { pattern: "*.txt" })).toContain("notes/a.txt");
+		expect(await call("grep", { pattern: "three", path: "." })).toContain(
+			"a.txt",
+		);
+		expect(await call("bash", { command: "echo hi; pwd" })).toContain(
+			box.dirs.agent,
+		);
+	});
+});
+
+describe("files", () => {
+	test("a missing file and a folder read as clear errors, and a large one is refused", async () => {
+		const { box, client } = setup();
+		writeFileSync(join(box.dirs.agent, "big.txt"), "x".repeat(100));
+		expect(client.readFile({ path: "none.txt" })).rejects.toMatchObject({
+			code: "NOT_FOUND",
+		});
+		expect(client.readFile({ path: "." })).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+		});
+		expect(
+			(
+				client as BoxClient & {
+					readFile(input: { path: string; maxBytes: number }): Promise<unknown>;
+				}
+			).readFile({ path: "big.txt", maxBytes: 10 }),
+		).rejects.toMatchObject({ code: "PAYLOAD_TOO_LARGE" });
+		expect(await client.stat({ path: "none.txt" })).toEqual({ exists: false });
+	});
+
+	test("a box that is down answers offline", async () => {
+		const { box, client } = setup();
+		box.up = false;
+		expect(client.stat({ path: "." })).rejects.toMatchObject({
+			code: "offline",
+		});
+	});
+});
+
+describe("commands", () => {
+	test("a command runs in the Dev's folder with the turn's env and its exit code", async () => {
+		const { box, client } = setup({ DEV_TURN_TOKEN: "turn-token-1" });
+		const { last, output } = await run(
+			client,
+			'pwd; echo "token=$DEV_TURN_TOKEN"; env | grep -c "^DEV_BOX_" || true; exit 3',
+		);
+		expect(last).toMatchObject({ status: "failed", exitCode: 3 });
+		expect(output).toBe(`${box.dirs.agent}\ntoken=turn-token-1\n0\n`);
+	});
+
+	test("a call's env goes on top of the turn's", async () => {
+		const { client } = setup({ DEV_TURN_TOKEN: "turn-token-1", A: "turn" });
+		const { jobId } = await client.exec({
+			callId: "env",
+			sessionId: SESSION,
+			command: 'echo "$A $DEV_TURN_TOKEN"',
+			env: { A: "call" },
+		});
+		expect((await untilEnd(client, jobId)).output).toBe("call turn-token-1\n");
+	});
+
+	test("the job id is a uuid from the session and the call", async () => {
+		const { client } = setup();
+		const { jobId } = await client.exec({
+			callId: "c",
+			sessionId: SESSION,
+			command: "true",
+		});
+		expect(jobId).toBe(jobIdFor(SESSION, "c"));
+		expect(jobId).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+		);
+	});
+
+	test("a second start with the same id is the same process", async () => {
+		const { box, client } = setup();
+		const command = "echo ran >> runs.log";
+		const first = await client.exec({
+			callId: "once",
+			sessionId: SESSION,
+			command,
+		});
+		await untilEnd(client, first.jobId);
+		const again = await client.exec({
+			callId: "once",
+			sessionId: SESSION,
+			command,
+		});
+		expect(again).toMatchObject({ jobId: first.jobId, status: "done" });
+		expect(readFileSync(join(box.dirs.agent, "runs.log"), "utf8")).toBe(
+			"ran\n",
+		);
+	});
+
+	test("a command past its time limit ends timed out, and one stopped ends killed", async () => {
+		const { client } = setup();
+		const slow = await client.exec({
+			callId: "slow",
+			sessionId: SESSION,
+			command: "sleep 30",
+			maxRuntimeMs: 200,
+		});
+		expect((await untilEnd(client, slow.jobId)).last.status).toBe("timed_out");
+		const stopped = await client.exec({
+			callId: "stopped",
+			sessionId: SESSION,
+			command: "sleep 30",
+		});
+		expect(
+			await client.kill({ sessionId: SESSION, jobId: stopped.jobId }),
+		).toEqual({ status: "killed" });
+		expect((await untilEnd(client, stopped.jobId)).last.status).toBe("killed");
+	});
+
+	test("a command larger than an env variable holds still runs", async () => {
+		const { client } = setup();
+		const text = "y".repeat(100_000);
+		const { output } = await run(client, `printf %s '${text}' | wc -c`);
+		expect(output.trim()).toBe("100000");
+	});
+
+	test("a job whose box went away is lost", async () => {
+		const { box, client } = setup();
+		const { jobId } = await client.exec({
+			callId: "gone",
+			sessionId: SESSION,
+			command: "sleep 30",
+		});
+		await client.output({
+			sessionId: SESSION,
+			jobId,
+			fromOffset: 0,
+			waitMs: 0,
+		});
+		await client.kill({ sessionId: SESSION, jobId });
+		await untilEnd(client, jobId);
+		rmSync(join(box.dirs.jobs, SESSION, `${jobId}.exit.json`));
+		rmSync(box.dirs.temp, { recursive: true, force: true });
+		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
+			{ status: "lost" },
+		);
+	});
+
+	test("a list has the session's jobs, and stopping a session spares the ones named", async () => {
+		const { client } = setup();
+		const session = "22222222-2222-4222-8222-222222222222";
+		const start = (callId: string) =>
+			client.exec({ callId, sessionId: session, command: "sleep 30" });
+		const [kept, stopped] = await Promise.all([
+			start("kept"),
+			start("stopped"),
+		]);
+		expect(
+			await client.stopSession({ sessionId: session, except: [kept.jobId] }),
+		).toEqual([stopped.jobId]);
+		const listed = await client.list({ sessionId: session, status: "all" });
+		expect(listed.map((job) => job.jobId).sort()).toEqual(
+			[kept.jobId, stopped.jobId].sort(),
+		);
+		await client.kill({ sessionId: session, jobId: kept.jobId });
+	});
+});
+
+describe("a job's reports", () => {
+	test("its exit is posted to the API, and its status says how it ended", async () => {
+		const { client } = setup();
+		const before = route.events.length;
+		const { jobId } = await client.exec({
+			callId: "report-exit",
+			sessionId: SESSION,
+			command: "exit 4",
+			notify: { exit: true },
+		});
+		await nextEvent(before + 1);
+		expect(route.events.at(-1)).toEqual({ jobId, event: "exited" });
+		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
+			{ status: "failed", exitCode: 4 },
+		);
+	});
+
+	test("a monitor's matching lines are posted, and taken from the box once", async () => {
+		const { client } = setup();
+		const before = route.events.length;
+		const { jobId } = await client.exec({
+			callId: "report-lines",
+			sessionId: SESSION,
+			command: "echo skip; echo ERROR one; sleep 30",
+			notify: { exit: true, linePattern: "^ERROR" },
+		});
+		await nextEvent(before + 1);
+		expect(route.events.at(-1)).toEqual({ jobId, event: "matched" });
+		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
+			{ lines: [], pending: 1 },
+		);
+		const taken = await client.jobStatus({
+			sessionId: SESSION,
+			jobId,
+			take: true,
+		});
+		expect(taken).toMatchObject({
+			status: "running",
+			lines: ["ERROR one"],
+			pending: 0,
+		});
+		expect(
+			await client.jobStatus({ sessionId: SESSION, jobId, take: true }),
+		).toMatchObject({ lines: [] });
+		await client.kill({ sessionId: SESSION, jobId });
+	});
+
+	test("a status can carry the end of the output", async () => {
+		const { client } = setup();
+		const { jobId } = await client.exec({
+			callId: "tail",
+			sessionId: SESSION,
+			command: "seq 1 1000",
+		});
+		await untilEnd(client, jobId);
+		const report = await client.jobStatus({
+			sessionId: SESSION,
+			jobId,
+			tailBytes: 9,
+		});
+		expect(report?.tail).toBe("999\n1000\n");
+		expect(
+			await client.jobStatus({ sessionId: SESSION, jobId: "nothing" }),
+		).toBeNull();
+	});
+});
+
+describe("prepare", () => {
+	test("runs once before the first call", async () => {
+		const box = localBox();
+		let prepared = 0;
+		const client = createBoxClient({
+			box: async () => box.commands,
+			dirs: box.dirs,
+			prepare: async (raw) => {
+				prepared += 1;
+				await raw.mkdir({ path: "ready" });
+			},
+		});
+		await Promise.all([client.stat({ path: "." }), client.stat({ path: "." })]);
+		expect(prepared).toBe(1);
+		expect(existsSync(join(box.dirs.agent, "ready"))).toBe(true);
+	});
+});

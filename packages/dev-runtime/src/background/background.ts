@@ -195,6 +195,6 @@ export interface BackgroundHost {
 	running(kind: TaskKind): Promise<number>;
 }
 
-/** Where the box keeps a process's output: its exec/v1 job log, which `read` opens. */
+/** Where the box keeps a process's output: its job log, which `read` opens. */
 export const jobLogPath = (jobsDir: string, sessionId: string, jobId: string) =>
 	`${jobsDir.replace(/\/+$/, "")}/${sessionId}/${jobId}.log`;

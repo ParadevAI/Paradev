@@ -504,8 +504,8 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
  * What a box calls the API for. `path` is the part after the mount point:
  * `/cli/reply` (the Dev's reply, which ends its turn's live view),
  * `/cli/messages` (an update mid-turn), `/cli/turns/:id/settled` (the
- * runner's callback), `/jobs/:processId/events` (a background process's
- * events) and `/model/*`.
+ * runner's callback), `/jobs/:jobId/events` (a job's watcher says it
+ * ended or matched lines) and `/model/*`.
  */
 export async function handleBoxRequest(
 	deps: BoxApiDeps,

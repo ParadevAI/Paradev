@@ -1,9 +1,19 @@
+import type { BoxCommands } from "@superset/dev-runtime/boxClient";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 
 /** Boxes that exist only as a record in this process, for a runner that needs no sandbox. */
-export function memoryBoxes(): BoxProvider {
+export function memoryBoxes(
+	opts: { commands?: (agentId: string) => BoxCommands } = {},
+): BoxProvider {
 	const running = new Map<string, Box>();
 	return {
+		commands(agentId) {
+			if (opts.commands) return opts.commands(agentId);
+			const none = async (): Promise<never> => {
+				throw new Error("this box runs no commands");
+			};
+			return { run: none, readFile: none, writeFile: none };
+		},
 		async wake(agentId, { boxId }) {
 			const awake = running.get(agentId);
 			if (awake) return awake;

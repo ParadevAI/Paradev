@@ -12,10 +12,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createExecServer, execServerHandler } from "@superset/exec-server";
 import type { ToolDefinition } from "@superset_sh/harness/embed";
-import { createBoxHost } from "../boxHost/index.ts";
-import { boxHostClient } from "../runTurnStep/index.ts";
+import { createBoxClient } from "../boxClient/index.ts";
+import { localBox } from "../localBox/index.ts";
 import { devTool, fileTools, refuseCommand } from "./subagentTools.ts";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "subagent-tools-")));
@@ -35,29 +34,18 @@ symlinkSync(join(agentDir, "AGENTS.md"), join(scratch, "sneaky.md"));
 writeFileSync(join(bin, "dev"), '#!/bin/sh\necho "dev $* in $DEV_GROUP_ID"\n');
 chmodSync(join(bin, "dev"), 0o755);
 
-const server = createExecServer({ root: join(root, "jobs"), cwd: agentDir });
 afterAll(() => {
-	server.stopAll();
 	rmSync(root, { recursive: true, force: true });
 });
-const handler = execServerHandler(server, () => true);
-const box = boxHostClient(
-	createBoxHost({
-		boxKey: "dev",
-		ensureBox: async () => ({
-			boxId: "box",
-			url: "http://box.test",
-			token: "t",
-			expiresAt: Number.MAX_SAFE_INTEGER,
-		}),
-		env: {
-			DEV_GROUP_ID: "g1",
-			PATH: `${bin}:${process.env.PATH ?? "/usr/bin:/bin"}`,
-		},
-		fetch: async (url, init) => handler(new Request(url, init)),
-	}),
-	"s1",
-);
+const local = localBox({ root: join(root, "box") });
+const box = createBoxClient({
+	box: async () => local.commands,
+	dirs: { ...local.dirs, agent: agentDir },
+	env: {
+		DEV_GROUP_ID: "g1",
+		PATH: `${bin}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+	},
+});
 const folders = { scratch, read: [join(agentDir, "skills")] };
 const tools = Object.fromEntries(
 	fileTools(box, "s1", folders, ["read", "ls", "grep", "write", "edit"]).map(

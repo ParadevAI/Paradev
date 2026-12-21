@@ -4,14 +4,14 @@ import {
 	commandEnd,
 	jobLogPath,
 	monitorEnd,
+	monitorEvent,
 	noticeText,
 } from "@superset/dev-runtime/background";
 import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
-import type { BoxHost } from "@superset/dev-runtime/boxHost";
-import { MAX_CHUNK_BYTES } from "@superset/exec-server/protocol";
-import { and, eq } from "drizzle-orm";
+import type { BoxClient, JobReport } from "@superset/dev-runtime/boxClient";
+import { and, eq, sql } from "drizzle-orm";
 import { BOX_JOBS_DIR } from "./background-host";
-import { execIfUp } from "./box-exec";
+import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 import { sendTaskNotice } from "./helpers";
 import type { JobState } from "./job-watch-flow";
@@ -25,45 +25,112 @@ export {
 } from "./job-watch-flow";
 
 type JobRow = typeof chatsJobs.$inferSelect;
-type JobStatus = JobRow["status"];
-type BoxProcess = Awaited<
-	ReturnType<BoxHost["processList"]>
->["processes"][number];
 
-const statusOf = (status: BoxProcess["status"]): JobStatus => {
-	if (status === "running" || status === "killed" || status === "lost") {
-		return status;
-	}
-	return "exited";
-};
+const HOUR_MS = 60 * 60_000;
 
 async function findJob(agentId: string, jobId: string) {
 	const [job] = await db
 		.select()
 		.from(chatsJobs)
-		.where(and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.id, jobId)));
+		.where(and(eq(chatsJobs.id, jobId), eq(chatsJobs.agentId, agentId)));
 	return job ?? null;
 }
 
+/** Records how the job ended, unless it ended already. */
 async function closeJob(
 	deps: TurnDeps,
 	job: JobRow,
-	fields: {
-		status: JobStatus;
-		exitCode: number | null;
-		stopReason?: "limit";
-	},
+	fields: Pick<JobRow, "status" | "exitCode">,
 ) {
 	await db
 		.update(chatsJobs)
 		.set({ ...fields, endedAt: deps.now?.() ?? new Date() })
-		.where(
-			and(
-				eq(chatsJobs.agentId, job.agentId),
-				eq(chatsJobs.id, job.id),
-				eq(chatsJobs.status, "running"),
+		.where(and(eq(chatsJobs.id, job.id), eq(chatsJobs.status, "running")));
+}
+
+/**
+ * A monitor's new lines: a notice in its chat. Past its notices for an hour it
+ * is stopped instead, and its watcher sends the notice that says why. True
+ * when it was stopped.
+ */
+async function monitorLines(
+	deps: TurnDeps,
+	box: BoxClient,
+	job: JobRow,
+	report: JobReport,
+): Promise<boolean> {
+	const now = deps.now?.() ?? new Date();
+	const hourAgo = new Date(now.getTime() - HOUR_MS);
+	const fresh = sql`${chatsJobs.noticesSince} is null or ${chatsJobs.noticesSince} <= ${hourAgo.toISOString()}::timestamptz`;
+	const where = and(eq(chatsJobs.id, job.id), eq(chatsJobs.status, "running"));
+	const [counted] = await db
+		.update(chatsJobs)
+		.set({
+			notices: sql`case when ${fresh} then 1 else ${chatsJobs.notices} + 1 end`,
+			noticesSince: sql`case when ${fresh} then ${now.toISOString()}::timestamptz else ${chatsJobs.noticesSince} end`,
+		})
+		.where(where)
+		.returning({ notices: chatsJobs.notices });
+	if (!counted) return false;
+	if (counted.notices <= DEFAULT_COMMAND_LIMITS.monitorPerHour) {
+		await sendTaskNotice(
+			deps,
+			job,
+			noticeText(
+				{ id: job.id, kind: "monitor" },
+				monitorEvent(
+					job.description ?? "monitor",
+					report.lines,
+					job.sessionId
+						? jobLogPath(BOX_JOBS_DIR, job.sessionId, job.id)
+						: undefined,
+					report.capped ? report.lines.length : undefined,
+				),
 			),
 		);
+		return false;
+	}
+	const [stopped] = await db
+		.update(chatsJobs)
+		.set({ status: "killed", stopReason: "flooded", endedAt: now })
+		.where(where)
+		.returning({ id: chatsJobs.id });
+	if (!stopped || !job.sessionId) return Boolean(stopped);
+	await box
+		.kill({ sessionId: job.sessionId, jobId: job.id })
+		.catch((error: unknown) =>
+			console.error(`[chats] monitor ${job.id}: not stopped:`, error),
+		);
+	return true;
+}
+
+/**
+ * Brings a running job's row in line with its box: a monitor's lines not
+ * taken yet become notices, and an end the box shows is recorded as the box
+ * says it. "running" while the box says so.
+ */
+async function syncJob(
+	deps: TurnDeps,
+	box: BoxClient,
+	job: JobRow & { sessionId: string },
+): Promise<JobState> {
+	const report = await box.jobStatus({
+		sessionId: job.sessionId,
+		jobId: job.id,
+		take: job.kind === "monitor",
+	});
+	if (report && report.lines.length > 0 && job.kind === "monitor") {
+		if (await monitorLines(deps, box, job, report)) return "ended";
+	}
+	if (report?.status === "running") return "running";
+	await closeJob(
+		deps,
+		job,
+		report
+			? { status: report.status, exitCode: report.exitCode }
+			: { status: "lost", exitCode: null },
+	);
+	return "ended";
 }
 
 /**
@@ -79,84 +146,38 @@ export async function checkJob(
 	const job = await findJob(agentId, jobId);
 	if (!job) return "gone";
 	if (job.status !== "running") return "ended";
-	let processes: BoxProcess[];
 	try {
-		const exec = await execIfUp(deps, agentId);
-		if (!exec) {
+		const box = await boxClientIfUp(deps, agentId);
+		if (!box || !job.sessionId) {
 			await closeJob(deps, job, { status: "lost", exitCode: null });
 			return "ended";
 		}
-		({ processes } = await exec.processList({ status: "all" }));
+		return await syncJob(deps, box, { ...job, sessionId: job.sessionId });
 	} catch (error) {
 		console.error(`[chats] job ${jobId} of ${agentId}: no answer:`, error);
 		return "running";
 	}
-	const found = processes.find((process) => process.processId === jobId);
-	if (found?.status === "running") return "running";
-	await closeJob(deps, job, {
-		status: found ? statusOf(found.status) : "lost",
-		exitCode: found?.exitCode ?? null,
-		...(found?.status === "timed_out" ? { stopReason: "limit" as const } : {}),
-	});
-	return "ended";
 }
 
 const OUTPUT_TAIL_CHARS = 2000;
 const OUTPUT_TAIL_BYTES = OUTPUT_TAIL_CHARS * 4;
-const OUTPUT_END_READS = 64;
-
-type ReadAt = (
-	fromOffset: number,
-) => Promise<{ chunk: string; nextOffset: number }>;
-
-/**
- * The byte length of an ended job's output. A read gives at most
- * MAX_CHUNK_BYTES and stops at the end, and a read past the end is empty, so
- * the end is found by doubling the offset and then halving the gap.
- */
-async function outputEnd(read: ReadAt): Promise<number> {
-	let atLeast = 0;
-	let below: number | null = null;
-	let probe = 0;
-	for (let reads = 0; reads < OUTPUT_END_READS; reads++) {
-		const out = await read(probe);
-		if (out.chunk === "") {
-			if (probe <= atLeast) return atLeast;
-			below = probe;
-		} else if (out.nextOffset - probe < MAX_CHUNK_BYTES) {
-			return out.nextOffset;
-		} else {
-			atLeast = out.nextOffset;
-		}
-		probe = below === null ? atLeast * 2 : Math.floor((atLeast + below) / 2);
-	}
-	return atLeast;
-}
 
 /** The end of a job's output, read from its box; null when the box is down or does not answer. */
 export async function jobOutputTail(
 	deps: TurnDeps,
-	agentId: string,
-	jobId: string,
+	job: Pick<JobRow, "agentId" | "id" | "sessionId">,
 ): Promise<string | null> {
 	try {
-		const exec = await execIfUp(deps, agentId);
-		if (!exec) return null;
-		const { processes } = await exec.processList({ status: "all" });
-		const found = processes.find((process) => process.processId === jobId);
-		if (!found) return null;
-		const read: ReadAt = (fromOffset) =>
-			exec.processRead({
-				sessionId: found.sessionId,
-				processId: jobId,
-				fromOffset,
-				waitMs: 0,
-			});
-		const end = await outputEnd(read);
-		const { chunk } = await read(Math.max(0, end - OUTPUT_TAIL_BYTES));
-		return chunk.slice(-OUTPUT_TAIL_CHARS);
+		const box = await boxClientIfUp(deps, job.agentId);
+		if (!box || !job.sessionId) return null;
+		const report = await box.jobStatus({
+			sessionId: job.sessionId,
+			jobId: job.id,
+			tailBytes: OUTPUT_TAIL_BYTES,
+		});
+		return report?.tail?.slice(-OUTPUT_TAIL_CHARS) ?? null;
 	} catch (error) {
-		console.error(`[chats] job ${jobId} of ${agentId}: no output:`, error);
+		console.error(`[chats] job ${job.id} of ${job.agentId}: no output:`, error);
 		return null;
 	}
 }
@@ -166,7 +187,7 @@ export function jobNotice(job: JobRow, output: string | null = null): string {
 	const how =
 		job.stopReason === "flooded"
 			? ("flooded" as const)
-			: job.stopReason === "limit"
+			: job.status === "timed_out"
 				? ("expired" as const)
 				: job.status === "lost"
 					? ("lost" as const)
@@ -210,7 +231,7 @@ export async function endJob(
 		await sendTaskNotice(
 			deps,
 			job,
-			jobNotice(job, await jobOutputTail(deps, agentId, jobId)),
+			jobNotice(job, await jobOutputTail(deps, job)),
 		);
 	}
 	await forgetJob(agentId, jobId).catch((error: unknown) =>

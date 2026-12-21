@@ -16,7 +16,6 @@ import {
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
-import type { BoxHostOptions } from "@superset/dev-runtime/boxHost";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import {
 	and,
@@ -44,7 +43,7 @@ import {
 } from "../tasks/task-turn";
 import { messageView, sharedFiles, toQuestion, toUser } from "../views";
 import { devPlugins, mayUseParadev, turnApps } from "./app-access";
-import { type BoxKeys, signBoxCredential, signExecToken } from "./box-tokens";
+import { type BoxKeys, signBoxCredential } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import {
@@ -139,8 +138,6 @@ export interface TurnDeps {
 	/** Where a queued turn's runtime comes from; PostHog unless a test gives others. */
 	flags?: Flags;
 	now?: () => Date;
-	/** How the API calls exec/v1 in a box. For tests. */
-	execFetch?: BoxHostOptions["fetch"];
 	/** What a turn whose runtime is "function" runs on; absent where none run. */
 	functionTurns?: FunctionTurnDeps;
 }
@@ -509,12 +506,9 @@ async function identityEnv(agent: AgentRow): Promise<Record<string, string>> {
 	};
 }
 
-/** `expiresAt` is the token's end, in ms. */
+/** The Dev's running box, by its id. */
 export interface BoxAccess {
 	boxId: string;
-	url: string;
-	token: string;
-	expiresAt: number;
 }
 
 const boxStarts = new WeakMap<BoxProvider, Map<string, Promise<Box>>>();
@@ -551,27 +545,7 @@ export async function ensureBox(
 		starts.set(boxKey, own);
 		start = own;
 	}
-	return accessTo(deps, await start);
-}
-
-/**
- * Access to the Dev's box only when it is up: never wakes or replaces it, as
- * a new box would not have the processes of the old one.
- */
-export async function boxIfUp(
-	deps: TurnDeps,
-	boxKey: string,
-): Promise<BoxAccess | null> {
-	const box = await deps.boxes.status(boxKey);
-	return box ? accessTo(deps, box) : null;
-}
-
-async function accessTo(deps: TurnDeps, box: Box): Promise<BoxAccess> {
-	const { token, expiresAt } = await signExecToken(await deps.boxKeys(), {
-		boxId: box.id,
-		now: nowOf(deps).getTime(),
-	});
-	return { boxId: box.id, url: box.url, token, expiresAt };
+	return { boxId: (await start).id };
 }
 
 /** The Dev's box, woken with a new id when it is stopped. */

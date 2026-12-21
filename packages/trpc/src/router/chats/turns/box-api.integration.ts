@@ -160,6 +160,9 @@ beforeEach(() => {
 			removeFiles: async () => {},
 			readFiles: async (_agentId, paths) =>
 				Object.fromEntries(paths.map((path) => [path, null])),
+			commands: () => {
+				throw new Error("a box turn runs no box commands");
+			},
 		},
 		runner: {
 			start: async (_box, turn) => {

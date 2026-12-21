@@ -31,7 +31,11 @@ function fakeApi() {
 					env: Record<string, string>;
 				}) {
 					commands.push({ name: made.name, ...params });
-					return { exitCode: 0, stdout: async () => '{"notes.md":"hi"}' };
+					return {
+						exitCode: 0,
+						stdout: async () => '{"notes.md":"hi"}',
+						stderr: async () => "",
+					};
 				},
 				async stop() {
 					log.push(`stop ${made.name}`);
@@ -313,4 +317,42 @@ test("a wake replacing a dead box leaves alone the box another wake put in its p
 
 	expect((await wake(provider, "box_mine")).id).toBe("box_other");
 	expect(fake.log.filter((line) => line.startsWith("delete"))).toEqual([]);
+});
+
+test("a box client's script runs in the Dev's running sandbox with node, in its folder and with only the env it is given", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake);
+	await wake(provider);
+	fake.commands.length = 0;
+	const commands = provider.commands(AGENT);
+
+	const ran = await commands.run({
+		script: "console.log(1)",
+		env: { DEV_BOX_INPUT: "{}" },
+		timeoutMs: 1_000,
+	});
+	await commands.run({
+		script: "watch()",
+		env: {},
+		detached: true,
+		timeoutMs: 1_000,
+	});
+
+	expect(ran).toEqual({ exitCode: 0, stdout: '{"notes.md":"hi"}', stderr: "" });
+	expect(fake.commands).toMatchObject([
+		{
+			args: ["-e", "console.log(1)"],
+			env: { DEV_BOX_INPUT: "{}" },
+			cwd: "/agent",
+		},
+		{ args: ["-e", "watch()"], env: {}, detached: true },
+	]);
+});
+
+test("a box client's call on a Dev with no running sandbox fails and starts none", async () => {
+	const fake = fakeApi();
+	await expect(
+		boxes(fake).commands(AGENT).readFile("/agent/a.txt"),
+	).rejects.toThrow("is not running");
+	expect(fake.log).toEqual([]);
 });

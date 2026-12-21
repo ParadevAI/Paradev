@@ -6,15 +6,18 @@ import type {
 	TaskRecord,
 	TaskStatus,
 } from "@superset/dev-runtime/background";
+import { BOX_DIRS } from "@superset/dev-runtime/boxClient";
 import { and, count, desc, eq } from "drizzle-orm";
-import { execIfUp } from "./box-exec";
+import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 
 type JobRow = typeof chatsJobs.$inferSelect;
 type JobKind = JobRow["kind"];
 
-/** Where the box's exec/v1 server keeps each process's log. */
-export const BOX_JOBS_DIR = "/agent/.exec/jobs";
+/** Where the box keeps each job's log, by session. */
+export const BOX_JOBS_DIR = BOX_DIRS.jobs;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The chat's background work a list shows. */
 const LISTED = 30;
@@ -28,7 +31,7 @@ export function taskStatusOf(
 	if (row.status === "running") return "running";
 	if (row.status === "killed") return "stopped";
 	if (row.status === "lost") return "lost";
-	return row.exitCode === 0 ? "completed" : "failed";
+	return row.status === "done" ? "completed" : "failed";
 }
 
 /** A job row as the Dev's tools see it. */
@@ -55,10 +58,10 @@ export interface BackgroundScope {
 
 /** Ends a running process in the Dev's box; a box that is down has nothing to end. */
 async function terminate(deps: TurnDeps, agentId: string, row: JobRow) {
-	const exec = await execIfUp(deps, agentId);
-	if (!exec || !row.sessionId) return;
-	await exec
-		.processTerminate({ sessionId: row.sessionId, processId: row.id })
+	const box = await boxClientIfUp(deps, agentId);
+	if (!box || !row.sessionId) return;
+	await box
+		.kill({ sessionId: row.sessionId, jobId: row.id })
 		.catch((error: unknown) =>
 			console.error(`[chats] job ${row.id} of ${agentId}: not ended:`, error),
 		);
@@ -78,6 +81,7 @@ export function backgroundHost(
 		eq(chatsJobs.groupId, scope.groupId),
 	);
 	const find = async (ref: string) => {
+		if (!UUID.test(ref)) return undefined;
 		const [found] = await db
 			.select()
 			.from(chatsJobs)
@@ -98,12 +102,7 @@ export function backgroundHost(
 				const [known] = await tx
 					.select({ id: chatsJobs.id })
 					.from(chatsJobs)
-					.where(
-						and(
-							eq(chatsJobs.agentId, scope.agentId),
-							eq(chatsJobs.id, record.id),
-						),
-					);
+					.where(eq(chatsJobs.id, record.id));
 				if (known) return "known";
 				if (limit !== undefined) {
 					const [running] = await tx
@@ -126,7 +125,6 @@ export function backgroundHost(
 					sessionId: scope.sessionId,
 					kind: record.kind,
 					description: record.description,
-					notifyPattern: record.pattern ?? null,
 					lifeMs: record.lifeMs,
 					startedAt: deps.now?.() ?? new Date(),
 				});
@@ -143,11 +141,7 @@ export function backgroundHost(
 				.update(chatsJobs)
 				.set({ status: "killed", endedAt: deps.now?.() ?? new Date() })
 				.where(
-					and(
-						eq(chatsJobs.agentId, scope.agentId),
-						eq(chatsJobs.id, found.id),
-						eq(chatsJobs.status, "running"),
-					),
+					and(eq(chatsJobs.id, found.id), eq(chatsJobs.status, "running")),
 				)
 				.returning({ id: chatsJobs.id });
 			if (stopped.length === 0) return undefined;

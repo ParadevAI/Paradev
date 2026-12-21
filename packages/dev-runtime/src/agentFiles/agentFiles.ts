@@ -9,7 +9,7 @@ export interface AgentFile {
 	content: string;
 }
 
-/** `boxHostClient` passes `maxBytes` on to exec/v1, which refuses a larger file. */
+/** The box client refuses a file larger than `maxBytes`. */
 export type AgentFilesHost = Pick<HostClient, "stat" | "readdir"> & {
 	readFile(input: {
 		path: string;
@@ -17,7 +17,7 @@ export type AgentFilesHost = Pick<HostClient, "stat" | "readdir"> & {
 	}): ReturnType<HostClient["readFile"]>;
 };
 
-/** exec/v1 reads a file whole or not at all, so a larger file is left out rather than read to be cut. */
+/** The box client reads a file whole or not at all, so a larger file is left out rather than read to be cut. */
 export const LARGEST_AGENT_FILE_READ = 1024 * 1024;
 
 /** A Dev's own skills read for a step; more are left out of its skill index. */

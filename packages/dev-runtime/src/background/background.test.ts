@@ -115,7 +115,7 @@ describe("background notices", () => {
 		);
 	});
 
-	test("a job's output file is its exec/v1 log", () => {
+	test("a job's output file is its log in the box", () => {
 		expect(jobLogPath("/agent/.exec/jobs/", "s1", "j_1")).toBe(
 			"/agent/.exec/jobs/s1/j_1.log",
 		);

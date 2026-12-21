@@ -56,23 +56,28 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
   }
 });`;
 
-/** One docker CLI call. Tests stand in for it. */
+/** One docker CLI call. Tests stand in for it. `bytes` is stdout as it came. */
 export type DockerCli = (
 	args: string[],
-	opts?: { env?: Record<string, string>; stdin?: string },
-) => Promise<{ ok: boolean; stdout: string; stderr: string }>;
+	opts?: {
+		env?: Record<string, string>;
+		stdin?: string | Uint8Array;
+		timeoutMs?: number;
+	},
+) => Promise<{ ok: boolean; stdout: string; stderr: string; bytes?: Buffer }>;
 
 const dockerCli: DockerCli = (args, opts = {}) =>
 	new Promise((resolve) => {
 		const child = spawn("docker", args, {
 			env: { ...process.env, ...opts.env },
 			stdio: [opts.stdin === undefined ? "ignore" : "pipe", "pipe", "pipe"],
+			...(opts.timeoutMs ? { timeout: opts.timeoutMs } : {}),
 		});
 		child.stdin?.end(opts.stdin);
-		let stdout = "";
+		const out: Buffer[] = [];
 		let stderr = "";
-		child.stdout?.on("data", (chunk) => {
-			stdout += chunk;
+		child.stdout?.on("data", (chunk: Buffer) => {
+			out.push(chunk);
 		});
 		child.stderr?.on("data", (chunk) => {
 			stderr += chunk;
@@ -80,9 +85,15 @@ const dockerCli: DockerCli = (args, opts = {}) =>
 		child.on("error", (error) =>
 			resolve({ ok: false, stdout: "", stderr: error.message }),
 		);
-		child.on("close", (code) =>
-			resolve({ ok: code === 0, stdout: stdout.trim(), stderr: stderr.trim() }),
-		);
+		child.on("close", (code) => {
+			const bytes = Buffer.concat(out);
+			resolve({
+				ok: code === 0,
+				stdout: bytes.toString("utf8").trim(),
+				stderr: stderr.trim(),
+				bytes,
+			});
+		});
 	});
 
 /** `-e NAME` without a value makes docker read it from its own env, so secrets never appear in argv. */
@@ -119,7 +130,7 @@ export function dockerBoxes(opts: {
 	async function must(
 		args: string[],
 		env?: Record<string, string>,
-		stdin?: string,
+		stdin?: string | Uint8Array,
 	) {
 		const result = await docker(args, { env, stdin });
 		if (!result.ok)
@@ -215,6 +226,57 @@ export function dockerBoxes(opts: {
 				JSON.stringify(paths),
 			);
 		},
+		commands(agentId) {
+			const name = container(agentId);
+			return {
+				async run({ script, env, detached, timeoutMs }) {
+					const ran = await docker(
+						[
+							"exec",
+							...(detached ? ["-d"] : []),
+							"-w",
+							"/agent",
+							...envFlags(env),
+							name,
+							"node",
+							"-e",
+							script,
+						],
+						{ env, timeoutMs },
+					);
+					if (!ran.ok && !ran.stdout)
+						throw new Error(`docker exec failed: ${ran.stderr}`);
+					return {
+						exitCode: ran.ok ? 0 : 1,
+						stdout: ran.stdout,
+						stderr: ran.stderr,
+					};
+				},
+				async readFile(path) {
+					const read = await docker(["exec", name, "cat", "--", path]);
+					if (read.ok) return new Uint8Array(read.bytes ?? Buffer.alloc(0));
+					if (/No such file/i.test(read.stderr)) return null;
+					throw new Error(`docker exec failed: ${read.stderr}`);
+				},
+				async writeFile(path, bytes) {
+					await must(
+						[
+							"exec",
+							"-i",
+							name,
+							"sh",
+							"-c",
+							'mkdir -p "$(dirname "$1")" && cat > "$1"',
+							"sh",
+							path,
+						],
+						undefined,
+						bytes,
+					);
+				},
+			};
+		},
+
 		async wake(agentId, { boxId, credential, env, files }) {
 			// Another wake's box may be up before its runner answers.
 			if (await containerBox(agentId)) {

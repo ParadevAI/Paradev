@@ -1,9 +1,0 @@
-{
-	"extends": "@superset/typescript/internal-package.json",
-	"compilerOptions": {
-		"types": ["bun-types"],
-		"noUncheckedIndexedAccess": true
-	},
-	"include": ["src", "scripts"],
-	"exclude": ["node_modules", "dist"]
-}

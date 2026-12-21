@@ -38,7 +38,6 @@ import {
 	backgroundTools,
 	type CommandLimits,
 } from "../backgroundTools/index.ts";
-import type { BoxHost } from "../boxHost/index.ts";
 import {
 	type ChatActions,
 	createChatUi,
@@ -80,7 +79,6 @@ import {
 	fileTools,
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
-import { boxHostClient } from "./utils/boxHostClient/index.ts";
 import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -137,7 +135,8 @@ export interface TurnStepInput {
 	definition: DevDefinition;
 	prompt: { preamble: () => string; sections: () => string[] };
 	sessionLog: SessionLog;
-	boxHost: BoxHost;
+	/** The Dev's box. */
+	box: HostClient;
 	/** The chat tools; a helper, absent here, has none and asks no one. */
 	chatActions?: StepChatActions;
 	/** `agent`, `send_message` and `list_agents`; a helper starts none. */
@@ -477,7 +476,7 @@ export async function runTurnStep(
 	const canBackground = input.canBackground ?? true;
 	const withSkills =
 		!helper && input.skills !== undefined && definition.skills.length > 0;
-	const box: HostClient = boxHostClient(input.boxHost, input.session.id);
+	const { box } = input;
 	const waiting: string[] = [];
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
 	const stepStartedAt = now();

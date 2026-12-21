@@ -688,18 +688,21 @@ export const chatsTaskNotes = chatsSchema.table(
 );
 
 export const chatsJobKind = chatsSchema.enum("job_kind", ["shell", "monitor"]);
+/** How a process stands, as its box reports it. */
 export const chatsJobStatus = chatsSchema.enum("job_status", [
 	"running",
-	"exited",
-	"lost",
+	"done",
+	"failed",
 	"killed",
+	"timed_out",
+	"lost",
 ]);
 
-/** A background process in an agent's box. The id is its exec/v1 process id, unique only within the box. */
+/** A background process in an agent's box. The API makes its id. */
 export const chatsJobs = chatsSchema.table(
 	"jobs",
 	{
-		id: text("id").notNull(),
+		id: uuid("id").primaryKey(),
 		agentId: uuid("agent_id")
 			.notNull()
 			.references(() => chatsAgents.id, { onDelete: "cascade" }),
@@ -712,8 +715,6 @@ export const chatsJobs = chatsSchema.table(
 		kind: chatsJobKind("kind").notNull(),
 		status: chatsJobStatus("status").notNull().default("running"),
 		exitCode: integer("exit_code"),
-		/** The output line pattern that sends a `process/matched` event. */
-		notifyPattern: text("notify_pattern"),
 		startedAt: timestamp("started_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -734,7 +735,6 @@ export const chatsJobs = chatsSchema.table(
 		noticesSince: timestamp("notices_since", { withTimezone: true }),
 	},
 	(t) => [
-		primaryKey({ columns: [t.agentId, t.id] }),
 		index("jobs_agent_running_idx")
 			.on(t.agentId)
 			.where(sql`${t.status} = 'running'`),

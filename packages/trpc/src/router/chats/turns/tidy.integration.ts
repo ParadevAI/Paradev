@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const { db } = await import("@superset/db/client");
 const {
@@ -15,9 +14,8 @@ const {
 	users,
 } = await import("@superset/db/schema");
 const { and, eq } = await import("drizzle-orm");
-const { createExecServer, execServerHandler } = await import(
-	"@superset/exec-server"
-);
+const { createBoxClient } = await import("@superset/dev-runtime/boxClient");
+const { localBox } = await import("@superset/dev-runtime/localBox");
 const { backgroundHost } = await import("./background-host");
 const { helperTasks } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
@@ -26,7 +24,6 @@ const { endJob } = await import("./job-watch");
 const { endHelper, startHelper, stopIdleDev } = await import("./helpers");
 const { openSession, rollOverSession } = await import("./sessions");
 const { clearJobFolders, STALE_JOB_MS } = await import("./tidy");
-const { generateBoxKeys } = await import("./box-tokens");
 
 type TurnDeps = import("./engine").TurnDeps;
 type HelperRun = import("./helper-flow").HelperRun;
@@ -42,8 +39,13 @@ let deletedLogs: string[] = [];
 let failLogs = false;
 let failedDeletes = 0;
 let clock = NOW;
+const J_BUILD = crypto.randomUUID();
+const J_WATCH = crypto.randomUUID();
+const J_OLD = crypto.randomUUID();
+const J_NEW = crypto.randomUUID();
 
-const boxes = memoryBoxes();
+const box = localBox();
+const boxes = memoryBoxes({ commands: () => box.commands });
 const logs = memorySessionLogs();
 const deps = {
 	boxes,
@@ -195,6 +197,7 @@ beforeEach(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
+	rmSync(dirname(box.dirs.agent), { recursive: true, force: true });
 });
 
 const host = () =>
@@ -215,37 +218,37 @@ const helpers = () =>
 
 test("an ended command is dropped once its notice is sent: the Dev's tools then find no such task", async () => {
 	await host().start({
-		id: "j_build",
+		id: J_BUILD,
 		kind: "shell",
 		description: "the build",
 		lifeMs: 60_000,
 	});
 	await db
 		.update(chatsJobs)
-		.set({ status: "exited", exitCode: 0, endedAt: NOW })
-		.where(eq(chatsJobs.id, "j_build"));
+		.set({ status: "done", exitCode: 0, endedAt: NOW })
+		.where(eq(chatsJobs.id, J_BUILD));
 
-	await endJob(deps, DEV, "j_build");
+	await endJob(deps, DEV, J_BUILD);
 
 	expect(notices).toHaveLength(1);
-	expect(await jobOf("j_build")).toBeNull();
-	expect(await host().get("j_build")).toBeUndefined();
+	expect(await jobOf(J_BUILD)).toBeNull();
+	expect(await host().get(J_BUILD)).toBeUndefined();
 	expect(await host().inChat()).toEqual([]);
 });
 
 test("a command the Dev stopped itself is dropped with no notice", async () => {
 	await host().start({
-		id: "j_watch",
+		id: J_WATCH,
 		kind: "monitor",
 		description: "the log",
 		lifeMs: 60_000,
 	});
-	await host().stop("j_watch");
+	await host().stop(J_WATCH);
 
-	await endJob(deps, DEV, "j_watch");
+	await endJob(deps, DEV, J_WATCH);
 
 	expect(notices).toEqual([]);
-	expect(await jobOf("j_watch")).toBeNull();
+	expect(await jobOf(J_WATCH)).toBeNull();
 });
 
 test("an ended command its watcher never dropped goes an hour after it ended, at the idle stop", async () => {
@@ -256,18 +259,18 @@ test("an ended command its watcher never dropped goes an hour after it ended, at
 			groupId: GROUP,
 			sessionId: session.id,
 			kind: "shell",
-			status: "exited",
+			status: "done",
 			exitCode: 0,
 			startedAt: at,
 			endedAt: at,
 		});
-	await ended("j_old", new Date(NOW.getTime() - STALE_JOB_MS - 1));
-	await ended("j_new", new Date(NOW.getTime() - 60_000));
+	await ended(J_OLD, new Date(NOW.getTime() - STALE_JOB_MS - 1));
+	await ended(J_NEW, new Date(NOW.getTime() - 60_000));
 
 	await stopIdleDev(deps, DEV);
 
-	expect(await jobOf("j_old")).toBeNull();
-	expect(await jobOf("j_new")).not.toBeNull();
+	expect(await jobOf(J_OLD)).toBeNull();
+	expect(await jobOf(J_NEW)).not.toBeNull();
 });
 
 test("a chat session's rollover drops its ended helpers with their sessions and logs, and keeps the session itself", async () => {
@@ -388,40 +391,26 @@ test("a chat's archived sessions and turns are kept for good", async () => {
 });
 
 test("the box's job folders of ended sessions go when nothing runs in them, and a stopped box is not started for it", async () => {
-	const dir = mkdtempSync(join(tmpdir(), "tidy-"));
-	const root = join(dir, "jobs");
-	const server = createExecServer({ root, cwd: dir });
+	const root = box.dirs.jobs;
+	const archived = session;
+	await rollOver(archived);
+	const open = await openSession(DEV, GROUP);
+	const gone = crypto.randomUUID();
+	const busy = crypto.randomUUID();
+	for (const id of [archived.id, open.id, gone])
+		mkdirSync(join(root, id), { recursive: true });
+	const client = createBoxClient({ box: async () => box.commands });
+	const { jobId } = await client.exec({
+		callId: "c-sleep",
+		sessionId: busy,
+		command: "sleep 30",
+	});
 	try {
-		const handle = execServerHandler(server, () => true);
-		const keys = await generateBoxKeys();
-		const boxDeps = {
-			...deps,
-			boxKeys: () => keys,
-			execFetch: (url: string, init: RequestInit) =>
-				handle(new Request(`http://box${url}`, init)),
-		} as TurnDeps;
-		const archived = session;
-		await rollOver(archived);
-		const open = await openSession(DEV, GROUP);
-		const gone = crypto.randomUUID();
-		const busy = crypto.randomUUID();
-		for (const id of [archived.id, open.id, gone])
-			mkdirSync(join(root, id), { recursive: true });
-		await server.call("process/start", {
-			processId: "j_sleep",
-			callId: "c-sleep",
-			sessionId: busy,
-			command: "sleep 30",
-		});
-
-		expect(await clearJobFolders(boxDeps, DEV, { jobsDir: root })).toEqual([]);
+		expect(await clearJobFolders(deps, DEV)).toEqual([]);
 		expect(existsSync(join(root, archived.id))).toBe(true);
 
 		await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
-		const cleared = await clearJobFolders(boxDeps, DEV, {
-			jobsDir: root,
-			waitMs: 2_000,
-		});
+		const cleared = await clearJobFolders(deps, DEV);
 
 		expect(cleared.sort()).toEqual([archived.id, gone].sort());
 		expect(existsSync(join(root, archived.id))).toBe(false);
@@ -429,7 +418,6 @@ test("the box's job folders of ended sessions go when nothing runs in them, and 
 		expect(existsSync(join(root, open.id))).toBe(true);
 		expect(existsSync(join(root, busy))).toBe(true);
 	} finally {
-		server.stopAll();
-		rmSync(dir, { recursive: true, force: true });
+		await client.kill({ sessionId: busy, jobId });
 	}
 });

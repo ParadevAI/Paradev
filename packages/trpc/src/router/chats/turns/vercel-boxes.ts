@@ -318,6 +318,54 @@ export function vercelBoxes(opts: {
 			);
 		},
 
+		commands(agentId) {
+			let current: Promise<DevBoxSandbox> | undefined;
+			const running = () => {
+				current ??= api.get(sandboxName(agentId)).then((sandbox) => {
+					if (!sandbox || !boxOf(sandbox))
+						throw new Error(`the box of ${agentId} is not running`);
+					return sandbox;
+				});
+				const pending = current;
+				pending.catch(() => {
+					if (current === pending) current = undefined;
+				});
+				return pending;
+			};
+			return {
+				async run({ script, env, detached, timeoutMs }) {
+					const sandbox = await running();
+					const command = {
+						cmd: "node",
+						args: ["-e", script],
+						env,
+						cwd: "/agent",
+					};
+					if (detached) {
+						await sandbox.runCommand({ ...command, detached: true });
+						return { exitCode: null, stdout: "", stderr: "" };
+					}
+					const done = await sandbox.runCommand({
+						...command,
+						signal: AbortSignal.timeout(timeoutMs),
+					});
+					const [stdout, stderr] = await Promise.all([
+						done.stdout(),
+						done.stderr(),
+					]);
+					return { exitCode: done.exitCode, stdout, stderr };
+				},
+				async readFile(path) {
+					return (await running()).readFileToBuffer({ path });
+				},
+				async writeFile(path, bytes) {
+					await (await running()).writeFiles([
+						{ path, content: Buffer.from(bytes) },
+					]);
+				},
+			};
+		},
+
 		async wake(agentId, { boxId, credential, env, files }) {
 			const name = sandboxName(agentId);
 			let existing = await api.get(name);
