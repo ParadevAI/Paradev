@@ -99,6 +99,24 @@ export function helperStep(context: ToolContext): AssistantMessage | undefined {
 	return say(`Done: ${task}${heard ? ` (heard: ${heard})` : ""}`);
 }
 
+/**
+ * `note about my owner: <text>`: saves the text with `update_owner_notes` where the turn offers it (the owner's 1:1),
+ * else says it can't. Checked before another Dev's question is answered, so an ask turn can try it too.
+ */
+export function ownerNoteStep(
+	context: ToolContext,
+	message: string,
+	results: string[],
+): AssistantMessage | undefined {
+	const note = /^note about my owner: (.+)$/m.exec(message)?.[1];
+	if (!note) return undefined;
+	if (!hasTool(context, "update_owner_notes"))
+		return say("I can't change my owner's notes here.");
+	return results.length === 0
+		? call("update_owner_notes", { text: note })
+		: say(`Noted about you: ${firstLine(results[0]!)}`);
+}
+
 /** How the input starts when a turn goes on after the agents it kept (see subagents' waitedInput). */
 const WAITED = "(Agents you kept in this turn";
 

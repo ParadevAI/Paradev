@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
 	helperStep,
+	ownerNoteStep,
 	toolPathStep,
 	waitedStep,
 } from "./fauxToolPaths.ts";
@@ -209,3 +210,20 @@ test("a background command with a timeout starts in the background with that lim
 	]);
 });
 
+test("a note about the owner is saved where update_owner_notes is offered, and refused where it is not", () => {
+	const message = "## New message\n\nnote about my owner: likes tea";
+	const offered = { messages: [tools(["bash", "update_owner_notes"])] };
+	expect(ownerNoteStep(offered, message, [])?.content).toEqual([
+		expect.objectContaining({
+			name: "update_owner_notes",
+			arguments: { text: "likes tea" },
+		}),
+	]);
+	const missing = { messages: [tools(["bash"])] };
+	expect(ownerNoteStep(missing, message, [])?.content).toEqual([
+		expect.objectContaining({
+			text: "I can't change my owner's notes here.",
+		}),
+	]);
+	expect(ownerNoteStep(offered, "## New message\n\nhello", [])).toBeUndefined();
+});

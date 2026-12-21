@@ -27,6 +27,7 @@ import {
 import { budgetApp } from "./fauxApps.ts";
 import {
 	helperStep,
+	ownerNoteStep,
 	SLOW_STEP_MS,
 	slowSteps,
 	toolPathStep,
@@ -255,6 +256,8 @@ function devScript(cwd: string, runtime: DevRuntime): DevStep {
 				),
 			]);
 		}
+		const note = ownerNoteStep(context, message, results);
+		if (note) return note;
 		if (message.startsWith(QUESTION) && /\buse linear\b/i.test(message))
 			return linearForAsker(results);
 		if (message.startsWith(QUESTION)) {
