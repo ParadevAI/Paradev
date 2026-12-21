@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { helperStep, toolPathStep, waitedStep } from "./fauxToolPaths.ts";
+import {
+	helperStep,
+	toolPathStep,
+	waitedStep,
+} from "./fauxToolPaths.ts";
 
 test("the instructions answer reads past a heading inside AGENTS.md", () => {
 	const context = {
@@ -187,3 +191,21 @@ test("quote me replies with replyTo set to the message id the input names", () =
 		}),
 	]);
 });
+
+test("a background command with a timeout starts in the background with that limit", () => {
+	const context = { messages: [tools(["bash"])] };
+	expect(
+		toolPathStep(context, "in the background with timeout 2000: sleep 30", [])
+			?.content,
+	).toEqual([
+		expect.objectContaining({
+			name: "bash",
+			arguments: {
+				command: "sleep 30",
+				run_in_background: true,
+				timeout: 2000,
+			},
+		}),
+	]);
+});
+
