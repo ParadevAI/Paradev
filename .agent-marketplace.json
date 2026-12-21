@@ -436,6 +436,16 @@
 			"category": "development",
 			"source": "./plugins/huggingface",
 			"version": "1.0.0"
+		},
+		{
+			"name": "serpapi",
+			"description": "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more through SerpApi, and extract, map or crawl public web pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/serpapi",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
