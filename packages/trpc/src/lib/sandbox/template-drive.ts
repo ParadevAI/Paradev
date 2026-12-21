@@ -24,15 +24,14 @@ END
 "$SUPERSET_OVERLAY_ROOT_COMMAND" enter true`;
 
 /**
- * Ends every process in the overlay, so the upper is still; drops from the
- * upper what a build leaves behind, host keys included, and unmounts it.
- * `stopBuildBox` then scrubs home and the checkout through the binds, as for
- * a golden.
+ * Ends every process in the overlay, so the upper is still, and drops from
+ * the upper what a build leaves behind, host keys included. `stopBuildBox`
+ * then scrubs home and the checkout through the binds, as for a golden.
  */
 export const SEAL_TEMPLATE_SCRIPT = `set -euo pipefail
 . ${SANDBOX_PATHS.contract}
-upper_fs=/var/lib/superset-overlay/upper
-mountpoint -q "$upper_fs" || exit 0
+upper=${SANDBOX_PATHS.driveOverlay}/upper
+[ -d "$upper" ] || { echo "no overlay upper at $upper" >&2; exit 1; }
 if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/null)"; then
 	for _ in $(seq 1 100); do
 		pids="$(for p in /proc/[0-9]*; do [ "$(readlink "$p/ns/mnt" 2>/dev/null)" = "$ns" ] && echo "\${p#/proc/}"; done || true)"
@@ -42,7 +41,5 @@ if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/
 	done
 	[ -z "$pids" ] || { echo "still in the overlay: $pids" >&2; exit 1; }
 fi
-rm -rf "$upper_fs"/upper/var/cache/apt "$upper_fs"/upper/var/lib/apt/lists "$upper_fs"/upper/var/log \\
-	"$upper_fs"/upper/root "$upper_fs"/upper/etc/ssh/ssh_host_*
-umount "$upper_fs"
+rm -rf "$upper"/var/cache/apt "$upper"/var/lib/apt/lists "$upper"/var/log "$upper"/root "$upper"/etc/ssh/ssh_host_*
 sync`;

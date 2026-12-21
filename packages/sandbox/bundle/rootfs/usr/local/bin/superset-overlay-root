@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The root of an overlay workspace: the box's own disk is the read-only
-# lower, and the upper lives in an ext4 image on the workspace drive. Each
-# wake can bring a newer lower, so only the upper keeps the user's system
-# changes, and only the drive keeps the upper.
+# lower, and the upper is a directory on the workspace drive. Each wake can
+# bring a newer lower, so only the upper keeps the user's system changes, and
+# only the drive keeps the upper.
 #
 #   superset-overlay-root enter CMD...  as root, outside: mount, pivot, exec CMD inside
 #   superset-overlay-root run CMD...    as root, outside: run CMD in the live namespace
@@ -11,10 +11,11 @@ set -euo pipefail
 . /etc/superset/contract.sh
 
 DRIVE="$SUPERSET_WORKSPACE_DRIVE_DIR"
+ROOT="${DRIVE}/root"
+UPPER="${ROOT}/upper"
+WORK="${ROOT}/work"
+TRASH="${ROOT}/trash"
 STATE=/var/lib/superset-overlay
-IMAGE="${DRIVE}/upper.img"
-UPPER_FS="${STATE}/upper"
-TRASH="${UPPER_FS}/trash"
 LOWER="${STATE}/lower"
 MERGED="${STATE}/root"
 # Kernel 6.18 hands out mount namespace ids out of order, so binding a
@@ -24,8 +25,7 @@ HOLDER=/run/superset-overlay.pid
 OPTS="redirect_dir=off,index=off,metacopy=off,xino=off"
 
 refuse() { echo "superset-overlay-root: $*" >&2; exit 1; }
-# The same as superset-boot's: a mount's options as phase segments.
-mount_opts() { local o; o="$(findmnt -no OPTIONS "$1" 2> /dev/null | tr 'A-Z,=' 'a-z.-' | tr -cd 'a-z0-9.-')"; printf '%s' "${o:-unknown}"; }
+stamp() { printf '%s %s\n' "$(date +%s%3N)" "$*" >> "$SUPERSET_BOOT_LOG" || :; }
 
 holder() {
 	local pid
@@ -34,21 +34,32 @@ holder() {
 	printf '%s' "$pid"
 }
 
-# The upper's own filesystem, so that its journal covers file data: a rename
-# over a file must not survive a crash with an empty file under it. It is as
-# large as the box's own root disk, so a user sees the size they see today.
-mount_upper_fs() {
-	mountpoint -q "$UPPER_FS" && return 0
-	if [ ! -f "$IMAGE" ]; then
-		truncate -s "$(df -B1 --output=size / | tail -1)" "${IMAGE}.new"
-		mkfs.ext4 -q -F -m 0 "${IMAGE}.new"
-		mv -T "${IMAGE}.new" "$IMAGE"
+# Drives made before the upper was a directory keep it in upper.img. The copy
+# is verified and synced, and renamed into place, before the image is deleted.
+convert_upper_image() {
+	local image="${DRIVE}/upper.img" mnt="${STATE}/image" tmp="${ROOT}.new" started need="" avail=""
+	[ -f "$image" ] || return 0
+	started="$(date +%s%3N)"
+	if [ ! -d "$ROOT" ]; then
+		rm -rf "$tmp"
+		mkdir -p "$mnt" "${tmp}/work"
+		# Read-write first: the kernel replays the image's journal only on a writable device.
+		if ! { { mountpoint -q "$mnt" || mount -o loop,noatime "$image" "$mnt"; } && mount -o remount,ro "$mnt" &&
+			need="$(du -sxB1 "${mnt}/upper" | cut -f1)" && avail="$(df -B1 --output=avail "$DRIVE" | tail -1)" &&
+			[ "$need" -lt "$avail" ] && rsync -aHAXS --numeric-ids "${mnt}/upper/" "${tmp}/upper/" &&
+			[ -z "$(rsync -aHAXSni --numeric-ids --delete "${mnt}/upper/" "${tmp}/upper/")" ]; }; then
+			umount "$mnt" 2> /dev/null || :
+			rm -rf "$tmp"
+			stamp "overlay.image.refused need=${need} avail=${avail}"
+			refuse "cannot move ${image} into ${ROOT}: ${need:-?} bytes needed, ${avail:-?} free"
+		fi
+		umount "$mnt"
+		sync -f "$tmp"
+		mv -T "$tmp" "$ROOT"
+		sync -f "$ROOT"
 	fi
-	local rc=0
-	e2fsck -p "$IMAGE" > /dev/null || rc=$?
-	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
-	mkdir -p "$UPPER_FS"
-	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
+	rm -f "$image"
+	stamp "overlay.image.converted ms=$(($(date +%s%3N) - started))"
 }
 
 # The firewall's CA is new each session, and the platform writes it into the
@@ -104,7 +115,7 @@ inner() {
 	mkdir -p "$LOWER" "$MERGED"
 	mount --bind / "$LOWER"
 	mount -o remount,bind,ro "$LOWER"
-	mount -t overlay overlay -o "lowerdir=${LOWER},upperdir=${UPPER_FS}/upper,workdir=${UPPER_FS}/work,${OPTS}" "$MERGED"
+	mount -t overlay overlay -o "lowerdir=${LOWER},upperdir=${UPPER},workdir=${WORK},${OPTS}" "$MERGED"
 
 	# Every other mount (/proc, /dev, the agents drive) is carried in as it is.
 	local target ro
@@ -148,10 +159,10 @@ case "${1:-}" in
 		# A boot after host-service died joins the namespace its terminals
 		# still use: a second overlay on the same upper would corrupt it.
 		if pid="$(holder)"; then exec nsenter --target "$pid" --mount --wdns=/ -- "$@"; fi
-		mount_upper_fs
-		printf '%s overlay.upper.%s\n' "$(date +%s%3N)" "$(mount_opts "$UPPER_FS")" >> "$SUPERSET_BOOT_LOG" || :
-		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
-		prepare_upper "${UPPER_FS}/upper"
+		convert_upper_image
+		install -d -m 0755 "$UPPER" "$WORK"
+		stamp "overlay.upper"
+		prepare_upper "$UPPER"
 		setsid "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &
 		exec unshare --mount --propagation unchanged -- "$0" __inner "$@"
 		;;
@@ -164,7 +175,7 @@ case "${1:-}" in
 		[ ! -d "$TRASH" ] || entries="$(find "$TRASH" -mindepth 1 -maxdepth 1 | wc -l)"
 		started="$(date +%s%3N)"
 		if empty_trash; then result=emptied; else result=failed; fi
-		printf '%s overlay.trash.%s entries=%s ms=%s\n' "$(date +%s%3N)" "$result" "$entries" "$(($(date +%s%3N) - started))" >> "$SUPERSET_BOOT_LOG"
+		stamp "overlay.trash.${result} entries=${entries} ms=$(($(date +%s%3N) - started))"
 		;;
 	run)
 		shift
