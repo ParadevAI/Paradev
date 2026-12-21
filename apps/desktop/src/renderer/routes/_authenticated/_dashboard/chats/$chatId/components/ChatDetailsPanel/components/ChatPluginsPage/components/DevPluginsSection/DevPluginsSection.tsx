@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import type { Dev } from "@superset/chats-core";
 import { Button } from "@superset/ui/button";
-import { DevPluginIcons } from "../../../../../components/DevPluginIcons";
+import { DevPluginIcons } from "renderer/routes/_authenticated/_dashboard/chats/components/DevPluginIcons";
 
 interface DevPluginsSectionProps {
 	agent: Dev;
