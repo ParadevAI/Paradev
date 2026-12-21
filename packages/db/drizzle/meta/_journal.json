@@ -1597,13 +1597,6 @@
       "when": 1797513950313,
       "tag": "0227_user_onboarding",
       "breakpoints": true
-    },
-    {
-      "idx": 228,
-      "version": "7",
-      "when": 1797625502848,
-      "tag": "0228_drop_dead_cloud_workspace_enum_values",
-      "breakpoints": true
     }
   ]
 }
