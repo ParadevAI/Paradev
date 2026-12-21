@@ -17,9 +17,10 @@ ready. If there is no build for the head commit, say so and ask before calling
 `start_build`, which uses the organization's build minutes and builds only
 what is pushed.
 
-Without the Revyl MCP tools, find the head commit's build with
-`revyl build list --app <app> --branch <headRefName> --json` and follow
-`revyl-cli` with `--build-version-id`.
+Without the Revyl MCP tools, list builds on every Revyl branch with
+`revyl build list --app <app> --all-branches --json` (more with `--page` while
+`has_next`), take the version whose metadata records `headRefOid` as its
+commit, and follow `revyl-cli` with its `id` as `--build-version-id`.
 
 ## 2. Check it
 

@@ -50,5 +50,7 @@ revyl device screenshot --session-id <id> --out shot.png --json
 ```
 
 Open the screenshot before you describe it. Always finish with
-`revyl device stop --session-id <id>`, also when a step fails, then report
-the verdict, the screenshot, and `revyl device report --session-id <id> --json`.
+`revyl device stop --session-id <id> --wait --json`, also when a step fails,
+and require `"stopped": true`; otherwise run the stop again and report the
+session ID. Then report the verdict, the screenshot, and
+`revyl device report --session-id <id> --json`.
