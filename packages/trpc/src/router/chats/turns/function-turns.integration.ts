@@ -452,8 +452,10 @@ test("a Dev's first function turn imports memory/you.md once, and its tool chang
 test("in the owner's 1:1 a function turn's search_chats finds a word said in another chat", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
+	const { functionTurns } = deps;
+	if (!functionTurns) throw new Error("no function turns");
 	deps.functionTurns = {
-		...deps.functionTurns!,
+		...functionTurns,
 		model: (definition) =>
 			createStepModel({
 				tiers: definition.model.tiers,
