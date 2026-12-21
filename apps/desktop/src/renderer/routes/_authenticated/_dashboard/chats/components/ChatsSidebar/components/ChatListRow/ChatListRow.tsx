@@ -81,7 +81,7 @@ export const ChatListRow = memo(function ChatListRow({
 				<span className="flex min-w-0 items-center gap-1.5">
 					<span
 						className={cn(
-							"min-w-0 flex-1 truncate text-xs leading-[18px]",
+							"ph-mask min-w-0 flex-1 truncate text-xs leading-[18px]",
 							row.asking ? "text-highlight" : "text-muted-foreground",
 						)}
 					>

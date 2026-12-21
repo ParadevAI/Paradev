@@ -34,7 +34,7 @@ test("a shell read shown as a read keeps its command in the body, even with no o
 	const command = "/bin/zsh -lc 'cat package.json'";
 	const view = render(<ToolCallRow item={shellCall(command)} />);
 	expect(view.container.textContent).not.toContain("$ cat package.json");
-	fireEvent.click(view.getByRole("button", { name: command }));
+	fireEvent.click(view.getByRole("button", { name: /package\.json/ }));
 	expect(view.container.textContent).toContain("$ cat package.json");
 });
 
@@ -46,7 +46,7 @@ test("a terminal block that prints the command is not repeated", () => {
 			])}
 		/>,
 	);
-	fireEvent.click(view.getByRole("button", { name: "cat package.json" }));
+	fireEvent.click(view.getByRole("button", { name: /package\.json/ }));
 	expect(
 		view.container.textContent?.match(/\$ cat package\.json/g),
 	).toHaveLength(1);

@@ -33,7 +33,7 @@ export function RunPayloadPanel({ runId }: RunPayloadPanelProps) {
 	}
 
 	return (
-		<pre className="max-h-80 select-text cursor-text overflow-auto rounded-md bg-accent/30 p-3 font-mono text-[11px] leading-relaxed">
+		<pre className="ph-mask max-h-80 select-text cursor-text overflow-auto rounded-md bg-accent/30 p-3 font-mono text-[11px] leading-relaxed">
 			{JSON.stringify(data.payload, null, 2)}
 		</pre>
 	);

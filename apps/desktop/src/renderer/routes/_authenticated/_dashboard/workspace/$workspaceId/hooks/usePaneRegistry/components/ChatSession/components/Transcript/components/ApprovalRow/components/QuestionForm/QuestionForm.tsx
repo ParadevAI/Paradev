@@ -200,23 +200,25 @@ export function QuestionForm({
 
 	return (
 		<fieldset
-			aria-label={form.message}
 			className="@container/question flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm outline-none"
 			onKeyDown={onKeyDown}
 			ref={cardRef}
 			tabIndex={-1}
 		>
+			<legend className="sr-only">{form.message}</legend>
 			{several && (
 				<div className="flex gap-1">
 					{pages.map((entry, entryIndex) => (
 						<button
 							aria-current={entryIndex === index ? "step" : undefined}
-							aria-label={entry.field.title ?? String(entryIndex + 1)}
 							className="group flex-1 py-1"
 							key={entry.field.id}
 							onClick={() => goTo(entryIndex)}
 							type="button"
 						>
+							<span className="sr-only">
+								{entry.field.title ?? entryIndex + 1}
+							</span>
 							<span
 								className={cn(
 									"block h-1 rounded-full transition-colors",

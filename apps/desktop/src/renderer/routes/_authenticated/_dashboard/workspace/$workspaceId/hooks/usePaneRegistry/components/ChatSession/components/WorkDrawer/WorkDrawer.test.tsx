@@ -41,7 +41,7 @@ function renderDrawer(props: Partial<DrawerProps> = {}) {
 const rowNames = (view: ReturnType<typeof render>) =>
 	view
 		.getAllByRole("option")
-		.map((row) => row.getAttribute("aria-label")?.split(", ")[0]);
+		.map((row) => row.querySelector("[data-prompt-text]")?.textContent);
 
 const stops = (view: ReturnType<typeof render>) => [
 	...view.container.querySelectorAll<HTMLElement>("[data-drawer-stop]"),
