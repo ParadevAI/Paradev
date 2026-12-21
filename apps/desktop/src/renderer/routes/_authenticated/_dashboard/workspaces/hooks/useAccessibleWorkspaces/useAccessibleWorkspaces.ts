@@ -620,7 +620,7 @@ export function useAccessibleWorkspaces(
 					agentStatus,
 					lastAgentEventAt: activity?.lastEventAt ?? null,
 					diffStats: diffStatsByWorkspaceId.get(row.id) ?? null,
-					sandboxStatus: null,
+					sandbox: null,
 					seenMarks: {
 						terminals: activity?.terminals ?? [],
 						reportedAt: null,

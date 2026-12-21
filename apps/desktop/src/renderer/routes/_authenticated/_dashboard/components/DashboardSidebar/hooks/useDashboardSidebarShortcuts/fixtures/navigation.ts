@@ -94,7 +94,7 @@ function workspace(
 		pendingTransaction: null,
 		isMine: null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 	};
 }
 const pinnedWorkspaces = [

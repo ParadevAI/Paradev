@@ -35,7 +35,7 @@ function make(
 		agentStatus: "idle",
 		lastAgentEventAt: null,
 		diffStats: null,
-		sandboxStatus: null,
+		sandbox: null,
 		seenMarks: { terminals: [], reportedAt: null },
 		archivedAt: null,
 		archiveReason: null,

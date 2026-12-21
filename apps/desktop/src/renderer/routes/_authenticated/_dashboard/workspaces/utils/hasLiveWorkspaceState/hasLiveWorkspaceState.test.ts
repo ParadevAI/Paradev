@@ -10,7 +10,9 @@ function make(overrides: {
 }) {
 	return {
 		agentStatus: overrides.agentStatus ?? ("idle" as const),
-		sandboxStatus: overrides.sandboxStatus ?? null,
+		sandbox: overrides.sandboxStatus
+			? { status: overrides.sandboxStatus }
+			: null,
 		type: overrides.type ?? ("worktree" as const),
 		pr: overrides.prState ? { state: overrides.prState } : null,
 		archivedAt: null,

@@ -164,8 +164,10 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 		.filter(Boolean)
 		.join("\n");
 
+	const asleepLabel =
+		workspace.sandbox?.status === "asleep" ? t(workspace.sandbox.label) : null;
 	const whereLabel = isCloud
-		? t({ message: "Cloud workspace" })
+		? (asleepLabel ?? t({ message: "Cloud workspace" }))
 		: isDeviceOffline
 			? t({ message: `${workspace.hostName}: device offline` })
 			: workspace.hostName;
@@ -275,7 +277,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 								// Done and dead states recede so live work owns the contrast.
 								isArchived ||
 									workspace.pr?.state === "merged" ||
-									workspace.sandboxStatus === "failed"
+									workspace.sandbox?.status === "failed"
 									? "text-muted-foreground"
 									: "text-foreground",
 							)}
@@ -292,7 +294,10 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 								)}
 							>
 								{isCloud ? (
-									<CloudGlyph className="size-3.5" />
+									<CloudGlyph
+										className="size-3.5"
+										state={asleepLabel ? "asleep" : "on"}
+									/>
 								) : isDeviceOffline ? (
 									<LuMonitorOff className="size-3.5" strokeWidth={2} />
 								) : (

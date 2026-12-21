@@ -12,9 +12,10 @@ import {
 	useCloudSidebarStore,
 } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import {
-	isCloudWorkspaceRead,
 	isInCloudSidebar,
+	isMyCloudWorkspace,
 } from "renderer/routes/_authenticated/_dashboard/utils/buildCloudSidebar";
+import { useNotificationStore } from "renderer/stores/notifications";
 
 /** What a cloud workspace list row shows about each workspace, and what its controls do. */
 export function useCloudWorkspaceListItems(workspaces: CloudWorkspaceRow[]) {
@@ -27,6 +28,9 @@ export function useCloudWorkspaceListItems(workspaces: CloudWorkspaceRow[]) {
 			: EMPTY_CLOUD_SIDEBAR,
 	);
 	const setInSidebar = useCloudSidebarStore((state) => state.setInSidebar);
+	const workspaceSeenAt = useNotificationStore(
+		(state) => state.workspaceSeenAt,
+	);
 	const openPullRequest = useOpenPullRequestInApp();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const { repositoriesById } = useCloudWorkspaceRepositories({
@@ -49,8 +53,8 @@ export function useCloudWorkspaceListItems(workspaces: CloudWorkspaceRow[]) {
 			repos,
 			pullRequests: pullRequestsById.get(workspace.id) ?? [],
 			isInSidebar: isInCloudSidebar(workspace, entry, userId),
-			isMine: userId !== null && workspace.createdBy?.userId === userId,
-			isRead: isCloudWorkspaceRead(workspace, entry?.lastReadAt),
+			isMine: isMyCloudWorkspace(workspace, userId),
+			seenAt: workspaceSeenAt[workspace.id],
 		};
 	};
 

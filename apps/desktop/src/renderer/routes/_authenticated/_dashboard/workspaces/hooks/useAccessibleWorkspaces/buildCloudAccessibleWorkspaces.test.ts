@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import type { CloudPullRequestStatus } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
 import {
 	type BuildCloudAccessibleWorkspacesParams,
 	buildCloudAccessibleWorkspaces,
-	type CloudAccessiblePullRequestInput,
 	type CloudAccessibleWorkspaceInput,
 } from "./buildCloudAccessibleWorkspaces";
 
@@ -18,6 +18,7 @@ function workspace(
 		name: "Fix login",
 		branch: "fix-login",
 		status: "awake",
+		failureReason: null,
 		agentStatus: null,
 		agentStatusAt: null,
 		createdBy: { userId: ME, name: "Me", image: null },
@@ -29,8 +30,8 @@ function workspace(
 }
 
 function pullRequest(
-	overrides: Partial<CloudAccessiblePullRequestInput> = {},
-): CloudAccessiblePullRequestInput {
+	overrides: Partial<CloudPullRequestStatus> = {},
+): CloudPullRequestStatus {
 	return {
 		url: "https://github.com/acme/app/pull/7",
 		number: 7,
@@ -103,44 +104,12 @@ describe("buildCloudAccessibleWorkspaces", () => {
 		expect(row?.pr?.checks).toEqual([{ name: "ci", status: "pending" }]);
 	});
 
-	test("a finished agent is unread until the reported time has been seen", () => {
-		const reportedAt = new Date("2026-10-20T11:00:00Z");
-		const finished = workspace({
-			agentStatus: "review",
-			agentStatusAt: reportedAt,
-		});
-		const [unread] = build({ cloudWorkspaces: [finished] });
-		expect(unread?.agentStatus).toBe("review");
-		expect(unread?.lastAgentEventAt).toBe(reportedAt.getTime());
-		expect(unread?.seenMarks).toEqual({
-			terminals: [],
-			reportedAt: reportedAt.getTime(),
-		});
-
-		const [seen] = build({
-			cloudWorkspaces: [finished],
-			workspaceSeenAt: { "ws-1": reportedAt.getTime() },
-		});
-		expect(seen?.agentStatus).toBe("idle");
-	});
-
-	test("a manual unread mark reads as finished, but never hides live work", () => {
-		const [marked] = build({ manualUnread: { "ws-1": true } });
-		expect(marked?.agentStatus).toBe("review");
-
-		const [working] = build({
-			cloudWorkspaces: [workspace({ agentStatus: "working" })],
-			manualUnread: { "ws-1": true },
-		});
-		expect(working?.agentStatus).toBe("working");
-	});
-
 	test("sandbox state rides on the row; an archived box is a tombstone", () => {
-		const [provisioning] = build({
-			cloudWorkspaces: [workspace({ status: "provisioning" })],
+		const [asleep] = build({
+			cloudWorkspaces: [workspace({ status: "asleep" })],
 		});
-		expect(provisioning?.sandboxStatus).toBe("provisioning");
-		expect(provisioning?.archivedAt).toBeNull();
+		expect(asleep?.sandbox?.status).toBe("asleep");
+		expect(asleep?.archivedAt).toBeNull();
 
 		const deletedAt = new Date("2026-10-21T00:00:00Z");
 		const [archived] = build({
@@ -149,7 +118,7 @@ describe("buildCloudAccessibleWorkspaces", () => {
 				["ws-1", [pullRequest({ state: "merged", mergedAt: deletedAt })]],
 			]),
 		});
-		expect(archived?.sandboxStatus).toBeNull();
+		expect(archived?.sandbox?.status).toBe("archived");
 		expect(archived?.archivedAt).toBe(deletedAt.getTime());
 		expect(archived?.archiveReason).toBe("merged");
 	});

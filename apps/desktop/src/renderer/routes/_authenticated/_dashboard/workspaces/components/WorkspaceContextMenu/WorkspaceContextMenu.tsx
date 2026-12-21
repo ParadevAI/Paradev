@@ -343,7 +343,8 @@ export function WorkspaceContextMenu({
 							<LuLink className="size-4" />
 							<Trans>Copy link</Trans>
 						</ContextMenuItem>
-						{workspace.sandboxStatus === null ? (
+						{workspace.sandbox === null ||
+						workspace.sandbox.status === "asleep" ? (
 							<ContextMenuItem onSelect={handleSaveAsEnvironment}>
 								<LuBox className="size-4" />
 								<Trans>Save as environment</Trans>
