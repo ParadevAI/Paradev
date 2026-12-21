@@ -1,3 +1,4 @@
+import { replayTargetingProperties } from "@superset/shared/posthog-person";
 import { useEffect } from "react";
 import { ACTIVE_ORG_ID_KEY } from "renderer/hooks/useSignOut";
 import { authClient } from "renderer/lib/auth-client";
@@ -20,6 +21,9 @@ export function PostHogUserIdentifier() {
 		const createdAt = user.createdAt
 			? new Date(user.createdAt).toISOString()
 			: undefined;
+		const targeting = replayTargetingProperties({
+			onboarded: Boolean(user.onboardedAt),
+		});
 		postHogIdentity.identifyUser(
 			user.id,
 			{
@@ -28,10 +32,11 @@ export function PostHogUserIdentifier() {
 				desktop_version: window.App.appVersion,
 				surface: "v2",
 				...(createdAt ? { created_at: createdAt } : {}),
+				...targeting,
 			},
 			// Included in flag evaluation requests so release conditions can
 			// target account age immediately, without waiting for ingestion.
-			createdAt ? { created_at: createdAt } : {},
+			{ ...(createdAt ? { created_at: createdAt } : {}), ...targeting },
 		);
 		setUserId({ userId: user.id });
 	}, [user, setUserId]);

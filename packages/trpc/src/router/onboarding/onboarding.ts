@@ -1,4 +1,4 @@
-import { organizationBilling } from "@superset/auth/billing";
+import { organizationBilling, planTierOfBilling } from "@superset/auth/billing";
 import {
 	PRO_ONBOARDING_STEPS,
 	type ProOnboardingStep,
@@ -70,7 +70,7 @@ async function cloudOnboardingEligibility(
 			eligible ||
 			(firstWorkspaceAt !== null &&
 				now.getTime() - firstWorkspaceAt.getTime() < FUNNEL_WINDOW_MS),
-		planTier: billing.planTier,
+		planTier: planTierOfBilling(billing),
 		autumnPlanId: billing.autumnPlanId,
 	};
 }

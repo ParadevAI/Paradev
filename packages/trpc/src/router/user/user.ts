@@ -1,3 +1,4 @@
+import { syncUserPersonProperties } from "@superset/auth/person-properties";
 import { db } from "@superset/db/client";
 import {
 	members,
@@ -11,6 +12,7 @@ import {
 	COMPANY,
 } from "@superset/shared/constants";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
+import { waitUntil } from "@vercel/functions";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -170,6 +172,7 @@ export const userRouter = {
 			.set({ onboardedAt: new Date() })
 			.where(eq(users.id, userId))
 			.returning();
+		waitUntil(syncUserPersonProperties(userId));
 		// Onboarding completes inside the installed app, which makes it the
 		// broadest first-opened signal (~84% of signups vs ~5% via v2 host
 		// registration); only the first completion counts.

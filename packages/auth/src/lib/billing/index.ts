@@ -39,4 +39,12 @@ export {
 } from "./autumn-billing-events";
 export { withAutumnBilling } from "./legacy/stripe-routes-shim";
 export { autumnBillingDeps } from "./legacy/stripe-routes-shim-deps";
-export { handleStripeBillingEvent } from "./stripe-billing-events";
+export {
+	organizationPlanTier,
+	planTierOfBilling,
+	planTierOfSubscription,
+} from "./plan-tier";
+export {
+	handleStripeBillingEvent,
+	syncPersonPropertiesForStripeEvent,
+} from "./stripe-billing-events";

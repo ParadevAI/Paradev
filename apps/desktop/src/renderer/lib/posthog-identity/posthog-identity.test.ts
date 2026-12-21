@@ -4,6 +4,7 @@ import { createPostHogIdentity } from "./posthog-identity";
 
 function fakePostHog({ optedOut = false, optOutByDefault = false } = {}) {
 	const calls: string[] = [];
+	const args: Record<string, unknown[][]> = {};
 	const state = {
 		optedOut,
 		storedConsent: null as "in" | "out" | null,
@@ -14,8 +15,9 @@ function fakePostHog({ optedOut = false, optOutByDefault = false } = {}) {
 	};
 	const record =
 		(name: string) =>
-		(..._args: unknown[]) => {
+		(...callArgs: unknown[]) => {
 			calls.push(name);
+			args[name] = [...(args[name] ?? []), callArgs];
 		};
 	const posthog = {
 		__loaded: true,
@@ -55,7 +57,7 @@ function fakePostHog({ optedOut = false, optOutByDefault = false } = {}) {
 			state.optedOut = optOutByDefault;
 		},
 	};
-	return { posthog: posthog as unknown as PostHog, calls, state };
+	return { posthog: posthog as unknown as PostHog, calls, args, state };
 }
 
 function setup(
@@ -85,12 +87,16 @@ function setup(
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("postHogIdentity with telemetry off", () => {
-	test("flag requests carry only the user id and plan tier", async () => {
+	test("flag requests carry only the user id and plan tier, not onboarded", async () => {
 		const { identity, calls, requests, state } = setup({
 			flagsDisabled: true,
 		});
 		identity.start(false);
-		identity.identifyUser("user-1", { email: "someone@example.com" });
+		identity.identifyUser(
+			"user-1",
+			{ email: "someone@example.com", onboarded: true },
+			{ onboarded: true },
+		);
 		identity.setPlanTier("pro");
 		identity.setPeople({ app_locale: "en" });
 		identity.setPeopleOnce({ onboarded_surface: "v2" });
@@ -121,6 +127,28 @@ describe("postHogIdentity with telemetry off", () => {
 			distinct_id: "user-1",
 			person_properties: {},
 		});
+	});
+});
+
+describe("identify with telemetry on", () => {
+	test("identify and flag properties carry onboarded and a plan tier known before sign-in", () => {
+		const { identity, args } = setup();
+		identity.start(true);
+		identity.setPlanTier("team");
+		identity.identifyUser(
+			"user-1",
+			{ email: "someone@example.com", onboarded: true },
+			{ onboarded: true },
+		);
+
+		expect(args.identify?.at(-1)).toEqual([
+			"user-1",
+			{ email: "someone@example.com", onboarded: true, plan_tier: "team" },
+		]);
+		expect(args.setPersonPropertiesForFlags?.at(-1)).toEqual([
+			{ onboarded: true, plan_tier: "team" },
+			false,
+		]);
 	});
 });
 
