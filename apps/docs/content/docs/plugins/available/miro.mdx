@@ -1,0 +1,63 @@
+---
+title: Miro
+seoTitle: Miro Plugin
+description: "Read and build Miro boards from your coding agent: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces."
+---
+
+Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.
+
+## MCP Server
+
+Tools come from Miro's own MCP server at `https://mcp.miro.com/`. Paradev proxies each call and adds your credentials. Miro decides which tools the server offers. See [Miro's MCP tools list](https://developers.miro.com/docs/miro-mcp-tools) for the current list.
+
+Some of the tools:
+
+| Tool | What it does | Writes data |
+|:-----|:-------------|:------------|
+| `content_search` | Find boards and spaces by title, description or board text | No |
+| `space_list`, `space_list_boards` | List the spaces in your team and the boards in a space | No |
+| `canvas_read_as_svg`, `canvas_search` | Read a board, or a part of it, as SVG and find items on it | No |
+| `comment_list_comments` | Read the comments on a board or an item | No |
+| `user_who_am_i` | Show the Miro user and team of the connection | No |
+| `board_create` | Make a new board | Yes |
+| `canvas_create_from_svg` | Add items to a board from SVG | Yes |
+| `canvas_update_from_svg` | Change items on a board from SVG. It can also delete items | Yes |
+| `comment_create`, `comment_reply` | Add a comment or reply to one | Yes |
+| `board_share`, `space_share` | Give a user or group a role on a board or space | Yes |
+
+Each tool runs as you, with your Miro permissions. The agent can only reach boards that you can open. Give the agent the full board URL (`https://miro.com/app/board/...`) when you ask about a board.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Miro in your browser and select a team. Paradev registers itself with Miro when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Miro's MCP server accepts OAuth only, not API tokens.
+
+Paradev asks for these permissions:
+
+| Scope | Why |
+|:------|:----|
+| `boards:read` | Read boards, spaces, comments and images |
+| `boards:write` | Create and change boards, items, comments, spaces and sharing |
+| `openid`, `email` | Show your Miro email on the connection |
+
+Miro gives a refresh token, so Paradev renews the access token for you. If Miro ends the sign-in, connect Miro again from the plugin's page.
+
+## Teams and accounts
+
+A Miro connection is your Miro user, and it works in one team: the team you select when you sign in. To work in another team, connect again and select that team. Paradev updates the same connection.
+
+Miro allows one MCP connection per user at a time, across all AI tools. When you connect Miro in Paradev, Miro ends your Miro MCP connection in other tools, such as Claude or Cursor. When you connect Miro in another tool, the Paradev connection stops working until you connect again.
+
+## Limits
+
+- **Plans:** The MCP server works on all Miro plans, including Free. Miro limits the number of tool calls per day: 100 on Free, 500 on Starter, 2,000 on Business and 10,000 on Enterprise. The count resets at 00:00 UTC. Each tool call that the agent makes counts. See [Miro's usage limits](https://developers.miro.com/docs/mcp-usage-and-daily-limits).
+- **Enterprise:** MCP can be off by default. A company admin must turn it on under **Admin settings → Apps and integrations → MCP**. The admin can also:
+  - Let only some teams or user groups use MCP. Select a team that has MCP access when you sign in.
+  - Allow only some MCP clients. If your admin does this, ask them to allow the client named `Paradev`.
+  - Turn off some tools. Keep `user_who_am_i` on, because Paradev uses it to identify your connection. Without it, you cannot connect.
+
+  See [Miro's admin guide](https://help.miro.com/hc/en-us/articles/31625761037202-Miro-MCP-Server-admin-guide).
+- **Data residency:** Miro does not publish where MCP traffic is processed. Ask your Miro account team if this matters to you.

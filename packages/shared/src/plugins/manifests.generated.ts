@@ -1701,6 +1701,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"miro": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "miro",
+		"version": "1.0.0",
+		"description": "Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"miro",
+			"whiteboard",
+			"boards",
+			"diagrams",
+			"collaboration",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Miro",
+					"category": "Productivity",
+					"icon": "miro"
+				},
+				"connector": {
+					"slug": "miro_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.miro.com/"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

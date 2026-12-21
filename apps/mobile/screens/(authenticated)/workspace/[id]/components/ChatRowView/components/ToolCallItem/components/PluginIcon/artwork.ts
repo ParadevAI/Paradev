@@ -109,6 +109,9 @@ export const PLUGIN_SVGS: Record<string, { xml: string; color?: string }> = {
 	stripe: {
 		xml: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#533AFD"/><path fill="#fff" d="M9.375 30.625 30.625 26.119V9.375L9.375 13.934z"/></svg>',
 	},
+	miro: {
+		xml: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M0 6C0 2.68629 2.68629 0 6 0H18C21.3137 0 24 2.68629 24 6V18C24 21.3137 21.3137 24 18 24H6C2.68629 24 0 21.3137 0 18V6Z" fill="#FFDD33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M15.9558 4.57495H13.7771L15.5927 7.76487L11.5985 4.57495H9.41982L11.4169 8.47384L7.24116 4.57495H5.0625L7.24116 9.53775L5.0625 19.4625H7.24116L11.4169 8.82878L9.41982 19.4625H11.5985L15.5927 8.11981L13.7771 19.4625H15.9558L19.95 7.0559L15.9558 4.57495Z" fill="#1C1C1E"/></svg>',
+	},
 	monday: {
 		xml: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 50 100 100" fill="none"><path d="M83.7 84 63 115" stroke="#FF3D57" stroke-width="24" stroke-linecap="round"/><path d="M120.7 84 100 115" stroke="#FFCB00" stroke-width="24" stroke-linecap="round"/><circle cx="136" cy="116" r="12" fill="#00CA72"/></svg>',
 	},

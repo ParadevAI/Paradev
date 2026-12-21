@@ -706,6 +706,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "miro",
+		version: "1.0.0",
+		description: "Read and build Miro boards",
+		interface: { displayName: "Miro", category: "Productivity" },
+		mcpServers: {
+			miro: { type: "http", url: "https://mcp.miro.com/" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",
