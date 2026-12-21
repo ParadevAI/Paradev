@@ -11,7 +11,7 @@ while [ -L "$self" ]; do
 		*) self="$(dirname "$self")/$target" ;;
 	esac
 done
-ROOT="$(cd "$(dirname "$self")/.." && pwd)"
+ROOT="$(cd -P "$(dirname "$self")/.." && pwd)"
 export NODE_PATH="$ROOT/lib/node_modules"
 exec "$ROOT/lib/node" "$ROOT/lib/host-service.js" "$@"
 `;

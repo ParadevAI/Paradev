@@ -38,15 +38,20 @@ describe("writeHostWrapper", () => {
 			join(prefix, "bin", "superset-host"),
 		);
 
-		const result = spawnSync(join(prefix, "bin", "superset-host"), [
-			"--version",
-		]);
+		// A link to the whole `bin/` directory, as well as links to the file.
+		symlinkSync(join(libexec, "bin"), join(prefix, "linked-bin"));
 
-		expect(result.stderr.toString()).toBe("");
-		expect(result.stdout.toString().split("\n")).toEqual([
-			join(libexec, "lib", "node_modules"),
-			`${join(libexec, "lib", "host-service.js")} --version`,
-			"",
-		]);
+		for (const dir of ["bin", "linked-bin"]) {
+			const result = spawnSync(join(prefix, dir, "superset-host"), [
+				"--version",
+			]);
+
+			expect(result.stderr.toString()).toBe("");
+			expect(result.stdout.toString().split("\n")).toEqual([
+				join(libexec, "lib", "node_modules"),
+				`${join(libexec, "lib", "host-service.js")} --version`,
+				"",
+			]);
+		}
 	});
 });
