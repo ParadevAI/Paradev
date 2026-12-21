@@ -1608,22 +1608,8 @@
     {
       "idx": 229,
       "version": "7",
-      "when": 1797580365685,
+      "when": 1797841016257,
       "tag": "0229_chats_dev_runtime",
-      "breakpoints": true
-    },
-    {
-      "idx": 230,
-      "version": "7",
-      "when": 1797582965216,
-      "tag": "0230_chats_trigger_events_received",
-      "breakpoints": true
-    },
-    {
-      "idx": 231,
-      "version": "7",
-      "when": 1797618779496,
-      "tag": "0231_chats_dev_runtime_review",
       "breakpoints": true
     }
   ]
