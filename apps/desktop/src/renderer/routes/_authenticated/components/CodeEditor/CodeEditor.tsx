@@ -72,6 +72,7 @@ interface CodeEditorProps {
 	ariaLabel?: string;
 	/** Tab indents; off in a form, so Tab moves focus to the next field. */
 	tabIndents?: boolean;
+	lineWrapping?: boolean;
 	fillHeight?: boolean;
 	className?: string;
 	editorRef?: MutableRefObject<CodeEditorAdapter | null>;
@@ -92,6 +93,7 @@ export function CodeEditor({
 	placeholder,
 	ariaLabel,
 	tabIndents = true,
+	lineWrapping = false,
 	fillHeight = true,
 	className,
 	editorRef,
@@ -110,6 +112,7 @@ export function CodeEditor({
 		theme: Theme;
 	} | null>(null);
 	const editableCompartment = useRef(new Compartment()).current;
+	const lineWrappingCompartment = useRef(new Compartment()).current;
 	const onChangeRef = useRef(onChange);
 	const onSaveRef = useRef(onSave);
 	const onScrollPositionChangeRef = useRef(onScrollPositionChange);
@@ -221,6 +224,7 @@ export function CodeEditor({
 				saveKeymap,
 				highlightCompartment.of(initialHighlighting ?? []),
 				themeCompartment.of(editorTheme),
+				lineWrappingCompartment.of(lineWrapping ? EditorView.lineWrapping : []),
 				languageCompartment.of([]),
 				updateListener,
 			],
@@ -301,6 +305,19 @@ export function CodeEditor({
 			]),
 		});
 	}, [editableCompartment, readOnly]);
+
+	useEffect(() => {
+		const view = viewRef.current;
+		if (!view) return;
+		const wrapping =
+			lineWrappingCompartment.get(view.state) === EditorView.lineWrapping;
+		if (wrapping === lineWrapping) return;
+		view.dispatch({
+			effects: lineWrappingCompartment.reconfigure(
+				lineWrapping ? EditorView.lineWrapping : [],
+			),
+		});
+	}, [lineWrapping, lineWrappingCompartment]);
 
 	useEffect(() => {
 		let cancelled = false;

@@ -6,6 +6,7 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/state/paneScrollStateCache";
 import { CodeEditor } from "renderer/routes/_authenticated/components/CodeEditor";
 import type { CodeEditorAdapter } from "renderer/routes/_authenticated/components/CodeEditor/CodeEditorAdapter";
+import { useFileEditorWrapLines } from "renderer/stores/file-editor-preferences";
 import { detectLanguage } from "shared/detect-language";
 import type { ViewProps } from "../../types";
 
@@ -20,6 +21,7 @@ export function CodeView({
 	onPositionRevealed,
 }: ViewProps) {
 	const editorRef = useRef<CodeEditorAdapter | null>(null);
+	const wrapLines = useFileEditorWrapLines();
 	usePendingFilePosition({
 		editorRef,
 		isReady: document.content.kind === "text",
@@ -66,6 +68,7 @@ export function CodeView({
 				pendingPosition ? undefined : initialScrollPosition
 			}
 			onScrollPositionChange={handleScrollPositionChange}
+			lineWrapping={wrapLines}
 			fillHeight
 		/>
 	);
