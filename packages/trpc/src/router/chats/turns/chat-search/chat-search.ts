@@ -289,6 +289,7 @@ export async function searchChats(
 		return { hits: [], next: null };
 	let mode: Cursor["mode"] =
 		before?.mode ?? (terms.words.length ? "words" : "text");
+	if (mode === "words" && !terms.words.length) return { hits: [], next: null };
 	let rows = await matching(groups, terms, mode, limit, before);
 	if (!before && mode === "words" && rows.length === 0 && substring) {
 		mode = "text";

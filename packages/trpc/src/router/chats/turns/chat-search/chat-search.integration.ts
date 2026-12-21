@@ -249,6 +249,9 @@ describe("searching past chats", () => {
 			),
 		).toEqual(ids.reverse());
 		expect(third.next).toBeNull();
+		expect(
+			await searchChats(inTeam(), { query: "!!!", before: first.next ?? "" }),
+		).toEqual({ hits: [], next: null });
 	});
 });
 
