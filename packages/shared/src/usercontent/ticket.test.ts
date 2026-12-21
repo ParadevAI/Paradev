@@ -197,15 +197,15 @@ describe("agent session tickets", () => {
 		expect(await verifyAgentSessionTicket("s1", page)).toBeNull();
 	});
 
-	test("a delete ticket keeps its scope", async () => {
+	test("delete, debug and agent tickets keep their scope", async () => {
 		const exp = Math.floor(Date.now() / 1000) + 60;
-		const ticket = await signAgentSessionTicket("s1", {
-			sessionId: "sess",
-			scope: "delete",
-			exp,
-		});
-		expect((await verifyAgentSessionTicket("s1", ticket))?.scope).toBe(
-			"delete",
-		);
+		for (const scope of ["delete", "debug", "agent"] as const) {
+			const ticket = await signAgentSessionTicket("s1", {
+				sessionId: "sess",
+				scope,
+				exp,
+			});
+			expect((await verifyAgentSessionTicket("s1", ticket))?.scope).toBe(scope);
+		}
 	});
 });

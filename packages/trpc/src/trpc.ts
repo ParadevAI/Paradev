@@ -25,6 +25,7 @@ import {
 	verifyTurnToken,
 } from "./lib/agent-turn/turn-token";
 import { posthog } from "./lib/analytics";
+import { organizationFlagEnabled } from "./lib/feature-flags";
 import {
 	type SandboxCaller,
 	sandboxMayCall,
@@ -421,6 +422,23 @@ export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
 	}
 
 	return next({ ctx });
+});
+
+export const DEBUG_VIEW_FLAG = "devs-debug-view";
+
+/** A debug view: off unless DEBUG_VIEW_FLAG is on for the organization the person acts in. See AGENTS.md. */
+export const debugProcedure = personProcedure.use(async ({ ctx, next }) => {
+	const organizationId = ctx.activeOrganizationId;
+	if (
+		!organizationId ||
+		!(await organizationFlagEnabled(posthog, DEBUG_VIEW_FLAG, organizationId))
+	) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "The debug view is off for this organization.",
+		});
+	}
+	return next({ ctx: { ...ctx, activeOrganizationId: organizationId } });
 });
 
 export const AGENT_WORKER_SECRET_HEADER = "x-agent-worker-secret";

@@ -3,7 +3,7 @@ import {
 	messagesOf,
 	toThreadItems,
 } from "@superset/chats-core";
-import type { LiveTurn, LiveTurns } from "@superset/chats-sync";
+import type { LiveTurn, LiveTurns, TurnOutcome } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
@@ -16,6 +16,7 @@ import {
 import { LuLoader } from "react-icons/lu";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
+import { TurnStatusLine } from "./components/TurnStatusLine";
 import { WorkingRow } from "./components/WorkingRow";
 
 const NEAR_BOTTOM_PX = 120;
@@ -34,6 +35,10 @@ interface ChatThreadProps {
 	working: LiveTurn[];
 	/** Every Dev's turn in flight, for the turns nested in the ones shown. */
 	live: LiveTurns;
+	/** How the Devs' last turns here ended, shown after the newest message. */
+	outcomes: TurnOutcome[];
+	/** Whether the person sees what a Dev does, or only that it is working. */
+	showsWork: (devId: string) => boolean;
 }
 
 /**
@@ -52,6 +57,8 @@ export function ChatThread({
 	intro,
 	working,
 	live,
+	outcomes,
+	showsWork,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
 	const items = useMemo(() => toThreadItems(messages), [messages]);
@@ -176,7 +183,16 @@ export function ChatThread({
 						live={live}
 						turn={turn}
 						isGroup={isGroup}
+						showsWork={showsWork(turn.devId)}
 					/>
+				))}
+				{outcomes.map((outcome) => (
+					<div key={outcome.devId} className="px-4 pt-1.5">
+						<TurnStatusLine
+							name={state.devs[outcome.devId]?.name ?? ""}
+							status={outcome.failed ? "failed" : "done"}
+						/>
+					</div>
 				))}
 			</div>
 		</div>

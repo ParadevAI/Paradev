@@ -1064,6 +1064,15 @@ msgstr "{daysLeft, plural, other {剩余 # 天}}"
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {你的账户已停用，将在#天后被永久删除。重新激活即可恢复到你离开时的状态。} other {你的账户已停用，将在#天后被永久删除。重新激活即可恢复到你离开时的状态。}}"
 
+msgid "{dev} couldn't finish"
+msgstr "{dev} 未能完成"
+
+msgid "{dev} is done"
+msgstr "{dev} 已完成"
+
+msgid "{dev} is working…"
+msgstr "{dev} 正在工作…"
+
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 

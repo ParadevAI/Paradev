@@ -17,6 +17,7 @@ import type {
 } from "@superset/chats-sync";
 import { db, dbWs } from "@superset/db/client";
 import {
+	type ChatsTurnTrace,
 	chatsAgentReads,
 	chatsAgentSeedFiles,
 	chatsAgents,
@@ -63,6 +64,8 @@ import { env } from "../../env";
 import { anchorAttachments } from "../../lib/attachments/attachments";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { presignedGetUrl } from "../../lib/r2";
+import { chatsDebugRouter } from "./debug";
+import { debugViewOn, findDebugAccess } from "./debug/utils/debugAccess";
 import { publishChats } from "./publish";
 import {
 	allListings,
@@ -109,7 +112,6 @@ import {
 import { STALE_TURN_MS } from "./turns/flow";
 import { OWNER_NOTES_FILE, storedOwnerNotes } from "./turns/owner-notes";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
-import { turnTrace } from "./turnTrace";
 import { chatsProcedure } from "./utils/chatsProcedure";
 import {
 	agentView,
@@ -121,7 +123,6 @@ import {
 	toQuestion,
 	toUser,
 } from "./views";
-import { watchSessionLog } from "./watchSessionLog";
 
 const RECENT_MESSAGES = 200;
 const TITLE_MAX = 60;
@@ -194,7 +195,8 @@ const toTurnDetails = (turn: typeof chatsTurns.$inferSelect) => ({
 	startedAt: turn.startedAt?.toISOString() ?? null,
 	settledAt: turn.settledAt?.toISOString() ?? null,
 	endedAt: turn.endedAt?.toISOString() ?? null,
-	trace: turn.trace,
+	/** @deprecated Always null: a turn's trace is the owner's debug view, `debug.turnTrace`. */
+	trace: null as ChatsTurnTrace | null,
 });
 
 const organizationInput = z.object({ organizationId: z.string().uuid() });
@@ -921,11 +923,22 @@ export const chatsRouter = {
 				: payload;
 		}),
 
-	/** Where a Dev's box streams its work in a chat the person is in, with a short-lived read-only token. */
+	/**
+	 * @deprecated Use `debug.watchToken`. Released desktops call it. It serves the Dev's owner only, with the debug
+	 * view on for the chat's organization; anyone else hears CONFLICT, as for a Dev that is not working.
+	 */
 	watchToken: chatsProcedure
 		.input(groupInput.extend({ devId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
-			await assertMember(ctx.session.user.id, input.groupId);
+			const userId = ctx.session.user.id;
+			await assertMember(userId, input.groupId);
+			const access = await findDebugAccess({ userId, ...input });
+			if (access.kind !== "ok" || !(await debugViewOn(access.organizationId))) {
+				throw new TRPCError({
+					code: "CONFLICT",
+					message: "Only the Dev's owner can watch it work",
+				});
+			}
 			const runtime = chatsTurnRuntime();
 			const ticket = runtime
 				? await watchTicket(runtime, input.devId, input.groupId)
@@ -939,7 +952,7 @@ export const chatsRouter = {
 			return ticket;
 		}),
 
-	watchSessionLog,
+	debug: chatsDebugRouter,
 
 	/** A task in a chat, from the task form. Its card is the message it returns. */
 	createTask: chatsProcedure
@@ -1118,14 +1131,10 @@ export const chatsRouter = {
 						)
 						.orderBy(asc(chatsTurns.createdAt))
 				: [];
-			const withTrace = async (row: typeof chatsTurns.$inferSelect) => ({
-				...toTurnDetails(row),
-				trace: await turnTrace(row),
-			});
 			return {
 				message: await messageView(message),
-				turn: turn ? await withTrace(turn) : null,
-				asks: await Promise.all(asks.map(withTrace)),
+				turn: turn ? toTurnDetails(turn) : null,
+				asks: asks.map(toTurnDetails),
 			};
 		}),
 

@@ -28,7 +28,6 @@ import {
 	isRealtimeUpdate,
 } from "@superset/shared/realtime";
 import {
-	type AgentSessionTicketScope,
 	signPageConnectTicket,
 	verifyAgentSessionTicket,
 	verifyPageConnectTicket,
@@ -52,7 +51,7 @@ import type { RealtimeEnv } from "./types";
 import { UserHub } from "./user-hub";
 import { encodeClaimsHeader } from "./utils/claimsHeader";
 import { readBodyWithin } from "./utils/readBodyWithin";
-import { ticketAllows } from "./utils/sessionTicketScope";
+import { type SessionAccess, ticketAllows } from "./utils/sessionTicketScope";
 import { WORKSPACE_CLAIMS_HEADER, WorkspaceHub } from "./workspace-hub";
 
 type AppContext = { Bindings: RealtimeEnv };
@@ -669,7 +668,7 @@ const MAX_AGENT_APPEND_BYTES = 4 * 1024 * 1024;
 async function agentSessionTicket(
 	c: Context<AppContext>,
 	token: string | null,
-	scope: AgentSessionTicketScope,
+	access: SessionAccess,
 ) {
 	if (!token) return null;
 	const claims = await verifyAgentSessionTicket(
@@ -677,7 +676,7 @@ async function agentSessionTicket(
 		token,
 	);
 	if (!claims || claims.sessionId !== c.req.param("sessionId")) return null;
-	if (!ticketAllows(claims.scope, scope)) return null;
+	if (!ticketAllows(claims.scope, access)) return null;
 	return claims;
 }
 
@@ -688,7 +687,7 @@ app.get("/v2/agent-runtime/sessions/:sessionId/stream", async (c) => {
 	const claims = await agentSessionTicket(
 		c,
 		c.req.query("ticket") ?? extractToken(c),
-		"read",
+		"events",
 	);
 	if (!claims) return acceptAndClose(4401, "Unauthorized");
 	const target = new URL("https://realtime/subscribe");
@@ -701,7 +700,7 @@ app.get("/v2/agent-runtime/sessions/:sessionId/stream", async (c) => {
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/events", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "read");
+	const claims = await agentSessionTicket(c, extractToken(c), "events");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const limit = Math.min(
 		Math.max(Number(c.req.query("limit") ?? 500) || 500, 1),
@@ -716,14 +715,14 @@ app.get("/v2/agent-runtime/sessions/:sessionId/events", async (c) => {
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/head", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "read");
+	const claims = await agentSessionTicket(c, extractToken(c), "head");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
 	return c.json(await stub.head());
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/transcript", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	const claims = await agentSessionTicket(c, extractToken(c), "transcript");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const after = Math.max(Number(c.req.query("after") ?? 0) || 0, 0);
 	const stepKey = c.req.query("stepKey");
@@ -737,7 +736,7 @@ app.get("/v2/agent-runtime/sessions/:sessionId/transcript", async (c) => {
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/inbox", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	const claims = await agentSessionTicket(c, extractToken(c), "inbox");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
 	const messages = await stub.inbox();
@@ -747,7 +746,7 @@ app.get("/v2/agent-runtime/sessions/:sessionId/inbox", async (c) => {
 });
 
 app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	const claims = await agentSessionTicket(c, extractToken(c), "append");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	if (Number(c.req.header("content-length") ?? 0) > MAX_AGENT_APPEND_BYTES) {
 		return c.json({ error: "Too large" }, 413);

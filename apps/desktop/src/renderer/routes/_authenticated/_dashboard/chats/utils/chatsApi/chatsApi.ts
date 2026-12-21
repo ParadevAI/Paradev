@@ -1,6 +1,7 @@
 import { fileTypeFor } from "@superset/chats-core";
 import {
 	ApiError,
+	type ApiTurnDetails,
 	cachedFileLinks,
 	type SyncApi,
 	type TaskForm,
@@ -35,7 +36,6 @@ export type ChatsApi = Pick<
 	| "putFilePart"
 	| "finishFileUpload"
 	| "fileLink"
-	| "watchToken"
 	| "answerQuestion"
 	| "registry"
 	| "registryListing"
@@ -49,11 +49,18 @@ export type ChatsApi = Pick<
 	| "commentOnTask"
 	| "taskActivity"
 > & {
-	/** A read ticket for a Dev's session log in a chat, where its function turns write; null when it has none. */
-	watchSessionLog: (
-		devId: string,
-		groupId: string,
-	) => Promise<SessionLogTicket | null>;
+	/** The Dev owner's debug view: each call is refused unless the organization has it on and the person owns the Dev. */
+	debug: {
+		enabled: () => Promise<boolean>;
+		/** Where the Dev's box streams a box turn's work in the chat. */
+		watchToken: SyncApi["watchToken"];
+		/** A debug ticket for the Dev's session log in the chat, where its function turns write; null when it has none. */
+		sessionLog: (
+			devId: string,
+			groupId: string,
+		) => Promise<SessionLogTicket | null>;
+		turnTrace: (turnId: string) => Promise<ApiTurnDetails["trace"]>;
+	};
 };
 
 /**
@@ -158,10 +165,17 @@ export function createChatsApi(
 					plugins,
 				}),
 			) as ReturnType<ChatsApi["installListing"]>,
-		watchToken: (devId, groupId) =>
-			call(chats.watchToken.mutate({ devId, groupId })),
-		watchSessionLog: (devId, groupId) =>
-			call(chats.watchSessionLog.mutate({ devId, groupId })),
+		debug: {
+			enabled: () => call(chats.debug.enabled.query()),
+			watchToken: (devId, groupId) =>
+				call(chats.debug.watchToken.mutate({ devId, groupId })),
+			sessionLog: (devId, groupId) =>
+				call(chats.debug.sessionLog.mutate({ devId, groupId })),
+			turnTrace: (turnId) =>
+				call(chats.debug.turnTrace.query({ turnId })) as Promise<
+					ApiTurnDetails["trace"]
+				>,
+		},
 		messageDetails: (messageId) =>
 			call(chats.messageDetails.query({ messageId })) as ReturnType<
 				ChatsApi["messageDetails"]

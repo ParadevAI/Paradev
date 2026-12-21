@@ -132,6 +132,7 @@ export interface ApiTurnDetails {
 	startedAt: string | null;
 	settledAt: string | null;
 	endedAt: string | null;
+	/** Null from current servers: the trace is the Dev owner's debug view, which `withTraces` adds. */
 	trace: ApiTurnTrace | null;
 }
 

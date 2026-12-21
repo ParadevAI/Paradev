@@ -1058,6 +1058,15 @@ msgstr "{daysLeft, plural, one {Залишився # день} few {Залиши
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {Ваш обліковий запис деактивовано, і його буде остаточно видалено через # день. Активуйте його знову, щоб відновити все точно так, як було.} few {Ваш обліковий запис деактивовано, і його буде остаточно видалено через # дні. Активуйте його знову, щоб відновити все точно так, як було.} many {Ваш обліковий запис деактивовано, і його буде остаточно видалено через # днів. Активуйте його знову, щоб відновити все точно так, як було.} other {Ваш обліковий запис деактивовано, і його буде остаточно видалено через # дня. Активуйте його знову, щоб відновити все точно так, як було.}}"
 
+msgid "{dev} couldn't finish"
+msgstr "{dev}: не вдалося завершити"
+
+msgid "{dev} is done"
+msgstr "{dev}: готово"
+
+msgid "{dev} is working…"
+msgstr "{dev} працює…"
+
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 

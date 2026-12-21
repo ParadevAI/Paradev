@@ -40,3 +40,15 @@ enough.**
 10. **Put a schema migration in its own PR.** A migration inside #7726 blocked its revert.
 11. **Remove a deprecated procedure only with evidence** that no live client calls it (the skill,
     step 4). Raising `MINIMUM_DESKTOP_VERSION` is a product decision.
+
+## Debug procedures
+
+A procedure under a `debug` namespace (`chats.debug.*`) is built on `debugProcedure` and is not a
+product surface:
+
+- It has **no compatibility promise**. Rules 1–11 do not apply: change or remove it freely.
+- **No product screen may depend on it.** A client shows its output only as an optional debug view,
+  and works the same when the call is refused or missing.
+- It is **off unless we turn it on**: `debugProcedure` refuses unless the per-organization flag
+  `devs-debug-view` is on, and each procedure also checks who may see the data (for Devs, the
+  Dev's owner only).
