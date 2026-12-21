@@ -13,17 +13,70 @@ import {
 } from "@vercel/sandbox";
 import { env } from "../../src/env";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
+import { createOwnScratch } from "./names";
+import { patientFetch } from "./network";
 
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
+export const SCRATCH_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+/** Longer than any one command: a command started with less than this left could outlive its session. */
+export const KEEP_ALIVE_WINDOW_MS = 45 * 60 * 1000;
+const MIN_TOP_UP_MS = 5 * 60 * 1000;
+const EXTEND_RETRY_LEFT_MS = 10 * 60 * 1000;
+
+export class SessionResumed extends Error {}
+
+const sandboxFetch = patientFetch();
 
 export const credentials = () => ({
 	token: env.VERCEL_SANDBOX_TOKEN,
 	teamId: env.VERCEL_SANDBOX_TEAM_ID,
 	projectId: env.VERCEL_SANDBOX_PROJECT_ID,
+	fetch: sandboxFetch,
 });
 
+/**
+ * A scratch box is not persistent, so a resumed session starts from the image
+ * with the run's files gone, and re-attaches the run's drive while the ended
+ * session may still hold it.
+ */
 const box = (name: string) =>
-	Sandbox.get({ ...credentials(), name, resume: false });
+	Sandbox.get({
+		...credentials(),
+		name,
+		resume: false,
+		onResume: async () => {
+			throw new SessionResumed(
+				`${name} resumed a new session: its session ended and the run's state on it is gone`,
+			);
+		},
+	});
+
+export function topUpFor(
+	expiresAt: Date | undefined,
+	now: number,
+	windowMs = KEEP_ALIVE_WINDOW_MS,
+): number {
+	if (!expiresAt) return 0;
+	const short = now + windowMs - expiresAt.getTime();
+	return short > 0 ? Math.max(short, MIN_TOP_UP_MS) : 0;
+}
+
+/** A failed extend with time still left is retried by the next command instead of ending the run. */
+export async function keepAlive(
+	sandbox: Pick<Sandbox, "expiresAt" | "extendTimeout">,
+	now = Date.now(),
+): Promise<void> {
+	const extension = topUpFor(sandbox.expiresAt, now);
+	if (!extension) return;
+	await sandbox.extendTimeout(extension).catch((error: unknown) => {
+		const left = (sandbox.expiresAt?.getTime() ?? now) - now;
+		if (error instanceof SessionResumed || left <= EXTEND_RETRY_LEFT_MS)
+			throw error;
+		console.warn(
+			`extending the session failed with ${Math.round(left / 60_000)} min left: ${error instanceof Error ? error.message : String(error)}`,
+		);
+	});
+}
 
 export async function assertProject(expected: string): Promise<string> {
 	const { token, teamId, projectId } = credentials();
@@ -78,6 +131,8 @@ export const agentsMount = (drive: string | null): SandboxMounts =>
 /** No network: a golden's docker data may hold restart-always containers. */
 export function createScratch(args: {
 	name: string;
+	/** The run's prefix: a name taken under it is this run's own box. */
+	runPrefix: string;
 	region: string;
 	mounts: SandboxMounts;
 	image?: string;
@@ -85,7 +140,7 @@ export function createScratch(args: {
 }): Promise<Sandbox> {
 	const common = {
 		...credentials(),
-		timeout: 60 * 60 * 1000,
+		timeout: SCRATCH_TIMEOUT_MS,
 		env: {},
 		persistent: false,
 		resources: { vcpus: 4 },
@@ -94,21 +149,36 @@ export function createScratch(args: {
 		mounts: args.mounts,
 		networkPolicy: "deny-all" as const,
 	};
-	return args.golden
-		? Sandbox.fork({ ...common, sourceSandbox: args.golden })
-		: Sandbox.create({
-				...common,
-				image: args.image,
-				region: args.region as SandboxRegion,
-			});
+	return createOwnScratch(
+		args.name,
+		args.runPrefix,
+		() =>
+			args.golden
+				? Sandbox.fork({ ...common, sourceSandbox: args.golden })
+				: Sandbox.create({
+						...common,
+						image: args.image,
+						region: args.region as SandboxRegion,
+					}),
+		async () => {
+			await waitStatus(args.name, "running");
+			return box(args.name);
+		},
+	);
 }
 
-export async function mustRun(name: string, script: string): Promise<string> {
-	const done = await (await box(name)).runCommand({
-		cmd: "bash",
-		args: ["-c", script],
-		sudo: true,
-	});
+/** `safeToRepeat` starts it detached, so a request a network drop cut off may be sent again. */
+export async function mustRun(
+	name: string,
+	script: string,
+	{ safeToRepeat = false } = {},
+): Promise<string> {
+	const sandbox = await box(name);
+	await keepAlive(sandbox);
+	const command = { cmd: "bash", args: ["-c", script], sudo: true };
+	const done = safeToRepeat
+		? await (await sandbox.runCommand({ ...command, detached: true })).wait()
+		: await sandbox.runCommand(command);
 	if (done.exitCode !== 0) {
 		throw new Error(
 			`${name} exited ${done.exitCode}: ${(await done.stderr()).slice(-800)}`,
@@ -150,7 +220,8 @@ export async function waitStatus(
 export function identity(args: {
 	bundleSha: string;
 	organizationId: string;
-	repositoryUrl: string;
+	/** null boots with no checkout, as a workspace of an environment with no repository does. */
+	repositoryUrl: string | null;
 	branch: string;
 	overlay: boolean;
 }): string {
@@ -160,13 +231,15 @@ export function identity(args: {
 		SUPERSET_API_URL: "https://api.convert-check.invalid",
 		SUPERSET_SANDBOX_WORKSPACE_ID: crypto.randomUUID(),
 		SUPERSET_SANDBOX_ORGANIZATION_ID: args.organizationId,
-		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
-			{ url: args.repositoryUrl, branch: args.branch, path: "." },
-		]),
+		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(
+			args.repositoryUrl
+				? [{ url: args.repositoryUrl, branch: args.branch, path: "." }]
+				: [],
+		),
 		SUPERSET_SANDBOX_IMAGE_TAG: "superset-hostsvc",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
-		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.convert-check.invalid",
+		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 		...(args.overlay ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 	});
 }

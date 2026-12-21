@@ -306,6 +306,37 @@ describe("useChatSession", () => {
 		client.close();
 		await stack.runtime.dispose();
 	});
+	test("a load that fails after a ready flip retries at once", async () => {
+		const stack = await startStack();
+		let refuse = (_error: Error) => {};
+		let calls = 0;
+		const transport = new Proxy(stack.transport, {
+			get: (target, key) =>
+				key === "getSession"
+					? (input: { sessionId: string }) =>
+							++calls === 1
+								? new Promise((_, reject) => {
+										refuse = reject;
+									})
+								: target.getSession(input)
+					: Reflect.get(target, key),
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport, wait: manual.wait });
+		const view = render(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		await domWaitFor(() => expect(calls).toBe(1));
+
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		act(() => refuse(new Error("gone")));
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(manual.delays).not.toContain(250);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("holds a prompt sent before the host connects and sends it once connected", async () => {
 		const stack = await startStack();
 		let up = false;

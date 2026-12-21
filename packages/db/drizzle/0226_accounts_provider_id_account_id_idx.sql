@@ -1,0 +1,1 @@
+CREATE INDEX "accounts_provider_id_account_id_idx" ON "auth"."accounts" USING btree ("provider_id","account_id");

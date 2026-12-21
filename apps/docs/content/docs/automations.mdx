@@ -23,7 +23,7 @@ The list shows 7-day run health (successful, failed, and missed runs) and splits
 
 ## Requirements
 
-- **A Pro plan**: Automations are a [Pro feature](https://paradev.com/pricing). Creating, running, and resuming one needs a Pro or Enterprise subscription on the organization, from the app, CLI, or SDK. After a downgrade, automations stay and can be edited, paused, or archived, but they stop firing until the organization upgrades.
+- **A paid plan**: Your organization needs [Pro, Team, Ultra, or Enterprise](https://paradev.com/pricing) to create, run, or resume an automation from the app, CLI, or SDK. After a downgrade, automations stay and can be edited, paused, or archived, but they stop firing until the organization upgrades.
 - **A project, or session mode**: automations usually run against a v2 project linked to a GitHub repo. Pick **No project** and each run creates a [session workspace](/workspaces#sessions) instead.
 - **A target device**: the device you pick when creating the automation.
 - **A connected integration, for event triggers**: connect GitHub, Slack, Linear, Sentry, Notion, or Microsoft Teams from **Integrations** before you add one of its triggers. Microsoft Teams triggers need an Enterprise plan; every other trigger works on Pro.
@@ -38,7 +38,7 @@ Click **Automations → New automation** and fill in:
 - **Workspace**: **New workspace** (each run makes its own), **Same workspace** (the first run makes one and later runs reuse it), or a workspace you pick. With a shared workspace, **Session mode** chooses **Start fresh** (a new agent conversation each run) or **Continue** (the agent picks up where the last run left off).
 - **Project**: the v2 project the session runs against, or **No project** for a session per run.
 - **Trigger**: an event from a connected integration, a webhook, or a schedule. See [Triggers](#triggers).
-- **Agent**: Claude, Codex, Amp, or anything else you've set up under **Settings → Agents**.
+- **Agent**: Claude, Codex, Amp, or anything else you've set up under **Settings → Terminal → Agent settings**.
 
 ## Triggers
 
@@ -105,6 +105,17 @@ Examples:
 - `FREQ=DAILY;BYHOUR=9;BYMINUTE=0`: every day at 9:00 AM
 - `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0`: weekdays at 9:00 AM
 - `FREQ=WEEKLY;BYDAY=FR;BYHOUR=17;BYMINUTE=0`: every Friday at 5:00 PM
+
+### Run maintenance while your laptop is off
+
+In **Automations → New automation**, choose a project and an agent. Set **Device** to **Cloud** and select **New workspace** to keep each run on its own branch. Cloud runs count toward your [cloud usage limit](/cloud-workspaces#usage-and-billing).
+
+| Task | Schedule | Example prompt |
+| --- | --- | --- |
+| Nightly maintenance | Daily at 3 AM | Check for patch updates. Try one update and run the tests. Leave the diff and test results for me to review. Do not merge. |
+| Flaky test investigation | Monday at 9 AM | Repeat the failing test 20 times. If it fails intermittently, try a fix and repeat the same checks. Report both failure counts. If you cannot reproduce it, leave the code unchanged. |
+
+Give the agent the test command and any failing test names. Use **Run now** to check that the cloud environment has the dependencies it needs. In **Run History**, open the workspace to review the diff and test output. The **created** status confirms only that the workspace started.
 
 ## Runs
 

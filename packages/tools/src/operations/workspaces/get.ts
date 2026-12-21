@@ -65,7 +65,7 @@ async function hostDetail(ctx: ToolContext, hostId: string, id: string) {
 	const [workspaces, hosts] = await Promise.all([
 		ctx.host(hostId).then((host) => host.workspace.list.query()),
 		ctx.api.host.list
-			.query({ organizationId: ctx.organizationId })
+			.query({ organizationId: ctx.organizationId, presence: false })
 			.catch(() => [] as Array<{ id: string; name: string }>),
 	]);
 	const workspace = workspaces.find((row) => row.id === id);

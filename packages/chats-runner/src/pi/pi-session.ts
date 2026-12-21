@@ -28,6 +28,7 @@ import {
 	questionsOverHttp,
 } from "../chat-ui/chat-ui.ts";
 import type { OpenedSession } from "../hub/hub.ts";
+import { lastReplyText } from "../last-reply/last-reply.ts";
 import {
 	memoryPrompt,
 	ownerNotesPrompt,
@@ -286,6 +287,7 @@ export async function openPiSession(
 		const model = await createSessionModel({ ...opts, chatId });
 		const mcp = createSessionMcp({ agentDir, apiUrl: opts.apiUrl, chatId });
 		const settingsManager = SettingsManager.inMemory({
+			cacheWarming: "streaming",
 			compaction: {
 				enabled: true,
 				reserveTokens: compactionReserve(model.model.contextWindow, limits),
@@ -414,7 +416,7 @@ export async function openPiSession(
 			const last = lastAssistant(old.session);
 			if (last?.stopReason === "aborted") return null;
 			if (last?.stopReason !== "error")
-				note = old.session.getLastAssistantText()?.trim() || null;
+				note = lastReplyText(old.session.messages) ?? null;
 		}
 		note ??=
 			getLatestCompactionEntry(old.session.sessionManager.getBranch())

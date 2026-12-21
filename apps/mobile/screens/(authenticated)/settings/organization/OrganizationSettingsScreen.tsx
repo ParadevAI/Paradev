@@ -7,7 +7,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { useReadableInset } from "@/hooks/useReadableInset";
 import { useTheme } from "@/hooks/useTheme";
-import { useSession } from "@/lib/auth/client";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
 import { OrganizationAvatar } from "@/screens/(authenticated)/components/OrganizationAvatar";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
@@ -17,7 +16,6 @@ import { UserAvatar } from "../components/UserAvatar";
 export function OrganizationSettingsScreen() {
 	const theme = useTheme();
 	const router = useRouter();
-	const { refetch } = useSession();
 	const {
 		organizations,
 		activeOrganization,
@@ -87,7 +85,7 @@ export function OrganizationSettingsScreen() {
 						}
 						onPress={() => {
 							router.dismissAll();
-							void switchOrganization(organization.id).then(() => refetch());
+							void switchOrganization(organization.id);
 						}}
 						isLast={index === organizations.length - 1}
 					/>

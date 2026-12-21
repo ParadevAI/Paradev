@@ -59,6 +59,7 @@ import {
 } from "./lib/billing/subscription-events";
 import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
+import { jwtHeaderOverHttp } from "./lib/jwt-header-over-http";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import { withOrganizationMembersLock } from "./lib/organization-members-lock";
@@ -421,48 +422,50 @@ export const auth = betterAuth({
 				enabled: false,
 			},
 		}),
-		jwt({
-			jwks: {
-				keyPairConfig: { alg: "RS256" },
-			},
-			adapter: jwksAdapter(),
-			jwt: {
-				issuer: tokenIssuer(env.NEXT_PUBLIC_API_URL, getBrowserApiUrl(env)),
-				audience: env.NEXT_PUBLIC_API_URL,
-				expirationTime: "1h",
-				definePayload: async ({
-					user,
-				}: {
-					user: { id: string; name?: string | null; image?: string | null };
-					session: Record<string, unknown>;
-				}) => {
-					const [userMemberships, userTeams] = await Promise.all([
-						db.query.members.findMany({
-							where: eq(members.userId, user.id),
-							columns: { organizationId: true },
-						}),
-						db
-							.select({ teamId: authSchema.teamMembers.teamId })
-							.from(authSchema.teamMembers)
-							.where(eq(authSchema.teamMembers.userId, user.id)),
-					]);
-					const organizationIds = [
-						...new Set(userMemberships.map((m) => m.organizationId)),
-					];
-					const teamIds = [...new Set(userTeams.map((t) => t.teamId))];
-					// A Worker that attributes content to a person has to read
-					// who they are from the signed token; a caller-supplied name
-					// is a name they chose for someone else.
-					return {
-						sub: user.id,
-						organizationIds,
-						teamIds,
-						name: user.name ?? null,
-						image: user.image ?? null,
-					};
+		jwtHeaderOverHttp(
+			jwt({
+				jwks: {
+					keyPairConfig: { alg: "RS256" },
 				},
-			},
-		}),
+				adapter: jwksAdapter(),
+				jwt: {
+					issuer: tokenIssuer(env.NEXT_PUBLIC_API_URL, getBrowserApiUrl(env)),
+					audience: env.NEXT_PUBLIC_API_URL,
+					expirationTime: "1h",
+					definePayload: async ({
+						user,
+					}: {
+						user: { id: string; name?: string | null; image?: string | null };
+						session: Record<string, unknown>;
+					}) => {
+						const [userMemberships, userTeams] = await Promise.all([
+							db.query.members.findMany({
+								where: eq(members.userId, user.id),
+								columns: { organizationId: true },
+							}),
+							db
+								.select({ teamId: authSchema.teamMembers.teamId })
+								.from(authSchema.teamMembers)
+								.where(eq(authSchema.teamMembers.userId, user.id)),
+						]);
+						const organizationIds = [
+							...new Set(userMemberships.map((m) => m.organizationId)),
+						];
+						const teamIds = [...new Set(userTeams.map((t) => t.teamId))];
+						// A Worker that attributes content to a person has to read
+						// who they are from the signed token; a caller-supplied name
+						// is a name they chose for someone else.
+						return {
+							sub: user.id,
+							organizationIds,
+							teamIds,
+							name: user.name ?? null,
+							image: user.image ?? null,
+						};
+					},
+				},
+			}),
+		),
 		oauthProvider({
 			loginPage: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 			consentPage: `${env.NEXT_PUBLIC_WEB_URL}/oauth/consent`,

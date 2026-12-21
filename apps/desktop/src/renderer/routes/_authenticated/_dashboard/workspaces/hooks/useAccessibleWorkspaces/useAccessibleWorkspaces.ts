@@ -1,8 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueries } from "@tanstack/react-query";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
@@ -186,11 +184,7 @@ export function useAccessibleWorkspaces(
 	const activeOrganizationId = useActiveOrganizationId();
 	const currentUserId = session?.user?.id ?? null;
 
-	// A flag still resolving counts as on: the cloud list waits for it itself,
-	// so nothing fetches early, and a "Cloud" deep link doesn't flash every
-	// host's rows first.
-	const cloudFlag = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const cloudEnabled = cloudFlag !== false && activeOrganizationId !== null;
+	const cloudEnabled = activeOrganizationId !== null;
 	// "Cloud" in an org without cloud reads as Anywhere (the header labels it
 	// the same way) rather than an empty list with no option to leave.
 	const whereFilter =
@@ -229,15 +223,24 @@ export function useAccessibleWorkspaces(
 	const { cache: hostWorkspacesCache } = hostSource;
 	// A cloud workspace's rows come from the cloud list, never from its
 	// sandbox's host rows: the open workspace's sandbox is a host too.
-	const hostWorkspaces = useMemo(
-		() =>
-			includesHosts
-				? hostSource.workspaces.filter(
-						(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
-					)
-				: [],
-		[includesHosts, hostSource.workspaces, hostWorkspacesCache],
-	);
+	const usesFanout = hostSource === fanoutSource;
+	const hostWorkspaces = useMemo(() => {
+		if (!includesHosts) return [];
+		const rows =
+			usesFanout && includeArchived
+				? [...hostSource.workspaces, ...hostSource.archivedWorkspaces]
+				: hostSource.workspaces;
+		return rows.filter(
+			(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
+		);
+	}, [
+		includesHosts,
+		usesFanout,
+		includeArchived,
+		hostSource.workspaces,
+		hostSource.archivedWorkspaces,
+		hostWorkspacesCache,
+	]);
 
 	const { hosts: hostRows } = useKnownHosts();
 
@@ -316,7 +319,7 @@ export function useAccessibleWorkspaces(
 			sidebarWorkspaceId: string | null;
 			sidebarIsHidden: boolean;
 			archivedAt: number | null;
-			archiveReason: "merged" | "deleted" | null;
+			archiveReason: "merged" | "deleted" | "user" | null;
 		};
 		return hostWorkspaces.flatMap((workspace): AccessibleRowDraft[] => {
 			if (workspace.organizationId !== activeOrganizationId) return [];
@@ -728,11 +731,8 @@ export function useAccessibleWorkspaces(
 		);
 	}, [hostEnriched, cloudEnriched]);
 
-	// An unresolved flag holds the cloud list's query disabled, which reads as
-	// not loading; it must not let an empty cloud view settle.
 	const isReady =
-		(!includesHosts || hostSource.isReady) &&
-		(!includesCloud || (cloudFlag !== undefined && !cloudLoading));
+		(!includesHosts || hostSource.isReady) && (!includesCloud || !cloudLoading);
 
 	const searchFiltered = useMemo(
 		() =>

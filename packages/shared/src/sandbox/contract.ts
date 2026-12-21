@@ -62,6 +62,8 @@ export const SANDBOX_PATHS = {
 	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
 	overlayShared: ["/etc/superset", "/etc/codex"],
 	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
+	/** Run as root right before every stop we send: `freeze`, or `thaw` when the stop failed. */
+	quiesceCommand: "/usr/local/bin/superset-quiesce",
 } as const;
 
 /**
@@ -95,6 +97,14 @@ export function sandboxTemplateDrive(
 
 export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
 	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
+
+/** A box with its own drive, or on a template-drive environment, runs the newest bundle, not the environment's. */
+export function runsNewestBundle(
+	workspaceDrive: string | null,
+	sourceRef: string,
+): boolean {
+	return !!workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef);
+}
 
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
@@ -179,11 +189,13 @@ export const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 
 /**
- * Bundles released before Sazabi moved to OTLP exit at boot without this key
- * when they have a Sentry DSN. The host is `.invalid`, so they send nothing.
+ * Bundles released before 2.0.16 exit at boot without these two keys when
+ * they have a Sentry DSN, and an environment can pin such a bundle. The hosts
+ * are `.invalid`, so they send nothing.
  */
 export const LEGACY_SAZABI_SENTRY_DSN =
 	"https://sazabi@intake.sazabi.invalid/0";
+export const LEGACY_SAZABI_OTLP_URL = "https://otlp.intake.sazabi.invalid";
 
 /**
  * What the control plane writes into `sandbox.conf` when a workspace claims
@@ -213,10 +225,8 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
 	HOST_SERVICE_SAZABI_SENTRY_DSN: z.literal(LEGACY_SAZABI_SENTRY_DSN),
-	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
+	HOST_SERVICE_SAZABI_OTLP_URL: z.literal(LEGACY_SAZABI_OTLP_URL),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
-	/** host-service sends the box logs to Sentry Logs. Absent is off. */
-	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
 	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
 	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */

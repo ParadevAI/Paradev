@@ -31,7 +31,7 @@ export const PORT_SCAN_WARMUP_DELAYS_MS = [
 	2_000, 5_000, 10_000, 20_000, 45_000, 90_000,
 ];
 
-interface TerminalRow {
+export interface TerminalRow {
 	status: string;
 	originWorkspaceId: string | null;
 	disposeRequestedAt?: number | null;
@@ -82,7 +82,10 @@ export function planMissingTerminalSessions({
  * disposed), so retry it regardless of workspace liveness.
  */
 export function shouldReapRow(row: TerminalRow): boolean {
-	return terminalLifecycleState(row) !== "active" || !row.originWorkspaceId;
+	const lifecycle = terminalLifecycleState(row);
+	return (
+		lifecycle === "disposed" || lifecycle === "exited" || !row.originWorkspaceId
+	);
 }
 
 export interface PortScanSyncPlan {

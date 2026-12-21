@@ -1,5 +1,1 @@
-export {
-	cloudHostUrl,
-	type SandboxAccess,
-	sandboxAccess,
-} from "./sandboxAccess";
+export { type SandboxAccess, sandboxAccess } from "./sandboxAccess";

@@ -75,14 +75,6 @@ export const commandStatusValues = [
 export const commandStatusEnum = z.enum(commandStatusValues);
 export type CommandStatus = z.infer<typeof commandStatusEnum>;
 
-/**
- * `asleep`: the box session ended, and the box answers nothing until `access`
- * with `wake` resumes it. Only `sandbox-sleep.ts` and `sandbox-expiry.ts` move
- * a row between `awake` and `asleep`. `ready` and `deleted` are the old names
- * of `awake` and `archived`: no row holds them, and Postgres cannot drop an
- * enum value without rebuilding the type.
- */
-
 /** Who else can open a cloud workspace besides its creator and the people it is shared with. `just_me` predates sharing: it means no one else. */
 export const cloudWorkspaceVisibilityValues = ["just_me", "org"] as const;
 export const cloudWorkspaceVisibilityEnum = z.enum(

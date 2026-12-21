@@ -89,7 +89,6 @@ export const env = createEnv({
 		// local API sets a public tunnel here, since a box cannot reach localhost.
 		SANDBOX_API_URL: z.string().url().optional(),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
-		SAZABI_OTLP_URL_SANDBOX: z.string().url(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
 			.enum(["development", "preview", "production"])
 			.optional(),
@@ -108,7 +107,7 @@ export const env = createEnv({
 		// Anthropic key: a plain OPENAI_API_KEY never reaches a cloud box.
 		SERVER_OPENAI_API_KEY: z.string().min(1).optional(),
 		RELAY_URL: z.string().url().default("https://relay.superset.sh"),
-		REALTIME_URL: z.string().url().default("https://realtime.superset.sh"),
+		REALTIME_URL: z.string().url(),
 		REALTIME_NUDGE_SECRET: z.string().min(1),
 		LINEAR_CLIENT_ID: z.string().min(1),
 		LINEAR_CLIENT_SECRET: z.string().min(1),

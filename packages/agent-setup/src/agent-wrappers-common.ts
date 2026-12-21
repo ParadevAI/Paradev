@@ -261,6 +261,9 @@ if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$S
   unset ANTHROPIC_BASE_URL
 fi
 unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
+if [ -n "$SUPERSET_LOCAL_CLAUDE_TOKEN_SET" ]; then
+  unset CLAUDE_CODE_OAUTH_TOKEN SUPERSET_LOCAL_CLAUDE_TOKEN_SET
+fi
 superset_router_url=""
 if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
   && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
@@ -284,6 +287,10 @@ if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
     export CLAUDE_CODE_API_KEY_HELPER_TTL_MS="\${CLAUDE_CODE_API_KEY_HELPER_TTL_MS:-600000}"
     _superset_claude_args=(--settings ${settings})
   fi
+elif [ -z "$SUPERSET_SANDBOX_WORKSPACE_ID$ANTHROPIC_BASE_URL" ] && [[ "$CLAUDE_CONFIG_DIR" == "$HOME"/.claude-paradev-* ]] && [ -f "$CLAUDE_CONFIG_DIR/.paradev-setup-token" ] && ! _superset_own_claude_setup "$@"; then
+  unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+  export CLAUDE_CODE_OAUTH_TOKEN="$(<"$CLAUDE_CONFIG_DIR/.paradev-setup-token")"
+  export SUPERSET_LOCAL_CLAUDE_TOKEN_SET=1
 fi
 
 `;
@@ -412,6 +419,26 @@ ${buildFallbackBinaryBlock(options.fallbackBinary)}if [ -z "$REAL_BIN" ]; then
   echo "${getMissingBinaryMessage(binaryName)}" >&2
   exit 127
 fi
+
+# Omarchy selects an account, then searches PATH again for the same command.
+case "$REAL_BIN" in
+  */omarchy/agent-accounts/bin/*)
+    _superset_rest="$PATH:"
+    _superset_path=""
+    _superset_sep=""
+    while [ -n "$_superset_rest" ]; do
+      _superset_dir="\${_superset_rest%%:*}"
+      _superset_rest="\${_superset_rest#*:}"
+      case "\${_superset_dir%/}" in
+        ${wrapperBinDirCasePattern()}) continue ;;
+      esac
+      [ "\${_superset_dir:-.}/${binaryName}" -ef "$0" ] && continue
+      _superset_path+="$_superset_sep$_superset_dir"
+      _superset_sep=":"
+    done
+    export PATH="$_superset_path"
+    ;;
+esac
 
 ${options.beforeLaunch ?? ""}${identity}${exitReport}${execLine}
 `;

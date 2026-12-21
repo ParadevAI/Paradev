@@ -2,16 +2,16 @@
  * Moves an asleep saved-box workspace onto a workspace drive, from a fork of the box's last
  * snapshot: the box is never resumed and is kept, tagged, as the rollback. Run by hand only:
  * --project <Vercel project id> --database <Neon endpoint id> --workspace ID [--plan | --apply]
- * [--results FILE], or --workspace ID --revert [--apply] [--discard-drive-writes]
+ * [--results FILE] [--min-asleep 10m] [--move-limit 3h], or --workspace ID --revert [--apply] [--discard-drive-writes]
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { db } from "@superset/db/client";
 import {
 	cloudWorkspaceBoots,
 	cloudWorkspaces,
 	DRIVE_VERSION,
-	FIRST_VERSION,
 } from "@superset/db/schema";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
@@ -19,8 +19,10 @@ import {
 	sandboxAgentToolsDrive,
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
-import { Drive, Sandbox, Snapshot } from "@vercel/sandbox";
-import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
+import { and, count, eq, gt } from "drizzle-orm";
+import { nudge } from "../../src/lib/realtime";
+import { regionDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
 import { currentBundleSha } from "../../src/router/environment/current-bundle";
@@ -32,16 +34,30 @@ import {
 	findBox,
 	identity,
 	imageDigest,
+	KEEP_ALIVE_WINDOW_MS,
 	unlessMissing,
 } from "./box";
-import { checkOnFork, goldenFacts, manifestOf, moveOnto } from "./convert";
-import { newRunId, runPrefix } from "./names";
+import {
+	checkOnFork,
+	goldenFacts,
+	MOVE_LIMIT_MS,
+	manifestOf,
+	manifestScriptSha,
+	moveOnto,
+	tagDigest,
+} from "./convert";
+import { ManifestCache } from "./manifest-cache";
+import { LONGEST_RUN_MS, newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
+import { retryDatabaseConnects } from "./network";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
+import { switchBack, switchToDrive } from "./switch-row";
 import {
 	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
+	parseDuration,
+	parseMinAsleep,
 	savedBoxProblem,
 } from "./workspace-action";
 
@@ -55,10 +71,26 @@ const { values: flags } = parseArgs({
 		project: { type: "string" },
 		database: { type: "string" },
 		results: { type: "string" },
+		"min-asleep": { type: "string" },
+		"move-limit": { type: "string" },
 	},
 	strict: true,
 });
+const minAsleepMs = parseMinAsleep(flags["min-asleep"]);
+const moveLimitMs = flags["move-limit"]
+	? parseDuration("--move-limit", flags["move-limit"])
+	: MOVE_LIMIT_MS;
+if (
+	LONGEST_RUN_MS - MOVE_LIMIT_MS + moveLimitMs + KEEP_ALIVE_WINDOW_MS >=
+	SWEEP_AGE_MS
+)
+	throw new Error(
+		`--move-limit ${flags["move-limit"]}: the run would outlive the scratch sweep age`,
+	);
 const log = (line: string) => console.log(line);
+const cache = flags.results
+	? new ManifestCache(join(dirname(flags.results), "base-manifests"), log)
+	: null;
 
 const mode = flags.plan
 	? "plan"
@@ -125,7 +157,7 @@ async function describe(id: string) {
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
-		environmentArchived: environment.archivedAt !== null,
+		regionDrives: await regionDrives(environment.region),
 		box: box && {
 			status: box.status,
 			persistent: box.persistent,
@@ -133,12 +165,21 @@ async function describe(id: string) {
 			snapshot: box.currentSnapshotId,
 			snapshotExpired: expired,
 		},
+		minAsleepMs,
 	});
 	const digest = imageDigest(box?.image);
-	if (flags.plan) record({ id, plan: action.kind, reason: action.reason });
+	const archivedAt = environment.archivedAt?.toISOString();
+	if (flags.plan)
+		record({
+			id,
+			plan: action.kind,
+			reason: action.reason,
+			...(archivedAt ? { environmentArchivedAt: archivedAt } : {}),
+		});
 	log(
 		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  snapshot expires ${expiresAt?.toISOString() ?? "never"}  ${action.kind} (${action.reason})`,
 	);
+	if (archivedAt) log(`  note      its environment was archived ${archivedAt}`);
 	return {
 		row,
 		region: environment.region,
@@ -147,68 +188,6 @@ async function describe(id: string) {
 		action,
 		seen: box && seenOf(box),
 	};
-}
-
-/**
- * Points the row at the drive only while it is still the asleep saved-box row
- * read at the start. A wake that resumes the saved box after this records
- * nothing: its write is conditional on the box the row names.
- */
-async function switchToDrive(
-	row: typeof cloudWorkspaces.$inferSelect,
-	next: { box: string; drive: string },
-): Promise<boolean> {
-	const moved = await db
-		.update(cloudWorkspaces)
-		.set({
-			providerSandboxId: next.box,
-			workspaceDrive: next.drive,
-			version: DRIVE_VERSION,
-		})
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.status, "asleep"),
-				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-				eq(cloudWorkspaces.version, FIRST_VERSION),
-				isNull(cloudWorkspaces.workspaceDrive),
-				row.sandboxSessionId === null
-					? isNull(cloudWorkspaces.sandboxSessionId)
-					: eq(cloudWorkspaces.sandboxSessionId, row.sandboxSessionId),
-			),
-		)
-		.returning({ id: cloudWorkspaces.id });
-	return moved.length > 0;
-}
-
-/** Back onto the saved box, only while the row is still the asleep drive row given. */
-async function switchBack(
-	row: typeof cloudWorkspaces.$inferSelect,
-	savedBox: string,
-): Promise<boolean> {
-	const back = await db
-		.update(cloudWorkspaces)
-		.set({
-			providerSandboxId: savedBox,
-			workspaceDrive: null,
-			version: FIRST_VERSION,
-			sandboxUrl: null,
-			sandboxSessionId: null,
-		})
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.status, "asleep"),
-				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-				eq(cloudWorkspaces.version, DRIVE_VERSION),
-				eq(cloudWorkspaces.workspaceDrive, row.workspaceDrive ?? ""),
-				row.sandboxSessionId === null
-					? isNull(cloudWorkspaces.sandboxSessionId)
-					: eq(cloudWorkspaces.sandboxSessionId, row.sandboxSessionId),
-			),
-		)
-		.returning({ id: cloudWorkspaces.id });
-	return back.length > 0;
 }
 
 async function move(id: string): Promise<number> {
@@ -272,12 +251,14 @@ async function move(id: string): Promise<number> {
 		return (await findDrive(drive)) ? drive : null;
 	};
 	try {
-		log(`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}`);
+		log(
+			`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}  base cache ${cache ? (cache.disabled ? "disabled" : "on") : "off"}`,
+		);
 		await run.make(() =>
 			Drive.getOrCreate({
 				...credentials(),
 				name: drive,
-				region: region as "sfo1",
+				region: region as SandboxRegion,
 			}),
 		);
 		const src = name("src");
@@ -285,6 +266,7 @@ async function move(id: string): Promise<number> {
 			.make(() =>
 				createScratch({
 					name: src,
+					runPrefix: run.prefix,
 					golden: row.providerSandboxId,
 					region,
 					mounts: driveMount(drive),
@@ -298,21 +280,40 @@ async function move(id: string): Promise<number> {
 			agents: (await agentsFor(sha)) ?? wakeAgents,
 			conf: conf(sha, overlay),
 		});
+		const plain = await base(wakeBundle, false);
+		const script = await manifestScriptSha();
+		const keyOf = (image: string) => ({
+			digest: image,
+			bundleSha: wakeBundle,
+			agents: plain.agents,
+			region,
+			script,
+		});
+		const bootBase = (role: string, image?: string) =>
+			manifestOf(
+				run,
+				name(role),
+				image ? `${SANDBOX_IMAGE_NAME}@${image}` : SANDBOX_IMAGE_NAME,
+				plain,
+			);
+		const cached = (role: string, image: string) =>
+			cache
+				? cache.get(keyOf(image), () => bootBase(role, image))
+				: bootBase(role, image);
+		const tag = cache ? await tagDigest(run, name("tag"), region) : null;
 		const [today, old] = await Promise.all([
-			manifestOf(
-				run,
-				name("new"),
-				SANDBOX_IMAGE_NAME,
-				await base(wakeBundle, false),
-			),
-			manifestOf(
-				run,
-				name("base"),
-				`${SANDBOX_IMAGE_NAME}@${digest}`,
-				await base(wakeBundle, false),
-			),
+			tag ? cached("new", tag) : bootBase("new"),
+			cached("base", digest),
 		]);
-		const { moved, packages, dropped } = await moveOnto(src, old, today, false);
+		const moveResult = await moveOnto(
+			src,
+			old,
+			today,
+			facts,
+			false,
+			moveLimitMs,
+		);
+		const { moved, packages, dropped, accounts } = moveResult;
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
 			upper: moved.upper,
@@ -326,6 +327,7 @@ async function move(id: string): Promise<number> {
 			`  move      wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts  upper ${moved.upper} on fork and drive`,
 		);
 		log(`  not copied ${moved.diff.notCopied.join(" ")}`);
+		log(`  home      re-copied ${moveResult.recopied}`);
 		log(
 			`  bundle links left to the image: ${moved.diff.bundleLinks.join(" ") || "none"}`,
 		);
@@ -333,9 +335,11 @@ async function move(id: string): Promise<number> {
 			drive,
 			chk: name("chk"),
 			base: await base(wakeBundle, true),
-			facts,
+			imageDigest: today.digest,
+			facts: moveResult.facts,
 			packages,
 			dropped,
+			accounts,
 		});
 		log(
 			`  checks    ${checks.map((c) => `${c.name} ${c.pass ? "PASS" : "FAIL"} ${c.detail}`.trim()).join("  ")}`,
@@ -343,6 +347,10 @@ async function move(id: string): Promise<number> {
 		log(
 			`  conflicts ${moved.diff.conflicts.length}  ${moved.diff.conflicts.join("  ")}`,
 		);
+		if (moved.diff.accountsMerged.length)
+			log(`  accounts  merged ${moved.diff.accountsMerged.join(" ")}`);
+		if (moved.diff.goldenTrees.length)
+			log(`  trees     from the golden ${moved.diff.goldenTrees.join(" ")}`);
 		line.checks = `${checks.filter((c) => c.pass).length}/${checks.length}`;
 		line.failed = checks.filter((c) => !c.pass).map((c) => c.name);
 		verdict = !checks.every((c) => c.pass)
@@ -369,7 +377,8 @@ async function move(id: string): Promise<number> {
 				const switched = await run.record(drive, () =>
 					switchToDrive(row, { box: nextBox, drive }),
 				);
-				if (!switched) {
+				if (switched) nudge(row.organizationId, "cloud_workspaces");
+				else {
 					changed = "the row changed";
 					await box.update({ tags });
 				}
@@ -469,6 +478,7 @@ const failed = (id: string, error: unknown) => {
 	return 1;
 };
 
+retryDatabaseConnects();
 log(await assertTargets(flags.project, flags.database));
 const [id, ...more] = flags.workspace ?? [];
 if (flags.plan) {

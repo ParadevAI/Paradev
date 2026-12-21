@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useSetPreferredOpenInAppIntent } from "renderer/stores/set-preferred-open-in-app-intent";
@@ -8,11 +8,9 @@ export function SetPreferredOpenInAppMount() {
 	const clear = useSetPreferredOpenInAppIntent((s) => s.clear);
 	const collections = useCollections();
 	const { ensureProjectInSidebar } = useDashboardSidebarState();
-	const lastTickRef = useRef(0);
 
 	useEffect(() => {
-		if (!target || target.tick === lastTickRef.current) return;
-		lastTickRef.current = target.tick;
+		if (!target) return;
 		ensureProjectInSidebar(target.projectId);
 		collections.sidebarProjects.update(target.projectId, (draft) => {
 			draft.defaultOpenInApp = target.app;

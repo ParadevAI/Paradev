@@ -24,6 +24,7 @@ import {
 	releaseBoot,
 	settleBoot,
 	settleOrganizationNow,
+	settleWorkspaceNow,
 } from "./meter";
 import * as reap from "./reap";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -45,6 +46,7 @@ let restError: Error | null;
 let finalizeError: Error | null;
 let duringFinalize: () => void;
 let trackError: Error | null;
+let duringTrack: (value: number) => void;
 let renewalError: Error | null;
 let writes: Record<string, unknown>[];
 let autumnCalls: { method: string; params: unknown; headers?: unknown }[];
@@ -60,6 +62,7 @@ let insertError: Error | null;
 let usageRowError: Error | null;
 let reported: unknown[];
 let queuedSettles: string[];
+let queueError: Error | null;
 let listed: BoxSession[];
 type UsageEvent = {
 	featureId: string;
@@ -176,7 +179,7 @@ stub(sandboxSleep, {
 		id: string,
 		stopped: { sessionId: string | null },
 	) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 	},
 	recordBootEnd: async (
 		scope: { cloudWorkspaceId: string },
@@ -190,6 +193,7 @@ stub(jobs, {
 		delaySeconds?: number;
 		body: { bootId: string };
 	}) => {
+		if (queueError) throw queueError;
 		delayedSettles.push(job.delaySeconds ?? 0);
 		queuedSettles.push(job.body.bootId);
 	},
@@ -223,6 +227,7 @@ stub(autumnClient, {
 		autumnCalls.push({ method: "track", params, headers: options?.headers });
 		if (trackError) throw trackError;
 		const track = params as Parameters<typeof autumnClient.track>[0];
+		duringTrack(track.value ?? 1);
 		if (usageEvents && track.featureId) {
 			usageEvents.push({
 				featureId: track.featureId,
@@ -310,6 +315,7 @@ beforeEach(() => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	renewalAllowed = true;
 	remaining = 0;
@@ -318,6 +324,7 @@ beforeEach(() => {
 	finalizeError = null;
 	duringFinalize = () => {};
 	trackError = null;
+	duringTrack = () => {};
 	renewalError = null;
 	writes = [];
 	autumnCalls = [];
@@ -336,6 +343,7 @@ beforeEach(() => {
 	usageRowError = null;
 	reported = [];
 	queuedSettles = [];
+	queueError = null;
 	listed = [];
 	usageEvents = null;
 	reservations = new Map();
@@ -571,6 +579,49 @@ describe("settleBoot", () => {
 		);
 	});
 
+	test("a session still stopping is billed through its stop request but not closed", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1")).toBe("skipped");
+		expect(usageRows()).toMatchObject([{ feature: "box_gb_minutes" }]);
+		expect(writes).toContainEqual(
+			expect.objectContaining({ finalizedThrough: new Date(NOW - MINUTE) }),
+		);
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
+		expect(delayedSettles).toEqual([60]);
+	});
+
+	test("a wake replacing the box leaves a session still stopping open, and the queued settle closes it with its CPU", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		await settleWorkspaceNow("ws_1", { final: false });
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
+		expect(queuedSettles).toEqual(["boot_1"]);
+		session = { ...session, stopping: false, activeCpuMs: 90_000 };
+		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(writes.at(-1)).toMatchObject({
+			stoppedAt: new Date(NOW - MINUTE),
+			activeCpuMs: 90_000,
+		});
+	});
+
+	test("a session still stopping is billed and closed at once when the caller drops the box", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1", { final: true })).toBe("closed");
+		expect(usageRows()).not.toEqual([]);
+		expect(delayedSettles).toEqual([]);
+	});
+
 	test("a session Vercel failed or aborted closes as crashed", async () => {
 		session = {
 			...(session as BoxSession),
@@ -586,13 +637,21 @@ describe("settleBoot", () => {
 		renewalAllowed = false;
 		await settleBoot("boot_1");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+			[
+				"ws_1",
+				{ sessionId: "session_1", reason: "usage_limit", box: "ws-box" },
+			],
 		]);
 	});
 
 	test.each([
 		["nothing is left", 0, false],
 		["another box took the rest first", 20 * 16, true],
+		[
+			"less than a second is left",
+			gbMinutes({ ms: 500, memoryMb: 16_384 }),
+			false,
+		],
 	])("a refused box is stopped at once when %s, and recorded asleep for the session it stopped", async (_, left, taken) => {
 		renewalAllowed = false;
 		remaining = left;
@@ -626,35 +685,35 @@ describe("settleBoot", () => {
 		expect(stopped).toEqual(["ws-box"]);
 	});
 
-	test("minutes above the hold with nothing else free are tracked in full, then the lock is released", async () => {
-		const insufficient = autumnError(
-			400,
-			'{"code":"insufficient_balance","message":"Insufficient balance"}',
-		);
+	test("a box holding the last of the balance is stopped at its next settle, not held again", async () => {
+		const held = gbMinutes({ ms: 100, memoryMb: 16_384 });
+		renewalAllowed = false;
 		duringFinalize = () => {
+			const last = autumnCalls.at(-1)?.params as { action: string };
 			finalizeError =
-				autumnCalls.filter((call) => call.method === "finalize").length === 1
-					? insufficient
+				last.action === "confirm"
+					? autumnError(
+							400,
+							'{"code":"insufficient_balance","message":"Insufficient balance"}',
+						)
 					: null;
+			if (last.action === "release") remaining += held;
 		};
-		await settleBoot("boot_1");
+		duringTrack = (value) => {
+			remaining = Math.max(0, remaining - value);
+		};
+		expect(await settleBoot("boot_1")).toBe("stopped");
 		expect(
 			autumnCalls
 				.filter((call) => call.method !== "check")
-				.map((call) => [call.method, call.params, call.headers]),
+				.map((call) => [call.method, call.params]),
 		).toMatchObject([
-			["finalize", { lockId: "boot_1:0", action: "confirm" }, {}],
-			[
-				"track",
-				{
-					featureId: "box_gb_minutes",
-					value: expect.closeTo(160, 0),
-					overageBehavior: "overflow",
-				},
-				{ "Idempotency-Key": `boot_1:0:track:${NOW - 10 * MINUTE}` },
-			],
-			["finalize", { lockId: "boot_1:0", action: "release" }, undefined],
+			["finalize", { lockId: "boot_1:0", action: "confirm" }],
+			["finalize", { lockId: "boot_1:0", action: "release" }],
+			["track", { value: expect.closeTo(160, 0), overageBehavior: "overflow" }],
 		]);
+		expect(stopped).toEqual(["ws-box"]);
+		expect(delayedSettles).toEqual([]);
 		expect(reported).toEqual([]);
 	});
 
@@ -839,6 +898,15 @@ describe("the reconcile queues a settle for every open boot", () => {
 		expect(queuedSettles).toEqual(["boot_1", "boot_2", "boot_3"]);
 		expect(delayedSettles).toEqual([0, 0, 0]);
 	});
+
+	test("a settle that cannot be queued is counted and reported", async () => {
+		openBoots = [{ ...boot, id: "boot_1" }];
+		queueError = new Error("queue down");
+		expect(
+			await reconcileCloudWorkspaceUsage({ billingEnabled: true }),
+		).toEqual({ adopted: 0, queued: 0, failed: 1 });
+		expect(reported).toContain(queueError);
+	});
 });
 
 describe("the reconcile writes the usage rows a settle could not", () => {
@@ -881,7 +949,12 @@ describe("the reconcile writes the usage rows a settle could not", () => {
 
 describe("the reconcile adopts sessions no boot meters", () => {
 	stub(billing, { ensureAutumnCustomer: async () => ({ id: "org_1" }) });
-	const box = { name: "ws-box", expiresAt: null, sessionId: "sess_C" };
+	const box = {
+		name: "ws-box",
+		expiresAt: null,
+		sessionId: "sess_C",
+		starting: false,
+	};
 	const resumed = (endedAt: number | null): BoxSession => ({
 		id: "sess_C",
 		memoryMb: 16_384,
@@ -893,6 +966,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -905,6 +979,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });
@@ -999,7 +1074,10 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		listed = [resumed(null)];
 		await reconcile();
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+			[
+				"ws_1",
+				{ sessionId: "session_1", reason: "usage_limit", box: "ws-box" },
+			],
 		]);
 	});
 
@@ -1154,7 +1232,7 @@ describe("settleOrganizationNow", () => {
 		boot = { ...boot, providerSandboxId: "ws-box" };
 		await settleOrganizationNow("org_1");
 		expect(endedBoots).toEqual([
-			["ws_1", { sessionId: "session_1", reason: "archived" }],
+			["ws_1", { sessionId: "session_1", reason: "archived", box: "ws-box" }],
 		]);
 	});
 });
@@ -1195,9 +1273,10 @@ describe("meter", () => {
 
 describe("the usage limit refusal", () => {
 	let pack: { gbMinutes: number; price: number } | null = null;
+	let resetsAt: string | null = null;
 	stub(billing, {
 		ensureAutumnCustomer: async () => ({ id: "org_1" }),
-		organizationBilling: async () => ({ cloudUsage: { pack } }),
+		organizationBilling: async () => ({ cloudUsage: { pack, resetsAt } }),
 	});
 	const start = () =>
 		authorizeBoot(
@@ -1232,6 +1311,20 @@ describe("the usage limit refusal", () => {
 			"serverError.cloudWorkspace.usageLimitReached",
 		);
 		expect(error.cause.i18nParams).toEqual({ next });
+	});
+
+	test("it says when the allowance resets", async () => {
+		pack = null;
+		resetsAt = "2026-12-19T22:52:33.000Z";
+		renewalAllowed = false;
+		const error = (await start().catch((caught: unknown) => caught)) as {
+			cause: { i18nParams: unknown };
+		};
+		resetsAt = null;
+		expect(error.cause.i18nParams).toEqual({
+			next: "upgrade",
+			resetsAt: "2026-12-19T22:52:33.000Z",
+		});
 	});
 });
 

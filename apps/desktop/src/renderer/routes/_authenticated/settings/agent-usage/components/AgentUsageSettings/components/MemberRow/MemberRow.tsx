@@ -32,7 +32,7 @@ export function MemberRow({
 				type="button"
 				onClick={onToggle}
 				aria-expanded={open}
-				className="grid w-full grid-cols-[minmax(10rem,1.4fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_6rem_1rem] items-center gap-4 px-4 py-3 text-left text-sm hover:bg-muted/40"
+				className="grid w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_6rem_1rem] items-center gap-4 px-4 py-3 text-left text-sm hover:bg-muted/40"
 			>
 				<div className="min-w-0">
 					<div className="truncate font-medium">{name}</div>
@@ -75,7 +75,7 @@ export function MemberRow({
 				/>
 			</button>
 			{open && (
-				<div className="grid gap-4 border-t bg-muted/20 px-4 py-4 md:grid-cols-3">
+				<div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4 border-t bg-muted/20 px-4 py-4">
 					{AGENTS.map(({ key, label }) => (
 						<div key={key} className="space-y-2">
 							<div className="flex items-baseline justify-between text-xs">

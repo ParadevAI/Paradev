@@ -27,6 +27,8 @@ export interface HostSectionOptions {
 	isCollapsed: (machineId: string, key: string) => boolean;
 	noProjectName: string;
 	lifted: ReadonlySet<string>;
+	/** Ignores project collapse, for a list that merges places and folds them itself. */
+	expandProjects?: boolean;
 }
 
 export function buildHostSection(
@@ -38,6 +40,7 @@ export function buildHostSection(
 		isCollapsed,
 		noProjectName,
 		lifted,
+		expandProjects = false,
 	}: HostSectionOptions,
 ): HomeListItem[] {
 	const items: HomeListItem[] = [];
@@ -77,11 +80,16 @@ export function buildHostSection(
 			name: project.name,
 			iconUrl: project.iconUrl,
 			createdAt: project.createdAt,
+			repo:
+				project.repoOwner && project.repoName
+					? `${project.repoOwner}/${project.repoName}`.toLowerCase()
+					: null,
 		})),
 		{
 			projectId: NO_PROJECT_SECTION_ID,
 			name: noProjectName,
 			iconUrl: null,
+			repo: null,
 			createdAt: Number.NEGATIVE_INFINITY,
 		},
 	]
@@ -94,13 +102,15 @@ export function buildHostSection(
 		.sort((a, b) => b.createdAt - a.createdAt || a.name.localeCompare(b.name));
 
 	for (const section of sections) {
-		const sectionCollapsed = isCollapsed(machineId, section.projectId);
+		const sectionCollapsed =
+			!expandProjects && isCollapsed(machineId, section.projectId);
 		items.push({
 			kind: "projectHeader",
 			machineId,
 			projectId: section.projectId,
 			name: section.name,
 			iconUrl: section.iconUrl,
+			repo: section.repo,
 			count: section.workspaces.length,
 			collapsed: sectionCollapsed,
 			attention: sectionCollapsed
@@ -189,7 +199,7 @@ function barColorOf(item: HomeListItem | undefined): string | null {
  * bar. A piece joins the one above or below when that item draws a bar too,
  * so neighbouring groups' bars meet with no gap.
  */
-function withGroupBars(items: HomeListItem[]): HomeListItem[] {
+export function withGroupBars(items: HomeListItem[]): HomeListItem[] {
 	return items.map((item, index) => {
 		const color = barColorOf(item);
 		const bar = color

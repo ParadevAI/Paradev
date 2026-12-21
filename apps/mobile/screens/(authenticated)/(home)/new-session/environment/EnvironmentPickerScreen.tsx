@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useRouter } from "expo-router";
-import { Layers } from "lucide-react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Container } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
@@ -22,12 +22,15 @@ export function EnvironmentPickerScreen() {
 	const router = useRouter();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
-	const setEnvironmentId = useNewSessionPreferencesStore(
-		(state) => state.setEnvironmentId,
+	const params = useLocalSearchParams<{ projectId?: string }>();
+	const projectId = params.projectId || null;
+	const setEnvironment = useNewSessionPreferencesStore(
+		(state) => state.setEnvironment,
 	);
 
-	const { environmentsQuery, environments, environment } =
-		useCloudCreateSelection();
+	const { environmentsQuery, linked, other, environment } =
+		useCloudCreateSelection(projectId);
+	const environments = [...linked, ...other];
 	const selectedId = environment?.id ?? null;
 
 	let notice: string | null = null;
@@ -44,6 +47,33 @@ export function EnvironmentPickerScreen() {
 			});
 		}
 	}
+
+	const renderRow = (row: (typeof environments)[number]) => (
+		<Pressable
+			key={row.id}
+			onPress={() => {
+				setEnvironment(projectId, row.id);
+				posthog.capture("new_session_environment_selected", {
+					environment_id: row.id,
+				});
+				router.back();
+			}}
+			className="flex-row items-center gap-2.5 py-2.5"
+			ph-label="new-session-environment-row"
+		>
+			<Container size={18} color={theme.mutedForeground} />
+			<Text
+				className="flex-1 text-sm font-medium"
+				numberOfLines={1}
+				style={{ color: theme.foreground }}
+			>
+				{row.name}
+			</Text>
+			{row.id === selectedId ? (
+				<Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+			) : null}
+		</Pressable>
+	);
 
 	return (
 		<ScrollView
@@ -83,36 +113,20 @@ export function EnvironmentPickerScreen() {
 					) : null}
 				</View>
 			) : null}
-			{notice === null &&
-				environments.map((environment) => (
-					<Pressable
-						key={environment.id}
-						onPress={() => {
-							setEnvironmentId(environment.id);
-							posthog.capture("new_session_environment_selected", {
-								environment_id: environment.id,
-							});
-							router.back();
-						}}
-						className="flex-row items-center gap-2.5 py-2.5"
-						ph-label="new-session-environment-row"
-					>
-						<Layers size={18} color={theme.mutedForeground} />
+			{notice === null ? (
+				<>
+					{linked.map(renderRow)}
+					{projectId !== null && other.length > 0 ? (
 						<Text
-							className="flex-1 text-sm font-medium"
-							style={{ color: theme.foreground }}
+							className="pb-1 pt-3 text-sm font-semibold"
+							style={{ color: theme.mutedForeground }}
 						>
-							{environment.name}
+							<Trans>Other environments</Trans>
 						</Text>
-						{environment.id === selectedId ? (
-							<Ionicons
-								name="checkmark-circle"
-								size={18}
-								color={theme.primary}
-							/>
-						) : null}
-					</Pressable>
-				))}
+					) : null}
+					{other.map(renderRow)}
+				</>
+			) : null}
 		</ScrollView>
 	);
 }

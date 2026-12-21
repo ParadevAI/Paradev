@@ -13,6 +13,7 @@ import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
+import { organizationWorkspaceDriveBytes } from "../../lib/billing/plan";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
@@ -26,7 +27,6 @@ import {
 	stopSandbox,
 } from "../../lib/sandbox";
 import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
-import { OVERLAY_ROOT_REGION } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
@@ -111,6 +111,26 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
+class WorkspaceTemplateMissingError extends Error {
+	constructor(environmentId: string) {
+		super(`environment ${environmentId} has no template for new workspaces`);
+		this.name = "WorkspaceTemplateMissingError";
+	}
+}
+
+/** A drive environment that forks a golden with no template: a workspace from it would have no drive. */
+export async function workspaceTemplateMissing(environment: {
+	id: string;
+	sourceKind: string;
+	version: number;
+}): Promise<boolean> {
+	return (
+		environment.version >= DRIVE_VERSION &&
+		environment.sourceKind === "fork" &&
+		!(await newWorkspaceTemplate(environment.id))
+	);
+}
+
 /** The fork runs while the claim is built; the box must not be made before it ends. */
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
@@ -125,6 +145,9 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		return unchanged;
 	}
 	const template = await newWorkspaceTemplate(row.environmentId);
+	const maxSize = template
+		? undefined
+		: await organizationWorkspaceDriveBytes(row.organizationId);
 	if (row.workspaceDrive) {
 		return {
 			row,
@@ -132,15 +155,13 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 				template,
 				row.workspaceDrive,
 				environment.region,
+				maxSize,
 			),
 		};
 	}
 	// An empty drive would drop what a fork environment's golden installed.
-	if (
-		environment.region !== OVERLAY_ROOT_REGION ||
-		(!template && environment.sourceKind === "fork")
-	) {
-		return unchanged;
+	if (!template && environment.sourceKind === "fork") {
+		throw new WorkspaceTemplateMissingError(row.environmentId);
 	}
 	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
 	const { version } = environment;
@@ -150,7 +171,12 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		.where(eq(cloudWorkspaces.id, row.id));
 	return {
 		row: { ...row, workspaceDrive, version },
-		forked: forkWorkspaceDrive(template, workspaceDrive, environment.region),
+		forked: forkWorkspaceDrive(
+			template,
+			workspaceDrive,
+			environment.region,
+			maxSize,
+		),
 	};
 }
 

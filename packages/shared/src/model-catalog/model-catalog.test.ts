@@ -4,11 +4,9 @@ import {
 	collapsedModelId,
 	collapseModelVariants,
 	filterModelCatalog,
-	findModelLevel,
 	modelTraitsOf,
 	modelTraitToggles,
 	pickModelVariant,
-	runtimeDefaultOption,
 	uniqueModels,
 } from "./index";
 
@@ -76,45 +74,6 @@ test("coding pickers exclude known non-text models but keep an existing selectio
 	expect(
 		filterModelCatalog([image], { query: "other", selectedId: "image" }),
 	).toEqual([]);
-});
-
-test("the runtime default names the model it resolves to", () => {
-	const models = [
-		{ id: "default", label: "Default (recommended)", description: "Opus" },
-		{ id: "sonnet", label: "Sonnet" },
-	];
-	expect(runtimeDefaultOption(models, "default")).toEqual({
-		id: "default",
-		label: "Opus",
-	});
-	expect(runtimeDefaultOption(models, "sonnet")).toEqual({
-		id: "sonnet",
-		label: "Sonnet",
-	});
-	expect(
-		runtimeDefaultOption([{ id: "default", label: "Default" }], "default"),
-	).toBeUndefined();
-	expect(runtimeDefaultOption(models, undefined)).toBeUndefined();
-});
-
-test("a per-level id resolves to its family and level", () => {
-	const models: CatalogModel[] = [
-		{ id: "auto", label: "Auto" },
-		{
-			id: "gpt-5.5-medium",
-			label: "GPT-5.5",
-			efforts: [
-				{ id: "medium", label: "Medium", model: "gpt-5.5-medium" },
-				{ id: "xhigh", label: "xHigh", model: "gpt-5.5-extra-high" },
-			],
-		},
-	];
-	expect(findModelLevel(models, "gpt-5.5-extra-high")).toEqual({
-		model: models[1] as CatalogModel,
-		effort: { id: "xhigh", label: "xHigh", model: "gpt-5.5-extra-high" },
-	});
-	expect(findModelLevel(models, "gpt-5.5-medium")).toBeUndefined();
-	expect(findModelLevel(models, "auto")).toBeUndefined();
 });
 
 describe("model variants", () => {

@@ -38,6 +38,7 @@ import {
 	type ProvisionCloudWorkspaceInput,
 	provisionCloudWorkspace,
 	sandboxNameFor,
+	workspaceTemplateMissing,
 } from "./provision";
 import { queuedLaunch } from "./queued-launch";
 import { linkTask } from "./record";
@@ -195,10 +196,19 @@ async function start(args: StartCloudWorkspaceInput) {
 	const openAsChat =
 		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
 	const environment = await loadUsableEnvironment(args);
-	const [machineSize, repositories] = await Promise.all([
+	const [machineSize, repositories, templateMissing] = await Promise.all([
 		bootableMachineSize(args, environment.machineSize),
 		reachableRepositories(args),
+		workspaceTemplateMissing(environment),
 	]);
+	if (templateMissing) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message:
+				"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
+			i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
+		});
+	}
 	const primary = primaryRepository(
 		repositories,
 		environment.primaryRepositoryId,

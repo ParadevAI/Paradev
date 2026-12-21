@@ -32,3 +32,12 @@ test("an account that can no longer sign in does not count", () => {
 		]),
 	).toBeNull();
 });
+
+test("the cloud account is named and ordered as on the Usage page", () => {
+	expect(
+		cloudAccountLabel(claude, [
+			account({ label: "late", email: "late@example.com", priority: 2 }),
+			account({ label: "first", email: "first@example.com", priority: 1 }),
+		]),
+	).toBe("first@example.com");
+});

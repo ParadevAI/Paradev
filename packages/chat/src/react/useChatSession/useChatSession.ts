@@ -223,7 +223,11 @@ export type ChatSession = {
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
-	sendPrompt(content: UserContent[], steer?: PromptSteer): OutboxEntry;
+	sendPrompt(
+		content: UserContent[],
+		steer?: PromptSteer,
+		clientId?: string,
+	): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
 	loadOlder(): Promise<boolean>;
@@ -521,12 +525,22 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				DEFAULT_BACKOFF_MAX_MS,
 			);
 		let retryAttempt: number | null = null;
+		let readyWhileLoading = false;
 		const retry = (attempt: number) => {
+			if (readyWhileLoading) {
+				readyWhileLoading = false;
+				void seed(attempt + 1);
+				return;
+			}
 			retryAttempt = attempt;
 			cancelRetry = waitRef.current(retryNow, backoffMs(attempt));
 		};
 		const retryNow = () => {
-			if (cancelled || retryAttempt === null) return;
+			if (cancelled) return;
+			if (retryAttempt === null) {
+				readyWhileLoading = true;
+				return;
+			}
 			const attempt = retryAttempt;
 			retryAttempt = null;
 			cancelRetry?.();
@@ -656,8 +670,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: PromptSteer) => {
-			const entry = outbox.enqueue(content, steer);
+		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
+			const entry = outbox.enqueue(content, steer, clientId);
 			void outbox.flush();
 			return entry;
 		},

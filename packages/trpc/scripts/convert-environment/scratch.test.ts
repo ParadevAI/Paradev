@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { SWEEP_AGE_MS } from "./names";
+import {
+	KEEP_ALIVE_WINDOW_MS,
+	keepAlive,
+	SCRATCH_TIMEOUT_MS,
+	SessionResumed,
+	topUpFor,
+} from "./box";
+import { LONGEST_RUN_MS, SWEEP_AGE_MS } from "./names";
 import {
 	cleanedLine,
 	deleteScratch,
@@ -124,4 +131,32 @@ test("the sweep deletes scratch older than three hours and keeps newer scratch",
 		left: [],
 	});
 	expect([...project.boxes]).toEqual([`${PREFIX}new`]);
+});
+
+test("the sweep never takes a box of the longest run, kept alive through its last command", () => {
+	expect(LONGEST_RUN_MS + KEEP_ALIVE_WINDOW_MS).toBeLessThan(SWEEP_AGE_MS);
+	expect(SCRATCH_TIMEOUT_MS).toBeGreaterThanOrEqual(KEEP_ALIVE_WINDOW_MS);
+});
+
+test("a command tops up a session with less than the window left, and leaves one with enough alone", () => {
+	const now = Date.parse("2026-12-12T21:00:00Z");
+	const at = (minutes: number) => new Date(now + minutes * 60_000);
+	expect(topUpFor(at(10), now, 45 * 60_000)).toBe(35 * 60_000);
+	expect(topUpFor(at(-1), now, 45 * 60_000)).toBe(46 * 60_000);
+	expect(topUpFor(at(42), now, 45 * 60_000)).toBe(5 * 60_000);
+	expect(topUpFor(at(60), now, 45 * 60_000)).toBe(0);
+	expect(topUpFor(undefined, now, 45 * 60_000)).toBe(0);
+});
+
+test("a failed extend ends the run only when little time is left or the session resumed", async () => {
+	const now = Date.parse("2026-12-12T21:00:00Z");
+	const failing = (minutesLeft: number, error = new Error("503")) => ({
+		expiresAt: new Date(now + minutesLeft * 60_000),
+		extendTimeout: () => Promise.reject(error),
+	});
+	await expect(keepAlive(failing(40), now)).resolves.toBeUndefined();
+	await expect(keepAlive(failing(5), now)).rejects.toThrow("503");
+	await expect(
+		keepAlive(failing(40, new SessionResumed("resumed")), now),
+	).rejects.toThrow("resumed");
 });

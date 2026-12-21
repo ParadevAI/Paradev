@@ -35,7 +35,7 @@ Paradev cloud workspaces, Claude Code cloud sessions, Codex Cloud, and Cursor Cl
 | **Agent** | The agents you sign in to, such as Claude Code and Codex | Claude Code | Codex | Cursor's agent, on a set of models Cursor picks |
 | **Uses your subscription** | Your own agent sign-ins, from **Settings → Agents** | Your Claude plan's usage limits | Your normal Codex usage limits | Billed at the selected model's rate |
 | **Runs on** | A cloud sandbox per workspace | An Anthropic-managed VM by default | OpenAI-managed computers | Isolated VMs in the cloud |
-| **Plan** | Paradev Team or Ultra | Pro, Max, Ultra, and Team, and some Enterprise seats | Eligible Plus, Pro, Business, Enterprise, Healthcare, and Education accounts | Premium and higher, Teams, Enterprise, or a legacy paid plan |
+| **Plan** | Any paid Paradev plan | Pro, Max, Ultra, and Team, and some Enterprise seats | Eligible Plus, Pro, Business, Enterprise, Healthcare, and Education accounts | Premium and higher, Teams, Enterprise, or a legacy paid plan |
 | **Open it from** | Desktop, iPhone, iPad, Android | Browser, Claude mobile and desktop apps, terminal | Web, desktop app, mobile, Codex CLI, Slack | Web, desktop, iOS app, Slack, GitHub, Linear, API |
 
 Sources: Paradev's [cloud workspaces docs](https://docs.paradev.com/cloud-workspaces), Anthropic's [Claude Code cloud docs](https://code.claude.com/docs/en/claude-code-on-the-web), OpenAI's [Codex Cloud docs](https://learn.chatgpt.com/docs/cloud) and [plan article](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan), and Cursor's [Cloud Agents docs](https://docs.grok.com/build/agents-window/cloud-agent).
@@ -59,7 +59,7 @@ The vendor clouds also use your subscription, each for its own agent. A Claude C
 
 ## How do I start a Paradev cloud workspace?
 
-You need three things first: the Team or Ultra plan, GitHub connected in **Integrations** with the Paradev GitHub App given access to each repository, and your agents signed in under **Settings → Agents**.
+You need three things first: a paid plan, GitHub connected in **Integrations** with the Paradev GitHub App given access to each repository, and your agents signed in under **Settings → Agents**.
 
 1. **Create an environment.** Open **Settings → Environments** and click **New environment**. An environment holds one to 20 GitHub repositories, the variables to set, and the region. You set it up once and start as many workspaces from it as you need.
 2. **Start a workspace.** Press **⌘N**, pick **Cloud** in the device picker, then pick the project, the base branch, the environment, and the machine size. Paradev creates a new working branch from the base branch.
@@ -94,7 +94,7 @@ Each vendor's cloud ships inside that vendor's own apps, and for a single agent 
 - **Codex Cloud.** Tasks can keep working while your computer is asleep. A task can use any repository available through your connected GitHub or GitLab account. Free and Go plans do not include it.
 - **Cursor Cloud Agents.** They do not need your local machine to be online, and teammates can steer the same agent from Slack, Linear, or GitHub. Free and Plus plans do not include them.
 
-Paradev's side of the tradeoff is plain. Cloud workspaces need the Team or Ultra plan and clone through GitHub. In return, one environment serves more than one agent, and the workspace sits in the same app as the workspaces on your laptop and your own hosts.
+Paradev's side of the tradeoff is plain. Cloud workspaces need a paid plan and clone through GitHub. In return, one environment serves more than one agent, and the workspace sits in the same app as the workspaces on your laptop and your own hosts.
 
 ## Which option should I pick?
 
@@ -122,7 +122,7 @@ No. Cloud workspaces use your agent sign-in and ignore `ANTHROPIC_API_KEY` and `
 
 ### Which Paradev plan includes cloud workspaces?
 
-Team and Ultra. Usage counts against your organization's cloud usage limit, metered in GB-hours. See [pricing](/pricing).
+Every paid plan: Pro, Team, and Ultra. Usage counts against your organization's cloud usage limit, metered in GB-hours. See [pricing](/pricing).
 
 ### Can I check on a cloud agent from my phone?
 

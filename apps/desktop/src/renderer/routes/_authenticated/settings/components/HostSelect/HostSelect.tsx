@@ -37,10 +37,10 @@ export function HostSelect({
 		<Select value={value} onValueChange={onValueChange}>
 			<SelectTrigger
 				size="sm"
-				className={`h-8 gap-1.5 px-2 text-foreground ${className ?? ""}`}
+				className={`h-8 max-w-full gap-1.5 px-2 text-foreground ${className ?? ""}`}
 			>
 				<SelectValue>
-					<span className="flex items-center gap-1.5">
+					<span className="flex min-w-0 items-center gap-1.5">
 						<span className="truncate">
 							{selected?.isLocal ? (
 								<Trans>This device</Trans>

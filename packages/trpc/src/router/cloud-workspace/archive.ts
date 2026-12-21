@@ -1,5 +1,8 @@
 import { db } from "@superset/db/client";
-import type { cloudWorkspaces } from "@superset/db/schema";
+import type {
+	CloudWorkspaceStatus,
+	cloudWorkspaces,
+} from "@superset/db/schema";
 import { waitUntil } from "@vercel/functions";
 import { logControl } from "../../lib/control-log";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
@@ -28,7 +31,9 @@ type CloudWorkspaceRow = Pick<
 export async function archiveCloudWorkspace(
 	row: CloudWorkspaceRow,
 	actor: CloudWorkspaceActor,
-	trigger: "user" | "account_purge",
+	trigger: "user" | "account_purge" | "snapshot_expired",
+	/** Archives only from these statuses and only while the row still names this box. */
+	guard?: { from: readonly CloudWorkspaceStatus[]; box: string },
 ): Promise<boolean> {
 	const archivedAt = new Date();
 	// From any state, provisioning included: the job checks the row
@@ -36,7 +41,8 @@ export async function archiveCloudWorkspace(
 	// status: the cleanup job deletes the box once the grace is over.
 	const archived = await transitionCloudWorkspace({
 		id: row.id,
-		from: ["provisioning", "awake", "asleep", "failed"],
+		from: guard?.from ?? ["provisioning", "awake", "asleep", "failed"],
+		box: guard?.box,
 		to: "archived",
 		set: { sandboxUrl: null, deletedAt: archivedAt },
 	});

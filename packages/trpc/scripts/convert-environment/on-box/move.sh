@@ -8,6 +8,8 @@ D="$SUPERSET_WORKSPACE_DRIVE_DIR"
 M="$D/.convert"
 UP=/var/lib/convert-upper
 T0="$(date +%s.%N)"
+# The merged account files hold the user's password hashes and the work dir is on the drive.
+trap 'rm -rf -- "$M/accounts" "$M/accounts.b_old.json" "$M/accounts.b_new.json"' EXIT
 
 [ -n "$(ls -A "$SUPERSET_USER_HOME" 2>/dev/null)" ] || { echo "nothing to move at $SUPERSET_USER_HOME" >&2; exit 1; }
 [ -d "$SUPERSET_WORKSPACE_DIR" ] || { echo "nothing to move at $SUPERSET_WORKSPACE_DIR" >&2; exit 1; }
@@ -45,8 +47,17 @@ while IFS= read -r -d '' gone; do
 	rm -rf "$UP/upper$gone"
 	mknod "$UP/upper$gone" c 0 0
 done < "$M/whiteouts.list"
+# The boot sets this on the lower only, where the golden's /etc/gitconfig in the upper hides it.
+G="$UP/upper/etc/gitconfig"
+[ ! -f "$G" ] || git config -f "$G" --get core.fsync > /dev/null || git config -f "$G" core.fsync objects ||
+	echo "core.fsync not set: the golden's /etc/gitconfig does not parse" >&2
 if [ -f "$M/status.merged" ]; then
 	install -D -m 0644 "$M/status.merged" "$UP/upper/var/lib/dpkg/status"
+fi
+if [ -d "$M/accounts/etc" ]; then
+	for merged in "$M"/accounts/etc/*; do
+		cat "$merged" > "$UP/upper/etc/$(basename "$merged")"
+	done
 fi
 UPPER_BYTES="$(du -sb "$UP/upper" | cut -f1)"
 dev="$(findmnt -no SOURCE "$UP")"

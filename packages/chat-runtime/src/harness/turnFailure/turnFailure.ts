@@ -22,6 +22,10 @@ const TEXT_RULES: readonly [TurnFailureKind, RegExp][] = [
 	["crashed", /acp agent (?:exited|closed)/i],
 	["session_lost", SESSION_LOST],
 	[
+		"model_unavailable",
+		/organization does not allow [\w.-]+\/\S+|cannot be used with your organization's key|is not allowed for this API key/i,
+	],
+	[
 		"auth",
 		/\b(?:status|code|error)\W{1,3}40[13]\b|unauthori[sz]ed|forbidden|authenticat|not (?:logged|signed) in|(?:please |to )?run \/login\b|(?:log|sign) ?in (?:again|required)|invalid (?:x-)?api[ _-]?key|api[ _-]?key (?:is )?(?:invalid|missing|expired|revoked)|token (?:has )?(?:expired|been revoked|is invalid)|(?:invalid|missing|expired|no) credentials|credentials? (?:(?:are|is|have) )?(?:invalid|missing|expired|not found|revoked)/i,
 	],

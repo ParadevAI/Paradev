@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra.",
+					"Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/cloud"),
@@ -48,7 +48,7 @@ export default async function CloudPage() {
 						</p>
 						<UpgradeActions placement="hero" />
 						<p className="mt-4 text-muted-foreground text-xs">
-							<Trans>Included with Team and Ultra.</Trans>
+							<Trans>Included with every paid plan.</Trans>
 						</p>
 					</div>
 					<CloudGraphic />

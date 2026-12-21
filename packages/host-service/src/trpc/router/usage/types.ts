@@ -76,6 +76,7 @@ export interface UsageQuotaWindow {
 }
 
 export interface UsageAccount {
+	localSetupToken?: boolean;
 	agent: QuotaCapableAgent;
 	credentialKind: UsageAccountCredentialKind;
 	/** Stable key for the credential source (config path or keychain item),

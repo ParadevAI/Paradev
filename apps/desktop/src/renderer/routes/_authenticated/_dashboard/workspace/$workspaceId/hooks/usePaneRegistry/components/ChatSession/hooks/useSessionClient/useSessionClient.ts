@@ -27,6 +27,8 @@ export function chatTransportFor(hostUrl: string): ChatTransport {
 				httpBatchLink({
 					url: `${hostUrl}/chat-v3/trpc`,
 					headers: () => resolveHostServiceHeaders(hostUrl),
+					// Chromium keeps a 410 as fresh forever, so a cached answer from an asleep box would replace every later load.
+					fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }),
 				}),
 			],
 		}),

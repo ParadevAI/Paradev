@@ -32,7 +32,7 @@ import type {
 
 export interface WorkspaceMenuState {
 	workspaceId: string;
-	/** Has a path on this computer to open or copy. */
+	/** Has a path on this computer to open, copy, or delete. */
 	isLocalWorkspace: boolean;
 	/** No host bindings to clear, and archived rather than deleted. */
 	isCloudWorkspace: boolean;
@@ -54,7 +54,9 @@ export interface WorkspaceMenuActions {
 	onRemovePullRequest: () => void;
 	/** Absent when the workspace cannot leave the sidebar (your own cloud workspace). */
 	onRemoveFromSidebar?: () => void;
-	onDelete?: () => void;
+	onArchive?: () => void;
+	/** Opens the delete dialog. Not shown for a cloud workspace. */
+	onDelete: () => void;
 }
 
 interface WorkspaceMenuItemsProps {
@@ -197,7 +199,7 @@ export function WorkspaceMenuItems({
 			{afterMoveItems}
 			{(actions.onRemoveFromSidebar ||
 				ports.length > 0 ||
-				actions.onDelete) && <Separator />}
+				actions.onArchive) && <Separator />}
 			{actions.onRemoveFromSidebar && (
 				<Item onSelect={actions.onRemoveFromSidebar}>
 					<LuX className={icon} />
@@ -216,24 +218,21 @@ export function WorkspaceMenuItems({
 					<Trans>Close all ports</Trans>
 				</Item>
 			)}
-			{actions.onDelete && (
-				<Item
-					onSelect={actions.onDelete}
-					className="text-destructive focus:text-destructive"
-				>
-					{state.isCloudWorkspace ? (
-						<>
-							<LuArchive className={cn(icon, "text-destructive")} />
-							<Trans>Archive</Trans>
-						</>
-					) : (
-						<>
-							<LuTrash2 className={cn(icon, "text-destructive")} />
-							<Trans>Delete</Trans>
-						</>
-					)}
+			{actions.onArchive && (
+				<Item onSelect={actions.onArchive}>
+					<LuArchive className={icon} />
+					<Trans>Archive</Trans>
 					{showDeleteShortcut && <Shortcut>{deleteHotkeyText}</Shortcut>}
 				</Item>
+			)}
+			{!state.isCloudWorkspace && (
+				<>
+					<Separator />
+					<Item onSelect={actions.onDelete} variant="destructive">
+						<LuTrash2 className={icon} />
+						<Trans>Delete…</Trans>
+					</Item>
+				</>
 			)}
 		</>
 	);

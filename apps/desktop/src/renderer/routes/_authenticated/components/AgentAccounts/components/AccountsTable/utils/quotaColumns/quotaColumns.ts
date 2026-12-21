@@ -12,9 +12,11 @@ const FIXED_LABELS: Record<string, string> = {
 export interface QuotaColumn {
 	id: string;
 	label: string;
+	/** Set in a list that mixes agents: the column shows each row's window at this place, with its own label. */
+	position?: number;
 }
 
-function shortLabel(window: UsageQuotaWindow): string {
+export function shortWindowLabel(window: UsageQuotaWindow): string {
 	const fixed = FIXED_LABELS[window.id];
 	if (fixed) return fixed;
 	const scoped = window.label.split(" · ");
@@ -22,11 +24,21 @@ function shortLabel(window: UsageQuotaWindow): string {
 }
 
 export function quotaColumns(accounts: UsageAccount[]): QuotaColumn[] {
+	if (new Set(accounts.map((account) => account.agent)).size > 1) {
+		const widest = Math.max(
+			...accounts.map((account) => account.windows.length),
+		);
+		return Array.from({ length: Math.min(widest, MAX_COLUMNS) }, (_, i) => ({
+			id: `position-${i}`,
+			label: "",
+			position: i,
+		}));
+	}
 	const columns: QuotaColumn[] = [];
 	for (const account of accounts) {
 		for (const window of account.windows) {
 			if (columns.some((column) => column.id === window.id)) continue;
-			columns.push({ id: window.id, label: shortLabel(window) });
+			columns.push({ id: window.id, label: shortWindowLabel(window) });
 		}
 	}
 	return columns.slice(0, MAX_COLUMNS);

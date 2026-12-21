@@ -9,7 +9,6 @@ import { useExplicitForwards } from "renderer/routes/_authenticated/_dashboard/c
 import { PortsCountIcon } from "renderer/routes/_authenticated/_dashboard/components/PortsCountIcon";
 import { portForwardId } from "shared/types";
 import { WorkspacePortsList } from "./components/WorkspacePortsList";
-import { useNewPortForwardPrompt } from "./hooks/useNewPortForwardPrompt";
 
 interface WorkspacePortsButtonProps {
 	workspaceId: string;
@@ -34,11 +33,6 @@ export function WorkspacePortsButton({
 	);
 	const totalPortCount = ports.length;
 	const [open, setOpen] = useState(false);
-	useNewPortForwardPrompt({
-		workspaceId,
-		ports,
-		showPorts: () => setOpen(true),
-	});
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -72,7 +66,11 @@ export function WorkspacePortsButton({
 						<Trans>Only you. Teammates forward their own.</Trans>
 					</span>
 				</div>
-				<WorkspacePortsList ports={ports} stale={stale} />
+				<WorkspacePortsList
+					ports={ports}
+					stale={stale}
+					onNavigate={() => setOpen(false)}
+				/>
 			</PopoverContent>
 		</Popover>
 	);

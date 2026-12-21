@@ -15,5 +15,6 @@ export * from "./relations";
 export * from "./schema";
 export * from "./slack";
 export * from "./types";
+export * from "./user-onboarding";
 export * from "./user-settings";
 export * from "./zod";

@@ -1,9 +1,29 @@
+import type { RegionDrives } from "../../src/lib/sandbox/overlay-root";
+import { regionDrivesRefusal } from "./action";
+
 export interface WorkspaceActionInput {
 	status: string;
+	failureReason: string | null;
 	version: number;
 	region: string;
-	environmentArchived: boolean;
+	regionDrives: RegionDrives;
 	box: (SavedBox & { asleepMs: number }) | null;
+	minAsleepMs?: number;
+}
+
+/** A flag's minutes or hours, such as 10m or 1h. */
+export function parseDuration(flag: string, value: string): number {
+	const match = /^([1-9]\d*)(m|h)$/.exec(value);
+	if (!match)
+		throw new Error(
+			`${flag} ${value}: give minutes or hours, such as 10m or 1h`,
+		);
+	return Number(match[1]) * (match[2] === "h" ? 3_600_000 : 60_000);
+}
+
+/** `--min-asleep`; one hour when not given. */
+export function parseMinAsleep(value = "1h"): number {
+	return parseDuration("--min-asleep", value);
 }
 
 export interface SavedBox {
@@ -28,24 +48,34 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 
 /** The first rule that holds decides; a workspace no rule stops is moved. */
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
-	const { box } = input;
+	const { box, minAsleepMs = parseMinAsleep() } = input;
 	const problem = savedBoxProblem(box);
+	const noDrives = regionDrivesRefusal(input.region, input.regionDrives);
+	const wakeableFailed =
+		input.status === "failed" &&
+		input.failureReason === "sandbox_gone" &&
+		problem === null;
 	const rules: [boolean, "SKIP" | "REFUSE", string][] = [
 		[input.version >= 2, "SKIP", "already on a drive"],
-		[input.status !== "asleep", "REFUSE", `${input.status}, not asleep`],
 		[
-			input.region !== "sfo1",
+			input.status !== "asleep" && !wakeableFailed,
 			"REFUSE",
-			`${input.region}: drives are sfo1 only`,
+			`${input.status}, not asleep`,
 		],
-		[input.environmentArchived, "REFUSE", "the environment is archived"],
+		[noDrives !== null, "REFUSE", noDrives ?? ""],
 		[problem !== null, "REFUSE", problem ?? ""],
-		[(box?.asleepMs ?? 0) < 3_600_000, "SKIP", "asleep for less than an hour"],
+		[
+			(box?.asleepMs ?? 0) < minAsleepMs,
+			"SKIP",
+			`asleep for less than ${minAsleepMs === parseMinAsleep() ? "an hour" : `${minAsleepMs / 60_000} min`}`,
+		],
 	];
 	const [, kind, reason] = rules.find(([holds]) => holds) ?? [
 		true,
 		"MOVE",
-		"asleep saved box",
+		wakeableFailed
+			? "failed row over a wakeable saved box"
+			: "asleep saved box",
 	];
 	return { kind, reason };
 }

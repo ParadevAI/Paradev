@@ -59,7 +59,7 @@ jobs:
         working-directory: packages/sandbox
         run: bun run build
 
-      - name: Step versions that would re-run on the next wake
+      - name: Assets the bundle would upload
         working-directory: packages/sandbox
         env:
           CDN_R2_ACCESS_KEY_ID: ${{ secrets.CDN_R2_ACCESS_KEY_ID }}

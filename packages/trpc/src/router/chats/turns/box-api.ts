@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { chatsAgents, chatsModelUsage, chatsTurns } from "@superset/db/schema";
 import { waitUntil } from "@vercel/functions";
@@ -215,9 +216,10 @@ async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
 
 const metered = (work: Promise<unknown>) =>
 	waitUntil(
-		work.catch((error: unknown) =>
-			console.error("[chats] model usage was not recorded:", error),
-		),
+		work.catch((error: unknown) => {
+			console.error("[chats] model usage was not recorded:", error);
+			Sentry.captureException(error, { tags: { job: "record-model-usage" } });
+		}),
 	);
 
 /**

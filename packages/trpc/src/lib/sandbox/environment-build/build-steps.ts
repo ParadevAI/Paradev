@@ -10,8 +10,8 @@ import {
 	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
+import { organizationWorkspaceDriveBytes } from "../../billing/plan";
 import { logControl } from "../../control-log";
-import { OVERLAY_ROOT_REGION } from "../overlay-root";
 import {
 	SEAL_TEMPLATE_SCRIPT,
 	TEMPLATE_LAYOUT_SCRIPT,
@@ -103,20 +103,19 @@ async function runningBoxName(buildId: string): Promise<string> {
 /**
  * The golden the build starts from, which is also what its swap is guarded
  * on, and the template decided once for the build; null for a build that
- * already finished.
+ * already finished. A drive environment's build may activate only with a template.
  */
 export async function beginBuild(buildId: string): Promise<{
 	sourceRef: string;
 	templateDrive: string | null;
 	templateFrom: string | null;
+	templateRequired: boolean;
 } | null> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
 	const { build, environment } = loaded;
-	const drives =
-		environment.region === OVERLAY_ROOT_REGION &&
-		environment.version >= DRIVE_VERSION;
+	const drives = environment.version >= DRIVE_VERSION;
 	const templateFrom =
 		drives && build.kind === "incremental"
 			? await newWorkspaceTemplate(environment.id)
@@ -133,7 +132,12 @@ export async function beginBuild(buildId: string): Promise<{
 	if (drives && !templateDrive) {
 		logControl("build.template_skipped", scopeOf(build), {}, "warn");
 	}
-	return { sourceRef: environment.sourceRef, templateDrive, templateFrom };
+	return {
+		sourceRef: environment.sourceRef,
+		templateDrive,
+		templateFrom,
+		templateRequired: drives,
+	};
 }
 
 /**
@@ -183,6 +187,9 @@ export async function createTemplateBox(
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
+	const templateMaxSize = templateFrom
+		? undefined
+		: await organizationWorkspaceDriveBytes(build.organizationId);
 	const sessionId = await within(
 		createBuildBox({
 			name: templateBoxName(build.id),
@@ -194,6 +201,7 @@ export async function createTemplateBox(
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 			templateDrive,
 			templateFrom,
+			templateMaxSize,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,

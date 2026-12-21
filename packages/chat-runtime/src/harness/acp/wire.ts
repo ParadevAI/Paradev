@@ -58,6 +58,14 @@ export const acpListSessionsResponseSchema = z.looseObject({
 
 export const acpNewSessionResponseSchema = z.looseObject({
 	sessionId: z.string().min(1),
+	models: z
+		.object({
+			availableModels: z.array(
+				z.object({ modelId: z.string(), name: z.string() }),
+			),
+		})
+		.optional()
+		.catch(undefined),
 	modes: z
 		.looseObject({
 			currentModeId: z.string().optional(),
@@ -260,7 +268,11 @@ export const acpStateUpdateSchema = z.looseObject({
 	state: z.string(),
 	stopReason: z.string().nullable().optional(),
 	error: z
-		.looseObject({ message: z.string().optional() })
+		.looseObject({
+			code: z.number().optional(),
+			message: z.string().optional(),
+			data: z.unknown().optional(),
+		})
 		.nullable()
 		.optional(),
 });
