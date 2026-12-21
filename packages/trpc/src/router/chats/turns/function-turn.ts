@@ -310,7 +310,9 @@ export async function runFunctionStep(
 		prompt,
 		sessionLog,
 		box,
-		chatActions: stepChatActions(claims),
+		chatActions: stepChatActions(claims, {
+			reportsEvent: turn.automationRunId !== null,
+		}),
 		saveOwnerNotes: (text) => saveOwnerNotes(turn.agentId, text),
 		background: withHelpers(
 			backgroundHost(deps, scope),

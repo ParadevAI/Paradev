@@ -17,6 +17,7 @@ import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq, gt } from "drizzle-orm";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
+import { reportEvent } from "../eventMessages";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { postDevMessage, postDevNote } from "./engine";
@@ -174,8 +175,14 @@ function aborted(signal: AbortSignal) {
 	});
 }
 
-/** The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly. */
-export function stepChatActions(claims: BoxClaims): StepChatActions {
+/**
+ * The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly.
+ * `reportsEvent`: an automation's turn, which reports what it did with its event.
+ */
+export function stepChatActions(
+	claims: BoxClaims,
+	opts: { reportsEvent?: boolean } = {},
+): StepChatActions {
 	const post = async (
 		input: string,
 		endsTurn: boolean,
@@ -209,6 +216,9 @@ export function stepChatActions(claims: BoxClaims): StepChatActions {
 			cancel: (id) => cancelQuestion(claims, id),
 			notify: (text) => postDevNote(claims, `says: ${text}`),
 		},
+		...(opts.reportsEvent
+			? { reportEvent: (input) => reportEvent(claims, input) }
+			: {}),
 		connect: (request) => showConnectCard(claims, request),
 		switchOn: (ready) => showSwitchOnCard(claims, ready),
 		async findByToolCall(toolCallId) {

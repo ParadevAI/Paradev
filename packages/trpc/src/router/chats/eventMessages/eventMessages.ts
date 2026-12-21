@@ -1,0 +1,178 @@
+import { db } from "@superset/db/client";
+import {
+	type ChatsMessageEvent,
+	chatsMessages,
+	chatsTurns,
+} from "@superset/db/schema";
+import { chatsGroupChannel } from "@superset/shared/chats-realtime";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { publishChats } from "../publish";
+import { messageView } from "../views";
+
+export const EVENT_NOTE_MAX = 200;
+
+export type EventOutcome = "told" | "did" | "skipped";
+type EventStatus = EventOutcome | "failed";
+
+type TurnRow = typeof chatsTurns.$inferSelect;
+type MessageRow = typeof chatsMessages.$inferSelect;
+
+export const NOT_AN_EVENT_TURN =
+	"report_event is only for an automation's turn";
+const NOT_RUNNING = "This turn is no longer running";
+const NO_EVENT = "This turn's event message is gone";
+
+const cut = (text: string) => {
+	const trimmed = text.trim();
+	return trimmed.length > EVENT_NOTE_MAX
+		? `${trimmed.slice(0, EVENT_NOTE_MAX - 1)}…`
+		: trimmed;
+};
+
+async function publishCreated(message: MessageRow) {
+	publishChats(chatsGroupChannel(message.groupId), {
+		type: "message.created",
+		message: await messageView(message),
+		task: null,
+	});
+}
+
+async function publishUpdated(message: MessageRow) {
+	publishChats(chatsGroupChannel(message.groupId), {
+		type: "message.updated",
+		message: await messageView(message),
+	});
+}
+
+/**
+ * Posts an automation run's event in the Dev's chat, as the Dev, with the
+ * title as its text. A run has one event message: posting it again does
+ * nothing and returns null.
+ */
+export async function postEventMessage(input: {
+	runId: string;
+	agentId: string;
+	groupId: string;
+	event: ChatsMessageEvent;
+}): Promise<MessageRow | null> {
+	const [message] = await db
+		.insert(chatsMessages)
+		.values({
+			groupId: input.groupId,
+			authorAgentId: input.agentId,
+			text: input.event.title,
+			automationRunId: input.runId,
+			event: input.event,
+		})
+		.onConflictDoNothing({
+			target: chatsMessages.automationRunId,
+			where: sql`${chatsMessages.automationRunId} is not null`,
+		})
+		.returning();
+	if (!message) return null;
+	await publishCreated(message);
+	return message;
+}
+
+/** Sets what came of a run's event; `onlyOpen` leaves one the Dev already reported alone. Not an edit: `edited_at` stays. */
+async function setEventStatus(
+	runId: string,
+	status: EventStatus,
+	note: string | null,
+	opts: { onlyOpen: boolean },
+): Promise<MessageRow | null> {
+	const [message] = await db
+		.update(chatsMessages)
+		.set({ eventStatus: status, eventNote: note ? cut(note) : null })
+		.where(
+			and(
+				eq(chatsMessages.automationRunId, runId),
+				opts.onlyOpen ? isNull(chatsMessages.eventStatus) : undefined,
+			),
+		)
+		.returning();
+	if (message) await publishUpdated(message);
+	return message ?? null;
+}
+
+/** A run whose turn never started: its event could not be handled. */
+export function failRunEvent(runId: string, reason: string) {
+	return setEventStatus(runId, "failed", reason, { onlyOpen: true });
+}
+
+/** The Dev's `report_event`: what it did with its turn's event, and a short note. The last call wins. */
+export async function reportEvent(
+	claims: { turnId: string; agentId: string },
+	input: { status: EventOutcome; note: string },
+): Promise<void> {
+	const [turn] = await db
+		.select({
+			agentId: chatsTurns.agentId,
+			status: chatsTurns.status,
+			superseded: chatsTurns.superseded,
+			automationRunId: chatsTurns.automationRunId,
+		})
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, claims.turnId));
+	if (!turn?.automationRunId || turn.agentId !== claims.agentId)
+		throw new Error(NOT_AN_EVENT_TURN);
+	if (turn.status !== "running" || turn.superseded)
+		throw new Error(NOT_RUNNING);
+	const set = await setEventStatus(
+		turn.automationRunId,
+		input.status,
+		input.note,
+		{ onlyOpen: false },
+	);
+	if (!set) throw new Error(NO_EVENT);
+}
+
+/** A turn's error as the event's note: its first clause, as a sentence. */
+function failureNote(error: string | null, superseded: boolean) {
+	if (superseded || !error) return "It was stopped before it finished.";
+	const clause = error.split(": ")[0]?.trim() || error;
+	const sentence = clause.charAt(0).toUpperCase() + clause.slice(1);
+	return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+}
+
+/**
+ * At an automation turn's end, for an event the Dev did not report: failed
+ * when the turn failed or was stopped; told when the Dev posted in the turn,
+ * with its first message as the note; otherwise skipped, with its final text.
+ */
+export async function settleTurnEvent(
+	turn: Pick<
+		TurnRow,
+		"id" | "agentId" | "automationRunId" | "superseded" | "answer"
+	>,
+	ended: { error: string | null },
+): Promise<void> {
+	if (!turn.automationRunId) return;
+	if (ended.error || turn.superseded) {
+		await setEventStatus(
+			turn.automationRunId,
+			"failed",
+			failureNote(ended.error, turn.superseded),
+			{ onlyOpen: true },
+		);
+		return;
+	}
+	const [posted] = await db
+		.select({ text: chatsMessages.text })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.turnId, turn.id),
+				eq(chatsMessages.authorAgentId, turn.agentId),
+			),
+		)
+		.orderBy(asc(chatsMessages.createdAt))
+		.limit(1);
+	await (posted
+		? setEventStatus(turn.automationRunId, "told", posted.text, {
+				onlyOpen: true,
+			})
+		: setEventStatus(turn.automationRunId, "skipped", turn.answer ?? null, {
+				onlyOpen: true,
+			}));
+}

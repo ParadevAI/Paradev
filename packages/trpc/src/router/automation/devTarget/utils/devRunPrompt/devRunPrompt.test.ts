@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
-import { REPLY_HINT } from "../../../../chats/turns/engine";
-import { devRunPrompt } from "./devRunPrompt";
+import { devRunPrompt, EVENT_HINT } from "./devRunPrompt";
 
 const AT = new Date("2026-12-21T09:30:00Z");
 
@@ -29,7 +28,7 @@ test("the prompt is the Automation header, the instructions, then the normalized
 			"Automation: Release notes",
 			"Trigger: github",
 			"Time: 2026-12-21 09:30 UTC",
-			REPLY_HINT,
+			EVENT_HINT,
 			"",
 			"Write the release notes for this push.",
 			"",
@@ -62,7 +61,7 @@ test("a schedule run has no event part", () => {
 		event: null,
 	});
 	expect(prompt).toBe(
-		`## Automation\nAutomation: Morning digest\nTrigger: schedule\nTime: 2026-12-21 09:30 UTC\n${REPLY_HINT}\n\nPost the digest.`,
+		`## Automation\nAutomation: Morning digest\nTrigger: schedule\nTime: 2026-12-21 09:30 UTC\n${EVENT_HINT}\n\nPost the digest.`,
 	);
 });
 
@@ -80,4 +79,16 @@ test("a large event is cut so the whole prompt fits, and says so", () => {
 	expect(prompt.length).toBeLessThanOrEqual(4_000);
 	expect(prompt).toContain("Triage it.");
 	expect(prompt).toContain("(The event's payload was cut to fit.)");
+});
+
+test("the header names the event's message, so the Dev can reply to it", () => {
+	const prompt = devRunPrompt({
+		name: "Morning digest",
+		instructions: "Post the digest.",
+		triggerKind: "schedule",
+		at: AT,
+		event: null,
+		eventMessageId: "1a2b3c4d-0000-4000-8000-000000000000",
+	});
+	expect(prompt).toContain("\nEvent message: #1a2b3c4d\n");
 });

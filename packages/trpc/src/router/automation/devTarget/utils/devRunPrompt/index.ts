@@ -1,1 +1,1 @@
-export { DEV_RUN_PROMPT_MAX, devRunPrompt } from "./devRunPrompt";
+export { DEV_RUN_PROMPT_MAX, devRunPrompt, EVENT_HINT } from "./devRunPrompt";
