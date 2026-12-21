@@ -79,22 +79,24 @@ for channel in stable canary; do
     echo 'Accepted a different commit' >&2
     exit 1
   fi
-  jq '.assets[0].digest = ("sha256:" + ("f" * 64))' release.json > metadata.json
+  cp metadata.json valid.json
+  jq '.assets[0].digest = ("sha256:" + ("f" * 64))' valid.json > metadata.json
   if bash "$scripts/resolve.sh" 123; then
     echo 'Accepted a replaced asset on the same release' >&2
     exit 1
   fi
+  cp valid.json metadata.json
   jq '.event = "pull_request"' build.json > changed && mv changed build.json
   if bash "$scripts/resolve.sh" 123; then
     echo 'Accepted an untrusted run' >&2
     exit 1
   fi
-  jq 'del(.assets[0].digest)' release.json > metadata.json
+  jq 'del(.assets[0].digest)' valid.json > metadata.json
   if bash "$scripts/release.sh" "$tag" incomplete.json; then
     echo 'Accepted a missing digest' >&2
     exit 1
   fi
-  jq '.draft = true' release.json > metadata.json
+  jq '.draft = true' valid.json > metadata.json
   if bash "$scripts/release.sh" "$tag" draft.json; then
     echo 'Accepted an unpublished draft' >&2
     exit 1

@@ -65,7 +65,10 @@ async function aptVersions(name: string): Promise<string> {
 	return stdout;
 }
 
-export async function isAptManaged(isCanary: boolean, query = aptVersions) {
+export async function isAptManaged(
+	isCanary: boolean,
+	query = aptVersions,
+): Promise<boolean | undefined> {
 	const name = isCanary ? "paradev-canary" : "paradev";
 	try {
 		const versions = await query(name);
@@ -76,7 +79,7 @@ export async function isAptManaged(isCanary: boolean, query = aptVersions) {
 			return pkg === name && !!version && source?.endsWith(" Packages");
 		});
 	} catch {
-		return false;
+		return undefined;
 	}
 }
 

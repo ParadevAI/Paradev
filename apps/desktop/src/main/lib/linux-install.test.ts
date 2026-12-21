@@ -57,11 +57,14 @@ test("missing, disabled and source-only repositories preserve deb self-updates",
 			async () => "paradev | 1.0 | file:/local stable/main Sources",
 		),
 	).toBe(false);
+});
+
+test("a failed APT query leaves update ownership unknown", async () => {
 	expect(
 		await isAptManaged(false, async () => {
-			throw new Error("No apt-cache");
+			throw new Error("apt-cache timed out");
 		}),
-	).toBe(false);
+	).toBeUndefined();
 });
 
 test("writable AppImages take precedence over a deb marker in the build tree", () => {

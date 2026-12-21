@@ -63,6 +63,7 @@ async function clearCachedUpdate(reason: string): Promise<void> {
 }
 
 const UPDATE_CHECK_INTERVAL_MS = 1000 * 60 * 60 * 4; // 4 hours
+const APT_RETRY_INTERVAL_MS = 5 * 60 * 1000;
 const UPDATE_CONFIRMATION_GRACE_MS = 10_000;
 const INSTALL_TIME_CHECK_TIMEOUT_MS = 2000;
 // The message electron-updater attaches to the `error` event of a failed check.
@@ -81,8 +82,15 @@ function isPrereleaseBuild(): boolean {
 
 const IS_PRERELEASE = isPrereleaseBuild();
 const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
+interface PendingAptCheck {
+	request?: () => void;
+	retry?: NodeJS.Timeout;
+}
+let pendingApt: PendingAptCheck | undefined =
+	linuxInstall?.updateSource === "deb" ? {} : undefined;
 let usesSystemUpdates =
-	!!linuxInstall && linuxInstall.updateSource !== "appimage";
+	linuxInstall?.updateSource === "system" ||
+	linuxInstall?.updateSource === "repository";
 // electron-builder can leave the deb marker in the shared AppImage staging tree.
 const autoUpdater =
 	linuxInstall?.updateSource === "appimage"
@@ -375,14 +383,22 @@ function showSystemUpdateDialog(): void {
 	});
 }
 
+function handlePackageUpdateCheck(request: () => void): boolean {
+	if (pendingApt) {
+		pendingApt.request = request;
+		if (pendingApt.retry) probeApt(pendingApt);
+		return true;
+	}
+	if (!usesSystemUpdates) return false;
+	showSystemUpdateDialog();
+	return true;
+}
+
 export function checkForUpdates(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
 		return;
 	}
-	if (usesSystemUpdates) {
-		showSystemUpdateDialog();
-		return;
-	}
+	if (handlePackageUpdateCheck(checkForUpdates)) return;
 	if (isUpdateCheckDisabledByEnvironment()) {
 		log.info(
 			"[auto-updater] Check skipped: DISABLE_UPDATE_CHECK is set in the environment",
@@ -417,10 +433,7 @@ export function checkForUpdates(): void {
 }
 
 export function checkForUpdatesInteractive(): void {
-	if (usesSystemUpdates) {
-		showSystemUpdateDialog();
-		return;
-	}
+	if (handlePackageUpdateCheck(checkForUpdatesInteractive)) return;
 	if (env.NODE_ENV === "development") {
 		dialog.showMessageBox({
 			type: "info",
@@ -528,20 +541,18 @@ export function checkForUpdatesInteractive(): void {
 			}
 			log.error("[auto-updater] Failed to check for updates:", error);
 			emitStatus(AUTO_UPDATE_STATUS.ERROR, undefined, error.message);
-			dialog.showMessageBox({
-				type: "error",
-				title: i18n._(
-					msg({
-						message: "Update Error",
-					}),
-				),
-				message: i18n._(
-					msg({
-						message: "Failed to check for updates. Please try again later.",
-					}),
-				),
-			});
+			showUpdateCheckError();
 		});
+}
+
+function showUpdateCheckError(): void {
+	void dialog.showMessageBox({
+		type: "error",
+		title: i18n._(msg({ message: "Update Error" })),
+		message: i18n._(
+			msg({ message: "Failed to check for updates. Please try again later." }),
+		),
+	});
 }
 
 const SIMULATED_VERSION = "99.0.0-test";
@@ -600,21 +611,39 @@ export function setupAutoUpdater(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
 		return;
 	}
-	if (linuxInstall?.updateSource === "deb") {
-		void isAptManaged(IS_PRERELEASE)
-			.then((managed) => {
-				usesSystemUpdates = managed;
-				startAutoUpdater();
-			})
-			.catch((error) =>
-				log.error("[auto-updater] Cannot start deb updater", error),
-			);
+	if (pendingApt) {
+		probeApt(pendingApt);
 		return;
 	}
 	startAutoUpdater();
 }
 
-function startAutoUpdater(): void {
+function probeApt(pending: PendingAptCheck): void {
+	clearTimeout(pending.retry);
+	pending.retry = undefined;
+	void isAptManaged(IS_PRERELEASE)
+		.then((managed) => {
+			const request = pending.request;
+			pending.request = undefined;
+			if (managed === undefined) {
+				log.warn("[auto-updater] APT check failed, will retry");
+				pending.retry = setTimeout(
+					() => probeApt(pending),
+					APT_RETRY_INTERVAL_MS,
+				).unref();
+				if (request) showUpdateCheckError();
+				return;
+			}
+			pendingApt = undefined;
+			usesSystemUpdates = managed;
+			startAutoUpdater(request);
+		})
+		.catch((error) =>
+			log.error("[auto-updater] Cannot start deb updater", error),
+		);
+}
+
+function startAutoUpdater(request?: () => void): void {
 	const justUpdated = reportInstalledVersion();
 	if (usesSystemUpdates) {
 		if (justUpdated) {
@@ -623,6 +652,7 @@ function startAutoUpdater(): void {
 					emitStatus(AUTO_UPDATE_STATUS.IDLE);
 			}, UPDATE_CONFIRMATION_GRACE_MS).unref();
 		}
+		if (request) showSystemUpdateDialog();
 		return;
 	}
 
@@ -765,6 +795,10 @@ function startAutoUpdater(): void {
 
 	const interval = setInterval(checkForUpdates, UPDATE_CHECK_INTERVAL_MS);
 	interval.unref();
+	if (request) {
+		request();
+		return;
+	}
 
 	// Delay the first check when just updated so the confirmation isn't
 	// immediately overwritten by CHECKING before the renderer sees it.
