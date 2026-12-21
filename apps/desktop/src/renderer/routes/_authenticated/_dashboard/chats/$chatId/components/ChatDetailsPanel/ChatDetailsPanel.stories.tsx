@@ -138,6 +138,42 @@ export const DevPicked: Story = {
 	},
 };
 
+export const HomeOfOneDev: Story = {
+	args: { scope: "m-trip" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(filterButton(canvasElement)).toHaveAccessibleName(
+			"Showing Trip, filter by Dev",
+		);
+		await expect(
+			canvas.getByRole("button", { name: /^Tasks/ }),
+		).toHaveAccessibleName("Tasks 2 open");
+	},
+};
+
+export const TasksOfEveryDev: Story = {
+	args: { page: "tasks" },
+	play: async ({ canvasElement }) => {
+		await expect(
+			taskRow(canvasElement, "Find a dinner place for Saturday"),
+		).toHaveTextContent(/Scout$/);
+		await expect(
+			taskRow(canvasElement, "Book the flights to Lisbon"),
+		).toHaveTextContent(/Trip$/);
+	},
+};
+
+export const TasksOfOneDev: Story = {
+	args: { page: "tasks", scope: "m-scout" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			taskRow(canvasElement, "Find a dinner place for Saturday"),
+		).toHaveTextContent(/Scout$/);
+		await expect(canvas.queryByText("Book the flights to Lisbon")).toBeNull();
+	},
+};
+
 export const DirectHome: Story = {
 	args: { chat: DIRECT, title: "Juniper" },
 	play: async ({ canvasElement }) => {
