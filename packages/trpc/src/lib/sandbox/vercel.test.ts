@@ -9,14 +9,13 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
 	chmodSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
-	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,7 +28,7 @@ import {
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
 	claimFileWrites,
-	DRIVE_INHERITED_IDENTITY,
+	DRIVE_INSTANCE_STATE,
 	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
@@ -51,7 +50,6 @@ import {
 	stopIdleSandbox,
 	stopQuiesced,
 	stopSandbox,
-	stripClaudeSettingsCredentials,
 	topUpSandboxSession,
 	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
@@ -863,8 +861,8 @@ describe("provisionOnDrive", () => {
 	});
 });
 
-test("a drive fork loses the identity a golden loses, at its drive path, and its owner", () => {
-	expect(DRIVE_INHERITED_IDENTITY).toEqual([
+test("a drive fork loses the instance state a golden loses, at its drive path, and its owner", () => {
+	expect(DRIVE_INSTANCE_STATE).toEqual([
 		"/mnt/superset-drive/state/host.db",
 		"/mnt/superset-drive/state/host.db-wal",
 		"/mnt/superset-drive/state/host.db-shm",
@@ -872,12 +870,9 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/state/agent-launched",
 		"/mnt/superset-drive/state/db-branch",
 		"/mnt/superset-drive/home/.paradev/host",
-		"/mnt/superset-drive/home/.paradev/plugins",
 		"/mnt/superset-drive/home/.superset/host",
-		"/mnt/superset-drive/home/.gitconfig",
-		"/mnt/superset-drive/workspace/.env",
-		"/mnt/superset-drive/home/.codex/auth.json",
-		"/mnt/superset-drive/home/.claude/.credentials.json",
+		"/mnt/superset-drive/home/.claude.json",
+		"/mnt/superset-drive/state/home-seeded",
 		"/mnt/superset-drive/home/.claude/projects",
 		"/mnt/superset-drive/home/.claude/sessions",
 		"/mnt/superset-drive/home/.claude/session-env",
@@ -890,8 +885,6 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/home/.claude/transcripts",
 		"/mnt/superset-drive/home/.claude/backups",
 		"/mnt/superset-drive/home/.claude/history.jsonl",
-		"/mnt/superset-drive/home/.claude.json",
-		"/mnt/superset-drive/state/home-seeded",
 		"/mnt/superset-drive/home/.codex/sessions",
 		"/mnt/superset-drive/home/.codex/history.jsonl",
 		"/mnt/superset-drive/home/.local/share/opencode",
@@ -938,26 +931,25 @@ function templateUpperScrub(failing: string[] = []) {
 	};
 }
 
-test("a template scrub drops from the overlay upper the identity the home scrub drops and the scratch /tmp, commits the frees before it trims, and unmounts", () => {
+test("a template scrub drops the instance state and /tmp from the overlay upper, keeps the rest of the machine, commits the frees before it trims, and unmounts", () => {
 	const scrub = templateUpperScrub();
 	const kept = [
+		"upper/root/.claude/.credentials.json",
+		"upper/root/.codex/auth.json",
+		"upper/root/.gitconfig",
 		"upper/root/.config/gh/hosts.yml",
-		"upper/root/.npmrc",
 		"upper/root/.local/bin/tool",
 		"upper/etc/environment",
-		"upper/etc/ssh/sshd_config",
+		"upper/etc/ssh/ssh_host_ed25519_key",
 		"upper/var/log/syslog",
-		"upper/var/cache/apt/pkgcache.bin",
 		"upper/var/tmp/file",
 	];
 	const dropped = [
-		"upper/root/.claude/.credentials.json",
+		"upper/root/.claude.json",
 		"upper/root/.claude/projects/a.jsonl",
-		"upper/root/.codex/auth.json",
-		"upper/root/.gitconfig",
+		"upper/root/.codex/sessions/a.jsonl",
 		"upper/root/.bash_history",
 		"upper/root/.zsh_history",
-		"upper/etc/ssh/ssh_host_ed25519_key",
 		"upper/tmp/file",
 		"trash/tmp.1/file",
 	];
@@ -981,53 +973,6 @@ test("a template scrub that fails after the mount still unmounts the upper", () 
 	expect(templateUpperScrub(["rm"]).run()).toEqual({
 		status: 1,
 		calls: "mount\nrm\numount\n",
-	});
-});
-
-describe("stripClaudeSettingsCredentials", () => {
-	const strip = (settings: string | null): string | null => {
-		const home = mkdtempSync(join(tmpdir(), "claude-settings-"));
-		const file = join(home, ".claude", "settings.json");
-		if (settings !== null) {
-			mkdirSync(join(home, ".claude"));
-			writeFileSync(file, settings);
-		}
-		execFileSync("sh", ["-c", stripClaudeSettingsCredentials(home)]);
-		const left = existsSync(file) ? readFileSync(file, "utf8") : null;
-		rmSync(home, { recursive: true, force: true });
-		return left;
-	};
-
-	test("drops credential keys from env and keeps the rest", () => {
-		const left = strip(
-			JSON.stringify({
-				env: {
-					ANTHROPIC_API_KEY: "k",
-					ANTHROPIC_AUTH_TOKEN: "t",
-					CLAUDE_CODE_OAUTH_TOKEN: "o",
-					FOO: "1",
-				},
-				hooks: { Stop: [] },
-			}),
-		);
-		expect(JSON.parse(left ?? "null")).toEqual({
-			env: { FOO: "1" },
-			hooks: { Stop: [] },
-		});
-	});
-
-	test("leaves a file without env as it was", () => {
-		expect(
-			JSON.parse(strip(JSON.stringify({ model: "opus" })) ?? "null"),
-		).toEqual({ model: "opus" });
-	});
-
-	test("removes a file it cannot parse", () => {
-		expect(strip("{ not json")).toBeNull();
-	});
-
-	test("does nothing when there is no file", () => {
-		expect(strip(null)).toBeNull();
 	});
 });
 

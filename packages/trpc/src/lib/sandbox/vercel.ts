@@ -49,11 +49,7 @@ import {
 	quote,
 	readCommandScript,
 } from "./build-command";
-import {
-	CODEX_AUTH_PATH,
-	CODEX_SYSTEM_CONFIG_PATH,
-	type SandboxFile,
-} from "./credentials";
+import type { SandboxFile } from "./credentials";
 import { isProductionDeployment } from "./environment-build/deployment";
 import { IN_OVERLAY } from "./template-drive";
 
@@ -1071,79 +1067,62 @@ function hasNothingToResume(error: unknown): boolean {
 }
 
 /**
- * Identity a workspace writes for itself on boot. A golden must carry none of
- * it, or every fork would come up as the promoted workspace.
+ * State of this workspace instance, not of the machine. Saving an environment
+ * removes it wherever it lives; the rest of the machine is the environment.
  */
-const INHERITED_IDENTITY = [
-	SANDBOX_PATHS.conf,
-	// A fork's logs start with its own boot, not the golden's.
-	SANDBOX_PATHS.logs,
-	SANDBOX_PATHS.hostDb,
-	`${SANDBOX_PATHS.hostDb}-wal`,
-	`${SANDBOX_PATHS.hostDb}-shm`,
-	SANDBOX_PATHS.checkouts,
-	`${SANDBOX_PATHS.state}/agent-launched`,
-	`${SANDBOX_PATHS.state}/db-branch`,
-	`${SANDBOX_PATHS.home}/.paradev/host`,
-	`${SANDBOX_PATHS.home}/.paradev/plugins`,
-	// Boxes from before the home directory moved.
-	`${SANDBOX_PATHS.home}/.superset/host`,
-	`${SANDBOX_PATHS.home}/.gitconfig`,
-	`${SANDBOX_PATHS.workspace}/.env`,
-	CODEX_AUTH_PATH,
-	CODEX_SYSTEM_CONFIG_PATH,
-	// The saver's chats, shell history and MCP sign-ins; an organization environment would hand them to every member.
-	`${SANDBOX_PATHS.home}/.claude/.credentials.json`,
-	...[
-		"projects",
-		"sessions",
-		"session-env",
-		"file-history",
-		"shell-snapshots",
-		"todos",
-		"paste-cache",
-		"tasks",
-		"plans",
-		"transcripts",
-		"backups",
-		"history.jsonl",
-	].map((name) => `${SANDBOX_PATHS.home}/.claude/${name}`),
-	// Holds the saver's userID and machineID; boot seeds a clean one only while home-seeded does not list it.
-	`${SANDBOX_PATHS.home}/.claude.json`,
-	`${SANDBOX_PATHS.state}/home-seeded`,
-	`${SANDBOX_PATHS.home}/.codex/sessions`,
-	`${SANDBOX_PATHS.home}/.codex/history.jsonl`,
-	`${SANDBOX_PATHS.home}/.local/share/opencode`,
-	`${SANDBOX_PATHS.home}/.pi/agent/sessions`,
-	`${SANDBOX_PATHS.home}/.zsh_history`,
-	`${SANDBOX_PATHS.home}/.bash_history`,
-];
+const WORKSPACE_INSTANCE_STATE = {
+	/** Would make a fork come up as the saver's workspace. */
+	identity: [
+		SANDBOX_PATHS.conf,
+		SANDBOX_PATHS.hostDb,
+		`${SANDBOX_PATHS.hostDb}-wal`,
+		`${SANDBOX_PATHS.hostDb}-shm`,
+		SANDBOX_PATHS.checkouts,
+		`${SANDBOX_PATHS.state}/agent-launched`,
+		`${SANDBOX_PATHS.state}/db-branch`,
+		`${SANDBOX_PATHS.home}/.paradev/host`,
+		// Boxes from before the home directory moved.
+		`${SANDBOX_PATHS.home}/.superset/host`,
+		// Holds the Claude install's userID and machineID; boot seeds a clean one only while home-seeded does not list it.
+		`${SANDBOX_PATHS.home}/.claude.json`,
+		`${SANDBOX_PATHS.state}/home-seeded`,
+	],
+	/** One person's agent chats and shell history. */
+	history: [
+		...[
+			"projects",
+			"sessions",
+			"session-env",
+			"file-history",
+			"shell-snapshots",
+			"todos",
+			"paste-cache",
+			"tasks",
+			"plans",
+			"transcripts",
+			"backups",
+			"history.jsonl",
+		].map((name) => `${SANDBOX_PATHS.home}/.claude/${name}`),
+		`${SANDBOX_PATHS.home}/.codex/sessions`,
+		`${SANDBOX_PATHS.home}/.codex/history.jsonl`,
+		`${SANDBOX_PATHS.home}/.local/share/opencode`,
+		`${SANDBOX_PATHS.home}/.pi/agent/sessions`,
+		`${SANDBOX_PATHS.home}/.zsh_history`,
+		`${SANDBOX_PATHS.home}/.bash_history`,
+	],
+	/** A fork's logs start with its own boot. */
+	logs: [SANDBOX_PATHS.logs],
+	scratch: ["/tmp"],
+};
 
-const CLAUDE_SETTINGS_CREDENTIAL_KEYS = [
-	"ANTHROPIC_API_KEY",
-	"ANTHROPIC_AUTH_TOKEN",
-	"CLAUDE_CODE_OAUTH_TOKEN",
-];
+const INSTANCE_STATE = Object.values(WORKSPACE_INSTANCE_STATE).flat();
 
-/** Drops credential keys from a Claude settings.json in place, keeping its owner so agent-setup can still merge hooks; a file jq cannot parse is removed. */
-export function stripClaudeSettingsCredentials(home: string): string {
-	const keys = CLAUDE_SETTINGS_CREDENTIAL_KEYS.map((key) => `.${key}`).join(
-		",",
-	);
-	const filter = `if (.env | type) == "object" then .env |= del(${keys}) else . end`;
-	return `(f='${home}/.claude/settings.json'; if [ -f "$f" ]; then if jq '${filter}' "$f" > "$f.scrub" 2>/dev/null; then cat "$f.scrub" > "$f"; else rm -f "$f"; fi; rm -f "$f.scrub"; fi)`;
-}
-
-/** Removes what a box wrote for the workspace it was, so a fork starts clean. */
+/** Removes this instance's state from a box's own disk; its /tmp stays, as the box still runs. */
 export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
+	const { identity, history, logs } = WORKSPACE_INSTANCE_STATE;
 	await sandbox.runCommand({
 		cmd: "rm",
-		args: ["-rf", ...INHERITED_IDENTITY],
-		sudo: true,
-	});
-	await sandbox.runCommand({
-		cmd: "sh",
-		args: ["-c", stripClaudeSettingsCredentials(SANDBOX_PATHS.home)],
+		args: ["-rf", ...identity, ...history, ...logs],
 		sudo: true,
 	});
 }
@@ -1154,37 +1133,37 @@ const DRIVE_BINDS = [
 	[SANDBOX_PATHS.workspace, SANDBOX_PATHS.driveWorkspace],
 ] as const;
 
-/** `INHERITED_IDENTITY` as a drive keeps it; the rest is on the box's own disk, which a fork does not get. */
-export const DRIVE_INHERITED_IDENTITY = [
-	...INHERITED_IDENTITY.flatMap((path) =>
+const isUnder = (path: string, dir: string) =>
+	path === dir || path.startsWith(`${dir}/`);
+
+/** The instance state a drive keeps, at its drive path, and the drive's owner. */
+export const DRIVE_INSTANCE_STATE = [
+	...INSTANCE_STATE.flatMap((path) =>
 		DRIVE_BINDS.flatMap(([boxPath, drivePath]) =>
-			path === boxPath || path.startsWith(`${boxPath}/`)
-				? [drivePath + path.slice(boxPath.length)]
-				: [],
+			isUnder(path, boxPath) ? [drivePath + path.slice(boxPath.length)] : [],
 		),
 	),
 	SANDBOX_PATHS.workspaceDriveOwner,
 ];
 
+/** The instance state the overlay upper can hold: home items in root's home, and what no drive dir is bound over at its own path. */
+export const UPPER_INSTANCE_STATE = INSTANCE_STATE.flatMap((path) =>
+	isUnder(path, SANDBOX_PATHS.home)
+		? [`/root${path.slice(SANDBOX_PATHS.home.length)}`]
+		: DRIVE_BINDS.some(([boxPath]) => isUnder(path, boxPath))
+			? []
+			: [path],
+);
+
 const UPPER_FS = "/var/lib/superset-overlay/upper";
 
-/** `INHERITED_IDENTITY` as the overlay upper keeps it: its home items in root's home, and the box's ssh host keys. The rest of it is bound from the drive or shared from the lower. */
-export const UPPER_INHERITED_IDENTITY = [
-	...INHERITED_IDENTITY.flatMap((path) =>
-		path.startsWith(`${SANDBOX_PATHS.home}/`)
-			? [`/root${path.slice(SANDBOX_PATHS.home.length)}`]
-			: [],
-	),
-	"/etc/ssh/ssh_host_*",
-];
-
+/** `trash` holds the /tmp copies boot retired. */
 export const SCRUB_TEMPLATE_UPPER_SCRIPT = `upper_fs=${UPPER_FS}
 if [ -f ${SANDBOX_PATHS.workspaceDrive}/upper.img ]; then
 	mkdir -p "$upper_fs"
 	mount -o loop,noatime ${SANDBOX_PATHS.workspaceDrive}/upper.img "$upper_fs"
 	trap 'umount "$upper_fs"' EXIT
-	rm -rf -- ${UPPER_INHERITED_IDENTITY.map((path) => `"$upper_fs"/upper${path}`).join(" ")} "$upper_fs"/upper/tmp "$upper_fs"/trash
-	${stripClaudeSettingsCredentials(`${UPPER_FS}/upper/root`)}
+	rm -rf -- ${UPPER_INSTANCE_STATE.map((path) => `"$upper_fs"/upper${path}`).join(" ")} "$upper_fs"/trash
 	sync -f "$upper_fs"
 	fstrim "$upper_fs"
 	trap - EXIT
@@ -1242,8 +1221,7 @@ export async function scrubTemplateDrive(args: {
 		await runAsRoot(
 			args.box,
 			`set -euo pipefail
-rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")}
-${stripClaudeSettingsCredentials(SANDBOX_PATHS.driveHome)}
+rm -rf -- ${DRIVE_INSTANCE_STATE.join(" ")}
 ${SCRUB_TEMPLATE_UPPER_SCRIPT}
 sync`,
 		);
