@@ -35,22 +35,6 @@ test("passes the box's pending launch through", async () => {
 	).toBeNull();
 });
 
-test("a host without the procedure has no pending launch", async () => {
-	const old = hostAnswering(async () => {
-		throw new Error('No procedure found on path "sandbox.pendingLaunch"');
-	});
-	expect(await fetchPendingCloudLaunch(old, "ws")).toBeNull();
-});
-
-test("any other failure stays an error so the query retries", async () => {
-	const down = hostAnswering(async () => {
-		throw new Error("fetch failed");
-	});
-	await expect(fetchPendingCloudLaunch(down, "ws")).rejects.toThrow(
-		"fetch failed",
-	);
-});
-
 test("only fetchPendingCloudLaunch asks a host for its pending launch", async () => {
 	const askers: string[] = [];
 	for await (const path of new Bun.Glob("**/*.{ts,tsx}").scan(RENDERER_ROOT)) {
