@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { classifyAsset, toReleasePlatforms } from "./toReleasePlatforms";
+import {
+	classifyAsset,
+	linuxArm64AppImageUrl,
+	toReleasePlatforms,
+} from "./toReleasePlatforms";
 
 // Verbatim asset list from the desktop-v1.25.1 release.
 const REAL_ASSETS = [
@@ -63,8 +67,28 @@ describe("classifyAsset", () => {
 	});
 });
 
+test("the ARM64 default keeps its filename across updates while the catalog links to the version", () => {
+	const assets = ["paradev-2.0.1-arm64.AppImage", "Paradev-arm64.AppImage"].map(
+		(name) => ({
+			name,
+			size: 100,
+			browser_download_url: `https://example.test/${name}`,
+		}),
+	);
+	expect(linuxArm64AppImageUrl({ prerelease: false, assets })).toBe(
+		"https://example.test/Paradev-arm64.AppImage",
+	);
+	expect(
+		toReleasePlatforms(assets, "2.0.1")[0]?.assets.map((asset) => asset.url),
+	).toEqual(["https://example.test/paradev-2.0.1-arm64.AppImage"]);
+	expect(linuxArm64AppImageUrl({ prerelease: true, assets })).toBeUndefined();
+	expect(
+		linuxArm64AppImageUrl({ prerelease: false, assets: assets.slice(0, 1) }),
+	).toBeUndefined();
+});
+
 describe("toReleasePlatforms", () => {
-	test("keeps both architectures for each Linux format and skips aliases and signatures", () => {
+	test("lists both Linux architectures and excludes aliases, signatures and standalone Arch packages", () => {
 		const names = ["Paradev-arm64.AppImage", "paradev-2.0.1-arm64.rpm.sig"];
 		for (const extension of ["AppImage", "deb", "rpm", "pkg.tar.zst"]) {
 			for (const arch of ["x86_64", "aarch64"]) {
@@ -82,8 +106,6 @@ describe("toReleasePlatforms", () => {
 			"linux-deb-x64",
 			"linux-rpm-arm64",
 			"linux-rpm-x64",
-			"linux-arch-arm64",
-			"linux-arch-x64",
 		]);
 	});
 

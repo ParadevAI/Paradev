@@ -3,7 +3,7 @@ set -euo pipefail
 export LC_ALL=C
 : "${LINUX_PACKAGE_BUCKET:?}" "${LINUX_PACKAGE_URL:?}" "${AWS_ENDPOINT_URL_S3:?}"
 : "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}"
-: "${TAG:?}" "${EXPECTED_RELEASE_ID:?}"
+: "${TAG:?}" "${EXPECTED_RELEASE_ID:?}" "${EXPECTED_COMMIT:?}"
 scripts=$(dirname "$(realpath "$0")")
 [[ $AWS_ENDPOINT_URL_S3 == https://* && $LINUX_PACKAGE_URL =~ ^https://[A-Za-z0-9.-]+/?$ ]]
 channel=$1
@@ -18,8 +18,9 @@ root=${LINUX_PACKAGE_URL%/}/$channel
 bucket=$LINUX_PACKAGE_BUCKET
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-test "$(wc -l < "$4")" = 6
-digest=$(sort -k2 "$4" | sha256sum | cut -d' ' -f1)
+receipt=$(realpath -e "$4")
+test "$(wc -l < "$receipt")" = 6
+digest=$(sort -k2 "$receipt" | sha256sum | cut -d' ' -f1)
 cd "$src"
 key=$(sha256sum paradev.asc | cut -d' ' -f1)
 gpg --batch --dearmor -o "$work/key.gpg" paradev.asc
@@ -52,7 +53,7 @@ get() {
 }
 
 verify_release() {
-  bash "$scripts/release.sh" "$TAG" "$work/latest.json" >/dev/null || return 1
+  bash "$scripts/release.sh" "$TAG" "$work/latest.json" "$receipt" >/dev/null || return 1
   [[ $(sort -k2 "$work/latest.json.sha256" | sha256sum | cut -d' ' -f1) == "$digest" ]]
 }
 
@@ -106,9 +107,9 @@ if ! jq -e '.disabled == true' "$previous" > /dev/null; then
   printf '%s\n' "$prior" "$version" | sort -VC || { echo "Refusing a downgrade" >&2; exit 1; }
   # Only the active snapshot can grant a file permanent public access.
   jq -r '.files | keys[]' "$previous" > "$work/published"
-  printf '%s\n' "$prior" > "$work/version"
+  jq -er .generation "$previous" > "$work/generation"
   while read -r path; do
-    put_once "published/$path" "$work/version"
+    put_once "published/$path" "$work/generation"
   done < "$work/published"
 fi
 
@@ -121,20 +122,14 @@ while read -r path; do
     apt/pool/*|*/by-hash/*|rpm/*/Packages/*|rpm/*/repodata/*|arch/*/*.zst|arch/*/*.zst.sig|nix/*) archive=true ;;
     *) archive=false ;;
   esac
-  if $archive; then
-    object=files/$path
-  else
-    object=snapshots/$generation/$path
-    sha256sum "$path" >> "$work/indexes"
-  fi
-  put_once "$object" "$path"
+  object=snapshots/$generation/$path
+  put "$object" "$path" --if-none-match '*' >/dev/null
   etag=$(get "$object" "$work/readback")
-  if $archive; then printf '%s  %s\n' "$etag" "$path" >> "$work/files"; fi
-  if [[ $archive == true && $path == *.sig ]]; then
-    # A retry may have signed identical bytes at a different time.
-    gpgv --keyring "$work/key.gpg" "$work/readback" "${path%.sig}"
+  cmp "$path" "$work/readback"
+  if $archive; then
+    printf '%s  %s\n' "$etag" "$path" >> "$work/files"
   else
-    cmp "$path" "$work/readback"
+    sha256sum "$path" >> "$work/indexes"
   fi
 done < "$work/list"
 

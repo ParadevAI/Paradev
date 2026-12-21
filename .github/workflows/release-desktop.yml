@@ -27,6 +27,8 @@ jobs:
   release:
     name: Create GitHub Release
     needs: build
+    outputs:
+      release_id: ${{ steps.create.outputs.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: startsWith(github.ref, 'refs/tags/desktop-v')
@@ -130,6 +132,7 @@ jobs:
           echo "Release notes generated"
 
       - name: Create Release
+        id: create
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -138,16 +141,13 @@ jobs:
             --title "Paradev Desktop ${{ github.ref_name }}" \
             --notes-file release_notes.md \
             --draft
+          id=$(gh release view "$GITHUB_REF_NAME" --json databaseId --jq .databaseId)
+          [[ $id =~ ^[1-9][0-9]*$ ]]
+          echo "id=$id" >> "$GITHUB_OUTPUT"
 
-      - name: Record checksums from this build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release/linux-receipt.sh "$GITHUB_REF_NAME" release-artifacts receipt
-
-      - name: Keep Linux package checksums for the publisher
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: linux-release-${{ github.run_attempt }}
-          path: receipt/
-          if-no-files-found: error
-          retention-days: 30
+  linux-receipt:
+    needs: release
+    uses: ./.github/workflows/linux-receipt.yml
+    with:
+      tag: ${{ github.ref_name }}
+      release_id: ${{ needs.release.outputs.release_id }}

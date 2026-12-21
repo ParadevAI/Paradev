@@ -12119,6 +12119,9 @@ msgstr "연결 중..."
 msgid "Linux installation guide"
 msgstr "Linux 설치 가이드"
 
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Linux 설치 가이드 (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18616,8 +18619,8 @@ msgstr "행 변경됨"
 msgid "Rows per page"
 msgstr "페이지당 행 수"
 
-msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
-msgstr "Paradev 저장소를 추가하지 않으면 RPM 및 Arch 패키지를 수동으로 업데이트해야 합니다."
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Paradev 저장소를 추가하지 않으면 RPM 패키지를 수동으로 업데이트해야 합니다."
 
 msgid "Run"
 msgstr "실행"

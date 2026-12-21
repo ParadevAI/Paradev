@@ -14,7 +14,11 @@ import {
 import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
-import { isAptManaged, linuxInstall } from "main/lib/linux-install";
+import {
+	canInstallStandaloneDeb,
+	isAptManaged,
+	linuxInstall,
+} from "main/lib/linux-install";
 import { supersedeStagedUpdate } from "main/lib/supersede-staged-update";
 import {
 	isEnvironmentUpdateError,
@@ -90,7 +94,7 @@ let pendingApt: PendingAptCheck | undefined =
 	linuxInstall?.updateSource === "deb" ? {} : undefined;
 let usesSystemUpdates =
 	linuxInstall?.updateSource === "system" ||
-	linuxInstall?.updateSource === "repository";
+	linuxInstall?.updateSource === "rpm";
 // electron-builder can leave the deb marker in the shared AppImage staging tree.
 const autoUpdater =
 	linuxInstall?.updateSource === "appimage"
@@ -268,6 +272,17 @@ async function installUnlessSuperseded(): Promise<void> {
 		isInstalling = false;
 		return;
 	}
+	if (
+		linuxInstall?.updateSource === "deb" &&
+		!(await canInstallStandaloneDeb(app.getVersion()))
+	) {
+		isInstalling = false;
+		autoUpdater.autoInstallOnAppQuit = false;
+		usesSystemUpdates = true;
+		emitStatus(AUTO_UPDATE_STATUS.IDLE);
+		showSystemUpdateDialog();
+		return;
+	}
 	setSkipQuitConfirmation();
 	if (isSquirrelStaging) {
 		isInstallPendingOnSquirrel = true;
@@ -372,11 +387,11 @@ function showLinuxUpdateLink(
 
 function showSystemUpdateDialog(): void {
 	const message =
-		linuxInstall?.updateSource === "repository"
+		linuxInstall?.updateSource === "rpm"
 			? i18n._(
 					msg({
 						message:
-							"RPM and Arch packages require manual updates unless you add the Paradev repository.",
+							"RPM packages require manual updates unless you add the Paradev repository.",
 					}),
 				)
 			: i18n._(
@@ -685,6 +700,23 @@ function startAutoUpdater(request?: () => void): void {
 
 	autoUpdater.autoDownload = true;
 	autoUpdater.autoInstallOnAppQuit = true;
+	if (linuxInstall?.updateSource === "deb") {
+		// A forced exit skips will-quit. Only allow the library's quit handler
+		// to install after rechecking the package on an orderly shutdown.
+		let approved = false;
+		app.once("will-quit", (event) => {
+			if (!stagedVersion || isInstalling || !autoUpdater.autoInstallOnAppQuit)
+				return;
+			event.preventDefault();
+			void canInstallStandaloneDeb(app.getVersion()).then((allowed) => {
+				approved = allowed;
+				app.quit();
+			});
+		});
+		app.once("quit", () => {
+			autoUpdater.autoInstallOnAppQuit &&= approved;
+		});
+	}
 	autoUpdater.disableDifferentialDownload = true;
 
 	// Allow downgrade for prerelease builds so users can switch back to stable
@@ -812,7 +844,9 @@ function startAutoUpdater(request?: () => void): void {
 		});
 	}
 
-	const interval = setInterval(checkForUpdates, UPDATE_CHECK_INTERVAL_MS);
+	const interval = setInterval(() => {
+		if (!usesSystemUpdates) checkForUpdates();
+	}, UPDATE_CHECK_INTERVAL_MS);
 	interval.unref();
 	if (request) {
 		request();

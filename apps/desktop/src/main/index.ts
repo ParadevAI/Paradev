@@ -367,7 +367,13 @@ app.on("before-quit", async (event) => {
 	const resumeChats = isInstallingUpdate();
 	// Stopping the pty-daemons waits for host-services to exit; without this
 	// Electron exits once the windows close and cuts that wait short.
-	holdingQuitForCleanup = forceFullCleanup;
+	// Confirmation cancelled the original quit. Resume it so the deb updater
+	// reaches will-quit and can recheck APT before installing.
+	holdingQuitForCleanup =
+		forceFullCleanup ||
+		(event.defaultPrevented &&
+			isUpdateInstalling &&
+			linuxInstall?.updateSource === "deb");
 	if (holdingQuitForCleanup) event.preventDefault();
 	// Local port-forward listeners hold no state worth draining; drop them so
 	// nothing keeps 127.0.0.1:<port> bound after the app is gone.

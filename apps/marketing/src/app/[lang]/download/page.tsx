@@ -30,9 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DownloadPage() {
 	await initServerI18n();
 	const releases = await getDesktopReleases();
-	const linuxArm64Url = releases[0]?.platforms
-		.find((platform) => platform.os === "Linux")
-		?.assets.find((asset) => asset.key === "linux-appimage-arm64")?.url;
+	const linuxArm64Url = releases[0]?.linuxArm64Url;
 
 	return (
 		<main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-8 sm:py-16">

@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.release.outputs.tag }}
+      commit: ${{ steps.release.outputs.commit }}
       id: ${{ steps.release.outputs.release_id }}
       channel: ${{ steps.release.outputs.channel }}
       version: ${{ steps.release.outputs.version }}
@@ -63,6 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DISTRO: ${{ matrix.distro }}
+          RUN_ID: ${{ inputs.run_id }}
           TAG: ${{ needs.resolve.outputs.tag }}
           CHANNEL: ${{ needs.resolve.outputs.channel }}
           CHECKSUMS: ${{ needs.resolve.outputs.checksums }}
@@ -80,9 +82,11 @@ jobs:
           case $DISTRO in
             ubuntu|debian) suffix="$(dpkg --print-architecture).deb" ;;
             fedora|opensuse) suffix="$arch.rpm" ;;
-            arch|nix) suffix="$arch.pkg.tar.zst" ;;
+            arch|nix) gh run download "$RUN_ID" --name linux-x64-pacman --dir artifacts ;;
           esac
-          gh release download "$TAG" --dir artifacts --pattern "*$suffix"
+          if [[ -n ${suffix:-} ]]; then
+            gh release download "$TAG" --dir artifacts --pattern "*$suffix"
+          fi
           test "$(find artifacts -type f | wc -l)" = 1
           echo "$CHECKSUMS" | base64 -d | (cd artifacts && sha256sum -c --ignore-missing)
           if [[ $DISTRO == nix ]]; then
@@ -112,6 +116,7 @@ jobs:
       queue: max
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
+      EXPECTED_COMMIT: ${{ needs.resolve.outputs.commit }}
       CHANNEL: ${{ needs.resolve.outputs.channel }}
       VERSION: ${{ needs.resolve.outputs.version }}
       GNUPGHOME: ${{ github.workspace }}/.signing
@@ -121,14 +126,19 @@ jobs:
           persist-credentials: false
       - name: Download the tested packages
         env:
+          RUN_ID: ${{ inputs.run_id }}
           GH_TOKEN: ${{ github.token }}
           CHECKSUMS: ${{ needs.resolve.outputs.checksums }}
         shell: bash
         run: |
           sudo apt-get update
           sudo apt-get install -y apt-utils dpkg-dev gnupg rpm createrepo-c libarchive-tools
-          gh release download "$TAG" --dir artifacts -p '*.deb' -p '*.rpm' -p '*.pkg.tar.zst'
-          echo "$CHECKSUMS" | base64 -d | (cd artifacts && sha256sum -c)
+          gh release download "$TAG" --dir artifacts -p '*.deb' -p '*.rpm'
+          for arch in x64 arm64; do
+            gh run download "$RUN_ID" --name "linux-$arch-pacman" --dir artifacts
+          done
+          echo "$CHECKSUMS" | base64 -d > packages.sha256
+          (cd artifacts && sha256sum -c ../packages.sha256)
           test "$(find artifacts -type f | wc -l)" = 6
       - name: Build and verify signed repositories
         shell: bash
@@ -175,7 +185,7 @@ jobs:
           EXPECTED_RELEASE_ID: ${{ needs.resolve.outputs.id }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          bash scripts/linux-repositories/release.sh "$TAG" current.json > current
+          bash scripts/linux-repositories/release.sh "$TAG" current.json packages.sha256 > current
           (cd artifacts && sha256sum -c ../current.json.sha256)
       - name: Promote the complete repository
         if: inputs.apply

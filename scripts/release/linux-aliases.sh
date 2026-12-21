@@ -8,6 +8,9 @@ case ${1:-} in
   *) echo "Usage: $0 stable|canary" >&2; exit 2 ;;
 esac
 
+packages=(*.pkg.tar.zst)
+(( ${#packages[@]} == 0 )) || { echo "Arch packages belong in the signed repository" >&2; exit 1; }
+
 for arch in x86_64 arm64; do
   images=(*-"$arch".AppImage)
   [[ ${#images[@]} == 1 ]] || { echo "Expected one $arch AppImage" >&2; exit 1; }

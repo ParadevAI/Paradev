@@ -18,7 +18,7 @@ describe("shouldAutoDownload", () => {
 		expect(hasDesktopBuild(platform)).toBe(false);
 		expect(desktopUrlFor(platform)).toBe("#all-downloads");
 
-		const url = "https://example.test/paradev-2.0.1-arm64.AppImage";
+		const url = "https://example.test/Paradev-arm64.AppImage";
 		expect(shouldAutoDownload(platform, url)).toBe(true);
 		expect(desktopUrlFor(platform, url)).toBe(url);
 		expect(desktopUrlFor(Platform.Linux, url)).toBe(DOWNLOAD_URL_LINUX_X64);

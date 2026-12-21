@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Resolve a rolling tag once. Refuse to sign a newer replacement or a stale rerun.
 tag=$1
 out=$2
+receipt=$3
 case $tag in
   desktop-canary) channel=canary; publication=prerelease ;;
   desktop-v*)
@@ -13,6 +13,10 @@ case $tag in
   *) exit 1 ;;
 esac
 
+if [[ $(gh api "repos/{owner}/{repo}/commits/$tag" --jq .sha) != "${EXPECTED_COMMIT:?}" ]]; then
+  echo "The release tag no longer points to the verified commit" >&2
+  exit 1
+fi
 gh api "repos/{owner}/{repo}/releases/tags/$tag" > "$out"
 id=$(jq -er 'select(.draft == false) | .id' "$out")
 if [[ $id != "${EXPECTED_RELEASE_ID:-}" ]]; then
@@ -32,14 +36,18 @@ else
   name=paradev-canary
 fi
 native=${version/-canary./.canary.}
-for asset in "$name-$version-"{amd64,arm64}.deb "$name-$native-1."{x86_64,aarch64}.rpm \
-             "$name-bin-$native-1-"{x86_64,aarch64}.pkg.tar.zst; do
+for asset in "$name-$version-"{amd64,arm64}.deb "$name-$native-1."{x86_64,aarch64}.rpm; do
   if ! jq -er --arg name "$asset" '.assets[] | select(.name == $name) |
     (.digest // "") | select(test("^sha256:[0-9a-f]{64}$")) | sub("^sha256:";"") + "  " + $name' "$out"; then
     echo "Missing release asset or SHA-256 digest for $asset" >&2
     exit 1
   fi
 done > "$out.sha256"
+for package in "$name-bin-$native-1-"{x86_64,aarch64}.pkg.tar.zst; do
+  hash=$(awk -v file="$package" '$2 == file {print $1}' "$receipt")
+  [[ $hash =~ ^[0-9a-f]{64}$ ]] || { echo "Missing Arch checksum for $package" >&2; exit 1; }
+  printf '%s  %s\n' "$hash" "$package"
+done >> "$out.sha256"
 echo "channel=$channel"
 echo "release_id=$id"
 echo "version=$version"

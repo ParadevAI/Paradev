@@ -6,9 +6,12 @@ case "$1" in
 esac
 
 # Delete the link to the binary
-if type update-alternatives >/dev/null 2>&1; then
+command_path='/usr/bin/${executable}'
+if type update-alternatives >/dev/null 2>&1 &&
+    { [ ! -L "$command_path" ] || [ "$(readlink "$command_path")" = '/etc/alternatives/${executable}' ]; }; then
     update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}'
-else
+fi
+if [ "$(readlink '/usr/bin/${executable}')" = '/opt/${sanitizedProductName}/${executable}' ]; then
     rm -f '/usr/bin/${executable}'
 fi
 

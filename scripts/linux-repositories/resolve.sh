@@ -16,12 +16,13 @@ attempt=$(jq -er .run_attempt run.json)
 gh run download "$run" --name "linux-release-$attempt" --dir receipt
 tag=$(jq -er 'if .head_branch == "main" then "desktop-canary" else .head_branch end' run.json)
 test "$tag" = "$(cat receipt/tag)"
-test "$(gh api "repos/{owner}/{repo}/commits/$tag" --jq .sha)" = "$(jq -er .head_sha run.json)"
-export EXPECTED_RELEASE_ID
+export EXPECTED_RELEASE_ID EXPECTED_COMMIT
+EXPECTED_COMMIT=$(jq -er .head_sha run.json)
 EXPECTED_RELEASE_ID=$(cat receipt/id)
 [[ $EXPECTED_RELEASE_ID =~ ^[1-9][0-9]*$ ]]
-bash "$scripts/release.sh" "$tag" release.json > release.outputs
+bash "$scripts/release.sh" "$tag" release.json receipt/packages.sha256 > release.outputs
 sort -k2 release.json.sha256 | cmp - receipt/packages.sha256
 cat release.outputs
 echo "tag=$tag"
+echo "commit=$EXPECTED_COMMIT"
 echo "checksums=$(base64 -w0 receipt/packages.sha256)"

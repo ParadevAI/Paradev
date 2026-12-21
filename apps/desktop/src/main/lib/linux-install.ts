@@ -13,7 +13,7 @@ interface LinuxInstallPaths {
 }
 
 interface LinuxInstall {
-	updateSource: "appimage" | "deb" | "system" | "repository";
+	updateSource: "appimage" | "deb" | "system" | "rpm";
 	desktopName?: string;
 }
 
@@ -41,7 +41,7 @@ export function resolveLinuxInstall({
 		).trim();
 		if (["rpm", "pacman", "nix"].includes(type)) {
 			return {
-				updateSource: type === "nix" ? "system" : "repository",
+				updateSource: type === "rpm" ? "rpm" : "system",
 				desktopName: isCanary
 					? "com.superset.desktop.canary.desktop"
 					: "com.superset.desktop.desktop",
@@ -53,33 +53,55 @@ export function resolveLinuxInstall({
 	}
 }
 
-async function aptVersions(name: string): Promise<string> {
-	const { stdout } = await promisify(execFile)(
-		"/usr/bin/apt-cache",
-		["madison", name],
-		{
-			env: { LC_ALL: "C", PATH: "/usr/bin:/bin" },
-			timeout: 3000,
-		},
-	);
+async function queryPackage(file: string, args: string[]): Promise<string> {
+	const { stdout } = await promisify(execFile)(file, args, {
+		env: { LC_ALL: "C", PATH: "/usr/bin:/bin" },
+		timeout: 3000,
+	});
 	return stdout;
+}
+
+function hasBinarySource(name: string, versions: string): boolean {
+	return versions.split("\n").some((line) => {
+		const [pkg, version, source] = line.split("|").map((field) => field.trim());
+		return pkg === name && !!version && source?.endsWith(" Packages");
+	});
 }
 
 export async function isAptManaged(
 	isCanary: boolean,
-	query = aptVersions,
+	query = (name: string) =>
+		queryPackage("/usr/bin/apt-cache", ["madison", name]),
 ): Promise<boolean | undefined> {
 	const name = isCanary ? "paradev-canary" : "paradev";
 	try {
-		const versions = await query(name);
-		return versions.split("\n").some((line) => {
-			const [pkg, version, source] = line
-				.split("|")
-				.map((field) => field.trim());
-			return pkg === name && !!version && source?.endsWith(" Packages");
-		});
+		return hasBinarySource(name, await query(name));
 	} catch {
 		return undefined;
+	}
+}
+
+export async function canInstallStandaloneDeb(
+	version: string,
+	query = queryPackage,
+): Promise<boolean> {
+	const name = prerelease(version) ? "paradev-canary" : "paradev";
+	try {
+		const [sources, installed] = await Promise.all([
+			query("/usr/bin/apt-cache", ["madison", name]),
+			query("/usr/bin/dpkg-query", [
+				"--show",
+				`--showformat=\${Status} \${Version}`,
+				name,
+			]),
+		]);
+		return (
+			!hasBinarySource(name, sources) &&
+			installed ===
+				`install ok installed ${version.replace("-canary.", "~canary.")}`
+		);
+	} catch {
+		return false;
 	}
 }
 

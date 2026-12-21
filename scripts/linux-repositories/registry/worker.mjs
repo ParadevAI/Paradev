@@ -34,14 +34,14 @@ export default {
 		const rolling =
 			path === "paradev-flake.tar.gz" || path === "paradev-flake.tar.gz.sig";
 		if (rolling) path = path.replace("paradev-flake.tar.gz", flake);
-		if (
-			!index &&
-			!Object.hasOwn(files, path) &&
-			!(await bucket.head(`${channel}/published/${path}`))
-		)
-			return missing();
-		const prefix = index ? `snapshots/${generation}` : "files";
-		const key = [channel, prefix, path].join("/");
+		let snapshot = generation;
+		if (!index && !Object.hasOwn(files, path)) {
+			const published = await bucket.get(`${channel}/published/${path}`);
+			if (!published) return missing();
+			snapshot = (await published.text()).trim();
+		}
+		if (!/^[a-zA-Z0-9-]+$/.test(snapshot)) return missing();
+		const key = `${channel}/snapshots/${snapshot}/${path}`;
 		const head = request.method === "HEAD";
 		const range =
 			!head &&

@@ -4,7 +4,10 @@ Desktop builds produce AppImage, deb, RPM and Arch packages for x64 and ARM64.
 The current minimums are glibc 2.35 and GLIBCXX 3.4.30. Alpine and other
 musl systems need a glibc environment.
 
-A desktop release makes the downloadable packages available on GitHub.
+A desktop release makes the AppImage, deb and RPM available on GitHub.
+Arch builds stay in Actions artifacts until signed repository publication.
+Install them through pacman with the repository enabled. A standalone package
+is foreign to pacman, and AUR helpers can replace it with a same-named package.
 **Publishing the signed package repositories is a separate, manual action.**
 A merge, a tag push, a scheduled Canary build or a draft release cannot run
 the repository publisher. For installation see [Installation after publication](#installation-after-publication).
@@ -61,12 +64,16 @@ the last step pushes only `PKGBUILD` and `.SRCINFO` to `paradev-bin` or
    tag push for the latest published `desktop-vX.Y.Z`, or **Release Desktop Canary**
    for the current `desktop-canary` built on `main`. The receipt
    `linux-release-<attempt>` contains the release ID, tag and six package
-   checksums and expires after 30 days. Drafts, builds without a receipt and
+   checksums and expires after 30 days. The two `linux-<arch>-pacman` artifacts
+   are required for promotion and expire after 30 days on Stable or 7 days on
+   Canary. If the receipt job fails, use **Re-run failed jobs** to record it
+   without recreating the release. Drafts, builds without a receipt and
    superseded releases are ineligible. The **test_linux** option in the Canary
    workflow builds artifacts only. It cannot produce a publication receipt.
 2. Run **Publish Linux packages** on `main` with that `run_id`. Leave **apply**
    unchecked. The workflow verifies the source run, commit, release ID and
-   asset hashes. It tests installs on Ubuntu and Fedora on both architectures,
+   hashes of four release assets and two Arch build artifacts. It tests installs
+   on Ubuntu and Fedora on both architectures,
    plus Debian, Arch, openSUSE and Nix on x64. It builds indexes and recipes
    using a disposable key without writing to storage or AUR.
 3. Review the results. Only when ready to distribute, run the same workflow
@@ -78,18 +85,20 @@ the last step pushes only `PKGBUILD` and `.SRCINFO` to `paradev-bin` or
 
 The publisher reads back every object and checks the candidate through the
 Worker using a per-attempt header. Ordinary clients keep the previous indexes
-throughout verification. The publisher rechecks the release ID, latest Stable
-status and package hashes just before a conditional write to `current.json`
+throughout verification. The publisher rechecks the tag commit, release ID,
+latest Stable status and package hashes. A conditional write to `current.json`
 switches all indexes and detached signatures together. GitHub and R2 cannot
 commit together, so the job checks GitHub again after activation. If it reports
 an active channel with an unconfirmed release, inspect GitHub and the live
 channel. Retry the same release if still current or promote the newer one.
 A client spanning a switch can retry a failed signature check.
-The Worker serves files listed by the active snapshot or marked in `published/`
-by a prior promotion. Keep these records, historical packages, signatures, APT
-by-hash indexes and versioned Nix inputs for cached lists and pinned configurations.
+The Worker serves files from the active snapshot. Entries in `published/`
+point to the snapshot that first served each older file. Keep these records,
+historical packages, signatures, APT by-hash indexes and versioned Nix inputs
+for cached lists and pinned configurations.
 
 If a job stops before activation, the Worker ignores its leftover candidate.
+Each retry writes a new snapshot, so unused files cannot block a corrected build.
 A new channel stays unavailable. The previous pointer is also saved privately
 in `snapshots/<generation>/previous.json` within the channel. Inspect the public
 endpoints and retry the same run ID while it remains current. If the channel
@@ -122,8 +131,8 @@ bun test ./scripts/linux-repositories/registry
 
 Use the URL and fingerprint announced for your channel. **The values below
 are placeholders.** If the repository has not been announced, use the GitHub
-downloads. A standalone RPM or Arch download needs manual updates until you
-add a repository. A standalone deb or writable AppImage supports in-app updates.
+AppImage, deb or RPM download. A standalone RPM needs manual updates until
+you add a repository. A standalone deb or writable AppImage supports in-app updates.
 For a read-only AppImage, use the tool that installed it or replace it manually.
 
 Pick one channel. The examples use Stable. For Canary set `channel=canary` and
@@ -199,10 +208,11 @@ omarchy pkg add "$package-bin"
 Future `omarchy update` runs include Paradev. On other Arch systems use
 `sudo pacman -Syu "$package-bin"` for the first install and upgrade normally.
 
-If an AUR package is available, you can instead skip the repository and key
-steps, review the recipe and run `omarchy pkg aur add paradev-bin` or
-`omarchy pkg aur add paradev-canary-bin`. This uses the AUR stage of Omarchy
-updates. Choose one source for the package.
+Keep the pacman source enabled while the package is installed. Without it,
+Omarchy can look for a replacement in the AUR. Only use the AUR after Paradev
+has confirmed the package and its maintainer. To choose that source, skip the
+pacman setup, review the recipe, and run `omarchy pkg aur add paradev-bin`
+or `omarchy pkg aur add paradev-canary-bin`.
 
 ### Ubuntu, Debian and derivatives
 
@@ -221,9 +231,12 @@ and versions blocked by an APT pin. If a release is missing, check the source
 and version in `apt-cache madison` and the candidate and priorities in
 `apt-cache policy`. Refresh or repair the mirror before changing any pins.
 
-If the query fails, Paradev pauses in-app updates and retries every five
-minutes. Standalone deb users can download a newer deb manually while
-repairing APT.
+If the startup query fails, Paradev pauses in-app updates and retries every
+five minutes. Before installing a downloaded deb, even on quit, Paradev checks
+APT again. It skips the install if a source now lists the package, either
+query fails, or dpkg no longer reports the running version as installed and
+unheld. After repairing APT, restart Paradev. Standalone deb users can also
+download a newer deb manually.
 
 ```bash
 sudo tee "/etc/apt/preferences.d/$package.pref" >/dev/null <<PINS

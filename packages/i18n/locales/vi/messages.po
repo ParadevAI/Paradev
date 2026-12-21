@@ -12119,6 +12119,9 @@ msgstr "Đang liên kết..."
 msgid "Linux installation guide"
 msgstr "Hướng dẫn cài đặt trên Linux"
 
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Hướng dẫn cài đặt trên Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18616,8 +18619,8 @@ msgstr "Hàng thay đổi"
 msgid "Rows per page"
 msgstr "Số hàng mỗi trang"
 
-msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
-msgstr "Nếu không thêm kho lưu trữ Paradev, bạn phải cập nhật các gói RPM và Arch theo cách thủ công."
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Nếu không thêm kho lưu trữ Paradev, bạn phải cập nhật các gói RPM theo cách thủ công."
 
 msgid "Run"
 msgstr "Chạy"

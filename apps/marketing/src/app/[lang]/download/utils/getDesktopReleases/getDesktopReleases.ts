@@ -3,6 +3,7 @@ import { githubRepoSlug } from "@superset/shared/github-stars";
 import { cacheLife } from "next/cache";
 import { env } from "@/env";
 import {
+	linuxArm64AppImageUrl,
 	type ReleaseAssetInput,
 	type ReleasePlatform,
 	toReleasePlatforms,
@@ -24,12 +25,14 @@ export interface DesktopRelease {
 	version: string;
 	publishedAt: string;
 	notesUrl: string;
+	linuxArm64Url?: string;
 	platforms: ReleasePlatform[];
 }
 
 interface GitHubRelease {
 	tag_name: string;
 	draft: boolean;
+	prerelease: boolean;
 	published_at: string | null;
 	html_url: string;
 	assets: ReleaseAssetInput[];
@@ -81,6 +84,7 @@ export async function getDesktopReleases(): Promise<DesktopRelease[]> {
 					version,
 					publishedAt: release.published_at as string,
 					notesUrl: release.html_url,
+					linuxArm64Url: linuxArm64AppImageUrl(release),
 					platforms: toReleasePlatforms(release.assets, version),
 				};
 			})

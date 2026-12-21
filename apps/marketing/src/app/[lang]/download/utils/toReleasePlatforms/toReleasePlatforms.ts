@@ -6,7 +6,7 @@ const OS_ORDER: readonly DownloadOs[] = ["macOS", "Windows", "Linux"];
 export type ReleaseAssetKey =
 	| "mac-arm64"
 	| "mac-x64"
-	| `linux-${"appimage" | "deb" | "rpm" | "arch"}-${"arm64" | "x64"}`
+	| `linux-${"appimage" | "deb" | "rpm"}-${"arm64" | "x64"}`
 	| "windows-x64"
 	| "windows-arm64";
 
@@ -27,6 +27,16 @@ export interface ReleaseAssetInput {
 	name: string;
 	size: number;
 	browser_download_url: string;
+}
+
+export function linuxArm64AppImageUrl(release: {
+	prerelease: boolean;
+	assets: readonly ReleaseAssetInput[];
+}): string | undefined {
+	if (release.prerelease) return;
+	// electron-updater renames versioned AppImages, breaking launchers that point to the original path.
+	return release.assets.find(({ name }) => name === "Paradev-arm64.AppImage")
+		?.browser_download_url;
 }
 
 interface Classified {
@@ -83,14 +93,6 @@ export function classifyAsset(
 			key: `linux-rpm-${arch}`,
 			label: `Linux RPM (${arch})`,
 			order: 2,
-		};
-	}
-	if (name.endsWith(".pkg.tar.zst")) {
-		return {
-			os: "Linux",
-			key: `linux-arch-${arch}`,
-			label: `Arch Linux (${arch})`,
-			order: 3,
 		};
 	}
 	if (name.endsWith(".exe")) {

@@ -12119,6 +12119,9 @@ msgstr "Liaison..."
 msgid "Linux installation guide"
 msgstr "Guide d’installation sous Linux"
 
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Guide d’installation sous Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18616,8 +18619,8 @@ msgstr "Lignes modifiées"
 msgid "Rows per page"
 msgstr "Lignes par page"
 
-msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
-msgstr "Si vous n’ajoutez pas le dépôt Paradev, vous devez mettre à jour les paquets RPM et Arch manuellement."
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Si vous n’ajoutez pas le dépôt Paradev, vous devez mettre à jour les paquets RPM manuellement."
 
 msgid "Run"
 msgstr "Exécuter"

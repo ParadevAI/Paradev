@@ -7,7 +7,7 @@ export GNUPGHOME=$work/gnupg STORE=$work/store
 trap 'gpgconf --kill all; rm -rf "$work"' EXIT
 export LINUX_PACKAGE_BUCKET=test LINUX_PACKAGE_URL=https://packages.invalid AWS_ENDPOINT_URL_S3=https://storage.invalid
 export AWS_ACCESS_KEY_ID=unused AWS_SECRET_ACCESS_KEY=unused
-export EXPECTED_RELEASE_ID=1 METADATA=$work/metadata.json
+export EXPECTED_RELEASE_ID=1 EXPECTED_COMMIT=abc METADATA=$work/metadata.json
 mkdir -m700 "$GNUPGHOME"
 cd "$work"
 gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'Paradev upload fixture' rsa2048 sign 1d
@@ -18,6 +18,7 @@ printf 'apt' | gpg --batch --clearsign > "$repo/apt/dists/stable/InRelease"
 
 gh() {
   case "$1 $2" in
+    'api '*/commits/*) echo "${TAG_COMMIT:-abc}" ;;
     'api '*/latest)
       if [[ -n ${SUPERSEDE_AFTER_SWITCH:-} && $(jq -r .version "$STORE/stable/current.json") == "${TAG#desktop-v}" ]]; then
         echo 2
@@ -58,7 +59,7 @@ curl() {
     dir=$(jq -er .generation "$pointer") || return 1
   fi
   if [[ $1 == -fsSI ]]; then
-    sha256sum < "$STORE/stable/files/$path" | cut -d' ' -f1
+    sha256sum < "$STORE/stable/snapshots/$dir/$path" | cut -d' ' -f1
     return
   fi
   cp "$STORE/stable/snapshots/$dir/$path" "$6"
@@ -68,6 +69,9 @@ export -f gh aws curl
 fixture() {
   local version=$1 file hash
   mkdir -p "$repo/aur"
+  mkdir -p "$repo/apt/pool"
+  rm -f "$repo"/apt/pool/*.deb
+  echo "${2:-$version}" > "$repo/apt/pool/paradev_$version.deb"
   echo "pkgver=$version" > "$repo/aur/PKGBUILD"
   echo "pkgver = $version" > "$repo/aur/.SRCINFO"
   rm -f "$repo"/nix/*.tar.gz{,.sig}
@@ -89,7 +93,7 @@ fixture() {
               "paradev-bin-$version-1-"{x86_64,aarch64}.pkg.tar.zst; do
     printf '%s  %s\n' "$(printf %s "$file" | sha256sum | cut -d' ' -f1)" "$file"
   done > packages.sha256
-  jq -Rs '{id:1, draft:false, assets:[split("\n")[] | select(length>0) | split("  ") |
+  jq -Rs '{id:1, draft:false, assets:[split("\n")[] | select(length>0) | split("  ") | select(.[1] | endswith(".zst") | not) |
     {name:.[1], digest:("sha256:"+.[0])}]}' packages.sha256 > "$METADATA"
 }
 publish() { bash "$scripts/upload.sh" stable site "$1" packages.sha256; }
@@ -116,22 +120,30 @@ STOP_AT=paradev.files reject 1.0.1
 grep -q 'simulated interruption' log
 OFFLINE=1 reject 1.0.1
 grep -q 'failed verification' log
+TAG_COMMIT=moved reject 1.0.1
+grep -q 'no longer points to the verified commit' log
 LATEST_ID=2 reject 1.0.1
 grep -q 'superseded' log
 if STOP_AT=next.json publish 1.0.1 > log 2>&1; then exit 1; fi
 grep -q 'simulated interruption' log
 jq -e '.version == "1.0.0" and .candidate.version == "1.0.1"' "$STORE/stable/current.json"
 abandoned=$(jq -er .candidate.flake "$STORE/stable/current.json")
+abandoned_generation=$(jq -er .candidate.generation "$STORE/stable/current.json")
 fixture 1.0.1 revised
 publish 1.0.1
 jq -e '.version == "1.0.1" and .candidate == null' "$STORE/stable/current.json"
 generation=$(jq -er .generation "$STORE/stable/current.json")
 cmp first "$STORE/stable/snapshots/$generation/previous.json"
-grep -Fxq 1.0.0 "$STORE/stable/files/$(jq -er .flake first)"
-grep -Fxq 1.0.0 "$STORE/stable/published/$(jq -er .flake first)"
-grep -Fxq revised "$STORE/stable/files/$(jq -er .flake "$STORE/stable/current.json")"
+original=$(jq -er .generation first)
+grep -Fxq 1.0.0 "$STORE/stable/snapshots/$original/$(jq -er .flake first)"
+grep -Fxq "$original" "$STORE/stable/published/$(jq -er .flake first)"
+grep -Fxq revised "$STORE/stable/snapshots/$generation/$(jq -er .flake "$STORE/stable/current.json")"
+deb=apt/pool/paradev_1.0.1.deb
+grep -Fxq 1.0.1 "$STORE/stable/snapshots/$abandoned_generation/$deb"
+grep -Fxq revised "$STORE/stable/snapshots/$generation/$deb"
 fixture 1.0.2
 if SUPERSEDE_AFTER_SWITCH=1 publish 1.0.2 > log 2>&1; then exit 1; fi
 grep -q 'Channel activated' log
 jq -e '.version == "1.0.2"' "$STORE/stable/current.json"
 test ! -e "$STORE/stable/published/$abandoned"
+grep -Fxq "$generation" "$STORE/stable/published/$deb"

@@ -12119,6 +12119,9 @@ msgstr "Collegamento in corso..."
 msgid "Linux installation guide"
 msgstr "Guida all’installazione su Linux"
 
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Guida all’installazione su Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18616,8 +18619,8 @@ msgstr "Righe modificate"
 msgid "Rows per page"
 msgstr "Righe per pagina"
 
-msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
-msgstr "Se non aggiungi il repository di Paradev, devi aggiornare manualmente i pacchetti RPM e Arch."
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Se non aggiungi il repository di Paradev, devi aggiornare manualmente i pacchetti RPM."
 
 msgid "Run"
 msgstr "Esegui"

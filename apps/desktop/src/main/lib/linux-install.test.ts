@@ -2,7 +2,11 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isAptManaged, resolveLinuxInstall } from "./linux-install";
+import {
+	canInstallStandaloneDeb,
+	isAptManaged,
+	resolveLinuxInstall,
+} from "./linux-install";
 
 let appDir: string;
 let resourcesPath: string;
@@ -23,7 +27,7 @@ function install(type: string) {
 test("RPM, Arch and Nix use the matching launcher and system updates", () => {
 	for (const type of ["rpm", "pacman", "nix"]) {
 		const paths = install(type);
-		const updateSource = type === "nix" ? "system" : "repository";
+		const updateSource = type === "rpm" ? "rpm" : "system";
 		expect(resolveLinuxInstall(paths)).toEqual({
 			updateSource,
 			desktopName: "com.superset.desktop.desktop",
@@ -67,6 +71,44 @@ test("a failed APT query leaves update ownership unknown", async () => {
 	).toBeUndefined();
 });
 
+test("a staged deb cannot overwrite a new APT source or a changed installation", async () => {
+	const check = (status: string, sources = "") =>
+		canInstallStandaloneDeb("1.0.0", async (file) =>
+			file.endsWith("apt-cache") ? sources : status,
+		);
+	const installed = "install ok installed 1.0.0";
+	expect(await check(installed)).toBe(true);
+	expect(
+		await check(
+			installed,
+			"paradev | 1.0.0 | file:/repo stable/main amd64 Packages",
+		),
+	).toBe(false);
+	expect(await check("install ok installed 1.2.0")).toBe(false);
+	expect(await check("hold ok installed 1.0.0")).toBe(false);
+	expect(await check("deinstall ok config-files 1.0.0")).toBe(false);
+	expect(
+		await canInstallStandaloneDeb("1.0.0", async () => {
+			throw new Error("unavailable");
+		}),
+	).toBe(false);
+});
+
+test("Canary checks its own Debian version before installing", async () => {
+	const names: string[] = [];
+	const allowed = await canInstallStandaloneDeb(
+		"1.0.0-canary.123",
+		async (file, args) => {
+			names.push(args.at(-1) ?? "");
+			return file.endsWith("apt-cache")
+				? ""
+				: "install ok installed 1.0.0~canary.123";
+		},
+	);
+	expect(allowed).toBe(true);
+	expect(names).toEqual(["paradev-canary", "paradev-canary"]);
+});
+
 test("writable AppImages take precedence over a deb marker in the build tree", () => {
 	const paths = {
 		...install("deb"),
@@ -95,7 +137,7 @@ test("inherited AppImage variables cannot target a different application", () =>
 			appDir: join(appDir, "other"),
 			appImage,
 		}).updateSource,
-	).toBe("repository");
+	).toBe("system");
 });
 
 test("unknown or missing package types do not self-update", () => {

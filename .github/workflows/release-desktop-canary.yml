@@ -93,6 +93,8 @@ jobs:
   release:
     name: Update Canary Release
     needs: [check-changes, build]
+    outputs:
+      release_id: ${{ steps.create.outputs.id }}
     if: needs.check-changes.outputs.should_build == 'true' && !inputs.test_linux
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -134,6 +136,7 @@ jobs:
           git push origin :refs/tags/desktop-canary || true
 
       - name: Create Canary Release
+        id: create
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: desktop-canary
@@ -154,15 +157,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Record checksums from this build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release/linux-receipt.sh "desktop-canary" release-artifacts receipt
-
-      - name: Keep Linux package checksums for the publisher
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: linux-release-${{ github.run_attempt }}
-          path: receipt/
-          if-no-files-found: error
-          retention-days: 30
+  linux-receipt:
+    needs: release
+    uses: ./.github/workflows/linux-receipt.yml
+    with:
+      tag: desktop-canary
+      release_id: ${{ needs.release.outputs.release_id }}

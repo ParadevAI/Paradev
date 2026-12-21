@@ -424,13 +424,20 @@ jobs:
         working-directory: apps/desktop
         run: bash scripts/linux-packages/build.sh ${{ matrix.arch }}
 
-      - name: Upload native Linux packages
+      - name: Upload RPM artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ${{ inputs.artifact_prefix }}-linux-${{ matrix.arch }}-native
-          path: |
-            apps/desktop/release/*.rpm
-            apps/desktop/release/*.pkg.tar.zst
+          name: ${{ inputs.artifact_prefix }}-linux-${{ matrix.arch }}-rpm
+          path: apps/desktop/release/*.rpm
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: error
+
+      # Both release jobs attach desktop-* artifacts. Arch packages require a signed repository.
+      - name: Keep Arch packages for the repository publisher
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-${{ matrix.arch }}-pacman
+          path: apps/desktop/release/*.pkg.tar.zst
           retention-days: ${{ inputs.artifact_retention_days }}
           if-no-files-found: error
 

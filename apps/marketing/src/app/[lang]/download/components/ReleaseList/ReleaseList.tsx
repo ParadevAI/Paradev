@@ -133,21 +133,22 @@ export function ReleaseList({ releases }: ReleaseListProps) {
 													</li>
 												))}
 											</ul>
-											{platform.assets.some(
-												({ key }) =>
-													key.startsWith("linux-rpm-") ||
-													key.startsWith("linux-arch-"),
+											{platform.assets.some(({ key }) =>
+												key.startsWith("linux-rpm-"),
 											) && (
 												<p className="mt-3 text-muted-foreground text-sm">
 													<Trans>
-														RPM and Arch packages require manual updates unless
-														you add the Paradev repository.
+														RPM packages require manual updates unless you add
+														the Paradev repository.
 													</Trans>{" "}
 													<a
 														href={LINUX_INSTALL_GUIDE_URL}
 														className="text-brand underline underline-offset-2 hover:text-brand-light"
 													>
-														<Trans>Linux installation guide</Trans>
+														<Trans>
+															Linux installation guide (APT, RPM, Arch, Omarchy,
+															NixOS)
+														</Trans>
 													</a>
 												</p>
 											)}

@@ -12119,6 +12119,9 @@ msgstr "Menghubungkan..."
 msgid "Linux installation guide"
 msgstr "Panduan instalasi Linux"
 
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Panduan instalasi Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18616,8 +18619,8 @@ msgstr "Baris berubah"
 msgid "Rows per page"
 msgstr "Baris per halaman"
 
-msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
-msgstr "Jika Anda tidak menambahkan repositori Paradev, paket RPM dan Arch harus diperbarui secara manual."
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Jika Anda tidak menambahkan repositori Paradev, paket RPM harus diperbarui secara manual."
 
 msgid "Run"
 msgstr "Jalankan"

@@ -14,11 +14,12 @@ function registry(disabled = false, candidate) {
 		"stable/snapshots/old/arch/app.db": "old",
 		"stable/snapshots/new/arch/app.db": "new",
 		"stable/snapshots/new/arch/app.db.sig": "signature",
-		"stable/files/nix/paradev-1.0.0.tar.gz": "flake",
-		"stable/files/nix/paradev-0.9.0.tar.gz": "previous",
-		"stable/published/nix/paradev-0.9.0.tar.gz": "0.9.0",
-		"stable/files/arch/next.pkg.tar.zst": "staged",
-		"stable/files/arch/next.pkg.tar.zst.sig": "staged signature",
+		"stable/snapshots/new/nix/paradev-1.0.0.tar.gz": "flake",
+		"stable/snapshots/old/nix/paradev-0.9.0.tar.gz": "previous",
+		"stable/published/nix/paradev-0.9.0.tar.gz": "old\n",
+		"stable/snapshots/abandoned/arch/next.pkg.tar.zst": "obsolete",
+		"stable/snapshots/next/arch/next.pkg.tar.zst": "staged",
+		"stable/snapshots/next/arch/next.pkg.tar.zst.sig": "staged signature",
 	};
 	const bucket = {
 		async head(key) {
@@ -35,6 +36,7 @@ function registry(disabled = false, candidate) {
 				range: { offset: 0, length },
 				body: body.slice(0, length),
 				json: () => JSON.parse(body),
+				text: () => body,
 			};
 		},
 	};
@@ -61,6 +63,7 @@ test("only the candidate probe can read an unpromoted package and signature", as
 	};
 	const get = registry(false, candidate);
 	const headers = { "X-Paradev-Candidate": "next" };
+	expect(await (await get(pkg, { headers })).text()).toBe("staged");
 	for (const path of [pkg, `${pkg}.sig`]) {
 		expect((await get(path, { headers })).status).toBe(200);
 		expect((await get(path)).status).toBe(404);
