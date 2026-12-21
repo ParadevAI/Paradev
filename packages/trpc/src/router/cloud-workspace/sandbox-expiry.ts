@@ -189,7 +189,7 @@ export async function watchSandboxExpiry({
 	}
 	if (live?.running) {
 		throw new Error(
-			`${row.providerSandboxId} is still running past its idle stop`,
+			`${row.providerSandboxId} is still running past its expiry`,
 		);
 	}
 	const sessionId = live?.sessionId ?? row.sandboxSessionId;

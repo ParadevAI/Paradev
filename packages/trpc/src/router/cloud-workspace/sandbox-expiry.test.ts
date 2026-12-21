@@ -206,6 +206,25 @@ describe("watchSandboxExpiry", () => {
 		);
 	});
 
+	test("a box Vercel still reports running a few seconds past its expiry fails the watch and stays awake, and the retry records the stop", async () => {
+		storedExpiry = new Date(NOW - 5_000);
+		liveExpiry = storedExpiry;
+		describedSessionId = "session_1";
+		await expect(
+			watchSandboxExpiry({ cloudWorkspaceId: "ws_1" }),
+		).rejects.toThrow("ws-box is still running past its expiry");
+		expect(storedStatus).toBe("awake");
+		expect(writes).toEqual([]);
+		expect(watches).toEqual([]);
+
+		liveExpiry = null;
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"asleep",
+		);
+		expect(storedStatus).toBe("asleep");
+		expectAsleepGuardedBy("session_1");
+	});
+
 	test("a session a failed wake left starting is watched again, not ended or recorded asleep", async () => {
 		storedStatus = "asleep";
 		storedExpiry = new Date(NOW - 5_000);
