@@ -6883,6 +6883,9 @@ msgstr "Impossible d'arrêter la tâche en arrière-plan"
 msgid "Couldn't stop the chat"
 msgstr "Impossible d'arrêter la discussion"
 
+msgid "Couldn't stop the Dev"
+msgstr "Impossible d'arrêter le Dev"
+
 msgid "Couldn't switch the account"
 msgstr "Impossible de changer de compte"
 
@@ -21099,6 +21102,9 @@ msgstr "Arrêt du suivi de page"
 
 msgid "Stopping the agent in {what}"
 msgstr "Arrêt de l’agent dans {what}"
+
+msgid "Stopping…"
+msgstr "Arrêt en cours…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Arrête l'agent et envoie ceci maintenant"

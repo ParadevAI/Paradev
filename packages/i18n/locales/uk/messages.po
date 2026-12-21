@@ -6877,6 +6877,9 @@ msgstr "Не вдалося зупинити фонове завдання"
 msgid "Couldn't stop the chat"
 msgstr "Не вдалося зупинити чат"
 
+msgid "Couldn't stop the Dev"
+msgstr "Не вдалося зупинити Dev"
+
 msgid "Couldn't switch the account"
 msgstr "Не вдалося перемкнути обліковий запис"
 
@@ -21093,6 +21096,9 @@ msgstr "Зупинення відстеження сторінки"
 
 msgid "Stopping the agent in {what}"
 msgstr "Зупинка агента в {what}"
+
+msgid "Stopping…"
+msgstr "Зупиняється…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Зупиняє агента й одразу надсилає це"

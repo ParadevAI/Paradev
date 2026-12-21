@@ -6883,6 +6883,9 @@ msgstr "Không thể dừng tác vụ nền"
 msgid "Couldn't stop the chat"
 msgstr "Không thể dừng trò chuyện"
 
+msgid "Couldn't stop the Dev"
+msgstr "Không thể dừng Dev"
+
 msgid "Couldn't switch the account"
 msgstr "Không thể chuyển tài khoản"
 
@@ -21099,6 +21102,9 @@ msgstr "Đang dừng theo dõi trang"
 
 msgid "Stopping the agent in {what}"
 msgstr "Đang dừng tác nhân trong {what}"
+
+msgid "Stopping…"
+msgstr "Đang dừng…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Dừng agent và gửi tin nhắn này ngay"

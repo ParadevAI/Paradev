@@ -6883,6 +6883,9 @@ msgstr "Arka plan görevi durdurulamadı"
 msgid "Couldn't stop the chat"
 msgstr "Sohbet durdurulamadı"
 
+msgid "Couldn't stop the Dev"
+msgstr "Dev durdurulamadı"
+
 msgid "Couldn't switch the account"
 msgstr "Hesap değiştirilemedi"
 
@@ -21099,6 +21102,9 @@ msgstr "Sayfa izlemesi durduruluyor"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what} içindeki ajan durduruluyor"
+
+msgid "Stopping…"
+msgstr "Durduruluyor…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Ajanı durdurur ve bunu hemen gönderir"

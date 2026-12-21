@@ -6883,6 +6883,9 @@ msgstr "Die Hintergrundaufgabe konnte nicht gestoppt werden"
 msgid "Couldn't stop the chat"
 msgstr "Chat konnte nicht gestoppt werden"
 
+msgid "Couldn't stop the Dev"
+msgstr "Der Dev konnte nicht gestoppt werden"
+
 msgid "Couldn't switch the account"
 msgstr "Konto konnte nicht gewechselt werden"
 
@@ -21099,6 +21102,9 @@ msgstr "Seitenbeobachtung wird beendet"
 
 msgid "Stopping the agent in {what}"
 msgstr "Agent in {what} wird gestoppt"
+
+msgid "Stopping…"
+msgstr "Wird gestoppt…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Stoppt den Agenten und sendet dies sofort"

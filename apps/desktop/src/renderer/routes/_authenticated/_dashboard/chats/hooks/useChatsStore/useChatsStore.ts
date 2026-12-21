@@ -13,6 +13,7 @@ import {
 	createWorkspaceActions,
 	EMPTY_LIVE,
 	type LiveAction,
+	type LiveTurn,
 	type LiveTurns,
 	type LoadStatus,
 	liveTurnsReducer,
@@ -297,6 +298,12 @@ export function useChatsStore(organizationId: string) {
 		[api, update, fail],
 	);
 
+	const stopTurn = useCallback(
+		(turn: Pick<LiveTurn, "devId" | "groupId" | "turnId">) =>
+			apiRef.current.stopTurn(turn.devId, turn.groupId, turn.turnId),
+		[],
+	);
+
 	const retry = useCallback(
 		() => session.current?.refresh() ?? Promise.resolve(),
 		[],
@@ -315,6 +322,7 @@ export function useChatsStore(organizationId: string) {
 		showsWork,
 		/** Says which chat is on screen: its Devs' running turns are streamed from their boxes, or their session logs. */
 		watchChat,
+		stopTurn,
 		retry,
 	};
 }

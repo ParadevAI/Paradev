@@ -49,6 +49,12 @@ export type ChatsApi = Pick<
 	| "commentOnTask"
 	| "taskActivity"
 > & {
+	/** Stops a Dev's turn in a chat: the one named, or the Dev's running turns there while the turn has no id yet. */
+	stopTurn: (
+		devId: string,
+		groupId: string,
+		turnId: string | null,
+	) => Promise<void>;
 	/** The Dev owner's debug view: each call is refused unless the organization has it on and the person owns the Dev. */
 	debug: {
 		enabled: () => Promise<boolean>;
@@ -165,6 +171,15 @@ export function createChatsApi(
 					plugins,
 				}),
 			) as ReturnType<ChatsApi["installListing"]>,
+		stopTurn: async (devId, groupId, turnId) => {
+			await call(
+				chats.stopTurn.mutate({
+					devId,
+					groupId,
+					...(turnId ? { turnId } : {}),
+				}),
+			);
+		},
 		debug: {
 			enabled: () => call(chats.debug.enabled.query()),
 			watchToken: (devId, groupId) =>

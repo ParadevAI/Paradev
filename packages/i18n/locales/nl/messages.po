@@ -6883,6 +6883,9 @@ msgstr "Kan de achtergrondtaak niet stoppen"
 msgid "Couldn't stop the chat"
 msgstr "Kon de chat niet stoppen"
 
+msgid "Couldn't stop the Dev"
+msgstr "Kan de Dev niet stoppen"
+
 msgid "Couldn't switch the account"
 msgstr "Kon niet van account wisselen"
 
@@ -21099,6 +21102,9 @@ msgstr "Pagina volgen stoppen"
 
 msgid "Stopping the agent in {what}"
 msgstr "Agent in {what} wordt gestopt"
+
+msgid "Stopping…"
+msgstr "Wordt gestopt…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Stopt de agent en verzendt dit nu"
