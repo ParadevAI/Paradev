@@ -55,6 +55,7 @@ beforeAll(async () => {
 			agentId: DEV,
 			groupId: CHAT,
 			kind: "chat",
+			previousSessionId: OLD,
 			createdAt: at(5),
 			archivedAt: at(20),
 		},
@@ -63,6 +64,7 @@ beforeAll(async () => {
 			agentId: DEV,
 			groupId: CHAT,
 			kind: "chat",
+			previousSessionId: RAN_IN,
 			createdAt: at(20),
 		},
 	]);
@@ -86,4 +88,19 @@ test("a turn reads the sessions that were open while it ran", async () => {
 			endedAt: at(12),
 		}),
 	).toEqual([RAN_IN]);
+});
+
+test("a turn across a rollover reads both sessions, newest first", async () => {
+	expect(
+		await turnSessions({
+			id: crypto.randomUUID(),
+			agentId: DEV,
+			groupId: CHAT,
+			runtime: "function",
+			trace: null,
+			createdAt: at(15),
+			startedAt: at(15),
+			endedAt: at(25),
+		}),
+	).toEqual([LATER, RAN_IN]);
 });

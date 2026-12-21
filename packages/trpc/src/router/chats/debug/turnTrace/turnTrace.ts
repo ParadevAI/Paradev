@@ -33,10 +33,37 @@ export interface TurnTraceDeps {
 	logOf(sessionId: string): Pick<SessionLog, "read">;
 }
 
+interface SessionLink {
+	id: string;
+	previousSessionId: string | null;
+}
+
+/**
+ * Session ids newest first, each followed by the session it names as its
+ * previous one. Rows come newest created first; that order is used only
+ * where the links do not say.
+ */
+export function newestFirst(rows: SessionLink[]): string[] {
+	const named = new Set(rows.map((row) => row.previousSessionId));
+	const byId = new Map(rows.map((row) => [row.id, row]));
+	const ordered: string[] = [];
+	for (const head of rows.filter((row) => !named.has(row.id))) {
+		let row: SessionLink | undefined = head;
+		while (row && !ordered.includes(row.id)) {
+			ordered.push(row.id);
+			row = row.previousSessionId ? byId.get(row.previousSessionId) : undefined;
+		}
+	}
+	return ordered;
+}
+
 export async function turnSessions(turn: Turn) {
 	const began = turn.startedAt ?? turn.createdAt;
 	const rows = await db
-		.select({ id: chatsSessions.id })
+		.select({
+			id: chatsSessions.id,
+			previousSessionId: chatsSessions.previousSessionId,
+		})
 		.from(chatsSessions)
 		.where(
 			and(
@@ -51,7 +78,7 @@ export async function turnSessions(turn: Turn) {
 			),
 		)
 		.orderBy(desc(chatsSessions.createdAt));
-	return rows.map((row) => row.id);
+	return newestFirst(rows);
 }
 
 const logOf = (sessionId: string) =>

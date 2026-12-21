@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ChatsTurnTrace } from "@superset/db/schema";
-import { turnTrace } from "./turnTrace";
+import { newestFirst, turnTrace } from "./turnTrace";
 
 const STARTED = new Date(Date.UTC(2026, 11, 16, 12));
 
@@ -104,4 +104,20 @@ test("a turn that spans a rollover shows the steps of every session it ran in, o
 			content: { type: "text", text: "First the build. Then the tests." },
 		},
 	]);
+});
+
+test("sessions are ordered by the previous session each names, not by when they were made", () => {
+	expect(
+		newestFirst([
+			{ id: "old", previousSessionId: null },
+			{ id: "next", previousSessionId: "old" },
+			{ id: "last", previousSessionId: "next" },
+		]),
+	).toEqual(["last", "next", "old"]);
+	expect(
+		newestFirst([
+			{ id: "b", previousSessionId: "gone" },
+			{ id: "a", previousSessionId: null },
+		]),
+	).toEqual(["b", "a"]);
 });
