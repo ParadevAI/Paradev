@@ -1,1 +1,0 @@
-ALTER TABLE "chats"."turns" ADD COLUMN "stop_reason" text;

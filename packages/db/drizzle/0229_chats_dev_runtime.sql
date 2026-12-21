@@ -57,8 +57,10 @@ CREATE TABLE "chats"."sessions" (
 	CONSTRAINT "sessions_kind_parent_check" CHECK (("chats"."sessions"."kind" = 'helper') = ("chats"."sessions"."parent_session_id" is not null))
 );
 --> statement-breakpoint
+ALTER TABLE "chats"."agents" ADD COLUMN "box_wake_until" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "started_by" "chats"."turn_started_by" DEFAULT 'message' NOT NULL;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "runtime" "chats"."turn_runtime" DEFAULT 'box' NOT NULL;--> statement-breakpoint
+ALTER TABLE "chats"."turns" ADD COLUMN "stop_reason" text;--> statement-breakpoint
 ALTER TABLE "chats"."helpers" ADD CONSTRAINT "helpers_session_id_sessions_id_fk" FOREIGN KEY ("session_id") REFERENCES "chats"."sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."helpers" ADD CONSTRAINT "helpers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."helpers" ADD CONSTRAINT "helpers_waiting_turn_id_turns_id_fk" FOREIGN KEY ("waiting_turn_id") REFERENCES "chats"."turns"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint

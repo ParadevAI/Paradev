@@ -1,5 +1,5 @@
 {
-  "id": "894fa5b3-b747-4ef9-9d0d-55b61bb6751b",
+  "id": "2bb239b5-a023-446c-9aae-fb5877b1578b",
   "prevId": "1ece0c7d-7ad0-4600-8768-b8465ea24688",
   "version": "7",
   "dialect": "postgresql",
@@ -4805,6 +4805,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "box_wake_until": {
+          "name": "box_wake_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "last_active_at": {
           "name": "last_active_at",
           "type": "timestamp with time zone",
@@ -7722,6 +7728,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "stop_reason": {
+          "name": "stop_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "box_id": {
           "name": "box_id",

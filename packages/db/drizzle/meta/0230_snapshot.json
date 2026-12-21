@@ -1,6 +1,6 @@
 {
-  "id": "a1294efe-0531-4bc5-a971-121fc175fd6a",
-  "prevId": "894fa5b3-b747-4ef9-9d0d-55b61bb6751b",
+  "id": "7bad99d6-5044-4408-a931-aa1de865e222",
+  "prevId": "2bb239b5-a023-446c-9aae-fb5877b1578b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4805,6 +4805,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "box_wake_until": {
+          "name": "box_wake_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "last_active_at": {
           "name": "last_active_at",
           "type": "timestamp with time zone",
@@ -6031,6 +6037,31 @@
           "primaryKey": false,
           "notNull": false
         },
+        "automation_run_id": {
+          "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event": {
+          "name": "event",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_status": {
+          "name": "event_status",
+          "type": "event_status",
+          "typeSchema": "chats",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_note": {
+          "name": "event_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "edited_at": {
           "name": "edited_at",
           "type": "timestamp with time zone",
@@ -6221,6 +6252,22 @@
           "concurrently": false,
           "method": "gin",
           "with": {}
+        },
+        "messages_automation_run_idx": {
+          "name": "messages_automation_run_idx",
+          "columns": [
+            {
+              "expression": "automation_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"automation_run_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6327,6 +6374,19 @@
           "schemaTo": "chats",
           "columnsFrom": [
             "reply_to_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "messages_automation_run_id_automation_runs_id_fk": {
+          "name": "messages_automation_run_id_automation_runs_id_fk",
+          "tableFrom": "messages",
+          "tableTo": "automation_runs",
+          "columnsFrom": [
+            "automation_run_id"
           ],
           "columnsTo": [
             "id"
@@ -7728,6 +7788,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "stop_reason": {
+          "name": "stop_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "box_id": {
           "name": "box_id",
@@ -21821,6 +21887,16 @@
         "waking",
         "idle",
         "running"
+      ]
+    },
+    "chats.event_status": {
+      "name": "event_status",
+      "schema": "chats",
+      "values": [
+        "told",
+        "did",
+        "skipped",
+        "failed"
       ]
     },
     "chats.group_kind": {
