@@ -1259,7 +1259,6 @@ export const chatsRouter = {
 			return { messageId: input.messageId };
 		}),
 
-	/** The person has read the group up to this message; null when they already had, since a read only moves forward. */
 	/**
 	 * Stops a Dev's work in a chat, for a member of the chat: the turn named, or else the Dev's running turns there.
 	 * Safe to call again, or after the turn ended.
@@ -1283,6 +1282,7 @@ export const chatsRouter = {
 			return { stopped };
 		}),
 
+	/** The person has read the group up to this message; null when they already had, since a read only moves forward. */
 	markRead: chatsProcedure
 		.input(groupInput.merge(messageInput))
 		.mutation(async ({ ctx, input }): Promise<{ read: ApiChatRead | null }> => {
