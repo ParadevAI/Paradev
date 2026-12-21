@@ -1,5 +1,6 @@
 import { db } from "@superset/db/client";
 import { connections, type SelectConnection } from "@superset/db/schema";
+import type { ConnectorMethod } from "@superset/shared/connectors";
 import { and, eq, isNull, or } from "drizzle-orm";
 import {
 	decryptOptional,
@@ -27,11 +28,7 @@ import {
 	requireConnector,
 	resolveEndpoints,
 } from "./index";
-import {
-	RefreshLockUnavailableError,
-	type ReleaseRefreshLock,
-	refreshLock,
-} from "./refresh-lock";
+import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
 
 const DEFAULT_EXPIRY_BUFFER_SECONDS = 60;
 const RACE_SETTLE_MS = 1000;
@@ -112,14 +109,19 @@ const inFlight = new Map<string, Promise<SelectConnection>>();
 
 function sharedRefresh(
 	row: SelectConnection,
+	method: ConnectorMethod,
 	due: RefreshDue,
 	{ raceSettleMs = RACE_SETTLE_MS, lockRetryMs = LOCK_RETRY_MS }: RefreshTiming,
 ): Promise<SelectConnection> {
-	const load = lockedRefresh(row, due, raceSettleMs, lockRetryMs).finally(
-		() => {
-			inFlight.delete(row.id);
-		},
-	);
+	const load = lockedRefresh(
+		row,
+		method,
+		due,
+		raceSettleMs,
+		lockRetryMs,
+	).finally(() => {
+		inFlight.delete(row.id);
+	});
 	inFlight.set(row.id, load);
 	return load;
 }
@@ -147,6 +149,7 @@ export async function ensureFreshConnection(
 
 	return await sharedRefresh(
 		row,
+		method,
 		(current) => expiringSoon(current.tokenExpiresAt, buffer),
 		timing,
 	);
@@ -174,6 +177,7 @@ export async function renewRejectedConnection(
 		return renewedBy(
 			await sharedRefresh(
 				row,
+				method,
 				(current) => current.accessToken === row.accessToken,
 				timing,
 			),
@@ -189,24 +193,31 @@ export async function renewRejectedConnection(
  * same one. A process that cannot take the lock waits for the holder, then
  * `refresh` finds the row already fresh. When the wait runs out the holder may
  * still be redeeming, so this fails as unavailable instead of redeeming too.
- * A lock that cannot be asked about at all fails the same way, at once.
+ *
+ * When the lock cannot be asked about at all, a dynamic client's refresh fails
+ * the same way, at once: those are OAuth 2.1 public clients, whose servers
+ * rotate refresh tokens and may revoke the whole grant on reuse. A static
+ * client's refresh runs unlocked and relies on the compare-and-swap in `store`.
  */
 async function lockedRefresh(
 	row: SelectConnection,
+	method: ConnectorMethod,
 	due: RefreshDue,
 	raceSettleMs: number,
 	lockRetryMs: number,
 ): Promise<SelectConnection> {
 	let release: ReleaseRefreshLock | null = null;
 	for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
-		release = await refreshLock.acquire(row.id).catch((error: unknown) => {
-			if (!(error instanceof RefreshLockUnavailableError)) throw error;
-			throw new ConnectorUnavailableError(
-				row.connector,
-				"try again shortly",
-				"refresh lock",
-			);
-		});
+		const taken = await refreshLock.acquire(row.id);
+		if (taken === "unavailable") {
+			if (method.type === "oauth2" && method.client === "dynamic")
+				throw new ConnectorUnavailableError(
+					row.connector,
+					"try again shortly",
+					"refresh lock",
+				);
+			release = () => {};
+		} else release = taken;
 		if (release) break;
 		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));
 	}
@@ -229,8 +240,9 @@ async function lockedRefresh(
  * across that call means one slow identity provider drains the pool for every
  * unrelated query in the process. Mutual exclusion comes from the in-flight map
  * above within a process and from `lockedRefresh` across them. The
- * compare-and-swap in `store` covers a process with no shared lock: a refresh
- * that loses the race adopts whichever row `reconcile` finds live.
+ * compare-and-swap in `store` covers a refresh that ran without the shared
+ * lock: a refresh that loses the race adopts whichever row `reconcile` finds
+ * live.
  */
 async function refresh(
 	row: SelectConnection,

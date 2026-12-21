@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { RefreshLockUnavailableError, redisRefreshLock } from "./refresh-lock";
+import { type RefreshLock, redisRefreshLock } from "./refresh-lock";
 
 const timing = { ttlMs: 1_000, renewEveryMs: 5, callTimeoutMs: 20 };
 
@@ -26,26 +26,32 @@ function fakeRedis(options: { setHangs?: boolean; setDelayMs?: number } = {}) {
 	return { redis: redis as never, store, renewals };
 }
 
+async function take(lock: RefreshLock, connectionId: string) {
+	const release = await lock.acquire(connectionId);
+	if (typeof release !== "function")
+		throw new Error(`lock not taken: ${release}`);
+	return release;
+}
+
 describe("redisRefreshLock", () => {
 	test("a second caller does not get the lock until the holder releases", async () => {
 		const { redis } = fakeRedis();
 		const lock = redisRefreshLock(redis, timing);
 
-		const release = await lock.acquire("c1");
-		expect(release).not.toBeNull();
+		const release = await take(lock, "c1");
 		expect(await lock.acquire("c1")).toBeNull();
 
-		release?.();
+		release();
 		await Promise.resolve();
-		expect(await lock.acquire("c1")).not.toBeNull();
+		expect(typeof (await lock.acquire("c1"))).toBe("function");
 	});
 
 	test("the holder renews the lock while it works and stops on release", async () => {
 		const { redis, renewals } = fakeRedis();
-		const release = await redisRefreshLock(redis, timing).acquire("c1");
+		const release = await take(redisRefreshLock(redis, timing), "c1");
 
 		await new Promise((resolve) => setTimeout(resolve, 30));
-		release?.();
+		release();
 		const renewed = renewals.length;
 		expect(renewed).toBeGreaterThan(0);
 
@@ -53,20 +59,20 @@ describe("redisRefreshLock", () => {
 		expect(renewals.length).toBe(renewed);
 	});
 
-	test("a Redis call that hangs fails instead of running the refresh unlocked", async () => {
+	test("a Redis call that hangs answers unavailable, not taken", async () => {
 		const { redis } = fakeRedis({ setHangs: true });
-		await expect(
-			redisRefreshLock(redis, timing).acquire("c1"),
-		).rejects.toBeInstanceOf(RefreshLockUnavailableError);
+		expect(await redisRefreshLock(redis, timing).acquire("c1")).toBe(
+			"unavailable",
+		);
 	});
 
 	test("a SET that lands after the timeout is released, not left to block until its TTL", async () => {
 		const { redis, store } = fakeRedis({
 			setDelayMs: timing.callTimeoutMs * 2,
 		});
-		await expect(
-			redisRefreshLock(redis, timing).acquire("c1"),
-		).rejects.toBeInstanceOf(RefreshLockUnavailableError);
+		expect(await redisRefreshLock(redis, timing).acquire("c1")).toBe(
+			"unavailable",
+		);
 
 		await new Promise((resolve) =>
 			setTimeout(resolve, timing.callTimeoutMs * 3),

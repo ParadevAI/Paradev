@@ -7,11 +7,7 @@ import * as crypto from "../../router/plugins/crypto";
 import * as analytics from "../analytics";
 import { redirectUriFor } from "./client-identity";
 import * as discovery from "./discovery";
-import {
-	RefreshLockUnavailableError,
-	type ReleaseRefreshLock,
-	refreshLock,
-} from "./refresh-lock";
+import { type RefreshLockResult, refreshLock } from "./refresh-lock";
 
 // A refresh is a token-endpoint call plus what gets written back. A real
 // registry connector with a static client is used, so `resolveEndpoints` runs
@@ -29,7 +25,7 @@ let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
 let oauthClients: Array<Record<string, unknown>> = [];
-let lockAnswers: Array<ReleaseRefreshLock | null | Error> = [];
+let lockAnswers: RefreshLockResult[] = [];
 let lockAttempts: string[] = [];
 
 let events: Array<{
@@ -143,7 +139,6 @@ stub(refreshLock, {
 	acquire: (connectionId: string) => {
 		lockAttempts.push(connectionId);
 		const answer = lockAnswers.shift();
-		if (answer instanceof Error) return Promise.reject(answer);
 		return Promise.resolve(answer === undefined ? () => {} : answer);
 	},
 });
@@ -391,19 +386,34 @@ describe("a refresh another process already holds", () => {
 });
 
 describe("a refresh lock that cannot be taken", () => {
-	test("is unavailable at once, not redeemed unlocked", async () => {
-		lockAnswers = [
-			new RefreshLockUnavailableError("redis call took over 2000 ms"),
-		];
+	test("fails a dynamic client's refresh at once, not redeemed unlocked", async () => {
+		lockAnswers = ["unavailable"];
+		const dynamic = connection({ connector: "autumn_mcp" });
 
-		const failure = ensureFreshConnection(connection(), { lockRetryMs: 1000 });
+		const failure = ensureFreshConnection(dynamic, { lockRetryMs: 1000 });
 		await expect(failure).rejects.toBeInstanceOf(ConnectorUnavailableError);
 		await expect(failure).rejects.toThrow(
-			"The linear refresh lock is unavailable: try again shortly",
+			"The autumn_mcp refresh lock is unavailable: try again shortly",
 		);
 		expect(lockAttempts).toEqual(["conn-1"]);
 		expect(tokenRequests).toHaveLength(0);
 		expect(updates).toHaveLength(0);
+	});
+
+	test("runs a static client's refresh unlocked", async () => {
+		lockAnswers = ["unavailable"];
+		response = {
+			ok: true,
+			status: 200,
+			body: { access_token: "new-access", expires_in: 3600 },
+		};
+
+		await ensureFreshConnection(connection(), { lockRetryMs: 1000 });
+		expect(lockAttempts).toEqual(["conn-1"]);
+		expect(tokenRequests).toHaveLength(1);
+		expect(written).toEqual([
+			expect.objectContaining({ accessToken: "new-access" }),
+		]);
 	});
 });
 
