@@ -63,6 +63,12 @@ export function nobodyToConnectText(request: PluginConnectRequest) {
 	return `${app} ${state}, and nobody is waiting on this turn to ${verb} it. Don't call ${app}'s tools again in this turn. If the work needs ${app}, tell the chat that your owner has to ${verb} it in Plugins.`;
 }
 
+export function helperConnectText(request: PluginConnectRequest) {
+	const app = request.connectorLabel;
+	const { state, verb } = SETUP[request.reason];
+	return `${app} ${state}. A helper can't ask anyone to ${verb} it: don't call ${app}'s tools again, and say in your result that the Dev's owner has to ${verb} ${app}.`;
+}
+
 function noCardText(request: PluginConnectRequest, reason: string) {
 	const { state, verb } = SETUP[request.reason];
 	return `${request.connectorLabel} ${state}, and the card to ${verb} it could not be shown: ${reason}`;

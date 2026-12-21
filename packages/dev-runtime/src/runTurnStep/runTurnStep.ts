@@ -26,6 +26,7 @@ import {
 } from "@superset_sh/harness/embed/ai";
 import {
 	connectCardExtension,
+	helperAppsExtension,
 	mayHaveRunText,
 	pluginsSearchNoteExtension,
 	replayRule,
@@ -82,6 +83,7 @@ import {
 	devTool,
 	FILE_TOOLS,
 	fileTools,
+	helperBash,
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
 import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
@@ -155,7 +157,7 @@ export interface TurnStepInput {
 	/** Where the box keeps its processes' output; `<agentDir>/.exec/jobs` by default. */
 	jobsDir?: string;
 	commandLimits?: Partial<CommandLimits>;
-	/** A helper's run: its type's tools in its folders, and no bash. */
+	/** A helper's run: its type's tools in its folders, and `bash` kept in the step, in its working folder. */
 	helper?: { type: AgentType; folders: SubagentFolders };
 	/** Messages sent to the session while it works, read before each model request. */
 	steering?: Steering;
@@ -481,8 +483,7 @@ export async function runTurnStep(
 	const chat = turn.kind === "ask" ? undefined : input.chatActions;
 	const helper = input.helper;
 	const canBackground = input.canBackground ?? true;
-	const withSkills =
-		!helper && input.skills !== undefined && definition.skills.length > 0;
+	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const saveOwnerNotes =
 		!helper && definition.instructions.ownerOneToOne
 			? input.saveOwnerNotes
@@ -491,6 +492,7 @@ export async function runTurnStep(
 	const waiting: string[] = [];
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
 	const stepStartedAt = now();
+	const stepLeftMs = () => stepStartedAt + budgetMs - now();
 	const customTools: ToolDefinition[] = helper
 		? [
 				...fileTools(
@@ -502,6 +504,17 @@ export async function runTurnStep(
 				...(helper.type.tools.includes("dev")
 					? [devTool(box, input.session.id)]
 					: []),
+				helperBash({
+					box,
+					sessionId: input.session.id,
+					cwd: helper.folders.scratch,
+					...(input.commandLimits ? { limits: input.commandLimits } : {}),
+					stepLeftMs: () =>
+						Math.min(
+							stepLeftMs(),
+							(input.runLimits?.untilMs ?? Number.POSITIVE_INFINITY) - now(),
+						),
+				}),
 			]
 		: input.background
 			? backgroundTools({
@@ -517,7 +530,7 @@ export async function runTurnStep(
 							jobId,
 						),
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
-					stepLeftMs: () => stepStartedAt + budgetMs - now(),
+					stepLeftMs,
 				})
 			: [];
 	const waitFor = (id: string) => {
@@ -577,6 +590,11 @@ export async function runTurnStep(
 						logPath: devNull,
 					}),
 					input.apps.extension,
+				]
+			: []),
+		...(input.apps && helper ? [helperAppsExtension()] : []),
+		...(input.apps && !helper
+			? [
 					connectCardExtension({
 						connect: personWaiting ? chat?.connect : undefined,
 						onAsked: () => {
@@ -642,6 +660,7 @@ export async function runTurnStep(
 			tools: helper
 				? [
 						...customTools.map((tool) => tool.name),
+						...(withSkills ? ["load_skill"] : []),
 						...(input.apps ? ["tool_search", "mcp__*"] : []),
 					]
 				: [

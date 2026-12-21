@@ -70,9 +70,9 @@ function setup(canBackground = true) {
 }
 
 describe("agents", () => {
-	test("offers the four types, each with its role and tools", () => {
+	test("offers the four types, each with its role and tools, and the apps rule for every one", () => {
 		expect(AGENT_TYPES.map((a) => [a.name, a.tools])).toEqual([
-			["researcher", ["read", "ls", "grep", "dev", "mcp"]],
+			["researcher", ["read", "ls", "grep", "dev"]],
 			["planner", ["read", "ls", "grep", "dev"]],
 			["writer", ["read", "ls", "grep", "write", "edit"]],
 			["reviewer", ["read", "ls", "grep", "dev"]],
@@ -83,9 +83,15 @@ describe("agents", () => {
 		});
 		expect(prompt).toStartWith("You are a planner helping a Dev");
 		expect(prompt).toContain(
-			"Your scratch folder is /tmp/dev-agents/g1: relative paths start there",
+			"Your working folder is /tmp/dev-agents/g1: relative paths and `bash` commands start there",
 		);
 		expect(prompt).toContain("You are a planner. Turn the task into steps");
+		for (const type of AGENT_TYPES)
+			expect(
+				rolePrompt(type, { scratch: "/tmp/dev-agents/g1", read: [] }),
+			).toContain(
+				"only to look things up: never create or change anything there",
+			);
 	});
 
 	test("by default an agent works in the background: its id at once, its task as its first input", async () => {

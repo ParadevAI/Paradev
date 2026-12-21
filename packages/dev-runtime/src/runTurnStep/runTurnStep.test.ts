@@ -8,6 +8,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {
+	packPluginBundle,
+	unpackPluginBundle,
+} from "@superset/shared/plugins/bundle";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { type HostClient, ModelRuntime } from "@superset_sh/harness/embed";
 import {
@@ -21,17 +25,21 @@ import { Type } from "typebox";
 import {
 	cardOpenText,
 	cardShownText,
+	HELPER_NO_CARD,
+	helperConnectText,
 	nobodyToConnectText,
 } from "../apps/index.ts";
 import type { BackgroundHost } from "../background/index.ts";
 import { createBoxClient } from "../boxClient/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
 import { localBox } from "../localBox/index.ts";
+import { OWNER_NOTES_TOOL } from "../prompt/memory/index.ts";
 import type {
 	AppendInput,
 	SessionLog,
 	TranscriptRow,
 } from "../sessionLog/index.ts";
+import { buildSkillIndex, createSkillStore } from "../skills/index.ts";
 import { AGENT_TYPES } from "../subagents/index.ts";
 import {
 	DAILY_LIMIT_MESSAGE,
@@ -642,7 +650,7 @@ describe("runTurnStep", () => {
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
-	test("a helper's step has its type's tools and no bash, chat or agent tools, and its final text is its answer", async () => {
+	test("a helper's step has its type's tools and bash, no chat, agent or owner-notes tools, and its final text is its answer", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
 		let offered = "";
@@ -661,15 +669,15 @@ describe("runTurnStep", () => {
 					folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
 				},
 				prompt: { preamble: () => "You are a writer.", sections: () => [] },
+				saveOwnerNotes: async () => {},
 				model,
 			}),
 		);
 		expect(result).toMatchObject({ state: "done", answer: "Rent is 1200." });
 		expect(offered).toContain('"preamble":"You are a writer."');
-		for (const name of ["read", "ls", "grep", "write", "edit"])
+		for (const name of ["read", "ls", "grep", "write", "edit", "bash"])
 			expect(offered).toContain(`"name":"${name}"`);
 		for (const name of [
-			"bash",
 			"find",
 			"dev",
 			"reply",
@@ -677,38 +685,104 @@ describe("runTurnStep", () => {
 			"question",
 			"agent",
 			"monitor",
-			"load_skill",
+			"task_stop",
+			OWNER_NOTES_TOOL,
 		])
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
-	test("a helper stopped by its limit fails with what it had written so far as its answer", async () => {
+	test("a helper's bash runs in the box in its folder, within the Dev's foreground limit", async () => {
 		const { log } = memoryLog();
-		const { box } = fakeBox();
+		const { box, calls } = fakeBox();
 		const model = await scriptedModel([
-			fauxAssistantMessage(
-				[fauxText("Rent so far: 1200 in the centre."), fauxToolCall("ls", {})],
-				{ stopReason: "toolUse" },
-			),
-			fauxAssistantMessage("never asked"),
+			fauxAssistantMessage([fauxToolCall("bash", { command: "ls" })], {
+				stopReason: "toolUse",
+			}),
+			fauxAssistantMessage("Listed."),
 		]);
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
 				box,
 				helper: {
-					type: AGENT_TYPES.find((type) => type.name === "researcher")!,
+					type: AGENT_TYPES.find((type) => type.name === "planner")!,
 					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
 				},
-				runLimits: { modelCalls: 1, untilMs: Number.MAX_SAFE_INTEGER },
 				model,
 			}),
 		);
-		expect(result).toMatchObject({
-			state: "failed",
-			error: "Stopped after 1 steps",
-			answer: "Rent so far: 1200 in the centre.",
+		expect(result.state).toBe("done");
+		const exec = calls.find((call) => call.method === "exec");
+		expect(exec?.params).toMatchObject({
+			sessionId: SESSION_ID,
+			command:
+				"mkdir -p '/tmp/dev-agents/g1' && cd '/tmp/dev-agents/g1' || exit 1\nls",
+			maxRuntimeMs: 120_000,
 		});
+		expect(exec?.params.notify).toBeUndefined();
+	});
+
+	test("a helper's prompt has the Dev's skill index, plugin skills included, and it loads them with load_skill", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const store = createSkillStore({
+			platform: [],
+			readPlugin: async ({ version }) => ({
+				version,
+				tree: unpackPluginBundle(
+					packPluginBundle(
+						new Map([
+							["plugin.json", new TextEncoder().encode('{"name":"github"}')],
+							[
+								"skills/ci-triage/SKILL.md",
+								new TextEncoder().encode(
+									"---\nname: ci-triage\ndescription: Triage CI.\n---\n\nRead the first error.\n",
+								),
+							],
+						]),
+					),
+				),
+			}),
+			devFiles: {},
+		});
+		const skills = await buildSkillIndex({
+			store,
+			plugins: [
+				{ name: "github", marketplace: "organization-o1", version: "1.0.0" },
+			],
+		});
+		let offered = "";
+		let loaded = "";
+		const model = await scriptedModel([
+			(context) => {
+				offered = JSON.stringify(context);
+				return fauxAssistantMessage(
+					[fauxToolCall("load_skill", { name: "ci-triage" })],
+					{ stopReason: "toolUse" },
+				);
+			},
+			(context) => {
+				loaded = contextText(context);
+				return fauxAssistantMessage("Triaged.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box,
+				definition: { ...definition("/agent"), skills },
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "reviewer")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+				},
+				skills: store,
+				model,
+			}),
+		);
+		expect(result.state).toBe("done");
+		expect(offered).toContain("- ci-triage: Triage CI.");
+		expect(offered).toContain('"name":"load_skill"');
+		expect(loaded).toContain("Read the first error.");
 	});
 
 	test("a question posts its card, lets go of it at once and ends the turn as asked", async () => {
@@ -1195,6 +1269,100 @@ describe("an app the owner has not connected", () => {
 		fauxAssistantMessage([fauxToolCall(tool, {})], { stopReason: "toolUse" }),
 		last,
 	];
+
+	test("a helper of each type gets the Dev's apps, and an app that isn't connected shows no card", async () => {
+		for (const type of AGENT_TYPES) {
+			const { log } = memoryLog();
+			const { box } = fakeBox();
+			const chat = fakeChat();
+			let seen = "";
+			const model = await scriptedModel([
+				fauxAssistantMessage(
+					[fauxToolCall("mcp__plugin_linear__authenticate", {})],
+					{ stopReason: "toolUse" },
+				),
+				(context) => {
+					seen = contextText(context);
+					return fauxAssistantMessage("Linear needs connecting.");
+				},
+			]);
+			const result = await runTurnStep(
+				stepInput({
+					sessionLog: log,
+					box,
+					chatActions: chat.actions,
+					helper: {
+						type,
+						folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+					},
+					model,
+					apps: linearApp(),
+				}),
+			);
+			expect(result.state).toBe("done");
+			expect(chat.connects).toEqual([]);
+			expect(seen).toContain(helperConnectText(LINEAR_CONNECT));
+		}
+	});
+
+	test("a helper can't call Paradev's tool that shows the owner a card", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		let seen = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("mcp__paradev__plugins_request_connection", {})],
+				{ stopReason: "toolUse" },
+			),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Needs Linear.");
+			},
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box,
+				helper: {
+					type: AGENT_TYPES[0]!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+				},
+				model,
+				apps: linearApp("mcp__paradev__plugins_request_connection"),
+			}),
+		);
+		expect(seen).toContain(HELPER_NO_CARD);
+		expect(seen).not.toContain("Ask the user to connect Linear.");
+	});
+
+	test("a helper stopped by its limit fails with what it had written so far as its answer", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxText("Rent so far: 1200 in the centre."), fauxToolCall("ls", {})],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("never asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box,
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "researcher")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+				},
+				runLimits: { modelCalls: 1, untilMs: Number.MAX_SAFE_INTEGER },
+				model,
+			}),
+		);
+		expect(result).toMatchObject({
+			state: "failed",
+			error: "Stopped after 1 steps",
+			answer: "Rent so far: 1200 in the centre.",
+		});
+	});
 
 	test("a message turn shows the owner a connect card, not a tool error, and ends as asked", async () => {
 		const { log } = memoryLog();

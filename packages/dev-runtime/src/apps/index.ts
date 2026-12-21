@@ -1,6 +1,7 @@
 export * from "./appServer/index.ts";
 export * from "./appsPrompt/index.ts";
 export * from "./connectCard/index.ts";
+export * from "./helperApps/index.ts";
 export * from "./pluginsSearchNote/index.ts";
 export * from "./replayRule/index.ts";
 export * from "./stepAppTransport/index.ts";

@@ -54,7 +54,8 @@ const cut = (text: string, max: number) =>
 
 export function rolePrompt(type: AgentType, folders: SubagentFolders) {
 	return `You are a ${type.name} helping a Dev (an AI member of a chat in Paradev) with one part of its work. Nobody in the chat sees you: only your final message goes back to the Dev, which decides what to post. The task below is all the context you get, so don't assume anything else was said; the Dev may send you more while you work, or later.
-Your scratch folder is ${folders.scratch}: relative paths start there, and it's the only place you may write. You may also read ${folders.read.join(" and ")}.
+Your working folder is ${folders.scratch}: relative paths and \`bash\` commands start there, and it's the only place you may write. You may also read ${folders.read.join(" and ")}. \`bash\` runs in the Dev's box, kept in your step: you can't start background work.
+The Dev's connected apps (\`mcp__plugin_<app>__*\`, loaded with \`tool_search\`), if any, are only to look things up: never create or change anything there. Acting on apps, and asking people anything, is for the Dev: put what should happen in your result.
 
 ${type.prompt}`;
 }
@@ -275,9 +276,9 @@ const text = (value: string) => [{ type: "text" as const, text: value }];
 
 /**
  * A Dev's agents, Claude Code's way. `agent` starts a helper with its own fresh context (a researcher, planner, writer
- * or reviewer: its role prompt and the task, never the Dev's prompt, chat or memory; no bash or question tool; it
- * reads only its scratch folder, the Dev's apps and skills, and may run only the `dev` CLI's read commands, so it
- * can't post). In a chat's own turn it works in the background by default: the tool returns its id at once and its
+ * or reviewer: its role prompt and the task, never the Dev's prompt, chat or memory; no question tool). It has the
+ * Dev's skills and apps, and `bash` in the Dev's box kept in its step; its token can only read the chat, so it can't
+ * post). In a chat's own turn it works in the background by default: the tool returns its id at once and its
  * end comes as a notice. One kept in the turn ends the step; the turn waits for it and the next step gets its result,
  * and it moves to the background by itself after 2 minutes. `send_message` tells a working one more before its next
  * step, or gives an ended one its next task with everything it did; `list_agents` lists them; `task_stop`
