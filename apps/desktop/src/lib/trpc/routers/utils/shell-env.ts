@@ -30,12 +30,19 @@ class ShellEnvTimeoutError extends Error {
 
 async function getShellEnvWithTimeout(): Promise<Record<string, string>> {
 	let timeoutId: ReturnType<typeof setTimeout> | undefined;
+	// Aborting kills a probe still running at the timeout, instead of leaving
+	// its shell behind.
+	const controller = new AbortController();
 	try {
 		return (await Promise.race([
-			readShellEnv() as Promise<Record<string, string>>,
+			readShellEnv(process.env, { signal: controller.signal }) as Promise<
+				Record<string, string>
+			>,
 			new Promise<never>((_resolve, reject) => {
 				timeoutId = setTimeout(() => {
-					reject(new ShellEnvTimeoutError(SHELL_ENV_TIMEOUT_MS));
+					const error = new ShellEnvTimeoutError(SHELL_ENV_TIMEOUT_MS);
+					controller.abort(error);
+					reject(error);
 				}, SHELL_ENV_TIMEOUT_MS);
 			}),
 		])) as Record<string, string>;

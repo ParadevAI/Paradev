@@ -36,6 +36,28 @@ export function parseShellEnvOutput(stdout: string): Record<string, string> {
 }
 
 /**
+ * A login env is a few KiB. Past this, the rc files are printing without end,
+ * so the probe is killed rather than buffered.
+ */
+export const MAX_PROBE_OUTPUT_BYTES = 1024 * 1024;
+
+export interface ShellProbeOptions {
+	/** Kills the probe and rejects, as on the caller's timeout. */
+	signal?: AbortSignal;
+	maxOutputBytes?: number;
+}
+
+/** The probe leads its own process group, so this reaches what its rc files started too. */
+function killProbeGroup(pid: number | undefined) {
+	if (!pid) return;
+	try {
+		process.kill(-pid, "SIGKILL");
+	} catch {
+		// Already gone.
+	}
+}
+
+/**
  * Runs `shell -ilc` and returns the output, with the shell in a new session
  * (`detached: true` calls setsid) so it has no controlling terminal.
  *
@@ -46,12 +68,21 @@ export function parseShellEnvOutput(stdout: string): Record<string, string> {
  * group with SIGTTIN/SIGTTOU, and the launching shell reports
  * `[1]+ Stopped superset`. Ctrl+C and Ctrl+Z also reach the probe shell
  * instead of the app while it runs.
+ *
+ * Being detached, the probe no longer dies with the app's terminal or process
+ * group, so it is killed here instead: when the app exits, when `signal`
+ * aborts, and when its output passes `maxOutputBytes`.
  */
 export function runShellProbe(
 	shell: string,
 	env: NodeJS.ProcessEnv = process.env,
+	{ signal, maxOutputBytes = MAX_PROBE_OUTPUT_BYTES }: ShellProbeOptions = {},
 ): Promise<string> {
 	return new Promise((resolve, reject) => {
+		if (signal?.aborted) {
+			reject(signal.reason);
+			return;
+		}
 		let child: ReturnType<typeof spawn>;
 		try {
 			child = spawn(shell, PROBE_ARGS, {
@@ -63,19 +94,54 @@ export function runShellProbe(
 			reject(error);
 			return;
 		}
+
+		const kill = () => killProbeGroup(child.pid);
+		let settled = false;
+		const settle = (outcome: () => void) => {
+			if (settled) return;
+			settled = true;
+			process.off("exit", kill);
+			signal?.removeEventListener("abort", onAbort);
+			outcome();
+		};
+		const fail = (error: unknown) => {
+			kill();
+			// A daemon from the rc files can hold the pipe open after the kill.
+			child.stdout?.destroy();
+			settle(() => reject(error));
+		};
+		const onAbort = () => fail(signal?.reason);
+
+		process.on("exit", kill);
+		signal?.addEventListener("abort", onAbort, { once: true });
+
 		const chunks: Buffer[] = [];
-		child.stdout?.on("data", (chunk: Buffer) => chunks.push(chunk));
-		child.once("error", reject);
-		child.once("close", (code, signal) => {
-			if (code === 0) {
-				resolve(Buffer.concat(chunks).toString("utf8"));
-			} else {
-				reject(
+		let bytes = 0;
+		child.stdout?.on("data", (chunk: Buffer) => {
+			bytes += chunk.length;
+			if (bytes > maxOutputBytes) {
+				fail(
 					new Error(
-						`[shell-env] ${shell} exited with ${signal ?? `code ${code}`}`,
+						`[shell-env] ${shell} printed more than ${maxOutputBytes} bytes`,
 					),
 				);
+				return;
 			}
+			chunks.push(chunk);
+		});
+		child.once("error", (error) => settle(() => reject(error)));
+		child.once("close", (code, exitSignal) => {
+			settle(() => {
+				if (code === 0) {
+					resolve(Buffer.concat(chunks).toString("utf8"));
+				} else {
+					reject(
+						new Error(
+							`[shell-env] ${shell} exited with ${exitSignal ?? `code ${code}`}`,
+						),
+					);
+				}
+			});
 		});
 	});
 }
@@ -84,19 +150,24 @@ export function runShellProbe(
  * The environment of the user's interactive login shell. A drop-in for
  * `shellEnv()` from sindresorhus/shell-env, which cannot detach the shell
  * from the terminal (see runShellProbe). Falls back to /bin/zsh and
- * /bin/bash, then to process.env, when the default shell fails.
+ * /bin/bash, then to process.env, when the default shell fails. An aborted
+ * `signal` stops the probe in flight and skips the fallbacks.
  */
 export async function readShellEnv(
 	env: NodeJS.ProcessEnv = process.env,
+	options: Pick<ShellProbeOptions, "signal"> = {},
 ): Promise<Record<string, string | undefined>> {
 	if (process.platform === "win32") return env;
 	for (const candidate of [
 		defaultShell,
 		...FALLBACK_SHELLS.filter((shell) => shell !== defaultShell),
 	]) {
+		options.signal?.throwIfAborted();
 		try {
-			return parseShellEnvOutput(await runShellProbe(candidate, env));
-		} catch {}
+			return parseShellEnvOutput(await runShellProbe(candidate, env, options));
+		} catch (error) {
+			if (options.signal?.aborted) throw error;
+		}
 	}
 	return env;
 }
