@@ -140,9 +140,7 @@ export function backgroundHost(
 			const stopped = await db
 				.update(chatsJobs)
 				.set({ status: "killed", endedAt: deps.now?.() ?? new Date() })
-				.where(
-					and(eq(chatsJobs.id, found.id), eq(chatsJobs.status, "running")),
-				)
+				.where(and(eq(chatsJobs.id, found.id), eq(chatsJobs.status, "running")))
 				.returning({ id: chatsJobs.id });
 			if (stopped.length === 0) return undefined;
 			await terminate(deps, scope.agentId, found);

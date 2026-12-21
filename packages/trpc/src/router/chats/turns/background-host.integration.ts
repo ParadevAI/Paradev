@@ -113,7 +113,7 @@ test("commands started at once for one Dev stay within the limit, across its cha
 		lifeMs: 60_000,
 		limit: 2,
 	});
-	const monitors = [1, 2, 3, 4].map(() => crypto.randomUUID());
+	const monitors: string[] = [1, 2, 3, 4].map(() => crypto.randomUUID());
 	const started = await Promise.all(
 		monitors.map((id) => background.start(record(id))),
 	);

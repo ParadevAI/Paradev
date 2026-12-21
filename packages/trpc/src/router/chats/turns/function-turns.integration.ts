@@ -1039,7 +1039,7 @@ const resultOf = (prompt: string) =>
 	prompt.match(/<result>([\s\S]*?)<\/result>/)?.[1];
 
 const helperScript = (): Partial<StepScript> => ({
-	act: (prompt) => {
+	act: (prompt): ReturnType<NonNullable<StepScript["act"]>> => {
 		if (!prompt.startsWith("## New message")) return undefined;
 		if (prompt.includes("ask scout about bills"))
 			return {

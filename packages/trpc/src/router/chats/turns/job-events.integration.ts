@@ -56,7 +56,7 @@ const turns = {
 		start: async () => ({
 			outcome: async () => ({ cancelled: true as const }),
 		}),
-	},
+	} as Partial<TurnDeps["turnRuns"]> as TurnDeps["turnRuns"],
 } as Partial<TurnDeps> as TurnDeps;
 const apiDeps = {
 	keys,

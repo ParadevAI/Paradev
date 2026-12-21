@@ -195,7 +195,7 @@ test("a group deleted while its Dev works takes the Dev's session logs with it",
 	} finally {
 		setChatsTurnRuntime(null);
 	}
-	expect(deleted).toEqual([session?.id]);
+	expect(deleted).toEqual([session?.id ?? ""]);
 });
 
 test("a bootstrap names the turns running now in the person's chats, so an app that just started can follow them", async () => {
