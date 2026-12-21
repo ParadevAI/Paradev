@@ -42,6 +42,12 @@ import {
 } from "./engine";
 import { type StepResult, TURN_MAX_MS } from "./flow";
 import { subagentActions } from "./helpers";
+import {
+	importOwnerNotes,
+	OWNER_NOTES_FILE,
+	saveOwnerNotes,
+	storedOwnerNotes,
+} from "./owner-notes";
 import { openSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
 
@@ -150,6 +156,7 @@ export async function runFunctionStep(
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
+	const storedNotes = storedOwnerNotes(turn.agentId);
 	const [session, logged, { definition, store, files }] = await Promise.all([
 		opened,
 		opened.then((row) => fn.sessionLog(row.id).read()),
@@ -162,6 +169,7 @@ export async function runFunctionStep(
 					return readAgentFiles(host, {
 						chatId: turn.groupId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
+						ownerNotes: (await storedNotes) === null,
 					});
 				},
 				readPlugin: fn.readPlugin,
@@ -221,7 +229,13 @@ export async function runFunctionStep(
 			models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
 		);
 	};
-	const prompt = stepPrompt(definition, agentFileReader(files));
+	const ownerNotes =
+		(await storedNotes) ??
+		(await importOwnerNotes(
+			turn.agentId,
+			files.find((file) => file.path === OWNER_NOTES_FILE)?.content ?? null,
+		));
+	const prompt = stepPrompt(definition, agentFileReader(files), ownerNotes);
 	const rollOver = async (reason: RolloverReason) => {
 		const handover =
 			reason === "overflow"
@@ -279,6 +293,7 @@ export async function runFunctionStep(
 		sessionLog,
 		boxHost,
 		chatActions: stepChatActions(claims),
+		saveOwnerNotes: (text) => saveOwnerNotes(turn.agentId, text),
 		background: backgroundHost(deps, scope),
 		subagents: subagentActions(deps, {
 			...scope,

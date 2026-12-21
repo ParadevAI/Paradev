@@ -40,6 +40,7 @@ const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { openSession } = await import("./sessions");
+const { storedOwnerNotes } = await import("./owner-notes");
 const { generateBoxKeys } = await import("./box-tokens");
 const keys = generateBoxKeys();
 
@@ -304,6 +305,37 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		groupId,
 		generation: 0,
 		archivedAt: null,
+	});
+});
+
+test("a Dev's first function turn imports memory/you.md once, and its tool changes the stored notes", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) =>
+				prompt.includes("evenings")
+					? {
+							name: "update_owner_notes",
+							arguments: { text: "- Evenings." },
+						}
+					: undefined,
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const youMd = "fs/readFile /agent/memory/you.md";
+	await owner.chats.sendMessage({ groupId, text: "hello" });
+	await runs.idle();
+	expect(execCalls).toContain(youMd);
+	expect(await storedOwnerNotes(devId)).toBe("- Mornings.");
+	execCalls.length = 0;
+	await owner.chats.sendMessage({ groupId, text: "I like evenings now" });
+	await runs.idle();
+	expect(execCalls.length).toBeGreaterThan(0);
+	expect(execCalls).not.toContain(youMd);
+	expect(await storedOwnerNotes(devId)).toBe("- Evenings.");
+	expect(await owner.chats.devMemory({ groupId, devId })).toMatchObject({
+		about: "- Evenings.",
 	});
 });
 
