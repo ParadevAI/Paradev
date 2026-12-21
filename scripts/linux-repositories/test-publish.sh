@@ -18,7 +18,12 @@ printf 'apt' | gpg --batch --clearsign > "$repo/apt/dists/stable/InRelease"
 
 gh() {
   case "$1 $2" in
-    'api '*/latest) echo "${LATEST_ID:-1}" ;;
+    'api '*/latest)
+      if [[ -n ${SUPERSEDE_AFTER_SWITCH:-} && $(jq -r .version "$STORE/stable/current.json") == "${TAG#desktop-v}" ]]; then
+        echo 2
+      else
+        echo "${LATEST_ID:-1}"
+      fi ;;
     'api '*/releases/tags/*) cat "$METADATA" ;;
     *) return 1 ;;
   esac
@@ -61,8 +66,14 @@ curl() {
 export -f gh aws curl
 
 fixture() {
-  local version=$1 file
-  for file in "$repo"/arch/{x86_64,aarch64}/paradev.{db,files} "$repo"/rpm/{x86_64,aarch64}/repodata/repomd.xml "$repo/nix/paradev-$version.tar.gz"; do
+  local version=$1 file hash
+  rm -f "$repo"/nix/*.tar.gz{,.sig}
+  echo "${2:-$version}" > flake.tar.gz
+  hash=$(sha256sum flake.tar.gz)
+  file=$repo/nix/paradev-$version-${hash%% *}.tar.gz
+  mv flake.tar.gz "$file"
+  gpg --batch --detach-sign "$file"
+  for file in "$repo"/arch/{x86_64,aarch64}/paradev.{db,files} "$repo"/rpm/{x86_64,aarch64}/repodata/repomd.xml; do
     echo "$version" > "$file"
     if [[ $file == *.xml ]]; then
       gpg --batch --yes --armor --detach-sign "$file"
@@ -103,8 +114,14 @@ grep -q 'superseded' log
 if STOP_AT=next.json publish 1.0.1 > log 2>&1; then exit 1; fi
 grep -q 'simulated interruption' log
 jq -e '.version == "1.0.0" and .candidate.version == "1.0.1"' "$STORE/stable/current.json"
+fixture 1.0.1 revised
 publish 1.0.1
 jq -e '.version == "1.0.1" and .candidate == null' "$STORE/stable/current.json"
 generation=$(jq -er .generation "$STORE/stable/current.json")
 cmp first "$STORE/stable/snapshots/$generation/previous.json"
-grep -Fxq 1.0.0 "$STORE/stable/files/nix/paradev-1.0.0.tar.gz"
+grep -Fxq 1.0.0 "$STORE/stable/files/$(jq -er .flake first)"
+grep -Fxq revised "$STORE/stable/files/$(jq -er .flake "$STORE/stable/current.json")"
+fixture 1.0.2
+if SUPERSEDE_AFTER_SWITCH=1 publish 1.0.2 > log 2>&1; then exit 1; fi
+grep -q 'Channel activated' log
+jq -e '.version == "1.0.2"' "$STORE/stable/current.json"

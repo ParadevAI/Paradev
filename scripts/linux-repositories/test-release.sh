@@ -49,7 +49,8 @@ for channel in stable canary; do
   repo=out/$channel
   grep -Fxq "pkgname=$name-bin" "$repo/aur/PKGBUILD"
   grep -Fxq "pkgver=$native" "$repo/aur/PKGBUILD"
-  tar -xOf "$repo/nix/$name-$native.tar.gz" paradev/release.json | jq -e --arg name "$name" \
+  hash=$(sha256sum "$repo"/nix/*.tar.gz)
+  tar -xOf "$repo/nix/$name-$native-${hash%% *}.tar.gz" paradev/release.json | jq -e --arg name "$name" \
     '.name == $name and (.sources | length == 2) and (.sources["aarch64-linux"].url | endswith("-aarch64.pkg.tar.zst"))'
 
   for arch in x86_64 arm64; do

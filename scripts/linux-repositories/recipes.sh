@@ -53,7 +53,9 @@ jq -n --arg name "$name" --arg version "$version" --argjson sources "$sources" \
   '{name: $name, version: $version, sources: $sources}' > "$work/paradev/release.json"
 mkdir -p "$repo/nix"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
-  -C "$work" -czf "$repo/nix/$name-$version.tar.gz" paradev
+  -C "$work" -czf "$work/flake.tar.gz" paradev
+hash=$(sha256sum "$work/flake.tar.gz")
+mv "$work/flake.tar.gz" "$repo/nix/$name-$version-${hash%% *}.tar.gz"
 
 cat > "$repo/aur/PKGBUILD" <<PKGBUILD
 pkgname=$name-bin

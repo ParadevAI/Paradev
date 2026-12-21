@@ -72,15 +72,19 @@ the last step pushes only `PKGBUILD` and `.SRCINFO` to `paradev-bin` or
 3. Review the results. Only when ready to distribute, run the same workflow
    with the same ID and **apply** checked. Approve the matching channel.
    The workflow repeats the tests, signs the packages and metadata, then
-   confirms the release still matches. Verify a clean install from the
-   published channel before announcing it.
+   confirms the release still matches. Wait for the promotion to finish before
+   publishing a newer Stable release on GitHub. Verify a clean install from
+   the published channel before announcing it.
 
 The publisher reads back every object and checks the candidate through the
 Worker using a per-attempt header. Ordinary clients keep the previous indexes
 throughout verification. The publisher rechecks the release ID, latest Stable
 status and package hashes just before a conditional write to `current.json`
-switches all indexes and detached signatures together. A client spanning a
-switch can retry a failed signature check.
+switches all indexes and detached signatures together. GitHub and R2 cannot
+commit together, so the job checks GitHub again after activation. If it reports
+an active channel with an unconfirmed release, inspect GitHub and the live
+channel. Retry the same release if still current or promote the newer one.
+A client spanning a switch can retry a failed signature check.
 Keep historical package files, signatures, APT by-hash indexes and versioned
 Nix inputs. Cached package lists and pinned Nix configurations still use them.
 
@@ -118,7 +122,7 @@ Pick one channel. The examples use Stable. For Canary set `channel=canary` and
 the Exec line of custom launchers in `~/.local/share/applications` so you
 open the packaged version. The packages leave your user data in place.
 
-### Repository key for pacman, APT and RPM
+### Repository key for pacman, APT, RPM and Nix
 
 Set `base` to the public HTTPS origin and `fingerprint` to the independently
 verified uppercase primary fingerprint. Run in Bash and keep the same shell
@@ -194,6 +198,11 @@ updates. Choose one source for the package.
 ### Ubuntu, Debian and derivatives
 
 Upgrade an older Canary deb before adding Stable if both share the old launcher.
+If you have a standalone deb, quit Paradev completely before adding the source.
+Let any pending in-app install finish, then quit again if it restarts.
+Wait until the channel offers at least your installed version. Relaunch only
+after refreshing the index and installing through APT.
+
 Use the dedicated hostname for your channel. Add the preferences file before
 the source so APT only accepts the selected package from that host.
 After `apt update`, confirm the channel appears in `apt-cache madison`. On
@@ -244,26 +253,62 @@ sudo dnf install "$package"
 
 ### openSUSE Tumbleweed
 
+Use a temporary source to download only Paradev. Verify its name and signature
+before installing it with dependencies from your normal repositories. Importing
+the verified key grants system-wide RPM trust. Repeat the download and install
+for upgrades. Regular system upgrades will not query this temporary source.
+
 ```bash
 sudo rpm --import "/etc/paradev/$package.asc"
-sudo zypper addrepo --refresh "$base/$channel/rpm/$(uname -m)" "$package"
-sudo zypper refresh "$package"
-sudo zypper install "$package"
+(
+  set -euo pipefail
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir "$tmp/repos"
+  zypper --non-interactive --reposd-dir "$tmp/repos" --cache-dir "$tmp" \
+    --plus-repo "$base/$channel/rpm/$(uname -m)" download "$package"
+  shopt -s globstar nullglob
+  rpms=("$tmp"/**/*.rpm)
+  test "${#rpms[@]}" = 1
+  rpmkeys --dbpath "$tmp/keys" --import "/etc/paradev/$package.asc"
+  rpmkeys --dbpath "$tmp/keys" --define "_pkgverify_level signature" --checksig "${rpms[0]}"
+  test "$(rpm -qp --qf '%{NAME}' "${rpms[0]}")" = "$package"
+  sudo zypper install "${rpms[0]}"
+)
 ```
 
 ### NixOS
 
-Use a versioned flake input for reproducible builds. Replace the example
-version and origin. Canary filenames use `paradev-canary-X.Y.Z.canary.TIMESTAMP.tar.gz`.
-The detached signature is at the same URL with `.sig` appended.
+Set the expected version from the release announcement. For Canary use
+`X.Y.Z.canary.TIMESTAMP`. With flakes enabled, use GnuPG, jq and Nix to
+authenticate the archive before evaluating it and print a pinned input.
 
-```nix
-inputs.paradev.url = "https://packages.example.invalid/stable/nix/paradev-1.2.3.tar.gz";
+```bash
+version=1.2.3
+(
+  set -euo pipefail
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  archive=$tmp/paradev-flake.tar.gz
+  curl -fsS "$base/$channel/paradev-flake.tar.gz" -o "$archive"
+  curl -fsS "$base/$channel/paradev-flake.tar.gz.sig" -o "$archive.sig"
+  gpg --batch --dearmor -o "$tmp/key.gpg" "/etc/paradev/$package.asc"
+  gpgv --keyring "$tmp/key.gpg" "$archive.sig" "$archive"
+  tar -xzf "$archive" -C "$tmp"
+  jq -e --arg name "$package" --arg version "$version" \
+    '.name == $name and .version == $version' "$tmp/paradev/release.json" >/dev/null
+  hash=$(sha256sum "$archive")
+  nar=$(nix hash path "$tmp/paradev")
+  encoded=$(jq -rn --arg hash "$nar" '$hash | @uri')
+  printf 'inputs.paradev.url = "%s/%s/nix/%s-%s-%s.tar.gz?narHash=%s";\n' \
+    "$base" "$channel" "$package" "$version" "${hash%% *}" "$encoded"
+)
 ```
 
-Add `inputs.paradev.packages.${pkgs.system}.default` to your packages.
-Change the URL and update the lock entry to upgrade. For a one-off run use
-the rolling URL with `nix run https://packages.example.invalid/stable/paradev-flake.tar.gz`.
+Paste the printed input into your flake. Add
+`inputs.paradev.packages.${pkgs.system}.default` to your packages. For a
+one-off run pass the printed URL including `narHash` to `nix run`. Repeat
+verification for each new version before updating the input and lock entry.
 
 ### Removal
 

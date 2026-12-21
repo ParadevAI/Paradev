@@ -23,7 +23,11 @@ digest=$(sort -k2 "$4" | sha256sum | cut -d' ' -f1)
 cd "$src"
 key=$(sha256sum paradev.asc | cut -d' ' -f1)
 gpg --batch --dearmor -o "$work/key.gpg" paradev.asc
-flake=nix/$name-${version/-canary./.canary.}.tar.gz
+flakes=(nix/*.tar.gz)
+(( ${#flakes[@]} == 1 ))
+flake=${flakes[0]}
+hash=$(sha256sum "$flake")
+[[ $flake == "nix/$name-${version/-canary./.canary.}-${hash%% *}.tar.gz" ]]
 gpgv --keyring "$work/key.gpg" "$flake.sig" "$flake"
 for arch in x86_64 aarch64; do
   for file in "arch/$arch/$name."{db,files}; do
@@ -137,3 +141,7 @@ if ! verify_public "$work/next.json" "$generation" || ! verify_release; then
   exit 1
 fi
 put current.json "$work/next.json" --if-match "$staged" >/dev/null
+if ! verify_release; then
+  echo "Channel activated, but the release could not be reconfirmed. Check GitHub before retrying." >&2
+  exit 1
+fi
