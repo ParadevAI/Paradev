@@ -33,6 +33,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://app.apollo.io/#/contacts/0123456789abcdef01234567",
+			{ icon: { kind: "plugin", name: "apollo" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

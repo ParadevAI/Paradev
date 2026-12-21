@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "apollo",
+			"description": "Prospect and enrich leads in Apollo: search people and companies, enrich contacts, add contacts to sequences, and read sales analytics.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/apollo",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

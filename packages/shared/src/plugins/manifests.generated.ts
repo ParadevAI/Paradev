@@ -1701,6 +1701,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"apollo": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "apollo",
+		"version": "1.0.0",
+		"description": "Prospect and enrich leads in Apollo: search people and companies, enrich contacts, add contacts to sequences, and read sales analytics.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"apollo",
+			"sales",
+			"prospecting",
+			"enrichment",
+			"sequences",
+			"crm"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Apollo",
+					"category": "Data & APIs",
+					"icon": "apollo"
+				},
+				"connector": {
+					"slug": "apollo_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.apollo.io/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

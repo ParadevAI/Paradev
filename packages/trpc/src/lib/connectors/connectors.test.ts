@@ -1242,6 +1242,130 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	test("apollo_mcp asks the MCP server's apollo_users_api_profile tool", async () => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			params?: { name?: string; arguments?: unknown };
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string; arguments?: unknown };
+					})
+				: {};
+			calls.push({
+				url: String(url),
+				method: body.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				params: body.params,
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const profile = {
+				id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+				team_id: "6a1b2c3d4e5f6a7b8c9d0e1f",
+				first_name: "Test",
+				last_name: "User",
+				title: "Account Executive",
+				email: "test.user@example.com",
+			};
+			const result =
+				body.method === "tools/call"
+					? { content: [{ type: "text", text: JSON.stringify(profile) }] }
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
+
+		const identity = await probeIdentity(
+			"apollo_mcp",
+			connectorMethod(requireConnector("apollo_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls[2]).toEqual({
+			url: "https://mcp.apollo.io/mcp",
+			method: "tools/call",
+			auth: "Bearer oauth-test",
+			params: { name: "apollo_users_api_profile", arguments: {} },
+		});
+		expect(identity.account).toEqual({
+			id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+			label: "test.user@example.com",
+		});
+		expect(identity.user).toEqual({
+			id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+			label: "test.user@example.com",
+		});
+	});
+
+	test("apollo_mcp gives two Apollo users on one team two account ids", async () => {
+		const profile = (id: string, email: string) => ({
+			id,
+			team_id: "6a1b2c3d4e5f6a7b8c9d0e1f",
+			first_name: "Test",
+			last_name: "User",
+			title: "SDR",
+			email,
+			num_credits_remaining: 100,
+		});
+		const probeWith = (user: ReturnType<typeof profile>) => {
+			globalThis.fetch = (async (_url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as { id?: number; method?: string })
+					: {};
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent: user,
+								content: [{ type: "text", text: JSON.stringify(user) }],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{
+						status: 200,
+						headers: { "Content-Type": "application/json" },
+					},
+				);
+			}) as unknown as typeof fetch;
+			return probeIdentity(
+				"apollo_mcp",
+				connectorMethod(requireConnector("apollo_mcp")),
+				"oauth-test",
+			);
+		};
+
+		const first = await probeWith(
+			profile("5f0c1a2b3c4d5e6f7a8b9c01", "one@example.com"),
+		);
+		const second = await probeWith(
+			profile("5f0c1a2b3c4d5e6f7a8b9c02", "two@example.com"),
+		);
+
+		expect(first.account).toEqual({
+			id: "5f0c1a2b3c4d5e6f7a8b9c01",
+			label: "one@example.com",
+		});
+		expect(second.account).toEqual({
+			id: "5f0c1a2b3c4d5e6f7a8b9c02",
+			label: "two@example.com",
+		});
+		expect(second.account.id).not.toBe(first.account.id);
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -1768,6 +1892,93 @@ describe("authorization response issuer (RFC 9207)", () => {
 	});
 });
 
+const APOLLO_SCOPES_SUPPORTED = [
+	"read_user_profile",
+	"app_scopes",
+	"mcp_scope",
+	"people_bulk_match",
+	"organizations_bulk_enrich",
+	"organizations_enrich",
+	"people_match",
+	"webhook_result_read",
+	"mixed_people_api_search",
+	"organizations_job_posting",
+	"mixed_companies_search",
+	"organizations_search",
+	"contact_write",
+	"contact_update",
+	"contacts_search",
+	"contact_read",
+	"contacts_deduplicate",
+	"contact_stages_list",
+	"account_write",
+	"account_update",
+	"accounts_search",
+	"account_stages_list",
+	"context_center_read",
+	"context_center_write",
+	"emailer_campaigns_search",
+	"emailer_campaigns_create",
+	"emailer_campaigns_update",
+	"emailer_campaigns_approve",
+	"emailer_campaigns_add_contact_ids",
+	"emailer_campaigns_remove_or_stop_contact_ids",
+	"emailer_schedules_list",
+	"emailer_messages_search",
+	"emailer_messages_create",
+	"emailer_messages_send_now",
+	"emailer_messages_email_send_status",
+	"emailer_messages_get_content",
+	"emailer_campaigns_activity_feed",
+	"report_sync",
+	"agent_task",
+	"deliverability_settings_read",
+	"deliverability_settings_write",
+	"deliverability_impact_read",
+	"email_accounts_list",
+	"custom_objects_write",
+	"custom_objects_read",
+	"custom_field_write",
+	"opportunity_write",
+	"opportunities_list",
+	"opportunity_read",
+	"tasks_create",
+	"tasks_list",
+	"email_account_purchase_list",
+	"email_account_purchase_create",
+	"domain_purchase_list",
+	"domain_purchase_create",
+	"domain_authentication_status",
+	"waterfall_enrichments",
+	"phone_call_write",
+	"phone_call_update",
+	"phone_call_search",
+	"account_bulk_create",
+	"contacts_bulk_create",
+	"api_usage_stats_read",
+	"credit_usage_stats_read",
+	"credit_usage_history_read",
+	"users_list",
+	"custom_fields_list",
+	"conversation_intelligence_search",
+	"conversation_intelligence_show",
+	"assistant_report_config_read",
+	"assistant_report_config_write",
+	"tags_list",
+	"lists_create",
+	"lists_update",
+	"lists_add_entities",
+	"lists_remove_entities",
+	"website_visitor_domain_tracker_read",
+	"website_visitor_domain_tracker_update",
+	"website_visitor_domain_tracker_send_install_email",
+	"website_visitor_domain_tracker_install_script",
+	"website_visitors_read",
+	"emailer_campaign_read",
+	"offline_access",
+	"ema_issuer:manage",
+];
+
 describe("authorizeUrl for a dynamic client", () => {
 	const realFetch = globalThis.fetch;
 	const realBrowser = process.env.BROWSER_API_URL;
@@ -1808,6 +2019,27 @@ describe("authorizeUrl for a dynamic client", () => {
 				issuer: "https://api.resend.com",
 				authorization_endpoint: "https://api.resend.com/oauth/authorize",
 				token_endpoint: "https://api.resend.com/oauth/token",
+				code_challenge_methods_supported: ["S256"],
+				client_id_metadata_document_supported: true,
+			},
+			"https://mcp.apollo.io/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.apollo.io/mcp",
+				authorization_servers: ["https://mcp.apollo.io"],
+			},
+			"https://mcp.apollo.io/.well-known/oauth-authorization-server": {
+				issuer: "https://mcp.apollo.io",
+				authorization_endpoint:
+					"https://mcp.apollo.io/mcp/oauth_metadata/redirect_to_authorize",
+				token_endpoint: "https://mcp.apollo.io/api/v1/oauth/token",
+				registration_endpoint:
+					"https://mcp.apollo.io/api/v1/oauth/applications/register_oauth_client",
+				scopes_supported: APOLLO_SCOPES_SUPPORTED,
+				grant_types_supported: ["authorization_code", "refresh_token"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+					"none",
+				],
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
 			},
@@ -1871,5 +2103,23 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.resend.com");
 		expect(url.searchParams.get("scope")).toBe("full_access");
+	});
+
+	test("apollo_mcp asks only for scopes Apollo's authorization server lists", async () => {
+		const url = await authorize("apollo_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://mcp.apollo.io/mcp/oauth_metadata/redirect_to_authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/apollo_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.apollo.io/mcp");
+		const scopes = url.searchParams.get("scope")?.split(" ") ?? [];
+		expect(scopes).toContain("read_user_profile");
+		expect(scopes).toContain("offline_access");
+		expect(
+			scopes.filter((scope) => !APOLLO_SCOPES_SUPPORTED.includes(scope)),
+		).toEqual([]);
 	});
 });
