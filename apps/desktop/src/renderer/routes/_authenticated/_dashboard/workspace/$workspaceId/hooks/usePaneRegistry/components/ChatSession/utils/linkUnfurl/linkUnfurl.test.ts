@@ -100,5 +100,8 @@ describe("unfurlLink", () => {
 		expect(unfurlLink("https://example.com/", false, WEB)).toBe(null);
 		expect(unfurlLink("mailto:a@b.co", false, WEB)).toBe(null);
 		expect(unfurlLink("https://github.com.evil.io/x", false, WEB)).toBe(null);
+		expect(unfurlLink("https://www.apollographql.com/docs", false, WEB)).toBe(
+			null,
+		);
 	});
 });
