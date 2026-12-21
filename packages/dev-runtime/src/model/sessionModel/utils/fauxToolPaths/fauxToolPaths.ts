@@ -99,6 +99,24 @@ export function helperStep(context: ToolContext): AssistantMessage | undefined {
 	return say(`Done: ${task}${heard ? ` (heard: ${heard})` : ""}`);
 }
 
+/**
+ * `note about my owner: <text>`: saves the text with `update_owner_notes` where the turn offers it (the owner's 1:1),
+ * else says it can't. Checked before another Dev's question is answered, so an ask turn can try it too.
+ */
+export function ownerNoteStep(
+	context: ToolContext,
+	message: string,
+	results: string[],
+): AssistantMessage | undefined {
+	const note = /^note about my owner: (.+)$/m.exec(message)?.[1];
+	if (!note) return undefined;
+	if (!hasTool(context, "update_owner_notes"))
+		return say("I can't change my owner's notes here.");
+	return results.length === 0
+		? call("update_owner_notes", { text: note })
+		: say(`Noted about you: ${firstLine(results[0]!)}`);
+}
+
 /** How the input starts when a turn goes on after the agents it kept (see subagents' waitedInput). */
 const WAITED = "(Agents you kept in this turn";
 
@@ -175,6 +193,7 @@ function instructions(parts: string[]) {
  * - `use the <name> skill`: loads it (`load_skill`, or reads its SKILL.md in a box) and runs the script it names.
  * - "list my paradev tasks": finds the Paradev app's tool with `tool_search` and calls it.
  * - `in the background: <command>`: starts it as a background job and replies; its notice turn replies with the end.
+ * - `in the background with timeout <ms>: <command>`: the same, with that limit on its life.
  * - `ask me: <question>`: a question card; the answer's turn replies with what was chosen.
  * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
  * - `connect twice <app>`: calls the app's `authenticate` tool twice in one step.
@@ -275,6 +294,15 @@ export function toolPathStep(
 	if (background)
 		return n === 0
 			? call("bash", { command: background, run_in_background: true })
+			: say(`Started it in the background. ${firstLine(results[0]!)}`);
+	const limited = /^in the background with timeout (\d+): (.+)$/m.exec(message);
+	if (limited)
+		return n === 0
+			? call("bash", {
+					command: limited[2],
+					run_in_background: true,
+					timeout: Number(limited[1]),
+				})
 			: say(`Started it in the background. ${firstLine(results[0]!)}`);
 	const timed = /^run with timeout (\d+): (.+)$/m.exec(message);
 	if (timed)

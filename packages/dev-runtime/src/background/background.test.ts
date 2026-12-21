@@ -89,6 +89,22 @@ describe("background notices", () => {
 		);
 	});
 
+	test("a monitor whose command ended by itself says so, not that its time ran out", () => {
+		const ended = monitorEnd({
+			description: "deploys",
+			exitCode: 0,
+			how: "exited",
+			lifeMs: 5 * 60_000,
+			perHour: 30,
+			outputFile: "f",
+			output: "done",
+		});
+		expect(ended).toMatchObject({
+			status: "completed",
+			summary: 'Monitor "deploys" ended: its command finished',
+		});
+	});
+
 	test("a monitor event keeps only its last lines and points to its output file for the rest", () => {
 		const lines = Array.from({ length: 500 }, (_, i) => `line ${i + 1}`);
 		const event = monitorEvent("logs", lines, "/jobs/s1/m1.log");

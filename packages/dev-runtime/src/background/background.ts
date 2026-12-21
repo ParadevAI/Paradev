@@ -122,7 +122,9 @@ export function monitorEnd(input: {
 				? `${what} didn't finish: the box it ran in stopped`
 				: failed
 					? `${what}'s command exited with code ${code}`
-					: `${what} ended after ${seconds(input.lifeMs)}; start it again if you still need it`;
+					: input.how === "exited"
+						? `${what} ended: its command finished`
+						: `${what} ended after ${seconds(input.lifeMs)}; start it again if you still need it`;
 	return {
 		status: input.how === "lost" ? "lost" : failed ? "failed" : "completed",
 		summary,

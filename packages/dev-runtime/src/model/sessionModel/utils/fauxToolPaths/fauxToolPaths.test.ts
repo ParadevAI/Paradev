@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { helperStep, toolPathStep, waitedStep } from "./fauxToolPaths.ts";
+import {
+	helperStep,
+	ownerNoteStep,
+	toolPathStep,
+	waitedStep,
+} from "./fauxToolPaths.ts";
 
 test("the instructions answer reads past a heading inside AGENTS.md", () => {
 	const context = {
@@ -186,4 +191,39 @@ test("quote me replies with replyTo set to the message id the input names", () =
 			arguments: { text: "noted", replyTo: "#1a2b3c4d" },
 		}),
 	]);
+});
+
+test("a background command with a timeout starts in the background with that limit", () => {
+	const context = { messages: [tools(["bash"])] };
+	expect(
+		toolPathStep(context, "in the background with timeout 2000: sleep 30", [])
+			?.content,
+	).toEqual([
+		expect.objectContaining({
+			name: "bash",
+			arguments: {
+				command: "sleep 30",
+				run_in_background: true,
+				timeout: 2000,
+			},
+		}),
+	]);
+});
+
+test("a note about the owner is saved where update_owner_notes is offered, and refused where it is not", () => {
+	const message = "## New message\n\nnote about my owner: likes tea";
+	const offered = { messages: [tools(["bash", "update_owner_notes"])] };
+	expect(ownerNoteStep(offered, message, [])?.content).toEqual([
+		expect.objectContaining({
+			name: "update_owner_notes",
+			arguments: { text: "likes tea" },
+		}),
+	]);
+	const missing = { messages: [tools(["bash"])] };
+	expect(ownerNoteStep(missing, message, [])?.content).toEqual([
+		expect.objectContaining({
+			text: "I can't change my owner's notes here.",
+		}),
+	]);
+	expect(ownerNoteStep(offered, "## New message\n\nhello", [])).toBeUndefined();
 });
