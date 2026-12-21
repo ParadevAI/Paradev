@@ -4,15 +4,19 @@ const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroups,
-	chatsJobs,
+	chatsHelpers,
 	chatsSessions,
 	chatsTurns,
 	organizations,
 	users,
 } = await import("@superset/db/schema");
+const { helperResultEntry, helperResultKey } = await import(
+	"@superset/dev-runtime/subagents"
+);
 const { and, eq } = await import("drizzle-orm");
-const { backgroundHost } = await import("./background-host");
+const { helperTasks } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
+const { memorySessionLogs } = await import("./session-logs");
 const {
 	endHelper,
 	MAX_BACKGROUND_HELPERS,
@@ -39,7 +43,7 @@ let parent: Parameters<typeof startHelper>[1];
 
 const deps = {
 	boxes: memoryBoxes(),
-	functionTurns: {},
+	functionTurns: memorySessionLogs(),
 	turnRuns: {
 		start: async (turnId: string) => {
 			notices.push(turnId);
@@ -58,13 +62,16 @@ const deps = {
 	now: () => now,
 } as unknown as TurnDeps;
 
-const jobOf = async (id: string) => {
-	const [job] = await db
+const helperOf = async (id: string) => {
+	const [helper] = await db
 		.select()
-		.from(chatsJobs)
-		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
-	return job;
+		.from(chatsHelpers)
+		.where(eq(chatsHelpers.sessionId, id));
+	return helper;
 };
+
+const logOf = (id: string) =>
+	(deps.functionTurns as NonNullable<TurnDeps["functionTurns"]>).sessionLog(id);
 
 let calls = 0;
 const startOne = (fields: { background?: boolean; name?: string } = {}) =>
@@ -100,7 +107,7 @@ beforeAll(async () => {
 	});
 	const [session] = await db
 		.insert(chatsSessions)
-		.values({ agentId: DEV, groupId: GROUP })
+		.values({ agentId: DEV, groupId: GROUP, kind: "chat" })
 		.returning({ id: chatsSessions.id });
 	const [turn] = await db
 		.insert(chatsTurns)
@@ -117,7 +124,11 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-	await db.delete(chatsJobs).where(eq(chatsJobs.agentId, DEV));
+	await db
+		.delete(chatsSessions)
+		.where(
+			and(eq(chatsSessions.agentId, DEV), eq(chatsSessions.kind, "helper")),
+		);
 	runs = [];
 	ended = [];
 	notices = [];
@@ -131,16 +142,16 @@ afterAll(async () => {
 
 const claim = (id: string) =>
 	db
-		.update(chatsJobs)
+		.update(chatsHelpers)
 		.set({ claimedAt: now })
-		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
+		.where(eq(chatsHelpers.sessionId, id));
 
-test("a stopped helper that is messaged runs once: its old run neither goes on nor closes the new run's job", async () => {
+test("a stopped helper that is messaged runs once: its old run neither goes on nor closes the new run's row", async () => {
 	const { id } = await startOne();
 	const [old] = runs;
 	if (!old) throw new Error("no run");
 	await claim(id);
-	const host = backgroundHost(deps, {
+	const host = helperTasks(deps, {
 		agentId: DEV,
 		groupId: GROUP,
 		turnId: parent.turnId,
@@ -149,6 +160,7 @@ test("a stopped helper that is messaged runs once: its old run neither goes on n
 	expect(await host.stop(id)).toEqual({});
 	expect(
 		await messageHelper(deps, parent, {
+			toolCallId: "send-1",
 			id,
 			message: "Do X instead",
 			background: true,
@@ -160,17 +172,22 @@ test("a stopped helper that is messaged runs once: its old run neither goes on n
 	});
 	await endHelper(deps, old, { answer: "The old task's result" });
 	await endHelper(deps, old, { cancelled: true });
-	expect(await jobOf(id)).toMatchObject({ status: "running", result: null });
+	expect(await helperOf(id)).toMatchObject({
+		status: "running",
+		runId: runs[1]?.turnId,
+	});
+	expect(await logOf(id).readStep(helperResultKey(old.turnId))).toEqual([]);
 	expect(notices).toEqual([]);
 });
 
-test("a lost helper that is messaged runs once: its late run does not take the new run's job", async () => {
+test("a lost helper that is messaged runs once: its late run does not take the new run's row", async () => {
 	const { id } = await startOne();
 	const [late] = runs;
 	if (!late) throw new Error("no run");
 	now = new Date(now.getTime() + 3 * 60_000);
 	expect(
 		await messageHelper(deps, parent, {
+			toolCallId: "send-1",
 			id,
 			message: "Go on",
 			background: true,
@@ -179,11 +196,14 @@ test("a lost helper that is messaged runs once: its late run does not take the n
 	expect(await runHelperStep(deps, late, 0, 1)).toEqual({
 		state: "superseded",
 	});
-	expect(await jobOf(id)).toMatchObject({ status: "running", claimedAt: null });
+	expect(await helperOf(id)).toMatchObject({
+		status: "running",
+		claimedAt: null,
+	});
 });
 
-/** Helper jobs as rows alone: `waiting` ones are kept in the parent turn. */
-async function helperJobs(
+/** Helpers as rows alone: `waiting` ones are kept in the parent turn. */
+async function helperRows(
 	n: number,
 	fields: {
 		waiting?: boolean;
@@ -193,18 +213,22 @@ async function helperJobs(
 	} = {},
 ) {
 	const ids = Array.from({ length: n }, () => crypto.randomUUID());
-	await db.insert(chatsJobs).values(
-		ids.map((id, i) => ({
+	await db.insert(chatsSessions).values(
+		ids.map((id) => ({
 			id,
 			agentId: DEV,
 			groupId: GROUP,
-			turnId: parent.turnId,
-			sessionId: parent.sessionId,
 			kind: "helper" as const,
+			parentSessionId: parent.sessionId,
+		})),
+	);
+	await db.insert(chatsHelpers).values(
+		ids.map((id, i) => ({
+			sessionId: id,
+			type: "researcher" as const,
 			description: "the rent",
-			agentType: "researcher",
-			background: !fields.waiting,
 			waitingTurnId: fields.waiting ? (fields.turnId ?? parent.turnId) : null,
+			runId: crypto.randomUUID(),
 			startedAt: new Date((fields.startedAt ?? now).getTime() + i),
 			claimedAt: fields.claimed === false ? null : now,
 		})),
@@ -212,20 +236,26 @@ async function helperJobs(
 	return ids;
 }
 
-const end = (id: string) =>
-	db
-		.update(chatsJobs)
-		.set({
-			status: "exited",
-			exitCode: 0,
-			result: "Rent is 1200.",
-			endedAt: now,
-		})
-		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
+/** A helper's run ended as its end leaves it: its result in its log, then its row closed. */
+async function end(id: string) {
+	const helper = await helperOf(id);
+	if (!helper) throw new Error("no helper");
+	await logOf(id).append({
+		stepKey: helperResultKey(helper.runId),
+		turnId: helper.runId,
+		transcript: [
+			helperResultEntry({ answer: "Rent is 1200.", steps: 1 }, null, now),
+		],
+	});
+	await db
+		.update(chatsHelpers)
+		.set({ status: "ended", stopReason: "completed", endedAt: now })
+		.where(eq(chatsHelpers.sessionId, id));
+}
 
 test(`helpers kept in turns count toward the Dev's ${MAX_BACKGROUND_HELPERS} in the background`, async () => {
-	await helperJobs(MAX_IN_TURN_HELPERS, { waiting: true });
-	await helperJobs(MAX_BACKGROUND_HELPERS - MAX_IN_TURN_HELPERS);
+	await helperRows(MAX_IN_TURN_HELPERS, { waiting: true });
+	await helperRows(MAX_BACKGROUND_HELPERS - MAX_IN_TURN_HELPERS);
 	await expect(startOne()).rejects.toThrow(
 		`${MAX_BACKGROUND_HELPERS} agents are working in the background already`,
 	);
@@ -234,14 +264,14 @@ test(`helpers kept in turns count toward the Dev's ${MAX_BACKGROUND_HELPERS} in 
 
 test("a turn's helpers move to the background only while there is room there, and the turn waits for the rest", async () => {
 	const threeMinutesAgo = new Date(now.getTime() - 3 * 60_000);
-	const busy = await helperJobs(MAX_BACKGROUND_HELPERS - 1);
-	const kept = await helperJobs(2, {
+	const busy = await helperRows(MAX_BACKGROUND_HELPERS - 1);
+	const kept = await helperRows(2, {
 		waiting: true,
 		startedAt: threeMinutesAgo,
 	});
 	expect(await waitedHelpers(deps, parent.turnId, kept)).toBeNull();
-	expect((await jobOf(kept[0] ?? ""))?.background).toBe(true);
-	expect((await jobOf(kept[1] ?? ""))?.waitingTurnId).toBe(parent.turnId);
+	expect((await helperOf(kept[0] ?? ""))?.waitingTurnId).toBeNull();
+	expect((await helperOf(kept[1] ?? ""))?.waitingTurnId).toBe(parent.turnId);
 
 	await end(busy[0] ?? "");
 	await end(kept[1] ?? "");
@@ -272,10 +302,11 @@ test("a turn whose helper's run never started gets that helper's end at once, in
 			runtime: "function",
 			prompt: "q",
 			parentTurnId: parent.turnId,
+			startedBy: "ask",
 		})
 		.returning({ id: chatsTurns.id });
 	const turnId = question?.id ?? "";
-	const ids = await helperJobs(1, {
+	const ids = await helperRows(1, {
 		waiting: true,
 		turnId,
 		claimed: false,
@@ -297,6 +328,7 @@ const promptOf = async (turnId: string) => {
 test("a message a helper had no step left to read comes back with its end, in its notice or its turn", async () => {
 	const tell = (id: string) =>
 		messageHelper(deps, parent, {
+			toolCallId: `send-${id}`,
 			id,
 			message: "Also check the bills",
 			background: true,
@@ -325,20 +357,12 @@ test("a message a helper had no step left to read comes back with its end, in it
 	);
 });
 
-test("a helper's end retried after its job closed still sends its notice, and a stopped helper's sends none", async () => {
+test("a helper's end retried after its row closed still sends its notice, and a stopped helper's sends none", async () => {
 	const { id } = await startOne();
 	const [run] = runs;
 	if (!run) throw new Error("no run");
 	await claim(id);
-	await db
-		.update(chatsJobs)
-		.set({
-			status: "exited",
-			exitCode: 0,
-			result: "Rent is 1200.",
-			endedAt: now,
-		})
-		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
+	await end(id);
 	await endHelper(deps, run, { answer: "Rent is 1200." });
 	expect(notices).toHaveLength(1);
 	expect(await promptOf(notices[0] ?? "")).toContain(
@@ -349,9 +373,41 @@ test("a helper's end retried after its job closed still sends its notice, and a 
 	const stoppedRun = runs.at(-1);
 	if (!stoppedRun) throw new Error("no run");
 	await db
-		.update(chatsJobs)
-		.set({ status: "killed", endedAt: now })
-		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, stopped.id)));
+		.update(chatsHelpers)
+		.set({ status: "ended", stopReason: "stopped", endedAt: now })
+		.where(eq(chatsHelpers.sessionId, stopped.id));
 	await endHelper(deps, stoppedRun, { answer: "Rent is 1200." });
 	expect(notices).toHaveLength(1);
+});
+
+test("a message to a running helper and to an ended one reaches it through its log, once per call", async () => {
+	const { id } = await startOne();
+	const [run] = runs;
+	if (!run) throw new Error("no run");
+	await claim(id);
+	const tell = (toolCallId: string, message: string) =>
+		messageHelper(deps, parent, {
+			toolCallId,
+			id,
+			message,
+			background: true,
+		});
+	expect(await tell("send-1", "Also the bills")).toBe("queued");
+	expect(await tell("send-1", "Also the bills")).toBe("queued");
+	expect(await logOf(id).unread()).toMatchObject([{ text: "Also the bills" }]);
+
+	await endHelper(deps, run, { answer: "Rent is 1200.", steps: 2 });
+	expect(await helperOf(id)).toMatchObject({
+		status: "ended",
+		stopReason: "completed",
+	});
+	expect(
+		(await logOf(id).readStep(helperResultKey(run.turnId)))[0]?.entry,
+	).toMatchObject({ data: { answer: "Rent is 1200.", steps: 2 } });
+
+	expect(await tell("send-2", "Now the water bill")).toBe("started");
+	expect(runs.at(-1)).toMatchObject({ sessionId: id, prompt: "" });
+	expect(await logOf(id).unread()).toMatchObject([
+		{ text: "Now the water bill" },
+	]);
 });

@@ -726,7 +726,9 @@ export async function runTurnStep(
 						? RESUME_TEXT
 						: (turn.resumeInput ?? RESUME_TEXT),
 				...unreadAtStart,
-			].join("\n\n"),
+			]
+				.filter(Boolean)
+				.join("\n\n"),
 		);
 		stopDeadline();
 		await writer.flush();

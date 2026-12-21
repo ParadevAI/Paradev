@@ -179,7 +179,7 @@ export function jobNotice(job: JobRow, output: string | null = null): string {
 		output: output ?? "",
 	};
 	return noticeText(
-		{ id: job.id, kind: job.kind === "helper" ? "agent" : job.kind },
+		{ id: job.id, kind: job.kind },
 		job.kind === "monitor"
 			? monitorEnd({
 					...base,

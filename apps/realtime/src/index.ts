@@ -39,7 +39,10 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { getServerByName } from "partyserver";
-import type { AppendInput } from "./agent-session/AgentSessionLog";
+import type {
+	AppendInput,
+	MessageInput,
+} from "./agent-session/AgentSessionLog";
 import { AgentSessionHub } from "./agent-session-hub";
 import { ChatsChannel } from "./chats-channel";
 import { MoveHub } from "./move-hub";
@@ -725,9 +728,22 @@ app.get("/v2/agent-runtime/sessions/:sessionId/transcript", async (c) => {
 	const after = Math.max(Number(c.req.query("after") ?? 0) || 0, 0);
 	const stepKey = c.req.query("stepKey");
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
-	return c.json({
-		entries: await stub.transcript(stepKey ? { stepKey } : { afterSeq: after }),
-	});
+	const entries = await stub.transcript(
+		stepKey ? { stepKey } : { afterSeq: after },
+	);
+	if (entries === "deleted")
+		return c.json({ error: "The session was deleted" }, 410);
+	return c.json({ entries });
+});
+
+app.get("/v2/agent-runtime/sessions/:sessionId/inbox", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	const messages = await stub.inbox();
+	if (messages === "deleted")
+		return c.json({ error: "The session was deleted" }, 410);
+	return c.json({ messages });
 });
 
 app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
@@ -741,16 +757,38 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 		MAX_AGENT_APPEND_BYTES,
 	).catch(() => "");
 	if (text === null) return c.json({ error: "Too large" }, 413);
-	const input = parseJson(text) as AppendInput | null;
+	const body = parseJson(text) as
+		| (AppendInput & { kind?: undefined })
+		| (MessageInput & { kind: "message" })
+		| { kind: "read"; messageIds: unknown }
+		| null;
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	if (body?.kind === "read") {
+		const ids = body.messageIds;
+		if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string"))
+			return c.json({ error: "Invalid body" }, 400);
+		await stub.markRead(ids);
+		return c.json({ duplicate: false });
+	}
+	if (body?.kind === "message") {
+		if (typeof body.messageId !== "string" || typeof body.text !== "string")
+			return c.json({ error: "Invalid body" }, 400);
+		const result = await stub.appendMessage({
+			messageId: body.messageId,
+			text: body.text,
+		});
+		if (result.deleted)
+			return c.json({ error: "The session was deleted" }, 410);
+		return c.json(result);
+	}
 	if (
-		!input ||
-		typeof input.stepKey !== "string" ||
-		typeof input.turnId !== "string"
+		!body ||
+		typeof body.stepKey !== "string" ||
+		typeof body.turnId !== "string"
 	) {
 		return c.json({ error: "Invalid body" }, 400);
 	}
-	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
-	const result = await stub.append(input);
+	const result = await stub.append(body);
 	if (result.deleted) return c.json({ error: "The session was deleted" }, 410);
 	return c.json(result);
 });

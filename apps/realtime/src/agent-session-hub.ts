@@ -5,6 +5,8 @@ import {
 	type AppendInput,
 	type EventsBefore,
 	type EventsSince,
+	type InboxMessage,
+	type MessageInput,
 	type SessionHead,
 	type SqlCursor,
 	type TranscriptRow,
@@ -50,6 +52,21 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 		return { duplicate: result.duplicate };
 	}
 
+	async appendMessage(
+		input: MessageInput,
+	): Promise<{ duplicate: boolean; deleted?: true }> {
+		return this.sessionLog().appendMessage(input);
+	}
+
+	async inbox(): Promise<InboxMessage[] | "deleted"> {
+		const log = this.sessionLog();
+		return log.isDeleted() ? "deleted" : log.inbox();
+	}
+
+	async markRead(messageIds: string[]): Promise<void> {
+		this.sessionLog().markRead(messageIds);
+	}
+
 	async eventsSince(since: string | null, limit: number): Promise<EventsSince> {
 		const cursor = parseOptionalCursor(since);
 		if (cursor === "invalid") return { reset: "invalid_cursor" };
@@ -72,8 +89,9 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 	async transcript(query: {
 		afterSeq?: number;
 		stepKey?: string;
-	}): Promise<TranscriptRow[]> {
-		return this.sessionLog().transcript(query);
+	}): Promise<TranscriptRow[] | "deleted"> {
+		const log = this.sessionLog();
+		return log.isDeleted() ? "deleted" : log.transcript(query);
 	}
 
 	/** Drops the whole log, for a deleted Dev or chat; readers get a reset, and later appends are refused. */

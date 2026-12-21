@@ -29,13 +29,18 @@ const rowsOf = (table: unknown) =>
 				? jobs
 				: [];
 
+const filtered = (table: unknown) => ({
+	where: () => ({
+		for: async () => rowsOf(table),
+		limit: async () => rowsOf(table),
+	}),
+});
+
 const tx = {
 	select: () => ({
 		from: (table: unknown) => ({
-			where: () => ({
-				for: async () => rowsOf(table),
-				limit: async () => rowsOf(table),
-			}),
+			...filtered(table),
+			innerJoin: () => filtered(table),
 		}),
 	}),
 };

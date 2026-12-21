@@ -139,6 +139,11 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 
 	const turn = await startedTurn(1);
 	expect(turn.text.split("\n")[0]).toBe("## Task");
+	const [row] = await db
+		.select({ startedBy: chatsTurns.startedBy })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	expect(row?.startedBy).toBe("task");
 	expect(turn.text).toContain(`Task: ${taskId} "summarise the launch notes"`);
 	expect(turn.checkReply).toBe(false);
 	expect(await postDevMessage(turn, { text: "done", endsTurn: true })).toBe(
@@ -244,6 +249,7 @@ test("a person's comment on a function Dev's task wakes it with a Task comment t
 		userId: OWNER,
 		runtime: "function",
 		status: "queued",
+		startedBy: "task_comment",
 		taskId: null,
 		messageId: null,
 	});

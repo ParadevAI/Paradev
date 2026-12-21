@@ -6,6 +6,9 @@ import {
 	agentEnd,
 	agentStartNote,
 	createSubagents,
+	helperResultEntry,
+	helperResultKey,
+	helperResultOf,
 	inTurnResult,
 	rolePrompt,
 	type SubagentActions,
@@ -170,6 +173,7 @@ describe("agents", () => {
 			"Only by the beach",
 			"Now under €100",
 		]);
+		expect(s.messages[0]?.toolCallId).toBe("call-1");
 		await expect(
 			s.call("send_message", { to: "nope", message: "hi" }),
 		).rejects.toThrow("No agent nope in this chat. Agents: hotels");
@@ -294,5 +298,22 @@ describe("an agent call cut off by a step that stopped", () => {
 			"it did not start an agent.",
 		);
 		expect(waited).toEqual([]);
+	});
+});
+
+describe("a helper's result in its session log", () => {
+	test("follows the run's last entry, out of the model's context, and is read back by its run", () => {
+		const entry = helperResultEntry(
+			{ answer: "Cheapest: the 12th", steps: 3 },
+			"e9",
+			new Date(0),
+		);
+		expect(entry).toMatchObject({ type: "custom", parentId: "e9" });
+		const rows = [{ seq: 4, stepKey: helperResultKey("run-1"), entry }];
+		expect(helperResultOf(rows)).toEqual({
+			answer: "Cheapest: the 12th",
+			steps: 3,
+		});
+		expect(helperResultOf([])).toBeNull();
 	});
 });

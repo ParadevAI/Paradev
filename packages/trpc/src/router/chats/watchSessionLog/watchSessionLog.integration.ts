@@ -106,10 +106,10 @@ beforeAll(async () => {
 		})),
 	);
 	await db.insert(chatsSessions).values([
-		{ agentId: DEV, groupId: CHAT, generation: 0, archivedAt: new Date() },
-		{ id: OPEN_SESSION, agentId: DEV, groupId: CHAT, generation: 1 },
-		{ agentId: OTHER_DEV, groupId: CHAT, generation: 0 },
-		{ agentId: IDLE_DEV, groupId: CHAT, generation: 0, archivedAt: new Date() },
+		{ agentId: DEV, groupId: CHAT, kind: "chat", archivedAt: new Date() },
+		{ id: OPEN_SESSION, agentId: DEV, groupId: CHAT, kind: "chat" },
+		{ agentId: OTHER_DEV, groupId: CHAT, kind: "chat" },
+		{ agentId: IDLE_DEV, groupId: CHAT, kind: "chat", archivedAt: new Date() },
 	]);
 });
 

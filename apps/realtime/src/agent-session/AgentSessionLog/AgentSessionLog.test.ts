@@ -164,4 +164,39 @@ describe("AgentSessionLog", () => {
 		expect(log.transcript({})).toEqual([]);
 		expect(log.head().cursor).toBeNull();
 	});
+
+	it("keeps a message sent from outside a step once by its id, unread until a step reads it", () => {
+		const { log } = newLog();
+		expect(
+			log.appendMessage({ messageId: "m1", text: "check 2024 too" }),
+		).toEqual({
+			duplicate: false,
+		});
+		expect(
+			log.appendMessage({ messageId: "m1", text: "check 2024 too" }),
+		).toEqual({
+			duplicate: true,
+		});
+		log.appendMessage({ messageId: "m2", text: "and 2023" });
+		expect(log.inbox()).toEqual([
+			{ id: "m1", text: "check 2024 too" },
+			{ id: "m2", text: "and 2023" },
+		]);
+		log.markRead(["m1"]);
+		log.markRead(["m1"]);
+		expect(log.inbox()).toEqual([{ id: "m2", text: "and 2023" }]);
+		expect(log.transcript()).toEqual([]);
+	});
+
+	it("refuses messages once deleted and says it is deleted", () => {
+		const { log } = newLog();
+		expect(log.isDeleted()).toBe(false);
+		log.markDeleted();
+		expect(log.isDeleted()).toBe(true);
+		expect(log.appendMessage({ messageId: "m1", text: "late" })).toEqual({
+			duplicate: false,
+			deleted: true,
+		});
+		expect(log.inbox()).toEqual([]);
+	});
 });

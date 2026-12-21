@@ -1,5 +1,10 @@
-import { db, dbWs } from "@superset/db/client";
-import { chatsJobs, chatsSessions, chatsTurns } from "@superset/db/schema";
+import { db } from "@superset/db/client";
+import {
+	chatsHelpers,
+	chatsJobs,
+	chatsSessions,
+	chatsTurns,
+} from "@superset/db/schema";
 import {
 	and,
 	eq,
@@ -8,8 +13,8 @@ import {
 	isNull,
 	lt,
 	ne,
+	notExists,
 	or,
-	sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { BOX_JOBS_DIR } from "./background-host";
@@ -84,10 +89,10 @@ export function logDeleteDue(
 
 /**
  * Deletes the ended helpers whose starting session has ended (archived), of
- * one Dev or of these sessions: the job row, the helper's session with its
- * messages, and its session log. A helper a running turn still waits for is
- * kept. The logs go first, so a failed one leaves its rows to try again,
- * later each time (`logDeleteDue`).
+ * one Dev or of these sessions: the helper's session, with its row, and its
+ * session log. A helper a running turn still waits for is kept. The logs go
+ * first, so a failed one leaves its rows to try again, later each time
+ * (`logDeleteDue`).
  */
 export async function dropEndedHelpers(
 	deps: TurnDeps,
@@ -97,23 +102,24 @@ export async function dropEndedHelpers(
 	const now = nowOf(deps);
 	const ended = await db
 		.select({
-			id: chatsJobs.id,
-			agentId: chatsJobs.agentId,
-			endedAt: chatsJobs.endedAt,
+			id: chatsHelpers.sessionId,
+			endedAt: chatsHelpers.endedAt,
 			parentArchivedAt: parentSession.archivedAt,
 			failedAt: helperSession.archivedAt,
 		})
-		.from(chatsJobs)
-		.innerJoin(parentSession, eq(parentSession.id, chatsJobs.sessionId))
-		.leftJoin(helperSession, sql`${helperSession.id}::text = ${chatsJobs.id}`)
-		.leftJoin(chatsTurns, eq(chatsTurns.id, chatsJobs.waitingTurnId))
+		.from(chatsHelpers)
+		.innerJoin(helperSession, eq(helperSession.id, chatsHelpers.sessionId))
+		.innerJoin(
+			parentSession,
+			eq(parentSession.id, helperSession.parentSessionId),
+		)
+		.leftJoin(chatsTurns, eq(chatsTurns.id, chatsHelpers.waitingTurnId))
 		.where(
 			and(
 				"agentId" in of
-					? eq(chatsJobs.agentId, of.agentId)
-					: inArray(chatsJobs.sessionId, of.parentSessionIds),
-				eq(chatsJobs.kind, "helper"),
-				ne(chatsJobs.status, "running"),
+					? eq(helperSession.agentId, of.agentId)
+					: inArray(helperSession.parentSessionId, of.parentSessionIds),
+				ne(chatsHelpers.status, "running"),
 				isNotNull(parentSession.archivedAt),
 				or(isNull(chatsTurns.id), eq(chatsTurns.status, "ended")),
 			),
@@ -132,30 +138,24 @@ export async function dropEndedHelpers(
 			now,
 		),
 	);
-	return dropHelpers(deps, due, now);
+	return dropHelpers(
+		deps,
+		due.map((helper) => helper.id),
+		now,
+	);
 }
 
 async function dropHelpers(
 	deps: TurnDeps,
-	helpers: { id: string; agentId: string }[],
+	ids: string[],
 	now: Date,
 ): Promise<string[]> {
-	if (helpers.length === 0) return [];
-	const ids = helpers.map((helper) => helper.id);
-	const sessions = await db
-		.select({ id: chatsSessions.id })
-		.from(chatsSessions)
-		.where(
-			inArray(
-				chatsSessions.id,
-				ids.filter((id) => UUID.test(id)),
-			),
-		);
+	if (ids.length === 0) return [];
 	const fn = deps.functionTurns;
 	const failed = new Set<string>();
 	if (fn)
 		await Promise.all(
-			sessions.map(({ id }) =>
+			ids.map((id) =>
 				fn.deleteSessionLog(id).catch((error: unknown) => {
 					failed.add(id);
 					logged(`session log ${id} not deleted`)(error);
@@ -168,34 +168,29 @@ async function dropHelpers(
 			.update(chatsSessions)
 			.set({ archivedAt: now })
 			.where(inArray(chatsSessions.id, [...failed]));
-	const ready = helpers.filter((helper) => !failed.has(helper.id));
+	const ready = ids.filter((id) => !failed.has(id));
 	if (ready.length === 0) return [];
-	return dbWs.transaction(async (tx) => {
-		const dropped: string[] = [];
-		for (const agentId of new Set(ready.map((helper) => helper.agentId))) {
-			const rows = await tx
-				.delete(chatsJobs)
-				.where(
-					and(
-						eq(chatsJobs.agentId, agentId),
-						inArray(
-							chatsJobs.id,
-							ready
-								.filter((helper) => helper.agentId === agentId)
-								.map((helper) => helper.id),
+	const dropped = await db
+		.delete(chatsSessions)
+		.where(
+			and(
+				inArray(chatsSessions.id, ready),
+				eq(chatsSessions.kind, "helper"),
+				notExists(
+					db
+						.select({ id: chatsHelpers.sessionId })
+						.from(chatsHelpers)
+						.where(
+							and(
+								eq(chatsHelpers.sessionId, chatsSessions.id),
+								eq(chatsHelpers.status, "running"),
+							),
 						),
-						eq(chatsJobs.kind, "helper"),
-						ne(chatsJobs.status, "running"),
-					),
-				)
-				.returning({ id: chatsJobs.id });
-			dropped.push(...rows.map((row) => row.id));
-		}
-		const own = dropped.filter((id) => UUID.test(id));
-		if (own.length > 0)
-			await tx.delete(chatsSessions).where(inArray(chatsSessions.id, own));
-		return dropped;
-	});
+				),
+			),
+		)
+		.returning({ id: chatsSessions.id });
+	return dropped.map((row) => row.id);
 }
 
 /**

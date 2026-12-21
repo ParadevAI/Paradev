@@ -158,6 +158,42 @@ export function waitedInput(parts: string[]): string {
 	].join("\n\n");
 }
 
+/** What a helper's run ended with, kept in its session's log for the turn that waits for it. */
+export interface HelperResult {
+	/** Its last message: its result, or what it had so far. */
+	answer?: string;
+	error?: string;
+	/** The run's model calls. */
+	steps: number;
+}
+
+export const helperResultKey = (runId: string) => `${runId}:result`;
+
+/** A pi entry that is not in the model's context, after the run's last entry so the next run keeps its history. */
+export const helperResultEntry = (
+	result: HelperResult,
+	parentId: string | null,
+	at: Date,
+) => ({
+	type: "custom",
+	customType: "helper_result",
+	id: crypto.randomUUID(),
+	parentId,
+	timestamp: at.toISOString(),
+	data: result,
+});
+
+export function helperResultOf(
+	rows: { entry: unknown }[],
+): HelperResult | null {
+	const entry = rows.at(-1)?.entry as
+		| { customType?: string; data?: HelperResult }
+		| undefined;
+	return entry?.customType === "helper_result" && entry.data
+		? entry.data
+		: null;
+}
+
 /** What the API does for the agent tools. A thrown error's message is the tool's answer to the model. */
 export interface SubagentActions {
 	/** Starts an agent's first run; refused past the limits. A retried call returns the agent it started. */
@@ -172,6 +208,8 @@ export interface SubagentActions {
 	}): Promise<{ id: string }>;
 	/** Tells an agent more: a working one reads it before its next step; an ended one takes it as its next run. */
 	message(input: {
+		/** The `send_message` call, so a retried call sends the same message. */
+		toolCallId: string;
 		id: string;
 		message: string;
 		background: boolean;
@@ -336,11 +374,12 @@ export function createSubagents(opts: SubagentOptions) {
 			promptSnippet: "Message a working or finished agent",
 			parameters: SendParams,
 			executionMode: "sequential",
-			async execute(_toolCallId, params) {
+			async execute(toolCallId, params) {
 				const agent = await find(params.to);
 				if (!params.message.trim()) throw new Error("The message is empty.");
 				const label = agentLabel(agent);
 				const how = await actions.message({
+					toolCallId,
 					id: agent.id,
 					message: params.message,
 					background: may,

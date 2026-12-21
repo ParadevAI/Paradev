@@ -12,6 +12,7 @@ const {
 	chatsGroupAgents,
 	chatsMessages,
 	chatsModelUsage,
+	chatsTurns,
 	members,
 	organizations,
 	users,
@@ -100,6 +101,14 @@ const fromBox = (
 		}),
 		path,
 	);
+
+async function startedBy(turn: TurnStart) {
+	const [row] = await db
+		.select({ startedBy: chatsTurns.startedBy })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	return row?.startedBy;
+}
 
 async function messaged(text: string) {
 	const { group } = await owner.chats.createDev({
@@ -296,6 +305,7 @@ test("one Dev asks another in its chat and hears the answer; the asked Dev posts
 	const asked = await startedTurn(before + 2);
 	expect(asked.agentId).toBe(mine.dev.id);
 	expect(asked.devAsk).toBe(true);
+	expect(await startedBy(asked)).toBe("ask");
 	expect(asked.text).toContain("Question from Asking, a Dev in this chat");
 	expect((await fromBox(asked, "/cli/reply", { text: "hi all" })).status).toBe(
 		409,
@@ -406,6 +416,7 @@ test("work a Dev left running reports after its turn: the notice is a new turn t
 	const noticed = await startedTurn(before + 1);
 	expect(noticed.groupId).toBe(groupId);
 	expect(noticed.text).toStartWith("## Background notice");
+	expect(await startedBy(noticed)).toBe("notice");
 	expect(noticed.text).toContain("the build passed");
 	expect(
 		(await fromBox(noticed, "/cli/reply", { text: "Build passed." })).status,
@@ -472,6 +483,7 @@ test("a Dev's question is a card a person answers: the waiting turn hears it, an
 	const answerTurn = await startedTurn(before + 1);
 	expect(answerTurn.groupId).toBe(groupId);
 	expect(answerTurn.text).toStartWith("## Answer to your question");
+	expect(await startedBy(answerTurn)).toBe("answer");
 	expect(answerTurn.text).toContain("You asked: Ship it?\nOwner said yes");
 	await fromBox(answerTurn, `/cli/turns/${answerTurn.turnId}/settled`, {
 		stopReason: "end_turn",
