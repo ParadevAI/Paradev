@@ -694,6 +694,25 @@ describe("buildAgentModelEnv (vibe)", () => {
 	});
 });
 
+describe("Claude Opus 5.6", () => {
+	it.each([
+		["claude", "claude-opus-5-6"],
+		["opencode", "anthropic/claude-opus-5-6"],
+		["omp", "anthropic/claude-opus-5-6"],
+	])("launches %s with its exact model id %s", (preset, model) => {
+		expect(
+			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
+		).toBe(true);
+		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+	});
+
+	it("is in the cloud chat catalog", () => {
+		expect(SUPERSET_CHAT_MODELS.map((model) => model.id)).toContain(
+			"anthropic/claude-opus-5-6",
+		);
+	});
+});
+
 describe("September 2026 model launches", () => {
 	it.each([
 		["claude", "claude-opus-5-5"],
