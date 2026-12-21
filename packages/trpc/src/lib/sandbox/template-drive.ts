@@ -62,7 +62,10 @@ export const SCRUB_TEMPLATE_UPPER_SCRIPT = `upper_fs=${UPPER_FS}
 if [ -f ${SANDBOX_PATHS.workspaceDrive}/upper.img ]; then
 	mkdir -p "$upper_fs"
 	mount -o loop,noatime ${SANDBOX_PATHS.workspaceDrive}/upper.img "$upper_fs"
-	rm -rf ${UPPER_INHERITED_IDENTITY} "$upper_fs"/upper/tmp "$upper_fs"/trash
+	trap 'umount "$upper_fs"' EXIT
+	rm -rf ${UPPER_INHERITED_IDENTITY} "$upper_fs"/upper/tmp "$upper_fs"/upper/var/tmp "$upper_fs"/trash
+	sync -f "$upper_fs"
 	fstrim "$upper_fs"
+	trap - EXIT
 	umount "$upper_fs"
 fi`;
