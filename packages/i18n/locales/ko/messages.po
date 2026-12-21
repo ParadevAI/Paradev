@@ -658,10 +658,6 @@ msgstr "{0}: 기기 오프라인"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Paradev 트레이 메뉴 > Host Service > Restart를 사용해 보세요."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0}의 플러그인"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "{name} 계정"
 
 msgid "{name} asks"
 msgstr "{name}이(가) 요청함"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name}은(는) 그룹에 속해 있어 누구의 플러그인도 사용하지 않습니다."
 
 msgid "{name} can't take messages now."
 msgstr "{name}은(는) 지금 메시지를 받을 수 없습니다."
@@ -2713,10 +2712,6 @@ msgstr "실행 중"
 msgid "All"
 msgstr "전체"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "전체"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "전체"
@@ -2760,6 +2755,9 @@ msgstr "모든 커밋"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "멤버 {0}명 전원의 모든 데이터가 영구적으로 삭제되며, 되돌릴 수 없습니다."
+
+msgid "All Devs"
+msgstr "모든 Dev"
 
 msgid "All downloads"
 msgstr "모든 다운로드"
@@ -9594,6 +9592,9 @@ msgstr "@{normalizedSearch}(으)로 필터링"
 msgid "Filter by author: {label}"
 msgstr "작성자별 필터: {label}"
 
+msgid "Filter by Dev"
+msgstr "Dev로 필터"
+
 msgid "Filter by project: {label}"
 msgstr "프로젝트로 필터링: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
 msgid "None yet"
 msgstr "아직 없음"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "아직 없습니다. GitHub, Linear, Gmail 등을 주면 내 계정으로 작업할 수 있습니다."
-
 msgid "None. This is the floor."
 msgstr "없음. 여기가 바닥입니다."
 
@@ -14752,14 +14750,14 @@ msgstr "온라인"
 msgid "Online Now"
 msgstr "현재 접속 중"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "{name}이(가) 사용하는 것은 소유자만 보고 변경할 수 있습니다."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "{organizationName} 관리자만 새 사람을 초대할 수 있습니다"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Dev가 기억하는 내용은 Dev 소유자만 읽을 수 있습니다."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Dev의 플러그인은 Dev 소유자만 보고 변경할 수 있습니다."
 
 msgid "Only an organization owner can change the plan."
 msgstr "플랜은 조직 소유자만 변경할 수 있습니다."
@@ -16397,10 +16395,6 @@ msgstr "플러그인 마켓플레이스"
 
 msgid "Plugins"
 msgstr "플러그인"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0}용 플러그인"
 
 msgid "Plugins it can use as you"
 msgstr "나를 대신해 사용할 수 있는 플러그인"
@@ -19973,6 +19967,9 @@ msgstr "모든 변경 보기"
 msgid "Show all comments"
 msgstr "모든 댓글 표시"
 
+msgid "Show all Devs"
+msgstr "모든 Dev 표시"
+
 msgid "Show all lines"
 msgstr "모든 줄 표시"
 
@@ -20128,6 +20125,9 @@ msgstr "워크스페이스 활동 표시"
 
 msgid "showArrow opt-in"
 msgstr "showArrow 선택 사용"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "{pickedName} 표시 중, Dev로 필터"
 
 msgid "Shown in launchers and this list."
 msgstr "실행기와 이 목록에 표시됩니다."
@@ -24386,9 +24386,6 @@ msgstr "{0}가 무엇이고, 누가 만들며, 누구를 위한 것인지. 코�
 msgid "What {name} did"
 msgstr "{name}이(가) 한 일"
 
-msgid "What {name} remembers"
-msgstr "{name}이(가) 기억하는 것"
-
 msgid "What are the benefits?"
 msgstr "복리후생은 어떤가요?"
 
@@ -24430,9 +24427,6 @@ msgstr "Paradev란?"
 
 msgid "What is wrong?"
 msgstr "무엇이 문제인가요?"
-
-msgid "What it can use as you."
-msgstr "나를 대신해 사용할 수 있는 것."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "나를 대신해 사용할 수 있는 것. 그룹에서 다른 사람이 요청할 때도 내 계정을 사용합니다."
@@ -24574,9 +24568,6 @@ msgstr "누가 어떤 계정으로 Claude Code, Codex, pdev를 사용하는지, 
 
 msgid "Whole Task"
 msgstr "작업 완수"
-
-msgid "Whose to show"
-msgstr "표시할 대상"
 
 msgid "Width"
 msgstr "너비"

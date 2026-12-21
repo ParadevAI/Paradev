@@ -658,10 +658,6 @@ msgstr "{0}: urządzenie offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Spróbuj przez menu zasobnika Paradev > Usługa hosta > Uruchom ponownie."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Wtyczki: {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "Konta {name}"
 
 msgid "{name} asks"
 msgstr "{name} pyta"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} należy do grupy i nie używa niczyich wtyczek."
 
 msgid "{name} can't take messages now."
 msgstr "{name} nie może teraz odbierać wiadomości."
@@ -2713,10 +2712,6 @@ msgstr "Żywa"
 msgid "All"
 msgstr "Wszystkie"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "Wszystkie"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "Wszystkie"
@@ -2760,6 +2755,9 @@ msgstr "Wszystkie commity"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Wszystkie dane zostaną trwale usunięte dla wszystkich {0} członków. Tej operacji nie można cofnąć."
+
+msgid "All Devs"
+msgstr "Wszystkie Devy"
 
 msgid "All downloads"
 msgstr "Wszystkie pobrania"
@@ -9594,6 +9592,9 @@ msgstr "Filtruj wg @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filtruj według autora: {label}"
 
+msgid "Filter by Dev"
+msgstr "Filtruj według Deva"
+
 msgid "Filter by project: {label}"
 msgstr "Filtruj według projektu: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "Żaden z plików tej tury nie ma tu zmian"
 msgid "None yet"
 msgstr "Jeszcze brak"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Jeszcze żadnych. Daj mu GitHub, Linear, Gmail lub inne, aby pracował na Twoich kontach."
-
 msgid "None. This is the floor."
 msgstr "Brak. To jest poziom zerowy."
 
@@ -14752,14 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Teraz online"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Tylko właściciel {name} może widzieć i zmieniać to, czego używa."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Tylko administratorzy {organizationName} mogą zapraszać nowe osoby"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Tylko właściciel Deva może czytać to, co on pamięta."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Tylko właściciel Deva może widzieć i zmieniać jego wtyczki."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Tylko właściciel organizacji może zmienić plan."
@@ -16397,10 +16395,6 @@ msgstr "Marketplace wtyczek"
 
 msgid "Plugins"
 msgstr "Wtyczki"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Wtyczki dla: {0}"
 
 msgid "Plugins it can use as you"
 msgstr "Wtyczki, których może używać w Twoim imieniu"
@@ -19973,6 +19967,9 @@ msgstr "Pokaż wszystkie zmiany"
 msgid "Show all comments"
 msgstr "Pokaż wszystkie komentarze"
 
+msgid "Show all Devs"
+msgstr "Pokaż wszystkie Devy"
+
 msgid "Show all lines"
 msgstr "Pokaż wszystkie wiersze"
 
@@ -20128,6 +20125,9 @@ msgstr "Pokaż aktywność obszaru roboczego"
 
 msgid "showArrow opt-in"
 msgstr "showArrow włączone"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Pokazano {pickedName}, filtruj według Deva"
 
 msgid "Shown in launchers and this list."
 msgstr "Widoczna w launcherach i na tej liście."
@@ -24386,9 +24386,6 @@ msgstr "Czym jest {0}, kto i dla kogo: zespół z San Francisco pod wodzą trzec
 msgid "What {name} did"
 msgstr "Co zrobił {name}"
 
-msgid "What {name} remembers"
-msgstr "Co pamięta {name}"
-
 msgid "What are the benefits?"
 msgstr "Jakie są benefity?"
 
@@ -24430,9 +24427,6 @@ msgstr "Czym jest Paradev?"
 
 msgid "What is wrong?"
 msgstr "Co jest nie tak?"
-
-msgid "What it can use as you."
-msgstr "Czego może używać w Twoim imieniu."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Czego może używać w Twoim imieniu. Korzysta z Twoich kont, także gdy poprosi go o to ktoś inny w grupie."
@@ -24574,9 +24568,6 @@ msgstr "Kto używa Claude Code, Codex i pdev, na czyim koncie i kto jest zabloko
 
 msgid "Whole Task"
 msgstr "Całe zadanie"
-
-msgid "Whose to show"
-msgstr "Czyje pokazać"
 
 msgid "Width"
 msgstr "Szerokość"

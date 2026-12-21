@@ -658,10 +658,6 @@ msgstr "{0}: thiết bị ngoại tuyến"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Hãy thử menu khay Paradev > Dịch vụ host > Khởi động lại."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Plugin của {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "Tài khoản {name}"
 
 msgid "{name} asks"
 msgstr "{name} hỏi"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} thuộc về nhóm và không dùng plugin của ai."
 
 msgid "{name} can't take messages now."
 msgstr "{name} hiện không thể nhận tin nhắn."
@@ -2713,10 +2712,6 @@ msgstr "Đang chạy"
 msgid "All"
 msgstr "Tất cả"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "Tất cả"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "Tất cả"
@@ -2760,6 +2755,9 @@ msgstr "Tất cả commit"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Toàn bộ dữ liệu sẽ bị xóa vĩnh viễn với cả {0} thành viên. Không thể hoàn tác."
+
+msgid "All Devs"
+msgstr "Tất cả Dev"
 
 msgid "All downloads"
 msgstr "Tất cả bản tải xuống"
@@ -9594,6 +9592,9 @@ msgstr "Lọc theo @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Lọc theo tác giả: {label}"
 
+msgid "Filter by Dev"
+msgstr "Lọc theo Dev"
+
 msgid "Filter by project: {label}"
 msgstr "Lọc theo dự án: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "Không tệp nào của lượt này có thay đổi ở đây"
 msgid "None yet"
 msgstr "Chưa có"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Chưa có. Hãy cấp cho nó GitHub, Linear, Gmail hoặc plugin khác để làm việc với tài khoản của bạn."
-
 msgid "None. This is the floor."
 msgstr "Không có. Đây là mức sàn."
 
@@ -14752,14 +14750,14 @@ msgstr "Trực tuyến"
 msgid "Online Now"
 msgstr "Đang trực tuyến"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Chỉ chủ sở hữu của {name} mới xem và thay đổi được những gì nó dùng."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Chỉ quản trị viên của {organizationName} mới có thể mời người mới"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Chỉ chủ sở hữu của Dev mới đọc được những gì nó ghi nhớ."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Chỉ chủ sở hữu của Dev mới xem và thay đổi được plugin của nó."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói."
@@ -16397,10 +16395,6 @@ msgstr "Marketplace plugin"
 
 msgid "Plugins"
 msgstr "Plugin"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Plugin cho {0}"
 
 msgid "Plugins it can use as you"
 msgstr "Các plugin nó có thể dùng thay bạn"
@@ -19973,6 +19967,9 @@ msgstr "Hiện tất cả thay đổi"
 msgid "Show all comments"
 msgstr "Hiển thị tất cả bình luận"
 
+msgid "Show all Devs"
+msgstr "Hiện tất cả Dev"
+
 msgid "Show all lines"
 msgstr "Hiện tất cả các dòng"
 
@@ -20128,6 +20125,9 @@ msgstr "Hiện hoạt động của workspace"
 
 msgid "showArrow opt-in"
 msgstr "bật showArrow"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Đang hiện {pickedName}, lọc theo Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Hiển thị trong trình khởi chạy và danh sách này."
@@ -24386,9 +24386,6 @@ msgstr "{0} là gì, ai xây dựng nó và dành cho ai: một đội ngũ tạ
 msgid "What {name} did"
 msgstr "Những gì {name} đã làm"
 
-msgid "What {name} remembers"
-msgstr "Những gì {name} ghi nhớ"
-
 msgid "What are the benefits?"
 msgstr "Phúc lợi gồm những gì?"
 
@@ -24430,9 +24427,6 @@ msgstr "Paradev là gì?"
 
 msgid "What is wrong?"
 msgstr "Vấn đề là gì?"
-
-msgid "What it can use as you."
-msgstr "Những gì nó có thể dùng thay bạn."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Những gì nó có thể dùng thay bạn. Nó dùng tài khoản của bạn, kể cả khi người khác yêu cầu nó trong nhóm."
@@ -24574,9 +24568,6 @@ msgstr "Ai dùng Claude Code, Codex và pdev, trên tài khoản của ai, và a
 
 msgid "Whole Task"
 msgstr "Trọn tác vụ"
-
-msgid "Whose to show"
-msgstr "Hiển thị của ai"
 
 msgid "Width"
 msgstr "Chiều rộng"

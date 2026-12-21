@@ -658,10 +658,6 @@ msgstr "{0}: устройство офлайн"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Попробуйте меню Paradev в трее > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Плагины {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "Аккаунты {name}"
 
 msgid "{name} asks"
 msgstr "{name} спрашивает"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} принадлежит группе и не использует ничьи плагины."
 
 msgid "{name} can't take messages now."
 msgstr "{name} сейчас не может получать сообщения."
@@ -2713,10 +2712,6 @@ msgstr "Работает"
 msgid "All"
 msgstr "Все"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "Все"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "Все"
@@ -2760,6 +2755,9 @@ msgstr "Все коммиты"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Все данные будут безвозвратно удалены у всех {0} участников. Это нельзя отменить."
+
+msgid "All Devs"
+msgstr "Все Dev"
 
 msgid "All downloads"
 msgstr "Все загрузки"
@@ -9594,6 +9592,9 @@ msgstr "Фильтр по @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Фильтр по автору: {label}"
 
+msgid "Filter by Dev"
+msgstr "Фильтр по Dev"
+
 msgid "Filter by project: {label}"
 msgstr "Фильтр по проекту: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "Ни в одном из файлов этого хода здесь не
 msgid "None yet"
 msgstr "Пока нет"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Пока нет. Дайте ему GitHub, Linear, Gmail или другие, чтобы он работал с вашими аккаунтами."
-
 msgid "None. This is the floor."
 msgstr "Нет. Это нижняя граница."
 
@@ -14752,14 +14750,14 @@ msgstr "В сети"
 msgid "Online Now"
 msgstr "Сейчас в сети"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Только владелец {name} может видеть и менять то, что он использует."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Приглашать новых людей могут только администраторы {organizationName}"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Только владелец Dev может читать то, что он помнит."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Только владелец Dev может видеть и менять его плагины."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Менять тариф может только владелец организации."
@@ -16397,10 +16395,6 @@ msgstr "Маркетплейс плагинов"
 
 msgid "Plugins"
 msgstr "Плагины"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Плагины для {0}"
 
 msgid "Plugins it can use as you"
 msgstr "Плагины, которыми он может пользоваться от вашего имени"
@@ -19973,6 +19967,9 @@ msgstr "Показать все изменения"
 msgid "Show all comments"
 msgstr "Показать все комментарии"
 
+msgid "Show all Devs"
+msgstr "Показать все Dev"
+
 msgid "Show all lines"
 msgstr "Показать все строки"
 
@@ -20128,6 +20125,9 @@ msgstr "Показать активность рабочего простран�
 
 msgid "showArrow opt-in"
 msgstr "showArrow по желанию"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Показан {pickedName}, фильтр по Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Показывается в запускалках и в этом списке."
@@ -24386,9 +24386,6 @@ msgstr "Что такое {0}, кто и для кого: команда из С
 msgid "What {name} did"
 msgstr "Что сделал {name}"
 
-msgid "What {name} remembers"
-msgstr "Что помнит {name}"
-
 msgid "What are the benefits?"
 msgstr "Какие у вас льготы?"
 
@@ -24430,9 +24427,6 @@ msgstr "Что такое Paradev?"
 
 msgid "What is wrong?"
 msgstr "Что не так?"
-
-msgid "What it can use as you."
-msgstr "Что он может использовать от вашего имени."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Что он может использовать от вашего имени. Он использует ваши аккаунты, в том числе когда его просит кто-то другой в группе."
@@ -24574,9 +24568,6 @@ msgstr "Кто использует Claude Code, Codex и pdev, на чьём а
 
 msgid "Whole Task"
 msgstr "Задача целиком"
-
-msgid "Whose to show"
-msgstr "Чьё показать"
 
 msgid "Width"
 msgstr "Ширина"

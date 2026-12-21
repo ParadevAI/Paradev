@@ -658,10 +658,6 @@ msgstr "{0}: zařízení offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Zkuste nabídku Paradev v liště > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Pluginy pro {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "Účty {name}"
 
 msgid "{name} asks"
 msgstr "{name} se ptá"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} patří skupině a nepoužívá ničí pluginy."
 
 msgid "{name} can't take messages now."
 msgstr "{name} teď nemůže přijímat zprávy."
@@ -2713,10 +2712,6 @@ msgstr "Běží"
 msgid "All"
 msgstr "Vše"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "Vše"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "Vše"
@@ -2760,6 +2755,9 @@ msgstr "Všechny commity"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Všechna data budou trvale smazána pro všechny členy ({0}). Nelze vrátit zpět."
+
+msgid "All Devs"
+msgstr "Všichni Devové"
 
 msgid "All downloads"
 msgstr "Všechna stažení"
@@ -9594,6 +9592,9 @@ msgstr "Filtrovat podle @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filtrovat podle autora: {label}"
 
+msgid "Filter by Dev"
+msgstr "Filtrovat podle Deva"
+
 msgid "Filter by project: {label}"
 msgstr "Filtrovat podle projektu: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "Žádný ze souborů tohoto tahu tu nemá změny"
 msgid "None yet"
 msgstr "Zatím žádné"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Zatím žádné. Dejte mu GitHub, Linear, Gmail nebo jiné, aby mohl pracovat s vašimi účty."
-
 msgid "None. This is the floor."
 msgstr "Žádná. Tohle je základ."
 
@@ -14752,14 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Právě online"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Co {name} používá, může vidět a měnit jen jeho vlastník."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Nové lidi mohou zvát jen správci {organizationName}"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Co si Dev pamatuje, může číst jen jeho vlastník."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Pluginy Deva může vidět a měnit jen jeho vlastník."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Tarif může změnit jen vlastník organizace."
@@ -16397,10 +16395,6 @@ msgstr "Marketplace pluginů"
 
 msgid "Plugins"
 msgstr "Pluginy"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Pluginy pro {0}"
 
 msgid "Plugins it can use as you"
 msgstr "Pluginy, které může používat vaším jménem"
@@ -19973,6 +19967,9 @@ msgstr "Zobrazit všechny změny"
 msgid "Show all comments"
 msgstr "Zobrazit všechny komentáře"
 
+msgid "Show all Devs"
+msgstr "Zobrazit všechny Devy"
+
 msgid "Show all lines"
 msgstr "Zobrazit všechny řádky"
 
@@ -20128,6 +20125,9 @@ msgstr "Zobrazit aktivitu pracovního prostoru"
 
 msgid "showArrow opt-in"
 msgstr "showArrow zapnuto"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Zobrazen {pickedName}, filtrovat podle Deva"
 
 msgid "Shown in launchers and this list."
 msgstr "Zobrazuje se ve spouštěčích a v tomto seznamu."
@@ -24386,9 +24386,6 @@ msgstr "Co je {0}, kdo ho staví a pro koho je: sanfranciský tým vedený třem
 msgid "What {name} did"
 msgstr "Co {name} udělal"
 
-msgid "What {name} remembers"
-msgstr "Co si {name} pamatuje"
-
 msgid "What are the benefits?"
 msgstr "Jaké jsou benefity?"
 
@@ -24430,9 +24427,6 @@ msgstr "Co je Paradev?"
 
 msgid "What is wrong?"
 msgstr "Co je špatně?"
-
-msgid "What it can use as you."
-msgstr "Co může používat vaším jménem."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Co může používat vaším jménem. Používá vaše účty, i když ho ve skupině požádá někdo jiný."
@@ -24574,9 +24568,6 @@ msgstr "Kdo používá Claude Code, Codex a pdev, na čím účtu a kdo je zablo
 
 msgid "Whole Task"
 msgstr "Celý úkol"
-
-msgid "Whose to show"
-msgstr "Čí zobrazit"
 
 msgid "Width"
 msgstr "Šířka"

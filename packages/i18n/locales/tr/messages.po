@@ -658,10 +658,6 @@ msgstr "{0}: cihaz çevrimdışı"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Paradev tepsi menüsünde Host hizmeti > Yeniden başlat yolunu deneyin."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0} eklentileri"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "{name} hesapları"
 
 msgid "{name} asks"
 msgstr "{name} soruyor"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} gruba ait ve kimsenin eklentilerini kullanmaz."
 
 msgid "{name} can't take messages now."
 msgstr "{name} şu anda mesaj alamıyor."
@@ -2713,10 +2712,6 @@ msgstr "Çalışıyor"
 msgid "All"
 msgstr "Tümü"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "Tümü"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "Tümü"
@@ -2760,6 +2755,9 @@ msgstr "Tüm commit'ler"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Tüm veriler {0} üyenin tamamı için kalıcı olarak silinecek. Bu geri alınamaz."
+
+msgid "All Devs"
+msgstr "Tüm Dev'ler"
 
 msgid "All downloads"
 msgstr "Tüm indirmeler"
@@ -9594,6 +9592,9 @@ msgstr "@{normalizedSearch} ile filtrele"
 msgid "Filter by author: {label}"
 msgstr "Yazara göre filtrele: {label}"
 
+msgid "Filter by Dev"
+msgstr "Dev'e göre filtrele"
+
 msgid "Filter by project: {label}"
 msgstr "Projeye göre filtrele: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "Bu turun dosyalarının hiçbirinde burada değişiklik yok"
 msgid "None yet"
 msgstr "Henüz yok"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Henüz yok. Hesaplarınızla çalışması için ona GitHub, Linear, Gmail veya başkalarını verin."
-
 msgid "None. This is the floor."
 msgstr "Yok. Bu, taban düzeydir."
 
@@ -14752,14 +14750,14 @@ msgstr "Çevrimiçi"
 msgid "Online Now"
 msgstr "Şu an çevrimiçi"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "{name}'in kullandıklarını yalnızca sahibi görebilir ve değiştirebilir."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Yeni kişileri yalnızca {organizationName} yöneticileri davet edebilir"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Bir Dev'in hatırladıklarını yalnızca sahibi okuyabilir."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Bir Dev'in eklentilerini yalnızca sahibi görebilir ve değiştirebilir."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Planı yalnızca kuruluş sahibi değiştirebilir."
@@ -16397,10 +16395,6 @@ msgstr "Eklenti pazar yeri"
 
 msgid "Plugins"
 msgstr "Eklentiler"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0} için eklentiler"
 
 msgid "Plugins it can use as you"
 msgstr "Sizin adınıza kullanabileceği eklentiler"
@@ -19973,6 +19967,9 @@ msgstr "Tüm değişiklikleri göster"
 msgid "Show all comments"
 msgstr "Tüm yorumları göster"
 
+msgid "Show all Devs"
+msgstr "Tüm Dev'leri göster"
+
 msgid "Show all lines"
 msgstr "Tüm satırları göster"
 
@@ -20128,6 +20125,9 @@ msgstr "Çalışma alanı etkinliğini göster"
 
 msgid "showArrow opt-in"
 msgstr "showArrow açık"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "{pickedName} gösteriliyor, Dev'e göre filtrele"
 
 msgid "Shown in launchers and this list."
 msgstr "Başlatıcılarda ve bu listede gösterilir."
@@ -24386,9 +24386,6 @@ msgstr "{0} nedir, kim geliştiriyor, kimin için: kodlama ajanları için çal�
 msgid "What {name} did"
 msgstr "{name} ne yaptı"
 
-msgid "What {name} remembers"
-msgstr "{name} neleri hatırlıyor"
-
 msgid "What are the benefits?"
 msgstr "Yan haklar neler?"
 
@@ -24430,9 +24427,6 @@ msgstr "Paradev nedir?"
 
 msgid "What is wrong?"
 msgstr "Sorun nedir?"
-
-msgid "What it can use as you."
-msgstr "Sizin adınıza kullanabilecekleri."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Sizin adınıza kullanabilecekleri. Bir grupta başka biri istediğinde de hesaplarınızı kullanır."
@@ -24574,9 +24568,6 @@ msgstr "Claude Code, Codex ve pdev'i kimin kullandığı, kimin hesabıyla ve ki
 
 msgid "Whole Task"
 msgstr "Tüm görev"
-
-msgid "Whose to show"
-msgstr "Kiminkini göster"
 
 msgid "Width"
 msgstr "Genişlik"

@@ -658,10 +658,6 @@ msgstr "{0}: perangkat offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Coba menu tray Paradev > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Plugin {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "Akun {name}"
 
 msgid "{name} asks"
 msgstr "{name} bertanya"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} milik grup dan tidak memakai plugin siapa pun."
 
 msgid "{name} can't take messages now."
 msgstr "{name} tidak dapat menerima pesan sekarang."
@@ -2713,10 +2712,6 @@ msgstr "Hidup"
 msgid "All"
 msgstr "Semua"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "Semua"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "Semua"
@@ -2760,6 +2755,9 @@ msgstr "Semua commit"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Semua data akan dihapus permanen untuk seluruh {0} anggota. Ini tidak bisa dibatalkan."
+
+msgid "All Devs"
+msgstr "Semua Dev"
 
 msgid "All downloads"
 msgstr "Semua unduhan"
@@ -9594,6 +9592,9 @@ msgstr "Filter menurut @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filter menurut penulis: {label}"
 
+msgid "Filter by Dev"
+msgstr "Filter menurut Dev"
+
 msgid "Filter by project: {label}"
 msgstr "Filter menurut proyek: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "Tidak ada file giliran ini yang berubah di sini"
 msgid "None yet"
 msgstr "Belum ada"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Belum ada. Beri ia GitHub, Linear, Gmail, atau lainnya agar dapat bekerja dengan akun Anda."
-
 msgid "None. This is the floor."
 msgstr "Tidak ada. Ini adalah lantai dasarnya."
 
@@ -14752,14 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Online Sekarang"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Hanya pemilik {name} yang dapat melihat dan mengubah apa yang dipakainya."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Hanya admin {organizationName} yang dapat mengundang orang baru"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Hanya pemilik Dev yang dapat membaca apa yang diingatnya."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Hanya pemilik Dev yang dapat melihat dan mengubah plugin-nya."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Hanya pemilik organisasi yang bisa mengubah paket."
@@ -16397,10 +16395,6 @@ msgstr "Marketplace plugin"
 
 msgid "Plugins"
 msgstr "Plugin"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Plugin untuk {0}"
 
 msgid "Plugins it can use as you"
 msgstr "Plugin yang dapat ia gunakan atas nama Anda"
@@ -19973,6 +19967,9 @@ msgstr "Tampilkan semua perubahan"
 msgid "Show all comments"
 msgstr "Tampilkan semua komentar"
 
+msgid "Show all Devs"
+msgstr "Tampilkan semua Dev"
+
 msgid "Show all lines"
 msgstr "Tampilkan semua baris"
 
@@ -20128,6 +20125,9 @@ msgstr "Tampilkan aktivitas workspace"
 
 msgid "showArrow opt-in"
 msgstr "showArrow opsional"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Menampilkan {pickedName}, filter menurut Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Ditampilkan di peluncur dan daftar ini."
@@ -24386,9 +24386,6 @@ msgstr "Apa itu {0}, siapa pembuatnya, dan untuk siapa: tim San Francisco dipimp
 msgid "What {name} did"
 msgstr "Yang dilakukan {name}"
 
-msgid "What {name} remembers"
-msgstr "Yang diingat {name}"
-
 msgid "What are the benefits?"
 msgstr "Apa saja tunjangannya?"
 
@@ -24430,9 +24427,6 @@ msgstr "Apa itu Paradev?"
 
 msgid "What is wrong?"
 msgstr "Apa masalahnya?"
-
-msgid "What it can use as you."
-msgstr "Yang dapat ia gunakan atas nama Anda."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Yang dapat ia gunakan atas nama Anda. Ia memakai akun Anda, juga saat orang lain memintanya di grup."
@@ -24574,9 +24568,6 @@ msgstr "Siapa yang menggunakan Claude Code, Codex, dan pdev, dengan akun siapa, 
 
 msgid "Whole Task"
 msgstr "Tugas utuh"
-
-msgid "Whose to show"
-msgstr "Tampilkan milik siapa"
 
 msgid "Width"
 msgstr "Lebar"

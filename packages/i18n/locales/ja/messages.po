@@ -658,10 +658,6 @@ msgstr "{0}：デバイスがオフライン"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。Paradevのトレイメニュー > ホストサービス > 再起動をお試しください。"
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0} のプラグイン"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "{name} のアカウント"
 
 msgid "{name} asks"
 msgstr "{name} が確認を求めています"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} はグループの Dev なので、誰のプラグインも使いません。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} は現在メッセージを受け取れません。"
@@ -2713,10 +2712,6 @@ msgstr "稼働中"
 msgid "All"
 msgstr "すべて"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "すべて"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "すべて"
@@ -2760,6 +2755,9 @@ msgstr "すべてのコミット"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "{0}人のメンバー全員のデータが完全に削除されます。この操作は元に戻せません。"
+
+msgid "All Devs"
+msgstr "すべての Dev"
 
 msgid "All downloads"
 msgstr "すべてのダウンロード"
@@ -9594,6 +9592,9 @@ msgstr "@{normalizedSearch}で絞り込む"
 msgid "Filter by author: {label}"
 msgstr "作成者で絞り込み: {label}"
 
+msgid "Filter by Dev"
+msgstr "Dev で絞り込む"
+
 msgid "Filter by project: {label}"
 msgstr "プロジェクトで絞り込み: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "このターンのファイルにはここで変更がありません"
 msgid "None yet"
 msgstr "まだありません"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "まだありません。GitHub、Linear、Gmail などを渡すと、あなたのアカウントで作業できます。"
-
 msgid "None. This is the floor."
 msgstr "なし。ここが出発点です。"
 
@@ -14752,14 +14750,14 @@ msgstr "オンライン"
 msgid "Online Now"
 msgstr "現在オンライン"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "{name} が使うものを確認・変更できるのは、そのオーナーだけです。"
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "新しいユーザーを招待できるのは{organizationName}の管理者のみです"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Dev が覚えていることを読めるのは、その Dev のオーナーだけです。"
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Dev のプラグインを確認・変更できるのは、その Dev のオーナーだけです。"
 
 msgid "Only an organization owner can change the plan."
 msgstr "プランを変更できるのは組織のオーナーのみです。"
@@ -16397,10 +16395,6 @@ msgstr "プラグインマーケットプレイス"
 
 msgid "Plugins"
 msgstr "プラグイン"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0} のプラグイン"
 
 msgid "Plugins it can use as you"
 msgstr "あなたとして使えるプラグイン"
@@ -19973,6 +19967,9 @@ msgstr "すべての変更を表示"
 msgid "Show all comments"
 msgstr "すべてのコメントを表示"
 
+msgid "Show all Devs"
+msgstr "すべての Dev を表示"
+
 msgid "Show all lines"
 msgstr "すべての行を表示"
 
@@ -20128,6 +20125,9 @@ msgstr "ワークスペースのアクティビティを表示"
 
 msgid "showArrow opt-in"
 msgstr "showArrowで有効化"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "{pickedName} を表示中、Dev で絞り込む"
 
 msgid "Shown in launchers and this list."
 msgstr "ランチャーとこの一覧に表示されます。"
@@ -24386,9 +24386,6 @@ msgstr "{0}とは何か、誰が作っていて、誰のためのものか。コ
 msgid "What {name} did"
 msgstr "{name} が行ったこと"
 
-msgid "What {name} remembers"
-msgstr "{name} が覚えていること"
-
 msgid "What are the benefits?"
 msgstr "福利厚生は?"
 
@@ -24430,9 +24427,6 @@ msgstr "Paradevとは?"
 
 msgid "What is wrong?"
 msgstr "何が問題ですか？"
-
-msgid "What it can use as you."
-msgstr "あなたとして使えるもの。"
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "あなたとして使えるもの。グループで他の人に頼まれた場合も、あなたのアカウントを使います。"
@@ -24574,9 +24568,6 @@ msgstr "誰が Claude Code、Codex、pdev を誰のアカウントで使って�
 
 msgid "Whole Task"
 msgstr "タスク完遂"
-
-msgid "Whose to show"
-msgstr "表示する対象"
 
 msgid "Width"
 msgstr "幅"

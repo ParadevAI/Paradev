@@ -658,10 +658,6 @@ msgstr "{0}: device offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Try the Paradev tray menu > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0}'s plugins"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "{name} accounts"
 
 msgid "{name} asks"
 msgstr "{name} asks"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} belongs to the group and uses no one's plugins."
 
 msgid "{name} can't take messages now."
 msgstr "{name} can't take messages now."
@@ -2713,10 +2712,6 @@ msgstr "Alive"
 msgid "All"
 msgstr "All"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "All"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "All"
@@ -2760,6 +2755,9 @@ msgstr "All commits"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "All data will be permanently deleted for all {0} members. This cannot be undone."
+
+msgid "All Devs"
+msgstr "All Devs"
 
 msgid "All downloads"
 msgstr "All downloads"
@@ -9594,6 +9592,9 @@ msgstr "Filter by @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filter by author: {label}"
 
+msgid "Filter by Dev"
+msgstr "Filter by Dev"
+
 msgid "Filter by project: {label}"
 msgstr "Filter by project: {label}"
 
@@ -14364,9 +14365,6 @@ msgstr "None of this turn's files have changes here"
 msgid "None yet"
 msgstr "None yet"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-
 msgid "None. This is the floor."
 msgstr "None. This is the floor."
 
@@ -14752,14 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Online Now"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Only {name}'s owner can see and change what it uses."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Only {organizationName} admins can invite new people"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Only a Dev's owner can read what it remembers."
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "Only a Dev's owner can see and change its plugins."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Only an organization owner can change the plan."
@@ -16397,10 +16395,6 @@ msgstr "Plugin marketplace"
 
 msgid "Plugins"
 msgstr "Plugins"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Plugins for {0}"
 
 msgid "Plugins it can use as you"
 msgstr "Plugins it can use as you"
@@ -19973,6 +19967,9 @@ msgstr "Show all changes"
 msgid "Show all comments"
 msgstr "Show all comments"
 
+msgid "Show all Devs"
+msgstr "Show all Devs"
+
 msgid "Show all lines"
 msgstr "Show all lines"
 
@@ -20128,6 +20125,9 @@ msgstr "Show workspace activity"
 
 msgid "showArrow opt-in"
 msgstr "showArrow opt-in"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Showing {pickedName}, filter by Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Shown in launchers and this list."
@@ -24386,9 +24386,6 @@ msgstr "What {0} is, who builds it, and who it's for: a San Francisco team led b
 msgid "What {name} did"
 msgstr "What {name} did"
 
-msgid "What {name} remembers"
-msgstr "What {name} remembers"
-
 msgid "What are the benefits?"
 msgstr "What are the benefits?"
 
@@ -24430,9 +24427,6 @@ msgstr "What is Paradev?"
 
 msgid "What is wrong?"
 msgstr "What is wrong?"
-
-msgid "What it can use as you."
-msgstr "What it can use as you."
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "What it can use as you. It uses your accounts, also when someone else asks it in a group."
@@ -24574,9 +24568,6 @@ msgstr "Who uses Claude Code, Codex and pdev, on whose account, and who is block
 
 msgid "Whole Task"
 msgstr "Whole Task"
-
-msgid "Whose to show"
-msgstr "Whose to show"
 
 msgid "Width"
 msgstr "Width"

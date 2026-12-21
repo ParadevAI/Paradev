@@ -658,10 +658,6 @@ msgstr "{0}，设备离线"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。请尝试Paradev托盘菜单 > 主机服务 > 重启。"
 
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0} 的插件"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1265,6 +1261,9 @@ msgstr "{name} 账号"
 
 msgid "{name} asks"
 msgstr "{name} 请求确认"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} 属于群组，不使用任何人的插件。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} 目前无法接收消息。"
@@ -2713,10 +2712,6 @@ msgstr "运行中"
 msgid "All"
 msgstr "全部"
 
-msgctxt "every Dev in the chat"
-msgid "All"
-msgstr "全部"
-
 msgctxt "log scope"
 msgid "All"
 msgstr "全部"
@@ -2760,6 +2755,9 @@ msgstr "所有提交"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "全部{0}名成员的所有数据都将被永久删除。此操作无法撤销。"
+
+msgid "All Devs"
+msgstr "所有 Dev"
 
 msgid "All downloads"
 msgstr "所有下载"
@@ -9594,6 +9592,9 @@ msgstr "按@{normalizedSearch}筛选"
 msgid "Filter by author: {label}"
 msgstr "按作者筛选：{label}"
 
+msgid "Filter by Dev"
+msgstr "按 Dev 筛选"
+
 msgid "Filter by project: {label}"
 msgstr "按项目筛选：{label}"
 
@@ -14364,9 +14365,6 @@ msgstr "本轮的文件在此处都没有更改"
 msgid "None yet"
 msgstr "暂无"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "还没有。给它 GitHub、Linear、Gmail 等，让它用你的账户工作。"
-
 msgid "None. This is the floor."
 msgstr "没有。这是起点。"
 
@@ -14752,14 +14750,14 @@ msgstr "在线"
 msgid "Online Now"
 msgstr "当前在线"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "只有 {name} 的所有者能查看和更改它使用的内容。"
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理员可以邀请新成员"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "只有 Dev 的所有者能读取它记住的内容。"
-
-msgid "Only a Dev's owner can see and change its plugins."
-msgstr "只有 Dev 的所有者能查看和更改它的插件。"
 
 msgid "Only an organization owner can change the plan."
 msgstr "只有组织所有者才能更改方案。"
@@ -16397,10 +16395,6 @@ msgstr "插件市场"
 
 msgid "Plugins"
 msgstr "插件"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0} 的插件"
 
 msgid "Plugins it can use as you"
 msgstr "它可以以你的身份使用的插件"
@@ -19973,6 +19967,9 @@ msgstr "显示所有更改"
 msgid "Show all comments"
 msgstr "显示全部评论"
 
+msgid "Show all Devs"
+msgstr "显示所有 Dev"
+
 msgid "Show all lines"
 msgstr "显示所有行"
 
@@ -20128,6 +20125,9 @@ msgstr "显示工作区动态"
 
 msgid "showArrow opt-in"
 msgstr "showArrow按需开启"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "正在显示 {pickedName}，按 Dev 筛选"
 
 msgid "Shown in launchers and this list."
 msgstr "会显示在启动器和此列表中。"
@@ -24386,9 +24386,6 @@ msgstr "{0} 是什么、由谁打造、为谁而建：一支由三位前 YC CTO 
 msgid "What {name} did"
 msgstr "{name} 做了什么"
 
-msgid "What {name} remembers"
-msgstr "{name} 记住的内容"
-
 msgid "What are the benefits?"
 msgstr "有哪些福利？"
 
@@ -24430,9 +24427,6 @@ msgstr "什么是 Paradev？"
 
 msgid "What is wrong?"
 msgstr "哪里有问题？"
-
-msgid "What it can use as you."
-msgstr "它可以以你的身份使用的内容。"
 
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "它可以以你的身份使用的内容。它会使用你的账户，即使是群组中的其他人提出请求。"
@@ -24574,9 +24568,6 @@ msgstr "谁在使用 Claude Code、Codex 和 pdev，使用谁的账户，以及�
 
 msgid "Whole Task"
 msgstr "完整任务"
-
-msgid "Whose to show"
-msgstr "显示谁的"
 
 msgid "Width"
 msgstr "宽度"
