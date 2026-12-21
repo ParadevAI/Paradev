@@ -25256,6 +25256,9 @@ msgstr "Kendi hesapların. Organizasyonunun entegrasyonları Paradev'in araçlar
 msgid "your own install"
 msgstr "kendi kurulumunuz"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Paket yöneticiniz Paradev güncellemelerini askıya aldı. Kısıtlama kaldırıldıktan sonra güncellemeleri tekrar kontrol edin."
+
 msgid "Your Paradev access"
 msgstr "Paradev erişiminiz"
 

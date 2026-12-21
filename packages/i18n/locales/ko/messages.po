@@ -25256,6 +25256,9 @@ msgstr "본인의 계정입니다. 조직의 통합은 Paradev가 해당 도구�
 msgid "your own install"
 msgstr "직접 설치한 버전"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "패키지 관리자가 Paradev 업데이트를 보류했습니다. 보류가 해제되면 업데이트를 다시 확인하세요."
+
 msgid "Your Paradev access"
 msgstr "내 Paradev 액세스 권한"
 

@@ -15,7 +15,7 @@ import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
 import {
-	canInstallStandaloneDeb,
+	getDebInstallStatus,
 	isAptManaged,
 	linuxInstall,
 } from "main/lib/linux-install";
@@ -273,19 +273,22 @@ async function installUnlessSuperseded(): Promise<void> {
 		return;
 	}
 	if (linuxInstall?.updateSource === "deb") {
-		const allowed = await canInstallStandaloneDeb(app.getVersion());
-		if (allowed === undefined) {
+		const status = await getDebInstallStatus(app.getVersion());
+		if (status !== "ready") {
 			isInstalling = false;
-			log.warn("[auto-updater] Could not confirm deb ownership before install");
-			emitStatus(AUTO_UPDATE_STATUS.ERROR);
-			return;
-		}
-		if (!allowed) {
-			isInstalling = false;
-			autoUpdater.autoInstallOnAppQuit = false;
-			usesSystemUpdates = true;
+			if (status === "unknown") {
+				log.warn(
+					"[auto-updater] Could not confirm deb ownership before install",
+				);
+				emitStatus(AUTO_UPDATE_STATUS.ERROR);
+				return;
+			}
+			if (status === "system") {
+				autoUpdater.autoInstallOnAppQuit = false;
+				usesSystemUpdates = true;
+			}
 			emitStatus(AUTO_UPDATE_STATUS.IDLE);
-			showSystemUpdateDialog();
+			showSystemUpdateDialog(status);
 			return;
 		}
 	}
@@ -391,20 +394,29 @@ function showLinuxUpdateLink(
 		);
 }
 
-function showSystemUpdateDialog(): void {
-	const message =
-		linuxInstall?.updateSource === "rpm"
-			? i18n._(
-					msg({
-						message:
-							"RPM packages require manual updates unless you add the Paradev repository.",
-					}),
-				)
-			: i18n._(
-					msg({
-						message: "Use your system package manager to update Paradev.",
-					}),
-				);
+function showSystemUpdateDialog(reason: "held" | "system" = "system"): void {
+	let message: string;
+	if (reason === "held") {
+		message = i18n._(
+			msg({
+				message:
+					"Your package manager has put Paradev updates on hold. Check again after the hold is lifted.",
+			}),
+		);
+	} else if (linuxInstall?.updateSource === "rpm") {
+		message = i18n._(
+			msg({
+				message:
+					"RPM packages require manual updates unless you add the Paradev repository.",
+			}),
+		);
+	} else {
+		message = i18n._(
+			msg({
+				message: "Use your system package manager to update Paradev.",
+			}),
+		);
+	}
 	showLinuxUpdateLink(
 		message,
 		i18n._(msg({ message: "Linux installation guide" })),
@@ -714,8 +726,8 @@ function startAutoUpdater(request?: () => void): void {
 			if (!stagedVersion || isInstalling || !autoUpdater.autoInstallOnAppQuit)
 				return;
 			event.preventDefault();
-			void canInstallStandaloneDeb(app.getVersion()).then((allowed) => {
-				approved = allowed === true;
+			void getDebInstallStatus(app.getVersion()).then((status) => {
+				approved = status === "ready";
 				app.quit();
 			});
 		});

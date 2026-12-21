@@ -25256,6 +25256,9 @@ msgstr "你自己的账户。组织的集成让 Paradev 访问其工具；连接
 msgid "your own install"
 msgstr "你自己安装的版本"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "软件包管理器已暂停更新 Paradev。解除限制后，请重新检查更新。"
+
 msgid "Your Paradev access"
 msgstr "你的 Paradev 访问权限"
 

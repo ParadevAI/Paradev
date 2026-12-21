@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-	canInstallStandaloneDeb,
+	getDebInstallStatus,
 	isAptManaged,
 	resolveLinuxInstall,
 } from "./linux-install";
@@ -73,37 +73,51 @@ test("a failed APT query leaves update ownership unknown", async () => {
 
 test("a staged deb cannot overwrite a new APT source or a changed installation", async () => {
 	const check = (status: string, sources = "") =>
-		canInstallStandaloneDeb("1.0.0", async (file) =>
+		getDebInstallStatus("1.0.0", async (file) =>
 			file.endsWith("apt-cache") ? sources : status,
 		);
 	const installed = "install ok installed 1.0.0";
-	expect(await check(installed)).toBe(true);
+	expect(await check(installed)).toBe("ready");
 	expect(
 		await check(
 			installed,
 			"paradev | 1.0.0 | file:/repo stable/main amd64 Packages",
 		),
-	).toBe(false);
-	expect(await check("install ok installed 1.2.0")).toBe(false);
-	expect(await check("hold ok installed 1.0.0")).toBe(false);
-	expect(await check("deinstall ok config-files 1.0.0")).toBe(false);
+	).toBe("system");
+	expect(await check("install ok installed 1.2.0")).toBe("system");
+	expect(await check("deinstall ok config-files 1.0.0")).toBe("system");
+});
+
+test("a held standalone deb stays retryable unless APT takes over", async () => {
+	const check = (selection: string, sources = "") =>
+		getDebInstallStatus("1.0.0", async (file) =>
+			file.endsWith("apt-cache") ? sources : `${selection} ok installed 1.0.0`,
+		);
+	expect(await check("hold")).toBe("held");
+	expect(await check("install")).toBe("ready");
+	expect(
+		await check(
+			"hold",
+			"paradev | 1.0.0 | file:/repo stable/main amd64 Packages",
+		),
+	).toBe("system");
 });
 
 test("a failed install-time query leaves ownership unknown and retryable", async () => {
 	for (const command of ["apt-cache", "dpkg-query"]) {
 		const check = (failed: boolean) =>
-			canInstallStandaloneDeb("1.0.0", async (file) => {
+			getDebInstallStatus("1.0.0", async (file) => {
 				if (failed && file.endsWith(command)) throw new Error("unavailable");
 				return file.endsWith("apt-cache") ? "" : "install ok installed 1.0.0";
 			});
-		expect(await check(true)).toBeUndefined();
-		expect(await check(false)).toBe(true);
+		expect(await check(true)).toBe("unknown");
+		expect(await check(false)).toBe("ready");
 	}
 });
 
 test("Canary checks its own Debian version before installing", async () => {
 	const names: string[] = [];
-	const allowed = await canInstallStandaloneDeb(
+	const status = await getDebInstallStatus(
 		"1.0.0-canary.123",
 		async (file, args) => {
 			names.push(args.at(-1) ?? "");
@@ -112,7 +126,7 @@ test("Canary checks its own Debian version before installing", async () => {
 				: "install ok installed 1.0.0~canary.123";
 		},
 	);
-	expect(allowed).toBe(true);
+	expect(status).toBe("ready");
 	expect(names).toEqual(["paradev-canary", "paradev-canary"]);
 });
 

@@ -25256,6 +25256,9 @@ msgstr "I tuoi account. Le integrazioni della tua organizzazione permettono a Pa
 msgid "your own install"
 msgstr "la tua installazione"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Il gestore di pacchetti ha sospeso gli aggiornamenti di Paradev. Controlla di nuovo quando la sospensione sarà revocata."
+
 msgid "Your Paradev access"
 msgstr "Il tuo accesso a Paradev"
 

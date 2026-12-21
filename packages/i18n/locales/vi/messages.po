@@ -25256,6 +25256,9 @@ msgstr "Tài khoản của riêng bạn. Các tích hợp của tổ chức giú
 msgid "your own install"
 msgstr "bản cài đặt của bạn"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Trình quản lý gói đã tạm dừng cập nhật Paradev. Hãy kiểm tra lại khi gói được phép cập nhật."
+
 msgid "Your Paradev access"
 msgstr "Quyền truy cập Paradev của bạn"
 

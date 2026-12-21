@@ -81,10 +81,10 @@ export async function isAptManaged(
 	}
 }
 
-export async function canInstallStandaloneDeb(
+export async function getDebInstallStatus(
 	version: string,
 	query = queryPackage,
-): Promise<boolean | undefined> {
+): Promise<"ready" | "held" | "system" | "unknown"> {
 	const name = prerelease(version) ? "paradev-canary" : "paradev";
 	try {
 		const [sources, installed] = await Promise.all([
@@ -95,13 +95,12 @@ export async function canInstallStandaloneDeb(
 				name,
 			]),
 		]);
-		return (
-			!hasBinarySource(name, sources) &&
-			installed ===
-				`install ok installed ${version.replace("-canary.", "~canary.")}`
-		);
+		if (hasBinarySource(name, sources)) return "system";
+		const current = `ok installed ${version.replace("-canary.", "~canary.")}`;
+		if (installed === `hold ${current}`) return "held";
+		return installed === `install ${current}` ? "ready" : "system";
 	} catch {
-		return undefined;
+		return "unknown";
 	}
 }
 

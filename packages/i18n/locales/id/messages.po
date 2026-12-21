@@ -25256,6 +25256,9 @@ msgstr "Akun milik Anda sendiri. Integrasi organisasi memungkinkan Paradev menja
 msgid "your own install"
 msgstr "pemasangan Anda sendiri"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Pengelola paket Anda menangguhkan pembaruan Paradev. Periksa lagi setelah penangguhan dicabut."
+
 msgid "Your Paradev access"
 msgstr "Akses Paradev Anda"
 

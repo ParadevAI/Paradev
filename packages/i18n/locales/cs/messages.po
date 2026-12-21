@@ -25256,6 +25256,9 @@ msgstr "Vaše vlastní účty. Integrace vaší organizace umožňují Paradevu 
 msgid "your own install"
 msgstr "vaše vlastní instalace"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Správce balíčků pozastavil aktualizace aplikace Paradev. Až pozastavení skončí, znovu vyhledejte aktualizace."
+
 msgid "Your Paradev access"
 msgstr "Váš přístup k Paradev"
 

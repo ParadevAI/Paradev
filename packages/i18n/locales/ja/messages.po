@@ -25256,6 +25256,9 @@ msgstr "あなた自身のアカウントです。組織の連携は Paradev が
 msgid "your own install"
 msgstr "自分でインストールしたもの"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "パッケージマネージャーで Paradev の更新が保留されています。保留が解除されたら、もう一度更新を確認してください。"
+
 msgid "Your Paradev access"
 msgstr "あなたの Paradev アクセス"
 

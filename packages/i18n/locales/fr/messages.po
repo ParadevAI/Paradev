@@ -25256,6 +25256,9 @@ msgstr "Vos propres comptes. Les intégrations de votre organisation permettent 
 msgid "your own install"
 msgstr "votre propre installation"
 
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Votre gestionnaire de paquets a bloqué les mises à jour de Paradev. Relancez la recherche une fois le blocage levé."
+
 msgid "Your Paradev access"
 msgstr "Votre accès Paradev"
 

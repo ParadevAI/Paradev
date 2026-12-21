@@ -235,9 +235,10 @@ If the startup query fails, Paradev pauses in-app updates and retries every
 five minutes. Before installing a downloaded deb, even on quit, Paradev checks
 APT again. It skips the install if a source now lists the package, either
 query fails, or dpkg no longer reports the running version as installed and
-unheld. After a temporary query failure, retry the update in Paradev. The
-app keeps checking for updates. Standalone deb users can also download a
-newer deb manually.
+unheld. Use `apt-mark showhold` to check for a package hold. After a hold
+is lifted or a temporary query failure clears, check for updates again in
+Paradev. You do not need to restart the app. Standalone deb users can also
+download a newer deb manually.
 
 ```bash
 sudo tee "/etc/apt/preferences.d/$package.pref" >/dev/null <<PINS
