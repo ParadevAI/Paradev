@@ -1,13 +1,13 @@
 export const LOCAL_PATH_PREFIX = "/__superset_local_path__/";
 
-export const LOCAL_IMAGE_PREFIX = "/__superset_local_image__/";
+export const WORKSPACE_IMAGE_TAG = "workspace-image";
 
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d+(?::\d+)?$)/i;
 
 interface MarkdownNode {
 	type: string;
 	url?: string;
-	data?: { hName: string; hProperties: { title: string } };
+	data?: { hName: string; hProperties: { source: string } };
 	children?: MarkdownNode[];
 }
 
@@ -17,12 +17,10 @@ function rewriteLocalPaths(node: MarkdownNode) {
 		node.url !== undefined &&
 		!URL_SCHEME.test(node.url)
 	) {
-		// A span survives Streamdown's URL filter without nesting anchors in linked images.
 		node.data = {
-			hName: "span",
-			hProperties: { title: LOCAL_IMAGE_PREFIX + node.url },
+			hName: WORKSPACE_IMAGE_TAG,
+			hProperties: { source: node.url },
 		};
-		node.url = "";
 		return;
 	}
 	if (

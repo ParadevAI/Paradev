@@ -1,5 +1,5 @@
 export {
-	LOCAL_IMAGE_PREFIX,
 	LOCAL_PATH_PREFIX,
 	remarkLocalPathLinks,
+	WORKSPACE_IMAGE_TAG,
 } from "./remarkLocalPathLinks";

@@ -157,7 +157,7 @@ export const StressWide: Story = {
 
 export const WorkspaceScreenshots: Story = {
 	args: {
-		text: "**Before**\n\n[![Before](plans/local/before.png)](https://example.com/preview)\n\n**After**\n\n![After](./plans/local/after.png)",
+		text: '**Before**\n\n[![Before](plans/local/before.png "Original screenshot")](https://example.com/preview)\n\n**After**\n\n![After](./plans/local/after.png)',
 	},
 	decorators: [
 		(Story) => (
@@ -177,11 +177,13 @@ export const WorkspaceScreenshots: Story = {
 		const canvas = within(canvasElement);
 		for (const alt of ["Before", "After"]) {
 			const image = await canvas.findByAltText(alt);
-			if (alt === "Before")
+			if (alt === "Before") {
+				await expect(image).toHaveAttribute("title", "Original screenshot");
 				await expect(image.closest("a")).toHaveAttribute(
 					"href",
 					"https://example.com/preview",
 				);
+			}
 			await waitFor(() =>
 				expect((image as HTMLImageElement).naturalWidth).toBeGreaterThan(0),
 			);

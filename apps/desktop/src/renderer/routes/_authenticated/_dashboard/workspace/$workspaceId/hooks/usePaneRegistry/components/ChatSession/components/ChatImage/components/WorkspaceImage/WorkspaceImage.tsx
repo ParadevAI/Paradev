@@ -6,11 +6,13 @@ export function WorkspaceImage({
 	workspaceId,
 	source,
 	alt,
+	title,
 	mimeType,
 }: {
 	workspaceId: string;
 	source: string;
 	alt: string;
+	title: string | undefined;
 	mimeType: string;
 }) {
 	const image = workspaceTrpc.filesystem.readChatImage.useQuery(
@@ -29,6 +31,7 @@ export function WorkspaceImage({
 		<img
 			className="h-auto max-w-full rounded-md"
 			alt={alt}
+			title={title}
 			src={`data:${mimeType};base64,${image.data}`}
 			onError={() => setFailed(true)}
 		/>
