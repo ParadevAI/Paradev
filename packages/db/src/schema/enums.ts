@@ -187,7 +187,6 @@ export type EnvironmentBuildTrigger =
 export const environmentBuildKindValues = ["incremental", "fresh"] as const;
 export type EnvironmentBuildKind = (typeof environmentBuildKindValues)[number];
 
-export const FIRST_VERSION = 1;
 export const DRIVE_VERSION = 2;
 
 export const environmentSourceKindValues = ["image", "fork"] as const;
