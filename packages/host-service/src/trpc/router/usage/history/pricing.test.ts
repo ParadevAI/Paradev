@@ -225,6 +225,18 @@ describe("matchModelRate", () => {
 		).toMatchObject(rate);
 	});
 
+	test.each([
+		"claude-sonnet-5-6",
+		"claude-sonnet-5-5",
+	])("prices %s with its reduced cache-read rate", (model) => {
+		expect(matchModelRate("claude", model)).toMatchObject({
+			inputPerM: 2,
+			outputPerM: 10,
+			cacheReadPerM: 0.1,
+			approximate: false,
+		});
+	});
+
 	test("uses Gemini Pro long-context tiers above 200k prompt tokens", () => {
 		expect(matchModelRate("agy", "gemini-3.1-pro", 200_000)).toMatchObject({
 			inputPerM: 2,
