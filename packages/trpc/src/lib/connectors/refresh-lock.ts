@@ -62,11 +62,9 @@ export function redisRefreshLock(
 		async acquire(connectionId) {
 			const key = `connectors:refresh:${connectionId}`;
 			const owner = randomUUID();
+			const setting = redis.set(key, owner, { nx: true, px: timing.ttlMs });
 			try {
-				const taken = await withTimeout(
-					redis.set(key, owner, { nx: true, px: timing.ttlMs }),
-					timing.callTimeoutMs,
-				);
+				const taken = await withTimeout(setting, timing.callTimeoutMs);
 				if (taken !== "OK") return null;
 			} catch (error) {
 				const detail = error instanceof Error ? error.message : String(error);
@@ -74,7 +72,9 @@ export function redisRefreshLock(
 					connectionId,
 					error: detail,
 				});
-				redis.eval(RELEASE_IF_OWNED, [key], [owner]).catch(() => {});
+				const releaseLateSet = () =>
+					redis.eval(RELEASE_IF_OWNED, [key], [owner]).catch(() => {});
+				setting.then(releaseLateSet, releaseLateSet);
 				throw new RefreshLockUnavailableError(detail);
 			}
 			const renewal = setInterval(() => {

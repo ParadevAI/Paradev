@@ -396,9 +396,11 @@ describe("a refresh lock that cannot be taken", () => {
 			new RefreshLockUnavailableError("redis call took over 2000 ms"),
 		];
 
-		await expect(
-			ensureFreshConnection(connection(), { lockRetryMs: 1000 }),
-		).rejects.toBeInstanceOf(ConnectorUnavailableError);
+		const failure = ensureFreshConnection(connection(), { lockRetryMs: 1000 });
+		await expect(failure).rejects.toBeInstanceOf(ConnectorUnavailableError);
+		await expect(failure).rejects.toThrow(
+			"The linear refresh lock is unavailable: try again shortly",
+		);
 		expect(lockAttempts).toEqual(["conn-1"]);
 		expect(tokenRequests).toHaveLength(0);
 		expect(updates).toHaveLength(0);
@@ -676,6 +678,11 @@ describe("a reconnect made with another client during our refresh", () => {
 
 		expect(await ensureFreshConnection(ours)).toBe(winner);
 		expect(written).toEqual([]);
+		expect(
+			tokenRequests.filter(
+				(sent) => sent.get("refresh_token") === "winner-refresh",
+			),
+		).toEqual([]);
 	});
 });
 

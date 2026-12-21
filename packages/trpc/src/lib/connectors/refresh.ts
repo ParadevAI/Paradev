@@ -58,8 +58,9 @@ export class ConnectorUnavailableError extends Error {
 	constructor(
 		readonly connector: string,
 		detail: string,
+		component = "token endpoint",
 	) {
-		super(`The ${connector} token endpoint is unavailable: ${detail}`);
+		super(`The ${connector} ${component} is unavailable: ${detail}`);
 		this.name = "ConnectorUnavailableError";
 	}
 }
@@ -200,7 +201,11 @@ async function lockedRefresh(
 	for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
 		release = await refreshLock.acquire(row.id).catch((error: unknown) => {
 			if (!(error instanceof RefreshLockUnavailableError)) throw error;
-			throw new ConnectorUnavailableError(row.connector, error.message);
+			throw new ConnectorUnavailableError(
+				row.connector,
+				"try again shortly",
+				"refresh lock",
+			);
 		});
 		if (release) break;
 		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));

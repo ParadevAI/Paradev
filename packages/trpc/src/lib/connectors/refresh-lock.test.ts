@@ -3,15 +3,17 @@ import { RefreshLockUnavailableError, redisRefreshLock } from "./refresh-lock";
 
 const timing = { ttlMs: 1_000, renewEveryMs: 5, callTimeoutMs: 20 };
 
-function fakeRedis(options: { setHangs?: boolean } = {}) {
+function fakeRedis(options: { setHangs?: boolean; setDelayMs?: number } = {}) {
 	const store = new Map<string, string>();
 	const renewals: string[] = [];
 	const redis = {
-		set: (key: string, value: string) => {
+		set: async (key: string, value: string) => {
 			if (options.setHangs) return new Promise<never>(() => {});
-			if (store.has(key)) return Promise.resolve(null);
+			if (options.setDelayMs)
+				await new Promise((resolve) => setTimeout(resolve, options.setDelayMs));
+			if (store.has(key)) return null;
 			store.set(key, value);
-			return Promise.resolve("OK" as const);
+			return "OK" as const;
 		},
 		eval: (script: string, keys: string[], args: string[]) => {
 			const key = keys[0] ?? "";
@@ -56,5 +58,19 @@ describe("redisRefreshLock", () => {
 		await expect(
 			redisRefreshLock(redis, timing).acquire("c1"),
 		).rejects.toBeInstanceOf(RefreshLockUnavailableError);
+	});
+
+	test("a SET that lands after the timeout is released, not left to block until its TTL", async () => {
+		const { redis, store } = fakeRedis({
+			setDelayMs: timing.callTimeoutMs * 2,
+		});
+		await expect(
+			redisRefreshLock(redis, timing).acquire("c1"),
+		).rejects.toBeInstanceOf(RefreshLockUnavailableError);
+
+		await new Promise((resolve) =>
+			setTimeout(resolve, timing.callTimeoutMs * 3),
+		);
+		expect(store.size).toBe(0);
 	});
 });
