@@ -204,6 +204,53 @@ test("a comment whose turn gets no run keeps the comment, and its turn ends with
 	);
 });
 
+test("a person's comment on a function Dev's task wakes it with a Task comment turn of its own", async () => {
+	const woken: string[] = [];
+	deps.flags = { isFeatureEnabled: async () => true };
+	deps.turnRuns = {
+		...runs,
+		start: async (turnId) => {
+			woken.push(turnId);
+			return { outcome: async () => ({ cancelled: true }) };
+		},
+	};
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Invoices",
+		color: "#F2B23E",
+		description: "Sends invoices",
+	});
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task send the invoice",
+		task: { title: "send the invoice" },
+	});
+	const taskId = sent.task?.id ?? "";
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.taskId, taskId));
+	woken.length = 0;
+
+	await owner.chats.commentOnTask({ taskId, text: "use the new address" });
+	expect(woken).toHaveLength(1);
+	const [turn] = await db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, woken[0] ?? ""));
+	expect(turn).toMatchObject({
+		agentId: dev.id,
+		groupId: group.id,
+		userId: OWNER,
+		runtime: "function",
+		status: "queued",
+		taskId: null,
+		messageId: null,
+	});
+	expect(turn?.prompt).toStartWith("## Task comment");
+	expect(turn?.prompt).toContain("use the new address");
+});
+
 test("a person's task with a time posts a reminder card when the time comes, once", async () => {
 	const { group } = await owner.chats.createDev({
 		organizationId: ORG,

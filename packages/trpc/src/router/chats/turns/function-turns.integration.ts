@@ -34,7 +34,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { runFunctionStep } = await import("./function-turn");
-const { finishTurn } = await import("./engine");
+const { claimTurn, enqueueTurn, finishTurn } = await import("./engine");
 const { connectUrl } = await import("../../plugins/proxy/resolve-target");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
@@ -44,6 +44,7 @@ const { generateBoxKeys } = await import("./box-tokens");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
+type TurnRuns = import("./engine").TurnRuns;
 type StepScript = import("@superset/dev-runtime/model/step").StepScript;
 type RolloverLimits = import("@superset/dev-runtime/rollover").RolloverLimits;
 type TurnStart = import("./boxes").TurnStart;
@@ -171,6 +172,50 @@ async function thread(groupId: string) {
 		(row) =>
 			`${row.authorAgentId ? "dev" : row.authorId ? "person" : "note"}: ${row.text}`,
 	);
+}
+
+function recordedRuns(started: string[]): TurnRuns {
+	return {
+		async start(turnId) {
+			started.push(turnId);
+			return { outcome: async () => ({ cancelled: true }) };
+		},
+		idleStop: async () => {},
+		settled: async () => {},
+		free: async () => {},
+		watchJob: async () => {},
+		runHelper: async () => {},
+		agentsEnded: async () => {},
+	};
+}
+
+async function secondChat(devId: string) {
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Second chat",
+	});
+	await owner.chats.addDevToGroup({ groupId: group.id, devId });
+	return group.id;
+}
+
+async function newTurn(
+	values: Partial<typeof chatsTurns.$inferInsert> &
+		Pick<typeof chatsTurns.$inferInsert, "agentId" | "groupId" | "prompt">,
+) {
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({ runtime: "function", ...values })
+		.returning();
+	if (!turn) throw new Error("the turn was not stored");
+	return turn;
+}
+
+async function devStatus(devId: string) {
+	const [dev] = await db
+		.select({ status: chatsAgents.status })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, devId));
+	return dev?.status;
 }
 
 async function newDev() {
@@ -328,6 +373,99 @@ test("a box turn still wakes the box and goes to the runner", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn?.runtime).toBe("box");
+});
+
+test("function turns of one Dev in two chats run at once, a box turn waits for the Dev, and neither kind replaces the other", async () => {
+	flagOn = true;
+	const recorded: string[] = [];
+	deps = { ...testDeps(undefined, 0), turnRuns: recordedRuns(recorded) };
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const otherChat = await secondChat(devId);
+	await newTurn({
+		agentId: devId,
+		groupId,
+		prompt: "first",
+		status: "running",
+		startedAt: new Date(),
+	});
+	const there = await newTurn({
+		agentId: devId,
+		groupId: otherChat,
+		prompt: "there",
+	});
+	const here = await newTurn({ agentId: devId, groupId, prompt: "here" });
+	const box = await newTurn({
+		agentId: devId,
+		groupId: otherChat,
+		prompt: "box",
+		runtime: "box",
+	});
+	expect((await claimTurn(deps, box.id)).kind).toBe("wait");
+	expect((await claimTurn(deps, there.id)).kind).toBe("run");
+	expect((await claimTurn(deps, here.id)).kind).toBe("wait");
+
+	const [message] = await db
+		.insert(chatsMessages)
+		.values({ groupId: otherChat, authorId: OWNER, text: "new" })
+		.returning();
+	await enqueueTurn(deps, {
+		agentId: devId,
+		groupId: otherChat,
+		messageId: message?.id ?? "",
+	});
+	const state = async (turnId: string) =>
+		(
+			await db
+				.select({
+					status: chatsTurns.status,
+					superseded: chatsTurns.superseded,
+				})
+				.from(chatsTurns)
+				.where(eq(chatsTurns.id, turnId))
+		)[0];
+	expect(await state(there.id)).toEqual({
+		status: "running",
+		superseded: false,
+	});
+	expect(await state(box.id)).toEqual({ status: "queued", superseded: false });
+	expect(recorded).toHaveLength(1);
+});
+
+test("a turn's end sets the Dev idle only when no other turn of it runs", async () => {
+	flagOn = true;
+	deps = { ...testDeps(undefined, 0), turnRuns: recordedRuns([]) };
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const otherChat = await secondChat(devId);
+	await deps.boxes.wake(devId, {
+		boxId: "box_1",
+		credential: "",
+		env: {},
+		files: {},
+	});
+	const here = await newTurn({
+		agentId: devId,
+		groupId,
+		prompt: "here",
+		status: "running",
+		startedAt: new Date(),
+	});
+	const there = await newTurn({
+		agentId: devId,
+		groupId: otherChat,
+		prompt: "there",
+		status: "running",
+		startedAt: new Date(),
+	});
+	await db
+		.update(chatsAgents)
+		.set({ status: "running" })
+		.where(eq(chatsAgents.id, devId));
+	await finishTurn(deps, there.id, { timedOut: false });
+	expect(await devStatus(devId)).toBe("running");
+	await finishTurn(deps, here.id, { timedOut: false });
+	expect(await devStatus(devId)).toBe("idle");
 });
 
 test("a step of a turn past its time limit does not run, so the claim's stale cut-off never sees it running", async () => {
