@@ -32,7 +32,7 @@ one TLC worker, so a failure always prints the shortest trace. A pass takes abou
 
 ## Coverage record
 
-Synced with commit `b1c49822`. Paths are under `packages/trpc/src/`.
+Synced with commit `0bb473d0`. Paths are under `packages/trpc/src/`.
 
 | Action | Code |
 | --- | --- |
