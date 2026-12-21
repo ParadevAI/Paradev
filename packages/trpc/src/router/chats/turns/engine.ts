@@ -716,7 +716,7 @@ export async function wakeForTurn(
  * The last line of a turn's header when the turn may answer in the chat: only
  * `reply` speaks there.
  */
-const REPLY_HINT =
+export const REPLY_HINT =
 	"To answer in the chat, call `reply` with your message (or run `dev reply \"<message>\"`). Keep it short: a sentence or two, about 60 words unless they asked for detail. If nothing here needs you, don't reply. Your final text isn't shown.";
 
 /** How many cut-off messages a turn takes up again. Older ones have likely moved on. */
@@ -1250,6 +1250,27 @@ export async function enqueueAnswerTurn(
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");
 	await startRun(deps, turn.id);
+}
+
+/** An automation run for a Dev: a turn in the chat the automation names, behind any turn running there. */
+export async function enqueueAutomationTurn(
+	deps: TurnDeps,
+	input: {
+		agentId: string;
+		groupId: string;
+		userId: string;
+		prompt: string;
+		automationRunId: string;
+	},
+): Promise<string> {
+	const runtime = await runtimeForTurn(deps, input.agentId);
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({ ...input, runtime, startedBy: "automation" })
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("The automation's turn was not stored");
+	await startRun(deps, turn.id);
+	return turn.id;
 }
 
 /** A turn ended while waiting on a question: nobody will act on its answer. */
