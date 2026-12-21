@@ -1,6 +1,8 @@
 import { COMPANY } from "@superset/shared/constants";
 import { PluginIcon } from "@/app/[lang]/components/PluginIcon";
-import { DOCUMENTED_PLUGINS } from "../../constants";
+import pluginDocs from "../../../../../../../../docs/content/docs/plugins/available/meta.json";
+
+const DOCUMENTED_PLUGINS = new Set(pluginDocs.pages);
 
 interface PluginRowProps {
 	name: string;

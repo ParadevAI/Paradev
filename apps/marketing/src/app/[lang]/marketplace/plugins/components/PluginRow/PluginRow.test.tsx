@@ -17,10 +17,14 @@ test("marketplace links match published plugin guides", () => {
 			/>,
 		);
 		const path = `/plugins/available/${name}`;
-		if (existsSync(`../docs/content/docs${path}.mdx`)) {
-			expect(html).toContain(`href="${COMPANY.DOCS_URL}${path}"`);
+		const guide = new URL(
+			`../../../../../../../../docs/content/docs${path}.mdx`,
+			import.meta.url,
+		);
+		if (existsSync(guide)) {
+			expect(html, name).toContain(`href="${COMPANY.DOCS_URL}${path}"`);
 		} else {
-			expect(html).not.toContain("<a ");
+			expect(html, name).not.toContain("/plugins/available/");
 		}
 	}
 });
