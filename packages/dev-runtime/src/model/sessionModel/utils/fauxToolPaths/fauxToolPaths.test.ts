@@ -84,24 +84,30 @@ test("a slow helper works before it answers with what its Dev told it", () => {
 	).toBeUndefined();
 });
 
-test("a background notice is answered with each ended task's result", () => {
+test("a background notice reads the output file, then is answered with each ended task's result", () => {
 	const notice = [
 		"## Background notice",
 		"<task-notification>",
 		"<task-id>j_1</task-id>",
 		'<summary>Command "echo a" exited with code 0</summary>',
-		"<output-file>/agent/.exec/jobs/s/j_1.log</output-file>",
+		"<output-file>/tmp/dev-jobs/sessions/s/j_1.log</output-file>",
 		"<result>done in e2</result>",
 		"</task-notification>",
 		"<task-notification>",
 		'<summary>Agent "scout" was stopped</summary>',
 		"</task-notification>",
 	].join("\n");
-	const step = toolPathStep({ messages: [] }, notice, []);
+	expect(toolPathStep({ messages: [] }, notice, [])?.content).toEqual([
+		expect.objectContaining({
+			name: "read",
+			arguments: { path: "/tmp/dev-jobs/sessions/s/j_1.log" },
+		}),
+	]);
+	const step = toolPathStep({ messages: [] }, notice, ["e1 started\ne2"]);
 	expect(step?.content).toEqual([
 		expect.objectContaining({
 			arguments: {
-				text: 'Background work ended: done in e2; Agent "scout" was stopped',
+				text: 'Background work ended: done in e2; Agent "scout" was stopped. Its log starts: e1 started',
 			},
 		}),
 	]);
