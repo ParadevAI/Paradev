@@ -12,6 +12,7 @@ import {
 	isResetEnvelope,
 } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
+import { visibleReplyText } from "../bookkeeping/browserCompletion";
 
 export type StoredItem = {
 	item: Item;
@@ -200,7 +201,9 @@ export function liveStream(
 
 export function displayText(snapshot: SessionSnapshot, itemId: string): string {
 	const live = liveStream(snapshot, "text", itemId);
-	if (live !== undefined) return live;
-	const stored = snapshot.items.get(itemId);
-	return stored ? snapshotTextFor("text", stored.item) : "";
+	const item = snapshot.items.get(itemId)?.item;
+	const text = live ?? (item ? snapshotTextFor("text", item) : "");
+	return item?.kind === "agent_message"
+		? visibleReplyText(text, snapshot.session?.harness, live !== undefined)
+		: text;
 }

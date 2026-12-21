@@ -5,6 +5,8 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "../../protocol/items";
+import { isKnownItem } from "../../protocol/items";
+import { isBrowserCompletion } from "../bookkeeping/browserCompletion";
 import { claudeBookkeeping } from "../bookkeeping/claude";
 import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
 import { type UserStop, userStopOf, userStopReply } from "../userStop/userStop";
@@ -80,6 +82,13 @@ export function collapseWorkLog(
 			run.push(item);
 			continue;
 		}
+		if (
+			isKnownItem(item) &&
+			item.kind === "agent_message" &&
+			!item.attachments?.length &&
+			isBrowserCompletion(item.text, harness)
+		)
+			continue;
 		const stop = userStopOf(item, harness);
 		if (stop) run = run.map(stoppedCall);
 		flush();

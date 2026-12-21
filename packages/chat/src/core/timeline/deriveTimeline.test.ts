@@ -399,3 +399,18 @@ describe("deriveQueuedPrompts", () => {
 		expect(deriveQueuedPrompts(merged)).toEqual([]);
 	});
 });
+
+test("a standalone Codex browser completion does not split a tool run or take the reply footer", () => {
+	const marker = message('::browser-complete{title="Opened a page"}', 2);
+	const entries = collapseWorkLog(
+		[
+			toolCall("a", "completed", 1),
+			marker,
+			toolCall("b", "completed", 3),
+			message("Done", 4),
+		],
+		"codex-acp",
+	);
+	expect(entries.map((e) => e.kind)).toEqual(["tool_run", "item"]);
+	expect(collapseWorkLog([marker], "claude-acp")).toHaveLength(1);
+});

@@ -236,3 +236,41 @@ describe("background steps", () => {
 		expect(liveStream(idle, "background", "subagent:b")).toBe("ls");
 	});
 });
+
+describe("Codex browser completion", () => {
+	const marker = '::browser-complete{title="Opened the pilot in Stremio"}';
+	const session = (harness: string) =>
+		durable({ type: "session", session: { status: "running", harness } });
+	test("hides a streaming directive and keeps the following answer on replay", () => {
+		const live = reduceMany(emptySnapshot(), [
+			session("codex-acp"),
+			itemEvent(agentMessage("m", "")),
+			textDelta("m", marker.slice(0, 24)),
+		]);
+		expect(displayText(live, "m")).toBe("");
+		const text = `${marker}\n\nDone.`;
+		const replay = reduce(live, itemEvent(agentMessage("m", text)));
+		expect(displayText(replay, "m").trim()).toBe("Done.");
+		expect(replay.items.get("m")?.item).toMatchObject({ text });
+	});
+	test("preserves examples, ordinary prose and other harnesses", () => {
+		const text = [
+			"```",
+			marker,
+			"```",
+			`> ${marker}`,
+			`Literal \`${marker}\``,
+			`${marker} isn't a command.`,
+		].join("\n");
+		const codex = reduceMany(emptySnapshot(), [
+			session("codex"),
+			itemEvent(agentMessage("m", text)),
+		]);
+		expect(displayText(codex, "m")).toBe(text);
+		const other = reduceMany(emptySnapshot(), [
+			session("claude-acp"),
+			itemEvent(agentMessage("m", marker)),
+		]);
+		expect(displayText(other, "m")).toBe(marker);
+	});
+});
