@@ -10,7 +10,7 @@ export type SessionAccess =
 	| "delete";
 
 const ALLOWS: Record<AgentSessionTicketScope, SessionAccess[]> = {
-	read: ["head"],
+	read: ["head", "events"],
 	debug: ["head", "events"],
 	agent: ["head", "events"],
 	write: ["head", "events", "transcript", "append", "inbox"],
