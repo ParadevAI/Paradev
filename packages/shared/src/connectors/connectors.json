@@ -1896,6 +1896,41 @@
 				}
 			]
 		},
+		"netlify_mcp": {
+			"displayName": "Netlify",
+			"icon": "netlify",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.netlify.com/mcp",
+					"scopes": ["read", "write", "offline_access"],
+					"identity": {
+						"mcp": "https://mcp.netlify.com/mcp",
+						"tool": "netlify-user-services-reader",
+						"arguments": {
+							"selectSchema": { "operation": "get-user", "params": {} }
+						},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.full_name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

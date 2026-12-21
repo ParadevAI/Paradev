@@ -25,6 +25,7 @@ import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/Aut
 import { Context7Icon } from "../src/renderer/components/PluginIcon/components/Context7Icon";
 import { FirecrawlIcon } from "../src/renderer/components/PluginIcon/components/FirecrawlIcon";
 import { InngestIcon } from "../src/renderer/components/PluginIcon/components/InngestIcon";
+import { NetlifyIcon } from "../src/renderer/components/PluginIcon/components/NetlifyIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
@@ -44,6 +45,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
+	netlify: { icon: NetlifyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },

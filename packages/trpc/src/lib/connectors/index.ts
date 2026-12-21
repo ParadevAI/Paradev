@@ -550,7 +550,10 @@ async function mcpIdentity(
 		if (!firstText)
 			throw new Error(`Connector "${slug}" identity tool returned no content.`);
 		try {
-			return JSON.parse(firstText) as Record<string, unknown>;
+			const parsed: unknown = JSON.parse(firstText);
+			return (
+				typeof parsed === "string" ? JSON.parse(parsed) : parsed
+			) as Record<string, unknown>;
 		} catch {
 			throw new Error(
 				`Connector "${slug}" identity tool returned text that is not JSON: ${firstText.slice(0, 400)}`,

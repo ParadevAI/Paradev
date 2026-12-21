@@ -1,0 +1,51 @@
+---
+title: Netlify
+seoTitle: Netlify Plugin
+description: "Manage Netlify from your coding agent: projects, deploys, environment variables, forms, extensions and Agent Runners, and read project traffic and request logs."
+---
+
+Manage Netlify projects, deploys, environment variables, forms, extensions and Agent Runners, and read project traffic and request logs.
+
+## MCP Server
+
+Tools come from Netlify's own MCP server at `https://mcp.netlify.com/mcp`. Paradev proxies each call and adds your credentials. Netlify decides which tools the server offers. See [Netlify's MCP docs](https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/) for the current list.
+
+Most tools group several operations. The agent selects an operation and gives its inputs.
+
+| Tool | Operations | Changes data |
+|:-----|:-----------|:-------------|
+| `netlify-user-services-reader` | `get-user` | No |
+| `netlify-team-services-reader` | `get-teams`, `get-team`, `get-team-env-vars` | No |
+| `netlify-project-services-reader` | `get-projects`, `get-project`, `get-forms-for-project` | No |
+| `netlify-deploy-services-reader` | `get-deploy`, `get-deploy-for-site` | No |
+| `netlify-extension-services-reader` | `get-extensions`, `get-full-extension-details`, `initialize-database` | No |
+| `netlify-observability-services-reader` | `get-counts`, `get-topk`, `get-timeseries`, `get-request-logs`, `get-request-detail` | No |
+| `netlify-agent-runner-services-reader` | `list-runs`, `get-run` | No |
+| `get-netlify-coding-context` | | No |
+| `netlify-open-deployments` | | No |
+| `netlify-open-agent-run` | | No |
+| `netlify-project-services-updater` | `create-new-project`, `update-project-name`, `manage-env-vars`, `update-forms`, `manage-form-submissions`, `update-visitor-access-controls` | Yes |
+| `netlify-deploy-services-updater` | `deploy-site` | Yes |
+| `netlify-extension-services-updater` | `change-extension-installation` | Yes |
+| `netlify-agent-runner-services-updater` | `start-run`, `follow-up-run`, `answer-run-question` | Yes |
+| `netlify-feedback-services-updater` | `submit-feedback` | Yes, sends feedback to Netlify |
+
+`deploy-site` does not upload files itself. It returns a command that the agent runs in your project folder. The command needs Node.js, uploads the code, and starts a build on Netlify. The link in the command works for 30 minutes.
+
+Each tool runs as you, on every Netlify team you belong to. Netlify does not let you give the agent less access than your own user has. If you are on more than one team, tell the agent which team to use.
+
+### Limits
+
+- **Agent Runners** need a team on a credit-based plan, a Team Owner, Developer, Internal Builder or Publisher role, and AI features turned on for the team. Runs use the team's AI credits. AI features are off by default on Enterprise plans. See [Netlify's Agent Runners docs](https://docs.netlify.com/build/build-with-ai/agent-runners/overview/).
+- **Request logs and traffic** go back as far as the team's plan keeps them: about 24 hours on Free, 7 days on Pro and Business, and 30 days on Enterprise.
+- **Password protection** with `update-visitor-access-controls` is not available on credit-based Free and Personal plans. Team login protection needs an Enterprise plan. See [Netlify's password protection docs](https://docs.netlify.com/manage/security/secure-access-to-sites/password-protection/).
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Netlify in your browser. Paradev registers with Netlify's MCP server when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+Paradev shows the connection by your Netlify email. Netlify's access token lasts 48 hours, and Paradev renews it before a tool call. The renewal works for 7 days after the last renewal. If the plugin is not used for more than 7 days, connect Netlify again from the plugin's page.
