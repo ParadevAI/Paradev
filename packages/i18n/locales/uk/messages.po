@@ -1125,15 +1125,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{handled, plural, one {# event handled} other {# events handled}}"
-msgstr "{handled, plural, one {# подію оброблено} few {# події оброблено} many {# подій оброблено} other {# події оброблено}}"
-
-msgid "{handling, plural, one {{handledLabel} · handling # more…} other {{handledLabel} · handling # more…}}"
-msgstr "{handling, plural, one {{handledLabel} · ще # в обробці…} few {{handledLabel} · ще # в обробці…} many {{handledLabel} · ще # в обробці…} other {{handledLabel} · ще # в обробці…}}"
-
-msgid "{handling, plural, one {Handling # new event…} other {Handling # new events…}}"
-msgstr "{handling, plural, one {Обробляється # нова подія…} few {Обробляються # нові події…} many {Обробляється # нових подій…} other {Обробляється # нової події…}}"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# прихований рядок} few {# приховані рядки} many {# прихованих рядків} other {# прихованого рядка}}"
 
