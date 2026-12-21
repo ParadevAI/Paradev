@@ -793,6 +793,17 @@ describe("probeIdentity", () => {
 			expect(otherUser.account.id).not.toBe(first.account.id);
 		});
 
+		test("reads no claims from an id_token that is not a JWT", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+
+			const identity = await probe({ id_token: "not-a-jwt" });
+
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: null,
+			});
+		});
+
 		test("still connects without an id_token, with no label", async () => {
 			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
 

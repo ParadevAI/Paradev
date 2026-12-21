@@ -33,7 +33,7 @@ Each tool runs as you, with your Miro permissions. The agent can only reach boar
 |:-------|:--------|
 | OAuth 2.0 | You sign in to Miro in your browser and select a team. Paradev registers itself with Miro when you connect, so there is no app to set up first. |
 
-Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Miro's MCP server accepts OAuth only, not API tokens.
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Miro's MCP server uses OAuth. You cannot connect with a Miro API token.
 
 Paradev asks for these permissions:
 
@@ -43,17 +43,17 @@ Paradev asks for these permissions:
 | `boards:write` | Create and change boards, items, comments, spaces and sharing |
 | `openid`, `email` | Show your Miro email on the connection |
 
-Miro gives a refresh token, so Paradev renews the access token for you. If Miro ends the sign-in, connect Miro again from the plugin's page.
+Miro's sign-in supports refresh tokens, so Paradev can renew the access token without asking you to sign in again. If Miro ends the sign-in, connect Miro again from the plugin's page.
 
 ## Teams and accounts
 
-A Miro connection is your Miro user, and it works in one team: the team you select when you sign in. To work in another team, connect again and select that team. Paradev updates the same connection.
+A Miro connection is your Miro user, and it works in one team: the team you select when you sign in. To work in another team, connect again and select that team. In the same Paradev organization, Paradev updates the same connection.
 
-Miro allows one MCP connection per user at a time, across all AI tools. When you connect Miro in Paradev, Miro ends your Miro MCP connection in other tools, such as Claude or Cursor. When you connect Miro in another tool, the Paradev connection stops working until you connect again.
+Miro allows one MCP connection per user at a time, across all AI tools. When you connect Miro in Paradev, Miro ends your Miro MCP connection in other tools, such as Claude or Cursor. When you connect Miro in another tool, or in another Paradev organization, the earlier connection stops working until you connect it again.
 
 ## Limits
 
-- **Plans:** The MCP server works on all Miro plans, including Free. Miro limits the number of tool calls per day: 100 on Free, 500 on Starter, 2,000 on Business and 10,000 on Enterprise. The count resets at 00:00 UTC. Each tool call that the agent makes counts. See [Miro's usage limits](https://developers.miro.com/docs/mcp-usage-and-daily-limits).
+- **Plans:** The MCP server works on all Miro plans, including Free. Miro limits the number of tool calls per day: 100 on Free, 500 on Starter, 2,000 on Business and 10,000 on Enterprise. The count resets at 00:00 UTC. Each tool call that the agent makes counts. Connecting also uses one tool call, so you cannot connect or switch teams after you reach the limit until it resets. See [Miro's usage limits](https://developers.miro.com/docs/mcp-usage-and-daily-limits).
 - **Enterprise:** MCP can be off by default. A company admin must turn it on under **Admin settings → Apps and integrations → MCP**. The admin can also:
   - Let only some teams or user groups use MCP. Select a team that has MCP access when you sign in.
   - Allow only some MCP clients. If your admin does this, ask them to allow the client named `Paradev`.
