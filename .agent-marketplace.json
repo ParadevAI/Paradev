@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "revyl",
+			"description": "Run your app on real Revyl cloud devices: start an iPhone, Android phone, or browser on any build, act and check in plain language, and watch it live in a browser pane.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/revyl",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
