@@ -254,9 +254,6 @@ async function wake(
 	let bootId: string | null = null;
 	const wakeStartedAt = systemClock.now();
 	const sessionAtStart = row.sandboxSessionId;
-	const { workspaceDrive } = claim;
-	if (!workspaceDrive)
-		throw new Error(`cloud workspace ${row.id} has no drive`);
 	let providerSandboxId = row.providerSandboxId;
 	let goneName: string | undefined;
 	const authorize = async (box: { memoryMb: number; vcpus: number }) => {
@@ -309,7 +306,7 @@ async function wake(
 		const box = await provisionOnDrive({
 			name,
 			environment,
-			claim: { ...claim, workspaceDrive },
+			claim,
 			bootId,
 		});
 		if (name !== row.providerSandboxId) {
