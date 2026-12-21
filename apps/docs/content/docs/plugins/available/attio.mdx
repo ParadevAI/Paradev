@@ -34,7 +34,7 @@ Each tool runs as you, with your Attio permissions. A tool can only see and chan
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Attio's MCP server uses OAuth only. You do not need an API key.
 
-Paradev asks for these scopes: `openid` and `email` to read who you are, `mcp` to call the tools, and `offline_access` to get a refresh token, so the connection renews itself. You can end the session from your Attio account settings. Then the tools stop working until you connect Attio again from the plugin's page.
+Paradev asks for these scopes: `openid` and `email` to read who you are, `mcp` to call the tools, and `offline_access` to ask Attio for a refresh token, which Paradev uses to renew the connection. You can end the session from your Attio account settings. Then the tools stop working. If the tools stop working, or Paradev cannot renew the connection, connect Attio again from the plugin's page.
 
 ## Limits
 
