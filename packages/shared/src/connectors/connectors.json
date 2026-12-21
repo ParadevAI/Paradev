@@ -1896,6 +1896,39 @@
 				}
 			]
 		},
+		"miro_mcp": {
+			"displayName": "Miro",
+			"icon": "miro",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.miro.com/",
+					"scopes": ["boards:read", "boards:write", "openid", "email"],
+					"identity": {
+						"mcp": "https://mcp.miro.com/",
+						"tool": "user_who_am_i",
+						"arguments": {},
+						"account": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						},
+						"user": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

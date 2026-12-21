@@ -687,6 +687,135 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("miro_mcp", () => {
+		const whoAmI = (userId: string, teamId: string) => ({
+			user_id: userId,
+			team_id: teamId,
+			workspace_id: "3458764500000000201",
+			org_id: "3458764500000000301",
+		});
+
+		const idToken = (email: string) =>
+			fakeJwt({
+				iss: "https://mcp.miro.com/",
+				sub: "sub-0001",
+				aud: "client-0001",
+				exp: 1_900_000_000,
+				iat: 1_899_996_400,
+				email,
+				email_verified: true,
+			});
+
+		const respondWhoAmI = (identity: ReturnType<typeof whoAmI>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({
+					url,
+					method: body.method,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent: identity,
+								content: [{ type: "text", text: JSON.stringify(identity) }],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (tokenResponse: Record<string, unknown>) =>
+			probeIdentity(
+				"miro_mcp",
+				connectorMethod(requireConnector("miro_mcp")),
+				"opaque-access-token",
+				undefined,
+				{ access_token: "opaque-access-token", ...tokenResponse },
+			);
+
+		test("calls user_who_am_i and labels the user with the id_token email", async () => {
+			const calls = respondWhoAmI(
+				whoAmI("3458764500000000001", "3458764500000000101"),
+			);
+
+			const identity = await probe({ id_token: idToken("one@example.com") });
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.miro.com/",
+				method: "tools/call",
+				auth: "Bearer opaque-access-token",
+				params: { name: "user_who_am_i", arguments: {} },
+			});
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: "one@example.com",
+			});
+			expect(identity.user).toEqual({
+				id: "3458764500000000001",
+				label: "one@example.com",
+			});
+		});
+
+		test("keeps one account per user whatever team the user picks", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+			const first = await probe({ id_token: idToken("one@example.com") });
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000102"));
+			const otherTeam = await probe({ id_token: idToken("one@example.com") });
+			respondWhoAmI(whoAmI("3458764500000000002", "3458764500000000101"));
+			const otherUser = await probe({ id_token: idToken("two@example.com") });
+
+			expect(otherTeam.account.id).toBe(first.account.id);
+			expect(otherUser.account).toEqual({
+				id: "3458764500000000002",
+				label: "two@example.com",
+			});
+			expect(otherUser.account.id).not.toBe(first.account.id);
+		});
+
+		test("reads no claims from an id_token that is not a JWT", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+
+			const identity = await probe({ id_token: "not-a-jwt" });
+
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: null,
+			});
+		});
+
+		test("still connects without an id_token, with no label", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+
+			const identity = await probe({});
+
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: null,
+			});
+		});
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],

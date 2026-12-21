@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "miro",
+			"description": "Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/miro",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
