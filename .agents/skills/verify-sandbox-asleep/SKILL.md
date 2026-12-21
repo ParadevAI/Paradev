@@ -32,7 +32,7 @@ finds 13,622,655 distinct states at depth 36.
 
 ## Coverage record
 
-Synced with commit `SYNC_COMMIT`. Paths are under `packages/trpc/src/`.
+Synced with commit `38053c2c`. Paths are under `packages/trpc/src/`.
 
 | Action | Code |
 | --- | --- |
