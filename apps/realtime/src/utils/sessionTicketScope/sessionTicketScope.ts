@@ -1,7 +1,12 @@
 import type { AgentSessionTicketScope } from "@superset/shared/usercontent";
 
 /** `events` is the live stream and the history: everything the model saw or said. */
-export type SessionAccess = "head" | "events" | "transcript" | "append" | "delete";
+export type SessionAccess =
+	| "head"
+	| "events"
+	| "transcript"
+	| "append"
+	| "delete";
 
 const ALLOWS: Record<AgentSessionTicketScope, SessionAccess[]> = {
 	read: ["head"],

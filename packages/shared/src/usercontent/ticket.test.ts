@@ -205,9 +205,7 @@ describe("agent session tickets", () => {
 				scope,
 				exp,
 			});
-			expect((await verifyAgentSessionTicket("s1", ticket))?.scope).toBe(
-				scope,
-			);
+			expect((await verifyAgentSessionTicket("s1", ticket))?.scope).toBe(scope);
 		}
 	});
 });

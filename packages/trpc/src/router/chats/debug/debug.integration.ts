@@ -255,9 +255,9 @@ test("watchSessionLog is gone: it never shipped, and the debug view replaces it"
 	const chats = callerFor(OWNER).chats as unknown as {
 		watchSessionLog: (input: unknown) => Promise<unknown>;
 	};
-	expect(
-		await code(chats.watchSessionLog({ groupId: CHAT, devId: DEV })),
-	).toBe("NOT_FOUND");
+	expect(await code(chats.watchSessionLog({ groupId: CHAT, devId: DEV }))).toBe(
+		"NOT_FOUND",
+	);
 });
 
 test("message details carry no trace for anyone: it is the owner's debug view", async () => {

@@ -290,7 +290,9 @@ const AGENT_SESSION_SCOPES = [
  */
 export type AgentSessionTicketScope = (typeof AGENT_SESSION_SCOPES)[number];
 
-const isAgentSessionScope = (scope: unknown): scope is AgentSessionTicketScope =>
+const isAgentSessionScope = (
+	scope: unknown,
+): scope is AgentSessionTicketScope =>
 	AGENT_SESSION_SCOPES.includes(scope as AgentSessionTicketScope);
 
 export interface AgentSessionTicketClaims {
