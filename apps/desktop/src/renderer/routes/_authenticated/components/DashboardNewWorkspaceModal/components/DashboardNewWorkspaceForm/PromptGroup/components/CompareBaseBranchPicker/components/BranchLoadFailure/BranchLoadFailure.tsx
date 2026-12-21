@@ -40,7 +40,7 @@ export function BranchLoadFailure({
 						)}
 					</span>
 				</TooltipTrigger>
-				<TooltipContent className="ph-mask max-w-80 break-words">
+				<TooltipContent className="max-w-80 break-words">
 					{failure.kind === "project-dir-missing"
 						? failure.repoPath
 						: errorMessage(error)}

@@ -37,7 +37,7 @@ export function RunErrorPopover({
 					{summary}
 				</button>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="ph-mask w-96 space-y-3 text-xs">
+			<PopoverContent align="start" className="w-96 space-y-3 text-xs">
 				<p className="select-text cursor-text whitespace-pre-wrap break-words">
 					{summary}
 				</p>

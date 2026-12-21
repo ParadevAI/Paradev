@@ -25,7 +25,7 @@ export function SubagentBreadcrumb({
 		// biome-ignore lint/a11y/useKeyWithClickEvents: keeps a crumb click from also pinning the pane
 		<nav
 			aria-label={t({ message: "Breadcrumb" })}
-			className="ph-mask flex min-w-0 items-center gap-1 text-xs"
+			className="flex min-w-0 items-center gap-1 text-xs"
 			onClick={stopHeaderClick}
 		>
 			{root}

@@ -11,38 +11,35 @@ const MASK = "ph-mask";
 const BLOCK = "ph-no-capture";
 
 const CONTENT_SURFACES: [file: string, marker: string][] = [
-	[
-		"packages/panes/src/react/components/Workspace/components/Tab/components/Pane/components/PaneContent/PaneContent.tsx",
-		MASK,
-	],
-	[
-		"packages/panes/src/react/components/Workspace/components/TabBar/components/TabItem/TabItem.tsx",
-		`isReportedByPane ? "${MASK}"`,
-	],
-	["packages/chat-ui/src/components/PromptInput/PromptInput.tsx", MASK],
-	[
-		"packages/chat-ui/src/components/PromptInput/components/ComposerBody/ComposerBody.tsx",
-		MASK,
-	],
 	[`${PANES}/ChatSession/components/Transcript/Transcript.tsx`, MASK],
-	[`${PANES}/ChatPaneTitle/ChatPaneTitle.tsx`, MASK],
 	[
-		`${PANES}/TerminalPane/components/TerminalSessionDropdown/TerminalSessionDropdown.tsx`,
+		`${PANES}/ChatSession/components/WorkDrawer/components/QueuedPromptRow/QueuedPromptRow.tsx`,
 		MASK,
 	],
-	[`${PANES}/TerminalPane/TerminalPane.tsx`, BLOCK],
-	[`${PANES}/DiffPane/DiffPane.tsx`, BLOCK],
-	[`${PANES}/FilePane/FilePane.tsx`, BLOCK],
-	[`${AUTHENTICATED}/components/CommandTerminal/CommandTerminal.tsx`, BLOCK],
-	[`${DESKTOP}/lib/terminal/terminal-parking.ts`, `classList.add("${BLOCK}")`],
-	[`${DESKTOP}/components/MarkdownRenderer/MarkdownRenderer.tsx`, MASK],
-	[`${DESKTOP}/components/MarkdownEditor/MarkdownEditor.tsx`, MASK],
-	[`${AUTHENTICATED}/components/CodeEditor/CodeEditor.tsx`, BLOCK],
-	[`${DESKTOP}/components/CommentBody/CommentBody.tsx`, MASK],
-	[`${DASHBOARD}/chats/$chatId/components/ChatScreen/ChatScreen.tsx`, MASK],
-	[`${DASHBOARD}/components/PageViewer/PageViewer.tsx`, MASK],
 	[
-		`${AUTHENTICATED}/components/EnvironmentView/components/EnvironmentVariables/EnvironmentVariables.tsx`,
+		`${PANES}/ChatSession/components/WorkDrawer/components/QueuedPromptRow/components/PromptPreview/PromptPreview.tsx`,
+		MASK,
+	],
+	[`${DASHBOARD}/chats/$chatId/components/ChatThread/ChatThread.tsx`, MASK],
+	[`${DASHBOARD}/chats/$chatId/components/TurnBlocks/TurnBlocks.tsx`, MASK],
+	[
+		`${DASHBOARD}/chats/components/ChatsSidebar/components/ChatListRow/ChatListRow.tsx`,
+		MASK,
+	],
+	[
+		`${DASHBOARD}/automations/runs/components/RunPayloadPanel/RunPayloadPanel.tsx`,
+		MASK,
+	],
+	[
+		`${PANES}/FilePane/registry/views/MarkdownPreviewView/MarkdownPreviewView.tsx`,
+		BLOCK,
+	],
+	[
+		`${AUTHENTICATED}/components/EnvironmentView/components/EnvironmentVariables/components/EnvironmentVariablesList/components/SecretRow/SecretRow.tsx`,
+		BLOCK,
+	],
+	[
+		`${AUTHENTICATED}/components/AgentAccounts/components/ChatgptSignInDialog/ChatgptSignInDialog.tsx`,
 		BLOCK,
 	],
 	[
@@ -50,19 +47,7 @@ const CONTENT_SURFACES: [file: string, marker: string][] = [
 		BLOCK,
 	],
 	[
-		`${AUTHENTICATED}/settings/api-keys/components/ApiKeysSettings/ApiKeysSettings.tsx`,
-		BLOCK,
-	],
-	[
 		"apps/web/src/app/cli/auth/code/components/CliAuthCodeDisplay/CliAuthCodeDisplay.tsx",
-		BLOCK,
-	],
-	[
-		"apps/web/src/app/page/[slug]/components/PageCommentsFrame/PageCommentsFrame.tsx",
-		MASK,
-	],
-	[
-		"apps/web/src/app/page/[slug]/components/PublicPageView/PublicPageView.tsx",
 		BLOCK,
 	],
 ];

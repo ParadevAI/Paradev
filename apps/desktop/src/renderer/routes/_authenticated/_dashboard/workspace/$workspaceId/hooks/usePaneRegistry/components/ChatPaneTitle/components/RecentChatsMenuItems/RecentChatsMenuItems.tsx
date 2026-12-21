@@ -61,7 +61,7 @@ export function RecentChatsMenuItems({
 					<span className="w-3.5 shrink-0">
 						{isCurrent(entry) && <Check className="size-3.5" />}
 					</span>
-					<span className="ph-mask min-w-0 flex-1 truncate">
+					<span className="min-w-0 flex-1 truncate">
 						{entry.title || t({ message: "Untitled chat" })}
 					</span>
 					{entry.updatedAt > 0 && (

@@ -39,7 +39,7 @@ export function CommentPreviewPanel({
 			params={{ slug }}
 			search={{ thread: preview.threadId }}
 			className={cn(
-				"ph-mask absolute inset-x-3 bottom-3 z-20 block rounded-[10px] border border-border bg-card px-3 pt-[11px] pb-3 text-card-foreground shadow-md",
+				"absolute inset-x-3 bottom-3 z-20 block rounded-[10px] border border-border bg-card px-3 pt-[11px] pb-3 text-card-foreground shadow-md",
 				"transition-[opacity,translate] duration-150 ease-out motion-reduce:translate-none motion-reduce:transition-none",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				open

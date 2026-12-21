@@ -1,31 +1,14 @@
-const MASK_TEXT_CLASS = "ph-mask";
-const BLOCK_CLASS = "ph-no-capture";
 const EDITABLE_SELECTOR = '[contenteditable]:not([contenteditable="false"])';
-const BLOCKED_ROOT_CLASSES = ["xterm", "cm-editor"];
-const BLOCKED_ROOT_TAGS = ["diffs-container"];
-const BLOCK_SELECTOR = [
-	"img",
-	...BLOCKED_ROOT_CLASSES.map((name) => `.${name}`),
-	...BLOCKED_ROOT_TAGS,
-].join(", ");
-const ZONE_CLASSES = new Set([
-	MASK_TEXT_CLASS,
-	BLOCK_CLASS,
-	...BLOCKED_ROOT_CLASSES,
-]);
-const ZONE_SELECTOR = [
-	...[...ZONE_CLASSES].map((name) => `.${name}`),
-	EDITABLE_SELECTOR,
-	...BLOCKED_ROOT_TAGS,
-].join(", ");
+const BLOCK_SELECTOR = "img, .xterm, .cm-editor, diffs-container";
 
 const MASKED_VALUE = "***";
 
 const KEPT_VALUES = new Set(["", "true", "false"]);
 
-const READABLE_OUTSIDE_ZONES = new Set(["aria-label", "placeholder", "alt"]);
-
 const KEPT_ATTRIBUTES = new Set([
+	"aria-label",
+	"placeholder",
+	"alt",
 	"class",
 	"style",
 	"role",
@@ -145,29 +128,12 @@ const KEPT_ATTRIBUTES = new Set([
 	"rr_mediaVolume",
 ]);
 
-const DOM_ELEMENT_NODE = 1;
-const DOM_DOCUMENT_NODE = 9;
 const RRWEB_FULL_SNAPSHOT = 2;
 const RRWEB_INCREMENTAL_SNAPSHOT = 3;
 const RRWEB_PLUGIN = 6;
 const RRWEB_MUTATION_SOURCE = 0;
 const RRWEB_INPUT_SOURCE = 5;
 const RRWEB_CONSOLE_PLUGIN = "rrweb/console@1";
-
-type NodeRoot = { host?: Element; defaultView?: Window | null };
-
-function hostOf(node: Node): Element | null | undefined {
-	const root = node.getRootNode() as NodeRoot;
-	return root.host ?? root.defaultView?.frameElement;
-}
-
-function isInZone(element: Element): boolean {
-	for (let current: Element | null | undefined = element; current; ) {
-		if (current.closest(ZONE_SELECTOR)) return true;
-		current = hostOf(current);
-	}
-	return false;
-}
 
 export function maskRecordedInput(): string {
 	return MASKED_VALUE;
@@ -176,8 +142,6 @@ export function maskRecordedInput(): string {
 type Attributes = Record<string, unknown>;
 
 interface SerializedNode {
-	id?: number;
-	type?: number;
 	tagName?: string;
 	attributes?: Attributes;
 	childNodes?: SerializedNode[];
@@ -190,9 +154,8 @@ interface RecordingEvent {
 		plugin?: string;
 		text?: unknown;
 		node?: SerializedNode;
-		adds?: { parentId?: number; node?: SerializedNode }[];
-		removes?: { id?: number }[];
-		attributes?: { id?: number; attributes?: Attributes }[];
+		adds?: { node?: SerializedNode }[];
+		attributes?: { attributes?: Attributes }[];
 	};
 }
 
@@ -221,7 +184,6 @@ function sanitizeStyle(style: unknown): unknown {
 function maskAttributes(
 	attributes: Attributes | undefined,
 	tagName: string | undefined,
-	inZone: boolean,
 ): void {
 	if (!attributes) return;
 	for (const [name, value] of Object.entries(attributes)) {
@@ -232,76 +194,18 @@ function maskAttributes(
 		if (typeof value !== "string" || KEPT_VALUES.has(value)) continue;
 		const isStylesheetHref =
 			tagName === "link" && name === "href" && attributes.rel === "stylesheet";
-		const isReadable =
-			KEPT_ATTRIBUTES.has(name) ||
-			isStylesheetHref ||
-			(!inZone && READABLE_OUTSIDE_ZONES.has(name));
-		if (!isReadable) {
+		if (!KEPT_ATTRIBUTES.has(name) && !isStylesheetHref) {
 			attributes[name] = MASKED_VALUE;
 		}
 	}
 }
 
-function isZone(node: SerializedNode): boolean {
-	const attributes = node.attributes ?? {};
-	const { contenteditable: editable, class: className } = attributes;
-	return (
-		(node.tagName !== undefined && BLOCKED_ROOT_TAGS.includes(node.tagName)) ||
-		(editable !== undefined && editable !== "false") ||
-		(typeof className === "string" &&
-			className.split(/\s+/).some((name) => ZONE_CLASSES.has(name)))
-	);
-}
-
-const zoneOfRecordedNode = new Map<number, boolean>();
-
-function maskNodeTree(root: SerializedNode | undefined, rootInZone: boolean) {
-	const stack = root ? [{ node: root, parentInZone: rootInZone }] : [];
-	for (let entry = stack.pop(); entry; entry = stack.pop()) {
-		const { node, parentInZone } = entry;
-		const inZone = parentInZone || isZone(node);
-		if (node.id !== undefined) zoneOfRecordedNode.set(node.id, inZone);
-		maskAttributes(node.attributes, node.tagName, inZone);
-		for (const child of node.childNodes ?? []) {
-			stack.push({ node: child, parentInZone: inZone });
-		}
+function maskNodeTree(root: SerializedNode | undefined): void {
+	const stack = root ? [root] : [];
+	for (let node = stack.pop(); node; node = stack.pop()) {
+		maskAttributes(node.attributes, node.tagName);
+		if (node.childNodes) stack.push(...node.childNodes);
 	}
-}
-
-interface RecorderMirror {
-	getNode(id: number): Node | null;
-}
-
-function recorderMirror(): RecorderMirror | undefined {
-	const extensions = (
-		globalThis as {
-			__PosthogExtensions__?: {
-				rrweb?: { record?: { mirror?: RecorderMirror } };
-			};
-		}
-	).__PosthogExtensions__;
-	return extensions?.rrweb?.record?.mirror;
-}
-
-function isLiveNodeInZone(id: number): boolean | undefined {
-	const node = recorderMirror()?.getNode(id);
-	if (node?.nodeType === DOM_DOCUMENT_NODE) {
-		const frame = (node as Document).defaultView?.frameElement;
-		return frame ? isInZone(frame) : false;
-	}
-	const element =
-		node?.nodeType === DOM_ELEMENT_NODE
-			? (node as Element)
-			: node?.parentElement;
-	return element ? isInZone(element) : undefined;
-}
-
-function isRecordedNodeInZone(id: number | undefined): boolean {
-	if (id === undefined) return true;
-	const recorded = zoneOfRecordedNode.get(id);
-	const live = isLiveNodeInZone(id);
-	if (recorded === undefined && live === undefined) return true;
-	return recorded === true || live === true;
 }
 
 function isConsoleEvent(event: RecordingEvent): boolean {
@@ -312,8 +216,7 @@ function isConsoleEvent(event: RecordingEvent): boolean {
 
 function maskEvent(event: RecordingEvent): void {
 	if (event.type === RRWEB_FULL_SNAPSHOT) {
-		zoneOfRecordedNode.clear();
-		maskNodeTree(event.data?.node, false);
+		maskNodeTree(event.data?.node);
 		return;
 	}
 	if (event.type !== RRWEB_INCREMENTAL_SNAPSHOT || !event.data) return;
@@ -322,18 +225,9 @@ function maskEvent(event: RecordingEvent): void {
 		return;
 	}
 	if (event.data.source !== RRWEB_MUTATION_SOURCE) return;
-	for (const { id } of event.data.removes ?? []) {
-		if (id !== undefined) zoneOfRecordedNode.delete(id);
-	}
-	for (const add of event.data.adds ?? []) {
-		maskNodeTree(add.node, isRecordedNodeInZone(add.parentId));
-	}
+	for (const add of event.data.adds ?? []) maskNodeTree(add.node);
 	for (const change of event.data.attributes ?? []) {
-		maskAttributes(
-			change.attributes,
-			undefined,
-			isRecordedNodeInZone(change.id),
-		);
+		maskAttributes(change.attributes, undefined);
 	}
 }
 

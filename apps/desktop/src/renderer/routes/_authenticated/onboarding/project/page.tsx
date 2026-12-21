@@ -332,7 +332,7 @@ function OnboardingProjectPage() {
 					</form>
 					{cloneError && (
 						<div role="alert" className="flex flex-col items-start gap-2">
-							<p className="ph-mask select-text cursor-text break-words text-xs text-destructive">
+							<p className="select-text cursor-text break-words text-xs text-destructive">
 								{cloneError.message}
 							</p>
 							{cloneError.needsGhAuth && (

@@ -153,7 +153,7 @@ export function ChatHistoryPicker({
 								}}
 							>
 								<div className="min-w-0 flex-1">
-									<div className="ph-mask truncate text-sm">
+									<div className="truncate text-sm">
 										{entry.title || t({ message: "Untitled chat" })}
 									</div>
 									{entry.updatedAt > 0 ? (

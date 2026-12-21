@@ -237,7 +237,7 @@ export function PageViewer({
 				openPanel={initialPanelOpen}
 			/>
 			{resolvedPageId ? <MarkCommentsRead pageId={resolvedPageId} /> : null}
-			<div className="ph-mask flex h-full w-full flex-col">
+			<div className="flex h-full w-full flex-col">
 				{previewing && onExitPreview ? (
 					<PageVersionBanner
 						version={pull.data.version}

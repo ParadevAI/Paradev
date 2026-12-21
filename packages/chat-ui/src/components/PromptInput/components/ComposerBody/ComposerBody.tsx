@@ -1165,7 +1165,7 @@ export function ComposerBody({
 				contentEditable={
 					<ContentEditable
 						className={cn(
-							"prompt-input-editor ph-mask",
+							"prompt-input-editor",
 							inline && "prompt-input-editor-inline",
 							field && "prompt-input-editor-field",
 						)}

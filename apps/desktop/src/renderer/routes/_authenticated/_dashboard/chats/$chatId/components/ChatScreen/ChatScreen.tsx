@@ -298,7 +298,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	return (
 		<div
 			ref={rowRef}
-			className="ph-mask flex h-full w-full min-w-0 flex-1 overflow-hidden"
+			className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
 		>
 			<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
 				<PageHeader>

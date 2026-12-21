@@ -494,7 +494,7 @@ export function TerminalSessionDropdown({
 								})}
 							/>
 						)}
-						<span className="ph-mask min-w-0 flex-1 truncate text-left">
+						<span className="min-w-0 flex-1 truncate text-left">
 							{triggerTitle}
 						</span>
 						<ChevronDown className="size-3 shrink-0 opacity-60" />
@@ -533,7 +533,7 @@ export function TerminalSessionDropdown({
 								/>
 							)}
 						</DropdownMenuLabel>
-						<div className="ph-mask max-h-80 overflow-y-auto">
+						<div className="max-h-80 overflow-y-auto">
 							{sessions.length > 0 ? (
 								sessions.map((session) => {
 									const isCurrent = session.terminalId === terminalId;

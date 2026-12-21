@@ -45,7 +45,6 @@ export function SubagentEventLine({ item }: { item: ToolCall }) {
 			</button>
 			{running && item.canBackground && moveToBackground && (
 				<button
-					aria-label={t({ message: `Move ${name} to background` })}
 					className="shrink-0 rounded px-1 font-sans text-foreground/45 text-xs transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
 					onClick={() => moveToBackground(item.id)}
 					type="button"

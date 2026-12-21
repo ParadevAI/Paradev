@@ -61,7 +61,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
 		<SelectionContextMenu selectAllContainerRef={articleRef}>
 			<div
 				className={cn(
-					"ph-mask markdown-renderer h-full overflow-y-auto select-text",
+					"markdown-renderer h-full overflow-y-auto select-text",
 					config.wrapperClass,
 					className,
 				)}

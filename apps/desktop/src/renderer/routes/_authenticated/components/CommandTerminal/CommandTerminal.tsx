@@ -125,7 +125,7 @@ export function CommandTerminal({
 	}, [appearance]);
 
 	return (
-		<div className="ph-no-capture relative h-full w-full overflow-hidden">
+		<div className="relative h-full w-full overflow-hidden">
 			<div ref={containerRef} className="h-full w-full" />
 		</div>
 	);

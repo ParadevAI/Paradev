@@ -5,7 +5,6 @@ import {
 	LexicalComposer as LexicalRoot,
 } from "@lexical/react/LexicalComposer";
 import { i18n } from "@superset/i18n";
-import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { ComposerBody } from "./components/ComposerBody";
 import { COMPOSER_NODES } from "./constants";
@@ -79,7 +78,7 @@ export function PromptInput({
 	}));
 
 	return (
-		<div className={cn("ph-mask", className)}>
+		<div className={className}>
 			<LexicalRoot initialConfig={initialConfig}>
 				<ChipRenderProvider renderChip={renderChip}>
 					<ComposerBody

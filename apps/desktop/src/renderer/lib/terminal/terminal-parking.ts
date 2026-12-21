@@ -18,7 +18,6 @@ export function getTerminalParkingContainer(): HTMLDivElement {
 	el.id = PARKING_CONTAINER_ID;
 	el.setAttribute("inert", "");
 	el.setAttribute("aria-hidden", "true");
-	el.classList.add("ph-no-capture");
 	el.style.position = "fixed";
 	el.style.left = "-9999px";
 	el.style.top = "-9999px";

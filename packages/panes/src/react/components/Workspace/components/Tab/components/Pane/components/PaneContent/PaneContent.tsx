@@ -17,7 +17,7 @@ export function PaneContent({
 	return (
 		<div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
 			<div
-				className={`ph-mask flex min-h-0 min-w-0 flex-1 overflow-hidden transition-opacity duration-150 ${
+				className={`flex min-h-0 min-w-0 flex-1 overflow-hidden transition-opacity duration-150 ${
 					insetsAside ? "" : "pr-[var(--pane-aside-inset,0px)]"
 				} ${dimmed ? "opacity-70" : ""}`}
 			>

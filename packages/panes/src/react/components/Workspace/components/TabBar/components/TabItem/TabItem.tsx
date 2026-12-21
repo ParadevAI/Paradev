@@ -22,7 +22,7 @@ import type { Tab } from "../../../../../../../types";
 import { usePaneAppearance } from "../../../../../../hooks/usePaneAppearance";
 import { usePaneAreaFocused } from "../../../../../../hooks/usePaneAreaFocused";
 import type { PaneRegistry } from "../../../../../../types";
-import { useResolvedTabTitle } from "../../../../utils/useTabTitle";
+import { useTabTitle } from "../../../../utils/useTabTitle";
 import { PANE_DRAG_TYPE } from "../../../Tab/components/Pane/components/PaneHeader";
 import { TabRenameInput } from "./components/TabRenameInput";
 
@@ -70,8 +70,7 @@ function TabItemContent<TData>({
 	const isAreaFocused = usePaneAreaFocused();
 	const [isEditing, setIsEditing] = useState(false);
 	const [editValue, setEditValue] = useState("");
-	const { title, isReportedByPane } = useResolvedTabTitle(tab, tabs, registry);
-	const titleMaskClass = isReportedByPane ? "ph-mask" : undefined;
+	const title = useTabTitle(tab, tabs, registry);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
 	const startEditing = () => {
@@ -137,7 +136,6 @@ function TabItemContent<TData>({
 				<div
 					ref={setRef}
 					className={cn(
-						titleMaskClass,
 						isCards
 							? cn(headerTabClassName(isActive), "group relative w-full")
 							: cn(
@@ -198,9 +196,7 @@ function TabItemContent<TData>({
 										</OverflowFadeText>
 									</div>
 								</TooltipTrigger>
-								<TooltipContent className={titleMaskClass} side="bottom">
-									{title}
-								</TooltipContent>
+								<TooltipContent side="bottom">{title}</TooltipContent>
 							</Tooltip>
 							<div
 								className={cn(

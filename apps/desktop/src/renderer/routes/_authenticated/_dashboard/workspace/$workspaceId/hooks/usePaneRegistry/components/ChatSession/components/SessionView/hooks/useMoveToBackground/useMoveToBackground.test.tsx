@@ -70,18 +70,14 @@ test("move to background calls backgroundSubagent", async () => {
 		<EventLine backgroundSubagent={backgroundSubagent} item={readme} />,
 	);
 	await act(async () => {
-		fireEvent.click(
-			view.getByRole("button", {
-				name: "Move Readme and wait to background",
-			}),
-		);
+		fireEvent.click(view.getByRole("button", { name: "Move to background" }));
 	});
 	expect(backgroundSubagent).toHaveBeenCalledWith("subagent:c1");
 });
 
 test("only a running subagent that allows it offers the move", () => {
 	const move = async (): Promise<BackgroundSubagentResult> => "moved";
-	const name = "Move Readme and wait to background";
+	const name = "Move to background";
 	const finished = render(
 		<EventLine
 			backgroundSubagent={move}

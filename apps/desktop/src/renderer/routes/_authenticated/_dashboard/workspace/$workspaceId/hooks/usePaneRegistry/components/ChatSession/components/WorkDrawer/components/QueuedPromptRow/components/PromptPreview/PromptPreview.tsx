@@ -91,7 +91,7 @@ export function PromptPreview({
 			<HoverCardContent
 				align="start"
 				alignOffset={-ROW_INSET_PX}
-				className="max-h-[min(24rem,var(--radix-hover-card-content-available-height))] overflow-y-auto whitespace-pre-wrap p-3 text-sm wrap-anywhere select-text"
+				className="ph-mask max-h-[min(24rem,var(--radix-hover-card-content-available-height))] overflow-y-auto whitespace-pre-wrap p-3 text-sm wrap-anywhere select-text"
 				collisionPadding={EDGE_PX}
 				data-prompt-preview
 				onEscapeKeyDown={(event) => {

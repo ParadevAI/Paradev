@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { countLines, firstLine, userMessageText } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
 import { CornerDownRight, Paperclip, Trash2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,
@@ -37,6 +37,8 @@ export function QueuedPromptRow({
 	onSteer: (id: string) => void;
 }) {
 	const { t } = useLingui();
+	const labelId = useId();
+	const filesId = useId();
 	const rowRef = useRef<HTMLDivElement>(null);
 	const finishedRef = useRef(false);
 	const previewRef = useRef<PromptPreviewHandle>(null);
@@ -77,9 +79,10 @@ export function QueuedPromptRow({
 
 	return (
 		<div
-			aria-label={files ? `${label}, ${files}` : label}
+			aria-describedby={files ? filesId : undefined}
+			aria-labelledby={labelId}
 			aria-selected={tabbable}
-			className="@container flex min-h-7 items-center gap-2 rounded-md pr-1 pl-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
+			className="ph-mask @container flex min-h-7 items-center gap-2 rounded-md pr-1 pl-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
 			data-drawer-stop={rowKey}
 			onBlur={(event) => {
 				const next = event.relatedTarget;
@@ -124,10 +127,10 @@ export function QueuedPromptRow({
 				/>
 			) : text ? (
 				<PromptPreview ref={previewRef} rowRef={rowRef} text={text}>
-					{label}
+					<span id={labelId}>{label}</span>
 				</PromptPreview>
 			) : (
-				<span className="min-w-0 flex-1 truncate" data-prompt-text>
+				<span className="min-w-0 flex-1 truncate" data-prompt-text id={labelId}>
 					{label}
 				</span>
 			)}
@@ -140,6 +143,11 @@ export function QueuedPromptRow({
 				>
 					<Paperclip className="size-3" />
 					{count}
+				</span>
+			)}
+			{files && (
+				<span hidden id={filesId}>
+					{files}
 				</span>
 			)}
 			{lines > 0 && !editing && (

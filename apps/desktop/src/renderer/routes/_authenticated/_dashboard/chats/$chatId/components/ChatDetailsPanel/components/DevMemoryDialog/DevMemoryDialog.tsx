@@ -59,7 +59,7 @@ export function DevMemoryDialog({
 	const name = dev.name;
 	return (
 		<Dialog open onOpenChange={onOpenChange}>
-			<DialogContent className="ph-mask sm:max-w-lg">
+			<DialogContent className="sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<DevFace devId={dev.id} size={24} />

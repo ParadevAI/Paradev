@@ -166,7 +166,7 @@ export function SecretRow({
 												onClick={handleCopy}
 												onMouseEnter={() => setValueHovered(true)}
 												onMouseLeave={() => setValueHovered(false)}
-												className="font-mono text-sm text-muted-foreground max-w-full text-left truncate rounded px-1 py-0.5 hover:bg-accent transition-colors cursor-pointer"
+												className="ph-no-capture font-mono text-sm text-muted-foreground max-w-full text-left truncate rounded px-1 py-0.5 hover:bg-accent transition-colors cursor-pointer"
 											>
 												{secret.value}
 											</button>

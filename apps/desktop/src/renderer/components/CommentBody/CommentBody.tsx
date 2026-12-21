@@ -9,7 +9,7 @@ const components = {
 };
 export function CommentBody({ body }: { body: string }) {
 	return (
-		<div className="ph-mask comment-pane-markdown min-w-0 select-text">
+		<div className="comment-pane-markdown min-w-0 select-text">
 			<article>
 				<CommentMarkdown body={body} components={components} />
 			</article>

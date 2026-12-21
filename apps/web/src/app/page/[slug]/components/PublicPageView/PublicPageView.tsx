@@ -97,7 +97,7 @@ export function PublicPageView({
 				</div>
 			</div>
 
-			<main className="ph-no-capture flex min-h-0 flex-1 flex-col">
+			<main className="flex min-h-0 flex-1 flex-col">
 				<PageUpdateBanner
 					version={offered?.version ?? null}
 					onView={viewOffered}

@@ -25,7 +25,7 @@ export function TurnBlocks({ state, live, turn }: TurnBlocksProps) {
 	const chat = state.chats.find((candidate) => candidate.id === turn.groupId);
 	const devs = chat ? chatDevs(state, chat) : [];
 	return (
-		<div className="flex min-w-0 flex-col gap-0.5">
+		<div className="ph-mask flex min-w-0 flex-col gap-0.5">
 			{turn.stream.blocks.map((block, index) => {
 				if (block.kind === "text") {
 					// biome-ignore lint/suspicious/noArrayIndexKey: blocks only append, so the index is the block's identity

@@ -246,7 +246,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 													message: "Unnamed key",
 												})}
 										</div>
-										<div className="ph-no-capture text-xs text-muted-foreground mt-0.5 font-mono truncate">
+										<div className="text-xs text-muted-foreground mt-0.5 font-mono truncate">
 											{key.start ?? "sk_..."}
 										</div>
 									</div>
