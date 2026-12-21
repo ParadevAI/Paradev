@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
 import { ticketAllows } from "./sessionTicketScope";
 
+test("a read ticket reaches only the head, not the event stream or history", () => {
+	expect(ticketAllows("read", "head")).toBe(true);
+	expect(ticketAllows("read", "events")).toBe(false);
+	expect(ticketAllows("read", "transcript")).toBe(false);
+	expect(ticketAllows("read", "append")).toBe(false);
+});
+
 test("a debug ticket reads the event stream and history, and writes nothing", () => {
 	expect(ticketAllows("debug", "head")).toBe(true);
 	expect(ticketAllows("debug", "events")).toBe(true);

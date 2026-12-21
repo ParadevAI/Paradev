@@ -4,7 +4,7 @@ import type { AgentSessionTicketScope } from "@superset/shared/usercontent";
 export type SessionAccess = "head" | "events" | "transcript" | "append" | "delete";
 
 const ALLOWS: Record<AgentSessionTicketScope, SessionAccess[]> = {
-	read: ["head", "events"],
+	read: ["head"],
 	debug: ["head", "events"],
 	agent: ["head", "events"],
 	write: ["head", "events", "transcript", "append"],
