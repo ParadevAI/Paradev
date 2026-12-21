@@ -55,7 +55,7 @@ import {
 	type SandboxFile,
 } from "./credentials";
 import { isProductionDeployment } from "./environment-build/deployment";
-import { IN_OVERLAY, SCRUB_TEMPLATE_UPPER_SCRIPT } from "./template-drive";
+import { IN_OVERLAY } from "./template-drive";
 
 export const HOST_SERVICE_PORT = SANDBOX_PORTS.hostService;
 /**
@@ -1165,6 +1165,31 @@ export const DRIVE_INHERITED_IDENTITY = [
 	),
 	SANDBOX_PATHS.workspaceDriveOwner,
 ];
+
+const UPPER_FS = "/var/lib/superset-overlay/upper";
+
+/** `INHERITED_IDENTITY` as the overlay upper keeps it: its home items in root's home, and the box's ssh host keys. The rest of it is bound from the drive or shared from the lower. */
+export const UPPER_INHERITED_IDENTITY = [
+	...INHERITED_IDENTITY.flatMap((path) =>
+		path.startsWith(`${SANDBOX_PATHS.home}/`)
+			? [`/root${path.slice(SANDBOX_PATHS.home.length)}`]
+			: [],
+	),
+	"/etc/ssh/ssh_host_*",
+];
+
+export const SCRUB_TEMPLATE_UPPER_SCRIPT = `upper_fs=${UPPER_FS}
+if [ -f ${SANDBOX_PATHS.workspaceDrive}/upper.img ]; then
+	mkdir -p "$upper_fs"
+	mount -o loop,noatime ${SANDBOX_PATHS.workspaceDrive}/upper.img "$upper_fs"
+	trap 'umount "$upper_fs"' EXIT
+	rm -rf -- ${UPPER_INHERITED_IDENTITY.map((path) => `"$upper_fs"/upper${path}`).join(" ")}
+	${stripClaudeSettingsCredentials(`${UPPER_FS}/upper/root`)}
+	sync -f "$upper_fs"
+	fstrim "$upper_fs"
+	trap - EXIT
+	umount "$upper_fs"
+fi`;
 
 /** A fork of a drive that a box holds is empty or stale, also after sync or fsfreeze. */
 export async function stopForDriveFork(

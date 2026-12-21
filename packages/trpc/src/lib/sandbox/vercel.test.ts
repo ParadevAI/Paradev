@@ -9,8 +9,9 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
+	chmodSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
@@ -44,6 +45,7 @@ import {
 	type SandboxClaim,
 	SandboxCrashedError,
 	SandboxNotReadyError,
+	SCRUB_TEMPLATE_UPPER_SCRIPT,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
 	stopIdleSandbox,
@@ -898,6 +900,87 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/home/.bash_history",
 		"/mnt/superset-drive/owner",
 	]);
+});
+
+function templateUpperScrub(failing: string[] = []) {
+	const dir = mkdtempSync(join(tmpdir(), "scrub-"));
+	const drive = join(dir, "drive");
+	const upperFs = join(dir, "upper-fs");
+	const calls = join(dir, "calls");
+	mkdirSync(drive);
+	writeFileSync(join(drive, "upper.img"), "");
+	writeFileSync(calls, "");
+	for (const command of ["mount", "sync", "fstrim", "umount", ...failing]) {
+		writeFileSync(
+			join(dir, command),
+			`#!/bin/sh\necho ${command} >> ${calls}\n${failing.includes(command) ? "exit 1\n" : ""}`,
+		);
+		chmodSync(join(dir, command), 0o755);
+	}
+	return {
+		upper: join(upperFs, "upper"),
+		run: () => {
+			const { status } = spawnSync(
+				"bash",
+				[
+					"-euo",
+					"pipefail",
+					"-c",
+					SCRUB_TEMPLATE_UPPER_SCRIPT.replaceAll(
+						SANDBOX_PATHS.workspaceDrive,
+						drive,
+					).replaceAll("/var/lib/superset-overlay/upper", upperFs),
+				],
+				{ env: { PATH: `${dir}:${process.env.PATH}` } },
+			);
+			return { status, calls: readFileSync(calls, "utf8") };
+		},
+	};
+}
+
+test("a template scrub drops from the overlay upper only the identity the home scrub drops, commits the frees before it trims, and unmounts", () => {
+	const scrub = templateUpperScrub();
+	const kept = [
+		"root/.config/gh/hosts.yml",
+		"root/.npmrc",
+		"root/.local/bin/tool",
+		"etc/environment",
+		"etc/ssh/sshd_config",
+		"var/log/syslog",
+		"var/cache/apt/pkgcache.bin",
+		"tmp/file",
+		"var/tmp/file",
+	];
+	const dropped = [
+		"root/.claude/.credentials.json",
+		"root/.claude/projects/a.jsonl",
+		"root/.codex/auth.json",
+		"root/.gitconfig",
+		"root/.bash_history",
+		"root/.zsh_history",
+		"etc/ssh/ssh_host_ed25519_key",
+	];
+	for (const file of [...kept, ...dropped]) {
+		mkdirSync(join(scrub.upper, file, ".."), { recursive: true });
+		writeFileSync(join(scrub.upper, file), "");
+	}
+	expect(scrub.run()).toEqual({
+		status: 0,
+		calls: "mount\nsync\nfstrim\numount\n",
+	});
+	expect(kept.filter((file) => !existsSync(join(scrub.upper, file)))).toEqual(
+		[],
+	);
+	expect(dropped.filter((file) => existsSync(join(scrub.upper, file)))).toEqual(
+		[],
+	);
+});
+
+test("a template scrub that fails after the mount still unmounts the upper", () => {
+	expect(templateUpperScrub(["rm"]).run()).toEqual({
+		status: 1,
+		calls: "mount\nrm\numount\n",
+	});
 });
 
 describe("stripClaudeSettingsCredentials", () => {
