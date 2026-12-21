@@ -8,7 +8,8 @@
 		"src",
 		"test",
 		"scripts/convert-environment",
-		"scripts/archive-gone-workspaces"
+		"scripts/archive-gone-workspaces",
+		"scripts/integration-db"
 	],
 	"exclude": ["node_modules", "src/**/*.integration.ts"]
 }
