@@ -371,26 +371,24 @@ function showLinuxUpdateLink(
 }
 
 function showSystemUpdateDialog(): void {
-	if (linuxInstall?.updateSource === "repository") {
-		showLinuxUpdateLink(
-			i18n._(
-				msg({
-					message:
-						"RPM and Arch packages require manual updates unless you add the Paradev repository.",
-				}),
-			),
-			i18n._(msg({ message: "Linux installation guide" })),
-			LINUX_INSTALL_GUIDE_URL,
-		);
-		return;
-	}
-	void dialog.showMessageBox({
-		type: "info",
-		title: i18n._(msg({ message: "Updates" })),
-		message: i18n._(
-			msg({ message: "Use your system package manager to update Paradev." }),
-		),
-	});
+	const message =
+		linuxInstall?.updateSource === "repository"
+			? i18n._(
+					msg({
+						message:
+							"RPM and Arch packages require manual updates unless you add the Paradev repository.",
+					}),
+				)
+			: i18n._(
+					msg({
+						message: "Use your system package manager to update Paradev.",
+					}),
+				);
+	showLinuxUpdateLink(
+		message,
+		i18n._(msg({ message: "Linux installation guide" })),
+		LINUX_INSTALL_GUIDE_URL,
+	);
 }
 
 function handlePackageUpdateCheck(request: () => void): boolean {

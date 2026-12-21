@@ -124,6 +124,7 @@ Use the URL and fingerprint announced for your channel. **The values below
 are placeholders.** If the repository has not been announced, use the GitHub
 downloads. A standalone RPM or Arch download needs manual updates until you
 add a repository. A standalone deb or writable AppImage supports in-app updates.
+For a read-only AppImage, use the tool that installed it or replace it manually.
 
 Pick one channel. The examples use Stable. For Canary set `channel=canary` and
 `package=paradev-canary`. Quit any standalone AppImage before switching. Check
@@ -214,11 +215,15 @@ after refreshing the index and installing through APT.
 Use the dedicated hostname for your channel. Add the preferences file before
 the source so APT only accepts the selected package from that host.
 After `apt update`, confirm the channel appears in `apt-cache madison`. On
-startup the desktop hands off updates to APT when the local index contains
-the matching binary package. If the query fails, Paradev retries every five
-minutes and pauses in-app updates to avoid bypassing APT. Run the query below
-to diagnose it. For a standalone deb, you can also download and install the
-latest deb manually while repairing APT.
+startup Paradev lets APT manage updates if any enabled source lists the
+binary package for that channel. This includes local mirrors, older snapshots
+and versions blocked by an APT pin. If a release is missing, check the source
+and version in `apt-cache madison` and the candidate and priorities in
+`apt-cache policy`. Refresh or repair the mirror before changing any pins.
+
+If the query fails, Paradev pauses in-app updates and retries every five
+minutes. Standalone deb users can download a newer deb manually while
+repairing APT.
 
 ```bash
 sudo tee "/etc/apt/preferences.d/$package.pref" >/dev/null <<PINS
@@ -242,6 +247,11 @@ apt-cache policy "$package"
 apt-cache madison "$package"
 sudo apt install "$package"
 ```
+
+To return to a standalone deb on a machine you manage, quit Paradev and
+disable the Paradev source. Run `sudo apt update` and confirm that
+`apt-cache madison "$package"` lists no binary packages. Restart Paradev to
+resume in-app updates. You can keep the installed package and its data.
 
 ### Fedora and compatible RPM distributions
 
