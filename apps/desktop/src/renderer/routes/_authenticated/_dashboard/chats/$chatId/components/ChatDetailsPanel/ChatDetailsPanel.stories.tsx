@@ -79,20 +79,22 @@ const taskRow = (canvasElement: HTMLElement, title: string) =>
 
 const menu = () => within(document.body).findByRole("menu");
 
+const noFilter = (canvasElement: HTMLElement) =>
+	expect(
+		within(canvasElement).queryByRole("button", { name: /filter by Dev/i }),
+	).toBeNull();
+
 export const GroupHome: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("group")).toBeNull();
-		await expect(filterButton(canvasElement)).toHaveAccessibleName(
-			"Filter by Dev",
-		);
+		await noFilter(canvasElement);
 		await expect(
-			canvas.getByRole("button", { name: /^Tasks/ }),
+			within(canvasElement).getByRole("button", { name: /^Tasks/ }),
 		).toHaveAccessibleName("Tasks 3 open");
 	},
 };
 
 export const FilterOpen: Story = {
+	args: { page: "tasks" },
 	play: async ({ canvasElement }) => {
 		await userEvent.click(filterButton(canvasElement));
 		const items = within(await menu()).getAllByRole("menuitemcheckbox");
@@ -107,6 +109,7 @@ export const FilterOpen: Story = {
 };
 
 export const DevPicked: Story = {
+	args: { page: "tasks" },
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(filterButton(canvasElement));
@@ -118,16 +121,20 @@ export const DevPicked: Story = {
 			"Showing Trip, filter by Dev",
 		);
 		await expect(
-			canvas.getByRole("button", { name: /^Tasks/ }),
-		).toHaveAccessibleName("Tasks 2 open");
-		await userEvent.click(canvas.getByRole("button", { name: /^Tasks/ }));
-		await expect(filterButton(canvasElement)).toBeVisible();
-		await expect(
 			taskRow(canvasElement, "Book the flights to Lisbon"),
 		).toHaveTextContent(/Trip$/);
 		await expect(
 			canvas.queryByText("Find a dinner place for Saturday"),
 		).toBeNull();
+		const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
+		await userEvent.click(
+			within(breadcrumb).getByRole("button", { name: "Trip" }),
+		);
+		await noFilter(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: /^Tasks/ }),
+		).toHaveAccessibleName("Tasks 3 open");
+		await userEvent.click(canvas.getByRole("button", { name: /^Tasks/ }));
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Show all Devs" }),
 		);
@@ -138,22 +145,26 @@ export const DevPicked: Story = {
 	},
 };
 
-export const HomeOfOneDev: Story = {
+export const HomeIgnoresTheTasksFilter: Story = {
 	args: { scope: "m-trip" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(filterButton(canvasElement)).toHaveAccessibleName(
-			"Showing Trip, filter by Dev",
-		);
+		await noFilter(canvasElement);
 		await expect(
 			canvas.getByRole("button", { name: /^Tasks/ }),
-		).toHaveAccessibleName("Tasks 2 open");
+		).toHaveAccessibleName("Tasks 3 open");
+		await expect(
+			canvas.getByRole("button", { name: /^Plugins/ }),
+		).toHaveAccessibleName("Plugins 4 in use");
 	},
 };
 
 export const TasksOfEveryDev: Story = {
 	args: { page: "tasks" },
 	play: async ({ canvasElement }) => {
+		await expect(filterButton(canvasElement)).toHaveAccessibleName(
+			"Filter by Dev",
+		);
 		await expect(
 			taskRow(canvasElement, "Find a dinner place for Saturday"),
 		).toHaveTextContent(/Scout$/);
@@ -167,6 +178,9 @@ export const TasksOfOneDev: Story = {
 	args: { page: "tasks", scope: "m-scout" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		await expect(filterButton(canvasElement)).toHaveAccessibleName(
+			"Showing Scout, filter by Dev",
+		);
 		await expect(
 			taskRow(canvasElement, "Find a dinner place for Saturday"),
 		).toHaveTextContent(/Scout$/);
@@ -174,13 +188,22 @@ export const TasksOfOneDev: Story = {
 	},
 };
 
+export const NoTasksForThePickedDev: Story = {
+	args: { page: "tasks", scope: "m-me" },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"Ask Juniper in the chat, and it adds them here.",
+			),
+		).toBeVisible();
+	},
+};
+
 export const DirectHome: Story = {
 	args: { chat: DIRECT, title: "Juniper" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.queryByRole("button", { name: /filter by Dev/i }),
-		).toBeNull();
+		await noFilter(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
 		await waitFor(() =>
 			expect(
@@ -234,6 +257,7 @@ export const PluginsOfEveryDev: Story = {
 	args: { page: "plugins" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		await noFilter(canvasElement);
 		await expect(
 			canvas.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
 		).toEqual(["Juniper", "Trip", "Scout"]);
@@ -246,20 +270,22 @@ export const PluginsOfEveryDev: Story = {
 	},
 };
 
-export const PluginsOfOneDev: Story = {
+export const PluginsIgnoreTheTasksFilter: Story = {
 	args: { page: "plugins", scope: "m-me" },
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
+		await noFilter(canvasElement);
 		await expect(
-			await canvas.findByRole("switch", { name: /Notion/ }),
-		).not.toBeChecked();
-		await expect(canvas.queryByRole("heading", { level: 3 })).toBeNull();
+			within(canvasElement)
+				.getAllByRole("heading", { level: 3 })
+				.map((h) => h.textContent),
+		).toEqual(["Juniper", "Trip", "Scout"]);
 	},
 };
 
 export const Memory: Story = {
-	args: { page: "memory" },
+	args: { page: "memory", scope: "m-trip" },
 	play: async ({ canvasElement }) => {
+		await noFilter(canvasElement);
 		await expect(
 			within(canvasElement).getAllByRole("heading", { level: 3 }).length,
 		).toBeGreaterThan(1);
@@ -270,9 +296,7 @@ export const People: Story = {
 	args: { page: "people" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.queryByRole("button", { name: /filter by Dev/i }),
-		).toBeNull();
+		await noFilter(canvasElement);
 		await expect(await canvas.findByText("Mateo Alvarez")).toBeVisible();
 		await expect(canvas.queryAllByText("Priya")).toHaveLength(1);
 	},

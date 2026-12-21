@@ -1334,6 +1334,9 @@ msgstr "{name} byl zastaven"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} se zastavil a nemůže přijímat zprávy."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} zatím nepoužívá žádné pluginy."
+
 msgid "{name} wants more access"
 msgstr "{name} chce rozšířený přístup"
 
@@ -12724,6 +12727,9 @@ msgstr "Styl Markdownu"
 msgid "Marked as viewed"
 msgstr "Označeno jako zobrazené"
 
+msgid "Marked it done"
+msgstr "Označil jako hotové"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Označeno jako připravené, ale nepodařilo se obnovit stav PR. Zkuste to za chvíli znovu"
 
@@ -13227,6 +13233,9 @@ msgstr "„{name}“ přesunuto do skupiny {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} přesunuto do: {destination}"
+
+msgid "Moved it back to To do"
+msgstr "Vrátil do „K vyřízení“"
 
 msgid "Moving {name} to {destination}"
 msgstr "Přesouvání {name} do: {destination}"
@@ -14749,6 +14758,9 @@ msgstr "Online"
 
 msgid "Online Now"
 msgstr "Právě online"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Tyto může měnit jen vlastník {name}."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Co {name} používá, může vidět a měnit jen jeho vlastník."
@@ -20914,6 +20926,9 @@ msgstr "Zahájeno"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Chatová relace spuštěna"
+
+msgid "Started it"
+msgstr "Začal"
 
 msgid "starting"
 msgstr "spouští se"

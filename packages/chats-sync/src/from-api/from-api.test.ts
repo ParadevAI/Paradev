@@ -258,3 +258,30 @@ test("a message sent with an API key names the key; others don't", () => {
 	);
 	expect(toMessage(apiMessage({}))).not.toHaveProperty("viaKey");
 });
+
+test("a Dev's card for a task it moved says to what; a status this build does not know is dropped", () => {
+	expect(
+		toMessage(apiMessage({ taskId: "t1", taskChange: { status: "done" } })),
+	).toMatchObject({ taskId: "t1", taskChange: { status: "done" } });
+	expect(
+		toMessage(apiMessage({ taskId: "t1", taskChange: { status: "blocked" } })),
+	).not.toHaveProperty("taskChange");
+});
+
+test("a Dev you do not own keeps the names of the plugins it uses", () => {
+	const state = fromBootstrap(
+		bootstrap({
+			devs: [
+				apiDev({
+					id: "m-priya",
+					ownerUserId: "u2",
+					pluginNames: ["linear", "github"],
+				}),
+			],
+		}),
+	);
+	expect(state.devs["m-priya"]).toMatchObject({
+		pluginNames: ["linear", "github"],
+	});
+	expect(state.devs["m-priya"]).not.toHaveProperty("plugins");
+});

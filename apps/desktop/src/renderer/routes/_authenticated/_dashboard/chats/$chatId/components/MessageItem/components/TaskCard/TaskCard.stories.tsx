@@ -28,6 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const ToDo: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
+		await expect(canvas.queryByText(/^Marked it done/)).toBeNull();
 		await userEvent.click(
 			canvas.getByRole("button", {
 				name: "Complete Book the flights to Lisbon",
@@ -46,4 +47,23 @@ export const InProgressAndOverdue: Story = {
 
 export const Done: Story = {
 	args: { task: task("t-packing") },
+};
+
+export const DevMarkedItDone: Story = {
+	args: { task: { ...task("t-flights"), status: "done" }, change: "done" },
+	play: async ({ canvasElement }) => {
+		const card = within(canvasElement)
+			.getByText("Book the flights to Lisbon")
+			.closest('[role="button"]');
+		await expect(card).toHaveTextContent(/^Marked it done/);
+	},
+};
+
+export const DevMovedItBack: Story = {
+	args: { task: { ...task("t-hotel"), status: "todo" }, change: "todo" },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("Moved it back to To do"),
+		).toBeVisible();
+	},
 };

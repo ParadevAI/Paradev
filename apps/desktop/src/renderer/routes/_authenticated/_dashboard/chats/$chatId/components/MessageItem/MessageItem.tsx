@@ -94,6 +94,7 @@ export const MessageItem = memo(function MessageItem({
 		<TaskCard
 			state={state}
 			task={task}
+			change={message.taskChange?.status}
 			onOpen={() => actions.openTask(task.id)}
 			onToggle={() => actions.toggleTask(task.id)}
 		/>

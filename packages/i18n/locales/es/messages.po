@@ -1334,6 +1334,9 @@ msgstr "{name} se detuvo"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} se detuvo y no puede recibir mensajes."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} aún no usa ningún plugin."
+
 msgid "{name} wants more access"
 msgstr "{name} quiere más acceso"
 
@@ -12724,6 +12727,9 @@ msgstr "Estilo de Markdown"
 msgid "Marked as viewed"
 msgstr "Marcado como visto"
 
+msgid "Marked it done"
+msgstr "La marcó como hecha"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Marcado como listo, pero no se pudo actualizar el estado del PR. Inténtalo de nuevo en un momento"
 
@@ -13227,6 +13233,9 @@ msgstr "«{name}» movida a {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} se movió a {destination}"
+
+msgid "Moved it back to To do"
+msgstr "La devolvió a Por hacer"
 
 msgid "Moving {name} to {destination}"
 msgstr "Moviendo {name} a {destination}"
@@ -14749,6 +14758,9 @@ msgstr "En línea"
 
 msgid "Online Now"
 msgstr "En línea ahora"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Solo el propietario de {name} puede cambiarlos."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Solo el propietario de {name} puede ver y cambiar lo que usa."
@@ -20914,6 +20926,9 @@ msgstr "Iniciada"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sesión de chat iniciada"
+
+msgid "Started it"
+msgstr "La empezó"
 
 msgid "starting"
 msgstr "iniciando"

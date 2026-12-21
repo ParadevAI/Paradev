@@ -22,7 +22,9 @@ const { inlineTurnRuns } = await import("../turns/inline-runs");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { generateBoxKeys } = await import("../turns/box-tokens");
-const { armMissedTasks, fireTask } = await import("./chat-tasks");
+const { armMissedTasks, fireTask, updateChatTask } = await import(
+	"./chat-tasks"
+);
 const keys = generateBoxKeys();
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -156,6 +158,7 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 	expect(await thread(group.id)).toEqual([
 		"person (card): /task summarise the launch notes",
 		"dev: Summary is ready.",
+		"dev (card): Marked it done: summarise the launch notes",
 	]);
 	const { activity } = await owner.chats.taskActivity({ taskId });
 	expect(activity.map((entry) => entry.kind)).toEqual([
@@ -169,6 +172,43 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 	const after = await owner.chats.bootstrap({ organizationId: ORG });
 	expect(after.tasks.find((task) => task.id === taskId)?.status).toBe("done");
 	expect(published).toContain("task.updated");
+});
+
+test("a Dev that moves a task's status posts one card for it; a person who moves it posts none", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Mover",
+		color: "#F2B23E",
+		description: "Moves tasks",
+	});
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task book the venue",
+		task: { title: "book the venue", assignee: "me" },
+	});
+	const taskId = sent.task?.id ?? "";
+	await owner.chats.updateTask({ taskId, patch: { status: "done" } });
+	await owner.chats.updateTask({ taskId, patch: { status: "todo" } });
+	const actor = { kind: "dev" as const, agentId: dev.id, userId: OWNER };
+	await updateChatTask(deps, actor, taskId, { title: "book the big venue" });
+	await updateChatTask(deps, actor, taskId, { status: "done" });
+	await updateChatTask(deps, actor, taskId, { status: "done" });
+
+	expect(await thread(group.id)).toEqual([
+		"person (card): /task book the venue",
+		"dev (card): Marked it done: book the big venue",
+	]);
+	const after = await owner.chats.bootstrap({ organizationId: ORG });
+	const cards = after.messages.filter(
+		(message) => message.groupId === group.id && message.authorDevId,
+	);
+	expect(cards).toEqual([
+		expect.objectContaining({
+			authorDevId: dev.id,
+			taskId,
+			taskChange: { status: "done" },
+		}),
+	]);
 });
 
 test("a comment whose turn gets no run keeps the comment, and its turn ends with a note", async () => {

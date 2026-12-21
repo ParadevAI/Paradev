@@ -53,6 +53,8 @@ export interface Dev {
 	paradevAccess?: boolean;
 	/** The owner's plugins it may use, by name; only shown to the owner. */
 	plugins?: string[];
+	/** The plugins it uses, by name; shown to everyone who sees it. */
+	pluginNames?: string[];
 	/** Its chosen look (core's `DEV_LOOK_IDS`: a character's id, or "plain"); null or absent: dressed by its words. */
 	look?: string | null;
 	/** The voice it speaks in (core's `DEV_VOICES` id); null or absent: the server's default voice. */
@@ -78,6 +80,8 @@ export interface Message {
 	at: string;
 	/** Set when the message shared a task; the card renders from the task, so it stays live. */
 	taskId?: string;
+	/** Set on a Dev's card for a task it moved: the status it moved it to. */
+	taskChange?: { status: TaskStatus };
 	/** Set when the message is an app's card (a publish, restore or share); it renders from the app, so it stays live. */
 	appId?: string;
 	/** The version the card announced. */

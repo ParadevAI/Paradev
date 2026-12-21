@@ -1334,6 +1334,9 @@ msgstr "{name} 已停止"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} 已停止，無法接收訊息。"
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} 還沒有使用外掛。"
+
 msgid "{name} wants more access"
 msgstr "{name} 要求更多存取權限"
 
@@ -12724,6 +12727,9 @@ msgstr "Markdown樣式"
 msgid "Marked as viewed"
 msgstr "已標記為已檢視"
 
+msgid "Marked it done"
+msgstr "已標記為完成"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "已標記為可審查，但無法重新整理PR狀態。請稍後重試"
 
@@ -13227,6 +13233,9 @@ msgstr "已將「{name}」移動到 {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "已將 {name} 移至{destination}"
+
+msgid "Moved it back to To do"
+msgstr "已移回「待辦」"
 
 msgid "Moving {name} to {destination}"
 msgstr "正在將 {name} 移至{destination}"
@@ -14749,6 +14758,9 @@ msgstr "線上"
 
 msgid "Online Now"
 msgstr "目前線上"
+
+msgid "Only {name}'s owner can change these."
+msgstr "只有 {name} 的擁有者能變更這些。"
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "只有 {name} 的擁有者能查看和變更它使用的內容。"
@@ -20914,6 +20926,9 @@ msgstr "開始時間"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "已啟動聊天工作階段"
+
+msgid "Started it"
+msgstr "已開始"
 
 msgid "starting"
 msgstr "啟動中"

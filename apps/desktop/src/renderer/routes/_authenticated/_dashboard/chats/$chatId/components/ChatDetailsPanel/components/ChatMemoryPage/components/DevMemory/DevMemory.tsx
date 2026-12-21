@@ -10,7 +10,7 @@ import { DevHeading } from "../../../DevHeading";
 interface DevMemoryProps {
 	dev: Dev;
 	chatId: string;
-	/** Headed by the Dev, when the page shows every Dev's. */
+	/** Headed by the Dev, when the chat has two or more Devs. */
 	named: boolean;
 }
 

@@ -1334,6 +1334,9 @@ msgstr "{name} dihentikan"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} berhenti dan tidak dapat menerima pesan."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} belum memakai plugin apa pun."
+
 msgid "{name} wants more access"
 msgstr "{name} meminta akses lebih"
 
@@ -12724,6 +12727,9 @@ msgstr "Gaya markdown"
 msgid "Marked as viewed"
 msgstr "Ditandai sudah dilihat"
 
+msgid "Marked it done"
+msgstr "Menandainya selesai"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Ditandai siap, tetapi status PR tidak dapat diperbarui. Coba lagi sebentar lagi"
 
@@ -13227,6 +13233,9 @@ msgstr "\"{name}\" dipindahkan ke {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} dipindahkan ke {destination}"
+
+msgid "Moved it back to To do"
+msgstr "Mengembalikannya ke Belum dikerjakan"
 
 msgid "Moving {name} to {destination}"
 msgstr "Memindahkan {name} ke {destination}"
@@ -14749,6 +14758,9 @@ msgstr "Online"
 
 msgid "Online Now"
 msgstr "Online Sekarang"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Hanya pemilik {name} yang dapat mengubah ini."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Hanya pemilik {name} yang dapat melihat dan mengubah apa yang dipakainya."
@@ -20914,6 +20926,9 @@ msgstr "Dimulai"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sesi chat dimulai"
+
+msgid "Started it"
+msgstr "Memulainya"
 
 msgid "starting"
 msgstr "memulai"

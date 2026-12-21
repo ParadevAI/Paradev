@@ -52,23 +52,49 @@ export const SaveFails: Story = {
 	},
 };
 
+const NOT_MINE = {
+	...OWN_DEV,
+	ownerId: "person-mateo",
+	paradevAccess: undefined,
+	plugins: undefined,
+};
+
 export const ReadOnly: Story = {
 	args: {
-		dev: {
-			...OWN_DEV,
-			ownerId: "person-mateo",
-			paradevAccess: undefined,
-			plugins: undefined,
-		},
+		dev: { ...NOT_MINE, pluginNames: ["linear", "github"] },
 		named: true,
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("heading", { name: "Relay" })).toBeVisible();
 		await expect(
-			canvas.getByText("Only Relay's owner can see and change what it uses."),
+			canvas.getAllByRole("listitem").map((item) => item.textContent),
+		).toEqual(["Linear", "GitHub"]);
+		await expect(
+			canvas.getByText("Only Relay's owner can change these."),
 		).toBeVisible();
 		await expect(canvas.queryByRole("switch")).toBeNull();
+		await expect(canvas.queryByRole("checkbox")).toBeNull();
+	},
+};
+
+export const ReadOnlyWithNone: Story = {
+	args: { dev: { ...NOT_MINE, pluginNames: [] }, named: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Relay uses no plugins yet.")).toBeVisible();
+		await expect(canvas.queryByRole("list")).toBeNull();
+	},
+};
+
+export const ReadOnlyFromAnOlderServer: Story = {
+	args: { dev: NOT_MINE, named: true },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"Only Relay's owner can see and change what it uses.",
+			),
+		).toBeVisible();
 	},
 };
 
