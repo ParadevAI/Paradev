@@ -688,7 +688,14 @@ describe("probeIdentity", () => {
 	});
 
 	describe("huggingface_mcp", () => {
-		const authenticated = (id: string, name: string) => ({
+		const authenticated = (
+			id: string,
+			name: string,
+			credential: Record<string, unknown> = {
+				type: "oauth",
+				scopes: ["openid", "profile", "read-mcp"],
+			},
+		) => ({
 			status: "authenticated",
 			account: {
 				id,
@@ -698,7 +705,7 @@ describe("probeIdentity", () => {
 				is_pro: false,
 			},
 			organizations: [],
-			credential: { type: "oauth", scopes: ["openid", "profile", "read-mcp"] },
+			credential,
 		});
 
 		const respondWhoami = (whoami: Record<string, unknown>) => {
@@ -778,19 +785,29 @@ describe("probeIdentity", () => {
 			});
 		});
 
-		test("two accounts get two ids", async () => {
+		test("two accounts are two connections, and one account by both methods is one", async () => {
 			respondWhoami(authenticated("000000000000000000000001", "user-one"));
 			const first = await probe("hf_oauth_one");
 			respondWhoami(authenticated("000000000000000000000002", "user-two"));
 			const second = await probe("hf_oauth_two");
+			respondWhoami(
+				authenticated("000000000000000000000001", "user-one", {
+					type: "personal_access_token",
+					role: "read",
+				}),
+			);
+			const firstByToken = await probe("hf_token_one", "api_key");
 
 			expect(second.account.id).not.toBe(first.account.id);
-			expect(second.account.label).toBe("user-two");
+			expect(firstByToken.account.id).toBe(first.account.id);
 		});
 
 		test("an access token is sent as a bearer token to the same tool", async () => {
 			const calls = respondWhoami(
-				authenticated("000000000000000000000003", "token-user"),
+				authenticated("000000000000000000000003", "token-user", {
+					type: "personal_access_token",
+					role: "fine_grained",
+				}),
 			);
 
 			const identity = await probe("hf_test_token", "api_key");
