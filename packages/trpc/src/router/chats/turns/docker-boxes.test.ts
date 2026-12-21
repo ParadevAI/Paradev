@@ -112,4 +112,28 @@ describe("dockerBoxes", () => {
 			"box_other",
 		);
 	});
+
+	test("a command whose box stops under it fails with a plain reason", async () => {
+		const exits = [
+			{ ok: false, stdout: "", stderr: "" },
+			{ ok: false, stdout: "", stderr: "", signal: "SIGTERM" },
+			{
+				ok: false,
+				stdout: "",
+				stderr: `Error response from daemon: container ${RUNNER} is not running`,
+			},
+		];
+		const boxes = dockerBoxes({
+			image: "img",
+			upstreamUrl: "http://api",
+			docker: async () => exits.shift() ?? { ok: true, stdout: "", stderr: "" },
+		});
+		const run = () =>
+			boxes.commands(AGENT).run({ script: "", env: {}, timeoutMs: 1000 });
+		await expect(run()).rejects.toThrow(
+			"the box stopped while the command ran",
+		);
+		await expect(run()).rejects.toThrow("the command did not end in 1000 ms");
+		await expect(run()).rejects.toThrow("the box is not running");
+	});
 });

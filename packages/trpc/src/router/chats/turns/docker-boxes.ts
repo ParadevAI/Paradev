@@ -66,7 +66,13 @@ export type DockerCli = (
 		stdin?: string | Uint8Array;
 		timeoutMs?: number;
 	},
-) => Promise<{ ok: boolean; stdout: string; stderr: string; bytes?: Buffer }>;
+) => Promise<{
+	ok: boolean;
+	stdout: string;
+	stderr: string;
+	bytes?: Buffer;
+	signal?: string;
+}>;
 
 const dockerCli: DockerCli = (args, opts = {}) =>
 	new Promise((resolve) => {
@@ -87,16 +93,29 @@ const dockerCli: DockerCli = (args, opts = {}) =>
 		child.on("error", (error) =>
 			resolve({ ok: false, stdout: "", stderr: error.message }),
 		);
-		child.on("close", (code) => {
+		child.on("close", (code, signal) => {
 			const bytes = Buffer.concat(out);
 			resolve({
 				ok: code === 0,
 				stdout: bytes.toString("utf8").trim(),
 				stderr: stderr.trim(),
 				bytes,
+				...(signal ? { signal } : {}),
 			});
 		});
 	});
+
+/** Why a `docker exec` gave nothing back. A box stopped under the command leaves stderr empty. */
+function execFailure(
+	ran: { stderr: string; signal?: string },
+	timeoutMs?: number,
+): string {
+	if (ran.signal) return `the command did not end in ${timeoutMs} ms`;
+	if (!ran.stderr) return "the box stopped while the command ran";
+	if (/No such container|is not running/i.test(ran.stderr))
+		return "the box is not running";
+	return `docker exec failed: ${ran.stderr}`;
+}
 
 /** `-e NAME` without a value makes docker read it from its own env, so secrets never appear in argv. */
 const envFlags = (env: Record<string, string>) =>
@@ -248,7 +267,7 @@ export function dockerBoxes(opts: {
 						{ env, timeoutMs },
 					);
 					if (!ran.ok && !ran.stdout)
-						throw new Error(`docker exec failed: ${ran.stderr}`);
+						throw new Error(execFailure(ran, timeoutMs));
 					return {
 						exitCode: ran.ok ? 0 : 1,
 						stdout: ran.stdout,
@@ -259,7 +278,7 @@ export function dockerBoxes(opts: {
 					const read = await docker(["exec", name, "cat", "--", path]);
 					if (read.ok) return new Uint8Array(read.bytes ?? Buffer.alloc(0));
 					if (/No such file/i.test(read.stderr)) return null;
-					throw new Error(`docker exec failed: ${read.stderr}`);
+					throw new Error(execFailure(read));
 				},
 				async writeFile(path, bytes) {
 					await must(

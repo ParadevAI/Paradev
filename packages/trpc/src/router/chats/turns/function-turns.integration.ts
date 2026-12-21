@@ -642,6 +642,44 @@ test("a turn's end sets the Dev idle only when no other turn of it runs", async 
 	expect(await devStatus(devId)).toBe("idle");
 });
 
+test("a replaced turn's end keeps the Dev working while its newer turn waits", async () => {
+	flagOn = true;
+	deps = { ...testDeps(undefined, 0), turnRuns: recordedRuns([]) };
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await deps.boxes.wake(devId, {
+		boxId: "box_1",
+		credential: "",
+		env: {},
+		files: {},
+	});
+	const replaced = await newTurn({
+		agentId: devId,
+		groupId,
+		prompt: "first",
+		status: "running",
+		startedAt: new Date(),
+		superseded: true,
+		stopReason: "replaced",
+	});
+	const newer = await newTurn({ agentId: devId, groupId, prompt: "second" });
+	await db
+		.update(chatsAgents)
+		.set({ status: "running" })
+		.where(eq(chatsAgents.id, devId));
+	await finishTurn(deps, replaced.id, { timedOut: false });
+	expect(await devStatus(devId)).toBe("running");
+	await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: "deleted" })
+		.where(eq(chatsTurns.id, newer.id));
+	expect(await claimTurn(deps, newer.id)).toEqual({
+		kind: "done",
+		outcome: { cancelled: true },
+	});
+	expect(await devStatus(devId)).toBe("idle");
+});
+
 test("a step of a turn past its time limit does not run, so the claim's stale cut-off never sees it running", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);

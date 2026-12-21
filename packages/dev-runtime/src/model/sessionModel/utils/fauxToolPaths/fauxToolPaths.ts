@@ -87,8 +87,10 @@ export function helperStep(context: ToolContext): AssistantMessage | undefined {
 	const command =
 		/\brun with timeout (\d+): (.+)$/.exec(task) ?? /\brun: ()(.+)$/.exec(task);
 	if (command) {
-		const messages = context.messages as { role: string; content?: unknown }[];
-		const output = messages.findLast((m) => m.role === "toolResult");
+		const results = (
+			context.messages as { role: string; content?: unknown }[]
+		).filter((message) => message.role === "toolResult");
+		const output = results.at(-1);
 		if (!output)
 			return call("bash", {
 				command: command[2],

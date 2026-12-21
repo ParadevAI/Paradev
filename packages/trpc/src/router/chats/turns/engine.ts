@@ -502,7 +502,13 @@ export async function claimTurn(
 		return { kind: "run", runtime: turn.runtime };
 	});
 	const settled = ended as { turn: TurnRow; error: string | null } | null;
-	if (settled) await settleTurnEvent(settled.turn, settled);
+	if (settled) {
+		await settleTurnEvent(settled.turn, settled);
+		await settleDevStatus(settled.turn, {
+			boxUp: (await deps.boxes.status(settled.turn.agentId)) !== null,
+			now: nowOf(deps),
+		});
+	}
 	return claim;
 }
 
@@ -1847,6 +1853,44 @@ function outcomeOf(turn: TurnRow | null): TurnOutcome {
 }
 
 /**
+ * After a turn of the Dev ended: idle when no other turn of it runs or waits,
+ * stopped when its box is down and no other turn runs. The newer turn of a
+ * replaced one waits, so the Dev stays working in that chat between the two.
+ */
+async function settleDevStatus(
+	turn: Pick<TurnRow, "id" | "agentId" | "groupId">,
+	{ boxUp, now }: { boxUp: boolean; now: Date },
+) {
+	const fresh = new Date(now.getTime() - STALE_TURN_MS);
+	const others = await db
+		.select({ status: chatsTurns.status })
+		.from(chatsTurns)
+		.where(
+			and(
+				eq(chatsTurns.agentId, turn.agentId),
+				ne(chatsTurns.id, turn.id),
+				or(
+					and(
+						eq(chatsTurns.status, "running"),
+						gt(chatsTurns.startedAt, fresh),
+					),
+					and(
+						eq(chatsTurns.status, "queued"),
+						eq(chatsTurns.superseded, false),
+						gt(chatsTurns.createdAt, fresh),
+					),
+				),
+			),
+		);
+	const running = others.some((other) => other.status === "running");
+	if (!boxUp && !running) {
+		await setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null });
+	} else if (others.length === 0) {
+		await setStatus(turn.agentId, turn.groupId, "idle", { lastActiveAt: now });
+	}
+}
+
+/**
  * Step 4, however the turn went: stops it on the box if it never settled,
  * marks the Dev idle (stopped if its box never woke), publishes `turn.ended`,
  * lets the Dev's next queued turn go and schedules the idle stop. A turn that
@@ -1901,23 +1945,7 @@ export async function finishTurn(
 		}
 		last = ended;
 		// Read after this turn's end, so of two turns that end together at least one sees the other ended.
-		const [other] = await db
-			.select({ id: chatsTurns.id })
-			.from(chatsTurns)
-			.where(
-				and(
-					eq(chatsTurns.agentId, turn.agentId),
-					eq(chatsTurns.status, "running"),
-					ne(chatsTurns.id, turnId),
-					gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
-				),
-			)
-			.limit(1);
-		if (!other) {
-			await (boxUp
-				? setStatus(turn.agentId, turn.groupId, "idle", { lastActiveAt: now })
-				: setStatus(turn.agentId, turn.groupId, "stopped", { boxId: null }));
-		}
+		await settleDevStatus(turn, { boxUp, now });
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.ended",
 			...turnEvent(turn),
