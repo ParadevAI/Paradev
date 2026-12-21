@@ -23188,9 +23188,6 @@ msgstr "從 Gmail 觸發自動化。"
 msgid "Trigger automations from Teams channel messages."
 msgstr "用Teams頻道訊息觸發自動化。"
 
-msgid "Trigger not found"
-msgstr "未找到觸發器"
-
 msgid "Triggers"
 msgstr "觸發器"
 

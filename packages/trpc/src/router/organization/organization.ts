@@ -262,39 +262,6 @@ export const organizationRouter = {
 			return org ?? null;
 		}),
 
-	getInvitation: personProcedure
-		.input(z.uuid())
-		.query(async ({ ctx, input }) => {
-			const invitation = await getInvitationById(input);
-			const isInvitee =
-				ctx.session.user.email.toLowerCase() === invitation.email.toLowerCase();
-
-			if (!isInvitee) {
-				await verifyOrgAdmin(ctx.session.user.id, invitation.organizationId);
-			}
-
-			return {
-				id: invitation.id,
-				email: invitation.email,
-				role: invitation.role,
-				status: invitation.status,
-				expiresAt: invitation.expiresAt,
-				isExpired: isInvitationExpired(invitation.expiresAt),
-				organization: {
-					id: invitation.organization.id,
-					name: invitation.organization.name,
-					slug: invitation.organization.slug,
-					logo: invitation.organization.logo,
-				},
-				inviter: {
-					id: invitation.inviter.id,
-					name: invitation.inviter.name,
-					email: invitation.inviter.email,
-					image: invitation.inviter.image,
-				},
-			};
-		}),
-
 	getInvitationPreview: publicProcedure
 		.input(
 			z.object({

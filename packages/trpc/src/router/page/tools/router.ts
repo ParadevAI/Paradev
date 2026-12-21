@@ -239,37 +239,4 @@ export const pageToolRouter = {
 				),
 			);
 		}),
-
-	revokeTool: personProcedure
-		.input(z.object({ pageId: z.string().uuid(), plugin: name }))
-		.mutation(async ({ ctx, input }) => {
-			await db
-				.delete(pageToolGrants)
-				.where(
-					and(
-						eq(pageToolGrants.pageId, input.pageId),
-						eq(pageToolGrants.userId, ctx.session.user.id),
-						eq(pageToolGrants.plugin, input.plugin),
-					),
-				);
-			return { ok: true as const };
-		}),
-
-	toolGrants: personProcedure
-		.input(z.object({ pageId: z.string().uuid() }))
-		.query(async ({ ctx, input }) =>
-			db
-				.select({
-					plugin: pageToolGrants.plugin,
-					connectionId: pageToolGrants.connectionId,
-					createdAt: pageToolGrants.createdAt,
-				})
-				.from(pageToolGrants)
-				.where(
-					and(
-						eq(pageToolGrants.pageId, input.pageId),
-						eq(pageToolGrants.userId, ctx.session.user.id),
-					),
-				),
-		),
 } satisfies TRPCRouterRecord;

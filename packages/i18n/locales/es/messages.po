@@ -23188,9 +23188,6 @@ msgstr "Activa automatizaciones desde Gmail."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Dispara automatizaciones desde los mensajes de los canales de Teams."
 
-msgid "Trigger not found"
-msgstr "Disparador no encontrado"
-
 msgid "Triggers"
 msgstr "Disparadores"
 

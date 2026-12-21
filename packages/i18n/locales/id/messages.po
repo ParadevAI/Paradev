@@ -23188,9 +23188,6 @@ msgstr "Picu otomatisasi dari Gmail."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Picu otomatisasi dari pesan channel Teams."
 
-msgid "Trigger not found"
-msgstr "Pemicu tidak ditemukan"
-
 msgid "Triggers"
 msgstr "Pemicu"
 

@@ -23188,9 +23188,6 @@ msgstr "Gmail から自動化をトリガーします。"
 msgid "Trigger automations from Teams channel messages."
 msgstr "Teamsのチャンネルメッセージからオートメーションを起動します。"
 
-msgid "Trigger not found"
-msgstr "トリガーが見つかりません"
-
 msgid "Triggers"
 msgstr "トリガー"
 

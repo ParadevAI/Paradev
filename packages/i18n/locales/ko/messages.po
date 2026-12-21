@@ -23188,9 +23188,6 @@ msgstr "Gmail에서 자동화를 트리거합니다."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Teams 채널 메시지에서 자동화를 트리거합니다."
 
-msgid "Trigger not found"
-msgstr "트리거를 찾을 수 없습니다"
-
 msgid "Triggers"
 msgstr "트리거"
 

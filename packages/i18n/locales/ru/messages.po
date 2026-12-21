@@ -23188,9 +23188,6 @@ msgstr "Запускайте автоматизации из Gmail."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Запускайте автоматизации по сообщениям в каналах Teams."
 
-msgid "Trigger not found"
-msgstr "Триггер не найден"
-
 msgid "Triggers"
 msgstr "Триггеры"
 
