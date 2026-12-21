@@ -2,15 +2,20 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
-// The `dev` command inside a box. The box's proxy adds the box's credential; the chat comes from the turn's env.
+// The `dev` command inside a box. The box's proxy adds the box's credential; the chat and, in a function turn, the turn's token come from the command's env.
 
 const api = (process.env.DEV_API_URL ?? "").replace(/\/+$/, "");
 const chat = process.env.DEV_GROUP_ID ?? "";
+const turnToken = process.env.DEV_TURN_TOKEN;
+const whoAsks: Record<string, string> = {
+	"x-dev-chat": chat,
+	...(turnToken ? { "x-dev-turn": turnToken } : {}),
+};
 
 async function call(path: string, body?: unknown): Promise<unknown> {
 	const response = await fetch(`${api}${path}`, {
 		method: body === undefined ? "GET" : "POST",
-		headers: { "x-dev-chat": chat, "content-type": "application/json" },
+		headers: { ...whoAsks, "content-type": "application/json" },
 		...(body === undefined ? {} : { body: JSON.stringify(body) }),
 	});
 	const said = (await response.json().catch(() => ({}))) as {
@@ -188,7 +193,7 @@ const FILES_DIR = join(process.env.DEV_AGENT_DIR ?? "/agent", "files");
 async function raw(path: string, init?: RequestInit): Promise<Response> {
 	const response = await fetch(`${api}${path}`, {
 		...init,
-		headers: { "x-dev-chat": chat, ...init?.headers },
+		headers: { ...whoAsks, ...init?.headers },
 	});
 	if (!response.ok) {
 		const said = (await response.json().catch(() => ({}))) as {

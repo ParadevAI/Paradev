@@ -105,6 +105,16 @@ describe("the Dev's files", () => {
 		]);
 	});
 
+	test("leave memory/you.md unread once the owner's notes are stored", async () => {
+		const host = folderHost(folder);
+		await readAgentFiles(host, {
+			chatId: "chat-1",
+			maxBytes: 1024,
+			ownerNotes: false,
+		});
+		expect(host.reads).not.toContain("/agent/memory/you.md");
+	});
+
 	test("are at most MAX_DEV_SKILL_FILES skill files, read a few at a time", async () => {
 		const skills = Object.fromEntries(
 			Array.from({ length: MAX_DEV_SKILL_FILES + 5 }, (_, i) => [

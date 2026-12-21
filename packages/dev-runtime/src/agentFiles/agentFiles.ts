@@ -86,19 +86,24 @@ async function inBatches<T, R>(
 
 /**
  * The Dev's files a step's prompt reads, from its folder on the host: `AGENTS.md`, this chat's `rules/<chatId>.md`,
- * `memory/you.md` and up to MAX_DEV_SKILL_FILES `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder
- * that is not there is left out.
+ * `memory/you.md` (unless `ownerNotes` is false) and up to MAX_DEV_SKILL_FILES `skills/<name>/SKILL.md`, each cut to
+ * `maxBytes`. A file or folder that is not there is left out.
  */
 export async function readAgentFiles(
 	host: AgentFilesHost,
-	opts: { agentDir?: string; chatId: string; maxBytes: number },
+	opts: {
+		agentDir?: string;
+		chatId: string;
+		maxBytes: number;
+		ownerNotes?: boolean;
+	},
 ): Promise<AgentFile[]> {
 	const agentDir = opts.agentDir ?? AGENT_DIR;
 	const skills = await list(host, join(agentDir, "skills"));
 	const paths = [
 		"AGENTS.md",
 		`rules/${opts.chatId}.md`,
-		"memory/you.md",
+		...(opts.ownerNotes === false ? [] : ["memory/you.md"]),
 		...skills
 			.filter((entry) => entry.isDirectory)
 			.slice(0, MAX_DEV_SKILL_FILES)

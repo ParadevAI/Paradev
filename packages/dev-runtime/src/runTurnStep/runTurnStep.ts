@@ -51,6 +51,11 @@ import {
 	MODEL_REQUEST_ROOM_MS,
 } from "../definition/index.ts";
 import {
+	ownerNotesExtension,
+	type SaveOwnerNotes,
+} from "../ownerNotesTool/index.ts";
+import { OWNER_NOTES_TOOL } from "../prompt/memory/index.ts";
+import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
 	type RolloverReason,
@@ -141,6 +146,8 @@ export interface TurnStepInput {
 	chatActions?: StepChatActions;
 	/** `agent`, `send_message` and `list_agents`; a helper starts none. */
 	subagents?: SubagentActions;
+	/** Saves the owner's notes Paradev keeps. Offered only where the definition loads them: the owner's 1:1 and another Dev's question. */
+	saveOwnerNotes?: SaveOwnerNotes;
 	/** The chat's background work: `bash` with the background, `monitor` and `task_stop`. A helper has none. */
 	background?: BackgroundHost;
 	/** Whether this turn may move work to the background; true by default. */
@@ -476,6 +483,11 @@ export async function runTurnStep(
 	const canBackground = input.canBackground ?? true;
 	const withSkills =
 		!helper && input.skills !== undefined && definition.skills.length > 0;
+	const saveOwnerNotes =
+		!helper &&
+		(definition.instructions.ownerOneToOne || definition.instructions.devAsk)
+			? input.saveOwnerNotes
+			: undefined;
 	const { box } = input;
 	const waiting: string[] = [];
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
@@ -551,6 +563,7 @@ export async function runTurnStep(
 				]
 			: []),
 		...(subagents ? [subagents.extension] : []),
+		...(saveOwnerNotes ? [ownerNotesExtension(saveOwnerNotes)] : []),
 		...(withSkills
 			? [loadSkillExtension({ index: definition.skills, store: input.skills! })]
 			: []),
@@ -637,6 +650,7 @@ export async function runTurnStep(
 						...(input.background ? DEFERRED_BACKGROUND_TOOLS : []),
 						...(chat ? CHAT_TOOLS : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
+						...(saveOwnerNotes ? [OWNER_NOTES_TOOL] : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),
 						...(input.apps ? ["mcp__*"] : []),

@@ -14,9 +14,12 @@ import {
 	verifyTurnToken,
 } from "./box-tokens";
 
-/** Added to every request a box makes to the API by the box's network proxy. */
+/**
+ * Added to every request a box makes to the API by the box's network proxy.
+ * For a function turn it reaches only the job-event route.
+ */
 export const BOX_CREDENTIAL_HEADER = "x-dev-box";
-/** Sent instead of the box credential by a turn's step running in the API. */
+/** A function turn's token: sent by its step in the API, and from its box by the `dev` CLI (DEV_TURN_TOKEN). */
 export const TURN_TOKEN_HEADER = "x-dev-turn";
 /** The chat a box's request is for, set by the runner. Not a secret: the credential says who is asking. */
 export const CHAT_HEADER = "x-dev-chat";
@@ -125,7 +128,8 @@ async function wasInChat(agentId: string, groupId: string) {
 
 /**
  * `boxAgent`, during the Dev's running turn in that chat. With `background`,
- * also after a turn there in the last two hours, acting as that turn.
+ * also after a turn there in the last two hours, acting as that turn. Only a
+ * turn that runs in the box: a function turn's box acts with the turn token.
  */
 export async function boxTurn(
 	keys: BoxKeys,
@@ -134,7 +138,7 @@ export async function boxTurn(
 ): Promise<BoxClaims> {
 	const { agentId, groupId } = await boxAgent(keys, headers);
 	const [turn] = await db
-		.select({ id: chatsTurns.id, userId: chatsTurns.userId })
+		.select(turnAuth)
 		.from(chatsTurns)
 		.where(
 			and(
@@ -148,7 +152,7 @@ export async function boxTurn(
 	if (!turn && opts.background) {
 		const since = new Date((opts.now ?? new Date()).getTime() - BACKGROUND_MS);
 		const [last] = await db
-			.select({ id: chatsTurns.id, userId: chatsTurns.userId })
+			.select(turnAuth)
 			.from(chatsTurns)
 			.where(
 				and(
@@ -160,6 +164,7 @@ export async function boxTurn(
 			.orderBy(desc(chatsTurns.startedAt))
 			.limit(1);
 		if (last) {
+			inBox(last);
 			return {
 				agentId,
 				groupId,
@@ -176,7 +181,35 @@ export async function boxTurn(
 			"This Dev has no turn running in that chat",
 		);
 	}
+	inBox(turn);
 	return { agentId, groupId, userId: turn.userId, turnId: turn.id };
+}
+
+const turnAuth = {
+	id: chatsTurns.id,
+	userId: chatsTurns.userId,
+	runtime: chatsTurns.runtime,
+};
+
+function inBox(turn: Pick<typeof chatsTurns.$inferSelect, "runtime">) {
+	if (turn.runtime !== "box") {
+		throw new BoxRequestError(
+			401,
+			"turn_token",
+			`This turn runs outside the Dev's box: send its turn token (DEV_TURN_TOKEN) in the ${TURN_TOKEN_HEADER} header`,
+		);
+	}
+}
+
+/** The turn a chat, model or app route acts in: the turn token's, else the box's turn that runs in the box. */
+export function requestTurn(
+	keys: BoxKeys,
+	headers: Headers,
+	opts: { background?: boolean } = {},
+): Promise<BoxClaims> {
+	return headers.has(TURN_TOKEN_HEADER)
+		? tokenTurn(keys, headers)
+		: boxTurn(keys, headers, opts);
 }
 
 export interface TurnRow {
