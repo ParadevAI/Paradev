@@ -65,24 +65,6 @@ export function signBoxToken(
 		.sign(keys.privateKey);
 }
 
-const EXEC_TOKEN_TTL_S = 10 * 60;
-
-export async function signExecToken(
-	keys: BoxKeys,
-	input: { boxId: string; now?: number },
-): Promise<{ token: string; expiresAt: number }> {
-	const issuedAt = Math.floor((input.now ?? Date.now()) / 1000);
-	const expiresAt = issuedAt + EXEC_TOKEN_TTL_S;
-	const token = await new SignJWT({ scope: "exec" })
-		.setProtectedHeader({ alg: "ES256" })
-		.setSubject("chats-api")
-		.setAudience(input.boxId)
-		.setIssuedAt(issuedAt)
-		.setExpirationTime(expiresAt)
-		.sign(keys.privateKey);
-	return { token, expiresAt: expiresAt * 1000 };
-}
-
 const TURN_TOKEN_TTL_S = 5 * 60;
 
 export interface TurnTokenClaims {
