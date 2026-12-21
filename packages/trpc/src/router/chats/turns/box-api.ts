@@ -27,7 +27,12 @@ import {
 	cliTasks,
 	listCliTasks,
 } from "../tasks/cli-tasks";
-import { type BoxClaims, BoxRequestError, boxAgent, boxTurn } from "./box-auth";
+import {
+	type BoxClaims,
+	BoxRequestError,
+	boxAgent,
+	requestTurn,
+} from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
 import {
 	chatFileContent,
@@ -195,7 +200,9 @@ const metered = (work: Promise<unknown>) =>
 async function model(deps: BoxApiDeps, request: Request, path: string) {
 	let claims: BoxClaims;
 	try {
-		claims = await boxTurn(deps.keys, request.headers, { background: true });
+		claims = await requestTurn(deps.keys, request.headers, {
+			background: true,
+		});
 	} catch (error) {
 		if (!(error instanceof BoxRequestError)) throw error;
 		return json(error.status, {
@@ -277,7 +284,13 @@ async function settled(deps: BoxApiDeps, request: Request, turnId: string) {
 		? await db
 				.select({ groupId: chatsTurns.groupId })
 				.from(chatsTurns)
-				.where(and(eq(chatsTurns.id, id.data), eq(chatsTurns.agentId, agentId)))
+				.where(
+					and(
+						eq(chatsTurns.id, id.data),
+						eq(chatsTurns.agentId, agentId),
+						eq(chatsTurns.runtime, "box"),
+					),
+				)
 		: [];
 	if (!id.success || turn?.groupId !== groupId) {
 		throw new BoxRequestError(
@@ -292,7 +305,7 @@ async function settled(deps: BoxApiDeps, request: Request, turnId: string) {
 }
 
 async function message(deps: BoxApiDeps, request: Request, endsTurn: boolean) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const { text, replyTo } = boxMessage.parse(await request.json());
 	const posted = await postDevMessage(claims, { text, endsTurn, replyTo });
 	if (posted === "task") {
@@ -319,7 +332,7 @@ const question = z.object({
 
 /** `dev ask`: one Dev's question to another in the turn's chat, answered to the asker only. */
 async function ask(deps: BoxApiDeps, request: Request) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const body = question.parse(await request.json());
 	const answer = await askDev(deps.turns, claims, body.dev, body.question);
 	return json(200, { answer });
@@ -329,7 +342,7 @@ const notices = z.object({ text: z.string().trim().min(1).max(40_000) });
 
 /** The runner's notices of background work that ended while no turn ran in the chat. */
 async function notice(deps: BoxApiDeps, request: Request) {
-	const claims = await boxTurn(deps.keys, request.headers, {
+	const claims = await requestTurn(deps.keys, request.headers, {
 		background: true,
 	});
 	const { text } = notices.parse(await request.json());
@@ -350,7 +363,7 @@ const fileShare = z.object({
 
 /** `dev file share`: the file's bytes as the body, its name, type and caption in the query. */
 async function shareFile(deps: BoxApiDeps, request: Request) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const query = new URL(request.url).searchParams;
 	const input = fileShare.parse({
 		name: query.get("name") ?? "",
@@ -385,7 +398,7 @@ const taskComment = z.object({ text: z.string().trim().min(1).max(10_000) });
 
 /** `dev task`: a Dev's work on the tasks of its turn's chat. */
 async function tasks(deps: BoxApiDeps, request: Request, path: string) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const actor = await devActor(claims);
 	const now = new Date();
 	if (path === "/cli/tasks") {
@@ -443,7 +456,7 @@ const readLimit = z.coerce.number().int().min(1).max(200).default(20);
 
 /** What a Dev reads of its turn's chat: `/cli/messages?limit=` and `/cli/members`. */
 async function read(deps: BoxApiDeps, request: Request, path: string) {
-	const claims = await boxTurn(deps.keys, request.headers, {
+	const claims = await requestTurn(deps.keys, request.headers, {
 		background: true,
 	});
 	if (path === "/cli/messages") {
@@ -526,20 +539,20 @@ export async function handleBoxRequest(
 		if (path === "/cli/notifications") return await notice(deps, request);
 		if (path === "/cli/files") return await shareFile(deps, request);
 		if (path === "/cli/notify") {
-			const claims = await boxTurn(deps.keys, request.headers);
+			const claims = await requestTurn(deps.keys, request.headers);
 			const { text } = noteText.parse(await request.json());
 			await postDevNote(claims, `says: ${text}`);
 			return new Response(null, { status: 204 });
 		}
 		if (path === "/cli/questions") {
-			const claims = await boxTurn(deps.keys, request.headers);
+			const claims = await requestTurn(deps.keys, request.headers);
 			const asked = askSchema.parse(await request.json());
 			return json(201, { question: await askQuestion(claims, asked) });
 		}
 		const settling =
 			/^\/cli\/questions\/([0-9a-f-]{36})\/(release|cancel)$/.exec(path);
 		if (settling?.[1]) {
-			const claims = await boxTurn(deps.keys, request.headers);
+			const claims = await requestTurn(deps.keys, request.headers);
 			if (settling[2] === "release") {
 				return json(200, await releaseQuestion(claims, settling[1]));
 			}
