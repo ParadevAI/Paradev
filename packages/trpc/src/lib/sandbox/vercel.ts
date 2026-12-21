@@ -289,10 +289,7 @@ export async function waitForDriveDetached(
 	}
 }
 
-export function findDrive(
-	name: string,
-	signal?: AbortSignal,
-): Promise<Drive | null> {
+function findDrive(name: string, signal?: AbortSignal): Promise<Drive | null> {
 	return Drive.get({ ...credentials(), name, signal }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
@@ -1077,7 +1074,7 @@ function hasNothingToResume(error: unknown): boolean {
  * Identity a workspace writes for itself on boot. A golden must carry none of
  * it, or every fork would come up as the promoted workspace.
  */
-export const INHERITED_IDENTITY = [
+const INHERITED_IDENTITY = [
 	SANDBOX_PATHS.conf,
 	// A fork's logs start with its own boot, not the golden's.
 	SANDBOX_PATHS.logs,
