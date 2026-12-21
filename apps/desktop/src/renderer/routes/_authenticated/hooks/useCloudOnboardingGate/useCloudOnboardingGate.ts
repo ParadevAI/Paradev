@@ -15,6 +15,7 @@ import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/c
 import { trackProOnboardingView } from "renderer/routes/_authenticated/utils/trackProOnboardingView";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { cloudOnboardingStarted } from "./utils/cloudOnboardingStarted";
+import { firstStartThisSession } from "./utils/firstStartThisSession";
 import { firstThisSession } from "./utils/firstThisSession";
 import { launchOnboardingSteps } from "./utils/launchOnboardingSteps";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
@@ -126,7 +127,7 @@ export function useCloudOnboardingGate({
 
 	const reportStarted = useCallback(
 		(steps: CloudOnboardingStep[], trigger: CloudOnboardingTrigger) => {
-			if (organizationId && firstThisSession(`${organizationId}:started`)) {
+			if (organizationId && firstStartThisSession(organizationId, trigger)) {
 				track("cloud_onboarding_started", { steps, trigger, ...groups });
 			}
 		},
