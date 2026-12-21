@@ -1,9 +1,9 @@
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 import { logControl } from "../../lib/control-log";
 import { keepaliveWindowMs, topUpSandboxSession } from "../../lib/sandbox";
 import { sandboxProcedure } from "../../trpc";
-import { isLiveStatus } from "../cloud-workspace/live";
 import { recordSandboxAwake } from "../cloud-workspace/sandbox-expiry";
 
 /** What a cloud workspace's box asks of the API about itself. */
@@ -20,7 +20,7 @@ export const sandboxRouter = {
 		)
 		.mutation(async ({ ctx, input }) => {
 			const workspace = ctx.sandboxWorkspace;
-			if (isLiveStatus(workspace.status)) {
+			if (isLiveCloudWorkspaceStatus(workspace.status)) {
 				const session = await topUpSandboxSession(
 					workspace.providerSandboxId,
 					keepaliveWindowMs(input?.pingsEveryMs),

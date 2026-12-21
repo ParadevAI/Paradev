@@ -348,8 +348,7 @@ async function provision(
 				organizationId: row.organizationId,
 				bootId,
 			},
-			from: ["provisioning", "awake", "asleep"],
-			box: providerSandboxId,
+			where: eq(cloudWorkspaces.providerSandboxId, providerSandboxId),
 			reason: provisionFailureReason(error),
 			error,
 		});

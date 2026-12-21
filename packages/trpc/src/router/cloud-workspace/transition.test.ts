@@ -46,17 +46,16 @@ describe("transitionCloudWorkspace", () => {
 		]);
 	});
 
-	test("a guarded archive writes only a row in one of those statuses that still names that box", async () => {
+	test("an archive with no `from` leaves every status but archived", async () => {
 		wheres.length = 0;
-		await transitionCloudWorkspace({
-			id: "ws_1",
-			from: ["asleep", "failed"],
-			box: "sbx_checked",
-			to: "archived",
-		});
-		const { sql, params } = new PgDialect().sqlToQuery(wheres[0] as SQL);
-		expect(sql).toContain('"status" in ($2, $3)');
-		expect(sql).toContain('"provider_sandbox_id" = $4');
-		expect(params).toEqual(["ws_1", "asleep", "failed", "sbx_checked"]);
+		await transitionCloudWorkspace({ id: "ws_1", to: "archived" });
+		const { params } = new PgDialect().sqlToQuery(wheres[0] as SQL);
+		expect(params).toEqual([
+			"ws_1",
+			"provisioning",
+			"awake",
+			"asleep",
+			"failed",
+		]);
 	});
 });

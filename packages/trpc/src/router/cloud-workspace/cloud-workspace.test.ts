@@ -197,7 +197,6 @@ stub(sandbox, {
 		};
 	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
-	sandboxExists: async () => true,
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
 		{ id: "repo-1", defaultBranch: "main" },
@@ -651,11 +650,28 @@ describe("cloudWorkspace.list for an organization without cloud access", () => {
 describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
 	const archived = { ...ROW, status: "archived", deletedAt: new Date() };
 
-	test("a row with a drive comes back on its box; a row without one is provisioned on a new box", async () => {
+	test("a row with a drive comes back on its box: awake, recorded and watched while it runs, asleep when it stopped; a row without one is provisioned on a new box", async () => {
 		foundRow = { ...archived, workspaceDrive: "drive-1" };
 		updated = [];
+		queuedJobs = [];
+		running = true;
 		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
-		expect(updated).toEqual([expect.objectContaining({ status: "awake" })]);
+		expect(queuedJobs).toEqual([
+			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
+		]);
+		running = false;
+		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
+		expect(updated).toEqual([
+			expect.objectContaining({
+				status: "awake",
+				sandboxUrl: "https://box-1.example",
+				sandboxSessionId: "session_1",
+				sandboxExpiresAt: expect.any(Date),
+			}),
+			expect.objectContaining({ status: "asleep" }),
+		]);
+		expect(updated[1]).not.toHaveProperty("sandboxUrl");
+		expect(queuedJobs).toHaveLength(1);
 
 		foundRow = { ...archived, workspaceDrive: null };
 		updated = [];

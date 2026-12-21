@@ -74,7 +74,6 @@ const defaultDeps: TeardownDeps = {
 	archiveWorkspace: async (id) => {
 		await transitionCloudWorkspace({
 			id,
-			from: ["provisioning", "awake", "asleep", "failed"],
 			to: "archived",
 			set: { sandboxUrl: null, deletedAt: new Date() },
 		});
