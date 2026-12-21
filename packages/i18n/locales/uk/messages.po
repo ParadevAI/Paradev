@@ -15821,6 +15821,9 @@ msgstr "Paradev не вдалося перенести деякі ваші пр�
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev не вдалося завершити вхід. Спробуйте ще раз."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Не вдалося отримати дані від APT. Наступна спроба через п’ять хвилин. Якщо ви встановили пакет .deb вручну, можете завантажити найновішу версію."
+
 msgid "Paradev CPU"
 msgstr "CPU Paradev"
 

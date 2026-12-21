@@ -15827,6 +15827,9 @@ msgstr "Paradev non è riuscito a trasferire alcuni dei tuoi progetti o workspac
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev non è riuscito a completare l'accesso. Riprova."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev non ha potuto interrogare APT e riproverà tra cinque minuti. Se hai installato il pacchetto .deb manualmente, puoi scaricare l’ultima versione."
+
 msgid "Paradev CPU"
 msgstr "CPU di Paradev"
 

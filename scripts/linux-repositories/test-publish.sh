@@ -7,6 +7,7 @@ export GNUPGHOME=$work/gnupg STORE=$work/store
 trap 'gpgconf --kill all; rm -rf "$work"' EXIT
 export LINUX_PACKAGE_BUCKET=test LINUX_PACKAGE_URL=https://packages.invalid AWS_ENDPOINT_URL_S3=https://storage.invalid
 export AWS_ACCESS_KEY_ID=unused AWS_SECRET_ACCESS_KEY=unused
+export EXPECTED_RELEASE_ID=1 METADATA=$work/metadata.json
 mkdir -m700 "$GNUPGHOME"
 cd "$work"
 gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'Paradev upload fixture' rsa2048 sign 1d
@@ -15,6 +16,13 @@ mkdir -p "$repo"/{nix,arch/{x86_64,aarch64},rpm/{x86_64,aarch64}/repodata,apt/di
 gpg --batch --armor --export > "$repo/paradev.asc"
 printf 'apt' | gpg --batch --clearsign > "$repo/apt/dists/stable/InRelease"
 
+gh() {
+  case "$1 $2" in
+    'api '*/latest) echo "${LATEST_ID:-1}" ;;
+    'api '*/releases/tags/*) cat "$METADATA" ;;
+    *) return 1 ;;
+  esac
+}
 aws() {
   local method=$2 path=$STORE/$6 etag=''
   if [[ -f $path ]]; then etag=$(sha256sum < "$path" | cut -d' ' -f1); fi
@@ -23,7 +31,9 @@ aws() {
       if [[ -z $etag ]]; then echo NoSuchKey >&2; return 1; fi
       cp "$path" "${!#}" ;;
     put-object)
-      if [[ $path == *"${STOP_AT:-never}" ]]; then echo 'simulated interruption' >&2; return 1; fi
+      if [[ $path == *"${STOP_AT:-never}" || ${8##*/} == "${STOP_AT:-never}" ]]; then
+        echo 'simulated interruption' >&2; return 1
+      fi
       if [[ ${13} == --if-none-match && -n $etag ]] || [[ ${13} == --if-match && $etag != "${14}" ]]; then
         echo PreconditionFailed >&2; return 1
       fi
@@ -34,16 +44,21 @@ aws() {
   echo "$etag"
 }
 curl() {
-  local dir path=${4#"$LINUX_PACKAGE_URL/stable/"}
+  local dir path=${4#"$LINUX_PACKAGE_URL/stable/"} pointer=$STORE/stable/current.json
   [[ -z ${OFFLINE:-} ]] || return 1
+  if [[ ${!#} == "X-Paradev-Candidate: "* ]]; then
+    dir=$(jq -er .candidate.generation "$pointer") || return 1
+    [[ ${!#} == "X-Paradev-Candidate: $dir" ]] || return 1
+  else
+    dir=$(jq -er .generation "$pointer") || return 1
+  fi
   if [[ $1 == -fsSI ]]; then
     sha256sum < "$STORE/stable/files/$path" | cut -d' ' -f1
     return
   fi
-  dir=$(jq -er .generation "$STORE/stable/current.json")
   cp "$STORE/stable/snapshots/$dir/$path" "$6"
 }
-export -f aws curl
+export -f gh aws curl
 
 fixture() {
   local version=$1 file
@@ -55,7 +70,13 @@ fixture() {
       gpg --batch --yes --detach-sign "$file"
     fi
   done
-  seq 6 | sed "s/^/$version-/" > packages.sha256
+  export TAG=desktop-v$version
+  for file in "paradev-$version-"{amd64,arm64}.deb "paradev-$version-1."{x86_64,aarch64}.rpm \
+              "paradev-bin-$version-1-"{x86_64,aarch64}.pkg.tar.zst; do
+    printf '%s  %s\n' "$(printf %s "$file" | sha256sum | cut -d' ' -f1)" "$file"
+  done > packages.sha256
+  jq -Rs '{id:1, draft:false, assets:[split("\n")[] | select(length>0) | split("  ") |
+    {name:.[1], digest:("sha256:"+.[0])}]}' packages.sha256 > "$METADATA"
 }
 publish() { bash "$scripts/upload.sh" stable site "$1" packages.sha256; }
 reject() {
@@ -77,6 +98,13 @@ STOP_AT=paradev.files reject 1.0.1
 grep -q 'simulated interruption' log
 OFFLINE=1 reject 1.0.1
 grep -q 'failed verification' log
+LATEST_ID=2 reject 1.0.1
+grep -q 'superseded' log
+if STOP_AT=next.json publish 1.0.1 > log 2>&1; then exit 1; fi
+grep -q 'simulated interruption' log
+jq -e '.version == "1.0.0" and .candidate.version == "1.0.1"' "$STORE/stable/current.json"
 publish 1.0.1
-jq -e '.version == "1.0.1"' "$STORE/stable/current.json"
+jq -e '.version == "1.0.1" and .candidate == null' "$STORE/stable/current.json"
+generation=$(jq -er .generation "$STORE/stable/current.json")
+cmp first "$STORE/stable/snapshots/$generation/previous.json"
 grep -Fxq 1.0.0 "$STORE/stable/files/nix/paradev-1.0.0.tar.gz"

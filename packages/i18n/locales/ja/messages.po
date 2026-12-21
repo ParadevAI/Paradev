@@ -15827,6 +15827,9 @@ msgstr "Paradev は一部の v1 プロジェクトまたはワークスペース
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradevはサインインを完了できませんでした。もう一度お試しください。"
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev は APT への問い合わせに失敗しました。5 分後に再試行します。.deb パッケージを手動でインストールした場合は、最新版をダウンロードできます。"
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 

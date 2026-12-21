@@ -23,7 +23,12 @@ export default {
 		const bucket = channel === "stable" ? env.STABLE : env.CANARY;
 		const pointer = await bucket.get(`${channel}/current.json`);
 		if (!pointer) return missing();
-		const { generation, indexes, flake, disabled } = await pointer.json();
+		const active = await pointer.json();
+		const probe = request.headers.get("X-Paradev-Candidate");
+		if (probe && probe !== active.candidate?.generation) return missing();
+		const { generation, indexes, flake, disabled } = probe
+			? active.candidate
+			: active;
 		if (disabled) return missing();
 		const index = Object.hasOwn(indexes, path);
 		const rolling =
@@ -54,7 +59,9 @@ export default {
 			"Accept-Ranges": "bytes",
 			ETag: file.httpEtag,
 			"Cache-Control":
-				index || rolling ? "no-store" : "public, max-age=31536000, immutable",
+				probe || index || rolling
+					? "no-store"
+					: "public, max-age=31536000, immutable",
 		});
 		const partial = range && file.range;
 		if (partial) {

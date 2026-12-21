@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: ${{ inputs.test_linux && github.run_id || 'desktop-canary-release' }}
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   check-changes:

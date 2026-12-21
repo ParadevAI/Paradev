@@ -15827,6 +15827,9 @@ msgstr "Paradev tidak dapat memindahkan beberapa proyek atau workspace v1 Anda. 
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev tidak bisa menyelesaikan proses masuk. Silakan coba lagi."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev tidak dapat memeriksa APT dan akan mencoba lagi dalam lima menit. Jika Anda menginstal paket .deb secara manual, Anda dapat mengunduh versi terbaru."
+
 msgid "Paradev CPU"
 msgstr "CPU Paradev"
 

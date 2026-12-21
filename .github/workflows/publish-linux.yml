@@ -109,7 +109,7 @@ jobs:
       deployment: ${{ inputs.apply }}
     concurrency:
       group: ${{ !inputs.apply && github.run_id || needs.resolve.outputs.channel == 'canary' && 'desktop-canary-release' || 'linux-stable-release' }}
-      cancel-in-progress: false
+      queue: max
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
       CHANNEL: ${{ needs.resolve.outputs.channel }}
@@ -180,6 +180,8 @@ jobs:
       - name: Promote the complete repository
         if: inputs.apply
         env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_RELEASE_ID: ${{ needs.resolve.outputs.id }}
           LINUX_PACKAGE_BUCKET: ${{ secrets.LINUX_PACKAGE_BUCKET }}
           LINUX_PACKAGE_URL: ${{ secrets.LINUX_PACKAGE_URL }}
           AWS_ACCESS_KEY_ID: ${{ secrets.LINUX_PACKAGE_ACCESS_KEY_ID }}

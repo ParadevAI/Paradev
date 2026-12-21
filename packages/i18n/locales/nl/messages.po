@@ -15827,6 +15827,9 @@ msgstr "Paradev kon sommige van je v1-projecten of -workspaces niet overzetten. 
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev kon het inloggen niet voltooien. Probeer het opnieuw."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev kon APT niet raadplegen en probeert het over vijf minuten opnieuw. Als je het .deb-pakket handmatig hebt geïnstalleerd, kun je de nieuwste versie downloaden."
+
 msgid "Paradev CPU"
 msgstr "CPU van Paradev"
 

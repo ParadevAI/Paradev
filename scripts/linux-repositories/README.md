@@ -25,7 +25,8 @@ the repository publisher. For installation see [Installation after publication](
    ```
 
    After approval, deploy the Worker in the account that owns both buckets.
-   Attach one dedicated HTTPS custom domain at its root. Keep the Worker
+   Attach a dedicated HTTPS hostname for each channel. APT pins by host, so
+   do not share a hostname with another package source. Keep the Worker
    in control of caching. It serves GET and HEAD on `/stable/` and `/canary/`,
    including range requests. A channel returns 404 until its first promotion.
    Keep the bucket bindings and infrastructure permissions out of the build jobs.
@@ -41,7 +42,7 @@ the repository publisher. For installation see [Installation after publication](
 | Secret | Value |
 | --- | --- |
 | `LINUX_PACKAGE_BUCKET` | The channel's private bucket name |
-| `LINUX_PACKAGE_URL` | Worker origin, e.g. `https://packages.example.invalid` without a path |
+| `LINUX_PACKAGE_URL` | Channel's Worker origin, e.g. `https://packages.example.invalid` without a path |
 | `LINUX_PACKAGE_ENDPOINT` | R2 S3 endpoint, e.g. `https://ACCOUNT_ID.r2.cloudflarestorage.com` |
 | `LINUX_PACKAGE_ACCESS_KEY_ID`, `LINUX_PACKAGE_SECRET_ACCESS_KEY` | Bucket-specific credentials |
 | `LINUX_PACKAGE_SIGNING_KEY` | ASCII-armored RSA secret subkey export for unattended GnuPG signing |
@@ -74,15 +75,20 @@ the last step pushes only `PKGBUILD` and `.SRCINFO` to `paradev-bin` or
    confirms the release still matches. Verify a clean install from the
    published channel before announcing it.
 
-The publisher reads back each object. A conditional write to `current.json`
-switches all indexes and detached signatures together. If the public checks
-fail, the publisher conditionally restores the previous snapshot or disables
-a new channel. A client spanning a switch can retry a failed signature check.
+The publisher reads back every object and checks the candidate through the
+Worker using a per-attempt header. Ordinary clients keep the previous indexes
+throughout verification. The publisher rechecks the release ID, latest Stable
+status and package hashes just before a conditional write to `current.json`
+switches all indexes and detached signatures together. A client spanning a
+switch can retry a failed signature check.
 Keep historical package files, signatures, APT by-hash indexes and versioned
 Nix inputs. Cached package lists and pinned Nix configurations still use them.
 
-For an interrupted job, inspect the public endpoints and retry the same run
-ID while it remains current. An identical release verifies the active snapshot
+If a job stops before activation, the Worker ignores its leftover candidate.
+A new channel stays unavailable. The previous pointer is also saved privately
+in `snapshots/<generation>/previous.json` within the channel. Inspect the public
+endpoints and retry the same run ID while it remains current. If the channel
+has moved on, use the current release. An identical release verifies the active snapshot
 before retrying AUR. Never overwrite published bytes or downgrade a channel.
 Ship a higher version for a correction. A change of key or public URL requires
 a separate trust migration.
@@ -116,7 +122,9 @@ open the packaged version. The packages leave your user data in place.
 
 Set `base` to the public HTTPS origin and `fingerprint` to the independently
 verified uppercase primary fingerprint. Run in Bash and keep the same shell
-for your distribution's instructions. Stop if any command fails.
+for your distribution's instructions. Stop if any command fails. Only add a
+source you trust to install system software. Package filters limit package
+selection, but installation scripts run as root.
 
 ```bash
 channel=stable
@@ -186,11 +194,25 @@ updates. Choose one source for the package.
 ### Ubuntu, Debian and derivatives
 
 Upgrade an older Canary deb before adding Stable if both share the old launcher.
+Use the dedicated hostname for your channel. Add the preferences file before
+the source so APT only accepts the selected package from that host.
 After `apt update`, confirm the channel appears in `apt-cache madison`. On
 startup the desktop hands off updates to APT when the local index contains
-the matching binary package. The source filename can be customized.
+the matching binary package. If the query fails, Paradev retries every five
+minutes and pauses in-app updates to avoid bypassing APT. Run the query below
+to diagnose it. For a standalone deb, you can also download and install the
+latest deb manually while repairing APT.
 
 ```bash
+sudo tee "/etc/apt/preferences.d/$package.pref" >/dev/null <<PINS
+Package: $package
+Pin: origin "${base#https://}"
+Pin-Priority: 500
+
+Package: /.+/:any
+Pin: origin "${base#https://}"
+Pin-Priority: -1
+PINS
 sudo tee "/etc/apt/sources.list.d/$package.sources" >/dev/null <<SOURCES
 Types: deb
 URIs: $base/$channel/apt
@@ -199,6 +221,7 @@ Components: main
 Signed-By: /etc/paradev/$package.asc
 SOURCES
 sudo apt update
+apt-cache policy "$package"
 apt-cache madison "$package"
 sudo apt install "$package"
 ```
@@ -211,6 +234,7 @@ sudo tee "/etc/yum.repos.d/$package.repo" >/dev/null <<REPO
 name=Paradev $channel
 baseurl=$base/$channel/rpm/\$basearch
 enabled=1
+includepkgs=$package
 gpgcheck=1
 repo_gpgcheck=1
 gpgkey=file:///etc/paradev/$package.asc
@@ -248,6 +272,8 @@ Use the manager that installed the package, for example `omarchy pkg drop parade
 For Nix remove the input and package from the configuration and rebuild.
 
 When retiring the repository, remove only your channel's source and key.
+On Debian or Ubuntu, remove `/etc/apt/preferences.d/$package.pref` after
+removing the source and refreshing APT.
 On Omarchy first remove `~/.config/omarchy/hooks/pre-refresh-pacman.d/$package`.
 On Arch remove the matching Include line before deleting `/etc/pacman.d/$package.conf`.
 Remove the pacman trust entry with `sudo pacman-key --delete "$fingerprint"`

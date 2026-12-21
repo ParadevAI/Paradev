@@ -3,7 +3,7 @@ import { statfsSync } from "node:fs";
 import { msg } from "@lingui/core/macro";
 import * as Sentry from "@sentry/electron/main";
 import { i18n } from "@superset/i18n";
-import { LINUX_INSTALL_GUIDE_URL } from "@superset/shared/constants";
+import { COMPANY, LINUX_INSTALL_GUIDE_URL } from "@superset/shared/constants";
 import { app, dialog, autoUpdater as nativeUpdater, shell } from "electron";
 import log from "electron-log/main";
 import {
@@ -348,30 +348,40 @@ function showUpdateStagedDialog(): void {
 	});
 }
 
+function showLinuxUpdateLink(
+	message: string,
+	label: string,
+	url: string,
+): void {
+	void dialog
+		.showMessageBox({
+			type: "info",
+			title: i18n._(msg({ message: "Updates" })),
+			message,
+			buttons: [label, i18n._(msg({ message: "Close" }))],
+			defaultId: 1,
+			cancelId: 1,
+		})
+		.then(({ response }) => {
+			if (response === 0) return shell.openExternal(url);
+		})
+		.catch((error) =>
+			log.error("[auto-updater] Cannot open the Linux update link", error),
+		);
+}
+
 function showSystemUpdateDialog(): void {
 	if (linuxInstall?.updateSource === "repository") {
-		void dialog
-			.showMessageBox({
-				type: "info",
-				title: i18n._(msg({ message: "Updates" })),
-				message: i18n._(
-					msg({
-						message:
-							"RPM and Arch packages require manual updates unless you add the Paradev repository.",
-					}),
-				),
-				buttons: [
-					i18n._(msg({ message: "Linux installation guide" })),
-					i18n._(msg({ message: "Close" })),
-				],
-				cancelId: 1,
-			})
-			.then(({ response }) => {
-				if (response === 0) return shell.openExternal(LINUX_INSTALL_GUIDE_URL);
-			})
-			.catch((error) =>
-				log.error("[auto-updater] Cannot open the Linux guide", error),
-			);
+		showLinuxUpdateLink(
+			i18n._(
+				msg({
+					message:
+						"RPM and Arch packages require manual updates unless you add the Paradev repository.",
+				}),
+			),
+			i18n._(msg({ message: "Linux installation guide" })),
+			LINUX_INSTALL_GUIDE_URL,
+		);
 		return;
 	}
 	void dialog.showMessageBox({
@@ -631,7 +641,18 @@ function probeApt(pending: PendingAptCheck): void {
 					() => probeApt(pending),
 					APT_RETRY_INTERVAL_MS,
 				).unref();
-				if (request) showUpdateCheckError();
+				if (request) {
+					showLinuxUpdateLink(
+						i18n._(
+							msg({
+								message:
+									"Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version.",
+							}),
+						),
+						i18n._(msg({ message: "Download from GitHub" })),
+						`${COMPANY.GITHUB_URL}/releases/${IS_PRERELEASE ? "tag/desktop-canary" : "latest"}`,
+					);
+				}
 				return;
 			}
 			pendingApt = undefined;

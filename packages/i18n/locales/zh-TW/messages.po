@@ -15827,6 +15827,9 @@ msgstr "Paradev 無法移轉你的部分 v1 專案或工作區。開啟匯入工
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev無法完成登入。請重試。"
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev 無法查詢 APT，將在五分鐘後重試。如果你是手動安裝 .deb 套件，可以下載最新版本。"
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 

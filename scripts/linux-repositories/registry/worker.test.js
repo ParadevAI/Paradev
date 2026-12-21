@@ -1,10 +1,11 @@
 import { expect, test } from "bun:test";
 import worker from "./worker.mjs";
 
-function registry(disabled = false) {
+function registry(disabled = false, candidate) {
 	const files = {
 		"stable/current.json": JSON.stringify({
 			disabled,
+			candidate,
 			generation: "new",
 			indexes: { "arch/app.db": "hash", "arch/app.db.sig": "hash" },
 			flake: "nix/paradev-1.0.0.tar.gz",
@@ -48,6 +49,16 @@ test("the first failed promotion hides indexes and package files", async () => {
 	const get = registry(true);
 	expect((await get("arch/app.db")).status).toBe(404);
 	expect((await get("nix/paradev-1.0.0.tar.gz")).status).toBe(404);
+});
+
+test("an interrupted check leaves clients on the previous signed indexes", async () => {
+	const candidate = { generation: "old", indexes: { "arch/app.db": "hash" } };
+	const get = registry(false, candidate);
+	const headers = { "X-Paradev-Candidate": "old" };
+	expect(await (await get("arch/app.db", { headers })).text()).toBe("old");
+	expect(await (await get("arch/app.db")).text()).toBe("new");
+	expect((await registry(true, candidate)("arch/app.db")).status).toBe(404);
+	expect((await registry()("arch/app.db", { headers })).status).toBe(404);
 });
 
 test("a locked flake input keeps its version when the rolling URL advances", async () => {

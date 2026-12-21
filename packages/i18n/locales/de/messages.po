@@ -15827,6 +15827,9 @@ msgstr "Paradev konnte einige deiner v1-Projekte oder -Workspaces nicht überneh
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev konnte die Anmeldung nicht abschließen. Bitte versuche es erneut."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev konnte APT nicht abfragen und versucht es in fünf Minuten erneut. Wenn du das .deb-Paket manuell installiert hast, kannst du die neueste Version herunterladen."
+
 msgid "Paradev CPU"
 msgstr "Paradev-CPU"
 

@@ -15827,6 +15827,9 @@ msgstr "Paradev không thể chuyển một số dự án hoặc workspace v1 c�
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev không hoàn tất được việc đăng nhập. Vui lòng thử lại."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev không thể kiểm tra APT và sẽ thử lại sau năm phút. Nếu đã cài đặt gói .deb theo cách thủ công, bạn có thể tải phiên bản mới nhất xuống."
+
 msgid "Paradev CPU"
 msgstr "CPU của Paradev"
 

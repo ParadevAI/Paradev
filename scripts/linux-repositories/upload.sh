@@ -3,6 +3,8 @@ set -euo pipefail
 export LC_ALL=C
 : "${LINUX_PACKAGE_BUCKET:?}" "${LINUX_PACKAGE_URL:?}" "${AWS_ENDPOINT_URL_S3:?}"
 : "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}"
+: "${TAG:?}" "${EXPECTED_RELEASE_ID:?}"
+scripts=$(dirname "$(realpath "$0")")
 [[ $AWS_ENDPOINT_URL_S3 == https://* && $LINUX_PACKAGE_URL =~ ^https://[A-Za-z0-9.-]+/?$ ]]
 channel=$1
 src=$(realpath -e "$2/$channel")
@@ -40,16 +42,23 @@ get() {
   aws s3api get-object --bucket "$bucket" --key "$channel/$1" --query ETag --output text "$2"
 }
 
+verify_release() {
+  bash "$scripts/release.sh" "$TAG" "$work/latest.json" >/dev/null || return 1
+  [[ $(sort -k2 "$work/latest.json.sha256" | sha256sum | cut -d' ' -f1) == "$digest" ]]
+}
+
 verify_public() {
   local expected path actual
+  local -a headers=()
+  if [[ -n ${2:-} ]]; then headers=(-H "X-Paradev-Candidate: $2"); fi
   jq -r '.indexes | to_entries[] | "\(.value)  \(.key)"' "$1" > "$work/hashes" || return 1
   while read -r expected path; do
-    curl -fsS --retry 3 "$root/$path" -o "$work/public" || return 1
+    curl -fsS --retry 3 "$root/$path" -o "$work/public" "${headers[@]}" || return 1
     echo "$expected  $work/public" | sha256sum --check --status || return 1
   done < "$work/hashes"
   jq -r '.files | to_entries[] | "\(.value)  \(.key)"' "$1" > "$work/etags" || return 1
   while read -r expected path; do
-    actual=$(curl -fsSI --retry 3 "$root/$path" -o /dev/null -w '%header{etag}') || return 1
+    actual=$(curl -fsSI --retry 3 "$root/$path" -o /dev/null -w '%header{etag}' "${headers[@]}") || return 1
     [[ $actual == "$expected" ]] || return 1
   done < "$work/etags"
 }
@@ -57,7 +66,8 @@ verify_public() {
 # Every mutable path is selected by one conditional write. A stopped upload
 # leaves the last complete generation active, including both detached signatures.
 previous=$work/previous.json
-if etag=$(get current.json "$previous" 2>"$work/error"); then
+if etag=$(get current.json "$work/current.json" 2>"$work/error"); then
+  jq 'del(.candidate)' "$work/current.json" > "$previous"
   condition=(--if-match "$etag")
 elif grep -q NoSuchKey "$work/error"; then
   condition=(--if-none-match '*')
@@ -78,6 +88,7 @@ if ! jq -e '.disabled == true' "$previous" > /dev/null; then
       done
     fi
     verify_public "$previous"
+    verify_release
     exit 0
   fi
   printf '%s\n' "$prior" "$version" | sort -VC || { echo "Refusing a downgrade" >&2; exit 1; }
@@ -117,9 +128,12 @@ jq -n --arg generation "$generation" --arg version "$version" --arg key "$key" \
   'def entries: split("\n") | map(select(length > 0) | split("  ") | {(.[1]):.[0]}) | add;
    {generation:$generation,version:$version,key:$key,digest:$digest,flake:$flake,
     root:$root,files:($files | entries),indexes:($indexes | entries)}' > "$work/next.json"
-active=$(put current.json "$work/next.json" "${condition[@]}")
-if ! verify_public "$work/next.json"; then
-  echo "Public repository failed verification" >&2
-  put current.json "$previous" --if-match "$active" >/dev/null
+put "snapshots/$generation/previous.json" "$previous" --if-none-match '*' >/dev/null
+jq --slurpfile next "$work/next.json" '.candidate = $next[0]' "$previous" > "$work/check.json"
+staged=$(put current.json "$work/check.json" "${condition[@]}")
+if ! verify_public "$work/next.json" "$generation" || ! verify_release; then
+  echo "Repository candidate failed verification" >&2
+  put current.json "$previous" --if-match "$staged" >/dev/null
   exit 1
 fi
+put current.json "$work/next.json" --if-match "$staged" >/dev/null
