@@ -7,7 +7,7 @@ import {
 	type TurnStream,
 } from "@superset/chats-sync";
 
-/** What `chats.watchSessionLog` returns: a read ticket for a Dev's session log in a chat. */
+/** What `chats.debug.sessionLog` returns: a debug ticket for a Dev's session log in a chat. */
 export interface SessionLogTicket {
 	sessionId: string;
 	baseUrl: string;
@@ -37,7 +37,7 @@ function joined(before: LogTurn, after: LogTurn): LogTurn {
  * Follows one function turn in its chat's session log on the realtime service, as the agent chat pane follows an
  * agent session: the log replays, then streams live, and a reconnect goes on from the last cursor. While the turn runs
  * it asks again for the ticket: the session may not be made yet, or may roll over to a new one between steps, and the
- * new session is followed with what was seen before kept. An API without `watchSessionLog` means no live view, and no
+ * new session is followed with what was seen before kept. A refused or missing `debug.sessionLog` means no live view, and no
  * error. Returns a function that stops.
  */
 export function followSessionLog(options: {
