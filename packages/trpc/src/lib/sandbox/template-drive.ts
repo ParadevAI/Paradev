@@ -23,6 +23,18 @@ $SUPERSET_DRIVE_DOCKER_DIR $SUPERSET_DOCKER_DIR
 END
 "$SUPERSET_OVERLAY_ROOT_COMMAND" enter true`;
 
+const UPPER_FS = "/var/lib/superset-overlay/upper";
+
+const UPPER_INHERITED_IDENTITY = [
+	"upper/var/cache/apt",
+	"upper/var/lib/apt/lists",
+	"upper/var/log",
+	"upper/root",
+	"upper/etc/ssh/ssh_host_*",
+]
+	.map((path) => `"$upper_fs"/${path}`)
+	.join(" ");
+
 /**
  * Ends every process in the overlay, so the upper is still; drops from the
  * upper what a build leaves behind, host keys included, and unmounts it.
@@ -31,7 +43,7 @@ END
  */
 export const SEAL_TEMPLATE_SCRIPT = `set -euo pipefail
 . ${SANDBOX_PATHS.contract}
-upper_fs=/var/lib/superset-overlay/upper
+upper_fs=${UPPER_FS}
 mountpoint -q "$upper_fs" || exit 0
 if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/null)"; then
 	for _ in $(seq 1 100); do
@@ -42,7 +54,15 @@ if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/
 	done
 	[ -z "$pids" ] || { echo "still in the overlay: $pids" >&2; exit 1; }
 fi
-rm -rf "$upper_fs"/upper/var/cache/apt "$upper_fs"/upper/var/lib/apt/lists "$upper_fs"/upper/var/log \\
-	"$upper_fs"/upper/root "$upper_fs"/upper/etc/ssh/ssh_host_*
+rm -rf ${UPPER_INHERITED_IDENTITY}
 umount "$upper_fs"
 sync`;
+
+export const SCRUB_TEMPLATE_UPPER_SCRIPT = `upper_fs=${UPPER_FS}
+if [ -f ${SANDBOX_PATHS.workspaceDrive}/upper.img ]; then
+	mkdir -p "$upper_fs"
+	mount -o loop,noatime ${SANDBOX_PATHS.workspaceDrive}/upper.img "$upper_fs"
+	rm -rf ${UPPER_INHERITED_IDENTITY} "$upper_fs"/upper/tmp "$upper_fs"/trash
+	fstrim "$upper_fs"
+	umount "$upper_fs"
+fi`;

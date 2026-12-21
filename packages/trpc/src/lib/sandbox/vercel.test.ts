@@ -870,6 +870,7 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/state/agent-launched",
 		"/mnt/superset-drive/state/db-branch",
 		"/mnt/superset-drive/home/.paradev/host",
+		"/mnt/superset-drive/home/.paradev/plugins",
 		"/mnt/superset-drive/home/.superset/host",
 		"/mnt/superset-drive/home/.gitconfig",
 		"/mnt/superset-drive/workspace/.env",

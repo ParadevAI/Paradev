@@ -55,7 +55,7 @@ import {
 	type SandboxFile,
 } from "./credentials";
 import { isProductionDeployment } from "./environment-build/deployment";
-import { IN_OVERLAY } from "./template-drive";
+import { IN_OVERLAY, SCRUB_TEMPLATE_UPPER_SCRIPT } from "./template-drive";
 
 export const HOST_SERVICE_PORT = SANDBOX_PORTS.hostService;
 /**
@@ -1088,6 +1088,7 @@ export const INHERITED_IDENTITY = [
 	`${SANDBOX_PATHS.state}/agent-launched`,
 	`${SANDBOX_PATHS.state}/db-branch`,
 	`${SANDBOX_PATHS.home}/.paradev/host`,
+	`${SANDBOX_PATHS.home}/.paradev/plugins`,
 	// Boxes from before the home directory moved.
 	`${SANDBOX_PATHS.home}/.superset/host`,
 	`${SANDBOX_PATHS.home}/.gitconfig`,
@@ -1218,7 +1219,11 @@ export async function scrubTemplateDrive(args: {
 		});
 		await runAsRoot(
 			args.box,
-			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} && ${stripClaudeSettingsCredentials(SANDBOX_PATHS.driveHome)} && sync`,
+			`set -euo pipefail
+rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")}
+${stripClaudeSettingsCredentials(SANDBOX_PATHS.driveHome)}
+${SCRUB_TEMPLATE_UPPER_SCRIPT}
+sync`,
 		);
 		await stopBuildBox(args.box);
 	} finally {
