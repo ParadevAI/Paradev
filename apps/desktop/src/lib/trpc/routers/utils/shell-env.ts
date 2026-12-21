@@ -4,7 +4,7 @@ import {
 } from "node:child_process";
 import { promisify } from "node:util";
 import { withAppToolsOnPath } from "@superset/agent-setup/paths";
-import { shellEnv } from "shell-env";
+import { readShellEnv } from "./read-shell-env";
 
 const execFileAsync = promisify(execFile);
 
@@ -32,7 +32,7 @@ async function getShellEnvWithTimeout(): Promise<Record<string, string>> {
 	let timeoutId: ReturnType<typeof setTimeout> | undefined;
 	try {
 		return (await Promise.race([
-			shellEnv() as Promise<Record<string, string>>,
+			readShellEnv() as Promise<Record<string, string>>,
 			new Promise<never>((_resolve, reject) => {
 				timeoutId = setTimeout(() => {
 					reject(new ShellEnvTimeoutError(SHELL_ENV_TIMEOUT_MS));
@@ -51,7 +51,7 @@ interface GetShellEnvironmentOptions {
 }
 
 /**
- * Gets the full shell environment using sindresorhus/shell-env.
+ * Gets the full shell environment (see readShellEnv).
  * Spawns an interactive login shell (-ilc) to capture PATH from ALL configs:
  * - .zprofile/.profile (login): homebrew, system PATH
  * - .zshrc/.bashrc (interactive): nvm, volta, fnm, pnpm, etc.
