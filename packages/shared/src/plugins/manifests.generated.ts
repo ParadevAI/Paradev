@@ -1701,6 +1701,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"attio": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "attio",
+		"version": "1.0.0",
+		"description": "Work with your Attio CRM: search, read, create and update records, lists, notes, tasks and views, and search meetings, calls and emails.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"attio",
+			"crm",
+			"sales",
+			"records",
+			"notes",
+			"tasks"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Attio",
+					"category": "Productivity",
+					"icon": "attio"
+				},
+				"connector": {
+					"slug": "attio_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.attio.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;
