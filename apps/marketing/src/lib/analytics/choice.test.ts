@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import {
-	acceptTracking,
-	clearPosthogConsentRecord,
-	declineAnalytics,
-	declineTracking,
-} from "./choice";
+import type { CaptureResult, PostHogConfig } from "posthog-js";
+import { acceptTracking, declineAnalytics, declineTracking } from "./choice";
 import {
 	canTrack,
 	markCookielessAnalytics,
@@ -13,8 +9,13 @@ import {
 
 function fakePosthog(userState: string | undefined) {
 	const calls: string[] = [];
+	let beforeSend: PostHogConfig["before_send"];
 	return {
 		calls,
+		capture(event: string): CaptureResult | null {
+			const data = { uuid: event, event, properties: {} } as CaptureResult;
+			return typeof beforeSend === "function" ? beforeSend(data) : data;
+		},
 		posthog: {
 			get_property: (key: string) =>
 				key === "$user_state" ? userState : undefined,
@@ -24,7 +25,11 @@ function fakePosthog(userState: string | undefined) {
 			opt_out_capturing: () => {
 				calls.push("opt_out_capturing");
 			},
-			set_config: (config: { disable_persistence?: boolean }) => {
+			set_config: (config: Partial<PostHogConfig>) => {
+				if (config.before_send && config.advanced_disable_flags) {
+					beforeSend = config.before_send;
+					calls.push("stop");
+				}
 				if (config.disable_persistence) calls.push("disable_persistence");
 			},
 		},
@@ -32,30 +37,30 @@ function fakePosthog(userState: string | undefined) {
 }
 
 describe("declineAnalytics", () => {
-	test("drops the anonymous visitor before opting out", () => {
+	test("drops the anonymous visitor, then stops capture", () => {
 		const { calls, posthog } = fakePosthog("anonymous");
 		declineAnalytics(posthog);
-		expect(calls).toEqual([
-			"reset(device)",
-			"opt_out_capturing",
-			"disable_persistence",
-		]);
+		expect(calls).toEqual(["reset(device)", "stop", "disable_persistence"]);
 	});
 
 	test("drops a visitor with no stored state", () => {
 		const { calls, posthog } = fakePosthog(undefined);
 		declineAnalytics(posthog);
-		expect(calls).toEqual([
-			"reset(device)",
-			"opt_out_capturing",
-			"disable_persistence",
-		]);
+		expect(calls).toEqual(["reset(device)", "stop", "disable_persistence"]);
 	});
 
-	test("keeps a signed-in user's identity and only opts out", () => {
+	test("keeps a signed-in user's identity and only stops capture", () => {
 		const { calls, posthog } = fakePosthog("identified");
 		declineAnalytics(posthog);
-		expect(calls).toEqual(["opt_out_capturing"]);
+		expect(calls).toEqual(["stop"]);
+	});
+
+	test("drops later events without storing a PostHog opt-out", () => {
+		const { calls, capture, posthog } = fakePosthog("anonymous");
+		expect(capture("$pageview")?.event).toBe("$pageview");
+		declineAnalytics(posthog);
+		expect(calls).not.toContain("opt_out_capturing");
+		expect(capture("$pageleave")).toBeNull();
 	});
 });
 
@@ -81,42 +86,6 @@ describe("declineTracking", () => {
 			reloads += 1;
 		});
 		expect(reloads).toBe(1);
-	});
-});
-
-describe("clearPosthogConsentRecord", () => {
-	function fakeStorage(entries: Record<string, string>) {
-		const stored = new Map(Object.entries(entries));
-		return {
-			stored,
-			storage: {
-				get length() {
-					return stored.size;
-				},
-				key: (index: number) => [...stored.keys()][index] ?? null,
-				removeItem: (key: string) => {
-					stored.delete(key);
-				},
-			},
-		};
-	}
-
-	test("removes the opt-out time posthog-js keeps after an opt-out", () => {
-		const { stored, storage } = fakeStorage({
-			__ph_opt_in_out_phc_token: "0",
-			__ph_opt_in_out_phc_token_out_at: "1797879626312",
-			"superset-analytics-consent": "declined",
-		});
-		clearPosthogConsentRecord(() => storage);
-		expect([...stored.keys()]).toEqual(["superset-analytics-consent"]);
-	});
-
-	test("does not throw when storage cannot be read", () => {
-		expect(() =>
-			clearPosthogConsentRecord(() => {
-				throw new DOMException("denied", "SecurityError");
-			}),
-		).not.toThrow();
 	});
 });
 

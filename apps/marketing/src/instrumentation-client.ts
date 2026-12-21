@@ -6,7 +6,6 @@ import {
 	CUSTOM_CAMPAIGN_PARAMS,
 	campaignProperties,
 } from "@/lib/analytics/campaign";
-import { clearPosthogConsentRecord } from "@/lib/analytics/choice";
 import { onConsentChange } from "@/lib/analytics/consent";
 import { geoProperties, readDocumentGeo } from "@/lib/analytics/geo";
 import { setAnonymousPosthog, setPosthogInstance } from "@/lib/analytics/lazy";
@@ -86,7 +85,6 @@ function startCookielessPosthog(posthog: PostHog) {
 		person_profiles: "never",
 	});
 	posthog.clear_opt_in_out_capturing();
-	clearPosthogConsentRecord();
 	registerPageProperties(posthog);
 	posthog.register({
 		...campaignProperties(window.location.search),
