@@ -86,6 +86,8 @@ export interface ApiMessage {
 	authorDevId: string | null;
 	text: string;
 	taskId: string | null;
+	/** Set on a Dev's card for a task it moved: the status it moved it to. Absent from older servers. */
+	taskChange?: { status: string };
 	/** Absent from servers older than app cards. */
 	appId?: string | null;
 	appVersion?: number | null;

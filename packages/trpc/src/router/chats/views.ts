@@ -6,6 +6,7 @@ import {
 	type ReplyQuote,
 	renderMentions,
 	type SharedFile,
+	type TaskStatus,
 } from "@superset/chats-core";
 import type {
 	ApiDev,
@@ -31,6 +32,17 @@ type AgentRow = typeof chatsAgents.$inferSelect;
 type MessageRow = typeof chatsMessages.$inferSelect;
 type FileRow = typeof files.$inferSelect;
 type QuestionRow = typeof chatsQuestions.$inferSelect;
+
+const TASK_CHANGE = /^task-status:(todo|in_progress|done):/;
+
+/** The client id that marks a Dev's card for moving a task to `status`; `key` keeps each move's card apart. */
+export const taskChangeClientId = (status: TaskStatus, key: string) =>
+	`task-status:${status}:${key}`;
+
+const taskChange = (clientId: string | null) => {
+	const status = clientId?.match(TASK_CHANGE)?.[1] as TaskStatus | undefined;
+	return status ? { taskChange: { status } } : {};
+};
 
 export const toUser = (user: UserRow): ApiUser => ({
 	id: user.id,
@@ -137,6 +149,7 @@ export const toMessage = (
 	authorDevId: message.authorAgentId,
 	text: message.text,
 	taskId: message.taskId,
+	...taskChange(message.clientId),
 	turnId: message.turnId,
 	...(question ? { question: toQuestion(question) } : {}),
 	...(message.replyToId ? { replyTo: quote ?? null } : {}),

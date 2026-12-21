@@ -7,6 +7,7 @@ import {
 import type { ApiTask } from "@superset/chats-sync";
 import { db } from "@superset/db/client";
 import {
+	chatsMessages,
 	chatsTaskNotes,
 	chatsTasks,
 	taskStatuses,
@@ -17,6 +18,7 @@ import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { recordTaskActivity } from "../../task/activity";
 import { publishChats } from "../publish";
+import { messageView, taskChangeClientId } from "../views";
 
 type TaskRow = typeof tasks.$inferSelect;
 type ChatTaskRow = typeof chatsTasks.$inferSelect;
@@ -243,8 +245,45 @@ export async function setTaskStatus(
 		actor?.userId ? { kind: "user", userId: actor.userId } : { kind: "system" },
 		[{ fromStatusId: found.task.statusId, toStatusId: status.id }],
 	);
-	await addNotes(found, actor, [
+	const [logged] = await addNotes(found, actor, [
 		note ?? { kind: statusActivityKind(found.status, to), text: to },
 	]);
+	if (actor?.kind === "dev" && to !== "in_progress" && logged) {
+		await postStatusCard(found, to, actor, logged.id);
+	}
 	return true;
+}
+
+/**
+ * A Dev's card in the chat for finishing a task or putting it back to do.
+ * Starting one gets none: every task its Dev works on starts with its turn.
+ */
+async function postStatusCard(
+	found: ChatTask,
+	to: TaskStatus,
+	actor: Extract<TaskActor, { kind: "dev" }>,
+	key: string,
+) {
+	const [message] = await db
+		.insert(chatsMessages)
+		.values({
+			groupId: found.chat.groupId,
+			authorAgentId: actor.agentId,
+			turnId: actor.turnId ?? null,
+			text:
+				to === "done"
+					? `Marked it done: ${found.task.title}`
+					: `Moved it back to To do: ${found.task.title}`,
+			taskId: found.task.id,
+			clientId: taskChangeClientId(to, key),
+		})
+		.onConflictDoNothing()
+		.returning();
+	const current = message && (await findChatTask(found.task.id));
+	if (!message || !current) return;
+	publishChats(chatsGroupChannel(found.chat.groupId), {
+		type: "message.created",
+		message: await messageView(message),
+		task: taskView(current),
+	});
 }

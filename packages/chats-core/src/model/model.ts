@@ -78,6 +78,8 @@ export interface Message {
 	at: string;
 	/** Set when the message shared a task; the card renders from the task, so it stays live. */
 	taskId?: string;
+	/** Set on a Dev's card for a task it moved: the status it moved it to. */
+	taskChange?: { status: TaskStatus };
 	/** Set when the message is an app's card (a publish, restore or share); it renders from the app, so it stays live. */
 	appId?: string;
 	/** The version the card announced. */

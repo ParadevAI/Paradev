@@ -9,7 +9,9 @@ import {
 	type Message,
 	parseViewSpec,
 	type SavedTaskView,
+	TASK_STATUSES,
 	type Task,
+	type TaskStatus,
 	type TriggerBatch,
 } from "@superset/chats-core";
 import type {
@@ -66,6 +68,9 @@ export function toChat(g: ApiGroup, links: ApiGroupDev[]): Chat {
 	};
 }
 
+const isTaskStatus = (status: string): status is TaskStatus =>
+	(TASK_STATUSES as readonly string[]).includes(status);
+
 export const toMessage = (m: ApiMessage): Message => ({
 	id: m.id,
 	...(m.clientId ? { clientId: m.clientId } : {}),
@@ -75,6 +80,9 @@ export const toMessage = (m: ApiMessage): Message => ({
 	text: m.text,
 	at: m.at,
 	...(m.taskId ? { taskId: m.taskId } : {}),
+	...(m.taskChange && isTaskStatus(m.taskChange.status)
+		? { taskChange: { status: m.taskChange.status } }
+		: {}),
 	...(m.appId
 		? { appId: m.appId, ...(m.appVersion ? { appVersion: m.appVersion } : {}) }
 		: {}),
