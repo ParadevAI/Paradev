@@ -181,14 +181,15 @@ export const tasksList = defineOperation({
 			issues.push(...page.issues);
 			cursor = page.nextCursor;
 		} while (cursor && issues.length < filters.offset + filters.limit);
-		const sorted = sort
-			? sortLinearIssues(issues, sort.by, sort.order)
-			: issues;
+		const sorted =
+			sort && filters.search
+				? sortLinearIssues(issues, sort.by, sort.order)
+				: issues;
 		return sorted.slice(filters.offset, filters.offset + filters.limit);
 	},
 });
 
-/** Linear's search has no sort argument, so the fetched issues are sorted here as well. */
+/** Linear's search has no sort argument, so its fetched issues are sorted here. */
 function sortLinearIssues(
 	issues: LinearIssue[],
 	by: SortBy,

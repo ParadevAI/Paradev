@@ -106,7 +106,7 @@ describe("tasks_list", () => {
 		).toEqual(["B", "A", "C"]);
 	});
 
-	test("keeps Linear issues without a due date last in both directions", async () => {
+	test("keeps searched Linear issues without a due date last in both directions", async () => {
 		const issues = [
 			issue("A", { dueDate: null }),
 			issue("B", { dueDate: "2026-03-01" }),
@@ -117,9 +117,24 @@ describe("tasks_list", () => {
 			["desc", ["B", "C", "A"]],
 		] as const) {
 			expect(
-				(await listLinear(issues, { sortBy: "dueDate", sortOrder }))
-					.identifiers,
+				(
+					await listLinear(issues, {
+						search: "x",
+						sortBy: "dueDate",
+						sortOrder,
+					})
+				).identifiers,
 			).toEqual([...expected]);
 		}
+	});
+
+	test("keeps Linear's order when it sorted the issues", async () => {
+		const issues = [
+			issue("A", { priority: "low" }),
+			issue("B", { priority: "urgent" }),
+		];
+		expect(
+			(await listLinear(issues, { sortBy: "priority" })).identifiers,
+		).toEqual(["A", "B"]);
 	});
 });
