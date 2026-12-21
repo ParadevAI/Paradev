@@ -223,32 +223,29 @@ describe("Codex wrapper router provider", () => {
 		expect(provider).toContain(`experimental_bearer_token="${PLACEHOLDER}"`);
 	});
 
-	it("keeps a provider the user set in config.toml", () => {
+	function routedWith(config: string): boolean {
 		const codexHome = mkdtempSync(join(tmpdir(), "codex-home-"));
-		writeFileSync(
-			join(codexHome, "config.toml"),
-			'model_provider = "company"\n',
-		);
-		expect(
-			codexArgs({
-				SUPERSET_HOME_DIR: routerHome("https://router.test"),
-				CODEX_HOME: codexHome,
-			}).some((arg) => arg.includes("paradev-router")),
-		).toBe(false);
+		writeFileSync(join(codexHome, "config.toml"), config);
+		return codexArgs({
+			SUPERSET_HOME_DIR: routerHome("https://router.test"),
+			CODEX_HOME: codexHome,
+		}).includes('model_provider="paradev-router"');
+	}
+
+	it.each([
+		'model_provider = "company"\n',
+		'model_provider = "openai-compat"\n',
+		'model_provider = "azure" # was = "openai"\n',
+		'model_provider = "openai"\n[profiles.w]\nmodel_provider = "azure"\n',
+	])("keeps a provider the user set in config.toml: %j", (config) => {
+		expect(routedWith(config)).toBe(false);
 	});
 
-	it("routes when config.toml names only Codex's default openai provider", () => {
-		const codexHome = mkdtempSync(join(tmpdir(), "codex-home-"));
-		writeFileSync(
-			join(codexHome, "config.toml"),
-			`model_provider = "openai"\nmodel = "gpt-5"\n\n[profiles.work]\nmodel_provider = 'openai' # default\n`,
-		);
-		expect(
-			codexArgs({
-				SUPERSET_HOME_DIR: routerHome("https://router.test"),
-				CODEX_HOME: codexHome,
-			}),
-		).toContain('model_provider="paradev-router"');
+	it.each([
+		'model_provider = "openai"\nmodel = "gpt-5"\n',
+		"\tmodel_provider='openai' # default\n",
+	])("routes when config.toml names only Codex's default openai provider: %j", (config) => {
+		expect(routedWith(config)).toBe(true);
 	});
 
 	it("adds nothing without a router account", () => {
