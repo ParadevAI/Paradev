@@ -21,6 +21,10 @@
 			"types": "./src/backgroundTools/index.ts",
 			"default": "./src/backgroundTools/index.ts"
 		},
+		"./boxClient": {
+			"types": "./src/boxClient/index.ts",
+			"default": "./src/boxClient/index.ts"
+		},
 		"./boxHost": {
 			"types": "./src/boxHost/index.ts",
 			"default": "./src/boxHost/index.ts"
@@ -32,6 +36,10 @@
 		"./definition": {
 			"types": "./src/definition/index.ts",
 			"default": "./src/definition/index.ts"
+		},
+		"./localBox": {
+			"types": "./src/localBox/index.ts",
+			"default": "./src/localBox/index.ts"
 		},
 		"./model": {
 			"types": "./src/model/index.ts",
