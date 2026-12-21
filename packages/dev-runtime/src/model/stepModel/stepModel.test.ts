@@ -83,7 +83,7 @@ test("the scripted step model asks its question, and the turn ends as asked", as
 	expect(asked).toEqual(["Ship hi?"]);
 });
 
-test("the keyless dev model says the name its definition gives", async () => {
+async function keylessStep(input: string) {
 	const posted: string[] = [];
 	const chat = {
 		reply: async (text: string) => {
@@ -91,13 +91,7 @@ test("the keyless dev model says the name its definition gives", async () => {
 		},
 	} as unknown as ChatActions;
 	const result = await runTurnStep({
-		turn: {
-			id: "turn-1",
-			step: 0,
-			attempt: 1,
-			input: "## New Dev\nSay hello.",
-			startedAtMs: 0,
-		},
+		turn: { id: "turn-1", step: 0, attempt: 1, input, startedAtMs: 0 },
 		session: { id: "1f0e9c7a-2b3d-4e5f-8a9b-0c1d2e3f4a5b" },
 		definition,
 		prompt: { preamble: () => "", sections: () => [] },
@@ -113,8 +107,18 @@ test("the keyless dev model says the name its definition gives", async () => {
 			faux: { agentDir: tmpdir(), devName: "Juniper" },
 		}),
 	});
-	expect(result.state).toBe("done");
-	expect(posted).toEqual([
-		"Hi, I'm Juniper. What would you like me to help you with?",
-	]);
+	return { state: result.state, posted };
+}
+
+test("the keyless dev model says the name its definition gives", async () => {
+	expect(await keylessStep("## New Dev\nSay hello.")).toEqual({
+		state: "done",
+		posted: ["Hi, I'm Juniper. What would you like me to help you with?"],
+	});
+});
+
+test("the keyless dev model answers an automation's turn in the chat", async () => {
+	expect(
+		await keylessStep("## Automation\n- Automation: Daily\n\nSay hello."),
+	).toEqual({ state: "done", posted: ["hello from Juniper"] });
 });
