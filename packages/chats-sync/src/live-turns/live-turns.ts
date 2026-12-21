@@ -227,13 +227,14 @@ function applyEvent(
 					: { ...state, quiet };
 			}
 			return settle(
-				finish(
-					state,
-					(t) =>
-						same(t, event.devId, event.groupId) &&
-						(t.turnId === event.turnId ||
-							(t.turnId === null && event.reason !== "replaced")),
-				),
+				event.reason === "replaced"
+					? handOver(state, event, at)
+					: finish(
+							state,
+							(t) =>
+								same(t, event.devId, event.groupId) &&
+								(t.turnId === event.turnId || t.turnId === null),
+						),
 				event,
 				state.active.find((t) => t.turnId === event.turnId),
 			);
@@ -257,6 +258,27 @@ function applyEvent(
 		default:
 			return state;
 	}
+}
+
+/** A replaced turn's row waits for the newer turn that replaced it, so the Dev shows working between the two. */
+function handOver(
+	state: LiveTurns,
+	{
+		devId,
+		groupId,
+		turnId,
+	}: { devId: string; groupId: string; turnId: string },
+	at: number,
+): LiveTurns {
+	const ended = state.active.find(
+		(t) => same(t, devId, groupId) && t.turnId === turnId,
+	);
+	if (!ended) return state;
+	const waiting: LiveTurn = { ...fresh(devId, groupId, at), phase: "running" };
+	return {
+		...finish(state, (t) => t === ended),
+		active: state.active.map((t) => (t === ended ? waiting : t)),
+	};
 }
 
 /** Ends that are no outcome of the Dev's work: a turn stopped this way never says it couldn't finish. */

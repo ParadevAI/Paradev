@@ -491,9 +491,35 @@ describe("turns that couldn't finish", () => {
 					reason,
 				}),
 			]);
-			expect(chatTurns(state, "g1", DEVS)).toEqual([]);
+			expect(chatTurns(state, "g1", DEVS)).toEqual(
+				reason === "replaced"
+					? [expect.objectContaining({ turnId: null })]
+					: [],
+			);
 			expect(chatFailures(state, "g1")).toEqual([]);
 		}
+	});
+
+	test("a replaced turn's Dev stays working until its newer turn starts, with that turn's stream", () => {
+		const replaced = event({
+			type: "turn.ended",
+			devId: "jun",
+			groupId: "g1",
+			turnId: "t1",
+			reason: "replaced",
+		});
+		const waiting = play([started("jun", "t1"), say("t1", "first"), replaced]);
+		expect(chatTurns(waiting, "g1", DEVS)).toMatchObject([
+			{ turnId: null, phase: "running", stream: { blocks: [] } },
+		]);
+		const newer = play([started("jun", "t1"), replaced, started("jun", "t2")]);
+		expect(chatTurns(newer, "g1", DEVS)).toMatchObject([{ turnId: "t2" }]);
+		const nothingNewer = play([
+			started("jun", "t1"),
+			replaced,
+			status("jun", "idle"),
+		]);
+		expect(chatTurns(nothingNewer, "g1", DEVS)).toEqual([]);
 	});
 
 	test("the end of a replaced turn heard after the newer turn started leaves the newer one working", () => {
