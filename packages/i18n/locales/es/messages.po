@@ -17362,10 +17362,6 @@ msgstr "Leyendo actividad del espacio de trabajo"
 msgid "Reading your local usage…"
 msgstr "Leyendo el uso local…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Listo"
-
 msgid "Ready for review"
 msgstr "Lista para revisión"
 
@@ -17585,9 +17581,6 @@ msgstr "Vuelve a lanzar los agentes en marcha para cambiarlos."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Acceso por relay habilitado, conectando al relay…"
-
-msgid "Release"
-msgstr "Versión"
 
 msgid "Release control"
 msgstr "Liberar el control"
@@ -22284,9 +22277,6 @@ msgstr "El usuario quiere que el tooltip muestre solo el atajo.\n"
 
 msgid "The workspace could not be created."
 msgstr "No se pudo crear el espacio de trabajo."
-
-msgid "The workspace could not be queued to start."
-msgstr "No se pudo poner en cola el inicio del espacio de trabajo."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "No se pudo acceder al espacio de trabajo. Comprueba que se esté ejecutando e inténtalo de nuevo."

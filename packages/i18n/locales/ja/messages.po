@@ -17362,10 +17362,6 @@ msgstr "ワークスペースのアクティビティを読み取り中"
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "準備完了"
-
 msgid "Ready for review"
 msgstr "レビュー可能"
 
@@ -17585,9 +17581,6 @@ msgstr "実行中のエージェントを切り替えるには再起動してく
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "リレーアクセスを有効にしました。リレーに接続中…"
-
-msgid "Release"
-msgstr "リリース"
 
 msgid "Release control"
 msgstr "操作を終了"
@@ -22284,9 +22277,6 @@ msgstr "ユーザーはツールチップにショートカットだけを表示
 
 msgid "The workspace could not be created."
 msgstr "ワークスペースを作成できませんでした。"
-
-msgid "The workspace could not be queued to start."
-msgstr "ワークスペースの起動をキューに追加できませんでした。"
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "ワークスペースに接続できませんでした。起動していることを確認してから、もう一度お試しください。"

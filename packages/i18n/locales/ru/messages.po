@@ -17362,10 +17362,6 @@ msgstr "Чтение активности рабочей области"
 msgid "Reading your local usage…"
 msgstr "Чтение локальной статистики…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Готово"
-
 msgid "Ready for review"
 msgstr "Готово к ревью"
 
@@ -17585,9 +17581,6 @@ msgstr "Перезапустите работающих агентов, чтоб
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через реле включён, подключаемся к реле…"
-
-msgid "Release"
-msgstr "Релиз"
 
 msgid "Release control"
 msgstr "Отпустить управление"
@@ -22284,9 +22277,6 @@ msgstr "Пользователь хочет, чтобы подсказка по�
 
 msgid "The workspace could not be created."
 msgstr "Не удалось создать рабочую область."
-
-msgid "The workspace could not be queued to start."
-msgstr "Не удалось поставить запуск рабочей области в очередь."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не удалось подключиться к рабочей области. Убедитесь, что она запущена, и повторите попытку."

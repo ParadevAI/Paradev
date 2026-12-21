@@ -17362,10 +17362,6 @@ msgstr "Čtu aktivitu pracovního prostoru"
 msgid "Reading your local usage…"
 msgstr "Načítám vaše lokální využití…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Připraveno"
-
 msgid "Ready for review"
 msgstr "Připraveno k revizi"
 
@@ -17585,9 +17581,6 @@ msgstr "Běžící agenty přepnete jejich novým spuštěním."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Přístup přes relay povolen, připojuji se k relay…"
-
-msgid "Release"
-msgstr "Vydání"
 
 msgid "Release control"
 msgstr "Uvolnit ovládání"
@@ -22284,9 +22277,6 @@ msgstr "Uživatel chce, aby nápověda zobrazovala jen zkratku.\n"
 
 msgid "The workspace could not be created."
 msgstr "Pracovní prostor se nepodařilo vytvořit."
-
-msgid "The workspace could not be queued to start."
-msgstr "Pracovní prostor se nepodařilo zařadit ke spuštění."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "K pracovnímu prostoru se nepodařilo připojit. Zkontrolujte, že běží, a zkuste to znovu."

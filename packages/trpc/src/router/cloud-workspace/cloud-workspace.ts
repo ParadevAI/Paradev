@@ -930,8 +930,8 @@ export const cloudWorkspaceRouter = {
 		}),
 
 	/**
-	 * A ticket per workspace the caller may open, from any state but archived,
-	 * deleted or failed. No provider call and no wake: a ticket without a
+	 * A ticket per workspace the caller may open, from any state but archived
+	 * or failed. No provider call and no wake: a ticket without a
 	 * target makes the gate look the address up, and wait for a box being made.
 	 */
 	tickets: personProcedure
@@ -940,7 +940,7 @@ export const cloudWorkspaceRouter = {
 			const rows = await db.query.cloudWorkspaces.findMany({
 				where: and(
 					inArray(cloudWorkspaces.id, input.ids),
-					notInArray(cloudWorkspaces.status, ["archived", "deleted", "failed"]),
+					notInArray(cloudWorkspaces.status, ["archived", "failed"]),
 				),
 			});
 			const openable = new Set<string>();
