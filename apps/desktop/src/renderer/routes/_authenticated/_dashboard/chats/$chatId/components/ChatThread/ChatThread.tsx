@@ -7,6 +7,7 @@ import type { FailedTurn, LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
+	Fragment,
 	type ReactNode,
 	useEffect,
 	useLayoutEffect,
@@ -191,17 +192,31 @@ export function ChatThread({
 							/>
 						);
 					}
+					const cards = item.tasks ?? [];
 					return (
-						<MessageItem
-							key={item.key}
-							state={state}
-							message={item.message}
-							first={item.first}
-							last={item.last}
-							isGroup={isGroup}
-							isHighlighted={item.message.id === highlightedId}
-							actions={actions}
-						/>
+						<Fragment key={item.key}>
+							<MessageItem
+								state={state}
+								message={item.message}
+								first={item.first}
+								last={item.last && cards.length === 0}
+								isGroup={isGroup}
+								isHighlighted={item.message.id === highlightedId}
+								actions={actions}
+							/>
+							{cards.map((card, index) => (
+								<MessageItem
+									key={card.id}
+									state={state}
+									message={card}
+									first={false}
+									last={item.last && index === cards.length - 1}
+									isGroup={isGroup}
+									isHighlighted={card.id === highlightedId}
+									actions={actions}
+								/>
+							))}
+						</Fragment>
 					);
 				})}
 				{working.map((turn) => (
