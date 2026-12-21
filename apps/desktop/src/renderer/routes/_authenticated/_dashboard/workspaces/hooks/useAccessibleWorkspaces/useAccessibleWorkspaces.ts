@@ -621,10 +621,7 @@ export function useAccessibleWorkspaces(
 					lastAgentEventAt: activity?.lastEventAt ?? null,
 					diffStats: diffStatsByWorkspaceId.get(row.id) ?? null,
 					sandbox: null,
-					seenMarks: {
-						terminals: activity?.terminals ?? [],
-						reportedAt: null,
-					},
+					seenMarks: { terminals: activity?.terminals ?? [] },
 					archivedAt: row.archivedAt,
 					archiveReason: row.archiveReason,
 				};

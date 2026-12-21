@@ -114,12 +114,6 @@ export function WorkspaceContextMenu({
 		for (const terminal of workspace.seenMarks.terminals) {
 			notifications.markTerminalSeen(terminal.terminalId, terminal.lastEventAt);
 		}
-		if (workspace.seenMarks.reportedAt !== null) {
-			notifications.markWorkspaceSeen(
-				workspace.id,
-				workspace.seenMarks.reportedAt,
-			);
-		}
 	}, [workspace.id, workspace.seenMarks]);
 
 	const open = useCallback(() => {

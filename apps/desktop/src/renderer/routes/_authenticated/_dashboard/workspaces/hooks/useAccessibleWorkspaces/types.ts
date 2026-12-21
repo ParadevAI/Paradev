@@ -45,8 +45,6 @@ export interface WorkspaceDiffStats {
 export interface V2WorkspaceSeenMarks {
 	/** Host terminals with an agent binding, by their last event (host clock). */
 	terminals: Array<{ terminalId: string; lastEventAt: number }>;
-	/** When the cloud reported the status (its clock); null for host rows. */
-	reportedAt: number | null;
 }
 
 export interface AccessibleV2Workspace {

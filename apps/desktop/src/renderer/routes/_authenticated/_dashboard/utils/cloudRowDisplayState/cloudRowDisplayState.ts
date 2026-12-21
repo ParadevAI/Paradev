@@ -5,7 +5,8 @@ import {
 	isArchivedCloudWorkspaceStatus,
 } from "@superset/shared/cloud-workspace-status";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
-import { type PaneStatus, pickHigherStatus } from "shared/tabs-types";
+import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
+import type { PaneStatus } from "shared/tabs-types";
 
 export interface CloudSandboxState {
 	status: "provisioning" | "failed" | "asleep" | "archived";
@@ -51,10 +52,6 @@ function sandboxStatus(
 	return isArchivedCloudWorkspaceStatus(status) ? "archived" : null;
 }
 
-/**
- * `review` stays until the user has seen the reported time, as a host
- * terminal's Stop does; a manual unread mark reads as `review` too.
- */
 export function cloudRowDisplayState(
 	row: Pick<
 		CloudWorkspaceRow,
@@ -63,9 +60,6 @@ export function cloudRowDisplayState(
 	{ seenAt = 0, isMarkedUnread = false } = {},
 ): CloudRowDisplayState {
 	const status = sandboxStatus(row.status);
-	const reportedAt = row.agentStatusAt?.getTime() ?? null;
-	const isSeen =
-		row.agentStatus === "review" && reportedAt !== null && seenAt >= reportedAt;
 	return {
 		sandbox: status && {
 			status,
@@ -74,9 +68,15 @@ export function cloudRowDisplayState(
 					? FAILURE_LABELS[row.failureReason]
 					: SANDBOX_LABELS[status],
 		},
-		agentStatus: pickHigherStatus(
-			isSeen ? "idle" : (row.agentStatus ?? "idle"),
-			isMarkedUnread ? "review" : "idle",
-		),
+		agentStatus:
+			deriveWorkspaceStatus({
+				terminalStatuses: [],
+				hasManualUnread: isMarkedUnread,
+				report: {
+					status: row.agentStatus,
+					at: row.agentStatusAt?.getTime() ?? null,
+				},
+				seenAt,
+			}).status ?? "idle",
 	};
 }

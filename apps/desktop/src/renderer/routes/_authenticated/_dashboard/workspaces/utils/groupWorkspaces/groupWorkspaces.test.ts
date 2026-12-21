@@ -36,7 +36,7 @@ function make(
 		lastAgentEventAt: null,
 		diffStats: null,
 		sandbox: null,
-		seenMarks: { terminals: [], reportedAt: null },
+		seenMarks: { terminals: [] },
 		archivedAt: null,
 		archiveReason: null,
 		...overrides,

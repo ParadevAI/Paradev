@@ -127,7 +127,7 @@ export function buildCloudAccessibleWorkspaces({
 			lastAgentEventAt: reportedAt,
 			diffStats: null,
 			sandbox,
-			seenMarks: { terminals: [], reportedAt },
+			seenMarks: { terminals: [] },
 			archivedAt: isArchived
 				? (workspace.deletedAt ?? workspace.updatedAt).getTime()
 				: null,

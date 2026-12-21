@@ -24,6 +24,7 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
 import { useCloudWorkspacePresence } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspacePresence";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
+import { useMarkCloudWorkspaceSeen } from "renderer/routes/_authenticated/_dashboard/hooks/useMarkCloudWorkspaceSeen";
 import { useOpenPullRequestInApp } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenPullRequestInApp";
 import { useOrganizationPeople } from "renderer/routes/_authenticated/_dashboard/hooks/useOrganizationPeople";
 import { useSetCloudWorkspaceVisibility } from "renderer/routes/_authenticated/_dashboard/hooks/useSetCloudWorkspaceVisibility";
@@ -63,6 +64,7 @@ export function CloudWorkspaceRecordScreen({
 	const { copyToClipboard } = useCopyToClipboard();
 	const setInSidebar = useCloudSidebarStore((state) => state.setInSidebar);
 	const { workspaces } = useCloudWorkspaces();
+	useMarkCloudWorkspaceSeen(workspaces?.find((row) => row.id === workspaceId));
 	const openPullRequest = useOpenPullRequestInApp();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const saveImageToDownloads = useSaveImageToDownloads();
