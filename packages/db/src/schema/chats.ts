@@ -333,6 +333,7 @@ export const chatsTurnStartedBy = chatsSchema.enum("turn_started_by", [
 	"hello",
 	"added",
 	"answer",
+	"automation",
 ]);
 
 /** A turn's trace: its ACP updates from the sandbox, kept as JSON, and the model it ran on. */
@@ -373,6 +374,9 @@ export const chatsTurns = chatsSchema.table(
 		taskId: uuid("task_id").references(() => tasks.id, {
 			onDelete: "set null",
 		}),
+		/** The automation run that started it; the run's status is read from this turn. */
+		// No foreign key: adding one locks automation_runs after automations, which deadlocks against run inserts.
+		automationRunId: uuid("automation_run_id"),
 		/** Rows from before it was kept read as `message`. */
 		startedBy: chatsTurnStartedBy("started_by").notNull().default("message"),
 		status: chatsTurnStatus("status").notNull().default("queued"),
@@ -403,6 +407,9 @@ export const chatsTurns = chatsSchema.table(
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
+		uniqueIndex("turns_automation_run_idx")
+			.on(t.automationRunId)
+			.where(sql`${t.automationRunId} is not null`),
 		check(
 			"turns_started_by_check",
 			sql`(${t.startedBy} <> 'ask' or ${t.parentTurnId} is not null) and (${t.startedBy} in ('message', 'task') or ${t.prompt} is not null)`,

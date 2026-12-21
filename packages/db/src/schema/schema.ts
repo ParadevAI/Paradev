@@ -24,6 +24,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { invitations, organizations, teams, users } from "./auth";
 import { channels } from "./channels";
+import { chatsAgents, chatsGroups } from "./chats";
 import type { PageReportReason } from "./enums";
 import {
 	actorKindValues,
@@ -1992,6 +1993,14 @@ export const automations = pgTable(
 			onDelete: "set null",
 		}),
 
+		// A Dev target: the Dev, and the chat its turns run in.
+		devAgentId: uuid("dev_agent_id").references(() => chatsAgents.id, {
+			onDelete: "cascade",
+		}),
+		devGroupId: uuid("dev_group_id").references(() => chatsGroups.id, {
+			onDelete: "cascade",
+		}),
+
 		// Workspace tags applied to each run's created workspace, so scheduled
 		// runs file themselves into the matching sidebar folders. Stored
 		// normalized (see @superset/shared/workspace-tags). Defaults to
@@ -2034,6 +2043,13 @@ export const automations = pgTable(
 		unique("automations_id_org_unique").on(t.id, t.organizationId),
 		index("automations_owner_idx").on(t.ownerUserId),
 		index("automations_organization_idx").on(t.organizationId),
+		index("automations_dev_agent_idx")
+			.on(t.devAgentId)
+			.where(sql`${t.devAgentId} is not null`),
+		check(
+			"automations_dev_target_check",
+			sql`(${t.devAgentId} is null and ${t.devGroupId} is null) or (${t.devAgentId} is not null and ${t.devGroupId} is not null and ${t.targetHostId} is null and ${t.v2ProjectId} is null and ${t.v2WorkspaceId} is null and ${t.cloudWorkspaceId} is null and ${t.environmentId} is null)`,
+		),
 	],
 );
 

@@ -66,6 +66,7 @@ import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { presignedGetUrl } from "../../lib/r2";
 import { chatsDebugRouter } from "./debug";
 import { debugViewOn, findDebugAccess } from "./debug/utils/debugAccess";
+import { devAutomationsRouter } from "./devAutomations";
 import { publishChats } from "./publish";
 import {
 	allListings,
@@ -953,6 +954,8 @@ export const chatsRouter = {
 		}),
 
 	debug: chatsDebugRouter,
+
+	devAutomations: devAutomationsRouter,
 
 	/** A task in a chat, from the task form. Its card is the message it returns. */
 	createTask: chatsProcedure
