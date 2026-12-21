@@ -349,7 +349,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "opencode",
-		defaultModel: "anthropic/claude-opus-5-5",
+		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
 		models: [
 			// openai ids verified against `opencode models` (2026-08-05), which

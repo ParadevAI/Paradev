@@ -706,6 +706,12 @@ describe("Claude Opus 5.6", () => {
 		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
 	});
 
+	it("is the opencode default", () => {
+		expect(getAgentModelSupport("opencode")?.defaultModel).toBe(
+			"anthropic/claude-opus-5-6",
+		);
+	});
+
 	it("is in the cloud chat catalog", () => {
 		expect(SUPERSET_CHAT_MODELS.map((model) => model.id)).toContain(
 			"anthropic/claude-opus-5-6",
