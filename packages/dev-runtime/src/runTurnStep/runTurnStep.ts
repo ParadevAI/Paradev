@@ -135,8 +135,8 @@ export interface TurnStepInput {
 		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents, and on a retry. */
 		resumeInput?: string;
 		startedAtMs: number;
-		/** Nobody waits on a notice turn. Another Dev's question (`ask`) has no chat tools: its final message is the answer. */
-		kind?: "message" | "notice" | "ask";
+		/** Nobody waits on a notice or an automation turn. Another Dev's question (`ask`) has no chat tools: its final message is the answer. */
+		kind?: "message" | "notice" | "automation" | "ask";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -480,7 +480,7 @@ export async function runTurnStep(
 		});
 	};
 
-	const personWaiting = turn.kind !== "notice";
+	const personWaiting = turn.kind !== "notice" && turn.kind !== "automation";
 	const chat = turn.kind === "ask" ? undefined : input.chatActions;
 	const helper = input.helper;
 	const canBackground = input.canBackground ?? true;

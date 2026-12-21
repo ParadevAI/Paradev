@@ -1662,6 +1662,34 @@ describe("an app the owner has not connected", () => {
 		expect(chat.connects).toEqual([]);
 	});
 
+	test("an automation turn shows no card: nobody waits on it, so the Dev hears to say who must connect the app", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let seen = "";
+		const model = await scriptedModel(
+			callsLinear((context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("");
+			}),
+		);
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: log,
+					box,
+					chatActions: chat.actions,
+					model,
+					apps: linearApp(),
+				},
+				{ kind: "automation" },
+			),
+		);
+		expect(result.state).toBe("done");
+		expect(chat.connects).toEqual([]);
+		expect(seen).toContain(nobodyToConnectText(LINEAR_CONNECT));
+	});
+
 	test("a notice turn gets a clear error instead of a card", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();

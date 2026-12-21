@@ -1158,10 +1158,6 @@ const NOTICE_TITLE = "Background notice";
 const BACKGROUND_LEAD =
 	"Work you ran in the background ended (a system notice, not a message from anyone in the chat). Tell the chat what came of it if they're waiting on it; if it failed, say so and what you'll do.";
 
-/** A notice turn: nobody in the chat is waiting on it. */
-export const isNoticeTurn = (turn: Pick<TurnRow, "startedBy">) =>
-	turn.startedBy === "notice";
-
 /**
  * Work a Dev left running in a chat ended while no turn ran there: the
  * runner's notices, as a turn that may reply.

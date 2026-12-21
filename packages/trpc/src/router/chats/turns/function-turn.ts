@@ -40,7 +40,6 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
-	isNoticeTurn,
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
@@ -55,6 +54,7 @@ import {
 } from "./owner-notes";
 import { openSession, replaceGoneSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
+import { stepTurnKind } from "./turn-kind";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -285,6 +285,7 @@ export async function runFunctionStep(
 			await replaceGoneSession(deps, { ...session, ...chat }, now());
 		throw error;
 	};
+	const kind = stepTurnKind(turn);
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
@@ -299,11 +300,7 @@ export async function runFunctionStep(
 					: RESUME_TEXT,
 			...(resumeInput ? { resumeInput } : {}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
-			...(turn.parentTurnId
-				? { kind: "ask" as const }
-				: isNoticeTurn(turn)
-					? { kind: "notice" as const }
-					: {}),
+			...(kind ? { kind } : {}),
 		},
 		session: { id: session.id },
 		definition,
