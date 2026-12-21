@@ -59,6 +59,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)zapier\.com$/, "zapier"],
 	[/(^|\.)clickup\.com$/, "clickup"],
 	[/(^|\.)monday\.com$/, "monday"],
+	[/(^|\.)attio\.com$/, "attio"],
 	[/(^|\.)tavily\.com$/, "tavily"],
 	[/(^|\.)grafana\.(com|net)$/, "grafana"],
 	[/(^|\.)launchdarkly\.com$/, "launchdarkly"],
