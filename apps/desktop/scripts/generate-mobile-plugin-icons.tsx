@@ -19,6 +19,7 @@ import {
 	SiSentry,
 	SiSupabase,
 	SiVercel,
+	SiWebflow,
 } from "react-icons/si";
 import { AhrefsIcon } from "../src/renderer/components/PluginIcon/components/AhrefsIcon";
 import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/AutumnIcon";
@@ -63,6 +64,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },
 	"google-sheets": { icon: SiGooglesheets, color: "#0F9D58" },
 	vercel: { icon: SiVercel },
+	webflow: { icon: SiWebflow, color: "#146EF5" },
 	wispr: { icon: WisprIcon },
 	zapier: { icon: ZapierIcon, color: "#FF4F00" },
 };

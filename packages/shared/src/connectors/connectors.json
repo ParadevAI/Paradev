@@ -1896,6 +1896,41 @@
 				}
 			]
 		},
+		"webflow_mcp": {
+			"displayName": "Webflow",
+			"icon": "webflow",
+			"category": "Design",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.webflow.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.webflow.com/mcp",
+						"tool": "data_workspaces_tool",
+						"arguments": {
+							"actions": [{ "list_workspaces": {} }]
+						},
+						"account": {
+							"id": "$.workspaces[0].id",
+							"label": "$.workspaces[0].name"
+						},
+						"user": {
+							"id": "$.workspaces[0].id",
+							"label": "$.workspaces[0].name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

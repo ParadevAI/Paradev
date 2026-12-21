@@ -706,6 +706,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "webflow",
+		version: "1.0.0",
+		description: "Build and manage Webflow sites",
+		interface: { displayName: "Webflow", category: "Design" },
+		mcpServers: {
+			webflow: { type: "http", url: "https://mcp.webflow.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

@@ -1,0 +1,52 @@
+---
+title: Webflow
+seoTitle: Webflow Plugin
+description: "Build and manage Webflow sites from your coding agent: pages, elements, styles, components, CMS collections and items, assets, and publishing."
+---
+
+Build and manage Webflow sites: pages, elements, styles, components, CMS collections and items, assets, and publishing.
+
+## MCP Server
+
+Tools come from Webflow's own MCP server at `https://mcp.webflow.com/mcp`. Paradev proxies each call and adds your credentials. Webflow decides which tools the server offers. See [Webflow's MCP tools reference](https://developers.webflow.com/mcp/tools/data-tools) for the current list.
+
+Most tools take a list of actions, so one tool covers a whole area. Some of the tools:
+
+| Tool | Access | What it does |
+|:-----|:-------|:-------------|
+| `data_workspaces_tool` | Read | Shows the workspace you connected |
+| `data_sites_read_tool` | Read | Lists your sites and reads a site's settings |
+| `data_pages_read_tool` | Read | Lists pages and reads page settings |
+| `data_pages_write_tool` | Write | Creates pages and changes page settings |
+| `data_cms_tool` | Read and write | Manages CMS collections, fields and items |
+| `data_element_tool` | Read and write | Reads and changes the elements on a page |
+| `data_style_tool` | Read and write | Reads and changes styles |
+| `data_assets_tool` | Read and write | Manages assets and asset folders |
+| `data_publish_tool` | Write | Publishes sites, pages and CMS items |
+| `webflow_guide_tool` | Read | Gives Webflow's recommended workflows |
+
+The agent has the same permissions that you have in Webflow. Webflow records the agent's changes in the site's activity log.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Webflow in your browser. Paradev registers itself with Webflow when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. On Webflow's consent page, select one workspace and the sites in it that the agent can use. Paradev asks for no scopes: Webflow's consent page sets the access. Webflow also installs its MCP Bridge App on the sites you select.
+
+Paradev keeps the credentials. The agent and your machine never see them. Webflow gives a refresh token, so Paradev renews the access token without asking you to sign in again.
+
+### Accounts
+
+Each Webflow workspace is its own connection. Paradev shows the connection by the workspace name. To use a second workspace, connect again and select that workspace. This adds a connection and does not replace the first one. If you connect a workspace again, Paradev updates its connection.
+
+## Limits
+
+- Only site owners and admins can give access to a site. Other sites show as greyed out on the consent page.
+- Each connection covers one workspace.
+- The plugin works with workspaces hosted in the US region. Workspaces hosted in the EU (an Enterprise option) use a different MCP server, `https://mcp.eu.webflow.com/mcp`, and this plugin does not connect to it.
+- Some actions need the Webflow Designer open with the MCP Bridge App connected: element snapshots, image upload by URL, and reading or changing the current selection, page, mode, branch, canvas and breakpoints. All other tools work without the Designer.
+- Some tools need a plan or add-on: `data_members_tool` and `data_enterprise_tool` need an Enterprise plan, `data_analyze_tool` needs Webflow Analyze, `data_optimize_tool` needs Webflow Optimize, `data_aeo_tool` needs Webflow AEO, and `data_campaigns_tool` needs the Campaigns Early Access program.
+- Webflow limits API requests by site plan: 60 a minute on Starter and Basic, 120 a minute on CMS, eCommerce and Business. A site can be published once a minute.
+- The agent cannot create a new site. Create it in Webflow first.

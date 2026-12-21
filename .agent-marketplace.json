@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "webflow",
+			"description": "Build and manage Webflow sites: pages, elements, styles, components, CMS collections and items, assets, and publishing.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "design",
+			"source": "./plugins/webflow",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
