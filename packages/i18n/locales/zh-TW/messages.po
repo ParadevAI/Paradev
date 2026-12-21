@@ -17362,10 +17362,6 @@ msgstr "正在讀取工作區活動"
 msgid "Reading your local usage…"
 msgstr "正在讀取本地用量…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "就緒"
-
 msgid "Ready for review"
 msgstr "待審查"
 
@@ -17585,9 +17581,6 @@ msgstr "重新啟動執行中的代理程式才能切換。"
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "已啟用中繼存取，正在連線中繼…"
-
-msgid "Release"
-msgstr "發布"
 
 msgid "Release control"
 msgstr "釋放控制"
@@ -22285,9 +22278,6 @@ msgstr "使用者希望提示框只顯示快捷鍵。\n"
 msgid "The workspace could not be created."
 msgstr "無法建立工作區。"
 
-msgid "The workspace could not be queued to start."
-msgstr "無法將工作區加入啟動佇列。"
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "無法連線到工作區。請檢查它是否正在執行，然後再試一次。"
 
@@ -22526,6 +22516,9 @@ msgstr "此環境沒有儲存庫。請先在設定中建立包含儲存庫的環
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "此環境開啟的是 {environmentRepository}，而不是 {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "此環境使用舊的儲存配置，因此無法再啟動工作區。請建立新的環境，再從該環境啟動工作區"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "此環境目前的建置沒有供新工作區使用的範本。請在環境歷程中還原較早的建置，然後重新啟動工作區"

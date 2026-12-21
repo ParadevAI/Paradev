@@ -17362,10 +17362,6 @@ msgstr "워크스페이스 활동 읽는 중"
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "준비됨"
-
 msgid "Ready for review"
 msgstr "리뷰 준비됨"
 
@@ -17585,9 +17581,6 @@ msgstr "실행 중인 에이전트는 다시 실행해야 바뀝니다."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "릴레이 접근이 활성화되었습니다. 릴레이에 연결하는 중…"
-
-msgid "Release"
-msgstr "릴리스"
 
 msgid "Release control"
 msgstr "제어 해제"
@@ -22285,9 +22278,6 @@ msgstr "사용자는 툴팁에 단축키만 표시하기를 원합니다.\n"
 msgid "The workspace could not be created."
 msgstr "워크스페이스를 만들 수 없습니다."
 
-msgid "The workspace could not be queued to start."
-msgstr "워크스페이스 시작을 대기열에 넣을 수 없습니다."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "워크스페이스에 연결할 수 없습니다. 실행 중인지 확인한 다음 다시 시도하세요."
 
@@ -22526,6 +22516,9 @@ msgstr "이 환경에는 저장소가 없습니다. 설정에서 저장소가 �
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "이 환경은 {repository}이(가) 아니라 {environmentRepository}을(를) 엽니다"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "이 환경은 이전 저장소 구조를 사용하므로 더 이상 워크스페이스를 시작할 수 없습니다. 새 환경을 만든 다음 그 환경에서 워크스페이스를 시작하세요"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "이 환경의 현재 빌드에는 새 워크스페이스용 템플릿이 없습니다. 환경 기록에서 이전 빌드를 복원한 다음 워크스페이스를 다시 시작하세요"

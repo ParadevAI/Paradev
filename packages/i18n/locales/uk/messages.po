@@ -17356,10 +17356,6 @@ msgstr "Читання активності робочого простору"
 msgid "Reading your local usage…"
 msgstr "Читання даних про локальне використання…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Готово"
-
 msgid "Ready for review"
 msgstr "Готово до рев'ю"
 
@@ -17579,9 +17575,6 @@ msgstr "Перезапустіть запущених агентів, щоб п�
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через релей увімкнено, підключення до релея…"
-
-msgid "Release"
-msgstr "Реліз"
 
 msgid "Release control"
 msgstr "Віддати керування"
@@ -22279,9 +22272,6 @@ msgstr "Користувач хоче, щоб підказка показува�
 msgid "The workspace could not be created."
 msgstr "Не вдалося створити робочий простір."
 
-msgid "The workspace could not be queued to start."
-msgstr "Не вдалося поставити запуск робочого простору в чергу."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не вдалося підключитися до робочого простору. Перевірте, що він запущений, і спробуйте ще раз."
 
@@ -22520,6 +22510,9 @@ msgstr "У цьому середовищі немає репозиторіїв. 
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Це середовище відкриває {environmentRepository}, а не {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Це середовище використовує стару структуру сховища, тому в ньому більше не можна запускати робочі простори. Створіть нове середовище, а потім запустіть робочий простір із нього"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Поточна збірка цього середовища не має шаблону для нових робочих просторів. Відновіть попередню збірку в історії середовища, а потім знову запустіть робочий простір"

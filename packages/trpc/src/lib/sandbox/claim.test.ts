@@ -45,13 +45,12 @@ const ROW = {
 	environmentId: "env_1",
 	createdByUserId: null,
 	provider: "vercel",
+	workspaceDrive: "drive-ws",
 } as unknown as Parameters<typeof buildSandboxClaim>[0]["row"];
 
 describe("buildSandboxClaim", () => {
-	test("a row with a drive gets the drive, the layout identity and the current release together; a row without keeps its environment's golden", async () => {
-		const layout = await buildSandboxClaim({
-			row: { ...ROW, workspaceDrive: "drive-ws" },
-		});
+	test("a row with a drive gets the drive, the layout identity and the current release together; a row without one is refused", async () => {
+		const layout = await buildSandboxClaim({ row: ROW });
 		expect(layout.claim.workspaceDrive).toBe("drive-ws");
 		expect(layout.claim.identity).toMatchObject({
 			SUPERSET_SANDBOX_OVERLAY: "1",
@@ -64,17 +63,9 @@ describe("buildSandboxClaim", () => {
 			region: "sfo1",
 		});
 
-		const golden = await buildSandboxClaim({
-			row: { ...ROW, workspaceDrive: null },
-		});
-		expect(golden.claim.workspaceDrive).toBeUndefined();
-		expect(golden.claim.identity.SUPERSET_SANDBOX_OVERLAY).toBeUndefined();
-		expect(golden.claim.identity.SUPERSET_BUNDLE_SHA).toBe("e".repeat(64));
-		expect(golden.environment).toEqual({
-			sourceKind: "fork",
-			sourceRef: "golden-env",
-			region: "sfo1",
-		});
+		await expect(
+			buildSandboxClaim({ row: { ...ROW, workspaceDrive: null } }),
+		).rejects.toThrow("cloud workspace ws_1 has no drive");
 	});
 
 	test("no claim turns on the box logs of a released host-service, whatever the organization's flags", async () => {

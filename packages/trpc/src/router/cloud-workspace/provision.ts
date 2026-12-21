@@ -118,14 +118,12 @@ class WorkspaceTemplateMissingError extends Error {
 	}
 }
 
-/** A drive environment that forks a golden with no template: a workspace from it would have no drive. */
+/** An environment that forks a golden with no template: a workspace from it would have no drive. */
 export async function workspaceTemplateMissing(environment: {
 	id: string;
 	sourceKind: string;
-	version: number;
 }): Promise<boolean> {
 	return (
-		environment.version >= DRIVE_VERSION &&
 		environment.sourceKind === "fork" &&
 		!(await newWorkspaceTemplate(environment.id))
 	);
@@ -137,13 +135,10 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 ): Promise<{ row: T; forked: Promise<void> }> {
 	const unchanged = { row, forked: Promise.resolve() };
 	const environment = await db.query.environments.findFirst({
-		columns: { region: true, sourceKind: true, version: true },
+		columns: { region: true, sourceKind: true },
 		where: eq(environments.id, row.environmentId),
 	});
 	if (!environment) return unchanged;
-	if (!row.workspaceDrive && environment.version < DRIVE_VERSION) {
-		return unchanged;
-	}
 	const template = await newWorkspaceTemplate(row.environmentId);
 	const maxSize = template
 		? undefined
@@ -164,13 +159,12 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		throw new WorkspaceTemplateMissingError(row.environmentId);
 	}
 	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
-	const { version } = environment;
 	await db
 		.update(cloudWorkspaces)
-		.set({ workspaceDrive, version })
+		.set({ workspaceDrive, version: DRIVE_VERSION })
 		.where(eq(cloudWorkspaces.id, row.id));
 	return {
-		row: { ...row, workspaceDrive, version },
+		row: { ...row, workspaceDrive, version: DRIVE_VERSION },
 		forked: forkWorkspaceDrive(
 			template,
 			workspaceDrive,

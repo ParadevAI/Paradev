@@ -17362,10 +17362,6 @@ msgstr "Çalışma alanı etkinliği okunuyor"
 msgid "Reading your local usage…"
 msgstr "Yerel kullanımınız okunuyor…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Hazır"
-
 msgid "Ready for review"
 msgstr "İncelemeye hazır"
 
@@ -17585,9 +17581,6 @@ msgstr "Değiştirmek için çalışan ajanları yeniden başlatın."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Röle erişimi etkinleştirildi, röleye bağlanılıyor…"
-
-msgid "Release"
-msgstr "Sürüm"
 
 msgid "Release control"
 msgstr "Kontrolü bırak"
@@ -22285,9 +22278,6 @@ msgstr "Kullanıcı ipucunun yalnızca kısayolu göstermesini istiyor.\n"
 msgid "The workspace could not be created."
 msgstr "Çalışma alanı oluşturulamadı."
 
-msgid "The workspace could not be queued to start."
-msgstr "Çalışma alanı başlatma sırasına alınamadı."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Çalışma alanına ulaşılamadı. Çalıştığından emin olun, ardından tekrar deneyin."
 
@@ -22526,6 +22516,9 @@ msgstr "Bu ortamda depo yok. Ayarlar'da depoları olan bir ortam oluşturun, ard
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Bu ortam {repository} değil, {environmentRepository} açar"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Bu ortam eski depolama düzenini kullanıyor, bu yüzden artık çalışma alanı başlatamaz. Yeni bir ortam oluşturun, ardından çalışma alanını o ortamdan başlatın"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Bu ortamın geçerli derlemesinde yeni çalışma alanları için şablon yok. Ortamın geçmişinden önceki bir derlemeyi geri yükleyin, ardından çalışma alanını yeniden başlatın"

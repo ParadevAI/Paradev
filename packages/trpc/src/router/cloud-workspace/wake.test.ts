@@ -6,14 +6,11 @@ import { APIError } from "@vercel/sandbox";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
-import { userError } from "../../i18n-error";
-import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
 import * as meter from "./meter";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
 import {
-	markSandboxUnavailable,
 	restartCloudWorkspace,
 	wakeAfterStop,
 	wakeCloudWorkspace,
@@ -27,8 +24,14 @@ const ROW = {
 	providerSandboxId: "ws-box",
 	sandboxUrl: "https://box.test",
 	bootAgentCredentialDigest: "digest",
+	workspaceDrive: "drive-ws",
 } as Row;
 const ACCESS = { caller: "cloudWorkspace.access" } as const;
+const noBootUnderWay = {
+	select: () => ({
+		from: () => ({ where: () => ({ limit: async () => [] }) }),
+	}),
+};
 
 describe("restartCloudWorkspace", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
@@ -44,6 +47,7 @@ describe("restartCloudWorkspace", () => {
 		},
 	});
 	stub(meter, { queueSettleWorkspace: async () => {} });
+	stub(db, noBootUnderWay);
 	stub(sandboxSleep, {
 		recordSandboxAsleep: async (
 			id: string,
@@ -93,7 +97,7 @@ describe("a keepalive wake of a serving box", () => {
 	});
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
-			claim: {},
+			claim: { workspaceDrive: "drive-ws" },
 			agentCredentialDigest: "digest",
 		}),
 		wakeSandbox: async () => ({
@@ -106,6 +110,7 @@ describe("a keepalive wake of a serving box", () => {
 		}),
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(db, noBootUnderWay);
 
 	test("writes no control record", async () => {
 		await wakeCloudWorkspace(ROW, ACCESS);
@@ -118,7 +123,7 @@ describe("wakeAfterStop", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
-			claim: {},
+			claim: { workspaceDrive: "drive-ws" },
 			agentCredentialDigest: "digest",
 		}),
 		wakeSandbox: async (args: {
@@ -156,7 +161,10 @@ describe("wakeAfterStop", () => {
 		},
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
-	stub(db, { update: () => ({ set: () => ({ where: async () => [] }) }) });
+	stub(db, {
+		...noBootUnderWay,
+		update: () => ({ set: () => ({ where: async () => [] }) }),
+	});
 
 	test("the box a promote snapshot stopped is recorded asleep, then woken through authorizeBoot and attached", async () => {
 		await wakeAfterStop(ROW, { sessionId: "sess_A" }, "cloudWorkspace.restart");
@@ -192,7 +200,7 @@ describe("a wake that boots the box", () => {
 	let apiPhasesError: Error | null = null;
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
-			claim: {},
+			claim: { workspaceDrive: "drive-ws" },
 			agentCredentialDigest: "digest",
 		}),
 		apiPhases: () => {
@@ -228,6 +236,7 @@ describe("a wake that boots the box", () => {
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
 	stub(db, {
+		...noBootUnderWay,
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
 				where: async () => {
@@ -329,171 +338,6 @@ describe("a wake that boots the box", () => {
 			[new Error("db down"), { tags }],
 			[apiPhasesError, { tags }],
 		]);
-	});
-});
-
-describe("a refused wake", () => {
-	const calls: string[] = [];
-	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
-	let resumedSession: { sessionId: string; expiresAt: Date } | undefined;
-	stub(sandbox, {
-		buildSandboxClaim: async () => ({
-			claim: {},
-			agentCredentialDigest: "digest",
-		}),
-		wakeSandbox: async (args: {
-			beforeResume: (box: {
-				memoryMb: number;
-				vcpus: number;
-				resumedSession?: { sessionId: string; expiresAt: Date };
-			}) => Promise<void>;
-		}) => {
-			await args.beforeResume({ memoryMb: 16_384, vcpus: 8, resumedSession });
-		},
-		describeSandbox: async () => ({
-			running: true,
-			expiresAt: new Date(Date.now() + 60_000),
-			sessionId: "sess_B",
-		}),
-		stopSandbox: async () => {
-			calls.push("stop");
-			return { sessionId: "sess_C" };
-		},
-	});
-	stub(meter, {
-		authorizeBoot: async () => {
-			throw userError({
-				code: "FORBIDDEN",
-				message: "limit reached",
-				i18nKey: "serverError.cloudWorkspace.usageLimitReached",
-			});
-		},
-	});
-	stub(sandboxExpiry, {
-		recordSandboxAwake: async (_: string, session: { sessionId: string }) => {
-			calls.push(`awake ${session.sessionId}`);
-			return true;
-		},
-	});
-	stub(sandboxSleep, {
-		recordSandboxAsleep: async (
-			id: string,
-			stopped: { sessionId: string | null },
-		) => {
-			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
-		},
-	});
-	beforeEach(() => {
-		calls.length = 0;
-		recordedAsleep.length = 0;
-	});
-
-	test("stops the box a call here resumed, and records it asleep for that session", async () => {
-		resumedSession = {
-			sessionId: "sess_C",
-			expiresAt: new Date(Date.now() + 60_000),
-		};
-		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toThrow(
-			"limit reached",
-		);
-		expect(calls).toEqual(["awake sess_C", "stop"]);
-		expect(recordedAsleep).toEqual([["ws_1", { sessionId: "sess_C" }]]);
-	});
-
-	test("leaves alone a box another wake authorized and resumed meanwhile", async () => {
-		resumedSession = undefined;
-		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toThrow(
-			"limit reached",
-		);
-		expect(calls).toEqual([]);
-		expect(recordedAsleep).toEqual([]);
-	});
-});
-
-/** The row update a failure makes; `moved` says whether the row was still in a `from` status. */
-function rowUpdate(moved: boolean, sets: unknown[] = []) {
-	return {
-		update: () => ({
-			set: (values: unknown) => {
-				sets.push(values);
-				return {
-					where: () => ({
-						returning: async () => (moved ? [{ id: "ws_1" }] : []),
-					}),
-				};
-			},
-		}),
-	};
-}
-
-describe("markSandboxUnavailable", () => {
-	stub(realtime, { nudge: () => {} });
-
-	describe("when the row moves to failed", () => {
-		const captured: unknown[] = [];
-		stub(db, rowUpdate(true));
-		stub(Sentry, {
-			captureException: (...args: unknown[]) => captured.push(args),
-		});
-
-		test("captures the error with the ids as tags", async () => {
-			const error = new sandbox.SandboxUnavailableError("ws-box");
-			await markSandboxUnavailable(ROW, error);
-			expect(captured).toEqual([
-				[
-					error,
-					{
-						tags: { "cloud_workspace.id": "ws_1", "organization.id": "org_1" },
-					},
-				],
-			]);
-		});
-	});
-
-	describe("records why the sandbox is unavailable", () => {
-		const failed: unknown[] = [];
-		stub(db, rowUpdate(true, failed));
-		stub(Sentry, { captureException: () => "" });
-
-		test("a 404 is sandbox_gone and a 410 is snapshot_expired", async () => {
-			const unavailable = (status: number) =>
-				new sandbox.SandboxUnavailableError(
-					"ws-box",
-					new APIError(new Response(null, { status })),
-				);
-			await markSandboxUnavailable(ROW, unavailable(404));
-			await markSandboxUnavailable(ROW, unavailable(410));
-			expect(failed).toEqual([
-				{
-					sandboxUrl: null,
-					failureReason: "sandbox_gone",
-					failedAt: expect.any(Date),
-					status: "failed",
-				},
-				{
-					sandboxUrl: null,
-					failureReason: "snapshot_expired",
-					failedAt: expect.any(Date),
-					status: "failed",
-				},
-			]);
-		});
-	});
-
-	describe("when the row was already moved", () => {
-		const captured: unknown[] = [];
-		stub(db, rowUpdate(false));
-		stub(Sentry, {
-			captureException: (...args: unknown[]) => captured.push(args),
-		});
-
-		test("does not capture it again", async () => {
-			await markSandboxUnavailable(
-				ROW,
-				new sandbox.SandboxUnavailableError("ws-box"),
-			);
-			expect(captured).toEqual([]);
-		});
 	});
 });
 
@@ -655,6 +499,7 @@ describe("a drive-layout wake", () => {
 		expect(onlyIfRunning).toBe(true);
 		expect(woken?.hostTarget).toBe("https://new.test");
 		expect(calls).toEqual([
+			"read boots",
 			"settle",
 			"authorize",
 			"move",
@@ -670,7 +515,7 @@ describe("a drive-layout wake", () => {
 		box = "running";
 		bootsUnderWay = 2;
 		sleeps = 0;
-		await wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" }, ACCESS);
+		await wakeCloudWorkspace(ROW, ACCESS);
 		expect(calls).toEqual([
 			"read boots",
 			"read boots",
@@ -685,9 +530,9 @@ describe("a drive-layout wake", () => {
 		box = "stopped";
 		winnerBoot = "boot_winner";
 		createFails = true;
-		await expect(
-			wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" }, ACCESS),
-		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
+			sandbox.CloudWorkspaceNotStartedError,
+		);
 		winnerBoot = null;
 		createFails = false;
 		expect(calls.slice(-4)).toEqual([
@@ -698,7 +543,7 @@ describe("a drive-layout wake", () => {
 		]);
 		calls.length = 0;
 		sleeps = 0;
-		await wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" }, ACCESS);
+		await wakeCloudWorkspace(ROW, ACCESS);
 		expect(sleeps).toBe(0);
 		expect(calls.slice(0, 3)).toEqual(["read boots", "settle", "authorize"]);
 	});
@@ -707,9 +552,9 @@ describe("a drive-layout wake", () => {
 		box = "running";
 		bootsUnderWay = 1;
 		joinedStatus = "archived";
-		await expect(
-			wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" }, ACCESS),
-		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
+			sandbox.CloudWorkspaceNotStartedError,
+		);
 		joinedStatus = "awake";
 		expect(calls).toEqual(["read boots", "read boots"]);
 	});
@@ -720,7 +565,7 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toThrow(
 			"usage refused",
 		);
-		expect(calls).toEqual(["settle", "authorize", "read boots"]);
+		expect(calls).toEqual(["read boots", "settle", "authorize", "read boots"]);
 	});
 
 	test.each([
@@ -732,7 +577,13 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
-		expect(calls).toEqual(["settle", "authorize", "move", "read boots"]);
+		expect(calls).toEqual([
+			"read boots",
+			"settle",
+			"authorize",
+			"move",
+			"read boots",
+		]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 	});
 
@@ -740,6 +591,7 @@ describe("a drive-layout wake", () => {
 		box = "gone";
 		await wakeCloudWorkspace(ROW, ACCESS);
 		expect(calls).toEqual([
+			"read boots",
 			"settle",
 			"authorize",
 			"move",
@@ -754,6 +606,7 @@ describe("a drive-layout wake", () => {
 		box = "unresumable";
 		await wakeCloudWorkspace(ROW, ACCESS);
 		expect(calls).toEqual([
+			"read boots",
 			"settle",
 			"authorize",
 			"move",
@@ -767,13 +620,14 @@ describe("a drive-layout wake", () => {
 	test("a wake during provision boots the running box again and never stops or replaces it", async () => {
 		box = "running";
 		await wakeCloudWorkspace({ ...ROW, status: "awake" }, ACCESS);
-		expect(calls).toEqual(["boot ws-box again"]);
+		expect(calls).toEqual(["read boots", "boot ws-box again"]);
 	});
 
 	test("a box that crashed is stopped and its boot ended as crashed, then replaced like a stopped one", async () => {
 		box = "crashed";
 		await wakeCloudWorkspace({ ...ROW, status: "awake" }, ACCESS);
 		expect(calls).toEqual([
+			"read boots",
 			"stop ws-box",
 			"end crashed",
 			"settle",
@@ -800,7 +654,7 @@ describe("a drive-layout wake", () => {
 describe("a wake whose row moved to another box while it ran", () => {
 	const stopped: string[] = [];
 	stub(sandbox, {
-		buildSandboxClaim: async () => ({ claim: {} }),
+		buildSandboxClaim: async () => ({ claim: { workspaceDrive: "drive-ws" } }),
 		wakeSandbox: async () => ({
 			hostTarget: "https://box.test",
 			answer: { stamps: [] },
@@ -810,6 +664,7 @@ describe("a wake whose row moved to another box while it ran", () => {
 		stopSandbox: async (name: string) => void stopped.push(name),
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => false });
+	stub(db, noBootUnderWay);
 
 	test("stops the box it resumed and asks the client to try again", async () => {
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
@@ -827,7 +682,9 @@ describe("a wake that fails while another wake may be under way", () => {
 	let current: Record<string, unknown> = {};
 	let clock = 0;
 	let sleeps = 0;
+	let waking = false;
 	beforeEach(() => {
+		waking = false;
 		events.length = 0;
 		clock = 0;
 		sleeps = 0;
@@ -845,10 +702,11 @@ describe("a wake that fails while another wake may be under way", () => {
 		},
 	});
 	stub(sandbox, {
-		buildSandboxClaim: async () => ({ claim: {} }),
+		buildSandboxClaim: async () => ({ claim: { workspaceDrive: "drive-ws" } }),
 		wakeSandbox: async (args: {
 			beforeResume: (box: { memoryMb: number; vcpus: number }) => Promise<void>;
 		}) => {
+			waking = true;
 			await args.beforeResume({ memoryMb: 8192, vcpus: 4 });
 			throw resuming;
 		},
@@ -865,7 +723,7 @@ describe("a wake that fails while another wake may be under way", () => {
 					? {
 							where: (where: SQL) => {
 								bootsWhere = new PgDialect().sqlToQuery(where);
-								return { limit: async () => otherBoots };
+								return { limit: async () => (waking ? otherBoots : []) };
 							},
 						}
 					: { where: async () => [current] },

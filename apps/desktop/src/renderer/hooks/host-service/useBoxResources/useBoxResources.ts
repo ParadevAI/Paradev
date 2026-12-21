@@ -1,5 +1,4 @@
 import type { AppRouter } from "@superset/host-service";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { useQuery } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
@@ -39,8 +38,7 @@ export function useBoxResources(
 			if (!hostUrl) return null;
 			return getHostServiceClientByUrl(hostUrl).sandbox.resources.query();
 		},
-		refetchInterval: (query) =>
-			isMissingProcedureError(query.state.error) ? false : LIVE_POLL_MS,
+		refetchInterval: LIVE_POLL_MS,
 		refetchOnWindowFocus: false,
 		retry: false,
 		gcTime: 0,
