@@ -12603,6 +12603,9 @@ msgstr "Machine-onafhankelijke cloudwerkruimtes die in seconden opstarten en met
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS toont meldingen en speelt het geluid ervan af, zodat Niet storen het kan dempen."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

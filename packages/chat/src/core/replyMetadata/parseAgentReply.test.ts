@@ -91,3 +91,21 @@ describe("agent reply metadata", () => {
 		}
 	});
 });
+
+test("keeps code in list items and reads the directive after the list", () => {
+	for (const [marker, indent] of [
+		["- ", "  "],
+		["10. ", "    "],
+	] as const) {
+		const example = [
+			`${marker}~~~text`,
+			indent + archive,
+			`${indent}~~~`,
+			"",
+			"Done.",
+		].join("\n");
+		expect(parseAgentReply(`${example}\n${browser}`, "codex").text).toBe(
+			`${example}\n`,
+		);
+	}
+});

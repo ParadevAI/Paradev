@@ -62,15 +62,13 @@ function isStopReply(item: Item, harness: string | undefined): boolean {
 	);
 }
 
-function metadataOnly(item: Item, harness: string | undefined): boolean {
-	if (
-		!isKnownItem(item) ||
-		item.kind !== "agent_message" ||
-		item.attachments?.length
-	)
-		return false;
+function timelineItem(item: Item, harness: string | undefined): Item | null {
+	if (!isKnownItem(item) || item.kind !== "agent_message") return item;
+	if (typeof item.text !== "string") return { ...item, text: "" };
 	const reply = parseAgentReply(item.text, harness);
-	return reply.metadata.length > 0 && !reply.text.trim();
+	if (reply.metadata.length === 0) return item;
+	if (!reply.text.trim() && !item.attachments?.length) return null;
+	return { ...item, text: reply.text };
 }
 
 export function collapseWorkLog(
@@ -88,12 +86,13 @@ export function collapseWorkLog(
 		run = [];
 	};
 
-	for (const item of items) {
+	for (const source of items) {
+		const item = timelineItem(source, harness);
+		if (!item) continue;
 		if (isToolCall(item)) {
 			run.push(item);
 			continue;
 		}
-		if (metadataOnly(item, harness)) continue;
 		const stop = userStopOf(item, harness);
 		if (stop) run = run.map(stoppedCall);
 		flush();
@@ -174,10 +173,11 @@ export function deriveChildrenByParent(
 		const parentItemId = stored.item.parentItemId;
 		if (!parentItemId || !snapshot.items.has(parentItemId)) continue;
 		if (isQueuedPrompt(stored.item) || isDiscardedPrompt(stored.item)) continue;
-		if (metadataOnly(stored.item, snapshot.session?.harness)) continue;
+		const item = timelineItem(stored.item, snapshot.session?.harness);
+		if (!item) continue;
 		const bucket = grouped.get(parentItemId);
-		if (bucket) bucket.push(stored.item);
-		else grouped.set(parentItemId, [stored.item]);
+		if (bucket) bucket.push(item);
+		else grouped.set(parentItemId, [item]);
 	}
 	const result = new Map<string, readonly Item[]>();
 	for (const [parentItemId, children] of grouped) {

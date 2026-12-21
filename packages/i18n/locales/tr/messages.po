@@ -12603,6 +12603,9 @@ msgstr "Saniyeler içinde açılan ve takım arkadaşlarınızla paylaşılabile
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS bildirimleri gösterir ve seslerini çalar; böylece Rahatsız Etme sesi kapatabilir."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

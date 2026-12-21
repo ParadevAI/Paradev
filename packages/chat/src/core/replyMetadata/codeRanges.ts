@@ -20,16 +20,23 @@ export function codeRanges(text: string, messageEnded: boolean): Range[] {
 	const ranges: Range[] = [];
 	let fenceAt = -1;
 	let fence = "";
-	for (const match of text.matchAll(/^ {0,3}(`{3,}|~{3,})(.*)$/gm)) {
-		const run = match[1] ?? "";
+	let listIndent = 0;
+	const fencesByLine =
+		/^( {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+)?( *)(`{3,}|~{3,})(.*)$/gm;
+	for (const match of text.matchAll(fencesByLine)) {
+		const [, list = "", indent = "", run = "", info = ""] = match;
 		if (fenceAt === -1) {
-			if (run.startsWith("`") && match[2]?.includes("`")) continue;
+			if (indent.length > 3 || (run.startsWith("`") && info.includes("`")))
+				continue;
 			fenceAt = match.index;
 			fence = run;
+			listIndent = list.length;
 		} else if (
+			!list &&
+			indent.length <= listIndent + 3 &&
 			run.charAt(0) === fence.charAt(0) &&
 			run.length >= fence.length &&
-			!match[2]?.trim()
+			!info.trim()
 		) {
 			ranges.push([fenceAt, match.index + match[0].length]);
 			fenceAt = -1;

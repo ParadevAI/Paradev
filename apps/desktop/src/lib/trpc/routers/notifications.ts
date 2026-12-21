@@ -5,6 +5,11 @@ import type {
 } from "electron";
 import { app, Notification } from "electron";
 import { setBadgeCount } from "main/lib/dock-icon";
+import {
+	appMayChime,
+	getSystemNotificationSound,
+	playNotificationSound,
+} from "main/lib/notification-sound";
 import { notificationsEmitter } from "main/lib/notifications/server";
 import { NOTIFICATION_EVENTS } from "shared/constants";
 import type { NotificationSourceFocusTarget } from "shared/notification-types";
@@ -37,7 +42,8 @@ const showNativeInputSchema = z.object({
 	title: z.string().min(1),
 	subtitle: z.string().optional(),
 	body: z.string(),
-	silent: z.boolean().default(true),
+	/** Asks for the ringtone; `appChimes` in the result says who plays it. */
+	chime: z.boolean().default(false),
 	clickTarget: z
 		.object({
 			workspaceId: z.string().min(1),
@@ -97,9 +103,17 @@ export const createNotificationsRouter = (
 	return router({
 		showNative: publicProcedure
 			.input(showNativeInputSchema)
-			.mutation(({ input }) => {
+			.mutation(async ({ input }) => {
+				const sound = input.chime ? getSystemNotificationSound() : null;
+				const appChimes =
+					input.chime && sound === null && (await appMayChime());
+
 				if (!Notification.isSupported()) {
-					return { success: false as const, reason: "unsupported" as const };
+					return {
+						success: false as const,
+						reason: "unsupported" as const,
+						appChimes,
+					};
 				}
 
 				const notification = new Notification({
@@ -109,13 +123,15 @@ export const createNotificationsRouter = (
 						process.platform !== "darwin" && input.subtitle
 							? `${input.subtitle}\n${input.body}`
 							: input.body,
-					silent: input.silent,
+					silent: sound === null,
+					sound: sound ?? undefined,
 					id: input.id,
 					groupId: input.groupId,
 					hasReply: input.replyTarget !== undefined,
 				});
 				const key = getNativeNotificationKey(input);
 				trackNativeNotification(key, notification);
+				if (sound !== null) notification.on("failed", playNotificationSound);
 
 				const { replyTarget } = input;
 				if (replyTarget) {
@@ -144,7 +160,7 @@ export const createNotificationsRouter = (
 				});
 
 				notification.show();
-				return { success: true as const };
+				return { success: true as const, appChimes };
 			}),
 
 		closeGroup: publicProcedure
