@@ -1,0 +1,72 @@
+import { expect, test } from "bun:test";
+import worker from "./worker.mjs";
+
+function registry(disabled = false) {
+	const files = {
+		"stable/current.json": JSON.stringify({
+			disabled,
+			generation: "new",
+			indexes: { "arch/app.db": "hash", "arch/app.db.sig": "hash" },
+			flake: "nix/paradev-1.0.0.tar.gz",
+		}),
+		"stable/snapshots/old/arch/app.db": "old",
+		"stable/snapshots/new/arch/app.db": "new",
+		"stable/snapshots/new/arch/app.db.sig": "signature",
+		"stable/files/nix/paradev-1.0.0.tar.gz": "flake",
+		"stable/files/nix/paradev-0.9.0.tar.gz": "previous",
+	};
+	const bucket = {
+		async get(key, options) {
+			const body = files[key];
+			if (!body) return null;
+			const partial = options?.range?.get("Range") === "bytes=0-1";
+			const length = partial ? 2 : body.length;
+			return {
+				size: body.length,
+				httpEtag: '"test"',
+				range: { offset: 0, length },
+				body: body.slice(0, length),
+				json: () => JSON.parse(body),
+			};
+		},
+	};
+	return (path, init) =>
+		worker.fetch(new Request(`https://example.invalid/stable/${path}`, init), {
+			STABLE: bucket,
+		});
+}
+
+test("both halves of a signed index use the active snapshot", async () => {
+	const get = registry();
+	expect(await (await get("arch/app.db")).text()).toBe("new");
+	expect(await (await get("arch/app.db.sig")).text()).toBe("signature");
+	expect((await get("snapshots/old/arch/app.db")).status).toBe(404);
+	expect((await get("current.json")).status).toBe(404);
+});
+
+test("the first failed promotion hides indexes and package files", async () => {
+	const get = registry(true);
+	expect((await get("arch/app.db")).status).toBe(404);
+	expect((await get("nix/paradev-1.0.0.tar.gz")).status).toBe(404);
+});
+
+test("a locked flake input keeps its version when the rolling URL advances", async () => {
+	const get = registry();
+	expect(await (await get("paradev-flake.tar.gz")).text()).toBe("flake");
+	const pinned = await get("nix/paradev-0.9.0.tar.gz");
+	expect(pinned.headers.get("Cache-Control")).toContain("immutable");
+	expect(await pinned.text()).toBe("previous");
+});
+
+test("a full R2 read can include a range without being a partial HTTP response", async () => {
+	const get = registry();
+	const whole = await get("paradev-flake.tar.gz");
+	expect(whole.status).toBe(200);
+	expect(whole.headers.get("Cache-Control")).toBe("no-store");
+	const part = await get("nix/paradev-1.0.0.tar.gz", {
+		headers: { Range: "bytes=0-1" },
+	});
+	expect(part.status).toBe(206);
+	expect(part.headers.get("Content-Range")).toBe("bytes 0-1/5");
+	expect(await part.text()).toBe("fl");
+});

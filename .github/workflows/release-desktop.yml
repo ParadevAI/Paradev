@@ -138,3 +138,16 @@ jobs:
             --title "Paradev Desktop ${{ github.ref_name }}" \
             --notes-file release_notes.md \
             --draft
+
+      - name: Record checksums from this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/linux-receipt.sh "$GITHUB_REF_NAME" release-artifacts receipt
+
+      - name: Keep Linux package checksums for the publisher
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-release-${{ github.run_attempt }}
+          path: receipt/
+          if-no-files-found: error
+          retention-days: 30

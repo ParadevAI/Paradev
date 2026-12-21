@@ -15,12 +15,8 @@ esac
 
 gh api "repos/{owner}/{repo}/releases/tags/$tag" > "$out"
 id=$(jq -er 'select(.draft == false) | .id' "$out")
-if [[ -n ${EXPECTED_RELEASE_ID:-} && $id != "$EXPECTED_RELEASE_ID" ]]; then
-  echo "The release was replaced before publication" >&2
-  exit 1
-fi
-if [[ $channel == canary && ${APPLY:-false} == true && -z ${EXPECTED_RELEASE_ID:-} ]]; then
-  echo "Publish Canary from the Release Desktop Canary workflow on main" >&2
+if [[ $id != "${EXPECTED_RELEASE_ID:-}" ]]; then
+  echo "The release ID does not match the release workflow" >&2
   exit 1
 fi
 if [[ $publication == latest ]]; then

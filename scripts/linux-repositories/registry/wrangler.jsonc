@@ -1,0 +1,11 @@
+{
+	"name": "paradev-linux-packages",
+	"main": "worker.mjs",
+	"compatibility_date": "2026-06-01",
+	"workers_dev": false,
+	"preview_urls": false,
+	"r2_buckets": [
+		{ "binding": "STABLE", "bucket_name": "paradev-linux-stable" },
+		{ "binding": "CANARY", "bucket_name": "paradev-linux-canary" }
+	]
+}

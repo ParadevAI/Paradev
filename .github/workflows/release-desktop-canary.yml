@@ -19,6 +19,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ inputs.test_linux && github.run_id || 'desktop-canary-release' }}
+  cancel-in-progress: false
+
 jobs:
   check-changes:
     name: Check for changes
@@ -92,8 +96,6 @@ jobs:
     if: needs.check-changes.outputs.should_build == 'true' && !inputs.test_linux
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      release_id: ${{ steps.create.outputs.id }}
 
     steps:
       - name: Checkout code
@@ -132,10 +134,10 @@ jobs:
           git push origin :refs/tags/desktop-canary || true
 
       - name: Create Canary Release
-        id: create
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: desktop-canary
+          target_commitish: ${{ github.sha }}
           name: "Paradev Desktop Canary"
           body: |
             **Internal Testing Build**
@@ -152,14 +154,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  linux-repositories:
-    needs: release
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/publish-linux.yml
-    with:
-      tag: desktop-canary
-      expected_release_id: ${{ needs.release.outputs.release_id }}
-      apply: true
-    secrets: inherit
+      - name: Record checksums from this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/linux-receipt.sh "desktop-canary" release-artifacts receipt
+
+      - name: Keep Linux package checksums for the publisher
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-release-${{ github.run_attempt }}
+          path: receipt/
+          if-no-files-found: error
+          retention-days: 30

@@ -8,6 +8,7 @@ on:
       - apps/desktop/scripts/linux-packages/**
       - scripts/linux-repositories/**
       - scripts/release/linux-aliases.sh
+      - scripts/release/linux-receipt.sh
 
 permissions:
   contents: read
@@ -25,6 +26,11 @@ jobs:
           sudo apt-get install -y apt-utils dpkg-dev gnupg rpm createrepo-c file libarchive-tools
       - run: bash scripts/linux-repositories/test.sh
       - run: bash scripts/linux-repositories/test-release.sh
+      - run: bash scripts/linux-repositories/test-publish.sh
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun test ./scripts/linux-repositories/registry
       - name: Test signed Arch install and upgrade
         run: |
           docker run --rm --network none -v "$PWD/scripts/linux-repositories:/scripts:ro" \

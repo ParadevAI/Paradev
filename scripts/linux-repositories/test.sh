@@ -73,7 +73,8 @@ Dir::Cache "$PWD/cache";
 Dir::Log "$PWD/log";
 APT::Architecture "amd64";
 EOF
-  echo "deb [signed-by=$scratch/out/stable/paradev.asc] file:$scratch/out/stable/apt stable main" > etc/sources.list
+  touch etc/sources.list
+  echo "deb [signed-by=$scratch/out/stable/paradev.asc] file:$scratch/out/stable/apt stable main" > etc/sources.list.d/custom.list
   cat > state/status <<EOF
 Package: paradev
 Version: 1.2.2
@@ -82,9 +83,12 @@ Status: install ok installed
 Description: Earlier Paradev release
 EOF
   apt-get update
+  apt-cache madison paradev | grep -E 'paradev +\| .*amd64 Packages$'
   apt-get --simulate upgrade | grep -F 'Inst paradev [1.2.2] (1.2.3-3 '
   apt-get download paradev
   cmp paradev_1.2.3-3_amd64.deb "$scratch/in/amd64.deb"
+  sed -i 's/^/#/' etc/sources.list.d/custom.list
+  test -z "$(apt-cache madison paradev)"
 )
 
 rm "$scratch/in/"*
