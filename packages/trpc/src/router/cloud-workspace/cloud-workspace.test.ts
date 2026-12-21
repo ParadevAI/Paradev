@@ -49,6 +49,7 @@ let updated: unknown[] = [];
 const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
+let environmentVersion = 2;
 let sizeLookups: (string | null | undefined)[] = [];
 
 let foundRow: Record<string, unknown> = ROW;
@@ -65,6 +66,7 @@ stub(db.query.environments, {
 		id: ENVIRONMENT_ID,
 		scope: "organization",
 		machineSize: environmentSize,
+		version: environmentVersion,
 	}),
 });
 stub(db.query.users, {
@@ -289,6 +291,7 @@ beforeEach(() => {
 	updated = [];
 	queuedJobs = [];
 	environmentSize = null;
+	environmentVersion = 2;
 	sizeLookups = [];
 	captured.length = 0;
 });
@@ -408,6 +411,17 @@ describe("cloudWorkspace.create", () => {
 		await expect(create({ machineSize: "2xlarge" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 		});
+	});
+
+	test("refuses an environment from before drives, and records nothing", async () => {
+		environmentVersion = 1;
+		const error = await create({}).catch((e) => e);
+		expect(error.code).toBe("PRECONDITION_FAILED");
+		expect(error.cause.i18nKey).toBe(
+			"serverError.cloudWorkspace.environmentPredatesDrives",
+		);
+		expect(inserted).toEqual([]);
+		expect(queuedJobs).toEqual([]);
 	});
 });
 
@@ -656,6 +670,23 @@ describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
 		expect(queuedJobs).toEqual([
 			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
 		]);
+		foundRow = ROW;
+	});
+
+	test("a row to be provisioned again on an environment from before drives is refused, and left archived", async () => {
+		foundRow = { ...archived, workspaceDrive: null };
+		environmentVersion = 1;
+		updated = [];
+		queuedJobs = [];
+		const error = await caller.cloudWorkspace
+			.unarchive({ id: WORKSPACE_ID })
+			.catch((e) => e);
+		expect(error.code).toBe("PRECONDITION_FAILED");
+		expect(error.cause.i18nKey).toBe(
+			"serverError.cloudWorkspace.environmentPredatesDrives",
+		);
+		expect(updated).toEqual([]);
+		expect(queuedJobs).toEqual([]);
 		foundRow = ROW;
 	});
 });

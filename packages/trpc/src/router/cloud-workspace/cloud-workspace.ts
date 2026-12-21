@@ -83,6 +83,7 @@ import { recordSandboxAwake } from "./sandbox-expiry";
 import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
 import { cloudWorkspaceSharingRouter } from "./sharing";
 import {
+	assertEnvironmentHasDrives,
 	machineSizeNotAvailable,
 	queueProvision,
 	startCloudWorkspace,
@@ -1030,6 +1031,13 @@ export const cloudWorkspaceRouter = {
 				row.provider === "vercel" &&
 				Boolean(row.workspaceDrive) &&
 				(await sandboxExists(row.providerSandboxId));
+			if (row.status === "archived" && !resumable) {
+				const environment = await db.query.environments.findFirst({
+					columns: { version: true },
+					where: eq(environments.id, row.environmentId),
+				});
+				if (environment) assertEnvironmentHasDrives(environment);
+			}
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {

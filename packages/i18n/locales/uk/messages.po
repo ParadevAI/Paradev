@@ -22521,6 +22521,9 @@ msgstr "У цьому середовищі немає репозиторіїв. 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Це середовище відкриває {environmentRepository}, а не {repository}"
 
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Це середовище використовує стару структуру сховища, тому в ньому більше не можна запускати робочі простори. Створіть нове середовище, а потім запустіть робочий простір із нього"
+
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Поточна збірка цього середовища не має шаблону для нових робочих просторів. Відновіть попередню збірку в історії середовища, а потім знову запустіть робочий простір"
 

@@ -22527,6 +22527,9 @@ msgstr "Este ambiente não tem repositórios. Crie um ambiente com repositórios
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Este ambiente abre {environmentRepository}, não {repository}"
 
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Este ambiente usa o layout de armazenamento antigo, então não pode mais iniciar espaços de trabalho. Crie um novo ambiente e inicie o espaço de trabalho a partir dele"
+
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "O build atual deste ambiente não tem um modelo para novos espaços de trabalho. Restaure um build anterior no histórico do ambiente e inicie o espaço de trabalho novamente"
 
