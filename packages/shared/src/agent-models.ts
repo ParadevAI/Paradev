@@ -83,6 +83,7 @@ export interface SupersetChatModel extends AgentModelOption {
  * Canonical model catalog served by the cloud `tRPC chat.getModels`.
  */
 export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
+	{ id: "anthropic/claude-opus-5-6", label: "Opus 5.6", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5-5", label: "Opus 5.5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5", label: "Opus 5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-8", label: "Opus 4.8", provider: "Anthropic" },
@@ -154,6 +155,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "claude-fable-5-2", label: "Fable 5.2", group: PINNED_GROUP },
 			{ id: "claude-fable-5-1", label: "Fable 5.1", group: PINNED_GROUP },
 			{ id: "claude-fable-5", label: "Fable 5", group: PINNED_GROUP },
+			{ id: "claude-opus-5-6", label: "Opus 5.6", group: PINNED_GROUP },
 			{ id: "claude-opus-5-5", label: "Opus 5.5", group: PINNED_GROUP },
 			{ id: "claude-opus-5", label: "Opus 5", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: PINNED_GROUP },
@@ -347,7 +349,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "opencode",
-		defaultModel: "anthropic/claude-opus-5-5",
+		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
 		models: [
 			// openai ids verified against `opencode models` (2026-08-05), which
@@ -356,7 +358,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// appear in that listing; `claude-fable-5-1` was checked against
 			// models.dev directly (2026-09-01), the gpt-6 family likewise
 			// (2026-09-23), `claude-fable-5-2` and the gpt-6.2 family likewise
-			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12).
+			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12),
+			// `claude-opus-5-6` likewise (2026-12-21).
+			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
 			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
@@ -387,10 +391,12 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// provider/model selectors. Exact ids verified against
 			// `omp models --json` in OMP 18.0.1; `claude-fable-5-1` against the
 			// catalog bundled in OMP 18.1.2; the gpt-6 family against
-			// pi-catalog 18.2.11; `claude-fable-5-2` against pi-catalog 18.18.5.
+			// pi-catalog 18.2.11; `claude-fable-5-2` against pi-catalog 18.18.5;
+			// `claude-opus-5-6` against pi-catalog 19.8.7.
 			{ id: "@smol", label: "Configured fast model" },
 			{ id: "@slow", label: "Configured slow model" },
 			{ id: "@plan", label: "Configured plan model" },
+			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
 			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
