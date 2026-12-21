@@ -4,8 +4,20 @@ import { env } from "../../env";
 
 export type ReleaseRefreshLock = () => void;
 
-/** `null`: another process holds the lock. `"unavailable"`: Redis did not answer. */
-export type RefreshLockResult = ReleaseRefreshLock | null | "unavailable";
+/**
+ * Redis did not answer. Its SET may still land, so `release` removes that key
+ * once it settles; call it when the work done without the lock is finished.
+ */
+export interface UnavailableRefreshLock {
+	unavailable: true;
+	release: ReleaseRefreshLock;
+}
+
+/** `null`: another process holds the lock. */
+export type RefreshLockResult =
+	| ReleaseRefreshLock
+	| null
+	| UnavailableRefreshLock;
 
 export interface RefreshLock {
 	acquire(connectionId: string): Promise<RefreshLockResult>;
@@ -45,7 +57,7 @@ function withTimeout<T>(call: Promise<T>, ms: number): Promise<T> {
 /**
  * The holder renews the lock while it works, so a slow refresh keeps it; a
  * holder that dies loses it after `ttlMs`. When Redis is down or slow this
- * answers `"unavailable"` and the caller decides whether to refresh unlocked.
+ * answers unavailable and the caller decides whether to refresh unlocked.
  */
 export function redisRefreshLock(
 	redis: Pick<Redis, "set" | "eval">,
@@ -65,10 +77,14 @@ export function redisRefreshLock(
 					connectionId,
 					error: detail,
 				});
-				const releaseLateSet = () =>
+				const releaseIfOwned = () =>
 					redis.eval(RELEASE_IF_OWNED, [key], [owner]).catch(() => {});
-				setting.then(releaseLateSet, releaseLateSet);
-				return "unavailable";
+				return {
+					unavailable: true,
+					release: () => {
+						setting.then(releaseIfOwned, releaseIfOwned);
+					},
+				};
 			}
 			const renewal = setInterval(() => {
 				redis

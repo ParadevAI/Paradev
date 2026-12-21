@@ -61,22 +61,26 @@ describe("redisRefreshLock", () => {
 
 	test("a Redis call that hangs answers unavailable, not taken", async () => {
 		const { redis } = fakeRedis({ setHangs: true });
-		expect(await redisRefreshLock(redis, timing).acquire("c1")).toBe(
-			"unavailable",
-		);
+		expect(await redisRefreshLock(redis, timing).acquire("c1")).toMatchObject({
+			unavailable: true,
+		});
 	});
 
-	test("a SET that lands after the timeout is released, not left to block until its TTL", async () => {
+	test("a SET that lands after the timeout holds the key until the caller releases it", async () => {
 		const { redis, store } = fakeRedis({
 			setDelayMs: timing.callTimeoutMs * 2,
 		});
-		expect(await redisRefreshLock(redis, timing).acquire("c1")).toBe(
-			"unavailable",
-		);
+		const answer = await redisRefreshLock(redis, timing).acquire("c1");
+		if (!answer || !("unavailable" in answer))
+			throw new Error("expected an unavailable lock");
 
-		await new Promise((resolve) =>
-			setTimeout(resolve, timing.callTimeoutMs * 3),
-		);
+		const settled = () =>
+			new Promise((resolve) => setTimeout(resolve, timing.callTimeoutMs * 3));
+		await settled();
+		expect(store.size).toBe(1);
+
+		answer.release();
+		await settled();
 		expect(store.size).toBe(0);
 	});
 });

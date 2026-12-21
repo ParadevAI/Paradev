@@ -194,9 +194,10 @@ export async function renewRejectedConnection(
  * `refresh` finds the row already fresh. When the wait runs out the holder may
  * still be redeeming, so this fails as unavailable instead of redeeming too.
  *
- * When the lock cannot be asked about at all, a dynamic client's refresh fails
- * the same way, at once: those are OAuth 2.1 public clients, whose servers
- * rotate refresh tokens and may revoke the whole grant on reuse. A static
+ * When the lock cannot be asked about at all, a dynamic client does not
+ * redeem: those are OAuth 2.1 public clients, whose servers rotate refresh
+ * tokens and may revoke the whole grant on reuse. It adopts a row another
+ * process already refreshed, or fails as unavailable at once. A static
  * client's refresh runs unlocked and relies on the compare-and-swap in `store`.
  */
 async function lockedRefresh(
@@ -209,15 +210,15 @@ async function lockedRefresh(
 	let release: ReleaseRefreshLock | null = null;
 	for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
 		const taken = await refreshLock.acquire(row.id);
-		if (taken === "unavailable") {
-			if (method.type === "oauth2" && method.client === "dynamic")
-				throw new ConnectorUnavailableError(
-					row.connector,
-					"try again shortly",
-					"refresh lock",
-				);
-			release = () => {};
-		} else release = taken;
+		if (taken && "unavailable" in taken) {
+			if (method.type === "oauth2" && method.client === "dynamic") {
+				taken.release();
+				return await refreshedElsewhere(row, due);
+			}
+			release = taken.release;
+			break;
+		}
+		release = taken;
 		if (release) break;
 		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));
 	}
@@ -232,6 +233,20 @@ async function lockedRefresh(
 	} finally {
 		release();
 	}
+}
+
+async function refreshedElsewhere(
+	row: SelectConnection,
+	due: RefreshDue,
+): Promise<SelectConnection> {
+	const current = await readConnection(row.id);
+	if (!current) return row;
+	if (!due(current)) return current;
+	throw new ConnectorUnavailableError(
+		row.connector,
+		"try again shortly",
+		"refresh lock",
+	);
 }
 
 /**

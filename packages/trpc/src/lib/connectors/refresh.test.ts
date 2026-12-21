@@ -386,11 +386,26 @@ describe("a refresh another process already holds", () => {
 });
 
 describe("a refresh lock that cannot be taken", () => {
-	test("fails a dynamic client's refresh at once, not redeemed unlocked", async () => {
-		lockAnswers = ["unavailable"];
-		const dynamic = connection({ connector: "autumn_mcp" });
+	let releasedAfterWrites: number[] = [];
+	const unavailable = () => ({
+		unavailable: true as const,
+		release: () => {
+			releasedAfterWrites.push(written.length);
+		},
+	});
 
-		const failure = ensureFreshConnection(dynamic, { lockRetryMs: 1000 });
+	beforeEach(() => {
+		releasedAfterWrites = [];
+	});
+
+	test("fails a dynamic client's refresh at once, not redeemed unlocked", async () => {
+		lockAnswers = [unavailable()];
+		stored = connection({ connector: "autumn_mcp" });
+
+		const failure = ensureFreshConnection(
+			connection({ connector: "autumn_mcp" }),
+			{ lockRetryMs: 1000 },
+		);
 		await expect(failure).rejects.toBeInstanceOf(ConnectorUnavailableError);
 		await expect(failure).rejects.toThrow(
 			"The autumn_mcp refresh lock is unavailable: try again shortly",
@@ -398,10 +413,25 @@ describe("a refresh lock that cannot be taken", () => {
 		expect(lockAttempts).toEqual(["conn-1"]);
 		expect(tokenRequests).toHaveLength(0);
 		expect(updates).toHaveLength(0);
+		expect(releasedAfterWrites).toEqual([0]);
 	});
 
-	test("runs a static client's refresh unlocked", async () => {
-		lockAnswers = ["unavailable"];
+	test("adopts a dynamic client's row another process already refreshed", async () => {
+		lockAnswers = [unavailable()];
+		stored = connection({
+			connector: "autumn_mcp",
+			accessToken: "new-access",
+			tokenExpiresAt: new Date(Date.now() + 3600_000),
+		});
+
+		await expect(
+			ensureFreshConnection(connection({ connector: "autumn_mcp" })),
+		).resolves.toBe(stored);
+		expect(tokenRequests).toHaveLength(0);
+	});
+
+	test("runs a static client's refresh unlocked and releases after its write", async () => {
+		lockAnswers = [unavailable()];
 		response = {
 			ok: true,
 			status: 200,
@@ -414,6 +444,7 @@ describe("a refresh lock that cannot be taken", () => {
 		expect(written).toEqual([
 			expect.objectContaining({ accessToken: "new-access" }),
 		]);
+		expect(releasedAfterWrites).toEqual([1]);
 	});
 });
 
