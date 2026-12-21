@@ -2,14 +2,64 @@ import { afterAll, expect, test } from "bun:test";
 import { join } from "node:path";
 
 const seen: Headers[] = [];
+const asked: string[] = [];
+const HIT = {
+	chat: "Offsite team",
+	chatId: "c1",
+	messageId: "11111111-2222-4333-8444-555555555555",
+	author: "Bob",
+	at: "2026-12-01T09:01:00.000Z",
+	snippet: "…decided on Lisbon for the offsite.",
+};
+const answers: Record<string, unknown> = {
+	"/cli/search": { hits: [HIT], next: "cursor-2" },
+	"/cli/messages/1a2b3c4d/around": {
+		chat: "Offsite team",
+		chatId: "c1",
+		messages: [
+			{
+				id: "0a2b3c4d-0000-4000-8000-000000000000",
+				author: "Alice",
+				text: "Where to?",
+				at: "2026-12-01T09:00:00.000Z",
+			},
+			{
+				id: "1a2b3c4d-0000-4000-8000-000000000000",
+				author: "Bob",
+				text: "Lisbon.",
+				at: "2026-12-01T09:01:00.000Z",
+			},
+		],
+	},
+};
 const api = Bun.serve({
 	port: 0,
 	fetch(request) {
 		seen.push(request.headers);
-		return Response.json({ people: [], devs: [] });
+		const url = new URL(request.url);
+		asked.push(`${url.pathname}${url.search}`);
+		return Response.json(answers[url.pathname] ?? { people: [], devs: [] });
 	},
 });
 afterAll(() => api.stop(true));
+
+async function output(...args: string[]) {
+	asked.length = 0;
+	const run = Bun.spawn(
+		[process.execPath, join(import.meta.dir, "main.ts"), ...args],
+		{
+			env: {
+				PATH: process.env.PATH ?? "",
+				DEV_API_URL: api.url.href,
+				DEV_GROUP_ID: "chat-1",
+			},
+			stdout: "pipe",
+			stderr: "pipe",
+		},
+	);
+	expect(await run.exited).toBe(0);
+	return { asked: [...asked], printed: await new Response(run.stdout).text() };
+}
 
 async function dev(env: Record<string, string>, ...args: string[]) {
 	seen.length = 0;
@@ -38,4 +88,48 @@ test("dev sends the turn token from DEV_TURN_TOKEN, and none when it is not set"
 		{ chat: "chat-1", turn: "turn-token-1" },
 	]);
 	expect(await dev({}, "members")).toEqual([{ chat: "chat-1", turn: null }]);
+});
+
+test("dev chat search sends the words, limit and cursor, and prints each hit with how to read around it and page on", async () => {
+	const { asked, printed } = await output(
+		"chat",
+		"search",
+		"lisbon",
+		"offsite",
+		"--limit",
+		"3",
+		"--before",
+		"cursor-1",
+	);
+	expect(asked).toEqual([
+		"/cli/search?q=lisbon+offsite&limit=3&before=cursor-1",
+	]);
+	expect(printed).toBe(
+		[
+			"2026-12-01 09:01 Offsite team, Bob, 11111111-2222-4333-8444-555555555555:",
+			"  …decided on Lisbon for the offsite.",
+			"",
+			"Read around a hit: dev chat read --around <id>",
+			'More: dev chat search "lisbon offsite" --before cursor-2',
+			"",
+		].join("\n"),
+	);
+});
+
+test("dev chat read --around asks for the messages around that id and marks it", async () => {
+	const { asked, printed } = await output(
+		"chat",
+		"read",
+		"--around",
+		"#1a2b3c4d",
+	);
+	expect(asked).toEqual(["/cli/messages/1a2b3c4d/around"]);
+	expect(printed).toBe(
+		[
+			"In Offsite team:",
+			"  2026-12-01 09:00 Alice #0a2b3c4d: Where to?",
+			"> 2026-12-01 09:01 Bob #1a2b3c4d: Lisbon.",
+			"",
+		].join("\n"),
+	);
 });

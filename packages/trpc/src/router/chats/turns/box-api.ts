@@ -36,6 +36,12 @@ import {
 } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
 import {
+	AROUND_MAX,
+	readChatAround,
+	SEARCH_LIMIT,
+	searchChats,
+} from "./chat-search";
+import {
 	chatFileContent,
 	chatFiles,
 	DEV_FILE_MAX_BYTES,
@@ -455,7 +461,16 @@ const waitSeconds = z.coerce
 
 const readLimit = z.coerce.number().int().min(1).max(200).default(20);
 
-/** What a Dev reads of its turn's chat: `/cli/messages?limit=` and `/cli/members`. */
+const searchQuery = z.object({
+	q: z.string().trim().min(1, "Say what to search for").max(200),
+	limit: z.coerce.number().int().min(1).max(SEARCH_LIMIT).optional(),
+	before: z.string().max(500).optional(),
+});
+
+const aroundCount = z.coerce.number().int().min(0).max(AROUND_MAX).optional();
+const aroundQuery = z.object({ before: aroundCount, after: aroundCount });
+
+/** What a Dev reads of its chats: `/cli/messages?limit=`, `/cli/search?q=`, `/cli/messages/:id/around` and `/cli/members`. */
 async function read(deps: BoxApiDeps, request: Request, path: string) {
 	const claims = await requestTurn(deps.keys, request.headers, {
 		background: true,
@@ -466,6 +481,22 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		);
 		const { messages } = await chatForDev(claims.groupId, limit);
 		return json(200, { messages });
+	}
+	if (path === "/cli/search") {
+		const query = searchQuery.parse(
+			Object.fromEntries(new URL(request.url).searchParams),
+		);
+		return json(200, await searchChats(claims, { ...query, query: query.q }));
+	}
+	const around = /^\/cli\/messages\/([^/]{1,64})\/around$/.exec(path);
+	if (around?.[1]) {
+		const counts = aroundQuery.parse(
+			Object.fromEntries(new URL(request.url).searchParams),
+		);
+		return json(
+			200,
+			await readChatAround(claims, { messageId: around[1], ...counts }),
+		);
 	}
 	const answer = /^\/cli\/questions\/([0-9a-f-]{36})\/answer$/.exec(path);
 	if (answer?.[1]) {

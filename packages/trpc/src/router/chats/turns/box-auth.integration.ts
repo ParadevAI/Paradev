@@ -9,6 +9,7 @@ stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
 	chatsAgents,
 	chatsHelpers,
+	chatsMessages,
 	chatsSessions,
 	chatsTurns,
 	members,
@@ -132,7 +133,7 @@ async function call(
 			headers: headersFor(dev, credentials),
 			...(body === undefined ? {} : { body: JSON.stringify(body) }),
 		}),
-		path,
+		new URL(path, "http://api.test").pathname,
 	);
 	const said = (await response.json().catch(() => ({}))) as {
 		code?: string;
@@ -243,6 +244,30 @@ test("with the running turn's token, the same routes accept", async () => {
 	);
 });
 
+test("chat search and opening a hit take the running turn's token and refuse the box credential alone", async () => {
+	const { dev, turnId } = await devWithTurn("function");
+	const [message] = await db
+		.insert(chatsMessages)
+		.values({
+			groupId: dev.groupId,
+			authorId: OWNER,
+			text: "the ferry at nine",
+		})
+		.returning({ id: chatsMessages.id });
+	const search = "/cli/search?q=ferry";
+	const around = `/cli/messages/${message?.id}/around`;
+	const refused = refusedAs("turn_token", 401);
+	expect(await call(dev, { box: dev.credential }, "GET", search)).toEqual(
+		refused,
+	);
+	expect(await call(dev, { box: dev.credential }, "GET", around)).toEqual(
+		refused,
+	);
+	const token = await tokenOf(dev, turnId);
+	expect((await call(dev, { token }, "GET", search)).status).toBe(200);
+	expect((await call(dev, { token }, "GET", around)).status).toBe(200);
+});
+
 test("an ended turn's token and an expired token are refused", async () => {
 	const { dev, turnId } = await devWithTurn("function");
 	const expired = await tokenOf(dev, turnId, Date.now() - 10 * 60_000);
@@ -334,6 +359,9 @@ test("a helper's token reads, calls the model and apps while its row in chats.he
 	});
 	const working = await routes(dev, { token });
 	expect(working.read.status).toBe(200);
+	expect((await call(dev, { token }, "GET", "/cli/search?q=rent")).status).toBe(
+		200,
+	);
 	expect(working.model.status).toBe(200);
 	expect(working.app.status).toBe(200);
 	expect(working.post).toEqual(refusedAs("helper", 403));
