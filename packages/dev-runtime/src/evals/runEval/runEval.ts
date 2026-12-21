@@ -24,6 +24,7 @@ import {
 import {
 	buildSkillIndex,
 	createSkillStore,
+	type SkillStore,
 	skillsPrompt,
 	syncBoxSkills,
 } from "../../skills/index.ts";
@@ -212,6 +213,23 @@ export async function runEval(
 		read: [join(box.agentDir, "apps"), join(box.agentDir, "skills")],
 	};
 	let definition: DevDefinition | undefined;
+	let skillStore: SkillStore | undefined;
+	const appServers = (devApps: DevDefinition["apps"]) =>
+		apps.length > 0
+			? {
+					apps: turnAppServers({
+						apps: devApps,
+						transport: StepAppTransport,
+						apiUrl: EVAL_API_URL,
+						chatId,
+						turnToken: async () => ({
+							token: "eval-turn-token",
+							expiresAt: Number.MAX_SAFE_INTEGER,
+						}),
+						fetch: routes.fetch,
+					}),
+				}
+			: {};
 	const helperSaw = () =>
 		[...background.helpers.values()].flatMap((helper) =>
 			helper.log.rows.flatMap((row) => {
@@ -234,7 +252,11 @@ export async function runEval(
 	const helperStep =
 		(model: TurnStepModel, turn: EvalTurn) => (step: HelperStep) => {
 			const type = agentTypeNamed(step.helper.record.agentType ?? "");
-			if (!type || !definition) throw new Error("no helper type or Dev");
+			if (!type || !definition || !skillStore)
+				throw new Error("no helper type or Dev");
+			const skills = definition.skills;
+			const store = skillStore;
+			const sessionId = step.helper.record.id;
 			return runTurnStep({
 				turn: {
 					id: step.turnId,
@@ -251,8 +273,21 @@ export async function runEval(
 					sections: () => [],
 				},
 				sessionLog: step.helper.log.log,
-				box: box.host({ env }),
+				box: box.host({
+					env,
+					prepare: (client) =>
+						syncBoxSkills({
+							client,
+							skills,
+							store,
+							sessionId,
+							paths: { home: box.home, drive: box.agentDir },
+						}).then(() => {}),
+				}),
 				helper: { type, folders: helperFolders },
+				skills: store,
+				...appServers(definition.apps),
+				commandLimits: { minMs: 50 },
 				model,
 				...(turn.helperStepBudgetMs === undefined
 					? {}
@@ -325,6 +360,7 @@ export async function runEval(
 					...built,
 					instructions: { ...built.instructions, agentDir: box.agentDir },
 				};
+				skillStore = store;
 				const stepPromptParts = stepPrompt(
 					definition,
 					agentFileReader(files, box.agentDir),
@@ -369,21 +405,7 @@ export async function runEval(
 						...(turn.stepBudgetMs === undefined
 							? {}
 							: { budgetMs: turn.stepBudgetMs }),
-						...(apps.length > 0
-							? {
-									apps: turnAppServers({
-										apps: definition.apps,
-										transport: StepAppTransport,
-										apiUrl: EVAL_API_URL,
-										chatId,
-										turnToken: async () => ({
-											token: "eval-turn-token",
-											expiresAt: Number.MAX_SAFE_INTEGER,
-										}),
-										fetch: routes.fetch,
-									}),
-								}
-							: {}),
+						...appServers(definition.apps),
 						skills: store,
 						background: background.host(session.id, kill(session.id)),
 						subagents: background.subagents(session.id, turnId),

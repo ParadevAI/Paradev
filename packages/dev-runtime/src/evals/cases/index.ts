@@ -8,6 +8,7 @@ import { appTool } from "./appTool.ts";
 import { bashBackground } from "./bashBackground.ts";
 import { bashTimeout } from "./bashTimeout.ts";
 import { connectCard } from "./connectCard.ts";
+import { helperSkillScript } from "./helperSkillScript.ts";
 import { listAgents } from "./listAgents.ts";
 import { monitorEvent } from "./monitorEvent.ts";
 import { question } from "./question.ts";
@@ -32,6 +33,7 @@ export const EVAL_CASES: EvalCase[] = [
 	agentResume,
 	agentStop,
 	agentInTurn,
+	helperSkillScript,
 	listAgents,
 	rollover,
 	stepBudget,
