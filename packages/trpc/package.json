@@ -205,6 +205,7 @@
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
 		"test": "bun test",
+		"test:integration": "bun test --isolate --timings=test/integration-timings.json $(find ./src -name '*.integration.ts' | sort)",
 		"test:integration:db": "bun scripts/integration-db/integration-db.ts"
 	},
 	"dependencies": {
