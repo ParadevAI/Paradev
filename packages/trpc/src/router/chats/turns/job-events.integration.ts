@@ -32,7 +32,7 @@ const OWNER = crypto.randomUUID();
 const keys = await generateBoxKeys();
 const credentials = new Map<string, string>();
 const NOW = new Date("2026-12-16T10:00:00Z");
-const box = localBox({ env: { DEV_BOX_MATCH_INTERVAL_MS: "20" } });
+const box = localBox();
 let sessionId = "";
 
 const woken: string[] = [];

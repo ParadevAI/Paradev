@@ -83,7 +83,7 @@ export async function createEvalBox(
 	onEvent?: (event: JobEvent) => Promise<void>,
 ): Promise<EvalBox> {
 	const root = mkdtempSync(join(tmpdir(), "dev-eval-"));
-	const local = localBox({ root });
+	const local = localBox({ root, realWaits: true });
 	const agentDir = local.dirs.agent;
 	const home = join(root, "home");
 	const tmpDir = join(root, "tmp");

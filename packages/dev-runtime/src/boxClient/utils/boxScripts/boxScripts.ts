@@ -11,6 +11,16 @@ export const MAX_WAIT_MS = 20_000;
 export const MAX_MATCHED_LINES = 20;
 /** A monitor sends its matched lines at most this often. */
 export const MATCH_INTERVAL_MS = 5_000;
+/** A report the API did not take is sent again after this, then after five times this. */
+export const REPORT_RETRY_MS = 1_000;
+/** How long a stopped command has to end after SIGTERM, before SIGKILL. */
+export const KILL_GRACE_MS = 3_000;
+/** Box env that sets the watcher's waits, for tests: `DEV_BOX_*` never reaches a command. */
+export const WATCHER_TIMING_ENV = {
+	matchIntervalMs: "DEV_BOX_MATCH_INTERVAL_MS",
+	reportRetryMs: "DEV_BOX_REPORT_RETRY_MS",
+	killGraceMs: "DEV_BOX_KILL_GRACE_MS",
+} as const;
 
 /**
  * The start of every script: reads the input, runs `main`'s handler and
@@ -227,10 +237,11 @@ export const WATCHER_SCRIPT = script(
 const { spawn } = require("node:child_process");
 const { StringDecoder } = require("node:string_decoder");
 const MAX_LOG_BYTES = 50 * 1024 * 1024;
-const KILL_GRACE_MS = 3000;
+const KILL_GRACE_MS = Number(process.env.${WATCHER_TIMING_ENV.killGraceMs}) || ${KILL_GRACE_MS};
+const REPORT_RETRY_MS = Number(process.env.${WATCHER_TIMING_ENV.reportRetryMs}) || ${REPORT_RETRY_MS};
 const MAX_LINE_CHARS = 1000;
 const MAX_MATCHED_LINES = ${MAX_MATCHED_LINES};
-const MATCH_INTERVAL_MS = Number(process.env.DEV_BOX_MATCH_INTERVAL_MS) || ${MATCH_INTERVAL_MS};
+const MATCH_INTERVAL_MS = Number(process.env.${WATCHER_TIMING_ENV.matchIntervalMs}) || ${MATCH_INTERVAL_MS};
 const input = readInput();
 const files = jobFiles(input, input.sessionId, input.jobId);
 const meta = readJson(files.meta);
@@ -245,7 +256,7 @@ let posting = Promise.resolve();
 const report = (body) => {
   if (!meta.apiUrl) return;
   posting = posting.then(async () => {
-    for (const delay of [0, 1000, 5000]) {
+    for (const delay of [0, REPORT_RETRY_MS, 5 * REPORT_RETRY_MS]) {
       if (delay) await sleep(delay);
       try {
         const res = await fetch(meta.apiUrl.replace(/\\/+$/, "") + "/jobs/" + encodeURIComponent(meta.jobId) + "/events", {

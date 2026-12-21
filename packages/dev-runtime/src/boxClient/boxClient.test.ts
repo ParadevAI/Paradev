@@ -32,7 +32,7 @@ function setup(
 	env: Record<string, string> = {},
 	commandEnv?: BoxClientOptions["commandEnv"],
 ) {
-	const box = localBox({ env: { DEV_BOX_MATCH_INTERVAL_MS: "50" } });
+	const box = localBox();
 	const client = createBoxClient({
 		box: async () => box.commands,
 		dirs: box.dirs,
@@ -246,6 +246,25 @@ describe("commands", () => {
 		expect((await untilEnd(client, stopped.jobId)).last.status).toBe("killed");
 	});
 
+	test("a stopped command that ignores SIGTERM is killed after the box's short delay", async () => {
+		const { client } = setup();
+		const { jobId } = await client.exec({
+			callId: "stubborn",
+			sessionId: SESSION,
+			command: 'trap "" TERM; echo ready; sleep 30',
+		});
+		await client.output({
+			sessionId: SESSION,
+			jobId,
+			fromOffset: 0,
+			waitMs: 5_000,
+		});
+		const started = Date.now();
+		await client.kill({ sessionId: SESSION, jobId });
+		expect((await untilEnd(client, jobId)).last.status).toBe("killed");
+		expect(Date.now() - started).toBeLessThan(1_000);
+	});
+
 	test("a command larger than an env variable holds still runs", async () => {
 		const { client } = setup();
 		const text = "y".repeat(100_000);
@@ -340,6 +359,33 @@ describe("a job's reports", () => {
 			await client.jobStatus({ sessionId: SESSION, jobId, take: true }),
 		).toMatchObject({ lines: [] });
 		await client.kill({ sessionId: SESSION, jobId });
+	});
+
+	test("a report the API did not take is sent again, after the box's short retry", async () => {
+		const flaky = await localJobEvents(undefined, {
+			status: () => (flaky.events.length === 1 ? 503 : 204),
+		});
+		const box = localBox();
+		const client = createBoxClient({
+			box: async () => box.commands,
+			dirs: box.dirs,
+			apiUrl: flaky.url,
+		});
+		const { jobId } = await client.exec({
+			callId: "retried",
+			sessionId: SESSION,
+			command: "true",
+			notify: { exit: true },
+		});
+		const started = Date.now();
+		while (flaky.events.length < 2)
+			await new Promise((resolve) => setTimeout(resolve, 5));
+		expect(Date.now() - started).toBeLessThan(1_000);
+		expect(flaky.events).toEqual([
+			{ jobId, event: "exited" },
+			{ jobId, event: "exited" },
+		]);
+		await flaky.close();
 	});
 
 	test("a status can carry the end of the output", async () => {

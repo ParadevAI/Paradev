@@ -4,7 +4,11 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { BoxCommands, BoxDirs } from "../boxClient/index.ts";
+import {
+	type BoxCommands,
+	type BoxDirs,
+	WATCHER_TIMING_ENV,
+} from "../boxClient/index.ts";
 
 export interface LocalBox {
 	commands: BoxCommands;
@@ -13,13 +17,25 @@ export interface LocalBox {
 	up: boolean;
 }
 
+/** A job's watcher waits this little in a local box: its monitor window, a report's retry and the kill delay. */
+export const QUICK_WATCHER_ENV: Record<string, string> = {
+	[WATCHER_TIMING_ENV.matchIntervalMs]: "20",
+	[WATCHER_TIMING_ENV.reportRetryMs]: "10",
+	[WATCHER_TIMING_ENV.killGraceMs]: "50",
+};
+
 /**
  * A box that is a temp folder on this machine: the same scripts run with
  * `node` here, so tests run what a real box runs. `env` is added to every
- * script's env, as a box's own env is.
+ * script's env, as a box's own env is. Its watchers wait as QUICK_WATCHER_ENV
+ * says, unless `realWaits` keeps a real box's waits.
  */
 export function localBox(
-	opts: { root?: string; env?: Record<string, string> } = {},
+	opts: {
+		root?: string;
+		env?: Record<string, string>;
+		realWaits?: boolean;
+	} = {},
 ): LocalBox {
 	const root = opts.root ?? mkdtempSync(join(tmpdir(), "dev-box-"));
 	const dirs: BoxDirs = {
@@ -38,7 +54,12 @@ export function localBox(
 				if (!box.up) throw new Error("the box is not running");
 				const child = spawn("node", ["-e", script], {
 					cwd: dirs.agent,
-					env: { ...process.env, ...opts.env, ...env },
+					env: {
+						...process.env,
+						...(opts.realWaits ? {} : QUICK_WATCHER_ENV),
+						...opts.env,
+						...env,
+					},
 					detached: detached === true,
 					stdio: detached ? "ignore" : ["ignore", "pipe", "pipe"],
 				});
@@ -88,10 +109,12 @@ export interface JobEvent {
 
 /**
  * Stands in for the API's job-event route: records what watchers post and
- * calls `onEvent` for each. Its `url` is the `apiUrl` a box client gives jobs.
+ * calls `onEvent` for each; it answers `status` (204 if not given). Its `url`
+ * is the `apiUrl` a box client gives jobs.
  */
 export async function localJobEvents(
 	onEvent?: (event: JobEvent) => void | Promise<void>,
+	opts: { status?: (event: JobEvent) => number } = {},
 ) {
 	const events: JobEvent[] = [];
 	const server = createServer((request, response) => {
@@ -107,7 +130,7 @@ export async function localJobEvents(
 			};
 			events.push(event);
 			await onEvent?.(event);
-			response.writeHead(204).end();
+			response.writeHead(opts.status?.(event) ?? 204).end();
 		});
 	});
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

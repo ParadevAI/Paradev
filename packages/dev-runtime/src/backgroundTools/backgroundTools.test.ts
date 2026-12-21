@@ -29,10 +29,7 @@ async function setup(
 		stepLeftMs?: () => number;
 	} = {},
 ) {
-	const local = localBox({
-		root: join(root, `box-${++n}`),
-		env: { DEV_BOX_MATCH_INTERVAL_MS: "20" },
-	});
+	const local = localBox({ root: join(root, `box-${++n}`) });
 	const { jobs: jobsDir } = local.dirs;
 	const matched: { lines: string[] }[] = [];
 	const exited: string[] = [];
