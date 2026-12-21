@@ -1,0 +1,46 @@
+---
+title: LaunchDarkly
+seoTitle: LaunchDarkly Plugin
+description: "Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs from your coding agent, and search observability logs, traces and errors."
+---
+
+Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs, and search observability logs, traces and errors.
+
+## MCP Server
+
+Tools come from LaunchDarkly's hosted MCP server at `https://mcp.launchdarkly.com/mcp`. Paradev proxies each call and adds your credentials. LaunchDarkly decides which tools the server offers. Paradev connects without the `toolsets` and `writes` filters, so the agent sees every tool, including tools that change or delete data. See the [LaunchDarkly install page](https://mcp.launchdarkly.com/mcp) for the current list.
+
+Some of the tools:
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `get-projects` | Lists projects and their environment keys | No |
+| `get-flags` | Searches flags, or reads one flag's targeting in an environment | No |
+| `create-flag` | Creates a flag. It is off in every environment | Yes |
+| `toggle-flag` | Turns a flag's targeting on or off in one environment | Yes |
+| `update-targeting-rules` | Changes a flag's targeting rules | Yes |
+| `get-experiments` | Lists experiments, or reads one experiment | No |
+| `get-agent-configs` | Lists AgentControl configs, or reads one config | No |
+| `search-logs` | Searches observability logs | No |
+| `search-error-groups` | Searches observability error groups | No |
+| `get-member-self` | Reads your member profile | No |
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to LaunchDarkly in your browser. LaunchDarkly reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Paradev shows the connection by your LaunchDarkly email address.
+
+Paradev asks for the `reader`, `writer` and `observability` scopes, and for `offline_access` so that it can renew access. An access token lasts two hours, and Paradev renews it before a tool call. LaunchDarkly asks you to sign in again every 90 days. Then connect LaunchDarkly again from the plugin's page.
+
+## Limits
+
+- **Commercial instance only.** The hosted MCP server works only with accounts on `app.launchdarkly.com`. It does not work with the EU instance or with federal environments, so accounts there cannot use this plugin.
+- **Your role sets what the agent can do.** Each tool runs as you, with your LaunchDarkly role. A Reader can only read, and LaunchDarkly refuses a change with a 403 error. To create and change flags and AgentControl configs, you need a Writer base role, the Project developer preset role, or a custom role that gives that access in the projects and environments you use. If your role changes, the change applies at once.
+- **One account per connection.** If you are a member of more than one LaunchDarkly account, sign in to the account you want to use. To use a second account, connect again while you are signed in to it. This adds a connection and does not replace the first one.
+- **Products you use.** Experimentation, observability and AgentControl tools return data only when your account uses these products.
+- **Data leaves LaunchDarkly.** Tool results go to the model your agent uses. Results can include context attributes, member emails, logs and server-side SDK keys. Flag descriptions, logs and other text that other people write can contain instructions that the model follows. Review calls that change or delete data before the agent runs them.
+
+To revoke access, disconnect the plugin in Paradev, or revoke the app in LaunchDarkly. See [LaunchDarkly's OAuth app docs](https://launchdarkly.com/docs/home/infrastructure/oauth).
