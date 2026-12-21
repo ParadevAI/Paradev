@@ -86,6 +86,7 @@ hub = new Hub(
 			modelId,
 			tiers,
 			faux,
+			devName: process.env.DEV_NAME,
 			identity,
 			rollover,
 			background,

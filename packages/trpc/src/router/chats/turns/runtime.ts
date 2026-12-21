@@ -3,7 +3,10 @@ import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
-import { createStepModel } from "@superset/dev-runtime/model/step";
+import {
+	createStepModel,
+	DEFAULT_DEV_NAME,
+} from "@superset/dev-runtime/model/step";
 import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { env } from "../../../env";
 import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
@@ -94,7 +97,10 @@ async function stepModel(definition: DevDefinition, kind: StepModelKind) {
 		return createStepModel({
 			tiers: definition.model.tiers,
 			gatewayKey: null,
-			faux: { agentDir: join(tmpdir(), "dev-step-faux") },
+			faux: {
+				agentDir: join(tmpdir(), "dev-step-faux"),
+				devName: definition.instructions.identity?.name ?? DEFAULT_DEV_NAME,
+			},
 		});
 	}
 	if (kind === "scripted") {

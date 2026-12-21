@@ -50,6 +50,8 @@ export interface ModelConfig {
 	agentDir?: string;
 	/** The session's chat, named on every model request: the API meters it as the Dev's turn running there. */
 	chatId?: string;
+	/** The name the dev model says it has. */
+	devName?: string;
 }
 
 /** A model for one pi session. */
@@ -80,7 +82,13 @@ export async function createSessionModel(
 	if (config.faux) {
 		const faux = fauxProvider({ tokensPerSecond: FAUX_TOKENS_PER_SECOND });
 		faux.setResponses([
-			devModelSteps(config.agentDir ?? process.cwd(), faux.appendResponses),
+			devModelSteps(
+				{
+					agentDir: config.agentDir ?? process.cwd(),
+					devName: config.devName ?? DEFAULT_DEV_NAME,
+				},
+				faux.appendResponses,
+			),
 		]);
 		runtime.registerNativeProvider(faux.provider);
 		return { runtime, model: faux.getModel() };
@@ -121,13 +129,22 @@ export async function createSessionModel(
 /** Where the keyless dev model runs: a box's pi session, or a function turn's step. */
 export type DevRuntime = "box" | "function";
 
+export const DEFAULT_DEV_NAME = "Dev";
+
+export interface DevModelOptions {
+	/** Where it writes its app files. */
+	agentDir: string;
+	/** The name it says it has. */
+	devName: string;
+	runtime?: DevRuntime;
+}
+
 /** The keyless dev model as a faux provider's first step: a box's sessions and a function turn's steps both run it. */
 export function devModelSteps(
-	agentDir: string,
+	options: DevModelOptions,
 	append: (steps: FauxResponseStep[]) => void,
-	runtime: DevRuntime = "box",
 ): FauxResponseStep {
-	return replying(devScript(agentDir, runtime), append);
+	return replying(devScript(options), append);
 }
 
 /** Slow enough that a person watching the stream sees it arrive, fast enough that tests stay quick. */
@@ -223,7 +240,11 @@ const quote = (text: string) => `"${text.replace(/["\\$`]/g, "\\$&")}"`;
  * - Anything else: read the chat, then answer "hello from <name>"; a message containing `greet @<name>` makes it
  *   "hello @<name>, from <name>" (the server turns a unique @name into a mention).
  */
-function devScript(cwd: string, runtime: DevRuntime): DevStep {
+function devScript({
+	agentDir: cwd,
+	devName: name,
+	runtime = "box",
+}: DevModelOptions): DevStep {
 	return (context) => {
 		const { prompt, results } = turnSoFar(context);
 		if (prompt === HANDOVER_REQUEST) return handoverNote(context);
@@ -242,13 +263,10 @@ function devScript(cwd: string, runtime: DevRuntime): DevStep {
 				fauxThinking(
 					"I was just made: I'll say hello and ask what to help with.",
 				),
-				fauxText(
-					`Hi, I'm ${process.env.DEV_NAME ?? "Dev"}. What would you like me to help you with?`,
-				),
+				fauxText(`Hi, I'm ${name}. What would you like me to help you with?`),
 			]);
 		}
 		if (message.startsWith(NEW_GROUP)) {
-			const name = process.env.DEV_NAME ?? "Dev";
 			return fauxAssistantMessage([
 				fauxThinking("A new group: I'll say hello and how to ask me."),
 				fauxText(
@@ -259,7 +277,7 @@ function devScript(cwd: string, runtime: DevRuntime): DevStep {
 		const note = ownerNoteStep(context, message, results);
 		if (note) return note;
 		if (message.startsWith(QUESTION) && /\buse linear\b/i.test(message))
-			return linearForAsker(results);
+			return linearForAsker(results, name);
 		if (message.startsWith(QUESTION)) {
 			return fauxAssistantMessage([
 				fauxThinking("Checking my person's calendar."),
@@ -304,7 +322,8 @@ function devScript(cwd: string, runtime: DevRuntime): DevStep {
 			}
 			return fauxAssistantMessage(`They said: ${last}`);
 		}
-		if (/\buse linear\b/i.test(message)) return useLinear(results, prompt);
+		if (/\buse linear\b/i.test(message))
+			return useLinear(results, prompt, name);
 		if (/\bwith subagents\b/i.test(message)) return delegate(results, message);
 		if (/\bupdate your brief\b/i.test(message)) {
 			if (results.length === 0) {
@@ -328,7 +347,6 @@ function devScript(cwd: string, runtime: DevRuntime): DevStep {
 			return buildBudget(results, cwd);
 		if (/\b(?:update|improve|change)\b[^.?!]*\bbudget app\b/i.test(message))
 			return updateBudget(results, cwd);
-		const name = process.env.DEV_NAME ?? "Dev";
 		// A function turn's input already holds the chat, and reading it again would start the box.
 		if (results.length === 0 && runtime === "box") {
 			return fauxAssistantMessage(
@@ -451,8 +469,7 @@ const linearComment = (name: string) =>
 /** A Dev with Linear, as the server lists them to a group's Dev: "- Juniper (alice's) · <id> · Gmail, Linear". */
 const LINEAR_HOLDER = new RegExp(`^- (.+) · (${UUID}) · .*\\bLinear\\b`, "im");
 
-function useLinear(results: string[], prompt: string) {
-	const name = process.env.DEV_NAME ?? "Dev";
+function useLinear(results: string[], prompt: string, name: string) {
 	const holder = LINEAR_HOLDER.exec(prompt);
 	if (holder) {
 		if (results.length === 0) {
@@ -490,14 +507,13 @@ function useLinear(results: string[], prompt: string) {
 }
 
 /** Asked by another Dev to use Linear: call the tool, answer with its result as plain text. */
-function linearForAsker(results: string[]) {
+function linearForAsker(results: string[], name: string) {
 	if (results.length === 0)
 		return fauxAssistantMessage([loadLinear], { stopReason: "toolUse" });
 	if (results.length === 1)
-		return fauxAssistantMessage(
-			[linearComment(process.env.DEV_NAME ?? "Dev")],
-			{ stopReason: "toolUse" },
-		);
+		return fauxAssistantMessage([linearComment(name)], {
+			stopReason: "toolUse",
+		});
 	return fauxAssistantMessage(results[1]!);
 }
 

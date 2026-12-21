@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { tmpdir } from "node:os";
 import type { HostClient } from "@superset_sh/harness/embed";
 import type { ChatActions, QuestionCard } from "../../chatTools/index.ts";
 import { buildDevDefinition } from "../../definition/index.ts";
@@ -80,4 +81,40 @@ test("the scripted step model asks its question, and the turn ends as asked", as
 	});
 	expect(result.state).toBe("asked");
 	expect(asked).toEqual(["Ship hi?"]);
+});
+
+test("the keyless dev model says the name its definition gives", async () => {
+	const posted: string[] = [];
+	const chat = {
+		reply: async (text: string) => {
+			posted.push(text);
+		},
+	} as unknown as ChatActions;
+	const result = await runTurnStep({
+		turn: {
+			id: "turn-1",
+			step: 0,
+			attempt: 1,
+			input: "## New Dev\nSay hello.",
+			startedAtMs: 0,
+		},
+		session: { id: "1f0e9c7a-2b3d-4e5f-8a9b-0c1d2e3f4a5b" },
+		definition,
+		prompt: { preamble: () => "", sections: () => [] },
+		sessionLog: {
+			read: async () => [],
+			append: async () => ({ duplicate: false }),
+		},
+		box: {} as HostClient,
+		chatActions: chat,
+		model: await createStepModel({
+			tiers: DEFAULT_TIERS,
+			gatewayKey: null,
+			faux: { agentDir: tmpdir(), devName: "Juniper" },
+		}),
+	});
+	expect(result.state).toBe("done");
+	expect(posted).toEqual([
+		"Hi, I'm Juniper. What would you like me to help you with?",
+	]);
 });

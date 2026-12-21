@@ -18,6 +18,8 @@ import {
 import { AUTO, routerModel } from "../modelRouter/modelRouter.ts";
 import { devModelSteps } from "../sessionModel/sessionModel.ts";
 
+export { DEFAULT_DEV_NAME } from "../sessionModel/sessionModel.ts";
+
 /**
  * A turn's step answers itself: asks `ask(prompt)` when it gives a question, else calls the tool `act(prompt)` gives,
  * then posts `updates` updates, one per tool round, then replies with `reply(prompt, earlier)`. Without a `reply`
@@ -45,7 +47,7 @@ export interface StepModelConfig {
 	/** No network and no tokens: a scripted model. */
 	script?: StepScript;
 	/** No network and no tokens: the keyless dev model, which runs tools. Its app files go under `agentDir`. */
-	faux?: { agentDir: string };
+	faux?: { agentDir: string; devName: string };
 	log?: (line: string) => void;
 }
 
@@ -166,9 +168,8 @@ export async function createStepModel(
 		const faux = fauxProvider();
 		faux.setResponses([
 			devModelSteps(
-				config.faux.agentDir,
+				{ ...config.faux, runtime: "function" },
 				faux.appendResponses as never,
-				"function",
 			) as FauxResponseStep,
 		]);
 		runtime.registerNativeProvider(faux.provider);
