@@ -681,7 +681,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
 		name: "monday",
 		version: "1.0.0",
-		description: "Manage boards, items, and workflows",
+		description: "Manage boards, items, docs, and updates",
 		interface: { displayName: "monday.com", category: "Productivity" },
 		mcpServers: {
 			monday: { type: "http", url: "https://mcp.monday.com/mcp" },

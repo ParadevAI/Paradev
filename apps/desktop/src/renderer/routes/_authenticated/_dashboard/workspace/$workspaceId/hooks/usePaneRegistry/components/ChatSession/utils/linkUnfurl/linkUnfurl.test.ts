@@ -33,6 +33,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://acme.monday.com/boards/1234567890/pulses/9876543210",
+			{ icon: { kind: "plugin", name: "monday" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

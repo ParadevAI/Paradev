@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "monday",
+			"description": "Work in monday.com: find and read boards, items and docs, create and update items, post updates, and manage workspaces, forms and dashboards.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/monday",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

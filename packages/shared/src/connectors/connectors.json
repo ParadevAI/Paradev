@@ -1896,6 +1896,71 @@
 				}
 			]
 		},
+		"monday_mcp": {
+			"displayName": "monday.com",
+			"icon": "monday",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.monday.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.monday.com/mcp",
+						"tool": "get_user_context",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.name"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "monday.com API token",
+							"description": "In monday.com, select your profile picture → Developers → API token → Show. The token can do everything you can do in monday.com. If you regenerate the token, this connection stops working.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://mcp.monday.com/mcp",
+						"tool": "get_user_context",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.name"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",
