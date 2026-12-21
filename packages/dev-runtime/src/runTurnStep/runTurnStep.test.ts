@@ -1093,8 +1093,7 @@ describe("a helper's messages", () => {
 			steering: messages.steering,
 		});
 		await runTurnStep({ ...input, turn: { ...input.turn, input: "" } });
-		expect(seen).toContain("Now check 2023");
-		expect(seen).not.toContain("\n\nNow check 2023");
+		expect(seen).toContain(JSON.stringify("Now check 2023"));
 		expect(messages.marked).toEqual(["m-0"]);
 	});
 
