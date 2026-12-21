@@ -255,6 +255,16 @@ describe("a debug procedure", () => {
 		}
 	});
 
+	test("follows the rule AGENTS.md writes down, with the flag it names", async () => {
+		const guide = await Bun.file(
+			new URL("../AGENTS.md", import.meta.url),
+		).text();
+		const rule = guide.slice(guide.indexOf("## Debug procedures"));
+		expect(rule).toContain("no compatibility promise");
+		expect(rule).toContain("No product screen may depend on it");
+		expect(rule).toContain(`\`${DEBUG_VIEW_FLAG}\``);
+	});
+
 	test("is refused to a cloud workspace even with the flag on", async () => {
 		flagsOn.add(`${DEBUG_VIEW_FLAG}@box-org`);
 		try {
