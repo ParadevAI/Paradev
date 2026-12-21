@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { LuCheck, LuChevronRight } from "react-icons/lu";
 import { AgentIcon } from "renderer/components/AgentIcon";
 import type { CloudAccountAgent } from "../../../../types";
@@ -31,7 +32,11 @@ export function AgentAccountRow({ agent, onOpen }: AgentAccountRowProps) {
 						<LuCheck className="size-3" />
 					</span>
 					<span className="truncate">
-						{agent.builtIn ? <Trans>Included</Trans> : agent.cloudAccountLabel}
+						{agent.builtIn ? (
+							<Trans>Included</Trans>
+						) : (
+							<span {...recordingMaskProps}>{agent.cloudAccountLabel}</span>
+						)}
 					</span>
 				</span>
 			) : (

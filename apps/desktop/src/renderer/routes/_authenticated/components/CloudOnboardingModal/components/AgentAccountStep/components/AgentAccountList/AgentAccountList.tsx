@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import {
 	DialogDescription,
@@ -59,7 +60,12 @@ export function AgentAccountList({
 							<p className="font-medium text-destructive">
 								<Trans>Could not load your agent accounts.</Trans>
 							</p>
-							<p className="break-words text-muted-foreground">{loadError}</p>
+							<p
+								{...recordingMaskProps}
+								className="break-words text-muted-foreground"
+							>
+								{loadError}
+							</p>
 						</div>
 						{onRetry && (
 							<Button

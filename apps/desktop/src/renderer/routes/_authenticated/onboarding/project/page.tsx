@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
 import { toast } from "@superset/ui/sonner";
@@ -324,6 +325,7 @@ function OnboardingProjectPage() {
 							className="flex-1"
 						/>
 						<Button
+							{...recordingUnmaskProps}
 							type="submit"
 							disabled={!url.trim() || busy || !cloneTargetDir}
 						>
@@ -337,6 +339,7 @@ function OnboardingProjectPage() {
 							</p>
 							{cloneError.needsGhAuth && (
 								<Button
+									{...recordingUnmaskProps}
 									type="button"
 									variant="outline"
 									size="sm"

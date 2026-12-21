@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import type { ReactNode } from "react";
 
@@ -14,7 +15,10 @@ export function OnboardingNavigation({
 	continueButton,
 }: OnboardingNavigationProps) {
 	return (
-		<div className="flex items-center justify-between">
+		<div
+			{...recordingUnmaskProps}
+			className="flex items-center justify-between"
+		>
 			<div>
 				{onBack && (
 					<Button size="sm" variant="secondary" onClick={onBack}>

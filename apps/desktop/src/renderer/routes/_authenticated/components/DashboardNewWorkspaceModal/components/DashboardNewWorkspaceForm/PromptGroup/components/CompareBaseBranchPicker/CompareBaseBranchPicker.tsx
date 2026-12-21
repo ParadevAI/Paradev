@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	Command,
 	CommandEmpty,
@@ -113,7 +114,10 @@ export function CompareBaseBranchPicker({
 
 	if (isHostOffline) {
 		return (
-			<span className="truncate text-[11px] text-muted-foreground">
+			<span
+				{...recordingUnmaskProps}
+				className="truncate text-[11px] text-muted-foreground"
+			>
 				<Trans>Host is offline</Trans>
 			</span>
 		);
@@ -149,7 +153,10 @@ export function CompareBaseBranchPicker({
 							{effectiveCompareBaseBranch}
 						</span>
 					) : (
-						<span className="truncate text-muted-foreground/80">
+						<span
+							{...recordingUnmaskProps}
+							className="truncate text-muted-foreground/80"
+						>
 							<Trans>Select base branch…</Trans>
 						</span>
 					)}
@@ -192,7 +199,10 @@ export function CompareBaseBranchPicker({
 						onValueChange={(v) => onBranchFilterChange(v as BranchFilter)}
 						className="p-2"
 					>
-						<TabsList className="grid w-full grid-cols-2 h-7 bg-transparent">
+						<TabsList
+							{...recordingUnmaskProps}
+							className="grid w-full grid-cols-2 h-7 bg-transparent"
+						>
 							<TabsTrigger value="all" className="text-[11px]">
 								<Trans>All</Trans>
 							</TabsTrigger>
@@ -205,7 +215,7 @@ export function CompareBaseBranchPicker({
 						{!isBranchesLoading &&
 							!isBranchesError &&
 							branches.length === 0 && (
-								<CommandEmpty>
+								<CommandEmpty {...recordingUnmaskProps}>
 									<Trans>No branches found</Trans>
 								</CommandEmpty>
 							)}
@@ -247,7 +257,7 @@ export function CompareBaseBranchPicker({
 											{branch.name === defaultBranch && (
 												<>
 													<span aria-hidden>·</span>
-													<span>
+													<span {...recordingUnmaskProps}>
 														<Trans>default</Trans>
 													</span>
 												</>
@@ -255,7 +265,7 @@ export function CompareBaseBranchPicker({
 											{isRemoteOnly && (
 												<>
 													<span aria-hidden>·</span>
-													<span>
+													<span {...recordingUnmaskProps}>
 														<Trans>remote</Trans>
 													</span>
 												</>
@@ -263,7 +273,10 @@ export function CompareBaseBranchPicker({
 											{isWorktree && (
 												<>
 													<span aria-hidden>·</span>
-													<span className="text-primary/80">
+													<span
+														{...recordingUnmaskProps}
+														className="text-primary/80"
+													>
 														<Trans>worktree</Trans>
 													</span>
 												</>
@@ -272,6 +285,7 @@ export function CompareBaseBranchPicker({
 									</div>
 									<span className="ml-2 flex shrink-0 items-center gap-1.5 self-center">
 										<button
+											{...recordingUnmaskProps}
 											type="button"
 											className="hidden items-center rounded-sm bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20 group-hover:inline-flex group-data-[selected=true]:inline-flex"
 											onClick={(e) => {
@@ -297,6 +311,7 @@ export function CompareBaseBranchPicker({
 						) : (
 							hasNextPage && (
 								<div
+									{...recordingUnmaskProps}
 									ref={setSentinel}
 									className="py-2 text-center text-[11px] text-muted-foreground/60"
 								>

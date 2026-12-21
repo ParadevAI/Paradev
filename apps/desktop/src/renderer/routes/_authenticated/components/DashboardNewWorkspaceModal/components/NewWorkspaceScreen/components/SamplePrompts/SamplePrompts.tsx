@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { LightbulbIcon } from "lucide-react";
 import { track } from "renderer/lib/analytics";
 import { DismissSuggestionsButton } from "../DismissSuggestionsButton";
@@ -21,7 +22,10 @@ export function SamplePrompts({
 }: SamplePromptsProps) {
 	const { t } = useLingui();
 	return (
-		<div className="group relative flex flex-col items-start gap-0.5 px-1 pb-2">
+		<div
+			{...recordingUnmaskProps}
+			className="group relative flex flex-col items-start gap-0.5 px-1 pb-2"
+		>
 			{canDismiss && <DismissSuggestionsButton onDismiss={onDismiss} />}
 			{prompts.map((sample) => (
 				<button

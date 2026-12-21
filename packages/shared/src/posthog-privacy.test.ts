@@ -8,11 +8,24 @@ import {
 	stripLinkTargets,
 } from "./posthog-privacy";
 
-function elementInside(unmasked: boolean): HTMLElement {
+type Marker = "data-ph-unmask" | "data-ph-mask";
+
+function elementInside(...ancestors: Marker[]): HTMLElement {
 	return {
-		closest: (selector: string) =>
-			unmasked && selector === "[data-ph-unmask]" ? {} : null,
+		closest: (selector: string) => {
+			const wanted = [...selector.matchAll(/\[([\w-]+)\]/g)].map(
+				([, name]) => name,
+			);
+			const marker = ancestors.findLast((name) => wanted.includes(name));
+			return marker
+				? { hasAttribute: (name: string) => name === marker }
+				: null;
+		},
 	} as unknown as HTMLElement;
+}
+
+function text(textContent: string) {
+	return { type: 3, textContent };
 }
 
 function snapshot(events: unknown[]) {
@@ -25,13 +38,24 @@ function fullSnapshot(childNodes: unknown[]) {
 
 describe("maskRecordedText", () => {
 	test("masks text outside unmasked chrome", () => {
-		expect(maskRecordedText("fix login bug", elementInside(false))).toBe(
+		expect(maskRecordedText("fix login bug", elementInside())).toBe(
 			"*** ***** ***",
 		);
 	});
 
 	test("keeps text inside unmasked chrome", () => {
-		expect(maskRecordedText("Settings", elementInside(true))).toBe("Settings");
+		expect(maskRecordedText("Settings", elementInside("data-ph-unmask"))).toBe(
+			"Settings",
+		);
+	});
+
+	test("masks a value marked inside unmasked chrome", () => {
+		expect(
+			maskRecordedText(
+				"my-branch",
+				elementInside("data-ph-unmask", "data-ph-mask"),
+			),
+		).toBe("*********");
 	});
 });
 
@@ -206,6 +230,74 @@ describe("maskRecordingEvents", () => {
 					childNodes: [{ tagName: "span", attributes: { title: "***" } }],
 				},
 			]),
+		);
+	});
+
+	test("masks snapshot text unless the nearest marker unmasks it", () => {
+		const capture = fullSnapshot([
+			text("my repo"),
+			{
+				tagName: "div",
+				attributes: { "data-ph-unmask": "" },
+				childNodes: [
+					text("Branch"),
+					{
+						tagName: "span",
+						attributes: { "data-ph-mask": "" },
+						childNodes: [text("main")],
+					},
+				],
+			},
+		]);
+
+		expect(maskRecordingEvents(capture)).toEqual(
+			fullSnapshot([
+				text("** ****"),
+				{
+					tagName: "div",
+					attributes: { "data-ph-unmask": "" },
+					childNodes: [
+						text("Branch"),
+						{
+							tagName: "span",
+							attributes: { "data-ph-mask": "" },
+							childNodes: [text("****")],
+						},
+					],
+				},
+			]),
+		);
+	});
+
+	test("keeps stylesheet and script text in snapshots", () => {
+		const capture = fullSnapshot([
+			{ tagName: "style", childNodes: [text("a { color: red }")] },
+			{ tagName: "script", childNodes: [text("SCRIPT_PLACEHOLDER")] },
+		]);
+
+		expect(maskRecordingEvents(capture)).toEqual(
+			fullSnapshot([
+				{ tagName: "style", childNodes: [text("a { color: red }")] },
+				{ tagName: "script", childNodes: [text("SCRIPT_PLACEHOLDER")] },
+			]),
+		);
+	});
+
+	test("masks added text under a mask marker", () => {
+		const added = (node: unknown) =>
+			snapshot([{ type: 3, data: { source: 0, adds: [{ node }] } }]);
+		const capture = added({
+			tagName: "span",
+			attributes: { "data-ph-mask": "" },
+			childNodes: [text("main")],
+		});
+
+		expect(maskRecordingEvents(capture)).toEqual(
+			added({
+				tagName: "span",
+				attributes: { "data-ph-mask": "" },
+				childNodes: [text("****")],
+			}),
 		);
 	});
 

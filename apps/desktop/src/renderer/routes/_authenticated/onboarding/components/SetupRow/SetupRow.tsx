@@ -1,3 +1,4 @@
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import type { ReactNode, Ref } from "react";
 import { LuCheck } from "react-icons/lu";
 
@@ -31,8 +32,16 @@ export function SetupRow({
 					{icon}
 				</span>
 				<div className="min-w-0 flex-1">
-					<p className="font-medium text-foreground text-sm">{title}</p>
-					<p className="mt-0.5 select-text break-words text-muted-foreground text-xs">
+					<p
+						{...recordingUnmaskProps}
+						className="font-medium text-foreground text-sm"
+					>
+						{title}
+					</p>
+					<p
+						{...recordingUnmaskProps}
+						className="mt-0.5 select-text break-words text-muted-foreground text-xs"
+					>
 						{detail}
 					</p>
 				</div>
@@ -43,7 +52,12 @@ export function SetupRow({
 					/>
 				) : (
 					actions && (
-						<div className="flex shrink-0 items-center gap-2">{actions}</div>
+						<div
+							{...recordingUnmaskProps}
+							className="flex shrink-0 items-center gap-2"
+						>
+							{actions}
+						</div>
 					)
 				)}
 			</div>

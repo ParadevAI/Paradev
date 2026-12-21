@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import {
 	DialogDescription,
@@ -174,7 +175,11 @@ export function AgentAccountAdd({
 					<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 						<span className="flex-1">
 							{error && (
-								<span className="text-xs text-destructive" role="alert">
+								<span
+									{...recordingMaskProps}
+									className="text-xs text-destructive"
+									role="alert"
+								>
 									{error}
 								</span>
 							)}

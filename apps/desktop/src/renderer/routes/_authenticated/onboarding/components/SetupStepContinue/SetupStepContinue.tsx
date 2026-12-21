@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { formatList } from "@superset/i18n/format";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	AlertDialog,
 	AlertDialogContent,
@@ -30,7 +31,7 @@ export function SetupStepContinue({
 
 	if (!gitMissing && ghReady && !agentsMissing) {
 		return (
-			<Button size="sm" onClick={onContinue}>
+			<Button {...recordingUnmaskProps} size="sm" onClick={onContinue}>
 				<Trans>Continue</Trans>
 			</Button>
 		);
@@ -70,11 +71,18 @@ export function SetupStepContinue({
 
 	return (
 		<>
-			<Button size="sm" onClick={() => setConfirmOpen(true)}>
+			<Button
+				{...recordingUnmaskProps}
+				size="sm"
+				onClick={() => setConfirmOpen(true)}
+			>
 				<Trans>Skip for now</Trans>
 			</Button>
 			<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-				<AlertDialogContent className="sm:max-w-[400px]">
+				<AlertDialogContent
+					{...recordingUnmaskProps}
+					className="sm:max-w-[400px]"
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle>{title}</AlertDialogTitle>
 						<AlertDialogDescription>{description}</AlertDialogDescription>

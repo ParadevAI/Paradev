@@ -5,6 +5,10 @@ import {
 	DEV_NAME,
 	DEV_PASSWORD,
 } from "@superset/shared/dev-credentials";
+import {
+	recordingMaskProps,
+	recordingUnmaskProps,
+} from "@superset/shared/posthog-privacy";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
@@ -173,7 +177,10 @@ function SignInPage() {
 		browserProvider === "google" ? "Google" : "GitHub";
 
 	return (
-		<div className="flex h-full w-full flex-col bg-background">
+		<div
+			{...recordingUnmaskProps}
+			className="flex h-full w-full flex-col bg-background"
+		>
 			<div className="drag h-12 w-full shrink-0" />
 
 			<div className="flex flex-1 items-center justify-center pb-[8vh]">
@@ -266,7 +273,10 @@ function SignInPage() {
 											: "Sign in as Local Admin (dev)"}
 									</Button>
 									{devError && (
-										<p className="cursor-text select-text text-center text-xs text-destructive">
+										<p
+											{...recordingMaskProps}
+											className="cursor-text select-text text-center text-xs text-destructive"
+										>
 											{devError}
 										</p>
 									)}

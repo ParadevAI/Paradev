@@ -1,6 +1,10 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import {
+	recordingMaskProps,
+	recordingUnmaskProps,
+} from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
 import {
@@ -69,7 +73,10 @@ export function AcquisitionSourceRow({
 		));
 
 	return (
-		<div className="flex flex-col gap-2 border-border border-t pt-5">
+		<div
+			{...recordingUnmaskProps}
+			className="flex flex-col gap-2 border-border border-t pt-5"
+		>
 			<div className="flex items-center gap-3">
 				<div className="min-w-0 flex-1">
 					<p className="font-medium text-foreground text-sm">{question}</p>
@@ -93,9 +100,12 @@ export function AcquisitionSourceRow({
 							className="w-auto min-w-48 px-2"
 							aria-label={question}
 						>
-							<SelectValue placeholder={t`Choose one`} />
+							<SelectValue
+								{...recordingMaskProps}
+								placeholder={t`Choose one`}
+							/>
 						</SelectTrigger>
-						<SelectContent>
+						<SelectContent {...recordingUnmaskProps}>
 							<SelectGroup>
 								<SelectLabel>{t`AI assistants`}</SelectLabel>
 								{renderItems(AI_ACQUISITION_SOURCES)}

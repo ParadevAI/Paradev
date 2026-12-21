@@ -1,4 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
+import {
+	recordingMaskProps,
+	recordingUnmaskProps,
+} from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { useCommandLineToolsInstall } from "../../../hooks/useCommandLineToolsInstall";
@@ -29,7 +33,13 @@ export function GitMissingNotice({
 		return (
 			<NoticeRow
 				title={t`Paradev needs Git to add a project.`}
-				detail={error ?? t`Install Git, then come back.`}
+				detail={
+					error ? (
+						<span {...recordingMaskProps}>{error}</span>
+					) : (
+						t`Install Git, then come back.`
+					)
+				}
 				actions={
 					!error && (
 						<Button
@@ -58,7 +68,11 @@ export function GitMissingNotice({
 			case "not-found":
 				return t`Apple says the tools are installed, but Paradev can't find Git.`;
 			case "failed":
-				return t`Apple's installer did not open: ${phase.reason}`;
+				return (
+					<span {...recordingMaskProps}>
+						{t`Apple's installer did not open: ${phase.reason}`}
+					</span>
+				);
 		}
 	})();
 
@@ -116,11 +130,14 @@ function NoticeRow({
 	actions,
 }: {
 	title: string;
-	detail: string;
+	detail: React.ReactNode;
 	actions: React.ReactNode;
 }) {
 	return (
-		<div className="flex items-center justify-between gap-4 rounded-lg bg-foreground/[0.05] p-4">
+		<div
+			{...recordingUnmaskProps}
+			className="flex items-center justify-between gap-4 rounded-lg bg-foreground/[0.05] p-4"
+		>
 			<div className="min-w-0">
 				<p className="font-medium text-foreground text-sm">{title}</p>
 				<p className="mt-1 select-text break-words text-muted-foreground text-xs">

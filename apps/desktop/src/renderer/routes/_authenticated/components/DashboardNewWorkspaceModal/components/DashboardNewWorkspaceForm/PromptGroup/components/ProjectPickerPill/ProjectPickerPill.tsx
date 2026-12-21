@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	Command,
 	CommandEmpty,
@@ -179,7 +180,7 @@ export function ProjectPickerPill({
 						})}
 					/>
 					<CommandList className="max-h-[min(280px,var(--radix-popover-content-available-height))]">
-						<CommandEmpty>
+						<CommandEmpty {...recordingUnmaskProps}>
 							<Trans>No projects found.</Trans>
 						</CommandEmpty>
 						<CommandGroup>
@@ -191,10 +192,13 @@ export function ProjectPickerPill({
 								}}
 							>
 								<LuBox className="size-4 text-muted-foreground" />
-								<span className="flex-1 truncate">
+								<span {...recordingUnmaskProps} className="flex-1 truncate">
 									<Trans>No project</Trans>
 								</span>
-								<span className="text-[10px] text-muted-foreground">
+								<span
+									{...recordingUnmaskProps}
+									className="text-[10px] text-muted-foreground"
+								>
 									<Trans>Session</Trans>
 								</span>
 								{isSessionSelected && <HiCheck className="size-4 shrink-0" />}
@@ -218,7 +222,7 @@ export function ProjectPickerPill({
 											<TooltipTrigger asChild>
 												<LuTriangleAlert className="size-3.5 shrink-0 text-amber-500" />
 											</TooltipTrigger>
-											<TooltipContent>
+											<TooltipContent {...recordingUnmaskProps}>
 												<Trans>Not set up on this host</Trans>
 											</TooltipContent>
 										</Tooltip>
@@ -230,7 +234,13 @@ export function ProjectPickerPill({
 							))}
 						</CommandGroup>
 						{githubRepositories.length > 0 && (
-							<CommandGroup heading={t({ message: "From GitHub" })}>
+							<CommandGroup
+								heading={
+									<span {...recordingUnmaskProps}>
+										{t({ message: "From GitHub" })}
+									</span>
+								}
+							>
 								{githubRepositories.map((repository) => (
 									<CommandItem
 										key={repository.id}
@@ -256,7 +266,7 @@ export function ProjectPickerPill({
 						)}
 					</CommandList>
 					<CommandSeparator alwaysRender />
-					<CommandGroup forceMount>
+					<CommandGroup {...recordingUnmaskProps} forceMount>
 						<CommandItem forceMount onSelect={handleCreateNewProject}>
 							<LuFolderPlus className="size-4" />
 							<Trans>Create new project</Trans>

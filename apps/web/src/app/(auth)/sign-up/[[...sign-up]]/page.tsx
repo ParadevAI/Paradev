@@ -2,6 +2,10 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
+import {
+	recordingMaskProps,
+	recordingUnmaskProps,
+} from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
@@ -73,7 +77,10 @@ export default function SignUpPage() {
 	const isLoading = isLoadingGoogle || isLoadingGithub;
 
 	return (
-		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+		<div
+			{...recordingUnmaskProps}
+			className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]"
+		>
 			<div className="flex flex-col space-y-2 text-center">
 				<h1 className="text-2xl font-semibold tracking-tight">
 					<Trans>Create an account</Trans>
@@ -87,7 +94,11 @@ export default function SignUpPage() {
 					>
 						<Trans>Sign up to get started with Paradev</Trans>
 					</p>
-					<p role="alert" className="text-destructive [grid-area:1/1]">
+					<p
+						{...recordingMaskProps}
+						role="alert"
+						className="text-destructive [grid-area:1/1]"
+					>
 						{error}
 					</p>
 				</div>

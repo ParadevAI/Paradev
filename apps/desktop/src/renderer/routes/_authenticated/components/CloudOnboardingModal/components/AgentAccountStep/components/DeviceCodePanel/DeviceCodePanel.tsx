@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
@@ -30,7 +31,10 @@ export function DeviceCodePanel({
 					<Trans>Enter this code on the ChatGPT sign-in page:</Trans>
 				</p>
 				<div className="flex items-center gap-2">
-					<span className="flex h-10 min-w-32 items-center justify-center rounded-md border border-border bg-background px-3 font-mono text-lg tracking-wider">
+					<span
+						{...recordingMaskProps}
+						className="flex h-10 min-w-32 items-center justify-center rounded-md border border-border bg-background px-3 font-mono text-lg tracking-wider"
+					>
 						{userCode ??
 							(failure ? (
 								<span className="text-muted-foreground">—</span>
@@ -67,7 +71,9 @@ export function DeviceCodePanel({
 			</div>
 			{failure ? (
 				<div className="flex flex-col gap-2 text-xs" role="alert">
-					<span className="text-destructive">{failure}</span>
+					<span {...recordingMaskProps} className="text-destructive">
+						{failure}
+					</span>
 					<span className="text-muted-foreground">
 						<Trans>
 							If ChatGPT says device code sign-in is off, turn it on in ChatGPT

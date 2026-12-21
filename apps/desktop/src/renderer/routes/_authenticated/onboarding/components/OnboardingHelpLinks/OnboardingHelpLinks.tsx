@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { HiOutlineArrowRightOnRectangle } from "react-icons/hi2";
 import { LuCircleHelp } from "react-icons/lu";
@@ -11,7 +12,7 @@ export function OnboardingHelpLinks() {
 	const signOut = useSignOut();
 
 	return (
-		<div className="no-drag flex items-center gap-1">
+		<div {...recordingUnmaskProps} className="no-drag flex items-center gap-1">
 			<Button
 				size="sm"
 				variant="ghost"

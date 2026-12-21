@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { toast } from "@superset/ui/sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -55,7 +56,10 @@ function OnboardingModePage() {
 	};
 
 	return (
-		<fieldset className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+		<fieldset
+			{...recordingUnmaskProps}
+			className="grid grid-cols-1 gap-3.5 sm:grid-cols-2"
+		>
 			<legend className="sr-only">
 				{t({ message: "How you run agents" })}
 			</legend>
