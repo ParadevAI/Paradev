@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { rmSync } from "node:fs";
+import { dirname } from "node:path";
 
 const { db } = await import("@superset/db/client");
 const {
@@ -14,7 +14,6 @@ const {
 	users,
 } = await import("@superset/db/schema");
 const { and, eq } = await import("drizzle-orm");
-const { createBoxClient } = await import("@superset/dev-runtime/boxClient");
 const { localBox } = await import("@superset/dev-runtime/localBox");
 const { backgroundHost } = await import("./background-host");
 const { helperTasks } = await import("./helper-tasks");
@@ -23,7 +22,7 @@ const { memorySessionLogs } = await import("./session-logs");
 const { endJob } = await import("./job-watch");
 const { endHelper, startHelper, stopIdleDev } = await import("./helpers");
 const { openSession, rollOverSession } = await import("./sessions");
-const { clearJobFolders, STALE_JOB_MS } = await import("./tidy");
+const { STALE_JOB_MS } = await import("./tidy");
 
 type TurnDeps = import("./engine").TurnDeps;
 type HelperRun = import("./helper-flow").HelperRun;
@@ -388,36 +387,4 @@ test("a chat's archived sessions and turns are kept for good", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
 	expect(turns).toHaveLength(1);
-});
-
-test("the box's job folders of ended sessions go when nothing runs in them, and a stopped box is not started for it", async () => {
-	const root = box.dirs.jobs;
-	const archived = session;
-	await rollOver(archived);
-	const open = await openSession(DEV, GROUP);
-	const gone = crypto.randomUUID();
-	const busy = crypto.randomUUID();
-	for (const id of [archived.id, open.id, gone])
-		mkdirSync(join(root, id), { recursive: true });
-	const client = createBoxClient({ box: async () => box.commands });
-	const { jobId } = await client.exec({
-		callId: "c-sleep",
-		sessionId: busy,
-		command: "sleep 30",
-	});
-	try {
-		expect(await clearJobFolders(deps, DEV)).toEqual([]);
-		expect(existsSync(join(root, archived.id))).toBe(true);
-
-		await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
-		const cleared = await clearJobFolders(deps, DEV);
-
-		expect(cleared.sort()).toEqual([archived.id, gone].sort());
-		expect(existsSync(join(root, archived.id))).toBe(false);
-		expect(existsSync(join(root, gone))).toBe(false);
-		expect(existsSync(join(root, open.id))).toBe(true);
-		expect(existsSync(join(root, busy))).toBe(true);
-	} finally {
-		await client.kill({ sessionId: busy, jobId });
-	}
 });

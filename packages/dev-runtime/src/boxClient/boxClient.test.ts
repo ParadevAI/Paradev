@@ -295,7 +295,6 @@ describe("commands", () => {
 		await client.kill({ sessionId: SESSION, jobId });
 		await untilEnd(client, jobId);
 		rmSync(join(box.dirs.jobs, SESSION, `${jobId}.exit.json`));
-		rmSync(join(box.dirs.temp, jobId), { recursive: true, force: true });
 		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
 			{ status: "lost" },
 		);
