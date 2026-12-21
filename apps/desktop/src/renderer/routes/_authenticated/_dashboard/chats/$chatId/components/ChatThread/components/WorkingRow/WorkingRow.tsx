@@ -8,6 +8,7 @@ import {
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { TurnBlocks } from "../../../TurnBlocks";
 import { WorkingLine } from "../../../TurnBlocks/components/WorkingLine";
+import { TurnStatusLine } from "../TurnStatusLine";
 
 interface WorkingRowProps {
 	state: ChatState;
@@ -15,14 +16,23 @@ interface WorkingRowProps {
 	turn: LiveTurn;
 	/** A group: the Dev's name and face go with its bubble. */
 	isGroup: boolean;
+	/** The Dev owner's debug view: what the Dev thinks and does. Without it, only that it is working. */
+	showsWork: boolean;
 }
 
 /**
  * A Dev at work, at the end of the thread while its turn runs: "Waking up…"
- * while its box starts, then what it thinks and does as it happens. Its
- * reply arrives as a normal message.
+ * while its box starts, then that it is working, or for its owner with the
+ * debug view what it thinks and does as it happens. Its reply arrives as a
+ * normal message.
  */
-export function WorkingRow({ state, live, turn, isGroup }: WorkingRowProps) {
+export function WorkingRow({
+	state,
+	live,
+	turn,
+	isGroup,
+	showsWork,
+}: WorkingRowProps) {
 	const { t } = useLingui();
 	const name = state.devs[turn.devId]?.name ?? "";
 	const blocks = turn.stream.blocks;
@@ -51,6 +61,8 @@ export function WorkingRow({ state, live, turn, isGroup }: WorkingRowProps) {
 				<div className="flex min-w-0 max-w-full flex-col gap-0.5 rounded-[20px] rounded-bl-md bg-fill-selected px-3.5 py-2 text-sm leading-relaxed">
 					{turn.phase === "waking" ? (
 						<WorkingLine label={t({ message: "Waking up…" })} />
+					) : !showsWork ? (
+						<TurnStatusLine name={name} status="working" />
 					) : (
 						<>
 							<TurnBlocks state={state} live={live} turn={turn} />

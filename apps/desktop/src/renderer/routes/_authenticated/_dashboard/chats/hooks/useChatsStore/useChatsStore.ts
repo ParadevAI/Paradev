@@ -21,6 +21,7 @@ import {
 	type SyncStatus,
 	startSync,
 	syncStoreReducer,
+	withTraces,
 } from "@superset/chats-sync";
 import { CHATS_REALTIME_PATH } from "@superset/shared/chats-realtime";
 import { toast } from "@superset/ui/sonner";
@@ -36,6 +37,7 @@ import { env } from "renderer/env.renderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { createActionBatcher, nextFrame } from "../../utils/actionBatch";
 import { createChatsApi } from "../../utils/chatsApi";
+import { devShowsWork } from "../../utils/devShowsWork";
 import { followSessionLog } from "../../utils/sessionLogFollower";
 
 const applyAll = (state: LiveTurns, actions: LiveAction[]) =>
@@ -99,15 +101,35 @@ export function useChatsStore(organizationId: string) {
 	);
 	const apiRef = useRef(api);
 	apiRef.current = api;
+	const [debugView, setDebugView] = useState(false);
+	useEffect(() => {
+		let isCurrent = true;
+		setDebugView(false);
+		api.debug.enabled().then(
+			(enabled) => isCurrent && setDebugView(enabled),
+			() => {},
+		);
+		return () => {
+			isCurrent = false;
+		};
+	}, [api]);
+	const meId = state?.meId;
+	const devs = state?.devs;
+	const showsWork = useCallback(
+		(devId: string) =>
+			devShowsWork(meId && devs ? { meId, devs } : null, debugView, devId),
+		[debugView, meId, devs],
+	);
 	const [watches] = useState(() =>
 		createTurnWatches({
-			ticket: (devId, groupId) => apiRef.current.watchToken(devId, groupId),
+			ticket: (devId, groupId) =>
+				apiRef.current.debug.watchToken(devId, groupId),
 			onUpdate: (turnId, update) =>
 				batcher.push({ type: "update", turnId, update }),
 			fallback: (turn, onStream) =>
 				followSessionLog({
 					ticket: () =>
-						apiRef.current.watchSessionLog(turn.devId, turn.groupId),
+						apiRef.current.debug.sessionLog(turn.devId, turn.groupId),
 					turnId: turn.turnId,
 					onStream,
 				}),
@@ -117,8 +139,25 @@ export function useChatsStore(organizationId: string) {
 	);
 	const [viewedChatId, watchChat] = useState<string | null>(null);
 	useEffect(
-		() => watches.update(turns.active, viewedChatId),
-		[watches, turns.active, viewedChatId],
+		() =>
+			watches.update(
+				turns.active.filter((turn) => showsWork(turn.devId)),
+				viewedChatId,
+			),
+		[watches, turns.active, viewedChatId, showsWork],
+	);
+	const showsWorkRef = useRef(showsWork);
+	showsWorkRef.current = showsWork;
+	const messageDetails = useCallback(
+		async (messageId: string) => {
+			const details = await api.messageDetails(messageId);
+			return withTraces(details, (turn) =>
+				showsWorkRef.current(turn.devId)
+					? api.debug.turnTrace(turn.id)
+					: Promise.resolve(null),
+			);
+		},
+		[api],
 	);
 	useEffect(
 		() => () => {
@@ -156,7 +195,7 @@ export function useChatsStore(organizationId: string) {
 			}),
 			files: createFileSends({ api, update, now: increasingNow() }),
 			fileLink: api.fileLink,
-			messageDetails: api.messageDetails,
+			messageDetails,
 			registry: api.registry,
 			registryListing: api.registryListing,
 			typing: {
@@ -164,7 +203,7 @@ export function useChatsStore(organizationId: string) {
 				reporter: createTypingReporter({ send: api.reportTyping }),
 			},
 		}),
-		[api, update, subscribe],
+		[api, update, subscribe, messageDetails],
 	);
 	useEffect(() => live.reads.stop, [live]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new message in the chat on screen is read too
@@ -273,6 +312,7 @@ export function useChatsStore(organizationId: string) {
 		taskActions,
 		live,
 		turns,
+		showsWork,
 		/** Says which chat is on screen: its Devs' running turns are streamed from their boxes, or their session logs. */
 		watchChat,
 		retry,

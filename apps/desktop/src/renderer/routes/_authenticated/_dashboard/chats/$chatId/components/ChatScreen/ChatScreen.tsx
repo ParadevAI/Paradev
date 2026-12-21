@@ -11,7 +11,7 @@ import {
 	tasksOf,
 	typingLabel,
 } from "@superset/chats-core";
-import { chatTurns } from "@superset/chats-sync";
+import { chatOutcomes, chatTurns } from "@superset/chats-sync";
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
@@ -277,6 +277,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			? devs.find((dev) => dev.kind === "group")?.name
 			: undefined;
 	const working = chatTurns(chats.turns, chatId, devs);
+	const outcomes = chatOutcomes(chats.turns, chatId);
 	const direct = chat.kind === "direct" ? directDev(state, chat) : undefined;
 	const ownDev = direct?.plugins !== undefined ? direct : undefined;
 	const ownDevPlugins = ownDev
@@ -364,6 +365,8 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						onLoadOlder={loadOlder}
 						working={working}
 						live={chats.turns}
+						outcomes={outcomes}
+						showsWork={chats.showsWork}
 						intro={
 							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
 								<ChatFace chat={chat} size={60} />
@@ -463,6 +466,10 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					state={state}
 					message={detailedMessage}
 					load={live.messageDetails}
+					showsWork={
+						!!detailedMessage.authorDevId &&
+						chats.showsWork(detailedMessage.authorDevId)
+					}
 					onClose={close}
 				/>
 			)}
