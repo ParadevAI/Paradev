@@ -1,6 +1,7 @@
 import { describeDev, renderMentions } from "@superset/chats-core";
 import { db, dbWs } from "@superset/db/client";
 import {
+	type ChatsTurnStopReason,
 	type ChatsTurnTrace,
 	chatsAgentReads,
 	chatsAgentSeedFiles,
@@ -216,7 +217,7 @@ export async function enqueueTurn(
 			.for("update");
 		const replaced = await tx
 			.update(chatsTurns)
-			.set({ superseded: true })
+			.set({ superseded: true, stopReason: firstStopReason("replaced") })
 			.where(
 				and(
 					eq(chatsTurns.agentId, request.agentId),
@@ -316,11 +317,54 @@ export async function endTurnsOn(
 ): Promise<void> {
 	const replaced = await db
 		.update(chatsTurns)
-		.set({ superseded: true })
+		.set({ superseded: true, stopReason: "deleted" })
 		.where(openTurnsOn(messageId))
 		.returning(replacedColumns);
 	await stopReplaced(deps, replaced);
 }
+
+/**
+ * A person stops a Dev's work in a chat: the turn named, or else the Dev's
+ * running turns there. They end as replaced turns do, with no reply. Returns
+ * the turns it stopped: none when they already ended or were stopped.
+ */
+export async function stopTurns(
+	deps: TurnDeps,
+	query: { agentId: string; groupId: string; turnId?: string },
+): Promise<string[]> {
+	const stopped = await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: "cancelled" })
+		.where(
+			and(
+				eq(chatsTurns.agentId, query.agentId),
+				eq(chatsTurns.groupId, query.groupId),
+				eq(chatsTurns.superseded, false),
+				query.turnId
+					? and(
+							eq(chatsTurns.id, query.turnId),
+							inArray(chatsTurns.status, ["queued", "running"]),
+						)
+					: eq(chatsTurns.status, "running"),
+			),
+		)
+		.returning(replacedColumns);
+	await stopReplaced(deps, stopped);
+	return stopped.map((turn) => turn.id);
+}
+
+/** A turn superseded twice keeps the reason it was stopped for first. */
+const firstStopReason = (reason: ChatsTurnStopReason) =>
+	sql<ChatsTurnStopReason>`coalesce(${chatsTurns.stopReason}, ${reason})`;
+
+/** Why a turn ended, for its `turn.ended`. */
+export type TurnEndReason = "done" | "failed" | ChatsTurnStopReason;
+
+const endReason = (
+	turn: Pick<TurnRow, "superseded" | "stopReason">,
+	error: string | null,
+): TurnEndReason =>
+	turn.superseded ? (turn.stopReason ?? "replaced") : error ? "failed" : "done";
 
 /** What a new turn of the Dev runs on: read from the flag once, when the turn is queued, and kept on its row. */
 export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
@@ -346,6 +390,7 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 				type: "turn.ended",
 				...turnEvent(turn),
 				error,
+				reason: "failed",
 			});
 			if (turn.taskId) {
 				await markTaskTurnEnded(
@@ -1017,7 +1062,7 @@ export async function askDev(
 		// Nobody waits for the answer any more: the asked turn ends as a superseded one does.
 		const [left] = await db
 			.update(chatsTurns)
-			.set({ superseded: true })
+			.set({ superseded: true, stopReason: firstStopReason("cancelled") })
 			.where(and(eq(chatsTurns.id, turn.id), ne(chatsTurns.status, "ended")))
 			.returning({ status: chatsTurns.status });
 		if (left) {
@@ -1848,6 +1893,7 @@ export async function finishTurn(
 			type: "turn.ended",
 			...turnEvent(turn),
 			...(error ? { error } : {}),
+			reason: endReason(ended ?? turn, error),
 		});
 		if (ended && inFunction && !opts.logged && !turn.settledAt) {
 			await endInSessionLog(deps, ended, now).catch((failure: unknown) =>

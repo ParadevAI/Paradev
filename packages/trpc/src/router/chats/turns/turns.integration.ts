@@ -2,11 +2,21 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: { type: string; status?: string; endsTurn?: boolean }[] = [];
+/** Why each turn ended, by its `turn.ended`. */
+const endings = new Map<string, string | undefined>();
 stub(await import("../publish"), {
 	publishChats: (
 		_channel: string,
-		data: { type: string; status?: string; endsTurn?: boolean },
+		data: {
+			type: string;
+			status?: string;
+			endsTurn?: boolean;
+			turnId?: string;
+			reason?: string;
+		},
 	) => {
+		if (data.type === "turn.ended" && data.turnId)
+			endings.set(data.turnId, data.reason);
 		published.push({
 			type: data.type,
 			...(data.status ? { status: data.status } : {}),
@@ -135,6 +145,7 @@ beforeEach(() => {
 	arrivals = [];
 	cancelled.length = 0;
 	published.length = 0;
+	endings.clear();
 	runs = inlineTurnRuns(() => deps);
 	deps = {
 		boxes: memoryBoxes(),
@@ -180,6 +191,7 @@ test("a 1:1's Dev answers every message, and the chat hears each step", async ()
 	await reply(turn, "hi there");
 	await runs.idle();
 	expect(await thread(group.id)).toEqual(["person: hello", "dev: hi there"]);
+	expect(endings.get(turn.turnId)).toBe("done");
 	expect(published).toEqual([
 		{ type: "message.created" },
 		{ type: "dev.status", status: "waking" },
@@ -298,6 +310,7 @@ test("a newer message replaces the turn for the one before it", async () => {
 	);
 	await reply(second, "answering both");
 	await runs.idle();
+	expect(endings.get(first.turnId)).toBe("replaced");
 	expect(await thread(group.id)).toEqual([
 		"person: first",
 		"person: second",
@@ -359,8 +372,64 @@ test("a delete of a message whose turn runs ends the turn with no reply", async 
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turn.turnId));
 	expect(row).toEqual({ status: "ended", error: null });
+	expect(endings.get(turn.turnId)).toBe("deleted");
 	expect(await thread(group.id)).toEqual([]);
 	expect(started).toHaveLength(1);
+});
+
+test("a chat member stops a Dev's running turn: it ends with no reply as cancelled, and a second stop does nothing", async () => {
+	const created = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Stoppable",
+	});
+	const groupId = created.group.id;
+	await owner.chats.addMember({ groupId, userId: MEMBER });
+	await owner.chats.sendMessage({
+		groupId,
+		text: `${mentionToken({ kind: "dev", id: created.dev.id })} run the long build`,
+	});
+	const turn = await startedTurn(1);
+	const stop = () => member.chats.stopTurn({ groupId, devId: created.dev.id });
+	expect(await stop()).toEqual({ stopped: [turn.turnId] });
+	await runs.idle();
+	expect(cancelled).toEqual([groupId]);
+	expect(endings.get(turn.turnId)).toBe("cancelled");
+	expect(await postDevMessage(turn, { text: "done", endsTurn: true })).toBe(
+		false,
+	);
+	const [row] = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	expect(row).toEqual({ status: "ended", error: null });
+	expect(await stop()).toEqual({ stopped: [] });
+	expect(
+		await member.chats.stopTurn({
+			groupId,
+			devId: created.dev.id,
+			turnId: turn.turnId,
+		}),
+	).toEqual({ stopped: [] });
+	expect(await thread(groupId)).toEqual([
+		`person: ${mentionToken({ kind: "dev", id: created.dev.id })} run the long build`,
+	]);
+});
+
+test("only a member of the chat can stop its Dev's turn", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Private",
+		color: COLOR,
+		description: "Works for its owner",
+	});
+	await owner.chats.sendMessage({ groupId: group.id, text: "start" });
+	const turn = await startedTurn(1);
+	await expect(
+		member.chats.stopTurn({ groupId: group.id, devId: dev.id }),
+	).rejects.toMatchObject({ code: "NOT_FOUND" });
+	await reply(turn, "started");
+	await runs.idle();
+	expect(endings.get(turn.turnId)).toBe("done");
 });
 
 test("a first message while the hello runs replaces the hello, so the person gets one answer", async () => {
@@ -559,6 +628,7 @@ test("a turn that fails leaves a note saying why", async () => {
 	const turn = await startedTurn(1);
 	await settleTurn(deps, turn, { error: "the model refused" });
 	await runs.idle();
+	expect(endings.get(turn.turnId)).toBe("failed");
 	expect(await thread(group.id)).toEqual([
 		"person: anyone",
 		"note: Flaky couldn't reply: the model refused",

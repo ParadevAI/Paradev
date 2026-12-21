@@ -1618,6 +1618,13 @@
       "when": 1797861841866,
       "tag": "0230_dev_automations",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1797872584115,
+      "tag": "0231_chats_turn_stop_reason",
+      "breakpoints": true
     }
   ]
 }
