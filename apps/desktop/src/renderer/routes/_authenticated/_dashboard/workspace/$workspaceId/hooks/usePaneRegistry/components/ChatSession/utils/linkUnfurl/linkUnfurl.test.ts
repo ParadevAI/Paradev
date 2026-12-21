@@ -45,6 +45,20 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "huggingface" } },
 		],
 		[
+			"https://huggingface.co/acme/demo-model/resolve/main/config.json",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "config.json",
+			},
+		],
+		[
+			"https://huggingface.co/datasets/acme/demo-data/blob/main/data/train.parquet",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "train.parquet",
+			},
+		],
+		[
 			"https://acme-demo-space.hf.space/",
 			{ icon: { kind: "plugin", name: "huggingface" } },
 		],
