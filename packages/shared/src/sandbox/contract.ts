@@ -106,6 +106,9 @@ export function runsNewestBundle(
 	return !!workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef);
 }
 
+/** How long a stop waits for superset-quiesce; its steps together must take less. */
+export const SANDBOX_QUIESCE_DEADLINE_MS = 15_000;
+
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
 	hostService: 4879,

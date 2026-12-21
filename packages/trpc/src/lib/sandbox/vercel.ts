@@ -24,6 +24,7 @@ import {
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
 	SANDBOX_PUBLISHED_PORTS,
+	SANDBOX_QUIESCE_DEADLINE_MS,
 	SANDBOX_TAG_KEYS,
 	SANDBOX_USER,
 	type SandboxIdentity,
@@ -1517,9 +1518,8 @@ export async function stopIdleSandbox(
 type QuiesceSession = Pick<ReturnType<Sandbox["currentSession"]>, "runCommand">;
 type QuiesceDeadline = () => AbortSignal;
 
-const QUIESCE_DEADLINE_MS = 15_000;
 const quiesceDeadline: QuiesceDeadline = () =>
-	AbortSignal.timeout(QUIESCE_DEADLINE_MS);
+	AbortSignal.timeout(SANDBOX_QUIESCE_DEADLINE_MS);
 
 /**
  * Best effort, and never resumes a stopped session: a box that does not

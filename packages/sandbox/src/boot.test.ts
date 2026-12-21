@@ -17,7 +17,10 @@ import {
 	BOOT_PHASE_FAMILIES,
 	parseBootStamps,
 } from "@superset/shared/sandbox/boot-stamps";
-import { renderContractShell } from "@superset/shared/sandbox/contract";
+import {
+	renderContractShell,
+	SANDBOX_QUIESCE_DEADLINE_MS,
+} from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
 const boot = readFileSync(
@@ -814,7 +817,7 @@ describe("superset-quiesce", () => {
 			[
 				"-c",
 				`mountpoint() { return 0; }
-timeout() { shift; "$@"; }
+timeout() { echo "$1" >> ${dir}/limits; shift; "$@"; }
 sync() { echo sync >> ${calls}; }
 fstrim() { echo "fstrim $*" >> ${calls}; }
 sleep() { echo "sleep $*" >> ${calls}; }
@@ -844,6 +847,19 @@ ${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}
 				`fsfreeze -f ${DRIVE}`,
 			],
 		});
+	});
+
+	test("a freeze whose every step runs to its limit still ends before the stop's quiesce deadline", () => {
+		const dir = box();
+		run(dir, "freeze");
+		const limits = readFileSync(join(dir, "limits"), "utf8")
+			.trim()
+			.split("\n")
+			.map(Number);
+		expect(limits).toHaveLength(4);
+		expect(
+			limits.reduce((sum, seconds) => sum + seconds, 0) * 1000,
+		).toBeLessThan(SANDBOX_QUIESCE_DEADLINE_MS);
 	});
 
 	test("thaws in reverse only what it froze: a fs already frozen counts as frozen and stays so", () => {

@@ -10,7 +10,7 @@ set -uo pipefail
 
 DRIVE="$SUPERSET_WORKSPACE_DRIVE_DIR"
 UPPER_FS=/var/lib/superset-overlay/upper
-STEP_SECONDS=5
+STEP_SECONDS=3
 # Above the longest stop of a frozen box we measured (37 s): a caller that dies
 # between the freeze and the stop must not leave a running box frozen.
 WATCHDOG_SECONDS=90
