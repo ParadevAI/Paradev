@@ -658,14 +658,6 @@ msgstr "{0}: устройство офлайн"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Попробуйте меню Paradev в трее > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "Память {0}"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Плагины {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} начнёт сейчас и напомнит вам в это
 msgid "{devName} starts then"
 msgstr "{devName} начнёт в это время"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, one {# Dev} few {# Dev} many {# Dev} other {# Dev}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} подключён"
 
@@ -1267,6 +1262,9 @@ msgstr "Аккаунты {name}"
 msgid "{name} asks"
 msgstr "{name} спрашивает"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} принадлежит группе и не использует ничьи плагины."
+
 msgid "{name} can't take messages now."
 msgstr "{name} сейчас не может получать сообщения."
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount} открыто"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# задача} few {# задачи} many {# задач} other {# задачи}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, one {# открыта} few {# открыты} many {# открыто} other {# открыто}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} делает наоборот."
 
@@ -1421,6 +1422,9 @@ msgstr "{pending} из {total} проверки выполняется"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} из {total} проверок выполняется"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, one {# человек} few {# человека} many {# человек} other {# человека}}"
+
 msgid "{percent} used"
 msgstr "Использовано {percent}"
 
@@ -1438,6 +1442,9 @@ msgstr "Для {plugin} в этом развёртывании ещё не на�
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} больше не установлен."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, one {# используется} few {# используются} many {# используются} other {# используется}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "Добавить готового Dev"
 msgid "Add a short summary…"
 msgstr "Добавьте краткое описание…"
 
-msgid "Add a task to this chat"
-msgstr "Добавить задачу в этот чат"
-
 msgid "Add account"
 msgstr "Добавить аккаунт"
 
@@ -2751,6 +2755,9 @@ msgstr "Все коммиты"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Все данные будут безвозвратно удалены у всех {0} участников. Это нельзя отменить."
+
+msgid "All Devs"
+msgstr "Все Dev"
 
 msgid "All downloads"
 msgstr "Все загрузки"
@@ -3406,6 +3413,12 @@ msgstr "по возрастанию"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "Попросить {0} начать заново"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "Попросите {devName} в чате, и он добавит их сюда."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "Попросите Dev в чате, и он добавит их сюда."
 
 msgid "Ask a member to add you to this channel"
 msgstr "Попросите участника добавить вас в этот канал"
@@ -6687,9 +6700,6 @@ msgstr "Не удалось загрузить ваши плагины."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "Не удалось загрузить профиль, поэтому редактирование отключено."
 
-msgid "Couldn't load your tasks."
-msgstr "Не удалось загрузить ваши задачи."
-
 msgid "Couldn't mark ready for review"
 msgstr "Не удалось пометить как готовый к ревью"
 
@@ -7845,9 +7855,6 @@ msgstr "Детали"
 msgid "Details are not available here, but the link still opens."
 msgstr "Сведения здесь недоступны, но ссылка всё равно открывается."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "Подробности или @, чтобы указать issue или пул-реквест"
-
 msgid "Detect your physical location"
 msgstr "Определять ваше местоположение"
 
@@ -8454,7 +8461,7 @@ msgstr "Получено: {name} ×{tier}"
 msgid "Edit"
 msgstr "Изменить"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "Изменить {0}"
 
@@ -8472,6 +8479,9 @@ msgstr "Изменить переменную окружения"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Править файлы без вопросов; спрашивать перед командами"
+
+msgid "Edit group"
+msgstr "Изменить группу"
 
 msgid "Edit message"
 msgstr "Изменить сообщение"
@@ -8846,9 +8856,6 @@ msgstr "Путь к существующему репозиторию"
 
 msgid "Existing repo path on {hostName}"
 msgstr "Путь к существующему репозиторию на {hostName}"
-
-msgid "Existing task"
-msgstr "Существующая задача"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "Существующие worktree по старому пути останутся без привязки. Их можно заново импортировать через процесс импорта worktree."
@@ -9584,6 +9591,9 @@ msgstr "Фильтр по @{normalizedSearch}"
 
 msgid "Filter by author: {label}"
 msgstr "Фильтр по автору: {label}"
+
+msgid "Filter by Dev"
+msgstr "Фильтр по Dev"
 
 msgid "Filter by project: {label}"
 msgstr "Фильтр по проекту: {label}"
@@ -10360,9 +10370,6 @@ msgstr "Зелёный/красный (дейтеранопия)"
 
 msgid "Grepped"
 msgstr "Выполнен grep"
-
-msgid "Group"
-msgstr "Группа"
 
 msgid "Group actions"
 msgstr "Действия с группой"
@@ -14355,8 +14362,8 @@ msgstr "Нет"
 msgid "None of this turn's files have changes here"
 msgstr "Ни в одном из файлов этого хода здесь нет изменений"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Пока нет. Дайте ему GitHub, Linear, Gmail или другие, чтобы он работал с вашими аккаунтами."
+msgid "None yet"
+msgstr "Пока нет"
 
 msgid "None. This is the floor."
 msgstr "Нет. Это нижняя граница."
@@ -14516,14 +14523,14 @@ msgstr "По адресу {pathname} ничего нет."
 msgid "Nothing needs a retry"
 msgstr "Повторять нечего"
 
+msgid "Nothing open"
+msgstr "Нет открытых"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "За последние 30 дней ещё ничего не опубликовано. Ваше место появится, как только синхронизируется использование с этой машины; публикация как <0>{handle}</0>."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "Подключать нечего: он работает сам."
-
-msgid "Nothing to do in this chat yet."
-msgstr "В этом чате пока нечего делать."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "Делать нечего. Добавьте задачу из меню «плюс» в любом чате."
@@ -14743,8 +14750,14 @@ msgstr "В сети"
 msgid "Online Now"
 msgstr "Сейчас в сети"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Только владелец {name} может видеть и менять то, что он использует."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Приглашать новых людей могут только администраторы {organizationName}"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Только владелец Dev может читать то, что он помнит."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Менять тариф может только владелец организации."
@@ -16383,10 +16396,6 @@ msgstr "Маркетплейс плагинов"
 msgid "Plugins"
 msgstr "Плагины"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Плагины для {0}"
-
 msgid "Plugins it can use as you"
 msgstr "Плагины, которыми он может пользоваться от вашего имени"
 
@@ -17851,6 +17860,9 @@ msgstr "Переименовать сессию"
 msgid "rename the branch"
 msgstr "переименовать ветку"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "Переименуйте группу или удалите её для всех."
+
 msgid "Rename workspace"
 msgstr "Переименовать рабочую область"
 
@@ -19207,9 +19219,6 @@ msgstr "Поиск рабочих областей…"
 msgid "Search your meeting notes"
 msgstr "Поиск по заметкам со встреч"
 
-msgid "Search your Paradev tasks"
-msgstr "Поиск по вашим задачам Paradev"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "Найдите рабочую область и откройте её или создайте новую"
 
@@ -19958,6 +19967,9 @@ msgstr "Показать все изменения"
 msgid "Show all comments"
 msgstr "Показать все комментарии"
 
+msgid "Show all Devs"
+msgstr "Показать все Dev"
+
 msgid "Show all lines"
 msgstr "Показать все строки"
 
@@ -20113,6 +20125,9 @@ msgstr "Показать активность рабочего простран�
 
 msgid "showArrow opt-in"
 msgstr "showArrow по желанию"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Показан {pickedName}, фильтр по Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Показывается в запускалках и в этом списке."
@@ -23210,9 +23225,6 @@ msgstr "Туннель установлен"
 msgid "Turn Fast mode on or off"
 msgstr "Включить или выключить быстрый режим"
 
-msgid "Turn into task"
-msgstr "Превратить в задачу"
-
 msgid "Turn it back on in Settings → General."
 msgstr "Его можно снова включить в разделе «Настройки → Общие»."
 
@@ -24374,9 +24386,6 @@ msgstr "Что такое {0}, кто и для кого: команда из С
 msgid "What {name} did"
 msgstr "Что сделал {name}"
 
-msgid "What {name} remembers"
-msgstr "Что помнит {name}"
-
 msgid "What are the benefits?"
 msgstr "Какие у вас льготы?"
 
@@ -24419,9 +24428,6 @@ msgstr "Что такое Paradev?"
 msgid "What is wrong?"
 msgstr "Что не так?"
 
-msgid "What it can use as you."
-msgstr "Что он может использовать от вашего имени."
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Что он может использовать от вашего имени. Он использует ваши аккаунты, в том числе когда его просит кто-то другой в группе."
 
@@ -24431,14 +24437,11 @@ msgstr "Чем занимается"
 msgid "What it does, and how you want it to work"
 msgstr "Что он делает и как должен работать"
 
-msgid "What it has written down to remember."
-msgstr "Что он записал, чтобы помнить."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Для чего он нужен и как работать. Он следует этому в каждом чате."
 
-msgid "What needs doing"
-msgstr "Что нужно сделать"
+msgid "What it keeps"
+msgstr "Что он помнит"
 
 msgid "What platforms does Paradev run on?"
 msgstr "На каких платформах работает Paradev?"

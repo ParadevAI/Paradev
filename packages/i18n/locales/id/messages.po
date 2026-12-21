@@ -658,14 +658,6 @@ msgstr "{0}: perangkat offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Coba menu tray Paradev > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "Memori {0}"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Plugin {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} mulai sekarang dan mengingatkan Anda saat itu"
 msgid "{devName} starts then"
 msgstr "{devName} mulai saat itu"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {# Dev}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} terhubung"
 
@@ -1267,6 +1262,9 @@ msgstr "Akun {name}"
 msgid "{name} asks"
 msgstr "{name} bertanya"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} milik grup dan tidak memakai plugin siapa pun."
+
 msgid "{name} can't take messages now."
 msgstr "{name} tidak dapat menerima pesan sekarang."
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount} terbuka"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {# tugas}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {# terbuka}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} melakukan sebaliknya."
 
@@ -1421,6 +1422,9 @@ msgstr "{pending} dari {total} check berjalan"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} dari {total} check berjalan"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {# orang}}"
+
 msgid "{percent} used"
 msgstr "{percent} terpakai"
 
@@ -1438,6 +1442,9 @@ msgstr "{plugin} belum memiliki klien OAuth yang dikonfigurasi di deployment ini
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} sudah tidak terpasang."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {# digunakan}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "Tambahkan Dev siap pakai"
 msgid "Add a short summary…"
 msgstr "Tambahkan ringkasan singkat…"
 
-msgid "Add a task to this chat"
-msgstr "Tambahkan tugas ke chat ini"
-
 msgid "Add account"
 msgstr "Tambah akun"
 
@@ -2751,6 +2755,9 @@ msgstr "Semua commit"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Semua data akan dihapus permanen untuk seluruh {0} anggota. Ini tidak bisa dibatalkan."
+
+msgid "All Devs"
+msgstr "Semua Dev"
 
 msgid "All downloads"
 msgstr "Semua unduhan"
@@ -3406,6 +3413,12 @@ msgstr "menaik"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "Minta {0} memulai ulang"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "Minta {devName} di chat, dan ia menambahkannya di sini."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "Minta Dev di chat, dan ia menambahkannya di sini."
 
 msgid "Ask a member to add you to this channel"
 msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
@@ -6687,9 +6700,6 @@ msgstr "Tidak dapat memuat plugin Anda."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "Profil Anda tidak dapat dimuat, sehingga penyuntingan dinonaktifkan."
 
-msgid "Couldn't load your tasks."
-msgstr "Tidak dapat memuat tugas Anda."
-
 msgid "Couldn't mark ready for review"
 msgstr "Tidak dapat menandai siap ditinjau"
 
@@ -7845,9 +7855,6 @@ msgstr "Detail"
 msgid "Details are not available here, but the link still opens."
 msgstr "Detail tidak tersedia di sini, tetapi tautan tetap bisa dibuka."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "Detail, atau @ untuk issue atau pull request"
-
 msgid "Detect your physical location"
 msgstr "Mendeteksi lokasi fisik Anda"
 
@@ -8454,7 +8461,7 @@ msgstr "{name} ×{tier} diraih"
 msgid "Edit"
 msgstr "Edit"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
@@ -8472,6 +8479,9 @@ msgstr "Edit variabel environment"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Edit file tanpa bertanya; tanya sebelum perintah"
+
+msgid "Edit group"
+msgstr "Edit grup"
 
 msgid "Edit message"
 msgstr "Edit pesan"
@@ -8846,9 +8856,6 @@ msgstr "Path repo yang sudah ada"
 
 msgid "Existing repo path on {hostName}"
 msgstr "Path repo yang sudah ada di {hostName}"
-
-msgid "Existing task"
-msgstr "Tugas yang sudah ada"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "Worktree yang ada di bawah path lama akan menjadi yatim. Anda bisa mengimpornya lagi lewat alur worktree."
@@ -9584,6 +9591,9 @@ msgstr "Filter menurut @{normalizedSearch}"
 
 msgid "Filter by author: {label}"
 msgstr "Filter menurut penulis: {label}"
+
+msgid "Filter by Dev"
+msgstr "Filter menurut Dev"
 
 msgid "Filter by project: {label}"
 msgstr "Filter menurut proyek: {label}"
@@ -10360,9 +10370,6 @@ msgstr "Hijau/Merah (Deuteranopia)"
 
 msgid "Grepped"
 msgstr "Di-grep"
-
-msgid "Group"
-msgstr "Grup"
 
 msgid "Group actions"
 msgstr "Aksi grup"
@@ -14355,8 +14362,8 @@ msgstr "Tidak ada"
 msgid "None of this turn's files have changes here"
 msgstr "Tidak ada file giliran ini yang berubah di sini"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Belum ada. Beri ia GitHub, Linear, Gmail, atau lainnya agar dapat bekerja dengan akun Anda."
+msgid "None yet"
+msgstr "Belum ada"
 
 msgid "None. This is the floor."
 msgstr "Tidak ada. Ini adalah lantai dasarnya."
@@ -14516,14 +14523,14 @@ msgstr "Tidak ada apa pun di {pathname}."
 msgid "Nothing needs a retry"
 msgstr "Tidak ada yang perlu dicoba ulang"
 
+msgid "Nothing open"
+msgstr "Tidak ada yang terbuka"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Belum ada yang dipublikasikan dalam 30 hari terakhir. Peringkat Anda muncul setelah penggunaan dari mesin ini tersinkron, dipublikasikan sebagai <0>{handle}</0>."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "Tidak ada yang perlu dihubungkan: ia bekerja sendiri."
-
-msgid "Nothing to do in this chat yet."
-msgstr "Belum ada yang perlu dikerjakan di chat ini."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "Tidak ada yang perlu dikerjakan. Tambahkan tugas dari menu plus di chat mana pun."
@@ -14743,8 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Online Sekarang"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Hanya pemilik {name} yang dapat melihat dan mengubah apa yang dipakainya."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Hanya admin {organizationName} yang dapat mengundang orang baru"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Hanya pemilik Dev yang dapat membaca apa yang diingatnya."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Hanya pemilik organisasi yang bisa mengubah paket."
@@ -16383,10 +16396,6 @@ msgstr "Marketplace plugin"
 msgid "Plugins"
 msgstr "Plugin"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Plugin untuk {0}"
-
 msgid "Plugins it can use as you"
 msgstr "Plugin yang dapat ia gunakan atas nama Anda"
 
@@ -17851,6 +17860,9 @@ msgstr "Ganti nama sesi"
 msgid "rename the branch"
 msgstr "mengganti nama branch"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "Ganti nama grup, atau hapus grup untuk semua orang."
+
 msgid "Rename workspace"
 msgstr "Ganti nama workspace"
 
@@ -19207,9 +19219,6 @@ msgstr "Cari workspace…"
 msgid "Search your meeting notes"
 msgstr "Cari catatan rapat Anda"
 
-msgid "Search your Paradev tasks"
-msgstr "Cari tugas Paradev Anda"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "Cari workspace Anda dan buka salah satunya, atau mulai workspace baru"
 
@@ -19958,6 +19967,9 @@ msgstr "Tampilkan semua perubahan"
 msgid "Show all comments"
 msgstr "Tampilkan semua komentar"
 
+msgid "Show all Devs"
+msgstr "Tampilkan semua Dev"
+
 msgid "Show all lines"
 msgstr "Tampilkan semua baris"
 
@@ -20113,6 +20125,9 @@ msgstr "Tampilkan aktivitas workspace"
 
 msgid "showArrow opt-in"
 msgstr "showArrow opsional"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Menampilkan {pickedName}, filter menurut Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Ditampilkan di peluncur dan daftar ini."
@@ -23210,9 +23225,6 @@ msgstr "Tunnel tersambung"
 msgid "Turn Fast mode on or off"
 msgstr "Aktifkan atau nonaktifkan mode cepat"
 
-msgid "Turn into task"
-msgstr "Jadikan tugas"
-
 msgid "Turn it back on in Settings → General."
 msgstr "Anda dapat mengaktifkannya lagi di Pengaturan → Umum."
 
@@ -24374,9 +24386,6 @@ msgstr "Apa itu {0}, siapa pembuatnya, dan untuk siapa: tim San Francisco dipimp
 msgid "What {name} did"
 msgstr "Yang dilakukan {name}"
 
-msgid "What {name} remembers"
-msgstr "Yang diingat {name}"
-
 msgid "What are the benefits?"
 msgstr "Apa saja tunjangannya?"
 
@@ -24419,9 +24428,6 @@ msgstr "Apa itu Paradev?"
 msgid "What is wrong?"
 msgstr "Apa masalahnya?"
 
-msgid "What it can use as you."
-msgstr "Yang dapat ia gunakan atas nama Anda."
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Yang dapat ia gunakan atas nama Anda. Ia memakai akun Anda, juga saat orang lain memintanya di grup."
 
@@ -24431,14 +24437,11 @@ msgstr "Apa yang dikerjakan"
 msgid "What it does, and how you want it to work"
 msgstr "Apa yang dilakukannya dan bagaimana Anda ingin ia bekerja"
 
-msgid "What it has written down to remember."
-msgstr "Apa yang telah dicatatnya untuk diingat."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
 
-msgid "What needs doing"
-msgstr "Apa yang perlu dikerjakan"
+msgid "What it keeps"
+msgstr "Yang diingatnya"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev berjalan di platform apa saja?"

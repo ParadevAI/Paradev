@@ -658,14 +658,6 @@ msgstr "{0}: Gerät offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Versuche es über das Paradev-Menü in der Menüleiste > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "Gedächtnis von {0}"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Plugins von {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} beginnt jetzt und erinnert dich dann"
 msgid "{devName} starts then"
 msgstr "{devName} beginnt dann"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, one {# Dev} other {# Devs}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} ist verbunden"
 
@@ -1267,6 +1262,9 @@ msgstr "{name}-Konten"
 msgid "{name} asks"
 msgstr "{name} fragt"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} gehört der Gruppe und nutzt keine Plugins von jemandem."
+
 msgid "{name} can't take messages now."
 msgstr "{name} kann gerade keine Nachrichten empfangen."
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount} offen"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# Aufgabe} other {# Aufgaben}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, one {# offen} other {# offen}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} bewirkt das Gegenteil."
 
@@ -1421,6 +1422,9 @@ msgstr "{pending} von {total} Prüfung läuft"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} von {total} Prüfungen laufen"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, one {# Person} other {# Personen}}"
+
 msgid "{percent} used"
 msgstr "{percent} verbraucht"
 
@@ -1438,6 +1442,9 @@ msgstr "Für {plugin} ist in dieser Bereitstellung noch kein OAuth-Client konfig
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} ist nicht mehr installiert."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, one {# in Nutzung} other {# in Nutzung}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "Fertigen Dev hinzufügen"
 msgid "Add a short summary…"
 msgstr "Kurze Zusammenfassung hinzufügen…"
 
-msgid "Add a task to this chat"
-msgstr "Diesem Chat eine Aufgabe hinzufügen"
-
 msgid "Add account"
 msgstr "Konto hinzufügen"
 
@@ -2751,6 +2755,9 @@ msgstr "Alle Commits"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Alle Daten werden für alle {0} Mitglieder endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+
+msgid "All Devs"
+msgstr "Alle Devs"
 
 msgid "All downloads"
 msgstr "Alle Downloads"
@@ -3406,6 +3413,12 @@ msgstr "aufsteigend"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "{0} um Neustart bitten"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "Bitte {devName} im Chat darum, dann fügt er sie hier hinzu."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "Bitte einen Dev im Chat darum, dann fügt er sie hier hinzu."
 
 msgid "Ask a member to add you to this channel"
 msgstr "Bitte ein Mitglied, dich zu diesem Kanal hinzuzufügen"
@@ -6687,9 +6700,6 @@ msgstr "Deine Plugins konnten nicht geladen werden."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "Dein Profil konnte nicht geladen werden, deshalb ist das Bearbeiten deaktiviert."
 
-msgid "Couldn't load your tasks."
-msgstr "Deine Aufgaben konnten nicht geladen werden."
-
 msgid "Couldn't mark ready for review"
 msgstr "Konnte nicht als bereit zum Review markiert werden"
 
@@ -7845,9 +7855,6 @@ msgstr "Details"
 msgid "Details are not available here, but the link still opens."
 msgstr "Details sind hier nicht verfügbar, der Link lässt sich aber trotzdem öffnen."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "Details, oder @ für ein Issue oder einen Pull Request"
-
 msgid "Detect your physical location"
 msgstr "Deinen Standort ermitteln"
 
@@ -8454,7 +8461,7 @@ msgstr "{name} ×{tier} erhalten"
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "{0} bearbeiten"
 
@@ -8472,6 +8479,9 @@ msgstr "Umgebungsvariable bearbeiten"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Dateien ohne Rückfrage bearbeiten; vor Befehlen fragen"
+
+msgid "Edit group"
+msgstr "Gruppe bearbeiten"
 
 msgid "Edit message"
 msgstr "Nachricht bearbeiten"
@@ -8846,9 +8856,6 @@ msgstr "Pfad zum vorhandenen Repo"
 
 msgid "Existing repo path on {hostName}"
 msgstr "Pfad zum vorhandenen Repo auf {hostName}"
-
-msgid "Existing task"
-msgstr "Vorhandene Aufgabe"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "Vorhandene Worktrees unter dem alten Pfad werden verwaist. Du kannst sie über den Worktree-Import erneut einlesen."
@@ -9584,6 +9591,9 @@ msgstr "Nach @{normalizedSearch} filtern"
 
 msgid "Filter by author: {label}"
 msgstr "Nach Autor filtern: {label}"
+
+msgid "Filter by Dev"
+msgstr "Nach Dev filtern"
 
 msgid "Filter by project: {label}"
 msgstr "Nach Projekt filtern: {label}"
@@ -10360,9 +10370,6 @@ msgstr "Grün/Rot (Deuteranopie)"
 
 msgid "Grepped"
 msgstr "Gegreppt"
-
-msgid "Group"
-msgstr "Gruppe"
 
 msgid "Group actions"
 msgstr "Gruppenaktionen"
@@ -14355,8 +14362,8 @@ msgstr "Keine"
 msgid "None of this turn's files have changes here"
 msgstr "Keine der Dateien dieses Durchlaufs hat hier Änderungen"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Noch keine. Gib ihm GitHub, Linear, Gmail oder andere, damit er mit deinen Konten arbeiten kann."
+msgid "None yet"
+msgstr "Noch keine"
 
 msgid "None. This is the floor."
 msgstr "Keine. Das ist der Boden."
@@ -14516,14 +14523,14 @@ msgstr "Unter {pathname} liegt nichts."
 msgid "Nothing needs a retry"
 msgstr "Nichts muss erneut ausgeführt werden"
 
+msgid "Nothing open"
+msgstr "Nichts offen"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "In den letzten 30 Tagen wurde noch nichts veröffentlicht. Dein Rang erscheint, sobald die Nutzung von diesem Rechner synchronisiert wird — Veröffentlichung als <0>{handle}</0>."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "Nichts zu verbinden: Er funktioniert allein."
-
-msgid "Nothing to do in this chat yet."
-msgstr "In diesem Chat gibt es noch nichts zu tun."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "Nichts zu tun. Füge über das Plus-Menü eines Chats eine Aufgabe hinzu."
@@ -14743,8 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Jetzt online"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Nur der Besitzer von {name} kann sehen und ändern, was er nutzt."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Nur Admins von {organizationName} können neue Personen einladen"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Nur der Besitzer eines Devs kann lesen, woran er sich erinnert."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Nur ein Inhaber der Organisation kann den Tarif ändern."
@@ -16383,10 +16396,6 @@ msgstr "Plugin-Marketplace"
 msgid "Plugins"
 msgstr "Plugins"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Plugins für {0}"
-
 msgid "Plugins it can use as you"
 msgstr "Plugins, die er in deinem Namen nutzen darf"
 
@@ -17851,6 +17860,9 @@ msgstr "Sitzung umbenennen"
 msgid "rename the branch"
 msgstr "den Branch umbenennen"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "Benenne die Gruppe um oder lösche sie für alle."
+
 msgid "Rename workspace"
 msgstr "Arbeitsbereich umbenennen"
 
@@ -19207,9 +19219,6 @@ msgstr "Arbeitsbereiche durchsuchen…"
 msgid "Search your meeting notes"
 msgstr "Durchsuche deine Meeting-Notizen"
 
-msgid "Search your Paradev tasks"
-msgstr "Deine Paradev-Aufgaben durchsuchen"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "Durchsuche deine Arbeitsbereiche und öffne einen oder starte einen neuen Arbeitsbereich"
 
@@ -19958,6 +19967,9 @@ msgstr "Alle Änderungen anzeigen"
 msgid "Show all comments"
 msgstr "Alle Kommentare anzeigen"
 
+msgid "Show all Devs"
+msgstr "Alle Devs anzeigen"
+
 msgid "Show all lines"
 msgstr "Alle Zeilen anzeigen"
 
@@ -20113,6 +20125,9 @@ msgstr "Arbeitsbereichsaktivität anzeigen"
 
 msgid "showArrow opt-in"
 msgstr "showArrow aktiviert"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "{pickedName} wird angezeigt, nach Dev filtern"
 
 msgid "Shown in launchers and this list."
 msgstr "Wird in Startern und in dieser Liste angezeigt."
@@ -23210,9 +23225,6 @@ msgstr "Tunnel aufgebaut"
 msgid "Turn Fast mode on or off"
 msgstr "Schnellmodus ein- oder ausschalten"
 
-msgid "Turn into task"
-msgstr "In Aufgabe umwandeln"
-
 msgid "Turn it back on in Settings → General."
 msgstr "Du kannst es unter Einstellungen → Allgemein wieder einschalten."
 
@@ -24374,9 +24386,6 @@ msgstr "Was {0} ist, wer es baut und für wen: ein Team in San Francisco unter d
 msgid "What {name} did"
 msgstr "Was {name} getan hat"
 
-msgid "What {name} remembers"
-msgstr "Woran sich {name} erinnert"
-
 msgid "What are the benefits?"
 msgstr "Welche Benefits gibt es?"
 
@@ -24419,9 +24428,6 @@ msgstr "Was ist Paradev?"
 msgid "What is wrong?"
 msgstr "Was stimmt nicht?"
 
-msgid "What it can use as you."
-msgstr "Was er in deinem Namen nutzen darf."
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Was er in deinem Namen nutzen darf. Er nutzt deine Konten, auch wenn ihn jemand anderes in einer Gruppe darum bittet."
 
@@ -24431,14 +24437,11 @@ msgstr "Was er tut"
 msgid "What it does, and how you want it to work"
 msgstr "Was er tut und wie er arbeiten soll"
 
-msgid "What it has written down to remember."
-msgstr "Was es sich zum Merken aufgeschrieben hat."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Wofür es da ist und wie es arbeiten soll. Es befolgt dies in jedem Chat."
 
-msgid "What needs doing"
-msgstr "Was zu tun ist"
+msgid "What it keeps"
+msgstr "Was er sich merkt"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Auf welchen Plattformen läuft Paradev?"

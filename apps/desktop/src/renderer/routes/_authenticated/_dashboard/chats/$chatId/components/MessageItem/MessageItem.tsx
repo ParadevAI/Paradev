@@ -13,22 +13,17 @@ import { formatClockTime, formatDateTime } from "@superset/i18n/format";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { memo } from "react";
-import {
-	LuCopy,
-	LuInfo,
-	LuPencil,
-	LuReply,
-	LuSquareCheck,
-	LuTrash2,
-} from "react-icons/lu";
+import { LuCopy, LuInfo, LuPencil, LuReply, LuTrash2 } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { MessageFile } from "./components/MessageFile";
 import { MessageLink } from "./components/MessageLink";
+import { PageCard } from "./components/PageCard";
 import { QuestionCard } from "./components/QuestionCard";
 import { TaskCard } from "./components/TaskCard";
 import { MessageAuthorDevProvider } from "./providers/MessageAuthorDevProvider";
 import { mentionMarkdown } from "./utils/mentionMarkdown";
+import { onlyPageLinks, pageShares } from "./utils/pageShares";
 
 const MINE =
 	"bg-[color-mix(in_oklab,var(--color-highlight)_22%,var(--color-background))] rounded-br-md";
@@ -49,7 +44,6 @@ export interface MessageActions {
 	answerForm: (questionId: string, answers: QuestionPartAnswer[]) => void;
 	/** Shows what the Dev did to write the message. */
 	details: (message: Message) => void;
-	turnIntoTask: (message: Message) => void;
 	openTask: (taskId: string) => void;
 	toggleTask: (taskId: string) => void;
 	fileLink: (fileId: string) => Promise<string>;
@@ -108,13 +102,11 @@ export const MessageItem = memo(function MessageItem({
 	if (message.authorId === null && !message.authorDevId) {
 		if (card) {
 			return (
-				<div className="flex justify-center px-4 py-1.5">
-					<div className="rounded-2xl bg-fill-selected px-3.5 py-2">
-						<div className="pb-1 text-muted-foreground text-xs">
-							<Trans>Reminder</Trans>
-						</div>
-						{card}
+				<div className="flex flex-col items-center gap-1 px-4 py-1.5">
+					<div className="text-muted-foreground text-xs">
+						<Trans>Reminder</Trans>
 					</div>
+					{card}
 				</div>
 			);
 		}
@@ -135,6 +127,17 @@ export const MessageItem = memo(function MessageItem({
 	const sentAt = new Date(message.at);
 	const failed = message.upload?.error;
 	const isSending = message.id.startsWith("local-") && !failed;
+	const pages =
+		message.authorDevId && !card && !message.question && !message.file
+			? pageShares(message.text)
+			: [];
+	const showsText =
+		!!message.text &&
+		!message.question &&
+		!card &&
+		!(pages.length > 0 && onlyPageLinks(message.text));
+	const hasBubble =
+		!!message.replyTo || !!message.file || !!message.question || showsText;
 
 	return (
 		<div
@@ -166,59 +169,88 @@ export const MessageItem = memo(function MessageItem({
 						{author}
 					</span>
 				)}
-				<div
-					data-bubble
-					className={cn(
-						"min-w-0 max-w-full cursor-text rounded-[20px] px-3.5 py-2 text-sm leading-relaxed select-text [&_p]:my-0.5",
-						mine ? MINE : THEIRS,
-						!first && (mine ? "rounded-tr-md" : "rounded-tl-md"),
-						isSending && "opacity-60",
-						isHighlighted && "bg-highlight/50",
-					)}
-				>
-					{message.replyTo && (
-						<button
-							type="button"
-							onClick={() =>
-								message.replyTo && actions.jumpTo(message.replyTo.id)
-							}
-							className="mb-1 block max-w-full border-l-2 border-highlight/60 pl-2 text-left text-xs text-muted-foreground hover:text-foreground"
-						>
-							<span className="block font-medium">
-								{message.replyTo.authorName}
-							</span>
-							<span className="block truncate">{message.replyTo.text}</span>
-						</button>
-					)}
-					{message.file && (
-						<div className={cn("py-1", message.text && "pb-1.5")}>
-							<MessageFile
-								file={message.file}
-								localUri={message.localUri}
-								upload={message.upload}
-								link={actions.fileLink}
-								onOpen={actions.openFile}
+				{hasBubble && (
+					<div
+						data-bubble
+						className={cn(
+							"min-w-0 max-w-full cursor-text rounded-[20px] px-3.5 py-2 text-sm leading-relaxed select-text [&_p]:my-0.5",
+							mine ? MINE : THEIRS,
+							!first && (mine ? "rounded-tr-md" : "rounded-tl-md"),
+							isSending && "opacity-60",
+							isHighlighted && "bg-highlight/50",
+						)}
+					>
+						{message.replyTo && (
+							<button
+								type="button"
+								onClick={() =>
+									message.replyTo && actions.jumpTo(message.replyTo.id)
+								}
+								className="mb-1 block max-w-full border-l-2 border-highlight/60 pl-2 text-left text-xs text-muted-foreground hover:text-foreground"
+							>
+								<span className="block font-medium">
+									{message.replyTo.authorName}
+								</span>
+								<span className="block truncate">{message.replyTo.text}</span>
+							</button>
+						)}
+						{message.file && (
+							<div className={cn("py-1", message.text && "pb-1.5")}>
+								<MessageFile
+									file={message.file}
+									localUri={message.localUri}
+									upload={message.upload}
+									link={actions.fileLink}
+									onOpen={actions.openFile}
+								/>
+							</div>
+						)}
+						{message.question && (
+							<QuestionCard
+								state={state}
+								chatId={message.chatId}
+								question={message.question}
+								onAnswer={actions.answerQuestion}
+								onAnswerForm={actions.answerForm}
 							/>
-						</div>
-					)}
-					{message.question && (
-						<QuestionCard
-							state={state}
-							chatId={message.chatId}
-							question={message.question}
-							onAnswer={actions.answerQuestion}
-							onAnswerForm={actions.answerForm}
-						/>
-					)}
-					{card}
-					{message.text && !message.question && !card && (
-						<MessageAuthorDevProvider value={message.authorDevId ?? null}>
-							<ChatMarkdown components={MARKDOWN_COMPONENTS}>
-								{mentionMarkdown(message.text, nameOf)}
-							</ChatMarkdown>
-						</MessageAuthorDevProvider>
-					)}
-				</div>
+						)}
+						{showsText && (
+							<MessageAuthorDevProvider value={message.authorDevId ?? null}>
+								<ChatMarkdown components={MARKDOWN_COMPONENTS}>
+									{mentionMarkdown(message.text, nameOf)}
+								</ChatMarkdown>
+							</MessageAuthorDevProvider>
+						)}
+					</div>
+				)}
+				{card && (
+					<div
+						className={cn(
+							"max-w-full rounded-[18px]",
+							hasBubble && "mt-1",
+							isHighlighted && "ring-2 ring-highlight/50",
+						)}
+					>
+						{card}
+					</div>
+				)}
+				{pages.length > 0 && (
+					<div
+						className={cn(
+							"flex w-80 max-w-full flex-col gap-1",
+							hasBubble && "mt-1",
+						)}
+					>
+						{pages.map((page) => (
+							<PageCard
+								key={page.slug}
+								slug={page.slug}
+								href={page.href}
+								label={page.label}
+							/>
+						))}
+					</div>
+				)}
 				{message.editedAt && (
 					<span className="px-1.5 text-[11px] text-muted-foreground">
 						<Trans>Edited</Trans>
@@ -285,17 +317,6 @@ export const MessageItem = memo(function MessageItem({
 								onClick={() => actions.details(message)}
 							>
 								<LuInfo className="size-3.5" />
-							</button>
-						)}
-						{!message.taskId && !message.question && message.text.trim() && (
-							<button
-								type="button"
-								aria-label={t({ message: "Turn into task" })}
-								title={t({ message: "Turn into task" })}
-								className={ACTION}
-								onClick={() => actions.turnIntoTask(message)}
-							>
-								<LuSquareCheck className="size-3.5" />
 							</button>
 						)}
 						<button

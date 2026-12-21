@@ -658,14 +658,6 @@ msgstr "{0}：デバイスがオフライン"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。Paradevのトレイメニュー > ホストサービス > 再起動をお試しください。"
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "{0} の記憶"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0} のプラグイン"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} は今すぐ開始し、その時刻にリマインドしま�
 msgid "{devName} starts then"
 msgstr "{devName} はその時刻に開始します"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {# Devs}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} に接続済み"
 
@@ -1267,6 +1262,9 @@ msgstr "{name} のアカウント"
 msgid "{name} asks"
 msgstr "{name} が確認を求めています"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} はグループの Dev なので、誰のプラグインも使いません。"
+
 msgid "{name} can't take messages now."
 msgstr "{name} は現在メッセージを受け取れません。"
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount}件通過"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {# 件のタスク}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {未完了 #}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} はその逆の動作をします。"
 
@@ -1421,6 +1422,9 @@ msgstr "{total}件中{pending}件のチェックが実行中"
 msgid "{pending} of {total} checks running"
 msgstr "{total}件中{pending}件のチェックが実行中"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {# 人}}"
+
 msgid "{percent} used"
 msgstr "{percent} 使用済み"
 
@@ -1438,6 +1442,9 @@ msgstr "{plugin} の OAuth クライアントはこのデプロイにまだ設�
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} はインストールされていません。"
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {# 個使用中}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "既製の Dev を追加"
 msgid "Add a short summary…"
 msgstr "短い概要を追加…"
 
-msgid "Add a task to this chat"
-msgstr "このチャットにタスクを追加"
-
 msgid "Add account"
 msgstr "アカウントを追加"
 
@@ -2751,6 +2755,9 @@ msgstr "すべてのコミット"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "{0}人のメンバー全員のデータが完全に削除されます。この操作は元に戻せません。"
+
+msgid "All Devs"
+msgstr "すべての Dev"
 
 msgid "All downloads"
 msgstr "すべてのダウンロード"
@@ -3406,6 +3413,12 @@ msgstr "昇順"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "{0} にやり直しを依頼"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "チャットで {devName} に頼むと、ここに追加されます。"
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "チャットで Dev に頼むと、ここに追加されます。"
 
 msgid "Ask a member to add you to this channel"
 msgstr "メンバーにこのチャンネルへの追加を依頼してください"
@@ -6687,9 +6700,6 @@ msgstr "プラグインを読み込めませんでした。"
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "プロフィールを読み込めなかったため、編集は無効です。"
 
-msgid "Couldn't load your tasks."
-msgstr "タスクを読み込めませんでした。"
-
 msgid "Couldn't mark ready for review"
 msgstr "レビュー準備完了にできませんでした"
 
@@ -7845,9 +7855,6 @@ msgstr "詳細"
 msgid "Details are not available here, but the link still opens."
 msgstr "ここでは詳細を表示できませんが、リンクは開けます。"
 
-msgid "Details, or @ an issue or pull request"
-msgstr "詳細、または @ で Issue やプルリクエストを指定"
-
 msgid "Detect your physical location"
 msgstr "現在地を検出する"
 
@@ -8454,7 +8461,7 @@ msgstr "「{name}」×{tier} を獲得"
 msgid "Edit"
 msgstr "編集"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "{0} を編集"
 
@@ -8472,6 +8479,9 @@ msgstr "環境変数を編集"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "ファイルは確認なしで編集し、コマンドは事前に確認"
+
+msgid "Edit group"
+msgstr "グループを編集"
 
 msgid "Edit message"
 msgstr "メッセージを編集"
@@ -8846,9 +8856,6 @@ msgstr "既存リポジトリのパス"
 
 msgid "Existing repo path on {hostName}"
 msgstr "{hostName}上の既存リポジトリのパス"
-
-msgid "Existing task"
-msgstr "既存のタスク"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "旧パス配下の既存ワークツリーは孤立します。ワークツリーフローから再インポートできます。"
@@ -9584,6 +9591,9 @@ msgstr "@{normalizedSearch}で絞り込む"
 
 msgid "Filter by author: {label}"
 msgstr "作成者で絞り込み: {label}"
+
+msgid "Filter by Dev"
+msgstr "Dev で絞り込む"
 
 msgid "Filter by project: {label}"
 msgstr "プロジェクトで絞り込み: {label}"
@@ -10360,9 +10370,6 @@ msgstr "緑/赤（2型2色覚）"
 
 msgid "Grepped"
 msgstr "検索"
-
-msgid "Group"
-msgstr "グループ"
 
 msgid "Group actions"
 msgstr "グループの操作"
@@ -14355,8 +14362,8 @@ msgstr "なし"
 msgid "None of this turn's files have changes here"
 msgstr "このターンのファイルにはここで変更がありません"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "まだありません。GitHub、Linear、Gmail などを渡すと、あなたのアカウントで作業できます。"
+msgid "None yet"
+msgstr "まだありません"
 
 msgid "None. This is the floor."
 msgstr "なし。ここが出発点です。"
@@ -14516,14 +14523,14 @@ msgstr "{pathname}には何もありません。"
 msgid "Nothing needs a retry"
 msgstr "再実行が必要なものはありません"
 
+msgid "Nothing open"
+msgstr "未完了なし"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "直近30日に公開された実績はまだありません。このマシンの利用状況が同期されるとランクが表示されます(<0>{handle}</0>として公開)。"
 
 msgid "Nothing to connect: it works on its own."
 msgstr "接続するものはありません。単独で動作します。"
-
-msgid "Nothing to do in this chat yet."
-msgstr "このチャットにはまだやることがありません。"
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "やることはありません。任意のチャットのプラスメニューからタスクを追加できます。"
@@ -14743,8 +14750,14 @@ msgstr "オンライン"
 msgid "Online Now"
 msgstr "現在オンライン"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "{name} が使うものを確認・変更できるのは、そのオーナーだけです。"
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "新しいユーザーを招待できるのは{organizationName}の管理者のみです"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Dev が覚えていることを読めるのは、その Dev のオーナーだけです。"
 
 msgid "Only an organization owner can change the plan."
 msgstr "プランを変更できるのは組織のオーナーのみです。"
@@ -16383,10 +16396,6 @@ msgstr "プラグインマーケットプレイス"
 msgid "Plugins"
 msgstr "プラグイン"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0} のプラグイン"
-
 msgid "Plugins it can use as you"
 msgstr "あなたとして使えるプラグイン"
 
@@ -17851,6 +17860,9 @@ msgstr "セッションの名前を変更"
 msgid "rename the branch"
 msgstr "ブランチ名を変更する"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "グループ名を変更するか、全員に対してグループを削除します。"
+
 msgid "Rename workspace"
 msgstr "ワークスペースの名前を変更"
 
@@ -19207,9 +19219,6 @@ msgstr "ワークスペースを検索…"
 msgid "Search your meeting notes"
 msgstr "会議メモを検索"
 
-msgid "Search your Paradev tasks"
-msgstr "Paradev のタスクを検索"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "ワークスペースを検索して開くか、新しいワークスペースを作成します"
 
@@ -19958,6 +19967,9 @@ msgstr "すべての変更を表示"
 msgid "Show all comments"
 msgstr "すべてのコメントを表示"
 
+msgid "Show all Devs"
+msgstr "すべての Dev を表示"
+
 msgid "Show all lines"
 msgstr "すべての行を表示"
 
@@ -20113,6 +20125,9 @@ msgstr "ワークスペースのアクティビティを表示"
 
 msgid "showArrow opt-in"
 msgstr "showArrowで有効化"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "{pickedName} を表示中、Dev で絞り込む"
 
 msgid "Shown in launchers and this list."
 msgstr "ランチャーとこの一覧に表示されます。"
@@ -23210,9 +23225,6 @@ msgstr "トンネル確立"
 msgid "Turn Fast mode on or off"
 msgstr "高速モードのオン/オフを切り替え"
 
-msgid "Turn into task"
-msgstr "タスクにする"
-
 msgid "Turn it back on in Settings → General."
 msgstr "「設定 → 全般」から再び表示できます。"
 
@@ -24374,9 +24386,6 @@ msgstr "{0}とは何か、誰が作っていて、誰のためのものか。コ
 msgid "What {name} did"
 msgstr "{name} が行ったこと"
 
-msgid "What {name} remembers"
-msgstr "{name} が覚えていること"
-
 msgid "What are the benefits?"
 msgstr "福利厚生は?"
 
@@ -24419,9 +24428,6 @@ msgstr "Paradevとは?"
 msgid "What is wrong?"
 msgstr "何が問題ですか？"
 
-msgid "What it can use as you."
-msgstr "あなたとして使えるもの。"
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "あなたとして使えるもの。グループで他の人に頼まれた場合も、あなたのアカウントを使います。"
 
@@ -24431,14 +24437,11 @@ msgstr "役割"
 msgid "What it does, and how you want it to work"
 msgstr "何をするか、どのように動いてほしいか"
 
-msgid "What it has written down to remember."
-msgstr "覚えておくために書き留めた内容。"
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "役割と作業の進め方。すべてのチャットでこれに従います。"
 
-msgid "What needs doing"
-msgstr "やること"
+msgid "What it keeps"
+msgstr "覚えていること"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradevはどのプラットフォームで動きますか?"

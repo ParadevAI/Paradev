@@ -658,14 +658,6 @@ msgstr "{0}，裝置離線"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。請嘗試Paradev托盤選單 > 主機服務 > 重啟。"
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "{0} 的記憶"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0} 的外掛"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} 現在開始,並在那時提醒你"
 msgid "{devName} starts then"
 msgstr "{devName} 在那時開始"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {# 個 Dev}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} 已連線"
 
@@ -1267,6 +1262,9 @@ msgstr "{name} 帳號"
 msgid "{name} asks"
 msgstr "{name} 請求確認"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} 屬於群組，不使用任何人的外掛。"
+
 msgid "{name} can't take messages now."
 msgstr "{name} 目前無法接收訊息。"
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount}項已開啟"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {# 個任務}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {# 項未完成}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} 執行相反的操作。"
 
@@ -1421,6 +1422,9 @@ msgstr "{total}項檢查中有{pending}項執行中"
 msgid "{pending} of {total} checks running"
 msgstr "{total}項檢查中有{pending}項執行中"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {# 人}}"
+
 msgid "{percent} used"
 msgstr "已使用 {percent}"
 
@@ -1438,6 +1442,9 @@ msgstr "此部署尚未為 {plugin} 設定 OAuth 用戶端。"
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} 已不再安裝。"
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {# 個使用中}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "新增現成的 Dev"
 msgid "Add a short summary…"
 msgstr "新增簡短摘要…"
 
-msgid "Add a task to this chat"
-msgstr "在此聊天新增任務"
-
 msgid "Add account"
 msgstr "新增帳戶"
 
@@ -2751,6 +2755,9 @@ msgstr "所有提交"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "全部{0}名成員的所有資料都將被永久刪除。此操作無法復原。"
+
+msgid "All Devs"
+msgstr "所有 Dev"
 
 msgid "All downloads"
 msgstr "所有下載"
@@ -3406,6 +3413,12 @@ msgstr "升序"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "請 {0} 重新開始"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "在聊天中請 {devName} 新增，它會出現在這裡。"
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "在聊天中請 Dev 新增，它會出現在這裡。"
 
 msgid "Ask a member to add you to this channel"
 msgstr "請讓成員將你加入此頻道"
@@ -6687,9 +6700,6 @@ msgstr "無法載入你的外掛程式。"
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "無法載入你的個人檔案，編輯已停用。"
 
-msgid "Couldn't load your tasks."
-msgstr "無法載入你的任務。"
-
 msgid "Couldn't mark ready for review"
 msgstr "無法標記為可供審查"
 
@@ -7845,9 +7855,6 @@ msgstr "詳情"
 msgid "Details are not available here, but the link still opens."
 msgstr "此處無法顯示詳細資料，但連結仍可開啟。"
 
-msgid "Details, or @ an issue or pull request"
-msgstr "詳細資訊,或用 @ 引用 issue 或拉取請求"
-
 msgid "Detect your physical location"
 msgstr "偵測你的實際位置"
 
@@ -8454,7 +8461,7 @@ msgstr "已獲得「{name}」×{tier}"
 msgid "Edit"
 msgstr "編輯"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "編輯 {0}"
 
@@ -8472,6 +8479,9 @@ msgstr "編輯環境變數"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "無需詢問即可編輯檔案；執行指令前詢問"
+
+msgid "Edit group"
+msgstr "編輯群組"
 
 msgid "Edit message"
 msgstr "編輯訊息"
@@ -8846,9 +8856,6 @@ msgstr "已有儲存庫路徑"
 
 msgid "Existing repo path on {hostName}"
 msgstr "{hostName}上的已有儲存庫路徑"
-
-msgid "Existing task"
-msgstr "現有任務"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "舊路徑下已有的worktree將被孤立。你可以通過worktree流程重新匯入它們。"
@@ -9584,6 +9591,9 @@ msgstr "按@{normalizedSearch}篩選"
 
 msgid "Filter by author: {label}"
 msgstr "依作者篩選：{label}"
+
+msgid "Filter by Dev"
+msgstr "依 Dev 篩選"
 
 msgid "Filter by project: {label}"
 msgstr "依專案篩選：{label}"
@@ -10360,9 +10370,6 @@ msgstr "綠/紅（綠色盲）"
 
 msgid "Grepped"
 msgstr "已搜尋"
-
-msgid "Group"
-msgstr "群組"
 
 msgid "Group actions"
 msgstr "群組操作"
@@ -14355,8 +14362,8 @@ msgstr "無"
 msgid "None of this turn's files have changes here"
 msgstr "本輪的檔案在此處都沒有更改"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "還沒有。給它 GitHub、Linear、Gmail 等，讓它用你的帳戶工作。"
+msgid "None yet"
+msgstr "尚無"
 
 msgid "None. This is the floor."
 msgstr "沒有。這是起點。"
@@ -14516,14 +14523,14 @@ msgstr "{pathname}下沒有任何內容。"
 msgid "Nothing needs a retry"
 msgstr "沒有需要重試的執行"
 
+msgid "Nothing open"
+msgstr "沒有未完成的"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "最近 30 天尚未發佈任何資料。這台機器的用量同步後即會顯示你的排名，將以 <0>{handle}</0> 發佈。"
 
 msgid "Nothing to connect: it works on its own."
 msgstr "不需要連接任何項目：它可以獨立運作。"
-
-msgid "Nothing to do in this chat yet."
-msgstr "此聊天目前沒有待辦事項。"
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "沒有待辦事項。可從任一聊天的加號選單新增任務。"
@@ -14743,8 +14750,14 @@ msgstr "線上"
 msgid "Online Now"
 msgstr "目前線上"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "只有 {name} 的擁有者能查看和變更它使用的內容。"
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理員可以邀請新成員"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "只有 Dev 的擁有者能讀取它記住的內容。"
 
 msgid "Only an organization owner can change the plan."
 msgstr "只有組織擁有者才能變更方案。"
@@ -16383,10 +16396,6 @@ msgstr "外掛市場"
 msgid "Plugins"
 msgstr "外掛"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0} 的外掛"
-
 msgid "Plugins it can use as you"
 msgstr "它可以以你的身分使用的外掛"
 
@@ -17851,6 +17860,9 @@ msgstr "重新命名會話"
 msgid "rename the branch"
 msgstr "重新命名分支"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "重新命名群組，或為所有人刪除它。"
+
 msgid "Rename workspace"
 msgstr "重新命名工作區"
 
@@ -19207,9 +19219,6 @@ msgstr "搜尋工作區…"
 msgid "Search your meeting notes"
 msgstr "搜尋你的會議記錄"
 
-msgid "Search your Paradev tasks"
-msgstr "搜尋你的 Paradev 任務"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "搜尋你的工作區並開啟其中一個，或新建工作區"
 
@@ -19958,6 +19967,9 @@ msgstr "顯示所有更改"
 msgid "Show all comments"
 msgstr "顯示所有評論"
 
+msgid "Show all Devs"
+msgstr "顯示所有 Dev"
+
 msgid "Show all lines"
 msgstr "顯示所有行"
 
@@ -20113,6 +20125,9 @@ msgstr "顯示工作區動態"
 
 msgid "showArrow opt-in"
 msgstr "showArrow按需開啟"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "正在顯示 {pickedName}，依 Dev 篩選"
 
 msgid "Shown in launchers and this list."
 msgstr "會顯示在啟動器和此列表中。"
@@ -23210,9 +23225,6 @@ msgstr "通道已建立"
 msgid "Turn Fast mode on or off"
 msgstr "開啟或關閉快速模式"
 
-msgid "Turn into task"
-msgstr "轉為任務"
-
 msgid "Turn it back on in Settings → General."
 msgstr "可在「設定 → 通用」中重新開啟。"
 
@@ -24374,9 +24386,6 @@ msgstr "{0} 是什麼、由誰打造、為誰而做：一支由三位前 YC CTO 
 msgid "What {name} did"
 msgstr "{name} 做了什麼"
 
-msgid "What {name} remembers"
-msgstr "{name} 記住的內容"
-
 msgid "What are the benefits?"
 msgstr "有哪些福利？"
 
@@ -24419,9 +24428,6 @@ msgstr "什麼是 Paradev？"
 msgid "What is wrong?"
 msgstr "哪裡有問題？"
 
-msgid "What it can use as you."
-msgstr "它可以以你的身分使用的內容。"
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "它可以以你的身分使用的內容。它會使用你的帳戶，即使是群組中的其他人提出要求。"
 
@@ -24431,14 +24437,11 @@ msgstr "它做什麼"
 msgid "What it does, and how you want it to work"
 msgstr "它做什麼，以及你希望它如何工作"
 
-msgid "What it has written down to remember."
-msgstr "它為了記住而寫下的內容。"
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
 
-msgid "What needs doing"
-msgstr "需要做什麼"
+msgid "What it keeps"
+msgstr "它記住的內容"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev支援哪些平臺？"

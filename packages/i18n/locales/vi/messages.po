@@ -658,14 +658,6 @@ msgstr "{0}: thiết bị ngoại tuyến"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Hãy thử menu khay Paradev > Dịch vụ host > Khởi động lại."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "Bộ nhớ của {0}"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Plugin của {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
 msgid "{devName} starts then"
 msgstr "{devName} bắt đầu vào lúc đó"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {# Dev}}"
+
 msgid "{displayName} is connected"
 msgstr "Đã kết nối {displayName}"
 
@@ -1267,6 +1262,9 @@ msgstr "Tài khoản {name}"
 msgid "{name} asks"
 msgstr "{name} hỏi"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} thuộc về nhóm và không dùng plugin của ai."
+
 msgid "{name} can't take messages now."
 msgstr "{name} hiện không thể nhận tin nhắn."
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount} còn mở"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {# nhiệm vụ}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {# đang mở}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} làm ngược lại."
 
@@ -1421,6 +1422,9 @@ msgstr "{pending}/{total} check đang chạy"
 msgid "{pending} of {total} checks running"
 msgstr "{pending}/{total} check đang chạy"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {# người}}"
+
 msgid "{percent} used"
 msgstr "Đã dùng {percent}"
 
@@ -1438,6 +1442,9 @@ msgstr "{plugin} chưa được cấu hình ứng dụng khách OAuth trên bả
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} không còn được cài đặt."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {# đang dùng}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "Thêm một Dev dựng sẵn"
 msgid "Add a short summary…"
 msgstr "Thêm tóm tắt ngắn…"
 
-msgid "Add a task to this chat"
-msgstr "Thêm nhiệm vụ vào cuộc trò chuyện này"
-
 msgid "Add account"
 msgstr "Thêm tài khoản"
 
@@ -2751,6 +2755,9 @@ msgstr "Tất cả commit"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Toàn bộ dữ liệu sẽ bị xóa vĩnh viễn với cả {0} thành viên. Không thể hoàn tác."
+
+msgid "All Devs"
+msgstr "Tất cả Dev"
 
 msgid "All downloads"
 msgstr "Tất cả bản tải xuống"
@@ -3406,6 +3413,12 @@ msgstr "tăng dần"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "Yêu cầu {0} bắt đầu lại"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "Hãy nhờ {devName} trong cuộc trò chuyện, nó sẽ thêm vào đây."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "Hãy nhờ một Dev trong cuộc trò chuyện, nó sẽ thêm vào đây."
 
 msgid "Ask a member to add you to this channel"
 msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
@@ -6687,9 +6700,6 @@ msgstr "Không thể tải các plugin của bạn."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "Không tải được hồ sơ của bạn nên chức năng chỉnh sửa đã bị tắt."
 
-msgid "Couldn't load your tasks."
-msgstr "Không thể tải nhiệm vụ của bạn."
-
 msgid "Couldn't mark ready for review"
 msgstr "Không thể đánh dấu sẵn sàng để review"
 
@@ -7845,9 +7855,6 @@ msgstr "Chi tiết"
 msgid "Details are not available here, but the link still opens."
 msgstr "Không có chi tiết ở đây, nhưng liên kết vẫn mở được."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "Chi tiết, hoặc @ để chọn issue hay pull request"
-
 msgid "Detect your physical location"
 msgstr "Phát hiện vị trí thực của bạn"
 
@@ -8454,7 +8461,7 @@ msgstr "Đã đạt {name} ×{tier}"
 msgid "Edit"
 msgstr "Sửa"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "Sửa {0}"
 
@@ -8472,6 +8479,9 @@ msgstr "Sửa biến môi trường"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Sửa tệp không cần hỏi; hỏi trước khi chạy lệnh"
+
+msgid "Edit group"
+msgstr "Sửa nhóm"
 
 msgid "Edit message"
 msgstr "Chỉnh sửa tin nhắn"
@@ -8846,9 +8856,6 @@ msgstr "Đường dẫn repo có sẵn"
 
 msgid "Existing repo path on {hostName}"
 msgstr "Đường dẫn repo có sẵn trên {hostName}"
-
-msgid "Existing task"
-msgstr "Nhiệm vụ có sẵn"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "Các worktree hiện có dưới đường dẫn cũ sẽ bị bỏ rơi. Bạn có thể nhập lại chúng từ luồng worktree."
@@ -9584,6 +9591,9 @@ msgstr "Lọc theo @{normalizedSearch}"
 
 msgid "Filter by author: {label}"
 msgstr "Lọc theo tác giả: {label}"
+
+msgid "Filter by Dev"
+msgstr "Lọc theo Dev"
 
 msgid "Filter by project: {label}"
 msgstr "Lọc theo dự án: {label}"
@@ -10360,9 +10370,6 @@ msgstr "Xanh lục/Đỏ (Deuteranopia)"
 
 msgid "Grepped"
 msgstr "Đã grep"
-
-msgid "Group"
-msgstr "Nhóm"
 
 msgid "Group actions"
 msgstr "Hành động nhóm"
@@ -14355,8 +14362,8 @@ msgstr "Không có"
 msgid "None of this turn's files have changes here"
 msgstr "Không tệp nào của lượt này có thay đổi ở đây"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Chưa có. Hãy cấp cho nó GitHub, Linear, Gmail hoặc plugin khác để làm việc với tài khoản của bạn."
+msgid "None yet"
+msgstr "Chưa có"
 
 msgid "None. This is the floor."
 msgstr "Không có. Đây là mức sàn."
@@ -14516,14 +14523,14 @@ msgstr "Không có gì ở {pathname}."
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
 
+msgid "Nothing open"
+msgstr "Không có gì đang mở"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Chưa có gì được công khai trong 30 ngày qua. Thứ hạng của bạn sẽ xuất hiện khi dữ liệu sử dụng từ máy này đồng bộ, công khai dưới tên <0>{handle}</0>."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "Không cần kết nối gì: nó tự hoạt động."
-
-msgid "Nothing to do in this chat yet."
-msgstr "Cuộc trò chuyện này chưa có việc gì cần làm."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "Không có việc gì cần làm. Thêm nhiệm vụ từ menu dấu cộng của bất kỳ cuộc trò chuyện nào."
@@ -14743,8 +14750,14 @@ msgstr "Trực tuyến"
 msgid "Online Now"
 msgstr "Đang trực tuyến"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Chỉ chủ sở hữu của {name} mới xem và thay đổi được những gì nó dùng."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Chỉ quản trị viên của {organizationName} mới có thể mời người mới"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Chỉ chủ sở hữu của Dev mới đọc được những gì nó ghi nhớ."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói."
@@ -16383,10 +16396,6 @@ msgstr "Marketplace plugin"
 msgid "Plugins"
 msgstr "Plugin"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Plugin cho {0}"
-
 msgid "Plugins it can use as you"
 msgstr "Các plugin nó có thể dùng thay bạn"
 
@@ -17851,6 +17860,9 @@ msgstr "Đổi tên phiên"
 msgid "rename the branch"
 msgstr "đổi tên nhánh"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "Đổi tên nhóm, hoặc xóa nhóm cho mọi người."
+
 msgid "Rename workspace"
 msgstr "Đổi tên workspace"
 
@@ -19207,9 +19219,6 @@ msgstr "Tìm workspace…"
 msgid "Search your meeting notes"
 msgstr "Tìm trong ghi chú cuộc họp của bạn"
 
-msgid "Search your Paradev tasks"
-msgstr "Tìm trong nhiệm vụ Paradev của bạn"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "Tìm kiếm workspace của bạn và mở một workspace, hoặc tạo workspace mới"
 
@@ -19958,6 +19967,9 @@ msgstr "Hiện tất cả thay đổi"
 msgid "Show all comments"
 msgstr "Hiển thị tất cả bình luận"
 
+msgid "Show all Devs"
+msgstr "Hiện tất cả Dev"
+
 msgid "Show all lines"
 msgstr "Hiện tất cả các dòng"
 
@@ -20113,6 +20125,9 @@ msgstr "Hiện hoạt động của workspace"
 
 msgid "showArrow opt-in"
 msgstr "bật showArrow"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Đang hiện {pickedName}, lọc theo Dev"
 
 msgid "Shown in launchers and this list."
 msgstr "Hiển thị trong trình khởi chạy và danh sách này."
@@ -23210,9 +23225,6 @@ msgstr "Đã thiết lập tunnel"
 msgid "Turn Fast mode on or off"
 msgstr "Bật hoặc tắt chế độ nhanh"
 
-msgid "Turn into task"
-msgstr "Chuyển thành nhiệm vụ"
-
 msgid "Turn it back on in Settings → General."
 msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
 
@@ -24374,9 +24386,6 @@ msgstr "{0} là gì, ai xây dựng nó và dành cho ai: một đội ngũ tạ
 msgid "What {name} did"
 msgstr "Những gì {name} đã làm"
 
-msgid "What {name} remembers"
-msgstr "Những gì {name} ghi nhớ"
-
 msgid "What are the benefits?"
 msgstr "Phúc lợi gồm những gì?"
 
@@ -24419,9 +24428,6 @@ msgstr "Paradev là gì?"
 msgid "What is wrong?"
 msgstr "Vấn đề là gì?"
 
-msgid "What it can use as you."
-msgstr "Những gì nó có thể dùng thay bạn."
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Những gì nó có thể dùng thay bạn. Nó dùng tài khoản của bạn, kể cả khi người khác yêu cầu nó trong nhóm."
 
@@ -24431,14 +24437,11 @@ msgstr "Nhiệm vụ"
 msgid "What it does, and how you want it to work"
 msgstr "Nó làm gì và bạn muốn nó làm việc ra sao"
 
-msgid "What it has written down to remember."
-msgstr "Những gì nó đã ghi lại để nhớ."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Nó dùng để làm gì và cách làm việc. Nó tuân theo điều này trong mọi cuộc trò chuyện."
 
-msgid "What needs doing"
-msgstr "Việc cần làm"
+msgid "What it keeps"
+msgstr "Những gì nó ghi nhớ"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev chạy trên những nền tảng nào?"

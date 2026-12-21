@@ -658,14 +658,6 @@ msgstr "{0}: zařízení offline"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Zkuste nabídku Paradev v liště > Host Service > Restart."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "Paměť: {0}"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "Pluginy pro {0}"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -1082,6 +1074,9 @@ msgstr "{devName} začne hned a pak vám to připomene"
 msgid "{devName} starts then"
 msgstr "{devName} začne v ten čas"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, one {# Dev} few {# Devové} many {# Deva} other {# Devů}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} je připojen"
 
@@ -1267,6 +1262,9 @@ msgstr "Účty {name}"
 msgid "{name} asks"
 msgstr "{name} se ptá"
 
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name} patří skupině a nepoužívá ničí pluginy."
+
 msgid "{name} can't take messages now."
 msgstr "{name} teď nemůže přijímat zprávy."
 
@@ -1378,6 +1376,9 @@ msgstr "{openCount} otevřených"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# úkol} few {# úkoly} many {# úkolu} other {# úkolů}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, one {# otevřený} few {# otevřené} many {# otevřeného} other {# otevřených}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} udělá opak."
 
@@ -1421,6 +1422,9 @@ msgstr "Běží {pending} z {total} kontroly"
 msgid "{pending} of {total} checks running"
 msgstr "Běží {pending} z {total} kontrol"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, one {# člověk} few {# lidé} many {# člověka} other {# lidí}}"
+
 msgid "{percent} used"
 msgstr "Využito {percent}"
 
@@ -1438,6 +1442,9 @@ msgstr "{plugin} zatím nemá v tomto nasazení nakonfigurovaného klienta OAuth
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} už není nainstalován."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, one {# používán} few {# používány} many {# používáno} other {# používáno}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2246,6 @@ msgstr "Přidat hotového Deva"
 msgid "Add a short summary…"
 msgstr "Přidejte krátké shrnutí…"
 
-msgid "Add a task to this chat"
-msgstr "Přidat úkol do tohoto chatu"
-
 msgid "Add account"
 msgstr "Přidat účet"
 
@@ -2751,6 +2755,9 @@ msgstr "Všechny commity"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "Všechna data budou trvale smazána pro všechny členy ({0}). Nelze vrátit zpět."
+
+msgid "All Devs"
+msgstr "Všichni Devové"
 
 msgid "All downloads"
 msgstr "Všechna stažení"
@@ -3406,6 +3413,12 @@ msgstr "vzestupně"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "Požádat {0} o restart"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "Požádejte {devName} v chatu a přidá je sem."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "Požádejte Deva v chatu a přidá je sem."
 
 msgid "Ask a member to add you to this channel"
 msgstr "Požádejte člena, aby vás do kanálu přidal"
@@ -6687,9 +6700,6 @@ msgstr "Vaše pluginy se nepodařilo načíst."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "Tvůj profil se nepodařilo načíst, úpravy jsou proto vypnuté."
 
-msgid "Couldn't load your tasks."
-msgstr "Úkoly se nepodařilo načíst."
-
 msgid "Couldn't mark ready for review"
 msgstr "Nepodařilo se označit jako připravený k revizi"
 
@@ -7845,9 +7855,6 @@ msgstr "Podrobnosti"
 msgid "Details are not available here, but the link still opens."
 msgstr "Podrobnosti zde nejsou k dispozici, ale odkaz se přesto otevře."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "Podrobnosti, nebo @ pro issue či pull request"
-
 msgid "Detect your physical location"
 msgstr "Zjišťovat vaši fyzickou polohu"
 
@@ -8454,7 +8461,7 @@ msgstr "Získáno: {name} ×{tier}"
 msgid "Edit"
 msgstr "Upravit"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "Upravit {0}"
 
@@ -8472,6 +8479,9 @@ msgstr "Upravit proměnnou prostředí"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Upravovat soubory bez ptaní; ptát se před příkazy"
+
+msgid "Edit group"
+msgstr "Upravit skupinu"
 
 msgid "Edit message"
 msgstr "Upravit zprávu"
@@ -8846,9 +8856,6 @@ msgstr "Cesta k existujícímu repozitáři"
 
 msgid "Existing repo path on {hostName}"
 msgstr "Cesta k existujícímu repozitáři na {hostName}"
-
-msgid "Existing task"
-msgstr "Existující úkol"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "Stávající worktree pod původní cestou osiří. Můžete je znovu naimportovat přes import worktree."
@@ -9584,6 +9591,9 @@ msgstr "Filtrovat podle @{normalizedSearch}"
 
 msgid "Filter by author: {label}"
 msgstr "Filtrovat podle autora: {label}"
+
+msgid "Filter by Dev"
+msgstr "Filtrovat podle Deva"
 
 msgid "Filter by project: {label}"
 msgstr "Filtrovat podle projektu: {label}"
@@ -10360,9 +10370,6 @@ msgstr "Zelená/červená (deuteranopie)"
 
 msgid "Grepped"
 msgstr "Prohledáno"
-
-msgid "Group"
-msgstr "Skupina"
 
 msgid "Group actions"
 msgstr "Akce skupiny"
@@ -14355,8 +14362,8 @@ msgstr "Žádný"
 msgid "None of this turn's files have changes here"
 msgstr "Žádný ze souborů tohoto tahu tu nemá změny"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "Zatím žádné. Dejte mu GitHub, Linear, Gmail nebo jiné, aby mohl pracovat s vašimi účty."
+msgid "None yet"
+msgstr "Zatím žádné"
 
 msgid "None. This is the floor."
 msgstr "Žádná. Tohle je základ."
@@ -14516,14 +14523,14 @@ msgstr "Na {pathname} nic není."
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
 
+msgid "Nothing open"
+msgstr "Nic otevřeného"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Za posledních 30 dní zatím nebylo nic publikováno. Vaše pozice se objeví, jakmile se synchronizuje využití z tohoto počítače; publikujete jako <0>{handle}</0>."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "Není co připojovat: funguje sám."
-
-msgid "Nothing to do in this chat yet."
-msgstr "V tomto chatu zatím není co dělat."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "Není co dělat. Přidejte úkol z nabídky plus v kterémkoli chatu."
@@ -14743,8 +14750,14 @@ msgstr "Online"
 msgid "Online Now"
 msgstr "Právě online"
 
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "Co {name} používá, může vidět a měnit jen jeho vlastník."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Nové lidi mohou zvát jen správci {organizationName}"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Co si Dev pamatuje, může číst jen jeho vlastník."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Tarif může změnit jen vlastník organizace."
@@ -16383,10 +16396,6 @@ msgstr "Marketplace pluginů"
 msgid "Plugins"
 msgstr "Pluginy"
 
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "Pluginy pro {0}"
-
 msgid "Plugins it can use as you"
 msgstr "Pluginy, které může používat vaším jménem"
 
@@ -17851,6 +17860,9 @@ msgstr "Přejmenovat relaci"
 msgid "rename the branch"
 msgstr "přejmenovat větev"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "Přejmenujte skupinu, nebo ji smažte pro všechny."
+
 msgid "Rename workspace"
 msgstr "Přejmenovat pracovní prostor"
 
@@ -19207,9 +19219,6 @@ msgstr "Hledat pracovní prostory…"
 msgid "Search your meeting notes"
 msgstr "Prohledávání poznámek ze schůzek"
 
-msgid "Search your Paradev tasks"
-msgstr "Hledat ve vašich úkolech Paradev"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "Prohledejte své pracovní prostory a otevřete jeden, nebo založte nový"
 
@@ -19958,6 +19967,9 @@ msgstr "Zobrazit všechny změny"
 msgid "Show all comments"
 msgstr "Zobrazit všechny komentáře"
 
+msgid "Show all Devs"
+msgstr "Zobrazit všechny Devy"
+
 msgid "Show all lines"
 msgstr "Zobrazit všechny řádky"
 
@@ -20113,6 +20125,9 @@ msgstr "Zobrazit aktivitu pracovního prostoru"
 
 msgid "showArrow opt-in"
 msgstr "showArrow zapnuto"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "Zobrazen {pickedName}, filtrovat podle Deva"
 
 msgid "Shown in launchers and this list."
 msgstr "Zobrazuje se ve spouštěčích a v tomto seznamu."
@@ -23210,9 +23225,6 @@ msgstr "Tunel navázán"
 msgid "Turn Fast mode on or off"
 msgstr "Zapnout nebo vypnout rychlý režim"
 
-msgid "Turn into task"
-msgstr "Změnit na úkol"
-
 msgid "Turn it back on in Settings → General."
 msgstr "Znovu ho můžete zapnout v Nastavení → Obecné."
 
@@ -24374,9 +24386,6 @@ msgstr "Co je {0}, kdo ho staví a pro koho je: sanfranciský tým vedený třem
 msgid "What {name} did"
 msgstr "Co {name} udělal"
 
-msgid "What {name} remembers"
-msgstr "Co si {name} pamatuje"
-
 msgid "What are the benefits?"
 msgstr "Jaké jsou benefity?"
 
@@ -24419,9 +24428,6 @@ msgstr "Co je Paradev?"
 msgid "What is wrong?"
 msgstr "Co je špatně?"
 
-msgid "What it can use as you."
-msgstr "Co může používat vaším jménem."
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "Co může používat vaším jménem. Používá vaše účty, i když ho ve skupině požádá někdo jiný."
 
@@ -24431,14 +24437,11 @@ msgstr "Co dělá"
 msgid "What it does, and how you want it to work"
 msgstr "Co dělá a jak chcete, aby pracoval"
 
-msgid "What it has written down to remember."
-msgstr "Co si zapsalo, aby si to pamatovalo."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "K čemu slouží a jak má pracovat. Řídí se tím v každém chatu."
 
-msgid "What needs doing"
-msgstr "Co je potřeba udělat"
+msgid "What it keeps"
+msgstr "Co si pamatuje"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Na jakých platformách Paradev běží?"
