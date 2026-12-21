@@ -13,6 +13,7 @@ import {
 	getWorkspace,
 	isLinearRateLimitError,
 	issueFilterFor,
+	linearIssueSortByValues,
 	linearStatusFilterValues,
 	listIssues,
 	listProjects,
@@ -74,6 +75,8 @@ export const linearLiveRouter = {
 				assignee: z.string().nullish(),
 				search: z.string().trim().max(200).nullish(),
 				cursor: z.string().nullish(),
+				sortBy: z.enum(linearIssueSortByValues).nullish(),
+				sortOrder: z.enum(["asc", "desc"]).nullish(),
 			}),
 		)
 		.query(({ ctx, input }) =>
@@ -82,6 +85,13 @@ export const linearLiveRouter = {
 					filter: issueFilterFor(input),
 					cursor: input.cursor ?? undefined,
 					search: input.search || undefined,
+					sort:
+						input.sortBy || input.sortOrder
+							? {
+									by: input.sortBy ?? "createdAt",
+									order: input.sortOrder ?? "desc",
+								}
+							: undefined,
 				}),
 			),
 		),

@@ -5,7 +5,11 @@ import {
 	reduceMany,
 	userMessageText,
 } from "@superset/chat/core";
-import { type Envelope, userMessageSchema } from "@superset/chat/protocol";
+import {
+	type Envelope,
+	type SessionState,
+	userMessageSchema,
+} from "@superset/chat/protocol";
 
 export type PreviewMessage = {
 	id: string;
@@ -26,8 +30,12 @@ function excerpt(text: string): string {
 /** The last few things said in a chat, as plain one-paragraph excerpts. */
 export function previewMessages(
 	envelopes: readonly Envelope[],
+	session?: Pick<SessionState, "harness" | "status">,
 ): PreviewMessage[] {
-	const snapshot = reduceMany(emptySnapshot(), envelopes);
+	const seed = emptySnapshot();
+	if (session)
+		seed.session = { harness: session.harness, status: session.status };
+	const snapshot = reduceMany(seed, envelopes);
 	const messages: PreviewMessage[] = [];
 	for (const [id, { item }] of snapshot.items) {
 		const user = userMessageSchema.safeParse(item);

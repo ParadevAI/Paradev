@@ -12603,6 +12603,9 @@ msgstr "Workspace cloud yang tidak terikat mesin, siap dalam hitungan detik dan 
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS menampilkan notifikasi dan memutar suaranya, sehingga Jangan Ganggu dapat membisukannya."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

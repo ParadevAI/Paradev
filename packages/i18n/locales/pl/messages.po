@@ -12603,6 +12603,9 @@ msgstr "Niezwiązane z maszyną obszary robocze w chmurze, które startują w ki
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS wyświetla powiadomienia i odtwarza ich dźwięk, więc tryb Nie przeszkadzać może go wyciszyć."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

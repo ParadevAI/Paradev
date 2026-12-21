@@ -5,8 +5,10 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "../../protocol/items";
+import { isKnownItem } from "../../protocol/items";
 import { claudeBookkeeping } from "../bookkeeping/claude";
 import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
+import { parseAgentReply } from "../replyMetadata/parseAgentReply";
 import { type UserStop, userStopOf, userStopReply } from "../userStop/userStop";
 
 export type TimelineEntry =
@@ -60,9 +62,34 @@ function isStopReply(item: Item, harness: string | undefined): boolean {
 	);
 }
 
+const projectedReplies = new WeakMap<
+	Item,
+	{ harness: string | undefined; open: boolean; item: Item }
+>();
+
+function timelineItem(
+	item: Item,
+	harness: string | undefined,
+	running: boolean,
+): Item | null {
+	if (!isKnownItem(item) || item.kind !== "agent_message") return item;
+	if (typeof item.text !== "string") return { ...item, text: "" };
+	const open = running && item.completedAtMs === undefined;
+	const cached = projectedReplies.get(item);
+	if (cached && cached.harness === harness && cached.open === open)
+		return cached.item;
+	const reply = parseAgentReply(item.text, harness, open);
+	if (reply.text === item.text) return item;
+	if (!open && !reply.text.trim() && !item.attachments?.length) return null;
+	const projected = { ...item, text: reply.text };
+	projectedReplies.set(item, { harness, open, item: projected });
+	return projected;
+}
+
 export function collapseWorkLog(
 	items: readonly Item[],
 	harness?: string,
+	running = false,
 ): TimelineEntry[] {
 	const entries: TimelineEntry[] = [];
 	let run: ToolCall[] = [];
@@ -75,7 +102,9 @@ export function collapseWorkLog(
 		run = [];
 	};
 
-	for (const item of items) {
+	for (const source of items) {
+		const item = timelineItem(source, harness, running);
+		if (!item) continue;
 		if (isToolCall(item)) {
 			run.push(item);
 			continue;
@@ -122,10 +151,15 @@ export function deriveTimeline(
 	const groups: TurnGroup[] = [];
 	for (const [turnId, items] of itemsByTurn) {
 		items.sort(byStartThenId);
+		const turn = snapshot.turns.get(turnId) ?? null;
 		groups.push({
-			turn: snapshot.turns.get(turnId) ?? null,
+			turn,
 			turnId,
-			entries: collapseWorkLog(items, options?.harness),
+			entries: collapseWorkLog(
+				items,
+				options?.harness,
+				turn?.status === "running",
+			),
 		});
 	}
 
@@ -152,7 +186,7 @@ function firstItemStart(group: TurnGroup): number {
 }
 
 export function deriveChildrenByParent(
-	snapshot: Pick<SessionSnapshot, "items">,
+	snapshot: Pick<SessionSnapshot, "items" | "session">,
 	previous?: ReadonlyMap<string, readonly Item[]>,
 ): ReadonlyMap<string, readonly Item[]> {
 	const grouped = new Map<string, Item[]>();
@@ -160,9 +194,15 @@ export function deriveChildrenByParent(
 		const parentItemId = stored.item.parentItemId;
 		if (!parentItemId || !snapshot.items.has(parentItemId)) continue;
 		if (isQueuedPrompt(stored.item) || isDiscardedPrompt(stored.item)) continue;
+		const item = timelineItem(
+			stored.item,
+			snapshot.session?.harness,
+			snapshot.session?.status === "running",
+		);
+		if (!item) continue;
 		const bucket = grouped.get(parentItemId);
-		if (bucket) bucket.push(stored.item);
-		else grouped.set(parentItemId, [stored.item]);
+		if (bucket) bucket.push(item);
+		else grouped.set(parentItemId, [item]);
 	}
 	const result = new Map<string, readonly Item[]>();
 	for (const [parentItemId, children] of grouped) {

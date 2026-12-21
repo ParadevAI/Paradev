@@ -12603,6 +12603,9 @@ msgstr "Workspace trên cloud không phụ thuộc máy, dựng trong vài giây
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS hiển thị thông báo và phát âm thanh của chúng, nên chế độ Không làm phiền có thể tắt tiếng."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

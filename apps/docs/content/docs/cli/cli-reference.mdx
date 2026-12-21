@@ -765,6 +765,7 @@ points you at `paradev start`.
 		{ flag: "--search <text>", description: "Substring match against workspace name or branch. Alias: -s." },
 		{ flag: "--tag <tag>", description: "Filter to workspaces carrying this tag (case-insensitive)." },
 		{ flag: "--archived", description: "List archived workspaces instead. Restore one with `workspaces unarchive`." },
+		{ flag: "--limit <n>", description: "Return at most this many workspaces, after the filters. Default: all." },
 	]}
 	output={`Array<{
   id: string;
@@ -782,7 +783,8 @@ points you at `paradev start`.
 >
 List workspaces. Host workspaces are host-owned; there is no org-wide listing
 (the desktop app is the cross-host view). `projectName` falls back to the raw
-project id when the host does not know the project's name.
+project id when the host does not know the project's name. Cloud rows leave
+out the prompt the workspace started with.
 </Command>
 
 <Command

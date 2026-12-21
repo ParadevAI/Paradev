@@ -12603,6 +12603,9 @@ msgstr "Maschinenunabhängige Cloud-Arbeitsbereiche, die in Sekunden hochfahren 
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS zeigt Mitteilungen an und spielt ihren Ton ab, sodass „Nicht stören“ ihn stummschalten kann."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 
