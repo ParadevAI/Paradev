@@ -97,7 +97,7 @@ export const tasksList = defineOperation({
 			.enum(sortByValues)
 			.nullish()
 			.describe(
-				"Sort field. Defaults to createdAt, or for Linear to updatedAt when neither sort option is passed. With a Linear search, only the fetched issues are sorted.",
+				"Sort field. Defaults to createdAt, or for Linear to updatedAt when neither sort option is passed. A Linear search sorts its first 500 matches.",
 			),
 		sortOrder: z
 			.enum(["asc", "desc"])
@@ -155,6 +155,11 @@ export const tasksList = defineOperation({
 			team || (assignee && !assigneeIsKeyword)
 				? await ctx.api.integration.linear.workspace.query({ organizationId })
 				: null;
+		// A local sort is only right over every match, so a sorted search reads them all.
+		const sortsLocally = sort !== null && Boolean(filters.search);
+		const wanted = sortsLocally
+			? MAX_LINEAR_ISSUES
+			: filters.offset + filters.limit;
 		const issues: LinearIssue[] = [];
 		let cursor: string | null = null;
 		do {
@@ -180,11 +185,10 @@ export const tasksList = defineOperation({
 				});
 			issues.push(...page.issues);
 			cursor = page.nextCursor;
-		} while (cursor && issues.length < filters.offset + filters.limit);
-		const sorted =
-			sort && filters.search
-				? sortLinearIssues(issues, sort.by, sort.order)
-				: issues;
+		} while (cursor && issues.length < wanted);
+		const sorted = sortsLocally
+			? sortLinearIssues(issues, sort.by, sort.order)
+			: issues;
 		return sorted.slice(filters.offset, filters.offset + filters.limit);
 	},
 });

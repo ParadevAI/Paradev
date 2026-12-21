@@ -34,7 +34,10 @@ describe("tasks_list", () => {
 		});
 	});
 
-	function linearContext(issues: Array<Record<string, unknown>>) {
+	function linearContext(
+		issues: Array<Record<string, unknown>>,
+		pageSize = issues.length,
+	) {
 		const queries: Record<string, unknown>[] = [];
 		const ctx = {
 			organizationId: "org-1",
@@ -44,7 +47,12 @@ describe("tasks_list", () => {
 						issues: {
 							query: async (input: Record<string, unknown>) => {
 								queries.push(input);
-								return { issues, nextCursor: null };
+								const start = Number(input.cursor ?? 0);
+								const end = start + pageSize;
+								return {
+									issues: issues.slice(start, end),
+									nextCursor: end < issues.length ? String(end) : null,
+								};
 							},
 						},
 					},
@@ -69,8 +77,9 @@ describe("tasks_list", () => {
 	async function listLinear(
 		issues: Array<Record<string, unknown>>,
 		input: Record<string, unknown>,
+		pageSize?: number,
 	) {
-		const { ctx, queries } = linearContext(issues);
+		const { ctx, queries } = linearContext(issues, pageSize);
 		const result = (await tasksList.run(
 			tasksList.input.parse({ tracker: "linear", ...input }),
 			ctx,
@@ -125,6 +134,32 @@ describe("tasks_list", () => {
 					})
 				).identifiers,
 			).toEqual([...expected]);
+		}
+	});
+
+	test("pages a sorted Linear search without dropping or repeating issues", async () => {
+		const issues = [
+			issue("A", { priority: "low" }),
+			issue("B", { priority: "none" }),
+			issue("C", { priority: "urgent" }),
+		];
+		const pages = [];
+		for (const offset of [0, 1, 2]) {
+			const page = await listLinear(
+				issues,
+				{ search: "x", sortBy: "priority", limit: 1, offset },
+				1,
+			);
+			pages.push(...page.identifiers);
+		}
+		expect(pages).toEqual(["C", "A", "B"]);
+	});
+
+	test("stops fetching Linear issues once the page is filled", async () => {
+		const issues = [issue("A", {}), issue("B", {}), issue("C", {})];
+		for (const input of [{ sortBy: "priority" }, { search: "x" }]) {
+			const { queries } = await listLinear(issues, { ...input, limit: 1 }, 1);
+			expect(queries).toHaveLength(1);
 		}
 	});
 

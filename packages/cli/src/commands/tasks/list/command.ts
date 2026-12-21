@@ -44,7 +44,7 @@ export default command({
 		sortBy: string()
 			.enum("createdAt", "updatedAt", "dueDate", "priority")
 			.desc(
-				"Sort field (default: createdAt; for Linear without sort options: updatedAt). With --search on Linear, only the fetched issues are sorted",
+				"Sort field (default: createdAt; for Linear without sort options: updatedAt). With --search on Linear, the first 500 matches are sorted",
 			),
 		sortOrder: string()
 			.enum("asc", "desc")
