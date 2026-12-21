@@ -236,7 +236,7 @@ export const PluginsOfEveryDev: Story = {
 		const canvas = within(canvasElement);
 		await expect(
 			canvas.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
-		).toEqual(["Trip", "Scout", "Juniper"]);
+		).toEqual(["Juniper", "Trip", "Scout"]);
 		await expect(
 			canvas.getByText("Trip belongs to the group and uses no one's plugins."),
 		).toBeVisible();

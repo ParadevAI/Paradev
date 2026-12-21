@@ -14,10 +14,14 @@ interface ChatPluginsPageProps {
 	onSave: (devId: string, patch: PluginAccess) => Promise<boolean>;
 }
 
-/** What the chat's Devs may use: the viewer's own Devs switch theirs here, the others say who can. */
+/** What the chat's Devs may use: the viewer's own Devs first, switched here, then the others saying who can. */
 export function ChatPluginsPage({ devs, named, onSave }: ChatPluginsPageProps) {
 	const navigate = useNavigate();
-	const isOwner = devs.some((dev) => dev.plugins !== undefined);
+	const editableFirst = [
+		...devs.filter((dev) => dev.plugins !== undefined),
+		...devs.filter((dev) => dev.plugins === undefined),
+	];
+	const isOwner = editableFirst[0]?.plugins !== undefined;
 	const list = cloudTrpc.plugins.list.useQuery(
 		{ includeOrganization: true },
 		{ staleTime: 60_000, enabled: isOwner },
@@ -28,7 +32,7 @@ export function ChatPluginsPage({ devs, named, onSave }: ChatPluginsPageProps) {
 	);
 	return (
 		<div className="flex flex-col gap-6 px-4 pb-8">
-			{devs.map((dev) => (
+			{editableFirst.map((dev) => (
 				<DevPluginsSection
 					key={dev.id}
 					dev={dev}

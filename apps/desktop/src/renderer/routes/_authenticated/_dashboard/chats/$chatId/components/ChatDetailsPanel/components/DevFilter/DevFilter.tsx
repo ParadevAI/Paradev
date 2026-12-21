@@ -7,6 +7,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
+import { cn } from "@superset/ui/utils";
 import { LuListFilter, LuX } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 
@@ -22,7 +23,12 @@ export function DevFilter({ devs, scope, onChange }: DevFilterProps) {
 	const picked = devs.find((dev) => dev.id === scope);
 	const pickedName = picked?.name;
 	return (
-		<div className="flex shrink-0 items-center">
+		<div
+			className={cn(
+				"flex min-w-0 shrink-0 items-center rounded-md",
+				picked && "bg-fill-selected pr-0.5",
+			)}
+		>
 			<DropdownMenu>
 				<DropdownMenuTrigger
 					aria-label={
@@ -68,9 +74,9 @@ export function DevFilter({ devs, scope, onChange }: DevFilterProps) {
 					type="button"
 					aria-label={t({ message: "Show all Devs" })}
 					onClick={() => onChange(null)}
-					className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-fill-hover hover:text-foreground"
+					className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-fill-hover hover:text-foreground"
 				>
-					<LuX className="size-3.5" />
+					<LuX className="size-3" />
 				</button>
 			)}
 		</div>
