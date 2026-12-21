@@ -30,13 +30,16 @@ describe.skipIf(process.platform === "win32")("runShellProbe", () => {
 	test("runs the shell in its own session, away from our terminal", async () => {
 		const dir = mkdtempSync(path.join(os.tmpdir(), "read-shell-env-"));
 		const fakeShell = path.join(dir, "fake-shell");
-		// setsid gives the child a session id equal to its own pid, and a
-		// session leader without a controlling terminal cannot take over ours.
+		// setsid makes the child the leader of a new session and of a new
+		// process group, so both ids equal its pid. `pgid` is a ps keyword on
+		// Linux and macOS; `sid` is Linux-only, so it is checked only there.
 		writeFileSync(
 			fakeShell,
 			[
 				"#!/bin/sh",
-				'printf "_SHELL_ENV_DELIMITER_PID=%s\\nSID=%s\\n_SHELL_ENV_DELIMITER_" "$$" "$(ps -o sid= -p $$ | tr -d " ")"',
+				'pgid=$(ps -o pgid= -p $$ | tr -d " ")',
+				'sid=$(ps -o sid= -p $$ 2>/dev/null | tr -d " ")',
+				'printf "_SHELL_ENV_DELIMITER_PID=%s\\nPGID=%s\\nSID=%s\\n_SHELL_ENV_DELIMITER_" "$$" "$pgid" "$sid"',
 				"",
 			].join("\n"),
 		);
@@ -44,7 +47,9 @@ describe.skipIf(process.platform === "win32")("runShellProbe", () => {
 
 		try {
 			const env = parseShellEnvOutput(await runShellProbe(fakeShell));
-			expect(env.SID).toBe(env.PID);
+			expect(env.PID).toMatch(/^\d+$/);
+			expect(env.PGID).toBe(env.PID);
+			if (process.platform === "linux") expect(env.SID).toBe(env.PID);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
