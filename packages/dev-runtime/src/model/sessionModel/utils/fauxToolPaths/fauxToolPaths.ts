@@ -192,7 +192,8 @@ function instructions(parts: string[]) {
  * - "what do your instructions say": answers from the owner's instructions in its prompt.
  * - `use the <name> skill`: loads it (`load_skill`, or reads its SKILL.md in a box) and runs the script it names.
  * - "list my paradev tasks": finds the Paradev app's tool with `tool_search` and calls it.
- * - `in the background: <command>`: starts it as a background job and replies; its notice turn replies with the end.
+ * - `in the background: <command>`: starts it as a background job and replies; its notice turn reads the job's
+ *   output file and replies with the end and the file's first line.
  * - `in the background with timeout <ms>: <command>`: the same, with that limit on its life.
  * - `ask me: <question>`: a question card; the answer's turn replies with what was chosen.
  * - `connect <app>`: calls the app's `authenticate` tool, which shows the connect card when it isn't connected.
@@ -229,7 +230,12 @@ export function toolPathStep(
 							/Its output[^\n]*:\n([\s\S]*)$/.exec(message)?.[1] ??
 							message,
 					);
-		return n === 0 ? reply(`Background work ended: ${ended}`) : say("");
+		const file = /<output-file>(.+?)<\/output-file>/.exec(message)?.[1];
+		if (file && n === 0) return call("read", { path: file });
+		const head = file ? `. Its log starts: ${firstLine(results[0]!)}` : "";
+		return n === (file ? 1 : 0)
+			? reply(`Background work ended: ${ended}${head}`)
+			: say("");
 	}
 	if (message.startsWith("## Answer to your question")) {
 		const answer = /(?:chose|said|wrote): (.+)$/m.exec(message)?.[1];

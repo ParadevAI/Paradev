@@ -11,9 +11,7 @@ import {
 	jobIdForCall,
 } from "@superset_sh/harness/embed";
 import {
-	CLEAR_JOB_FOLDERS_SCRIPT,
 	JOB_ENV,
-	JOB_SESSIONS_SCRIPT,
 	LIST_SCRIPT,
 	MAX_WAIT_MS,
 	MKDIR_SCRIPT,
@@ -50,7 +48,7 @@ export interface BoxCommands {
 export interface BoxDirs {
 	/** The Dev's folder on the Drive: commands start here, and relative paths start here. */
 	agent: string;
-	/** On the Drive: each job's request, output and end, by session. */
+	/** In the box's temp folder, gone with the box: each job's request, output and end, by session. */
 	jobs: string;
 	/** The box's own temp folder, gone with the box: each job's pids, stop request and untaken lines. */
 	temp: string;
@@ -58,7 +56,7 @@ export interface BoxDirs {
 
 export const BOX_DIRS: BoxDirs = {
 	agent: "/agent",
-	jobs: "/agent/.exec/jobs",
+	jobs: "/tmp/dev-jobs/sessions",
 	temp: "/tmp/dev-jobs",
 };
 
@@ -93,10 +91,6 @@ export interface BoxClient extends HostClient {
 		sessionId: string;
 		except: string[];
 	}): Promise<string[]>;
-	/** The sessions that have job folders in the box. */
-	jobSessions(): Promise<string[]>;
-	/** Removes the job folders of these sessions, but not of one that runs a job; the sessions removed. */
-	clearJobFolders(input: { sessions: string[] }): Promise<string[]>;
 }
 
 export interface BoxClientOptions {
@@ -346,10 +340,6 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 			(await runScript(STATUS_SCRIPT, input)) as JobReport | null,
 		stopSession: async (input) =>
 			(await runScript(STOP_SESSION_SCRIPT, input)) as string[],
-		jobSessions: async () =>
-			(await runScript(JOB_SESSIONS_SCRIPT, {})) as string[],
-		clearJobFolders: async (input) =>
-			(await runScript(CLEAR_JOB_FOLDERS_SCRIPT, input)) as string[],
 	};
 
 	if (!options.prepare) return raw;
@@ -381,7 +371,5 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		list: after(raw.list),
 		jobStatus: after(raw.jobStatus),
 		stopSession: after(raw.stopSession),
-		jobSessions: after(raw.jobSessions),
-		clearJobFolders: after(raw.clearJobFolders),
 	};
 }

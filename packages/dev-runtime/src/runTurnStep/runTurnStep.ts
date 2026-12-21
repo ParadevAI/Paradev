@@ -39,6 +39,7 @@ import {
 	backgroundTools,
 	type CommandLimits,
 } from "../backgroundTools/index.ts";
+import { BOX_DIRS } from "../boxClient/index.ts";
 import {
 	CHAT_SEARCH_TOOLS,
 	type ChatActions,
@@ -137,8 +138,8 @@ export interface TurnStepInput {
 		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents, and on a retry. */
 		resumeInput?: string;
 		startedAtMs: number;
-		/** Nobody waits on a notice turn. Another Dev's question (`ask`) has no chat tools: its final message is the answer. */
-		kind?: "message" | "notice" | "ask";
+		/** Nobody waits on a notice or an automation turn. Another Dev's question (`ask`) has no chat tools: its final message is the answer. */
+		kind?: "message" | "notice" | "automation" | "ask";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -159,7 +160,7 @@ export interface TurnStepInput {
 	background?: BackgroundHost;
 	/** Whether this turn may move work to the background; true by default. */
 	canBackground?: boolean;
-	/** Where the box keeps its processes' output; `<agentDir>/.exec/jobs` by default. */
+	/** Where the box keeps its processes' output; BOX_DIRS.jobs by default. */
 	jobsDir?: string;
 	commandLimits?: Partial<CommandLimits>;
 	/** A helper's run: its type's tools in its folders, and `bash` kept in the step, in its working folder. */
@@ -484,7 +485,7 @@ export async function runTurnStep(
 		});
 	};
 
-	const personWaiting = turn.kind !== "notice";
+	const personWaiting = turn.kind !== "notice" && turn.kind !== "automation";
 	const chat = turn.kind === "ask" ? undefined : input.chatActions;
 	const helper = input.helper;
 	const canBackground = input.canBackground ?? true;
@@ -529,12 +530,7 @@ export async function runTurnStep(
 					background: input.background,
 					canBackground,
 					outputFile: (jobId) =>
-						jobLogPath(
-							input.jobsDir ??
-								join(definition.instructions.agentDir, ".exec", "jobs"),
-							input.session.id,
-							jobId,
-						),
+						jobLogPath(input.jobsDir ?? BOX_DIRS.jobs, input.session.id, jobId),
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
 					stepLeftMs,
 				})

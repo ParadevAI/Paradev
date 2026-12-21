@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { rmSync } from "node:fs";
+import { dirname } from "node:path";
 
 const { db } = await import("@superset/db/client");
 const {
@@ -13,8 +13,7 @@ const {
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { and, eq } = await import("drizzle-orm");
-const { createBoxClient } = await import("@superset/dev-runtime/boxClient");
+const { and, eq, ne } = await import("drizzle-orm");
 const { localBox } = await import("@superset/dev-runtime/localBox");
 const { backgroundHost } = await import("./background-host");
 const { helperTasks } = await import("./helper-tasks");
@@ -23,7 +22,7 @@ const { memorySessionLogs } = await import("./session-logs");
 const { endJob } = await import("./job-watch");
 const { endHelper, startHelper, stopIdleDev } = await import("./helpers");
 const { openSession, rollOverSession } = await import("./sessions");
-const { clearJobFolders, STALE_JOB_MS } = await import("./tidy");
+const { STALE_JOB_MS } = await import("./tidy");
 
 type TurnDeps = import("./engine").TurnDeps;
 type HelperRun = import("./helper-flow").HelperRun;
@@ -236,6 +235,42 @@ test("an ended command is dropped once its notice is sent: the Dev's tools then 
 	expect(await host().inChat()).toEqual([]);
 });
 
+test("the box stays up from a job's end until its notice turn has run", async () => {
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended" })
+		.where(and(eq(chatsTurns.agentId, DEV), ne(chatsTurns.status, "ended")));
+	await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
+	await db
+		.update(chatsAgents)
+		.set({ status: "idle", lastActiveAt: NOW })
+		.where(eq(chatsAgents.id, DEV));
+	await host().start({
+		id: J_BUILD,
+		kind: "shell",
+		description: "the build",
+		lifeMs: 60_000,
+	});
+	const pastIdle = () => new Date(clock.getTime() + deps.idleTimeoutMs + 1_000);
+	clock = pastIdle();
+	await db
+		.update(chatsJobs)
+		.set({ status: "done", exitCode: 0, endedAt: NOW })
+		.where(eq(chatsJobs.id, J_BUILD));
+	expect(await stopIdleDev(deps, DEV)).toBe(false);
+
+	await endJob(deps, DEV, J_BUILD);
+	clock = pastIdle();
+	expect(await stopIdleDev(deps, DEV)).toBe(false);
+	expect(await boxes.status(DEV)).not.toBeNull();
+
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: clock })
+		.where(eq(chatsTurns.id, notices[0] ?? ""));
+	expect(await stopIdleDev(deps, DEV)).toBe(true);
+});
+
 test("a command the Dev stopped itself is dropped with no notice", async () => {
 	await host().start({
 		id: J_WATCH,
@@ -388,36 +423,4 @@ test("a chat's archived sessions and turns are kept for good", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
 	expect(turns).toHaveLength(1);
-});
-
-test("the box's job folders of ended sessions go when nothing runs in them, and a stopped box is not started for it", async () => {
-	const root = box.dirs.jobs;
-	const archived = session;
-	await rollOver(archived);
-	const open = await openSession(DEV, GROUP);
-	const gone = crypto.randomUUID();
-	const busy = crypto.randomUUID();
-	for (const id of [archived.id, open.id, gone])
-		mkdirSync(join(root, id), { recursive: true });
-	const client = createBoxClient({ box: async () => box.commands });
-	const { jobId } = await client.exec({
-		callId: "c-sleep",
-		sessionId: busy,
-		command: "sleep 30",
-	});
-	try {
-		expect(await clearJobFolders(deps, DEV)).toEqual([]);
-		expect(existsSync(join(root, archived.id))).toBe(true);
-
-		await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
-		const cleared = await clearJobFolders(deps, DEV);
-
-		expect(cleared.sort()).toEqual([archived.id, gone].sort());
-		expect(existsSync(join(root, archived.id))).toBe(false);
-		expect(existsSync(join(root, gone))).toBe(false);
-		expect(existsSync(join(root, open.id))).toBe(true);
-		expect(existsSync(join(root, busy))).toBe(true);
-	} finally {
-		await client.kill({ sessionId: busy, jobId });
-	}
 });

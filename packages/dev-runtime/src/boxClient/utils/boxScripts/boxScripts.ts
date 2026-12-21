@@ -56,12 +56,12 @@ const absolute = (input, wanted) => {
 `;
 
 /**
- * A job's files. On the Drive, in `jobs/<session>/`: `<id>.json` (what was
- * asked; made once, so a second start finds it), `<id>.log` (the output),
- * `<id>.exit.json` (how it ended) and `j_<hash>.alias` (the id pdev derives
- * from the call, holding the job's id). In the box's temp folder, gone with
- * the box: `pid.json` (the watcher's lock and pids), `stop` (a stop asked)
- * and `matched-<n>.json` (a monitor's lines not yet taken by the API).
+ * A job's files, all in the box's temp folder and gone with the box. In
+ * `jobs/<session>/`: `<id>.json` (what was asked; made once, so a second
+ * start finds it), `<id>.log` (the output), `<id>.exit.json` (how it ended)
+ * and `j_<hash>.alias` (the id pdev derives from the call, holding the job's
+ * id). In `temp/<id>/`: `pid.json` (the watcher's lock and pids), `stop` (a
+ * stop asked) and `matched-<n>.json` (a monitor's lines not yet taken by the API).
  */
 const JOBS = `
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
@@ -99,7 +99,7 @@ const jobState = (files) => {
   if (ended) return { meta, status: ended.status, exitCode: ended.exitCode, endedAt: ended.endedAt };
   const pids = readJson(files.pid);
   const age = Date.now() - Date.parse(meta.startedAt);
-  const up = pids ? isWatcher(pids.watcher, files) : fs.existsSync(files.live) && age < LAUNCH_MS;
+  const up = pids ? isWatcher(pids.watcher, files) : age < LAUNCH_MS;
   const overdue = age > meta.maxRuntimeMs + END_GRACE_MS;
   return { meta, status: up && !overdue ? "running" : "lost", exitCode: null, endedAt: null };
 };
@@ -463,31 +463,5 @@ export const STATUS_SCRIPT = script(
     out.tail = readBytes(files.log, Math.max(0, size - input.tailBytes), size).toString("utf8");
   }
   return out;
-});`,
-);
-
-/** The sessions with a job folder, by name. */
-export const JOB_SESSIONS_SCRIPT = script(
-	PRELUDE,
-	`main((input) => {
-  try { return fs.readdirSync(input.jobs, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name); }
-  catch { return []; }
-});`,
-);
-
-/** `{sessions}`: removes these sessions' job folders, but not one that runs a job. Returns the ones removed. */
-export const CLEAR_JOB_FOLDERS_SCRIPT = script(
-	PRELUDE,
-	JOBS,
-	`main((input) => {
-  const removed = [];
-  for (const sessionId of input.sessions || []) {
-    const dir = path.join(input.jobs, safe(sessionId));
-    if (!fs.existsSync(dir)) continue;
-    if (sessionJobs(input, sessionId).some(({ state }) => state.status === "running")) continue;
-    fs.rmSync(dir, { recursive: true, force: true });
-    removed.push(sessionId);
-  }
-  return removed;
 });`,
 );

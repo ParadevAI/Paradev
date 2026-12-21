@@ -28,7 +28,7 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { BOX_JOBS_DIR, backgroundHost } from "./background-host";
+import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
@@ -41,7 +41,6 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
-	isNoticeTurn,
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
@@ -56,6 +55,7 @@ import {
 } from "./owner-notes";
 import { openSession, replaceGoneSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
+import { stepTurnKind } from "./turn-kind";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -286,6 +286,7 @@ export async function runFunctionStep(
 			await replaceGoneSession(deps, { ...session, ...chat }, now());
 		throw error;
 	};
+	const kind = stepTurnKind(turn);
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
@@ -300,11 +301,7 @@ export async function runFunctionStep(
 					: RESUME_TEXT,
 			...(resumeInput ? { resumeInput } : {}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
-			...(turn.parentTurnId
-				? { kind: "ask" as const }
-				: isNoticeTurn(turn)
-					? { kind: "notice" as const }
-					: {}),
+			...(kind ? { kind } : {}),
 		},
 		session: { id: session.id },
 		definition,
@@ -324,7 +321,6 @@ export async function runFunctionStep(
 			canBackground,
 		}),
 		canBackground,
-		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },

@@ -70,7 +70,7 @@ function walk(dir: string, root: string, out: Record<string, string>) {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		const path = join(dir, entry.name);
 		const key = relative(root, path);
-		if (key === ".cache" || key === ".exec") continue;
+		if (key === ".cache") continue;
 		if (entry.isDirectory()) walk(path, root, out);
 		else if (entry.isFile() && statSync(path).size <= SNAPSHOT_MAX_BYTES)
 			out[key] = readFileSync(path, "utf8");

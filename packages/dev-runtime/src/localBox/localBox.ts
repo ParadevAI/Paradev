@@ -40,7 +40,7 @@ export function localBox(
 	const root = opts.root ?? mkdtempSync(join(tmpdir(), "dev-box-"));
 	const dirs: BoxDirs = {
 		agent: join(root, "agent"),
-		jobs: join(root, "agent", ".exec", "jobs"),
+		jobs: join(root, "tmp", "sessions"),
 		temp: join(root, "tmp"),
 	};
 	mkdirSync(dirs.agent, { recursive: true });
