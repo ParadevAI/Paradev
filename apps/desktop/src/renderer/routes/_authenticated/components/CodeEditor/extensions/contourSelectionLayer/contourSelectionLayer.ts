@@ -1,5 +1,6 @@
 import { EditorSelection } from "@codemirror/state";
 import { type LayerMarker, layer, RectangleMarker } from "@codemirror/view";
+import { fitToLineCell } from "./utils/fitToLineCell";
 
 // How far past the last character each line's selection rect extends, so the
 // selection breathes on the right edge instead of cutting flush with the text.
@@ -56,10 +57,10 @@ export const contourSelectionLayer = layer({
 					"cm-contourSelection",
 					lineRange,
 				)) {
-					// Expand each rect to fill the full line-cell height. Use exactly
+					// Expand each rect to at least one line cell. Use exactly
 					// lineHeight (no +1) so consecutive rects abut without overlap —
 					// overlap darkens at transparent fill alphas into a visible stripe.
-					const gap = Math.max(0, lineHeight - m.height);
+					const { top, height } = fitToLineCell(m, lineHeight);
 					const width = isEmpty
 						? emptyLineWidth
 						: (m.width ?? 0) + TRAILING_PAD;
@@ -67,9 +68,9 @@ export const contourSelectionLayer = layer({
 						new RectangleMarker(
 							"cm-contourSelection",
 							m.left,
-							m.top - gap / 2,
+							top,
 							width,
-							lineHeight,
+							height,
 						),
 					);
 				}
