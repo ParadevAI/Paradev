@@ -190,6 +190,35 @@ describe("matchModelRate", () => {
 		expect(cacheSavingsUsd(fable5, cachedMillion)).toBeCloseTo(9);
 	});
 
+	test("prices Opus 5.6 and Sonnet 5.6 at their own cache-read rates", () => {
+		expect(matchModelRate("claude", "claude-opus-5-6")).toMatchObject({
+			inputPerM: 4,
+			outputPerM: 20,
+			cacheReadPerM: 0.2,
+			approximate: false,
+		});
+		expect(
+			matchModelRate("opencode", "anthropic/claude-sonnet-5-6"),
+		).toMatchObject({
+			inputPerM: 2,
+			outputPerM: 10,
+			cacheReadPerM: 0.1,
+			approximate: false,
+		});
+	});
+
+	test("prices Sonnet 5.5 cache reads at $0.10/M, not Sonnet 5's rate", () => {
+		expect(matchModelRate("claude", "claude-sonnet-5-5")).toMatchObject({
+			inputPerM: 2,
+			outputPerM: 10,
+			cacheReadPerM: 0.1,
+			approximate: false,
+		});
+		expect(
+			matchModelRate("claude", "claude-sonnet-5").cacheReadPerM,
+		).toBeUndefined();
+	});
+
 	test("prices Opus 5.5 including its reduced cache-read rate", () => {
 		const rate = matchModelRate("claude", "claude-opus-5-5");
 		expect(rate).toMatchObject({

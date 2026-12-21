@@ -748,6 +748,31 @@ describe("September 2026 model launches", () => {
 		}
 	});
 
+	it.each([
+		["claude", "claude-opus-5-6"],
+		["claude", "claude-sonnet-5-6"],
+		["opencode", "anthropic/claude-opus-5-6"],
+		["opencode", "anthropic/claude-sonnet-5-6"],
+		["omp", "anthropic/claude-opus-5-6"],
+		["omp", "anthropic/claude-sonnet-5-6"],
+	])("launches %s with the December 2026 model id %s", (preset, model) => {
+		expect(
+			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
+		).toBe(true);
+		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+	});
+
+	it("offers Opus 5.6 and Sonnet 5.6 in the cloud chat catalog", () => {
+		for (const id of [
+			"anthropic/claude-opus-5-6",
+			"anthropic/claude-sonnet-5-6",
+		]) {
+			expect(
+				SUPERSET_CHAT_MODELS.find((model) => model.id === id)?.provider,
+			).toBe("Anthropic");
+		}
+	});
+
 	it("offers Sonnet 5.5 and Sonnet 5 in the cloud chat catalog", () => {
 		for (const id of [
 			"anthropic/claude-sonnet-5-5",
