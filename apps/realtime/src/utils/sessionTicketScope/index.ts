@@ -1,1 +1,1 @@
-export { ticketAllows } from "./sessionTicketScope";
+export { type SessionAccess, ticketAllows } from "./sessionTicketScope";
