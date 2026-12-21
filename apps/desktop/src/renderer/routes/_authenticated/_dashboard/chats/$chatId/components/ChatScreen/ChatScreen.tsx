@@ -12,7 +12,7 @@ import {
 	tasksOf,
 	typingLabel,
 } from "@superset/chats-core";
-import { chatOutcomes, chatTurns } from "@superset/chats-sync";
+import { chatFailures, chatTurns } from "@superset/chats-sync";
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
@@ -255,7 +255,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			? devs.find((dev) => dev.kind === "group")?.name
 			: undefined;
 	const working = chatTurns(chats.turns, chatId, devs);
-	const outcomes = chatOutcomes(chats.turns, chatId);
+	const failures = chatFailures(chats.turns, chatId);
 	const direct = chat.kind === "direct" ? directDev(state, chat) : undefined;
 	const ownDev = direct?.plugins !== undefined ? direct : undefined;
 	const ownDevPlugins = ownDev
@@ -335,17 +335,8 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						onLoadOlder={loadOlder}
 						working={working}
 						live={chats.turns}
-						outcomes={outcomes}
+						failures={failures}
 						showsWork={chats.showsWork}
-						onStopTurn={(turn) =>
-							chats.stopTurn(turn).catch((error: unknown) => {
-								toast.error(t({ message: "Couldn't stop the Dev" }), {
-									description:
-										error instanceof Error ? error.message : undefined,
-								});
-								throw error;
-							})
-						}
 						intro={
 							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
 								<ChatFace chat={chat} size={60} />

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { RealtimeEvent } from "../api-types/api-types.ts";
 import {
-	chatOutcomes,
+	chatFailures,
 	chatTurns,
 	EMPTY_LIVE,
 	type LiveAction,
@@ -203,11 +203,8 @@ describe("live turns", () => {
 		expect(play([posted("t2", true)], running).active).toHaveLength(1);
 		const done = play([posted("t1", true)], running);
 		expect(done.active).toEqual([]);
-		// `turn.ended` comes after it and finds nothing left to end; it only says how the turn went.
-		expect(play([ended("jun", "t1")], done)).toEqual({
-			...done,
-			outcomes: [{ devId: "jun", groupId: "g1", turnId: "t1", failed: false }],
-		});
+		// `turn.ended` comes after it and finds nothing left to end; a turn that did not fail leaves no line.
+		expect(play([ended("jun", "t1")], done)).toEqual(done);
 	});
 
 	test("updates for a turn nobody announced are ignored, and other groups are untouched", () => {
@@ -427,7 +424,7 @@ describe("trigger turns", () => {
 	});
 });
 
-describe("turn outcomes", () => {
+describe("turns that couldn't finish", () => {
 	const failed = (devId: string, turnId: string) =>
 		event({
 			type: "turn.ended",
@@ -454,15 +451,14 @@ describe("turn outcomes", () => {
 			task: null,
 		} as RealtimeEvent);
 
-	test("a turn that ended says done or failed in its chat; a running one says nothing", () => {
+	test("a turn that failed says so in its chat; one that ended well or still runs says nothing", () => {
 		const running = play([started("jun", "t1"), started("wren", "t2")]);
-		expect(chatOutcomes(running, "g1")).toEqual([]);
+		expect(chatFailures(running, "g1")).toEqual([]);
 		const over = play([ended("jun", "t1"), failed("wren", "t2")], running);
-		expect(chatOutcomes(over, "g1")).toEqual([
-			{ devId: "jun", groupId: "g1", turnId: "t1", failed: false },
-			{ devId: "wren", groupId: "g1", turnId: "t2", failed: true },
+		expect(chatFailures(over, "g1")).toEqual([
+			{ devId: "wren", groupId: "g1", turnId: "t2" },
 		]);
-		expect(chatOutcomes(over, "g2")).toEqual([]);
+		expect(chatFailures(over, "g2")).toEqual([]);
 	});
 
 	test("the Dev's own reply and the note about its failure keep it; a person writing, or the Dev starting again, clears it", () => {
@@ -472,17 +468,17 @@ describe("turn outcomes", () => {
 			failed("jun", "t1"),
 			message({}),
 		]);
-		expect(chatOutcomes(over, "g1")).toMatchObject([{ turnId: "t1" }]);
+		expect(chatFailures(over, "g1")).toMatchObject([{ turnId: "t1" }]);
 		expect(
-			chatOutcomes(play([message({ authorId: "u1" })], over), "g1"),
+			chatFailures(play([message({ authorId: "u1" })], over), "g1"),
 		).toEqual([]);
-		expect(chatOutcomes(play([status("jun", "waking")], over), "g1")).toEqual(
+		expect(chatFailures(play([status("jun", "waking")], over), "g1")).toEqual(
 			[],
 		);
-		expect(chatOutcomes(play([started("jun", "t3")], over), "g1")).toEqual([]);
+		expect(chatFailures(play([started("jun", "t3")], over), "g1")).toEqual([]);
 	});
 
-	test("a turn a person stopped, a newer message replaced or a deleted message ended leaves no outcome", () => {
+	test("a turn that was stopped, replaced by a newer message or ended by a deleted message says nothing, even with an error", () => {
 		for (const reason of ["cancelled", "replaced", "deleted"] as const) {
 			const state = play([
 				started("jun", "t1"),
@@ -491,11 +487,12 @@ describe("turn outcomes", () => {
 					devId: "jun",
 					groupId: "g1",
 					turnId: "t1",
+					error: "aborted",
 					reason,
 				}),
 			]);
 			expect(chatTurns(state, "g1", DEVS)).toEqual([]);
-			expect(chatOutcomes(state, "g1")).toEqual([]);
+			expect(chatFailures(state, "g1")).toEqual([]);
 		}
 	});
 
@@ -512,10 +509,10 @@ describe("turn outcomes", () => {
 			}),
 		]);
 		expect(chatTurns(state, "g1", DEVS)).toMatchObject([{ turnId: "t2" }]);
-		expect(chatOutcomes(state, "g1")).toEqual([]);
+		expect(chatFailures(state, "g1")).toEqual([]);
 	});
 
-	test("a `dev ask` turn and a trigger turn leave no outcome", () => {
+	test("a `dev ask` turn and a trigger turn say nothing in the chat", () => {
 		const state = play([
 			started("pip", "t2", "t1"),
 			event({
@@ -524,6 +521,7 @@ describe("turn outcomes", () => {
 				groupId: "g1",
 				turnId: "t2",
 				parentTurnId: "t1",
+				error: "it took too long",
 			}),
 			event({
 				type: "turn.started",
@@ -538,8 +536,9 @@ describe("turn outcomes", () => {
 				groupId: "g1",
 				turnId: "t3",
 				triggerId: "tr1",
+				error: "it took too long",
 			}),
 		]);
-		expect(chatOutcomes(state, "g1")).toEqual([]);
+		expect(chatFailures(state, "g1")).toEqual([]);
 	});
 });

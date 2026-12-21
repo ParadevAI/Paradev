@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {Akun Anda dinonaktifkan dan akan dihapus pe
 msgid "{dev} couldn't finish"
 msgstr "{dev} tidak bisa menyelesaikan"
 
-msgid "{dev} is done"
-msgstr "{dev} sudah selesai"
-
 msgid "{dev} is working…"
 msgstr "{dev} sedang bekerja…"
 
@@ -6921,9 +6918,6 @@ msgstr "Tidak dapat menghentikan tugas latar belakang"
 
 msgid "Couldn't stop the chat"
 msgstr "Tidak dapat menghentikan obrolan"
-
-msgid "Couldn't stop the Dev"
-msgstr "Tidak dapat menghentikan Dev"
 
 msgid "Couldn't switch the account"
 msgstr "Tidak dapat beralih akun"
@@ -21162,9 +21156,6 @@ msgstr "Sedang menghentikan pemantauan halaman"
 
 msgid "Stopping the agent in {what}"
 msgstr "Menghentikan agen di {what}"
-
-msgid "Stopping…"
-msgstr "Menghentikan…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Menghentikan agen dan mengirim ini sekarang"

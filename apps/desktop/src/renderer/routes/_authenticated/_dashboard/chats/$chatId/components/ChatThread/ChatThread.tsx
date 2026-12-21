@@ -3,7 +3,7 @@ import {
 	messagesOf,
 	toThreadItems,
 } from "@superset/chats-core";
-import type { LiveTurn, LiveTurns, TurnOutcome } from "@superset/chats-sync";
+import type { FailedTurn, LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
@@ -38,12 +38,10 @@ interface ChatThreadProps {
 	working: LiveTurn[];
 	/** Every Dev's turn in flight, for the turns nested in the ones shown. */
 	live: LiveTurns;
-	/** How the Devs' last turns here ended, shown after the newest message. */
-	outcomes: TurnOutcome[];
+	/** The Devs' last turns here that couldn't finish, shown after the newest message. */
+	failures: FailedTurn[];
 	/** Whether the person sees what a Dev does, or only that it is working. */
 	showsWork: (devId: string) => boolean;
-	/** Stops a Dev's turn; rejects when the stop failed. */
-	onStopTurn?: (turn: LiveTurn) => Promise<void>;
 }
 
 /**
@@ -62,9 +60,8 @@ export function ChatThread({
 	intro,
 	working,
 	live,
-	outcomes,
+	failures,
 	showsWork,
-	onStopTurn,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
 	const rows = useMemo(
@@ -215,14 +212,13 @@ export function ChatThread({
 						turn={turn}
 						isGroup={isGroup}
 						showsWork={showsWork(turn.devId)}
-						onStop={onStopTurn && (() => onStopTurn(turn))}
 					/>
 				))}
-				{outcomes.map((outcome) => (
-					<div key={outcome.devId} className="px-4 pt-1.5">
+				{failures.map((failure) => (
+					<div key={failure.devId} className="px-4 pt-1.5">
 						<TurnStatusLine
-							name={state.devs[outcome.devId]?.name ?? ""}
-							status={outcome.failed ? "failed" : "done"}
+							name={state.devs[failure.devId]?.name ?? ""}
+							status="failed"
 						/>
 					</div>
 				))}

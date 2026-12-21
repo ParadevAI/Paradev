@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {Аккаунт деактивирован �
 msgid "{dev} couldn't finish"
 msgstr "{dev}: не удалось закончить"
 
-msgid "{dev} is done"
-msgstr "{dev}: готово"
-
 msgid "{dev} is working…"
 msgstr "{dev} работает…"
 
@@ -6921,9 +6918,6 @@ msgstr "Не удалось остановить фоновую задачу"
 
 msgid "Couldn't stop the chat"
 msgstr "Не удалось остановить чат"
-
-msgid "Couldn't stop the Dev"
-msgstr "Не удалось остановить Dev"
 
 msgid "Couldn't switch the account"
 msgstr "Не удалось переключить аккаунт"
@@ -21162,9 +21156,6 @@ msgstr "Остановка отслеживания страницы"
 
 msgid "Stopping the agent in {what}"
 msgstr "Остановка агента в {what}"
-
-msgid "Stopping…"
-msgstr "Останавливается…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Останавливает агента и отправляет это сейчас"

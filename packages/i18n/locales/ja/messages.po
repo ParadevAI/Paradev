@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {アカウントは無効化されており�
 msgid "{dev} couldn't finish"
 msgstr "{dev} は完了できませんでした"
 
-msgid "{dev} is done"
-msgstr "{dev} が完了しました"
-
 msgid "{dev} is working…"
 msgstr "{dev} が作業中…"
 
@@ -6921,9 +6918,6 @@ msgstr "バックグラウンドタスクを停止できませんでした"
 
 msgid "Couldn't stop the chat"
 msgstr "チャットを停止できませんでした"
-
-msgid "Couldn't stop the Dev"
-msgstr "Dev を停止できませんでした"
 
 msgid "Couldn't switch the account"
 msgstr "アカウントを切り替えられませんでした"
@@ -21162,9 +21156,6 @@ msgstr "ページの監視を停止中"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what} のエージェントを停止中"
-
-msgid "Stopping…"
-msgstr "停止中…"
 
 msgid "Stops the agent and sends this now"
 msgstr "エージェントを停止して、これを今すぐ送信します"

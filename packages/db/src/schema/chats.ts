@@ -371,7 +371,7 @@ export const chatsTurnStartedBy = chatsSchema.enum("turn_started_by", [
 	"automation",
 ]);
 
-/** A person stopped the turn, a newer message replaced it, or its message was deleted. */
+/** Nobody waited for the turn's answer any more, a newer message replaced it, or its message was deleted. */
 export type ChatsTurnStopReason = "cancelled" | "replaced" | "deleted";
 
 /** A turn's trace: its ACP updates from the sandbox, kept as JSON, and the model it ran on. */

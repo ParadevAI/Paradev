@@ -19,8 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Working: Story = {};
 
-export const Done: Story = { args: { status: "done" } };
-
 export const Failed: Story = {
 	args: { status: "failed" },
 	play: async ({ canvasElement }) => {
@@ -31,10 +29,10 @@ export const Failed: Story = {
 };
 
 export const DevGone: Story = {
-	args: { name: "", status: "done" },
+	args: { name: "", status: "failed" },
 	play: async ({ canvasElement }) => {
 		await expect(within(canvasElement).getByRole("status")).toHaveTextContent(
-			"The Dev is done",
+			"The Dev couldn't finish",
 		);
 	},
 };

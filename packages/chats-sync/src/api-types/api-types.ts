@@ -566,7 +566,7 @@ export interface TriggerPatch {
 	paused?: boolean;
 }
 
-/** Why a turn ended: a person stopped it (`cancelled`), a newer message replaced it, or its message was deleted. */
+/** Why a turn ended: nobody waited for its answer any more (`cancelled`), a newer message replaced it, or its message was deleted. */
 export type TurnEndReason =
 	| "done"
 	| "failed"

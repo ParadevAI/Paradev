@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {Tu cuenta está desactivada y se eliminará
 msgid "{dev} couldn't finish"
 msgstr "{dev} no pudo terminar"
 
-msgid "{dev} is done"
-msgstr "{dev} ha terminado"
-
 msgid "{dev} is working…"
 msgstr "{dev} está trabajando…"
 
@@ -6921,9 +6918,6 @@ msgstr "No se pudo detener la tarea en segundo plano"
 
 msgid "Couldn't stop the chat"
 msgstr "No se pudo detener el chat"
-
-msgid "Couldn't stop the Dev"
-msgstr "No se pudo detener el Dev"
 
 msgid "Couldn't switch the account"
 msgstr "No se pudo cambiar de cuenta"
@@ -21162,9 +21156,6 @@ msgstr "Deteniendo seguimiento de página"
 
 msgid "Stopping the agent in {what}"
 msgstr "Deteniendo el agente en {what}"
-
-msgid "Stopping…"
-msgstr "Deteniendo…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Detiene el agente y envía esto ahora"

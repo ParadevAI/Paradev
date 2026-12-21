@@ -34,15 +34,14 @@ export interface LiveTurns {
 	finished: LiveTurn[];
 	/** Trigger turns running now: quiet work that never shows as "working" in the chat (it ends as a batch). */
 	quiet: QuietTurn[];
-	/** How each Dev's last turn in a chat ended, until a person writes there or the Dev starts again. */
-	outcomes: TurnOutcome[];
+	/** Each Dev's last turn in a chat that couldn't finish, until a person writes there or the Dev starts again. */
+	failures: FailedTurn[];
 }
 
-export interface TurnOutcome {
+export interface FailedTurn {
 	devId: string;
 	groupId: string;
 	turnId: string;
-	failed: boolean;
 }
 
 /** A trigger turn, kept so its box's status and its `turn.ended` don't bring up (or end) a live row. */
@@ -65,7 +64,7 @@ export const EMPTY_LIVE: LiveTurns = {
 	active: [],
 	finished: [],
 	quiet: [],
-	outcomes: [],
+	failures: [],
 };
 
 /** How long a new Dev's "getting ready" row outlasts bootstraps that find it still at rest. */
@@ -139,18 +138,18 @@ function startQuiet(
 	};
 }
 
-function clearOutcomes(
+function clearFailures(
 	state: LiveTurns,
-	cleared: (outcome: TurnOutcome) => boolean,
+	cleared: (failure: FailedTurn) => boolean,
 ): LiveTurns {
-	const outcomes = state.outcomes.filter((outcome) => !cleared(outcome));
-	return outcomes.length === state.outcomes.length
+	const failures = state.failures.filter((failure) => !cleared(failure));
+	return failures.length === state.failures.length
 		? state
-		: { ...state, outcomes };
+		: { ...state, failures };
 }
 
 const startedAgain = (state: LiveTurns, devId: string, groupId: string) =>
-	clearOutcomes(state, (outcome) => same(outcome, devId, groupId));
+	clearFailures(state, (failure) => same(failure, devId, groupId));
 
 const isQuiet = (state: LiveTurns, devId: string, groupId: string) =>
 	state.quiet.some((q) => same(q, devId, groupId));
@@ -243,7 +242,7 @@ function applyEvent(
 		case "message.created": {
 			const { turnId, authorDevId, authorId, groupId } = event.message;
 			const read = authorId
-				? clearOutcomes(state, (outcome) => outcome.groupId === groupId)
+				? clearFailures(state, (failure) => failure.groupId === groupId)
 				: state;
 			if (!event.endsTurn || !turnId) return read;
 			return finish(
@@ -260,11 +259,11 @@ function applyEvent(
 	}
 }
 
-/** Ends that are no outcome of the Dev's work: it leaves the chat with no "done" or "couldn't finish". */
+/** Ends that are no outcome of the Dev's work: a turn stopped this way never says it couldn't finish. */
 const STOPPED = new Set<TurnEndReason>(["cancelled", "replaced", "deleted"]);
 
 /**
- * A turn that ended in the chat says how, unless it was stopped; a `dev ask` turn shows inside the asking turn instead.
+ * A turn that failed in the chat says so, unless it was stopped; a `dev ask` turn shows inside the asking turn instead.
  */
 function settle(
 	state: LiveTurns,
@@ -273,14 +272,14 @@ function settle(
 ): LiveTurns {
 	if (event.parentTurnId || known?.parentTurnId) return state;
 	const { devId, groupId, turnId } = event;
-	if (event.reason && STOPPED.has(event.reason)) {
+	if (!event.error || (event.reason && STOPPED.has(event.reason))) {
 		return startedAgain(state, devId, groupId);
 	}
 	return {
 		...state,
-		outcomes: [
-			...startedAgain(state, devId, groupId).outcomes,
-			{ devId, groupId, turnId, failed: Boolean(event.error) },
+		failures: [
+			...startedAgain(state, devId, groupId).failures,
+			{ devId, groupId, turnId },
 		],
 	};
 }
@@ -359,12 +358,12 @@ export function liveTurnsReducer(
 	}
 }
 
-/** How the Devs' last turns in a chat ended, for those not working there now. */
-export function chatOutcomes(state: LiveTurns, groupId: string): TurnOutcome[] {
-	return state.outcomes.filter(
-		(outcome) =>
-			outcome.groupId === groupId &&
-			!state.active.some((t) => same(t, outcome.devId, groupId)),
+/** The Devs' last turns in a chat that couldn't finish, for those not working there now. */
+export function chatFailures(state: LiveTurns, groupId: string): FailedTurn[] {
+	return state.failures.filter(
+		(failure) =>
+			failure.groupId === groupId &&
+			!state.active.some((t) => same(t, failure.devId, groupId)),
 	);
 }
 

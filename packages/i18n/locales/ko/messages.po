@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {계정이 비활성화되었으며 #일 후
 msgid "{dev} couldn't finish"
 msgstr "{dev} 작업을 마치지 못함"
 
-msgid "{dev} is done"
-msgstr "{dev} 작업 완료"
-
 msgid "{dev} is working…"
 msgstr "{dev} 작업 중…"
 
@@ -6921,9 +6918,6 @@ msgstr "백그라운드 작업을 중지할 수 없습니다"
 
 msgid "Couldn't stop the chat"
 msgstr "채팅을 중지할 수 없습니다"
-
-msgid "Couldn't stop the Dev"
-msgstr "Dev를 중지하지 못했습니다"
 
 msgid "Couldn't switch the account"
 msgstr "계정을 전환할 수 없습니다"
@@ -21162,9 +21156,6 @@ msgstr "페이지 감시 중지 중"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what}의 에이전트 중지 중"
-
-msgid "Stopping…"
-msgstr "중지하는 중…"
 
 msgid "Stops the agent and sends this now"
 msgstr "에이전트를 중지하고 지금 이 메시지를 보냅니다"

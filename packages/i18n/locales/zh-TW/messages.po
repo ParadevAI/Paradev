@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {你的帳戶已停用，將在#天後被永
 msgid "{dev} couldn't finish"
 msgstr "{dev} 未能完成"
 
-msgid "{dev} is done"
-msgstr "{dev} 已完成"
-
 msgid "{dev} is working…"
 msgstr "{dev} 正在工作…"
 
@@ -6921,9 +6918,6 @@ msgstr "無法停止背景工作"
 
 msgid "Couldn't stop the chat"
 msgstr "無法停止聊天"
-
-msgid "Couldn't stop the Dev"
-msgstr "無法停止 Dev"
 
 msgid "Couldn't switch the account"
 msgstr "無法切換帳戶"
@@ -21162,9 +21156,6 @@ msgstr "正在停止關注頁面"
 
 msgid "Stopping the agent in {what}"
 msgstr "正在停止 {what} 中的代理程式"
-
-msgid "Stopping…"
-msgstr "正在停止…"
 
 msgid "Stops the agent and sends this now"
 msgstr "停止代理程式並立即傳送此訊息"

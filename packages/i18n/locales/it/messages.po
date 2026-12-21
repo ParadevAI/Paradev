@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {Il tuo account è disattivato e sarà elimi
 msgid "{dev} couldn't finish"
 msgstr "{dev} non è riuscito a finire"
 
-msgid "{dev} is done"
-msgstr "{dev} ha finito"
-
 msgid "{dev} is working…"
 msgstr "{dev} sta lavorando…"
 
@@ -6921,9 +6918,6 @@ msgstr "Impossibile interrompere l'attività in background"
 
 msgid "Couldn't stop the chat"
 msgstr "Non è stato possibile arrestare la chat"
-
-msgid "Couldn't stop the Dev"
-msgstr "Impossibile arrestare il Dev"
 
 msgid "Couldn't switch the account"
 msgstr "Non è stato possibile cambiare account"
@@ -21162,9 +21156,6 @@ msgstr "Interruzione del monitoraggio della pagina"
 
 msgid "Stopping the agent in {what}"
 msgstr "Arresto dell’agente in {what}"
-
-msgid "Stopping…"
-msgstr "Arresto in corso…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Ferma l'agente e invia subito questo messaggio"

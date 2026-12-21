@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {Your account is deactivated and will be per
 msgid "{dev} couldn't finish"
 msgstr "{dev} couldn't finish"
 
-msgid "{dev} is done"
-msgstr "{dev} is done"
-
 msgid "{dev} is working…"
 msgstr "{dev} is working…"
 
@@ -6921,9 +6918,6 @@ msgstr "Couldn't stop the background task"
 
 msgid "Couldn't stop the chat"
 msgstr "Couldn't stop the chat"
-
-msgid "Couldn't stop the Dev"
-msgstr "Couldn't stop the Dev"
 
 msgid "Couldn't switch the account"
 msgstr "Couldn't switch the account"
@@ -21162,9 +21156,6 @@ msgstr "Stopping page watch"
 
 msgid "Stopping the agent in {what}"
 msgstr "Stopping the agent in {what}"
-
-msgid "Stopping…"
-msgstr "Stopping…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Stops the agent and sends this now"

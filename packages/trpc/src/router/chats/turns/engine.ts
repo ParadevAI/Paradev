@@ -333,36 +333,6 @@ export async function endTurnsOn(
 	await stopReplaced(deps, replaced);
 }
 
-/**
- * A person stops a Dev's work in a chat: the turn named, or else the Dev's
- * running turns there. They end as replaced turns do, with no reply. Returns
- * the turns it stopped: none when they already ended or were stopped.
- */
-export async function stopTurns(
-	deps: TurnDeps,
-	query: { agentId: string; groupId: string; turnId?: string },
-): Promise<string[]> {
-	const stopped = await db
-		.update(chatsTurns)
-		.set({ superseded: true, stopReason: "cancelled" })
-		.where(
-			and(
-				eq(chatsTurns.agentId, query.agentId),
-				eq(chatsTurns.groupId, query.groupId),
-				eq(chatsTurns.superseded, false),
-				query.turnId
-					? and(
-							eq(chatsTurns.id, query.turnId),
-							inArray(chatsTurns.status, ["queued", "running"]),
-						)
-					: eq(chatsTurns.status, "running"),
-			),
-		)
-		.returning(replacedColumns);
-	await stopReplaced(deps, stopped);
-	return stopped.map((turn) => turn.id);
-}
-
 /** A turn superseded twice keeps the reason it was stopped for first. */
 const firstStopReason = (reason: ChatsTurnStopReason) =>
 	sql<ChatsTurnStopReason>`coalesce(${chatsTurns.stopReason}, ${reason})`;

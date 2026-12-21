@@ -110,7 +110,6 @@ import {
 	enqueueHelloTurn,
 	enqueueInstalledTurn,
 	restartTurnsOn,
-	stopTurns,
 } from "./turns/engine";
 import { STALE_TURN_MS } from "./turns/flow";
 import { OWNER_NOTES_FILE, storedOwnerNotes } from "./turns/owner-notes";
@@ -1259,29 +1258,6 @@ export const chatsRouter = {
 				}
 			}
 			return { messageId: input.messageId };
-		}),
-
-	/**
-	 * Stops a Dev's work in a chat, for a member of the chat: the turn named, or else the Dev's running turns there.
-	 * Safe to call again, or after the turn ended.
-	 */
-	stopTurn: chatsProcedure
-		.input(
-			groupInput.extend({
-				devId: z.string().uuid(),
-				turnId: z.string().uuid().optional(),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			await assertMember(ctx.session.user.id, input.groupId);
-			const runtime = chatsTurnRuntime();
-			if (!runtime) return { stopped: [] };
-			const stopped = await stopTurns(runtime, {
-				agentId: input.devId,
-				groupId: input.groupId,
-				turnId: input.turnId,
-			});
-			return { stopped };
 		}),
 
 	/** The person has read the group up to this message; null when they already had, since a read only moves forward. */

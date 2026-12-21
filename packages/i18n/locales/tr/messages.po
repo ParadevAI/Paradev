@@ -1083,9 +1083,6 @@ msgstr "{daysRemaining, plural, one {Hesabınız devre dışı bırakıldı ve #
 msgid "{dev} couldn't finish"
 msgstr "{dev} bitiremedi"
 
-msgid "{dev} is done"
-msgstr "{dev} bitirdi"
-
 msgid "{dev} is working…"
 msgstr "{dev} çalışıyor…"
 
@@ -6921,9 +6918,6 @@ msgstr "Arka plan görevi durdurulamadı"
 
 msgid "Couldn't stop the chat"
 msgstr "Sohbet durdurulamadı"
-
-msgid "Couldn't stop the Dev"
-msgstr "Dev durdurulamadı"
 
 msgid "Couldn't switch the account"
 msgstr "Hesap değiştirilemedi"
@@ -21162,9 +21156,6 @@ msgstr "Sayfa izlemesi durduruluyor"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what} içindeki ajan durduruluyor"
-
-msgid "Stopping…"
-msgstr "Durduruluyor…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Ajanı durdurur ve bunu hemen gönderir"

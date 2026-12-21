@@ -28,7 +28,7 @@ const TURN: LiveTurn = {
 	}),
 };
 
-const row = (showsWork: boolean, onStop?: () => Promise<void>) =>
+const row = (showsWork: boolean) =>
 	renderToStaticMarkup(
 		<WorkingRow
 			state={STATE}
@@ -36,7 +36,6 @@ const row = (showsWork: boolean, onStop?: () => Promise<void>) =>
 			turn={TURN}
 			isGroup={false}
 			showsWork={showsWork}
-			onStop={onStop}
 		/>,
 	);
 
@@ -45,11 +44,6 @@ describe("WorkingRow", () => {
 		const markup = row(false);
 		expect(markup).toContain("Trip is working…");
 		expect(markup).not.toContain("flights.csv");
-	});
-
-	it("offers a chat member a Stop button for the Dev, only when it can be stopped", () => {
-		expect(row(false, async () => {})).toContain('aria-label="Stop Trip"');
-		expect(row(false)).not.toContain("Stop Trip");
 	});
 
 	it("shows the Dev's owner with the debug view its tool calls", () => {

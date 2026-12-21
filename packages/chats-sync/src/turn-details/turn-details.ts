@@ -45,7 +45,7 @@ export function tracedTurn(
 			active: [],
 			finished: details.asks.filter((a) => a.trace).map(toLiveTurn),
 			quiet: [],
-			outcomes: [],
+			failures: [],
 		},
 	};
 }
