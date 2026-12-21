@@ -1268,13 +1268,17 @@ describe("probeIdentity", () => {
 			});
 			if (init.method === "DELETE") return new Response(null, { status: 204 });
 			if (body.id === undefined) return new Response(null, { status: 202 });
-			const text = { type: "text", text: JSON.stringify(workspaces) };
 			const result =
 				body.method !== "tools/call"
 					? { protocolVersion: "2025-06-18" }
 					: form === "structured"
-						? { structuredContent: workspaces, content: [text] }
-						: { content: [text] };
+						? {
+								structuredContent: workspaces,
+								content: [{ type: "text", text: "Listed workspaces." }],
+							}
+						: {
+								content: [{ type: "text", text: JSON.stringify(workspaces) }],
+							};
 			return new Response(
 				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
 				{
