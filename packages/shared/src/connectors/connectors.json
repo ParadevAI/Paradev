@@ -1910,7 +1910,7 @@
 						{
 							"name": "api_key",
 							"label": "SerpApi API key",
-							"description": "SerpApi dashboard → Api Key (serpapi.com/manage-api-key)",
+							"description": "Find it at serpapi.com/manage-api-key",
 							"required": true,
 							"secret": true
 						}

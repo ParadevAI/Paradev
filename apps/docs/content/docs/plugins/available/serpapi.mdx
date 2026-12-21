@@ -17,7 +17,7 @@ Tools come from SerpApi's own MCP server at `https://mcp.serpapi.com/mcp`. Parad
 | `search_table` | Runs the same search as `search` and returns an interactive table for apps that show MCP Apps. |
 | `search_dashboard` | Runs the same search as `search` and returns an interactive dashboard for apps that show MCP Apps. |
 
-Paradev does not show MCP Apps, so agents should use `search` and `extract`. The server also has the resource `serpapi://engines`, which lists the engines, and `serpapi://engines/<engine>`, which lists the parameters of one engine.
+Paradev does not show MCP Apps, so agents should use `search` and `extract`. The server also lists its engines and their parameters as MCP resources, but Paradev passes only tools through. The engines and their parameters are in [SerpApi's API reference](https://serpapi.com/search-api).
 
 ## Limits
 
@@ -25,6 +25,7 @@ Paradev does not show MCP Apps, so agents should use `search` and `extract`. The
 - Each page that `extract` gets uses one search. A crawl of 10 pages can use 10 searches.
 - The free plan has 250 searches each month and 50 searches each hour. Paid plans have more. See [SerpApi pricing](https://serpapi.com/pricing).
 - `extract` obeys each site's `robots.txt`. It cannot get pages that `robots.txt` blocks for SerpApi.
+- When the hourly limit or the monthly searches run out, tools return an error.
 
 ## Authentication
 
@@ -32,4 +33,6 @@ Paradev does not show MCP Apps, so agents should use `search` and `extract`. The
 |:-------|:--------|
 | API key | Paste your SerpApi API key. Find it in your SerpApi dashboard at [serpapi.com/manage-api-key](https://serpapi.com/manage-api-key). |
 
-Connect from the plugin's page in **Plugins**. Paradev keeps the key. The agent and your machine never see it. Paradev reads the account ID and email of the key from SerpApi's [Account API](https://serpapi.com/account-api), which is free and does not use searches. If you make a new API key in SerpApi, the old key stops working: connect again with the new key.
+Connect from the plugin's page in **Plugins**. Paradev keeps the key. The agent and your machine never see it. Paradev reads the account ID and email of the key from SerpApi's [Account API](https://serpapi.com/account-api), which is free and does not use searches.
+
+If SerpApi stops accepting the key, tools return "No valid SerpApi API key was provided." Paradev does not show this as a disconnected plugin. Connect again with your current key.

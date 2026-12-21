@@ -957,7 +957,7 @@ describe("probeIdentity", () => {
 		});
 	});
 
-	test("serpapi_mcp refuses a key SerpApi rejects without echoing it", async () => {
+	test("serpapi_mcp refuses a key SerpApi rejects, and its error leaves out the URL that holds the key", async () => {
 		respond(null, {
 			status: 401,
 			body: '{"error":"Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key"}',
@@ -970,7 +970,7 @@ describe("probeIdentity", () => {
 		);
 
 		await expect(probe).rejects.toThrow(/401 .*Invalid API key/);
-		await expect(probe).rejects.not.toThrow(/serp-wrong/);
+		await expect(probe).rejects.not.toThrow(/account\.json|serp-wrong/);
 	});
 
 	test("apify_mcp reads an API token's user from /v2/users/me", async () => {
