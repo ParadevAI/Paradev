@@ -156,7 +156,7 @@ export const tasksList = defineOperation({
 				? await ctx.api.integration.linear.workspace.query({ organizationId })
 				: null;
 		// A local sort is only right over every match, so a sorted search reads them all.
-		const sortsLocally = sort !== null && Boolean(filters.search);
+		const sortsLocally = sort !== null && Boolean(filters.search?.trim());
 		const wanted = sortsLocally
 			? MAX_LINEAR_ISSUES
 			: filters.offset + filters.limit;

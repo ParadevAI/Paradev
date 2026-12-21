@@ -157,7 +157,11 @@ describe("tasks_list", () => {
 
 	test("stops fetching Linear issues once the page is filled", async () => {
 		const issues = [issue("A", {}), issue("B", {}), issue("C", {})];
-		for (const input of [{ sortBy: "priority" }, { search: "x" }]) {
+		for (const input of [
+			{ sortBy: "priority" },
+			{ search: "x" },
+			{ search: " ", sortBy: "priority" },
+		]) {
 			const { queries } = await listLinear(issues, { ...input, limit: 1 }, 1);
 			expect(queries).toHaveLength(1);
 		}
