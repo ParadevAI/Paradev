@@ -33,6 +33,53 @@ export interface SessionLog {
 	append(input: AppendInput): Promise<{ duplicate: boolean }>;
 }
 
+/** A message sent to a session from outside its steps, such as the Dev's message to its helper. */
+export interface SessionMessage {
+	messageId: string;
+	text: string;
+}
+
+/** The log with what reaches it from outside a step: messages, kept once per id until a step reads them. */
+export interface SessionLogClient extends SessionLog {
+	sendMessage(message: SessionMessage): Promise<{ duplicate: boolean }>;
+	/** The messages no step has read yet, oldest first. */
+	unread(): Promise<{ id: string; text: string }[]>;
+	markRead(messageIds: string[]): Promise<void>;
+	/** The entries one append wrote. */
+	readStep(stepKey: string): Promise<TranscriptRow[]>;
+}
+
+/** The session's log was deleted, with its Dev or chat or by hand: nothing is read from it or written to it again. */
+export class SessionLogGone extends Error {
+	constructor(readonly sessionId: string) {
+		super(`The log of session ${sessionId} was deleted`);
+	}
+}
+
+/** The step key of a rolled-over session's first entry: the note the session before it left. */
+export const HANDOVER_KEY = "handover";
+
+/** A pi entry that is not in the model's context: the first turn puts the note in its input. */
+export const handoverEntry = (note: string, at: Date) => ({
+	type: "custom",
+	customType: "handover",
+	id: crypto.randomUUID(),
+	parentId: null,
+	timestamp: at.toISOString(),
+	data: { note },
+});
+
+export function handoverNoteOf(rows: TranscriptRow[]): string | null {
+	const row = rows.find((r) => r.stepKey === HANDOVER_KEY);
+	const note = (row?.entry as { data?: { note?: unknown } } | undefined)?.data
+		?.note;
+	return typeof note === "string" ? note : null;
+}
+
+/** No turn has run in the session yet. */
+export const isFresh = (rows: TranscriptRow[]) =>
+	rows.every((row) => row.stepKey === HANDOVER_KEY);
+
 export const stepKey = (key: {
 	turnId: string;
 	step: number;
@@ -46,7 +93,7 @@ export function httpSessionLog(options: {
 	/** Asked on each request, so a long step can use a fresh ticket. */
 	writeTicket: () => Promise<string>;
 	fetch?: typeof fetch;
-}): SessionLog {
+}): SessionLogClient {
 	const fetcher = options.fetch ?? fetch;
 	const base = `${options.baseUrl.replace(/\/+$/, "")}/v2/agent-runtime/sessions/${encodeURIComponent(options.sessionId)}`;
 	const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
@@ -57,6 +104,7 @@ export function httpSessionLog(options: {
 				...(init?.headers ?? {}),
 			},
 		});
+		if (response.status === 410) throw new SessionLogGone(options.sessionId);
 		if (!response.ok) {
 			throw new Error(
 				`Session log ${path} failed: ${response.status} ${await response.text()}`,
@@ -64,6 +112,12 @@ export function httpSessionLog(options: {
 		}
 		return (await response.json()) as T;
 	};
+	const post = (body: unknown) =>
+		request<{ duplicate: boolean }>("append", {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify(body),
+		});
 	return {
 		async read() {
 			const rows: TranscriptRow[] = [];
@@ -76,11 +130,22 @@ export function httpSessionLog(options: {
 				rows.push(...page.entries);
 			}
 		},
-		append: (input) =>
-			request("append", {
-				method: "POST",
-				headers: { "content-type": "application/json" },
-				body: JSON.stringify(input),
-			}),
+		append: (input) => post(input),
+		sendMessage: (message) => post({ kind: "message", ...message }),
+		async markRead(messageIds) {
+			if (messageIds.length > 0) await post({ kind: "read", messageIds });
+		},
+		async unread() {
+			const { messages } = await request<{
+				messages: { id: string; text: string }[];
+			}>("inbox");
+			return messages;
+		},
+		async readStep(stepKey) {
+			const { entries } = await request<{ entries: TranscriptRow[] }>(
+				`transcript?stepKey=${encodeURIComponent(stepKey)}`,
+			);
+			return entries;
+		},
 	};
 }

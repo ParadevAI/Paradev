@@ -1074,6 +1074,30 @@ describe("a helper's messages", () => {
 		expect(messages.marked).toEqual(["m-0"]);
 	});
 
+	test("are the first input of a run that a message started, which has no task of its own", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const messages = inbox(["Now check 2023"]);
+		let seen = "";
+		const model = await scriptedModel([
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("Done.");
+			},
+		]);
+		const input = stepInput({
+			sessionLog: log,
+			boxHost: box,
+			helper: writer(),
+			model,
+			steering: messages.steering,
+		});
+		await runTurnStep({ ...input, turn: { ...input.turn, input: "" } });
+		expect(seen).toContain("Now check 2023");
+		expect(seen).not.toContain("\n\nNow check 2023");
+		expect(messages.marked).toEqual(["m-0"]);
+	});
+
 	test("are not taken after the model failed", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();

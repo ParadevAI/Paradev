@@ -167,10 +167,14 @@ describe("AgentSessionLog", () => {
 
 	it("keeps a message sent from outside a step once by its id, unread until a step reads it", () => {
 		const { log } = newLog();
-		expect(log.appendMessage({ messageId: "m1", text: "check 2024 too" })).toEqual({
+		expect(
+			log.appendMessage({ messageId: "m1", text: "check 2024 too" }),
+		).toEqual({
 			duplicate: false,
 		});
-		expect(log.appendMessage({ messageId: "m1", text: "check 2024 too" })).toEqual({
+		expect(
+			log.appendMessage({ messageId: "m1", text: "check 2024 too" }),
+		).toEqual({
 			duplicate: true,
 		});
 		log.appendMessage({ messageId: "m2", text: "and 2023" });

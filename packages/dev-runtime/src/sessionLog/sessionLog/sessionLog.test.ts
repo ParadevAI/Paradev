@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
 	type AppendInput,
+	HANDOVER_KEY,
+	handoverEntry,
+	handoverNoteOf,
 	httpSessionLog,
+	isFresh,
+	SessionLogGone,
 	type TranscriptRow,
 } from "./sessionLog.ts";
 
@@ -11,10 +16,30 @@ function fakeHub(pageSize: number) {
 	const transcript: TranscriptRow[] = [];
 	const acp: unknown[] = [];
 	const tickets: string[] = [];
+	const inbox = new Map<string, { text: string; read: boolean }>();
 	const handle = async (url: URL, init?: RequestInit) => {
 		const path = url.pathname.replace("/v2/agent-runtime/sessions/s1/", "");
+		const body = init?.body ? JSON.parse(String(init.body)) : null;
+		if (path === "append" && body.kind === "message") {
+			if (inbox.has(body.messageId)) return { duplicate: true };
+			inbox.set(body.messageId, { text: body.text, read: false });
+			return { duplicate: false };
+		}
+		if (path === "append" && body.kind === "read") {
+			for (const id of body.messageIds as string[]) {
+				const message = inbox.get(id);
+				if (message) message.read = true;
+			}
+			return { duplicate: false };
+		}
+		if (path === "inbox")
+			return {
+				messages: [...inbox]
+					.filter(([, message]) => !message.read)
+					.map(([id, message]) => ({ id, text: message.text })),
+			};
 		if (path === "append") {
-			const input = JSON.parse(String(init?.body)) as AppendInput;
+			const input = body as AppendInput;
 			if (steps.has(input.stepKey)) return { duplicate: true };
 			steps.add(input.stepKey);
 			for (const entry of input.transcript ?? [])
@@ -26,6 +51,12 @@ function fakeHub(pageSize: number) {
 			acp.push(...(input.acp ?? []));
 			return { duplicate: false };
 		}
+		if (path === "transcript" && url.searchParams.has("stepKey"))
+			return {
+				entries: transcript.filter(
+					(row) => row.stepKey === url.searchParams.get("stepKey"),
+				),
+			};
 		if (path === "transcript") {
 			const after = Number(url.searchParams.get("after"));
 			return {
@@ -84,5 +115,59 @@ describe("the session log", () => {
 		expect(await log.append(step)).toEqual({ duplicate: true });
 		expect(await log.read()).toHaveLength(1);
 		expect(hub.acp).toHaveLength(1);
+	});
+
+	test("a message from outside a step is kept once by its id and read until a step marks it read", async () => {
+		const log = logOn(fakeHub(10));
+		expect(
+			await log.sendMessage({ messageId: "m1", text: "and 2023" }),
+		).toEqual({ duplicate: false });
+		expect(
+			await log.sendMessage({ messageId: "m1", text: "and 2023" }),
+		).toEqual({ duplicate: true });
+		expect(await log.unread()).toEqual([{ id: "m1", text: "and 2023" }]);
+		await log.markRead(["m1"]);
+		expect(await log.unread()).toEqual([]);
+	});
+
+	test("reads one step's entries by its key", async () => {
+		const log = logOn(fakeHub(10));
+		await log.append({ stepKey: "a", turnId: "t1", transcript: [{ n: 1 }] });
+		await log.append({ stepKey: "b", turnId: "t1", transcript: [{ n: 2 }] });
+		expect(await log.readStep("b")).toEqual([
+			{ seq: 2, stepKey: "b", entry: { n: 2 } },
+		]);
+	});
+
+	test("a deleted log is gone: reads and writes throw SessionLogGone", async () => {
+		const log = httpSessionLog({
+			baseUrl: "http://realtime.test",
+			sessionId: "s1",
+			writeTicket: async () => "ticket-1",
+			fetch: (async () =>
+				Response.json(
+					{ error: "The session was deleted" },
+					{ status: 410 },
+				)) as unknown as typeof fetch,
+		});
+		await expect(log.read()).rejects.toBeInstanceOf(SessionLogGone);
+		await expect(
+			log.append({ stepKey: "a", turnId: "t1" }),
+		).rejects.toBeInstanceOf(SessionLogGone);
+	});
+
+	test("a rolled-over session's first entry holds the handover note, and the session is fresh until a turn ran in it", () => {
+		const first = {
+			seq: 1,
+			stepKey: HANDOVER_KEY,
+			entry: handoverEntry("Alice likes green tea.", new Date(0)),
+		};
+		expect(handoverNoteOf([first])).toBe("Alice likes green tea.");
+		expect(handoverNoteOf([])).toBeNull();
+		expect(isFresh([first])).toBe(true);
+		expect(isFresh([first, { seq: 2, stepKey: "t1:0:1:0", entry: {} }])).toBe(
+			false,
+		);
+		expect(first.entry).toMatchObject({ type: "custom", parentId: null });
 	});
 });
