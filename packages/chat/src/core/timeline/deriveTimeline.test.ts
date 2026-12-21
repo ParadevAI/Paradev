@@ -452,3 +452,44 @@ test("an unrecognized agent message shape cannot crash the timeline", () => {
 		{ kind: "item", item: { ...item, text: "" } },
 	]);
 });
+
+test("a resumed message can receive text deltas after a metadata-only snapshot", () => {
+	const item = message("::archive-thread{}", 1);
+	const snapshot = reduceMany(emptySnapshot(), [env(item, "t1")]);
+	const turns = new Map([
+		["t1", { id: "t1", status: "running" as const, startedAtMs: 1 }],
+	]);
+	const timeline = deriveTimeline({ ...snapshot, turns }, { harness: "codex" });
+	expect(timeline[0]?.entries).toEqual([
+		{ kind: "item", item: { ...item, text: "" } },
+	]);
+	const finished = reduceMany(snapshot, [
+		env({ ...item, completedAtMs: 2 }, "t1"),
+	]);
+	expect(
+		deriveTimeline({ ...finished, turns }, { harness: "codex" })[0]?.entries,
+	).toEqual([]);
+});
+
+test("unchanged child replies with metadata keep their projected identity", () => {
+	const child = {
+		...message("::archive-thread{}\nDone.", 2),
+		parentItemId: "parent",
+	};
+	const first = reduceMany(emptySnapshot(), [
+		env(toolCall("parent", "completed", 1), "t1"),
+		env(child, "t1"),
+	]);
+	const session = { status: "idle", harness: "codex-acp" } as const;
+	const previous = deriveChildrenByParent({ ...first, session });
+	const next = reduceMany(first, [env(message("next", 3), "t1")]);
+	expect(
+		deriveChildrenByParent({ ...next, session }, previous).get("parent"),
+	).toBe(previous.get("parent"));
+	expect(
+		deriveChildrenByParent(
+			{ ...next, session: { ...session, harness: "claude-acp" } },
+			previous,
+		).get("parent"),
+	).toEqual([child]);
+});

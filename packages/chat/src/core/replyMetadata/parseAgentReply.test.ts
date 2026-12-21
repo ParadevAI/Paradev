@@ -109,3 +109,13 @@ test("keeps code in list items and reads the directive after the list", () => {
 		);
 	}
 });
+
+test("a completed directive followed by prose is visible before the stream ends", () => {
+	const text = `${browser} is the browser status format.`;
+	expect(parseAgentReply(text, "codex", true).text).toBe(text);
+});
+
+test("a task notification in an indented code example stays literal", () => {
+	const text = `Example\n\n    ${notification}\n\nDone.`;
+	expect(parseAgentReply(text, "claude-acp").text).toBe(text);
+});
