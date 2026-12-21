@@ -13,12 +13,19 @@ stub(db.query.members, {
 		CREATOR_ORGS.map((organizationId) => ({ organizationId })),
 	findFirst: async () => membership,
 });
-stub(posthog, { capture: () => {}, isFeatureEnabled: async () => false });
+const flagsOn = new Set<string>();
+stub(posthog, {
+	capture: () => {},
+	isFeatureEnabled: async (flag: string, distinctId: string) =>
+		flagsOn.has(`${flag}@${distinctId}`),
+});
 
 const {
 	createCallerFactory,
 	createTRPCContext,
 	createTRPCRouter,
+	DEBUG_VIEW_FLAG,
+	debugProcedure,
 	personProcedure,
 } = await import("./trpc");
 const { isMember } = await import("./lib/cloud-guards");
@@ -54,6 +61,9 @@ const router = createTRPCRouter({
 		organization: createTRPCRouter({
 			sources: createTRPCRouter({ add: reached }),
 		}),
+	}),
+	debug: createTRPCRouter({
+		organization: debugProcedure.query(({ ctx }) => ctx.activeOrganizationId),
 	}),
 	user: createTRPCRouter({
 		myOrganization: personProcedure.query(
@@ -218,6 +228,42 @@ describe("a bearer's token", () => {
 			tokenOrganizations: ["box-org"],
 		});
 		expect(await bearer.user.myOrganization()).toBe("other-org");
+	});
+});
+
+describe("a debug procedure", () => {
+	const person = callerFor({ sandboxCaller: null });
+
+	test("is refused while the debug flag is off for the organization", async () => {
+		expect(await outcome(() => person.debug.organization())).toBe("FORBIDDEN");
+	});
+
+	test("is reached when the flag is on for the organization the caller acts in", async () => {
+		flagsOn.add(`${DEBUG_VIEW_FLAG}@box-org`);
+		try {
+			expect(await person.debug.organization()).toBe("box-org");
+			expect(
+				await outcome(() =>
+					callerFor({
+						sandboxCaller: null,
+						organization: "other-org",
+					}).debug.organization(),
+				),
+			).toBe("FORBIDDEN");
+		} finally {
+			flagsOn.clear();
+		}
+	});
+
+	test("is refused to a cloud workspace even with the flag on", async () => {
+		flagsOn.add(`${DEBUG_VIEW_FLAG}@box-org`);
+		try {
+			expect(await outcome(() => callerFor().debug.organization())).toBe(
+				"FORBIDDEN",
+			);
+		} finally {
+			flagsOn.clear();
+		}
 	});
 });
 
