@@ -66,21 +66,34 @@ describe("redisRefreshLock", () => {
 		});
 	});
 
-	test("a SET that lands after the timeout holds the key until the caller releases it", async () => {
-		const { redis, store } = fakeRedis({
-			setDelayMs: timing.callTimeoutMs * 2,
-		});
-		const answer = await redisRefreshLock(redis, timing).acquire("c1");
-		if (!answer || !("unavailable" in answer))
-			throw new Error("expected an unavailable lock");
-
+	describe("a SET that lands after the timeout", () => {
+		const lateSet = async () => {
+			const { redis, store } = fakeRedis({
+				setDelayMs: timing.callTimeoutMs * 2,
+			});
+			const answer = await redisRefreshLock(redis, timing).acquire("c1");
+			if (!answer || !("unavailable" in answer))
+				throw new Error("expected an unavailable lock");
+			return { answer, store };
+		};
 		const settled = () =>
 			new Promise((resolve) => setTimeout(resolve, timing.callTimeoutMs * 3));
-		await settled();
-		expect(store.size).toBe(1);
 
-		answer.release();
-		await settled();
-		expect(store.size).toBe(0);
+		test("holds the key until the caller releases it", async () => {
+			const { answer, store } = await lateSet();
+			await settled();
+			expect(store.size).toBe(1);
+
+			answer.release();
+			await settled();
+			expect(store.size).toBe(0);
+		});
+
+		test("is removed when the caller released before it landed", async () => {
+			const { answer, store } = await lateSet();
+			answer.release();
+			await settled();
+			expect(store.size).toBe(0);
+		});
 	});
 });

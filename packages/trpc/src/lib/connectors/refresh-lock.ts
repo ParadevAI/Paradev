@@ -72,10 +72,9 @@ export function redisRefreshLock(
 				const taken = await withTimeout(setting, timing.callTimeoutMs);
 				if (taken !== "OK") return null;
 			} catch (error) {
-				const detail = error instanceof Error ? error.message : String(error);
 				console.warn("[connectors] refresh lock unavailable", {
 					connectionId,
-					error: detail,
+					error: error instanceof Error ? error.message : String(error),
 				});
 				const releaseIfOwned = () =>
 					redis.eval(RELEASE_IF_OWNED, [key], [owner]).catch(() => {});

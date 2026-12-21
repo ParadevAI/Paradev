@@ -47,7 +47,8 @@ export class UnrefreshableConnectionError extends Error {
 
 /**
  * The token endpoint was unreachable, answered 5xx or 429, or sent a body that
- * is not JSON. The connection is not
+ * is not JSON; or the refresh lock could not be taken, so a refresh that must
+ * hold it did not run. The connection is not
  * known to be bad, so it must not be disconnected or reported as needing
  * reauthorization — the caller is expected to surface this as a bad gateway.
  */
@@ -226,6 +227,7 @@ async function lockedRefresh(
 		throw new ConnectorUnavailableError(
 			row.connector,
 			"another refresh is still running",
+			"refresh lock",
 		);
 	}
 	try {
