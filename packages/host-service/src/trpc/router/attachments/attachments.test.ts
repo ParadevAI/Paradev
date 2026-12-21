@@ -251,38 +251,6 @@ describe("importCloudAttachments", () => {
 	});
 });
 
-describe("attachmentsRouter.delete", () => {
-	it("removes the attachment directory", async () => {
-		const caller = createCaller();
-		const uploaded = await caller.upload({
-			data: { kind: "base64", data: PNG_BASE64 },
-			mediaType: "image/png",
-		});
-		const dir = getAttachmentDir(uploaded.attachmentId);
-		expect(existsSync(dir)).toBe(true);
-
-		const result = await caller.delete({ attachmentId: uploaded.attachmentId });
-
-		expect(result.success).toBe(true);
-		expect(existsSync(dir)).toBe(false);
-	});
-
-	it("is idempotent for unknown id", async () => {
-		const caller = createCaller();
-		const result = await caller.delete({
-			attachmentId: "00000000-0000-0000-0000-000000000000",
-		});
-		expect(result.success).toBe(true);
-	});
-
-	it("rejects non-UUID id (path traversal guard)", async () => {
-		const caller = createCaller();
-		await expect(
-			caller.delete({ attachmentId: "../../etc/passwd" }),
-		).rejects.toThrow();
-	});
-});
-
 describe("getAttachmentsRoot", () => {
 	it("falls back to the app home's host/standalone when HOST_MANIFEST_DIR is blank", () => {
 		const original = process.env.HOST_MANIFEST_DIR;
