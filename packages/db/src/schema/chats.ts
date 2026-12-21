@@ -225,6 +225,10 @@ export const chatsMessages = chatsSchema.table(
 		uniqueIndex("messages_turn_tool_call_idx")
 			.on(t.turnId, t.toolCallId)
 			.where(sql`${t.toolCallId} is not null`),
+		index("messages_text_search_idx").using(
+			"gin",
+			sql`to_tsvector('simple', ${t.text})`,
+		),
 	],
 );
 

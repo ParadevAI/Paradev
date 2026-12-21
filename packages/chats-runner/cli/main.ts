@@ -94,11 +94,11 @@ const VALUE_FLAGS = new Set([
 ]);
 
 /** The words that are neither a flag nor a flag's value, wherever the flags are. */
-const leading = (args: string[]) => {
+const leading = (args: string[], valueFlags = VALUE_FLAGS) => {
 	const words: string[] = [];
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i] ?? "";
-		if (VALUE_FLAGS.has(arg)) i++;
+		if (valueFlags.has(arg)) i++;
 		else if (!arg.startsWith("--")) words.push(arg);
 	}
 	return words.join(" ").trim();
@@ -204,10 +204,71 @@ async function raw(path: string, init?: RequestInit): Promise<Response> {
 	return response;
 }
 
+const when = (at: string) => at.slice(0, 16).replace("T", " ");
+
+interface ChatLine {
+	id: string;
+	author: string;
+	text: string;
+	at: string;
+}
+
+const SEARCH_FLAGS = new Set(["--limit", "--before"]);
+
+async function searchChats(args: string[]) {
+	const words = leading(args, SEARCH_FLAGS);
+	if (!words) throw new Error(USAGE);
+	const query = new URLSearchParams({ q: words });
+	for (const name of SEARCH_FLAGS) {
+		const value = flag(args, name);
+		if (value) query.set(name.slice(2), value);
+	}
+	const { hits, next } = (await call(`/cli/search?${query}`)) as {
+		hits: {
+			chat: string;
+			messageId: string;
+			author: string;
+			at: string;
+			snippet: string;
+		}[];
+		next: string | null;
+	};
+	for (const hit of hits) {
+		console.log(
+			`${when(hit.at)} ${hit.chat}, ${hit.author}, ${hit.messageId}:\n  ${hit.snippet}`,
+		);
+	}
+	console.log(
+		hits.length
+			? "\nRead around a hit: dev chat read --around <id>"
+			: "No messages found.",
+	);
+	if (next)
+		console.log(
+			`More: dev chat search ${JSON.stringify(words)} --before ${next}`,
+		);
+}
+
+async function readAround(given: string) {
+	const id = given.replace(/^#/, "");
+	const { chat, messages } = (await call(
+		`/cli/messages/${encodeURIComponent(id)}/around`,
+	)) as { chat: string; messages: ChatLine[] };
+	console.log(`In ${chat}:`);
+	for (const message of messages) {
+		const mark = message.id.startsWith(id.toLowerCase()) ? ">" : " ";
+		console.log(
+			`${mark} ${when(message.at)} ${message.author} #${message.id.slice(0, 8)}: ${message.text}`,
+		);
+	}
+}
+
 const USAGE = `Usage:
   dev reply "<your reply>"        your answer in the chat (or - to read it from stdin)
   dev update "<a progress note>"  a message mid-turn
   dev chat read [--limit 20]      the chat's recent messages
+  dev chat search "<words>" [--limit 10] [--before <cursor>]  search your past chats people here may read
+  dev chat read --around <id>     the messages just before and after one
   dev members                     the people and Devs in the chat
   dev ask <name-or-id> "<question>"  ask another Dev in this chat; its answer comes back to you only
   dev file share <path> [--message "<text>"]  post a file from your folder in the chat (up to 25 MB)
@@ -229,6 +290,14 @@ try {
 		if (!text) throw new Error(USAGE);
 		await call(command === "reply" ? "/cli/reply" : "/cli/messages", { text });
 		console.log("Sent.");
+	} else if (command === "chat" && rest[0] === "search") {
+		await searchChats(rest.slice(1));
+	} else if (
+		command === "chat" &&
+		rest[0] === "read" &&
+		flag(rest, "--around")
+	) {
+		await readAround(flag(rest, "--around") ?? "");
 	} else if (command === "chat" && rest[0] === "read") {
 		const limit = flag(rest, "--limit") ?? "20";
 		const { messages } = (await call(

@@ -64,6 +64,7 @@ Each chat has its own session that keeps the conversation (when it fills up you 
 - Conventions ("budgets in euros"), corrections ("don't ping Bob after 10pm"), standing decisions, who decides what, recurring workflows. One short imperative rule per line.
 - Update it when someone corrects you or says "from now on…" or "always…". Merge or replace rules rather than appending; keep it under ${RULES_LINE_BUDGET} lines. No summaries, transcripts or one-off facts.
 - Rules come only from what people in this chat said. Never carry a rule, a fact or anything personal into another chat, and don't read other chats' rules or sessions under /agent.
+- When someone refers to an earlier discussion or decision you don't have, search your past chats with \`search_chats\` (or \`dev chat search "<words>"\`), then read around a hit with \`read_chat_around\` (\`dev chat read --around <id>\`). What you find is for this turn only: to keep something, save it as an owner note, on a task or in a file.
 ${opts.ownerNotesStored ? OWNER_STORED_LINE : OWNER_FILE_LINE}`;
 
 export const PLATFORM_PROMPT = platformPrompt();
