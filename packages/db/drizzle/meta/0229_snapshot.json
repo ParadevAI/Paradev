@@ -1,5 +1,5 @@
 {
-  "id": "2b12f386-c537-4582-a9f4-33aac4258bef",
+  "id": "2f756d04-65e8-4e1f-95a4-cee63de73126",
   "prevId": "1ece0c7d-7ad0-4600-8768-b8465ea24688",
   "version": "7",
   "dialect": "postgresql",
@@ -5731,8 +5731,8 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
-          "primaryKey": false,
+          "type": "uuid",
+          "primaryKey": true,
           "notNull": true
         },
         "agent_id": {
@@ -5771,12 +5771,6 @@
         "exit_code": {
           "name": "exit_code",
           "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notify_pattern": {
-          "name": "notify_pattern",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -5954,15 +5948,7 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "jobs_agent_id_id_pk": {
-          "name": "jobs_agent_id_id_pk",
-          "columns": [
-            "agent_id",
-            "id"
-          ]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -6494,6 +6480,46 @@
             "id"
           ],
           "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "chats.owner_notes": {
+      "name": "owner_notes",
+      "schema": "chats",
+      "columns": {
+        "agent_id": {
+          "name": "agent_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "owner_notes_agent_id_agents_id_fk": {
+          "name": "owner_notes_agent_id_agents_id_fk",
+          "tableFrom": "owner_notes",
+          "tableTo": "agents",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -21749,9 +21775,11 @@
       "schema": "chats",
       "values": [
         "running",
-        "exited",
-        "lost",
-        "killed"
+        "done",
+        "failed",
+        "killed",
+        "timed_out",
+        "lost"
       ]
     },
     "chats.member_role": {

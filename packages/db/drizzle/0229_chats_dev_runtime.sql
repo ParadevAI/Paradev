@@ -2,7 +2,7 @@ CREATE TYPE "chats"."helper_status" AS ENUM('running', 'ended');--> statement-br
 CREATE TYPE "chats"."helper_stop_reason" AS ENUM('completed', 'failed', 'limit', 'stopped', 'lost');--> statement-breakpoint
 CREATE TYPE "chats"."helper_type" AS ENUM('researcher', 'planner', 'writer', 'reviewer');--> statement-breakpoint
 CREATE TYPE "chats"."job_kind" AS ENUM('shell', 'monitor');--> statement-breakpoint
-CREATE TYPE "chats"."job_status" AS ENUM('running', 'exited', 'lost', 'killed');--> statement-breakpoint
+CREATE TYPE "chats"."job_status" AS ENUM('running', 'done', 'failed', 'killed', 'timed_out', 'lost');--> statement-breakpoint
 CREATE TYPE "chats"."session_kind" AS ENUM('chat', 'helper');--> statement-breakpoint
 CREATE TYPE "chats"."turn_runtime" AS ENUM('box', 'function');--> statement-breakpoint
 CREATE TYPE "chats"."turn_started_by" AS ENUM('message', 'task', 'task_comment', 'ask', 'notice', 'hello', 'added', 'answer');--> statement-breakpoint
@@ -23,14 +23,13 @@ CREATE TABLE "chats"."helpers" (
 );
 --> statement-breakpoint
 CREATE TABLE "chats"."jobs" (
-	"id" text NOT NULL,
+	"id" uuid PRIMARY KEY NOT NULL,
 	"agent_id" uuid NOT NULL,
 	"group_id" uuid NOT NULL,
 	"turn_id" uuid,
 	"kind" "chats"."job_kind" NOT NULL,
 	"status" "chats"."job_status" DEFAULT 'running' NOT NULL,
 	"exit_code" integer,
-	"notify_pattern" text,
 	"started_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"ended_at" timestamp with time zone,
 	"session_id" uuid,
@@ -38,8 +37,12 @@ CREATE TABLE "chats"."jobs" (
 	"life_ms" integer,
 	"stop_reason" text,
 	"notices" integer DEFAULT 0 NOT NULL,
-	"notices_since" timestamp with time zone,
-	CONSTRAINT "jobs_agent_id_id_pk" PRIMARY KEY("agent_id","id")
+	"notices_since" timestamp with time zone
+);
+--> statement-breakpoint
+CREATE TABLE "chats"."owner_notes" (
+	"agent_id" uuid PRIMARY KEY NOT NULL,
+	"text" text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "chats"."sessions" (
@@ -63,6 +66,7 @@ ALTER TABLE "chats"."jobs" ADD CONSTRAINT "jobs_agent_id_agents_id_fk" FOREIGN K
 ALTER TABLE "chats"."jobs" ADD CONSTRAINT "jobs_group_id_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "chats"."groups"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."jobs" ADD CONSTRAINT "jobs_turn_id_turns_id_fk" FOREIGN KEY ("turn_id") REFERENCES "chats"."turns"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."jobs" ADD CONSTRAINT "jobs_session_id_sessions_id_fk" FOREIGN KEY ("session_id") REFERENCES "chats"."sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "chats"."owner_notes" ADD CONSTRAINT "owner_notes_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "chats"."agents"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."sessions" ADD CONSTRAINT "sessions_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "chats"."agents"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."sessions" ADD CONSTRAINT "sessions_group_id_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "chats"."groups"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."sessions" ADD CONSTRAINT "sessions_parent_session_id_sessions_id_fk" FOREIGN KEY ("parent_session_id") REFERENCES "chats"."sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
