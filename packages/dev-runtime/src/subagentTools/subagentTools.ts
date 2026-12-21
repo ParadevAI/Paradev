@@ -5,6 +5,11 @@ import {
 	type ToolDefinition,
 } from "@superset_sh/harness/embed";
 import { Type } from "typebox";
+import type { BackgroundHost } from "../background/index.ts";
+import {
+	backgroundTools,
+	type CommandLimits,
+} from "../backgroundTools/index.ts";
 
 /** Where a helper may look and where it may write, in the box. Paths outside them are refused, symlinks resolved. */
 export interface SubagentFolders {
@@ -19,14 +24,24 @@ export const FILE_TOOLS = ["read", "ls", "grep", "write", "edit"];
 
 const READ_WAIT_MS = 20_000;
 
-/** Runs a command in the box to its end, with no shell features beyond what `command` spells. */
+/** How long a helper's `dev` command may run: its token lasts no longer. */
+export const DEV_COMMAND_MS = 60_000;
+const PATH_CHECK_MS = 30_000;
+
+/** Runs a command in the box to its end or its limit, with no shell features beyond what `command` spells. */
 export async function runInBox(
 	box: HostClient,
 	sessionId: string,
 	command: string,
-	signal?: AbortSignal,
-): Promise<{ code: number; output: string }> {
-	const job = await box.exec({ callId: randomUUID(), sessionId, command });
+	opts: { maxRuntimeMs: number; signal?: AbortSignal },
+): Promise<{ code: number; output: string; timedOut: boolean }> {
+	const { signal } = opts;
+	const job = await box.exec({
+		callId: randomUUID(),
+		sessionId,
+		command,
+		maxRuntimeMs: opts.maxRuntimeMs,
+	});
 	let output = "";
 	let offset = 0;
 	for (;;) {
@@ -43,7 +58,11 @@ export async function runInBox(
 		output += read.chunk;
 		offset = read.nextOffset;
 		if (read.status !== "running" && read.chunk === "")
-			return { code: read.exitCode ?? 1, output };
+			return {
+				code: read.exitCode ?? 1,
+				output,
+				timedOut: read.status === "timed_out",
+			};
 	}
 }
 
@@ -62,6 +81,7 @@ async function realPaths(
 		box,
 		sessionId,
 		`node -e ${shellQuote(REAL_PATHS)} ${paths.map(shellQuote).join(" ")}`,
+		{ maxRuntimeMs: PATH_CHECK_MS },
 	);
 	const lines = output.trim().split("\n");
 	if (code !== 0 || lines.length !== paths.length)
@@ -176,8 +196,8 @@ const DevParams = Type.Object({
 });
 
 /**
- * A helper's `dev`: the box's CLI, each word quoted, limited to the read commands. Helpers get no bash, so this is
- * the only way they reach the CLI, and nothing they run can post in the chat.
+ * A helper's `dev`: the box's CLI, each word quoted, limited to the read commands, within DEV_COMMAND_MS. The API
+ * refuses a helper's token on every route that posts or changes, so `dev` run from its `bash` cannot either.
  */
 export function devTool(box: HostClient, sessionId: string): ToolDefinition {
 	const tool: ToolDefinition<typeof DevParams> = {
@@ -189,12 +209,16 @@ export function devTool(box: HostClient, sessionId: string): ToolDefinition {
 		async execute(_toolCallId, params, signal) {
 			const refused = refuseCommand(params.args);
 			if (refused) throw new Error(refused);
-			const { code, output } = await runInBox(
+			const { code, output, timedOut } = await runInBox(
 				box,
 				sessionId,
 				`dev ${params.args.map(shellQuote).join(" ")} 2>&1`,
-				signal,
+				{ maxRuntimeMs: DEV_COMMAND_MS, ...(signal ? { signal } : {}) },
 			);
+			if (timedOut)
+				throw new Error(
+					`dev took longer than ${DEV_COMMAND_MS / 1000} s and was stopped.`,
+				);
 			if (code !== 0)
 				throw new Error(output.trim() || `dev exited with ${code}`);
 			return {
@@ -204,4 +228,71 @@ export function devTool(box: HostClient, sessionId: string): ToolDefinition {
 		},
 	};
 	return tool as unknown as ToolDefinition;
+}
+
+/** A helper has no background work: its `bash` never reaches this. */
+const NO_BACKGROUND_HOST: BackgroundHost = {
+	start: async () => false,
+	stop: async () => undefined,
+	get: async () => undefined,
+	inChat: async () => [],
+	running: async () => 0,
+};
+
+const HELPER_NO_BACKGROUND =
+	"A helper can't run commands in the background: run it here, within its timeout (at most 10 min), or put in your result what the Dev should start.";
+
+export interface HelperBashOptions {
+	box: HostClient;
+	sessionId: string;
+	/** The helper's working folder, where each command starts. */
+	cwd: string;
+	limits?: Partial<CommandLimits>;
+	/** How long the step and the run have left: a command waits no longer. */
+	stepLeftMs?: () => number;
+}
+
+/**
+ * A helper's `bash`: the Dev's foreground `bash` (the same timeouts and output limits, stopped past its timeout) in
+ * the Dev's box, starting in the helper's working folder. It never runs a command in the background.
+ */
+export function helperBash(opts: HelperBashOptions): ToolDefinition {
+	const [bash] = backgroundTools({
+		box: opts.box,
+		sessionId: opts.sessionId,
+		background: NO_BACKGROUND_HOST,
+		canBackground: false,
+		outputFile: () => "",
+		...(opts.limits ? { limits: opts.limits } : {}),
+		...(opts.stepLeftMs ? { stepLeftMs: opts.stepLeftMs } : {}),
+	});
+	if (!bash) throw new Error("no bash tool");
+	const folder = shellQuote(opts.cwd);
+	return {
+		...bash,
+		description: `Run a bash command in the Dev's box, starting in your working folder ${opts.cwd}, with the \`dev\` CLI's read commands. It returns its output (the tail of a long one); one that outlasts its timeout is stopped. You can't run commands in the background.`,
+		promptSnippet: "Run bash commands in the Dev's box",
+		async execute(toolCallId, params, signal, onUpdate, ctx) {
+			const input = params as {
+				command: string;
+				run_in_background?: boolean;
+				description?: string;
+			};
+			if (input.run_in_background) throw new Error(HELPER_NO_BACKGROUND);
+			const description =
+				input.description?.trim() ||
+				(input.command.trim().split("\n")[0] ?? "").slice(0, 60);
+			return bash.execute(
+				toolCallId,
+				{
+					...input,
+					description,
+					command: `mkdir -p ${folder} && cd ${folder} || exit 1\n${input.command}`,
+				} as never,
+				signal,
+				onUpdate,
+				ctx,
+			);
+		},
+	};
 }

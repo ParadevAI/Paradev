@@ -15,7 +15,13 @@ import { join } from "node:path";
 import type { ToolDefinition } from "@superset_sh/harness/embed";
 import { createBoxClient } from "../boxClient/index.ts";
 import { localBox } from "../localBox/index.ts";
-import { devTool, fileTools, refuseCommand } from "./subagentTools.ts";
+import {
+	DEV_COMMAND_MS,
+	devTool,
+	fileTools,
+	helperBash,
+	refuseCommand,
+} from "./subagentTools.ts";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "subagent-tools-")));
 const agentDir = join(root, "agent");
@@ -38,12 +44,17 @@ afterAll(() => {
 	rmSync(root, { recursive: true, force: true });
 });
 const local = localBox({ root: join(root, "box") });
+const commandLimits: number[] = [];
 const box = createBoxClient({
 	box: async () => local.commands,
 	dirs: { ...local.dirs, agent: agentDir },
 	env: {
 		DEV_GROUP_ID: "g1",
 		PATH: `${bin}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+	},
+	commandEnv: async ({ maxRuntimeMs }) => {
+		commandLimits.push(maxRuntimeMs);
+		return { DEV_TURN_TOKEN: `token-for-${maxRuntimeMs}` };
 	},
 });
 const folders = { scratch, read: [join(agentDir, "skills")] };
@@ -53,9 +64,13 @@ const tools = Object.fromEntries(
 	),
 );
 
-async function call(tool: ToolDefinition, params: Record<string, unknown>) {
+async function call(
+	tool: ToolDefinition,
+	params: Record<string, unknown>,
+	callId = "c1",
+) {
 	const result = await tool.execute(
-		"c1",
+		callId,
 		params as never,
 		undefined,
 		undefined,
@@ -67,7 +82,7 @@ async function call(tool: ToolDefinition, params: Record<string, unknown>) {
 }
 
 describe("a helper's file tools", () => {
-	test("are the ones its type names, never bash", () => {
+	test("are the ones its type names", () => {
 		expect(Object.keys(tools).sort()).toEqual([
 			"edit",
 			"grep",
@@ -140,5 +155,45 @@ describe("a helper's dev tool", () => {
 		await expect(call(tool, { args: ["reply", "hi"] })).rejects.toThrow(
 			/can only read/,
 		);
+	});
+
+	test("runs with its short limit, so its token lasts no longer", async () => {
+		commandLimits.length = 0;
+		await call(devTool(box, "s1"), { args: ["members"] }, "c-members");
+		expect(commandLimits.at(-1)).toBe(DEV_COMMAND_MS);
+		expect(DEV_COMMAND_MS).toBeLessThanOrEqual(60_000);
+	});
+});
+
+describe("a helper's bash", () => {
+	const bash = helperBash({
+		box,
+		sessionId: "s1",
+		cwd: scratch,
+		limits: { minMs: 50, foregroundMs: 30_000 },
+	});
+
+	test("runs in the box in its working folder, with its own token for its limit", async () => {
+		commandLimits.length = 0;
+		expect(
+			(
+				await call(bash, { command: 'pwd; echo "$DEV_TURN_TOKEN"' }, "c-pwd")
+			).trim(),
+		).toBe(`${scratch}\ntoken-for-30000`);
+		expect(commandLimits).toEqual([30_000]);
+	});
+
+	test("is refused run_in_background and starts nothing", async () => {
+		commandLimits.length = 0;
+		await expect(
+			call(bash, { command: "sleep 1", run_in_background: true }, "c-bg"),
+		).rejects.toThrow(/helper can't run commands in the background/);
+		expect(commandLimits).toEqual([]);
+	});
+
+	test("stops a command past its limit and says so", async () => {
+		await expect(
+			call(bash, { command: "sleep 5; echo late", timeout: 100 }, "c-slow"),
+		).rejects.toThrow(/timed out after .* and was stopped/);
 	});
 });
