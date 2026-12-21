@@ -1158,6 +1158,12 @@ msgstr "{hostName} è offline"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} per nascondere"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Eliminati # ora dopo l'archiviazione} other {Eliminati # ore dopo l'archiviazione}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Gli spazi di lavoro sui tuoi dispositivi vengono eliminati # ora dopo l'archiviazione} other {Gli spazi di lavoro sui tuoi dispositivi vengono eliminati # ore dopo l'archiviazione}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} ore per postazione al mese"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (questo dispositivo)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (non incluso nel tuo piano)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# risultato per “{query}”} other {# risultati per “{query}”}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Fino a # host alla volta}}"
@@ -2530,6 +2534,12 @@ msgstr "Associa gli spazi di lavoro v1 ai rispettivi progetti v2 importati."
 
 msgid "After"
 msgstr "Dopo"
+
+msgid "After 1 day"
+msgstr "Dopo 1 giorno"
+
+msgid "After 1 hour"
+msgstr "Dopo 1 ora"
 
 msgid "After 3 days"
 msgstr "Dopo 3 giorni"
@@ -4530,6 +4540,9 @@ msgstr "Modifiche salvate"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Modifica della configurazione dell'ambiente"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "La modifica di questa impostazione si applica anche agli archivi esistenti. Con “Subito” hai 1 minuto per annullare. L’eliminazione mantiene il branch e salva le modifiche di cui non hai eseguito il commit."
 
 msgid "Changing to {label}…"
 msgstr "Passaggio a {label}…"
@@ -6561,6 +6574,9 @@ msgstr "Non è stato possibile chiudere il terminale"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Impossibile confermare lo stato della star. Controlla che la CLI di GitHub (`gh`) sia installata, che tu abbia effettuato l'accesso e che ci sia connessione di rete"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Impossibile confermare il cambio di organizzazione"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Connessione non riuscita (errore {status}). Riprova."
 
@@ -6682,6 +6698,9 @@ msgstr "Impossibile caricare il payload di questa esecuzione."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Impossibile caricare le tue chat. Nuovo tentativo…"
+
+msgid "Couldn't load your organizations."
+msgstr "Impossibile caricare le tue organizzazioni."
 
 msgid "Couldn't load your plugins."
 msgstr "Impossibile caricare i tuoi plugin."
@@ -6874,6 +6893,9 @@ msgstr "Impossibile interrompere l'attività in background"
 
 msgid "Couldn't stop the chat"
 msgstr "Non è stato possibile arrestare la chat"
+
+msgid "Couldn't switch organization"
+msgstr "Impossibile cambiare organizzazione"
 
 msgid "Couldn't switch the account"
 msgstr "Non è stato possibile cambiare account"
@@ -7277,6 +7299,9 @@ msgstr "Accesso attuale"
 
 msgid "Current level"
 msgstr "Livello attuale"
+
+msgid "Current organization"
+msgstr "Organizzazione attuale"
 
 msgid "Current pace"
 msgstr "Ritmo attuale"
@@ -10878,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Subito"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "«Subito» elimina uno spazio di lavoro un minuto dopo l'archiviazione. Il teardown viene eseguito in quel minuto e un ripristino successivo riesegue il setup. Le modifiche non committate vengono salvate e i branch vengono mantenuti."
-
 msgid "Impersonates someone"
 msgstr "Si spaccia per qualcun altro"
 
@@ -12580,6 +12602,9 @@ msgstr "Workspace cloud slegati dalla macchina, pronti in pochi secondi e condiv
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS mostra le notifiche e ne riproduce il suono, così Non disturbare può silenziarlo."
 
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
@@ -15534,6 +15559,9 @@ msgstr "URL dell'organizzazione aggiornato!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Organizzazione: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Organizzazioni"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organizza il lavoro in team. Task e integrazioni possono sincronizzarsi per team."
@@ -21235,6 +21263,9 @@ msgstr "Costanza · giorni attivi su 30"
 msgid "Switch account"
 msgstr "Cambia account"
 
+msgid "Switch account?"
+msgstr "Cambiare account?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Passa da Orca a {companyName}"
 
@@ -25064,6 +25095,10 @@ msgstr "Saresti <0>#{0}</0> su {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Saresti tra i primi in classifica."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Verrà chiusa la sessione di {0} per consentirti di accedere con un altro account."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Dovrai accedere di nuovo per usare Paradev su questo dispositivo."

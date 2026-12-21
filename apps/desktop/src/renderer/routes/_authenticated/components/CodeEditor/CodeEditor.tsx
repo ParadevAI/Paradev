@@ -27,7 +27,7 @@ import {
 import { colorPicker } from "@replit/codemirror-css-color-picker";
 import { cn } from "@superset/ui/utils";
 import { useQuery } from "@tanstack/react-query";
-import { type MutableRefObject, useEffect, useRef } from "react";
+import { type MutableRefObject, useEffect, useMemo, useRef } from "react";
 import { FONT_SETTINGS_QUERY_KEY } from "renderer/lib/font-settings";
 import { replaceEditorDocument } from "renderer/lib/replaceEditorDocument";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -128,6 +128,31 @@ export function CodeEditor({
 	const editorFontWeight = fontSettings?.editorFontWeight ?? undefined;
 	const editorLigatures = fontSettings?.editorLigatures ?? undefined;
 	const activeTheme = useResolvedTheme();
+	const editorTheme = useMemo(
+		() =>
+			createCodeMirrorTheme(
+				activeTheme,
+				{
+					fontFamily: editorFontFamily,
+					fontSize: editorFontSize,
+					lineHeight: editorLineHeight,
+					letterSpacing: editorLetterSpacing,
+					fontWeight: editorFontWeight,
+					ligatures: editorLigatures,
+				},
+				fillHeight,
+			),
+		[
+			activeTheme,
+			editorFontFamily,
+			editorFontWeight,
+			editorFontSize,
+			editorLetterSpacing,
+			editorLigatures,
+			editorLineHeight,
+			fillHeight,
+		],
+	);
 
 	onChangeRef.current = onChange;
 	onSaveRef.current = onSave;
@@ -195,20 +220,7 @@ export function CodeEditor({
 				]),
 				saveKeymap,
 				highlightCompartment.of(initialHighlighting ?? []),
-				themeCompartment.of([
-					createCodeMirrorTheme(
-						activeTheme,
-						{
-							fontFamily: editorFontFamily,
-							fontSize: editorFontSize,
-							lineHeight: editorLineHeight,
-							letterSpacing: editorLetterSpacing,
-							fontWeight: editorFontWeight,
-							ligatures: editorLigatures,
-						},
-						fillHeight,
-					),
-				]),
+				themeCompartment.of(editorTheme),
 				languageCompartment.of([]),
 				updateListener,
 			],
@@ -275,40 +287,13 @@ export function CodeEditor({
 
 	useEffect(() => {
 		const view = viewRef.current;
-		if (!view) return;
-
-		view.dispatch({
-			effects: themeCompartment.reconfigure([
-				createCodeMirrorTheme(
-					activeTheme,
-					{
-						fontFamily: editorFontFamily,
-						fontSize: editorFontSize,
-						lineHeight: editorLineHeight,
-						letterSpacing: editorLetterSpacing,
-						fontWeight: editorFontWeight,
-						ligatures: editorLigatures,
-					},
-					fillHeight,
-				),
-			]),
-		});
-	}, [
-		activeTheme,
-		editorFontFamily,
-		editorFontWeight,
-		editorFontSize,
-		editorLetterSpacing,
-		editorLigatures,
-		editorLineHeight,
-		fillHeight,
-		themeCompartment,
-	]);
+		if (!view || themeCompartment.get(view.state) === editorTheme) return;
+		view.dispatch({ effects: themeCompartment.reconfigure(editorTheme) });
+	}, [editorTheme, themeCompartment]);
 
 	useEffect(() => {
 		const view = viewRef.current;
-		if (!view) return;
-
+		if (!view || view.state.readOnly === readOnly) return;
 		view.dispatch({
 			effects: editableCompartment.reconfigure([
 				EditorState.readOnly.of(readOnly),

@@ -94,7 +94,7 @@ export function useCreateCloudWorkspace() {
 			const launchAgent = agent && prompt ? agent : undefined;
 			const chat =
 				supportsCloudAgentChat(launchAgent) &&
-				knownAcpChatEnabled(queryClient, userSettingsQuery);
+				knownAcpChatEnabled(queryClient, userSettingsQuery(session?.user.id));
 			const key = getCloudWorkspacesQueryKey(organizationId);
 			// Never in front of the create: without a known origin, this create is not held.
 			const gate = queryClient.getQueryData<GateOrigin>(

@@ -32,10 +32,10 @@ import {
 	realpathSync,
 	renameSync,
 	rmSync,
-	writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { writeHostWrapper } from "./host-wrapper";
 import { linkBinAliases } from "./link-bin-aliases";
 import { RUNTIME_PACKAGES } from "./runtime-packages";
 
@@ -419,17 +419,6 @@ async function buildPtyDaemon(): Promise<string> {
 	const ptyDaemonDir = resolve(import.meta.dir, "../../pty-daemon");
 	await exec("bun", ["run", "build:daemon"], ptyDaemonDir);
 	return join(ptyDaemonDir, "dist", "pty-daemon.js");
-}
-
-function writeHostWrapper(binDir: string): void {
-	const wrapper = `#!/bin/sh
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-export NODE_PATH="$SCRIPT_DIR/../lib/node_modules"
-exec "$SCRIPT_DIR/../lib/node" "$SCRIPT_DIR/../lib/host-service.js" "$@"
-`;
-	const wrapperPath = join(binDir, "superset-host");
-	writeFileSync(wrapperPath, wrapper, { mode: 0o755 });
-	chmodSync(wrapperPath, 0o755);
 }
 
 async function main(): Promise<void> {

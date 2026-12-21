@@ -1294,6 +1294,8 @@ export async function createBuildBox(args: {
 	templateDrive?: string;
 	/** The template the new one forks; with none it starts empty. */
 	templateFrom?: string | null;
+	/** Workspace drives fork the template and keep its size. */
+	templateMaxSize?: number;
 }): Promise<string | null> {
 	const config = {
 		...credentials(),
@@ -1324,6 +1326,7 @@ export async function createBuildBox(args: {
 			args.templateFrom ?? null,
 			args.templateDrive,
 			args.source.region,
+			args.templateMaxSize,
 		);
 	}
 	return sessionIdOf(

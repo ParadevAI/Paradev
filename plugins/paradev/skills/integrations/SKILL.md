@@ -103,7 +103,7 @@ a good triage still applies. Only the transport changes.
 | `<plugin> has no tool "x".` | The name is not in the listing. Take the hint, or list the tools again. |
 | `Missing required argument: <tool>` | `call-tool` takes the tool name first; the plugin goes in `--plugin`. |
 | `Arguments must be JSON: ...` | The second positional is a JSON object, quoted as one shell word. Passing the plugin as a positional lands here. |
-| 401 or 403 from the tool itself | Read the error before acting. Reconnect only when it names an invalid, revoked, or expired credential. A 403 that names a scope, a permission, or a resource means the connected account lacks that access, and reconnecting the same account changes nothing. |
+| Tool authorization error (401/403) | Offer to reconnect for invalid, revoked, or expired credentials or an explicit request for a new OAuth scope. Verify the grant on the same account. For resource denials, check account access. |
 | `needs connection` in `plugins list` | Installed, unauthorized. Nothing you pass to `mcp` fixes this. |
 
 ## Anti-patterns
@@ -113,8 +113,6 @@ a good triage still applies. Only the transport changes.
 - `--connection` or `--plugin-id`. Deprecated aliases for `--plugin`, and both reject a UUID.
 - Passing a credential as a command argument when the command reads stdin.
 - Picking one of several connected accounts yourself. Which account acts is the user's call.
-- Reconnecting on any 403. Half of them are a permissions problem on the account you already
-  have.
 - Reaching for `paradev plugins sync` when a call fails on authorization. Sync converges
   skills on this machine; it has nothing to do with credentials.
 - Installing or connecting a plugin to see what it offers. That writes to the user's account

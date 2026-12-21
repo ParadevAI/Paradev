@@ -12,11 +12,12 @@ export function ArchivedRetentionNote({
 	workspaces,
 	className,
 }: ArchivedRetentionNoteProps) {
-	const { days } = useArchivedWorkspaceRetention(useHostUrl(null));
+	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
 	return (
 		<ArchivedRetentionText
 			workspaces={workspaces}
-			retentionDays={days}
+			retentionHours={hours}
+			overrides={overrides}
 			className={className}
 		/>
 	);
