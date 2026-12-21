@@ -1,5 +1,5 @@
 CREATE TYPE "chats"."job_kind" AS ENUM('shell', 'monitor', 'helper');--> statement-breakpoint
-CREATE TYPE "chats"."job_status" AS ENUM('running', 'exited', 'lost', 'killed');--> statement-breakpoint
+CREATE TYPE "chats"."job_status" AS ENUM('running', 'done', 'failed', 'killed', 'timed_out', 'lost');--> statement-breakpoint
 CREATE TYPE "chats"."turn_runtime" AS ENUM('box', 'function');--> statement-breakpoint
 CREATE TABLE "chats"."helper_messages" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
@@ -10,14 +10,13 @@ CREATE TABLE "chats"."helper_messages" (
 );
 --> statement-breakpoint
 CREATE TABLE "chats"."jobs" (
-	"id" text NOT NULL,
+	"id" uuid PRIMARY KEY NOT NULL,
 	"agent_id" uuid NOT NULL,
 	"group_id" uuid NOT NULL,
 	"turn_id" uuid,
 	"kind" "chats"."job_kind" NOT NULL,
 	"status" "chats"."job_status" DEFAULT 'running' NOT NULL,
 	"exit_code" integer,
-	"notify_pattern" text,
 	"started_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"ended_at" timestamp with time zone,
 	"claimed_at" timestamp with time zone,
@@ -32,8 +31,7 @@ CREATE TABLE "chats"."jobs" (
 	"life_ms" integer,
 	"stop_reason" text,
 	"notices" integer DEFAULT 0 NOT NULL,
-	"notices_since" timestamp with time zone,
-	CONSTRAINT "jobs_agent_id_id_pk" PRIMARY KEY("agent_id","id")
+	"notices_since" timestamp with time zone
 );
 --> statement-breakpoint
 CREATE TABLE "chats"."sessions" (

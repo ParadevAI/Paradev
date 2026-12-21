@@ -1,5 +1,5 @@
 {
-  "id": "855f9798-4bba-4062-91ba-e3282985e13c",
+  "id": "0c07973b-7375-408f-a7e9-0521f985bd29",
   "prevId": "1ece0c7d-7ad0-4600-8768-b8465ea24688",
   "version": "7",
   "dialect": "postgresql",
@@ -5642,8 +5642,8 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
-          "primaryKey": false,
+          "type": "uuid",
+          "primaryKey": true,
           "notNull": true
         },
         "agent_id": {
@@ -5682,12 +5682,6 @@
         "exit_code": {
           "name": "exit_code",
           "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notify_pattern": {
-          "name": "notify_pattern",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -5938,15 +5932,7 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "jobs_agent_id_id_pk": {
-          "name": "jobs_agent_id_id_pk",
-          "columns": [
-            "agent_id",
-            "id"
-          ]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -21743,9 +21729,11 @@
       "schema": "chats",
       "values": [
         "running",
-        "exited",
-        "lost",
-        "killed"
+        "done",
+        "failed",
+        "killed",
+        "timed_out",
+        "lost"
       ]
     },
     "chats.member_role": {
