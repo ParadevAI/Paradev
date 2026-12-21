@@ -53,6 +53,7 @@ import {
 	gt,
 	inArray,
 	isNotNull,
+	isNull,
 	lte,
 	ne,
 	or,
@@ -512,7 +513,7 @@ async function loadReads(groupIds: string[]): Promise<ApiChatRead[]> {
 	];
 }
 
-/** Messages by others after the person's read point, per group, capped for the badge. */
+/** Messages by others after the person's read point, per group, capped for the badge; an automation's event is left out. */
 async function unreadCounts(userId: string, groupIds: string[]) {
 	if (groupIds.length === 0) return {};
 	const rows = await db
@@ -537,6 +538,7 @@ async function unreadCounts(userId: string, groupIds: string[]) {
 					isNotNull(chatsMessages.authorId),
 					isNotNull(chatsMessages.authorAgentId),
 				),
+				isNull(chatsMessages.event),
 			),
 		)
 		.groupBy(chatsMessages.groupId);
