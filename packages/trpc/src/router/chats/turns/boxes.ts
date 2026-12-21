@@ -20,6 +20,9 @@ export interface WakeOptions {
 
 /** Where Devs run: one box per Dev, woken for a turn and stopped when idle. */
 export interface BoxProvider {
+	/** Longer than any wake takes: the time a server may hold the Dev's wake lease. */
+	wakeBudgetMs?: number;
+	/** Only the server with the Dev's wake lease calls it: it may remove a box that does not answer. */
 	wake(agentId: string, opts: WakeOptions): Promise<Box>;
 	/** The Dev's running box, or null when it has none. */
 	status(agentId: string): Promise<Box | null>;

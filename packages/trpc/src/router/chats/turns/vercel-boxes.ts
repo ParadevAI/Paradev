@@ -29,6 +29,8 @@ const SETTLE_POLL_MS = 500;
 const RETRY_MS = 5_000;
 /** How long a sandbox that mounts a stopped Dev's folder for one read or removal may live. */
 const STORAGE_TIMEOUT_MS = 2 * 60_000;
+/** Longer than the waits of one wake together: the sandbox to end and the name to free, the health checks, the runner to start. */
+const WAKE_BUDGET_MS = 4 * 60_000;
 const NO_NETWORK = "deny-all" as const;
 
 const AGENT_ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
@@ -266,6 +268,7 @@ export function vercelBoxes(opts: {
 
 	return {
 		boxApiUrl: opts.boxApiUrl,
+		wakeBudgetMs: WAKE_BUDGET_MS,
 
 		// Only a box whose runner answers: a turn is sent to what this returns.
 		async status(agentId) {

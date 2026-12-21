@@ -13,6 +13,8 @@ const POLL_MS = 100;
 const HEALTH_REQUEST_MS = 5_000;
 /** How long a wake waits for a running box's runner to answer before it replaces the box. */
 const RUNNING_WAIT_MS = 10_000;
+/** Longer than one wake: the wait for a running box, the containers' start, and the wait for the runner. */
+const WAKE_BUDGET_MS = 90_000;
 
 const volume = (agentId: string) => `paradev-dev-agent-${agentId}`;
 const container = (agentId: string) => `paradev-dev-box-${agentId}`;
@@ -178,6 +180,7 @@ export function dockerBoxes(opts: {
 
 	return {
 		boxApiUrl: `http://127.0.0.1:${PROXY_PORT}`,
+		wakeBudgetMs: WAKE_BUDGET_MS,
 		// Only a box whose runner answers: a turn is sent to what this returns.
 		async status(agentId) {
 			const box = await containerBox(agentId);

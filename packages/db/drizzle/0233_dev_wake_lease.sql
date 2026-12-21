@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."agents" ADD COLUMN "box_wake_until" timestamp with time zone;
