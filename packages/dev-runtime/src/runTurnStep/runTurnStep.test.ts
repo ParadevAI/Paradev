@@ -567,6 +567,73 @@ describe("runTurnStep", () => {
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
+	test("the owner's notes tool is offered in the owner's 1:1 and to another Dev's question, never in a group chat", async () => {
+		const offeredIn = async (
+			where: { ownerOneToOne: boolean; devAsk: boolean },
+			kind?: "ask",
+		) => {
+			const { log } = memoryLog();
+			const { box } = fakeBox();
+			let offered = "";
+			const model = await scriptedModel([
+				(context) => {
+					offered = contextText(context);
+					return fauxAssistantMessage("");
+				},
+			]);
+			const built = definition("/agent");
+			await runTurnStep(
+				stepInput(
+					{
+						sessionLog: log,
+						boxHost: box,
+						chatActions: fakeChat().actions,
+						saveOwnerNotes: async () => {},
+						definition: {
+							...built,
+							instructions: { ...built.instructions, ...where },
+						},
+						model,
+					},
+					kind ? { kind } : {},
+				),
+			);
+			return offered.includes('"name":"update_owner_notes"');
+		};
+		expect(await offeredIn({ ownerOneToOne: true, devAsk: false })).toBe(true);
+		expect(await offeredIn({ ownerOneToOne: false, devAsk: true }, "ask")).toBe(
+			true,
+		);
+		expect(await offeredIn({ ownerOneToOne: false, devAsk: false })).toBe(
+			false,
+		);
+	});
+
+	test("the owner's notes tool saves the whole notes the Dev gives it", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const saved: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("update_owner_notes", { text: "- Prefers mornings." })],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(""),
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				boxHost: box,
+				chatActions: fakeChat().actions,
+				saveOwnerNotes: async (text) => {
+					saved.push(text);
+				},
+				model,
+			}),
+		);
+		expect(saved).toEqual(["- Prefers mornings."]);
+	});
+
 	test("a Dev's step offers agent, send_message and bash with the background; monitor, task_stop and list_agents load by search", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
