@@ -80,4 +80,5 @@ CREATE UNIQUE INDEX "sessions_one_open_chat_idx" ON "chats"."sessions" USING btr
 CREATE INDEX "sessions_group_idx" ON "chats"."sessions" USING btree ("group_id");--> statement-breakpoint
 CREATE INDEX "sessions_agent_idx" ON "chats"."sessions" USING btree ("agent_id");--> statement-breakpoint
 CREATE INDEX "sessions_parent_idx" ON "chats"."sessions" USING btree ("parent_session_id") WHERE "chats"."sessions"."parent_session_id" is not null;--> statement-breakpoint
+CREATE INDEX "messages_text_search_idx" ON "chats"."messages" USING gin (to_tsvector('simple', "text"));--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD CONSTRAINT "turns_started_by_check" CHECK (("chats"."turns"."started_by" <> 'ask' or "chats"."turns"."parent_turn_id" is not null) and ("chats"."turns"."started_by" in ('message', 'task') or "chats"."turns"."prompt" is not null));

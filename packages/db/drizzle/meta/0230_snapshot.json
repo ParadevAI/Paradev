@@ -1,6 +1,6 @@
 {
-  "id": "d6bc07b3-4bf7-4f07-bb51-fe8beeeaeeac",
-  "prevId": "2f756d04-65e8-4e1f-95a4-cee63de73126",
+  "id": "a1294efe-0531-4bc5-a971-121fc175fd6a",
+  "prevId": "894fa5b3-b747-4ef9-9d0d-55b61bb6751b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -6205,6 +6205,21 @@
           "where": "\"chats\".\"messages\".\"tool_call_id\" is not null",
           "concurrently": false,
           "method": "btree",
+          "with": {}
+        },
+        "messages_text_search_idx": {
+          "name": "messages_text_search_idx",
+          "columns": [
+            {
+              "expression": "to_tsvector('simple', \"text\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
           "with": {}
         }
       },
