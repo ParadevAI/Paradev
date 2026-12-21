@@ -8,7 +8,6 @@ import {
 	readdir,
 	rename,
 	rm,
-	unlink,
 } from "node:fs/promises";
 import { homedir } from "node:os";
 import { extname, join } from "node:path";
@@ -24,12 +23,15 @@ const INSTALLED_EXTENSION: Record<string, string> = {
 	".wav": ".wav",
 	".ogg": ".wav",
 };
-const STAGING_PREFIX = ".paradev-ringtone-";
+// macOS plays its default sound in place of a longer one.
+const MAX_SYSTEM_SOUND_SECONDS = 30;
 const execFileAsync = promisify(execFile);
 const INSTANCE_PREFIX = `paradev-ringtone-${createHash("sha256")
 	.update(SUPERSET_HOME_DIR)
 	.digest("hex")
 	.slice(0, 8)}-`;
+const STAGING_PREFIX = `.${INSTANCE_PREFIX}`;
+const CONVERT_TIMEOUT_MS = 30_000;
 
 /** macOS caches a sound by its name, so each import gets a new one. */
 export function customSystemSoundName(
@@ -66,18 +68,28 @@ export async function installSystemSound(
 		if (extname(sourcePath).toLowerCase() === extname(name)) {
 			await copyFile(sourcePath, staged);
 		} else {
-			await execFileAsync("/usr/bin/afconvert", [
-				"-f",
-				"WAVE",
-				"-d",
-				"LEI16",
-				sourcePath,
-				staged,
-			]);
+			await execFileAsync(
+				"/usr/bin/afconvert",
+				["-f", "WAVE", "-d", "LEI16", sourcePath, staged],
+				{ timeout: CONVERT_TIMEOUT_MS },
+			);
 		}
 		await rename(staged, join(soundsDir, name));
 	} finally {
 		await rm(stagingDir, { recursive: true, force: true });
+	}
+}
+
+/** `null` when the duration cannot be read. */
+export async function soundDurationSeconds(
+	soundPath: string,
+): Promise<number | null> {
+	try {
+		const { stdout } = await execFileAsync("/usr/bin/afinfo", [soundPath]);
+		const seconds = /estimated duration: ([\d.]+) sec/.exec(stdout)?.[1];
+		return seconds ? Number(seconds) : null;
+	} catch {
+		return null;
 	}
 }
 
@@ -86,14 +98,23 @@ async function syncOnce(): Promise<void> {
 	const name = customSystemSoundName(sourcePath);
 
 	if (sourcePath && name && !existsSync(join(SYSTEM_SOUNDS_DIR, name))) {
-		await installSystemSound(sourcePath, name);
+		const seconds = await soundDurationSeconds(sourcePath);
+		if (seconds === null || seconds < MAX_SYSTEM_SOUND_SECONDS) {
+			await installSystemSound(sourcePath, name);
+		}
 	}
 
 	if (!existsSync(SYSTEM_SOUNDS_DIR)) return;
 	const stale = (await readdir(SYSTEM_SOUNDS_DIR)).filter(
-		(file) => file.startsWith(INSTANCE_PREFIX) && file !== name,
+		(file) =>
+			file.startsWith(STAGING_PREFIX) ||
+			(file.startsWith(INSTANCE_PREFIX) && file !== name),
 	);
-	await Promise.all(stale.map((file) => unlink(join(SYSTEM_SOUNDS_DIR, file))));
+	await Promise.all(
+		stale.map((file) =>
+			rm(join(SYSTEM_SOUNDS_DIR, file), { recursive: true, force: true }),
+		),
+	);
 }
 
 let pendingSync: Promise<void> = Promise.resolve();
