@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { acceptTracking, declineAnalytics, declineTracking } from "./choice";
+import {
+	acceptTracking,
+	clearPosthogConsentRecord,
+	declineAnalytics,
+	declineTracking,
+} from "./choice";
 import {
 	canTrack,
 	markCookielessAnalytics,
@@ -76,6 +81,42 @@ describe("declineTracking", () => {
 			reloads += 1;
 		});
 		expect(reloads).toBe(1);
+	});
+});
+
+describe("clearPosthogConsentRecord", () => {
+	function fakeStorage(entries: Record<string, string>) {
+		const stored = new Map(Object.entries(entries));
+		return {
+			stored,
+			storage: {
+				get length() {
+					return stored.size;
+				},
+				key: (index: number) => [...stored.keys()][index] ?? null,
+				removeItem: (key: string) => {
+					stored.delete(key);
+				},
+			},
+		};
+	}
+
+	test("removes the opt-out time posthog-js keeps after an opt-out", () => {
+		const { stored, storage } = fakeStorage({
+			__ph_opt_in_out_phc_token: "0",
+			__ph_opt_in_out_phc_token_out_at: "1797879626312",
+			"superset-analytics-consent": "declined",
+		});
+		clearPosthogConsentRecord(() => storage);
+		expect([...stored.keys()]).toEqual(["superset-analytics-consent"]);
+	});
+
+	test("does not throw when storage cannot be read", () => {
+		expect(() =>
+			clearPosthogConsentRecord(() => {
+				throw new DOMException("denied", "SecurityError");
+			}),
+		).not.toThrow();
 	});
 });
 

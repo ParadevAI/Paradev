@@ -27,6 +27,27 @@ export function declineAnalytics(
 	if (!identified) posthog.set_config({ disable_persistence: true });
 }
 
+const POSTHOG_CONSENT_KEY_PREFIX = "__ph_opt_in_out_";
+
+/** posthog-js keeps the opt-out time after clear_opt_in_out_capturing(), so a
+ * declined visitor would keep a PostHog key in localStorage when cookieless. */
+export function clearPosthogConsentRecord(
+	getStorage: () => Pick<Storage, "length" | "key" | "removeItem"> = () =>
+		window.localStorage,
+): void {
+	try {
+		const storage = getStorage();
+		const keys = Array.from({ length: storage.length }, (_, i) =>
+			storage.key(i),
+		);
+		for (const key of keys) {
+			if (key?.startsWith(POSTHOG_CONSENT_KEY_PREFIX)) storage.removeItem(key);
+		}
+	} catch {
+		// Storage that cannot be read holds no record to clear.
+	}
+}
+
 /** Loaded trackers have no teardown API; a reload discards them. */
 export function declineTracking(
 	reload: () => void = () => window.location.reload(),
