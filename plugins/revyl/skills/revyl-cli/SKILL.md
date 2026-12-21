@@ -17,6 +17,8 @@ curl -fsSL https://revyl.com/install.sh | sh
 export PATH="$HOME/.revyl/bin:$PATH"
 ```
 
+Each shell call starts fresh, so prefix every `revyl` command with `export PATH="$HOME/.revyl/bin:$PATH";` or call `$HOME/.revyl/bin/revyl`.
+
 Check sign-in with `revyl auth status`. If it isn't signed
 in, run `revyl auth login` and give the user its approval link; in a cloud
 workspace, `REVYL_API_KEY` set as an environment secret signs it in. Never
@@ -25,10 +27,12 @@ print or ask for a key.
 ## Check on a device
 
 Confirm the app, platform, and build once, and say the session uses device
-time. Then, from the app directory:
+time. Then, from the app directory, resolve the confirmed build and start on
+it by ID:
 
 ```bash
-revyl device start --platform <ios|android> --branch "<branch>" --timeout 600 --json --open=false
+revyl build list --app <app> --branch "<branch>" --json
+revyl device start --platform <ios|android> --build-version-id <build id> --timeout 600 --json --open=false
 ```
 
 Record `session_id` and open `viewer_url` in a pane next to this terminal:

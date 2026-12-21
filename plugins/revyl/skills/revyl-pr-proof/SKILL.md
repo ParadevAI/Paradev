@@ -2,7 +2,7 @@
 name: revyl-pr-proof
 description: Attach on-device proof to a pull request - check the pull request's build on a Revyl cloud device and post the verdict, a screenshot, and the session link as a PR comment. Use when the user asks to prove, verify, or attach evidence for a PR or branch on iOS, Android, or web before review or merge.
 argument-hint: the pull request or branch, and the platform
-allowed-tools: mcp__revyl__*
+allowed-tools: mcp__revyl__*, Bash(revyl:*)
 ---
 
 # Prove the pull request on a device
@@ -16,6 +16,10 @@ commit. When it is still building, follow it with `get_build` until it is
 ready. If there is no build for the head commit, say so and ask before calling
 `start_build`, which uses the organization's build minutes and builds only
 what is pushed.
+
+Without the Revyl MCP tools, find the head commit's build with
+`revyl build list --app <app> --branch <headRefName> --json` and follow
+`revyl-cli` with `--build-version-id`.
 
 ## 2. Check it
 
