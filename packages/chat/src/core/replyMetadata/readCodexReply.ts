@@ -6,31 +6,26 @@ type Match = ReplyMetadata | "hold" | null;
 const directives = [
 	{
 		kind: "browser-complete",
-		valid: (body: string) => {
-			const title =
-				/^[ \t]*title[ \t]*=[ \t]*"((?:[^"\\\r\n]|\\.)*)"[ \t]*\}$/.exec(
-					body,
-				)?.[1];
-			return !!title?.trim();
-		},
+		body: /^[ \t]*title[ \t]*=[ \t]*"((?:[^"\\\r\n]|\\.)*)"[ \t]*\}/,
 	},
-	{ kind: "archive-thread", valid: (body: string) => /^[ \t]*\}$/.test(body) },
+	{ kind: "archive-thread", body: /^[ \t]*\}/ },
 ] as const;
 
 function readDirective(rest: string, streaming: boolean): Match {
 	const lineEnd = rest.indexOf("\n");
 	const raw = lineEnd === -1 ? rest : rest.slice(0, lineEnd).replace(/\r$/, "");
 	const line = raw.trim();
-	for (const { kind, valid } of directives) {
+	const partial = streaming && lineEnd === -1;
+	for (const { kind, body } of directives) {
 		const prefix = `::${kind}{`;
-		if (line.startsWith(prefix) && valid(line.slice(prefix.length)))
-			return { kind, raw };
-		if (
-			streaming &&
-			lineEnd === -1 &&
-			(prefix.startsWith(line) || line.startsWith(prefix))
-		)
-			return "hold";
+		if (partial && prefix.startsWith(line)) return "hold";
+		if (!line.startsWith(prefix)) continue;
+		const attributes = line.slice(prefix.length);
+		const match = body.exec(attributes);
+		if (!match) return partial ? "hold" : null;
+		if (match[0] !== attributes) return null;
+		if (kind === "browser-complete" && !match[1]?.trim()) return null;
+		return { kind, raw };
 	}
 	return null;
 }

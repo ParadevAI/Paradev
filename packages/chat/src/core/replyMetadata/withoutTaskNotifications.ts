@@ -125,6 +125,8 @@ export function withoutTaskNotifications(
 		if (within(code, start)) continue;
 		const end = unitEnd(text, start, messageEnded, code);
 		if (end === null) continue;
+		const lineStart = text.lastIndexOf("\n", start) + 1;
+		if (/^(?: {4}| {0,3}\t)/.test(text.slice(lineStart, start))) continue;
 		visible += text.slice(from, start);
 		if (end === "hold") return visible;
 		onNotification?.(text.slice(start, end));

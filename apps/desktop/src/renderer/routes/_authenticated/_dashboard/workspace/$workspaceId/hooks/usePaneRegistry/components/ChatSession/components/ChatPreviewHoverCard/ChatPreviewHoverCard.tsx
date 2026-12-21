@@ -49,7 +49,7 @@ export function ChatPreviewHoverCard({
 			});
 			return {
 				title: session.title?.trim() || null,
-				messages: page.ok ? previewMessages(page.envelopes) : [],
+				messages: page.ok ? previewMessages(page.envelopes, session) : [],
 			};
 		},
 		enabled: (wanted || open) && transport !== null,
