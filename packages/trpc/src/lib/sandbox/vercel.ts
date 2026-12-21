@@ -1112,17 +1112,15 @@ const WORKSPACE_INSTANCE_STATE = {
 	],
 	/** A fork's logs start with its own boot. */
 	logs: [SANDBOX_PATHS.logs],
-	scratch: ["/tmp"],
 };
 
 const INSTANCE_STATE = Object.values(WORKSPACE_INSTANCE_STATE).flat();
 
-/** Removes this instance's state from a box's own disk; its /tmp stays, as the box still runs. */
+/** Removes what a box wrote for the workspace it was, so a fork starts clean. */
 export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
-	const { identity, history, logs } = WORKSPACE_INSTANCE_STATE;
 	await sandbox.runCommand({
 		cmd: "rm",
-		args: ["-rf", ...identity, ...history, ...logs],
+		args: ["-rf", ...INSTANCE_STATE],
 		sudo: true,
 	});
 }
@@ -1133,42 +1131,17 @@ const DRIVE_BINDS = [
 	[SANDBOX_PATHS.workspace, SANDBOX_PATHS.driveWorkspace],
 ] as const;
 
-const isUnder = (path: string, dir: string) =>
-	path === dir || path.startsWith(`${dir}/`);
-
-/** The instance state a drive keeps, at its drive path, and the drive's owner. */
+/** `INSTANCE_STATE` as a drive keeps it; the rest is on the box's own disk, which a fork does not get. */
 export const DRIVE_INSTANCE_STATE = [
 	...INSTANCE_STATE.flatMap((path) =>
 		DRIVE_BINDS.flatMap(([boxPath, drivePath]) =>
-			isUnder(path, boxPath) ? [drivePath + path.slice(boxPath.length)] : [],
+			path === boxPath || path.startsWith(`${boxPath}/`)
+				? [drivePath + path.slice(boxPath.length)]
+				: [],
 		),
 	),
 	SANDBOX_PATHS.workspaceDriveOwner,
 ];
-
-/** The instance state the overlay upper can hold: home items in root's home, and what no drive dir is bound over at its own path. */
-export const UPPER_INSTANCE_STATE = INSTANCE_STATE.flatMap((path) =>
-	isUnder(path, SANDBOX_PATHS.home)
-		? [`/root${path.slice(SANDBOX_PATHS.home.length)}`]
-		: DRIVE_BINDS.some(([boxPath]) => isUnder(path, boxPath))
-			? []
-			: [path],
-);
-
-const UPPER_FS = "/var/lib/superset-overlay/upper";
-
-/** `trash` holds the /tmp copies boot retired. */
-export const SCRUB_TEMPLATE_UPPER_SCRIPT = `upper_fs=${UPPER_FS}
-if [ -f ${SANDBOX_PATHS.workspaceDrive}/upper.img ]; then
-	mkdir -p "$upper_fs"
-	mount -o loop,noatime ${SANDBOX_PATHS.workspaceDrive}/upper.img "$upper_fs"
-	trap 'umount "$upper_fs"' EXIT
-	rm -rf -- ${UPPER_INSTANCE_STATE.map((path) => `"$upper_fs"/upper${path}`).join(" ")} "$upper_fs"/trash
-	sync -f "$upper_fs"
-	fstrim "$upper_fs"
-	trap - EXIT
-	umount "$upper_fs"
-fi`;
 
 /** A fork of a drive that a box holds is empty or stale, also after sync or fsfreeze. */
 export async function stopForDriveFork(
@@ -1220,10 +1193,7 @@ export async function scrubTemplateDrive(args: {
 		});
 		await runAsRoot(
 			args.box,
-			`set -euo pipefail
-rm -rf -- ${DRIVE_INSTANCE_STATE.join(" ")}
-${SCRUB_TEMPLATE_UPPER_SCRIPT}
-sync`,
+			`rm -rf -- ${DRIVE_INSTANCE_STATE.join(" ")} && sync`,
 		);
 		await stopBuildBox(args.box);
 	} finally {

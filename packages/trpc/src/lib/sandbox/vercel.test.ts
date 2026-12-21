@@ -9,17 +9,6 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
-import { spawnSync } from "node:child_process";
-import {
-	chmodSync,
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import * as Sentry from "@sentry/core";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
 import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
@@ -44,7 +33,6 @@ import {
 	type SandboxClaim,
 	SandboxCrashedError,
 	SandboxNotReadyError,
-	SCRUB_TEMPLATE_UPPER_SCRIPT,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
 	stopIdleSandbox,
@@ -893,87 +881,6 @@ test("a drive fork loses the instance state a golden loses, at its drive path, a
 		"/mnt/superset-drive/home/.bash_history",
 		"/mnt/superset-drive/owner",
 	]);
-});
-
-function templateUpperScrub(failing: string[] = []) {
-	const dir = mkdtempSync(join(tmpdir(), "scrub-"));
-	const drive = join(dir, "drive");
-	const upperFs = join(dir, "upper-fs");
-	const calls = join(dir, "calls");
-	mkdirSync(drive);
-	writeFileSync(join(drive, "upper.img"), "");
-	writeFileSync(calls, "");
-	for (const command of ["mount", "sync", "fstrim", "umount", ...failing]) {
-		writeFileSync(
-			join(dir, command),
-			`#!/bin/sh\necho ${command} >> ${calls}\n${failing.includes(command) ? "exit 1\n" : ""}`,
-		);
-		chmodSync(join(dir, command), 0o755);
-	}
-	return {
-		upperFs,
-		run: () => {
-			const { status } = spawnSync(
-				"bash",
-				[
-					"-euo",
-					"pipefail",
-					"-c",
-					SCRUB_TEMPLATE_UPPER_SCRIPT.replaceAll(
-						SANDBOX_PATHS.workspaceDrive,
-						drive,
-					).replaceAll("/var/lib/superset-overlay/upper", upperFs),
-				],
-				{ env: { PATH: `${dir}:${process.env.PATH}` } },
-			);
-			return { status, calls: readFileSync(calls, "utf8") };
-		},
-	};
-}
-
-test("a template scrub drops the instance state and /tmp from the overlay upper, keeps the rest of the machine, commits the frees before it trims, and unmounts", () => {
-	const scrub = templateUpperScrub();
-	const kept = [
-		"upper/root/.claude/.credentials.json",
-		"upper/root/.codex/auth.json",
-		"upper/root/.gitconfig",
-		"upper/root/.config/gh/hosts.yml",
-		"upper/root/.local/bin/tool",
-		"upper/etc/environment",
-		"upper/etc/ssh/ssh_host_ed25519_key",
-		"upper/var/log/syslog",
-		"upper/var/tmp/file",
-	];
-	const dropped = [
-		"upper/root/.claude.json",
-		"upper/root/.claude/projects/a.jsonl",
-		"upper/root/.codex/sessions/a.jsonl",
-		"upper/root/.bash_history",
-		"upper/root/.zsh_history",
-		"upper/tmp/file",
-		"trash/tmp.1/file",
-	];
-	for (const file of [...kept, ...dropped]) {
-		mkdirSync(join(scrub.upperFs, file, ".."), { recursive: true });
-		writeFileSync(join(scrub.upperFs, file), "");
-	}
-	expect(scrub.run()).toEqual({
-		status: 0,
-		calls: "mount\nsync\nfstrim\numount\n",
-	});
-	expect(kept.filter((file) => !existsSync(join(scrub.upperFs, file)))).toEqual(
-		[],
-	);
-	expect(
-		dropped.filter((file) => existsSync(join(scrub.upperFs, file))),
-	).toEqual([]);
-});
-
-test("a template scrub that fails after the mount still unmounts the upper", () => {
-	expect(templateUpperScrub(["rm"]).run()).toEqual({
-		status: 1,
-		calls: "mount\nrm\numount\n",
-	});
 });
 
 describe("forkDetachedDrive", () => {
