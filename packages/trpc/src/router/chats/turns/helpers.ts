@@ -574,8 +574,9 @@ export async function stopIdleDev(
 
 /**
  * One step of a helper's run: runTurnStep in helper mode on the helper's
- * session, on the Dev's box. It has its type's role prompt and tools, never
- * the Dev's prompt, chat or memory; only a researcher gets the Dev's apps.
+ * session, on the Dev's box. It has its type's role prompt and tools, the
+ * Dev's skills and apps, and `bash` in its folder, never the Dev's prompt,
+ * chat or memory. Each command has its own token for its time limit.
  * The Dev's messages in its log are read before each model call; a run that
  * a message started has no other input.
  */
@@ -656,7 +657,7 @@ export async function runHelperStep(
 		},
 	});
 	const apps =
-		type.tools.includes("mcp") && definition.apps.length > 0
+		definition.apps.length > 0
 			? turnAppServers({
 					apps: definition.apps,
 					transport: StepAppTransport,

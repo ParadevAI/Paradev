@@ -64,6 +64,7 @@ const { storedOwnerNotes } = await import("./owner-notes");
 const { generateBoxKeys, verifyTurnToken } = await import("./box-tokens");
 const { TURN_MAX_MS } = await import("./flow");
 const { decodeJwt } = await import("jose");
+const { DEV_COMMAND_MS } = await import("@superset/dev-runtime/subagentTools");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -1151,6 +1152,56 @@ test("a helper's dev command has its own token, which names the helper", async (
 		groupId,
 		helperId: helper?.id,
 	});
+	const { iat = 0, exp = 0 } = decodeJwt(tokens[0] ?? "");
+	expect(exp - iat).toBe(DEV_COMMAND_MS / 1000);
+});
+
+test("a helper's bash runs in the Dev's box in its folder, with a token for the command's limit", async () => {
+	flagOn = true;
+	const script = helperScript();
+	deps = testDeps(undefined, 0, {
+		script: {
+			...script,
+			act: (prompt) =>
+				prompt === "Task: Find the rent"
+					? {
+							name: "bash",
+							arguments: {
+								command: 'printf %s "$DEV_TURN_TOKEN" > token.txt',
+								timeout: 30_000,
+							},
+						}
+					: script.act?.(prompt),
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+
+	await owner.chats.sendMessage({ groupId, text: "research the rent" });
+	await runs.idle();
+
+	const [helper] = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(
+			and(eq(chatsSessions.agentId, devId), eq(chatsSessions.kind, "helper")),
+		);
+	const token = readFileSync(
+		join(folder, "dev-agents", groupId, "token.txt"),
+		"utf8",
+	);
+	expect(await verifyTurnToken(await keys, token)).toMatchObject({
+		agentId: devId,
+		groupId,
+		helperId: helper?.id,
+	});
+	const { iat = 0, exp = 0 } = decodeJwt(token);
+	expect(exp - iat).toBe(30);
+	expect(await thread(groupId)).toEqual([
+		"person: research the rent",
+		"dev: On it.",
+		"dev: scout says: Rent is 1200.",
+	]);
 });
 
 test("send_message to an ended helper starts its next run, which ends with another notice", async () => {
