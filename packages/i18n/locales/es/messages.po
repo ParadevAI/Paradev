@@ -659,10 +659,6 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}: prueba con el menú de la bandeja de Paradev > Servicio de host > Reiniciar."
 
 #. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "Memoria de {0}"
-
-#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Plugins de {0}"
 
@@ -1082,6 +1078,9 @@ msgstr "{devName} empieza ahora y te lo recuerda entonces"
 msgid "{devName} starts then"
 msgstr "{devName} empieza entonces"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, one {# Dev} other {# Devs}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} está conectado"
 
@@ -1378,6 +1377,9 @@ msgstr "{openCount} abiertas"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# tarea} other {# tareas}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, one {# abierta} other {# abiertas}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} hace lo contrario."
 
@@ -1421,6 +1423,9 @@ msgstr "{pending} de {total} comprobación en ejecución"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} de {total} comprobaciones en ejecución"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, one {# persona} other {# personas}}"
+
 msgid "{percent} used"
 msgstr "{percent} usado"
 
@@ -1438,6 +1443,9 @@ msgstr "{plugin} aún no tiene un cliente OAuth configurado en este despliegue."
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} ya no está instalado."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, one {# en uso} other {# en uso}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2247,6 @@ msgstr "Añadir un Dev ya hecho"
 msgid "Add a short summary…"
 msgstr "Añade un breve resumen…"
 
-msgid "Add a task to this chat"
-msgstr "Añadir una tarea a este chat"
-
 msgid "Add account"
 msgstr "Añadir cuenta"
 
@@ -2707,6 +2712,10 @@ msgstr "Activa"
 
 msgid "All"
 msgstr "Todas"
+
+msgctxt "every Dev in the chat"
+msgid "All"
+msgstr "Todos"
 
 msgctxt "log scope"
 msgid "All"
@@ -3406,6 +3415,12 @@ msgstr "ascendente"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "Pedir a {0} que reinicie"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "Pídeselo a {devName} en el chat y las añadirá aquí."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "Pídeselo a un Dev en el chat y las añadirá aquí."
 
 msgid "Ask a member to add you to this channel"
 msgstr "Pide a un miembro que te añada a este canal"
@@ -6687,9 +6702,6 @@ msgstr "No se pudieron cargar tus plugins."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "No se pudo cargar tu perfil, así que la edición está desactivada."
 
-msgid "Couldn't load your tasks."
-msgstr "No se pudieron cargar tus tareas."
-
 msgid "Couldn't mark ready for review"
 msgstr "No se pudo marcar como lista para revisión"
 
@@ -7845,9 +7857,6 @@ msgstr "Detalles"
 msgid "Details are not available here, but the link still opens."
 msgstr "Los detalles no están disponibles aquí, pero el enlace se abre igualmente."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "Detalles, o @ para una incidencia o pull request"
-
 msgid "Detect your physical location"
 msgstr "Detectar tu ubicación física"
 
@@ -8454,7 +8463,7 @@ msgstr "{name} ×{tier} conseguido"
 msgid "Edit"
 msgstr "Editar"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "Editar {0}"
 
@@ -8472,6 +8481,9 @@ msgstr "Editar variable de entorno"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Editar archivos sin preguntar; preguntar antes de comandos"
+
+msgid "Edit group"
+msgstr "Editar grupo"
 
 msgid "Edit message"
 msgstr "Editar mensaje"
@@ -8846,9 +8858,6 @@ msgstr "Ruta del repo existente"
 
 msgid "Existing repo path on {hostName}"
 msgstr "Ruta del repo existente en {hostName}"
-
-msgid "Existing task"
-msgstr "Tarea existente"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "Los worktrees que haya bajo la ruta anterior quedarán huérfanos. Puedes volver a importarlos desde el flujo de worktrees."
@@ -10360,9 +10369,6 @@ msgstr "Verde/rojo (deuteranopía)"
 
 msgid "Grepped"
 msgstr "Búsqueda con grep"
-
-msgid "Group"
-msgstr "Grupo"
 
 msgid "Group actions"
 msgstr "Acciones del grupo"
@@ -14355,6 +14361,9 @@ msgstr "Ninguno"
 msgid "None of this turn's files have changes here"
 msgstr "Ninguno de los archivos de este turno tiene cambios aquí"
 
+msgid "None yet"
+msgstr "Ninguno todavía"
+
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "Ninguno todavía. Dale GitHub, Linear, Gmail u otros para que trabaje con tus cuentas."
 
@@ -14516,14 +14525,14 @@ msgstr "No hay nada en {pathname}."
 msgid "Nothing needs a retry"
 msgstr "Nada necesita reintento"
 
+msgid "Nothing open"
+msgstr "Nada abierto"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Aún no has publicado nada en los últimos 30 días. Tu puesto aparecerá cuando se sincronice el uso de esta máquina, publicando como <0>{handle}</0>."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "Nada que conectar: funciona por sí solo."
-
-msgid "Nothing to do in this chat yet."
-msgstr "Aún no hay nada que hacer en este chat."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "Nada que hacer. Añade una tarea desde el menú más de cualquier chat."
@@ -14745,6 +14754,12 @@ msgstr "En línea ahora"
 
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Solo los administradores de {organizationName} pueden invitar a personas nuevas"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Solo el propietario de un Dev puede leer lo que recuerda."
+
+msgid "Only a Dev's owner can see and change its plugins."
+msgstr "Solo el propietario de un Dev puede ver y cambiar sus plugins."
 
 msgid "Only an organization owner can change the plan."
 msgstr "Solo un propietario de la organización puede cambiar el plan."
@@ -17851,6 +17866,9 @@ msgstr "Cambiar el nombre de la sesión"
 msgid "rename the branch"
 msgstr "cambiar el nombre de la rama"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "Cambia el nombre del grupo o elimínalo para todos."
+
 msgid "Rename workspace"
 msgstr "Cambiar el nombre del espacio de trabajo"
 
@@ -19206,9 +19224,6 @@ msgstr "Buscar espacios de trabajo…"
 
 msgid "Search your meeting notes"
 msgstr "Busca en tus notas de reuniones"
-
-msgid "Search your Paradev tasks"
-msgstr "Busca en tus tareas de Paradev"
 
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "Busca en tus espacios de trabajo y abre uno, o crea un espacio de trabajo nuevo"
@@ -23210,9 +23225,6 @@ msgstr "Túnel establecido"
 msgid "Turn Fast mode on or off"
 msgstr "Activar o desactivar el modo rápido"
 
-msgid "Turn into task"
-msgstr "Convertir en tarea"
-
 msgid "Turn it back on in Settings → General."
 msgstr "Puedes volver a activarlo en Configuración → General."
 
@@ -24431,14 +24443,11 @@ msgstr "Qué hace"
 msgid "What it does, and how you want it to work"
 msgstr "Qué hace y cómo quieres que trabaje"
 
-msgid "What it has written down to remember."
-msgstr "Lo que ha anotado para recordar."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Para qué sirve y cómo trabajar. Lo sigue en todos los chats."
 
-msgid "What needs doing"
-msgstr "Qué hay que hacer"
+msgid "What it keeps"
+msgstr "Lo que guarda"
 
 msgid "What platforms does Paradev run on?"
 msgstr "¿En qué plataformas funciona Paradev?"
@@ -24565,6 +24574,9 @@ msgstr "Quién usa Claude Code, Codex y pdev, con qué cuenta y quién está blo
 
 msgid "Whole Task"
 msgstr "Tarea completa"
+
+msgid "Whose to show"
+msgstr "De quién mostrar"
 
 msgid "Width"
 msgstr "Anchura"

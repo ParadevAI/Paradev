@@ -659,10 +659,6 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Paradev 트레이 메뉴 > Host Service > Restart를 사용해 보세요."
 
 #. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "{0}의 메모리"
-
-#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "{0}의 플러그인"
 
@@ -1082,6 +1078,9 @@ msgstr "{devName}이(가) 지금 시작하고 그때 알려 줍니다"
 msgid "{devName} starts then"
 msgstr "{devName}이(가) 그때 시작합니다"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {Dev #개}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} 연결됨"
 
@@ -1378,6 +1377,9 @@ msgstr "{openCount}개 열림"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {작업 #개}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {#개 진행 전}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS}는 반대로 동작합니다."
 
@@ -1421,6 +1423,9 @@ msgstr "검사 {total}개 중 {pending}개 실행 중"
 msgid "{pending} of {total} checks running"
 msgstr "검사 {total}개 중 {pending}개 실행 중"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {#명}}"
+
 msgid "{percent} used"
 msgstr "{percent} 사용됨"
 
@@ -1438,6 +1443,9 @@ msgstr "이 배포에는 {plugin}의 OAuth 클라이언트가 아직 구성되�
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin}이(가) 더 이상 설치되어 있지 않습니다."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {#개 사용 중}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2247,6 @@ msgstr "준비된 Dev 추가"
 msgid "Add a short summary…"
 msgstr "짧은 요약 추가…"
 
-msgid "Add a task to this chat"
-msgstr "이 채팅에 작업 추가"
-
 msgid "Add account"
 msgstr "계정 추가"
 
@@ -2705,6 +2710,10 @@ msgstr "별칭: {0}"
 msgid "Alive"
 msgstr "실행 중"
 
+msgid "All"
+msgstr "전체"
+
+msgctxt "every Dev in the chat"
 msgid "All"
 msgstr "전체"
 
@@ -3406,6 +3415,12 @@ msgstr "오름차순"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "{0}에게 다시 시작 요청"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "채팅에서 {devName}에게 요청하면 여기에 추가됩니다."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "채팅에서 Dev에게 요청하면 여기에 추가됩니다."
 
 msgid "Ask a member to add you to this channel"
 msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
@@ -6687,9 +6702,6 @@ msgstr "플러그인을 불러오지 못했습니다."
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "프로필을 불러오지 못해 편집이 비활성화되었습니다."
 
-msgid "Couldn't load your tasks."
-msgstr "작업을 불러오지 못했습니다."
-
 msgid "Couldn't mark ready for review"
 msgstr "리뷰 준비 완료로 표시할 수 없습니다"
 
@@ -7845,9 +7857,6 @@ msgstr "세부 정보"
 msgid "Details are not available here, but the link still opens."
 msgstr "여기서는 세부 정보를 볼 수 없지만 링크는 열립니다."
 
-msgid "Details, or @ an issue or pull request"
-msgstr "세부 정보, 또는 @로 이슈나 풀 리퀘스트 지정"
-
 msgid "Detect your physical location"
 msgstr "실제 위치 감지"
 
@@ -8454,7 +8463,7 @@ msgstr "{name} ×{tier} 획득"
 msgid "Edit"
 msgstr "편집"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "{0} 편집"
 
@@ -8472,6 +8481,9 @@ msgstr "환경 변수 편집"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "파일은 묻지 않고 편집하고 명령 전에는 확인"
+
+msgid "Edit group"
+msgstr "그룹 편집"
 
 msgid "Edit message"
 msgstr "메시지 편집"
@@ -8846,9 +8858,6 @@ msgstr "기존 리포지토리 경로"
 
 msgid "Existing repo path on {hostName}"
 msgstr "{hostName}의 기존 리포지토리 경로"
-
-msgid "Existing task"
-msgstr "기존 작업"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "기존 경로 아래의 worktree는 연결이 끊깁니다. worktree 흐름에서 다시 가져올 수 있습니다."
@@ -10360,9 +10369,6 @@ msgstr "녹색/적색(제2색맹)"
 
 msgid "Grepped"
 msgstr "Grep 실행함"
-
-msgid "Group"
-msgstr "그룹"
 
 msgid "Group actions"
 msgstr "그룹 작업"
@@ -14355,6 +14361,9 @@ msgstr "없음"
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
 
+msgid "None yet"
+msgstr "아직 없음"
+
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "아직 없습니다. GitHub, Linear, Gmail 등을 주면 내 계정으로 작업할 수 있습니다."
 
@@ -14516,14 +14525,14 @@ msgstr "{pathname}에는 아무것도 없습니다."
 msgid "Nothing needs a retry"
 msgstr "재시도가 필요한 항목이 없습니다"
 
+msgid "Nothing open"
+msgstr "남은 작업 없음"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "최근 30일 동안 게시된 사용량이 아직 없습니다. 이 기기의 사용량이 동기화되면 <0>{handle}</0>(으)로 게시되며 순위가 표시됩니다."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "연결할 것이 없습니다. 단독으로 작동합니다."
-
-msgid "Nothing to do in this chat yet."
-msgstr "이 채팅에는 아직 할 일이 없습니다."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "할 일이 없습니다. 아무 채팅의 더하기 메뉴에서 작업을 추가하세요."
@@ -14745,6 +14754,12 @@ msgstr "현재 접속 중"
 
 msgid "Only {organizationName} admins can invite new people"
 msgstr "{organizationName} 관리자만 새 사람을 초대할 수 있습니다"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Dev가 기억하는 내용은 Dev 소유자만 읽을 수 있습니다."
+
+msgid "Only a Dev's owner can see and change its plugins."
+msgstr "Dev의 플러그인은 Dev 소유자만 보고 변경할 수 있습니다."
 
 msgid "Only an organization owner can change the plan."
 msgstr "플랜은 조직 소유자만 변경할 수 있습니다."
@@ -17851,6 +17866,9 @@ msgstr "세션 이름 변경"
 msgid "rename the branch"
 msgstr "브랜치 이름을 변경할"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "그룹 이름을 바꾸거나 모두에게서 그룹을 삭제합니다."
+
 msgid "Rename workspace"
 msgstr "워크스페이스 이름 변경"
 
@@ -19206,9 +19224,6 @@ msgstr "워크스페이스 검색…"
 
 msgid "Search your meeting notes"
 msgstr "회의 노트 검색"
-
-msgid "Search your Paradev tasks"
-msgstr "Paradev 작업 검색"
 
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "워크스페이스를 검색해 열거나 새 워크스페이스를 시작합니다"
@@ -23210,9 +23225,6 @@ msgstr "터널 연결됨"
 msgid "Turn Fast mode on or off"
 msgstr "빠른 모드 켜기 또는 끄기"
 
-msgid "Turn into task"
-msgstr "작업으로 만들기"
-
 msgid "Turn it back on in Settings → General."
 msgstr "설정 → 일반에서 다시 켤 수 있습니다."
 
@@ -24431,14 +24443,11 @@ msgstr "하는 일"
 msgid "What it does, and how you want it to work"
 msgstr "무엇을 하고 어떻게 일하길 원하는지"
 
-msgid "What it has written down to remember."
-msgstr "기억하려고 적어 둔 내용."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "무엇을 위한 것이며 어떻게 일하는지. 모든 채팅에서 이를 따릅니다."
 
-msgid "What needs doing"
-msgstr "해야 할 일"
+msgid "What it keeps"
+msgstr "기억하는 것"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev는 어떤 플랫폼에서 실행되나요?"
@@ -24565,6 +24574,9 @@ msgstr "누가 어떤 계정으로 Claude Code, Codex, pdev를 사용하는지, 
 
 msgid "Whole Task"
 msgstr "작업 완수"
+
+msgid "Whose to show"
+msgstr "표시할 대상"
 
 msgid "Width"
 msgstr "너비"

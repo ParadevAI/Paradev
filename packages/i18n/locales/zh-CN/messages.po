@@ -659,10 +659,6 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。请尝试Paradev托盘菜单 > 主机服务 > 重启。"
 
 #. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "{0} 的记忆"
-
-#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "{0} 的插件"
 
@@ -1082,6 +1078,9 @@ msgstr "{devName} 现在开始,并在那时提醒你"
 msgid "{devName} starts then"
 msgstr "{devName} 在那时开始"
 
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {# 个 Dev}}"
+
 msgid "{displayName} is connected"
 msgstr "{displayName} 已连接"
 
@@ -1378,6 +1377,9 @@ msgstr "{openCount}项已开启"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {# 个任务}}"
 
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {# 项未完成}}"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} 执行相反的操作。"
 
@@ -1421,6 +1423,9 @@ msgstr "{total}项检查中有{pending}项运行中"
 msgid "{pending} of {total} checks running"
 msgstr "{total}项检查中有{pending}项运行中"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {# 人}}"
+
 msgid "{percent} used"
 msgstr "已使用 {percent}"
 
@@ -1438,6 +1443,9 @@ msgstr "此部署尚未为 {plugin} 配置 OAuth 客户端。"
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} 已不再安装。"
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {# 个在用}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -2239,9 +2247,6 @@ msgstr "添加现成的 Dev"
 msgid "Add a short summary…"
 msgstr "添加简短摘要…"
 
-msgid "Add a task to this chat"
-msgstr "向此聊天添加任务"
-
 msgid "Add account"
 msgstr "添加账户"
 
@@ -2705,6 +2710,10 @@ msgstr "别名：{0}"
 msgid "Alive"
 msgstr "运行中"
 
+msgid "All"
+msgstr "全部"
+
+msgctxt "every Dev in the chat"
 msgid "All"
 msgstr "全部"
 
@@ -3406,6 +3415,12 @@ msgstr "升序"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "让 {0} 重新开始"
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "在聊天中请 {devName} 添加，它会出现在这里。"
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "在聊天中请 Dev 添加，它会出现在这里。"
 
 msgid "Ask a member to add you to this channel"
 msgstr "请让成员将你加入此频道"
@@ -6687,9 +6702,6 @@ msgstr "无法加载你的插件。"
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "无法加载你的资料，编辑已停用。"
 
-msgid "Couldn't load your tasks."
-msgstr "无法加载你的任务。"
-
 msgid "Couldn't mark ready for review"
 msgstr "无法标记为可评审"
 
@@ -7845,9 +7857,6 @@ msgstr "详情"
 msgid "Details are not available here, but the link still opens."
 msgstr "此处无法显示详情，但链接仍可打开。"
 
-msgid "Details, or @ an issue or pull request"
-msgstr "详情,或用 @ 引用 issue 或拉取请求"
-
 msgid "Detect your physical location"
 msgstr "检测您的实际位置"
 
@@ -8454,7 +8463,7 @@ msgstr "已获得「{name}」×{tier}"
 msgid "Edit"
 msgstr "编辑"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "编辑 {0}"
 
@@ -8472,6 +8481,9 @@ msgstr "编辑环境变量"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "无需询问即可编辑文件；运行命令前询问"
+
+msgid "Edit group"
+msgstr "编辑群组"
 
 msgid "Edit message"
 msgstr "编辑消息"
@@ -8846,9 +8858,6 @@ msgstr "已有仓库路径"
 
 msgid "Existing repo path on {hostName}"
 msgstr "{hostName}上的已有仓库路径"
-
-msgid "Existing task"
-msgstr "现有任务"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "旧路径下已有的worktree将被孤立。你可以通过worktree流程重新导入它们。"
@@ -10360,9 +10369,6 @@ msgstr "绿/红（绿色盲）"
 
 msgid "Grepped"
 msgstr "已搜索"
-
-msgid "Group"
-msgstr "群组"
 
 msgid "Group actions"
 msgstr "分组操作"
@@ -14355,6 +14361,9 @@ msgstr "无"
 msgid "None of this turn's files have changes here"
 msgstr "本轮的文件在此处都没有更改"
 
+msgid "None yet"
+msgstr "暂无"
+
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "还没有。给它 GitHub、Linear、Gmail 等，让它用你的账户工作。"
 
@@ -14516,14 +14525,14 @@ msgstr "{pathname}下没有任何内容。"
 msgid "Nothing needs a retry"
 msgstr "没有需要重试的运行"
 
+msgid "Nothing open"
+msgstr "没有未完成的"
+
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "最近30天还没有已公开的数据。待本机用量同步后，你的排名就会显示，将以<0>{handle}</0>身份公开。"
 
 msgid "Nothing to connect: it works on its own."
 msgstr "无需连接任何内容：它可以独立工作。"
-
-msgid "Nothing to do in this chat yet."
-msgstr "此聊天中暂时没有待办事项。"
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "没有待办事项。可从任意聊天的加号菜单添加任务。"
@@ -14745,6 +14754,12 @@ msgstr "当前在线"
 
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理员可以邀请新成员"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "只有 Dev 的所有者能读取它记住的内容。"
+
+msgid "Only a Dev's owner can see and change its plugins."
+msgstr "只有 Dev 的所有者能查看和更改它的插件。"
 
 msgid "Only an organization owner can change the plan."
 msgstr "只有组织所有者才能更改方案。"
@@ -17851,6 +17866,9 @@ msgstr "重命名会话"
 msgid "rename the branch"
 msgstr "重命名分支"
 
+msgid "Rename the group, or delete it for everyone."
+msgstr "重命名群组，或为所有人删除它。"
+
 msgid "Rename workspace"
 msgstr "重命名工作区"
 
@@ -19206,9 +19224,6 @@ msgstr "搜索工作区…"
 
 msgid "Search your meeting notes"
 msgstr "搜索你的会议记录"
-
-msgid "Search your Paradev tasks"
-msgstr "搜索你的 Paradev 任务"
 
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "搜索你的工作区并打开其中一个，或新建工作区"
@@ -23210,9 +23225,6 @@ msgstr "隧道已建立"
 msgid "Turn Fast mode on or off"
 msgstr "开启或关闭快速模式"
 
-msgid "Turn into task"
-msgstr "转为任务"
-
 msgid "Turn it back on in Settings → General."
 msgstr "可在“设置 → 通用”中重新打开。"
 
@@ -24431,14 +24443,11 @@ msgstr "它做什么"
 msgid "What it does, and how you want it to work"
 msgstr "它做什么，以及你希望它如何工作"
 
-msgid "What it has written down to remember."
-msgstr "它为了记住而写下的内容。"
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "它的用途和工作方式。它在每个聊天中都遵循这些。"
 
-msgid "What needs doing"
-msgstr "需要做什么"
+msgid "What it keeps"
+msgstr "它记住的内容"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev支持哪些平台？"
@@ -24565,6 +24574,9 @@ msgstr "谁在使用 Claude Code、Codex 和 pdev，使用谁的账户，以及�
 
 msgid "Whole Task"
 msgstr "完整任务"
+
+msgid "Whose to show"
+msgstr "显示谁的"
 
 msgid "Width"
 msgstr "宽度"
