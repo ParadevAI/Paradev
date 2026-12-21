@@ -34,7 +34,6 @@ import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
 import { DevPluginIcons } from "../../../components/DevPluginIcons";
-import { DevPluginsDialog } from "../../../components/DevPluginsDialog";
 import { useChats } from "../../../hooks/useChats";
 import {
 	type Preview,
@@ -77,7 +76,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		initialPanel(initialTaskId),
 	);
 	const [scope, setScope] = useState<DevScope | undefined>(undefined);
-	const [showsPlugins, setShowsPlugins] = useState(false);
 	const preview = useMemo<Preview>(
 		() => ({
 			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
@@ -313,7 +311,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						{ownDev && (
 							<button
 								type="button"
-								onClick={() => setShowsPlugins(true)}
+								onClick={() => setPanel({ kind: "info", page: "plugins" })}
 								className="no-drag flex h-8 items-center gap-2 rounded-lg px-2 text-muted-foreground text-sm hover:bg-fill-hover hover:text-foreground"
 							>
 								<LuPlug className="size-3.5" />
@@ -420,13 +418,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					key={panel.id}
 					workspaceId={panel.id}
 					onClose={close}
-				/>
-			)}
-			{showsPlugins && ownDev && (
-				<DevPluginsDialog
-					dev={ownDev}
-					onOpenChange={setShowsPlugins}
-					onSave={(patch) => chats.actions.updateDev(ownDev.id, patch)}
 				/>
 			)}
 			{panel?.kind === "page" && (

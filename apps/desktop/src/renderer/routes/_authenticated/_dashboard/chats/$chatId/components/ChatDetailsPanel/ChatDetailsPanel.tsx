@@ -13,14 +13,13 @@ import type { DevPatch } from "@superset/chats-sync";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuX } from "react-icons/lu";
-import { DevPluginsDialog } from "renderer/routes/_authenticated/_dashboard/chats/components/DevPluginsDialog";
 import { useChats } from "renderer/routes/_authenticated/_dashboard/chats/hooks/useChats";
 import { ChatIdentity } from "./components/ChatIdentity";
 import { ChatMemoryPage } from "./components/ChatMemoryPage";
 import { ChatPeoplePage } from "./components/ChatPeoplePage";
 import { ChatPluginsPage } from "./components/ChatPluginsPage";
 import { ChatTasksPage } from "./components/ChatTasksPage";
-import { DevScopePicker } from "./components/DevScopePicker";
+import { DevFilter } from "./components/DevFilter";
 import { EditDevDialog } from "./components/EditDevDialog";
 import { GroupSettingsDialog } from "./components/GroupSettingsDialog";
 import { PanelHeader } from "./components/PanelHeader";
@@ -34,7 +33,7 @@ interface ChatDetailsPanelProps {
 	now: Date;
 	page: InfoPage;
 	onPage: (page: InfoPage) => void;
-	/** The Dev the viewer picked to show, or null for All; undefined before a pick. */
+	/** The Dev the viewer picked to show, or null or undefined for every Dev. */
 	scope: DevScope | undefined;
 	onScope: (scope: DevScope) => void;
 	onOpenTask: (taskId: string) => void;
@@ -45,8 +44,8 @@ interface ChatDetailsPanelProps {
 /**
  * The chat beside its conversation. It opens on a home, the chat's face and
  * name over a card for each page, and a page opens under a compact header
- * that leads back. With two or more Devs, a picker says whose tasks, plugins
- * and memory show.
+ * that leads back. With two or more Devs, a filter in the header narrows the
+ * tasks, plugins and memory to one Dev's.
  */
 export function ChatDetailsPanel({
 	state,
@@ -66,9 +65,7 @@ export function ChatDetailsPanel({
 	const navigate = useNavigate();
 	const [editingDevId, setEditingDevId] = useState<string | null>(null);
 	const [isEditingGroup, setEditingGroup] = useState(false);
-	const [pluginsOfId, setPluginsOfId] = useState<string | null>(null);
 	const editingDev = editingDevId ? state.devs[editingDevId] : undefined;
-	const pluginsOf = pluginsOfId ? state.devs[pluginsOfId] : undefined;
 	const saveDev = async (devId: string, patch: DevPatch) =>
 		(await chats?.actions.updateDev(devId, patch)) ?? false;
 
@@ -80,6 +77,10 @@ export function ChatDetailsPanel({
 	const tasks = tasksInScope(tasksOf(state, chat.id), shown);
 	const pluginDevs = shownDevs.filter((dev) => dev.plugins !== undefined);
 	const memoryDevs = shownDevs.filter((dev) => canOpenFolder(dev, state.meId));
+	const named = shown === null && devs.length > 1;
+	const filter = devs.length > 1 && page !== "people" && (
+		<DevFilter devs={devs} scope={shown} onChange={onScope} />
+	);
 	const askDev =
 		shownDevs.length === 1
 			? shownDevs[0]
@@ -105,7 +106,8 @@ export function ChatDetailsPanel({
 			className="flex h-full w-80 shrink-0 flex-col border-border border-l"
 		>
 			{page === "home" ? (
-				<div className="flex h-12 shrink-0 items-center justify-end px-3">
+				<div className="flex h-12 shrink-0 items-center justify-end gap-1 px-3">
+					{filter}
 					<button
 						type="button"
 						aria-label={t({ message: "Close" })}
@@ -120,6 +122,7 @@ export function ChatDetailsPanel({
 					chat={chat}
 					title={title}
 					pageTitle={pageTitle[page]}
+					filter={filter}
 					onHome={() => onPage("home")}
 					onClose={onClose}
 				/>
@@ -132,9 +135,6 @@ export function ChatDetailsPanel({
 						description={direct?.description}
 						onEdit={onEdit}
 					/>
-				)}
-				{devs.length > 1 && page !== "people" && (
-					<DevScopePicker devs={devs} scope={shown} onChange={onScope} />
 				)}
 				{page === "home" && (
 					<ToolCards
@@ -166,14 +166,10 @@ export function ChatDetailsPanel({
 					/>
 				)}
 				{page === "plugins" && (
-					<ChatPluginsPage
-						devs={pluginDevs}
-						named={isGroup || pluginDevs.length > 1}
-						onManage={setPluginsOfId}
-					/>
+					<ChatPluginsPage devs={shownDevs} named={named} onSave={saveDev} />
 				)}
 				{page === "memory" && (
-					<ChatMemoryPage devs={memoryDevs} chatId={chat.id} />
+					<ChatMemoryPage devs={memoryDevs} chatId={chat.id} named={named} />
 				)}
 				{page === "people" && (
 					<ChatPeoplePage
@@ -183,16 +179,6 @@ export function ChatDetailsPanel({
 					/>
 				)}
 			</div>
-			{pluginsOf && (
-				<DevPluginsDialog
-					key={pluginsOf.id}
-					dev={pluginsOf}
-					onOpenChange={(open) => {
-						if (!open) setPluginsOfId(null);
-					}}
-					onSave={(patch) => saveDev(pluginsOf.id, patch)}
-				/>
-			)}
 			{isEditingGroup && (
 				<GroupSettingsDialog
 					title={chat.title}

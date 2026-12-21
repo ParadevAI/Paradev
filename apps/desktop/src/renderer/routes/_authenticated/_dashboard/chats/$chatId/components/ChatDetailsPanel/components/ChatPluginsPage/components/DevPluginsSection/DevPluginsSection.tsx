@@ -1,56 +1,92 @@
 import { Trans } from "@lingui/react/macro";
 import type { Dev } from "@superset/chats-core";
 import { Button } from "@superset/ui/button";
-import { DevPluginIcons } from "renderer/routes/_authenticated/_dashboard/chats/components/DevPluginIcons";
+import { useState } from "react";
+import { DevHeading } from "../../../DevHeading";
+import {
+	DevPluginPicker,
+	type PluginAccess,
+} from "./components/DevPluginPicker";
 
 interface DevPluginsSectionProps {
-	agent: Dev;
-	isGroup: boolean;
-	onManage: () => void;
+	dev: Dev;
+	/** Headed by the Dev, when the page shows every Dev's. */
+	named: boolean;
+	installed:
+		| { name: string; displayName: string; accounts: string[] }[]
+		| undefined;
+	hasLoadError: boolean;
+	onRetryLoad: () => void;
+	onGetMorePlugins: () => void;
+	/** Resolves to whether it saved. */
+	onSave: (patch: PluginAccess) => Promise<boolean>;
 }
 
-/** What a Dev may use as its owner, with the way to change it. Among several Devs, it says whose. */
+/** What a Dev may use as its owner, switched on and off in place. Others' Devs say who can see it. */
 export function DevPluginsSection({
-	agent,
-	isGroup,
-	onManage,
+	dev,
+	named,
+	installed,
+	hasLoadError,
+	onRetryLoad,
+	onGetMorePlugins,
+	onSave,
 }: DevPluginsSectionProps) {
-	const used = [
-		...(agent.paradevAccess ? ["paradev"] : []),
-		...(agent.plugins ?? []),
-	];
+	const [access, setAccess] = useState<PluginAccess>({
+		paradevAccess: dev.paradevAccess ?? false,
+		plugins: dev.plugins ?? [],
+	});
+	const [isSaving, setSaving] = useState(false);
+	const name = dev.name;
+	const change = async (next: PluginAccess) => {
+		const before = access;
+		setAccess(next);
+		setSaving(true);
+		const isSaved = await onSave(next);
+		setSaving(false);
+		if (!isSaved) setAccess(before);
+	};
 	return (
-		<section className="flex flex-col gap-1">
-			{isGroup && (
-				<h3 className="px-1 pb-1 font-medium text-muted-foreground text-xs">
-					<Trans>{agent.name}'s plugins</Trans>
-				</h3>
-			)}
-			<p className="px-1 pb-1 text-muted-foreground text-xs">
-				{used.length === 0 ? (
-					<Trans>
-						None yet. Give it GitHub, Linear, Gmail or others to work with your
-						accounts.
-					</Trans>
-				) : (
-					<Trans>What it can use as you.</Trans>
-				)}
-			</p>
-			<div className="flex flex-wrap items-center gap-2 px-1">
-				<DevPluginIcons plugins={used} />
-				<Button
-					size="xs"
-					variant="outline"
-					className="shrink-0"
-					onClick={onManage}
-				>
-					{used.length === 0 ? (
-						<Trans>Add plugins</Trans>
+		<section aria-label={name} className="flex flex-col gap-2">
+			{named && <DevHeading dev={dev} />}
+			{dev.plugins === undefined ? (
+				<p className="px-1 text-muted-foreground text-xs">
+					{dev.ownerId === null ? (
+						<Trans>
+							{name} belongs to the group and uses no one's plugins.
+						</Trans>
 					) : (
-						<Trans>Manage</Trans>
+						<Trans>Only {name}'s owner can see and change what it uses.</Trans>
 					)}
-				</Button>
-			</div>
+				</p>
+			) : (
+				<>
+					<p className="px-1 text-muted-foreground text-xs">
+						<Trans>
+							What it can use as you. It uses your accounts, also when someone
+							else asks it in a group.
+						</Trans>
+					</p>
+					<DevPluginPicker
+						devId={dev.id}
+						value={access}
+						installed={installed}
+						hasLoadError={hasLoadError}
+						isDisabled={isSaving}
+						onRetryLoad={onRetryLoad}
+						onChange={(next) => void change(next)}
+					/>
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						className="self-start px-1 text-muted-foreground"
+						onClick={onGetMorePlugins}
+					>
+						<Trans>Get more plugins</Trans>
+					</Button>
+				</>
+			)}
 		</section>
 	);
 }

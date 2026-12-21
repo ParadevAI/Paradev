@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Chat } from "@superset/chats-core";
+import type { ReactNode } from "react";
 import { LuChevronRight, LuX } from "react-icons/lu";
 import { ChatFace } from "../../../../../components/ChatFace";
 
@@ -7,6 +8,8 @@ interface PanelHeaderProps {
 	chat: Chat;
 	title: string;
 	pageTitle: string;
+	/** Shown at the right, before close. */
+	filter?: ReactNode;
 	onHome: () => void;
 	onClose: () => void;
 }
@@ -16,6 +19,7 @@ export function PanelHeader({
 	chat,
 	title,
 	pageTitle,
+	filter,
 	onHome,
 	onClose,
 }: PanelHeaderProps) {
@@ -45,6 +49,7 @@ export function PanelHeader({
 					{pageTitle}
 				</span>
 			</nav>
+			{filter}
 			<button
 				type="button"
 				aria-label={t({ message: "Close" })}

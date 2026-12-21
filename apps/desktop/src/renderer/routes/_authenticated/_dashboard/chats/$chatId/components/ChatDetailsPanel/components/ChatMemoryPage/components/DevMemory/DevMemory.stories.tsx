@@ -24,7 +24,7 @@ const meta = {
 			</div>
 		),
 	],
-	args: { dev, chatId: GROUP.id },
+	args: { dev, chatId: GROUP.id, named: false },
 } satisfies Meta<typeof DevMemory>;
 
 export default meta;
@@ -33,15 +33,24 @@ type Story = StoryObj<typeof meta>;
 export const Loading: Story = {};
 
 export const InAGroup: Story = {
+	args: { named: true },
 	decorators: [answering(() => MEMORY)],
-	play: async ({ canvasElement }) => {
+	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("heading", { level: 3, name: args.dev.name }),
+		).toBeVisible();
 		await expect(await canvas.findByText("This chat's rules")).toBeVisible();
 		await expect(canvas.queryByText("About you")).toBeNull();
 	},
 };
 
 export const OwnersOwnDev: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).queryByRole("heading", { level: 3 }),
+		).toBeNull();
+	},
 	decorators: [
 		answering(() => ({
 			...MEMORY,

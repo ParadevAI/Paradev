@@ -108,12 +108,12 @@ describe("whose a chat's info shows", () => {
 		]);
 	});
 
-	test("the pick while it's offered, else the group's own; a member's Dev picked before falls back", () => {
+	test("the pick while it's offered, else the whole chat; a member's Dev picked before falls back", () => {
 		const offered = scopeDevs(state, state.chats[0]!);
-		expect(infoScope(offered, undefined)).toBe("goa");
+		expect(infoScope(offered, undefined)).toBeNull();
 		expect(infoScope(offered, "planner")).toBe("planner");
 		expect(infoScope(offered, null)).toBeNull();
-		expect(infoScope(offered, "sol")).toBe("goa");
+		expect(infoScope(offered, "sol")).toBeNull();
 		expect(infoScope(scopeDevs(state, state.chats[1]!), "mine")).toBeNull();
 	});
 });

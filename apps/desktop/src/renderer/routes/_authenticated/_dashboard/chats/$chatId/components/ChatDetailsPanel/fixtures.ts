@@ -41,6 +41,7 @@ export const STATE = fromBootstrap(
 			{ groupId: "g-me", devId: "m-me", addedBy: "u1" },
 			{ groupId: "g-trip", devId: "m-trip", addedBy: "u1" },
 			{ groupId: "g-trip", devId: "m-scout", addedBy: "u1" },
+			{ groupId: "g-trip", devId: "m-me", addedBy: "u1" },
 		],
 		messages: [],
 		tasks: [
@@ -96,6 +97,19 @@ export const MEMORY = {
 		"Plan the trip with the group. Keep costs in one list and ask before booking anything over €200.",
 	rules: "Flights from Berlin only. Priya does not eat meat.",
 };
+
+export const INSTALLED_PLUGINS = [
+	["github", "GitHub", "harshith"],
+	["linear", "Linear", "harshith@paradev.com"],
+	["gmail", "Gmail", "harshith@paradev.com"],
+	["notion", "Notion", "harshith@paradev.com"],
+].map(([name, displayName, account]) => ({
+	name,
+	displayName,
+	accounts: [account],
+	installed: true,
+	enabled: true,
+}));
 
 export const MEMBERS = [
 	{ user: { id: "u1", name: "harshith", image: null } },

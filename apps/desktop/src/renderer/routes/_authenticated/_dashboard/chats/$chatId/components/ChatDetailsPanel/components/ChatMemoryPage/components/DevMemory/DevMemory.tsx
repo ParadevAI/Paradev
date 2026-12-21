@@ -5,11 +5,13 @@ import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import type { ReactNode } from "react";
 import { LuLoaderCircle } from "react-icons/lu";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { DevHeading } from "../../../DevHeading";
 
 interface DevMemoryProps {
 	dev: Dev;
 	chatId: string;
+	/** Headed by the Dev, when the page shows every Dev's. */
+	named: boolean;
 }
 
 function MemoryFile({
@@ -39,20 +41,17 @@ function MemoryFile({
 }
 
 /** What a Dev has written down: its instructions, this chat's rules and, for its owner, what it knows about them. */
-export function DevMemory({ dev, chatId }: DevMemoryProps) {
+export function DevMemory({ dev, chatId, named }: DevMemoryProps) {
 	const memory = cloudTrpc.chats.devMemory.useQuery(
 		{ groupId: chatId, devId: dev.id },
 		{ staleTime: 0, refetchOnWindowFocus: false },
 	);
 	const name = dev.name;
 	return (
-		<section className="flex flex-col gap-3">
+		<section aria-label={name} className="flex flex-col gap-3">
 			<div className="flex flex-col gap-1">
-				<h3 className="flex items-center gap-2 font-medium text-sm">
-					<DevFace devId={dev.id} size={20} />
-					<Trans>What {name} remembers</Trans>
-				</h3>
-				<p className="text-muted-foreground text-xs">
+				{named && <DevHeading dev={dev} />}
+				<p className="px-1 text-muted-foreground text-xs">
 					<Trans>
 						{name} writes these notes itself, from what it is told. To change
 						one, tell it in the chat.
