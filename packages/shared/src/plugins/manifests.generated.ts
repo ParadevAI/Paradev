@@ -1701,6 +1701,49 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"serpapi": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "serpapi",
+		"version": "1.0.0",
+		"description": "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more through SerpApi, and extract, map or crawl public web pages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"serpapi",
+			"search",
+			"serp",
+			"google",
+			"web",
+			"extract"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "SerpApi",
+					"category": "Data & APIs",
+					"icon": "serpapi"
+				},
+				"connector": {
+					"slug": "serpapi_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.serpapi.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

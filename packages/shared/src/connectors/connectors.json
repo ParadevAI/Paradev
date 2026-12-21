@@ -1896,6 +1896,45 @@
 				}
 			]
 		},
+		"serpapi_mcp": {
+			"displayName": "SerpApi",
+			"icon": "serpapi",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "SerpApi API key",
+							"description": "SerpApi dashboard → Api Key (serpapi.com/manage-api-key)",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://serpapi.com/account.json?api_key=${config.access_token}",
+						"method": "GET",
+						"account": {
+							"id": "$.account_id",
+							"label": "$.account_email"
+						},
+						"user": {
+							"id": "$.account_id",
+							"label": "$.account_email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

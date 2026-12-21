@@ -631,6 +631,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "serpapi",
+		version: "1.0.0",
+		description: "Live search results from Google and other engines",
+		interface: { displayName: "SerpApi", category: "Data & APIs" },
+		mcpServers: {
+			serpapi: { type: "http", url: "https://mcp.serpapi.com/mcp" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Continuously improve your AI agents",
