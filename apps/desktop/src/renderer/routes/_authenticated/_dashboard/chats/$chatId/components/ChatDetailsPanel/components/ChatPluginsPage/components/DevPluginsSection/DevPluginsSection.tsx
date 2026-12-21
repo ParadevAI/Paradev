@@ -9,7 +9,7 @@ interface DevPluginsSectionProps {
 	onManage: () => void;
 }
 
-/** What a Dev may use as its owner, with the way to change it. */
+/** What a Dev may use as its owner, with the way to change it. Among several Devs, it says whose. */
 export function DevPluginsSection({
 	agent,
 	isGroup,
@@ -21,13 +21,11 @@ export function DevPluginsSection({
 	];
 	return (
 		<section className="flex flex-col gap-1">
-			<h3 className="px-1 pb-1 font-medium text-muted-foreground text-xs">
-				{isGroup ? (
+			{isGroup && (
+				<h3 className="px-1 pb-1 font-medium text-muted-foreground text-xs">
 					<Trans>{agent.name}'s plugins</Trans>
-				) : (
-					<Trans>Plugins</Trans>
-				)}
-			</h3>
+				</h3>
+			)}
 			<p className="px-1 pb-1 text-muted-foreground text-xs">
 				{used.length === 0 ? (
 					<Trans>

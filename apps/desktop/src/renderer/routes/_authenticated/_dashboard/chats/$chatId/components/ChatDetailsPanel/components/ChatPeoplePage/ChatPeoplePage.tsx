@@ -227,7 +227,7 @@ export function ChatPeoplePage({
 			{isGroup && (!isOwner || people.length > 1) && (
 				<Button
 					variant="ghost"
-					className="justify-start text-destructive hover:text-destructive"
+					className="justify-start self-start px-1 text-destructive hover:text-destructive"
 					disabled={busyId === state.meId}
 					onClick={() => remove(state.meId)}
 				>
