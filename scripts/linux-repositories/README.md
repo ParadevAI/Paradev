@@ -222,6 +222,17 @@ Let any pending in-app install finish, then quit again if it restarts.
 Wait until the channel offers at least your installed version. Relaunch only
 after refreshing the index and installing through APT.
 
+Before installing or upgrading a deb, run `ls -ld "/usr/bin/$package-desktop"`.
+An absent launcher is fine. Stable links to `/opt/Superset/superset`. Canary
+links to `/opt/Superset Canary/superset-canary` or, on older installs, to
+`/opt/Superset Canary/superset`.
+
+If anything else occupies that path, stop. Check for a registered owner with
+`dpkg-query -S "/usr/bin/$package-desktop"`. A script may have created the
+entry without registering it. Have its owner relocate it before continuing.
+If dpkg already reported `File exists` for that launcher, run
+`sudo dpkg --configure "$package"` once the path is free.
+
 Use the dedicated hostname for your channel. Add the preferences file before
 the source so APT only accepts the selected package from that host.
 After `apt update`, confirm the channel appears in `apt-cache madison`. On
@@ -237,7 +248,8 @@ APT again. It skips the install if a source now lists the package, either
 query fails, or dpkg no longer reports the running version as installed and
 unheld. Use `apt-mark showhold` to check for a package hold. After a hold
 is lifted or a temporary query failure clears, check for updates again in
-Paradev. You do not need to restart the app. Standalone deb users can also
+Paradev. You do not need to restart the app. A blocked update can install on
+quit only after another check marks it ready. Standalone deb users can also
 download a newer deb manually.
 
 ```bash
