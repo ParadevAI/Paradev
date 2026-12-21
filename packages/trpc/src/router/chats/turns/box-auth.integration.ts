@@ -6,9 +6,15 @@ stub(await import("../publish"), { publishChats: () => {} });
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsAgents, chatsTurns, members, organizations, users } = await import(
-	"@superset/db/schema"
-);
+const {
+	chatsAgents,
+	chatsHelpers,
+	chatsSessions,
+	chatsTurns,
+	members,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
 const { eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
@@ -292,4 +298,46 @@ test("a turn that runs in the box still acts with the box credential alone", asy
 	expect(routesNow.post.status).toBe(204);
 	expect(routesNow.model.status).toBe(200);
 	expect(routesNow.app.status).toBe(200);
+});
+
+test("a helper's token acts while its row in chats.helpers runs, after its turn ended", async () => {
+	const { dev, turnId } = await devWithTurn("function");
+	const [parent] = await db
+		.insert(chatsSessions)
+		.values({ agentId: dev.devId, groupId: dev.groupId, kind: "chat" })
+		.returning();
+	const [session] = await db
+		.insert(chatsSessions)
+		.values({
+			agentId: dev.devId,
+			groupId: dev.groupId,
+			kind: "helper",
+			parentSessionId: parent?.id,
+		})
+		.returning();
+	const helperId = session?.id ?? "";
+	await db.insert(chatsHelpers).values({
+		sessionId: helperId,
+		type: "researcher",
+		description: "the rent",
+		runId: crypto.randomUUID(),
+	});
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.id, turnId));
+	const { token } = await signTurnToken(keys, {
+		turnId,
+		agentId: dev.devId,
+		groupId: dev.groupId,
+		helperId,
+	});
+	expect((await routes(dev, { token })).read.status).toBe(200);
+	await db
+		.update(chatsHelpers)
+		.set({ status: "ended", stopReason: "completed", endedAt: new Date() })
+		.where(eq(chatsHelpers.sessionId, helperId));
+	expect((await routes(dev, { token })).read).toEqual(
+		refusedAs("no_turn", 403),
+	);
 });
