@@ -68,8 +68,6 @@ export interface TurnStart {
 	chat: {
 		recent: { line: string; seen: boolean }[];
 		roster: string;
-		/** One line per batch a background session handled in the chat since this session's last turn. */
-		background?: string[];
 	};
 }
 

@@ -173,60 +173,6 @@ const CONTEXT_BLOCK =
 const QUESTION = "## Question from";
 const NEW_DEV = "## New Dev";
 const NEW_GROUP = "## New group";
-const EVENTS = "## Events";
-
-/** One event as an `## Events` input lists it: its number, and for a task comment, its task and words. */
-function eventsOf(message: string) {
-	return [
-		...message.matchAll(/^### (\d+)\. [^\n]*\n(?:[^\n]*\n){2}(.*)$/gm),
-	].map(([, n, payload]) => {
-		const task = new RegExp(`"task":\\{"id":"(${UUID})"`).exec(
-			payload ?? "",
-		)?.[1];
-		const words = /"comment":\{[^}]*"text":"((?:[^"\\]|\\.)*)"/.exec(
-			payload ?? "",
-		)?.[1];
-		return {
-			n: Number(n),
-			task,
-			words: words && (JSON.parse(`"${words}"`) as string),
-		};
-	});
-}
-
-/** Answers each task comment on its task, reports every event, and sums the batch up in a line. */
-function handleEvents(results: string[], message: string) {
-	const events = eventsOf(message);
-	const comments = events.filter((e) => e.task && e.words !== undefined);
-	const answers = comments.map(
-		(c) => `dev task comment ${c.task} ${quote(`Got it: ${c.words}`)}`,
-	);
-	if (results.length === 0 && answers.length) {
-		return fauxAssistantMessage(
-			[
-				fauxThinking("Comments on my tasks: I'll answer each on its task."),
-				bash(answers.join(" && ")),
-			],
-			{ stopReason: "toolUse" },
-		);
-	}
-	if (results.length === (answers.length ? 1 : 0)) {
-		const reports = events.map((e) =>
-			e.task
-				? { event: e.n, action: "acted", note: "Answered on the task" }
-				: { event: e.n, action: "skipped", note: "Nothing needed" },
-		);
-		return fauxAssistantMessage(
-			[fauxToolCall("report_events", { events: reports })],
-			{ stopReason: "toolUse" },
-		);
-	}
-	return fauxAssistantMessage(
-		comments.length
-			? `Answered ${comments.length} ${comments.length === 1 ? "comment" : "comments"} on my tasks.`
-			: `Nothing needed for ${events.length} events.`,
-	);
-}
 
 /** The handover note a closing session writes: what people asked in it, newest last. */
 function handoverNote(context: FauxContext) {
@@ -273,8 +219,6 @@ const quote = (text: string) => `"${text.replace(/["\\$`]/g, "\\$&")}"`;
  * - "update your brief": rewrites its brief of the chat (`dev brief`, two topics, one needing someone) and says so.
  * - A new Dev's first turn (`## New Dev`): says hello and asks what to help with.
  * - A new group's own Dev's first turn (`## New group`): says hello to the group and how to ask it.
- * - An `## Events` turn: answers each comment on a task on its task ("Got it: …", `dev task comment`), reports every
- *   event (`report_events`: a comment acted on, anything else skipped) and ends with a one-line summary.
  * - Anything else: read the chat, then answer "hello from <name>"; a message containing `greet @<name>` makes it
  *   "hello @<name>, from <name>" (the server turns a unique @name into a mention).
  */
@@ -311,7 +255,6 @@ function devScript(cwd: string, runtime: DevRuntime): DevStep {
 				),
 			]);
 		}
-		if (message.startsWith(EVENTS)) return handleEvents(results, message);
 		if (message.startsWith(QUESTION) && /\buse linear\b/i.test(message))
 			return linearForAsker(results);
 		if (message.startsWith(QUESTION)) {

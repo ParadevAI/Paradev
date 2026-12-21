@@ -74,23 +74,17 @@ const play = (actions: LiveAction[], from: LiveTurns = EMPTY_LIVE) =>
 	actions.reduce(liveTurnsReducer, from);
 
 describe("live turns", () => {
-	test("a bootstrap's running turns show live, so a reloaded app follows them; a trigger's stays quiet", () => {
+	test("a bootstrap's running turns show live, so a reloaded app follows them", () => {
 		const loaded = play([
 			{
 				type: "bootstrapped",
 				devs: [{ id: "jun", status: "running" }],
-				runningTurns: [
-					{ turnId: "t1", devId: "jun", groupId: "g1" },
-					{ turnId: "t2", devId: "jun", groupId: "g2", triggerId: "tr1" },
-				],
+				runningTurns: [{ turnId: "t1", devId: "jun", groupId: "g1" }],
 				requestedAt: 100,
 			},
 		]);
 		expect(loaded.active).toMatchObject([
 			{ devId: "jun", groupId: "g1", turnId: "t1", phase: "running" },
-		]);
-		expect(loaded.quiet).toEqual([
-			{ devId: "jun", groupId: "g2", turnId: "t2" },
 		]);
 	});
 
@@ -406,28 +400,16 @@ describe("trigger turns", () => {
 		expect(state.active).toMatchObject([{ devId: "wren", turnId: "t2" }]);
 	});
 
-	test("a message turn beside it shows as usual, and the trigger turn stays quiet after it", () => {
-		const beside = play([
+	test("a message turn after it shows as usual, even if its end was missed", () => {
+		const state = play([
 			quietStart("jun", "t1"),
 			status("jun", "running"),
 			started("jun", "t2"),
 		]);
-		expect(beside.active).toMatchObject([
+		expect(state.quiet).toEqual([]);
+		expect(state.active).toMatchObject([
 			{ devId: "jun", turnId: "t2", phase: "running" },
 		]);
-		const after = play([ended("jun", "t2"), status("jun", "running")], beside);
-		expect(after.active).toEqual([]);
-	});
-
-	test("two at once stay quiet until both end", () => {
-		const state = play([
-			quietStart("jun", "t1"),
-			quietStart("jun", "t3"),
-			quietEnd("jun", "t3"),
-			status("jun", "running"),
-		]);
-		expect(state.active).toEqual([]);
-		expect(state.quiet).toMatchObject([{ turnId: "t1" }]);
 	});
 
 	test("the box going idle forgets it", () => {

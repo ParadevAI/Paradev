@@ -26,7 +26,7 @@ const POSTED =
 
 /**
  * The `send_update` tool: posts a message in the chat at once, mid-turn, for what people should see before the
- * Dev's reply (the `reply` tool) or, in a task or a trigger's turn, the only way it speaks in the chat. The Dev's
+ * Dev's reply (the `reply` tool) or, in a task's turn, the only way it speaks in the chat. The Dev's
  * own tool only: subagents can't post.
  */
 export function updateExtension(chat: Pick<ChatActions, "sendUpdate">) {

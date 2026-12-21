@@ -42,10 +42,8 @@ import {
 } from "./engine";
 import { type StepResult, TURN_MAX_MS } from "./flow";
 import { subagentActions } from "./helpers";
-import { sessionActions, sessionSteering } from "./session-messages";
 import { openSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
-import { markBatchHanded, reportTriggerEvents } from "./trigger-turns";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
@@ -70,14 +68,6 @@ const NOTHING_TO_RUN = "there was nothing to run";
 
 /** As much of one of the Dev's files as a prompt takes. */
 const AGENT_FILE_MAX_BYTES = 64 * 1024;
-
-async function isTriggerTurn(turnId: string) {
-	const [turn] = await db
-		.select({ triggerId: chatsTurns.triggerId })
-		.from(chatsTurns)
-		.where(eq(chatsTurns.id, turnId));
-	return Boolean(turn?.triggerId);
-}
 
 const turnChecks = (turnId: string, claims: BoxClaims, now: () => Date) =>
 	stepChecks(async () => {
@@ -117,10 +107,6 @@ export async function runFunctionStep(
 	});
 	if (started === "superseded") return state("superseded");
 	if (!started) {
-		if (await isTriggerTurn(turnId)) {
-			await settleFunctionTurn(deps, turnId, {});
-			return state("done");
-		}
 		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
 		return state("failed");
 	}
@@ -129,7 +115,6 @@ export async function runFunctionStep(
 	const now = () => deps.now?.() ?? new Date();
 	const untilMs = (turn.startedAt ?? now()).getTime() + TURN_MAX_MS;
 	if (now().getTime() >= untilMs) return { state: "continue", timedOut: true };
-	const background = turn.triggerId !== null;
 	const begun = step === 0 ? beginFunctionTurn(turn, started.userId) : null;
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
@@ -139,7 +124,7 @@ export async function runFunctionStep(
 	};
 	const checks = turnChecks(turnId, claims, now);
 	checks.readAhead();
-	const opened = openSession(turn.agentId, turn.groupId, turn.triggerId);
+	const opened = openSession(turn.agentId, turn.groupId);
 	let namedBox = turn.boxId;
 	let naming: Promise<void> = Promise.resolve();
 	let replaceExpiringFor = step === 0 ? turnId : undefined;
@@ -192,10 +177,6 @@ export async function runFunctionStep(
 			: await functionTurnInput(deps, turnId);
 	if (input === "superseded") return state("superseded");
 	if (!input) {
-		if (background) {
-			await settleFunctionTurn(deps, turnId, {});
-			return state("done");
-		}
 		await settleFunctionTurn(deps, turnId, { error: NOTHING_TO_RUN });
 		return state("failed");
 	}
@@ -206,7 +187,6 @@ export async function runFunctionStep(
 		env: {
 			...definition.boxEnv,
 			DEV_GROUP_ID: turn.groupId,
-			DEV_TURN_ID: turnId,
 		},
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
@@ -258,20 +238,15 @@ export async function runFunctionStep(
 				...session,
 				agentId: turn.agentId,
 				groupId: turn.groupId,
-				triggerId: turn.triggerId,
 			},
 			handover.note,
 			now(),
 			deps,
 		);
 	};
-	await Promise.all([
-		begun,
-		naming,
-		background && step === 0 ? markBatchHanded(turnId) : null,
-	]);
-	// A trigger's turn and another Dev's question have no chat turn to read a notice; a trigger's turn starts no helpers.
-	const canBackground = !background && !turn.parentTurnId;
+	await Promise.all([begun, naming]);
+	// Another Dev's question has no chat turn to read a notice.
+	const canBackground = !turn.parentTurnId;
 	const scope = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
@@ -292,40 +267,24 @@ export async function runFunctionStep(
 					: RESUME_TEXT,
 			...(resumeInput ? { resumeInput } : {}),
 			startedAtMs: (turn.startedAt ?? now()).getTime(),
-			...(background
-				? { kind: "background" as const }
-				: turn.parentTurnId
-					? { kind: "ask" as const }
-					: isNoticeTurn(turn)
-						? { kind: "notice" as const }
-						: {}),
+			...(turn.parentTurnId
+				? { kind: "ask" as const }
+				: isNoticeTurn(turn)
+					? { kind: "notice" as const }
+					: {}),
 		},
 		session: { id: session.id },
 		definition,
 		prompt,
 		sessionLog,
 		boxHost,
-		chatActions: background
-			? {
-					...stepChatActions(claims),
-					reportEvents: (events) => reportTriggerEvents(claims, events),
-				}
-			: stepChatActions(claims),
+		chatActions: stepChatActions(claims),
 		background: backgroundHost(deps, scope),
-		subagents: {
-			...subagentActions(deps, {
-				...scope,
-				userId: started.userId,
-				canBackground,
-				trigger: background,
-			}),
-			...(canBackground
-				? sessionActions(deps, { ...scope, userId: started.userId })
-				: {}),
-		},
-		...(turn.triggerId
-			? { steering: sessionSteering(turn.triggerId, now) }
-			: {}),
+		subagents: subagentActions(deps, {
+			...scope,
+			userId: started.userId,
+			canBackground,
+		}),
 		canBackground,
 		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),

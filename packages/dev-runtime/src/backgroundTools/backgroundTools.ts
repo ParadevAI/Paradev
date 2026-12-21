@@ -18,7 +18,7 @@ export interface BackgroundToolsOptions {
 	/** The box's session for the step's processes. */
 	sessionId: string;
 	background: BackgroundHost;
-	/** Whether the turn may move work to the background: a chat's own turn, not a trigger's or another Dev's question. */
+	/** Whether the turn may move work to the background: a chat's own turn, not another Dev's question. */
 	canBackground: boolean;
 	/** Where the box keeps a process's output. */
 	outputFile: (jobId: string) => string;
@@ -66,7 +66,7 @@ export const MONITOR_LINE_PATTERN = "\\S";
 const READ_WAIT_MS = 20_000;
 
 const NO_BACKGROUND =
-	"Background commands need a chat's own turn (not a trigger's or another Dev's question). Run it here with a timeout (at most 10 min), or leave it for a turn in the chat.";
+	"Background commands need a chat's own turn (not another Dev's question). Run it here with a timeout (at most 10 min), or leave it for a turn in the chat.";
 
 const bashParams = (may: boolean) =>
 	Type.Object({
@@ -306,7 +306,7 @@ export function backgroundTools(
 		async execute(toolCallId, params) {
 			if (!may)
 				throw new Error(
-					"A monitor needs a chat's own turn (not a trigger's or another Dev's question).",
+					"A monitor needs a chat's own turn (not another Dev's question).",
 				);
 			if (!(await hasRoomFor("monitor"))) throw new Error(monitorsFull);
 			const lifeMs = clamp(

@@ -5,7 +5,6 @@ import type {
 	PostUpdate,
 	QuestionApi,
 	QuestionStatus,
-	ReportEvents,
 	SketchResult,
 } from "@superset/dev-runtime/chatTools";
 
@@ -116,24 +115,6 @@ function questionsOverHttp(apiUrl: string, chatId: string): QuestionApi {
 		notify: (text) => call("POST", "/cli/notify", { text }),
 	};
 }
-/** `POST <api>/cli/triggers/events/report`, naming the chat (the box's proxy adds its credential). */
-function reportsOverHttp(apiUrl: string, chatId: string): ReportEvents {
-	const url = `${apiUrl.replace(/\/+$/, "")}/cli/triggers/events/report`;
-	return async (events) => {
-		const res = await fetch(url, {
-			method: "POST",
-			headers: { "x-dev-chat": chatId, "content-type": "application/json" },
-			body: JSON.stringify({ events }),
-		});
-		const body = (await res.json().catch(() => ({}))) as {
-			message?: string;
-			reported?: number;
-		};
-		if (!res.ok)
-			throw new Error(body.message ?? `The API answered ${res.status}`);
-		return body.reported ?? events.length;
-	};
-}
 
 /** `POST <api>/cli/sketches`, naming the chat (the box's proxy adds its credential). */
 function sketchesOverHttp(apiUrl: string, chatId: string): PostSketch {
@@ -162,6 +143,5 @@ export function chatActionsOverHttp(
 		sendUpdate: updatesOverHttp(apiUrl, chatId),
 		questions: questionsOverHttp(apiUrl, chatId),
 		sketch: sketchesOverHttp(apiUrl, chatId),
-		reportEvents: reportsOverHttp(apiUrl, chatId),
 	};
 }

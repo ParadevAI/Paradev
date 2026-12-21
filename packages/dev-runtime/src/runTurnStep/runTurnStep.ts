@@ -44,9 +44,7 @@ import {
 	createChatUi,
 	type QuestionApi,
 	questionExtension,
-	type ReportEvents,
 	replyExtension,
-	reportEventsExtension,
 	updateExtension,
 } from "../chatTools/index.ts";
 import {
@@ -91,10 +89,8 @@ export type { ModelUsage };
 
 export type { SubagentActions };
 
-/** The chat tools a step offers: no sketches; event reports only in a background turn. */
-export type StepChatActions = Omit<ChatActions, "sketch" | "reportEvents"> & {
-	reportEvents?: ReportEvents;
-};
+/** The chat tools a step offers: no sketches. */
+export type StepChatActions = Omit<ChatActions, "sketch">;
 
 /** `waiting`: the step started agents kept in the turn; the turn waits for them, then goes on. */
 export type StepState =
@@ -133,12 +129,8 @@ export interface TurnStepInput {
 		/** What a step that goes on from an earlier one sends; RESUME_TEXT unless the turn waited for its agents, and on a retry. */
 		resumeInput?: string;
 		startedAtMs: number;
-		/**
-		 * Nobody waits on a notice turn. A background turn handles a trigger's events in its own session: it never
-		 * replies, reports its events and starts no background jobs. Another Dev's question
-		 * (`ask`) has no chat tools: its final message is the answer.
-		 */
-		kind?: "message" | "notice" | "background" | "ask";
+		/** Nobody waits on a notice turn. Another Dev's question (`ask`) has no chat tools: its final message is the answer. */
+		kind?: "message" | "notice" | "ask";
 	};
 	/** The chats.sessions id: the pi session's id and the box's session for jobs. */
 	session: { id: string };
@@ -152,7 +144,7 @@ export interface TurnStepInput {
 	subagents?: SubagentActions;
 	/** The chat's background work: `bash` with the background, `monitor` and `task_stop`. A helper has none. */
 	background?: BackgroundHost;
-	/** Whether this turn may move work to the background; not in a background (trigger) turn by default. */
+	/** Whether this turn may move work to the background; true by default. */
 	canBackground?: boolean;
 	/** Where the box keeps its processes' output; `<agentDir>/.exec/jobs` by default. */
 	jobsDir?: string;
@@ -218,15 +210,6 @@ const DIRECT_SUBAGENT_TOOLS = SUBAGENT_TOOLS.map((name) =>
 	name === "list_agents" ? allowOnly(name) : name,
 );
 const CHAT_TOOLS = ["reply", "send_update", "question"];
-
-const chatTools = (chat: StepChatActions, background: boolean) =>
-	background
-		? [
-				...(chat.reportEvents ? ["report_events"] : []),
-				"send_update",
-				"question",
-			]
-		: CHAT_TOOLS;
 
 const asksNoOne = async (): Promise<never> => {
 	throw new Error("A helper asks no one");
@@ -488,11 +471,10 @@ export async function runTurnStep(
 		});
 	};
 
-	const personWaiting = turn.kind !== "notice" && turn.kind !== "background";
-	const background = turn.kind === "background";
+	const personWaiting = turn.kind !== "notice";
 	const chat = turn.kind === "ask" ? undefined : input.chatActions;
 	const helper = input.helper;
-	const canBackground = input.canBackground ?? !background;
+	const canBackground = input.canBackground ?? true;
 	const withSkills =
 		!helper && input.skills !== undefined && definition.skills.length > 0;
 	const box: HostClient = boxHostClient(input.boxHost, input.session.id);
@@ -564,11 +546,7 @@ export async function runTurnStep(
 		logExtension,
 		...(chat
 			? [
-					...(background
-						? chat.reportEvents
-							? [reportEventsExtension({ reportEvents: chat.reportEvents })]
-							: []
-						: [replyExtension(chat)]),
+					replyExtension(chat),
 					updateExtension(chat),
 					questionExtension(ui.askForm, { waits: false }),
 				]
@@ -658,7 +636,7 @@ export async function runTurnStep(
 				: [
 						...BOX_TOOLS,
 						...(input.background ? DEFERRED_BACKGROUND_TOOLS : []),
-						...(chat ? chatTools(chat, background) : []),
+						...(chat ? CHAT_TOOLS : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),

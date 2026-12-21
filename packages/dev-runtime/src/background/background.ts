@@ -44,7 +44,7 @@ const esc = (text: string) =>
  * someone in the chat, then the task's id, kind and status, a one-line summary, and its result.
  */
 export function noticeText(
-	task: { id: string; kind: TaskKind | "session" },
+	task: { id: string; kind: TaskKind },
 	end: TaskEnd,
 ): string {
 	const tag = (name: string, value: string | undefined) =>

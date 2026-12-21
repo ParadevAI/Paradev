@@ -134,8 +134,6 @@ describe("a helper's dev tool", () => {
 			["task", "list"],
 			["task", "show", "t1"],
 			["file", "list"],
-			["triggers"],
-			["triggers", "events", "--status", "handled"],
 		])
 			expect(refuseCommand(args)).toBeNull();
 		for (const args of [

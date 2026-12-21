@@ -20,7 +20,6 @@ type Turn = Pick<
 	| "id"
 	| "agentId"
 	| "groupId"
-	| "triggerId"
 	| "runtime"
 	| "trace"
 	| "createdAt"
@@ -43,14 +42,9 @@ export async function turnSessions(turn: Turn) {
 		.from(chatsSessions)
 		.where(
 			and(
-				turn.triggerId
-					? eq(chatsSessions.triggerId, turn.triggerId)
-					: and(
-							eq(chatsSessions.agentId, turn.agentId),
-							eq(chatsSessions.groupId, turn.groupId),
-							isNull(chatsSessions.triggerId),
-							isNull(chatsSessions.parentSessionId),
-						),
+				eq(chatsSessions.agentId, turn.agentId),
+				eq(chatsSessions.groupId, turn.groupId),
+				isNull(chatsSessions.parentSessionId),
 				lte(chatsSessions.createdAt, turn.endedAt ?? new Date()),
 				or(
 					isNull(chatsSessions.archivedAt),

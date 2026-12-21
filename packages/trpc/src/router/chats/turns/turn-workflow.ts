@@ -26,7 +26,6 @@ import { checkJob, endJob } from "./job-watch";
 import { type JobState, runJobWatch } from "./job-watch-flow";
 import { turnRuntime } from "./loop-outside";
 import { chatsTurnRuntime } from "./runtime";
-import { fireTriggerRetry } from "./trigger-turns";
 
 /** Hook tokens: the API resumes a waiting run by its turn's id. */
 export const settledToken = (turnId: string) => `chats-turn-settled:${turnId}`;
@@ -120,11 +119,6 @@ async function endHelperStep(run: HelperRun, outcome: HelperOutcome) {
 async function fireTaskStep(taskId: string, version: number) {
 	"use step";
 	await fireTask(runtime(), taskId, version);
-}
-
-async function triggerRetryStep(triggerId: string) {
-	"use step";
-	await fireTriggerRetry(runtime(), triggerId);
 }
 
 const FREE_RECHECK_MS = 60_000;
@@ -224,14 +218,4 @@ export async function taskRunWorkflow(
 	"use workflow";
 	await sleep(new Date(at));
 	await fireTaskStep(taskId, version);
-}
-
-/** A trigger's one late retry: sleeps until then and queues a turn for its events that still wait. */
-export async function triggerRetryWorkflow(
-	triggerId: string,
-	at: string,
-): Promise<void> {
-	"use workflow";
-	await sleep(new Date(at));
-	await triggerRetryStep(triggerId);
 }

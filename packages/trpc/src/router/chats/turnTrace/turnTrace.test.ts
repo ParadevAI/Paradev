@@ -11,7 +11,6 @@ const turnOf = (
 	id: "turn-1",
 	agentId: "dev-1",
 	groupId: "chat-1",
-	triggerId: null,
 	runtime,
 	trace,
 	createdAt: STARTED,

@@ -1,1 +1,0 @@
-export { newestOutcome } from "./newestOutcome";

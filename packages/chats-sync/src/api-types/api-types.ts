@@ -292,7 +292,6 @@ export interface ApiRunningTurn {
 	devId: string;
 	groupId: string;
 	parentTurnId?: string;
-	triggerId?: string;
 }
 
 /** How far someone has read a chat (`chat.read` events, the bootstrap): a person (`userId`) or a Dev (`devId`). */

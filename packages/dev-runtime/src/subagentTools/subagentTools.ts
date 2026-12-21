@@ -155,7 +155,6 @@ const READ_COMMANDS = [
 	["task", "list"],
 	["task", "show"],
 	["file", "list"],
-	["triggers"],
 ];
 
 /** Why a helper may not run `dev <args>`, or null when it may. */
@@ -185,8 +184,7 @@ export function devTool(box: HostClient, sessionId: string): ToolDefinition {
 		name: "dev",
 		label: "dev",
 		description: `Read from the chat you're working for with the dev CLI: ${READ_COMMANDS.map((c) => c.join(" ")).join(", ")}. Pass the command as words, e.g. ["task", "list", "--assignee", "me"].`,
-		promptSnippet:
-			"Read the chat's messages, people, tasks, files and your triggers",
+		promptSnippet: "Read the chat's messages, people, tasks and files",
 		parameters: DevParams,
 		async execute(_toolCallId, params, signal) {
 			const refused = refuseCommand(params.args);

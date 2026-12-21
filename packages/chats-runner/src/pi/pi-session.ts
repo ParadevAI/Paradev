@@ -22,9 +22,7 @@ import {
 	type PostUpdate,
 	type QuestionApi,
 	questionExtension,
-	type ReportEvents,
 	replyExtension,
-	reportEventsExtension,
 	sketchExtension,
 	updateExtension,
 } from "@superset/dev-runtime/chatTools";
@@ -72,6 +70,11 @@ import {
 	pluginsPrompt,
 	type TurnPlugin,
 } from "../plugins/plugins.ts";
+import {
+	type ReportEvents,
+	reportEventsExtension,
+	reportsOverHttp,
+} from "../report-events-tool/report-events-tool.ts";
 import {
 	chatIdOf,
 	isPublicSession,
@@ -175,7 +178,6 @@ export async function openPiSession(
 		sendUpdate: opts.updates ?? overHttp.sendUpdate,
 		questions: opts.questions ?? overHttp.questions,
 		sketch: opts.sketches ?? overHttp.sketch,
-		reportEvents: opts.eventReports ?? overHttp.reportEvents,
 	};
 	const ui = createChatUi({
 		api: chat.questions,
@@ -265,7 +267,13 @@ export async function openPiSession(
 					// A trigger's session never replies: it reports its events, and speaks only when someone is needed.
 					...(trigger ? [] : [replyExtension(chat)]),
 					sketchExtension(agentDir, chat),
-					...(trigger ? [reportEventsExtension(chat)] : []),
+					...(trigger
+						? [
+								reportEventsExtension(
+									opts.eventReports ?? reportsOverHttp(opts.apiUrl, chatId),
+								),
+							]
+						: []),
 					subagents.extension,
 					// pi's own: loads deferred tools (connected apps' MCP tools, monitor, task_stop, list_agents) by search.
 					createToolSearchExtension(),

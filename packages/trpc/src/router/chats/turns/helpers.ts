@@ -63,8 +63,6 @@ export interface HelperParent {
 	userId: string | null;
 	/** Whether the turn may move work to the background: a chat's own turn. */
 	canBackground: boolean;
-	/** A trigger's turn: it starts no helpers. */
-	trigger?: boolean;
 }
 
 type JobRow = typeof chatsJobs.$inferSelect;
@@ -103,15 +101,11 @@ const FULL = `${MAX_BACKGROUND_HELPERS} agents are working in the background alr
 const TURN_FULL = `${MAX_IN_TURN_HELPERS} agents are working in this turn already, the most at once. Start this one in the background, or after their results come.`;
 
 /** Whether one more helper may work: all the Dev's working helpers, as any may move to the background, or this turn's own. */
-const NO_HELPERS_IN_TRIGGER =
-	"A trigger's turn starts no agents. Do this part yourself in this turn, or leave it for a turn in the chat.";
-
 async function hasRoom(
 	tx: HelperTx,
 	parent: HelperParent,
 	background: boolean,
 ): Promise<string | null> {
-	if (parent.trigger) return NO_HELPERS_IN_TRIGGER;
 	const [working] = await tx
 		.select({ n: count() })
 		.from(chatsJobs)
@@ -593,7 +587,6 @@ export async function runHelperStep(
 				agentId: run.agentId,
 				groupId: run.groupId,
 				parentTurnId: null,
-				triggerId: null,
 			},
 		},
 		{
@@ -612,7 +605,6 @@ export async function runHelperStep(
 		env: {
 			...definition.boxEnv,
 			DEV_GROUP_ID: run.groupId,
-			DEV_TURN_ID: run.parentTurnId,
 		},
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
@@ -779,16 +771,13 @@ export async function endHelper(
 		);
 }
 
-/** Whether a turn's work may end in a notice: a chat's own turn, not a trigger's or another Dev's question. */
+/** Whether a turn's work may end in a notice: a chat's own turn, not another Dev's question. */
 async function mayNotice(turnId: string): Promise<boolean> {
 	const [turn] = await db
-		.select({
-			triggerId: chatsTurns.triggerId,
-			parentTurnId: chatsTurns.parentTurnId,
-		})
+		.select({ parentTurnId: chatsTurns.parentTurnId })
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
-	return Boolean(turn && !turn.triggerId && !turn.parentTurnId);
+	return Boolean(turn && !turn.parentTurnId);
 }
 
 /**

@@ -156,7 +156,7 @@ export async function resolveTurnDev(
 		/** The turn's row when the caller already read it. */
 		turn?: Pick<
 			typeof chatsTurns.$inferSelect,
-			"agentId" | "groupId" | "parentTurnId" | "triggerId"
+			"agentId" | "groupId" | "parentTurnId"
 		>;
 	},
 	deps: ResolveDeps,
@@ -172,7 +172,6 @@ export async function resolveTurnDev(
 				agentId: chatsTurns.agentId,
 				groupId: chatsTurns.groupId,
 				parentTurnId: chatsTurns.parentTurnId,
-				triggerId: chatsTurns.triggerId,
 			})
 			.from(chatsTurns)
 			.where(eq(chatsTurns.id, input.turnId))
@@ -248,7 +247,6 @@ export async function resolveTurnDev(
 		ownerName,
 		ownerOneToOne: isOwnerOneToOne,
 		devAsk: isDevAsk,
-		...(turn.triggerId ? { background: true } : {}),
 		apps: turnApps(agent, ownerName, env.NEXT_PUBLIC_WEB_URL),
 		skills,
 		dailyTokens: deps.dailyTokens ?? DAILY_TOKEN_LIMIT,

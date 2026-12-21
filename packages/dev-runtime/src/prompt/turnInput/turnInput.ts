@@ -9,8 +9,6 @@ export interface ChatContext {
 	roster: string;
 	/** This Dev's brief of the chat as people see it, and what's waiting on them; absent where no brief is kept. */
 	brief?: string;
-	/** One line per batch of events a background session of this Dev handled here since this session's last turn. */
-	background?: string[];
 }
 
 /** What the session already holds, which decides what a turn's input repeats. */
@@ -48,11 +46,8 @@ function withinBudget(lines: string[]) {
 
 const LATEST = " (latest)";
 
-const BACKGROUND_TITLE =
-	"Handled in your background sessions here since your last turn (not in your history above):";
-
 /**
- * What happened here that the session's own history lacks: a trigger's events turn or a 1:1's `--group` send posts
+ * What happened here that the session's own history lacks: a 1:1's `--group` send posts
  * from another session, and other people post while this one idles. The session's last topic is the one it remembers,
  * so without the newest line marked and a rule for "this" or "that", a short message was read against the older topic
  * the session held rather than what had just been posted (checked against variants: marking the newest line and
@@ -93,8 +88,6 @@ export function turnInput(
 		);
 		if (unseen.length) blocks.push(unseenBlock(unseen));
 	}
-	if (chat.background?.length)
-		blocks.push(`${BACKGROUND_TITLE}\n${chat.background.join("\n")}`);
 	if (state.fresh || chat.roster !== state.roster)
 		blocks.push(`${ROSTER_TITLE}\n${chat.roster}`);
 	if (chat.brief && (state.fresh || chat.brief !== state.brief))

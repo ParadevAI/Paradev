@@ -5,7 +5,7 @@ import {
 	chatsJobs,
 	chatsTurns,
 } from "@superset/db/schema";
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import {
 	type BoxKeys,
@@ -13,16 +13,12 @@ import {
 	verifyTurnToken,
 } from "./box-tokens";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** Added to every request a box makes to the API by the box's network proxy. */
 export const BOX_CREDENTIAL_HEADER = "x-dev-box";
 /** Sent instead of the box credential by a turn's step running in the API. */
 export const TURN_TOKEN_HEADER = "x-dev-turn";
 /** The chat a box's request is for, set by the runner. Not a secret: the credential says who is asking. */
 export const CHAT_HEADER = "x-dev-chat";
-/** The running turn a box command acts in, when its Dev runs several sessions in the chat at once. */
-export const TURN_ID_HEADER = "x-dev-turn-id";
 
 export class BoxRequestError extends Error {
 	constructor(
@@ -136,7 +132,6 @@ export async function boxTurn(
 	opts: { background?: boolean; now?: Date } = {},
 ): Promise<BoxClaims> {
 	const { agentId, groupId } = await boxAgent(keys, headers);
-	const named = headers.get(TURN_ID_HEADER);
 	const [turn] = await db
 		.select({ id: chatsTurns.id, userId: chatsTurns.userId })
 		.from(chatsTurns)
@@ -147,12 +142,7 @@ export async function boxTurn(
 				eq(chatsTurns.status, "running"),
 			),
 		)
-		.orderBy(
-			...(named && UUID.test(named)
-				? [desc(sql`${chatsTurns.id} = ${named}`)]
-				: []),
-			desc(chatsTurns.startedAt),
-		)
+		.orderBy(desc(chatsTurns.startedAt))
 		.limit(1);
 	if (!turn && opts.background) {
 		const since = new Date((opts.now ?? new Date()).getTime() - BACKGROUND_MS);

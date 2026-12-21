@@ -89,13 +89,6 @@ import {
 	taskView,
 } from "./tasks/task-store";
 import {
-	groupTriggerBatches,
-	groupTriggers,
-	triggerBatchEvents,
-	triggerPatchSchema,
-	updateTrigger,
-} from "./triggers";
-import {
 	chatsTurnRuntime,
 	rearmChatTasks,
 	triggerTurns,
@@ -420,7 +413,6 @@ async function runningTurnsOf(
 			agentId: chatsTurns.agentId,
 			groupId: chatsTurns.groupId,
 			parentTurnId: chatsTurns.parentTurnId,
-			triggerId: chatsTurns.triggerId,
 		})
 		.from(chatsTurns)
 		.where(
@@ -436,7 +428,6 @@ async function runningTurnsOf(
 		devId: row.agentId,
 		groupId: row.groupId,
 		...(row.parentTurnId ? { parentTurnId: row.parentTurnId } : {}),
-		...(row.triggerId ? { triggerId: row.triggerId } : {}),
 	}));
 }
 
@@ -679,49 +670,29 @@ export const chatsRouter = {
 					runningTurns: [],
 				};
 			}
-			const oldest = new Map(
-				groupIds.map((groupId) => [groupId, new Date(0)] as const),
-			);
-			for (const message of recent.messages) {
-				if (!recent.withOlder.has(message.groupId)) continue;
-				const at = new Date(message.at);
-				const known = oldest.get(message.groupId);
-				if (!known || known.getTime() === 0 || at < known)
-					oldest.set(message.groupId, at);
-			}
-			const [
-				groups,
-				links,
-				reads,
-				unread,
-				briefs,
-				tasks,
-				triggerBatches,
-				runningTurns,
-			] = await Promise.all([
-				loadGroups(groupIds),
-				db
-					.select()
-					.from(chatsGroupAgents)
-					.where(inArray(chatsGroupAgents.groupId, groupIds)),
-				loadReads(groupIds),
-				unreadCounts(user.id, groupIds),
-				db
-					.select()
-					.from(chatsBriefs)
-					.where(inArray(chatsBriefs.groupId, groupIds)),
-				startTasks(groupIds, recent.messages),
-				groupTriggerBatches(groupIds, oldest),
-				runningTurnsOf(
-					agents.map((agent) => agent.id),
-					groupIds,
-					new Date(),
-				),
-			]);
+			const [groups, links, reads, unread, briefs, tasks, runningTurns] =
+				await Promise.all([
+					loadGroups(groupIds),
+					db
+						.select()
+						.from(chatsGroupAgents)
+						.where(inArray(chatsGroupAgents.groupId, groupIds)),
+					loadReads(groupIds),
+					unreadCounts(user.id, groupIds),
+					db
+						.select()
+						.from(chatsBriefs)
+						.where(inArray(chatsBriefs.groupId, groupIds)),
+					startTasks(groupIds, recent.messages),
+					runningTurnsOf(
+						agents.map((agent) => agent.id),
+						groupIds,
+						new Date(),
+					),
+				]);
 			return {
 				...base,
 				tasks,
-				triggerBatches,
 				groups,
 				groupDevs: links.map(toGroupAgent),
 				messages: recent.messages,
@@ -1051,54 +1022,6 @@ export const chatsRouter = {
 					input.taskId,
 					input.text,
 				),
-			),
-		})),
-
-	/** The chat's triggers: what its Devs listen to, each with its Dev's events today. */
-	groupTriggers: chatsProcedure
-		.input(groupInput)
-		.query(async ({ ctx, input }) => {
-			await assertMember(ctx.session.user.id, input.groupId);
-			return { triggers: await groupTriggers(input.groupId, new Date()) };
-		}),
-
-	/** The chat's batches of trigger events, oldest first: from `since`, else the latest. */
-	triggerBatches: chatsProcedure
-		.input(groupInput.extend({ since: z.string().datetime().optional() }))
-		.query(async ({ ctx, input }) => {
-			await assertMember(ctx.session.user.id, input.groupId);
-			return {
-				batches: await groupTriggerBatches(
-					[input.groupId],
-					input.since
-						? new Map([[input.groupId, new Date(input.since)]])
-						: undefined,
-				),
-			};
-		}),
-
-	/** The events one batch of the chat took, oldest first. */
-	triggerEvents: chatsProcedure
-		.input(groupInput.extend({ batchId: z.string().uuid() }))
-		.query(async ({ ctx, input }) => {
-			await assertMember(ctx.session.user.id, input.groupId);
-			return {
-				events: await triggerBatchEvents(input.groupId, input.batchId),
-			};
-		}),
-
-	/** Pauses a trigger or changes its instructions. */
-	updateTrigger: chatsProcedure
-		.input(
-			z.object({ triggerId: z.string().uuid(), patch: triggerPatchSchema }),
-		)
-		.mutation(async ({ ctx, input }) => ({
-			trigger: await updateTrigger(
-				ctx.session.user.id,
-				input.triggerId,
-				input.patch,
-				assertMember,
-				new Date(),
 			),
 		})),
 

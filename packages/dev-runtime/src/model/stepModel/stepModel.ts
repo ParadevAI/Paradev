@@ -21,12 +21,10 @@ import { devModelSteps } from "../sessionModel/sessionModel.ts";
 /**
  * A turn's step answers itself: asks `ask(prompt)` when it gives a question, else calls the tool `act(prompt)` gives,
  * then posts `updates` updates, one per tool round, then replies with `reply(prompt, earlier)`. Without a `reply`
- * tool, a helper's, the reply is its final text. `earlier` is the session's user messages before this prompt. An
- * `## Events` turn reports each event as acted and ends with `events(prompt)`.
+ * tool, a helper's, the reply is its final text. `earlier` is the session's user messages before this prompt.
  */
 export interface StepScript {
 	reply: (prompt: string, earlier: string[]) => string;
-	events?: (prompt: string) => string;
 	updates?: number;
 	ask?: (prompt: string) => string | undefined;
 	act?: (
@@ -121,25 +119,6 @@ function scripted(script: StepScript, context: FauxContext) {
 			],
 			{ stopReason: "toolUse" },
 		);
-	if (script.events && prompt.startsWith("## Events")) {
-		if (calls.includes("report_events"))
-			return fauxAssistantMessage(script.events(prompt));
-		const numbers = [...prompt.matchAll(/^### (\d+)\. /gm)].map(([, n]) =>
-			Number(n),
-		);
-		return fauxAssistantMessage(
-			[
-				fauxToolCall("report_events", {
-					events: numbers.map((event) => ({
-						event,
-						action: "acted",
-						note: "Done",
-					})),
-				}),
-			],
-			{ stopReason: "toolUse" },
-		);
-	}
 	if (action)
 		return fauxAssistantMessage([fauxToolCall(action.name, action.arguments)], {
 			stopReason: "toolUse",

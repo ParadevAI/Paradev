@@ -96,7 +96,7 @@ function upsert(
 	};
 }
 
-/** Drops the trigger turns of a Dev in a group, once its box is at rest. */
+/** Drops the trigger turns of a Dev in a group: one turn runs per Dev, so whatever comes next isn't one of them. */
 function unquiet(state: LiveTurns, devId: string, groupId: string): LiveTurns {
 	const quiet = state.quiet.filter((q) => !same(q, devId, groupId));
 	return quiet.length === state.quiet.length ? state : { ...state, quiet };
@@ -104,7 +104,7 @@ function unquiet(state: LiveTurns, devId: string, groupId: string): LiveTurns {
 
 /**
  * A trigger turn starting: the "waking" row its box brought up (before the server could say whose turn it was) goes
- * without a trace, and the turn is remembered as quiet until it ends. A Dev's trigger turns can run at once.
+ * without a trace, and the turn is remembered as quiet until it ends.
  */
 function startQuiet(
 	state: LiveTurns,
@@ -117,7 +117,10 @@ function startQuiet(
 	return {
 		...state,
 		active,
-		quiet: [...state.quiet, { devId, groupId, turnId }],
+		quiet: [
+			...unquiet(state, devId, groupId).quiet,
+			{ devId, groupId, turnId },
+		],
 	};
 }
 
@@ -167,8 +170,7 @@ function applyEvent(
 		case "turn.started": {
 			const { devId, groupId, turnId, parentTurnId, triggerId } = event;
 			if (triggerId) return startQuiet(state, { devId, groupId, turnId });
-			// A trigger turn runs beside the chat's, so it stays quiet: its steps still report the box running.
-			return upsert(state, devId, groupId, (t) => ({
+			return upsert(unquiet(state, devId, groupId), devId, groupId, (t) => ({
 				...(t ?? fresh(devId, groupId, at)),
 				// A new turn (a newer message restarted it) starts with an empty stream.
 				...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
@@ -214,7 +216,6 @@ function startFromBootstrap(
 	requestedAt: number,
 ): LiveTurns {
 	const { devId, groupId, turnId } = turn;
-	if (turn.triggerId) return startQuiet(state, { devId, groupId, turnId });
 	const known = state.active.find((t) => same(t, devId, groupId));
 	if (known && (known.turnId === turnId || known.since > requestedAt))
 		return state;

@@ -92,47 +92,6 @@ describe("updates over HTTP", () => {
 	});
 });
 
-describe("reports over HTTP", () => {
-	const realFetch = globalThis.fetch;
-	afterEach(() => {
-		globalThis.fetch = realFetch;
-	});
-
-	test("post to the API naming the chat, and surface its refusal", async () => {
-		const calls: { url: string; init: RequestInit }[] = [];
-		let status = 200;
-		globalThis.fetch = (async (url: string, init: RequestInit) => {
-			calls.push({ url, init });
-			return new Response(
-				JSON.stringify(
-					status === 200
-						? { reported: 1 }
-						: { message: "No event 4 in this batch" },
-				),
-				{ status },
-			);
-		}) as unknown as typeof fetch;
-		const report = overHttp().reportEvents;
-		expect(
-			await report([{ event: 1, action: "acted", note: "Drafted a reply" }]),
-		).toBe(1);
-		expect(calls).toEqual([
-			{
-				url: "http://api.test/cli/triggers/events/report",
-				init: {
-					method: "POST",
-					headers: { "x-dev-chat": "g1", "content-type": "application/json" },
-					body: '{"events":[{"event":1,"action":"acted","note":"Drafted a reply"}]}',
-				},
-			},
-		]);
-		status = 400;
-		await expect(
-			report([{ event: 4, action: "told", note: "" }]),
-		).rejects.toThrow("No event 4");
-	});
-});
-
 describe("sketches over HTTP", () => {
 	const realFetch = globalThis.fetch;
 	afterEach(() => {

@@ -48,7 +48,6 @@ import {
 	taskNotes,
 	taskView,
 } from "./task-store";
-import { recordTaskUpdate, taskDev } from "./task-updates";
 
 export class TaskError extends Error {
 	constructor(
@@ -858,17 +857,7 @@ export async function updateChatTask(
 	await addNotes(found, actor, notes);
 	if (to) {
 		const current = await findChatTask(task.id);
-		const moved = current ? await setTaskStatus(current, to, actor) : false;
-		const by =
-			actor.kind === "user"
-				? chat.people.find((person) => person.id === actor.userId)
-				: undefined;
-		const update =
-			to === "done" ? "done" : found.status === "done" ? "reopened" : null;
-		if (deps && moved && by && update) {
-			const after = await findChatTask(task.id);
-			if (after) await recordTaskUpdate(deps, after, by, { kind: update });
-		}
+		if (current) await setTaskStatus(current, to, actor);
 	}
 	if (rearm) {
 		cancelRun(task.id);
@@ -904,15 +893,29 @@ export async function startChatTask(
 	return view;
 }
 
-/** A person's comment on a task its Dev works on, as a turn for a Dev whose turns run in its box. */
+/** A person's comment on a task its Dev works on, as a turn for that Dev. */
 async function wakeForComment(
 	deps: TurnDeps,
 	found: ChatTask,
 	by: { id: string; name: string },
 	text: string,
 ) {
-	const agentId = await taskDev(found, by.id);
+	const agentId = found.chat.assigneeAgentId ?? found.chat.createdByAgentId;
 	if (!agentId) return;
+	const [dev] = await db
+		.select({ kind: chatsAgents.kind, ownerUserId: chatsAgents.ownerUserId })
+		.from(chatsGroupAgents)
+		.innerJoin(chatsAgents, eq(chatsAgents.id, chatsGroupAgents.agentId))
+		.where(
+			and(
+				eq(chatsGroupAgents.groupId, found.chat.groupId),
+				eq(chatsGroupAgents.agentId, agentId),
+			),
+		);
+	if (!dev) return;
+	// A member's Dev that only made the task acts with its owner's access: only its owner's comment wakes it.
+	const isAssignee = found.chat.assigneeAgentId === agentId;
+	if (!isAssignee && dev.ownerUserId && dev.ownerUserId !== by.id) return;
 	const header = turnHeader("Task comment", [
 		["Task", `${found.task.id} "${found.task.title}"`],
 		["From", by.name],
@@ -949,15 +952,7 @@ export async function commentOnChatTask(
 	if (!activity) throw new Error("The comment was not stored");
 	if (deps && actor.kind === "user") {
 		const by = chat.people.find((person) => person.id === actor.userId);
-		if (
-			by &&
-			!(await recordTaskUpdate(deps, found, by, {
-				kind: "comment",
-				text,
-				noteId: activity.id,
-			}))
-		)
-			await wakeForComment(deps, found, by, text);
+		if (by) await wakeForComment(deps, found, by, text);
 	}
 	return activity;
 }

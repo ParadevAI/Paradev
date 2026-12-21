@@ -13,7 +13,7 @@ import { PLATFORM_PROMPT } from "../platform/index.ts";
  * chat's rules and memory, its apps, and the platform's part last. `read` reads the Dev's files.
  */
 export function stepPrompt(definition: DevDefinition, read: ReadAgentFile) {
-	const { identity, agentDir, chatId, ownerOneToOne, devAsk, background } =
+	const { identity, agentDir, chatId, ownerOneToOne, devAsk } =
 		definition.instructions;
 	return {
 		preamble: () =>
@@ -24,7 +24,6 @@ export function stepPrompt(definition: DevDefinition, read: ReadAgentFile) {
 					agentDir,
 					identity,
 					ownerOneToOne,
-					background,
 					read,
 				}),
 			].join("\n\n"),

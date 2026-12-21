@@ -23,8 +23,7 @@ const POSTED =
 
 /**
  * The `reply` tool: the only way a Dev says something in the chat as its answer to a message. Its final text isn't
- * posted, so not calling it is staying quiet. The Dev's own tool, in its chat sessions only: subagents can't post,
- * and a trigger's session reports with `report_events`.
+ * posted, so not calling it is staying quiet. The Dev's own tool, in its chat sessions only: subagents can't post.
  */
 export function replyExtension(chat: Pick<ChatActions, "reply">) {
 	return (pi: ExtensionAPI) => {

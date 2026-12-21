@@ -100,8 +100,7 @@ describe("a chat's session", () => {
 		expect(systemPrompt).toContain(
 			"Not available yet: repeating tasks, sketches and a browser",
 		);
-		expect(systemPrompt).toContain("`dev triggers` lists your triggers");
-		for (const gone of ["dev sketch", "Composio"])
+		for (const gone of ["dev trigger", "dev sketch", "Composio"])
 			expect(systemPrompt).not.toContain(gone);
 
 		// The chat's first turn gets who's here; the second runs in the same session, which has that already.
