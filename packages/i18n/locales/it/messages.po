@@ -1334,6 +1334,9 @@ msgstr "{name} è stato interrotto"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} si è fermato e non può ricevere messaggi."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} non usa ancora nessun plugin."
+
 msgid "{name} wants more access"
 msgstr "{name} chiede più accesso"
 
@@ -12724,6 +12727,9 @@ msgstr "Stile Markdown"
 msgid "Marked as viewed"
 msgstr "Segnato come visualizzato"
 
+msgid "Marked it done"
+msgstr "L'ha segnata come fatta"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Contrassegnata come pronta, ma non è stato possibile aggiornare lo stato della PR. Riprova tra un momento"
 
@@ -13227,6 +13233,9 @@ msgstr "\"{name}\" spostata in {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} spostato in {destination}"
+
+msgid "Moved it back to To do"
+msgstr "L'ha riportata in Da fare"
 
 msgid "Moving {name} to {destination}"
 msgstr "Spostamento di {name} in {destination}"
@@ -14749,6 +14758,9 @@ msgstr "Online"
 
 msgid "Online Now"
 msgstr "Online ora"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Solo il proprietario di {name} può cambiarli."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Solo il proprietario di {name} può vedere e cambiare ciò che usa."
@@ -20914,6 +20926,9 @@ msgstr "Iniziato"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sessione di chat avviata"
+
+msgid "Started it"
+msgstr "L'ha iniziata"
 
 msgid "starting"
 msgstr "in avvio"

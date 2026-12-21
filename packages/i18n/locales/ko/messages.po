@@ -1334,6 +1334,9 @@ msgstr "{name} 중지됨"
 msgid "{name} stopped and can't take messages."
 msgstr "{name}이(가) 중지되어 메시지를 받을 수 없습니다."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name}은(는) 아직 플러그인을 사용하지 않습니다."
+
 msgid "{name} wants more access"
 msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
 
@@ -12724,6 +12727,9 @@ msgstr "마크다운 스타일"
 msgid "Marked as viewed"
 msgstr "확인함으로 표시됨"
 
+msgid "Marked it done"
+msgstr "완료로 표시함"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "준비 완료로 표시했지만 PR 상태를 새로 고칠 수 없습니다. 잠시 후 다시 시도하세요"
 
@@ -13227,6 +13233,9 @@ msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮겼습니다"
+
+msgid "Moved it back to To do"
+msgstr "'할 일'로 되돌림"
 
 msgid "Moving {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮기는 중"
@@ -14749,6 +14758,9 @@ msgstr "온라인"
 
 msgid "Online Now"
 msgstr "현재 접속 중"
+
+msgid "Only {name}'s owner can change these."
+msgstr "{name}의 소유자만 이것을 변경할 수 있습니다."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "{name}이(가) 사용하는 것은 소유자만 보고 변경할 수 있습니다."
@@ -20914,6 +20926,9 @@ msgstr "시작"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "채팅 세션 시작 완료"
+
+msgid "Started it"
+msgstr "시작함"
 
 msgid "starting"
 msgstr "시작 중"

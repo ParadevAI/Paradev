@@ -1334,6 +1334,9 @@ msgstr "{name} đã dừng"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} đã dừng và không thể nhận tin nhắn."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} chưa dùng plugin nào."
+
 msgid "{name} wants more access"
 msgstr "{name} muốn có thêm quyền truy cập"
 
@@ -12724,6 +12727,9 @@ msgstr "Kiểu markdown"
 msgid "Marked as viewed"
 msgstr "Đã đánh dấu là đã xem"
 
+msgid "Marked it done"
+msgstr "Đã đánh dấu là xong"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Đã đánh dấu sẵn sàng nhưng không thể làm mới trạng thái PR. Thử lại sau giây lát"
 
@@ -13227,6 +13233,9 @@ msgstr "Đã chuyển \"{name}\" vào {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "Đã chuyển {name} sang {destination}"
+
+msgid "Moved it back to To do"
+msgstr "Đã chuyển lại về Cần làm"
 
 msgid "Moving {name} to {destination}"
 msgstr "Đang chuyển {name} sang {destination}"
@@ -14749,6 +14758,9 @@ msgstr "Trực tuyến"
 
 msgid "Online Now"
 msgstr "Đang trực tuyến"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Chỉ chủ sở hữu của {name} mới thay đổi được những mục này."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Chỉ chủ sở hữu của {name} mới xem và thay đổi được những gì nó dùng."
@@ -20914,6 +20926,9 @@ msgstr "Bắt đầu"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Đã bắt đầu phiên trò chuyện"
+
+msgid "Started it"
+msgstr "Đã bắt đầu"
 
 msgid "starting"
 msgstr "đang khởi động"

@@ -1328,6 +1328,9 @@ msgstr "{name}: зупинено"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} зупинено, і він не може отримувати повідомлення."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} поки не використовує плагінів."
+
 msgid "{name} wants more access"
 msgstr "{name} запитує більше доступу"
 
@@ -12718,6 +12721,9 @@ msgstr "Стиль Markdown"
 msgid "Marked as viewed"
 msgstr "Позначено як переглянуте"
 
+msgid "Marked it done"
+msgstr "Позначив як виконану"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Позначено як готовий, але не вдалося оновити стан PR. Спробуйте ще раз за мить"
 
@@ -13221,6 +13227,9 @@ msgstr "«{name}» переміщено до {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} переміщено: {destination}"
+
+msgid "Moved it back to To do"
+msgstr "Повернув до «До виконання»"
 
 msgid "Moving {name} to {destination}"
 msgstr "Переміщення {name}: {destination}"
@@ -14743,6 +14752,9 @@ msgstr "Онлайн"
 
 msgid "Online Now"
 msgstr "Зараз онлайн"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Змінити це може лише власник {name}."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Лише власник {name} може бачити й змінювати те, що він використовує."
@@ -20908,6 +20920,9 @@ msgstr "Розпочато"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Запущено сеанс чату"
+
+msgid "Started it"
+msgstr "Почав"
 
 msgid "starting"
 msgstr "запускається"

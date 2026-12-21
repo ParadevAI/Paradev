@@ -1334,6 +1334,9 @@ msgstr "{name} durduruldu"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} durdu ve mesaj alamıyor."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} henüz eklenti kullanmıyor."
+
 msgid "{name} wants more access"
 msgstr "{name} daha fazla erişim istiyor"
 
@@ -12724,6 +12727,9 @@ msgstr "Markdown stili"
 msgid "Marked as viewed"
 msgstr "Görüldü olarak işaretlendi"
 
+msgid "Marked it done"
+msgstr "Tamamlandı olarak işaretledi"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Hazır olarak işaretlendi ancak PR durumu yenilenemedi. Birazdan tekrar deneyin"
 
@@ -13227,6 +13233,9 @@ msgstr "\"{name}\", {group} grubuna taşındı"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name}, {destination} hedefine taşındı"
+
+msgid "Moved it back to To do"
+msgstr "Yapılacak'a geri taşıdı"
 
 msgid "Moving {name} to {destination}"
 msgstr "{name}, {destination} hedefine taşınıyor"
@@ -14749,6 +14758,9 @@ msgstr "Çevrimiçi"
 
 msgid "Online Now"
 msgstr "Şu an çevrimiçi"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Bunları yalnızca {name}'in sahibi değiştirebilir."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "{name}'in kullandıklarını yalnızca sahibi görebilir ve değiştirebilir."
@@ -20914,6 +20926,9 @@ msgstr "Başladı"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sohbet oturumu başlatıldı"
+
+msgid "Started it"
+msgstr "Başladı"
 
 msgid "starting"
 msgstr "başlatılıyor"

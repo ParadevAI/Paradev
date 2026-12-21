@@ -1334,6 +1334,9 @@ msgstr "{name} stopped"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} stopped and can't take messages."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} uses no plugins yet."
+
 msgid "{name} wants more access"
 msgstr "{name} wants more access"
 
@@ -12724,6 +12727,9 @@ msgstr "Markdown style"
 msgid "Marked as viewed"
 msgstr "Marked as viewed"
 
+msgid "Marked it done"
+msgstr "Marked it done"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "Marked ready, but couldn't refresh PR state. Try again in a moment"
 
@@ -13227,6 +13233,9 @@ msgstr "Moved \"{name}\" to {group}"
 
 msgid "Moved {name} to {destination}"
 msgstr "Moved {name} to {destination}"
+
+msgid "Moved it back to To do"
+msgstr "Moved it back to To do"
 
 msgid "Moving {name} to {destination}"
 msgstr "Moving {name} to {destination}"
@@ -14749,6 +14758,9 @@ msgstr "Online"
 
 msgid "Online Now"
 msgstr "Online Now"
+
+msgid "Only {name}'s owner can change these."
+msgstr "Only {name}'s owner can change these."
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "Only {name}'s owner can see and change what it uses."
@@ -20914,6 +20926,9 @@ msgstr "Started"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Started chat session"
+
+msgid "Started it"
+msgstr "Started it"
 
 msgid "starting"
 msgstr "starting"

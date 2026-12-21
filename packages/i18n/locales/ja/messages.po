@@ -1334,6 +1334,9 @@ msgstr "{name} が停止しました"
 msgid "{name} stopped and can't take messages."
 msgstr "{name} は停止したため、メッセージを受け取れません。"
 
+msgid "{name} uses no plugins yet."
+msgstr "{name} はまだプラグインを使っていません。"
+
 msgid "{name} wants more access"
 msgstr "{name} がより多くのアクセスを求めています"
 
@@ -12724,6 +12727,9 @@ msgstr "Markdownスタイル"
 msgid "Marked as viewed"
 msgstr "確認済み"
 
+msgid "Marked it done"
+msgstr "完了にしました"
+
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "準備完了にしましたが、PRの状態を更新できませんでした。しばらくしてからもう一度お試しください"
 
@@ -13227,6 +13233,9 @@ msgstr "「{name}」を {group} へ移動しました"
 
 msgid "Moved {name} to {destination}"
 msgstr "{name} を {destination} に移動しました"
+
+msgid "Moved it back to To do"
+msgstr "「未着手」に戻しました"
 
 msgid "Moving {name} to {destination}"
 msgstr "{name} を {destination} に移動しています"
@@ -14749,6 +14758,9 @@ msgstr "オンライン"
 
 msgid "Online Now"
 msgstr "現在オンライン"
+
+msgid "Only {name}'s owner can change these."
+msgstr "これを変更できるのは {name} のオーナーだけです。"
 
 msgid "Only {name}'s owner can see and change what it uses."
 msgstr "{name} が使うものを確認・変更できるのは、そのオーナーだけです。"
@@ -20914,6 +20926,9 @@ msgstr "開始"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "チャットセッションを開始しました"
+
+msgid "Started it"
+msgstr "着手しました"
 
 msgid "starting"
 msgstr "起動中"
