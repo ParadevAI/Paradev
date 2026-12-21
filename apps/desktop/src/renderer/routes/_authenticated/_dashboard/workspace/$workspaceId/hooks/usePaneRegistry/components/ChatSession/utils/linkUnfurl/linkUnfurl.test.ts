@@ -33,6 +33,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://app.attio.com/acme/company/3f1c2b7e-0000-4000-8000-000000000000/overview",
+			{ icon: { kind: "plugin", name: "attio" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

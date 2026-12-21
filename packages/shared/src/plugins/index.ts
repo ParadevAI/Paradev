@@ -706,6 +706,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "attio",
+		version: "1.0.0",
+		description: "Manage CRM records, notes, and tasks",
+		interface: { displayName: "Attio", category: "Productivity" },
+		mcpServers: {
+			attio: { type: "http", url: "https://mcp.attio.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

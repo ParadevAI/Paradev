@@ -1,0 +1,55 @@
+---
+title: Attio
+seoTitle: Attio Plugin
+description: "Work with your Attio CRM from your coding agent: search, read, create and update records, lists, notes, tasks and views, and search meetings, calls and emails."
+---
+
+Work with your Attio CRM: search, read, create and update records, lists, notes, tasks and views, and search meetings, calls and emails.
+
+## MCP Server
+
+Tools come from Attio's own MCP server at `https://mcp.attio.com/mcp`. Paradev proxies each call and adds your credentials. Attio decides which tools the server offers. See [Attio's MCP docs](https://docs.attio.com/mcp/overview) for the current list.
+
+| Area | Read tools | Tools that change data |
+|:-----|:-----------|:-----------------------|
+| Records | `search-records`, `list-records`, `get-records-by-ids`, `list-objects`, `list-attribute-definitions` | `create-record`, `update-record`, `upsert-record`, `merge-records` |
+| Activities | `list-activities`, `list-activity-attribute-definitions`, `list-activity-records` | `create-activity-record`, `update-activity-record`, `upsert-activity-record` |
+| Lists | `list-lists`, `list-list-attribute-definitions`, `list-records-in-list` | `add-record-to-list`, `update-list`, `update-list-entry-by-id`, `update-list-entry-by-record-id` |
+| Views | `list-views`, `get-view` | `create-view`, `update-view`, `delete-view` |
+| Comments | `list-comments`, `list-comment-replies` | `create-comment`, `delete-comment` |
+| Notes | `search-notes-by-metadata`, `semantic-search-notes`, `get-note-body` | `create-note`, `update-note` |
+| Tasks | `list-tasks` | `create-task`, `update-task`, `delete-task` |
+| Meetings and calls | `search-meetings`, `search-call-recordings-by-metadata`, `semantic-search-call-recordings`, `get-call-recording` | `update-meeting` |
+| Emails | `search-emails-by-metadata`, `semantic-search-emails`, `get-email-content` | |
+| Reports and SQL | `run-basic-report`, `query-particle-sql` | |
+| Data model and workspace | `whoami`, `list-workspace-members`, `list-workspace-teams` | `update-data-model` |
+
+Each tool runs as you, with your Attio permissions. A tool can only see and change what your Attio user can see and change.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Attio in your browser. Paradev registers itself with Attio when you first connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Attio's MCP server uses OAuth only. You do not need an API key.
+
+Paradev asks for these scopes: `openid` and `email` to read who you are, `mcp` to call the tools, and `offline_access` to ask Attio for a refresh token, which Paradev uses to renew the connection. You can end the session from your Attio account settings. Then the tools stop working. If the tools stop working, or Paradev cannot renew the connection, connect Attio again from the plugin's page.
+
+## Limits
+
+- Attio gives access to one workspace at a time. The tools work in the workspace you sign in to.
+- Attio limits tool calls per workspace. Everyone in the workspace shares these limits:
+
+  | Tools | Limit |
+  |:------|:------|
+  | `merge-records` | 5 calls per second |
+  | `update-data-model` | 1 call per second |
+  | `search-*` | 300 calls per minute |
+  | `semantic-search-*` | 2 calls per second |
+  | `run-basic-report` | 2 calls per second |
+  | `query-particle-sql` | 2 calls per second |
+  | Other read tools | 100 calls per second |
+  | Other tools that change data | 25 calls per second |
+
+- `query-particle-sql` is not available on every Attio plan.

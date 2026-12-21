@@ -1242,6 +1242,52 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	test("attio_mcp asks the OIDC userinfo endpoint on Attio's MCP host", async () => {
+		const calls = respond({
+			sub: "5d0a4c1e-0000-4000-8000-000000000001",
+			email: "one@example.com",
+			email_verified: true,
+		});
+
+		const identity = await probeIdentity(
+			"attio_mcp",
+			connectorMethod(requireConnector("attio_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://mcp.attio.com/oidc/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "5d0a4c1e-0000-4000-8000-000000000001",
+			label: "one@example.com",
+		});
+		expect(identity.user).toEqual({
+			id: "5d0a4c1e-0000-4000-8000-000000000001",
+			label: "one@example.com",
+		});
+	});
+
+	test("attio_mcp keys each account by sub and connects without an email", async () => {
+		const method = connectorMethod(requireConnector("attio_mcp"));
+
+		respond({ sub: "member-one", email: "one@example.com" });
+		const first = await probeIdentity("attio_mcp", method, "token-a");
+		respond({ sub: "member-two" });
+		const second = await probeIdentity("attio_mcp", method, "token-b");
+
+		expect(first.account).toEqual({
+			id: "member-one",
+			label: "one@example.com",
+		});
+		expect(second.account).toEqual({ id: "member-two", label: null });
+		expect(second.account.id).not.toBe(first.account.id);
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
