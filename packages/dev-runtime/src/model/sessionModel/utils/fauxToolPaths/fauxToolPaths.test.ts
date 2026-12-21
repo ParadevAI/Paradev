@@ -206,6 +206,29 @@ test("a deferred tool is loaded with tool_search before it is called", () => {
 	]);
 });
 
+test("a turn that kept a helper replies with what came of it, as a function turn gets it", () => {
+	const asked = {
+		role: "user",
+		content: "## New message\n\nstart helper sleeper and wait: run: sleep 170",
+	};
+	const moved = {
+		role: "user",
+		content:
+			"(Agents you kept in this turn: what came of them. This is the system, not a message from anyone in the chat.)\n\nThis took over 2 min, so agent sleeper moved to the background and keeps working.\n\n(agent a: 3 steps, 120 s)",
+	};
+	expect(waitedStep({ messages: [asked, moved] }, [])?.content).toEqual([
+		expect.objectContaining({
+			name: "reply",
+			arguments: {
+				text: "Helper sleeper: This took over 2 min, so agent sleeper moved to the background and keeps working.",
+			},
+		}),
+	]);
+	expect(waitedStep({ messages: [asked, moved] }, ["sent"])?.content).toEqual([
+		expect.objectContaining({ text: "" }),
+	]);
+});
+
 test("a turn that kept a planner goes on to a writer, then replies with what the writer wrote", () => {
 	const waited = (result: string) => ({
 		role: "user",

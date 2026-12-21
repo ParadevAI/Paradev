@@ -136,8 +136,9 @@ export function ownerNoteStep(
 const WAITED = "(Agents you kept in this turn";
 
 /**
- * A turn going on after the agents it kept, for "with subagents": after the planner, a writer kept in the turn;
- * after the writer, its result as the reply.
+ * A turn going on after the agents it kept. For "with subagents": after the planner, a writer kept in the turn;
+ * after the writer, its result as the reply. For "start helper <name> and wait": what came of the helper, its
+ * result or its move to the background, as the reply.
  */
 export function waitedStep(
 	context: ToolContext,
@@ -148,10 +149,13 @@ export function waitedStep(
 	let askedAt = users.length - 1;
 	while (askedAt >= 0 && users[askedAt]?.startsWith(WAITED)) askedAt--;
 	const asked = users[askedAt] ?? "";
+	const result = firstLine(users.at(-1)!.split("\n\n").slice(1).join("\n\n"));
+	const kept = /^start helper ([\w-]+) and wait: /m.exec(asked);
+	if (kept)
+		return results.length > 0 ? say("") : reply(`Helper ${kept[1]}: ${result}`);
 	if (!/\bwith subagents\b/i.test(asked)) return undefined;
 	if (results.length > 0) return say("");
 	const waits = users.length - 1 - askedAt;
-	const result = firstLine(users.at(-1)!.split("\n\n").slice(1).join("\n\n"));
 	return waits === 1
 		? call("agent", {
 				description: "write it up",
