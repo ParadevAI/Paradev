@@ -33,6 +33,15 @@ export interface LiveTurns {
 	finished: LiveTurn[];
 	/** Trigger turns running now: quiet work that never shows as "working" in the chat (it ends as a batch). */
 	quiet: QuietTurn[];
+	/** How each Dev's last turn in a chat ended, until a person writes there or the Dev starts again. */
+	outcomes: TurnOutcome[];
+}
+
+export interface TurnOutcome {
+	devId: string;
+	groupId: string;
+	turnId: string;
+	failed: boolean;
 }
 
 /** A trigger turn, kept so its box's status and its `turn.ended` don't bring up (or end) a live row. */
@@ -51,7 +60,12 @@ export type LiveAction =
 	| { type: "update"; turnId: string; update: SessionUpdate }
 	| { type: "stream"; turnId: string; stream: TurnStream };
 
-export const EMPTY_LIVE: LiveTurns = { active: [], finished: [], quiet: [] };
+export const EMPTY_LIVE: LiveTurns = {
+	active: [],
+	finished: [],
+	quiet: [],
+	outcomes: [],
+};
 
 /** How long a new Dev's "getting ready" row outlasts bootstraps that find it still at rest. */
 const FIRST_TURN_GRACE_MS = 30_000;
@@ -124,6 +138,19 @@ function startQuiet(
 	};
 }
 
+function clearOutcomes(
+	state: LiveTurns,
+	cleared: (outcome: TurnOutcome) => boolean,
+): LiveTurns {
+	const outcomes = state.outcomes.filter((outcome) => !cleared(outcome));
+	return outcomes.length === state.outcomes.length
+		? state
+		: { ...state, outcomes };
+}
+
+const startedAgain = (state: LiveTurns, devId: string, groupId: string) =>
+	clearOutcomes(state, (outcome) => same(outcome, devId, groupId));
+
 const isQuiet = (state: LiveTurns, devId: string, groupId: string) =>
 	state.quiet.some((q) => same(q, devId, groupId));
 
@@ -152,16 +179,21 @@ function applyEvent(
 				return state;
 			if (status === "waking")
 				return upsert(
-					state,
+					startedAgain(state, devId, groupId),
 					devId,
 					groupId,
 					(t) => t ?? fresh(devId, groupId, at),
 				);
 			if (status === "running")
-				return upsert(state, devId, groupId, (t) => ({
-					...(t ?? fresh(devId, groupId, at)),
-					phase: "running",
-				}));
+				return upsert(
+					startedAgain(state, devId, groupId),
+					devId,
+					groupId,
+					(t) => ({
+						...(t ?? fresh(devId, groupId, at)),
+						phase: "running",
+					}),
+				);
 			// Idle or stopped: whatever this client thought was running there is over (also covers a missed `turn.ended`).
 			return finish(unquiet(state, devId, groupId), (t) =>
 				same(t, devId, groupId),
@@ -170,7 +202,12 @@ function applyEvent(
 		case "turn.started": {
 			const { devId, groupId, turnId, parentTurnId, triggerId } = event;
 			if (triggerId) return startQuiet(state, { devId, groupId, turnId });
-			return upsert(unquiet(state, devId, groupId), devId, groupId, (t) => ({
+			const again = startedAgain(
+				unquiet(state, devId, groupId),
+				devId,
+				groupId,
+			);
+			return upsert(again, devId, groupId, (t) => ({
 				...(t ?? fresh(devId, groupId, at)),
 				// A new turn (a newer message restarted it) starts with an empty stream.
 				...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
@@ -189,14 +226,21 @@ function applyEvent(
 					? state
 					: { ...state, quiet };
 			}
-			return finish(state, (t) => same(t, event.devId, event.groupId));
+			return settle(
+				finish(state, (t) => same(t, event.devId, event.groupId)),
+				event,
+				state.active.find((t) => t.turnId === event.turnId),
+			);
 		// The turn's last words arrive as the message: its live view would show them twice until `turn.ended`. A row whose
 		// turn this client never heard start (a new Dev's first) is that Dev's in that chat.
 		case "message.created": {
-			const { turnId, authorDevId, groupId } = event.message;
-			if (!event.endsTurn || !turnId) return state;
+			const { turnId, authorDevId, authorId, groupId } = event.message;
+			const read = authorId
+				? clearOutcomes(state, (outcome) => outcome.groupId === groupId)
+				: state;
+			if (!event.endsTurn || !turnId) return read;
 			return finish(
-				state,
+				read,
 				(t) =>
 					t.turnId === turnId ||
 					(t.turnId === null &&
@@ -207,6 +251,23 @@ function applyEvent(
 		default:
 			return state;
 	}
+}
+
+/** A turn that ended in the chat says how; a `dev ask` turn shows inside the asking turn instead. */
+function settle(
+	state: LiveTurns,
+	event: Extract<RealtimeEvent, { type: "turn.ended" }>,
+	known: LiveTurn | undefined,
+): LiveTurns {
+	if (event.parentTurnId || known?.parentTurnId) return state;
+	const { devId, groupId, turnId } = event;
+	return {
+		...state,
+		outcomes: [
+			...startedAgain(state, devId, groupId).outcomes,
+			{ devId, groupId, turnId, failed: Boolean(event.error) },
+		],
+	};
 }
 
 /** A turn a bootstrap found running, shown as its `turn.started` would be, unless the app heard a newer one there. */
@@ -281,6 +342,15 @@ export function liveTurnsReducer(
 					};
 		}
 	}
+}
+
+/** How the Devs' last turns in a chat ended, for those not working there now. */
+export function chatOutcomes(state: LiveTurns, groupId: string): TurnOutcome[] {
+	return state.outcomes.filter(
+		(outcome) =>
+			outcome.groupId === groupId &&
+			!state.active.some((t) => same(t, outcome.devId, groupId)),
+	);
 }
 
 /** Groups where a Dev is working right now, for the sidebar's activity dot. */

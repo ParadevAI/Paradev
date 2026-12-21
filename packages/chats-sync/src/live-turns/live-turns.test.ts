@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { RealtimeEvent } from "../api-types/api-types.ts";
 import {
+	chatOutcomes,
 	chatTurns,
 	EMPTY_LIVE,
 	type LiveAction,
@@ -202,8 +203,11 @@ describe("live turns", () => {
 		expect(play([posted("t2", true)], running).active).toHaveLength(1);
 		const done = play([posted("t1", true)], running);
 		expect(done.active).toEqual([]);
-		// `turn.ended` comes after it and finds nothing left to end.
-		expect(play([ended("jun", "t1")], done)).toEqual(done);
+		// `turn.ended` comes after it and finds nothing left to end; it only says how the turn went.
+		expect(play([ended("jun", "t1")], done)).toEqual({
+			...done,
+			outcomes: [{ devId: "jun", groupId: "g1", turnId: "t1", failed: false }],
+		});
 	});
 
 	test("updates for a turn nobody announced are ignored, and other groups are untouched", () => {
@@ -420,5 +424,89 @@ describe("trigger turns", () => {
 		]);
 		expect(state.quiet).toEqual([]);
 		expect(state.active).toMatchObject([{ devId: "jun", phase: "waking" }]);
+	});
+});
+
+describe("turn outcomes", () => {
+	const failed = (devId: string, turnId: string) =>
+		event({
+			type: "turn.ended",
+			devId,
+			groupId: "g1",
+			turnId,
+			error: "it took too long",
+		});
+	const message = (
+		author: { authorId?: string; authorDevId?: string },
+		turnId?: string,
+	): LiveAction =>
+		event({
+			type: "message.created",
+			message: {
+				id: crypto.randomUUID(),
+				groupId: "g1",
+				authorId: author.authorId ?? null,
+				authorDevId: author.authorDevId ?? null,
+				text: "…",
+				taskId: null,
+				turnId: turnId ?? null,
+			},
+			task: null,
+		} as RealtimeEvent);
+
+	test("a turn that ended says done or failed in its chat; a running one says nothing", () => {
+		const running = play([started("jun", "t1"), started("wren", "t2")]);
+		expect(chatOutcomes(running, "g1")).toEqual([]);
+		const over = play([ended("jun", "t1"), failed("wren", "t2")], running);
+		expect(chatOutcomes(over, "g1")).toEqual([
+			{ devId: "jun", groupId: "g1", turnId: "t1", failed: false },
+			{ devId: "wren", groupId: "g1", turnId: "t2", failed: true },
+		]);
+		expect(chatOutcomes(over, "g2")).toEqual([]);
+	});
+
+	test("the Dev's own reply and the note about its failure keep it; a person writing, or the Dev starting again, clears it", () => {
+		const over = play([
+			started("jun", "t1"),
+			message({ authorDevId: "jun" }, "t1"),
+			failed("jun", "t1"),
+			message({}),
+		]);
+		expect(chatOutcomes(over, "g1")).toMatchObject([{ turnId: "t1" }]);
+		expect(
+			chatOutcomes(play([message({ authorId: "u1" })], over), "g1"),
+		).toEqual([]);
+		expect(chatOutcomes(play([status("jun", "waking")], over), "g1")).toEqual(
+			[],
+		);
+		expect(chatOutcomes(play([started("jun", "t3")], over), "g1")).toEqual([]);
+	});
+
+	test("a `dev ask` turn and a trigger turn leave no outcome", () => {
+		const state = play([
+			started("pip", "t2", "t1"),
+			event({
+				type: "turn.ended",
+				devId: "pip",
+				groupId: "g1",
+				turnId: "t2",
+				parentTurnId: "t1",
+			}),
+			event({
+				type: "turn.started",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t3",
+				triggerId: "tr1",
+			}),
+			event({
+				type: "turn.ended",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t3",
+				triggerId: "tr1",
+			}),
+		]);
+		expect(chatOutcomes(state, "g1")).toEqual([]);
 	});
 });

@@ -45,7 +45,27 @@ export function tracedTurn(
 			active: [],
 			finished: details.asks.filter((a) => a.trace).map(toLiveTurn),
 			quiet: [],
+			outcomes: [],
 		},
+	};
+}
+
+/**
+ * Message details with each turn's trace from `traceOf`, the Dev owner's debug view: the API's details carry none. A
+ * trace that is refused or fails is none.
+ */
+export async function withTraces(
+	details: ApiMessageDetails,
+	traceOf: (turn: ApiTurnDetails) => Promise<ApiTurnDetails["trace"]>,
+): Promise<ApiMessageDetails> {
+	const traced = async (turn: ApiTurnDetails): Promise<ApiTurnDetails> => ({
+		...turn,
+		trace: await traceOf(turn).catch(() => null),
+	});
+	return {
+		...details,
+		turn: details.turn ? await traced(details.turn) : null,
+		asks: await Promise.all(details.asks.map(traced)),
 	};
 }
 
