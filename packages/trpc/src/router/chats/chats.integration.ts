@@ -285,6 +285,36 @@ test("a Dev is changed by its owner; a member who shares a group with it is refu
 	expect((await owner.chats.updateDev(patch)).name).toBe("Critic");
 });
 
+test("a member who does not own a Dev sees the names of its plugins, never its settings", async () => {
+	const { group } = await sharedGroup();
+	const made = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Tracker",
+		color: COLOR,
+		description: "Files issues",
+	});
+	await owner.chats.addDevToGroup({ groupId: group.id, devId: made.dev.id });
+	await owner.chats.updateDev({
+		devId: made.dev.id,
+		paradevAccess: true,
+		plugins: ["linear", "github"],
+	});
+	const seen = (
+		await member.chats.bootstrap({ organizationId: ORG })
+	).devs.find((dev) => dev.id === made.dev.id);
+	expect(seen?.pluginNames).toEqual(["linear", "github"]);
+	expect(seen).not.toHaveProperty("plugins");
+	expect(seen).not.toHaveProperty("paradevAccess");
+	const own = (await owner.chats.bootstrap({ organizationId: ORG })).devs.find(
+		(dev) => dev.id === made.dev.id,
+	);
+	expect(own).toMatchObject({
+		paradevAccess: true,
+		plugins: ["linear", "github"],
+		pluginNames: ["linear", "github"],
+	});
+});
+
 test("deleting a Dev a person made takes its 1:1 with it; a personal Dev stays", async () => {
 	const personal = await owner.chats.createPersonalDev({
 		organizationId: ORG,

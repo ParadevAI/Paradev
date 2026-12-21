@@ -3,6 +3,7 @@ import type { Dev } from "@superset/chats-core";
 import { Button } from "@superset/ui/button";
 import { useState } from "react";
 import { DevHeading } from "../../../DevHeading";
+import { DevPluginList } from "./components/DevPluginList";
 import {
 	DevPluginPicker,
 	type PluginAccess,
@@ -22,7 +23,7 @@ interface DevPluginsSectionProps {
 	onSave: (patch: PluginAccess) => Promise<boolean>;
 }
 
-/** What a Dev may use as its owner, switched on and off in place. Others' Devs say who can see it. */
+/** What a Dev may use as its owner, switched on and off in place. Others see what it uses, read-only. */
 export function DevPluginsSection({
 	dev,
 	named,
@@ -50,15 +51,26 @@ export function DevPluginsSection({
 		<section aria-label={name} className="flex flex-col gap-2">
 			{named && <DevHeading dev={dev} />}
 			{dev.plugins === undefined ? (
-				<p className="px-1 text-muted-foreground text-xs">
-					{dev.ownerId === null ? (
-						<Trans>
-							{name} belongs to the group and uses no one's plugins.
-						</Trans>
-					) : (
-						<Trans>Only {name}'s owner can see and change what it uses.</Trans>
+				<>
+					{dev.ownerId !== null && !!dev.pluginNames?.length && (
+						<DevPluginList plugins={dev.pluginNames} />
 					)}
-				</p>
+					<p className="px-1 text-muted-foreground text-xs">
+						{dev.ownerId === null ? (
+							<Trans>
+								{name} belongs to the group and uses no one's plugins.
+							</Trans>
+						) : dev.pluginNames === undefined ? (
+							<Trans>
+								Only {name}'s owner can see and change what it uses.
+							</Trans>
+						) : dev.pluginNames.length === 0 ? (
+							<Trans>{name} uses no plugins yet.</Trans>
+						) : (
+							<Trans>Only {name}'s owner can change these.</Trans>
+						)}
+					</p>
+				</>
 			) : (
 				<>
 					<p className="px-1 text-muted-foreground text-xs">

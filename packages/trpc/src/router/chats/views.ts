@@ -26,6 +26,7 @@ import {
 	users,
 } from "@superset/db/schema";
 import { eq, inArray } from "drizzle-orm";
+import { devPlugins } from "./turns/app-access";
 
 type UserRow = Pick<typeof users.$inferSelect, "id" | "email" | "name">;
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -79,6 +80,7 @@ export function agentView(
 		...(reader.owner && agent.ownerUserId
 			? { paradevAccess: agent.paradevAccess, plugins: agent.plugins }
 			: {}),
+		pluginNames: devPlugins(agent),
 	};
 }
 

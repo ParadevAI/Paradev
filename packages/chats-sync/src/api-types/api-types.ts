@@ -65,6 +65,8 @@ export interface ApiDev {
 	paradevAccess?: boolean;
 	/** The owner's plugins it may use, by name; only for the owner. */
 	plugins?: string[];
+	/** The plugins it uses, by name, for everyone who sees it; absent from older servers. */
+	pluginNames?: string[];
 	/** Its chosen look (core's `DEV_LOOK_IDS`), null when dressed by its words; absent from servers before looks. */
 	look?: string | null;
 	/** Its voice (core's `DEV_VOICES`), null for the default; absent from servers before voices. */

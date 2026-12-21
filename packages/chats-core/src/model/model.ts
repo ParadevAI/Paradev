@@ -53,6 +53,8 @@ export interface Dev {
 	paradevAccess?: boolean;
 	/** The owner's plugins it may use, by name; only shown to the owner. */
 	plugins?: string[];
+	/** The plugins it uses, by name; shown to everyone who sees it. */
+	pluginNames?: string[];
 	/** Its chosen look (core's `DEV_LOOK_IDS`: a character's id, or "plain"); null or absent: dressed by its words. */
 	look?: string | null;
 	/** The voice it speaks in (core's `DEV_VOICES` id); null or absent: the server's default voice. */
