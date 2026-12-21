@@ -1941,16 +1941,22 @@
 						}
 					],
 					"identity": {
-						"mcp": "https://mcp.monday.com/mcp",
-						"tool": "get_user_context",
-						"arguments": {},
+						"url": "https://api.monday.com/v2",
+						"method": "POST",
+						"headers": {
+							"Authorization": "${config.access_token}",
+							"Content-Type": "application/json"
+						},
+						"body": {
+							"query": "query { me { id name account { id name } } }"
+						},
 						"account": {
-							"id": "$.user.id",
-							"label": "$.user.name"
+							"id": "$.data.me.id",
+							"label": "$.data.me.account.name"
 						},
 						"user": {
-							"id": "$.user.id",
-							"label": "$.user.name"
+							"id": "$.data.me.id",
+							"label": "$.data.me.name"
 						}
 					},
 					"bind": {

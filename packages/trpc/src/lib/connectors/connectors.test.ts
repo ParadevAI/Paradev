@@ -1337,22 +1337,79 @@ describe("probeIdentity", () => {
 		expect(second.identity.account.id).not.toBe(first.identity.account.id);
 	});
 
-	test("monday_mcp names an API token by its user", async () => {
-		const calls = respondMonday(mondayUserContext("40000003", "Test User"));
+	const respondMondayGraphql = (payload: unknown) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			body: unknown;
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			calls.push({
+				url: String(url),
+				method: init.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				body: init.body ? JSON.parse(String(init.body)) : undefined,
+			});
+			return new Response(JSON.stringify(payload), {
+				status: 200,
+				headers: { "Content-Type": "application/json" },
+			});
+		}) as unknown as typeof fetch;
+		return calls;
+	};
 
-		const identity = await probeIdentity(
-			"monday_mcp",
-			connectorMethod(requireConnector("monday_mcp"), "api_key"),
-			"monday-token",
-		);
+	test("monday_mcp reads an API token's user and account from the GraphQL API", async () => {
+		const probe = async (userId: string, accountName: string) => {
+			const calls = respondMondayGraphql({
+				data: {
+					me: {
+						id: userId,
+						name: "Test User",
+						account: { id: "9000001", name: accountName },
+					},
+				},
+			});
+			const identity = await probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp"), "api_key"),
+				"monday-token",
+			);
+			return { calls, identity };
+		};
 
-		expect(calls[2]).toMatchObject({
-			method: "tools/call",
-			auth: "Bearer monday-token",
-			params: { name: "get_user_context", arguments: {} },
+		const first = await probe("40000003", "Acme");
+		const second = await probe("40000004", "Example Co");
+
+		expect(first.calls).toEqual([
+			{
+				url: "https://api.monday.com/v2",
+				method: "POST",
+				auth: "monday-token",
+				body: { query: "query { me { id name account { id name } } }" },
+			},
+		]);
+		expect(first.identity.account).toEqual({ id: "40000003", label: "Acme" });
+		expect(first.identity.user).toEqual({ id: "40000003", label: "Test User" });
+		expect(second.identity.account).toEqual({
+			id: "40000004",
+			label: "Example Co",
 		});
-		expect(identity.account).toEqual({ id: "40000003", label: "Test User" });
-		expect(identity.user).toEqual({ id: "40000003", label: "Test User" });
+	});
+
+	test("monday_mcp refuses an API token the GraphQL API does not accept", async () => {
+		respondMondayGraphql({
+			errors: [{ message: "Not Authenticated" }],
+			account_id: null,
+		});
+
+		await expect(
+			probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp"), "api_key"),
+				"bad-token",
+			),
+		).rejects.toThrow("returned nothing at $.data.me.id");
 	});
 
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {

@@ -39,4 +39,6 @@ An API token does not need admin approval.
 
 ### Accounts
 
-Paradev shows each connection by your monday.com name. If you are in more than one monday.com account, each account is its own connection. Connect again while you are signed in to the other account. monday.com does not tell Paradev the account name, so two connections can show the same name.
+If you are in more than one monday.com account, each account is its own connection. To add one, connect with OAuth while you are signed in to the other account, or paste the API token from that account. If you connect the same monday.com user with OAuth and with an API token, Paradev keeps one connection and uses the credentials you added last.
+
+Paradev shows an API-token connection by the monday.com account name. It shows an OAuth connection by your monday.com name, because the OAuth tools do not give the account name. Two OAuth connections can show the same name.
