@@ -1,5 +1,5 @@
 {
-  "id": "855f9798-4bba-4062-91ba-e3282985e13c",
+  "id": "0a3cdfd7-f842-46f4-b192-61136c8fd803",
   "prevId": "1ece0c7d-7ad0-4600-8768-b8465ea24688",
   "version": "7",
   "dialect": "postgresql",
@@ -6478,6 +6478,46 @@
             "id"
           ],
           "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "chats.owner_notes": {
+      "name": "owner_notes",
+      "schema": "chats",
+      "columns": {
+        "agent_id": {
+          "name": "agent_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "owner_notes_agent_id_agents_id_fk": {
+          "name": "owner_notes_agent_id_agents_id_fk",
+          "tableFrom": "owner_notes",
+          "tableTo": "agents",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
