@@ -1242,6 +1242,176 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	const mondayUserContext = (id: string, name: string) => ({
+		message: "User context",
+		user: { id, name, title: null },
+		account: {
+			tier: "pro",
+			active_members_count: 12,
+			is_during_trial: false,
+			products: [{ kind: "core", tier: "pro" }],
+		},
+		favorites: [{ id: "1001", name: "Sprint board", type: "Board" }],
+		relevantBoards: [{ id: "1001", name: "Sprint board" }],
+		relevantDocs: [],
+		relevantPeople: [{ id: "77", name: "Test Teammate" }],
+	});
+
+	const respondMonday = (context: ReturnType<typeof mondayUserContext>) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			params?: { name?: string; arguments?: unknown };
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string; arguments?: unknown };
+					})
+				: {};
+			calls.push({
+				url: String(url),
+				method: body.method ?? `[${init.method}]`,
+				auth: new Headers(init.headers).get("Authorization"),
+				params: body.params,
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? {
+							structuredContent: context,
+							content: [{ type: "text", text: JSON.stringify(context) }],
+						}
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: {
+						"Content-Type": "application/json",
+						"mcp-session-id": "sess-monday",
+					},
+				},
+			);
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	test("monday_mcp asks the MCP server's get_user_context tool and tells two users apart", async () => {
+		const probe = async (id: string, name: string) => {
+			const calls = respondMonday(mondayUserContext(id, name));
+			const identity = await probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp")),
+				"oauth-test",
+			);
+			return { calls, identity };
+		};
+
+		const first = await probe("40000001", "Test User One");
+		const second = await probe("40000002", "Test User Two");
+
+		expect(first.calls[2]).toEqual({
+			url: "https://mcp.monday.com/mcp",
+			method: "tools/call",
+			auth: "Bearer oauth-test",
+			params: { name: "get_user_context", arguments: {} },
+		});
+		expect(first.calls.at(-1)?.method).toBe("[DELETE]");
+		expect(first.identity.account).toEqual({
+			id: "40000001",
+			label: "Test User One",
+		});
+		expect(first.identity.user).toEqual({
+			id: "40000001",
+			label: "Test User One",
+		});
+		expect(second.identity.account).toEqual({
+			id: "40000002",
+			label: "Test User Two",
+		});
+		expect(second.identity.account.id).not.toBe(first.identity.account.id);
+	});
+
+	const respondMondayGraphql = (payload: unknown) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			body: unknown;
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			calls.push({
+				url: String(url),
+				method: init.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				body: init.body ? JSON.parse(String(init.body)) : undefined,
+			});
+			return new Response(JSON.stringify(payload), {
+				status: 200,
+				headers: { "Content-Type": "application/json" },
+			});
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	test("monday_mcp reads an API token's user and account from the GraphQL API", async () => {
+		const probe = async (userId: string, accountName: string) => {
+			const calls = respondMondayGraphql({
+				data: {
+					me: {
+						id: userId,
+						name: "Test User",
+						account: { id: "9000001", name: accountName },
+					},
+				},
+			});
+			const identity = await probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp"), "api_key"),
+				"monday-token",
+			);
+			return { calls, identity };
+		};
+
+		const first = await probe("40000003", "Acme");
+		const second = await probe("40000004", "Example Co");
+
+		expect(first.calls).toEqual([
+			{
+				url: "https://api.monday.com/v2",
+				method: "POST",
+				auth: "monday-token",
+				body: { query: "query { me { id name account { id name } } }" },
+			},
+		]);
+		expect(first.identity.account).toEqual({ id: "40000003", label: "Acme" });
+		expect(first.identity.user).toEqual({ id: "40000003", label: "Test User" });
+		expect(second.identity.account).toEqual({
+			id: "40000004",
+			label: "Example Co",
+		});
+	});
+
+	test("monday_mcp refuses an API token the GraphQL API does not accept", async () => {
+		respondMondayGraphql({
+			errors: [{ message: "Not Authenticated" }],
+			account_id: null,
+		});
+
+		await expect(
+			probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp"), "api_key"),
+				"bad-token",
+			),
+		).rejects.toThrow("returned nothing at $.data.me.id");
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -1811,6 +1981,38 @@ describe("authorizeUrl for a dynamic client", () => {
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.monday.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.monday.com/mcp",
+				authorization_servers: ["https://auth.monday.com/mcp"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://auth.monday.com/.well-known/oauth-authorization-server/mcp": {
+				issuer: "https://auth.monday.com/mcp",
+				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
+				token_endpoint: "https://auth.monday.com/oauth_ms/oauth/token",
+				registration_endpoint:
+					"https://auth.monday.com/oauth_ms/oauth/register",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"urn:ietf:params:oauth:grant-type:jwt-bearer",
+				],
+				code_challenge_methods_supported: ["S256"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_post",
+					"client_secret_basic",
+					"none",
+					"private_key_jwt",
+				],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
+			},
+			"https://auth.monday.com/.well-known/oauth-authorization-server": {
+				issuer: "https://auth.monday.com",
+				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
+				token_endpoint: "https://auth.monday.com/oauth_ms/oauth/token",
+				scopes_supported: ["boards:read", "me:read"],
+			},
 		};
 		globalThis.fetch = (async (input: string | URL) => {
 			const route = routes[String(input)];
@@ -1871,5 +2073,19 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.resend.com");
 		expect(url.searchParams.get("scope")).toBe("full_access");
+	});
+
+	test("monday_mcp uses the MCP issuer under /mcp and asks for no scope", async () => {
+		const url = await authorize("monday_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://auth.monday.com/oauth2/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/monday_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.monday.com/mcp");
+		expect(url.searchParams.has("scope")).toBe(false);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });
