@@ -60,7 +60,7 @@ export const DevMarkedItDone: Story = {
 };
 
 export const DevMovedItBack: Story = {
-	args: { task: task("t-hotel"), change: "todo" },
+	args: { task: { ...task("t-hotel"), status: "todo" }, change: "todo" },
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).getByText("Moved it back to To do"),
