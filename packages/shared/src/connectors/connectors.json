@@ -407,6 +407,8 @@
 						"balances:write",
 						"billing:read",
 						"billing:write",
+						"contracts:read",
+						"contracts:write",
 						"migrations:read",
 						"migrations:write",
 						"analytics:read"
