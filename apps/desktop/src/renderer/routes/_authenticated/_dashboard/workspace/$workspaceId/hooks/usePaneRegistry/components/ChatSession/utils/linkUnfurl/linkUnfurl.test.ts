@@ -45,6 +45,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "huggingface" } },
 		],
 		[
+			"https://acme-demo-space.hf.space/",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

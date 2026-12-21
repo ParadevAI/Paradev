@@ -13,13 +13,15 @@ Tools come from Hugging Face's own MCP server at `https://huggingface.co/mcp`. P
 | Tool | What it does | Changes data |
 |:-----|:-------------|:-------------|
 | `hf_whoami` | Shows the signed-in account and its organizations | No |
-| `hf_fs` | Searches and reads models, datasets, Spaces, collections, papers and docs, and reads repo files | No |
+| `hf_fs` | Searches and reads models, datasets, Spaces, buckets, collections, papers and docs, and reads repo files | No |
 | `hub_repo_details` | Gets the details of a model, dataset or Space, including dataset previews | No |
-| `create_repo` | Creates or duplicates a model, dataset, Space or bucket | Yes |
+| `create_repo` | Creates a model, dataset, Space or bucket, or duplicates a model, dataset or Space | Yes |
 | `hf_fs_write` | Writes and deletes files in your repos | Yes |
 | `hf_jobs` | Runs, schedules, inspects and cancels Jobs | Yes |
 | `hf_sandbox`, `hf_sandbox_exec`, `hf_sandbox_fs` | Creates sandboxes, runs commands in them and manages their files | Yes |
 | `dynamic_space` | Finds and runs Gradio Spaces | Yes |
+
+Spaces that you add in your [Hugging Face MCP settings](https://huggingface.co/settings/mcp) also show as tools.
 
 ## Authentication
 
@@ -39,6 +41,6 @@ Paradev shows the connection by your Hugging Face username. If you connect the s
 ## Limits
 
 - **Jobs and sandboxes cost money.** They run on Hugging Face compute and need a positive [credit balance](https://huggingface.co/settings/billing). Hugging Face bills each minute on the hardware the agent selects. The monthly credits of a PRO, Team or Enterprise plan count toward the balance. See [Jobs pricing](https://huggingface.co/docs/hub/jobs-pricing).
-- **Paid Space hardware bills from creation.** If the agent creates or duplicates a Space on paid hardware, Hugging Face bills the owner from that moment. ZeroGPU Spaces need a PRO account, or a Team or Enterprise plan for an organization's Space.
-- **Organizations can block the sign-in.** An organization on a Team or Enterprise plan can require an admin to approve OAuth apps. Until an admin approves Paradev, the agent has no member rights in that organization. Use an access token, or ask an admin to approve the app.
+- **Spaces on paid hardware cost money.** If the agent creates or duplicates a Space on paid hardware, Hugging Face bills the owner each minute while the Space runs. By default, such a Space does not sleep. To stop the bill, pause the Space or change its hardware to CPU basic. A free account can host up to 2 ZeroGPU Spaces and a PRO account up to 10. An organization needs a Team or Enterprise plan for ZeroGPU Spaces.
+- **Organizations can block the sign-in.** An organization on a Team or Enterprise plan can require an admin to approve OAuth apps. Until an admin approves Paradev, the agent has no member rights in that organization. Ask an admin to approve the app, or use an access token. These organizations can also accept only fine-grained tokens, or require an admin to approve each token.
 - **Rate limits apply.** Calls count toward your account's [Hub rate limits](https://huggingface.co/docs/hub/rate-limits). PRO, Team and Enterprise plans have higher limits.

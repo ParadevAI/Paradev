@@ -1839,7 +1839,7 @@
 							"name": "api_key",
 							"label": "Hugging Face access token",
 							"placeholder": "hf_...",
-							"description": "Hugging Face → Settings → Access Tokens → Create new token. The agent can only do what the token allows. With a Read token, the agent cannot create repos, write files, or run Jobs or sandboxes. A Write token allows all of these. A Fine-grained token allows only what its permissions allow.",
+							"description": "Hugging Face → Settings → Access Tokens → Create new token. The agent can only do what the token allows. With a Read token, the agent cannot create repos, write files, or run Jobs or sandboxes. A Write token allows all of these. A Fine-grained token allows only what its permissions allow. Some organizations accept only Fine-grained tokens.",
 							"required": true,
 							"secret": true
 						}
