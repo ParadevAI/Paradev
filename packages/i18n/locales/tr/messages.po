@@ -1158,6 +1158,12 @@ msgstr "{hostName} çevrimdışı"
 msgid "{hotkeyText} to hide"
 msgstr "gizlemek için {hotkeyText}"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Arşivlendikten # saat sonra silinir} other {Arşivlendikten # saat sonra silinir}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Cihazlarınızdaki çalışma alanları arşivlendikten # saat sonra silinir} other {Cihazlarınızdaki çalışma alanları arşivlendikten # saat sonra silinir}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "Koltuk başına aylık {hours} saat"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (bu cihaz)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (planınızda yok)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {“{query}” için # sonuç}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Aynı anda en fazla # host}}"
@@ -2530,6 +2534,12 @@ msgstr "v1 çalışma alanlarını içe aktarılan v2 projelerine bağlayın."
 
 msgid "After"
 msgstr "Sonra"
+
+msgid "After 1 day"
+msgstr "1 gün sonra"
+
+msgid "After 1 hour"
+msgstr "1 saat sonra"
 
 msgid "After 3 days"
 msgstr "3 gün sonra"
@@ -4530,6 +4540,9 @@ msgstr "Değişiklikler kaydedildi"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Ortam yapılandırması değiştiriliyor"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Bu ayardaki değişiklik mevcut arşivler için de geçerlidir. “Hemen” seçeneğinde işlemi geri almak için 1 dakikanız vardır. Silme işlemi dalı korur ve commit edilmemiş değişiklikleri kaydeder."
 
 msgid "Changing to {label}…"
 msgstr "{label} boyutuna geçiliyor…"
@@ -6561,6 +6574,9 @@ msgstr "Terminal kapatılamadı"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Yıldız durumu doğrulanamadı. GitHub CLI'nin (`gh`) kurulu ve oturum açmış olduğunu ve ağ bağlantınızın bulunduğunu kontrol edin"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Kuruluş değişikliği doğrulanamadı"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Bağlanılamadı (hata {status}). Lütfen tekrar deneyin."
 
@@ -6682,6 +6698,9 @@ msgstr "Bu çalıştırmanın yükü yüklenemedi."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Sohbetleriniz yüklenemedi. Yeniden deneniyor…"
+
+msgid "Couldn't load your organizations."
+msgstr "Kuruluşlarınız yüklenemedi."
 
 msgid "Couldn't load your plugins."
 msgstr "Eklentileriniz yüklenemedi."
@@ -6874,6 +6893,9 @@ msgstr "Arka plan görevi durdurulamadı"
 
 msgid "Couldn't stop the chat"
 msgstr "Sohbet durdurulamadı"
+
+msgid "Couldn't switch organization"
+msgstr "Kuruluş değiştirilemedi"
 
 msgid "Couldn't switch the account"
 msgstr "Hesap değiştirilemedi"
@@ -7277,6 +7299,9 @@ msgstr "Mevcut erişim"
 
 msgid "Current level"
 msgstr "Mevcut düzey"
+
+msgid "Current organization"
+msgstr "Geçerli kuruluş"
 
 msgid "Current pace"
 msgstr "Mevcut hız"
@@ -10878,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Hemen"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "\"Hemen\", çalışma alanını arşivlendikten bir dakika sonra siler. Kapatma betiği o dakikada çalışır ve sonrasında geri yüklemek kurulumu yeniden çalıştırır. Commit'lenmemiş değişiklikler kaydedilir ve dallar korunur."
-
 msgid "Impersonates someone"
 msgstr "Başkasının kimliğine bürünüyor"
 
@@ -12580,6 +12602,9 @@ msgstr "Saniyeler içinde açılan ve takım arkadaşlarınızla paylaşılabile
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS bildirimleri gösterir ve seslerini çalar; böylece Rahatsız Etme sesi kapatabilir."
 
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
@@ -15534,6 +15559,9 @@ msgstr "Kuruluş URL'si güncellendi!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Kuruluş: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Kuruluşlar"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "İşinizi takımlar hâlinde düzenleyin. Görevler ve entegrasyonlar takım bazında eşitlenebilir."
@@ -21235,6 +21263,9 @@ msgstr "Süreklilik · 30 günde etkin gün"
 msgid "Switch account"
 msgstr "Hesap değiştir"
 
+msgid "Switch account?"
+msgstr "Hesap değiştirilsin mi?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca'dan {companyName}'e geçin"
 
@@ -25064,6 +25095,10 @@ msgstr "{1} kişi arasında <0>#{0}</0> olurdunuz."
 
 msgid "You'd be one of the first on the board."
 msgstr "Tabloya ilk girenlerden biri olurdunuz."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Başka bir hesapla oturum açabilmeniz için {0} hesabındaki oturumunuz kapatılacak."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Paradev'i bu cihazda kullanmak için yeniden oturum açmanız gerekecek."

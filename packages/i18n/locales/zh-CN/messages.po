@@ -1158,6 +1158,12 @@ msgstr "{hostName}已离线"
 msgid "{hotkeyText} to hide"
 msgstr "按{hotkeyText}隐藏"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {归档 # 小时后删除} other {归档 # 小时后删除}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {你设备上的工作区在归档 # 小时后删除} other {你设备上的工作区在归档 # 小时后删除}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "每席位每月 {hours} 小时"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName}（此设备）"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize}（不在你的套餐中）"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {“{query}”的搜索结果共 # 条}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主机}}"
@@ -2530,6 +2534,12 @@ msgstr "将 v1 工作区迁入已导入的对应 v2 项目。"
 
 msgid "After"
 msgstr "变更后"
+
+msgid "After 1 day"
+msgstr "1 天后"
+
+msgid "After 1 hour"
+msgstr "1 小时后"
 
 msgid "After 3 days"
 msgstr "3 天后"
@@ -4530,6 +4540,9 @@ msgstr "更改已保存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在更改环境配置"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "更改此设置也会影响已归档的工作区。选择“立即”后，你仍有 1 分钟可以撤销。删除时会保留分支并保存未提交的更改。"
 
 msgid "Changing to {label}…"
 msgstr "正在更改为 {label}…"
@@ -6561,6 +6574,9 @@ msgstr "无法关闭终端"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "无法确认加星状态，请检查是否已安装并登录GitHub CLI（`gh`），以及网络是否连通"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "无法确认是否已切换组织"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "无法连接（错误 {status}）。请重试。"
 
@@ -6682,6 +6698,9 @@ msgstr "无法加载此次运行的负载。"
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "无法加载你的聊天。正在重试…"
+
+msgid "Couldn't load your organizations."
+msgstr "无法加载你的组织。"
 
 msgid "Couldn't load your plugins."
 msgstr "无法加载你的插件。"
@@ -6874,6 +6893,9 @@ msgstr "无法停止后台任务"
 
 msgid "Couldn't stop the chat"
 msgstr "无法停止聊天"
+
+msgid "Couldn't switch organization"
+msgstr "无法切换组织"
 
 msgid "Couldn't switch the account"
 msgstr "无法切换账户"
@@ -7277,6 +7299,9 @@ msgstr "当前访问权限"
 
 msgid "Current level"
 msgstr "当前等级"
+
+msgid "Current organization"
+msgstr "当前组织"
 
 msgid "Current pace"
 msgstr "当前速度"
@@ -10878,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "立即"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "选择“立即”时，工作区会在归档 1 分钟后删除。清理脚本在这 1 分钟时运行，之后恢复会重新运行设置脚本。未提交的更改会被保存，分支会保留。"
-
 msgid "Impersonates someone"
 msgstr "冒充他人"
 
@@ -12580,6 +12602,9 @@ msgstr "不绑定机器的云端工作区，几秒即可启动，还能分享给
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS 会显示通知并播放提示音，因此勿扰模式可以将其静音。"
 
 msgid "macOS, Linux"
 msgstr "macOS、Linux"
@@ -15534,6 +15559,9 @@ msgstr "组织URL已更新！"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "组织：<0>{0}</0>"
+
+msgid "Organizations"
+msgstr "组织"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "把工作组织到团队中。任务和集成可以按团队同步。"
@@ -21235,6 +21263,9 @@ msgstr "持续性 · 30 天内的活跃天数"
 msgid "Switch account"
 msgstr "切换账号"
 
+msgid "Switch account?"
+msgstr "切换账号？"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "从 Orca 切换到 {companyName}"
 
@@ -25064,6 +25095,10 @@ msgstr "你将位列<0>#{0}</0>，共{1}人。"
 
 msgid "You'd be one of the first on the board."
 msgstr "你会是最早上榜的人之一。"
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "你将退出账号 {0}，以便使用其他账号登录。"
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "你需要重新登录才能在此设备上使用Paradev。"

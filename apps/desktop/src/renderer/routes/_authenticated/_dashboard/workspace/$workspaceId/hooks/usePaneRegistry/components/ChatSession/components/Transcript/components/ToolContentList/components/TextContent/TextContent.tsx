@@ -3,10 +3,7 @@ import {
 	chatMarkdownFirstBlock,
 } from "@superset/chat-ui/ChatMarkdown";
 import { cn } from "@superset/ui/utils";
-import {
-	CHAT_MARKDOWN_COMPONENTS,
-	CHAT_REMARK_PLUGINS,
-} from "../../../../../../constants";
+import { CHAT_MARKDOWN } from "../../../../../../constants";
 
 /**
  * ACP carries tool-result text as markdown — Zed renders it that way, and
@@ -25,8 +22,7 @@ export function TextContent({ text }: { text: string }) {
 				chatMarkdownFirstBlock,
 				"min-w-0 text-muted-foreground text-xs",
 			)}
-			components={CHAT_MARKDOWN_COMPONENTS}
-			remarkPlugins={CHAT_REMARK_PLUGINS}
+			{...CHAT_MARKDOWN}
 		>
 			{text}
 		</ChatMarkdown>

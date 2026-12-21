@@ -11,7 +11,7 @@
 		"@vercel/sandbox": "5.1.0",
 		"babel-plugin-macros": "3.1.0",
 		"dotenv-cli": "11.0.0",
-		"semver": "7.7.4",
+		"semver": "7.8.6",
 		"sherif": "1.11.0",
 		"turbo": "2.10.9",
 		"typescript": "7.0.2"

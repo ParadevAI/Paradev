@@ -7,10 +7,13 @@ export function useChildrenByParent(
 	snapshot: SessionSnapshot,
 ): ReadonlyMap<string, readonly Item[]> {
 	const previousRef = useRef<ReadonlyMap<string, readonly Item[]>>(new Map());
-	const { items } = snapshot;
+	const { items, session } = snapshot;
 	return useMemo(() => {
-		const next = deriveChildrenByParent({ items }, previousRef.current);
+		const next = deriveChildrenByParent(
+			{ items, session },
+			previousRef.current,
+		);
 		previousRef.current = next;
 		return next;
-	}, [items]);
+	}, [items, session]);
 }

@@ -84,14 +84,23 @@ export function useChatNotifications(store: ChatsStore) {
 				focused: document.hasFocus(),
 			});
 			if (!content) return;
-			void electronTrpcClient.notifications.showNative
-				.mutate(content)
-				.catch(warn("notification"));
 			const now = Date.now();
-			if (now - (lastSoundAt.get(content.groupId) ?? 0) < SOUND_DEBOUNCE_MS)
-				return;
-			lastSoundAt.set(content.groupId, now);
-			void playSound().catch(warn("notification sound"));
+			const chime =
+				now - (lastSoundAt.get(content.groupId) ?? 0) >= SOUND_DEBOUNCE_MS;
+			if (chime) lastSoundAt.set(content.groupId, now);
+			void electronTrpcClient.notifications.showNative
+				.mutate({ ...content, chime })
+				.then(
+					(result) => result.appChimes,
+					(error) => {
+						warn("notification")(error);
+						return chime;
+					},
+				)
+				.then((appChimes) => {
+					if (appChimes) return playSound();
+				})
+				.catch(warn("notification sound"));
 		});
 	}, [subscribe]);
 }

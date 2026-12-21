@@ -151,6 +151,10 @@ const config: Configuration = {
 		category: "public.app-category.utilities",
 		target: "default",
 		electronLanguages: macElectronLanguages,
+		// macOS plays a notification's sound by name from the top of Resources.
+		extraResources: [
+			{ from: join(pkg.resources, "sounds"), to: ".", filter: ["*.mp3"] },
+		],
 		hardenedRuntime: true,
 		gatekeeperAssess: false,
 		notarize: true,

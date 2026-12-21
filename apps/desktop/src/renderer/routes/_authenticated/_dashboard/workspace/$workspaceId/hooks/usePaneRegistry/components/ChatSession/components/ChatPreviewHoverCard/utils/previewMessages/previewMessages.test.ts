@@ -84,3 +84,14 @@ test("shows a quoted or pasted prompt without its tags", () => {
 		"an old paste",
 	]);
 });
+
+test("a page without the session event uses the linked chat's harness", () => {
+	const text = '::browser-complete{title="Checked a page"}\nDone.';
+	const page = [itemEnvelope(agent("a", text))];
+	expect(
+		previewMessages(page, { harness: "codex-acp", status: "idle" })[0]?.text,
+	).toBe("Done.");
+	expect(
+		previewMessages(page, { harness: "claude-acp", status: "idle" })[0]?.text,
+	).toBe(text.replace("\n", " "));
+});

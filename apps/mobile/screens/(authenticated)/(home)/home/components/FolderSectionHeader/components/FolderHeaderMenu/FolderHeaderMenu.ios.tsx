@@ -14,6 +14,8 @@ import { useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { View } from "react-native";
 import { useTheme } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
+import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { GROUP_COLORS } from "./constants";
 import type { FolderHeaderMenuComponent } from "./FolderHeaderMenu.types";
 
@@ -26,7 +28,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 	const { t } = useLingui();
 	const theme = useTheme();
 	return (
-		<View className="-mr-1.5 size-6 items-center justify-center">
+		<View className={cn(LIST_GRID.markButton, "items-center justify-center")}>
 			<Host matchContents ignoreSafeArea="container">
 				<SwiftUIMenu
 					modifiers={[accessibilityLabel(t({ message: "Group actions" }))]}

@@ -1158,6 +1158,12 @@ msgstr "{hostName} sedang offline"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} untuk menyembunyikan"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Dihapus # jam setelah diarsipkan} other {Dihapus # jam setelah diarsipkan}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Ruang kerja di perangkat Anda dihapus # jam setelah diarsipkan} other {Ruang kerja di perangkat Anda dihapus # jam setelah diarsipkan}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} jam per kursi setiap bulan"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (perangkat ini)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (tidak termasuk paket Anda)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {# hasil untuk “{query}”}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Maksimal # host sekaligus}}"
@@ -2530,6 +2534,12 @@ msgstr "Gabungkan ruang kerja v1 ke proyek v2 terkait yang telah diimpor."
 
 msgid "After"
 msgstr "Sesudah"
+
+msgid "After 1 day"
+msgstr "Setelah 1 hari"
+
+msgid "After 1 hour"
+msgstr "Setelah 1 jam"
 
 msgid "After 3 days"
 msgstr "Setelah 3 hari"
@@ -4530,6 +4540,9 @@ msgstr "Perubahan disimpan"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Sedang mengubah konfigurasi environment"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Perubahan pengaturan ini juga berlaku untuk arsip yang sudah ada. Dengan opsi “Segera”, Anda punya 1 menit untuk membatalkan. Saat ruang kerja dihapus, branch tetap ada dan perubahan yang belum di-commit disimpan."
 
 msgid "Changing to {label}…"
 msgstr "Mengubah ke {label}…"
@@ -6561,6 +6574,9 @@ msgstr "Tidak dapat menutup terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Tidak bisa memastikan status star. Pastikan GitHub CLI (`gh`) terpasang, sudah masuk, dan Anda punya koneksi jaringan"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Tidak dapat mengonfirmasi pergantian organisasi"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Tidak dapat terhubung (kesalahan {status}). Coba lagi."
 
@@ -6682,6 +6698,9 @@ msgstr "Tidak dapat memuat payload run ini."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Tidak dapat memuat chat Anda. Mencoba lagi…"
+
+msgid "Couldn't load your organizations."
+msgstr "Organisasi Anda tidak dapat dimuat."
 
 msgid "Couldn't load your plugins."
 msgstr "Tidak dapat memuat plugin Anda."
@@ -6874,6 +6893,9 @@ msgstr "Tidak dapat menghentikan tugas latar belakang"
 
 msgid "Couldn't stop the chat"
 msgstr "Tidak dapat menghentikan obrolan"
+
+msgid "Couldn't switch organization"
+msgstr "Tidak dapat beralih organisasi"
 
 msgid "Couldn't switch the account"
 msgstr "Tidak dapat beralih akun"
@@ -7277,6 +7299,9 @@ msgstr "Akses saat ini"
 
 msgid "Current level"
 msgstr "Level saat ini"
+
+msgid "Current organization"
+msgstr "Organisasi saat ini"
 
 msgid "Current pace"
 msgstr "Laju saat ini"
@@ -10878,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Segera"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "\"Segera\" menghapus ruang kerja satu menit setelah diarsipkan. Teardown berjalan pada menit itu, dan memulihkannya setelah itu menjalankan setup lagi. Perubahan yang belum di-commit disimpan dan branch dipertahankan."
-
 msgid "Impersonates someone"
 msgstr "Menyamar sebagai orang lain"
 
@@ -12580,6 +12602,9 @@ msgstr "Workspace cloud yang tidak terikat mesin, siap dalam hitungan detik dan 
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS menampilkan notifikasi dan memutar suaranya, sehingga Jangan Ganggu dapat membisukannya."
 
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
@@ -15534,6 +15559,9 @@ msgstr "URL organisasi diperbarui!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Organisasi: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Organisasi"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Atur pekerjaan Anda ke dalam tim. Tugas dan integrasi bisa disinkronkan per tim."
@@ -21235,6 +21263,9 @@ msgstr "Konsistensi · hari aktif dari 30"
 msgid "Switch account"
 msgstr "Ganti akun"
 
+msgid "Switch account?"
+msgstr "Ganti akun?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Beralih dari Orca ke {companyName}"
 
@@ -25064,6 +25095,10 @@ msgstr "Anda akan jadi <0>#{0}</0> dari {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Anda akan jadi salah satu yang pertama di papan ini."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Anda akan keluar dari akun {0} agar dapat masuk dengan akun lain."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Anda perlu masuk lagi untuk memakai Paradev di perangkat ini."
