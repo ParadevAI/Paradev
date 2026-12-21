@@ -33,6 +33,6 @@ Paradev does not show MCP Apps, so agents should use `search` and `extract`. The
 |:-------|:--------|
 | API key | Paste your SerpApi API key. Find it in your SerpApi dashboard at [serpapi.com/manage-api-key](https://serpapi.com/manage-api-key). |
 
-Connect from the plugin's page in **Plugins**. Paradev keeps the key. The agent and your machine never see it. Paradev reads the account ID and email of the key from SerpApi's [Account API](https://serpapi.com/account-api), which is free and does not use searches.
+Connect from the plugin's page in **Plugins**. Paradev stores the key on its servers and adds it to each tool call. Your machine only sends it once, when you connect. The agent never sees it. Paradev reads the account ID and email of the key from SerpApi's [Account API](https://serpapi.com/account-api), which is free and does not use searches.
 
 If SerpApi stops accepting the key, tools return "No valid SerpApi API key was provided." Paradev does not show this as a disconnected plugin. Connect again with your current key.
