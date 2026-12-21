@@ -1907,7 +1907,8 @@
 					"label": "OAuth 2.0",
 					"client": "dynamic",
 					"authorization_url": "https://mcp.netlify.com/mcp",
-					"scopes": ["read", "write", "offline_access"],
+					"scopes": ["offline_access"],
+					"token_expiration_buffer": 86400,
 					"identity": {
 						"mcp": "https://mcp.netlify.com/mcp",
 						"tool": "netlify-user-services-reader",

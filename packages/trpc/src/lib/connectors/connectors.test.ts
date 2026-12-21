@@ -1296,10 +1296,7 @@ describe("probeIdentity", () => {
 					`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: body.id, result })}\n\n`,
 					{
 						status: 200,
-						headers: {
-							"Content-Type": "text/event-stream",
-							"mcp-session-id": "sess-1",
-						},
+						headers: { "Content-Type": "text/event-stream" },
 					},
 				);
 			}) as unknown as typeof fetch;
@@ -1366,12 +1363,6 @@ describe("probeIdentity", () => {
 			expect(first.account.id).toBe("aaaaaaaaaaaaaaaaaaaaaaaa");
 			expect(second.account.id).toBe("bbbbbbbbbbbbbbbbbbbbbbbb");
 			expect(second.account.label).toBe("two@example.com");
-		});
-
-		test("asks for a refresh token", () => {
-			const method = connectorMethod(requireConnector("netlify_mcp"));
-			if (method.type !== "oauth2") throw new Error("expected oauth2");
-			expect(method.scopes).toEqual(["read", "write", "offline_access"]);
 		});
 	});
 

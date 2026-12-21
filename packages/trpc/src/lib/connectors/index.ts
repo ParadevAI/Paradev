@@ -454,6 +454,16 @@ function readJsonRpc(text: string, id: number): JsonRpcMessage {
 	return match;
 }
 
+function parseJsonText(text: string): unknown {
+	const parsed: unknown = JSON.parse(text);
+	if (typeof parsed !== "string") return parsed;
+	try {
+		return JSON.parse(parsed);
+	} catch {
+		return parsed;
+	}
+}
+
 async function mcpIdentity(
 	slug: string,
 	probe: { mcp: string; tool: string; arguments: Record<string, unknown> },
@@ -550,10 +560,7 @@ async function mcpIdentity(
 		if (!firstText)
 			throw new Error(`Connector "${slug}" identity tool returned no content.`);
 		try {
-			const parsed: unknown = JSON.parse(firstText);
-			return (
-				typeof parsed === "string" ? JSON.parse(parsed) : parsed
-			) as Record<string, unknown>;
+			return parseJsonText(firstText) as Record<string, unknown>;
 		} catch {
 			throw new Error(
 				`Connector "${slug}" identity tool returned text that is not JSON: ${firstText.slice(0, 400)}`,

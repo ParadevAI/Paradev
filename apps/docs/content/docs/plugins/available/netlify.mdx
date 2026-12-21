@@ -24,21 +24,24 @@ Most tools group several operations. The agent selects an operation and gives it
 | `get-netlify-coding-context` | | No |
 | `netlify-open-deployments` | | No |
 | `netlify-open-agent-run` | | No |
+| `netlify-refresh-deployments` | | No |
+| `netlify-refresh-agent-run` | | No |
 | `netlify-project-services-updater` | `create-new-project`, `update-project-name`, `manage-env-vars`, `update-forms`, `manage-form-submissions`, `update-visitor-access-controls` | Yes |
 | `netlify-deploy-services-updater` | `deploy-site` | Yes |
 | `netlify-extension-services-updater` | `change-extension-installation` | Yes |
 | `netlify-agent-runner-services-updater` | `start-run`, `follow-up-run`, `answer-run-question` | Yes |
+| `netlify-answer-agent-run-question` | | Yes |
 | `netlify-feedback-services-updater` | `submit-feedback` | Yes, sends feedback to Netlify |
 
 `deploy-site` does not upload files itself. It returns a command that the agent runs in your project folder. The command needs Node.js, uploads the code, and starts a build on Netlify. The link in the command works for 30 minutes.
 
 Each tool runs as you, on every Netlify team you belong to. Netlify does not let you give the agent less access than your own user has. If you are on more than one team, tell the agent which team to use.
 
-### Limits
+## Limits
 
 - **Agent Runners** need a team on a credit-based plan, a Team Owner, Developer, Internal Builder or Publisher role, and AI features turned on for the team. Runs use the team's AI credits. AI features are off by default on Enterprise plans. See [Netlify's Agent Runners docs](https://docs.netlify.com/build/build-with-ai/agent-runners/overview/).
 - **Request logs and traffic** go back as far as the team's plan keeps them: about 24 hours on Free, 7 days on Pro and Business, and 30 days on Enterprise.
-- **Password protection** with `update-visitor-access-controls` is not available on credit-based Free and Personal plans. Team login protection needs an Enterprise plan. See [Netlify's password protection docs](https://docs.netlify.com/manage/security/secure-access-to-sites/password-protection/).
+- **Visitor access** with `update-visitor-access-controls` depends on the plan. On credit-based plans, a password needs Pro, and team login makes the project private (on Free and Personal, only the Team Owner can then see it). On other plans, a password needs Pro or higher, and team login needs Enterprise. See [Netlify's password protection docs](https://docs.netlify.com/manage/security/secure-access-to-sites/password-protection/).
 
 ## Authentication
 
@@ -48,4 +51,4 @@ Each tool runs as you, on every Netlify team you belong to. Netlify does not let
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
 
-Paradev shows the connection by your Netlify email. Netlify's access token lasts 48 hours, and Paradev renews it before a tool call. The renewal works for 7 days after the last renewal. If the plugin is not used for more than 7 days, connect Netlify again from the plugin's page.
+Paradev shows the connection by your Netlify email. Netlify's access token lasts 48 hours. When a tool call comes more than 24 hours after the last renewal, Paradev renews the token first. Each renewal can be used for 7 days. If the plugin is not used for 6 days, the sign-in can expire. Then connect Netlify again from the plugin's page.
