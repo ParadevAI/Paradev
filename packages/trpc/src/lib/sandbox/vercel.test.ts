@@ -918,7 +918,7 @@ function templateUpperScrub(failing: string[] = []) {
 		chmodSync(join(dir, command), 0o755);
 	}
 	return {
-		upper: join(upperFs, "upper"),
+		upperFs,
 		run: () => {
 			const { status } = spawnSync(
 				"bash",
@@ -938,42 +938,43 @@ function templateUpperScrub(failing: string[] = []) {
 	};
 }
 
-test("a template scrub drops from the overlay upper only the identity the home scrub drops, commits the frees before it trims, and unmounts", () => {
+test("a template scrub drops from the overlay upper the identity the home scrub drops and the scratch /tmp, commits the frees before it trims, and unmounts", () => {
 	const scrub = templateUpperScrub();
 	const kept = [
-		"root/.config/gh/hosts.yml",
-		"root/.npmrc",
-		"root/.local/bin/tool",
-		"etc/environment",
-		"etc/ssh/sshd_config",
-		"var/log/syslog",
-		"var/cache/apt/pkgcache.bin",
-		"tmp/file",
-		"var/tmp/file",
+		"upper/root/.config/gh/hosts.yml",
+		"upper/root/.npmrc",
+		"upper/root/.local/bin/tool",
+		"upper/etc/environment",
+		"upper/etc/ssh/sshd_config",
+		"upper/var/log/syslog",
+		"upper/var/cache/apt/pkgcache.bin",
+		"upper/var/tmp/file",
 	];
 	const dropped = [
-		"root/.claude/.credentials.json",
-		"root/.claude/projects/a.jsonl",
-		"root/.codex/auth.json",
-		"root/.gitconfig",
-		"root/.bash_history",
-		"root/.zsh_history",
-		"etc/ssh/ssh_host_ed25519_key",
+		"upper/root/.claude/.credentials.json",
+		"upper/root/.claude/projects/a.jsonl",
+		"upper/root/.codex/auth.json",
+		"upper/root/.gitconfig",
+		"upper/root/.bash_history",
+		"upper/root/.zsh_history",
+		"upper/etc/ssh/ssh_host_ed25519_key",
+		"upper/tmp/file",
+		"trash/tmp.1/file",
 	];
 	for (const file of [...kept, ...dropped]) {
-		mkdirSync(join(scrub.upper, file, ".."), { recursive: true });
-		writeFileSync(join(scrub.upper, file), "");
+		mkdirSync(join(scrub.upperFs, file, ".."), { recursive: true });
+		writeFileSync(join(scrub.upperFs, file), "");
 	}
 	expect(scrub.run()).toEqual({
 		status: 0,
 		calls: "mount\nsync\nfstrim\numount\n",
 	});
-	expect(kept.filter((file) => !existsSync(join(scrub.upper, file)))).toEqual(
+	expect(kept.filter((file) => !existsSync(join(scrub.upperFs, file)))).toEqual(
 		[],
 	);
-	expect(dropped.filter((file) => existsSync(join(scrub.upper, file)))).toEqual(
-		[],
-	);
+	expect(
+		dropped.filter((file) => existsSync(join(scrub.upperFs, file))),
+	).toEqual([]);
 });
 
 test("a template scrub that fails after the mount still unmounts the upper", () => {

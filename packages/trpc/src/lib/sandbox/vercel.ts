@@ -1183,7 +1183,7 @@ if [ -f ${SANDBOX_PATHS.workspaceDrive}/upper.img ]; then
 	mkdir -p "$upper_fs"
 	mount -o loop,noatime ${SANDBOX_PATHS.workspaceDrive}/upper.img "$upper_fs"
 	trap 'umount "$upper_fs"' EXIT
-	rm -rf -- ${UPPER_INHERITED_IDENTITY.map((path) => `"$upper_fs"/upper${path}`).join(" ")}
+	rm -rf -- ${UPPER_INHERITED_IDENTITY.map((path) => `"$upper_fs"/upper${path}`).join(" ")} "$upper_fs"/upper/tmp "$upper_fs"/trash
 	${stripClaudeSettingsCredentials(`${UPPER_FS}/upper/root`)}
 	sync -f "$upper_fs"
 	fstrim "$upper_fs"
