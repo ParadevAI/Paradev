@@ -12491,6 +12491,9 @@ msgstr "不繫結機器的雲端工作區，幾秒即可啟動，還能分享給
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS 會顯示通知並播放提示音，因此勿擾模式可以將其靜音。"
+
 msgid "macOS, Linux"
 msgstr "macOS、Linux"
 

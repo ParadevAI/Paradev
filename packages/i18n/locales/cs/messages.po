@@ -12491,6 +12491,9 @@ msgstr "Cloudové pracovní prostory nevázané na počítač, které naběhnou 
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS zobrazuje oznámení a přehrává jejich zvuk, takže ho režim Nerušit může ztlumit."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

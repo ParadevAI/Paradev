@@ -115,6 +115,7 @@ export const SETTING_ITEM_ID = {
 	PERMISSIONS_MICROPHONE: "permissions-microphone",
 	PERMISSIONS_APPLE_EVENTS: "permissions-apple-events",
 	PERMISSIONS_LOCAL_NETWORK: "permissions-local-network",
+	PERMISSIONS_NOTIFICATIONS: "permissions-notifications",
 
 	SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY:
 		"security-expose-host-service-via-relay",
@@ -1796,6 +1797,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"security",
 			"privacy",
 			"development servers",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.PERMISSIONS_NOTIFICATIONS,
+		section: "permissions",
+		title: "Notifications",
+		description:
+			"macOS shows notifications and plays their sound, so Do Not Disturb can silence it",
+		keywords: [
+			"permissions",
+			"notifications",
+			"do not disturb",
+			"focus",
+			"sound",
+			"macos",
 		],
 	},
 	{

@@ -155,6 +155,13 @@ const config: Configuration = {
 		extraResources: [
 			{ from: join(pkg.resources, "sounds"), to: ".", filter: ["*.mp3"] },
 		],
+		// In MacOS so that the helper reads the app's own notification settings.
+		extraFiles: [
+			{
+				from: "dist/native/paradev-notification-settings",
+				to: "MacOS/paradev-notification-settings",
+			},
+		],
 		hardenedRuntime: true,
 		gatekeeperAssess: false,
 		notarize: true,

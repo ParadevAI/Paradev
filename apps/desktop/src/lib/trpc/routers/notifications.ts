@@ -104,7 +104,7 @@ export const createNotificationsRouter = (
 		showNative: publicProcedure
 			.input(showNativeInputSchema)
 			.mutation(async ({ input }) => {
-				const sound = input.chime ? getSystemNotificationSound() : null;
+				const sound = input.chime ? await getSystemNotificationSound() : null;
 				const appChimes =
 					input.chime && sound === null && (await appMayChime());
 

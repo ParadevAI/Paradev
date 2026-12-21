@@ -12,7 +12,12 @@ import { notificationsEmitter } from "./server";
 /** Shows a notification sent with `superset notifications show`. */
 export function showCliNotification(input: DesktopNotification): boolean {
 	if (!Notification.isSupported()) return false;
-	const systemSound = input.sound ? getSystemNotificationSound() : null;
+	void show(input);
+	return true;
+}
+
+async function show(input: DesktopNotification): Promise<void> {
+	const systemSound = input.sound ? await getSystemNotificationSound() : null;
 	const notification = new Notification({
 		title: input.title,
 		body: input.body ?? "",
@@ -32,8 +37,7 @@ export function showCliNotification(input: DesktopNotification): boolean {
 	});
 	if (systemSound !== null) notification.on("failed", playNotificationSound);
 	notification.show();
-	if (input.sound && systemSound === null) {
-		void appMayChime().then((may) => may && playNotificationSound());
+	if (input.sound && systemSound === null && (await appMayChime())) {
+		playNotificationSound();
 	}
-	return true;
 }

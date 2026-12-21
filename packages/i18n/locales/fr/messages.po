@@ -12491,6 +12491,9 @@ msgstr "Des espaces de travail cloud, détachés de toute machine, qui démarren
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS affiche les notifications et joue leur son, ce qui permet à Ne pas déranger de le couper."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

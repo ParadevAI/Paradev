@@ -12491,6 +12491,9 @@ msgstr "Áreas de trabalho na nuvem sem máquina fixa, que sobem em segundos e p
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "O macOS mostra as notificações e reproduz o som delas, então o Não Perturbe pode silenciá-lo."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

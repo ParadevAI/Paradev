@@ -12485,6 +12485,9 @@ msgstr "Хмарні робочі простори без прив'язки до
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS показує сповіщення та відтворює їхній звук, тож режим «Не турбувати» може його вимкнути."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

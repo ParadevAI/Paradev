@@ -7,6 +7,10 @@ import {
 import { getCustomRingtonePath } from "./custom-ringtones";
 import { isLinuxDoNotDisturbOn } from "./linux-do-not-disturb";
 import { localDb } from "./local-db";
+import {
+	getNotificationAuthorization,
+	type NotificationAuthorization,
+} from "./notification-permission";
 import { playSoundFile } from "./play-sound";
 import { getSoundPath } from "./sound-paths";
 import { getInstalledCustomSystemSound } from "./system-notification-sounds";
@@ -49,18 +53,26 @@ function builtInRingtoneFilename(ringtoneId: string): string {
  * The `sound` a macOS notification carries so that the system plays the
  * ringtone: Focus, the app's notification settings and the alert volume then
  * apply to it. `null` when the notification must stay silent: sounds are
- * muted, or the app plays the ringtone itself (other platforms).
+ * muted, or the app plays the ringtone itself (other platforms, and macOS
+ * while it does not allow the app's notifications and so plays no sound).
  */
-export function getSystemNotificationSound(): string | null {
+export async function getSystemNotificationSound(): Promise<string | null> {
 	if (process.platform !== "darwin") return null;
-	return systemSoundFor(readSoundSettings(), getInstalledCustomSystemSound());
+	return systemSoundFor(
+		readSoundSettings(),
+		getInstalledCustomSystemSound(),
+		await getNotificationAuthorization(),
+	);
 }
 
 export function systemSoundFor(
 	{ muted, ringtoneId }: Pick<SoundSettings, "muted" | "ringtoneId">,
 	installedCustomSound: string | null,
+	authorization: NotificationAuthorization,
 ): string | null {
-	if (muted || ringtoneId === null) return null;
+	if (muted || ringtoneId === null || authorization !== "authorized") {
+		return null;
+	}
 	if (ringtoneId === CUSTOM_RINGTONE_ID && installedCustomSound) {
 		return installedCustomSound;
 	}
@@ -84,6 +96,5 @@ export function playNotificationSound(): void {
 	const soundPath =
 		(ringtoneId === CUSTOM_RINGTONE_ID ? getCustomRingtonePath() : null) ??
 		getSoundPath(builtInRingtoneFilename(ringtoneId));
-	// macOS has no volume setting: the system plays the ringtone there.
-	playSoundFile(soundPath, process.platform === "darwin" ? 100 : volume);
+	playSoundFile(soundPath, volume);
 }

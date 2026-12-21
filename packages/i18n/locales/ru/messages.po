@@ -12491,6 +12491,9 @@ msgstr "Облачные рабочие области, не привязанн�
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS показывает уведомления и воспроизводит их звук, поэтому режим «Не беспокоить» может его отключить."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

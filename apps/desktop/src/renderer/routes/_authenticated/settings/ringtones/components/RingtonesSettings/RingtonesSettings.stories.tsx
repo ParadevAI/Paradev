@@ -99,6 +99,7 @@ export const MacUsesSystemVolume: Story = {
 			"settings.getNotificationSoundsMuted": () => false,
 			"settings.getNotificationVolume": () => 60,
 			"window.getPlatform": () => "darwin",
+			"permissions.getNotificationAuthorization": () => "authorized",
 		},
 	},
 	play: async ({ canvasElement }) => {
@@ -108,6 +109,25 @@ export const MacUsesSystemVolume: Story = {
 		).toBeChecked();
 		await canvas.findByRole("button", { name: /^(?!Play ).*Shamisen/ });
 		await expect(canvas.queryByText("Volume")).toBeNull();
+		await expect(canvas.queryByText("Not granted")).toBeNull();
+	},
+};
+
+export const MacNotificationsNotAllowed: Story = {
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 60,
+			"window.getPlatform": () => "darwin",
+			"permissions.getNotificationAuthorization": () => "notDetermined",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Not granted");
+		await canvas.findByRole("button", { name: "Open settings" });
+		await canvas.findByRole("combobox", { name: "Volume" });
 	},
 };
 
