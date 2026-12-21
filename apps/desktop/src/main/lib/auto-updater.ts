@@ -3,7 +3,8 @@ import { statfsSync } from "node:fs";
 import { msg } from "@lingui/core/macro";
 import * as Sentry from "@sentry/electron/main";
 import { i18n } from "@superset/i18n";
-import { app, dialog, autoUpdater as nativeUpdater } from "electron";
+import { LINUX_INSTALL_GUIDE_URL } from "@superset/shared/constants";
+import { app, dialog, autoUpdater as nativeUpdater, shell } from "electron";
 import log from "electron-log/main";
 import {
 	AppImageUpdater,
@@ -13,7 +14,7 @@ import {
 import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
-import { linuxInstall } from "main/lib/linux-install";
+import { isAptManaged, linuxInstall } from "main/lib/linux-install";
 import { supersedeStagedUpdate } from "main/lib/supersede-staged-update";
 import {
 	isEnvironmentUpdateError,
@@ -62,6 +63,7 @@ async function clearCachedUpdate(reason: string): Promise<void> {
 }
 
 const UPDATE_CHECK_INTERVAL_MS = 1000 * 60 * 60 * 4; // 4 hours
+const UPDATE_CONFIRMATION_GRACE_MS = 10_000;
 const INSTALL_TIME_CHECK_TIMEOUT_MS = 2000;
 // The message electron-updater attaches to the `error` event of a failed check.
 const FEED_READ_ERROR_PREFIX = "Cannot check for updates";
@@ -79,6 +81,8 @@ function isPrereleaseBuild(): boolean {
 
 const IS_PRERELEASE = isPrereleaseBuild();
 const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
+let usesSystemUpdates =
+	!!linuxInstall && linuxInstall.updateSource !== "appimage";
 // electron-builder can leave the deb marker in the shared AppImage staging tree.
 const autoUpdater =
 	linuxInstall?.updateSource === "appimage"
@@ -337,7 +341,32 @@ function showUpdateStagedDialog(): void {
 }
 
 function showSystemUpdateDialog(): void {
-	dialog.showMessageBox({
+	if (linuxInstall?.updateSource === "repository") {
+		void dialog
+			.showMessageBox({
+				type: "info",
+				title: i18n._(msg({ message: "Updates" })),
+				message: i18n._(
+					msg({
+						message:
+							"RPM and Arch packages require manual updates unless you add the Paradev repository.",
+					}),
+				),
+				buttons: [
+					i18n._(msg({ message: "Linux installation guide" })),
+					i18n._(msg({ message: "Close" })),
+				],
+				cancelId: 1,
+			})
+			.then(({ response }) => {
+				if (response === 0) return shell.openExternal(LINUX_INSTALL_GUIDE_URL);
+			})
+			.catch((error) =>
+				log.error("[auto-updater] Cannot open the Linux guide", error),
+			);
+		return;
+	}
+	void dialog.showMessageBox({
 		type: "info",
 		title: i18n._(msg({ message: "Updates" })),
 		message: i18n._(
@@ -350,7 +379,7 @@ export function checkForUpdates(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
 		return;
 	}
-	if (linuxInstall?.updateSource === "system") {
+	if (usesSystemUpdates) {
 		showSystemUpdateDialog();
 		return;
 	}
@@ -388,7 +417,7 @@ export function checkForUpdates(): void {
 }
 
 export function checkForUpdatesInteractive(): void {
-	if (linuxInstall?.updateSource === "system") {
+	if (usesSystemUpdates) {
 		showSystemUpdateDialog();
 		return;
 	}
@@ -571,9 +600,31 @@ export function setupAutoUpdater(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
 		return;
 	}
+	if (linuxInstall?.updateSource === "deb") {
+		void isAptManaged(IS_PRERELEASE)
+			.then((managed) => {
+				usesSystemUpdates = managed;
+				startAutoUpdater();
+			})
+			.catch((error) =>
+				log.error("[auto-updater] Cannot start deb updater", error),
+			);
+		return;
+	}
+	startAutoUpdater();
+}
 
+function startAutoUpdater(): void {
 	const justUpdated = reportInstalledVersion();
-	if (linuxInstall?.updateSource === "system") return;
+	if (usesSystemUpdates) {
+		if (justUpdated) {
+			setTimeout(() => {
+				if (currentStatus === AUTO_UPDATE_STATUS.UPDATED)
+					emitStatus(AUTO_UPDATE_STATUS.IDLE);
+			}, UPDATE_CONFIRMATION_GRACE_MS).unref();
+		}
+		return;
+	}
 
 	// Squirrel.Mac install failures happen in ShipIt out-of-process and never
 	// reach the lib's `error` event, so route both the lib's internal logger
@@ -717,7 +768,7 @@ export function setupAutoUpdater(): void {
 
 	// Delay the first check when just updated so the confirmation isn't
 	// immediately overwritten by CHECKING before the renderer sees it.
-	const firstCheckDelayMs = justUpdated ? 10_000 : 0;
+	const firstCheckDelayMs = justUpdated ? UPDATE_CONFIRMATION_GRACE_MS : 0;
 	const startChecks = () => {
 		setTimeout(checkForUpdates, firstCheckDelayMs);
 	};

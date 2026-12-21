@@ -70,6 +70,36 @@ describe.skipIf(process.platform !== "linux")("deb launcher ownership", () => {
 	});
 	afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
+	it("keeps alternatives, launcher and profile on postrm upgrade", () => {
+		const template = readFileSync(
+			join(import.meta.dir, "after-remove.tpl"),
+			"utf8",
+		)
+			.replaceAll("/usr/bin/", "$PWD/")
+			.replaceAll("/etc/apparmor.d/", "$PWD/")
+			.replaceAll("${sanitizedProductName}", "Superset Canary")
+			.replaceAll("${executable}", "superset-canary");
+		const profile = join(dir, "paradev-canary");
+		writeFileSync(profile, "profile");
+		symlinkSync("/opt/Superset Canary/superset-canary", launcher);
+		const run = Bun.spawnSync(
+			[
+				"bash",
+				"-c",
+				`function update-alternatives() { exit 1; }\n${template}`,
+				"postrm",
+				"upgrade",
+			],
+			{
+				cwd: dir,
+				env: { DPKG_MAINTSCRIPT_PACKAGE: "paradev-canary" },
+			},
+		);
+		expect(run.exitCode).toBe(0);
+		expect(readlinkSync(launcher)).toBe("/opt/Superset Canary/superset-canary");
+		expect(readFileSync(profile, "utf8")).toBe("profile");
+	});
+
 	function runLauncherBlock(action: "install" | "remove") {
 		const template = readFileSync(
 			join(import.meta.dir, `after-${action}.tpl`),

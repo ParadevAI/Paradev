@@ -12116,6 +12116,9 @@ msgstr "已将{slug}关联到工作区"
 msgid "Linking..."
 msgstr "正在关联..."
 
+msgid "Linux installation guide"
+msgstr "Linux 安装指南"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "行有变更"
 
 msgid "Rows per page"
 msgstr "每页行数"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "如果未添加 Paradev 软件仓库，则需要手动更新 RPM 和 Arch 软件包。"
 
 msgid "Run"
 msgstr "运行"

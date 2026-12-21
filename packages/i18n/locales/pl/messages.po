@@ -12116,6 +12116,9 @@ msgstr "Powiązano {slug} z obszarem roboczym"
 msgid "Linking..."
 msgstr "Łączenie..."
 
+msgid "Linux installation guide"
+msgstr "Instrukcja instalacji w systemie Linux"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "Zmieniono wiersze"
 
 msgid "Rows per page"
 msgstr "Wierszy na stronę"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "Jeśli nie dodasz repozytorium Paradev, pakiety RPM i Arch trzeba będzie aktualizować ręcznie."
 
 msgid "Run"
 msgstr "Uruchom"

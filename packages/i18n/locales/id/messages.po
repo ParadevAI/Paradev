@@ -12116,6 +12116,9 @@ msgstr "{slug} ditautkan ke workspace"
 msgid "Linking..."
 msgstr "Menghubungkan..."
 
+msgid "Linux installation guide"
+msgstr "Panduan instalasi Linux"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "Baris berubah"
 
 msgid "Rows per page"
 msgstr "Baris per halaman"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "Jika Anda tidak menambahkan repositori Paradev, paket RPM dan Arch harus diperbarui secara manual."
 
 msgid "Run"
 msgstr "Jalankan"

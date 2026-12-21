@@ -12116,6 +12116,9 @@ msgstr "Linked {slug} to workspace"
 msgid "Linking..."
 msgstr "Linking..."
 
+msgid "Linux installation guide"
+msgstr "Linux installation guide"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "Rows changed"
 
 msgid "Rows per page"
 msgstr "Rows per page"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "RPM and Arch packages require manual updates unless you add the Paradev repository."
 
 msgid "Run"
 msgstr "Run"

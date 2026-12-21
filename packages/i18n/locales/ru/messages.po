@@ -12116,6 +12116,9 @@ msgstr "{slug} привязана к рабочей области"
 msgid "Linking..."
 msgstr "Привязка..."
 
+msgid "Linux installation guide"
+msgstr "Руководство по установке в Linux"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "Строки изменены"
 
 msgid "Rows per page"
 msgstr "Строк на странице"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "Если не добавить репозиторий Paradev, пакеты RPM и Arch придётся обновлять вручную."
 
 msgid "Run"
 msgstr "Запустить"

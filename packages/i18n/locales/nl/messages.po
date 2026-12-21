@@ -12116,6 +12116,9 @@ msgstr "{slug} gekoppeld aan werkruimte"
 msgid "Linking..."
 msgstr "Koppelen..."
 
+msgid "Linux installation guide"
+msgstr "Installatiehandleiding voor Linux"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "Rijen gewijzigd"
 
 msgid "Rows per page"
 msgstr "Rijen per pagina"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "Als je de Paradev-repository niet toevoegt, moet je RPM- en Arch-pakketten handmatig bijwerken."
 
 msgid "Run"
 msgstr "Uitvoeren"

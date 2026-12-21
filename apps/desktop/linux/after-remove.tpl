@@ -1,5 +1,10 @@
 #!/bin/bash
 
+case "$1" in
+    remove|purge) ;;
+    *) exit 0 ;;
+esac
+
 # Delete the link to the binary
 if type update-alternatives >/dev/null 2>&1; then
     update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}'

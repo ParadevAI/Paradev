@@ -12116,6 +12116,9 @@ msgstr "{slug} çalışma alanına bağlandı"
 msgid "Linking..."
 msgstr "Bağlanıyor..."
 
+msgid "Linux installation guide"
+msgstr "Linux kurulum kılavuzu"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -18609,6 +18612,9 @@ msgstr "Satırlar değişti"
 
 msgid "Rows per page"
 msgstr "Sayfa başına satır"
+
+msgid "RPM and Arch packages require manual updates unless you add the Paradev repository."
+msgstr "Paradev deposunu eklemezseniz RPM ve Arch paketlerini elle güncellemeniz gerekir."
 
 msgid "Run"
 msgstr "Çalıştır"

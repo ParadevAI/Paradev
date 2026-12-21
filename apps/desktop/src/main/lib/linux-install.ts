@@ -1,5 +1,7 @@
-import { accessSync, constants, existsSync, readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { accessSync, constants, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { promisify } from "node:util";
 import { app } from "electron";
 import { prerelease } from "semver";
 
@@ -8,11 +10,10 @@ interface LinuxInstallPaths {
 	appImage?: string;
 	appDir?: string;
 	isCanary: boolean;
-	aptSourcesPath?: string;
 }
 
 interface LinuxInstall {
-	updateSource: "appimage" | "deb" | "system";
+	updateSource: "appimage" | "deb" | "system" | "repository";
 	desktopName?: string;
 }
 
@@ -21,7 +22,6 @@ export function resolveLinuxInstall({
 	appImage,
 	appDir,
 	isCanary,
-	aptSourcesPath = "/etc/apt/sources.list.d",
 }: LinuxInstallPaths): LinuxInstall {
 	// A terminal started in another AppImage can inherit its APPIMAGE and APPDIR.
 	if (appImage && appDir && dirname(resourcesPath) === appDir) {
@@ -41,21 +41,43 @@ export function resolveLinuxInstall({
 		).trim();
 		if (["rpm", "pacman", "nix"].includes(type)) {
 			return {
-				updateSource: "system",
+				updateSource: type === "nix" ? "system" : "repository",
 				desktopName: isCanary
 					? "com.superset.desktop.canary.desktop"
 					: "com.superset.desktop.desktop",
 			};
 		}
-		if (type !== "deb") return { updateSource: "system" };
+		return { updateSource: type === "deb" ? "deb" : "system" };
 	} catch {
 		return { updateSource: "system" };
 	}
-	const name = isCanary ? "paradev-canary" : "paradev";
-	const managed = ["sources", "list"].some((extension) =>
-		existsSync(join(aptSourcesPath, `${name}.${extension}`)),
+}
+
+async function aptVersions(name: string): Promise<string> {
+	const { stdout } = await promisify(execFile)(
+		"/usr/bin/apt-cache",
+		["madison", name],
+		{
+			env: { LC_ALL: "C", PATH: "/usr/bin:/bin" },
+			timeout: 3000,
+		},
 	);
-	return { updateSource: managed ? "system" : "deb" };
+	return stdout;
+}
+
+export async function isAptManaged(isCanary: boolean, query = aptVersions) {
+	const name = isCanary ? "paradev-canary" : "paradev";
+	try {
+		const versions = await query(name);
+		return versions.split("\n").some((line) => {
+			const [pkg, version, source] = line
+				.split("|")
+				.map((field) => field.trim());
+			return pkg === name && !!version && source?.endsWith(" Packages");
+		});
+	} catch {
+		return false;
+	}
 }
 
 export const linuxInstall =
