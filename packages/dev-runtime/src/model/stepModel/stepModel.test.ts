@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { BoxHost } from "../../boxHost/index.ts";
+import type { HostClient } from "@superset_sh/harness/embed";
 import type { ChatActions, QuestionCard } from "../../chatTools/index.ts";
 import { buildDevDefinition } from "../../definition/index.ts";
 import { runTurnStep } from "../../runTurnStep/index.ts";
@@ -31,7 +31,7 @@ async function scriptedStep(chat: ChatActions, script: StepScript) {
 		definition,
 		prompt: { preamble: () => "", sections: () => [] },
 		sessionLog: log,
-		boxHost: {} as BoxHost,
+		box: {} as HostClient,
 		chatActions: chat,
 		model: await createStepModel({
 			tiers: DEFAULT_TIERS,

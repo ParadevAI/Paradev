@@ -8,6 +8,7 @@ import {
 	type HostJob,
 	type JobOutput,
 	type JobStatus,
+	jobIdForCall,
 } from "@superset_sh/harness/embed";
 import {
 	CLEAR_JOB_FOLDERS_SCRIPT,
@@ -99,6 +100,8 @@ export interface BoxClientOptions {
 	env?: Record<string, string>;
 	/** Where a job's watcher reports its end and its matched lines. Without it, a job reports nothing. */
 	apiUrl?: string;
+	/** The largest file a read returns; MAX_READ_BYTES by default. */
+	maxReadBytes?: number;
 	/** Runs once, before the first call, with the client itself. A failure fails that call; the next call tries again. */
 	prepare?: (client: BoxClient) => Promise<void>;
 }
@@ -112,10 +115,14 @@ const DEFAULT_MAX_RUNTIME_MS = 6 * 60 * 60_000;
 export const MAX_READ_BYTES = 25 * 1024 * 1024;
 const FEATURES: ReadonlySet<HostFeature> = new Set(["env", "notify", "list"]);
 
+/** pdev's bash sends `<session>:<call>` as the call id; the Dev's own bash sends the call id alone. */
+const callKey = (sessionId: string, callId: string) =>
+	callId.startsWith(`${sessionId}:`) ? callId : `${sessionId}:${callId}`;
+
 /** The job id a call's command gets: a uuid from its session and call, so a retried call gets the same job. */
 export function jobIdFor(sessionId: string, callId: string): string {
 	const hex = createHash("sha256")
-		.update(`${sessionId}\0${callId}`)
+		.update(callKey(sessionId, callId))
 		.digest("hex");
 	const variant = ((Number.parseInt(hex[16] ?? "0", 16) & 0x3) | 0x8).toString(
 		16,
@@ -204,7 +211,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 
 	async function readFile({
 		path,
-		maxBytes = MAX_READ_BYTES,
+		maxBytes = options.maxReadBytes ?? MAX_READ_BYTES,
 	}: {
 		path: string;
 		maxBytes?: number;
@@ -256,6 +263,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		const jobId = jobIdFor(input.sessionId, input.callId);
 		const started = (await runScript(START_SCRIPT, {
 			jobId,
+			alias: jobIdForCall(callKey(input.sessionId, input.callId)),
 			sessionId: input.sessionId,
 			command: input.command,
 			...(input.description ? { description: input.description } : {}),

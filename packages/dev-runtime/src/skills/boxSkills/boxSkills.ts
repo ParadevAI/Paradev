@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { type ExecClient, ExecClientError } from "@superset/exec-server/client";
-import { MAX_WAIT_MS } from "@superset/exec-server/protocol";
 import { pluginTreeHash } from "@superset/shared/plugins/bundle";
+import { HostCallError, type HostClient } from "@superset_sh/harness/embed";
 import { BOX_ENV } from "../../definition/definition.ts";
 import type { SkillEntry } from "../skillIndex/skillIndex.ts";
 import type { SkillStore, SkillTree } from "../skillStore/skillStore.ts";
@@ -38,6 +37,12 @@ export interface BoxSkillsResult {
 	linked: string[];
 	skipped: string[];
 }
+
+/** The longest one read of a process waits. */
+const READ_WAIT_MS = 20_000;
+
+const isMissing = (error: unknown) =>
+	error instanceof HostCallError && error.code === "NOT_FOUND";
 
 const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
@@ -91,33 +96,31 @@ async function placementOf(
 }
 
 async function readText(
-	client: ExecClient,
+	client: HostClient,
 	path: string,
 ): Promise<string | null> {
 	try {
-		const { base64 } = await client.fsReadFile({ path, maxBytes: 1_000 });
+		const { base64 } = await client.readFile({ path });
 		return Buffer.from(base64, "base64").toString("utf8");
 	} catch (error) {
-		if (error instanceof ExecClientError && error.code === "NOT_FOUND")
-			return null;
+		if (isMissing(error)) return null;
 		throw error;
 	}
 }
 
-async function listNames(client: ExecClient, path: string): Promise<string[]> {
+async function listNames(client: HostClient, path: string): Promise<string[]> {
 	try {
-		return (await client.fsReadDirectory({ path })).map((entry) => entry.name);
+		return (await client.readdir({ path })).map((entry) => entry.name);
 	} catch (error) {
-		if (error instanceof ExecClientError && error.code === "NOT_FOUND")
-			return [];
+		if (isMissing(error)) return [];
 		throw error;
 	}
 }
 
-async function sameFile(client: ExecClient, a: string, b: string) {
+async function sameFile(client: HostClient, a: string, b: string) {
 	const [left, right] = await Promise.all([
-		client.fsGetMetadata({ path: a }),
-		client.fsGetMetadata({ path: b }),
+		client.stat({ path: a }),
+		client.stat({ path: b }),
 	]);
 	return (
 		left.exists &&
@@ -128,11 +131,11 @@ async function sameFile(client: ExecClient, a: string, b: string) {
 }
 
 async function runScript(
-	client: ExecClient,
+	client: HostClient,
 	sessionId: string,
 	command: string,
 ): Promise<void> {
-	const { processId } = await client.processStart({
+	const { jobId } = await client.exec({
 		sessionId,
 		callId: `box-skills-${randomUUID()}`,
 		description: "Put the turn's skills in ~/.agents/skills",
@@ -141,11 +144,11 @@ async function runScript(
 	let offset = 0;
 	let output = "";
 	for (;;) {
-		const read = await client.processRead({
+		const read = await client.output({
 			sessionId,
-			processId,
+			jobId,
 			fromOffset: offset,
-			waitMs: MAX_WAIT_MS,
+			waitMs: READ_WAIT_MS,
 		});
 		offset = read.nextOffset;
 		output += read.chunk;
@@ -163,7 +166,7 @@ async function runScript(
  * already has the turn's skills gets reads only.
  */
 export async function syncBoxSkills(input: {
-	client: ExecClient;
+	client: HostClient;
 	skills: SkillEntry[];
 	store: SkillStore;
 	sessionId: string;
@@ -225,7 +228,7 @@ export async function syncBoxSkills(input: {
 		const files = new Map(tree.files);
 		files.set(SKILL_MARKER, new TextEncoder().encode(placement.key));
 		const archive = `${cacheDir}/${placement.key}.tar`;
-		await client.fsWriteFile({
+		await client.writeFile({
 			path: archive,
 			base64: tarArchive({ files, executable: tree.executable }).toString(
 				"base64",

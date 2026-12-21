@@ -14,7 +14,6 @@ import {
 import { stepPrompt, turnInput } from "../../prompt/stepPrompt/index.ts";
 import type { RolloverReason } from "../../rollover/index.ts";
 import {
-	boxHostClient,
 	RESUME_TEXT,
 	runTurnStep,
 	type StepState,
@@ -150,13 +149,25 @@ export async function runEval(
 	const { dev } = evalCase;
 	const maxSteps = options.maxSteps ?? 5;
 	const forward = {
-		notifier: null as
-			| null
-			| ReturnType<typeof createEvalBackground>["notifier"],
+		background: null as null | ReturnType<typeof createEvalBackground>,
 	};
-	const box = createEvalBox(dev.files, {
-		exited: (event) => forward.notifier?.exited(event),
-		matched: (event) => forward.notifier?.matched(event),
+	const box = await createEvalBox(dev.files, async ({ jobId }) => {
+		const background = forward.background;
+		const sessionId = background?.sessionOf(jobId);
+		if (!background || !sessionId) return;
+		const report = await box
+			.host({ env, recorded: false })
+			.jobStatus({ sessionId, jobId, take: true });
+		if (!report) return;
+		if (report.lines.length > 0)
+			background.notifier.matched({ jobId, lines: report.lines });
+		if (report.status !== "running")
+			background.notifier.exited({
+				jobId,
+				sessionId,
+				status: report.status,
+				exitCode: report.exitCode,
+			});
 	});
 	const chat = createEvalChat();
 	const apps = dev.apps ?? [];
@@ -173,7 +184,7 @@ export async function runEval(
 		jobsDir: box.jobsDir,
 		now: Date.now,
 		readOutput: async (sessionId, jobId) => {
-			const host = boxHostClient(box.host({ env, recorded: false }), sessionId);
+			const host = box.host({ env, recorded: false });
 			let output = "";
 			let offset = 0;
 			for (;;) {
@@ -189,9 +200,9 @@ export async function runEval(
 			}
 		},
 	});
-	forward.notifier = background.notifier;
+	forward.background = background;
 	const kill = (sessionId: string) => async (jobId: string) => {
-		await boxHostClient(box.host({ env, recorded: false }), sessionId).kill({
+		await box.host({ env, recorded: false }).kill({
 			sessionId,
 			jobId,
 		});
@@ -240,7 +251,7 @@ export async function runEval(
 					sections: () => [],
 				},
 				sessionLog: step.helper.log.log,
-				boxHost: box.host({ env }),
+				box: box.host({ env }),
 				helper: { type, folders: helperFolders },
 				model,
 				...(turn.helperStepBudgetMs === undefined
@@ -288,14 +299,11 @@ export async function runEval(
 
 			for (let step = 0; step < maxSteps; step++) {
 				const readHost = box.host({ env, recorded: false });
-				const files = await readAgentFiles(
-					boxHostClient(readHost, session.id),
-					{
-						agentDir: box.agentDir,
-						chatId,
-						maxBytes: AGENT_FILE_MAX_BYTES,
-					},
-				);
+				const files = await readAgentFiles(readHost, {
+					agentDir: box.agentDir,
+					chatId,
+					maxBytes: AGENT_FILE_MAX_BYTES,
+				});
 				const store = createSkillStore({
 					platform: [],
 					readPlugin: async () => null,
@@ -329,7 +337,7 @@ export async function runEval(
 					].join("\n\n");
 				const sessionId = session.id;
 				const skills = definition.skills;
-				const boxHost = box.host({
+				const stepBox = box.host({
 					env,
 					prepare: (client) =>
 						syncBoxSkills({
@@ -355,7 +363,7 @@ export async function runEval(
 						definition,
 						prompt: stepPromptParts,
 						sessionLog: session.log,
-						boxHost,
+						box: stepBox,
 						chatActions: chat.actions,
 						model,
 						...(turn.stepBudgetMs === undefined
@@ -459,7 +467,7 @@ export async function runEval(
 			});
 		}
 	} finally {
-		box.close();
+		await box.close();
 	}
 	return { name: evalCase.name, turns };
 }

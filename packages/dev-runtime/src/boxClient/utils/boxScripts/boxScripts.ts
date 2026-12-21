@@ -47,8 +47,9 @@ const absolute = (input, wanted) => {
 
 /**
  * A job's files. On the Drive, in `jobs/<session>/`: `<id>.json` (what was
- * asked; made once, so a second start finds it), `<id>.log` (the output)
- * and `<id>.exit.json` (how it ended). In the box's temp folder, gone with
+ * asked; made once, so a second start finds it), `<id>.log` (the output),
+ * `<id>.exit.json` (how it ended) and `j_<hash>.alias` (the id pdev derives
+ * from the call, holding the job's id). In the box's temp folder, gone with
  * the box: `pid.json` (the watcher's lock and pids), `stop` (a stop asked)
  * and `matched-<n>.json` (a monitor's lines not yet taken by the API).
  */
@@ -60,8 +61,10 @@ const writeJson = (file, value) => {
   fs.renameSync(temp, file);
 };
 const safe = (value) => String(value).replace(/[^A-Za-z0-9_-]/g, "_");
-const jobFiles = (input, sessionId, jobId) => {
+const jobFiles = (input, sessionId, wanted) => {
   const dir = path.join(input.jobs, safe(sessionId));
+  let jobId = String(wanted);
+  if (/^j_[0-9a-f]{20}$/.test(jobId)) { try { jobId = fs.readFileSync(path.join(dir, jobId + ".alias"), "utf8").trim(); } catch {} }
   const live = path.join(input.temp, safe(jobId));
   const id = safe(jobId);
   return {
@@ -205,6 +208,7 @@ export const START_SCRIPT = script(
   } finally {
     fs.rmSync(temp, { force: true });
   }
+  if (input.alias) { try { fs.writeFileSync(path.join(files.dir, safe(input.alias) + ".alias"), input.jobId, { flag: "wx" }); } catch {} }
   return { launch: true, status: "running", logPath: files.log };
 });`,
 );
@@ -368,7 +372,7 @@ main(async (input) => {
     if (ready || Date.now() >= until) {
       const end = Math.min(size, from + ${MAX_CHUNK_BYTES});
       return {
-        jobId: input.jobId, status: state.status, chunk: readBytes(files.log, from, end).toString("utf8"),
+        jobId: files.jobId, status: state.status, chunk: readBytes(files.log, from, end).toString("utf8"),
         nextOffset: Math.max(from, end), exitCode: state.exitCode, matched, logPath: files.log,
       };
     }

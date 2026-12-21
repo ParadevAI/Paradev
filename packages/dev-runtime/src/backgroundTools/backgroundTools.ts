@@ -62,7 +62,7 @@ export const DEFAULT_COMMAND_LIMITS: CommandLimits = {
 /** Each non-empty line a monitor's command prints is an event. */
 export const MONITOR_LINE_PATTERN = "\\S";
 
-/** The longest one read of a process waits: exec/v1's limit. */
+/** The longest one read of a process waits: the box client's limit. */
 const READ_WAIT_MS = 20_000;
 
 const NO_BACKGROUND =

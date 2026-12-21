@@ -8,10 +8,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createExecServer, execServerHandler } from "@superset/exec-server";
-import { MAX_RESPONSE_BYTES } from "@superset/exec-server/protocol";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import { ModelRuntime } from "@superset_sh/harness/embed";
+import { type HostClient, ModelRuntime } from "@superset_sh/harness/embed";
 import {
 	type FauxResponseStep,
 	fauxAssistantMessage,
@@ -26,8 +24,9 @@ import {
 	nobodyToConnectText,
 } from "../apps/index.ts";
 import type { BackgroundHost } from "../background/index.ts";
-import { type BoxHost, createBoxHost } from "../boxHost/index.ts";
+import { createBoxClient } from "../boxClient/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
+import { localBox } from "../localBox/index.ts";
 import type {
 	AppendInput,
 	SessionLog,
@@ -160,77 +159,51 @@ function fakeBox() {
 			calls.push({ method, params: params as Record<string, unknown> });
 			return answer(params as Record<string, unknown>);
 		};
-	const box = {
-		initialize: record("initialize", () => ({
-			version: "exec/v1" as const,
-			cwd: "/agent",
-			homeDir: "/home/dev",
-			platform: "linux",
-			shell: "bash",
-			features: ["env", "notify", "list"] as ("env" | "notify" | "list")[],
-		})),
-		processStart: record("process/start", () => ({
-			processId: "j_1",
+	const box: HostClient = {
+		exec: record("exec", () => ({
+			jobId: "j_1",
 			status: "running" as const,
 			pid: 7,
+			logPath: "",
 		})),
-		processRead: record("process/read", (params) => ({
+		output: record("output", (params) => ({
+			jobId: "j_1",
 			status: "done" as const,
 			chunk: "a.txt\n".slice(Number(params.fromOffset)),
 			nextOffset: 6,
 			exitCode: 0,
 			matched: false,
+			logPath: "",
 		})),
-		processTerminate: record("process/terminate", () => ({
-			status: "killed" as const,
-		})),
-		processList: record("process/list", () => ({ processes: [] })),
-		fsReadFile: record("fs/readFile", () => ({
+		kill: record("kill", () => ({ status: "killed" as const })),
+		list: record("list", () => []),
+		readFile: record("readFile", () => ({
 			base64: Buffer.from("hello\n").toString("base64"),
 			size: 6,
 		})),
-		fsWriteFile: record("fs/writeFile", () => ({ size: 6 })),
-		fsGetMetadata: record("fs/getMetadata", (params) => ({
+		writeFile: record("writeFile", () => ({ size: 6 })),
+		stat: record("stat", (params) => ({
 			exists: true as const,
 			isFile: String(params.path).endsWith(".txt"),
 			isDirectory: !String(params.path).endsWith(".txt"),
 			size: 6,
 			mtimeMs: 0,
 		})),
-		fsReadDirectory: record("fs/readDirectory", () => [
-			{ name: "a.txt", isDirectory: false },
-		]),
-		fsCreateDirectory: record("fs/createDirectory", () => ({
-			ok: true as const,
-		})),
-		call: async () => {
-			throw new Error("not used");
-		},
-		callUnchecked: async () => {
-			throw new Error("not used");
-		},
-	} as BoxHost;
+		readdir: record("readdir", () => [{ name: "a.txt", isDirectory: false }]),
+		mkdir: record("mkdir", () => ({ ok: true as const })),
+		features: async () => new Set(["env", "notify", "list"] as const),
+	};
 	return { box, calls };
 }
 
-/** The box host over an exec-server in this process, with `cwd` as the box's working folder. */
-function execServerBox(cwd: string) {
-	const server = createExecServer({
-		root: mkdtempSync(join(root, "jobs-")),
-		cwd,
+/** The box client over a local box, with `cwd` as the Dev's folder. */
+function localClient(cwd: string, opts: { maxReadBytes?: number } = {}) {
+	const local = localBox({ root: mkdtempSync(join(root, "local-")) });
+	return createBoxClient({
+		box: async () => local.commands,
+		dirs: { ...local.dirs, agent: cwd },
+		...opts,
 	});
-	const handler = execServerHandler(server, () => true);
-	const box = createBoxHost({
-		boxKey: "dev-1",
-		ensureBox: async () => ({
-			boxId: "box-1",
-			url: "http://box.test",
-			token: "exec-token",
-			expiresAt: Number.MAX_SAFE_INTEGER,
-		}),
-		fetch: (url, init) => handler(new Request(url, init)),
-	});
-	return { box, server };
 }
 
 async function scriptedModel(responses: FauxResponseStep[]) {
@@ -269,7 +242,7 @@ function definition(boxCwd: string, dailyTokens = 1_000) {
 
 function stepInput(
 	overrides: Partial<TurnStepInput> &
-		Pick<TurnStepInput, "sessionLog" | "boxHost" | "model">,
+		Pick<TurnStepInput, "sessionLog" | "box" | "model">,
 	turn: Partial<TurnStepInput["turn"]> = {},
 ): TurnStepInput {
 	return {
@@ -302,7 +275,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 			}),
@@ -345,7 +318,7 @@ describe("runTurnStep", () => {
 		const first = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				budgetMs: 1,
@@ -358,7 +331,7 @@ describe("runTurnStep", () => {
 
 		const second = await runTurnStep(
 			stepInput(
-				{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+				{ sessionLog: log, box, chatActions: chat.actions, model },
 				{ step: 1 },
 			),
 		);
@@ -382,7 +355,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				budgetMs: 1,
@@ -396,7 +369,7 @@ describe("runTurnStep", () => {
 
 	test("a step that throws after a command ran, retried, runs the command once", async () => {
 		const boxCwd = mkdtempSync(join(root, "box-"));
-		const { box, server } = execServerBox(boxCwd);
+		const box = localClient(boxCwd);
 		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
 		const chat = fakeChat();
 		let note = "";
@@ -419,7 +392,7 @@ describe("runTurnStep", () => {
 		]);
 		const input = stepInput({
 			sessionLog: log,
-			boxHost: box,
+			box,
 			chatActions: chat.actions,
 			model,
 			definition: definition(boxCwd),
@@ -429,7 +402,6 @@ describe("runTurnStep", () => {
 			...input,
 			turn: { ...input.turn, attempt: 1 },
 		});
-		server.stopAll();
 		expect(retried.state).toBe("done");
 		expect(note).toContain("done, exit code 0");
 		expect(chat.replies).toEqual(["It ran"]);
@@ -453,7 +425,7 @@ describe("runTurnStep", () => {
 		]);
 		const input = stepInput({
 			sessionLog: log,
-			boxHost: box,
+			box,
 			chatActions: chat.actions,
 			model,
 		});
@@ -495,7 +467,7 @@ describe("runTurnStep", () => {
 		const first = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				budgetMs: 1,
@@ -505,7 +477,7 @@ describe("runTurnStep", () => {
 		expect(first.state).toBe("continue");
 		failNext = true;
 		const waited = stepInput(
-			{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+			{ sessionLog: log, box, chatActions: chat.actions, model },
 			{ step: 1, resumeInput: RESULTS },
 		);
 		await expect(runTurnStep(waited)).rejects.toThrow(
@@ -534,7 +506,7 @@ describe("runTurnStep", () => {
 		await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 			}),
@@ -558,7 +530,7 @@ describe("runTurnStep", () => {
 		]);
 		const result = await runTurnStep(
 			stepInput(
-				{ sessionLog: log, boxHost: box, chatActions: chat.actions, model },
+				{ sessionLog: log, box, chatActions: chat.actions, model },
 				{ input: "## Question from Juno\nWhat is the rent?", kind: "ask" },
 			),
 		);
@@ -580,7 +552,7 @@ describe("runTurnStep", () => {
 		await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: fakeChat().actions,
 				subagents: {
 					start: async () => ({ id: "helper-1" }),
@@ -616,7 +588,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				helper: {
 					type: AGENT_TYPES.find((type) => type.name === "writer")!,
 					folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
@@ -656,7 +628,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				helper: {
 					type: AGENT_TYPES.find((type) => type.name === "researcher")!,
 					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
@@ -692,7 +664,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 			}),
@@ -719,7 +691,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				isSuperseded: async () => {
@@ -742,7 +714,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				isSuperseded: async () => true,
@@ -777,7 +749,7 @@ describe("runTurnStep", () => {
 			runTurnStep(
 				stepInput({
 					sessionLog: log,
-					boxHost: box,
+					box,
 					chatActions: chat.actions,
 					model,
 					onUsage: async (models) => {
@@ -806,7 +778,7 @@ describe("runTurnStep", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				spentToday: async () => {
@@ -851,7 +823,7 @@ describe("a failure after the turn's reply", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 			}),
@@ -879,7 +851,7 @@ describe("a failure after the turn's reply", () => {
 		const first = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				spentToday,
@@ -894,7 +866,7 @@ describe("a failure after the turn's reply", () => {
 			stepInput(
 				{
 					sessionLog: log,
-					boxHost: box,
+					box,
 					chatActions: chat.actions,
 					model: await scriptedModel([]),
 					spentToday,
@@ -942,7 +914,7 @@ describe("every box tool goes through the box", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				workDir,
@@ -957,40 +929,22 @@ describe("every box tool goes through the box", () => {
 		);
 		const own = (methods: string[], method: string) =>
 			methods.filter((m) => m === method).length;
-		expect(own(byTool.read!, "fs/readFile")).toBe(1);
-		expect(own(byTool.write!, "fs/writeFile")).toBe(1);
-		expect(own(byTool.edit!, "fs/writeFile")).toBe(1);
-		expect(own(byTool.bash!, "process/start")).toBe(1);
-		expect(own(byTool.grep!, "process/start")).toBe(1);
-		expect(own(byTool.find!, "process/start")).toBe(1);
-		expect(own(byTool.ls!, "fs/readDirectory")).toBe(1);
+		expect(own(byTool.read!, "readFile")).toBe(1);
+		expect(own(byTool.write!, "writeFile")).toBe(1);
+		expect(own(byTool.edit!, "writeFile")).toBe(1);
+		expect(own(byTool.bash!, "exec")).toBe(1);
+		expect(own(byTool.grep!, "exec")).toBe(1);
+		expect(own(byTool.find!, "exec")).toBe(1);
+		expect(own(byTool.ls!, "readdir")).toBe(1);
 		expect(readdirSync(workDir)).toEqual([]);
 	});
 });
 
-describe("a box reply over the client's size limit", () => {
+describe("a file over the client's read limit", () => {
 	test("fails that one tool call with a clear error, and the turn goes on to use the box", async () => {
 		const boxCwd = mkdtempSync(join(root, "box-"));
 		writeFileSync(join(boxCwd, "big.txt"), "big\n");
-		const server = createExecServer({
-			root: mkdtempSync(join(root, "jobs-")),
-			cwd: boxCwd,
-		});
-		const handler = execServerHandler(server, () => true);
-		const oversized = " ".repeat(MAX_RESPONSE_BYTES + 1);
-		const box = createBoxHost({
-			boxKey: "dev-1",
-			ensureBox: async () => ({
-				boxId: "box-1",
-				url: "http://box.test",
-				token: "exec-token",
-				expiresAt: Number.MAX_SAFE_INTEGER,
-			}),
-			fetch: async (url, init) =>
-				url.endsWith("/fs/readFile")
-					? new Response(oversized)
-					: handler(new Request(url, init)),
-		});
+		const box = localClient(boxCwd, { maxReadBytes: 2 });
 		const { log } = memoryLog();
 		const seen: string[] = [];
 		const model = await scriptedModel([
@@ -1013,16 +967,13 @@ describe("a box reply over the client's size limit", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				model,
 				definition: definition(boxCwd),
 			}),
 		);
-		server.stopAll();
 		expect(result).toMatchObject({ state: "done", answer: "Done." });
-		expect(seen[0]).toContain(
-			`The response is larger than ${MAX_RESPONSE_BYTES} bytes.`,
-		);
+		expect(seen[0]).toContain("over the 2 byte limit");
 		expect(seen[1]).toContain("still-here");
 	});
 });
@@ -1062,7 +1013,7 @@ describe("a helper's messages", () => {
 		]);
 		const input = stepInput({
 			sessionLog: log,
-			boxHost: box,
+			box,
 			helper: writer(),
 			model,
 			steering: messages.steering,
@@ -1089,7 +1040,7 @@ describe("a helper's messages", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				helper: writer(),
 				model,
 				steering: {
@@ -1165,7 +1116,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: linearApp(),
@@ -1196,7 +1147,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: linearApp(undefined, missing),
@@ -1227,7 +1178,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: linearApp(),
@@ -1255,7 +1206,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: linearApp(),
@@ -1281,7 +1232,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: linearApp(tool, missing),
@@ -1341,7 +1292,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: readyParadevApp(),
@@ -1368,7 +1319,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: readyParadevApp(),
@@ -1399,7 +1350,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				model,
 				apps: {
 					servers: [],
@@ -1443,7 +1394,7 @@ describe("an app the owner has not connected", () => {
 		const result = await runTurnStep(
 			stepInput({
 				sessionLog: log,
-				boxHost: box,
+				box,
 				chatActions: chat.actions,
 				model,
 				apps: linearApp(tool),
@@ -1468,7 +1419,7 @@ describe("an app the owner has not connected", () => {
 			stepInput(
 				{
 					sessionLog: log,
-					boxHost: box,
+					box,
 					chatActions: chat.actions,
 					model,
 					apps: linearApp(),

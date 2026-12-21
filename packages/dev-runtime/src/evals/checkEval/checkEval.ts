@@ -64,7 +64,7 @@ function turnFailures(expect: TurnExpect, run: EvalTurnRun): string[] {
 	for (const skill of expect.skillsLoaded ?? [])
 		if (!loaded.includes(skill)) fail("skill loaded", skill, loaded);
 	const commands = run.box
-		.filter((call) => call.method === "process/start")
+		.filter((call) => call.method === "exec")
 		.map((call) => String(call.params.command ?? ""));
 	for (const part of expect.boxRan ?? [])
 		if (!commands.some((command) => command.includes(part)))

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ProcessExited, ProcessMatched } from "@superset/exec-server";
+import type { JobStatus } from "@superset_sh/harness/embed";
 import {
 	type BackgroundHost,
 	commandEnd,
@@ -74,16 +74,22 @@ export function createEvalBackground(options: {
 		void work.finally(() => pending.delete(work));
 	}
 
-	function exited(event: ProcessExited) {
-		const record = records.find((r) => r.id === event.processId);
+	/** A job's end, as its box confirmed it. */
+	function exited(event: {
+		jobId: string;
+		sessionId: string;
+		status: JobStatus;
+		exitCode: number | null;
+	}) {
+		const record = records.find((r) => r.id === event.jobId);
 		if (record?.status !== "running" || record.kind === "agent") return;
 		record.status = event.exitCode === 0 ? "completed" : "failed";
 		track(
-			options.readOutput(event.sessionId, event.processId).then((output) => {
+			options.readOutput(event.sessionId, event.jobId).then((output) => {
 				const outputFile = jobLogPath(
 					options.jobsDir,
 					event.sessionId,
-					event.processId,
+					event.jobId,
 				);
 				const how = event.status === "timed_out" ? "expired" : "exited";
 				const lifeMs = record.lifeMs ?? 0;
@@ -112,8 +118,9 @@ export function createEvalBackground(options: {
 		);
 	}
 
-	function matched(event: ProcessMatched) {
-		const record = records.find((r) => r.id === event.processId);
+	/** A monitor's lines, as its box gave them. */
+	function matched(event: { jobId: string; lines: string[] }) {
+		const record = records.find((r) => r.id === event.jobId);
 		if (record?.kind !== "monitor" || record.status !== "running") return;
 		notice(record, monitorEvent(record.description, event.lines));
 	}
@@ -314,6 +321,9 @@ export function createEvalBackground(options: {
 			return list;
 		},
 		notifier: { exited, matched },
+		/** The session that started a command or monitor; undefined for one not in the background. */
+		sessionOf: (jobId: string) =>
+			records.find((r) => r.id === jobId && r.kind !== "agent")?.sessionId,
 		/** The oldest notice, once one came; null after `waitMs`. */
 		async nextNotice(waitMs: number) {
 			const until = Date.now() + waitMs;

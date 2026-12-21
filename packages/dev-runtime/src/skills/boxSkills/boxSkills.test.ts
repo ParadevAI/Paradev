@@ -12,16 +12,17 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-	createExecServer,
-	type ExecServer,
-	execServerHandler,
-} from "@superset/exec-server";
-import { createExecClient, type ExecFetch } from "@superset/exec-server/client";
-import {
 	packPluginBundle,
 	unpackPluginBundle,
 } from "@superset/shared/plugins/bundle";
-import { type BoxHost, createBoxHost } from "../../boxHost/index.ts";
+import type { HostClient } from "@superset_sh/harness/embed";
+import {
+	type BoxCommands,
+	createBoxClient,
+	LIST_SCRIPT,
+	START_SCRIPT,
+} from "../../boxClient/index.ts";
+import { type LocalBox, localBox } from "../../localBox/index.ts";
 import type { StoredSkill } from "../skillFile/skillFile.ts";
 import { buildSkillIndex, skillFolder } from "../skillIndex/skillIndex.ts";
 import { createSkillStore } from "../skillStore/skillStore.ts";
@@ -29,9 +30,9 @@ import { type BoxSkillPaths, syncBoxSkills } from "./boxSkills.ts";
 
 let root: string;
 let paths: BoxSkillPaths;
-let server: ExecServer;
+let box: LocalBox;
 let calls: string[];
-let fetch: ExecFetch;
+let commands: BoxCommands;
 
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), "box-skills-"));
@@ -41,17 +42,28 @@ beforeEach(() => {
 		join(paths.drive, "skills", "standup", "SKILL.md"),
 		"---\nname: standup\ndescription: Run the standup.\n---\n",
 	);
-	server = createExecServer({ root: join(root, "jobs"), cwd: root });
-	const handle = execServerHandler(server, () => true);
+	box = localBox({ root: join(root, "box") });
 	calls = [];
-	fetch = (url, init) => {
-		calls.push(url.slice(url.indexOf("/exec/v1/") + "/exec/v1/".length));
-		return handle(new Request(url, init));
+	const named = (script: string) =>
+		script === START_SCRIPT
+			? "exec"
+			: script === LIST_SCRIPT
+				? "list"
+				: "other";
+	commands = {
+		run: (input) => {
+			calls.push(named(input.script));
+			return box.commands.run(input);
+		},
+		readFile: (path) => box.commands.readFile(path),
+		writeFile: (path, bytes) => {
+			calls.push("writeFile");
+			return box.commands.writeFile(path, bytes);
+		},
 	};
 });
 
 afterEach(() => {
-	server.stopAll();
 	rmSync(root, { recursive: true, force: true });
 });
 
@@ -79,7 +91,9 @@ function checkBundle(says: string) {
 	);
 }
 
-async function turn(version: string): Promise<BoxHost> {
+async function turn(
+	version: string,
+): Promise<HostClient & { list: NonNullable<HostClient["list"]> }> {
 	const store = createSkillStore({
 		platform: PLATFORM,
 		readPlugin: async ({ version: at }) => ({
@@ -97,40 +111,34 @@ async function turn(version: string): Promise<BoxHost> {
 		store,
 		plugins: [{ name: "tools", marketplace: "organization-o1", version }],
 	});
-	const host = createBoxHost({
-		boxKey: "dev-1",
-		ensureBox: async () => ({
-			boxId: "box-1",
-			url: "http://box",
-			token: "t",
-			expiresAt: Number.MAX_SAFE_INTEGER,
-		}),
-		fetch,
+	const host = createBoxClient({
+		box: async () => commands,
+		dirs: { ...box.dirs, agent: root },
 		prepare: async (client) => {
 			await syncBoxSkills({ client, skills, store, sessionId: "s1", paths });
 		},
 	});
-	await host.processList({});
+	await host.list({});
 	return host;
 }
 
-async function run(host: BoxHost, command: string): Promise<string> {
-	const { processId } = await host.processStart({
+async function run(host: HostClient, command: string): Promise<string> {
+	const { jobId } = await host.exec({
 		sessionId: "s1",
-		callId: "run",
+		callId: `run-${Math.random()}`,
 		command,
 	});
-	let read = await host.processRead({
+	let read = await host.output({
 		sessionId: "s1",
-		processId,
+		jobId,
 		fromOffset: 0,
 		waitMs: 5_000,
 	});
 	let output = read.chunk;
 	while (read.status === "running") {
-		read = await host.processRead({
+		read = await host.output({
 			sessionId: "s1",
-			processId,
+			jobId,
 			fromOffset: read.nextOffset,
 			waitMs: 5_000,
 		});
@@ -159,16 +167,16 @@ test("a second turn with no skill change writes and unpacks nothing", async () =
 	await turn("1.0.0");
 	calls = [];
 	await turn("1.0.0");
-	expect(calls.filter((method) => method === "fs/writeFile")).toEqual([]);
-	expect(calls.filter((method) => method === "process/start")).toEqual([]);
-	expect(calls.at(-1)).toBe("process/list");
+	expect(calls.filter((method) => method === "writeFile")).toEqual([]);
+	expect(calls.filter((method) => method === "exec")).toEqual([]);
+	expect(calls.at(-1)).toBe("list");
 });
 
 test("a new plugin version is unpacked next to the old one and the link moves to it", async () => {
 	await turn("1.0.0");
 	calls = [];
 	const host = await turn("1.1.0");
-	expect(calls.filter((method) => method === "fs/writeFile")).toHaveLength(1);
+	expect(calls.filter((method) => method === "writeFile")).toHaveLength(1);
 	const cache = join(paths.drive, ".cache", "skills");
 	expect(readdirSync(cache)).toContain("check@1.0.0");
 	expect(readlinkSync(linked("check"))).toBe(join(cache, "check@1.1.0"));
@@ -206,7 +214,10 @@ test("a plugin skill whose folder is not its name is linked at its name, where t
 		],
 	});
 	await syncBoxSkills({
-		client: createExecClient({ baseUrl: "http://box", token: "t", fetch }),
+		client: createBoxClient({
+			box: async () => commands,
+			dirs: { ...box.dirs, agent: root },
+		}),
 		skills,
 		store,
 		sessionId: "s1",

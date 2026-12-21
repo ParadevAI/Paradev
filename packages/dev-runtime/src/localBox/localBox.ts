@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { BoxCommands, BoxDirs } from "../boxClient/index.ts";
@@ -76,4 +78,42 @@ export function localBox(
 		},
 	};
 	return box;
+}
+
+export interface JobEvent {
+	jobId: string;
+	event: "exited" | "matched";
+}
+
+/**
+ * Stands in for the API's job-event route: records what watchers post and
+ * calls `onEvent` for each. Its `url` is the `apiUrl` a box client gives jobs.
+ */
+export async function localJobEvents(
+	onEvent?: (event: JobEvent) => void | Promise<void>,
+) {
+	const events: JobEvent[] = [];
+	const server = createServer((request, response) => {
+		let body = "";
+		request.on("data", (chunk) => {
+			body += chunk;
+		});
+		request.on("end", async () => {
+			const jobId = /\/jobs\/([^/]+)\/events$/.exec(request.url ?? "")?.[1];
+			const event = {
+				jobId: decodeURIComponent(jobId ?? ""),
+				...JSON.parse(body),
+			};
+			events.push(event);
+			await onEvent?.(event);
+			response.writeHead(204).end();
+		});
+	});
+	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	const { port } = server.address() as AddressInfo;
+	return {
+		url: `http://127.0.0.1:${port}`,
+		events,
+		close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+	};
 }

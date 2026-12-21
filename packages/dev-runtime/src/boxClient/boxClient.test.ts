@@ -6,37 +6,22 @@ import {
 	type HostClient,
 	type JobOutput,
 } from "@superset_sh/harness/embed";
-import { localBox } from "../localBox/index.ts";
+import { localBox, localJobEvents } from "../localBox/index.ts";
 import { type BoxClient, createBoxClient, jobIdFor } from "./boxClient.ts";
 
 const SESSION = "11111111-1111-4111-8111-111111111111";
 
-/** A stand-in for the API's job-event route: records each event a watcher posts. */
-function eventRoute() {
-	const events: { jobId: string; body: unknown }[] = [];
-	const waiting: (() => void)[] = [];
-	const server = Bun.serve({
-		port: 0,
-		async fetch(request) {
-			const jobId = /\/jobs\/([^/]+)\/events$/.exec(
-				new URL(request.url).pathname,
-			)?.[1];
-			events.push({ jobId: jobId ?? "", body: await request.json() });
-			for (const wake of waiting.splice(0)) wake();
-			return new Response(null, { status: 204 });
-		},
+const waiting: (() => void)[] = [];
+const route = await localJobEvents(() => {
+	for (const wake of waiting.splice(0)) wake();
+});
+const nextEvent = (count: number) =>
+	new Promise<void>((resolve) => {
+		const check = () =>
+			route.events.length >= count ? resolve() : waiting.push(check);
+		check();
 	});
-	const next = (count: number) =>
-		new Promise<void>((resolve) => {
-			const check = () =>
-				events.length >= count ? resolve() : waiting.push(check);
-			check();
-		});
-	return { events, next, url: `http://127.0.0.1:${server.port}`, server };
-}
-
-const route = eventRoute();
-afterAll(() => route.server.stop(true));
+afterAll(() => route.close());
 
 function setup(env: Record<string, string> = {}) {
 	const box = localBox({ env: { DEV_BOX_MATCH_INTERVAL_MS: "50" } });
@@ -292,8 +277,8 @@ describe("a job's reports", () => {
 			command: "exit 4",
 			notify: { exit: true },
 		});
-		await route.next(before + 1);
-		expect(route.events.at(-1)).toEqual({ jobId, body: { event: "exited" } });
+		await nextEvent(before + 1);
+		expect(route.events.at(-1)).toEqual({ jobId, event: "exited" });
 		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
 			{ status: "failed", exitCode: 4 },
 		);
@@ -308,8 +293,8 @@ describe("a job's reports", () => {
 			command: "echo skip; echo ERROR one; sleep 30",
 			notify: { exit: true, linePattern: "^ERROR" },
 		});
-		await route.next(before + 1);
-		expect(route.events.at(-1)).toEqual({ jobId, body: { event: "matched" } });
+		await nextEvent(before + 1);
+		expect(route.events.at(-1)).toEqual({ jobId, event: "matched" });
 		const taken = await client.jobStatus({
 			sessionId: SESSION,
 			jobId,

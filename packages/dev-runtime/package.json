@@ -25,10 +25,6 @@
 			"types": "./src/boxClient/index.ts",
 			"default": "./src/boxClient/index.ts"
 		},
-		"./boxHost": {
-			"types": "./src/boxHost/index.ts",
-			"default": "./src/boxHost/index.ts"
-		},
 		"./chatTools": {
 			"types": "./src/chatTools/index.ts",
 			"default": "./src/chatTools/index.ts"
@@ -96,7 +92,6 @@
 		"@earendil-works/pi-coding-agent": "1.8.0",
 		"@earendil-works/pi-mcp": "1.8.0",
 		"@superset/chats-core": "workspace:*",
-		"@superset/exec-server": "workspace:*",
 		"@superset/shared": "workspace:*",
 		"@superset_sh/harness": "0.3.0",
 		"typebox": "1.3.27"

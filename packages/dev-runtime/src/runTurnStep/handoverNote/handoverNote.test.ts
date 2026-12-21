@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { BoxHost } from "../../boxHost/index.ts";
+import type { HostClient } from "@superset_sh/harness/embed";
 import type { ChatActions } from "../../chatTools/index.ts";
 import { buildDevDefinition } from "../../definition/index.ts";
 import { DEFAULT_TIERS } from "../../model/defaults/index.ts";
@@ -62,7 +62,7 @@ test("past the limit a turn's session hands over, and the next session's first t
 		}),
 		prompt: { preamble: () => "", sections: () => [] },
 		sessionLog: log,
-		boxHost: {} as BoxHost,
+		box: {} as HostClient,
 		chatActions: chat,
 		model,
 		rollover: { tokens: 1, windowShare: 1, compactions: 99 },

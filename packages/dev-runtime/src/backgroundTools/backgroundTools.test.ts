@@ -1,17 +1,12 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	createExecServer,
-	execServerHandler,
-	type ProcessMatched,
-} from "@superset/exec-server";
 import type { ToolDefinition } from "@superset_sh/harness/embed";
 import type { BackgroundHost, TaskRecord } from "../background/index.ts";
 import { jobLogPath } from "../background/index.ts";
-import { createBoxHost } from "../boxHost/index.ts";
-import { boxHostClient } from "../runTurnStep/index.ts";
+import { createBoxClient } from "../boxClient/index.ts";
+import { localBox, localJobEvents } from "../localBox/index.ts";
 import {
 	backgroundTools,
 	type CommandLimits,
@@ -19,51 +14,44 @@ import {
 } from "./backgroundTools.ts";
 
 const root = mkdtempSync(join(tmpdir(), "background-tools-"));
-const servers: { stopAll(): void }[] = [];
-afterAll(() => {
-	for (const server of servers) server.stopAll();
+const routes: { close(): Promise<void> }[] = [];
+afterAll(async () => {
+	await Promise.all(routes.map((route) => route.close()));
 	rmSync(root, { recursive: true, force: true });
 });
 let n = 0;
-const SESSION = "s1";
+const SESSION = "11111111-1111-4111-8111-111111111111";
 
-function setup(
+async function setup(
 	opts: {
 		canBackground?: boolean;
 		limits?: Partial<CommandLimits>;
 		stepLeftMs?: () => number;
 	} = {},
 ) {
-	const dir = join(root, `box-${++n}`);
-	const agentDir = join(dir, "agent");
-	const jobsDir = join(dir, "jobs");
-	mkdirSync(agentDir, { recursive: true });
-	const matched: ProcessMatched[] = [];
-	const exited: string[] = [];
-	const server = createExecServer({
-		root: jobsDir,
-		cwd: agentDir,
-		notifier: {
-			exited: (event) => void exited.push(event.processId),
-			matched: (event) => void matched.push(event),
-		},
+	const local = localBox({
+		root: join(root, `box-${++n}`),
+		env: { DEV_BOX_MATCH_INTERVAL_MS: "20" },
 	});
-	servers.push(server);
-	const handler = execServerHandler(server, () => true);
-	const box = boxHostClient(
-		createBoxHost({
-			boxKey: "dev",
-			ensureBox: async () => ({
-				boxId: "box",
-				url: "http://box.test",
-				token: "t",
-				expiresAt: Number.MAX_SAFE_INTEGER,
-			}),
-			env: { DEV_GROUP_ID: "g1" },
-			fetch: async (url, init) => handler(new Request(url, init)),
-		}),
-		SESSION,
-	);
+	const { jobs: jobsDir } = local.dirs;
+	const matched: { lines: string[] }[] = [];
+	const exited: string[] = [];
+	const route = await localJobEvents(async ({ jobId, event }) => {
+		if (event === "exited") exited.push(jobId);
+		const report = await box.jobStatus({
+			sessionId: SESSION,
+			jobId,
+			take: true,
+		});
+		if (report?.lines.length) matched.push({ lines: report.lines });
+	});
+	routes.push(route);
+	const box = createBoxClient({
+		box: async () => local.commands,
+		dirs: local.dirs,
+		env: { DEV_GROUP_ID: "g1" },
+		apiUrl: route.url,
+	});
 	const records: (TaskRecord & { lifeMs: number; pattern?: string })[] = [];
 	const host: BackgroundHost = {
 		async start({ limit, ...record }) {
@@ -132,7 +120,7 @@ function setup(
 
 describe("bash", () => {
 	test("background commands and monitors started at once stay within their limits; the process of one refused is stopped", async () => {
-		const s = setup({ limits: { backgroundCommands: 2, monitors: 1 } });
+		const s = await setup({ limits: { backgroundCommands: 2, monitors: 1 } });
 		const commands = await Promise.allSettled(
 			[1, 2, 3].map(() =>
 				s.run("bash", { command: "sleep 30", run_in_background: true }),
@@ -165,7 +153,7 @@ describe("bash", () => {
 	});
 
 	test("kept in the turn, returns its output with the turn's env; a failure is an error with its exit code", async () => {
-		const s = setup();
+		const s = await setup();
 		expect(
 			s.text(await s.run("bash", { command: "echo hi $DEV_GROUP_ID" })),
 		).toBe("hi g1\n");
@@ -175,7 +163,7 @@ describe("bash", () => {
 	});
 
 	test("in the background: its id and output file at once, recorded as a command that notifies on exit", async () => {
-		const s = setup();
+		const s = await setup();
 		const started = await s.run("bash", {
 			command: "echo built",
 			run_in_background: true,
@@ -194,7 +182,7 @@ describe("bash", () => {
 	});
 
 	test("one that outlasts its timeout moves to the background rather than being killed", async () => {
-		const s = setup();
+		const s = await setup();
 		const result = await s.run("bash", {
 			command: "echo started; sleep 0.3; echo done",
 			timeout: 60,
@@ -208,7 +196,7 @@ describe("bash", () => {
 	});
 
 	test("without a chat's own turn it can't go to the background: past its timeout it's stopped", async () => {
-		const s = setup({ canBackground: false });
+		const s = await setup({ canBackground: false });
 		await expect(
 			s.run("bash", { command: "sleep 5", timeout: 60 }),
 		).rejects.toThrow("timed out after 0 s and was stopped");
@@ -219,7 +207,7 @@ describe("bash", () => {
 	});
 
 	test("past the Dev's limit of background commands, a new one is refused, and one that outlasts its timeout is stopped", async () => {
-		const s = setup({ limits: { backgroundCommands: 1 } });
+		const s = await setup({ limits: { backgroundCommands: 1 } });
 		const first = await s.run("bash", {
 			command: "sleep 5",
 			run_in_background: true,
@@ -239,14 +227,14 @@ describe("bash", () => {
 	});
 
 	test("one kept in the turn waits no longer than the step has left", async () => {
-		const s = setup({ canBackground: false, stepLeftMs: () => 60 });
+		const s = await setup({ canBackground: false, stepLeftMs: () => 60 });
 		await expect(s.run("bash", { command: "sleep 5" })).rejects.toThrow(
 			"timed out after 0 s and was stopped",
 		);
 	});
 
 	test("cancelling the turn stops a command kept in it", async () => {
-		const s = setup();
+		const s = await setup();
 		const abort = new AbortController();
 		const running = s.run("bash", { command: "sleep 5" }, abort.signal);
 		await new Promise((r) => setTimeout(r, 50));
@@ -257,7 +245,7 @@ describe("bash", () => {
 
 describe("monitor and task_stop", () => {
 	test("a monitor's every new line is reported by the box; it needs a chat's own turn", async () => {
-		const s = setup();
+		const s = await setup();
 		const started = await s.run("monitor", {
 			description: "deploys",
 			command: "echo one; echo two",
@@ -271,7 +259,7 @@ describe("monitor and task_stop", () => {
 		await s.until(() => s.exited.includes(id));
 		expect(s.matched.flatMap((event) => event.lines)).toEqual(["one", "two"]);
 		await expect(
-			setup({ canBackground: false }).run("monitor", {
+			(await setup({ canBackground: false })).run("monitor", {
 				description: "x",
 				command: "true",
 			}),
@@ -279,7 +267,7 @@ describe("monitor and task_stop", () => {
 	});
 
 	test("past the Dev's limit of monitors, a new one is refused", async () => {
-		const s = setup({ limits: { monitors: 1 } });
+		const s = await setup({ limits: { monitors: 1 } });
 		const first = await s.run("monitor", {
 			description: "logs",
 			command: "sleep 5",
@@ -292,7 +280,7 @@ describe("monitor and task_stop", () => {
 	});
 
 	test("task_stop stops a command in this chat; one that isn't running or isn't known says so", async () => {
-		const s = setup();
+		const s = await setup();
 		const id = (
 			await s.run("bash", { command: "sleep 5", run_in_background: true })
 		).details.backgroundTaskId!;

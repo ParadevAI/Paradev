@@ -61,7 +61,7 @@ export interface TurnExpect {
 	toolResults?: { tool: string; includes: string; isError?: boolean }[];
 	/** Skills `load_skill` loaded with no error. */
 	skillsLoaded?: string[];
-	/** Commands that ran in the box (`process/start`), each matched by a part of it. */
+	/** Commands that ran in the box (`exec`), each matched by a part of it. */
 	boxRan?: string[];
 	/** False: the turn made no call to the box at all. */
 	boxUsed?: boolean;
