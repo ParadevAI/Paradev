@@ -630,6 +630,31 @@ describe("runTurnStep", () => {
 		).toEqual([]);
 	});
 
+	test("report_event is offered only where the chat actions can report an event", async () => {
+		const offeredWith = async (reportEvent?: () => Promise<void>) => {
+			const { log } = memoryLog();
+			const { box } = fakeBox();
+			let offered = "";
+			const model = await scriptedModel([
+				(context) => {
+					offered = contextText(context);
+					return fauxAssistantMessage("");
+				},
+			]);
+			await runTurnStep(
+				stepInput({
+					sessionLog: log,
+					box,
+					chatActions: { ...fakeChat().actions, reportEvent },
+					model,
+				}),
+			);
+			return offered.includes('"name":"report_event"');
+		};
+		expect(await offeredWith(async () => {})).toBe(true);
+		expect(await offeredWith()).toBe(false);
+	});
+
 	test("the owner's notes tool saves the whole notes the Dev gives it", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();

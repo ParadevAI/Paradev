@@ -147,6 +147,14 @@ msgstr "{0, plural, one {# коментар} few {# коментарі} many {# 
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# коміт} few {# коміти} many {# комітів} other {# коміту}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, one {# не вдалося завершити.} few {# не вдалося завершити.} many {# не вдалося завершити.} other {# не вдалося завершити.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, one {Надійшла # подія: {sources}.} few {Надійшло # події: {sources}.} many {Надійшло # подій: {sources}.} other {Надійшло # події: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {Оновлено # наявну тему} few {Оновлено # наявні теми} many {Оновлено # наявних тем} other {Оновлено # наявної теми}}"
@@ -190,6 +198,10 @@ msgstr "{0, plural, one {# мітка} few {# мітки} many {# міток} ot
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логін} few {# логіни} many {# логінів} other {# логіна}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, one {# не потребувала дій.} few {# не потребували дій.} many {# не потребували дій.} other {# не потребували дій.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -257,6 +269,10 @@ msgstr "{0, plural, one {Працює # сеанс} few {Працюють # се
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, one {# ще виконується.} few {# ще виконуються.} many {# ще виконуються.} other {# ще виконуються.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -345,6 +361,10 @@ msgstr "{0, plural, one {Diff обрізано — ще # рядок на хос
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Не вдалося закрити # порт} few {Не вдалося закрити # порти} many {Не вдалося закрити # портів} other {Не вдалося закрити # порту}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, one {# оброблено самостійно.} few {# оброблено самостійно.} many {# оброблено самостійно.} other {# оброблено самостійно.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Її # автоматизація перейде до «Без групи». Сама автоматизація залишиться.} few {Її # автоматизації перейдуть до «Без групи». Самі автоматизації залишаться.} many {Її # автоматизацій перейдуть до «Без групи». Самі автоматизації залишаться.} other {Її # автоматизації перейдуть до «Без групи». Самі автоматизації залишаться.}}"
@@ -390,6 +410,10 @@ msgstr "{0, plural, one {Запустити # робочий простір} few
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Показати ще # рядок} few {Показати ще # рядки} many {Показати ще # рядків} other {Показати ще # рядка}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, one {Показати всі події (#)} few {Показати всі події (#)} many {Показати всі події (#)} other {Показати всі події (#)}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1244,8 +1268,14 @@ msgstr "{minutes} хв"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} хв {rest} с"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, one {ще #} few {ще #} many {ще #} other {ще #}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Ваших автоматизацій з помилкою під час останнього запуску: {myFailedCount}"
+
+msgid "{n} from {from}"
+msgstr "{n} з {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} занадто стара версія для чату"
@@ -1588,6 +1618,9 @@ msgstr "{threshold, plural, one {Злито # агентський PR} few {Зл
 
 msgid "{title} (copy)"
 msgstr "{title} (копія)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, one {Повідомлено вам (#): {toldTitles}.} few {Повідомлено вам (#): {toldTitles}.} many {Повідомлено вам (#): {toldTitles}.} other {Повідомлено вам (#): {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}: перервано"
@@ -6257,6 +6290,9 @@ msgstr "Не вдалося завантажити шаблон. Перевір�
 msgid "Could not duplicate this page"
 msgstr "Не вдалося дублювати цю сторінку"
 
+msgid "Could not finish"
+msgstr "Не вдалося завершити"
+
 msgid "Could not forget {domain}"
 msgstr "Не вдалося забути {domain}"
 
@@ -10425,6 +10461,9 @@ msgstr "Передавання агенту…"
 msgid "Handle"
 msgstr "Нікнейм"
 
+msgid "Handled"
+msgstr "Оброблено"
+
 msgid "Happened"
 msgstr "Відбулося"
 
@@ -10512,6 +10551,9 @@ msgstr "Приховати подробиці"
 
 msgid "Hide emails"
 msgstr "Приховати адреси електронної пошти"
+
+msgid "Hide events"
+msgstr "Сховати події"
 
 msgid "Hide file tree"
 msgstr "Приховати дерево файлів"
@@ -14525,6 +14567,9 @@ msgstr "Нічого не запущено. Заархівуйте його й �
 
 msgid "Nothing lives at {pathname}."
 msgstr "За адресою {pathname} нічого немає."
+
+msgid "Nothing needed"
+msgstr "Нічого не потрібно"
 
 msgid "Nothing needs a retry"
 msgstr "Нічого не потребує повторної спроби"
@@ -21485,6 +21530,9 @@ msgstr "Набуває чинності в нових сеансах агент�
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Триває довше, ніж зазвичай. Процес продовжиться, навіть якщо ви підете."
 
+msgid "Talk about this"
+msgstr "Обговорити"
+
 msgid "Talk to Paradev"
 msgstr "Зв'язатися з Paradev"
 
@@ -23024,6 +23072,9 @@ msgstr "токенів за сеанс, останні 30 днів"
 msgid "Tokens stay off your machine"
 msgstr "Токени не зберігаються на вашому комп'ютері"
 
+msgid "Told the chat"
+msgstr "Повідомлено в чаті"
+
 msgid "Tomorrow"
 msgstr "Завтра"
 
@@ -24328,6 +24379,9 @@ msgstr "Завантаження вебсторінки"
 msgid "Web Search"
 msgstr "Пошук в інтернеті"
 
+msgid "Webhook"
+msgstr "Вебхук"
+
 msgid "Webhook trigger not found"
 msgstr "Тригер вебхука не знайдено"
 
@@ -24664,6 +24718,9 @@ msgstr "Працює {0} хв {1} с"
 
 msgid "Working for {seconds}s"
 msgstr "Працює {seconds} с"
+
+msgid "Working on it"
+msgstr "У роботі"
 
 msgid "Working…"
 msgstr "Працює…"

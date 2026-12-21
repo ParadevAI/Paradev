@@ -153,6 +153,14 @@ msgstr "{0, plural, one {코멘트 #개} other {코멘트 #개}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {커밋 #개} other {커밋 #개}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, other {#개는 완료하지 못했습니다.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, other {이벤트 #개가 들어왔습니다: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {기존 테마 #개가 업데이트되었습니다} other {기존 테마 #개가 업데이트되었습니다}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, other {라벨 #개}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {로그인 #개} other {로그인 #개}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, other {#개는 할 일이 없었습니다.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {세션 #개 실행 중} other {세션 #개 실행 중}}
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#개 건너뜀} other {#개 건너뜀}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, other {#개는 아직 진행 중입니다.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {차이가 잘렸습니다 — 호스트에 #줄 더 있
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {포트 #개를 닫지 못했습니다} other {포트 #개를 닫지 못했습니다}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, other {#개는 직접 처리했습니다.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {자동화 #개가 \"그룹 없음\"으로 이동합니다. 자동화 자체는 유지됩니다.} other {자동화 #개가 \"그룹 없음\"으로 이동합니다. 자동화 자체는 유지됩니다.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {워크스페이스 #개 실행} other {워크스페이�
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {#줄 더 보기} other {#줄 더 보기}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, other {이벤트 #개 모두 보기}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes}분"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}분 {rest}초"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, other {외 #개}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니다"
+
+msgid "{n} from {from}"
+msgstr "{from}에서 {n}개"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version}은(는) 채팅에 사용하기에 너무 오래되었습니다"
@@ -1594,6 +1624,9 @@ msgstr "{threshold, plural, other {에이전트 PR # 건 머지}}"
 
 msgid "{title} (copy)"
 msgstr "{title} (사본)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, other {#개를 알려 드렸습니다: {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} 중단됨"
@@ -6263,6 +6296,9 @@ msgstr "템플릿을 다운로드할 수 없습니다. 인터넷 연결을 확�
 msgid "Could not duplicate this page"
 msgstr "이 페이지를 복제할 수 없습니다"
 
+msgid "Could not finish"
+msgstr "완료하지 못함"
+
 msgid "Could not forget {domain}"
 msgstr "{domain}을(를) 잊지 못했습니다"
 
@@ -10431,6 +10467,9 @@ msgstr "에이전트에게 넘기는 중…"
 msgid "Handle"
 msgstr "핸들"
 
+msgid "Handled"
+msgstr "처리함"
+
 msgid "Happened"
 msgstr "달성함"
 
@@ -10518,6 +10557,9 @@ msgstr "상세 정보 숨기기"
 
 msgid "Hide emails"
 msgstr "이메일 숨기기"
+
+msgid "Hide events"
+msgstr "이벤트 숨기기"
 
 msgid "Hide file tree"
 msgstr "파일 트리 숨기기"
@@ -14531,6 +14573,9 @@ msgstr "실행 중인 것이 없습니다. 보관하고 새로 만드세요."
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}에는 아무것도 없습니다."
+
+msgid "Nothing needed"
+msgstr "할 일 없음"
 
 msgid "Nothing needs a retry"
 msgstr "재시도가 필요한 항목이 없습니다"
@@ -21491,6 +21536,9 @@ msgstr "새 에이전트 세션부터 적용됩니다."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "평소보다 오래 걸리고 있습니다. 화면을 나가도 계속 진행됩니다."
 
+msgid "Talk about this"
+msgstr "이야기하기"
+
 msgid "Talk to Paradev"
 msgstr "Paradev에 문의하기"
 
@@ -23030,6 +23078,9 @@ msgstr "세션당 토큰, 최근 30일"
 msgid "Tokens stay off your machine"
 msgstr "토큰은 내 머신에 남지 않습니다"
 
+msgid "Told the chat"
+msgstr "채팅에 알림"
+
 msgid "Tomorrow"
 msgstr "내일"
 
@@ -24334,6 +24385,9 @@ msgstr "웹 가져오기"
 msgid "Web Search"
 msgstr "웹 검색"
 
+msgid "Webhook"
+msgstr "웹훅"
+
 msgid "Webhook trigger not found"
 msgstr "웹훅 트리거를 찾을 수 없습니다"
 
@@ -24670,6 +24724,9 @@ msgstr "{0}분 {1}초 동안 작업 중"
 
 msgid "Working for {seconds}s"
 msgstr "{seconds}초 동안 작업 중"
+
+msgid "Working on it"
+msgstr "작업 중"
 
 msgid "Working…"
 msgstr "작업 중…"

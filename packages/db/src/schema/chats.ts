@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { organizations, users } from "./auth";
-import { files, tasks } from "./schema";
+import { automationRuns, files, tasks } from "./schema";
 
 export const chatsSchema = pgSchema("chats");
 
@@ -161,6 +161,23 @@ export const chatsGroupAgents = chatsSchema.table(
 	],
 );
 
+export const chatsEventStatus = chatsSchema.enum("event_status", [
+	"told",
+	"did",
+	"skipped",
+	"failed",
+]);
+
+/** What people see about an automation's event that came to a Dev. `source` is the provider, or "schedule". */
+export interface ChatsMessageEvent {
+	automationId: string;
+	automationName: string;
+	source: string;
+	title: string;
+	url: string | null;
+	at: string;
+}
+
 export const chatsMessages = chatsSchema.table(
 	"messages",
 	{
@@ -202,6 +219,15 @@ export const chatsMessages = chatsSchema.table(
 		),
 		/** The model's tool call that posted it, so a retried step can see the post was made. */
 		toolCallId: text("tool_call_id"),
+		/** The automation run whose event this message shows: one event message per run. */
+		automationRunId: uuid("automation_run_id").references(
+			(): AnyPgColumn => automationRuns.id,
+			{ onDelete: "set null" },
+		),
+		event: jsonb("event").$type<ChatsMessageEvent>(),
+		/** Null while the Dev works on the event. */
+		eventStatus: chatsEventStatus("event_status"),
+		eventNote: text("event_note"),
 		editedAt: timestamp("edited_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -229,6 +255,9 @@ export const chatsMessages = chatsSchema.table(
 			"gin",
 			sql`to_tsvector('simple', ${t.text})`,
 		),
+		uniqueIndex("messages_automation_run_idx")
+			.on(t.automationRunId)
+			.where(sql`${t.automationRunId} is not null`),
 	],
 );
 

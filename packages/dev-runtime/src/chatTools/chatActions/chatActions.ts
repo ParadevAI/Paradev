@@ -2,6 +2,7 @@ import type { ShowConnectCard } from "../../apps/connectCard/index.ts";
 import type { ShowSwitchOnCard } from "../../apps/switchOnCard/index.ts";
 import type { QuestionApi } from "../chatUi/chatUi.ts";
 import type { PostReply } from "../replyTool/replyTool.ts";
+import type { ReportEvent } from "../reportEventTool/reportEventTool.ts";
 import type { PostSketch } from "../sketchTool/sketchTool.ts";
 import type { PostUpdate } from "../updateTool/updateTool.ts";
 
@@ -18,6 +19,8 @@ export interface ChatActions {
 	connect?: ShowConnectCard;
 	/** Where the turn's owner can switch a plugin that is ready for them on for the Dev. */
 	switchOn?: ShowSwitchOnCard;
+	/** Present only in an automation's turn: records what the Dev did with its event. */
+	reportEvent?: ReportEvent;
 	/** The message a `reply` or `send_update` call posted, so a retried step does not post it again. */
 	findByToolCall?: (
 		toolCallId: string,

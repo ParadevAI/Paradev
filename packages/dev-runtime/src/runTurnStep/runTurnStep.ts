@@ -52,6 +52,10 @@ import {
 	updateExtension,
 } from "../chatTools/index.ts";
 import {
+	REPORT_EVENT_TOOL,
+	reportEventExtension,
+} from "../chatTools/reportEventTool/index.ts";
+import {
 	type DevDefinition,
 	MODEL_REQUEST_ROOM_MS,
 } from "../definition/index.ts";
@@ -573,6 +577,7 @@ export async function runTurnStep(
 			? [
 					replyExtension(chat),
 					updateExtension(chat),
+					...(chat.reportEvent ? [reportEventExtension(chat.reportEvent)] : []),
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
@@ -671,6 +676,7 @@ export async function runTurnStep(
 						...(input.background ? DEFERRED_BACKGROUND_TOOLS : []),
 						...(chat ? CHAT_TOOLS : []),
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
+						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(saveOwnerNotes ? [OWNER_NOTES_TOOL] : []),
 						...(withSkills ? ["load_skill"] : []),

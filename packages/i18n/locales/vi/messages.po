@@ -153,6 +153,14 @@ msgstr "{0, plural, one {# bình luận} other {# bình luận}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} other {# commit}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, other {# sự kiện không thể hoàn tất.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, other {Có # sự kiện đến: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {Đã cập nhật # theme có sẵn} other {Đã cập nhật # theme có sẵn}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, other {# nhãn}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# đăng nhập} other {# đăng nhập}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, other {# sự kiện không cần làm gì.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {# phiên đang chạy} other {# phiên đang chạy}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# bỏ qua} other {# bỏ qua}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, other {# sự kiện vẫn đang chạy.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {Diff bị cắt bớt — còn # dòng trên host} othe
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Không thể đóng # cổng} other {Không thể đóng # cổng}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, other {Đã tự xử lý # sự kiện.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {# tự động hóa trong nhóm sẽ chuyển sang Không có nhóm. Bản thân tự động hóa vẫn được giữ.} other {# tự động hóa trong nhóm sẽ chuyển sang Không có nhóm. Bản thân tự động hóa vẫn được giữ.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {Chạy # workspace} other {Chạy # workspace}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Hiện thêm # dòng} other {Hiện thêm # dòng}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, other {Hiện tất cả # sự kiện}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes} phút"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} phút {rest} giây"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, other {# sự kiện khác}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
+
+msgid "{n} from {from}"
+msgstr "{n} từ {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} quá cũ để dùng chat"
@@ -1594,6 +1624,9 @@ msgstr "{threshold, plural, other {đã hợp nhất # PR của tác nhân}}"
 
 msgid "{title} (copy)"
 msgstr "{title} (bản sao)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, other {Đã báo cho bạn # sự kiện: {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} bị gián đoạn"
@@ -6263,6 +6296,9 @@ msgstr "Không thể tải mẫu xuống. Hãy kiểm tra kết nối internet r
 msgid "Could not duplicate this page"
 msgstr "Không thể nhân bản trang này"
 
+msgid "Could not finish"
+msgstr "Không thể hoàn tất"
+
 msgid "Could not forget {domain}"
 msgstr "Không thể quên {domain}"
 
@@ -10431,6 +10467,9 @@ msgstr "Đang giao cho agent…"
 msgid "Handle"
 msgstr "Tên hiển thị"
 
+msgid "Handled"
+msgstr "Đã xử lý"
+
 msgid "Happened"
 msgstr "Đã xảy ra"
 
@@ -10518,6 +10557,9 @@ msgstr "Ẩn chi tiết"
 
 msgid "Hide emails"
 msgstr "Ẩn email"
+
+msgid "Hide events"
+msgstr "Ẩn sự kiện"
 
 msgid "Hide file tree"
 msgstr "Ẩn cây tệp"
@@ -14531,6 +14573,9 @@ msgstr "Không có gì đang chạy. Hãy lưu trữ nó và tạo cái mới."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Không có gì ở {pathname}."
+
+msgid "Nothing needed"
+msgstr "Không cần làm gì"
 
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
@@ -21491,6 +21536,9 @@ msgstr "Có hiệu lực ở các phiên agent mới."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Lâu hơn bình thường. Nó vẫn tiếp tục nếu bạn rời đi."
 
+msgid "Talk about this"
+msgstr "Trao đổi về việc này"
+
 msgid "Talk to Paradev"
 msgstr "Trò chuyện với Paradev"
 
@@ -23030,6 +23078,9 @@ msgstr "token mỗi phiên, 30 ngày gần nhất"
 msgid "Tokens stay off your machine"
 msgstr "Token không nằm trên máy của bạn"
 
+msgid "Told the chat"
+msgstr "Đã báo trong cuộc trò chuyện"
+
 msgid "Tomorrow"
 msgstr "Ngày mai"
 
@@ -24334,6 +24385,9 @@ msgstr "Tải nội dung web"
 msgid "Web Search"
 msgstr "Tìm kiếm web"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Không tìm thấy webhook trigger"
 
@@ -24670,6 +24724,9 @@ msgstr "Đang chạy {0} phút {1} giây"
 
 msgid "Working for {seconds}s"
 msgstr "Đang chạy {seconds} giây"
+
+msgid "Working on it"
+msgstr "Đang xử lý"
 
 msgid "Working…"
 msgstr "Đang xử lý…"

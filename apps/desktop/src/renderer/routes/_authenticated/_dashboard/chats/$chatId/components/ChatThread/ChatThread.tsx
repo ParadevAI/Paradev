@@ -16,8 +16,11 @@ import {
 import { LuLoader } from "react-icons/lu";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
+import { EventCard } from "./components/EventCard";
+import { EventSummary } from "./components/EventSummary";
 import { TurnStatusLine } from "./components/TurnStatusLine";
 import { WorkingRow } from "./components/WorkingRow";
+import { foldEventStretches } from "./utils/eventStretches";
 
 const NEAR_BOTTOM_PX = 120;
 
@@ -64,7 +67,10 @@ export function ChatThread({
 	onStopTurn,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
-	const items = useMemo(() => toThreadItems(messages), [messages]);
+	const rows = useMemo(
+		() => foldEventStretches(toThreadItems(messages)),
+		[messages],
+	);
 	const older = olderMessagesOf(state, chatId);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
@@ -154,7 +160,18 @@ export function ChatThread({
 				) : (
 					intro
 				)}
-				{items.map((item) => {
+				{rows.map((item) => {
+					if (item.kind === "eventStretch") {
+						return (
+							<EventSummary
+								key={item.key}
+								state={state}
+								stretch={item}
+								highlightedId={highlightedId}
+								onTalk={actions.reply}
+							/>
+						);
+					}
 					if (item.kind === "day" || item.kind === "time") {
 						return (
 							<ThreadTime
@@ -166,6 +183,17 @@ export function ChatThread({
 						);
 					}
 					if (item.kind !== "message") return null;
+					if (item.message.event) {
+						return (
+							<EventCard
+								key={item.key}
+								state={state}
+								message={item.message}
+								isHighlighted={item.message.id === highlightedId}
+								onTalk={actions.reply}
+							/>
+						);
+					}
 					return (
 						<MessageItem
 							key={item.key}

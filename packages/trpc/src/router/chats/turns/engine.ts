@@ -36,6 +36,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import { env } from "../../../env";
 import { posthog } from "../../../lib/analytics";
+import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
 import {
 	markTaskStarted,
@@ -398,6 +399,7 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
 			}
+			await settleTurnEvent(turn, { error }).catch(() => {});
 			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
 		}
 		throw new TurnNotStarted(error, { cause: failure });
@@ -453,8 +455,12 @@ export async function enqueueTaskTurn(
  * turn of the Dev anywhere. The Dev's row lock serializes claims. A
  * superseded turn, or one that waited too long, ends here.
  */
-export function claimTurn(deps: TurnDeps, turnId: string): Promise<Claim> {
-	return dbWs.transaction(async (tx): Promise<Claim> => {
+export async function claimTurn(
+	deps: TurnDeps,
+	turnId: string,
+): Promise<Claim> {
+	let ended: { turn: TurnRow; error: string | null } | null = null;
+	const claim = await dbWs.transaction(async (tx): Promise<Claim> => {
 		const [turn] = await tx
 			.select()
 			.from(chatsTurns)
@@ -479,6 +485,7 @@ export function claimTurn(deps: TurnDeps, turnId: string): Promise<Claim> {
 				.update(chatsTurns)
 				.set({ status: "ended", endedAt: now })
 				.where(eq(chatsTurns.id, turnId));
+			ended = { turn: { ...turn, superseded: true }, error: null };
 			return { kind: "done", outcome: { cancelled: true } };
 		}
 		const [busy] = await tx
@@ -506,6 +513,7 @@ export function claimTurn(deps: TurnDeps, turnId: string): Promise<Claim> {
 				.update(chatsTurns)
 				.set({ status: "ended", error, endedAt: now })
 				.where(eq(chatsTurns.id, turnId));
+			ended = { turn, error };
 			return { kind: "done", outcome: { error, busy: true } };
 		}
 		await tx
@@ -514,6 +522,9 @@ export function claimTurn(deps: TurnDeps, turnId: string): Promise<Claim> {
 			.where(eq(chatsTurns.id, turnId));
 		return { kind: "run", runtime: turn.runtime };
 	});
+	const settled = ended as { turn: TurnRow; error: string | null } | null;
+	if (settled) await settleTurnEvent(settled.turn, settled);
+	return claim;
 }
 
 /**
@@ -1548,7 +1559,9 @@ export async function startTurn(
 			.set({ userId: prompt.userId })
 			.where(eq(chatsTurns.id, turnId));
 		const [checkReply, ownerOneToOne, devAsk, apps, chat] = await Promise.all([
-			turn.parentTurnId || turn.taskId ? false : checksReply(turn),
+			turn.parentTurnId || turn.taskId || turn.automationRunId
+				? false
+				: checksReply(turn),
 			isOwnerOneToOne(turn),
 			isDevAsk(turn),
 			appsFor(turn.agentId),
@@ -1906,6 +1919,14 @@ export async function finishTurn(
 			).catch((failure: unknown) =>
 				console.error(
 					`[chats] turn ${turnId}: its task was not updated:`,
+					failure,
+				),
+			);
+		}
+		if (ended) {
+			await settleTurnEvent(ended, { error }).catch((failure: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: its event was not settled:`,
 					failure,
 				),
 			);

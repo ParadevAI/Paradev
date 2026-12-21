@@ -153,6 +153,14 @@ msgstr "{0, plural, one {# komentarz} few {# komentarze} many {# komentarzy} oth
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} few {# commity} many {# commitów} other {# commita}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, one {# nie udało się dokończyć.} few {# nie udało się dokończyć.} many {# nie udało się dokończyć.} other {# nie udało się dokończyć.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, one {Przyszło # zdarzenie: {sources}.} few {Przyszły # zdarzenia: {sources}.} many {Przyszło # zdarzeń: {sources}.} other {Przyszło # zdarzenia: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {Zaktualizowano # istniejący motyw} few {Zaktualizowano # istniejące motywy} many {Zaktualizowano # istniejących motywów} other {Zaktualizowano # istniejącego motywu}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, one {# etykieta} few {# etykiety} many {# etykiet} other {# 
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# logowanie} few {# logowania} many {# logowań} other {# logowania}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, one {# nie wymagało działania.} few {# nie wymagały działania.} many {# nie wymagało działania.} other {# nie wymagało działania.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {# sesja działa} few {# sesje działają} many {# sesji
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# pominięty} few {# pominięte} many {# pominiętych} other {# pominiętego}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, one {# nadal trwa.} few {# nadal trwają.} many {# nadal trwa.} other {# nadal trwa.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {Różnice skrócone — # dodatkowy wiersz na hoście} 
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Nie udało się zamknąć # portu} few {Nie udało się zamknąć # portów} many {Nie udało się zamknąć # portów} other {Nie udało się zamknąć # portu}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, one {Obsłużono samodzielnie: #.} few {Obsłużono samodzielnie: #.} many {Obsłużono samodzielnie: #.} other {Obsłużono samodzielnie: #.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Jej # automatyzacja trafi do grupy „Bez grupy”. Sama automatyzacja zostanie zachowana.} few {Jej # automatyzacje trafią do grupy „Bez grupy”. Same automatyzacje zostaną zachowane.} many {Jej # automatyzacji trafi do grupy „Bez grupy”. Same automatyzacje zostaną zachowane.} other {Jej # automatyzacji trafi do grupy „Bez grupy”. Same automatyzacje zostaną zachowane.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {Uruchom # obszar roboczy} few {Uruchom # obszary robocz
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Pokaż jeszcze # wiersz} few {Pokaż jeszcze # wiersze} many {Pokaż jeszcze # wierszy} other {Pokaż jeszcze # wiersza}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, one {Pokaż wszystkie zdarzenia (#)} few {Pokaż wszystkie zdarzenia (#)} many {Pokaż wszystkie zdarzenia (#)} other {Pokaż wszystkie zdarzenia (#)}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes} min"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} min {rest} s"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, one {jeszcze #} few {jeszcze #} many {jeszcze #} other {jeszcze #}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Twoje automatyzacje z nieudanym ostatnim uruchomieniem: {myFailedCount}"
+
+msgid "{n} from {from}"
+msgstr "{n} z {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} jest za stary dla czatu"
@@ -1594,6 +1624,9 @@ msgstr "{threshold, plural, one {scalono # PR agenta} few {scalono # PR agenta} 
 
 msgid "{title} (copy)"
 msgstr "{title} (kopia)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, one {Zgłoszono Ci (#): {toldTitles}.} few {Zgłoszono Ci (#): {toldTitles}.} many {Zgłoszono Ci (#): {toldTitles}.} other {Zgłoszono Ci (#): {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} przerwane"
@@ -6263,6 +6296,9 @@ msgstr "Nie można pobrać szablonu. Sprawdź połączenie z internetem i sprób
 msgid "Could not duplicate this page"
 msgstr "Nie udało się zduplikować tej strony"
 
+msgid "Could not finish"
+msgstr "Nie udało się dokończyć"
+
 msgid "Could not forget {domain}"
 msgstr "Nie udało się zapomnieć {domain}"
 
@@ -10431,6 +10467,9 @@ msgstr "Przekazywanie agentowi…"
 msgid "Handle"
 msgstr "Pseudonim"
 
+msgid "Handled"
+msgstr "Obsłużono"
+
 msgid "Happened"
 msgstr "Wydarzyło się"
 
@@ -10518,6 +10557,9 @@ msgstr "Ukryj szczegóły"
 
 msgid "Hide emails"
 msgstr "Ukryj adresy e-mail"
+
+msgid "Hide events"
+msgstr "Ukryj zdarzenia"
 
 msgid "Hide file tree"
 msgstr "Ukryj drzewo plików"
@@ -14531,6 +14573,9 @@ msgstr "Nic nie działa. Zarchiwizuj go i utwórz nowy."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Pod {pathname} nic nie ma."
+
+msgid "Nothing needed"
+msgstr "Nic nie było potrzebne"
 
 msgid "Nothing needs a retry"
 msgstr "Nic nie wymaga ponowienia"
@@ -21491,6 +21536,9 @@ msgstr "Zadziała w nowych sesjach agentów."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Trwa dłużej niż zwykle. Będzie działać dalej, nawet jeśli wyjdziesz."
 
+msgid "Talk about this"
+msgstr "Porozmawiaj o tym"
+
 msgid "Talk to Paradev"
 msgstr "Napisz do Paradev"
 
@@ -23030,6 +23078,9 @@ msgstr "tokenów na sesję, ostatnie 30 dni"
 msgid "Tokens stay off your machine"
 msgstr "Tokeny nie trafiają na Twój komputer"
 
+msgid "Told the chat"
+msgstr "Zgłoszono na czacie"
+
 msgid "Tomorrow"
 msgstr "Jutro"
 
@@ -24334,6 +24385,9 @@ msgstr "Pobieranie z sieci"
 msgid "Web Search"
 msgstr "Wyszukiwanie w sieci"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Nie znaleziono wyzwalacza webhooka"
 
@@ -24670,6 +24724,9 @@ msgstr "Pracuje od {0} min {1} s"
 
 msgid "Working for {seconds}s"
 msgstr "Pracuje od {seconds} s"
+
+msgid "Working on it"
+msgstr "W toku"
 
 msgid "Working…"
 msgstr "Pracuje…"

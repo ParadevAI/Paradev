@@ -102,6 +102,14 @@ export interface Message {
 	editedAt?: string;
 	/** The name of the API key a person sent it with (their script, Claude Code…); shown as "via <name>" under it. */
 	viaKey?: string;
+	/** The automation run whose event this message shows. */
+	automationRunId?: string;
+	/** Set when an automation's event came to a Dev: the message renders as the event's card, `text` is its title. */
+	event?: MessageEvent;
+	/** What the Dev did with the event; absent while it works on it. */
+	eventStatus?: EventStatus;
+	/** The Dev's short note on what it did. */
+	eventNote?: string;
 	/** This device's own file or voice note, still on its way up; never from the server. */
 	upload?: MessageUpload;
 	/**
@@ -110,6 +118,20 @@ export interface Message {
 	 */
 	localUri?: string;
 }
+
+/** An automation's event as its message shows it. `source` is the provider (github, linear, sentry, slack…) or "schedule". */
+export interface MessageEvent {
+	automationId: string;
+	automationName: string;
+	source: string;
+	title: string;
+	url: string | null;
+	/** ISO timestamp. */
+	at: string;
+}
+
+/** What a Dev did with an event: told the chat (someone is needed), did something itself, skipped it, or could not finish. */
+export type EventStatus = "told" | "did" | "skipped" | "failed";
 
 /**
  * How far a file this device is sending has gone up: bytes sent of its size, or why it failed (to retry or drop). A

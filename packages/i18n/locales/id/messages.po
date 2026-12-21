@@ -153,6 +153,14 @@ msgstr "{0, plural, one {# komentar} other {# komentar}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# Commit} other {# Commit}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, other {# tidak dapat diselesaikan.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, other {# peristiwa masuk: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# tema yang ada diperbarui} other {# tema yang ada diperbarui}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, other {# label}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# login}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, other {# tidak memerlukan apa pun.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -263,6 +275,10 @@ msgstr "{0, plural, one {# sesi berjalan} other {# sesi berjalan}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# dilewati} other {# dilewati}}"
+
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, other {# masih berjalan.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -351,6 +367,10 @@ msgstr "{0, plural, one {Diff dipotong — # baris lagi ada di host} other {Diff
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Gagal menutup # port} other {Gagal menutup # port}}"
 
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, other {Menangani # sendiri.}}"
+
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya tetap ada.} other {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya tetap ada.}}"
@@ -396,6 +416,10 @@ msgstr "{0, plural, one {Jalankan # Workspace} other {Jalankan # Workspace}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Tampilkan # baris lagi} other {Tampilkan # baris lagi}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, other {Tampilkan semua # peristiwa}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1250,8 +1274,14 @@ msgstr "{minutes}m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} mnt {rest} dtk"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, other {# lainnya}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} otomatisasi Anda gagal pada run terakhirnya"
+
+msgid "{n} from {from}"
+msgstr "{n} dari {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} terlalu lama untuk chat"
@@ -1594,6 +1624,9 @@ msgstr "{threshold, plural, other {# PR agen digabungkan}}"
 
 msgid "{title} (copy)"
 msgstr "{title} (salinan)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, other {Memberi tahu Anda tentang #: {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} dihentikan"
@@ -6263,6 +6296,9 @@ msgstr "Tidak dapat mengunduh template. Periksa koneksi internet Anda, lalu coba
 msgid "Could not duplicate this page"
 msgstr "Tidak dapat menduplikasi halaman ini"
 
+msgid "Could not finish"
+msgstr "Tidak dapat menyelesaikan"
+
 msgid "Could not forget {domain}"
 msgstr "Tidak bisa melupakan {domain}"
 
@@ -10431,6 +10467,9 @@ msgstr "Menyerahkan ke agen…"
 msgid "Handle"
 msgstr "Handle"
 
+msgid "Handled"
+msgstr "Ditangani"
+
 msgid "Happened"
 msgstr "Sudah terjadi"
 
@@ -10518,6 +10557,9 @@ msgstr "Sembunyikan Detail"
 
 msgid "Hide emails"
 msgstr "Sembunyikan email"
+
+msgid "Hide events"
+msgstr "Sembunyikan peristiwa"
 
 msgid "Hide file tree"
 msgstr "Sembunyikan pohon file"
@@ -14531,6 +14573,9 @@ msgstr "Tidak ada yang berjalan. Arsipkan dan buat yang baru."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Tidak ada apa pun di {pathname}."
+
+msgid "Nothing needed"
+msgstr "Tidak perlu apa-apa"
 
 msgid "Nothing needs a retry"
 msgstr "Tidak ada yang perlu dicoba ulang"
@@ -21491,6 +21536,9 @@ msgstr "Berlaku pada sesi agen yang baru."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Lebih lama dari biasanya. Prosesnya tetap jalan kalau Anda keluar."
 
+msgid "Talk about this"
+msgstr "Bahas ini"
+
 msgid "Talk to Paradev"
 msgstr "Bicara dengan Paradev"
 
@@ -23030,6 +23078,9 @@ msgstr "token per sesi, 30 hari terakhir"
 msgid "Tokens stay off your machine"
 msgstr "Token tidak tersimpan di mesin Anda"
 
+msgid "Told the chat"
+msgstr "Diberitahukan di chat"
+
 msgid "Tomorrow"
 msgstr "Besok"
 
@@ -24334,6 +24385,9 @@ msgstr "Pengambilan web"
 msgid "Web Search"
 msgstr "Pencarian web"
 
+msgid "Webhook"
+msgstr "Webhook"
+
 msgid "Webhook trigger not found"
 msgstr "Pemicu webhook tidak ditemukan"
 
@@ -24670,6 +24724,9 @@ msgstr "Bekerja selama {0} mnt {1} dtk"
 
 msgid "Working for {seconds}s"
 msgstr "Bekerja selama {seconds} dtk"
+
+msgid "Working on it"
+msgstr "Sedang dikerjakan"
 
 msgid "Working…"
 msgstr "Sedang bekerja…"

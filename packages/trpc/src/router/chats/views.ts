@@ -157,6 +157,14 @@ export const toMessage = (
 	...(message.replyToId ? { replyTo: quote ?? null } : {}),
 	...(file ? { file: toSharedFile(message, file) } : {}),
 	...(message.editedAt ? { editedAt: message.editedAt.toISOString() } : {}),
+	...(message.event
+		? {
+				automationRunId: message.automationRunId,
+				event: message.event,
+				eventStatus: message.eventStatus,
+				eventNote: message.eventNote,
+			}
+		: {}),
 	clientId: message.clientId,
 	at: message.createdAt.toISOString(),
 });

@@ -204,6 +204,7 @@ function instructions(parts: string[]) {
  * - `watch: <command>`: watches it with `monitor`.
  * - `run with timeout <ms>: <command>`: runs it with `bash` and that timeout.
  * - `search chats: <words>`: searches past chats (`search_chats`, or `dev chat search` in a box) and replies with what it found.
+ * - `report event: <told|did|skipped> <note>`: calls `report_event` in an automation's turn, then ends quietly.
  * Undefined for any other message.
  */
 export function toolPathStep(
@@ -368,6 +369,11 @@ export function toolPathStep(
 						{ question, options: [{ label: "Yes" }, { label: "No" }] },
 					],
 				})
+			: say("");
+	const reported = /^report event: (told|did|skipped) (.+)$/m.exec(message);
+	if (reported)
+		return n === 0
+			? call("report_event", { status: reported[1], note: reported[2] })
 			: say("");
 	const quoted = /^quote me: (.+)$/m.exec(message)?.[1];
 	if (quoted) {

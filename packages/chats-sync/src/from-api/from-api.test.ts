@@ -285,3 +285,34 @@ test("a Dev you do not own keeps the names of the plugins it uses", () => {
 	});
 	expect(state.devs["m-priya"]).not.toHaveProperty("plugins");
 });
+
+test("an event message keeps its event and what the Dev did; one still in work has no status", () => {
+	const event = {
+		automationId: "a1",
+		automationName: "Deploy watch",
+		source: "github",
+		title: "PR #482 opened: Fix the flaky deploy",
+		url: "https://github.com/o/r/pull/482",
+		at: "2026-10-10T09:00:00.000Z",
+	};
+	expect(
+		toMessage(
+			apiMessage({
+				automationRunId: "r1",
+				event,
+				eventStatus: "did",
+				eventNote: "Commented on the PR",
+			}),
+		),
+	).toMatchObject({
+		automationRunId: "r1",
+		event,
+		eventStatus: "did",
+		eventNote: "Commented on the PR",
+	});
+	const working = toMessage(
+		apiMessage({ event, eventStatus: null, eventNote: null }),
+	);
+	expect(working).not.toHaveProperty("eventStatus");
+	expect(working).not.toHaveProperty("eventNote");
+});

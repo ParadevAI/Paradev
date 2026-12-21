@@ -11,6 +11,7 @@ import { findOrgMembership } from "@superset/db/utils";
 import { and, eq } from "drizzle-orm";
 import { posthog } from "../../../lib/analytics";
 import { organizationFlagEnabled } from "../../../lib/feature-flags";
+import { failRunEvent, postEventMessage } from "../../chats/eventMessages";
 import {
 	enqueueAutomationTurn,
 	type TurnDeps,
@@ -21,6 +22,9 @@ import { chatsTurnRuntime } from "../../chats/turns/runtime";
 import type { DispatchableAutomation, DispatchOutcome } from "../dispatch";
 import { causeEvent, type RunCause, runDedupTarget } from "../runCause";
 import { devRunPrompt } from "./utils/devRunPrompt";
+import { eventTitle } from "./utils/eventTitle";
+
+const NOT_STARTED = "It could not start.";
 
 /** A Dev, and the chat its automation turns run in. */
 export interface DevTarget {
@@ -204,6 +208,20 @@ export async function dispatchToDev(
 			.where(eq(automationRuns.id, run.id));
 	try {
 		const event = await causeEvent(cause);
+		const source = event?.provider ?? "schedule";
+		const posted = await postEventMessage({
+			runId: run.id,
+			agentId: automation.devAgentId,
+			groupId: automation.devGroupId,
+			event: {
+				automationId: automation.id,
+				automationName: automation.name,
+				source,
+				title: eventTitle(event, automation.name),
+				url: event?.url ?? null,
+				at: (event?.receivedAt ?? now).toISOString(),
+			},
+		});
 		await enqueueAutomationTurn(deps, {
 			agentId: automation.devAgentId,
 			groupId: automation.devGroupId,
@@ -212,19 +230,23 @@ export async function dispatchToDev(
 			prompt: devRunPrompt({
 				name: automation.name,
 				instructions: automation.prompt,
-				triggerKind: event?.provider ?? "schedule",
+				triggerKind: source,
 				at: now,
 				event,
+				eventMessageId: posted?.id ?? null,
 			}),
 		});
 	} catch (failure) {
 		if (!(failure instanceof TurnNotStarted)) {
 			const message =
 				failure instanceof Error ? failure.message : String(failure);
-			await db
-				.update(automationRuns)
-				.set({ status: "dispatch_failed", error: message })
-				.where(eq(automationRuns.id, run.id));
+			await Promise.all([
+				db
+					.update(automationRuns)
+					.set({ status: "dispatch_failed", error: message })
+					.where(eq(automationRuns.id, run.id)),
+				failRunEvent(run.id, NOT_STARTED),
+			]);
 			return {
 				status: "dispatch_failed",
 				runId: run.id,
