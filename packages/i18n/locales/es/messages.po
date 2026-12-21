@@ -12603,6 +12603,9 @@ msgstr "Espacios de trabajo en la nube, sin atarse a una máquina, que arrancan 
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS muestra las notificaciones y reproduce su sonido, así que No molestar puede silenciarlo."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

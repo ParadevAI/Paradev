@@ -12603,6 +12603,9 @@ msgstr "Machine-unbound cloud workspaces that spin up in seconds and can be shar
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

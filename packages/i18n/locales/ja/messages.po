@@ -12603,6 +12603,9 @@ msgstr "マシンに縛られないクラウドワークスペース。数秒で
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS が通知を表示してサウンドを再生するため、おやすみモードで消音できます。"
+
 msgid "macOS, Linux"
 msgstr "macOS、Linux"
 

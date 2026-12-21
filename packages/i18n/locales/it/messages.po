@@ -12603,6 +12603,9 @@ msgstr "Workspace cloud slegati dalla macchina, pronti in pochi secondi e condiv
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS mostra le notifiche e ne riproduce il suono, così Non disturbare può silenziarlo."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 

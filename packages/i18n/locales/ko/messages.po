@@ -12603,6 +12603,9 @@ msgstr "머신에 묶이지 않는 클라우드 워크스페이스를 몇 초 �
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS가 알림을 표시하고 소리를 재생하므로 방해금지 모드에서 소리를 끌 수 있습니다."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 
