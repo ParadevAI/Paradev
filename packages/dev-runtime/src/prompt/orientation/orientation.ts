@@ -102,18 +102,15 @@ You belong to the group, not to any one person, and ${agentDir} is the group's.$
 - sessions/: your conversation history; don't edit it.
 ${noNotes} For anything about a member (preferences, how they like things done, availability), ask their Dev (\`dev members\` shows who's whose).`;
 	}
+	const loaded = `${identity.ownerName}'s preferences, loaded only in their 1:1 with you and when another Dev asks you something.`;
+	const inFolder = opts.ownerNotesStored ? "" : `- memory/you.md: ${loaded}\n`;
+	const outside = opts.ownerNotesStored
+		? `\nOutside it, Paradev keeps ${loaded}`
+		: "";
 	return `## You and your folder
 You belong to ${identity.ownerName} and are in several chats: their 1:1 with you and groups they brought you into.${described}
 ${agentDir} is yours, shared by all those chats:
 - AGENTS.md: what ${identity.ownerName} wants you to do and how, which you keep from their 1:1 with you (see "Your owner's instructions").
 - rules/<chat id>.md: one per chat (see Memory); this chat's is under "This chat's rules".
-${
-	opts.ownerNotesStored
-		? ""
-		: `- memory/you.md: ${identity.ownerName}'s preferences, loaded only in their 1:1 with you and when another Dev asks you something.\n`
-}- sessions/: your conversation history per chat; don't edit it.${
-		opts.ownerNotesStored
-			? `\nOutside it, Paradev keeps ${identity.ownerName}'s preferences for you, loaded only in their 1:1 with you and when another Dev asks you something.`
-			: ""
-	}`;
+${inFolder}- sessions/: your conversation history per chat; don't edit it.${outside}`;
 }

@@ -18,7 +18,7 @@ import {
  * For a function turn it reaches only the job-event route.
  */
 export const BOX_CREDENTIAL_HEADER = "x-dev-box";
-/** Sent instead of the box credential by a turn's step running in the API. */
+/** A function turn's token: sent by its step in the API, and from its box by the `dev` CLI (DEV_TURN_TOKEN). */
 export const TURN_TOKEN_HEADER = "x-dev-turn";
 /** The chat a box's request is for, set by the runner. Not a secret: the credential says who is asking. */
 export const CHAT_HEADER = "x-dev-chat";
