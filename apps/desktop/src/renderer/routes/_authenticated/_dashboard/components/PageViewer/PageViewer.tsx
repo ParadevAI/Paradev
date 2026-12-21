@@ -5,7 +5,6 @@ import { pageCommentUser } from "@superset/shared/page-comments";
 import type { PageLinkClick } from "@superset/shared/page-comments-runtime";
 import { pagePresenceUrl } from "@superset/shared/page-presence";
 import { pageStorageSocketUrl } from "@superset/shared/page-storage-ticket";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import {
 	AllCommentsButton,
 	CommentProvider,
@@ -238,7 +237,7 @@ export function PageViewer({
 				openPanel={initialPanelOpen}
 			/>
 			{resolvedPageId ? <MarkCommentsRead pageId={resolvedPageId} /> : null}
-			<div {...recordingMaskProps} className="flex h-full w-full flex-col">
+			<div className="ph-mask flex h-full w-full flex-col">
 				{previewing && onExitPreview ? (
 					<PageVersionBanner
 						version={pull.data.version}

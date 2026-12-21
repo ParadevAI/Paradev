@@ -1,5 +1,3 @@
-import { RECORDING_MASK_ATTRIBUTE } from "@superset/shared/posthog-privacy";
-
 // Body-level hidden container that owns wrapper divs of terminals whose
 // React component is currently unmounted (e.g. workspace switch, tab hide).
 // Keeps xterm attached to the document so it survives provider remounts
@@ -20,7 +18,7 @@ export function getTerminalParkingContainer(): HTMLDivElement {
 	el.id = PARKING_CONTAINER_ID;
 	el.setAttribute("inert", "");
 	el.setAttribute("aria-hidden", "true");
-	el.setAttribute(RECORDING_MASK_ATTRIBUTE, "");
+	el.classList.add("ph-no-capture");
 	el.style.position = "fixed";
 	el.style.left = "-9999px";
 	el.style.top = "-9999px";

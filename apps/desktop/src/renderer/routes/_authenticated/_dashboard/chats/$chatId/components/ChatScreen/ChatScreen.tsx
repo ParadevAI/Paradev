@@ -16,7 +16,6 @@ import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
 } from "@superset/shared/attachment-limits";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { toast } from "@superset/ui/sonner";
 import {
 	useCallback,
@@ -298,9 +297,8 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 
 	return (
 		<div
-			{...recordingMaskProps}
 			ref={rowRef}
-			className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
+			className="ph-mask flex h-full w-full min-w-0 flex-1 overflow-hidden"
 		>
 			<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
 				<PageHeader>

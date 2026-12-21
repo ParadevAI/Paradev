@@ -4,7 +4,6 @@ import { i18n } from "@superset/i18n";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import { type RendererContext, usePaneAppearance } from "@superset/panes";
 import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenu,
@@ -495,10 +494,7 @@ export function TerminalSessionDropdown({
 								})}
 							/>
 						)}
-						<span
-							{...recordingMaskProps}
-							className="min-w-0 flex-1 truncate text-left"
-						>
+						<span className="ph-mask min-w-0 flex-1 truncate text-left">
 							{triggerTitle}
 						</span>
 						<ChevronDown className="size-3 shrink-0 opacity-60" />
@@ -537,7 +533,7 @@ export function TerminalSessionDropdown({
 								/>
 							)}
 						</DropdownMenuLabel>
-						<div {...recordingMaskProps} className="max-h-80 overflow-y-auto">
+						<div className="ph-mask max-h-80 overflow-y-auto">
 							{sessions.length > 0 ? (
 								sessions.map((session) => {
 									const isCurrent = session.terminalId === terminalId;

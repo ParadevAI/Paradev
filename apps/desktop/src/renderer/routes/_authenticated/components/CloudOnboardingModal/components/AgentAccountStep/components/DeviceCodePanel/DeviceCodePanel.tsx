@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
@@ -31,10 +30,7 @@ export function DeviceCodePanel({
 					<Trans>Enter this code on the ChatGPT sign-in page:</Trans>
 				</p>
 				<div className="flex items-center gap-2">
-					<span
-						{...recordingMaskProps}
-						className="flex h-10 min-w-32 items-center justify-center rounded-md border border-border bg-background px-3 font-mono text-lg tracking-wider"
-					>
+					<span className="ph-no-capture flex h-10 min-w-32 items-center justify-center rounded-md border border-border bg-background px-3 font-mono text-lg tracking-wider">
 						{userCode ??
 							(failure ? (
 								<span className="text-muted-foreground">—</span>

@@ -1,7 +1,6 @@
 import { useFormat } from "@superset/i18n/react";
 import { firstName, getInitials } from "@superset/shared/names";
 import { commentAuthor } from "@superset/shared/page-comments";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
 import { cn } from "@superset/ui/utils";
 import { Link } from "@tanstack/react-router";
@@ -39,9 +38,8 @@ export function CommentPreviewPanel({
 			to="/pages/$slug"
 			params={{ slug }}
 			search={{ thread: preview.threadId }}
-			{...recordingMaskProps}
 			className={cn(
-				"absolute inset-x-3 bottom-3 z-20 block rounded-[10px] border border-border bg-card px-3 pt-[11px] pb-3 text-card-foreground shadow-md",
+				"ph-mask absolute inset-x-3 bottom-3 z-20 block rounded-[10px] border border-border bg-card px-3 pt-[11px] pb-3 text-card-foreground shadow-md",
 				"transition-[opacity,translate] duration-150 ease-out motion-reduce:translate-none motion-reduce:transition-none",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 				open

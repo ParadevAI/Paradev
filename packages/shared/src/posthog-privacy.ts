@@ -1,12 +1,23 @@
-export const RECORDING_MASK_ATTRIBUTE = "data-ph-mask";
-
-export const recordingMaskProps = {
-	[RECORDING_MASK_ATTRIBUTE]: "",
-} as const;
-
-const BLOCKED_CLASS = "ph-no-capture";
-
-const MASK_ZONE_SELECTOR = `[${RECORDING_MASK_ATTRIBUTE}], .${BLOCKED_CLASS}, [contenteditable]:not([contenteditable="false"])`;
+const MASK_TEXT_CLASS = "ph-mask";
+const BLOCK_CLASS = "ph-no-capture";
+const EDITABLE_SELECTOR = '[contenteditable]:not([contenteditable="false"])';
+const BLOCKED_ROOT_CLASSES = ["xterm", "cm-editor"];
+const BLOCKED_ROOT_TAGS = ["diffs-container"];
+const BLOCK_SELECTOR = [
+	"img",
+	...BLOCKED_ROOT_CLASSES.map((name) => `.${name}`),
+	...BLOCKED_ROOT_TAGS,
+].join(", ");
+const ZONE_CLASSES = new Set([
+	MASK_TEXT_CLASS,
+	BLOCK_CLASS,
+	...BLOCKED_ROOT_CLASSES,
+]);
+const ZONE_SELECTOR = [
+	...[...ZONE_CLASSES].map((name) => `.${name}`),
+	EDITABLE_SELECTOR,
+	...BLOCKED_ROOT_TAGS,
+].join(", ");
 
 const MASKED_VALUE = "***";
 
@@ -135,7 +146,7 @@ const KEPT_ATTRIBUTES = new Set([
 ]);
 
 const DOM_ELEMENT_NODE = 1;
-const RRWEB_TEXT_NODE = 3;
+const DOM_DOCUMENT_NODE = 9;
 const RRWEB_FULL_SNAPSHOT = 2;
 const RRWEB_INCREMENTAL_SNAPSHOT = 3;
 const RRWEB_PLUGIN = 6;
@@ -143,24 +154,19 @@ const RRWEB_MUTATION_SOURCE = 0;
 const RRWEB_INPUT_SOURCE = 5;
 const RRWEB_CONSOLE_PLUGIN = "rrweb/console@1";
 
-function maskText(text: string): string {
-	return text.replace(/\S/g, "*");
+type NodeRoot = { host?: Element; defaultView?: Window | null };
+
+function hostOf(node: Node): Element | null | undefined {
+	const root = node.getRootNode() as NodeRoot;
+	return root.host ?? root.defaultView?.frameElement;
 }
 
-function isInMaskZone(element: Element): boolean {
+function isInZone(element: Element): boolean {
 	for (let current: Element | null | undefined = element; current; ) {
-		if (current.closest(MASK_ZONE_SELECTOR)) return true;
-		const root = current.getRootNode() as {
-			host?: Element;
-			defaultView?: Window | null;
-		};
-		current = root.host ?? root.defaultView?.frameElement;
+		if (current.closest(ZONE_SELECTOR)) return true;
+		current = hostOf(current);
 	}
 	return false;
-}
-
-export function maskRecordedText(text: string, element?: HTMLElement): string {
-	return element && !isInMaskZone(element) ? text : maskText(text);
 }
 
 export function maskRecordedInput(): string {
@@ -173,8 +179,6 @@ interface SerializedNode {
 	id?: number;
 	type?: number;
 	tagName?: string;
-	textContent?: unknown;
-	isStyle?: boolean;
 	attributes?: Attributes;
 	childNodes?: SerializedNode[];
 }
@@ -188,7 +192,6 @@ interface RecordingEvent {
 		node?: SerializedNode;
 		adds?: { parentId?: number; node?: SerializedNode }[];
 		removes?: { id?: number }[];
-		texts?: { id?: number; value?: unknown }[];
 		attributes?: { id?: number; attributes?: Attributes }[];
 	};
 }
@@ -239,44 +242,28 @@ function maskAttributes(
 	}
 }
 
-const STYLE_AND_SCRIPT_TAGS = new Set(["script", "style"]);
-
-function maskTextNode(node: SerializedNode, parentTag: string | undefined) {
-	if (typeof node.textContent !== "string" || node.isStyle) return;
-	if (parentTag && STYLE_AND_SCRIPT_TAGS.has(parentTag)) return;
-	node.textContent = maskText(node.textContent);
-}
-
-function isMaskZone(attributes: Attributes | undefined): boolean {
-	if (!attributes) return false;
+function isZone(node: SerializedNode): boolean {
+	const attributes = node.attributes ?? {};
 	const { contenteditable: editable, class: className } = attributes;
 	return (
-		RECORDING_MASK_ATTRIBUTE in attributes ||
+		(node.tagName !== undefined && BLOCKED_ROOT_TAGS.includes(node.tagName)) ||
 		(editable !== undefined && editable !== "false") ||
 		(typeof className === "string" &&
-			className.split(/\s+/).includes(BLOCKED_CLASS))
+			className.split(/\s+/).some((name) => ZONE_CLASSES.has(name)))
 	);
 }
 
 const zoneOfRecordedNode = new Map<number, boolean>();
 
 function maskNodeTree(root: SerializedNode | undefined, rootInZone: boolean) {
-	type Entry = { node: SerializedNode; inZone: boolean; parentTag?: string };
-	const stack: Entry[] = root ? [{ node: root, inZone: rootInZone }] : [];
+	const stack = root ? [{ node: root, parentInZone: rootInZone }] : [];
 	for (let entry = stack.pop(); entry; entry = stack.pop()) {
-		const { node, parentTag } = entry;
-		const inZone =
-			node.type === RRWEB_TEXT_NODE
-				? entry.inZone
-				: entry.inZone || isMaskZone(node.attributes);
+		const { node, parentInZone } = entry;
+		const inZone = parentInZone || isZone(node);
 		if (node.id !== undefined) zoneOfRecordedNode.set(node.id, inZone);
-		if (node.type === RRWEB_TEXT_NODE) {
-			if (inZone) maskTextNode(node, parentTag);
-			continue;
-		}
 		maskAttributes(node.attributes, node.tagName, inZone);
 		for (const child of node.childNodes ?? []) {
-			stack.push({ node: child, inZone, parentTag: node.tagName });
+			stack.push({ node: child, parentInZone: inZone });
 		}
 	}
 }
@@ -298,11 +285,15 @@ function recorderMirror(): RecorderMirror | undefined {
 
 function isLiveNodeInZone(id: number): boolean | undefined {
 	const node = recorderMirror()?.getNode(id);
+	if (node?.nodeType === DOM_DOCUMENT_NODE) {
+		const frame = (node as Document).defaultView?.frameElement;
+		return frame ? isInZone(frame) : false;
+	}
 	const element =
 		node?.nodeType === DOM_ELEMENT_NODE
 			? (node as Element)
 			: node?.parentElement;
-	return element ? isInMaskZone(element) : undefined;
+	return element ? isInZone(element) : undefined;
 }
 
 function isRecordedNodeInZone(id: number | undefined): boolean {
@@ -336,11 +327,6 @@ function maskEvent(event: RecordingEvent): void {
 	}
 	for (const add of event.data.adds ?? []) {
 		maskNodeTree(add.node, isRecordedNodeInZone(add.parentId));
-	}
-	for (const change of event.data.texts ?? []) {
-		if (typeof change.value === "string" && isRecordedNodeInZone(change.id)) {
-			change.value = maskText(change.value);
-		}
 	}
 	for (const change of event.data.attributes ?? []) {
 		maskAttributes(
@@ -416,9 +402,8 @@ export const POSTHOG_PRIVACY_CONFIG = {
 	session_recording: {
 		maskAllInputs: true,
 		maskInputFn: maskRecordedInput,
-		maskTextSelector: "*",
-		maskTextFn: maskRecordedText,
-		blockSelector: "img",
+		maskTextSelector: EDITABLE_SELECTOR,
+		blockSelector: BLOCK_SELECTOR,
 		compress_events: false,
 	},
 };

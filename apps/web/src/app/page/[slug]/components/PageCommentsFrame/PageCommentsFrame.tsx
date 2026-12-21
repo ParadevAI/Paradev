@@ -2,7 +2,6 @@
 
 import { pagePresenceUrl } from "@superset/shared/page-presence";
 import { pageStorageSocketUrl } from "@superset/shared/page-storage-ticket";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import {
 	AllCommentsButton,
 	CommentsPanel,
@@ -114,7 +113,7 @@ export function PageCommentsFrame({
 				version={previewing ? null : (offered?.version ?? null)}
 				onView={viewOffered}
 			/>
-			<div {...recordingMaskProps} className="relative flex min-h-0 flex-1">
+			<div className="ph-mask relative flex min-h-0 flex-1">
 				<main className="ph-no-capture min-h-0 flex-1">
 					<PageCommentsView
 						pageId={pageId}

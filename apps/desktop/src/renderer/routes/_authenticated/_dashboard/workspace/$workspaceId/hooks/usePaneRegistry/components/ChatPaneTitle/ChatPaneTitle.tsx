@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { RendererContext, WorkspaceStore } from "@superset/panes";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -125,9 +124,7 @@ export function ChatPaneTitle({
 				onClick={stopHeaderClick}
 			>
 				<span className="shrink-0 text-muted-foreground">{icon}</span>
-				<span {...recordingMaskProps} className="truncate">
-					{title}
-				</span>
+				<span className="ph-mask truncate">{title}</span>
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 		</DropdownMenuTrigger>

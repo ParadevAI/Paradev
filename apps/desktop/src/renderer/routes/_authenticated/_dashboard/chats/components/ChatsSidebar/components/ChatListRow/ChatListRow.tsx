@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ChatRow } from "@superset/chats-core";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -81,9 +80,8 @@ export const ChatListRow = memo(function ChatListRow({
 				</span>
 				<span className="flex min-w-0 items-center gap-1.5">
 					<span
-						{...recordingMaskProps}
 						className={cn(
-							"min-w-0 flex-1 truncate text-xs leading-[18px]",
+							"ph-mask min-w-0 flex-1 truncate text-xs leading-[18px]",
 							row.asking ? "text-highlight" : "text-muted-foreground",
 						)}
 					>

@@ -1,7 +1,6 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { LuCheck, LuClipboard } from "react-icons/lu";
@@ -92,9 +91,8 @@ export function CliAuthCodeDisplay({ code, state }: CliAuthCodeDisplayProps) {
 				className="bg-muted/50 hover:bg-muted/70 focus-visible:ring-ring/50 w-fit max-w-full cursor-pointer overflow-x-auto rounded-lg border px-6 py-4 text-left transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
 			>
 				<code
-					{...recordingMaskProps}
 					ref={codeRef}
-					className="font-mono text-sm whitespace-nowrap"
+					className="ph-no-capture font-mono text-sm whitespace-nowrap"
 				>
 					{value}
 				</code>

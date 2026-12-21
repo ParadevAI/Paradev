@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import {
 	ContextMenu,
@@ -72,7 +71,7 @@ function TabItemContent<TData>({
 	const [isEditing, setIsEditing] = useState(false);
 	const [editValue, setEditValue] = useState("");
 	const { title, isReportedByPane } = useResolvedTabTitle(tab, tabs, registry);
-	const titleMask = isReportedByPane ? recordingMaskProps : {};
+	const titleMaskClass = isReportedByPane ? "ph-mask" : undefined;
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
 	const startEditing = () => {
@@ -136,9 +135,9 @@ function TabItemContent<TData>({
 				{/* biome-ignore lint/a11y/noStaticElementInteractions: clicking a tab selects it */}
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: tabs are pointer-driven; keyboard nav is out of scope here */}
 				<div
-					{...titleMask}
 					ref={setRef}
 					className={cn(
+						titleMaskClass,
 						isCards
 							? cn(headerTabClassName(isActive), "group relative w-full")
 							: cn(
@@ -199,7 +198,7 @@ function TabItemContent<TData>({
 										</OverflowFadeText>
 									</div>
 								</TooltipTrigger>
-								<TooltipContent {...titleMask} side="bottom">
+								<TooltipContent className={titleMaskClass} side="bottom">
 									{title}
 								</TooltipContent>
 							</Tooltip>

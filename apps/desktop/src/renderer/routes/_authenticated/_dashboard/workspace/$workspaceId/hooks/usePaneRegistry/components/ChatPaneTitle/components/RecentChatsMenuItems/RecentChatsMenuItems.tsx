@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import type { WorkspaceStore } from "@superset/panes";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenuItem,
@@ -62,7 +61,7 @@ export function RecentChatsMenuItems({
 					<span className="w-3.5 shrink-0">
 						{isCurrent(entry) && <Check className="size-3.5" />}
 					</span>
-					<span {...recordingMaskProps} className="min-w-0 flex-1 truncate">
+					<span className="ph-mask min-w-0 flex-1 truncate">
 						{entry.title || t({ message: "Untitled chat" })}
 					</span>
 					{entry.updatedAt > 0 && (

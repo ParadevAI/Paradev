@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
 	maskRecordedInput,
-	maskRecordedText,
 	maskRecordingEvents,
 	POSTHOG_PRIVACY_CONFIG,
 	scrubExceptionPaths,
@@ -12,27 +11,39 @@ type Attrs = Record<string, string>;
 
 function matchesSelector(attributes: Attrs, selector: string): boolean {
 	return selector.split(",").some((part) => {
-		const match = part
-			.trim()
-			.match(/^\[([\w-]+)\](?::not\(\[\1="([^"]*)"\]\))?$/);
-		if (!match?.[1]) return false;
+		const trimmed = part.trim();
+		if (trimmed.startsWith(".")) {
+			return (attributes.class ?? "").split(" ").includes(trimmed.slice(1));
+		}
+		const match = trimmed.match(/^\[([\w-]+)\](?::not\(\[\1="([^"]*)"\]\))?$/);
+		if (!match?.[1]) return attributes.tagName === trimmed;
 		const name = match[1];
-		const excluded = match[2];
-		return name in attributes && attributes[name] !== excluded;
+		return name in attributes && attributes[name] !== match[2];
 	});
 }
 
-function elementInside(
-	ancestors: Attrs[],
-	root: { host?: unknown } = {},
-): HTMLElement {
+function elementInside(ancestors: Attrs[], host?: unknown): Element {
 	return {
 		nodeType: 1,
 		closest: (selector: string) =>
 			ancestors.find((attributes) => matchesSelector(attributes, selector)) ??
 			null,
-		getRootNode: () => root,
-	} as unknown as HTMLElement;
+		getRootNode: () => ({ host }),
+	} as unknown as Element;
+}
+
+function withMirror(nodes: Map<number, unknown>, run: () => void) {
+	const global = globalThis as { __PosthogExtensions__?: unknown };
+	global.__PosthogExtensions__ = {
+		rrweb: {
+			record: { mirror: { getNode: (id: number) => nodes.get(id) ?? null } },
+		},
+	};
+	try {
+		run();
+	} finally {
+		delete global.__PosthogExtensions__;
+	}
 }
 
 function text(textContent: string) {
@@ -47,26 +58,19 @@ function fullSnapshot(childNodes: unknown[]) {
 	return snapshot([{ type: 2, data: { node: { childNodes } } }]);
 }
 
-describe("maskRecordedText", () => {
-	test("keeps text outside mask zones", () => {
-		expect(
-			maskRecordedText("New workspace", elementInside([{ class: "row" }])),
-		).toBe("New workspace");
-	});
-
-	test("masks text in mask zones, contenteditables and shadow roots in them", () => {
-		const zone = elementInside([{ "data-ph-mask": "" }]);
-		expect(maskRecordedText("fix login bug", zone)).toBe("*** ***** ***");
-		expect(
-			maskRecordedText("draft", elementInside([{ contenteditable: "true" }])),
-		).toBe("*****");
-		expect(
-			maskRecordedText(
-				"main.ts",
-				elementInside([{ contenteditable: "false" }], { host: zone }),
-			),
-		).toBe("*******");
-		expect(maskRecordedText("main")).toBe("****");
+describe("POSTHOG_PRIVACY_CONFIG", () => {
+	test("leaves zone text to the recorder's own classes", () => {
+		const { session_recording } = POSTHOG_PRIVACY_CONFIG;
+		expect(session_recording).not.toHaveProperty("maskTextFn");
+		expect(session_recording.maskTextSelector).toBe(
+			'[contenteditable]:not([contenteditable="false"])',
+		);
+		expect(session_recording.blockSelector.split(", ")).toEqual([
+			"img",
+			".xterm",
+			".cm-editor",
+			"diffs-container",
+		]);
 	});
 });
 
@@ -185,7 +189,6 @@ describe("maskRecordingEvents", () => {
 			},
 		]);
 
-		expect(POSTHOG_PRIVACY_CONFIG.session_recording.blockSelector).toBe("img");
 		expect(maskRecordingEvents(capture)).toEqual(
 			snapshot([
 				{
@@ -223,126 +226,94 @@ describe("maskRecordingEvents", () => {
 			]),
 		);
 	});
-	test("keeps snapshot text and labels outside mask zones only", () => {
+	test("keeps labels outside zones and leaves text to the recorder", () => {
 		const labelled = (label: string) => ({
 			tagName: "button",
 			attributes: { "aria-label": label, placeholder: label, alt: label },
 		});
+		const zone = (attributes: Attrs, label: string, tagName = "div") => ({
+			tagName,
+			attributes,
+			childNodes: [text("**"), { ...labelled(label), isShadow: true }],
+		});
 		const capture = fullSnapshot([
 			text("Create workspace"),
 			labelled("Close"),
-			{
-				tagName: "div",
-				attributes: { "data-ph-mask": "" },
-				childNodes: [
-					text("my secret"),
-					labelled("main.ts"),
-					{ tagName: "style", childNodes: [text("a { color: red }")] },
-				],
-			},
-			{
-				tagName: "div",
-				attributes: { contenteditable: "" },
-				childNodes: [text("draft")],
-			},
-			{
-				tagName: "div",
-				attributes: { contenteditable: "false" },
-				childNodes: [text("Read only")],
-			},
-			{
-				tagName: "div",
-				attributes: { class: "flex ph-no-capture" },
-				childNodes: [text("output")],
-			},
+			zone({ class: "flex ph-mask" }, "main.ts"),
+			zone({ class: "ph-no-capture" }, "main.ts"),
+			zone({ class: "xterm" }, "main.ts"),
+			zone({}, "main.ts", "diffs-container"),
+			zone({ contenteditable: "" }, "main.ts"),
+			zone({ contenteditable: "false" }, "Read only"),
 		]);
 
 		expect(maskRecordingEvents(capture)).toEqual(
 			fullSnapshot([
 				text("Create workspace"),
 				labelled("Close"),
-				{
-					tagName: "div",
-					attributes: { "data-ph-mask": "" },
-					childNodes: [
-						text("** ******"),
-						labelled("***"),
-						{ tagName: "style", childNodes: [text("a { color: red }")] },
-					],
-				},
-				{
-					tagName: "div",
-					attributes: { contenteditable: "" },
-					childNodes: [text("*****")],
-				},
-				{
-					tagName: "div",
-					attributes: { contenteditable: "false" },
-					childNodes: [text("Read only")],
-				},
-				{
-					tagName: "div",
-					attributes: { class: "flex ph-no-capture" },
-					childNodes: [text("******")],
-				},
+				zone({ class: "flex ph-mask" }, "***"),
+				zone({ class: "ph-no-capture" }, "***"),
+				zone({ class: "xterm" }, "***"),
+				zone({}, "***", "diffs-container"),
+				zone({ contenteditable: "" }, "***"),
+				zone({ contenteditable: "false" }, "Read only"),
 			]),
 		);
 	});
 
-	test("masks mutations in mask zones and on nodes never seen", () => {
+	test("masks labels in mutations behind zoned hosts and on nodes never seen", () => {
 		const OUTSIDE = 1;
-		const INSIDE = 2;
+		const IN_ZONE = 2;
+		const IN_SHADOW = 3;
+		const FRAME_DOCUMENT = 4;
+		const zoneHost = elementInside([{ class: "ph-no-capture" }]);
 		const nodes = new Map<number, unknown>([
 			[OUTSIDE, elementInside([])],
 			[
-				INSIDE,
-				{ nodeType: 3, parentElement: elementInside([{ "data-ph-mask": "" }]) },
+				IN_ZONE,
+				{ nodeType: 3, parentElement: elementInside([{ class: "ph-mask" }]) },
+			],
+			[IN_SHADOW, elementInside([], zoneHost)],
+			[
+				FRAME_DOCUMENT,
+				{ nodeType: 9, defaultView: { frameElement: zoneHost } },
 			],
 		]);
-		const mutation = (id: number | undefined, value: string) => ({
-			adds: [{ parentId: id, node: text(value) }],
-			texts: [{ id, value }],
-			attributes: [{ id, attributes: { "aria-label": value } }],
+		const mutation = (id: number, label: string) => ({
+			adds: [
+				{ parentId: id, node: { tagName: "span", attributes: { alt: label } } },
+			],
+			attributes: [{ id, attributes: { "aria-label": label } }],
 		});
-		const removedLabel = { id: 10, type: 3, textContent: "Worktree" };
+		const removedLabel = { id: 10, tagName: "span", attributes: {} };
+		const labelOn = (id: number, label: string) => ({
+			type: 3,
+			data: {
+				source: 0,
+				attributes: [{ id, attributes: { "aria-label": label } }],
+			},
+		});
 		const capture = snapshot([
 			{ type: 3, data: { source: 0, ...mutation(OUTSIDE, "Done") } },
-			{ type: 3, data: { source: 0, ...mutation(INSIDE, "secret") } },
+			{ type: 3, data: { source: 0, ...mutation(IN_ZONE, "secret") } },
+			{ type: 3, data: { source: 0, ...mutation(IN_SHADOW, "secret") } },
+			{ type: 3, data: { source: 0, ...mutation(FRAME_DOCUMENT, "secret") } },
 			{ type: 3, data: { source: 0, ...mutation(99, "gone") } },
 			{
 				type: 3,
 				data: { source: 0, adds: [{ parentId: OUTSIDE, node: removedLabel }] },
 			},
-			{ type: 3, data: { source: 0, texts: [{ id: 10, value: "Local" }] } },
+			labelOn(10, "Local"),
 		]);
-		const global = globalThis as { __PosthogExtensions__?: unknown };
-		global.__PosthogExtensions__ = {
-			rrweb: {
-				record: { mirror: { getNode: (id: number) => nodes.get(id) ?? null } },
-			},
-		};
-		try {
+
+		withMirror(nodes, () => {
 			expect(maskRecordingEvents(capture)).toEqual(
 				snapshot([
 					{ type: 3, data: { source: 0, ...mutation(OUTSIDE, "Done") } },
-					{
-						type: 3,
-						data: {
-							source: 0,
-							adds: [{ parentId: INSIDE, node: text("******") }],
-							texts: [{ id: INSIDE, value: "******" }],
-							attributes: [{ id: INSIDE, attributes: { "aria-label": "***" } }],
-						},
-					},
-					{
-						type: 3,
-						data: {
-							source: 0,
-							adds: [{ parentId: 99, node: text("****") }],
-							texts: [{ id: 99, value: "****" }],
-							attributes: [{ id: 99, attributes: { "aria-label": "***" } }],
-						},
-					},
+					{ type: 3, data: { source: 0, ...mutation(IN_ZONE, "***") } },
+					{ type: 3, data: { source: 0, ...mutation(IN_SHADOW, "***") } },
+					{ type: 3, data: { source: 0, ...mutation(FRAME_DOCUMENT, "***") } },
+					{ type: 3, data: { source: 0, ...mutation(99, "***") } },
 					{
 						type: 3,
 						data: {
@@ -350,12 +321,10 @@ describe("maskRecordingEvents", () => {
 							adds: [{ parentId: OUTSIDE, node: removedLabel }],
 						},
 					},
-					{ type: 3, data: { source: 0, texts: [{ id: 10, value: "Local" }] } },
+					labelOn(10, "Local"),
 				]),
 			);
-		} finally {
-			delete global.__PosthogExtensions__;
-		}
+		});
 	});
 });
 

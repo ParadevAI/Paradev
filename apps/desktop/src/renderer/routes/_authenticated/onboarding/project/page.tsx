@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
 import { toast } from "@superset/ui/sonner";
@@ -333,10 +332,7 @@ function OnboardingProjectPage() {
 					</form>
 					{cloneError && (
 						<div role="alert" className="flex flex-col items-start gap-2">
-							<p
-								{...recordingMaskProps}
-								className="select-text cursor-text break-words text-xs text-destructive"
-							>
+							<p className="ph-mask select-text cursor-text break-words text-xs text-destructive">
 								{cloneError.message}
 							</p>
 							{cloneError.needsGhAuth && (

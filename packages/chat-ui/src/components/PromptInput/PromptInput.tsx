@@ -5,7 +5,7 @@ import {
 	LexicalComposer as LexicalRoot,
 } from "@lexical/react/LexicalComposer";
 import { i18n } from "@superset/i18n";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
+import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { ComposerBody } from "./components/ComposerBody";
 import { COMPOSER_NODES } from "./constants";
@@ -79,7 +79,7 @@ export function PromptInput({
 	}));
 
 	return (
-		<div {...recordingMaskProps} className={className}>
+		<div className={cn("ph-mask", className)}>
 			<LexicalRoot initialConfig={initialConfig}>
 				<ChipRenderProvider renderChip={renderChip}>
 					<ComposerBody

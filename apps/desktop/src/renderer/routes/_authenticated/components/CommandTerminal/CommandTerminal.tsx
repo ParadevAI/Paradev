@@ -1,6 +1,5 @@
 import "@xterm/xterm/css/xterm.css";
 import { errorMessage } from "@superset/i18n/errors";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { toast } from "@superset/ui/sonner";
 import { useEffect, useRef } from "react";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
@@ -126,10 +125,7 @@ export function CommandTerminal({
 	}, [appearance]);
 
 	return (
-		<div
-			{...recordingMaskProps}
-			className="relative h-full w-full overflow-hidden"
-		>
+		<div className="ph-no-capture relative h-full w-full overflow-hidden">
 			<div ref={containerRef} className="h-full w-full" />
 		</div>
 	);

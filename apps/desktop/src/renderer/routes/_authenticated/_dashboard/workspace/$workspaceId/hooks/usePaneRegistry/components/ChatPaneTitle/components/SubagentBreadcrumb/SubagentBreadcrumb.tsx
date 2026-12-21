@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { ChevronRight } from "lucide-react";
 import { Fragment, type MouseEvent, type ReactNode } from "react";
 import type { SubagentCrumb } from "../../../../stores/chatSubagentStore";
@@ -25,9 +24,8 @@ export function SubagentBreadcrumb({
 	return (
 		// biome-ignore lint/a11y/useKeyWithClickEvents: keeps a crumb click from also pinning the pane
 		<nav
-			{...recordingMaskProps}
 			aria-label={t({ message: "Breadcrumb" })}
-			className="flex min-w-0 items-center gap-1 text-xs"
+			className="ph-mask flex min-w-0 items-center gap-1 text-xs"
 			onClick={stopHeaderClick}
 		>
 			{root}

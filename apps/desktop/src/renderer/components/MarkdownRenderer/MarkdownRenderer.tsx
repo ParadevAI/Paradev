@@ -1,4 +1,3 @@
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { cn } from "@superset/ui/utils";
 import { memo, useRef } from "react";
 import type { Components } from "react-markdown";
@@ -61,9 +60,8 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
 	return (
 		<SelectionContextMenu selectAllContainerRef={articleRef}>
 			<div
-				{...recordingMaskProps}
 				className={cn(
-					"markdown-renderer h-full overflow-y-auto select-text",
+					"ph-mask markdown-renderer h-full overflow-y-auto select-text",
 					config.wrapperClass,
 					className,
 				)}

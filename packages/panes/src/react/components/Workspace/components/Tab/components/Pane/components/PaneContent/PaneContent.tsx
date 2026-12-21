@@ -1,4 +1,3 @@
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import type { ReactNode } from "react";
 
 interface PaneContentProps {
@@ -18,8 +17,7 @@ export function PaneContent({
 	return (
 		<div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
 			<div
-				{...recordingMaskProps}
-				className={`flex min-h-0 min-w-0 flex-1 overflow-hidden transition-opacity duration-150 ${
+				className={`ph-mask flex min-h-0 min-w-0 flex-1 overflow-hidden transition-opacity duration-150 ${
 					insetsAside ? "" : "pr-[var(--pane-aside-inset,0px)]"
 				} ${dimmed ? "opacity-70" : ""}`}
 			>

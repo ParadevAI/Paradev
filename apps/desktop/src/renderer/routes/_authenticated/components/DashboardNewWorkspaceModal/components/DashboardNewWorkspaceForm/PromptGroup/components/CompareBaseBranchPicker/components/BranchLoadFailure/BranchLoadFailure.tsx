@@ -1,6 +1,5 @@
 import { Trans } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { getBranchLoadFailure } from "../../utils/getBranchLoadFailure";
 
@@ -41,10 +40,7 @@ export function BranchLoadFailure({
 						)}
 					</span>
 				</TooltipTrigger>
-				<TooltipContent
-					{...recordingMaskProps}
-					className="max-w-80 break-words"
-				>
+				<TooltipContent className="ph-mask max-w-80 break-words">
 					{failure.kind === "project-dir-missing"
 						? failure.repoPath
 						: errorMessage(error)}

@@ -508,7 +508,7 @@ export function MessageComposerBody({
 				<RichTextPlugin
 					contentEditable={
 						<ContentEditable
-							className="prompt-input-editor ph-no-capture"
+							className="prompt-input-editor ph-mask"
 							aria-label={placeholder}
 							spellCheck
 						/>

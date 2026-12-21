@@ -6,7 +6,8 @@ const REPO_ROOT = join(import.meta.dir, "../../..");
 const DESKTOP = "apps/desktop/src/renderer";
 const AUTHENTICATED = `${DESKTOP}/routes/_authenticated`;
 const DASHBOARD = `${AUTHENTICATED}/_dashboard`;
-const MASK = "{...recordingMaskProps}";
+const PANES = `${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components`;
+const MASK = "ph-mask";
 const BLOCK = "ph-no-capture";
 
 const CONTENT_SURFACES: [file: string, marker: string][] = [
@@ -16,35 +17,45 @@ const CONTENT_SURFACES: [file: string, marker: string][] = [
 	],
 	[
 		"packages/panes/src/react/components/Workspace/components/TabBar/components/TabItem/TabItem.tsx",
-		"isReportedByPane ? recordingMaskProps",
+		`isReportedByPane ? "${MASK}"`,
 	],
 	["packages/chat-ui/src/components/PromptInput/PromptInput.tsx", MASK],
 	[
-		`${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatPaneTitle/ChatPaneTitle.tsx`,
+		"packages/chat-ui/src/components/PromptInput/components/ComposerBody/ComposerBody.tsx",
 		MASK,
 	],
+	[`${PANES}/ChatSession/components/Transcript/Transcript.tsx`, MASK],
+	[`${PANES}/ChatPaneTitle/ChatPaneTitle.tsx`, MASK],
 	[
-		`${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/TerminalPane/components/TerminalSessionDropdown/TerminalSessionDropdown.tsx`,
+		`${PANES}/TerminalPane/components/TerminalSessionDropdown/TerminalSessionDropdown.tsx`,
 		MASK,
 	],
-	[`${AUTHENTICATED}/components/CommandTerminal/CommandTerminal.tsx`, MASK],
-	[
-		`${DESKTOP}/lib/terminal/terminal-parking.ts`,
-		"setAttribute(RECORDING_MASK_ATTRIBUTE",
-	],
+	[`${PANES}/TerminalPane/TerminalPane.tsx`, BLOCK],
+	[`${PANES}/DiffPane/DiffPane.tsx`, BLOCK],
+	[`${PANES}/FilePane/FilePane.tsx`, BLOCK],
+	[`${AUTHENTICATED}/components/CommandTerminal/CommandTerminal.tsx`, BLOCK],
+	[`${DESKTOP}/lib/terminal/terminal-parking.ts`, `classList.add("${BLOCK}")`],
 	[`${DESKTOP}/components/MarkdownRenderer/MarkdownRenderer.tsx`, MASK],
-	[`${DESKTOP}/components/MarkdownEditor/MarkdownEditor.tsx`, BLOCK],
+	[`${DESKTOP}/components/MarkdownEditor/MarkdownEditor.tsx`, MASK],
 	[`${AUTHENTICATED}/components/CodeEditor/CodeEditor.tsx`, BLOCK],
 	[`${DESKTOP}/components/CommentBody/CommentBody.tsx`, MASK],
 	[`${DASHBOARD}/chats/$chatId/components/ChatScreen/ChatScreen.tsx`, MASK],
 	[`${DASHBOARD}/components/PageViewer/PageViewer.tsx`, MASK],
 	[
 		`${AUTHENTICATED}/components/EnvironmentView/components/EnvironmentVariables/EnvironmentVariables.tsx`,
-		MASK,
+		BLOCK,
 	],
 	[
 		`${AUTHENTICATED}/components/CloudOnboardingModal/components/AgentAccountStep/components/DeviceCodePanel/DeviceCodePanel.tsx`,
-		MASK,
+		BLOCK,
+	],
+	[
+		`${AUTHENTICATED}/settings/api-keys/components/ApiKeysSettings/ApiKeysSettings.tsx`,
+		BLOCK,
+	],
+	[
+		"apps/web/src/app/cli/auth/code/components/CliAuthCodeDisplay/CliAuthCodeDisplay.tsx",
+		BLOCK,
 	],
 	[
 		"apps/web/src/app/page/[slug]/components/PageCommentsFrame/PageCommentsFrame.tsx",
