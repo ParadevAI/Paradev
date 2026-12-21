@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 import { useMinuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
+import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { PingDot } from "@/screens/(authenticated)/components/PingDot";
 import { WaveSpinner } from "@/screens/(authenticated)/components/WaveSpinner";
 import { compactTime } from "@/screens/(authenticated)/workspace/[id]/utils/compactTime";
@@ -36,30 +37,41 @@ export function WorkspaceStatus({
 
 	if (creating) {
 		return (
-			<View accessibilityLabel={t({ message: "Creating the sandbox" })}>
+			<View
+				accessibilityLabel={t({ message: "Creating the sandbox" })}
+				className={LIST_GRID.markSlot}
+			>
 				<WaveSpinner color={theme.mutedForeground} />
 			</View>
 		);
 	}
 	if (failedLabel || attention === "failed") {
 		return (
-			<Icon
-				as={Info}
-				accessibilityLabel={failedLabel ?? attentionLabel("failed")}
-				className="size-3.5 text-red-400"
-			/>
+			<View className={LIST_GRID.markSlot}>
+				<Icon
+					as={Info}
+					accessibilityLabel={failedLabel ?? attentionLabel("failed")}
+					className="size-3.5 text-red-400"
+				/>
+			</View>
 		);
 	}
 	if (attention === "permission") {
 		return (
-			<View accessibilityLabel={attentionLabel("permission")}>
-				<PingDot color="#eab308" size={6} />
+			<View
+				accessibilityLabel={attentionLabel("permission")}
+				className={LIST_GRID.markSlot}
+			>
+				<PingDot color="#eab308" size={8} />
 			</View>
 		);
 	}
 	if (attention === "working") {
 		return (
-			<View accessibilityLabel={attentionLabel("working")}>
+			<View
+				accessibilityLabel={attentionLabel("working")}
+				className={LIST_GRID.markSlot}
+			>
 				<WaveSpinner color={theme.foreground} />
 			</View>
 		);
@@ -68,8 +80,10 @@ export function WorkspaceStatus({
 		return (
 			<View
 				accessibilityLabel={attentionLabel("review")}
-				className="size-1.5 rounded-full bg-green-500"
-			/>
+				className={LIST_GRID.markSlot}
+			>
+				<View className="size-2 rounded-full bg-green-500" />
+			</View>
 		);
 	}
 	if (!showTime || lastActiveAt === null) return null;

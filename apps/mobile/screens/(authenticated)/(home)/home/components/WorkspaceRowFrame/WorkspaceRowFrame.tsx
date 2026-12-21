@@ -115,8 +115,8 @@ export function WorkspaceRowFrame({
 					ph-label="workspace-row-pull-request"
 					variant="ghost"
 					size="icon"
-					className="-my-1 size-7 rounded-md"
-					hitSlop={8}
+					className="size-6 rounded-md"
+					hitSlop={10}
 					onPress={pullRequest.onPress}
 				>
 					<Icon

@@ -1158,6 +1158,12 @@ msgstr "{hostName} je offline"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} skryje"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Smažou se # hodinu po archivaci} few {Smažou se # hodiny po archivaci} many {Smažou se # hodiny po archivaci} other {Smažou se # hodin po archivaci}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Pracovní prostory na vašich zařízeních se smažou # hodinu po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # hodin po archivaci}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} hodin na místo měsíčně"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (toto zařízení)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (není ve vašem tarifu)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# výsledek pro „{query}“} few {# výsledky pro „{query}“} other {# výsledků pro „{query}“}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Najednou nejvýše # host} few {Najednou nejvýše # hosty} other {Najednou nejvýše # hostů}}"
@@ -1539,6 +1543,14 @@ msgstr "{shown} z {total}"
 #. placeholder {1}: formatTokens(shownTokens)
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "zobrazeno {shownCount} · {0} · {1} tokenů"
+
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
 
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
@@ -2522,6 +2534,12 @@ msgstr "Přiřaďte pracovní prostory v1 k odpovídajícím importovaným proje
 
 msgid "After"
 msgstr "Po"
+
+msgid "After 1 day"
+msgstr "Po 1 dni"
+
+msgid "After 1 hour"
+msgstr "Po 1 hodině"
 
 msgid "After 3 days"
 msgstr "Po 3 dnech"
@@ -4522,6 +4540,9 @@ msgstr "Změny uloženy"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Měním konfiguraci prostředí"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Změna tohoto nastavení se vztahuje i na stávající archivy. Volba „Ihned“ vám dá 1 minutu na vrácení akce. Při smazání se větev zachová a necommitnuté změny se uloží."
 
 msgid "Changing to {label}…"
 msgstr "Mění se na {label}…"
@@ -6553,6 +6574,9 @@ msgstr "Terminál se nepodařilo zavřít"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Nepodařilo se ověřit stav hvězdy. Zkontrolujte, že je nainstalované GitHub CLI (`gh`), že jste přihlášeni a že máte připojení k síti"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Přepnutí organizace se nepodařilo potvrdit"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Připojení se nezdařilo (chyba {status}). Zkuste to znovu."
 
@@ -6674,6 +6698,9 @@ msgstr "Data tohoto běhu se nepodařilo načíst."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Vaše chaty se nepodařilo načíst. Zkoušíme to znovu…"
+
+msgid "Couldn't load your organizations."
+msgstr "Organizace se nepodařilo načíst."
 
 msgid "Couldn't load your plugins."
 msgstr "Vaše pluginy se nepodařilo načíst."
@@ -6866,6 +6893,9 @@ msgstr "Úlohu na pozadí se nepodařilo zastavit"
 
 msgid "Couldn't stop the chat"
 msgstr "Chat se nepodařilo zastavit"
+
+msgid "Couldn't switch organization"
+msgstr "Organizaci se nepodařilo přepnout"
 
 msgid "Couldn't switch the account"
 msgstr "Účet se nepodařilo přepnout"
@@ -7269,6 +7299,9 @@ msgstr "Aktuální přístup"
 
 msgid "Current level"
 msgstr "Aktuální úroveň"
+
+msgid "Current organization"
+msgstr "Aktuální organizace"
 
 msgid "Current pace"
 msgstr "Aktuální tempo"
@@ -8061,6 +8094,9 @@ msgstr "Najít vývojové servery ve vaší síti a připojit se k nim."
 
 msgid "Discovery index"
 msgstr "Index pro vyhledávání"
+
+msgid "Disk per workspace"
+msgstr "Disk na pracovní prostor"
 
 msgid "Disk version"
 msgstr "Verze na disku"
@@ -10867,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Okamžitě"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "„Okamžitě“ smaže pracovní prostor minutu po archivaci. V tu minutu se spustí teardown a obnovení po něm znovu spustí setup. Necommitnuté změny se uloží a větve zůstanou."
-
 msgid "Impersonates someone"
 msgstr "Vydává se za někoho jiného"
 
@@ -12569,6 +12602,9 @@ msgstr "Cloudové pracovní prostory nevázané na počítač, které naběhnou 
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS zobrazuje oznámení a přehrává jejich zvuk, takže ho režim Nerušit může ztlumit."
 
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
@@ -15523,6 +15559,9 @@ msgstr "URL organizace změněna!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Organizace: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Organizace"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Rozdělte práci do týmů. Úkoly a integrace se mohou synchronizovat po týmech."
@@ -21217,6 +21256,9 @@ msgstr "Pravidelnost · aktivní dny z 30"
 msgid "Switch account"
 msgstr "Přepnout účet"
 
+msgid "Switch account?"
+msgstr "Přepnout účet?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Přejděte z Orca na {companyName}"
 
@@ -25043,6 +25085,10 @@ msgstr "Byli byste <0>#{0}</0> z {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Byli byste mezi prvními v žebříčku."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Odhlásíme vás z účtu {0}, abyste se mohli přihlásit jiným účtem."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Pro používání Paradev na tomto zařízení se budete muset znovu přihlásit."

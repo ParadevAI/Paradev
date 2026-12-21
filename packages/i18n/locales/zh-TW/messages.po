@@ -1158,6 +1158,12 @@ msgstr "{hostName}已離線"
 msgid "{hotkeyText} to hide"
 msgstr "按{hotkeyText}隱藏"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {封存 # 小時後刪除} other {封存 # 小時後刪除}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {你裝置上的工作區在封存 # 小時後刪除} other {你裝置上的工作區在封存 # 小時後刪除}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "每席位每月 {hours} 小時"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName}（此裝置）"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize}（不在你的方案中）"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {「{query}」的搜尋結果共 # 筆}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主機}}"
@@ -1539,6 +1543,14 @@ msgstr "{shown}/{total}"
 #. placeholder {1}: formatTokens(shownTokens)
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "顯示{shownCount}個 · {0} · {1}個token"
+
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
 
 msgid "{size}, {memory} GB"
 msgstr "{size}，{memory} GB"
@@ -2522,6 +2534,12 @@ msgstr "將 v1 工作區遷入已匯入的對應 v2 專案。"
 
 msgid "After"
 msgstr "變更後"
+
+msgid "After 1 day"
+msgstr "1 天後"
+
+msgid "After 1 hour"
+msgstr "1 小時後"
 
 msgid "After 3 days"
 msgstr "3 天後"
@@ -4522,6 +4540,9 @@ msgstr "更改已儲存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在變更環境設定"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "變更此設定也會影響已封存的工作區。選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
 
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"
@@ -6553,6 +6574,9 @@ msgstr "無法關閉終端機"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "無法確認加星狀態，請檢查是否已安裝並登入GitHub CLI（`gh`），以及網路是否連通"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "無法確認是否已切換組織"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "無法連線（錯誤 {status}）。請重試。"
 
@@ -6674,6 +6698,9 @@ msgstr "無法載入此次執行的酬載。"
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "無法載入你的聊天。正在重試…"
+
+msgid "Couldn't load your organizations."
+msgstr "無法載入你的組織。"
 
 msgid "Couldn't load your plugins."
 msgstr "無法載入你的外掛程式。"
@@ -6866,6 +6893,9 @@ msgstr "無法停止背景工作"
 
 msgid "Couldn't stop the chat"
 msgstr "無法停止聊天"
+
+msgid "Couldn't switch organization"
+msgstr "無法切換組織"
 
 msgid "Couldn't switch the account"
 msgstr "無法切換帳戶"
@@ -7269,6 +7299,9 @@ msgstr "目前的存取權限"
 
 msgid "Current level"
 msgstr "目前等級"
+
+msgid "Current organization"
+msgstr "目前的組織"
 
 msgid "Current pace"
 msgstr "目前速度"
@@ -8061,6 +8094,9 @@ msgstr "發現並連線你網路中的開發伺服器。"
 
 msgid "Discovery index"
 msgstr "探索索引"
+
+msgid "Disk per workspace"
+msgstr "每個工作區的磁碟"
 
 msgid "Disk version"
 msgstr "磁碟版本"
@@ -10867,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "立即"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "選擇「立即」時，工作區會在封存 1 分鐘後刪除。清理指令碼會在這 1 分鐘時執行，之後還原會重新執行設定指令碼。未提交的更改會被儲存，分支會保留。"
-
 msgid "Impersonates someone"
 msgstr "冒充他人"
 
@@ -12569,6 +12602,9 @@ msgstr "不繫結機器的雲端工作區，幾秒即可啟動，還能分享給
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS 會顯示通知並播放提示音，因此勿擾模式可以將其靜音。"
 
 msgid "macOS, Linux"
 msgstr "macOS、Linux"
@@ -15523,6 +15559,9 @@ msgstr "組織URL已更新！"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "組織：<0>{0}</0>"
+
+msgid "Organizations"
+msgstr "組織"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "把工作組織到團隊中。任務和整合可以按團隊同步。"
@@ -21217,6 +21256,9 @@ msgstr "持續性 · 30 天內的活躍天數"
 msgid "Switch account"
 msgstr "切換帳號"
 
+msgid "Switch account?"
+msgstr "切換帳號？"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "從 Orca 切換到 {companyName}"
 
@@ -25043,6 +25085,10 @@ msgstr "你將位列<0>#{0}</0>，共{1}人。"
 
 msgid "You'd be one of the first on the board."
 msgstr "你會是最早上榜的人之一。"
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "你將登出帳號 {0}，以便使用其他帳號登入。"
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "你需要重新登入才能在此裝置上使用Paradev。"

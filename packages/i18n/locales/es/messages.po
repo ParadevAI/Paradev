@@ -1158,6 +1158,12 @@ msgstr "{hostName} está sin conexión"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} para ocultar"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Se eliminan # hora después de archivarlos} other {Se eliminan # horas después de archivarlos}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Los espacios de trabajo de tus dispositivos se eliminan # hora después de archivarlos} other {Los espacios de trabajo de tus dispositivos se eliminan # horas después de archivarlos}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} horas por puesto al mes"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (este dispositivo)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (no incluido en tu plan)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# resultado para «{query}»} other {# resultados para «{query}»}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Hasta # host a la vez} other {Hasta # hosts a la vez}}"
@@ -1539,6 +1543,14 @@ msgstr "{shown} de {total}"
 #. placeholder {1}: formatTokens(shownTokens)
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount} mostrados · {0} · {1} tokens"
+
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
 
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
@@ -2522,6 +2534,12 @@ msgstr "Asocia los espacios de trabajo v1 a su proyecto v2 importado."
 
 msgid "After"
 msgstr "Después"
+
+msgid "After 1 day"
+msgstr "Tras 1 día"
+
+msgid "After 1 hour"
+msgstr "Tras 1 hora"
 
 msgid "After 3 days"
 msgstr "A los 3 días"
@@ -4522,6 +4540,9 @@ msgstr "Cambios guardados"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Cambiando configuración del entorno"
+
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Este cambio también se aplica a los espacios de trabajo ya archivados. Con «Inmediatamente» tienes 1 minuto para deshacer la acción. Al eliminar el espacio de trabajo se conserva la rama y se guardan los cambios sin confirmar."
 
 msgid "Changing to {label}…"
 msgstr "Cambiando a {label}…"
@@ -6553,6 +6574,9 @@ msgstr "No se pudo cerrar la terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "No se pudo confirmar el estado de la estrella. Comprueba que el CLI de GitHub (`gh`) esté instalado, con la sesión iniciada, y que tengas conexión de red"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "No se pudo confirmar el cambio de organización"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "No se pudo conectar (error {status}). Inténtalo de nuevo."
 
@@ -6674,6 +6698,9 @@ msgstr "No se pudo cargar la carga útil de esta ejecución."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "No se pudieron cargar tus chats. Reintentando…"
+
+msgid "Couldn't load your organizations."
+msgstr "No se pudieron cargar tus organizaciones."
 
 msgid "Couldn't load your plugins."
 msgstr "No se pudieron cargar tus plugins."
@@ -6866,6 +6893,9 @@ msgstr "No se pudo detener la tarea en segundo plano"
 
 msgid "Couldn't stop the chat"
 msgstr "No se pudo detener el chat"
+
+msgid "Couldn't switch organization"
+msgstr "No se pudo cambiar de organización"
 
 msgid "Couldn't switch the account"
 msgstr "No se pudo cambiar de cuenta"
@@ -7269,6 +7299,9 @@ msgstr "Acceso actual"
 
 msgid "Current level"
 msgstr "Nivel actual"
+
+msgid "Current organization"
+msgstr "Organización actual"
 
 msgid "Current pace"
 msgstr "Ritmo actual"
@@ -8061,6 +8094,9 @@ msgstr "Descubrir servidores de desarrollo de tu red y conectarte a ellos."
 
 msgid "Discovery index"
 msgstr "Índice de descubrimiento"
+
+msgid "Disk per workspace"
+msgstr "Disco por espacio de trabajo"
 
 msgid "Disk version"
 msgstr "Versión en disco"
@@ -10867,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Inmediatamente"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "«Inmediatamente» elimina un espacio de trabajo un minuto después de archivarlo. En ese minuto se ejecuta la limpieza, y restaurarlo después vuelve a ejecutar la configuración. Los cambios sin commit se guardan y las ramas se conservan."
-
 msgid "Impersonates someone"
 msgstr "Suplanta a alguien"
 
@@ -12569,6 +12602,9 @@ msgstr "Espacios de trabajo en la nube, sin atarse a una máquina, que arrancan 
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS muestra las notificaciones y reproduce su sonido, así que No molestar puede silenciarlo."
 
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
@@ -15523,6 +15559,9 @@ msgstr "¡URL de la organización actualizada!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Organización: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Organizaciones"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Organiza tu trabajo en equipos. Las tareas y las integraciones se pueden sincronizar por equipo."
@@ -21217,6 +21256,9 @@ msgstr "Constancia · días activos de 30"
 msgid "Switch account"
 msgstr "Cambiar de cuenta"
 
+msgid "Switch account?"
+msgstr "¿Cambiar de cuenta?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Cambia de Orca a {companyName}"
 
@@ -25043,6 +25085,10 @@ msgstr "Serías el <0>#{0}</0> de {1}."
 
 msgid "You'd be one of the first on the board."
 msgstr "Serías de los primeros en la clasificación."
+
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Se cerrará la sesión de {0} para que puedas iniciar sesión con otra cuenta."
 
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Tendrás que iniciar sesión de nuevo para usar Paradev en este dispositivo."

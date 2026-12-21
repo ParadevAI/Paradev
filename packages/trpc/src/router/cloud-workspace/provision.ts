@@ -13,6 +13,7 @@ import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
+import { organizationWorkspaceDriveBytes } from "../../lib/billing/plan";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
@@ -144,6 +145,9 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		return unchanged;
 	}
 	const template = await newWorkspaceTemplate(row.environmentId);
+	const maxSize = template
+		? undefined
+		: await organizationWorkspaceDriveBytes(row.organizationId);
 	if (row.workspaceDrive) {
 		return {
 			row,
@@ -151,6 +155,7 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 				template,
 				row.workspaceDrive,
 				environment.region,
+				maxSize,
 			),
 		};
 	}
@@ -166,7 +171,12 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		.where(eq(cloudWorkspaces.id, row.id));
 	return {
 		row: { ...row, workspaceDrive, version },
-		forked: forkWorkspaceDrive(template, workspaceDrive, environment.region),
+		forked: forkWorkspaceDrive(
+			template,
+			workspaceDrive,
+			environment.region,
+			maxSize,
+		),
 	};
 }
 
