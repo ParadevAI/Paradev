@@ -251,7 +251,7 @@ test("a monitor's matched line reaches the API and wakes its watch, which sends 
 	expect(await checkJob(turns, DEV, jobId)).toBe("running");
 	const notice = await lastNotice();
 	expect(notice).toContain(
-		`<task-id>${jobId}</task-id>\n<task-type>monitor</task-type>\n<status>event</status>\n<summary>Monitor "deploys" saw 1 new line</summary>\n<output-file>/agent/.exec/jobs/${sessionId}/${jobId}.log</output-file>\n<result>deployed v42</result>`,
+		`<task-id>${jobId}</task-id>\n<task-type>monitor</task-type>\n<status>event</status>\n<summary>Monitor "deploys" saw 1 new line</summary>\n<output-file>/tmp/dev-jobs/sessions/${sessionId}/${jobId}.log</output-file>\n<result>deployed v42</result>`,
 	);
 
 	await db

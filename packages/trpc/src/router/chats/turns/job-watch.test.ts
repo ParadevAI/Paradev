@@ -126,6 +126,15 @@ test("a stopped box is not started to ask: its job is lost", async () => {
 	expect(closed).toMatchObject([{ status: "lost", exitCode: null }]);
 });
 
+test("a job that a new box does not know is lost", async () => {
+	row = job({ id: await ran("echo before") });
+	rmSync(box.dirs.temp, { recursive: true, force: true });
+
+	expect(await checkJob(await awake(), AGENT, row.id)).toBe("ended");
+
+	expect(closed).toMatchObject([{ status: "lost", exitCode: null }]);
+});
+
 test("with its exit never posted, the backup poll finds the job ended in the box and records its exit code", async () => {
 	row = job({ id: await ran("exit 3") });
 
@@ -163,7 +172,7 @@ test("a job's notice is a task notification: how it ended, its output file and l
 		`<task-id>${row.id}</task-id>\n<task-type>shell</task-type>`,
 	);
 	expect(done).toContain(
-		`<summary>Command "the build" exited with code 0</summary>\n<output-file>/agent/.exec/jobs/${SESSION}/${row.id}.log</output-file>\n<result>a\nb</result>`,
+		`<summary>Command "the build" exited with code 0</summary>\n<output-file>/tmp/dev-jobs/sessions/${SESSION}/${row.id}.log</output-file>\n<result>a\nb</result>`,
 	);
 	expect(jobNotice(job({ status: "timed_out" }))).toContain(
 		'Command "the build" was stopped after its 30 min limit',

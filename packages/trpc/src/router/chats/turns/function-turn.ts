@@ -28,7 +28,7 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { BOX_JOBS_DIR, backgroundHost } from "./background-host";
+import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
@@ -322,7 +322,6 @@ export async function runFunctionStep(
 			canBackground,
 		}),
 		canBackground,
-		jobsDir: BOX_JOBS_DIR,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
 		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },

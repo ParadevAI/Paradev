@@ -1,5 +1,11 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import {
 	createRemoteTools,
@@ -8,6 +14,7 @@ import {
 } from "@superset_sh/harness/embed";
 import { localBox, localJobEvents } from "../localBox/index.ts";
 import {
+	BOX_DIRS,
 	type BoxClient,
 	type BoxClientOptions,
 	createBoxClient,
@@ -272,7 +279,7 @@ describe("commands", () => {
 		expect(output.trim()).toBe("100000");
 	});
 
-	test("a job whose box went away is lost", async () => {
+	test("a job whose watcher went away is lost", async () => {
 		const { box, client } = setup();
 		const { jobId } = await client.exec({
 			callId: "gone",
@@ -288,10 +295,22 @@ describe("commands", () => {
 		await client.kill({ sessionId: SESSION, jobId });
 		await untilEnd(client, jobId);
 		rmSync(join(box.dirs.jobs, SESSION, `${jobId}.exit.json`));
-		rmSync(box.dirs.temp, { recursive: true, force: true });
+		rmSync(join(box.dirs.temp, jobId), { recursive: true, force: true });
 		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
 			{ status: "lost" },
 		);
+	});
+
+	test("a job keeps nothing on the Drive: its record and output go with the box", async () => {
+		const { box, client } = setup();
+		const { last } = await run(client, "echo kept", "temp-only");
+		expect(last.logPath.startsWith(`${box.dirs.temp}/`)).toBe(true);
+		expect(readdirSync(box.dirs.agent)).toEqual([]);
+		expect(BOX_DIRS.jobs.startsWith(`${BOX_DIRS.temp}/`)).toBe(true);
+		rmSync(box.dirs.temp, { recursive: true, force: true });
+		expect(
+			await client.jobStatus({ sessionId: SESSION, jobId: last.jobId }),
+		).toBeNull();
 	});
 
 	test("a list has the session's jobs, and stopping a session spares the ones named", async () => {

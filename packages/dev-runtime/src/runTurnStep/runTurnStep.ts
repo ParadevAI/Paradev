@@ -39,6 +39,7 @@ import {
 	backgroundTools,
 	type CommandLimits,
 } from "../backgroundTools/index.ts";
+import { BOX_DIRS } from "../boxClient/index.ts";
 import {
 	type ChatActions,
 	createChatUi,
@@ -154,7 +155,7 @@ export interface TurnStepInput {
 	background?: BackgroundHost;
 	/** Whether this turn may move work to the background; true by default. */
 	canBackground?: boolean;
-	/** Where the box keeps its processes' output; `<agentDir>/.exec/jobs` by default. */
+	/** Where the box keeps its processes' output; BOX_DIRS.jobs by default. */
 	jobsDir?: string;
 	commandLimits?: Partial<CommandLimits>;
 	/** A helper's run: its type's tools in its folders, and `bash` kept in the step, in its working folder. */
@@ -523,12 +524,7 @@ export async function runTurnStep(
 					background: input.background,
 					canBackground,
 					outputFile: (jobId) =>
-						jobLogPath(
-							input.jobsDir ??
-								join(definition.instructions.agentDir, ".exec", "jobs"),
-							input.session.id,
-							jobId,
-						),
+						jobLogPath(input.jobsDir ?? BOX_DIRS.jobs, input.session.id, jobId),
 					...(input.commandLimits ? { limits: input.commandLimits } : {}),
 					stepLeftMs,
 				})

@@ -56,12 +56,12 @@ const absolute = (input, wanted) => {
 `;
 
 /**
- * A job's files. On the Drive, in `jobs/<session>/`: `<id>.json` (what was
- * asked; made once, so a second start finds it), `<id>.log` (the output),
- * `<id>.exit.json` (how it ended) and `j_<hash>.alias` (the id pdev derives
- * from the call, holding the job's id). In the box's temp folder, gone with
- * the box: `pid.json` (the watcher's lock and pids), `stop` (a stop asked)
- * and `matched-<n>.json` (a monitor's lines not yet taken by the API).
+ * A job's files, all in the box's temp folder and gone with the box. In
+ * `jobs/<session>/`: `<id>.json` (what was asked; made once, so a second
+ * start finds it), `<id>.log` (the output), `<id>.exit.json` (how it ended)
+ * and `j_<hash>.alias` (the id pdev derives from the call, holding the job's
+ * id). In `temp/<id>/`: `pid.json` (the watcher's lock and pids), `stop` (a
+ * stop asked) and `matched-<n>.json` (a monitor's lines not yet taken by the API).
  */
 const JOBS = `
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };

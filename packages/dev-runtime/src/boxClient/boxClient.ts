@@ -50,7 +50,7 @@ export interface BoxCommands {
 export interface BoxDirs {
 	/** The Dev's folder on the Drive: commands start here, and relative paths start here. */
 	agent: string;
-	/** On the Drive: each job's request, output and end, by session. */
+	/** In the box's temp folder, gone with the box: each job's request, output and end, by session. */
 	jobs: string;
 	/** The box's own temp folder, gone with the box: each job's pids, stop request and untaken lines. */
 	temp: string;
@@ -58,7 +58,7 @@ export interface BoxDirs {
 
 export const BOX_DIRS: BoxDirs = {
 	agent: "/agent",
-	jobs: "/agent/.exec/jobs",
+	jobs: "/tmp/dev-jobs/sessions",
 	temp: "/tmp/dev-jobs",
 };
 
