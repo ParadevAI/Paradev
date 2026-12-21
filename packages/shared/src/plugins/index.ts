@@ -706,6 +706,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "apollo",
+		version: "1.0.0",
+		description: "Prospect, enrich leads, and load sequences",
+		interface: { displayName: "Apollo", category: "Data & APIs" },
+		mcpServers: {
+			apollo: { type: "http", url: "https://mcp.apollo.io/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

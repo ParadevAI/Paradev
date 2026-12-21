@@ -1896,6 +1896,59 @@
 				}
 			]
 		},
+		"apollo_mcp": {
+			"displayName": "Apollo",
+			"icon": "apollo",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.apollo.io/mcp",
+					"scopes": [
+						"read_user_profile",
+						"mcp_scope",
+						"offline_access",
+						"mixed_people_api_search",
+						"mixed_companies_search",
+						"people_match",
+						"people_bulk_match",
+						"organizations_enrich",
+						"organizations_bulk_enrich",
+						"webhook_result_read",
+						"contacts_search",
+						"contact_write",
+						"contact_stages_list",
+						"account_stages_list",
+						"emailer_campaigns_search",
+						"emailer_campaigns_add_contact_ids",
+						"emailer_campaigns_remove_or_stop_contact_ids",
+						"email_accounts_list",
+						"report_sync"
+					],
+					"identity": {
+						"mcp": "https://mcp.apollo.io/mcp",
+						"tool": "apollo_users_api_profile",
+						"arguments": {},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

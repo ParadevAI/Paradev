@@ -1,0 +1,60 @@
+---
+title: Apollo
+seoTitle: Apollo Plugin
+description: "Prospect and enrich leads in Apollo from your coding agent: search people and companies, enrich contacts, add contacts to sequences, and read sales analytics."
+---
+
+Prospect and enrich leads in Apollo: search people and companies, enrich contacts, add contacts to sequences, and read sales analytics.
+
+## MCP Server
+
+Tools come from Apollo's own MCP server at `https://mcp.apollo.io/mcp`. Paradev proxies each call and adds your credentials. Apollo decides which tools the server offers, and it shows only the tools that your sign-in gives access to. See [Apollo's MCP docs](https://docs.apollo.io/docs/apollo-mcp) for what Apollo MCP can do.
+
+Paradev asks for access to these tools:
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_users_api_profile` | Reads your Apollo user and, if you ask, your credit balance | No |
+| `apollo_mixed_people_api_search` | Searches Apollo's people database. Gives no emails or phone numbers | No |
+| `apollo_mixed_companies_search` | Searches Apollo's company database. Uses credits | No |
+| `apollo_people_match` | Enriches one person. Uses credits, which Apollo does not give back | Only your saved lookup choice, if the agent saves it |
+| `apollo_people_bulk_match` | Enriches up to 10 people. Uses credits, which Apollo does not give back | Only your saved lookup choice, if the agent saves it |
+| `apollo_organizations_enrich` | Enriches one company. Uses credits | No |
+| `apollo_organizations_bulk_enrich` | Enriches up to 10 companies. Uses credits | No |
+| `apollo_webhook_result_show` | Gets the result of a phone lookup, a waterfall enrichment or an email or phone check that runs in the background | No |
+| `apollo_contacts_search` | Searches the contacts in your Apollo workspace | No |
+| `apollo_contacts_create` | Creates a contact. If the contact already exists, it overwrites that contact's fields | Yes |
+| `apollo_contact_stages_index` | Lists your team's contact stages | No |
+| `apollo_account_stages_index` | Lists your team's account stages | No |
+| `apollo_emailer_campaigns_search` | Finds sequences | No |
+| `apollo_emailer_campaigns_add_contact_ids` | Adds contacts to a sequence. This can start sending emails | Yes |
+| `apollo_emailer_campaigns_remove_or_stop_contact_ids` | Removes or stops contacts in sequences | Yes |
+| `apollo_email_accounts_index` | Lists the mailboxes that can send for a sequence | No |
+| `apollo_analytics_sync_report` | Reads email, call, meeting, task, deal and conversation analytics | No |
+
+Each tool runs as you, with your Apollo permissions.
+
+Paradev does not ask for access to Apollo's AI Agent tools (`apollo_agent_*`). These tools run long tasks that can use a changing number of credits, build automations and connect mailboxes. Some Apollo tool descriptions tell the agent to use them. Without them, the agent searches with filters directly.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Apollo in your browser. Apollo reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Apollo gives a refresh token, so Paradev renews the access token before it expires, and you do not have to connect again. To revoke Paradev's access, go to your Apollo account settings.
+
+## Limits
+
+- Apollo MCP works on all Apollo plans, including the free plan. On a free plan, you must register with a work email to search for or enrich people and companies.
+- To sign in, your Apollo user needs the **Can authorize third-party apps/integrations via OAuth** permission. On a plan without custom permissions, you need the Admin or the Billing and Seat Manager profile. If you do not have it, ask an Apollo admin.
+- Enrichment and company search use Apollo credits from your plan. Ask the agent to show the cost before it enriches records.
+- Adding contacts to a sequence can send emails to them, depending on the sequence settings. Check the sequence, the mailbox and the contacts before the agent adds them.
+- Apollo does not allow model training on data from Apollo MCP. Turn off model training in the AI tools that you use with this plugin.
+- Tool calls count toward Apollo's [API rate limits](https://docs.apollo.io/reference/rate-limits). These limits are for your whole Apollo team, not for each user. On the free plan, most endpoints allow 50 calls a minute, 200 an hour and 600 a day. The analytics report allows 5 calls an hour.
+- Apollo also limits calls for each IP address. All Paradev calls to Apollo go out from Paradev's servers, so a busy period can make Apollo slow down or refuse calls for a short time.
+- Apollo can change which tools it offers for your plan and workspace. If a tool is missing, check that your Apollo plan includes the feature.
+
+## Accounts
+
+Each Apollo user is its own connection. Paradev shows the connection by the email of your Apollo user. To use a second Apollo user, connect again and sign in as that user. This adds a connection and does not replace the first one. If you connect the same user again, Paradev updates its connection.
