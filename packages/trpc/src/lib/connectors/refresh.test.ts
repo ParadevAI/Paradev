@@ -7,7 +7,11 @@ import * as crypto from "../../router/plugins/crypto";
 import * as analytics from "../analytics";
 import { redirectUriFor } from "./client-identity";
 import * as discovery from "./discovery";
-import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
+import {
+	RefreshLockUnavailableError,
+	type ReleaseRefreshLock,
+	refreshLock,
+} from "./refresh-lock";
 
 // A refresh is a token-endpoint call plus what gets written back. A real
 // registry connector with a static client is used, so `resolveEndpoints` runs
@@ -25,7 +29,7 @@ let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
 let oauthClients: Array<Record<string, unknown>> = [];
-let lockAnswers: Array<ReleaseRefreshLock | null> = [];
+let lockAnswers: Array<ReleaseRefreshLock | null | Error> = [];
 let lockAttempts: string[] = [];
 
 let events: Array<{
@@ -139,6 +143,7 @@ stub(refreshLock, {
 	acquire: (connectionId: string) => {
 		lockAttempts.push(connectionId);
 		const answer = lockAnswers.shift();
+		if (answer instanceof Error) return Promise.reject(answer);
 		return Promise.resolve(answer === undefined ? () => {} : answer);
 	},
 });
@@ -385,6 +390,21 @@ describe("a refresh another process already holds", () => {
 	});
 });
 
+describe("a refresh lock that cannot be taken", () => {
+	test("is unavailable at once, not redeemed unlocked", async () => {
+		lockAnswers = [
+			new RefreshLockUnavailableError("redis call took over 2000 ms"),
+		];
+
+		await expect(
+			ensureFreshConnection(connection(), { lockRetryMs: 1000 }),
+		).rejects.toBeInstanceOf(ConnectorUnavailableError);
+		expect(lockAttempts).toEqual(["conn-1"]);
+		expect(tokenRequests).toHaveLength(0);
+		expect(updates).toHaveLength(0);
+	});
+});
+
 describe("two processes refreshing a rotating refresh token at once", () => {
 	test("the loser adopts the winner's tokens instead of disconnecting", async () => {
 		const winner = connection({
@@ -604,6 +624,57 @@ describe("a refresh that a reconnect overtakes, for an identity that cannot tell
 			"refresh",
 			"new-grant",
 		]);
+		expect(written).toEqual([]);
+	});
+});
+
+describe("a reconnect made with another client during our refresh", () => {
+	const autumn = (overrides: Record<string, unknown> = {}) =>
+		connection({ connector: "autumn_mcp", ...overrides });
+	const issuedTo: Record<string, string> = {
+		"old-refresh": "scoped-client",
+		"winner-refresh": "legacy-client",
+	};
+
+	beforeEach(() => {
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			if (issuedTo[sent.get("refresh_token") ?? ""] !== sent.get("client_id"))
+				return Response.json({ error: "invalid_grant" }, { status: 400 });
+			return Response.json({
+				access_token: "our-new-access",
+				refresh_token: "our-new-refresh",
+				expires_in: 3600,
+			});
+		}) as typeof fetch;
+		oauthClients = ["legacy-client", "scoped-client"].map((clientId) => ({
+			issuer: ISSUER,
+			redirectUri: redirectUriFor("autumn_mcp"),
+			clientId,
+			clientSecret: `${clientId}-secret`,
+			clientSecretExpiresAt: null,
+			tokenEndpointAuthMethod: "client_secret_post",
+			scopes: null,
+		}));
+	});
+
+	test("keeps the reconnect's grant", async () => {
+		const ours = autumn({
+			oauthClientId: "scoped-client",
+			refreshToken: "old-refresh",
+		});
+		const winner = autumn({
+			oauthClientId: "legacy-client",
+			accessToken: "winner-access",
+			refreshToken: "winner-refresh",
+			tokenExpiresAt: new Date(Date.now() + 3600_000),
+		});
+		stored = ours;
+		reads = [ours, winner];
+		swaps = [false];
+
+		expect(await ensureFreshConnection(ours)).toBe(winner);
 		expect(written).toEqual([]);
 	});
 });

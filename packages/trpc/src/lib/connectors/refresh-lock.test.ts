@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { redisRefreshLock } from "./refresh-lock";
+import { RefreshLockUnavailableError, redisRefreshLock } from "./refresh-lock";
 
 const timing = { ttlMs: 1_000, renewEveryMs: 5, callTimeoutMs: 20 };
 
@@ -51,9 +51,10 @@ describe("redisRefreshLock", () => {
 		expect(renewals.length).toBe(renewed);
 	});
 
-	test("a Redis call that hangs runs the refresh unlocked", async () => {
+	test("a Redis call that hangs fails instead of running the refresh unlocked", async () => {
 		const { redis } = fakeRedis({ setHangs: true });
-		const release = await redisRefreshLock(redis, timing).acquire("c1");
-		expect(release).not.toBeNull();
+		await expect(
+			redisRefreshLock(redis, timing).acquire("c1"),
+		).rejects.toBeInstanceOf(RefreshLockUnavailableError);
 	});
 });

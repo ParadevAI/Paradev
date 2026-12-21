@@ -4,6 +4,13 @@ import { env } from "../../env";
 
 export type ReleaseRefreshLock = () => void;
 
+export class RefreshLockUnavailableError extends Error {
+	constructor(detail: string) {
+		super(`The refresh lock is unavailable: ${detail}`);
+		this.name = "RefreshLockUnavailableError";
+	}
+}
+
 export interface RefreshLock {
 	acquire(connectionId: string): Promise<ReleaseRefreshLock | null>;
 }
@@ -41,8 +48,11 @@ function withTimeout<T>(call: Promise<T>, ms: number): Promise<T> {
 
 /**
  * The holder renews the lock while it works, so a slow refresh keeps it; a
- * holder that dies loses it after `ttlMs`. When Redis is down or slow the
- * refresh runs unlocked and relies on the compare-and-swap in `store`.
+ * holder that dies loses it after `ttlMs`. When Redis is down or slow this
+ * throws `RefreshLockUnavailableError` instead of letting the refresh run
+ * unlocked: the compare-and-swap in `store` stops a bad write, but not a
+ * second redemption of a single-use refresh token, which some vendors answer
+ * by revoking the whole grant.
  */
 export function redisRefreshLock(
 	redis: Pick<Redis, "set" | "eval">,
@@ -59,11 +69,13 @@ export function redisRefreshLock(
 				);
 				if (taken !== "OK") return null;
 			} catch (error) {
+				const detail = error instanceof Error ? error.message : String(error);
 				console.warn("[connectors] refresh lock unavailable", {
 					connectionId,
-					error: error instanceof Error ? error.message : String(error),
+					error: detail,
 				});
-				return released;
+				redis.eval(RELEASE_IF_OWNED, [key], [owner]).catch(() => {});
+				throw new RefreshLockUnavailableError(detail);
 			}
 			const renewal = setInterval(() => {
 				redis

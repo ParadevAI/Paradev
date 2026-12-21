@@ -27,7 +27,11 @@ import {
 	requireConnector,
 	resolveEndpoints,
 } from "./index";
-import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
+import {
+	RefreshLockUnavailableError,
+	type ReleaseRefreshLock,
+	refreshLock,
+} from "./refresh-lock";
 
 const DEFAULT_EXPIRY_BUFFER_SECONDS = 60;
 const RACE_SETTLE_MS = 1000;
@@ -184,6 +188,7 @@ export async function renewRejectedConnection(
  * same one. A process that cannot take the lock waits for the holder, then
  * `refresh` finds the row already fresh. When the wait runs out the holder may
  * still be redeeming, so this fails as unavailable instead of redeeming too.
+ * A lock that cannot be asked about at all fails the same way, at once.
  */
 async function lockedRefresh(
 	row: SelectConnection,
@@ -193,7 +198,10 @@ async function lockedRefresh(
 ): Promise<SelectConnection> {
 	let release: ReleaseRefreshLock | null = null;
 	for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
-		release = await refreshLock.acquire(row.id);
+		release = await refreshLock.acquire(row.id).catch((error: unknown) => {
+			if (!(error instanceof RefreshLockUnavailableError)) throw error;
+			throw new ConnectorUnavailableError(row.connector, error.message);
+		});
 		if (release) break;
 		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));
 	}
@@ -216,8 +224,8 @@ async function lockedRefresh(
  * across that call means one slow identity provider drains the pool for every
  * unrelated query in the process. Mutual exclusion comes from the in-flight map
  * above within a process and from `lockedRefresh` across them. The
- * compare-and-swap in `store` covers a lock that was unavailable:
- * a refresh that loses the race adopts whichever row `reconcile` finds live.
+ * compare-and-swap in `store` covers a process with no shared lock: a refresh
+ * that loses the race adopts whichever row `reconcile` finds live.
  */
 async function refresh(
 	row: SelectConnection,
@@ -328,13 +336,16 @@ interface HeldTokens {
 /**
  * `ours` is null when the connector's identity cannot tell accounts apart: the
  * winner may then be a reconnect's new grant on the same row, which our tokens
- * must never replace.
+ * must never replace. A winner issued to another client is a reconnect too:
+ * our client cannot redeem its refresh token, so the refusal says nothing.
  */
 async function reconcile(
 	winner: SelectConnection,
 	endpoints: ResolvedEndpoints,
 	ours: HeldTokens | null,
 ): Promise<SelectConnection> {
+	if (winner.oauthClientId && winner.oauthClientId !== endpoints.clientId)
+		return winner;
 	const winnerToken = await decryptOptional(winner.refreshToken);
 	if (!winnerToken) return winner;
 
