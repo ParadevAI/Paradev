@@ -9,7 +9,6 @@ export const posthogConfig = {
 		enableSessionReplay: true,
 		sessionReplayConfig: {
 			sampleRate: 1,
-			screenshotModeBackgroundCapture: true,
 		},
 		debug: env.NODE_ENV === "development",
 	},
