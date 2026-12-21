@@ -38,8 +38,7 @@ describe("restartCloudWorkspace", () => {
 	let gone = false;
 	stub(sandbox, {
 		describeSandbox: async () => {
-			if (gone) throw new sandbox.SandboxUnavailableError("ws-box");
-			return { running: true };
+			return gone ? null : { session: { state: "running" } };
 		},
 		stopAndSnapshot: async () => ({ sessionId: "session_1" }),
 		buildSandboxClaim: async () => {
@@ -109,7 +108,7 @@ describe("a keepalive wake of a serving box", () => {
 			sessionId: null,
 		}),
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, noBootUnderWay);
 
 	test("writes no control record", async () => {
@@ -160,7 +159,7 @@ describe("wakeAfterStop", () => {
 			endedBoots.push([scope.cloudWorkspaceId, ended]);
 		},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, {
 		...noBootUnderWay,
 		update: () => ({ set: () => ({ where: async () => [] }) }),
@@ -234,7 +233,7 @@ describe("a wake that boots the box", () => {
 		},
 		attachBootSession: async () => {},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, {
 		...noBootUnderWay,
 		update: () => ({
@@ -446,7 +445,7 @@ describe("a drive-layout wake", () => {
 			openBoots.delete(bootId);
 		},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, {
 		select: () => ({
 			from: () => ({
@@ -663,7 +662,7 @@ describe("a wake whose row moved to another box while it ran", () => {
 		}),
 		stopSandbox: async (name: string) => void stopped.push(name),
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => false });
+	stub(sandboxExpiry, { markAwake: async () => "moved" });
 	stub(db, noBootUnderWay);
 
 	test("stops the box it resumed and asks the client to try again", async () => {

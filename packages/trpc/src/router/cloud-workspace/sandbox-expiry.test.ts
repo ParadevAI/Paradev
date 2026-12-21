@@ -10,6 +10,7 @@ import * as sandbox from "../../lib/sandbox";
 import * as jobs from "./jobs";
 import * as meter from "./meter";
 import {
+	markAwake,
 	recordSandboxAwake,
 	syncSandboxExpiries,
 	watchSandboxExpiry,
@@ -110,15 +111,17 @@ stub(sandbox, {
 		onDescribe();
 		return {
 			hostTarget: "https://box",
-			running: !!liveExpiry,
-			starting: liveStarting,
-			expiresAt: liveExpiry,
-			sessionId:
-				describedSessionId !== undefined
-					? describedSessionId
-					: liveExpiry
-						? "session_2"
-						: "session_1",
+			vcpus: 2,
+			session: {
+				state: liveExpiry ? "running" : liveStarting ? "starting" : "stopped",
+				id:
+					describedSessionId !== undefined
+						? describedSessionId
+						: liveExpiry
+							? "session_2"
+							: "session_1",
+				endsAt: liveExpiry,
+			},
 		};
 	},
 	stopIdleSandbox: async () => {
@@ -285,14 +288,16 @@ describe("watchSandboxExpiry", () => {
 		expect(watches).toEqual([]);
 	});
 
-	test("a failed sleep write is reported, not thrown into the box operation it follows", async () => {
+	test("a failed sleep write is reported, not thrown into the box operation it follows; a wake's own record throws it", async () => {
 		writeError = new Error("db down");
-		await expect(
-			recordSandboxAwake("ws_1", {
-				expiresAt: new Date(NOW + 60 * MINUTE),
-				sessionId: "session_1",
-			}),
-		).resolves.toBe(true);
+		const session = {
+			expiresAt: new Date(NOW + 60 * MINUTE),
+			sessionId: "session_1",
+		};
+		await expect(recordSandboxAwake("ws_1", session)).resolves.toBeUndefined();
+		await expect(markAwake("ws_1", session, "ws-box")).rejects.toThrow(
+			"db down",
+		);
 		expect(watches).toEqual([]);
 	});
 });
@@ -301,10 +306,10 @@ test("a wake records only while the row names the box it resumed", async () => {
 	const session = { expiresAt: new Date(NOW + MINUTE), sessionId: "session_2" };
 	storedStatus = "asleep";
 	storedBox = "ws-drive";
-	expect(await recordSandboxAwake("ws_1", session, "ws-box")).toBe(false);
+	expect(await markAwake("ws_1", session, "ws-box")).toBe("moved");
 	expect([storedStatus, watches.length]).toEqual(["asleep", 0]);
 	storedBox = "ws-box";
-	expect(await recordSandboxAwake("ws_1", session, "ws-box")).toBe(true);
+	expect(await markAwake("ws_1", session, "ws-box")).toBe("recorded");
 	expect(storedStatus).toBe("awake");
 });
 

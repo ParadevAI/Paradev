@@ -181,11 +181,12 @@ stub(sandbox, {
 		describing -= 1;
 		return {
 			hostTarget: "https://box-1.example",
-			running,
-			starting,
 			vcpus: boxVcpus,
-			expiresAt: running ? new Date(Date.now() + 60_000) : null,
-			sessionId: "session_1",
+			session: {
+				state: running ? "running" : starting ? "starting" : "stopped",
+				id: "session_1",
+				endsAt: running ? new Date(Date.now() + 60_000) : null,
+			},
 		};
 	},
 	mintSandboxGateAccess: async (args: { target?: string }) => {

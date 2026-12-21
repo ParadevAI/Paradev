@@ -42,7 +42,7 @@ import {
 	settleWorkspaceNow,
 } from "./meter";
 import { nextSandboxNameFor } from "./provision";
-import { recordSandboxAwake } from "./sandbox-expiry";
+import { markAwake } from "./sandbox-expiry";
 import {
 	recordBootEnd,
 	recordBootTrace,
@@ -384,11 +384,8 @@ async function wake(
 	);
 	if (
 		expiresAt &&
-		!(await recordSandboxAwake(
-			row.id,
-			{ expiresAt, sessionId },
-			providerSandboxId,
-		))
+		(await markAwake(row.id, { expiresAt, sessionId }, providerSandboxId)) ===
+			"moved"
 	) {
 		// The row moved off this box while the wake ran, so it is no longer the workspace.
 		await stopSandbox(providerSandboxId).catch((error) =>
@@ -438,10 +435,9 @@ export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
-	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
-		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
-	);
-	if (!box?.running) return wakeCloudWorkspace(row, { caller });
+	const box = await describeSandbox(row.providerSandboxId);
+	if (box?.session.state !== "running")
+		return wakeCloudWorkspace(row, { caller });
 	return wakeAfterStop(
 		row,
 		await stopAndSnapshot(row.providerSandboxId, { waitForSnapshot: false }),
