@@ -45,7 +45,6 @@ const rowsOf = (entries: unknown[]) =>
 const logWith = (entries: unknown[]) => ({
 	sessionsOf: async () => ["session-1"],
 	logOf: () => ({ read: async () => rowsOf(entries) }),
-	keep: async () => {},
 });
 
 const unread = {
@@ -54,9 +53,6 @@ const unread = {
 	},
 	logOf: () => {
 		throw new Error("a box turn reads no log");
-	},
-	keep: async () => {
-		throw new Error("a box turn's trace is kept already");
 	},
 };
 
@@ -89,9 +85,6 @@ test("a session log that fails to read gives no trace", async () => {
 				throw new Error("Session log transcript failed: 503");
 			},
 		}),
-		keep: async () => {
-			throw new Error("a trace that was not read is not kept");
-		},
 	};
 	expect(await turnTrace(turnOf("function"), failing)).toBeNull();
 });
@@ -104,7 +97,6 @@ test("a turn that spans a rollover shows the steps of every session it ran in, o
 	const trace = await turnTrace(turnOf("function"), {
 		sessionsOf: async () => ["session-2", "session-1"],
 		logOf: (sessionId) => ({ read: async () => rowsOf(logs[sessionId] ?? []) }),
-		keep: async () => {},
 	});
 	expect(trace?.updates).toEqual([
 		{
@@ -112,18 +104,4 @@ test("a turn that spans a rollover shows the steps of every session it ran in, o
 			content: { type: "text", text: "First the build. Then the tests." },
 		},
 	]);
-});
-
-test("an ended function turn's trace is kept, so the log is read once; a running turn's is not", async () => {
-	const kept: [string, ChatsTurnTrace][] = [];
-	const deps = {
-		...logWith([said("a1", "Done.")]),
-		keep: async (turnId: string, trace: ChatsTurnTrace) => {
-			kept.push([turnId, trace]);
-		},
-	};
-	await turnTrace({ ...turnOf("function"), endedAt: null }, deps);
-	expect(kept).toEqual([]);
-	await turnTrace(turnOf("function"), deps);
-	expect(kept).toEqual([["turn-1", boxTrace]]);
 });

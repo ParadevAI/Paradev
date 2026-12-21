@@ -1,16 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
 const { db } = await import("@superset/db/client");
-const {
-	chatsAgents,
-	chatsGroups,
-	chatsSessions,
-	chatsTurns,
-	organizations,
-	users,
-} = await import("@superset/db/schema");
+const { chatsAgents, chatsGroups, chatsSessions, organizations, users } =
+	await import("@superset/db/schema");
 const { eq } = await import("drizzle-orm");
-const { keepTurnTrace, turnSessions } = await import("./turnTrace");
+const { turnSessions } = await import("./turnTrace");
 
 const ORG = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
@@ -92,20 +86,4 @@ test("a turn reads the sessions that were open while it ran", async () => {
 			endedAt: at(12),
 		}),
 	).toEqual([RAN_IN]);
-});
-
-test("a kept trace is stored on the turn once", async () => {
-	const [turn] = await db
-		.insert(chatsTurns)
-		.values({ agentId: DEV, groupId: CHAT, runtime: "function" })
-		.returning({ id: chatsTurns.id });
-	if (!turn) throw new Error("no turn");
-	const first = { model: "claude-sonnet-5-5", updates: [] };
-	await keepTurnTrace(turn.id, first);
-	await keepTurnTrace(turn.id, { model: "other", updates: [] });
-	const [row] = await db
-		.select({ trace: chatsTurns.trace })
-		.from(chatsTurns)
-		.where(eq(chatsTurns.id, turn.id));
-	expect(row?.trace).toEqual(first);
 });
