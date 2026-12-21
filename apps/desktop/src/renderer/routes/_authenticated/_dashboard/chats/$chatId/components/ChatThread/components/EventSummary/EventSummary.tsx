@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { ChatState, Message } from "@superset/chats-core";
-import { formatDateTime } from "@superset/i18n/format";
+import { formatClockTime } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import { useState } from "react";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
@@ -11,10 +11,6 @@ import { EventCard } from "../EventCard";
 
 /** How many told events the summary names before "and N more". */
 const TOLD_TITLES = 2;
-const RANGE_TIME: Intl.DateTimeFormatOptions = {
-	hour: "numeric",
-	minute: "2-digit",
-};
 
 interface EventSummaryProps {
 	state: ChatState;
@@ -100,8 +96,8 @@ export function EventSummary({
 				}),
 			}),
 	].filter((line): line is string => !!line);
-	const from = formatDateTime(new Date(counts.from), RANGE_TIME);
-	const to = formatDateTime(new Date(counts.to), RANGE_TIME);
+	const from = formatClockTime(new Date(counts.from));
+	const to = formatClockTime(new Date(counts.to));
 	const shownCards = open ? stretch.events : counts.told;
 
 	return (
