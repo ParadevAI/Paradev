@@ -1,7 +1,9 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type {
 	CallRecord,
+	EventStatus,
 	McpServer,
+	MessageEvent,
 	Question,
 	RepeatDraft,
 	ReplyQuote,
@@ -105,6 +107,12 @@ export interface ApiMessage {
 	editedAt?: string;
 	/** The API key's name when a person sent it with one; absent otherwise and from servers older than keys. */
 	viaKey?: string;
+	/** Set on an automation's event, as core's fields; absent on other messages and from servers older than events. */
+	automationRunId?: string | null;
+	event?: MessageEvent | null;
+	/** Null while the Dev works on the event. */
+	eventStatus?: EventStatus | null;
+	eventNote?: string | null;
 	clientId: string | null;
 	at: string;
 }
