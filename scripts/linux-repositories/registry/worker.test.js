@@ -8,6 +8,7 @@ function registry(disabled = false, candidate) {
 			candidate,
 			generation: "new",
 			indexes: { "arch/app.db": "hash", "arch/app.db.sig": "hash" },
+			files: { "nix/paradev-1.0.0.tar.gz": "etag" },
 			flake: "nix/paradev-1.0.0.tar.gz",
 		}),
 		"stable/snapshots/old/arch/app.db": "old",
@@ -15,8 +16,14 @@ function registry(disabled = false, candidate) {
 		"stable/snapshots/new/arch/app.db.sig": "signature",
 		"stable/files/nix/paradev-1.0.0.tar.gz": "flake",
 		"stable/files/nix/paradev-0.9.0.tar.gz": "previous",
+		"stable/published/nix/paradev-0.9.0.tar.gz": "0.9.0",
+		"stable/files/arch/next.pkg.tar.zst": "staged",
+		"stable/files/arch/next.pkg.tar.zst.sig": "staged signature",
 	};
 	const bucket = {
+		async head(key) {
+			return files[key] ? { size: files[key].length } : null;
+		},
 		async get(key, options) {
 			const body = files[key];
 			if (!body) return null;
@@ -43,6 +50,23 @@ test("both halves of a signed index use the active snapshot", async () => {
 	expect(await (await get("arch/app.db.sig")).text()).toBe("signature");
 	expect((await get("snapshots/old/arch/app.db")).status).toBe(404);
 	expect((await get("current.json")).status).toBe(404);
+});
+
+test("only the candidate probe can read an unpromoted package and signature", async () => {
+	const pkg = "arch/next.pkg.tar.zst";
+	const candidate = {
+		generation: "next",
+		indexes: {},
+		files: { [pkg]: "hash", [`${pkg}.sig`]: "signature" },
+	};
+	const get = registry(false, candidate);
+	const headers = { "X-Paradev-Candidate": "next" };
+	for (const path of [pkg, `${pkg}.sig`]) {
+		expect((await get(path, { headers })).status).toBe(200);
+		expect((await get(path)).status).toBe(404);
+		expect((await get(path, { method: "HEAD" })).status).toBe(404);
+		expect((await registry()(path)).status).toBe(404);
+	}
 });
 
 test("the first failed promotion hides indexes and package files", async () => {

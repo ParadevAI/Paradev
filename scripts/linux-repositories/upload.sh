@@ -42,6 +42,11 @@ put() {
   aws s3api put-object --bucket "$bucket" --key "$channel/$1" --body "$2" \
     --query ETag --output text "${@:3}"
 }
+put_once() {
+  if ! put "$1" "$2" --if-none-match '*' >/dev/null 2>"$work/error"; then
+    grep -q PreconditionFailed "$work/error" || { cat "$work/error" >&2; exit 1; }
+  fi
+}
 get() {
   aws s3api get-object --bucket "$bucket" --key "$channel/$1" --query ETag --output text "$2"
 }
@@ -86,16 +91,25 @@ if ! jq -e '.disabled == true' "$previous" > /dev/null; then
   [[ $(jq -er .root "$previous") == "$root" ]] || { echo "Public URL changed" >&2; exit 1; }
   if [[ $version == "$prior" ]]; then
     [[ $(jq -er .digest "$previous") == "$digest" ]] || { echo "Changed packages require a new version" >&2; exit 1; }
-    if [[ -f aur/PKGBUILD ]]; then
-      for file in aur/{PKGBUILD,.SRCINFO}; do
-        test "$(jq -er --arg path "$file" '.indexes[$path]' "$previous")" = "$(sha256sum < "$file" | cut -d' ' -f1)"
-      done
-    fi
     verify_public "$previous"
     verify_release
+    if [[ -f aur/PKGBUILD ]]; then
+      for file in aur/{PKGBUILD,.SRCINFO}; do
+        if [[ $(jq -er --arg path "$file" '.indexes[$path]' "$previous") != "$(sha256sum < "$file" | cut -d' ' -f1)" ]]; then
+          echo "Active AUR recipe differs. Re-run the original publisher job or use a higher version." >&2
+          exit 1
+        fi
+      done
+    fi
     exit 0
   fi
   printf '%s\n' "$prior" "$version" | sort -VC || { echo "Refusing a downgrade" >&2; exit 1; }
+  # Only the active snapshot can grant a file permanent public access.
+  jq -r '.files | keys[]' "$previous" > "$work/published"
+  printf '%s\n' "$prior" > "$work/version"
+  while read -r path; do
+    put_once "published/$path" "$work/version"
+  done < "$work/published"
 fi
 
 generation=$(cat /proc/sys/kernel/random/uuid)
@@ -113,9 +127,7 @@ while read -r path; do
     object=snapshots/$generation/$path
     sha256sum "$path" >> "$work/indexes"
   fi
-  if ! put "$object" "$path" --if-none-match '*' > /dev/null 2>"$work/error"; then
-    grep -q PreconditionFailed "$work/error" || { cat "$work/error" >&2; exit 1; }
-  fi
+  put_once "$object" "$path"
   etag=$(get "$object" "$work/readback")
   if $archive; then printf '%s  %s\n' "$etag" "$path" >> "$work/files"; fi
   if [[ $archive == true && $path == *.sig ]]; then

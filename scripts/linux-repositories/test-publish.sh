@@ -67,6 +67,9 @@ export -f gh aws curl
 
 fixture() {
   local version=$1 file hash
+  mkdir -p "$repo/aur"
+  echo "pkgver=$version" > "$repo/aur/PKGBUILD"
+  echo "pkgver = $version" > "$repo/aur/.SRCINFO"
   rm -f "$repo"/nix/*.tar.gz{,.sig}
   echo "${2:-$version}" > flake.tar.gz
   hash=$(sha256sum flake.tar.gz)
@@ -101,6 +104,10 @@ jq -e '.disabled == true' "$STORE/stable/current.json"
 publish 1.0.0
 cp "$STORE/stable/current.json" first
 publish 1.0.0
+echo changed >> "$repo/aur/PKGBUILD"
+reject 1.0.0
+grep -q 'Re-run the original publisher job' log
+fixture 1.0.0
 sed -i '1s/$/changed/' packages.sha256
 reject 1.0.0
 grep -q 'new version' log
@@ -114,14 +121,17 @@ grep -q 'superseded' log
 if STOP_AT=next.json publish 1.0.1 > log 2>&1; then exit 1; fi
 grep -q 'simulated interruption' log
 jq -e '.version == "1.0.0" and .candidate.version == "1.0.1"' "$STORE/stable/current.json"
+abandoned=$(jq -er .candidate.flake "$STORE/stable/current.json")
 fixture 1.0.1 revised
 publish 1.0.1
 jq -e '.version == "1.0.1" and .candidate == null' "$STORE/stable/current.json"
 generation=$(jq -er .generation "$STORE/stable/current.json")
 cmp first "$STORE/stable/snapshots/$generation/previous.json"
 grep -Fxq 1.0.0 "$STORE/stable/files/$(jq -er .flake first)"
+grep -Fxq 1.0.0 "$STORE/stable/published/$(jq -er .flake first)"
 grep -Fxq revised "$STORE/stable/files/$(jq -er .flake "$STORE/stable/current.json")"
 fixture 1.0.2
 if SUPERSEDE_AFTER_SWITCH=1 publish 1.0.2 > log 2>&1; then exit 1; fi
 grep -q 'Channel activated' log
 jq -e '.version == "1.0.2"' "$STORE/stable/current.json"
+test ! -e "$STORE/stable/published/$abandoned"

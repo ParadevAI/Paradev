@@ -20,9 +20,15 @@
               libsecret libx11 libxcb libxcomposite libxdamage libxext libxfixes
               libxkbcommon libxkbfile libxrandr nspr nss pango stdenv.cc.cc.lib udev
             ];
-            runtimeDependencies = with pkgs; [ libsecret libnotify libglvnd wayland ];
             preFixup = ''
               gappsWrapperArgs+=(--suffix PATH : "${pkgs.lib.makeBinPath [ pkgs.gitMinimal pkgs.xdg-utils ]}")
+            '';
+            # A global RPATH breaks the bundled ARM64 Bun executables. Only Electron loads these libraries.
+            dontAutoPatchelf = true;
+            postFixup = ''
+              autoPatchelf "$out"
+              patchelf --add-rpath "${pkgs.lib.makeLibraryPath (with pkgs; [ libsecret libnotify libglvnd wayland ])}" \
+                "$out/lib/${name}/superset"
             '';
             # The bundled node module prebuilds include unused musl variants.
             autoPatchelfIgnoreMissingDeps = [ "libc.musl-*.so.1" ];

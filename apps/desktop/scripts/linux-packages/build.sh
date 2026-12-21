@@ -21,6 +21,14 @@ case "${1:-$host}" in
 esac
 test -x "$unpacked/superset"
 LC_ALL=C readelf -h "$unpacked/superset" | grep -E "Machine:.*$machine"
+for image in release/*.AppImage; do
+	[[ -f $image ]] || continue
+	dynamic=$(LC_ALL=C readelf -d "$image")
+	if [[ $dynamic == *'(NEEDED)'* ]]; then
+		echo "Expected a self-contained AppImage runtime in $image" >&2
+		exit 1
+	fi
+done
 
 work=$(mktemp -d release/.nfpm.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT

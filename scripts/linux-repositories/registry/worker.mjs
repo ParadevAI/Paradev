@@ -26,7 +26,7 @@ export default {
 		const active = await pointer.json();
 		const probe = request.headers.get("X-Paradev-Candidate");
 		if (probe && probe !== active.candidate?.generation) return missing();
-		const { generation, indexes, flake, disabled } = probe
+		const { generation, indexes, files, flake, disabled } = probe
 			? active.candidate
 			: active;
 		if (disabled) return missing();
@@ -34,6 +34,12 @@ export default {
 		const rolling =
 			path === "paradev-flake.tar.gz" || path === "paradev-flake.tar.gz.sig";
 		if (rolling) path = path.replace("paradev-flake.tar.gz", flake);
+		if (
+			!index &&
+			!Object.hasOwn(files, path) &&
+			!(await bucket.head(`${channel}/published/${path}`))
+		)
+			return missing();
 		const prefix = index ? `snapshots/${generation}` : "files";
 		const key = [channel, prefix, path].join("/");
 		const head = request.method === "HEAD";

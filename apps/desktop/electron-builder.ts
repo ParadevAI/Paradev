@@ -251,7 +251,8 @@ const config: Configuration = {
 		schemes: [...ACCEPTED_PROTOCOL_SCHEMES],
 	},
 
-	// Linux
+	// The legacy ARM64 AppImage runtime requires the development-only libz.so link.
+	toolsets: { appimage: "1.0.2" },
 	linux: {
 		...(existsSync(linuxIconPath) ? { icon: linuxIconPath } : {}),
 		// Otherwise the binary, and with it the window class the desktop entry
@@ -259,9 +260,6 @@ const config: Configuration = {
 		executableName: linuxExecutable,
 		category: "Utility",
 		synopsis: pkg.description,
-		// The AppImage runtime needs libfuse2, which Debian 12 / Ubuntu 22.04+
-		// no longer install by default; the deb needs nothing extra and installs
-		// the desktop entry and icon that the dock and deep links resolve.
 		target: ["AppImage", "deb"],
 		artifactName: `paradev-\${version}-\${arch}.\${ext}`,
 		// AppImage integrators rewrite Exec lines to the image path.

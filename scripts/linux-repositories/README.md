@@ -85,15 +85,23 @@ commit together, so the job checks GitHub again after activation. If it reports
 an active channel with an unconfirmed release, inspect GitHub and the live
 channel. Retry the same release if still current or promote the newer one.
 A client spanning a switch can retry a failed signature check.
-Keep historical package files, signatures, APT by-hash indexes and versioned
-Nix inputs. Cached package lists and pinned Nix configurations still use them.
+The Worker serves files listed by the active snapshot or marked in `published/`
+by a prior promotion. Keep these records, historical packages, signatures, APT
+by-hash indexes and versioned Nix inputs for cached lists and pinned configurations.
 
 If a job stops before activation, the Worker ignores its leftover candidate.
 A new channel stays unavailable. The previous pointer is also saved privately
 in `snapshots/<generation>/previous.json` within the channel. Inspect the public
 endpoints and retry the same run ID while it remains current. If the channel
-has moved on, use the current release. An identical release verifies the active snapshot
-before retrying AUR. Never overwrite published bytes or downgrade a channel.
+has moved on, use the current release.
+
+If the optional AUR push fails after activation, use **Re-run failed jobs** on
+the original **Publish Linux packages** run while the release is current.
+[GitHub keeps the original commit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+for a rerun. A fresh dispatch on a newer `main` may produce a different recipe.
+The retry verifies the live snapshot and requires identical `PKGBUILD` and
+`.SRCINFO` files. If they cannot be reproduced, promote a higher version.
+Never overwrite published bytes or downgrade a channel.
 Ship a higher version for a correction. A change of key or public URL requires
 a separate trust migration.
 
