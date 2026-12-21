@@ -10,7 +10,7 @@ import {
 
 interface DevPluginsSectionProps {
 	dev: Dev;
-	/** Headed by the Dev, when the page shows every Dev's. */
+	/** Headed by the Dev, when the chat has two or more Devs. */
 	named: boolean;
 	installed:
 		| { name: string; displayName: string; accounts: string[] }[]

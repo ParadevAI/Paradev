@@ -33,7 +33,7 @@ interface ChatDetailsPanelProps {
 	now: Date;
 	page: InfoPage;
 	onPage: (page: InfoPage) => void;
-	/** The Dev the viewer picked to show, or null or undefined for every Dev. */
+	/** The Tasks filter: the Dev whose tasks the Tasks page lists, or null or undefined for every Dev's. */
 	scope: DevScope | undefined;
 	onScope: (scope: DevScope) => void;
 	onOpenTask: (taskId: string) => void;
@@ -44,8 +44,8 @@ interface ChatDetailsPanelProps {
 /**
  * The chat beside its conversation. It opens on a home, the chat's face and
  * name over a card for each page, and a page opens under a compact header
- * that leads back. With two or more Devs, a filter in the header narrows the
- * tasks, plugins and memory to one Dev's.
+ * that leads back. With two or more Devs, a filter in the Tasks page's header
+ * narrows its list to one Dev's tasks.
  */
 export function ChatDetailsPanel({
 	state,
@@ -72,19 +72,14 @@ export function ChatDetailsPanel({
 	const isGroup = chat.kind === "group";
 	const devs = chatDevs(state, chat);
 	const shown = infoScope(devs, scope);
-	const shownDevs =
-		shown === null ? devs : devs.filter((dev) => dev.id === shown);
-	const tasks = tasksInScope(tasksOf(state, chat.id), shown);
-	const pluginDevs = shownDevs.filter((dev) => dev.plugins !== undefined);
-	const memoryDevs = shownDevs.filter((dev) => canOpenFolder(dev, state.meId));
-	const named = shown === null && devs.length > 1;
-	const filter = devs.length > 1 && page !== "people" && (
-		<DevFilter devs={devs} scope={shown} onChange={onScope} />
-	);
+	const allTasks = tasksOf(state, chat.id);
+	const pluginDevs = devs.filter((dev) => dev.plugins !== undefined);
+	const memoryDevs = devs.filter((dev) => canOpenFolder(dev, state.meId));
+	const named = devs.length > 1;
 	const askDev =
-		shownDevs.length === 1
-			? shownDevs[0]
-			: (devs.find((dev) => dev.kind === "group") ?? devs[0]);
+		devs.find((dev) => dev.id === shown) ??
+		devs.find((dev) => dev.kind === "group") ??
+		devs[0];
 	const direct = chat.kind === "direct" ? devs[0] : undefined;
 	const onEdit = isGroup
 		? chat.ownerIds.includes(state.meId)
@@ -106,8 +101,7 @@ export function ChatDetailsPanel({
 			className="flex h-full w-80 shrink-0 flex-col border-border border-l"
 		>
 			{page === "home" ? (
-				<div className="flex h-12 shrink-0 items-center justify-end gap-1 px-3">
-					{filter}
+				<div className="flex h-12 shrink-0 items-center justify-end px-3">
 					<button
 						type="button"
 						aria-label={t({ message: "Close" })}
@@ -122,7 +116,12 @@ export function ChatDetailsPanel({
 					chat={chat}
 					title={title}
 					pageTitle={pageTitle[page]}
-					filter={filter}
+					filter={
+						page === "tasks" &&
+						devs.length > 1 && (
+							<DevFilter devs={devs} scope={shown} onChange={onScope} />
+						)
+					}
 					onHome={() => onPage("home")}
 					onClose={onClose}
 				/>
@@ -138,7 +137,7 @@ export function ChatDetailsPanel({
 				)}
 				{page === "home" && (
 					<ToolCards
-						openTasks={tasks.filter((task) => task.status !== "done").length}
+						openTasks={allTasks.filter((task) => task.status !== "done").length}
 						plugins={
 							pluginDevs.length === 0
 								? null
@@ -158,7 +157,7 @@ export function ChatDetailsPanel({
 				{page === "tasks" && (
 					<ChatTasksPage
 						state={state}
-						tasks={tasks}
+						tasks={tasksInScope(allTasks, shown)}
 						devName={askDev?.name ?? null}
 						now={now}
 						onOpenTask={onOpenTask}
@@ -166,7 +165,7 @@ export function ChatDetailsPanel({
 					/>
 				)}
 				{page === "plugins" && (
-					<ChatPluginsPage devs={shownDevs} named={named} onSave={saveDev} />
+					<ChatPluginsPage devs={devs} named={named} onSave={saveDev} />
 				)}
 				{page === "memory" && (
 					<ChatMemoryPage devs={memoryDevs} chatId={chat.id} named={named} />

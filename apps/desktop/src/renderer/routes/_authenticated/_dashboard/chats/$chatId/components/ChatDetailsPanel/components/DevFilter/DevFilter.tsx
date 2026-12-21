@@ -17,7 +17,7 @@ interface DevFilterProps {
 	onChange: (scope: DevScope) => void;
 }
 
-/** Whose tasks, plugins and memory the side panel shows: every Dev's, or one Dev's with a way back to all. */
+/** Whose tasks the Tasks page lists: every Dev's, or one Dev's with a way back to all. */
 export function DevFilter({ devs, scope, onChange }: DevFilterProps) {
 	const { t } = useLingui();
 	const picked = devs.find((dev) => dev.id === scope);
