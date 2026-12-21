@@ -5,6 +5,7 @@ import type { StreamdownProps } from "streamdown";
 import { ChatCodeBlock } from "./components/ChatCodeBlock";
 import { ChatInlineCode } from "./components/ChatInlineCode";
 import { ChatLink } from "./components/ChatLink";
+import { ChatSpan } from "./components/ChatSpan";
 import { remarkLocalPathLinks } from "./utils/remarkLocalPathLinks";
 import { remarkWorkspaceDeepLinks } from "./utils/remarkWorkspaceDeepLinks";
 
@@ -19,6 +20,7 @@ export const CHAT_MARKDOWN_COMPONENTS = {
 	code: ChatCodeBlock,
 	inlineCode: ChatInlineCode,
 	a: ChatLink,
+	span: ChatSpan,
 	table: ChatTable,
 };
 
