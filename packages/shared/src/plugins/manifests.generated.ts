@@ -1701,6 +1701,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"webflow": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "webflow",
+		"version": "1.0.0",
+		"description": "Build and manage Webflow sites: pages, elements, styles, components, CMS collections and items, assets, and publishing.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"webflow",
+			"website",
+			"cms",
+			"design",
+			"no-code",
+			"publishing"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Webflow",
+					"category": "Design",
+					"icon": "webflow"
+				},
+				"connector": {
+					"slug": "webflow_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.webflow.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

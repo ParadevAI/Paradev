@@ -1242,6 +1242,117 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	const respondWebflowWorkspaces = (
+		workspaces: unknown,
+		form: "text" | "structured" = "text",
+	) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			params?: { name?: string; arguments?: unknown };
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string; arguments?: unknown };
+					})
+				: {};
+			calls.push({
+				url: String(url),
+				method: body.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				params: body.params,
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method !== "tools/call"
+					? { protocolVersion: "2025-06-18" }
+					: form === "structured"
+						? {
+								structuredContent: workspaces,
+								content: [{ type: "text", text: "Listed workspaces." }],
+							}
+						: {
+								content: [{ type: "text", text: JSON.stringify(workspaces) }],
+							};
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	const webflowWorkspace = (id: string, name: string) => ({
+		workspaces: [{ id, name, slug: name.toLowerCase().replace(/ /g, "-") }],
+	});
+
+	const probeWebflow = () =>
+		probeIdentity(
+			"webflow_mcp",
+			connectorMethod(requireConnector("webflow_mcp")),
+			"webflow-test",
+		);
+
+	test("webflow_mcp asks the MCP server's data_workspaces_tool for the authorized workspace", async () => {
+		const calls = respondWebflowWorkspaces(
+			webflowWorkspace("64f0000000000000000000a1", "Example Studio"),
+		);
+
+		const identity = await probeWebflow();
+
+		expect(calls[2]).toEqual({
+			url: "https://mcp.webflow.com/mcp",
+			method: "tools/call",
+			auth: "Bearer webflow-test",
+			params: {
+				name: "data_workspaces_tool",
+				arguments: { actions: [{ list_workspaces: {} }] },
+			},
+		});
+		expect(identity.account).toEqual({
+			id: "64f0000000000000000000a1",
+			label: "Example Studio",
+		});
+		expect(identity.user).toEqual({
+			id: "64f0000000000000000000a1",
+			label: "Example Studio",
+		});
+	});
+
+	test("webflow_mcp reads another workspace from structuredContent as its own account", async () => {
+		respondWebflowWorkspaces(
+			webflowWorkspace("64f0000000000000000000a1", "Example Studio"),
+		);
+		const first = await probeWebflow();
+		respondWebflowWorkspaces(
+			webflowWorkspace("64f0000000000000000000b2", "Sample Agency"),
+			"structured",
+		);
+		const second = await probeWebflow();
+
+		expect(second.account).toEqual({
+			id: "64f0000000000000000000b2",
+			label: "Sample Agency",
+		});
+		expect(second.account.id).not.toBe(first.account.id);
+	});
+
+	test("webflow_mcp fails when the workspace list is empty", async () => {
+		respondWebflowWorkspaces({ workspaces: [] });
+
+		await expect(probeWebflow()).rejects.toThrow(
+			"returned nothing at $.workspaces[0].id",
+		);
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
