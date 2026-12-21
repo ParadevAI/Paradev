@@ -12,7 +12,7 @@ import {
 	isResetEnvelope,
 } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
-import { visibleReplyText } from "../bookkeeping/browserCompletion";
+import { parseAgentReply } from "../replyMetadata/parseAgentReply";
 
 export type StoredItem = {
 	item: Item;
@@ -204,6 +204,6 @@ export function displayText(snapshot: SessionSnapshot, itemId: string): string {
 	const item = snapshot.items.get(itemId)?.item;
 	const text = live ?? (item ? snapshotTextFor("text", item) : "");
 	return item?.kind === "agent_message"
-		? visibleReplyText(text, snapshot.session?.harness, live !== undefined)
+		? parseAgentReply(text, snapshot.session?.harness, live !== undefined).text
 		: text;
 }

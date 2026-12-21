@@ -414,3 +414,24 @@ test("a standalone Codex browser completion does not split a tool run or take th
 	expect(entries.map((e) => e.kind)).toEqual(["tool_run", "item"]);
 	expect(collapseWorkLog([marker], "claude-acp")).toHaveLength(1);
 });
+
+test("hides metadata-only subagent replies but keeps their attachments", () => {
+	const child = { ...message("::archive-thread{}", 2), parentItemId: "parent" };
+	const image = {
+		...child,
+		id: "image",
+		attachments: [{ type: "image", path: "a.png", mimeType: "image/png" }],
+	};
+	const snapshot = reduceMany(emptySnapshot(), [
+		env(toolCall("parent", "completed", 1), "t1"),
+		env(child, "t1"),
+		env(image, "t1"),
+	]);
+	const session = { status: "idle", harness: "codex-acp" } as const;
+	expect(
+		deriveChildrenByParent({ ...snapshot, session }).get("parent"),
+	).toEqual([image]);
+	expect(collapseWorkLog([child, image], session.harness)).toEqual([
+		{ kind: "item", item: image },
+	]);
+});

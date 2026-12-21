@@ -14,6 +14,8 @@ export * from "./pastedText/pastedText";
 export * from "./questionPages/questionPages";
 export * from "./quotedReplies/quotedReplies";
 export * from "./reducer/reducer";
+export * from "./replyMetadata/parseAgentReply";
+export { withoutTaskNotifications } from "./replyMetadata/withoutTaskNotifications";
 export * from "./sessionUsage/sessionUsage";
 export * from "./storedHistory/loadStoredChat";
 export * from "./storedHistory/storedEnvelopes";

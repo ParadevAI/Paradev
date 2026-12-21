@@ -253,6 +253,26 @@ describe("Codex browser completion", () => {
 		expect(displayText(replay, "m").trim()).toBe("Done.");
 		expect(replay.items.get("m")?.item).toMatchObject({ text });
 	});
+	test("leaves reasoning and prompt deltas alone", () => {
+		const snapshot = reduceMany(emptySnapshot(), [
+			session("codex"),
+			itemEvent({
+				id: "thought",
+				kind: "reasoning",
+				text: marker,
+				startedAtMs: 1,
+			}),
+			itemEvent({
+				id: "user",
+				kind: "user_message",
+				content: [],
+				startedAtMs: 2,
+			}),
+			textDelta("user", marker),
+		]);
+		expect(displayText(snapshot, "thought")).toBe(marker);
+		expect(displayText(snapshot, "user")).toBe(marker);
+	});
 	test("preserves examples, ordinary prose and other harnesses", () => {
 		const text = [
 			"```",

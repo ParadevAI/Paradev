@@ -6,9 +6,9 @@ import type {
 	UserMessage,
 } from "../../protocol/items";
 import { isKnownItem } from "../../protocol/items";
-import { isBrowserCompletion } from "../bookkeeping/browserCompletion";
 import { claudeBookkeeping } from "../bookkeeping/claude";
 import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
+import { parseAgentReply } from "../replyMetadata/parseAgentReply";
 import { type UserStop, userStopOf, userStopReply } from "../userStop/userStop";
 
 export type TimelineEntry =
@@ -62,6 +62,17 @@ function isStopReply(item: Item, harness: string | undefined): boolean {
 	);
 }
 
+function metadataOnly(item: Item, harness: string | undefined): boolean {
+	if (
+		!isKnownItem(item) ||
+		item.kind !== "agent_message" ||
+		item.attachments?.length
+	)
+		return false;
+	const reply = parseAgentReply(item.text, harness);
+	return reply.metadata.length > 0 && !reply.text.trim();
+}
+
 export function collapseWorkLog(
 	items: readonly Item[],
 	harness?: string,
@@ -82,13 +93,7 @@ export function collapseWorkLog(
 			run.push(item);
 			continue;
 		}
-		if (
-			isKnownItem(item) &&
-			item.kind === "agent_message" &&
-			!item.attachments?.length &&
-			isBrowserCompletion(item.text, harness)
-		)
-			continue;
+		if (metadataOnly(item, harness)) continue;
 		const stop = userStopOf(item, harness);
 		if (stop) run = run.map(stoppedCall);
 		flush();
@@ -161,7 +166,7 @@ function firstItemStart(group: TurnGroup): number {
 }
 
 export function deriveChildrenByParent(
-	snapshot: Pick<SessionSnapshot, "items">,
+	snapshot: Pick<SessionSnapshot, "items" | "session">,
 	previous?: ReadonlyMap<string, readonly Item[]>,
 ): ReadonlyMap<string, readonly Item[]> {
 	const grouped = new Map<string, Item[]>();
@@ -169,6 +174,7 @@ export function deriveChildrenByParent(
 		const parentItemId = stored.item.parentItemId;
 		if (!parentItemId || !snapshot.items.has(parentItemId)) continue;
 		if (isQueuedPrompt(stored.item) || isDiscardedPrompt(stored.item)) continue;
+		if (metadataOnly(stored.item, snapshot.session?.harness)) continue;
 		const bucket = grouped.get(parentItemId);
 		if (bucket) bucket.push(stored.item);
 		else grouped.set(parentItemId, [stored.item]);
