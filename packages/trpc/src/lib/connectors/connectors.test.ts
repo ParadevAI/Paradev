@@ -2026,7 +2026,7 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("scope")).toBe("full_access");
 	});
 
-	test("launchdarkly_mcp uses the metadata document and asks for every tool's scope", async () => {
+	test("launchdarkly_mcp uses the metadata document and asks for reader writer observability offline_access", async () => {
 		const url = await authorize("launchdarkly_mcp");
 
 		expect(`${url.origin}${url.pathname}`).toBe(
