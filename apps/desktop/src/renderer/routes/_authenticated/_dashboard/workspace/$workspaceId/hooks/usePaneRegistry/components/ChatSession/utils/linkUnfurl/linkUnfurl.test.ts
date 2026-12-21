@@ -33,6 +33,11 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://app.netlify.com/projects/example-site/deploys",
+			{ icon: { kind: "plugin", name: "netlify" } },
+		],
+		["https://example-site.netlify.app/about", null],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

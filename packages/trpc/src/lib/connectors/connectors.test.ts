@@ -1242,6 +1242,130 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	describe("netlify_mcp", () => {
+		const netlifyUser = (id: string, fullName: string, email: string) => ({
+			id,
+			uid: null,
+			full_name: fullName,
+			avatar_url: "https://example.com/avatar.png",
+			email,
+			affiliate_id: "",
+			site_count: 3,
+			created_at: "2026-01-01T00:00:00.000Z",
+			last_login: "2026-12-01T00:00:00.000Z",
+			login_providers: ["email"],
+			account_id: `team-${id}`,
+		});
+
+		const respondNetlify = (user: Record<string, unknown>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({
+					url: String(url),
+					method: body.method,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								content: [
+									{
+										type: "text",
+										text: JSON.stringify(JSON.stringify(user)),
+									},
+								],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: body.id, result })}\n\n`,
+					{
+						status: 200,
+						headers: { "Content-Type": "text/event-stream" },
+					},
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probeNetlify = () =>
+			probeIdentity(
+				"netlify_mcp",
+				connectorMethod(requireConnector("netlify_mcp")),
+				"oauth-test",
+			);
+
+		test("asks the get-user operation of netlify-user-services-reader", async () => {
+			const calls = respondNetlify(
+				netlifyUser(
+					"5f0c1a2b3c4d5e6f7a8b9c0d",
+					"Test User",
+					"test@example.com",
+				),
+			);
+
+			const identity = await probeNetlify();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.netlify.com/mcp",
+				method: "tools/call",
+				auth: "Bearer oauth-test",
+				params: {
+					name: "netlify-user-services-reader",
+					arguments: {
+						selectSchema: { operation: "get-user", params: {} },
+					},
+				},
+			});
+			expect(identity.account).toEqual({
+				id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+				label: "test@example.com",
+			});
+			expect(identity.user).toEqual({
+				id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+				label: "Test User",
+			});
+		});
+
+		test("gives two Netlify users different account ids", async () => {
+			respondNetlify(
+				netlifyUser(
+					"aaaaaaaaaaaaaaaaaaaaaaaa",
+					"Test User One",
+					"one@example.com",
+				),
+			);
+			const first = await probeNetlify();
+			respondNetlify(
+				netlifyUser(
+					"bbbbbbbbbbbbbbbbbbbbbbbb",
+					"Test User Two",
+					"two@example.com",
+				),
+			);
+			const second = await probeNetlify();
+
+			expect(first.account.id).toBe("aaaaaaaaaaaaaaaaaaaaaaaa");
+			expect(second.account.id).toBe("bbbbbbbbbbbbbbbbbbbbbbbb");
+			expect(second.account.label).toBe("two@example.com");
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",

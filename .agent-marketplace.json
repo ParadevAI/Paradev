@@ -406,6 +406,16 @@
 			"category": "data & apis",
 			"source": "./plugins/tavily",
 			"version": "1.0.0"
+		},
+		{
+			"name": "netlify",
+			"description": "Manage Netlify projects, deploys, environment variables, forms, extensions and Agent Runners, and read project traffic and request logs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/netlify",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

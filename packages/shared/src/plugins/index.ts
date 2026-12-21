@@ -613,6 +613,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "netlify",
+		version: "1.0.0",
+		description: "Manage projects, deploys, env vars and Agent Runners",
+		interface: { displayName: "Netlify", category: "Developer tools" },
+		mcpServers: {
+			netlify: { type: "http", url: "https://mcp.netlify.com/mcp" },
+		},
+	},
+	{
 		name: "zapier",
 		version: "1.0.0",
 		description: "Run actions in thousands of apps",
