@@ -7,7 +7,7 @@ const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroups,
-	chatsHelperMessages,
+	chatsHelpers,
 	chatsJobs,
 	chatsSessions,
 	chatsTurns,
@@ -19,7 +19,9 @@ const { createExecServer, execServerHandler } = await import(
 	"@superset/exec-server"
 );
 const { backgroundHost } = await import("./background-host");
+const { helperTasks } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
+const { memorySessionLogs } = await import("./session-logs");
 const { endJob } = await import("./job-watch");
 const { endHelper, startHelper, stopIdleDev } = await import("./helpers");
 const { openSession, rollOverSession } = await import("./sessions");
@@ -42,15 +44,18 @@ let failedDeletes = 0;
 let clock = NOW;
 
 const boxes = memoryBoxes();
+const logs = memorySessionLogs();
 const deps = {
 	boxes,
 	functionTurns: {
+		sessionLog: logs.sessionLog,
 		deleteSessionLog: async (sessionId: string) => {
 			if (failLogs) {
 				failedDeletes++;
 				throw new Error("The realtime service did not delete it: 404");
 			}
 			deletedLogs.push(sessionId);
+			await logs.deleteSessionLog(sessionId);
 		},
 	},
 	turnRuns: {
@@ -75,7 +80,7 @@ const deps = {
 	now: () => clock,
 } as unknown as TurnDeps;
 
-let session: { id: string; generation: number };
+let session: { id: string };
 let turnId = "";
 let calls = 0;
 
@@ -94,6 +99,14 @@ const jobOf = async (id: string) => {
 		.from(chatsJobs)
 		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
 	return job ?? null;
+};
+
+const helperOf = async (id: string) => {
+	const [helper] = await db
+		.select()
+		.from(chatsHelpers)
+		.where(eq(chatsHelpers.sessionId, id));
+	return helper ?? null;
 };
 
 const sessionRow = async (id: string) => {
@@ -116,12 +129,12 @@ async function startOne(sessionId: string, background = true) {
 	return { id, run };
 }
 
-const rollOver = (s: { id: string; generation: number }) =>
+const rollOver = (s: { id: string }) =>
 	rollOverSession(
+		deps,
 		{ ...s, agentId: DEV, groupId: GROUP },
 		"the note",
 		NOW,
-		deps,
 	);
 
 async function addTurn(status: "running" | "ended") {
@@ -163,6 +176,11 @@ beforeAll(async () => {
 
 beforeEach(async () => {
 	await db.delete(chatsJobs).where(eq(chatsJobs.agentId, DEV));
+	await db
+		.delete(chatsSessions)
+		.where(
+			and(eq(chatsSessions.agentId, DEV), eq(chatsSessions.kind, "helper")),
+		);
 	session = await openSession(DEV, GROUP);
 	turnId = await addTurn("ended");
 	runs = [];
@@ -181,6 +199,14 @@ afterAll(async () => {
 
 const host = () =>
 	backgroundHost(deps, {
+		agentId: DEV,
+		groupId: GROUP,
+		turnId,
+		sessionId: session.id,
+	});
+
+const helpers = () =>
+	helperTasks(deps, {
 		agentId: DEV,
 		groupId: GROUP,
 		turnId,
@@ -244,27 +270,18 @@ test("an ended command its watcher never dropped goes an hour after it ended, at
 	expect(await jobOf("j_new")).not.toBeNull();
 });
 
-test("a chat session's rollover drops its ended helpers with their sessions, messages and logs, and keeps the session itself", async () => {
+test("a chat session's rollover drops its ended helpers with their sessions and logs, and keeps the session itself", async () => {
 	const done = await startOne(session.id);
 	await endHelper(deps, done.run, { answer: "Rent is 1200." });
-	await db
-		.insert(chatsHelperMessages)
-		.values({ sessionId: done.id, text: "late" });
 	const working = await startOne(session.id);
 	deletedLogs = [];
 
 	expect(await rollOver(session)).toBe(true);
 
-	expect(await jobOf(done.id)).toBeNull();
+	expect(await helperOf(done.id)).toBeNull();
 	expect(await sessionRow(done.id)).toBeNull();
-	expect(
-		await db
-			.select()
-			.from(chatsHelperMessages)
-			.where(eq(chatsHelperMessages.sessionId, done.id)),
-	).toEqual([]);
 	expect(deletedLogs).toEqual([done.id]);
-	expect((await jobOf(working.id))?.status).toBe("running");
+	expect((await helperOf(working.id))?.status).toBe("running");
 	expect((await sessionRow(session.id))?.archivedAt).not.toBeNull();
 });
 
@@ -272,21 +289,21 @@ test("an ended helper stays while its chat session is open, so it can still be m
 	const done = await startOne(session.id);
 	await endHelper(deps, done.run, { answer: "Rent is 1200." });
 
-	expect((await jobOf(done.id))?.status).toBe("exited");
-	expect(await host().get(done.id)).toMatchObject({ kind: "agent" });
+	expect((await helperOf(done.id))?.status).toBe("ended");
+	expect(await helpers().get(done.id)).toMatchObject({ kind: "agent" });
 });
 
 test("a helper still working at rollover goes on, and is dropped once it ends and its notice is sent", async () => {
 	const working = await startOne(session.id);
 	await rollOver(session);
-	expect((await jobOf(working.id))?.status).toBe("running");
+	expect((await helperOf(working.id))?.status).toBe("running");
 
 	await endHelper(deps, working.run, { answer: "Rent is 1200." });
 
 	expect(notices).toHaveLength(1);
-	expect(await jobOf(working.id)).toBeNull();
+	expect(await helperOf(working.id)).toBeNull();
 	expect(await sessionRow(working.id)).toBeNull();
-	expect(await host().get(working.id)).toBeUndefined();
+	expect(await helpers().get(working.id)).toBeUndefined();
 });
 
 test("an ended helper a running turn still waits for is kept until that turn ends", async () => {
@@ -300,7 +317,7 @@ test("an ended helper a running turn still waits for is kept until that turn end
 	});
 	await endHelper(deps, runs.at(-1) as HelperRun, { answer: "Rent is 1200." });
 	await rollOver(session);
-	expect(await jobOf(id)).not.toBeNull();
+	expect(await helperOf(id)).not.toBeNull();
 
 	await db
 		.update(chatsTurns)
@@ -308,7 +325,7 @@ test("an ended helper a running turn still waits for is kept until that turn end
 		.where(eq(chatsTurns.id, waiting));
 	await stopIdleDev(deps, DEV);
 
-	expect(await jobOf(id)).toBeNull();
+	expect(await helperOf(id)).toBeNull();
 });
 
 test("a helper whose log could not be deleted keeps its rows, and goes at a later idle stop", async () => {
@@ -317,14 +334,14 @@ test("a helper whose log could not be deleted keeps its rows, and goes at a late
 	failLogs = true;
 
 	await rollOver(session);
-	expect(await jobOf(done.id)).not.toBeNull();
+	expect(await helperOf(done.id)).not.toBeNull();
 	expect(await sessionRow(done.id)).not.toBeNull();
 
 	failLogs = false;
 	clock = new Date(NOW.getTime() + 60_000);
 	await stopIdleDev(deps, DEV);
 
-	expect(await jobOf(done.id)).toBeNull();
+	expect(await helperOf(done.id)).toBeNull();
 	expect(await sessionRow(done.id)).toBeNull();
 	expect(deletedLogs).toContain(done.id);
 });
@@ -347,12 +364,12 @@ test("a log whose delete keeps failing is tried again after as long again as it 
 	expect(await at(2)).toBe(3);
 	expect(await at(3)).toBe(3);
 	expect(await at(4)).toBe(4);
-	expect(await jobOf(done.id)).not.toBeNull();
+	expect(await helperOf(done.id)).not.toBeNull();
 	expect(await sessionRow(done.id)).not.toBeNull();
 
 	failLogs = false;
 	await at(8);
-	expect(await jobOf(done.id)).toBeNull();
+	expect(await helperOf(done.id)).toBeNull();
 	expect(await sessionRow(done.id)).toBeNull();
 	expect(deletedLogs).toEqual([done.id]);
 });

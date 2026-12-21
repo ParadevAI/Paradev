@@ -8,9 +8,11 @@ import {
 	chatsGroupAgents,
 	chatsGroupMembers,
 	chatsGroups,
+	chatsHelpers,
 	chatsJobs,
 	chatsMessages,
 	chatsQuestions,
+	chatsSessions,
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
@@ -25,7 +27,6 @@ import {
 	inArray,
 	isNotNull,
 	isNull,
-	like,
 	lt,
 	ne,
 	or,
@@ -200,18 +201,6 @@ const turnEvent = (turn: TurnRow) => ({
 
 const HELLO_TITLES = { dev: "New Dev", group: "New group" };
 
-/** The hello a new Dev opens its chat with: a first message replaces it, so the person gets one answer. */
-const isHelloTurn = and(
-	isNull(chatsTurns.messageId),
-	isNull(chatsTurns.taskId),
-	isNull(chatsTurns.parentTurnId),
-	or(
-		...Object.values(HELLO_TITLES).map((title) =>
-			like(chatsTurns.prompt, `## ${title}\n%`),
-		),
-	),
-);
-
 /**
  * A message for a Dev in a group: queues a turn and supersedes the one that
  * Dev has queued or running there (its hello too), so a new message cancels
@@ -236,13 +225,14 @@ export async function enqueueTurn(
 					eq(chatsTurns.agentId, request.agentId),
 					eq(chatsTurns.groupId, request.groupId),
 					inArray(chatsTurns.status, ["queued", "running"]),
-					or(isNotNull(chatsTurns.messageId), isHelloTurn),
+					// A first message replaces the hello, so the person gets one answer.
+					inArray(chatsTurns.startedBy, ["message", "hello"]),
 				),
 			)
 			.returning(replacedColumns);
 		const [turn] = await tx
 			.insert(chatsTurns)
-			.values({ ...request, runtime })
+			.values({ ...request, runtime, startedBy: "message" })
 			.returning({ id: chatsTurns.id });
 		if (!turn) throw new Error("The turn was not stored");
 		return { turnId: turn.id, replaced };
@@ -407,7 +397,7 @@ export async function enqueueTaskTurn(
 		if (open) return null;
 		const [turn] = await tx
 			.insert(chatsTurns)
-			.values({ ...request, runtime })
+			.values({ ...request, runtime, startedBy: "task" })
 			.returning({ id: chatsTurns.id });
 		if (!turn) throw new Error("The turn was not stored");
 		return turn.id;
@@ -651,6 +641,34 @@ async function liveBox(
 	return box;
 }
 
+/** Whether a command, monitor or helper of the Dev still works: each one's end brings a notice turn. */
+async function worksInBackground(
+	tx: Pick<typeof db, "select">,
+	agentId: string,
+): Promise<boolean> {
+	const [[job], [helper]] = await Promise.all([
+		tx
+			.select({ id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(
+				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
+			)
+			.limit(1),
+		tx
+			.select({ id: chatsHelpers.sessionId })
+			.from(chatsHelpers)
+			.innerJoin(chatsSessions, eq(chatsSessions.id, chatsHelpers.sessionId))
+			.where(
+				and(
+					eq(chatsSessions.agentId, agentId),
+					eq(chatsHelpers.status, "running"),
+				),
+			)
+			.limit(1),
+	]);
+	return Boolean(job || helper);
+}
+
 /**
  * Stops a box before its session ends, only when no other turn and no job
  * uses it and it is still the same box: a replacement would kill their
@@ -680,14 +698,7 @@ async function stopExpiringBox(
 			)
 			.limit(1);
 		if (turn) return false;
-		const [job] = await tx
-			.select({ id: chatsJobs.id })
-			.from(chatsJobs)
-			.where(
-				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
-			)
-			.limit(1);
-		if (job) return false;
+		if (await worksInBackground(tx, agentId)) return false;
 		if ((await deps.boxes.status(agentId))?.id !== boxId) return false;
 		await deps.boxes.stop(agentId);
 		return true;
@@ -1013,6 +1024,7 @@ export async function askDev(
 			prompt: `${header}\n\n${question}\n\nAnswer in plain text as your final message, as briefly as you can; it is passed back to them, not posted in the chat. Don't post in the chat either (no reply, no updates).`,
 			userId: asker.userId,
 			parentTurnId: asker.turnId,
+			startedBy: "ask",
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The question was not stored");
@@ -1094,6 +1106,7 @@ export async function enqueueInstalledTurn(
 			groupId: input.groupId,
 			userId: input.userId,
 			prompt: `${header}\n\n${said}`,
+			startedBy: input.groupTitle ? "added" : "hello",
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The first turn was not stored");
@@ -1149,6 +1162,7 @@ export async function enqueueHelloTurn(
 			groupId: input.groupId,
 			userId: input.userId,
 			prompt: `${header}\n\n${said}`,
+			startedBy: "hello",
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The first turn was not stored");
@@ -1171,8 +1185,8 @@ const BACKGROUND_LEAD =
 	"Work you ran in the background ended (a system notice, not a message from anyone in the chat). Tell the chat what came of it if they're waiting on it; if it failed, say so and what you'll do.";
 
 /** A notice turn: nobody in the chat is waiting on it. */
-export const isNoticeTurn = (turn: Pick<TurnRow, "prompt">) =>
-	turn.prompt?.startsWith(`## ${NOTICE_TITLE}\n`) ?? false;
+export const isNoticeTurn = (turn: Pick<TurnRow, "startedBy">) =>
+	turn.startedBy === "notice";
 
 /**
  * Work a Dev left running in a chat ended while no turn ran there: the
@@ -1197,6 +1211,7 @@ export async function enqueueNoticeTurn(
 			prompt: [header, lead, notices]
 				.filter((part) => part !== null)
 				.join("\n\n"),
+			startedBy: "notice",
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The notice was not stored");
@@ -1256,6 +1271,7 @@ export async function enqueueAnswerTurn(
 			userId: by.id,
 			prompt: `${header}\n\n${said}`,
 			runtime,
+			startedBy: "answer",
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");
@@ -2030,14 +2046,7 @@ export async function stopIfIdle(
 			.limit(1);
 		if (running) return false;
 		// Each job's end schedules the idle stop again.
-		const [job] = await tx
-			.select({ id: chatsJobs.id })
-			.from(chatsJobs)
-			.where(
-				and(eq(chatsJobs.agentId, agentId), eq(chatsJobs.status, "running")),
-			)
-			.limit(1);
-		if (job) return false;
+		if (await worksInBackground(tx, agentId)) return false;
 		// Its notice brings a turn, whose end schedules the idle stop again.
 		const box = await deps.boxes.status(agentId);
 		if (box && (await boxBusy(deps, box))) return false;

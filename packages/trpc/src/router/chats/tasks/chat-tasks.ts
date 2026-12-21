@@ -930,6 +930,7 @@ async function wakeForComment(
 			agentId,
 			groupId: found.chat.groupId,
 			userId: by.id,
+			startedBy: "task_comment",
 			prompt: `${header}\n\n${by.name} commented on this task:\n${text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
 		})
 		.returning({ id: chatsTurns.id });

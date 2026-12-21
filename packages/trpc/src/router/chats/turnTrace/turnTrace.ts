@@ -52,7 +52,7 @@ export async function turnSessions(turn: Turn) {
 				),
 			),
 		)
-		.orderBy(desc(chatsSessions.generation));
+		.orderBy(desc(chatsSessions.createdAt));
 	return rows.map((row) => row.id);
 }
 

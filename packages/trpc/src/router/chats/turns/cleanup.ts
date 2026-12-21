@@ -1,6 +1,7 @@
 import { db } from "@superset/db/client";
 import {
 	chatsAgents,
+	chatsHelpers,
 	chatsJobs,
 	chatsSessions,
 	chatsTurns,
@@ -225,7 +226,8 @@ export async function releaseChat(
 
 /**
  * Sessions that go on their own, not with their chat or Dev: the helpers they
- * started stop, and the helpers' sessions go with their logs.
+ * started go with their sessions, so their runs find them gone and stop, and
+ * the helpers' logs are deleted.
  */
 export async function endHelpersOf(
 	deps: TurnDeps | null,
@@ -236,22 +238,10 @@ export async function endHelpersOf(
 		.delete(chatsSessions)
 		.where(inArray(chatsSessions.parentSessionId, parentSessionIds))
 		.returning({ id: chatsSessions.id });
-	if (helpers.length === 0) return;
-	const ids = helpers.map((helper) => helper.id);
-	await Promise.all([
-		db
-			.update(chatsJobs)
-			.set({ status: "killed", endedAt: deps.now?.() ?? new Date() })
-			.where(
-				and(
-					inArray(chatsJobs.id, ids),
-					eq(chatsJobs.kind, "helper"),
-					eq(chatsJobs.status, "running"),
-				),
-			)
-			.catch(logged("helpers not ended")),
-		deleteSessionLogs(deps, ids),
-	]);
+	await deleteSessionLogs(
+		deps,
+		helpers.map((helper) => helper.id),
+	);
 }
 
 /**
@@ -262,9 +252,9 @@ export async function endHelpersOf(
  */
 export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
 	await db
-		.update(chatsJobs)
-		.set({ status: "lost", endedAt: new Date() })
-		.where(and(eq(chatsJobs.kind, "helper"), eq(chatsJobs.status, "running")));
+		.update(chatsHelpers)
+		.set({ status: "ended", stopReason: "lost", endedAt: new Date() })
+		.where(eq(chatsHelpers.status, "running"));
 	const lost = await db
 		.update(chatsTurns)
 		.set({

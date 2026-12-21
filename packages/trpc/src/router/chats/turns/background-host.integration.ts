@@ -4,14 +4,15 @@ const { db } = await import("@superset/db/client");
 const {
 	chatsAgents,
 	chatsGroups,
-	chatsJobs,
+	chatsHelpers,
 	chatsSessions,
 	chatsTurns,
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { and, eq } = await import("drizzle-orm");
+const { eq } = await import("drizzle-orm");
 const { backgroundHost } = await import("./background-host");
+const { helperTasks, withHelpers } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
 
 const ORG = crypto.randomUUID();
@@ -62,7 +63,7 @@ beforeAll(async () => {
 	});
 	const [session] = await db
 		.insert(chatsSessions)
-		.values({ agentId: DEV, groupId: GROUP })
+		.values({ agentId: DEV, groupId: GROUP, kind: "chat" })
 		.returning({ id: chatsSessions.id });
 	sessionId = session?.id ?? "";
 	const [turn] = await db
@@ -125,40 +126,50 @@ test("commands started at once for one Dev stay within the limit, across its cha
 	for (const id of kept) await background.stop(id);
 });
 
-test("an agent is found by its name, listed with its type, and stopping it ends its job", async () => {
+test("an agent is found by its name, listed with its type beside the commands, and stopping it ends it", async () => {
 	const id = crypto.randomUUID();
 	await db.insert(chatsSessions).values({
 		id,
 		agentId: DEV,
 		groupId: GROUP,
-		parentSessionId: sessionId,
-		name: "scout",
-	});
-	await db.insert(chatsJobs).values({
-		id,
-		agentId: DEV,
-		groupId: GROUP,
-		sessionId,
 		kind: "helper",
-		description: "the rent",
-		agentType: "planner",
+		parentSessionId: sessionId,
 	});
-	const background = host();
+	await db.insert(chatsHelpers).values({
+		sessionId: id,
+		type: "planner",
+		name: "scout",
+		description: "the rent",
+		runId: crypto.randomUUID(),
+	});
+	const scope = { agentId: DEV, groupId: GROUP, turnId, sessionId };
+	const background = withHelpers(
+		backgroundHost(deps, scope),
+		helperTasks(deps, scope),
+	);
 	expect(await background.get("scout")).toMatchObject({
 		id,
 		name: "scout",
 		kind: "agent",
 		agentType: "planner",
+		background: true,
 		status: "running",
 	});
-	expect(
-		(await background.inChat()).find((record) => record.id === id),
-	).toMatchObject({ name: "scout", kind: "agent" });
+	expect(await background.running("agent")).toBe(1);
+	const listed = await background.inChat();
+	expect(listed.find((record) => record.id === id)).toMatchObject({
+		name: "scout",
+		kind: "agent",
+	});
+	expect(listed.some((record) => record.kind === "shell")).toBe(true);
 
 	expect(await background.stop("scout")).toEqual({});
-	const [job] = await db
-		.select({ status: chatsJobs.status })
-		.from(chatsJobs)
-		.where(and(eq(chatsJobs.agentId, DEV), eq(chatsJobs.id, id)));
-	expect(job?.status).toBe("killed");
+	const [helper] = await db
+		.select({
+			status: chatsHelpers.status,
+			stopReason: chatsHelpers.stopReason,
+		})
+		.from(chatsHelpers)
+		.where(eq(chatsHelpers.sessionId, id));
+	expect(helper).toEqual({ status: "ended", stopReason: "stopped" });
 });

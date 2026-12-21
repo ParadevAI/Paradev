@@ -1,11 +1,10 @@
 import { beforeEach, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
+import { chatsHelpers, chatsSessions, chatsTurns } from "@superset/db/schema";
 import {
-	chatsHelperMessages,
-	chatsJobs,
-	chatsSessions,
-	chatsTurns,
-} from "@superset/db/schema";
+	helperResultEntry,
+	helperResultKey,
+} from "@superset/dev-runtime/subagents";
 import { stub } from "../../../../test/stub";
 import type { TurnDeps } from "./engine";
 import type { HelperRun } from "./helper-flow";
@@ -21,6 +20,7 @@ import {
 	waitedHelpers,
 } from "./helpers";
 import { memoryBoxes } from "./scripted";
+import { memorySessionLogs } from "./session-logs";
 
 const AGENT = crypto.randomUUID();
 const GROUP = crypto.randomUUID();
@@ -72,6 +72,7 @@ let runs: HelperRun[];
 let agentsEnded: string[];
 let idleStops: string[];
 let startedTurns: string[];
+let logs: ReturnType<typeof memorySessionLogs>;
 
 async function deps(boxUp = false) {
 	const boxes = memoryBoxes();
@@ -95,53 +96,47 @@ async function deps(boxUp = false) {
 			},
 		},
 		flags: { isFeatureEnabled: async () => true },
+		functionTurns: logs,
 		now: () => new Date("2026-12-17T12:00:00Z"),
 	} as unknown as TurnDeps;
 }
 
 /** The writes besides the sweep for lost helpers that starting and messaging make first. */
-const stored = () => writes.filter((write) => write.fields.status !== "lost");
+const stored = () =>
+	writes.filter((write) => write.fields.stopReason !== "lost");
 
 const workingHelpers = (n: number) => (table: unknown, fields: object) =>
-	table === chatsJobs && "n" in fields ? [{ n }] : [];
+	table === chatsHelpers && "n" in fields ? [{ n }] : [];
 
 const NOW = new Date("2026-12-17T12:00:00Z");
-type JobRow = typeof chatsJobs.$inferSelect;
-const helperJob = (fields: Partial<JobRow> = {}): JobRow => ({
-	id: helperId(PARENT.sessionId, "c-1"),
-	agentId: AGENT,
-	groupId: GROUP,
-	turnId: PARENT.turnId,
-	sessionId: PARENT.sessionId,
-	kind: "helper",
+const RUN_ID = crypto.randomUUID();
+type HelperRow = typeof chatsHelpers.$inferSelect;
+const helperRow = (fields: Partial<HelperRow> = {}): HelperRow => ({
+	sessionId: helperId(PARENT.sessionId, "c-1"),
+	type: "researcher",
+	name: "scout",
+	description: "the rent",
+	userId: null,
+	waitingTurnId: null,
 	status: "running",
-	exitCode: null,
-	notifyPattern: null,
+	stopReason: null,
+	runId: RUN_ID,
+	claimedAt: NOW,
 	startedAt: new Date(NOW.getTime() - 20_000),
 	endedAt: null,
-	claimedAt: NOW,
-	description: "the rent",
-	agentType: "researcher",
-	background: true,
-	waitingTurnId: null,
-	result: null,
-	steps: null,
-	lifeMs: null,
-	stopReason: null,
-	runId: null,
-	notices: 0,
-	noticesSince: null,
 	...fields,
 });
 
-/** The rows a closed helper's end reads: its job, its name, and the notice turn. */
+/** The rows a closed helper's end reads: this run's row, its parent session, and the notice turn. */
 const closedRows =
-	(job: JobRow, turn: Partial<typeof chatsTurns.$inferSelect> = {}) =>
+	(helper: HelperRow, turn: Partial<typeof chatsTurns.$inferSelect> = {}) =>
 	(table: unknown, fields: Record<string, unknown>) =>
-		table === chatsJobs && fields.update
-			? [job]
+		table === chatsHelpers
+			? fields.update
+				? [helper]
+				: [{ status: "running" }]
 			: table === chatsSessions
-				? [{ name: "scout" }]
+				? [{ parentSessionId: null }]
 				: table === chatsTurns
 					? [{ id: "notice-1", userId: null, status: "running", ...turn }]
 					: [];
@@ -150,6 +145,7 @@ const noticeOf = () =>
 	String(writes.find((write) => write.table === chatsTurns)?.fields.prompt);
 
 beforeEach(() => {
+	logs = memorySessionLogs();
 	rows = () => [];
 	writes = [];
 	runs = [];
@@ -180,7 +176,7 @@ test(`past ${MAX_BACKGROUND_HELPERS} in the background, or ${MAX_IN_TURN_HELPERS
 	expect(runs).toEqual([]);
 });
 
-test("a helper under the limit gets its session and running job, and one run with its type and budget; the same call again starts no second", async () => {
+test("a helper under the limit gets its session and running row, and one run with its type and budget; the same call again starts no second", async () => {
 	rows = workingHelpers(MAX_IN_TURN_HELPERS - 1);
 	const { id } = await startHelper(
 		await deps(),
@@ -195,22 +191,18 @@ test("a helper under the limit gets its session and running job, and one run wit
 				id,
 				agentId: AGENT,
 				groupId: GROUP,
+				kind: "helper",
 				parentSessionId: PARENT.sessionId,
-				name: "scout",
 			},
 		},
 		{
-			table: chatsJobs,
+			table: chatsHelpers,
 			fields: {
-				id,
-				agentId: AGENT,
-				groupId: GROUP,
-				turnId: PARENT.turnId,
-				sessionId: PARENT.sessionId,
-				kind: "helper",
+				sessionId: id,
+				type: "researcher",
+				name: "scout",
 				description: "the rent",
-				agentType: "researcher",
-				background: false,
+				userId: null,
 				waitingTurnId: PARENT.turnId,
 				startedAt: NOW,
 				runId: runs[0]?.turnId,
@@ -226,37 +218,48 @@ test("a helper under the limit gets its session and running job, and one run wit
 		},
 	]);
 
-	rows = (table) => (table === chatsSessions ? [{ id }] : []);
+	rows = (table, fields) =>
+		table === chatsHelpers && "id" in fields ? [{ id }] : [];
 	expect(await startHelper(await deps(), PARENT, start())).toEqual({ id });
 	expect(runs).toHaveLength(1);
 });
 
-test("a message to a working helper is stored for its next step; to an ended one it is its next run", async () => {
-	let job = helperJob();
+test("a message to a working helper and to an ended one goes into its log, once per call; the ended one takes it as its next run", async () => {
+	let helper = helperRow();
 	rows = (table, fields) =>
-		table === chatsJobs && !fields.update && !("n" in fields) ? [job] : [];
-	const id = job.id;
-	expect(
-		await messageHelper(await deps(), PARENT, {
-			id,
-			message: "Only by the beach",
-			background: true,
-		}),
-	).toBe("queued");
-	expect(
-		writes.find((write) => write.table === chatsHelperMessages)?.fields,
-	).toEqual({ sessionId: id, text: "Only by the beach" });
+		table === chatsHelpers && !fields.update && !("n" in fields)
+			? [helper]
+			: [];
+	const id = helper.sessionId;
+	const log = logs.sessionLog(id);
+	const send = (message: string, toolCallId: string) =>
+		deps().then((d) =>
+			messageHelper(d, PARENT, {
+				toolCallId,
+				id,
+				message,
+				background: true,
+			}),
+		);
+	expect(await send("Only by the beach", "m-1")).toBe("queued");
+	expect(await send("Only by the beach", "m-1")).toBe("queued");
+	expect((await log.unread()).map((m) => m.text)).toEqual([
+		"Only by the beach",
+	]);
 	expect(runs).toEqual([]);
 
-	job = helperJob({ status: "exited", exitCode: 0 });
+	await log.markRead((await log.unread()).map((m) => m.id));
+	helper = helperRow({ status: "ended", stopReason: "completed" });
+	expect(await send("Now the bills", "m-2")).toBe("started");
+	expect(runs).toMatchObject([{ sessionId: id, prompt: "" }]);
+	expect((await log.unread()).map((m) => m.text)).toEqual(["Now the bills"]);
 	expect(
-		await messageHelper(await deps(), PARENT, {
-			id,
-			message: "Now the bills",
-			background: true,
-		}),
-	).toBe("started");
-	expect(runs).toMatchObject([{ sessionId: id, prompt: "Now the bills" }]);
+		stored().find((write) => write.table === chatsHelpers)?.fields,
+	).toMatchObject({
+		status: "running",
+		stopReason: null,
+		runId: runs[0]?.turnId,
+	});
 });
 
 const run: HelperRun = {
@@ -264,7 +267,7 @@ const run: HelperRun = {
 	groupId: GROUP,
 	sessionId: helperId(PARENT.sessionId, "c-1"),
 	type: "researcher",
-	turnId: crypto.randomUUID(),
+	turnId: RUN_ID,
 	parentTurnId: PARENT.turnId,
 	userId: null,
 	prompt: "Task: Find the rent",
@@ -274,13 +277,7 @@ const run: HelperRun = {
 
 test("a background helper's end tells its chat in a task notification with its result and usage, and schedules the idle stop", async () => {
 	rows = closedRows(
-		helperJob({
-			status: "exited",
-			exitCode: 0,
-			result: "Rent is 1200.",
-			steps: 3,
-			endedAt: NOW,
-		}),
+		helperRow({ status: "ended", stopReason: "completed", endedAt: NOW }),
 	);
 	await endHelper(await deps(true), run, { answer: "Rent is 1200.", steps: 3 });
 	const prompt = noticeOf();
@@ -291,25 +288,19 @@ test("a background helper's end tells its chat in a task notification with its r
 	expect(startedTurns).toEqual(["notice-1"]);
 	expect(idleStops).toEqual([AGENT]);
 	expect(
-		writes.find((write) => write.table === chatsJobs)?.fields,
-	).toMatchObject({
-		status: "exited",
-		exitCode: 0,
-		result: "Rent is 1200.",
-		steps: 3,
+		writes.find((write) => write.table === chatsHelpers)?.fields,
+	).toMatchObject({ status: "ended", stopReason: "completed" });
+	const [kept] = await logs
+		.sessionLog(run.sessionId)
+		.readStep(helperResultKey(run.turnId));
+	expect(kept?.entry).toMatchObject({
+		data: { answer: "Rent is 1200.", steps: 3 },
 	});
 });
 
 test("a helper stopped by its limit keeps what it had so far, and its notice says send_message lets it go on", async () => {
 	rows = closedRows(
-		helperJob({
-			status: "exited",
-			exitCode: 1,
-			result: "Rent so far: 1200 in the centre.",
-			stopReason: "limit",
-			steps: 60,
-			endedAt: NOW,
-		}),
+		helperRow({ status: "ended", stopReason: "limit", endedAt: NOW }),
 	);
 	await endHelper(await deps(true), run, {
 		error: "Stopped after 60 steps",
@@ -317,12 +308,8 @@ test("a helper stopped by its limit keeps what it had so far, and its notice say
 		steps: 60,
 	});
 	expect(
-		writes.find((write) => write.table === chatsJobs)?.fields,
-	).toMatchObject({
-		exitCode: 1,
-		result: "Rent so far: 1200 in the centre.",
-		stopReason: "limit",
-	});
+		writes.find((write) => write.table === chatsHelpers)?.fields,
+	).toMatchObject({ status: "ended", stopReason: "limit" });
 	const prompt = noticeOf();
 	expect(prompt).toContain(
 		'<summary>Agent "the rent" failed: it reached its limit of steps or time. `send_message` to it lets it go on with everything it did</summary>',
@@ -334,10 +321,9 @@ test("a helper stopped by its limit keeps what it had so far, and its notice say
 
 test("a helper its turn waits for wakes that turn and sends no notice", async () => {
 	rows = closedRows(
-		helperJob({
-			status: "exited",
-			exitCode: 0,
-			background: false,
+		helperRow({
+			status: "ended",
+			stopReason: "completed",
 			waitingTurnId: PARENT.turnId,
 		}),
 		{ settledAt: null, superseded: false },
@@ -354,26 +340,20 @@ test("a helper ended from outside, with task_stop, its chat or its Dev, sends no
 	expect(idleStops).toEqual([]);
 });
 
-test("a helper job that no run took is lost: the Dev hears so in a notice, and the idle stop waits for that notice's turn", async () => {
+test("a helper that no run took is lost: the Dev hears so in a notice, and the idle stop waits for that notice's turn", async () => {
 	rows = (table, fields) =>
-		table === chatsJobs && fields.update
-			? [
-					helperJob({
-						status: "lost",
-						result: "its run never started",
-						claimedAt: null,
-					}),
-				]
+		table === chatsHelpers && fields.update
+			? [helperRow({ status: "ended", stopReason: "lost", claimedAt: null })]
 			: table === chatsSessions
-				? [{ id: run.sessionId, name: "scout" }]
+				? [{ id: run.sessionId, groupId: GROUP }]
 				: table === chatsTurns
 					? [{ id: "notice-1", userId: null }]
 					: [];
 	expect(await stopIdleDev(await deps(true), AGENT)).toBe(false);
-	expect(writes.find((write) => write.table === chatsJobs)?.fields).toEqual({
-		status: "lost",
+	expect(writes.find((write) => write.table === chatsHelpers)?.fields).toEqual({
+		status: "ended",
+		stopReason: "lost",
 		endedAt: NOW,
-		result: "its run never started",
 	});
 	expect(noticeOf()).toContain(
 		'<summary>Agent "the rent" didn\'t finish: its run never started</summary>\n<result>What it did is kept: `send_message` to scout picks it up again.</result>',
@@ -382,40 +362,44 @@ test("a helper job that no run took is lost: the Dev hears so in a notice, and t
 });
 
 test("a turn's helpers: none while one works, their results once each ended", async () => {
-	const waiting = { background: false, waitingTurnId: PARENT.turnId };
-	let jobs = [helperJob(waiting)];
+	const waiting = { waitingTurnId: PARENT.turnId };
+	let helpers = [helperRow(waiting)];
 	rows = (table, fields) =>
-		table === chatsJobs
+		table === chatsHelpers
 			? fields.update
-				? jobs.map(({ id }) => ({ id }))
-				: jobs.map((row) => ({ row, name: "scout" }))
+				? helpers.map(({ sessionId }) => ({ id: sessionId }))
+				: helpers.map((row) => ({ row, agentId: AGENT }))
 			: [];
 	const d = await deps();
 	expect(await waitedHelpers(d, PARENT.turnId, [run.sessionId])).toBeNull();
 
-	jobs = [
-		helperJob({
+	helpers = [
+		helperRow({
 			...waiting,
-			status: "exited",
-			exitCode: 0,
-			result: "Rent is 1200.",
-			steps: 2,
+			status: "ended",
+			stopReason: "completed",
 			endedAt: NOW,
 		}),
 	];
+	await logs.sessionLog(run.sessionId).append({
+		stepKey: helperResultKey(RUN_ID),
+		turnId: RUN_ID,
+		transcript: [
+			helperResultEntry({ answer: "Rent is 1200.", steps: 2 }, null, NOW),
+		],
+	});
 	expect(await waitedHelpers(d, PARENT.turnId, [run.sessionId])).toEqual([
 		`Rent is 1200.\n\n(agent scout (${run.sessionId}): 2 steps, 20 s; \`send_message\` to it for a follow-up)`,
 	]);
 });
 
-test("a helper's run takes its job at its first step, and a job already lost is not taken", async () => {
-	const helperDeps = { ...(await deps()), functionTurns: {} } as TurnDeps;
-	expect(await runHelperStep(helperDeps, run, 0, 1)).toEqual({
+test("a helper's run takes its row at its first step, and a helper already lost is not taken", async () => {
+	expect(await runHelperStep(await deps(), run, 0, 1)).toEqual({
 		state: "superseded",
 	});
 	expect(
 		writes
-			.filter((write) => write.table === chatsJobs)
+			.filter((write) => write.table === chatsHelpers)
 			.map((w) => Object.keys(w.fields)),
 	).toEqual([["claimedAt"]]);
 });

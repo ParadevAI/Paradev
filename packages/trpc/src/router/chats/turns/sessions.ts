@@ -1,53 +1,52 @@
 import { db, dbWs } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
+import { HANDOVER_KEY, handoverEntry } from "@superset/dev-runtime/sessionLog";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
 import type { TurnDeps } from "./engine";
 import { dropEndedHelpers } from "./tidy";
 
-/** The chat's own session; never a helper's. */
-const sessionOf = (agentId: string, groupId: string): SQL =>
+const chatSessionOf = (agentId: string, groupId: string): SQL =>
 	and(
 		eq(chatsSessions.agentId, agentId),
 		eq(chatsSessions.groupId, groupId),
-		isNull(chatsSessions.parentSessionId),
+		eq(chatsSessions.kind, "chat"),
 	) as SQL;
 
 /** The Dev's open session in a chat, or null; never makes one. */
 export async function openRow(agentId: string, groupId: string) {
 	const [open] = await db
-		.select({
-			id: chatsSessions.id,
-			generation: chatsSessions.generation,
-			handover: chatsSessions.handover,
-		})
+		.select({ id: chatsSessions.id })
 		.from(chatsSessions)
-		.where(and(sessionOf(agentId, groupId), isNull(chatsSessions.archivedAt)));
+		.where(
+			and(chatSessionOf(agentId, groupId), isNull(chatsSessions.archivedAt)),
+		);
 	return open ?? null;
 }
 
 /**
- * The Dev's open session in a chat, made when there is
- * none: the generation after the last archived one. Two turns that make it at
- * once both get the one row the unique index lets in.
+ * The Dev's open session in a chat, made when there is none, after its last
+ * one. Two turns that make it at once both get the one row the unique index
+ * lets in.
  */
 export async function openSession(
 	agentId: string,
 	groupId: string,
-): Promise<{ id: string; generation: number; handover: string | null }> {
+): Promise<{ id: string }> {
 	const open = await openRow(agentId, groupId);
 	if (open) return open;
 	const [last] = await db
-		.select({ generation: chatsSessions.generation })
+		.select({ id: chatsSessions.id })
 		.from(chatsSessions)
-		.where(sessionOf(agentId, groupId))
-		.orderBy(desc(chatsSessions.generation))
+		.where(chatSessionOf(agentId, groupId))
+		.orderBy(desc(chatsSessions.createdAt))
 		.limit(1);
 	await db
 		.insert(chatsSessions)
 		.values({
 			agentId,
 			groupId,
-			generation: last ? last.generation + 1 : 0,
+			kind: "chat",
+			previousSessionId: last?.id ?? null,
 		})
 		.onConflictDoNothing();
 	const made = await openRow(agentId, groupId);
@@ -55,23 +54,33 @@ export async function openSession(
 	return made;
 }
 
+export interface ChatSession {
+	id: string;
+	agentId: string;
+	groupId: string;
+}
+
 /**
- * Closes a Dev's session in a chat for a fresh one: archives it and opens the
- * next generation with the note it wrote. A session another step already
- * closed stays as it is. The closed session's helpers that ended are dropped.
+ * Archives a chat session and opens the next one, which names it as the
+ * previous one. A session another step already closed stays as it is, and
+ * the next session is then null. The new log's first entry is the note, when
+ * there is one; it is written first, so the session never opens without it.
  */
-export async function rollOverSession(
-	session: {
-		id: string;
-		agentId: string;
-		groupId: string;
-		generation: number;
-	},
-	handover: string | null,
-	now: Date = new Date(),
-	deps: TurnDeps | null = null,
-): Promise<boolean> {
-	const rolled = await dbWs.transaction(async (tx) => {
+async function nextSession(
+	deps: TurnDeps,
+	session: ChatSession,
+	note: string | null,
+	now: Date,
+): Promise<string | null> {
+	const id = crypto.randomUUID();
+	const fn = deps.functionTurns;
+	if (note && fn)
+		await fn.sessionLog(id).append({
+			stepKey: HANDOVER_KEY,
+			turnId: id,
+			transcript: [handoverEntry(note, now)],
+		});
+	const opened = await dbWs.transaction(async (tx) => {
 		const archived = await tx
 			.update(chatsSessions)
 			.set({ archivedAt: now })
@@ -81,17 +90,49 @@ export async function rollOverSession(
 			.returning({ id: chatsSessions.id });
 		if (archived.length === 0) return false;
 		await tx.insert(chatsSessions).values({
+			id,
 			agentId: session.agentId,
 			groupId: session.groupId,
-			generation: session.generation + 1,
-			handover,
+			kind: "chat",
+			previousSessionId: session.id,
 		});
 		return true;
 	});
-	if (rolled && deps)
+	if (!opened && note && fn)
+		await fn
+			.deleteSessionLog(id)
+			.catch((error: unknown) =>
+				console.error(`[chats] session log ${id} not deleted:`, error),
+			);
+	return opened ? id : null;
+}
+
+/**
+ * Closes a Dev's session in a chat for a fresh one, whose log starts with the
+ * note the closed one wrote. The closed session's helpers that ended are
+ * dropped.
+ */
+export async function rollOverSession(
+	deps: TurnDeps,
+	session: ChatSession,
+	handover: string | null,
+	now: Date = new Date(),
+): Promise<boolean> {
+	const next = await nextSession(deps, session, handover, now);
+	if (next)
 		await dropEndedHelpers(deps, { parentSessionIds: [session.id] }).catch(
 			(error: unknown) =>
 				console.error(`[chats] helpers of session ${session.id}:`, error),
 		);
-	return rolled;
+	return next !== null;
+}
+
+/** A chat session whose log was deleted: it is archived, and the chat's open session is a new one. */
+export async function replaceGoneSession(
+	deps: TurnDeps,
+	session: ChatSession,
+	now: Date = new Date(),
+): Promise<{ id: string }> {
+	await nextSession(deps, session, null, now);
+	return openSession(session.agentId, session.groupId);
 }

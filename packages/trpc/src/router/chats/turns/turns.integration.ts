@@ -378,6 +378,16 @@ test("a first message while the hello runs replaces the hello, so the person get
 		const answer = await startedTurn(2);
 		expect(cancelled).toEqual([group.id]);
 		expect(answer.text.split("\n").at(-1)).toBe("book a room");
+		const turns = await db
+			.select({ id: chatsTurns.id, startedBy: chatsTurns.startedBy })
+			.from(chatsTurns)
+			.where(eq(chatsTurns.groupId, group.id));
+		expect(new Map(turns.map((turn) => [turn.id, turn.startedBy]))).toEqual(
+			new Map([
+				[hello.turnId, "hello"],
+				[answer.turnId, "message"],
+			]),
+		);
 		expect(
 			await postDevMessage(hello, { text: "Hi! Booking it.", endsTurn: true }),
 		).toBe(false);
@@ -578,4 +588,23 @@ test("a new Dev opens its 1:1 by asking what it is for", async () => {
 	} finally {
 		deps.greets = false;
 	}
+});
+
+test("a Dev added to a group from the directory says hello there, in a turn started by being added", async () => {
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Reading club",
+	});
+	await owner.chats.installListing({
+		organizationId: ORG,
+		slug: "researcher",
+		target: { kind: "group", groupId: group.id },
+	});
+	const turn = await startedTurn(1);
+	expect(turn.text).toContain("Added to the group");
+	const [row] = await db
+		.select({ startedBy: chatsTurns.startedBy })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	expect(row?.startedBy).toBe("added");
 });

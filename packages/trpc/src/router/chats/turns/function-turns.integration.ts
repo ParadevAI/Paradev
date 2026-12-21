@@ -14,7 +14,7 @@ stub(posthog, {
 });
 const {
 	chatsAgents,
-	chatsJobs,
+	chatsHelpers,
 	chatsMessages,
 	chatsQuestions,
 	chatsSessions,
@@ -27,7 +27,13 @@ const { createExecServer, execServerHandler } = await import(
 	"@superset/exec-server"
 );
 const { createStepModel } = await import("@superset/dev-runtime/model/step");
-const { and, asc, eq, inArray, isNotNull } = await import("drizzle-orm");
+const { HANDOVER_KEY, handoverNoteOf } = await import(
+	"@superset/dev-runtime/sessionLog"
+);
+const { helperResultKey, helperResultOf } = await import(
+	"@superset/dev-runtime/subagents"
+);
+const { and, asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
@@ -204,10 +210,35 @@ async function newTurn(
 ) {
 	const [turn] = await db
 		.insert(chatsTurns)
-		.values({ runtime: "function", ...values })
+		.values({ runtime: "function", startedBy: "answer", ...values })
 		.returning();
 	if (!turn) throw new Error("the turn was not stored");
 	return turn;
+}
+
+const logOf = (sessionId: string) => {
+	if (!deps.functionTurns) throw new Error("no session logs");
+	return deps.functionTurns.sessionLog(sessionId);
+};
+
+/** A turn's steps, as the session log keys them: `<turn>:<step>:<attempt>:<batch>`. */
+async function stepsLogged(turn: { id: string; agentId: string }) {
+	const sessions = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(
+			and(
+				eq(chatsSessions.agentId, turn.agentId),
+				eq(chatsSessions.kind, "chat"),
+			),
+		);
+	const steps = new Set<string>();
+	for (const session of sessions)
+		for (const row of await logOf(session.id).read()) {
+			const [turnId, step] = row.stepKey.split(":");
+			if (turnId === turn.id && /^\d+$/.test(step ?? "")) steps.add(step ?? "");
+		}
+	return steps.size;
 }
 
 async function devStatus(devId: string) {
@@ -290,11 +321,12 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn).toMatchObject({
 		runtime: "function",
+		startedBy: "message",
 		status: "ended",
-		steps: 1,
 		error: null,
 		boxId: expect.stringMatching(/^box_/),
 	});
+	expect(turn && (await stepsLogged(turn))).toBe(1);
 	const sessions = await db
 		.select()
 		.from(chatsSessions)
@@ -302,7 +334,8 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 	expect(sessions).toHaveLength(1);
 	expect(sessions[0]).toMatchObject({
 		groupId,
-		generation: 0,
+		kind: "chat",
+		previousSessionId: null,
 		archivedAt: null,
 	});
 });
@@ -351,7 +384,7 @@ test("with a 1 ms budget a turn runs several steps and ends done", async () => {
 		.select()
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
-	expect(turn?.steps).toBe(5);
+	expect(turn && (await stepsLogged(turn))).toBe(5);
 	expect(turn).toMatchObject({ status: "ended", error: null });
 });
 
@@ -603,9 +636,9 @@ test("a question ends a function turn as asked, and its answer starts one turn",
 	const [asked] = await questionsIn(groupId);
 	if (!asked) throw new Error("the Dev asked nothing");
 	expect(asked).toMatchObject({ status: "open", turnWaiting: false });
-	expect(await turnsOf(devId)).toMatchObject([
-		{ status: "ended", error: null, steps: 1 },
-	]);
+	const [askedIn] = await turnsOf(devId);
+	expect(askedIn).toMatchObject({ status: "ended", error: null });
+	expect(askedIn && (await stepsLogged(askedIn))).toBe(1);
 
 	await owner.chats.answerQuestion({ questionId: asked.id, answer: "Yes" });
 	await runs.idle();
@@ -830,13 +863,67 @@ test("past the limit the session hands over, and the next turn starts from the n
 		.select()
 		.from(chatsSessions)
 		.where(eq(chatsSessions.agentId, devId))
-		.orderBy(asc(chatsSessions.generation));
+		.orderBy(asc(chatsSessions.createdAt));
 	expect(
-		sessions.map((s) => [s.generation, s.archivedAt !== null, s.handover]),
+		sessions.map((s) => [s.archivedAt !== null, s.previousSessionId]),
 	).toEqual([
-		[0, true, null],
-		[1, true, note],
-		[2, false, note],
+		[true, null],
+		[true, sessions[0]?.id ?? null],
+		[false, sessions[1]?.id ?? null],
+	]);
+	for (const next of sessions.slice(1)) {
+		const rows = await logOf(next.id).read();
+		expect(rows[0]?.stepKey).toBe(HANDOVER_KEY);
+		expect(handoverNoteOf(rows)).toBe(note);
+	}
+});
+
+test("a turn whose session log is gone starts a new session from the chat's recent messages", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			reply: (prompt) =>
+				prompt.includes("New session: your earlier conversation") &&
+				prompt.includes("- Owner: I like green tea")
+					? "You like green tea."
+					: "Noted.",
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "I like green tea" });
+	await runs.idle();
+	const [first] = await db
+		.select()
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId));
+	if (!first) throw new Error("no session");
+	await deps.functionTurns?.deleteSessionLog(first.id);
+
+	await owner.chats.sendMessage({ groupId, text: "What do I like?" });
+	await runs.idle();
+	expect(await thread(groupId)).toEqual([
+		"person: I like green tea",
+		"dev: Noted.",
+		"person: What do I like?",
+		"dev: You like green tea.",
+	]);
+	expect(
+		(await turnsOf(devId)).map((turn) => [turn.status, turn.error]),
+	).toEqual([
+		["ended", null],
+		["ended", null],
+	]);
+	const sessions = await db
+		.select()
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId))
+		.orderBy(asc(chatsSessions.createdAt));
+	expect(
+		sessions.map((s) => [s.archivedAt !== null, s.previousSessionId]),
+	).toEqual([
+		[true, null],
+		[false, first.id],
 	]);
 });
 
@@ -882,33 +969,41 @@ test("a helper in the background ends with a notice its Dev reads in the chat's 
 		.select()
 		.from(chatsSessions)
 		.where(
-			and(
-				eq(chatsSessions.agentId, devId),
-				isNotNull(chatsSessions.parentSessionId),
-			),
+			and(eq(chatsSessions.agentId, devId), eq(chatsSessions.kind, "helper")),
 		);
 	expect(helpers).toHaveLength(1);
-	expect(helpers[0]).toMatchObject({ groupId, name: "scout" });
+	expect(helpers[0]).toMatchObject({ groupId });
 	expect(await thread(groupId)).toEqual([
 		"person: research the rent",
 		"dev: On it.",
 		"dev: scout says: Rent is 1200.",
 	]);
-	const [job] = await db
+	const [helper] = await db
 		.select()
-		.from(chatsJobs)
-		.where(eq(chatsJobs.agentId, devId));
-	expect(job).toMatchObject({
-		id: helpers[0]?.id,
-		kind: "helper",
-		status: "exited",
-		exitCode: 0,
+		.from(chatsHelpers)
+		.where(eq(chatsHelpers.sessionId, helpers[0]?.id ?? ""));
+	expect(helper).toMatchObject({
+		name: "scout",
+		type: "researcher",
 		description: "the rent",
-		agentType: "researcher",
-		background: true,
-		result: "Rent is 1200.",
-		sessionId: helpers[0]?.parentSessionId,
+		waitingTurnId: null,
+		status: "ended",
+		stopReason: "completed",
 	});
+	const [chat] = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(
+			and(eq(chatsSessions.agentId, devId), eq(chatsSessions.kind, "chat")),
+		);
+	expect(helpers[0]?.parentSessionId).toBe(chat?.id ?? "");
+	expect(
+		helperResultOf(
+			await logOf(helper?.sessionId ?? "").readStep(
+				helperResultKey(helper?.runId ?? ""),
+			),
+		),
+	).toMatchObject({ answer: "Rent is 1200." });
 	expect(
 		(await turnsOf(devId)).map((turn) => [turn.status, turn.error]),
 	).toEqual([
@@ -922,28 +1017,25 @@ test("send_message to an ended helper starts its next run, which ends with anoth
 	deps = testDeps(undefined, 0, { script: helperScript() });
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
-	const parent = await openSession(devId, groupId, null);
+	const parent = await openSession(devId, groupId);
 	const [helper] = await db
 		.insert(chatsSessions)
 		.values({
 			agentId: devId,
 			groupId,
+			kind: "helper",
 			parentSessionId: parent.id,
-			name: "scout",
 		})
 		.returning({ id: chatsSessions.id });
 	const id = helper?.id ?? "";
-	await db.insert(chatsJobs).values({
-		id,
-		agentId: devId,
-		groupId,
-		sessionId: parent.id,
-		kind: "helper",
-		status: "exited",
-		exitCode: 0,
+	await db.insert(chatsHelpers).values({
+		sessionId: id,
+		type: "researcher",
+		name: "scout",
 		description: "the rent",
-		agentType: "researcher",
-		result: "Rent is 1200.",
+		status: "ended",
+		stopReason: "completed",
+		runId: crypto.randomUUID(),
 	});
 
 	await owner.chats.sendMessage({ groupId, text: "ask scout about bills" });
@@ -953,11 +1045,15 @@ test("send_message to an ended helper starts its next run, which ends with anoth
 		"dev: On it.",
 		"dev: scout says: Bills are 300.",
 	]);
-	const [job] = await db
+	const [row] = await db
 		.select()
-		.from(chatsJobs)
-		.where(and(eq(chatsJobs.agentId, devId), eq(chatsJobs.id, id)));
-	expect(job).toMatchObject({ status: "exited", result: "Bills are 300." });
+		.from(chatsHelpers)
+		.where(eq(chatsHelpers.sessionId, id));
+	expect(row).toMatchObject({ status: "ended", stopReason: "completed" });
+	expect(
+		helperResultOf(await logOf(id).readStep(helperResultKey(row?.runId ?? ""))),
+	).toMatchObject({ answer: "Bills are 300." });
+	expect(await logOf(id).unread()).toEqual([]);
 });
 
 test("an agent kept in the turn: the turn waits for it and its next step gets the result, with no notice", async () => {
@@ -994,22 +1090,22 @@ test("an agent kept in the turn: the turn waits for it and its next step gets th
 		"dev: Plan: 1. Pay rent.",
 	]);
 	const turns = await turnsOf(devId);
-	expect(turns.map((turn) => [turn.status, turn.steps])).toEqual([
-		["ended", 2],
-	]);
-	const [job] = await db
-		.select()
-		.from(chatsJobs)
-		.where(eq(chatsJobs.agentId, devId));
-	expect(job).toMatchObject({
-		status: "exited",
-		background: false,
+	expect(turns.map((turn) => turn.status)).toEqual(["ended"]);
+	expect(turns[0] && (await stepsLogged(turns[0]))).toBe(2);
+	const [helper] = await db
+		.select({ row: chatsHelpers })
+		.from(chatsHelpers)
+		.innerJoin(chatsSessions, eq(chatsSessions.id, chatsHelpers.sessionId))
+		.where(eq(chatsSessions.agentId, devId));
+	expect(helper?.row).toMatchObject({
+		status: "ended",
+		stopReason: "completed",
 		waitingTurnId: turns[0]?.id,
-		agentType: "planner",
+		type: "planner",
 	});
 });
 
-test("a helper job no run took is lost after a short time, and the Dev tells the chat", async () => {
+test("a helper no run took is lost after a short time, and the Dev tells the chat", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0, {
 		script: {
@@ -1023,7 +1119,7 @@ test("a helper job no run took is lost after a short time, and the Dev tells the
 	const { groupId, devId } = await newDev();
 	const [parent] = await db
 		.insert(chatsSessions)
-		.values({ agentId: devId, groupId })
+		.values({ agentId: devId, groupId, kind: "chat" })
 		.returning();
 	const [stale, fresh] = [crypto.randomUUID(), crypto.randomUUID()];
 	await db.insert(chatsSessions).values(
@@ -1031,30 +1127,39 @@ test("a helper job no run took is lost after a short time, and the Dev tells the
 			id,
 			agentId: devId,
 			groupId,
+			kind: "helper" as const,
 			parentSessionId: parent?.id,
-			name: "scout",
 		})),
 	);
-	await db.insert(chatsJobs).values([
+	await db.insert(chatsHelpers).values([
 		{
-			id: stale,
-			agentId: devId,
-			groupId,
-			kind: "helper" as const,
+			sessionId: stale,
+			type: "researcher" as const,
+			name: "scout",
+			description: "the rent",
+			runId: crypto.randomUUID(),
 			startedAt: new Date(Date.now() - HELPER_CLAIM_MS - 1_000),
 		},
-		{ id: fresh, agentId: devId, groupId, kind: "helper" as const },
+		{
+			sessionId: fresh,
+			type: "researcher" as const,
+			name: "scout",
+			description: "the rent",
+			runId: crypto.randomUUID(),
+		},
 	]);
 
 	expect(await endLostHelpers(deps, devId)).toBe(1);
 	await runs.idle();
-	const jobs = await db
-		.select({ id: chatsJobs.id, status: chatsJobs.status })
-		.from(chatsJobs)
-		.where(eq(chatsJobs.agentId, devId));
-	expect(Object.fromEntries(jobs.map((job) => [job.id, job.status]))).toEqual({
-		[stale]: "lost",
-		[fresh]: "running",
-	});
+	const helpers = await db
+		.select({
+			id: chatsHelpers.sessionId,
+			stopReason: chatsHelpers.stopReason,
+		})
+		.from(chatsHelpers)
+		.where(inArray(chatsHelpers.sessionId, [stale, fresh]));
+	expect(
+		Object.fromEntries(helpers.map((helper) => [helper.id, helper.stopReason])),
+	).toEqual({ [stale]: "lost", [fresh]: null });
 	expect(await thread(groupId)).toEqual(["dev: scout never started."]);
 });

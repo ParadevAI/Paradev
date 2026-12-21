@@ -174,7 +174,7 @@ test("a group deleted while its Dev works takes the Dev's session logs with it",
 	const { group, dev } = await sharedGroup();
 	const [session] = await db
 		.insert(chatsSessions)
-		.values({ agentId: dev.id, groupId: group.id, generation: 0 })
+		.values({ agentId: dev.id, groupId: group.id, kind: "chat" })
 		.returning({ id: chatsSessions.id });
 	await db
 		.insert(chatsTurns)

@@ -21,7 +21,12 @@ import {
 	type TurnStepModel,
 	writeHandoverNote,
 } from "@superset/dev-runtime/runTurnStep";
-import type { SessionLog } from "@superset/dev-runtime/sessionLog";
+import {
+	handoverNoteOf,
+	isFresh,
+	type SessionLogClient,
+	SessionLogGone,
+} from "@superset/dev-runtime/sessionLog";
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
@@ -41,14 +46,15 @@ import {
 	type TurnDeps,
 } from "./engine";
 import { type StepResult, TURN_MAX_MS } from "./flow";
+import { helperTasks, withHelpers } from "./helper-tasks";
 import { subagentActions } from "./helpers";
-import { openSession, rollOverSession } from "./sessions";
+import { openSession, replaceGoneSession, rollOverSession } from "./sessions";
 import { stepChecks } from "./step-checks";
 
 /** What a turn whose runtime is "function" runs on. */
 export interface FunctionTurnDeps {
 	/** The log of a chats.sessions row, the session's store. */
-	sessionLog(sessionId: string): SessionLog;
+	sessionLog(sessionId: string): SessionLogClient;
 	/** Deletes a session's log, for a deleted Dev or chat. */
 	deleteSessionLog(sessionId: string): Promise<void>;
 	/** The model of a step, for the Dev's definition. */
@@ -124,7 +130,17 @@ export async function runFunctionStep(
 	};
 	const checks = turnChecks(turnId, claims, now);
 	checks.readAhead();
-	const opened = openSession(turn.agentId, turn.groupId);
+	const chat = { agentId: turn.agentId, groupId: turn.groupId };
+	// A session whose log was deleted is replaced: the turn starts a new one from the chat's recent messages.
+	const opened = openSession(turn.agentId, turn.groupId).then(async (row) => {
+		try {
+			return { session: row, logged: await fn.sessionLog(row.id).read() };
+		} catch (error) {
+			if (!(error instanceof SessionLogGone)) throw error;
+			const next = await replaceGoneSession(deps, { ...row, ...chat }, now());
+			return { session: next, logged: await fn.sessionLog(next.id).read() };
+		}
+	});
 	let namedBox = turn.boxId;
 	let naming: Promise<void> = Promise.resolve();
 	let replaceExpiringFor = step === 0 ? turnId : undefined;
@@ -150,26 +166,27 @@ export async function runFunctionStep(
 		fetch: deps.execFetch,
 		now: () => now().getTime(),
 	});
-	const [session, logged, { definition, store, files }] = await Promise.all([
-		opened,
-		opened.then((row) => fn.sessionLog(row.id).read()),
-		resolveTurnDev(
-			{ devId: turn.agentId, turnId, turn },
-			{
-				readFiles: async () => {
-					const { id: sessionId } = await opened;
-					const host = boxHostClient(readHost, sessionId);
-					return readAgentFiles(host, {
-						chatId: turn.groupId,
-						maxBytes: AGENT_FILE_MAX_BYTES,
-					});
+	const [{ session, logged }, { definition, store, files }] = await Promise.all(
+		[
+			opened,
+			resolveTurnDev(
+				{ devId: turn.agentId, turnId, turn },
+				{
+					readFiles: async () => {
+						const { id: sessionId } = (await opened).session;
+						const host = boxHostClient(readHost, sessionId);
+						return readAgentFiles(host, {
+							chatId: turn.groupId,
+							maxBytes: AGENT_FILE_MAX_BYTES,
+						});
+					},
+					readPlugin: fn.readPlugin,
 				},
-				readPlugin: fn.readPlugin,
-			},
-		),
-	]);
+			),
+		],
+	);
 	const sessionLog = fn.sessionLog(session.id);
-	const fresh = logged.length === 0;
+	const fresh = isFresh(logged);
 	const resumed = logged.some((row) => row.stepKey.startsWith(`${turnId}:`));
 	const input =
 		started.text !== null || resumed
@@ -233,16 +250,7 @@ export async function runFunctionStep(
 						prompt,
 					});
 		await record(handover.models);
-		await rollOverSession(
-			{
-				...session,
-				agentId: turn.agentId,
-				groupId: turn.groupId,
-			},
-			handover.note,
-			now(),
-			deps,
-		);
+		await rollOverSession(deps, { ...session, ...chat }, handover.note, now());
 	};
 	await Promise.all([begun, naming]);
 	// Another Dev's question has no chat turn to read a notice.
@@ -253,6 +261,12 @@ export async function runFunctionStep(
 		turnId,
 		sessionId: session.id,
 	};
+	// A log deleted while the step ran: the next attempt of the step starts the new session.
+	const replaceIfGone = async (error: unknown): Promise<never> => {
+		if (error instanceof SessionLogGone)
+			await replaceGoneSession(deps, { ...session, ...chat }, now());
+		throw error;
+	};
 	const result = await runTurnStep({
 		turn: {
 			id: turnId,
@@ -262,7 +276,7 @@ export async function runFunctionStep(
 				input.text !== null
 					? turnInput(input.text, input.chat, {
 							fresh,
-							handover: fresh ? session.handover : null,
+							handover: fresh ? handoverNoteOf(logged) : null,
 						})
 					: RESUME_TEXT,
 			...(resumeInput ? { resumeInput } : {}),
@@ -279,7 +293,10 @@ export async function runFunctionStep(
 		sessionLog,
 		boxHost,
 		chatActions: stepChatActions(claims),
-		background: backgroundHost(deps, scope),
+		background: withHelpers(
+			backgroundHost(deps, scope),
+			helperTasks(deps, scope),
+		),
 		subagents: subagentActions(deps, {
 			...scope,
 			userId: started.userId,
@@ -297,13 +314,9 @@ export async function runFunctionStep(
 		onUsage: record,
 		...(fn.rollover ? { rollover: fn.rollover } : {}),
 		now: () => now().getTime(),
-	});
+	}).catch(replaceIfGone);
 
 	await Promise.all([
-		db
-			.update(chatsTurns)
-			.set({ steps: step + 1 })
-			.where(eq(chatsTurns.id, turnId)),
 		result.state === "failed"
 			? settleFunctionTurn(deps, turnId, {
 					error: result.error ?? "the step failed",

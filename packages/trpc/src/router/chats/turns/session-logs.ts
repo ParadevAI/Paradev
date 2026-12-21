@@ -1,7 +1,8 @@
 import {
 	type AppendInput,
 	httpSessionLog,
-	type SessionLog,
+	type SessionLogClient,
+	SessionLogGone,
 	type TranscriptRow,
 } from "@superset/dev-runtime/sessionLog";
 import {
@@ -12,7 +13,7 @@ import {
 const TICKET_SECONDS = 15 * 60;
 
 export interface SessionLogs {
-	sessionLog(sessionId: string): SessionLog;
+	sessionLog(sessionId: string): SessionLogClient;
 	deleteSessionLog(sessionId: string): Promise<void>;
 }
 
@@ -55,13 +56,22 @@ export function realtimeSessionLogs(config: {
 	};
 }
 
-/** Sessions' logs in this process, as the realtime service keeps them: the first append of a step key wins. */
+/** Sessions' logs in this process, as the realtime service keeps them: the first append of a step key or a message id wins, and a deleted log stays gone. */
 export function memorySessionLogs(): SessionLogs {
-	const logs = new Map<string, { rows: TranscriptRow[]; keys: Set<string> }>();
+	const logs = new Map<
+		string,
+		{
+			rows: TranscriptRow[];
+			keys: Set<string>;
+			inbox: { id: string; text: string; read: boolean }[];
+		}
+	>();
+	const deleted = new Set<string>();
 	const of = (sessionId: string) => {
+		if (deleted.has(sessionId)) throw new SessionLogGone(sessionId);
 		let log = logs.get(sessionId);
 		if (!log) {
-			log = { rows: [], keys: new Set() };
+			log = { rows: [], keys: new Set(), inbox: [] };
 			logs.set(sessionId, log);
 		}
 		return log;
@@ -69,6 +79,8 @@ export function memorySessionLogs(): SessionLogs {
 	return {
 		sessionLog: (sessionId) => ({
 			read: async () => of(sessionId).rows.map((row) => ({ ...row })),
+			readStep: async (stepKey) =>
+				of(sessionId).rows.filter((row) => row.stepKey === stepKey),
 			async append(input: AppendInput) {
 				const log = of(sessionId);
 				if (log.keys.has(input.stepKey)) return { duplicate: true };
@@ -81,9 +93,29 @@ export function memorySessionLogs(): SessionLogs {
 					});
 				return { duplicate: false };
 			},
+			async sendMessage(message) {
+				const log = of(sessionId);
+				if (log.inbox.some((m) => m.id === message.messageId))
+					return { duplicate: true };
+				log.inbox.push({
+					id: message.messageId,
+					text: message.text,
+					read: false,
+				});
+				return { duplicate: false };
+			},
+			unread: async () =>
+				of(sessionId)
+					.inbox.filter((m) => !m.read)
+					.map(({ id, text }) => ({ id, text })),
+			async markRead(ids) {
+				for (const message of of(sessionId).inbox)
+					if (ids.includes(message.id)) message.read = true;
+			},
 		}),
 		deleteSessionLog: async (sessionId) => {
 			logs.delete(sessionId);
+			deleted.add(sessionId);
 		},
 	};
 }

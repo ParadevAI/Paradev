@@ -2,7 +2,8 @@ import { db } from "@superset/db/client";
 import {
 	chatsAgents,
 	chatsGroupAgents,
-	chatsJobs,
+	chatsHelpers,
+	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
@@ -201,18 +202,18 @@ async function findTurn(turnId: string): Promise<TurnRow | undefined> {
 }
 
 async function helperWorks(agentId: string, helperId: string) {
-	const [job] = await db
-		.select({ id: chatsJobs.id })
-		.from(chatsJobs)
+	const [helper] = await db
+		.select({ id: chatsHelpers.sessionId })
+		.from(chatsHelpers)
+		.innerJoin(chatsSessions, eq(chatsSessions.id, chatsHelpers.sessionId))
 		.where(
 			and(
-				eq(chatsJobs.agentId, agentId),
-				eq(chatsJobs.id, helperId),
-				eq(chatsJobs.kind, "helper"),
-				eq(chatsJobs.status, "running"),
+				eq(chatsSessions.agentId, agentId),
+				eq(chatsHelpers.sessionId, helperId),
+				eq(chatsHelpers.status, "running"),
 			),
 		);
-	return job !== undefined;
+	return helper !== undefined;
 }
 
 /**

@@ -178,12 +178,12 @@ test("a log the realtime service does not delete leaves the rest of the cleanup 
 	expect(destroy).toHaveBeenCalledWith(AGENT);
 });
 
-test("deleting a session alone ends the helpers it started and deletes their logs", async () => {
+test("deleting a session alone deletes the helpers it started, with their sessions and logs", async () => {
 	const { deps } = await depsWithBox(false);
 	chatSessionRows = [{ id: "s-helper" }];
 
 	await endHelpersOf(deps, ["s-parent"]);
 
-	expect(closed).toMatchObject([{ status: "killed" }]);
+	expect(reads).toContain("deleted sessions");
 	expect(deletedLogs).toEqual(["s-helper"]);
 });
