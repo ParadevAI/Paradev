@@ -449,6 +449,36 @@ test("a Dev's first function turn imports memory/you.md once, and its tool chang
 	});
 });
 
+test("in the owner's 1:1 a function turn's search_chats finds a word said in another chat", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	deps.functionTurns = {
+		...deps.functionTurns!,
+		model: (definition) =>
+			createStepModel({
+				tiers: definition.model.tiers,
+				gatewayKey: null,
+				faux: { agentDir: "/agent", devName: "Steps" },
+			}),
+	};
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const other = await secondChat(devId);
+	const word = `quokka${suffix}`;
+	await db.insert(chatsMessages).values({
+		groupId: other,
+		authorId: OWNER,
+		text: `the ${word} plan is on`,
+	});
+	await owner.chats.sendMessage({ groupId, text: `search chats: ${word}` });
+	await runs.idle();
+	expect((await thread(groupId)).at(-1)).toMatch(
+		new RegExp(
+			`^dev: Found in past chats: .*Second chat, Owner .*the ${word} plan is on`,
+		),
+	);
+});
+
 test("a reply with replyTo quotes the message its id names", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0, {

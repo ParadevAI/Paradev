@@ -34,6 +34,7 @@ import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
 import { commandTokenMs, signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
+import { stepChatSearch } from "./chat-search";
 import { resolveTurnDev } from "./dev-definition";
 import {
 	beginFunctionTurn,
@@ -311,6 +312,7 @@ export async function runFunctionStep(
 		sessionLog,
 		box,
 		chatActions: stepChatActions(claims),
+		chatSearch: stepChatSearch(claims),
 		saveOwnerNotes: (text) => saveOwnerNotes(turn.agentId, text),
 		background: withHelpers(
 			backgroundHost(deps, scope),

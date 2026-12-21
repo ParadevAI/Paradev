@@ -589,6 +589,47 @@ describe("runTurnStep", () => {
 		);
 	});
 
+	test("a Dev's step and another Dev's question offer search_chats and read_chat_around; a helper's step doesn't", async () => {
+		const chatSearch = {
+			search: async () => ({ hits: [], next: null }),
+			around: async () => ({ chat: "", messages: [] }),
+		};
+		const offeredIn = async (extra: Partial<TurnStepInput>, kind?: "ask") => {
+			const { log } = memoryLog();
+			const { box } = fakeBox();
+			let offered = "";
+			const model = await scriptedModel([
+				(context) => {
+					offered = contextText(context);
+					return fauxAssistantMessage("");
+				},
+			]);
+			await runTurnStep(
+				stepInput(
+					{ sessionLog: log, box, chatSearch, model, ...extra },
+					kind ? { kind } : {},
+				),
+			);
+			return ["search_chats", "read_chat_around"].filter((name) =>
+				offered.includes(`"name":"${name}"`),
+			);
+		};
+		const both = ["search_chats", "read_chat_around"];
+		expect(await offeredIn({ chatActions: fakeChat().actions })).toEqual(both);
+		expect(await offeredIn({ chatActions: fakeChat().actions }, "ask")).toEqual(
+			both,
+		);
+		expect(
+			await offeredIn({
+				helper: {
+					type: AGENT_TYPES.find((type) => type.name === "researcher")!,
+					folders: { scratch: "/tmp/dev-agents/g1", read: [] },
+				},
+				prompt: { preamble: () => "You research.", sections: () => [] },
+			}),
+		).toEqual([]);
+	});
+
 	test("the owner's notes tool saves the whole notes the Dev gives it", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();

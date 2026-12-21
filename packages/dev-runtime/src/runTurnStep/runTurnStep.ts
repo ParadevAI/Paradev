@@ -40,7 +40,10 @@ import {
 	type CommandLimits,
 } from "../backgroundTools/index.ts";
 import {
+	CHAT_SEARCH_TOOLS,
 	type ChatActions,
+	type ChatSearch,
+	chatSearchExtension,
 	createChatUi,
 	type QuestionApi,
 	questionExtension,
@@ -92,7 +95,7 @@ import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
 
 export type { ModelUsage };
 
-export type { SubagentActions };
+export type { ChatSearch, SubagentActions };
 
 /** The chat tools a step offers: no sketches. */
 export type StepChatActions = Omit<ChatActions, "sketch">;
@@ -146,6 +149,8 @@ export interface TurnStepInput {
 	box: HostClient;
 	/** The chat tools; a helper, absent here, has none and asks no one. */
 	chatActions?: StepChatActions;
+	/** `search_chats` and `read_chat_around`; another Dev's question has them too, a helper doesn't. */
+	chatSearch?: ChatSearch;
 	/** `agent`, `send_message` and `list_agents`; a helper starts none. */
 	subagents?: SubagentActions;
 	/** Saves the owner's notes Paradev keeps. Offered only in the owner's 1:1; another Dev's question reads them but cannot change them. */
@@ -484,6 +489,7 @@ export async function runTurnStep(
 	const helper = input.helper;
 	const canBackground = input.canBackground ?? true;
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
+	const chatSearch = helper ? undefined : input.chatSearch;
 	const saveOwnerNotes =
 		!helper && definition.instructions.ownerOneToOne
 			? input.saveOwnerNotes
@@ -574,6 +580,7 @@ export async function runTurnStep(
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
+		...(chatSearch ? [chatSearchExtension(chatSearch)] : []),
 		...(subagents ? [subagents.extension] : []),
 		...(saveOwnerNotes ? [ownerNotesExtension(saveOwnerNotes)] : []),
 		...(withSkills
@@ -667,6 +674,7 @@ export async function runTurnStep(
 						...BOX_TOOLS,
 						...(input.background ? DEFERRED_BACKGROUND_TOOLS : []),
 						...(chat ? CHAT_TOOLS : []),
+						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(saveOwnerNotes ? [OWNER_NOTES_TOOL] : []),
 						...(withSkills ? ["load_skill"] : []),

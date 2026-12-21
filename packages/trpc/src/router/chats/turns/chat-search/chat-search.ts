@@ -8,6 +8,7 @@ import {
 	chatsMessages,
 	users,
 } from "@superset/db/schema";
+import type { ChatSearch } from "@superset/dev-runtime/chatTools";
 import { and, asc, desc, eq, inArray, like, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { sharedFiles, toUser } from "../../views";
@@ -296,8 +297,7 @@ export async function searchChats(
 	const page = rows.slice(0, limit);
 	const last = page.at(-1);
 	const named = await namesFor(page);
-	const needles =
-		mode === "text" ? [terms.text] : terms.words.flat();
+	const needles = mode === "text" ? [terms.text] : terms.words.flat();
 	return {
 		hits: page.map((row) => ({
 			chat: named.chat(row.groupId),
@@ -398,3 +398,10 @@ export async function readChatAround(
 		}),
 	};
 }
+
+/** The chat search tools of a function turn's step, as the Dev in its turn's chat. */
+export const stepChatSearch = (dev: SearchingDev): ChatSearch => ({
+	search: (query, options) => searchChats(dev, { query, ...options }),
+	around: (messageId, options) =>
+		readChatAround(dev, { messageId, ...options }),
+});

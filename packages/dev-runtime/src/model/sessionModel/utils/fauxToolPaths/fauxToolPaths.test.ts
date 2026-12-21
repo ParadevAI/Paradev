@@ -227,3 +227,38 @@ test("a note about the owner is saved where update_owner_notes is offered, and r
 	]);
 	expect(ownerNoteStep(offered, "## New message\n\nhello", [])).toBeUndefined();
 });
+
+test("search chats: calls search_chats where the turn offers it, else dev chat search in the box, and replies with what it found", () => {
+	const withTool = toolPathStep(
+		{ messages: [tools(["bash", "search_chats"])] },
+		"search chats: lisbon offsite",
+		[],
+	);
+	expect(withTool?.content).toEqual([
+		expect.objectContaining({
+			name: "search_chats",
+			arguments: { query: "lisbon offsite" },
+		}),
+	]);
+	const inBox = toolPathStep(
+		{ messages: [tools(["bash"])] },
+		"search chats: it's lisbon",
+		[],
+	);
+	expect(inBox?.content).toEqual([
+		expect.objectContaining({
+			name: "bash",
+			arguments: { command: `dev chat search 'it'\\''s lisbon'` },
+		}),
+	]);
+	const found = toolPathStep(
+		{ messages: [tools(["bash", "search_chats"])] },
+		"search chats: lisbon",
+		["- 2026-12-01 09:01, Offsite team, Bob (id 1): …on Lisbon.\n\nMore hits"],
+	);
+	expect(found?.content).toEqual([
+		expect.objectContaining({
+			text: "Found in past chats: - 2026-12-01 09:01, Offsite team, Bob (id 1): …on Lisbon. More hits",
+		}),
+	]);
+});

@@ -202,6 +202,7 @@ function instructions(parts: string[]) {
  *   `tell <name>: <message>` calls `send_message`; `stop <id or name>` calls `task_stop`.
  * - `watch: <command>`: watches it with `monitor`.
  * - `run with timeout <ms>: <command>`: runs it with `bash` and that timeout.
+ * - `search chats: <words>`: searches past chats (`search_chats`, or `dev chat search` in a box) and replies with what it found.
  * Undefined for any other message.
  */
 export function toolPathStep(
@@ -341,6 +342,18 @@ export function toolPathStep(
 			{ description: "the watched command", command: watch },
 			(out) => say(`Watching it: ${firstLine(out)}`),
 		);
+	const searched = /^search chats: (.+)$/m.exec(message)?.[1];
+	if (searched) {
+		if (n > 0)
+			return say(
+				`Found in past chats: ${results[0]!.replace(/\s+/g, " ").trim().slice(0, 400)}`,
+			);
+		return hasTool(context, "search_chats")
+			? call("search_chats", { query: searched })
+			: call("bash", {
+					command: `dev chat search '${searched.replace(/'/g, "'\\''")}'`,
+				});
+	}
 	const question = /^ask me: (.+)$/m.exec(message)?.[1];
 	if (question)
 		return n === 0
