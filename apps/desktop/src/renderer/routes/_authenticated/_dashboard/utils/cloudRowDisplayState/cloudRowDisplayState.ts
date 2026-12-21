@@ -30,9 +30,6 @@ const FAILURE_LABELS: Record<CloudWorkspaceFailureReason, MessageDescriptor> = {
 	}),
 	host_not_ready: msg({ message: "The workspace did not become ready." }),
 	create_failed: msg({ message: "The workspace could not be created." }),
-	queue_failed: msg({
-		message: "The workspace could not be queued to start.",
-	}),
 	sandbox_gone: FILES_GONE,
 	snapshot_expired: FILES_GONE,
 };
