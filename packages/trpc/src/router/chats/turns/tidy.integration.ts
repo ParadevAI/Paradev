@@ -13,7 +13,7 @@ const {
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { and, eq } = await import("drizzle-orm");
+const { and, eq, ne } = await import("drizzle-orm");
 const { localBox } = await import("@superset/dev-runtime/localBox");
 const { backgroundHost } = await import("./background-host");
 const { helperTasks } = await import("./helper-tasks");
@@ -233,6 +233,42 @@ test("an ended command is dropped once its notice is sent: the Dev's tools then 
 	expect(await jobOf(J_BUILD)).toBeNull();
 	expect(await host().get(J_BUILD)).toBeUndefined();
 	expect(await host().inChat()).toEqual([]);
+});
+
+test("the box stays up from a job's end until its notice turn has run", async () => {
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended" })
+		.where(and(eq(chatsTurns.agentId, DEV), ne(chatsTurns.status, "ended")));
+	await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
+	await db
+		.update(chatsAgents)
+		.set({ status: "idle", lastActiveAt: NOW })
+		.where(eq(chatsAgents.id, DEV));
+	await host().start({
+		id: J_BUILD,
+		kind: "shell",
+		description: "the build",
+		lifeMs: 60_000,
+	});
+	const pastIdle = () => new Date(clock.getTime() + deps.idleTimeoutMs + 1_000);
+	clock = pastIdle();
+	await db
+		.update(chatsJobs)
+		.set({ status: "done", exitCode: 0, endedAt: NOW })
+		.where(eq(chatsJobs.id, J_BUILD));
+	expect(await stopIdleDev(deps, DEV)).toBe(false);
+
+	await endJob(deps, DEV, J_BUILD);
+	clock = pastIdle();
+	expect(await stopIdleDev(deps, DEV)).toBe(false);
+	expect(await boxes.status(DEV)).not.toBeNull();
+
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: clock })
+		.where(eq(chatsTurns.id, notices[0] ?? ""));
+	expect(await stopIdleDev(deps, DEV)).toBe(true);
 });
 
 test("a command the Dev stopped itself is dropped with no notice", async () => {

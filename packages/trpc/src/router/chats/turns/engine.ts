@@ -2013,8 +2013,9 @@ export async function postDevNote(
 /**
  * The idle stop, once the idle timeout has passed since a turn or a job: stops
  * the box if the Dev is still idle and no turn or job of it ran since. Helpers
- * are jobs too. Under the Dev's row lock, so a turn claimed meanwhile waits
- * for the stop and then wakes a fresh box.
+ * are jobs too. A job's log lives only in the box, so an ended job keeps the
+ * box up until its notice turn has run. Under the Dev's row lock, so a turn
+ * claimed meanwhile waits for the stop and then wakes a fresh box.
  */
 export async function stopIfIdle(
 	deps: TurnDeps,
@@ -2032,16 +2033,27 @@ export async function stopIfIdle(
 			? nowOf(deps).getTime() - agent.lastActiveAt.getTime()
 			: deps.idleTimeoutMs;
 		if (idleFor < deps.idleTimeoutMs) return false;
-		const [running] = await tx
+		// A queued turn may be a job's notice, and the Dev reads the job's log in the box then.
+		const [due] = await tx
 			.select({ id: chatsTurns.id })
 			.from(chatsTurns)
 			.where(
-				and(eq(chatsTurns.agentId, agentId), eq(chatsTurns.status, "running")),
+				and(
+					eq(chatsTurns.agentId, agentId),
+					inArray(chatsTurns.status, ["queued", "running"]),
+				),
 			)
 			.limit(1);
-		if (running) return false;
+		if (due) return false;
 		// Each job's end schedules the idle stop again.
 		if (await worksInBackground(tx, agentId)) return false;
+		// An ended job keeps its row until its notice turn is queued.
+		const [unheard] = await tx
+			.select({ id: chatsJobs.id })
+			.from(chatsJobs)
+			.where(eq(chatsJobs.agentId, agentId))
+			.limit(1);
+		if (unheard) return false;
 		// Its notice brings a turn, whose end schedules the idle stop again.
 		const box = await deps.boxes.status(agentId);
 		if (box && (await boxBusy(deps, box))) return false;
