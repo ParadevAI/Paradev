@@ -924,6 +924,55 @@ describe("probeIdentity", () => {
 		expect(identity.user?.id).toBe("YiKoxjkaS9gjGTqhF");
 	});
 
+	test("serpapi_mcp reads the key's account from SerpApi's Account API", async () => {
+		const calls = respond({
+			account_id: "5f0c2a9e1d3b4c0012ab34cd",
+			api_key: "serp-test",
+			account_email: "ada@example.com",
+			account_status: "Active",
+			plan_id: "free",
+			plan_name: "Free Plan",
+		});
+
+		const identity = await probeIdentity(
+			"serpapi_mcp",
+			connectorMethod(requireConnector("serpapi_mcp")),
+			"serp-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://serpapi.com/account.json?api_key=serp-test",
+				method: "GET",
+				auth: null,
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "5f0c2a9e1d3b4c0012ab34cd",
+			label: "ada@example.com",
+		});
+		expect(identity.user).toEqual({
+			id: "5f0c2a9e1d3b4c0012ab34cd",
+			label: "ada@example.com",
+		});
+	});
+
+	test("serpapi_mcp refuses a key SerpApi rejects, and its error leaves out the URL that holds the key", async () => {
+		respond(null, {
+			status: 401,
+			body: '{"error":"Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key"}',
+		});
+
+		const probe = probeIdentity(
+			"serpapi_mcp",
+			connectorMethod(requireConnector("serpapi_mcp")),
+			"serp-wrong",
+		);
+
+		await expect(probe).rejects.toThrow(/401 .*Invalid API key/);
+		await expect(probe).rejects.not.toThrow(/account\.json|serp-wrong/);
+	});
+
 	test("apify_mcp reads an API token's user from /v2/users/me", async () => {
 		const calls = respond({
 			data: { id: "YiKoxjkaS9gjGTqhF", username: "tegon", email: null },
