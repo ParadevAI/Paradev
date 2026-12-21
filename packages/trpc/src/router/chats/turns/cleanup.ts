@@ -8,7 +8,7 @@ import {
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { publishChats } from "../publish";
-import { execIfUp } from "./box-exec";
+import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 
 /**
@@ -95,19 +95,16 @@ export async function devsAtWorkIn(groupId: string): Promise<ChatWork> {
 async function terminateJobs(deps: TurnDeps, agentId: string, only?: string[]) {
 	if (only?.length === 0) return;
 	const wanted = (id: string) => !only || only.includes(id);
-	const exec = await execIfUp(deps, agentId);
-	if (exec) {
-		const { processes } = await exec.processList({ status: "running" });
+	const box = await boxClientIfUp(deps, agentId);
+	if (box) {
+		const running = await box.list({ status: "running" });
 		await Promise.all(
-			processes
-				.filter((process) => wanted(process.processId))
-				.map((process) =>
-					exec
-						.processTerminate({
-							sessionId: process.sessionId,
-							processId: process.processId,
-						})
-						.catch(logged(`job ${process.processId} not terminated`)),
+			running
+				.filter((job) => wanted(job.jobId))
+				.map((job) =>
+					box
+						.kill({ sessionId: job.sessionId, jobId: job.jobId })
+						.catch(logged(`job ${job.jobId} not terminated`)),
 				),
 		);
 	}

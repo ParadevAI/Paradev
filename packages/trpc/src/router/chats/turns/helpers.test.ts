@@ -116,7 +116,6 @@ const helperJob = (fields: Partial<JobRow> = {}): JobRow => ({
 	kind: "helper",
 	status: "running",
 	exitCode: null,
-	notifyPattern: null,
 	startedAt: new Date(NOW.getTime() - 20_000),
 	endedAt: null,
 	claimedAt: NOW,
@@ -248,7 +247,7 @@ test("a message to a working helper is stored for its next step; to an ended one
 	).toEqual({ sessionId: id, text: "Only by the beach" });
 	expect(runs).toEqual([]);
 
-	job = helperJob({ status: "exited", exitCode: 0 });
+	job = helperJob({ status: "done", exitCode: 0 });
 	expect(
 		await messageHelper(await deps(), PARENT, {
 			id,
@@ -275,7 +274,7 @@ const run: HelperRun = {
 test("a background helper's end tells its chat in a task notification with its result and usage, and schedules the idle stop", async () => {
 	rows = closedRows(
 		helperJob({
-			status: "exited",
+			status: "done",
 			exitCode: 0,
 			result: "Rent is 1200.",
 			steps: 3,
@@ -293,7 +292,7 @@ test("a background helper's end tells its chat in a task notification with its r
 	expect(
 		writes.find((write) => write.table === chatsJobs)?.fields,
 	).toMatchObject({
-		status: "exited",
+		status: "done",
 		exitCode: 0,
 		result: "Rent is 1200.",
 		steps: 3,
@@ -303,7 +302,7 @@ test("a background helper's end tells its chat in a task notification with its r
 test("a helper stopped by its limit keeps what it had so far, and its notice says send_message lets it go on", async () => {
 	rows = closedRows(
 		helperJob({
-			status: "exited",
+			status: "failed",
 			exitCode: 1,
 			result: "Rent so far: 1200 in the centre.",
 			stopReason: "limit",
@@ -335,7 +334,7 @@ test("a helper stopped by its limit keeps what it had so far, and its notice say
 test("a helper its turn waits for wakes that turn and sends no notice", async () => {
 	rows = closedRows(
 		helperJob({
-			status: "exited",
+			status: "done",
 			exitCode: 0,
 			background: false,
 			waitingTurnId: PARENT.turnId,
@@ -396,7 +395,7 @@ test("a turn's helpers: none while one works, their results once each ended", as
 	jobs = [
 		helperJob({
 			...waiting,
-			status: "exited",
+			status: "done",
 			exitCode: 0,
 			result: "Rent is 1200.",
 			steps: 2,

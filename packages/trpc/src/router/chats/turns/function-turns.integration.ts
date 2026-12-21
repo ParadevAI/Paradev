@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { stub } from "../../../../test/stub";
@@ -23,9 +29,17 @@ const {
 	organizations,
 	users,
 } = await import("@superset/db/schema");
-const { createExecServer, execServerHandler } = await import(
-	"@superset/exec-server"
-);
+const {
+	JOB_ENV,
+	MKDIR_SCRIPT,
+	OUTPUT_SCRIPT,
+	READDIR_SCRIPT,
+	SCRIPT_INPUT_ENV,
+	START_SCRIPT,
+	STAT_SCRIPT,
+	WATCHER_SCRIPT,
+} = await import("@superset/dev-runtime/boxClient");
+const { localBox } = await import("@superset/dev-runtime/localBox");
 const { createStepModel } = await import("@superset/dev-runtime/model/step");
 const { and, asc, eq, inArray, isNotNull } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
@@ -40,7 +54,7 @@ const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { openSession } = await import("./sessions");
-const { generateBoxKeys } = await import("./box-tokens");
+const { generateBoxKeys, verifyTurnToken } = await import("./box-tokens");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -48,6 +62,7 @@ type TurnRuns = import("./engine").TurnRuns;
 type StepScript = import("@superset/dev-runtime/model/step").StepScript;
 type RolloverLimits = import("@superset/dev-runtime/rollover").RolloverLimits;
 type TurnStart = import("./boxes").TurnStart;
+type BoxCommands = import("@superset/dev-runtime/boxClient").BoxCommands;
 
 const ORG = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
@@ -82,34 +97,47 @@ for (const [path, content] of Object.entries(agentFiles)) {
 	mkdirSync(dirname(full), { recursive: true });
 	writeFileSync(full, content);
 }
-const execServer = execServerHandler(
-	createExecServer({ root: join(folder, "jobs"), cwd: folder }),
-	() => true,
-);
-const FILE_READS = ["fs/readDirectory", "fs/getMetadata", "fs/readFile"];
-const FILE_CALLS = [...FILE_READS, "fs/createDirectory"];
-
-/** The box's exec/v1 server, with temp folders for `/agent` and helpers' scratch; it takes only file calls there. */
-const execFetch: NonNullable<TurnDeps["execFetch"]> = async (url, init) => {
-	const method = url.slice(url.indexOf("exec/v1/") + "exec/v1/".length);
-	const params = JSON.parse(String(init.body)) as { path?: string };
-	execCalls.push(`${method} ${params.path ?? ""}`);
-	const path = params.path
-		?.replace(/^\/agent(?=\/|$)/, join(folder, "agent"))
-		.replace(/^\/tmp\/dev-agents(?=\/|$)/, join(folder, "dev-agents"));
-	if (!FILE_CALLS.includes(method) || path === params.path) {
-		return Response.json(
-			{ error: { code: "FORBIDDEN", message: `not in this test: ${method}` } },
-			{ status: 403 },
-		);
-	}
-	return execServer(
-		new Request(new URL(url, "http://box.test"), {
-			method: "POST",
-			headers: init.headers,
-			body: JSON.stringify({ ...params, path }),
-		}),
+const box = localBox({ root: folder });
+const SCRIPTS = new Map([
+	[STAT_SCRIPT, "stat"],
+	[READDIR_SCRIPT, "readdir"],
+	[MKDIR_SCRIPT, "mkdir"],
+	[START_SCRIPT, "start"],
+	[WATCHER_SCRIPT, "watch"],
+	[OUTPUT_SCRIPT, "output"],
+]);
+const FILE_READS = ["readFile", "readdir", "stat"];
+const BOX_PATH = /(?<=^|["' ])\/(agent|tmp\/dev-agents|home\/dev)(?=[/"']|$)/g;
+const inFolder = (text: string) =>
+	text.replace(BOX_PATH, (_, top: string) =>
+		join(folder, top.replace(/^tmp\//, "")),
 	);
+const commandEnvs: Record<string, string>[] = [];
+
+/** The Dev's box: a local box at a temp folder for `/agent` and helpers' scratch. It runs file scripts and commands, and records each call. */
+const boxCommands: BoxCommands = {
+	dirs: box.dirs,
+	async run(call) {
+		const name = SCRIPTS.get(call.script);
+		const raw = call.env[SCRIPT_INPUT_ENV] ?? "{}";
+		const input = JSON.parse(raw) as { path?: string };
+		execCalls.push(`${name ?? "script"} ${input.path ?? ""}`);
+		if (!name) throw new Error("not in this test: a script that is not named");
+		if (name === "watch")
+			commandEnvs.push(JSON.parse(call.env[JOB_ENV] ?? "{}"));
+		return box.commands.run({
+			...call,
+			env: { ...call.env, [SCRIPT_INPUT_ENV]: inFolder(raw) },
+		});
+	},
+	async readFile(path) {
+		execCalls.push(`readFile ${path}`);
+		return box.commands.readFile(inFolder(path));
+	},
+	async writeFile(path, bytes) {
+		execCalls.push(`writeFile ${path}`);
+		return box.commands.writeFile(inFolder(path), bytes);
+	},
 };
 
 function testDeps(
@@ -120,7 +148,7 @@ function testDeps(
 		rollover?: RolloverLimits;
 	} = {},
 ): TurnDeps {
-	const boxes = memoryBoxes();
+	const boxes = memoryBoxes({ commands: () => boxCommands });
 	return {
 		boxes: {
 			...boxes,
@@ -138,7 +166,6 @@ function testDeps(
 		},
 		turnRuns: runs,
 		boxKeys: () => keys,
-		execFetch,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
 		greets: false,
@@ -251,6 +278,7 @@ beforeEach(() => {
 	woken.length = 0;
 	started.length = 0;
 	execCalls.length = 0;
+	commandEnvs.length = 0;
 	runs = inlineTurnRuns(() => deps);
 });
 
@@ -274,11 +302,11 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 	]);
 	expect(woken).toEqual([devId]);
 	expect(
-		execCalls.filter((call) => call.startsWith("fs/readFile ")).sort(),
+		execCalls.filter((call) => call.startsWith("readFile ")).sort(),
 	).toEqual([
-		"fs/readFile /agent/AGENTS.md",
-		"fs/readFile /agent/memory/you.md",
-		"fs/readFile /agent/skills/budget/SKILL.md",
+		"readFile /agent/AGENTS.md",
+		"readFile /agent/memory/you.md",
+		"readFile /agent/skills/budget/SKILL.md",
 	]);
 	expect(
 		[...new Set(execCalls.map((call) => call.split(" ")[0]))].sort(),
@@ -305,6 +333,47 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		generation: 0,
 		archivedAt: null,
 	});
+});
+
+test("a command a function turn runs in the box has the turn's token in its env", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) =>
+				prompt.includes("save my token")
+					? {
+							name: "bash",
+							arguments: { command: 'printf %s "$DEV_TURN_TOKEN" > token.txt' },
+						}
+					: undefined,
+			reply: () => "saved",
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+
+	await owner.chats.sendMessage({ groupId, text: "save my token" });
+	await runs.idle();
+
+	expect(await thread(groupId)).toEqual([
+		"person: save my token",
+		"dev: saved",
+	]);
+	const [turn] = await turnsOf(devId);
+	const token = readFileSync(join(folder, "agent", "token.txt"), "utf8");
+	expect(await verifyTurnToken(await keys, token)).toMatchObject({
+		turnId: turn?.id,
+		agentId: devId,
+		groupId,
+	});
+	expect(commandEnvs.length).toBeGreaterThan(0);
+	for (const env of commandEnvs) {
+		expect(env).toMatchObject({
+			DEV_API_URL: "http://api.test",
+			DEV_GROUP_ID: groupId,
+			DEV_TURN_TOKEN: token,
+		});
+	}
 });
 
 test("a reply with replyTo quotes the message its id names", async () => {
@@ -901,7 +970,7 @@ test("a helper in the background ends with a notice its Dev reads in the chat's 
 	expect(job).toMatchObject({
 		id: helpers[0]?.id,
 		kind: "helper",
-		status: "exited",
+		status: "done",
 		exitCode: 0,
 		description: "the rent",
 		agentType: "researcher",
@@ -939,7 +1008,7 @@ test("send_message to an ended helper starts its next run, which ends with anoth
 		groupId,
 		sessionId: parent.id,
 		kind: "helper",
-		status: "exited",
+		status: "done",
 		exitCode: 0,
 		description: "the rent",
 		agentType: "researcher",
@@ -957,7 +1026,7 @@ test("send_message to an ended helper starts its next run, which ends with anoth
 		.select()
 		.from(chatsJobs)
 		.where(and(eq(chatsJobs.agentId, devId), eq(chatsJobs.id, id)));
-	expect(job).toMatchObject({ status: "exited", result: "Bills are 300." });
+	expect(job).toMatchObject({ status: "done", result: "Bills are 300." });
 });
 
 test("an agent kept in the turn: the turn waits for it and its next step gets the result, with no notice", async () => {
@@ -1002,7 +1071,7 @@ test("an agent kept in the turn: the turn waits for it and its next step gets th
 		.from(chatsJobs)
 		.where(eq(chatsJobs.agentId, devId));
 	expect(job).toMatchObject({
-		status: "exited",
+		status: "done",
 		background: false,
 		waitingTurnId: turns[0]?.id,
 		agentType: "planner",

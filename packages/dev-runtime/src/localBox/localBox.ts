@@ -33,6 +33,7 @@ export function localBox(
 		dirs,
 		up: true,
 		commands: {
+			dirs,
 			async run({ script, env, detached, timeoutMs }) {
 				if (!box.up) throw new Error("the box is not running");
 				const child = spawn("node", ["-e", script], {

@@ -10,10 +10,8 @@ import {
 import { readAgentFiles } from "@superset/dev-runtime/agentFiles";
 import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
 import { noticeText } from "@superset/dev-runtime/background";
-import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import { AGENT_DIR } from "@superset/dev-runtime/definition";
 import {
-	boxHostClient,
 	type ModelUsage,
 	runTurnStep,
 } from "@superset/dev-runtime/runTurnStep";
@@ -33,6 +31,7 @@ import type { SubagentFolders } from "@superset/dev-runtime/subagentTools";
 import { and, asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
+import { devBoxClient } from "./box-exec";
 import { signTurnToken } from "./box-tokens";
 import { resolveTurnDev } from "./dev-definition";
 import {
@@ -314,10 +313,7 @@ function helperChecks(
 		const [job] = await db
 			.select({ spent: spentTodaySql(claims, now()) })
 			.from(chatsJobs)
-			.innerJoin(
-				chatsSessions,
-				sql`${chatsSessions.id}::text = ${chatsJobs.id}`,
-			)
+			.innerJoin(chatsSessions, eq(chatsSessions.id, chatsJobs.id))
 			.where(
 				and(
 					eq(chatsJobs.agentId, run.agentId),
@@ -572,13 +568,8 @@ export async function runHelperStep(
 			: !(await checks.isSuperseded());
 	if (!working) return { state: "superseded" };
 	checks.readAhead();
-	const ensureHelperBox = (key: string) => ensureBox(deps, key);
-	const readHost = createBoxHost({
-		boxKey: run.agentId,
-		ensureBox: ensureHelperBox,
-		fetch: deps.execFetch,
-		now: () => now().getTime(),
-	});
+	const openBox = () => ensureBox(deps, run.agentId);
+	const readHost = devBoxClient(deps, run.agentId, openBox);
 	const { definition, store } = await resolveTurnDev(
 		{
 			devId: run.agentId,
@@ -591,7 +582,7 @@ export async function runHelperStep(
 		},
 		{
 			readFiles: () =>
-				readAgentFiles(boxHostClient(readHost, run.sessionId), {
+				readAgentFiles(readHost, {
 					chatId: run.groupId,
 					maxBytes: AGENT_FILE_MAX_BYTES,
 				}),
@@ -599,17 +590,23 @@ export async function runHelperStep(
 		},
 	);
 	const folders = helperFolders(run.groupId);
-	const boxHost = createBoxHost({
-		boxKey: run.agentId,
-		ensureBox: ensureHelperBox,
+	const turnToken = async () =>
+		signTurnToken(await deps.boxKeys(), {
+			turnId: run.parentTurnId,
+			agentId: run.agentId,
+			groupId: run.groupId,
+			helperId: run.sessionId,
+			now: now().getTime(),
+		});
+	const box = devBoxClient(deps, run.agentId, openBox, {
 		env: {
 			...definition.boxEnv,
+			...(deps.boxApiUrl ? { DEV_API_URL: deps.boxApiUrl } : {}),
 			DEV_GROUP_ID: run.groupId,
+			DEV_TURN_TOKEN: (await turnToken()).token,
 		},
-		fetch: deps.execFetch,
-		now: () => now().getTime(),
 		prepare: async (client) => {
-			await client.call("fs/createDirectory", { path: folders.scratch });
+			await client.mkdir({ path: folders.scratch });
 			await syncBoxSkills({
 				client,
 				skills: definition.skills,
@@ -625,14 +622,7 @@ export async function runHelperStep(
 					transport: StepAppTransport,
 					apiUrl: fn.apiUrl,
 					chatId: run.groupId,
-					turnToken: async () =>
-						signTurnToken(await deps.boxKeys(), {
-							turnId: run.parentTurnId,
-							agentId: run.agentId,
-							groupId: run.groupId,
-							helperId: run.sessionId,
-							now: now().getTime(),
-						}),
+					turnToken,
 				})
 			: undefined;
 	const startedAtMs = new Date(run.startedAt).getTime();
@@ -649,7 +639,7 @@ export async function runHelperStep(
 		definition,
 		prompt: { preamble: () => rolePrompt(type, folders), sections: () => [] },
 		sessionLog: fn.sessionLog(run.sessionId),
-		boxHost,
+		box,
 		helper: { type, folders },
 		steering: {
 			unread: () => unreadHelperMessages(run.sessionId),
@@ -704,7 +694,7 @@ export async function endHelper(
 	const [updated] = await db
 		.update(chatsJobs)
 		.set({
-			status: "exited",
+			status: "error" in outcome ? "failed" : "done",
 			exitCode: "error" in outcome ? 1 : 0,
 			result: outcome.answer ?? ("error" in outcome ? outcome.error : null),
 			stopReason:
@@ -719,7 +709,7 @@ export async function endHelper(
 		: await db
 				.select()
 				.from(chatsJobs)
-				.where(and(thisRun, eq(chatsJobs.status, "exited")));
+				.where(and(thisRun, inArray(chatsJobs.status, ["done", "failed"])));
 	if (!closed) return;
 	if (closed.waitingTurnId && !(await isTurnSettled(closed.waitingTurnId))) {
 		await deps.turnRuns.agentsEnded(closed.waitingTurnId);
@@ -801,7 +791,7 @@ export async function waitedHelpers(
 				name: chatsSessions.name,
 			})
 			.from(chatsJobs)
-			.leftJoin(chatsSessions, sql`${chatsSessions.id}::text = ${chatsJobs.id}`)
+			.leftJoin(chatsSessions, eq(chatsSessions.id, chatsJobs.id))
 			.where(and(eq(chatsJobs.kind, "helper"), inArray(chatsJobs.id, ids)))
 			.orderBy(asc(chatsJobs.startedAt));
 	let rows = await read();

@@ -11,6 +11,7 @@ interface CommandParams {
 	args: string[];
 	env: Record<string, string>;
 	cwd: string;
+	signal?: AbortSignal;
 }
 
 /** The parts of a sandbox the driver uses. Tests use a fake. */
@@ -20,10 +21,14 @@ export interface DevBoxSandbox {
 	expiresAt?: Date;
 	domain(port: number): string;
 	writeFiles(files: { path: string; content: Buffer }[]): Promise<void>;
+	/** The file's bytes; null when it is not there. */
+	readFileToBuffer(file: { path: string }): Promise<Buffer | null>;
 	runCommand(params: CommandParams & { detached: true }): Promise<unknown>;
-	runCommand(
-		params: CommandParams,
-	): Promise<{ exitCode: number; stdout(): Promise<string> }>;
+	runCommand(params: CommandParams): Promise<{
+		exitCode: number;
+		stdout(): Promise<string>;
+		stderr(): Promise<string>;
+	}>;
 	stop(): Promise<unknown>;
 	delete(): Promise<void>;
 }

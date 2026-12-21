@@ -216,7 +216,7 @@ const end = (id: string) =>
 	db
 		.update(chatsJobs)
 		.set({
-			status: "exited",
+			status: "done",
 			exitCode: 0,
 			result: "Rent is 1200.",
 			endedAt: now,
@@ -333,7 +333,7 @@ test("a helper's end retried after its job closed still sends its notice, and a 
 	await db
 		.update(chatsJobs)
 		.set({
-			status: "exited",
+			status: "done",
 			exitCode: 0,
 			result: "Rent is 1200.",
 			endedAt: now,

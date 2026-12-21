@@ -1,3 +1,4 @@
+import type { BoxCommands } from "@superset/dev-runtime/boxClient";
 import type { TurnApp } from "./app-access";
 
 /** A Dev's running sandbox. */
@@ -41,6 +42,8 @@ export interface BoxProvider {
 		paths: string[],
 		maxBytes: number,
 	): Promise<Record<string, string | null>>;
+	/** Scripts and files in the Dev's running box. A call fails when the box is not running. */
+	commands(agentId: string): BoxCommands;
 }
 
 export interface TurnStart {

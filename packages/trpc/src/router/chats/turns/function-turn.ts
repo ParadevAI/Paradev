@@ -5,7 +5,6 @@ import {
 	readAgentFiles,
 } from "@superset/dev-runtime/agentFiles";
 import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
-import { createBoxHost } from "@superset/dev-runtime/boxHost";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
 import { stepPrompt, turnInput } from "@superset/dev-runtime/prompt/step";
 import type {
@@ -13,7 +12,6 @@ import type {
 	RolloverReason,
 } from "@superset/dev-runtime/rollover";
 import {
-	boxHostClient,
 	type ModelUsage,
 	RESUME_TEXT,
 	runTurnStep,
@@ -28,6 +26,7 @@ import { eq } from "drizzle-orm";
 import { BOX_JOBS_DIR, backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
+import { devBoxClient } from "./box-exec";
 import { signTurnToken } from "./box-tokens";
 import { stepChatActions } from "./chat-actions";
 import { resolveTurnDev } from "./dev-definition";
@@ -144,26 +143,20 @@ export async function runFunctionStep(
 		return access;
 	};
 	// Reading the Dev's files needs no API call from the box, so it does not wait for the box's name.
-	const readHost = createBoxHost({
-		boxKey: turn.agentId,
-		ensureBox: ensureNamedBox,
-		fetch: deps.execFetch,
-		now: () => now().getTime(),
-	});
+	const readHost = devBoxClient(deps, turn.agentId, () =>
+		ensureNamedBox(turn.agentId),
+	);
 	const [session, logged, { definition, store, files }] = await Promise.all([
 		opened,
 		opened.then((row) => fn.sessionLog(row.id).read()),
 		resolveTurnDev(
 			{ devId: turn.agentId, turnId, turn },
 			{
-				readFiles: async () => {
-					const { id: sessionId } = await opened;
-					const host = boxHostClient(readHost, sessionId);
-					return readAgentFiles(host, {
+				readFiles: () =>
+					readAgentFiles(readHost, {
 						chatId: turn.groupId,
 						maxBytes: AGENT_FILE_MAX_BYTES,
-					});
-				},
+					}),
 				readPlugin: fn.readPlugin,
 			},
 		),
@@ -181,24 +174,34 @@ export async function runFunctionStep(
 		return state("failed");
 	}
 
-	const boxHost = createBoxHost({
-		boxKey: turn.agentId,
-		ensureBox: ensureTurnBox,
-		env: {
-			...definition.boxEnv,
-			DEV_GROUP_ID: turn.groupId,
+	const turnToken = async () =>
+		signTurnToken(await deps.boxKeys(), {
+			turnId,
+			agentId: turn.agentId,
+			groupId: turn.groupId,
+			now: now().getTime(),
+		});
+	const box = devBoxClient(
+		deps,
+		turn.agentId,
+		() => ensureTurnBox(turn.agentId),
+		{
+			env: {
+				...definition.boxEnv,
+				...(deps.boxApiUrl ? { DEV_API_URL: deps.boxApiUrl } : {}),
+				DEV_GROUP_ID: turn.groupId,
+				DEV_TURN_TOKEN: (await turnToken()).token,
+			},
+			prepare: async (client) => {
+				await syncBoxSkills({
+					client,
+					skills: definition.skills,
+					store,
+					sessionId: session.id,
+				});
+			},
 		},
-		fetch: deps.execFetch,
-		now: () => now().getTime(),
-		prepare: async (client) => {
-			await syncBoxSkills({
-				client,
-				skills: definition.skills,
-				store,
-				sessionId: session.id,
-			});
-		},
-	});
+	);
 	const apps =
 		definition.apps.length > 0
 			? turnAppServers({
@@ -206,13 +209,7 @@ export async function runFunctionStep(
 					transport: StepAppTransport,
 					apiUrl: fn.apiUrl,
 					chatId: turn.groupId,
-					turnToken: async () =>
-						signTurnToken(await deps.boxKeys(), {
-							turnId,
-							agentId: turn.agentId,
-							groupId: turn.groupId,
-							now: now().getTime(),
-						}),
+					turnToken,
 				})
 			: undefined;
 
@@ -277,7 +274,7 @@ export async function runFunctionStep(
 		definition,
 		prompt,
 		sessionLog,
-		boxHost,
+		box,
 		chatActions: stepChatActions(claims),
 		background: backgroundHost(deps, scope),
 		subagents: subagentActions(deps, {

@@ -13,6 +13,7 @@ import {
 import {
 	CLEAR_JOB_FOLDERS_SCRIPT,
 	JOB_ENV,
+	JOB_SESSIONS_SCRIPT,
 	LIST_SCRIPT,
 	MAX_WAIT_MS,
 	MKDIR_SCRIPT,
@@ -41,6 +42,8 @@ export interface BoxCommands {
 	/** The file's bytes; null when it is not there. */
 	readFile(path: string): Promise<Uint8Array | null>;
 	writeFile(path: string, bytes: Uint8Array): Promise<void>;
+	/** Where things are in this box, when not where a real box has them. */
+	dirs?: BoxDirs;
 }
 
 /** Where things are in the box. */
@@ -67,6 +70,8 @@ export interface JobReport {
 	lines: string[];
 	/** A batch of lines was full: more may have matched in its window. */
 	capped: boolean;
+	/** Batches of matching lines not taken yet; 0 when this call took them. */
+	pending: number;
 	tail?: string;
 }
 
@@ -88,8 +93,10 @@ export interface BoxClient extends HostClient {
 		sessionId: string;
 		except: string[];
 	}): Promise<string[]>;
-	/** Removes the job folders of sessions that run nothing, except `except`; the sessions removed. */
-	clearJobFolders(input: { except: string[] }): Promise<string[]>;
+	/** The sessions that have job folders in the box. */
+	jobSessions(): Promise<string[]>;
+	/** Removes the job folders of these sessions, but not of one that runs a job; the sessions removed. */
+	clearJobFolders(input: { sessions: string[] }): Promise<string[]>;
 }
 
 export interface BoxClientOptions {
@@ -140,7 +147,6 @@ const failure = (code: string, message: string) =>
  * reports its end, and a monitor's lines, to `apiUrl`.
  */
 export function createBoxClient(options: BoxClientOptions): BoxClient {
-	const dirs = options.dirs ?? BOX_DIRS;
 	const turnEnv = options.env ?? {};
 	let opened: Promise<BoxCommands> | undefined;
 	let prepared: Promise<void> | undefined;
@@ -153,6 +159,8 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		});
 		return pending;
 	};
+
+	const dirsOf = (box: BoxCommands) => options.dirs ?? box.dirs ?? BOX_DIRS;
 
 	async function reaching<T>(work: () => Promise<T>): Promise<T> {
 		try {
@@ -173,6 +181,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		opts: { waitMs?: number; env?: Record<string, string> } = {},
 	): Promise<unknown> {
 		const box = await reaching(open);
+		const dirs = dirsOf(box);
 		const body = JSON.stringify({ ...dirs, cwd: dirs.agent, ...input });
 		const env: Record<string, string> = { ...opts.env };
 		if (body.length <= ENV_INPUT_MAX) env[SCRIPT_INPUT_ENV] = body;
@@ -202,8 +211,6 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		return out.result;
 	}
 
-	const absolute = (path: string) => posix.resolve(dirs.agent, path.trim());
-
 	const stat: HostClient["stat"] = async ({ path }) =>
 		(await runScript(STAT_SCRIPT, { path })) as Awaited<
 			ReturnType<HostClient["stat"]>
@@ -217,7 +224,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		maxBytes?: number;
 	}) {
 		const box = await reaching(open);
-		const file = absolute(path);
+		const file = posix.resolve(dirsOf(box).agent, path.trim());
 		let bytes: Uint8Array | null;
 		try {
 			bytes = await box.readFile(file);
@@ -278,7 +285,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 					script: WATCHER_SCRIPT,
 					env: {
 						[SCRIPT_INPUT_ENV]: JSON.stringify({
-							...dirs,
+							...dirsOf(box),
 							sessionId: input.sessionId,
 							jobId,
 						}),
@@ -329,6 +336,8 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 			(await runScript(STATUS_SCRIPT, input)) as JobReport | null,
 		stopSession: async (input) =>
 			(await runScript(STOP_SESSION_SCRIPT, input)) as string[],
+		jobSessions: async () =>
+			(await runScript(JOB_SESSIONS_SCRIPT, {})) as string[],
 		clearJobFolders: async (input) =>
 			(await runScript(CLEAR_JOB_FOLDERS_SCRIPT, input)) as string[],
 	};
@@ -362,6 +371,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		list: after(raw.list),
 		jobStatus: after(raw.jobStatus),
 		stopSession: after(raw.stopSession),
+		jobSessions: after(raw.jobSessions),
 		clearJobFolders: after(raw.clearJobFolders),
 	};
 }

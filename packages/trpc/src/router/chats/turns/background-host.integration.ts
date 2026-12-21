@@ -79,16 +79,17 @@ afterAll(async () => {
 
 test("a command is recorded once with one watcher, found by id, and task_stop ends it with no notice", async () => {
 	const background = host();
+	const build = crypto.randomUUID();
 	const record = {
-		id: "j_build",
+		id: build,
 		kind: "shell" as const,
 		description: "the build",
 		lifeMs: 60_000,
 	};
 	await background.start(record);
 	await background.start(record);
-	expect(watched).toEqual(["j_build"]);
-	expect(await background.get("j_build")).toMatchObject({
+	expect(watched).toEqual([build]);
+	expect(await background.get(build)).toMatchObject({
 		kind: "shell",
 		sessionId,
 		description: "the build",
@@ -97,9 +98,9 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	});
 	expect(await background.running("shell")).toBe(1);
 
-	expect(await background.stop("j_build")).toEqual({});
-	expect(await background.stop("j_build")).toBeUndefined();
-	expect((await background.get("j_build"))?.status).toBe("stopped");
+	expect(await background.stop(build)).toEqual({});
+	expect(await background.stop(build)).toBeUndefined();
+	expect((await background.get(build))?.status).toBe("stopped");
 });
 
 test("commands started at once for one Dev stay within the limit, across its chats' sessions", async () => {
@@ -111,17 +112,17 @@ test("commands started at once for one Dev stay within the limit, across its cha
 		lifeMs: 60_000,
 		limit: 2,
 	});
+	const monitors = [1, 2, 3, 4].map(() => crypto.randomUUID());
 	const started = await Promise.all(
-		["m_1", "m_2", "m_3", "m_4"].map((id) => background.start(record(id))),
+		monitors.map((id) => background.start(record(id))),
 	);
 	expect(started.filter(Boolean)).toHaveLength(2);
 	expect(await background.running("monitor")).toBe(2);
-	const kept = ["m_1", "m_2", "m_3", "m_4"].filter((_, i) => started[i]);
+	const kept = monitors.filter((_, i) => started[i]);
 	expect(await background.start(record(kept[0] ?? ""))).toBe(true);
-	expect(watched.filter((id) => id.startsWith("m_"))).toEqual(
-		expect.arrayContaining(kept),
-	);
-	expect(watched.filter((id) => id.startsWith("m_"))).toHaveLength(2);
+	const watchedMonitors = watched.filter((id) => monitors.includes(id));
+	expect(watchedMonitors).toEqual(expect.arrayContaining(kept));
+	expect(watchedMonitors).toHaveLength(2);
 	for (const id of kept) await background.stop(id);
 });
 

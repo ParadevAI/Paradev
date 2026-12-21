@@ -435,9 +435,9 @@ export const STATUS_SCRIPT = script(
   if (!state) return null;
   const lines = [];
   let capped = false;
+  let names = [];
+  try { names = fs.readdirSync(files.live).filter((name) => /^matched-\\d+\\.json$/.test(name)).sort(); } catch {}
   if (input.take) {
-    let names = [];
-    try { names = fs.readdirSync(files.live).filter((name) => /^matched-\\d+\\.json$/.test(name)).sort(); } catch {}
     for (const name of names) {
       const claimed = path.join(files.live, name + ".taken-" + process.pid);
       try { fs.renameSync(path.join(files.live, name), claimed); } catch { continue; }
@@ -446,7 +446,7 @@ export const STATUS_SCRIPT = script(
       if (batch) { lines.push(...batch.lines); capped = capped || batch.capped; }
     }
   }
-  const out = { status: state.status, exitCode: state.exitCode, endedAt: state.endedAt, lines, capped };
+  const out = { status: state.status, exitCode: state.exitCode, endedAt: state.endedAt, lines, capped, pending: input.take ? 0 : names.length };
   if (input.tailBytes) {
     const size = sizeOf(files.log);
     out.tail = readBytes(files.log, Math.max(0, size - input.tailBytes), size).toString("utf8");
@@ -455,20 +455,27 @@ export const STATUS_SCRIPT = script(
 });`,
 );
 
-/** `{except}`: removes the job folders of sessions with no running job, except the sessions named. Returns the ones removed. */
+/** The sessions with a job folder, by name. */
+export const JOB_SESSIONS_SCRIPT = script(
+	PRELUDE,
+	`main((input) => {
+  try { return fs.readdirSync(input.jobs, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name); }
+  catch { return []; }
+});`,
+);
+
+/** `{sessions}`: removes these sessions' job folders, but not one that runs a job. Returns the ones removed. */
 export const CLEAR_JOB_FOLDERS_SCRIPT = script(
 	PRELUDE,
 	JOBS,
 	`main((input) => {
-  const keep = new Set(input.except || []);
-  let names = [];
-  try { names = fs.readdirSync(input.jobs, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name); } catch {}
   const removed = [];
-  for (const name of names) {
-    if (!/^[0-9a-f-]{36}$/.test(name) || keep.has(name)) continue;
-    if (sessionJobs(input, name).some(({ state }) => state.status === "running")) continue;
-    fs.rmSync(path.join(input.jobs, name), { recursive: true, force: true });
-    removed.push(name);
+  for (const sessionId of input.sessions || []) {
+    const dir = path.join(input.jobs, safe(sessionId));
+    if (!fs.existsSync(dir)) continue;
+    if (sessionJobs(input, sessionId).some(({ state }) => state.status === "running")) continue;
+    fs.rmSync(dir, { recursive: true, force: true });
+    removed.push(sessionId);
   }
   return removed;
 });`,

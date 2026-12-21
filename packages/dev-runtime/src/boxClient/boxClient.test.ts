@@ -295,12 +295,19 @@ describe("a job's reports", () => {
 		});
 		await nextEvent(before + 1);
 		expect(route.events.at(-1)).toEqual({ jobId, event: "matched" });
+		expect(await client.jobStatus({ sessionId: SESSION, jobId })).toMatchObject(
+			{ lines: [], pending: 1 },
+		);
 		const taken = await client.jobStatus({
 			sessionId: SESSION,
 			jobId,
 			take: true,
 		});
-		expect(taken).toMatchObject({ status: "running", lines: ["ERROR one"] });
+		expect(taken).toMatchObject({
+			status: "running",
+			lines: ["ERROR one"],
+			pending: 0,
+		});
 		expect(
 			await client.jobStatus({ sessionId: SESSION, jobId, take: true }),
 		).toMatchObject({ lines: [] });
