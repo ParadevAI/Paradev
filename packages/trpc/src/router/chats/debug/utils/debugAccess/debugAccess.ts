@@ -8,9 +8,13 @@ import {
 	members,
 } from "@superset/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { posthog } from "../../../../../lib/analytics";
 import { organizationFlagEnabled } from "../../../../../lib/feature-flags";
 import { DEBUG_VIEW_FLAG } from "../../../../../trpc";
+import { isOrgAdmin } from "../../../../utils/active-org";
+
+const ownerMembers = alias(members, "owner_members");
 
 export type DebugAccess =
 	| { kind: "not-member" }
@@ -18,7 +22,10 @@ export type DebugAccess =
 	| { kind: "not-owner"; organizationId: string }
 	| { kind: "ok"; organizationId: string; sessionId: string | null };
 
-/** Someone who left the chat's organization is no longer a member of the chat. */
+/**
+ * The Dev's owner may open it. A Dev no owner can use (a group's, or one whose owner left the organization) is open
+ * to the organization's owners and admins. Someone who left the chat's organization is no longer a member of the chat.
+ */
 export async function findDebugAccess(query: {
 	userId: string;
 	groupId: string;
@@ -29,6 +36,8 @@ export async function findDebugAccess(query: {
 			organizationId: chatsGroups.organizationId,
 			devId: chatsGroupAgents.agentId,
 			ownerId: chatsAgents.ownerUserId,
+			ownerMemberId: ownerMembers.id,
+			role: members.role,
 			sessionId: chatsSessions.id,
 		})
 		.from(chatsGroupMembers)
@@ -49,6 +58,13 @@ export async function findDebugAccess(query: {
 		)
 		.leftJoin(chatsAgents, eq(chatsAgents.id, chatsGroupAgents.agentId))
 		.leftJoin(
+			ownerMembers,
+			and(
+				eq(ownerMembers.organizationId, chatsAgents.organizationId),
+				eq(ownerMembers.userId, chatsAgents.ownerUserId),
+			),
+		)
+		.leftJoin(
 			chatsSessions,
 			and(
 				eq(chatsSessions.groupId, chatsGroupMembers.groupId),
@@ -65,7 +81,8 @@ export async function findDebugAccess(query: {
 		);
 	if (!row) return { kind: "not-member" };
 	if (!row.devId) return { kind: "dev-not-in-chat" };
-	if (row.ownerId !== query.userId)
+	const ownerless = row.ownerMemberId === null;
+	if (row.ownerId !== query.userId && !(ownerless && isOrgAdmin(row.role)))
 		return { kind: "not-owner", organizationId: row.organizationId };
 	return {
 		kind: "ok",

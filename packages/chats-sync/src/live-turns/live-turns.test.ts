@@ -482,6 +482,39 @@ describe("turn outcomes", () => {
 		expect(chatOutcomes(play([started("jun", "t3")], over), "g1")).toEqual([]);
 	});
 
+	test("a turn a person stopped, a newer message replaced or a deleted message ended leaves no outcome", () => {
+		for (const reason of ["cancelled", "replaced", "deleted"] as const) {
+			const state = play([
+				started("jun", "t1"),
+				event({
+					type: "turn.ended",
+					devId: "jun",
+					groupId: "g1",
+					turnId: "t1",
+					reason,
+				}),
+			]);
+			expect(chatTurns(state, "g1", DEVS)).toEqual([]);
+			expect(chatOutcomes(state, "g1")).toEqual([]);
+		}
+	});
+
+	test("the end of a replaced turn heard after the newer turn started leaves the newer one working", () => {
+		const state = play([
+			started("jun", "t1"),
+			started("jun", "t2"),
+			event({
+				type: "turn.ended",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t1",
+				reason: "replaced",
+			}),
+		]);
+		expect(chatTurns(state, "g1", DEVS)).toMatchObject([{ turnId: "t2" }]);
+		expect(chatOutcomes(state, "g1")).toEqual([]);
+	});
+
 	test("a `dev ask` turn and a trigger turn leave no outcome", () => {
 		const state = play([
 			started("pip", "t2", "t1"),

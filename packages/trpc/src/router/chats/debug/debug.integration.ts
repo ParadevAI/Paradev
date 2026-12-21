@@ -36,11 +36,16 @@ const OTHER_ORG = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
 const MEMBER = crypto.randomUUID();
 const OUTSIDER = crypto.randomUUID();
-const PEOPLE = [OWNER, MEMBER, OUTSIDER];
+const ADMIN = crypto.randomUUID();
+const ADMIN_OUTSIDE_CHAT = crypto.randomUUID();
+const LEFT = crypto.randomUUID();
+const PEOPLE = [OWNER, MEMBER, OUTSIDER, ADMIN, ADMIN_OUTSIDE_CHAT, LEFT];
 const CHAT = crypto.randomUUID();
 const DEV = crypto.randomUUID();
 const IDLE_DEV = crypto.randomUUID();
 const STRANGER_DEV = crypto.randomUUID();
+const GROUP_DEV = crypto.randomUUID();
+const ORPHAN_DEV = crypto.randomUUID();
 const OPEN_SESSION = crypto.randomUUID();
 const BOX_TURN = crypto.randomUUID();
 const TRACE = { model: "claude-sonnet-5-5", updates: [{ sessionUpdate: "x" }] };
@@ -95,11 +100,20 @@ beforeAll(async () => {
 		})),
 	);
 	await db.insert(members).values([
-		...PEOPLE.map((userId) => ({
+		...[OWNER, MEMBER, OUTSIDER].map((userId) => ({
 			id: crypto.randomUUID(),
 			organizationId: ORG,
 			userId,
 			role: "member",
+			createdAt: new Date(),
+		})),
+		...[
+			{ userId: ADMIN, role: "admin" },
+			{ userId: ADMIN_OUTSIDE_CHAT, role: "owner" },
+		].map((member) => ({
+			id: crypto.randomUUID(),
+			organizationId: ORG,
+			...member,
 			createdAt: new Date(),
 		})),
 		{
@@ -120,16 +134,23 @@ beforeAll(async () => {
 	await db.insert(chatsGroupMembers).values([
 		{ groupId: CHAT, userId: OWNER },
 		{ groupId: CHAT, userId: MEMBER },
+		{ groupId: CHAT, userId: ADMIN },
+		{ groupId: CHAT, userId: LEFT },
 	]);
-	await db
-		.insert(chatsAgents)
-		.values([
-			dev(DEV, "Watched"),
-			dev(IDLE_DEV, "Idle"),
-			dev(STRANGER_DEV, "Stranger"),
-		]);
+	await db.insert(chatsAgents).values([
+		dev(DEV, "Watched"),
+		dev(IDLE_DEV, "Idle"),
+		dev(STRANGER_DEV, "Stranger"),
+		{ ...dev(ORPHAN_DEV, "Orphan"), ownerUserId: LEFT },
+		{
+			...dev(GROUP_DEV, "Group's"),
+			kind: "group" as const,
+			ownerUserId: null,
+			groupId: CHAT,
+		},
+	]);
 	await db.insert(chatsGroupAgents).values(
-		[DEV, IDLE_DEV].map((agentId) => ({
+		[DEV, IDLE_DEV, GROUP_DEV, ORPHAN_DEV].map((agentId) => ({
 			groupId: CHAT,
 			agentId,
 		})),
@@ -277,4 +298,24 @@ test("message details carry no trace for anyone: it is the owner's debug view", 
 	});
 	expect(details.turn?.id).toBe(BOX_TURN);
 	expect(details.turn?.trace).toBeNull();
+});
+
+test("with the flag on, an organization admin in the chat opens the debug view of a Dev no owner can use", async () => {
+	debugFlag = true;
+	const log = (userId: string, devId: string) =>
+		code(callerFor(userId).chats.debug.sessionLog({ groupId: CHAT, devId }));
+	expect(await log(ADMIN, GROUP_DEV)).toBe("OK");
+	expect(await log(ADMIN, ORPHAN_DEV)).toBe("OK");
+	expect(await log(MEMBER, GROUP_DEV)).toBe("FORBIDDEN");
+	expect(await log(MEMBER, ORPHAN_DEV)).toBe("FORBIDDEN");
+	expect(await log(ADMIN_OUTSIDE_CHAT, GROUP_DEV)).toBe("NOT_FOUND");
+});
+
+test("an organization admin is refused the debug view of a Dev whose owner is still in the organization", async () => {
+	debugFlag = true;
+	expect(
+		await code(
+			callerFor(ADMIN).chats.debug.sessionLog({ groupId: CHAT, devId: DEV }),
+		),
+	).toBe("FORBIDDEN");
 });

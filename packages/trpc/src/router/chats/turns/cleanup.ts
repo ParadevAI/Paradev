@@ -272,6 +272,7 @@ export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
 			groupId: turn.groupId,
 			turnId: turn.id,
 			error: "the server restarted",
+			reason: "failed",
 		});
 	}
 	const stuck = await db

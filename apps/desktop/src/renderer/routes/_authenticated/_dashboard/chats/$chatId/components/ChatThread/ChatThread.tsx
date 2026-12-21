@@ -39,6 +39,8 @@ interface ChatThreadProps {
 	outcomes: TurnOutcome[];
 	/** Whether the person sees what a Dev does, or only that it is working. */
 	showsWork: (devId: string) => boolean;
+	/** Stops a Dev's turn; rejects when the stop failed. */
+	onStopTurn?: (turn: LiveTurn) => Promise<void>;
 }
 
 /**
@@ -59,6 +61,7 @@ export function ChatThread({
 	live,
 	outcomes,
 	showsWork,
+	onStopTurn,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
 	const items = useMemo(() => toThreadItems(messages), [messages]);
@@ -184,6 +187,7 @@ export function ChatThread({
 						turn={turn}
 						isGroup={isGroup}
 						showsWork={showsWork(turn.devId)}
+						onStop={onStopTurn && (() => onStopTurn(turn))}
 					/>
 				))}
 				{outcomes.map((outcome) => (

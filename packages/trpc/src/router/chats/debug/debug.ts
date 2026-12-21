@@ -16,7 +16,7 @@ const devInput = z.object({
 	devId: z.string().uuid(),
 });
 
-/** The person is in the chat, in the organization they act in, and owns the Dev. */
+/** The person is in the chat, in the organization they act in, and may debug the Dev (see `findDebugAccess`). */
 async function assertDebugAccess(
 	query: { userId: string; groupId: string; devId: string },
 	activeOrganizationId: string,
@@ -42,7 +42,7 @@ async function assertDebugAccess(
 }
 
 /**
- * Everything a Dev's model saw and did, for its owner while we test. No compatibility promise, and no product screen
+ * Everything a Dev's model saw and did, for its owner (or an admin, for a Dev with no owner) while we test. No compatibility promise, and no product screen
  * depends on it: see packages/trpc/AGENTS.md.
  */
 export const chatsDebugRouter = {

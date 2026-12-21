@@ -6886,6 +6886,9 @@ msgstr "Não foi possível parar a tarefa em segundo plano"
 msgid "Couldn't stop the chat"
 msgstr "Não foi possível parar o chat"
 
+msgid "Couldn't stop the Dev"
+msgstr "Não foi possível parar o Dev"
+
 msgid "Couldn't switch the account"
 msgstr "Não foi possível trocar de conta"
 
@@ -21114,6 +21117,9 @@ msgstr "Interrompendo observação de página"
 
 msgid "Stopping the agent in {what}"
 msgstr "Parando o agente em {what}"
+
+msgid "Stopping…"
+msgstr "Parando…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Interrompe o agente e envia isto agora"

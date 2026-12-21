@@ -340,6 +340,9 @@ export const chatsTurnStartedBy = chatsSchema.enum("turn_started_by", [
 	"automation",
 ]);
 
+/** A person stopped the turn, a newer message replaced it, or its message was deleted. */
+export type ChatsTurnStopReason = "cancelled" | "replaced" | "deleted";
+
 /** A turn's trace: its ACP updates from the sandbox, kept as JSON, and the model it ran on. */
 export interface ChatsTurnTrace {
 	model: string | null;
@@ -387,6 +390,8 @@ export const chatsTurns = chatsSchema.table(
 		/** Set once when the turn is queued; a retried step reads it, so a turn never changes runtime. */
 		runtime: chatsTurnRuntime("runtime").notNull().default("box"),
 		superseded: boolean("superseded").notNull().default(false),
+		/** Why a superseded turn was stopped; `turn.ended` says it. */
+		stopReason: text("stop_reason").$type<ChatsTurnStopReason>(),
 		boxId: text("box_id"),
 		answer: text("answer"),
 		error: text("error"),

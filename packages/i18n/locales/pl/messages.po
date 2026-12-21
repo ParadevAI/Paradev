@@ -6886,6 +6886,9 @@ msgstr "Nie udało się zatrzymać zadania w tle"
 msgid "Couldn't stop the chat"
 msgstr "Nie udało się zatrzymać czatu"
 
+msgid "Couldn't stop the Dev"
+msgstr "Nie udało się zatrzymać Deva"
+
 msgid "Couldn't switch the account"
 msgstr "Nie udało się przełączyć konta"
 
@@ -21114,6 +21117,9 @@ msgstr "Zatrzymywanie obserwacji strony"
 
 msgid "Stopping the agent in {what}"
 msgstr "Zatrzymywanie agenta w {what}"
+
+msgid "Stopping…"
+msgstr "Zatrzymywanie…"
 
 msgid "Stops the agent and sends this now"
 msgstr "Zatrzymuje agenta i wysyła to teraz"

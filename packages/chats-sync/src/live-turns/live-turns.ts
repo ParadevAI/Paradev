@@ -4,6 +4,7 @@ import type {
 	ApiRunningTurn,
 	RealtimeEvent,
 	SyncSignal,
+	TurnEndReason,
 } from "../api-types/api-types.ts";
 import {
 	applySessionUpdate,
@@ -227,7 +228,13 @@ function applyEvent(
 					: { ...state, quiet };
 			}
 			return settle(
-				finish(state, (t) => same(t, event.devId, event.groupId)),
+				finish(
+					state,
+					(t) =>
+						same(t, event.devId, event.groupId) &&
+						(t.turnId === event.turnId ||
+							(t.turnId === null && event.reason !== "replaced")),
+				),
 				event,
 				state.active.find((t) => t.turnId === event.turnId),
 			);
@@ -253,7 +260,12 @@ function applyEvent(
 	}
 }
 
-/** A turn that ended in the chat says how; a `dev ask` turn shows inside the asking turn instead. */
+/** Ends that are no outcome of the Dev's work: it leaves the chat with no "done" or "couldn't finish". */
+const STOPPED = new Set<TurnEndReason>(["cancelled", "replaced", "deleted"]);
+
+/**
+ * A turn that ended in the chat says how, unless it was stopped; a `dev ask` turn shows inside the asking turn instead.
+ */
 function settle(
 	state: LiveTurns,
 	event: Extract<RealtimeEvent, { type: "turn.ended" }>,
@@ -261,6 +273,9 @@ function settle(
 ): LiveTurns {
 	if (event.parentTurnId || known?.parentTurnId) return state;
 	const { devId, groupId, turnId } = event;
+	if (event.reason && STOPPED.has(event.reason)) {
+		return startedAgain(state, devId, groupId);
+	}
 	return {
 		...state,
 		outcomes: [

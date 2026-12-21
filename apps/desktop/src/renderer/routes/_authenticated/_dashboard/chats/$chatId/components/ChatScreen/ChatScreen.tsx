@@ -337,6 +337,15 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						live={chats.turns}
 						outcomes={outcomes}
 						showsWork={chats.showsWork}
+						onStopTurn={(turn) =>
+							chats.stopTurn(turn).catch((error: unknown) => {
+								toast.error(t({ message: "Couldn't stop the Dev" }), {
+									description:
+										error instanceof Error ? error.message : undefined,
+								});
+								throw error;
+							})
+						}
 						intro={
 							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
 								<ChatFace chat={chat} size={60} />

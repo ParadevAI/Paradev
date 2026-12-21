@@ -6886,6 +6886,9 @@ msgstr "無法停止背景工作"
 msgid "Couldn't stop the chat"
 msgstr "無法停止聊天"
 
+msgid "Couldn't stop the Dev"
+msgstr "無法停止 Dev"
+
 msgid "Couldn't switch the account"
 msgstr "無法切換帳戶"
 
@@ -21114,6 +21117,9 @@ msgstr "正在停止關注頁面"
 
 msgid "Stopping the agent in {what}"
 msgstr "正在停止 {what} 中的代理程式"
+
+msgid "Stopping…"
+msgstr "正在停止…"
 
 msgid "Stops the agent and sends this now"
 msgstr "停止代理程式並立即傳送此訊息"

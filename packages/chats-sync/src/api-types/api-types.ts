@@ -558,6 +558,14 @@ export interface TriggerPatch {
 	paused?: boolean;
 }
 
+/** Why a turn ended: a person stopped it (`cancelled`), a newer message replaced it, or its message was deleted. */
+export type TurnEndReason =
+	| "done"
+	| "failed"
+	| "cancelled"
+	| "replaced"
+	| "deleted";
+
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
@@ -620,7 +628,10 @@ export type RealtimeEvent =
 			appId?: string;
 			triggerId?: string;
 	  }
-	/** `error`: the turn failed; the server also posted a note in the chat saying why (unless an app or a trigger asked). */
+	/**
+	 * `error`: the turn failed; the server also posted a note in the chat saying why (unless an app or a trigger asked).
+	 * `reason`: why it ended; servers before it send none.
+	 */
 	| {
 			type: "turn.ended";
 			devId: string;
@@ -630,6 +641,7 @@ export type RealtimeEvent =
 			appId?: string;
 			triggerId?: string;
 			error?: string;
+			reason?: TurnEndReason;
 	  }
 	| { type: "trigger.changed"; trigger: ApiTrigger }
 	| { type: "trigger.deleted"; groupId: string; triggerId: string }
