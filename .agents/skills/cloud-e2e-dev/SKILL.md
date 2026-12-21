@@ -21,7 +21,10 @@ API, gate and desktop changes. A host-service change needs a published bundle.
 
 ## Before the first run
 
-- `cloudflared` on `PATH`, a pinned release:
+- `cloudflared` on `PATH`. The environment's setup hook
+  (`packages/sandbox/src/environments/satya-setup.sh`) installs a pinned
+  release. A box from an older snapshot, or from an environment with another
+  hook, does not have it:
   `curl -fsSL -o ~/.local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/download/2026.11.0/cloudflared-linux-amd64 && chmod +x ~/.local/bin/cloudflared`.
 - `.env` holds `VERCEL_SANDBOX_TOKEN`, `VERCEL_SANDBOX_TEAM_ID` and
   `VERCEL_SANDBOX_PROJECT_ID` for the dev project `sandboxes-development`. The
