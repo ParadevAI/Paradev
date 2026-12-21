@@ -1,6 +1,15 @@
-import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	beforeEach,
+	expect,
+	mock,
+	test,
+} from "bun:test";
 import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { useMarkdownPreferencesStore } from "renderer/stores/markdown-preferences";
 import {
 	ChatPaneActionsProvider,
 	type OpenLink,
@@ -13,6 +22,11 @@ const page = (
 ).happyDOM;
 beforeAll(() => page.setURL("http://localhost/"));
 afterAll(() => page.setURL("about:blank"));
+beforeEach(() =>
+	useMarkdownPreferencesStore.setState(
+		useMarkdownPreferencesStore.getInitialState(),
+	),
+);
 afterEach(cleanup);
 
 function renderFence(info: string, openLink?: OpenLink) {
@@ -68,7 +82,7 @@ test("a plain text or unmarked fence is labelled as plain text", () => {
 	}
 });
 
-test("lines scroll sideways until the reader asks for them to wrap", async () => {
+test("lines wrap until the reader asks for them to scroll sideways", async () => {
 	const view = renderFence("text");
 	const overflow = () =>
 		[...view.container.querySelectorAll("*")]
@@ -76,12 +90,25 @@ test("lines scroll sideways until the reader asks for them to wrap", async () =>
 			?.shadowRoot?.querySelector("pre")
 			?.getAttribute("data-overflow");
 	const toggle = view.getByRole("button", { name: "Wrap lines" });
-	expect(toggle.getAttribute("aria-pressed")).toBe("false");
-	await waitFor(() => expect(overflow()).toBe("scroll"));
-
-	fireEvent.click(toggle);
 	expect(toggle.getAttribute("aria-pressed")).toBe("true");
 	await waitFor(() => expect(overflow()).toBe("wrap"));
+
+	fireEvent.click(toggle);
+	expect(toggle.getAttribute("aria-pressed")).toBe("false");
+	await waitFor(() => expect(overflow()).toBe("scroll"));
+});
+
+test("the wrap choice carries over to the next code block", () => {
+	const first = renderFence("text");
+	fireEvent.click(first.getByRole("button", { name: "Wrap lines" }));
+	first.unmount();
+
+	const next = renderFence("ts");
+	expect(
+		next
+			.getByRole("button", { name: "Wrap lines" })
+			.getAttribute("aria-pressed"),
+	).toBe("false");
 });
 
 test("a diff fence spanning several files shows each file as a diff", async () => {

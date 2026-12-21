@@ -24827,8 +24827,14 @@ msgstr "worktree 會從磁碟中移除；位於專案簽出上的工作區僅會
 msgid "Would you like to reassign it?"
 msgstr "要重新分配嗎？"
 
+msgid "Wrap code blocks"
+msgstr "程式碼區塊自動換行"
+
 msgid "Wrap lines"
 msgstr "自動換行"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "聊天程式碼區塊中的長行會自動換行，而不是橫向捲動。程式碼區塊上的「自動換行」按鈕也會變更此設定。"
 
 msgid "Write a comment"
 msgstr "撰寫留言"

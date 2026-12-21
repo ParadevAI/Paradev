@@ -24827,8 +24827,14 @@ msgstr "Les worktrees sont supprimés du disque ; les espaces de travail sur le 
 msgid "Would you like to reassign it?"
 msgstr "Souhaitez-vous le réattribuer ?"
 
+msgid "Wrap code blocks"
+msgstr "Renvoyer à la ligne dans les blocs de code"
+
 msgid "Wrap lines"
 msgstr "Renvoyer à la ligne"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Renvoie à la ligne les longues lignes des blocs de code du chat au lieu de les faire défiler horizontalement. Le bouton Renvoyer à la ligne d’un bloc de code modifie aussi ce paramètre."
 
 msgid "Write a comment"
 msgstr "Écrire un commentaire"

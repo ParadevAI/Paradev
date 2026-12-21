@@ -11,6 +11,10 @@ import { htmlPreviewUrl } from "@superset/shared/html-preview";
 import { cn } from "@superset/ui/utils";
 import { Maximize2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import {
+	useSetWrapCodeBlocks,
+	useWrapCodeBlocks,
+} from "renderer/stores/markdown-preferences";
 import { useIsCodeFenceIncomplete } from "streamdown";
 import { CopyButton } from "../../../CopyButton";
 import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
@@ -37,7 +41,8 @@ export function HtmlPreviewBlock({
 	const incomplete = useIsCodeFenceIncomplete();
 	const [view, setView] = useState<View>("preview");
 	const [zoom, setZoom] = useState<PreviewZoom>("fit");
-	const [wrap, setWrap] = useState(false);
+	const wrap = useWrapCodeBlocks();
+	const setWrap = useSetWrapCodeBlocks();
 	const [fullScreen, setFullScreen] = useState(false);
 	const showPreview = view === "preview" && !incomplete;
 	const src = useMemo(

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
+import { useMarkdownPreferencesStore } from "renderer/stores/markdown-preferences";
 import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
 	expectInside,
@@ -21,6 +22,9 @@ import { PlainCodeBlock } from "./PlainCodeBlock";
 const meta = {
 	component: PlainCodeBlock,
 	decorators: [withAppTheme, paneOf(640), withPierreWorkerPool],
+	beforeEach: () => {
+		useMarkdownPreferencesStore.setState({ wrapCodeBlocks: false });
+	},
 	args: { fence: { language: "ts", file: null }, text: TS_SNIPPET },
 } satisfies Meta<typeof PlainCodeBlock>;
 

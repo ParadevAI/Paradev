@@ -8,6 +8,10 @@ import { ViewToggle } from "@superset/chat-ui/ViewToggle";
 import { cn } from "@superset/ui/utils";
 import { CodeXml, Maximize2 } from "lucide-react";
 import { useState } from "react";
+import {
+	useSetWrapCodeBlocks,
+	useWrapCodeBlocks,
+} from "renderer/stores/markdown-preferences";
 import { useIsCodeFenceIncomplete } from "streamdown";
 import { CopyButton } from "../../../CopyButton";
 import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
@@ -28,7 +32,8 @@ export function MermaidBlock({ fence, text }: { fence: Fence; text: string }) {
 	const { t } = useLingui();
 	const incomplete = useIsCodeFenceIncomplete();
 	const [view, setView] = useState<View>("diagram");
-	const [wrap, setWrap] = useState(false);
+	const wrap = useWrapCodeBlocks();
+	const setWrap = useSetWrapCodeBlocks();
 	const [expanded, setExpanded] = useState(false);
 	const diagram = useMermaidDiagram(incomplete ? null : text);
 	const drawn = diagram.status === "ready" ? diagram.svg : null;

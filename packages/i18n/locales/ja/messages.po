@@ -24827,8 +24827,14 @@ msgstr "ワークツリーはディスクから削除され、プロジェクト
 msgid "Would you like to reassign it?"
 msgstr "割り当て直しますか?"
 
+msgid "Wrap code blocks"
+msgstr "コードブロックを折り返す"
+
 msgid "Wrap lines"
 msgstr "行を折り返す"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "チャットのコードブロックで、長い行を横スクロールせずに折り返します。コードブロックの「行を折り返す」ボタンでもこの設定が変わります。"
 
 msgid "Write a comment"
 msgstr "コメントを書く"

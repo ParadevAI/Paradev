@@ -24827,8 +24827,14 @@ msgstr "Các worktree bị xóa khỏi ổ đĩa; các workspace trên checkout 
 msgid "Would you like to reassign it?"
 msgstr "Bạn có muốn gán lại không?"
 
+msgid "Wrap code blocks"
+msgstr "Ngắt dòng trong khối mã"
+
 msgid "Wrap lines"
 msgstr "Ngắt dòng"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Ngắt các dòng dài trong khối mã của cuộc trò chuyện thay vì cuộn ngang. Nút Ngắt dòng trên khối mã cũng thay đổi cài đặt này."
 
 msgid "Write a comment"
 msgstr "Viết bình luận"

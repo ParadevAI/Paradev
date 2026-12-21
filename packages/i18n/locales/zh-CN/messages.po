@@ -24827,8 +24827,14 @@ msgstr "worktree 会从磁盘中删除；位于项目检出上的工作区仅会
 msgid "Would you like to reassign it?"
 msgstr "要重新分配吗？"
 
+msgid "Wrap code blocks"
+msgstr "代码块自动换行"
+
 msgid "Wrap lines"
 msgstr "自动换行"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "聊天代码块中的长行自动换行，而不是横向滚动。代码块上的“自动换行”按钮也会更改此设置。"
 
 msgid "Write a comment"
 msgstr "写评论"

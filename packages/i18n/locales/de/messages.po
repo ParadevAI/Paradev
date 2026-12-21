@@ -24827,8 +24827,14 @@ msgstr "Worktrees werden von der Festplatte entfernt; Arbeitsbereiche auf dem Ch
 msgid "Would you like to reassign it?"
 msgstr "Möchtest du es neu zuweisen?"
 
+msgid "Wrap code blocks"
+msgstr "Codeblöcke umbrechen"
+
 msgid "Wrap lines"
 msgstr "Zeilen umbrechen"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Lange Zeilen in Codeblöcken im Chat umbrechen, statt seitlich zu scrollen. Die Schaltfläche „Zeilen umbrechen“ an einem Codeblock ändert diese Einstellung ebenfalls."
 
 msgid "Write a comment"
 msgstr "Kommentar schreiben"

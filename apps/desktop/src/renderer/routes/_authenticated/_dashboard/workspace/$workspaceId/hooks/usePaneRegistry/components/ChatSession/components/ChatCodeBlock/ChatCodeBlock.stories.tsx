@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
 import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
+import { useMarkdownPreferencesStore } from "renderer/stores/markdown-preferences";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatPaneActionsProvider,
@@ -53,6 +54,9 @@ function FencedReply({
 const meta = {
 	component: FencedReply,
 	decorators: [withAppTheme, paneOf(640), withPierreWorkerPool],
+	beforeEach: () => {
+		useMarkdownPreferencesStore.setState({ wrapCodeBlocks: false });
+	},
 	args: { markdown: fence("ts", TS_SNIPPET) },
 } satisfies Meta<typeof FencedReply>;
 

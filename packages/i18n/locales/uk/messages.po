@@ -24821,8 +24821,14 @@ msgstr "Worktrees видаляються з диска; робочі прост�
 msgid "Would you like to reassign it?"
 msgstr "Бажаєте перепризначити його?"
 
+msgid "Wrap code blocks"
+msgstr "Переносити рядки в блоках коду"
+
 msgid "Wrap lines"
 msgstr "Переносити рядки"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Довгі рядки в блоках коду в чаті переносяться замість горизонтальної прокрутки. Кнопка «Переносити рядки» в блоці коду також змінює це налаштування."
 
 msgid "Write a comment"
 msgstr "Напишіть коментар"
