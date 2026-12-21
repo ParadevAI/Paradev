@@ -46,6 +46,7 @@ import { sweepDevAppProfiles } from "./dev-app-profile-sweep";
 import { registerTelemetryIpc } from "./lib/analytics";
 import { getAppDisplayName } from "./lib/app-display-name";
 import { initAppState } from "./lib/app-state";
+import { ensureAppImageDesktopEntry } from "./lib/appimage-desktop-entry";
 import {
 	isInstallingUpdate,
 	isUpdateReadyToInstall,
@@ -718,6 +719,21 @@ if (!gotTheLock) {
 			console.error("[main] Failed to clear moved browser pane sites:", error),
 		);
 		setupAutoUpdater();
+		if (
+			process.platform === "linux" &&
+			app.isPackaged &&
+			process.env.APPDIR === path.dirname(process.execPath)
+		) {
+			ensureAppImageDesktopEntry({
+				env: process.env,
+				version: app.getVersion(),
+			}).catch((error) =>
+				console.warn(
+					"[main] Could not add the AppImage launcher entry:",
+					error,
+				),
+			);
+		}
 		initTray();
 		startResourceJournal();
 
