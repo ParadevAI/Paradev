@@ -237,6 +237,20 @@ describe("Codex wrapper router provider", () => {
 		).toBe(false);
 	});
 
+	it("routes when config.toml names only Codex's default openai provider", () => {
+		const codexHome = mkdtempSync(join(tmpdir(), "codex-home-"));
+		writeFileSync(
+			join(codexHome, "config.toml"),
+			`model_provider = "openai"\nmodel = "gpt-5"\n\n[profiles.work]\nmodel_provider = 'openai' # default\n`,
+		);
+		expect(
+			codexArgs({
+				SUPERSET_HOME_DIR: routerHome("https://router.test"),
+				CODEX_HOME: codexHome,
+			}),
+		).toContain('model_provider="paradev-router"');
+	});
+
 	it("adds nothing without a router account", () => {
 		expect(
 			codexArgs({ SUPERSET_HOME_DIR: routerHome("") }).some((arg) =>
