@@ -17362,10 +17362,6 @@ msgstr "Čtu aktivitu pracovního prostoru"
 msgid "Reading your local usage…"
 msgstr "Načítám vaše lokální využití…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Připraveno"
-
 msgid "Ready for review"
 msgstr "Připraveno k revizi"
 
@@ -17585,9 +17581,6 @@ msgstr "Běžící agenty přepnete jejich novým spuštěním."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Přístup přes relay povolen, připojuji se k relay…"
-
-msgid "Release"
-msgstr "Vydání"
 
 msgid "Release control"
 msgstr "Uvolnit ovládání"
@@ -22285,9 +22278,6 @@ msgstr "Uživatel chce, aby nápověda zobrazovala jen zkratku.\n"
 msgid "The workspace could not be created."
 msgstr "Pracovní prostor se nepodařilo vytvořit."
 
-msgid "The workspace could not be queued to start."
-msgstr "Pracovní prostor se nepodařilo zařadit ke spuštění."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "K pracovnímu prostoru se nepodařilo připojit. Zkontrolujte, že běží, a zkuste to znovu."
 
@@ -22526,6 +22516,9 @@ msgstr "Toto prostředí nemá žádné repozitáře. V Nastavení vytvořte pro
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Toto prostředí otevírá {environmentRepository}, ne {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Toto prostředí používá staré rozložení úložiště, takže už z něj nelze spouštět pracovní prostory. Vytvořte nové prostředí a pracovní prostor spusťte z něj"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Aktuální sestavení tohoto prostředí nemá šablonu pro nové pracovní prostory. Obnovte dřívější sestavení v historii prostředí a pak pracovní prostor spusťte znovu"

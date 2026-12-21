@@ -17362,10 +17362,6 @@ msgstr "Reading workspace activity"
 msgid "Reading your local usage…"
 msgstr "Reading your local usage…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Ready"
-
 msgid "Ready for review"
 msgstr "Ready for review"
 
@@ -17585,9 +17581,6 @@ msgstr "Relaunch running agents to switch them."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relay access enabled, connecting to the relay…"
-
-msgid "Release"
-msgstr "Release"
 
 msgid "Release control"
 msgstr "Release control"
@@ -22285,9 +22278,6 @@ msgstr "The user wants the tooltip to show only the shortcut.\n"
 msgid "The workspace could not be created."
 msgstr "The workspace could not be created."
 
-msgid "The workspace could not be queued to start."
-msgstr "The workspace could not be queued to start."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "The workspace couldn't be reached. Check that it is running, then try again."
 
@@ -22526,6 +22516,9 @@ msgstr "This environment has no repositories. Create an environment with reposit
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "This environment opens {environmentRepository}, not {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
