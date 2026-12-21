@@ -28,8 +28,15 @@ const askRule = (what: string) =>
 /** The tool a function turn changes the owner's stored notes with. */
 export const OWNER_NOTES_TOOL = "update_owner_notes";
 
-function storedSection(title: string, notes: string, rule?: string) {
-	return `## ${title}\n\nKept by Paradev, not in your folder: change them with ${OWNER_NOTES_TOOL}.${rule ? `\n${rule}` : ""}\n\n${notes.trim() || "(none yet)"}`;
+function storedSection(
+	title: string,
+	notes: string,
+	opts: { rule?: string; readOnly?: boolean } = {},
+) {
+	const kept = opts.readOnly
+		? "Kept by Paradev, not in your folder. You change them only in your owner's 1:1."
+		: `Kept by Paradev, not in your folder: change them with ${OWNER_NOTES_TOOL}.`;
+	return `## ${title}\n\n${kept}${opts.rule ? `\n${opts.rule}` : ""}\n\n${notes.trim() || "(none yet)"}`;
 }
 
 /**
@@ -69,7 +76,7 @@ export function memoryPrompt(opts: {
 				storedSection(
 					"Your owner's preferences (private: answering another Dev)",
 					stored,
-					askRule("these notes"),
+					{ rule: askRule("these notes"), readOnly: true },
 				),
 			);
 		return sections;

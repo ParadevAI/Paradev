@@ -539,7 +539,7 @@ describe("runTurnStep", () => {
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
-	test("the owner's notes tool is offered in the owner's 1:1 and to another Dev's question, never in a group chat", async () => {
+	test("the owner's notes tool is offered only in the owner's 1:1: not to another Dev's question, never in a group chat", async () => {
 		const offeredIn = async (
 			where: { ownerOneToOne: boolean; devAsk: boolean },
 			kind?: "ask",
@@ -574,7 +574,7 @@ describe("runTurnStep", () => {
 		};
 		expect(await offeredIn({ ownerOneToOne: true, devAsk: false })).toBe(true);
 		expect(await offeredIn({ ownerOneToOne: false, devAsk: true }, "ask")).toBe(
-			true,
+			false,
 		);
 		expect(await offeredIn({ ownerOneToOne: false, devAsk: false })).toBe(
 			false,

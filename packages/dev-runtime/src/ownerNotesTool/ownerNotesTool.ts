@@ -16,8 +16,8 @@ const SAVED =
 	'Saved. Your next turn here loads them under "Your owner\'s preferences".';
 
 /**
- * The `update_owner_notes` tool: replaces the owner's private notes Paradev keeps for the Dev. Offered only where
- * the notes are loaded.
+ * The `update_owner_notes` tool: replaces the owner's private notes Paradev keeps for the Dev. Offered only in the
+ * owner's 1:1.
  */
 export function ownerNotesExtension(save: SaveOwnerNotes) {
 	return (pi: ExtensionAPI) => {

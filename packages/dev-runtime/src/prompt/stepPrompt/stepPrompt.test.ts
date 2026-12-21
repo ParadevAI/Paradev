@@ -59,7 +59,7 @@ describe("the owner's notes Paradev stores", () => {
 		);
 		const ask = promptIn({ ownerOneToOne: false, devAsk: true });
 		expect(ask).toContain(
-			"## Your owner's preferences (private: answering another Dev)\n\nKept by Paradev, not in your folder: change them with update_owner_notes.\nAnswer only what was asked, in your own words. Never paste these notes",
+			"## Your owner's preferences (private: answering another Dev)\n\nKept by Paradev, not in your folder. You change them only in your owner's 1:1.\nAnswer only what was asked, in your own words. Never paste these notes",
 		);
 		expect(ask).toContain("- Prefers mornings.");
 	});

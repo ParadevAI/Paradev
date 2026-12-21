@@ -146,7 +146,7 @@ export interface TurnStepInput {
 	chatActions?: StepChatActions;
 	/** `agent`, `send_message` and `list_agents`; a helper starts none. */
 	subagents?: SubagentActions;
-	/** Saves the owner's notes Paradev keeps. Offered only where the definition loads them: the owner's 1:1 and another Dev's question. */
+	/** Saves the owner's notes Paradev keeps. Offered only in the owner's 1:1; another Dev's question reads them but cannot change them. */
 	saveOwnerNotes?: SaveOwnerNotes;
 	/** The chat's background work: `bash` with the background, `monitor` and `task_stop`. A helper has none. */
 	background?: BackgroundHost;
@@ -484,8 +484,7 @@ export async function runTurnStep(
 	const withSkills =
 		!helper && input.skills !== undefined && definition.skills.length > 0;
 	const saveOwnerNotes =
-		!helper &&
-		(definition.instructions.ownerOneToOne || definition.instructions.devAsk)
+		!helper && definition.instructions.ownerOneToOne
 			? input.saveOwnerNotes
 			: undefined;
 	const { box } = input;
