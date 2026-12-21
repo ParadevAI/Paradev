@@ -4,8 +4,23 @@ import { env } from "../../env";
 
 export type ReleaseRefreshLock = () => void;
 
+/**
+ * Redis did not answer. Its SET may still land, so `release` removes that key
+ * once it settles; call it when the work done without the lock is finished.
+ */
+export interface UnavailableRefreshLock {
+	unavailable: true;
+	release: ReleaseRefreshLock;
+}
+
+/** `null`: another process holds the lock. */
+export type RefreshLockResult =
+	| ReleaseRefreshLock
+	| null
+	| UnavailableRefreshLock;
+
 export interface RefreshLock {
-	acquire(connectionId: string): Promise<ReleaseRefreshLock | null>;
+	acquire(connectionId: string): Promise<RefreshLockResult>;
 }
 
 interface LockTiming {
@@ -41,8 +56,8 @@ function withTimeout<T>(call: Promise<T>, ms: number): Promise<T> {
 
 /**
  * The holder renews the lock while it works, so a slow refresh keeps it; a
- * holder that dies loses it after `ttlMs`. When Redis is down or slow the
- * refresh runs unlocked and relies on the compare-and-swap in `store`.
+ * holder that dies loses it after `ttlMs`. When Redis is down or slow this
+ * answers unavailable and the caller decides whether to refresh unlocked.
  */
 export function redisRefreshLock(
 	redis: Pick<Redis, "set" | "eval">,
@@ -52,18 +67,23 @@ export function redisRefreshLock(
 		async acquire(connectionId) {
 			const key = `connectors:refresh:${connectionId}`;
 			const owner = randomUUID();
+			const setting = redis.set(key, owner, { nx: true, px: timing.ttlMs });
 			try {
-				const taken = await withTimeout(
-					redis.set(key, owner, { nx: true, px: timing.ttlMs }),
-					timing.callTimeoutMs,
-				);
+				const taken = await withTimeout(setting, timing.callTimeoutMs);
 				if (taken !== "OK") return null;
 			} catch (error) {
 				console.warn("[connectors] refresh lock unavailable", {
 					connectionId,
 					error: error instanceof Error ? error.message : String(error),
 				});
-				return released;
+				const releaseIfOwned = () =>
+					redis.eval(RELEASE_IF_OWNED, [key], [owner]).catch(() => {});
+				return {
+					unavailable: true,
+					release: () => {
+						setting.then(releaseIfOwned, releaseIfOwned);
+					},
+				};
 			}
 			const renewal = setInterval(() => {
 				redis
