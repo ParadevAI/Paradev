@@ -8,12 +8,6 @@
 			"env": "SUPERSET_API_KEY"
 		},
 		{
-			"name": "fields",
-			"aliases": [],
-			"type": "string",
-			"required": false
-		},
-		{
 			"name": "json",
 			"aliases": [],
 			"type": "boolean",
@@ -4862,13 +4856,6 @@
 					"required": false
 				},
 				{
-					"name": "offset",
-					"aliases": [],
-					"type": "number",
-					"required": false,
-					"int": true
-				},
-				{
 					"name": "project",
 					"aliases": [],
 					"type": "string",
@@ -4879,20 +4866,6 @@
 					"aliases": ["s"],
 					"type": "string",
 					"required": false
-				},
-				{
-					"name": "sort-by",
-					"aliases": [],
-					"type": "string",
-					"required": false,
-					"enum": ["createdAt", "updatedAt", "name"]
-				},
-				{
-					"name": "sort-order",
-					"aliases": [],
-					"type": "string",
-					"required": false,
-					"enum": ["asc", "desc"]
 				},
 				{
 					"name": "tag",

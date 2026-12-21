@@ -224,19 +224,17 @@ paradev automations logs AUTOMATION_ID
 
 ## Output modes
 
-Commands print a terminal-friendly view by default. These flags change the
+Commands print a terminal-friendly view by default. Two flags change the
 output for scripts:
 
 | Flag | Output |
 | --- | --- |
 | `--json` | The data payload as formatted JSON. No envelope. |
 | `--quiet` | One ID per line for arrays of objects with `id`; the ID for single objects; JSON otherwise. |
-| `--fields <a,b,…>` | JSON with only these keys in each row. Implies `--json`. |
 
 ```bash
 paradev tasks list --assignee-me --json | jq '.[].title'
 paradev workspaces list --quiet | xargs -L1 paradev workspaces archive
-paradev workspaces list --limit 20 --fields id,name,branch,status
 ```
 
 When the CLI detects an agent or CI environment (`CLAUDE_CODE`,

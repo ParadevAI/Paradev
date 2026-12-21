@@ -33,11 +33,7 @@ withLocalHostService("org-1", {
 	},
 });
 
-function invoke(options: {
-	local?: boolean;
-	archived?: boolean;
-	limit?: number;
-}) {
+function invoke(options: { local?: boolean; archived?: boolean }) {
 	return listCommand.run({
 		ctx: {
 			api: {
@@ -50,14 +46,6 @@ function invoke(options: {
 								name: "cloud-one",
 								branch: "main",
 								status: "awake",
-								createdAt: "2026-12-02T00:00:00.000Z",
-							},
-							{
-								id: "older",
-								name: "cloud-two",
-								branch: "main",
-								status: "asleep",
-								createdAt: "2026-12-01T00:00:00.000Z",
 							},
 						],
 					},
@@ -88,11 +76,6 @@ describe("workspaces list", () => {
 			status: "awake",
 			...workspaceLinks(CLOUD_WORKSPACE_ID),
 		});
-	});
-
-	test("--limit keeps the newest workspaces", async () => {
-		const rows = await invoke({ limit: 1 });
-		expect(rows.map((row) => row.id)).toEqual([CLOUD_WORKSPACE_ID]);
 	});
 
 	test("--archived lists only the host's user-archived workspaces", async () => {
