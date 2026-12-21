@@ -8,19 +8,30 @@ import {
 	stripLinkTargets,
 } from "./posthog-privacy";
 
-type Marker = "data-ph-unmask" | "data-ph-mask";
+type Attrs = Record<string, string>;
 
-function elementInside(...ancestors: Marker[]): HTMLElement {
+function matchesSelector(attributes: Attrs, selector: string): boolean {
+	return selector.split(",").some((part) => {
+		const match = part
+			.trim()
+			.match(/^\[([\w-]+)\](?::not\(\[\1="([^"]*)"\]\))?$/);
+		if (!match?.[1]) return false;
+		const name = match[1];
+		const excluded = match[2];
+		return name in attributes && attributes[name] !== excluded;
+	});
+}
+
+function elementInside(
+	ancestors: Attrs[],
+	root: { host?: unknown } = {},
+): HTMLElement {
 	return {
-		closest: (selector: string) => {
-			const wanted = [...selector.matchAll(/\[([\w-]+)\]/g)].map(
-				([, name]) => name,
-			);
-			const marker = ancestors.findLast((name) => wanted.includes(name));
-			return marker
-				? { hasAttribute: (name: string) => name === marker }
-				: null;
-		},
+		nodeType: 1,
+		closest: (selector: string) =>
+			ancestors.find((attributes) => matchesSelector(attributes, selector)) ??
+			null,
+		getRootNode: () => root,
 	} as unknown as HTMLElement;
 }
 
@@ -37,25 +48,25 @@ function fullSnapshot(childNodes: unknown[]) {
 }
 
 describe("maskRecordedText", () => {
-	test("masks text outside unmasked chrome", () => {
-		expect(maskRecordedText("fix login bug", elementInside())).toBe(
-			"*** ***** ***",
-		);
+	test("keeps text outside mask zones", () => {
+		expect(
+			maskRecordedText("New workspace", elementInside([{ class: "row" }])),
+		).toBe("New workspace");
 	});
 
-	test("keeps text inside unmasked chrome", () => {
-		expect(maskRecordedText("Settings", elementInside("data-ph-unmask"))).toBe(
-			"Settings",
-		);
-	});
-
-	test("masks a value marked inside unmasked chrome", () => {
+	test("masks text in mask zones, contenteditables and shadow roots in them", () => {
+		const zone = elementInside([{ "data-ph-mask": "" }]);
+		expect(maskRecordedText("fix login bug", zone)).toBe("*** ***** ***");
+		expect(
+			maskRecordedText("draft", elementInside([{ contenteditable: "true" }])),
+		).toBe("*****");
 		expect(
 			maskRecordedText(
-				"my-branch",
-				elementInside("data-ph-unmask", "data-ph-mask"),
+				"main.ts",
+				elementInside([{ contenteditable: "false" }], { host: zone }),
 			),
-		).toBe("*********");
+		).toBe("*******");
+		expect(maskRecordedText("main")).toBe("****");
 	});
 });
 
@@ -212,119 +223,125 @@ describe("maskRecordingEvents", () => {
 			]),
 		);
 	});
-
-	test("masks attributes inside unmasked chrome", () => {
+	test("keeps snapshot text and labels outside mask zones only", () => {
+		const labelled = (label: string) => ({
+			tagName: "button",
+			attributes: { "aria-label": label, placeholder: label, alt: label },
+		});
 		const capture = fullSnapshot([
-			{
-				tagName: "span",
-				attributes: { "data-ph-unmask": "" },
-				childNodes: [{ tagName: "span", attributes: { title: "my-branch" } }],
-			},
-		]);
-
-		expect(maskRecordingEvents(capture)).toEqual(
-			fullSnapshot([
-				{
-					tagName: "span",
-					attributes: { "data-ph-unmask": "" },
-					childNodes: [{ tagName: "span", attributes: { title: "***" } }],
-				},
-			]),
-		);
-	});
-
-	test("masks snapshot text unless the nearest marker unmasks it", () => {
-		const capture = fullSnapshot([
-			text("my repo"),
+			text("Create workspace"),
+			labelled("Close"),
 			{
 				tagName: "div",
-				attributes: { "data-ph-unmask": "" },
+				attributes: { "data-ph-mask": "" },
 				childNodes: [
-					text("Branch"),
-					{
-						tagName: "span",
-						attributes: { "data-ph-mask": "" },
-						childNodes: [text("main")],
-					},
+					text("my secret"),
+					labelled("main.ts"),
+					{ tagName: "style", childNodes: [text("a { color: red }")] },
 				],
 			},
-		]);
-
-		expect(maskRecordingEvents(capture)).toEqual(
-			fullSnapshot([
-				text("** ****"),
-				{
-					tagName: "div",
-					attributes: { "data-ph-unmask": "" },
-					childNodes: [
-						text("Branch"),
-						{
-							tagName: "span",
-							attributes: { "data-ph-mask": "" },
-							childNodes: [text("****")],
-						},
-					],
-				},
-			]),
-		);
-	});
-
-	test("keeps stylesheet and script text in snapshots", () => {
-		const capture = fullSnapshot([
-			{ tagName: "style", childNodes: [text("a { color: red }")] },
-			{ tagName: "script", childNodes: [text("SCRIPT_PLACEHOLDER")] },
-		]);
-
-		expect(maskRecordingEvents(capture)).toEqual(
-			fullSnapshot([
-				{ tagName: "style", childNodes: [text("a { color: red }")] },
-				{ tagName: "script", childNodes: [text("SCRIPT_PLACEHOLDER")] },
-			]),
-		);
-	});
-
-	test("masks added text under a mask marker", () => {
-		const added = (node: unknown) =>
-			snapshot([{ type: 3, data: { source: 0, adds: [{ node }] } }]);
-		const capture = added({
-			tagName: "span",
-			attributes: { "data-ph-mask": "" },
-			childNodes: [text("main")],
-		});
-
-		expect(maskRecordingEvents(capture)).toEqual(
-			added({
-				tagName: "span",
-				attributes: { "data-ph-mask": "" },
-				childNodes: [text("****")],
-			}),
-		);
-	});
-
-	test("masks attribute changes in mutations", () => {
-		const capture = snapshot([
 			{
-				type: 3,
-				data: {
-					source: 0,
-					attributes: [
-						{ attributes: { "aria-label": "main.ts", title: null } },
-					],
-				},
+				tagName: "div",
+				attributes: { contenteditable: "" },
+				childNodes: [text("draft")],
+			},
+			{
+				tagName: "div",
+				attributes: { contenteditable: "false" },
+				childNodes: [text("Read only")],
+			},
+			{
+				tagName: "div",
+				attributes: { class: "flex ph-no-capture" },
+				childNodes: [text("output")],
 			},
 		]);
 
 		expect(maskRecordingEvents(capture)).toEqual(
-			snapshot([
+			fullSnapshot([
+				text("Create workspace"),
+				labelled("Close"),
 				{
-					type: 3,
-					data: {
-						source: 0,
-						attributes: [{ attributes: { "aria-label": "***", title: null } }],
-					},
+					tagName: "div",
+					attributes: { "data-ph-mask": "" },
+					childNodes: [
+						text("** ******"),
+						labelled("***"),
+						{ tagName: "style", childNodes: [text("a { color: red }")] },
+					],
+				},
+				{
+					tagName: "div",
+					attributes: { contenteditable: "" },
+					childNodes: [text("*****")],
+				},
+				{
+					tagName: "div",
+					attributes: { contenteditable: "false" },
+					childNodes: [text("Read only")],
+				},
+				{
+					tagName: "div",
+					attributes: { class: "flex ph-no-capture" },
+					childNodes: [text("******")],
 				},
 			]),
 		);
+	});
+
+	test("masks mutations in mask zones and on nodes the recorder cannot find", () => {
+		const OUTSIDE = 1;
+		const INSIDE = 2;
+		const nodes = new Map<number, unknown>([
+			[OUTSIDE, elementInside([])],
+			[
+				INSIDE,
+				{ nodeType: 3, parentElement: elementInside([{ "data-ph-mask": "" }]) },
+			],
+		]);
+		const mutation = (id: number | undefined, value: string) => ({
+			adds: [{ parentId: id, node: text(value) }],
+			texts: [{ id, value }],
+			attributes: [{ id, attributes: { "aria-label": value } }],
+		});
+		const capture = snapshot([
+			{ type: 3, data: { source: 0, ...mutation(OUTSIDE, "Done") } },
+			{ type: 3, data: { source: 0, ...mutation(INSIDE, "secret") } },
+			{ type: 3, data: { source: 0, ...mutation(99, "gone") } },
+		]);
+		const global = globalThis as { __PosthogExtensions__?: unknown };
+		global.__PosthogExtensions__ = {
+			rrweb: {
+				record: { mirror: { getNode: (id: number) => nodes.get(id) ?? null } },
+			},
+		};
+		try {
+			expect(maskRecordingEvents(capture)).toEqual(
+				snapshot([
+					{ type: 3, data: { source: 0, ...mutation(OUTSIDE, "Done") } },
+					{
+						type: 3,
+						data: {
+							source: 0,
+							adds: [{ parentId: INSIDE, node: text("******") }],
+							texts: [{ id: INSIDE, value: "******" }],
+							attributes: [{ id: INSIDE, attributes: { "aria-label": "***" } }],
+						},
+					},
+					{
+						type: 3,
+						data: {
+							source: 0,
+							adds: [{ parentId: 99, node: text("****") }],
+							texts: [{ id: 99, value: "****" }],
+							attributes: [{ id: 99, attributes: { "aria-label": "***" } }],
+						},
+					},
+				]),
+			);
+		} finally {
+			delete global.__PosthogExtensions__;
+		}
 	});
 });
 

@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import type { AutomationRunErrorCode } from "@superset/db/enums";
 import { i18n } from "@superset/i18n";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { Link } from "@tanstack/react-router";
@@ -37,7 +38,11 @@ export function RunErrorPopover({
 					{summary}
 				</button>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-96 space-y-3 text-xs">
+			<PopoverContent
+				{...recordingMaskProps}
+				align="start"
+				className="w-96 space-y-3 text-xs"
+			>
 				<p className="select-text cursor-text whitespace-pre-wrap break-words">
 					{summary}
 				</p>

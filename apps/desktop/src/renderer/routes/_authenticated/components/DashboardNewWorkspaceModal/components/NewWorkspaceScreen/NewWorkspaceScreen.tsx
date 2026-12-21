@@ -13,7 +13,6 @@ import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { isEnterSubmit } from "@superset/ui/lib/keyboard";
 import { toast } from "@superset/ui/sonner";
@@ -1340,7 +1339,6 @@ export function NewWorkspaceScreen({
 	);
 	const setupButton = needsSetup && (
 		<Button
-			{...recordingUnmaskProps}
 			type="button"
 			variant="outline"
 			size="sm"
@@ -1371,7 +1369,7 @@ export function NewWorkspaceScreen({
 					/>
 				)}
 				<div className="flex flex-1 flex-col items-center justify-center px-6 py-10">
-					<h1 {...recordingUnmaskProps} className="sr-only">
+					<h1 className="sr-only">
 						<Trans>What should we build next?</Trans>
 					</h1>
 					<GitHubStarPill
@@ -1472,10 +1470,7 @@ export function NewWorkspaceScreen({
 			/>
 			<div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-8 [@media(max-height:640px)]:hidden">
 				<SupersetIcon className="h-10 w-auto text-muted-foreground/70" />
-				<h1
-					{...recordingUnmaskProps}
-					className="text-center text-3xl font-medium text-foreground/90"
-				>
+				<h1 className="text-center text-3xl font-medium text-foreground/90">
 					<Trans>What should we build next?</Trans>
 				</h1>
 				<GitHubStarPill

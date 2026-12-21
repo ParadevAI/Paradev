@@ -1,20 +1,18 @@
-export const RECORDING_UNMASK_ATTRIBUTE = "data-ph-unmask";
-
-export const recordingUnmaskProps = {
-	[RECORDING_UNMASK_ATTRIBUTE]: "",
-} as const;
-
 export const RECORDING_MASK_ATTRIBUTE = "data-ph-mask";
 
 export const recordingMaskProps = {
 	[RECORDING_MASK_ATTRIBUTE]: "",
 } as const;
 
-const RECORDING_PRIVACY_SELECTOR = `[${RECORDING_UNMASK_ATTRIBUTE}], [${RECORDING_MASK_ATTRIBUTE}]`;
+const BLOCKED_CLASS = "ph-no-capture";
+
+const MASK_ZONE_SELECTOR = `[${RECORDING_MASK_ATTRIBUTE}], .${BLOCKED_CLASS}, [contenteditable]:not([contenteditable="false"])`;
 
 const MASKED_VALUE = "***";
 
 const KEPT_VALUES = new Set(["", "true", "false"]);
+
+const READABLE_OUTSIDE_ZONES = new Set(["aria-label", "placeholder", "alt"]);
 
 const KEPT_ATTRIBUTES = new Set([
 	"class",
@@ -136,6 +134,7 @@ const KEPT_ATTRIBUTES = new Set([
 	"rr_mediaVolume",
 ]);
 
+const DOM_ELEMENT_NODE = 1;
 const RRWEB_TEXT_NODE = 3;
 const RRWEB_FULL_SNAPSHOT = 2;
 const RRWEB_INCREMENTAL_SNAPSHOT = 3;
@@ -148,26 +147,20 @@ function maskText(text: string): string {
 	return text.replace(/\S/g, "*");
 }
 
-type Privacy = "masked" | "unmasked" | "unknown";
-
-function privacyOf(
-	hasAttribute: (name: string) => boolean,
-	inherited: Privacy,
-): Privacy {
-	if (hasAttribute(RECORDING_MASK_ATTRIBUTE)) return "masked";
-	if (hasAttribute(RECORDING_UNMASK_ATTRIBUTE)) return "unmasked";
-	return inherited;
+function isInMaskZone(element: Element): boolean {
+	for (let current: Element | null | undefined = element; current; ) {
+		if (current.closest(MASK_ZONE_SELECTOR)) return true;
+		const root = current.getRootNode() as {
+			host?: Element;
+			defaultView?: Window | null;
+		};
+		current = root.host ?? root.defaultView?.frameElement;
+	}
+	return false;
 }
 
 export function maskRecordedText(text: string, element?: HTMLElement): string {
-	const marked = element?.closest(RECORDING_PRIVACY_SELECTOR);
-	if (
-		marked &&
-		privacyOf((name) => marked.hasAttribute(name), "masked") === "unmasked"
-	) {
-		return text;
-	}
-	return maskText(text);
+	return element && !isInMaskZone(element) ? text : maskText(text);
 }
 
 export function maskRecordedInput(): string {
@@ -192,8 +185,9 @@ interface RecordingEvent {
 		plugin?: string;
 		text?: unknown;
 		node?: SerializedNode;
-		adds?: { node?: SerializedNode }[];
-		attributes?: { attributes?: Attributes }[];
+		adds?: { parentId?: number; node?: SerializedNode }[];
+		texts?: { id?: number; value?: unknown }[];
+		attributes?: { id?: number; attributes?: Attributes }[];
 	};
 }
 
@@ -222,6 +216,7 @@ function sanitizeStyle(style: unknown): unknown {
 function maskAttributes(
 	attributes: Attributes | undefined,
 	tagName: string | undefined,
+	inZone: boolean,
 ): void {
 	if (!attributes) return;
 	for (const [name, value] of Object.entries(attributes)) {
@@ -232,7 +227,11 @@ function maskAttributes(
 		if (typeof value !== "string" || KEPT_VALUES.has(value)) continue;
 		const isStylesheetHref =
 			tagName === "link" && name === "href" && attributes.rel === "stylesheet";
-		if (!KEPT_ATTRIBUTES.has(name) && !isStylesheetHref) {
+		const isReadable =
+			KEPT_ATTRIBUTES.has(name) ||
+			isStylesheetHref ||
+			(!inZone && READABLE_OUTSIDE_ZONES.has(name));
+		if (!isReadable) {
 			attributes[name] = MASKED_VALUE;
 		}
 	}
@@ -246,25 +245,56 @@ function maskTextNode(node: SerializedNode, parentTag: string | undefined) {
 	node.textContent = maskText(node.textContent);
 }
 
-function maskNodeTree(root: SerializedNode | undefined, rootPrivacy: Privacy) {
-	type Entry = { node: SerializedNode; privacy: Privacy; parentTag?: string };
-	const stack: Entry[] = root ? [{ node: root, privacy: rootPrivacy }] : [];
+function isMaskZone(attributes: Attributes | undefined): boolean {
+	if (!attributes) return false;
+	const { contenteditable: editable, class: className } = attributes;
+	return (
+		RECORDING_MASK_ATTRIBUTE in attributes ||
+		(editable !== undefined && editable !== "false") ||
+		(typeof className === "string" &&
+			className.split(/\s+/).includes(BLOCKED_CLASS))
+	);
+}
+
+function maskNodeTree(root: SerializedNode | undefined, rootInZone: boolean) {
+	type Entry = { node: SerializedNode; inZone: boolean; parentTag?: string };
+	const stack: Entry[] = root ? [{ node: root, inZone: rootInZone }] : [];
 	for (let entry = stack.pop(); entry; entry = stack.pop()) {
 		const { node, parentTag } = entry;
 		if (node.type === RRWEB_TEXT_NODE) {
-			if (entry.privacy === "masked") maskTextNode(node, parentTag);
+			if (entry.inZone) maskTextNode(node, parentTag);
 			continue;
 		}
-		const attributes = node.attributes;
-		const privacy = privacyOf(
-			(name) => attributes !== undefined && name in attributes,
-			entry.privacy,
-		);
-		maskAttributes(attributes, node.tagName);
+		const inZone = entry.inZone || isMaskZone(node.attributes);
+		maskAttributes(node.attributes, node.tagName, inZone);
 		for (const child of node.childNodes ?? []) {
-			stack.push({ node: child, privacy, parentTag: node.tagName });
+			stack.push({ node: child, inZone, parentTag: node.tagName });
 		}
 	}
+}
+
+interface RecorderMirror {
+	getNode(id: number): Node | null;
+}
+
+function recorderMirror(): RecorderMirror | undefined {
+	const extensions = (
+		globalThis as {
+			__PosthogExtensions__?: {
+				rrweb?: { record?: { mirror?: RecorderMirror } };
+			};
+		}
+	).__PosthogExtensions__;
+	return extensions?.rrweb?.record?.mirror;
+}
+
+function isRecordedNodeInZone(id: number | undefined): boolean {
+	const node = id === undefined ? null : recorderMirror()?.getNode(id);
+	const element =
+		node?.nodeType === DOM_ELEMENT_NODE
+			? (node as Element)
+			: node?.parentElement;
+	return element ? isInMaskZone(element) : true;
 }
 
 function isConsoleEvent(event: RecordingEvent): boolean {
@@ -275,7 +305,7 @@ function isConsoleEvent(event: RecordingEvent): boolean {
 
 function maskEvent(event: RecordingEvent): void {
 	if (event.type === RRWEB_FULL_SNAPSHOT) {
-		maskNodeTree(event.data?.node, "masked");
+		maskNodeTree(event.data?.node, false);
 		return;
 	}
 	if (event.type !== RRWEB_INCREMENTAL_SNAPSHOT || !event.data) return;
@@ -284,9 +314,20 @@ function maskEvent(event: RecordingEvent): void {
 		return;
 	}
 	if (event.data.source !== RRWEB_MUTATION_SOURCE) return;
-	for (const add of event.data.adds ?? []) maskNodeTree(add.node, "unknown");
+	for (const add of event.data.adds ?? []) {
+		maskNodeTree(add.node, isRecordedNodeInZone(add.parentId));
+	}
+	for (const change of event.data.texts ?? []) {
+		if (typeof change.value === "string" && isRecordedNodeInZone(change.id)) {
+			change.value = maskText(change.value);
+		}
+	}
 	for (const change of event.data.attributes ?? []) {
-		maskAttributes(change.attributes, undefined);
+		maskAttributes(
+			change.attributes,
+			undefined,
+			isRecordedNodeInZone(change.id),
+		);
 	}
 }
 

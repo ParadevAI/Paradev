@@ -5,10 +5,6 @@ import {
 	SUPPORTED_LOCALES,
 } from "@superset/i18n";
 import {
-	recordingMaskProps,
-	recordingUnmaskProps,
-} from "@superset/shared/posthog-privacy";
-import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -53,7 +49,6 @@ export function OnboardingLanguagePicker() {
 			}}
 		>
 			<SelectTrigger
-				{...recordingUnmaskProps}
 				size="sm"
 				className="no-drag w-auto gap-1.5 border-none bg-transparent px-2 text-muted-foreground shadow-none hover:text-foreground dark:bg-transparent"
 				aria-label={t({
@@ -62,11 +57,11 @@ export function OnboardingLanguagePicker() {
 			>
 				<HiOutlineLanguage className="size-4" />
 				<span>{t({ message: "Language" })}</span>
-				<span {...recordingMaskProps} className="text-foreground">
+				<span className="text-foreground">
 					<SelectValue />
 				</span>
 			</SelectTrigger>
-			<SelectContent {...recordingUnmaskProps}>
+			<SelectContent>
 				<SelectItem value={AUTO}>{t({ message: "Auto (system)" })}</SelectItem>
 				{SUPPORTED_LOCALES.map((locale) => (
 					<SelectItem key={locale} value={locale}>

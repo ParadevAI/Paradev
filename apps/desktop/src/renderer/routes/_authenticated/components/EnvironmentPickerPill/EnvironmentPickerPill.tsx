@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	Command,
 	CommandEmpty,
@@ -144,17 +143,11 @@ export function EnvironmentPickerPill({
 						})}
 					/>
 					<CommandList className="max-h-[min(320px,var(--radix-popover-content-available-height))]">
-						<CommandEmpty
-							{...recordingUnmaskProps}
-							className="px-3 py-3 text-center text-xs text-muted-foreground"
-						>
+						<CommandEmpty className="px-3 py-3 text-center text-xs text-muted-foreground">
 							<Trans>No environments found.</Trans>
 						</CommandEmpty>
 						{showNoneLinked && (
-							<p
-								{...recordingUnmaskProps}
-								className="px-3 pt-2.5 pb-2 text-xs leading-snug text-muted-foreground"
-							>
+							<p className="px-3 pt-2.5 pb-2 text-xs leading-snug text-muted-foreground">
 								<Trans>No environments linked to this project.</Trans>
 							</p>
 						)}
@@ -166,11 +159,9 @@ export function EnvironmentPickerPill({
 								{projectName && <CommandSeparator />}
 								<CommandGroup
 									heading={
-										projectName ? (
-											<span {...recordingUnmaskProps}>
-												{t({ message: "Other environments" })}
-											</span>
-										) : undefined
+										projectName
+											? t({ message: "Other environments" })
+											: undefined
 									}
 								>
 									{other.map(renderItem)}
@@ -187,9 +178,7 @@ export function EnvironmentPickerPill({
 								}}
 							>
 								<HiMiniPlus className="size-4" />
-								<span {...recordingUnmaskProps}>
-									<Trans>Create environment</Trans>
-								</span>
+								<Trans>Create environment</Trans>
 							</CommandItem>
 							{selectedEnvironment && onEditEnvironment && (
 								<CommandItem
@@ -213,9 +202,7 @@ export function EnvironmentPickerPill({
 								}}
 							>
 								<HiOutlineCog6Tooth className="size-4" />
-								<span {...recordingUnmaskProps}>
-									<Trans>Manage environments</Trans>
-								</span>
+								<Trans>Manage environments</Trans>
 							</CommandItem>
 						</CommandGroup>
 					</CommandList>

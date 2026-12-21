@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Skeleton } from "@superset/ui/skeleton";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
@@ -33,7 +34,10 @@ export function RunPayloadPanel({ runId }: RunPayloadPanelProps) {
 	}
 
 	return (
-		<pre className="max-h-80 select-text cursor-text overflow-auto rounded-md bg-accent/30 p-3 font-mono text-[11px] leading-relaxed">
+		<pre
+			{...recordingMaskProps}
+			className="max-h-80 select-text cursor-text overflow-auto rounded-md bg-accent/30 p-3 font-mono text-[11px] leading-relaxed"
+		>
 			{JSON.stringify(data.payload, null, 2)}
 		</pre>
 	);

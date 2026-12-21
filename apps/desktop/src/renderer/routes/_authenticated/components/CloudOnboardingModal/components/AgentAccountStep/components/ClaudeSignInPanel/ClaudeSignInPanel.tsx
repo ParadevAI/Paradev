@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { cn } from "@superset/ui/utils";
@@ -75,7 +74,6 @@ export function ClaudeSignInPanel({
 				</Button>
 			</div>
 			<div
-				{...recordingMaskProps}
 				aria-hidden={!showTerminal}
 				className={cn(
 					"h-[180px] overflow-hidden rounded-md border border-border bg-background p-2",

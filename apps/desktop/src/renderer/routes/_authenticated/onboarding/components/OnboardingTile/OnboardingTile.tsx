@@ -1,4 +1,3 @@
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import type { ReactNode } from "react";
@@ -24,7 +23,6 @@ export function OnboardingTile({
 }: OnboardingTileProps) {
 	const tile = (
 		<button
-			{...recordingUnmaskProps}
 			type="button"
 			onClick={onClick}
 			disabled={disabled}
@@ -56,9 +54,7 @@ export function OnboardingTile({
 			<TooltipTrigger asChild>
 				<span className="flex min-w-0 cursor-not-allowed">{tile}</span>
 			</TooltipTrigger>
-			<TooltipContent {...recordingUnmaskProps}>
-				{disabledReason}
-			</TooltipContent>
+			<TooltipContent>{disabledReason}</TooltipContent>
 		</Tooltip>
 	);
 }

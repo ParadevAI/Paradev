@@ -71,9 +71,7 @@ export function DeviceCodePanel({
 			</div>
 			{failure ? (
 				<div className="flex flex-col gap-2 text-xs" role="alert">
-					<span {...recordingMaskProps} className="text-destructive">
-						{failure}
-					</span>
+					<span className="text-destructive">{failure}</span>
 					<span className="text-muted-foreground">
 						<Trans>
 							If ChatGPT says device code sign-in is off, turn it on in ChatGPT

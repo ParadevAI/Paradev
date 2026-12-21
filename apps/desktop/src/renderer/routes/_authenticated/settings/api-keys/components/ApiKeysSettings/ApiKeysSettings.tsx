@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { COMPANY } from "@superset/shared/constants";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { alert } from "@superset/ui/atoms/Alert";
 import { Button } from "@superset/ui/button";
 import {
@@ -246,7 +247,10 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 													message: "Unnamed key",
 												})}
 										</div>
-										<div className="text-xs text-muted-foreground mt-0.5 font-mono truncate">
+										<div
+											{...recordingMaskProps}
+											className="text-xs text-muted-foreground mt-0.5 font-mono truncate"
+										>
 											{key.start ?? "sk_..."}
 										</div>
 									</div>

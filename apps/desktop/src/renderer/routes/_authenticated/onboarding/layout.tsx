@@ -1,7 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { SUPPORTED_LOCALES } from "@superset/i18n";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	createFileRoute,
 	Outlet,
@@ -178,7 +177,7 @@ function OnboardingFlowLayout() {
 					<div className="mx-auto flex min-h-full w-full max-w-[744px] flex-col px-8 pb-10">
 						<SupersetLogo className="mt-6 h-4 w-auto self-start" />
 						<div className="flex flex-1 flex-col justify-center gap-6 py-10">
-							<div {...recordingUnmaskProps}>
+							<div>
 								<h1 className="font-medium text-foreground text-xl">
 									{i18n._(currentStep.title)}
 								</h1>

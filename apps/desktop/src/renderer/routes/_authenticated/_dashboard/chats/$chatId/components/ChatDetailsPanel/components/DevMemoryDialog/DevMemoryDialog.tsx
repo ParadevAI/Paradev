@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
 import type { Dev } from "@superset/chats-core";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Dialog,
@@ -59,7 +60,7 @@ export function DevMemoryDialog({
 	const name = dev.name;
 	return (
 		<Dialog open onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg">
+			<DialogContent {...recordingMaskProps} className="sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<DevFace devId={dev.id} size={24} />

@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { HiCheck } from "react-icons/hi2";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
@@ -17,7 +16,7 @@ export function CloudDeviceOption({
 	onSelect,
 }: CloudDeviceOptionProps) {
 	return (
-		<DropdownMenuItem {...recordingUnmaskProps} onSelect={onSelect}>
+		<DropdownMenuItem onSelect={onSelect}>
 			<CloudGlyph className="size-4" />
 			<span className="flex-1">
 				<Trans>Cloud</Trans>

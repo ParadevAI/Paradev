@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { useState } from "react";
 import { AgentIcon } from "renderer/components/AgentIcon";
@@ -37,27 +36,20 @@ export function CodingAgentSetupRow({ agent }: CodingAgentSetupRowProps) {
 		agent === "claude"
 			? t`Installed · sign in with your Claude account`
 			: t`Installed · sign in with your ChatGPT account`;
-	const accountDetail = signIn.viaRouter
-		? t`Signed in through Paradev as ${account}`
-		: account
-			? t`Signed in as ${account}`
-			: null;
 	const detail =
-		!status || checking ? (
-			t`Checking…`
-		) : step === "install" ? (
-			t`Installing… Nothing else on your Mac changes.`
-		) : signedIn ? (
-			accountDetail ? (
-				<span {...recordingMaskProps}>{accountDetail}</span>
-			) : (
-				t`Signed in`
-			)
-		) : installed ? (
-			signedOutDetail
-		) : (
-			t`Not installed · runs your chats and tasks`
-		);
+		!status || checking
+			? t`Checking…`
+			: step === "install"
+				? t`Installing… Nothing else on your Mac changes.`
+				: signedIn
+					? signIn.viaRouter
+						? t`Signed in through Paradev as ${account}`
+						: account
+							? t`Signed in as ${account}`
+							: t`Signed in`
+					: installed
+						? signedOutDetail
+						: t`Not installed · runs your chats and tasks`;
 
 	return (
 		<SetupRow

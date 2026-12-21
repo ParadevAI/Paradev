@@ -6,7 +6,6 @@ import {
 	filterModelCatalog,
 	type ModelMetadata,
 } from "@superset/shared/agent-models";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
@@ -441,10 +440,7 @@ export function ModelPanel({
 				role="tabpanel"
 			>
 				{groups.length === 0 ? (
-					<div
-						{...recordingUnmaskProps}
-						className="px-2 py-3 text-[13px] leading-relaxed text-muted-foreground"
-					>
+					<div className="px-2 py-3 text-[13px] leading-relaxed text-muted-foreground">
 						{onFavoritesTab && !needle
 							? t({ message: "No favorite models" })
 							: t({ message: "No matching models" })}
@@ -453,10 +449,7 @@ export function ModelPanel({
 					groups.map((group) => (
 						<div className="flex flex-col gap-px" key={group.id}>
 							{group.label ? (
-								<div
-									{...recordingUnmaskProps}
-									className="px-2 pt-1.5 pb-1 text-[11px] text-muted-foreground/60"
-								>
+								<div className="px-2 pt-1.5 pb-1 text-[11px] text-muted-foreground/60">
 									{group.label}
 								</div>
 							) : null}
@@ -466,7 +459,6 @@ export function ModelPanel({
 				)}
 				{hasHiddenModels ? (
 					<DropdownMenuItem
-						{...recordingUnmaskProps}
 						className={cn(
 							MENU_ROW_CLASS,
 							"justify-center text-muted-foreground",
@@ -482,10 +474,7 @@ export function ModelPanel({
 				) : null}
 			</div>
 			{tabAgent?.loading && !runtimeModels ? (
-				<div
-					{...recordingUnmaskProps}
-					className="flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-[11px] text-muted-foreground/70"
-				>
+				<div className="flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-[11px] text-muted-foreground/70">
 					<SpinningIcon icon={LuLoaderCircle} className="size-3 animate-spin" />
 					{t({ message: "Loading..." })}
 				</div>

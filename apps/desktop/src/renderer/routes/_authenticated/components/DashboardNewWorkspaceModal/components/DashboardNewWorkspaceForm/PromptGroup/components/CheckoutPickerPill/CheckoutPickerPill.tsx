@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -60,7 +59,6 @@ export function CheckoutPickerPill({
 				</FormPickerTrigger>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
-				{...recordingUnmaskProps}
 				align="start"
 				className={`w-72 ${FORM_PICKER_MENU_CLASS}`}
 			>

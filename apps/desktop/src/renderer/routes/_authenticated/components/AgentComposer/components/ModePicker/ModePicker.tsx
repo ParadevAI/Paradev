@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { HIDDEN_MODE_IDS } from "@superset/chat/core";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -33,7 +32,6 @@ type ModeCopy = {
 	description: string;
 	icon: LucideIcon;
 	unrestricted?: boolean;
-	isAppCopy: boolean;
 };
 
 const SOLID_ICONS = new Set<LucideIcon>([Pause, Play, FastForward]);
@@ -69,7 +67,6 @@ export function ModePicker({
 					}
 				: { title: mode.label, description: "", icon: SlidersHorizontal }),
 			unrestricted: isUnrestrictedMode(mode.id),
-			isAppCopy: known !== undefined,
 		};
 	};
 
@@ -144,10 +141,7 @@ export function ModePicker({
 									)}
 								/>
 							</span>
-							<span
-								{...(copy.isAppCopy ? recordingUnmaskProps : {})}
-								className="flex min-w-0 flex-1 flex-col gap-0.5"
-							>
+							<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<span className="truncate font-medium leading-5">
 									{copy.title}
 								</span>

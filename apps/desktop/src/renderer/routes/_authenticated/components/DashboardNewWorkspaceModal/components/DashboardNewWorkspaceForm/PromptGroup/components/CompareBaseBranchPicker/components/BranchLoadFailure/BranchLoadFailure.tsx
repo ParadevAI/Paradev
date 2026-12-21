@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { getBranchLoadFailure } from "../../utils/getBranchLoadFailure";
 
@@ -28,7 +28,6 @@ export function BranchLoadFailure({
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<span
-						{...recordingUnmaskProps}
 						// biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users reach the reason through focus
 						tabIndex={0}
 						className="min-w-0 cursor-help truncate rounded-sm text-destructive outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -42,7 +41,10 @@ export function BranchLoadFailure({
 						)}
 					</span>
 				</TooltipTrigger>
-				<TooltipContent className="max-w-80 break-words">
+				<TooltipContent
+					{...recordingMaskProps}
+					className="max-w-80 break-words"
+				>
 					{failure.kind === "project-dir-missing"
 						? failure.repoPath
 						: errorMessage(error)}
@@ -50,7 +52,6 @@ export function BranchLoadFailure({
 			</Tooltip>
 			{canChangeLocation ? (
 				<button
-					{...recordingUnmaskProps}
 					type="button"
 					onClick={onChangeProjectLocation}
 					className={ACTION_CLASS}
@@ -59,7 +60,6 @@ export function BranchLoadFailure({
 				</button>
 			) : (
 				<button
-					{...recordingUnmaskProps}
 					type="button"
 					onClick={onRetry}
 					disabled={isRetrying}

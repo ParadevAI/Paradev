@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -127,7 +126,7 @@ export function DevicePicker({
 			>
 				<DropdownMenuItem onSelect={() => onSelectHostId(machineId)}>
 					<HiOutlineComputerDesktop className="size-4" />
-					<span {...recordingUnmaskProps} className="flex-1">
+					<span className="flex-1">
 						<Trans>Local Device</Trans>
 					</span>
 					{localOnline !== null && <OnlineDot online={localOnline} />}
@@ -144,7 +143,7 @@ export function DevicePicker({
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuSub>
-							<DropdownMenuSubTrigger {...recordingUnmaskProps}>
+							<DropdownMenuSubTrigger>
 								<HiOutlineServer className="size-4" />
 								<Trans>Other Hosts</Trans>
 							</DropdownMenuSubTrigger>

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import {
 	Sheet,
@@ -47,7 +48,10 @@ export function ChatgptSignInDialog({
 					<p className="text-sm text-destructive">{failure}</p>
 				) : code ? (
 					<div className="space-y-3">
-						<div className="rounded-md border bg-muted/40 py-3 text-center font-mono text-xl tracking-widest">
+						<div
+							{...recordingMaskProps}
+							className="rounded-md border bg-muted/40 py-3 text-center font-mono text-xl tracking-widest"
+						>
 							{code.userCode}
 						</div>
 						<p className="flex items-center gap-2 text-xs text-muted-foreground">

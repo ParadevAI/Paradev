@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import { LuContainer, LuLoaderCircle } from "react-icons/lu";
@@ -17,7 +16,6 @@ export function SetUpEnvironmentButton({
 }: SetUpEnvironmentButtonProps) {
 	return (
 		<button
-			{...recordingUnmaskProps}
 			type="button"
 			disabled={pending}
 			onClick={onClick}

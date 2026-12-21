@@ -1,4 +1,5 @@
 import { Plural, Trans } from "@lingui/react/macro";
+import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import {
 	AlertDialog,
 	AlertDialogContent,
@@ -77,7 +78,10 @@ export function BulkDeleteWorkspacesFailures({
 									{workspaceName}: {formatTeardownReason(error.cause)}
 								</p>
 								{cleanTail && (
-									<pre className="select-text cursor-text mt-2 max-h-28 overflow-auto whitespace-pre-wrap rounded border bg-muted px-2 py-1.5 font-mono text-[11px] leading-relaxed">
+									<pre
+										{...recordingMaskProps}
+										className="select-text cursor-text mt-2 max-h-28 overflow-auto whitespace-pre-wrap rounded border bg-muted px-2 py-1.5 font-mono text-[11px] leading-relaxed"
+									>
 										{cleanTail}
 									</pre>
 								)}

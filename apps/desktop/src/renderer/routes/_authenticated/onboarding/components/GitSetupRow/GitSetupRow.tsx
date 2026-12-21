@@ -1,8 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-	recordingMaskProps,
-	recordingUnmaskProps,
-} from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { LuArrowUpRight } from "react-icons/lu";
@@ -58,13 +54,7 @@ export function GitSetupRow({ git, install }: GitSetupRowProps) {
 			<SetupRow
 				icon={<SiGit />}
 				title="Git"
-				detail={
-					git.error ? (
-						<span {...recordingMaskProps}>{git.error}</span>
-					) : (
-						t`Install Git, then come back.`
-					)
-				}
+				detail={git.error ?? t`Install Git, then come back.`}
 				done={false}
 				actions={
 					<Button size="sm" onClick={() => openExternal(GIT_DOWNLOAD_URL)}>
@@ -116,11 +106,9 @@ export function GitSetupRow({ git, install }: GitSetupRowProps) {
 		"timed-out": t`This is taking longer than expected.`,
 		"not-found": t`Apple says the tools are installed, but Paradev can't find Git.`,
 		failed:
-			phase.kind === "failed" ? (
-				<span {...recordingMaskProps}>
-					{t`Apple's installer did not open: ${phase.reason}`}
-				</span>
-			) : null,
+			phase.kind === "failed"
+				? t`Apple's installer did not open: ${phase.reason}`
+				: "",
 	}[phase.kind];
 
 	return (
@@ -134,10 +122,7 @@ export function GitSetupRow({ git, install }: GitSetupRowProps) {
 			}
 			done={false}
 			footer={
-				<div
-					{...recordingUnmaskProps}
-					className="flex flex-wrap items-center justify-between gap-2 pl-12"
-				>
+				<div className="flex flex-wrap items-center justify-between gap-2 pl-12">
 					<p className="text-muted-foreground text-xs">
 						<Trans>
 							Downloading from Apple needs an Apple ID. The install can need

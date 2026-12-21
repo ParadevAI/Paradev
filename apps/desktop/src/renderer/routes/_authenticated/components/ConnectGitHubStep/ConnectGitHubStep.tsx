@@ -1,6 +1,5 @@
 import { Trans } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { recordingMaskProps } from "@superset/shared/posthog-privacy";
 import { Button } from "@superset/ui/button";
 import {
 	DialogDescription,
@@ -75,9 +74,7 @@ export function ConnectGitHubStep({
 							connected={appAccountLogin !== null}
 							detail={
 								appAccountLogin ? (
-									<span {...recordingMaskProps}>
-										<Trans>Installed on {appAccountLogin}</Trans>
-									</span>
+									<Trans>Installed on {appAccountLogin}</Trans>
 								) : (
 									<Trans>
 										Once per organization, to list and clone repositories
@@ -102,9 +99,7 @@ export function ConnectGitHubStep({
 								connected={accountLogin !== null}
 								detail={
 									accountLogin ? (
-										<span {...recordingMaskProps}>
-											<Trans>@{accountLogin}</Trans>
-										</span>
+										<Trans>@{accountLogin}</Trans>
 									) : (
 										<Trans>
 											Cloud workspaces commit, push and open pull requests as

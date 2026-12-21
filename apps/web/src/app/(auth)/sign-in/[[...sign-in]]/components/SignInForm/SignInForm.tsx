@@ -7,10 +7,6 @@ import {
 	DEV_NAME,
 	DEV_PASSWORD,
 } from "@superset/shared/dev-credentials";
-import {
-	recordingMaskProps,
-	recordingUnmaskProps,
-} from "@superset/shared/posthog-privacy";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
@@ -181,10 +177,7 @@ export function SignInForm({
 	);
 
 	return (
-		<div
-			{...recordingUnmaskProps}
-			className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]"
-		>
+		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
 			<div className="flex flex-col space-y-2 text-center">
 				<h1 className="text-2xl font-semibold tracking-tight">
 					{connectorName ? (
@@ -219,11 +212,7 @@ export function SignInForm({
 							<Trans>Sign in to continue to Paradev</Trans>
 						)}
 					</p>
-					<p
-						{...recordingMaskProps}
-						role="alert"
-						className="text-destructive [grid-area:1/1]"
-					>
+					<p role="alert" className="text-destructive [grid-area:1/1]">
 						{error}
 					</p>
 				</div>
