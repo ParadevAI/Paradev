@@ -1,4 +1,5 @@
 import type { LinearClient } from "@linear/sdk";
+import { userConnection } from "../../../lib/connectors";
 import type {
 	TriggerOption,
 	TriggerOptionContext,
@@ -73,17 +74,27 @@ async function fetchAllTriggerOptions(
  */
 const inFlight = new Map<string, Promise<TriggerOptionsQuery | null>>();
 
-function triggerOptionsFor({
-	organizationId,
-	userId,
-	connectionId,
-}: TriggerOptionContext) {
+/** One account's lists; none when it is not this person's. */
+async function accountOptions(
+	{ organizationId, userId }: TriggerOptionContext,
+	connectionId: string,
+) {
+	const connection = await userConnection(organizationId, "linear", userId, {
+		connectionId,
+	});
+	return connection
+		? callLinearForConnection(connection.id, fetchAllTriggerOptions)
+		: null;
+}
+
+function triggerOptionsFor(context: TriggerOptionContext) {
+	const { organizationId, userId, connectionId } = context;
 	const key = `${organizationId}:${userId}:${connectionId ?? ""}`;
 	let pending = inFlight.get(key);
 	if (!pending) {
 		pending = (
 			connectionId
-				? callLinearForConnection(connectionId, fetchAllTriggerOptions)
+				? accountOptions(context, connectionId)
 				: callLinear(organizationId, userId, fetchAllTriggerOptions)
 		).finally(() => inFlight.delete(key));
 		inFlight.set(key, pending);

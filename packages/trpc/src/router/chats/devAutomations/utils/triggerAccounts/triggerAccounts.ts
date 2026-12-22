@@ -13,10 +13,16 @@ export interface TriggerAccount {
 	label: string;
 }
 
+/** An app each person connects for themselves; the others have one account for the organization. */
+export function isPersonalApp(app: string): boolean {
+	const connector = TRIGGER_KIND_CONNECTOR[app];
+	return !!connector && getConnector(connector)?.scope === "user";
+}
+
 export interface TriggerAccounts {
 	/** The live accounts a person's triggers of this app can use. */
 	of(app: string, userId: string): TriggerAccount[];
-	/** The account a trigger listens to: its pinned one, or the person's only one. */
+	/** The account a trigger of a person listens to: its pinned one when it is theirs, or their only one. */
 	labelOf(
 		trigger: { kind: string; connectionId: string | null },
 		userId: string,
@@ -72,7 +78,7 @@ export async function triggerAccounts(
 	const of = (app: string, userId: string): TriggerAccount[] => {
 		if (app === "github") return installations;
 		const connector = TRIGGER_KIND_CONNECTOR[app];
-		const isPersonal = connector && getConnector(connector)?.scope === "user";
+		const isPersonal = isPersonalApp(app);
 		return accounts
 			.filter(
 				(row) =>
@@ -83,9 +89,10 @@ export async function triggerAccounts(
 	return {
 		of,
 		labelOf({ kind, connectionId }, userId) {
+			const theirs = of(kind, userId);
 			if (connectionId)
-				return accounts.find((row) => row.id === connectionId)?.label ?? null;
-			const [only, ...others] = of(kind, userId);
+				return theirs.find((row) => row.id === connectionId)?.label ?? null;
+			const [only, ...others] = theirs;
 			return only && others.length === 0 ? only.label : null;
 		},
 	};

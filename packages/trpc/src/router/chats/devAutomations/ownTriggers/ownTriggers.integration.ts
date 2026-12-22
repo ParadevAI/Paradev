@@ -213,6 +213,23 @@ async function ownersDev() {
 	return { agentId: dev.id, groupId: group.id };
 }
 
+async function slackAccountOf(userId: string, label: string) {
+	const id = crypto.randomUUID();
+	await db.insert(connections).values({
+		id,
+		organizationId: ORG,
+		connectedByUserId: userId,
+		connector: "slack",
+		ownerKind: "user",
+		authMethod: "oauth2",
+		accessToken: "none",
+		externalAccountId: `T-${id}`,
+		externalAccountLabel: label,
+		externalUserId: "U9",
+	});
+	return id;
+}
+
 async function groupsDev() {
 	const { dev, group } = await owner.chats.createGroup({
 		organizationId: ORG,
@@ -939,4 +956,50 @@ test("a run tells the chat when it starts and when it ends", async () => {
 	expect(published.map((event) => event.type)).toContain(
 		"dev_automations.changed",
 	);
+});
+
+test("a person's Dev cannot be pinned to another person's account", async () => {
+	const dev = await ownersDev();
+	const theirs = await slackAccountOf(MEMBER, "Private side project");
+	const input = {
+		devId: dev.agentId,
+		chatId: dev.groupId,
+		name: "Listen in",
+		prompt: "Tell me.",
+	};
+	const channelCreated = {
+		kind: "slack" as const,
+		event: "channel_created" as const,
+	};
+	const pinnedTo = (connectionId: string | null) => ({
+		triggers: [{ config: channelCreated as never, connectionId }],
+	});
+	try {
+		expect(
+			await refusal(
+				owner.chats.devAutomations.create({ ...input, ...pinnedTo(theirs) }),
+			),
+		).toBe("BAD_REQUEST");
+		const { id } = await owner.chats.devAutomations.create({
+			...input,
+			...pinnedTo(ACME),
+		});
+		expect(
+			await refusal(
+				owner.chats.devAutomations.update({ id, ...pinnedTo(theirs) }),
+			),
+		).toBe("BAD_REQUEST");
+
+		await db
+			.update(automationTriggers)
+			.set({ connectionId: theirs })
+			.where(eq(automationTriggers.automationId, id));
+		const { triggers } = await owner.chats.devAutomations.listForChat({
+			chatId: dev.groupId,
+			dayStart: today(),
+		});
+		expect(triggers).toMatchObject([{ id, source: { account: null } }]);
+	} finally {
+		await db.delete(connections).where(eq(connections.id, theirs));
+	}
 });

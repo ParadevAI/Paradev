@@ -34,6 +34,7 @@ import { assertPlan } from "./utils/assertPlan";
 import { devRunStatus } from "./utils/devRunStatus";
 import { nameInput, promptInput, triggersInput } from "./utils/inputs";
 import { needsAccount } from "./utils/needsAccount";
+import { triggerAccounts } from "./utils/triggerAccounts";
 import { triggerLabels } from "./utils/triggerLabels";
 
 const RUNS_MAX = 50;
@@ -82,6 +83,39 @@ async function labelsFor(
 		organizationId: dev.organizationId,
 		userId,
 	});
+}
+
+/** A pinned account is one of the person's the triggers listen for; a pin that is stored already stays. */
+async function assertAccounts(
+	triggers: z.infer<typeof triggersInput>,
+	listensFor: { organizationId: string; userId: string },
+	automationId?: string,
+) {
+	const pinned = triggers.filter(({ connectionId }) => connectionId);
+	if (pinned.length === 0) return;
+	const [accounts, stored] = await Promise.all([
+		triggerAccounts(listensFor.organizationId),
+		automationId
+			? db
+					.select({
+						id: automationTriggers.id,
+						connectionId: automationTriggers.connectionId,
+					})
+					.from(automationTriggers)
+					.where(eq(automationTriggers.automationId, automationId))
+			: [],
+	]);
+	const isAllowed = ({ id, connectionId, config }: (typeof pinned)[number]) =>
+		stored.some((row) => row.id === id && row.connectionId === connectionId) ||
+		accounts
+			.of(config.kind, listensFor.userId)
+			.some((account) => account.id === connectionId);
+	if (!pinned.every(isAllowed)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "That account is not connected here: choose one of your own",
+		});
+	}
 }
 
 async function view(row: typeof automations.$inferSelect) {
@@ -161,6 +195,10 @@ export const devAutomationsRouter = {
 			assertAllowed(check);
 			await assertPlan(check.organizationId);
 			const accountUserId = check.ownerUserId ?? userId;
+			await assertAccounts(input.triggers, {
+				organizationId: check.organizationId,
+				userId: accountUserId,
+			});
 			return view(
 				await addAutomation({
 					...target,
@@ -192,6 +230,16 @@ export const devAutomationsRouter = {
 			const devGroupId = input.chatId ?? row.devGroupId;
 			const check = await checkDevTarget(userId, { ...row, devGroupId });
 			assertAllowed(check);
+			if (input.triggers) {
+				await assertAccounts(
+					input.triggers,
+					{
+						organizationId: check.organizationId,
+						userId: check.ownerUserId ?? row.ownerUserId,
+					},
+					row.id,
+				);
+			}
 			return view(
 				await changeAutomation(row, {
 					accountUserId,
