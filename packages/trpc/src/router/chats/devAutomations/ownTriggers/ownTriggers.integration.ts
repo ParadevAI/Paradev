@@ -1018,3 +1018,23 @@ test("a personal account's label shows only to its person", async () => {
 	expect(await accountFor(owner)).toEqual(["Acme"]);
 	expect(await accountFor(member)).toEqual([null]);
 });
+
+test("a group's Dev does not look up names in one member's account for a trigger that listens on another's", async () => {
+	const dev = await groupsDev();
+	const { triggers: forOwner } = await turnFor(dev);
+	const { id } = await forOwner.add(WATCH, "c1");
+	const { triggers: forMember } = await turnFor(dev, "message", MEMBER);
+	expect(
+		await message(
+			forMember.update(id, { config: { channels: "#random" } }, "c2"),
+		),
+	).toBe(
+		"This trigger listens with Person 0's Slack account: only they can ask you to change its config",
+	);
+	expect(
+		await forMember.update(id, { title: "Support questions" }, "c3"),
+	).toMatchObject({
+		title: "Support questions",
+		config: { channels: "#support" },
+	});
+});

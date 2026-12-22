@@ -33,7 +33,7 @@ import { countEvents } from "../triggerEvents";
 import { assertPlan } from "../utils/assertPlan";
 import { shortConfig } from "../utils/devTrigger";
 import { nameInput, promptInput } from "../utils/inputs";
-import { triggerAccounts } from "../utils/triggerAccounts";
+import { isPersonalApp, triggerAccounts } from "../utils/triggerAccounts";
 import { appName } from "../utils/triggerCatalogue";
 import { listEvents, showEvent } from "./ownEvents";
 import { triggerApps } from "./triggerApps";
@@ -259,6 +259,20 @@ export async function addTrigger(
 	);
 }
 
+/** A group's Dev has no accounts: each trigger listens with the account of the person who asked for it. */
+async function notTheirAccount(userId: string, kind: string) {
+	const [person] = await db
+		.select({ id: users.id, name: users.name, email: users.email })
+		.from(users)
+		.where(eq(users.id, userId));
+	const name = person ? toUser(person).displayName : "someone";
+	return refused(
+		403,
+		"not_their_account",
+		`This trigger listens with ${name}'s ${appName(kind)} account: only they can ask you to change its config`,
+	);
+}
+
 async function newConfig(
 	row: DevAutomation,
 	given: Record<string, TriggerConfigValue>,
@@ -276,6 +290,12 @@ async function newConfig(
 			"many_sources",
 			"This trigger listens to more than one thing, so its config cannot be changed here: add new triggers and remove this one",
 		);
+	if (
+		dev.ownerUserId === null &&
+		row.ownerUserId !== dev.accountUserId &&
+		isPersonalApp(stored.kind)
+	)
+		throw await notTheirAccount(row.ownerUserId, stored.kind);
 	const { trigger, labels } = await changedSource(dev, stored, given);
 	return { triggers: [trigger], labels };
 }
