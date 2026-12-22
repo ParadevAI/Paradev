@@ -319,6 +319,31 @@ describe("buildTerminalAgentLaunch", () => {
 			.run();
 	}
 
+	it("accepts a harness from older clients for a saved Polygraph row", () => {
+		const db = createTestDb();
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "saved-agent",
+				presetId: "polygraph",
+				label: "Polygraph",
+				command: "polygraph",
+				argsJson: JSON.stringify(["session", "start"]),
+				promptTransport: "argv",
+				promptArgsJson: JSON.stringify(["--"]),
+				displayOrder: 0,
+			})
+			.run();
+		const launch = buildTerminalAgentLaunch(db, {
+			workspaceId: "workspace",
+			agent: "polygraph",
+			model: "codex",
+			prompt: "hello",
+		});
+		expect(launch.fullCommand).toBe(
+			"polygraph session start --agent codex -- hello",
+		);
+	});
+
 	it("passes an unlisted model to an agent that lists its own models", () => {
 		const db = createTestDb();
 		seedConfig(db);
