@@ -12,7 +12,7 @@ export default command({
 	options: {},
 	run: async ({ ctx }) => {
 		if (!ctx.bearer)
-			throw new Error("Not signed in. Run `superset auth login`.");
+			throw new Error("Not signed in. Run `paradev auth login`.");
 		// Key helpers read all of stdout as the token, even in agent JSON mode.
 		return { raw: await jwtForApiKey(ctx.bearer) };
 	},
