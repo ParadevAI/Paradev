@@ -258,13 +258,13 @@ export async function runFunctionStep(
 			files.find((file) => file.path === OWNER_NOTES_FILE)?.content ?? null,
 		));
 	const prompt = stepPrompt(definition, agentFileReader(files), ownerNotes);
-	const rollOver = async (reason: RolloverReason) => {
+	const rollOver = async (reason: RolloverReason, entries: unknown[]) => {
 		const handover =
 			reason === "overflow"
 				? { note: null, models: [] }
 				: await writeHandoverNote({
 						sessionId: session.id,
-						entries: (await sessionLog.read()).map((row) => row.entry),
+						entries,
 						model: await fn.model(definition),
 						prompt,
 					});
@@ -307,6 +307,7 @@ export async function runFunctionStep(
 		definition,
 		prompt,
 		sessionLog,
+		rows: logged,
 		box,
 		chatActions: stepChatActions(claims, {
 			reportsEvent: turn.automationRunId !== null,
@@ -350,11 +351,12 @@ export async function runFunctionStep(
 	]);
 	// After the step's result is stored: a retry then finds the turn settled, not a fresh session.
 	if (result.rollover) {
-		await rollOver(result.rollover).catch((error: unknown) =>
-			console.error(
-				`[chats] turn ${turnId}: the session was not rolled over:`,
-				error,
-			),
+		await rollOver(result.rollover, result.entries ?? []).catch(
+			(error: unknown) =>
+				console.error(
+					`[chats] turn ${turnId}: the session was not rolled over:`,
+					error,
+				),
 		);
 	}
 	const leftMs = untilMs - now().getTime();

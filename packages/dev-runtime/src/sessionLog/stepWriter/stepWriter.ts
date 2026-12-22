@@ -9,6 +9,7 @@ import {
 import { boundEntry } from "./utils/boundEntry/index.ts";
 
 export {
+	boundEntry,
 	LEFT_OUT_OF_LOG,
 	MAX_LOG_ENTRY_CHARS,
 } from "./utils/boundEntry/index.ts";

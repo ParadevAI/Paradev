@@ -1051,6 +1051,45 @@ test("past the limit the session hands over, and the next turn starts from the n
 	}
 });
 
+/** Counts how often the whole of a session's log is read. */
+function countLogReads(turns: TurnDeps) {
+	const { functionTurns } = turns;
+	if (!functionTurns) throw new Error("no function turns");
+	const counted = { reads: 0 };
+	turns.functionTurns = {
+		...functionTurns,
+		sessionLog: (sessionId) => {
+			const log = functionTurns.sessionLog(sessionId);
+			return {
+				...log,
+				read: () => {
+					counted.reads++;
+					return log.read();
+				},
+			};
+		},
+	};
+	return counted;
+}
+
+test("a step reads its session's log once, also when the session then hands over", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		rollover: { tokens: 1, windowShare: 1, compactions: 99 },
+	});
+	const log = countLogReads(deps);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "hello" });
+	await runs.idle();
+	expect(log.reads).toBe(1);
+	const sessions = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId));
+	expect(sessions).toHaveLength(2);
+});
+
 test("a turn whose session log is gone starts a new session from the chat's recent messages", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0, {

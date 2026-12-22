@@ -71,8 +71,10 @@ import {
 	rolloverReason,
 } from "../rollover/index.ts";
 import {
+	boundEntry,
 	createStepWriter,
 	type SessionLog,
+	type TranscriptRow,
 	type TurnEnd,
 } from "../sessionLog/index.ts";
 import {
@@ -150,6 +152,8 @@ export interface TurnStepInput {
 	definition: DevDefinition;
 	prompt: { preamble: () => string; sections: () => string[] };
 	sessionLog: SessionLog;
+	/** The session's transcript when the caller read it already; read from the log when not given. */
+	rows?: TranscriptRow[];
 	/** The Dev's box. */
 	box: HostClient;
 	/** The chat tools; a helper, absent here, has none and asks no one. */
@@ -206,6 +210,8 @@ export interface TurnStepResult {
 	models: ModelUsage[];
 	/** Why the session should be closed for a fresh one now that the turn ended; null while it goes on. */
 	rollover: RolloverReason | null;
+	/** With `rollover`: the session's transcript as its log holds it now, this step's entries too. */
+	entries?: unknown[];
 	/** The model's final text when the turn ended done or asked: an ask's answer, a task's note. */
 	answer?: string;
 	error?: string;
@@ -307,13 +313,14 @@ export async function runTurnStep(
 ): Promise<TurnStepResult> {
 	const { turn, definition } = input;
 	const now = input.now ?? Date.now;
-	const rows = await input.sessionLog.read();
+	const rows = input.rows ?? (await input.sessionLog.read());
 	const resumed = rows.some((row) => row.stepKey.startsWith(`${turn.id}:`));
 	const stepRetried = rows.some((row) =>
 		row.stepKey.startsWith(`${turn.id}:${turn.step}:`),
 	);
 
 	let sessionManager: SessionManager | undefined;
+	let loaded = 0;
 	let written = 0;
 	const writer = createStepWriter({
 		log: input.sessionLog,
@@ -633,7 +640,8 @@ export async function runTurnStep(
 			{ id: input.session.id },
 			rows.map((row) => row.entry) as never,
 		);
-		written = sessionManager.getEntries().length;
+		loaded = sessionManager.getEntries().length;
+		written = loaded;
 		const settingsManager = SettingsManager.inMemory();
 		const resourceLoader = new StepLoader(
 			{
@@ -783,6 +791,12 @@ export async function runTurnStep(
 			.find(
 				(message): message is AssistantMessage => message.role === "assistant",
 			);
+		const transcriptNow = () => [
+			...rows.map((row) => row.entry),
+			...(sessionManager?.getEntries().slice(loaded) ?? []).map((entry) =>
+				boundEntry(entry),
+			),
+		];
 		const contextWindow = input.model.model.contextWindow;
 		const rollover = rolloverReason(
 			{
@@ -802,12 +816,14 @@ export async function runTurnStep(
 			error?: string,
 		): Promise<TurnStepResult> => {
 			await end(state, error);
+			const due = state === "superseded" ? null : rollover;
 			return {
 				state,
 				usage,
 				models,
 				modelCalls: callsNow(),
-				rollover: state === "superseded" ? null : rollover,
+				rollover: due,
+				...(due ? { entries: transcriptNow() } : {}),
 				...((state === "done" || state === "asked") && last
 					? { answer: finalText(last) }
 					: {}),
