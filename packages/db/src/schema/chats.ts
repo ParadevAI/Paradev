@@ -625,6 +625,21 @@ export const chatsOwnerNotes = chatsSchema.table("owner_notes", {
 	text: text("text").notNull(),
 });
 
+/**
+ * A copy of the files in a Dev's folder that its prompt is made of, by path
+ * there, so a turn reads them with the box down. `files` is null from the
+ * first use of the box until the folder is read again after it: a turn then
+ * reads the folder itself.
+ */
+export const chatsAgentFiles = chatsSchema.table("agent_files", {
+	agentId: uuid("agent_id")
+		.primaryKey()
+		.references(() => chatsAgents.id, { onDelete: "cascade" }),
+	files: jsonb("files").$type<Record<string, string>>(),
+	/** When the folder was read, or its use began: an older read never replaces a newer row. */
+	readAt: timestamp("read_at", { withTimezone: true }).notNull(),
+});
+
 /** A repeating chat task: each occurrence is a task of its own, made when its time comes. */
 export const chatsTaskSeries = chatsSchema.table(
 	"task_series",
