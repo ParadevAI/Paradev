@@ -1,11 +1,8 @@
-import { CLIError, string } from "@superset/cli-framework";
-import {
-	SANDBOX_REGION_IDS,
-	type SandboxRegionId,
-} from "@superset/shared/sandbox/regions";
+import { string } from "@superset/cli-framework";
+import { environmentsCreate } from "@superset/tools/operations/environments/create";
 import { getWebUrl } from "../../../lib/auth";
 import { command } from "../../../lib/command";
-import { environmentLimitHint } from "../../../lib/environments";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Create an environment for cloud workspaces to start from",
@@ -26,52 +23,17 @@ export default command({
 		),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const region = options.region as SandboxRegionId | undefined;
-		if (region && !SANDBOX_REGION_IDS.includes(region)) {
-			throw new CLIError(
-				`Unknown region ${region}`,
-				`Regions: ${SANDBOX_REGION_IDS.join(", ")}`,
-			);
-		}
-		const connected = await ctx.api.integration.github.listRepositories.query({
-			organizationId,
-		});
-		const repositoryId = (fullName: string) => {
-			const match = connected.find(
-				(repo) => repo.fullName.toLowerCase() === fullName.toLowerCase(),
-			);
-			if (!match) {
-				throw new CLIError(
-					`${fullName} is not connected to this organization`,
-					"See what is connected with: paradev environments repos",
-				);
-			}
-			return match.id;
-		};
-		const [firstRepositoryId, ...otherRepositoryIds] = (
-			options.repo as string[]
-		).map(repositoryId);
-		if (!firstRepositoryId) throw new CLIError("Pass at least one --repo");
-		const repositoryIds = [firstRepositoryId, ...otherRepositoryIds];
-		const created = await ctx.api.environment.create
-			.mutate({
-				organizationId,
+		const { data: environment } = await runOperation(
+			environmentsCreate,
+			{
 				name: options.name,
-				repositoryIds,
-				primaryRepositoryId: options.primaryRepo
-					? repositoryId(options.primaryRepo)
-					: firstRepositoryId,
-				scope: options.scope,
-				region,
-			})
-			.catch(environmentLimitHint);
-		const environment = await ctx.api.environment.get.query({
-			id: created.id,
-		});
+				repos: options.repo as string[],
+				primaryRepo: options.primaryRepo ?? undefined,
+				scope: options.scope ?? undefined,
+				region: options.region ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 		const url = new URL(
 			`/environments/${environment.id}`,
 			getWebUrl(),

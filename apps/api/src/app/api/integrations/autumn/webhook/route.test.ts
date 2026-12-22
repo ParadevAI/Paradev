@@ -4,9 +4,13 @@ import { Webhook } from "svix";
 import { stub } from "../../../../../../test/stub";
 
 let synced: string[] = [];
+let handedOff: unknown[] = [];
 stub(billing, {
 	syncOrganizationSubscription: async (organizationId: string) => {
 		synced.push(organizationId);
+	},
+	handleAutumnBillingEvent: async (event: unknown) => {
+		handedOff.push(event);
 	},
 });
 
@@ -59,6 +63,7 @@ function signed(payload: unknown, secret = SECRET): Request {
 
 beforeEach(() => {
 	synced = [];
+	handedOff = [];
 });
 
 describe("Autumn webhook", () => {
@@ -76,14 +81,18 @@ describe("Autumn webhook", () => {
 		expect(synced).toEqual([]);
 	});
 
-	test("events that do not change plans are acknowledged without a sync", async () => {
-		const response = await POST(
-			signed({
-				type: "balances.limit_reached",
-				data: { customer_id: PLANS_UPDATED.data.customer_id },
-			}),
-		);
+	test("events that do not change plans go to the billing event handler", async () => {
+		const autoTopupFailed = {
+			type: "billing.auto_topup_failed",
+			data: {
+				customer_id: PLANS_UPDATED.data.customer_id,
+				feature_id: "box_gb_minutes",
+				reason: "charge_failed",
+			},
+		};
+		const response = await POST(signed(autoTopupFailed));
 		expect(response.status).toBe(200);
 		expect(synced).toEqual([]);
+		expect(handedOff).toEqual([autoTopupFailed]);
 	});
 });

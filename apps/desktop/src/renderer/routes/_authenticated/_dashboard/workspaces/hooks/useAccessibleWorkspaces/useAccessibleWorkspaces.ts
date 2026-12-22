@@ -1,8 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueries } from "@tanstack/react-query";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
@@ -83,6 +81,8 @@ interface UseAccessibleV2WorkspacesResult {
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
 	/** The org can have cloud workspaces, so "Cloud" is a place to filter by. */
 	cloudEnabled: boolean;
+	archivedCloudFailed: boolean;
+	retryArchivedCloud: () => void;
 }
 
 interface UseAccessibleV2WorkspacesOptions {
@@ -94,8 +94,7 @@ interface UseAccessibleV2WorkspacesOptions {
 	/** Creator user ids; empty/omitted = any creator. */
 	creatorFilters?: string[];
 	/**
-	 * Also surface archived tombstones (with `archivedAt` set). Requires a
-	 * where filter — the archived fetch rides the scoped host source.
+	 * Also surface the workspaces the user archived (with `archivedAt` set).
 	 */
 	includeArchived?: boolean;
 	/**
@@ -186,11 +185,7 @@ export function useAccessibleWorkspaces(
 	const activeOrganizationId = useActiveOrganizationId();
 	const currentUserId = session?.user?.id ?? null;
 
-	// A flag still resolving counts as on: the cloud list waits for it itself,
-	// so nothing fetches early, and a "Cloud" deep link doesn't flash every
-	// host's rows first.
-	const cloudFlag = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const cloudEnabled = cloudFlag !== false && activeOrganizationId !== null;
+	const cloudEnabled = activeOrganizationId !== null;
 	// "Cloud" in an org without cloud reads as Anywhere (the header labels it
 	// the same way) rather than an empty list with no option to leave.
 	const whereFilter =
@@ -208,8 +203,7 @@ export function useAccessibleWorkspaces(
 	// `workspace.list` against that host — no fan-out, so ten idle hosts can't
 	// slow down or silently thin out the list. "Anywhere" is the user opting
 	// into that fan-out: the scoped source runs unscoped (undefined), sharing
-	// query keys with the provider so nothing fetches twice, and archived
-	// tombstones still ride along. Without a filter (palette, dev seeding),
+	// query keys with the provider so nothing fetches twice. Without a filter (palette, dev seeding),
 	// rows come from the provider's already-running fan-out; "Cloud" needs no
 	// host at all. Both hooks always run per the rules of hooks; the unused
 	// one is passed null / left unread and does no work of its own.
@@ -221,23 +215,27 @@ export function useAccessibleWorkspaces(
 				: whereFilter === WHERE_FILTER_THIS_DEVICE
 					? machineId
 					: whereFilter;
-	const scopedSource = useHostWorkspacesSource(scopedHostId, {
-		includeArchived,
-	});
+	const scopedSource = useHostWorkspacesSource(scopedHostId);
 	const fanoutSource = useHostWorkspaces();
 	const hostSource = whereFilter === undefined ? fanoutSource : scopedSource;
 	const { cache: hostWorkspacesCache } = hostSource;
 	// A cloud workspace's rows come from the cloud list, never from its
 	// sandbox's host rows: the open workspace's sandbox is a host too.
-	const hostWorkspaces = useMemo(
-		() =>
-			includesHosts
-				? hostSource.workspaces.filter(
-						(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
-					)
-				: [],
-		[includesHosts, hostSource.workspaces, hostWorkspacesCache],
-	);
+	const hostWorkspaces = useMemo(() => {
+		if (!includesHosts) return [];
+		const rows = includeArchived
+			? [...hostSource.workspaces, ...hostSource.archivedWorkspaces]
+			: hostSource.workspaces;
+		return rows.filter(
+			(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
+		);
+	}, [
+		includesHosts,
+		includeArchived,
+		hostSource.workspaces,
+		hostSource.archivedWorkspaces,
+		hostWorkspacesCache,
+	]);
 
 	const { hosts: hostRows } = useKnownHosts();
 
@@ -316,7 +314,7 @@ export function useAccessibleWorkspaces(
 			sidebarWorkspaceId: string | null;
 			sidebarIsHidden: boolean;
 			archivedAt: number | null;
-			archiveReason: "merged" | "deleted" | null;
+			archiveReason: "merged" | "deleted" | "user" | null;
 		};
 		return hostWorkspaces.flatMap((workspace): AccessibleRowDraft[] => {
 			if (workspace.organizationId !== activeOrganizationId) return [];
@@ -641,11 +639,15 @@ export function useAccessibleWorkspaces(
 	// boxes are a separate, opt-in fetch like host tombstones.
 	const { workspaces: activeCloudRows, isLoading: cloudLoading } =
 		useCloudWorkspaces();
-	const { data: archivedCloudRows = [] } =
-		cloudTrpc.cloudWorkspace.list.useQuery(
-			{ organizationId: activeOrganizationId ?? "", archived: true },
-			{ enabled: includesCloud && includeArchived },
-		);
+	const {
+		data: archivedCloudRows = [],
+		isLoading: archivedCloudLoading,
+		error: archivedCloudError,
+		refetch: refetchArchivedCloud,
+	} = cloudTrpc.cloudWorkspace.list.useQuery(
+		{ organizationId: activeOrganizationId ?? "", archived: true },
+		{ enabled: includesCloud && includeArchived },
+	);
 	const cloudRows = useMemo(
 		() =>
 			includesCloud
@@ -728,11 +730,9 @@ export function useAccessibleWorkspaces(
 		);
 	}, [hostEnriched, cloudEnriched]);
 
-	// An unresolved flag holds the cloud list's query disabled, which reads as
-	// not loading; it must not let an empty cloud view settle.
 	const isReady =
 		(!includesHosts || hostSource.isReady) &&
-		(!includesCloud || (cloudFlag !== undefined && !cloudLoading));
+		(!includesCloud || (!cloudLoading && !archivedCloudLoading));
 
 	const searchFiltered = useMemo(
 		() =>
@@ -882,5 +882,11 @@ export function useAccessibleWorkspaces(
 		hostsById,
 		projectsById,
 		cloudEnabled,
+		// An account without cloud access is refused with FORBIDDEN: it has no
+		// cloud archives to fail to load.
+		archivedCloudFailed:
+			archivedCloudError != null &&
+			archivedCloudError.data?.code !== "FORBIDDEN",
+		retryArchivedCloud: () => void refetchArchivedCloud(),
 	};
 }

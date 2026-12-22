@@ -83,4 +83,15 @@ describe("createStepGrid", () => {
 		expect(started.startTime).not.toBe(1000);
 		expect(other.startTime).toBe(1000);
 	});
+
+	test("gives animations that start in one frame the same start", () => {
+		const grid = setup(2);
+		for (let i = 0; i < 40; i++) grid.frameAt(i % 2 ? 1 : 3);
+		grid.frameAt(6);
+		const window = { animationName: "shimmer-window", startTime: 1000 };
+		const text = { animationName: "shimmer-text", startTime: 1000 };
+		grid.start(window);
+		grid.start(text);
+		expect(text.startTime).toBe(window.startTime);
+	});
 });

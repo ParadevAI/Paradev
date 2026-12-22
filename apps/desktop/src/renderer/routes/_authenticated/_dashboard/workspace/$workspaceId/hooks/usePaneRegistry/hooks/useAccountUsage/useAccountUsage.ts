@@ -1,11 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
+import { useHostPdevUsage } from "renderer/hooks/host-service/useHostAgentRouter";
 import { useTerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useNow } from "renderer/hooks/useNow";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { getAccountUsageState } from "./utils/getAccountUsageState";
+import { getPdevUsageState } from "./utils/getPdevUsageState";
 
 export function useAccountUsage(workspaceId: string, terminalId: string) {
 	const { t } = useLingui();
@@ -13,7 +16,14 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
 	const supported =
 		binding?.agentId === "claude" || binding?.agentId === "codex";
-	const quota = useHostUsageQuota(binding && supported ? hostUrl : null);
+	const isPdev = binding?.agentId === "pdev";
+	const pdev = useHostPdevUsage(
+		isPdev ? hostUrl : null,
+		binding?.agentSessionId ?? null,
+	);
+	const { accounts, quotaQuery: quota } = useAgentAccounts(
+		binding && supported ? hostUrl : null,
+	);
 	const identity = useQuery({
 		queryKey: [
 			"session-usage-account",
@@ -37,14 +47,22 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 		refetchInterval: 30_000,
 	});
 	const now = useNow(30_000);
-	const { account, state, tightest } = getAccountUsageState({
+	const login = getAccountUsageState({
 		supported,
 		identity: identity.isError ? null : identity.data,
-		accounts: quota.data ?? [],
+		accounts,
+		logins: quota.data ?? [],
 		loading: supported && (identity.isPending || quota.isPending),
 		failed: quota.isError,
 		now: now.getTime(),
 	});
+	const { account, state, tightest } = isPdev
+		? getPdevUsageState({
+				account: pdev.data ? pdevUsageAccount(pdev.data) : undefined,
+				loading: pdev.isPending,
+				failed: pdev.isError,
+			})
+		: login;
 	const status =
 		state === "loading"
 			? t({ message: "Reading usage…" })
@@ -57,5 +75,14 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 						: state === "unavailable"
 							? t({ message: "Usage unavailable." })
 							: null;
-	return { account, binding, hostUrl, now, state, status, tightest };
+	return {
+		account,
+		binding,
+		hostUrl,
+		now,
+		pdevSession: isPdev ? (pdev.data?.session ?? null) : null,
+		state,
+		status,
+		tightest,
+	};
 }

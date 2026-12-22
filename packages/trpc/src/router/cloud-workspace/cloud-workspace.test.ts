@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
+import { TRPCError } from "@trpc/server";
 import { stub } from "../../../test/stub";
+import * as analytics from "../../lib/analytics";
 import * as attachments from "../../lib/attachments";
 import * as plan from "../../lib/billing/plan";
 import * as guards from "../../lib/cloud-guards";
@@ -13,8 +15,11 @@ import * as workspaceAccess from "../../lib/workspace-access";
 import * as chatMoves from "../chat-move/utils/failChatMovesTo";
 import * as access from "./access";
 import * as activity from "./activity";
+import * as environmentSource from "./environment-source";
+import * as hasCloudWorkspaces from "./has-cloud-workspaces";
 import * as jobs from "./jobs";
 import * as meter from "./meter";
+import * as priorDays from "./prior-cloud-days";
 import * as reap from "./reap";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -31,21 +36,37 @@ const ROW = {
 };
 
 let running = false;
+let starting = false;
 let boxVcpus = 8;
 let restartedWith: string[] = [];
 
 const ENVIRONMENT_ID = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
+const NO_CLOUD_ORG_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+const NO_CLOUD_ORG_WITH_ROWS_ID = "2f3e4d5c-6b7a-4980-8a1b-2c3d4e5f6a7b";
+const NO_CLOUD_ORG_IDS = [NO_CLOUD_ORG_ID, NO_CLOUD_ORG_WITH_ROWS_ID];
 let inserted: unknown[] = [];
+let updated: unknown[] = [];
+const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
+let environmentVersion = 2;
 let sizeLookups: (string | null | undefined)[] = [];
 
-stub(db.query.cloudWorkspaces, { findFirst: async () => ROW });
+let foundRow: Record<string, unknown> = ROW;
+stub(db.query.cloudWorkspaces, {
+	findFirst: async () => foundRow,
+	findMany: async () => [
+		{ ...ROW, status: "provisioning", sandboxUrl: null },
+		{ ...ROW, id: "other-org-row", organizationId: "org-2" },
+		{ ...ROW, id: "no-cloud-row", organizationId: "org-3" },
+	],
+});
 stub(db.query.environments, {
 	findFirst: async () => ({
 		id: ENVIRONMENT_ID,
 		scope: "organization",
 		machineSize: environmentSize,
+		version: environmentVersion,
 	}),
 });
 stub(db.query.users, {
@@ -53,15 +74,24 @@ stub(db.query.users, {
 });
 stub(db, {
 	update: () => ({
-		set: (values: Record<string, unknown>) => ({
-			where: () => ({ returning: async () => [{ ...ROW, ...values }] }),
-		}),
+		set: (values: Record<string, unknown>) => {
+			updated.push(values);
+			return {
+				where: () => ({ returning: async () => [{ ...ROW, ...values }] }),
+			};
+		},
 	}),
 	insert: () => ({
 		values: (values: Record<string, unknown> | unknown[]) => {
+			if (!Array.isArray(values) && values.id === TAKEN_ID) {
+				return { onConflictDoNothing: () => ({ returning: async () => [] }) };
+			}
 			inserted.push(values);
 			return Object.assign(Promise.resolve(), {
 				returning: async () => [{ ...ROW, ...values }],
+				onConflictDoNothing: () => ({
+					returning: async () => [{ ...ROW, ...values }],
+				}),
 			});
 		},
 	}),
@@ -78,7 +108,17 @@ stub(jobs, {
 });
 stub(guards, {
 	assertMember: async () => {},
-	assertCloudAccess: async () => {},
+	isMember: async (_ctx: unknown, organizationId: string) =>
+		organizationId !== "org-2",
+	cloudAccess: async (_ctx: unknown, organizationId: string) => ({
+		enabled: organizationId === "org-1",
+		account: "",
+	}),
+	assertCloudAccess: async (_ctx: unknown, organizationId: string) => {
+		if (NO_CLOUD_ORG_IDS.includes(organizationId)) {
+			throw new TRPCError({ code: "FORBIDDEN", message: "not enabled" });
+		}
+	},
 });
 stub(access, { canOpenWorkspace: async () => true });
 stub(plan, {
@@ -103,7 +143,7 @@ stub(sandboxSleep, {
 		id: string,
 		stopped: { sessionId: string | null },
 	) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 	},
 	recordBootEnd: async (
 		scope: { cloudWorkspaceId: string },
@@ -142,17 +182,22 @@ stub(sandbox, {
 		return {
 			hostTarget: "https://box-1.example",
 			running,
+			starting,
 			vcpus: boxVcpus,
 			expiresAt: running ? new Date(Date.now() + 60_000) : null,
 			sessionId: "session_1",
 		};
 	},
-	mintSandboxGateAccess: async () => ({
-		url: "https://gate.example",
-		token: "ticket",
-		expiresAt: new Date(Date.now() + 60_000),
-	}),
+	mintSandboxGateAccess: async (args: { target?: string }) => {
+		mintedTargets.push(args.target);
+		return {
+			url: "https://gate.example",
+			token: "ticket",
+			expiresAt: new Date(Date.now() + 60_000),
+		};
+	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
+	sandboxExists: async () => true,
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
 		{ id: "repo-1", defaultBranch: "main" },
@@ -161,12 +206,9 @@ stub(sandbox, {
 	recordWorkspaceRepositories: async () => {},
 	workspaceBranchName: () => "paradev/ws-1",
 });
+const mintedTargets: (string | undefined)[] = [];
 let wakeFailure: Error | null = null;
-const markedUnavailable: string[] = [];
 stub(wake, {
-	markSandboxUnavailable: async (row: { id: string }) => {
-		markedUnavailable.push(row.id);
-	},
 	wakeCloudWorkspace: async () => {
 		if (wakeFailure) throw wakeFailure;
 		if (!running) return null;
@@ -187,6 +229,22 @@ stub(wake, {
 	},
 });
 
+const captured: { event: string; properties: Record<string, unknown> }[] = [];
+stub(analytics.posthog, {
+	capture: (event: (typeof captured)[number]) => {
+		captured.push(event);
+	},
+	flush: async () => {},
+});
+stub(priorDays, { priorCloudWorkspaceDays: async () => 0 });
+stub(environmentSource, {
+	environmentSource: async () => ({ projectId: null, repositoryId: null }),
+});
+stub(hasCloudWorkspaces, {
+	organizationHasCloudWorkspaces: async (organizationId: string) =>
+		organizationId === NO_CLOUD_ORG_WITH_ROWS_ID,
+});
+
 const { cloudWorkspaceRouter } = await import("./cloud-workspace");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
@@ -205,18 +263,37 @@ const caller = createCallerFactory(
 	}),
 );
 
+const callerAs = (client: string | null) =>
+	createCallerFactory(
+		createTRPCRouter({ cloudWorkspace: cloudWorkspaceRouter }),
+	)(
+		createTRPCContext({
+			session: {
+				user: { id: "user-1", email: "user@example.com" },
+				session: { activeOrganizationId: NO_CLOUD_ORG_ID },
+			} as never,
+			auth: {} as never,
+			headers: new Headers(client ? { "x-superset-client": client } : {}),
+			sandboxCaller: null,
+		}),
+	);
+
 beforeEach(() => {
 	peakDescribing = 0;
 	describeHeld = null;
 	running = false;
+	starting = false;
 	boxVcpus = 8;
 	restartedWith = [];
 	recordedAsleep = [];
 	endedBoots = [];
 	inserted = [];
+	updated = [];
 	queuedJobs = [];
 	environmentSize = null;
+	environmentVersion = 2;
 	sizeLookups = [];
+	captured.length = 0;
 });
 
 describe("cloudWorkspace.create", () => {
@@ -252,6 +329,70 @@ describe("cloudWorkspace.create", () => {
 		expect(row.initialLaunch).toMatchObject({ surface: "chat" });
 	});
 
+	test("a create with an id that already exists fails and writes nothing to that workspace", async () => {
+		await expect(
+			create({ id: TAKEN_ID, agent: "claude", prompt: "Fix the build" }),
+		).rejects.toMatchObject({
+			code: "INTERNAL_SERVER_ERROR",
+			message: "Could not record cloud workspace",
+		});
+		expect({ inserted, updated, queuedJobs }).toEqual({
+			inserted: [],
+			updated: [],
+			queuedJobs: [],
+		});
+	});
+
+	test("sends a person's create to analytics as a cloud workspace", async () => {
+		await create({});
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(captured).toEqual([
+			expect.objectContaining({
+				event: "workspace_created",
+				properties: expect.objectContaining({
+					workspace_id: expect.any(String),
+					host_kind: "cloud",
+					trigger: "user",
+					prior_cloud_workspace_days: 0,
+				}),
+			}),
+		]);
+	});
+
+	test("sends the project the client picked and the environment", async () => {
+		await create({ analyticsProjectId: "project-7" });
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(captured).toEqual([
+			expect.objectContaining({
+				properties: expect.objectContaining({
+					project_id: "project-7",
+					environment_id: ENVIRONMENT_ID,
+				}),
+			}),
+		]);
+	});
+
+	test("sends a create that fails, with its reason", async () => {
+		await expect(create({ id: TAKEN_ID })).rejects.toMatchObject({
+			code: "INTERNAL_SERVER_ERROR",
+		});
+		expect(captured).toEqual([
+			expect.objectContaining({
+				event: "workspace_create_failed",
+				properties: expect.objectContaining({ reason: "other" }),
+			}),
+		]);
+	});
+
+	test("answers a ticket only to a caller that named its own id", async () => {
+		const named = await create({ id: WORKSPACE_ID });
+		expect(named).toMatchObject({
+			id: WORKSPACE_ID,
+			ticket: { url: expect.any(String), token: expect.any(String) },
+		});
+		expect("ticket" in (await create({}))).toBe(false);
+	});
+
 	test("boots at the environment's size when the create names none", async () => {
 		environmentSize = "xlarge";
 		const row = await create({ machineSize: undefined });
@@ -270,6 +411,17 @@ describe("cloudWorkspace.create", () => {
 		await expect(create({ machineSize: "2xlarge" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 		});
+	});
+
+	test("refuses an environment from before drives, and records nothing", async () => {
+		environmentVersion = 1;
+		const error = await create({}).catch((e) => e);
+		expect(error.code).toBe("PRECONDITION_FAILED");
+		expect(error.cause.i18nKey).toBe(
+			"serverError.cloudWorkspace.environmentPredatesDrives",
+		);
+		expect(inserted).toEqual([]);
+		expect(queuedJobs).toEqual([]);
 	});
 });
 
@@ -293,6 +445,17 @@ describe("cloudWorkspace.setMachineSize", () => {
 			boxVcpus: 16,
 		});
 		expect(restartedWith).toEqual(["xlarge"]);
+	});
+
+	test("leaves a running box alone when it already runs at that size", async () => {
+		running = true;
+		boxVcpus = 16;
+		const result = await caller.cloudWorkspace.setMachineSize({
+			id: WORKSPACE_ID,
+			machineSize: "xlarge",
+		});
+		expect(result).toMatchObject({ restarted: false, boxVcpus: 16 });
+		expect(restartedWith).toEqual([]);
 	});
 
 	test("refuses a size the organization does not offer", async () => {
@@ -335,7 +498,7 @@ describe("cloudWorkspace.sleep ends the boot", () => {
 		running = true;
 		await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "user" }],
+			[WORKSPACE_ID, { sessionId: "session_1", reason: "user", box: "box-1" }],
 		]);
 	});
 });
@@ -351,8 +514,20 @@ describe("an address read that finds the box stopped", () => {
 			Object.assign(ROW, { sandboxExpiresAt: undefined });
 		}
 		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle" }],
+			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle", box: "box-1" }],
 		]);
+	});
+
+	test("records nothing for a session that is still starting", async () => {
+		starting = true;
+		Object.assign(ROW, { sandboxExpiresAt: new Date(Date.now() - 60_000) });
+		try {
+			await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
+		} finally {
+			Object.assign(ROW, { sandboxExpiresAt: undefined });
+		}
+		expect(endedBoots).toEqual([]);
+		expect(recordedAsleep).toEqual([]);
 	});
 });
 
@@ -424,7 +599,7 @@ describe("cloudWorkspace.access in one large batch", () => {
 });
 
 describe("cloudWorkspace.access with wake, past the wake deadline", () => {
-	test("answers the could-not-start key, and leaves the workspace as it was", async () => {
+	test("answers the could-not-start key", async () => {
 		wakeFailure = new sandbox.CloudWorkspaceNotStartedError();
 		const error = await caller.cloudWorkspace
 			.access({ id: WORKSPACE_ID, wake: true })
@@ -433,6 +608,85 @@ describe("cloudWorkspace.access with wake, past the wake deadline", () => {
 		expect(error.code).toBe("TIMEOUT");
 		expect(error.message).toBe("The cloud workspace could not start");
 		expect(error.cause.i18nKey).toBe(CLOUD_WORKSPACE_NOT_STARTED_KEY);
-		expect(markedUnavailable).toEqual([]);
+	});
+});
+
+describe("cloudWorkspace.tickets", () => {
+	test("tickets a box still being made without a target, skips rows in an organization the caller is not in or has no cloud access in, and asks neither the provider nor a wake", async () => {
+		mintedTargets.length = 0;
+		running = true;
+		const { tickets } = await caller.cloudWorkspace.tickets({
+			ids: [WORKSPACE_ID, "4c9e0b1a-2d3f-4a5b-8c6d-7e8f9a0b1c2d"],
+		});
+		expect(tickets.map((ticket) => ticket.id)).toEqual([WORKSPACE_ID]);
+		expect(mintedTargets).toEqual([undefined]);
+		expect(peakDescribing).toBe(0);
+	});
+});
+
+describe("cloudWorkspace.list for an organization without cloud access", () => {
+	const listAs = (client: string | null, organizationId: string) =>
+		callerAs(client).cloudWorkspace.list({ organizationId });
+
+	test("answers desktop with an empty list when the organization has no cloud workspaces", async () => {
+		expect(await listAs("desktop/2.0.19", NO_CLOUD_ORG_ID)).toEqual([]);
+	});
+
+	test("still refuses desktop when the organization has cloud workspaces", async () => {
+		const error = await listAs(
+			"desktop/2.0.19",
+			NO_CLOUD_ORG_WITH_ROWS_ID,
+		).catch((e) => e);
+		expect(error.code).toBe("FORBIDDEN");
+	});
+
+	test("still refuses every other client", async () => {
+		for (const client of ["cli/2.0.19", "mobile/1.3.0", "sdk/0.0.1", null]) {
+			const error = await listAs(client, NO_CLOUD_ORG_ID).catch((e) => e);
+			expect(error.code).toBe("FORBIDDEN");
+		}
+	});
+});
+
+describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
+	const archived = { ...ROW, status: "archived", deletedAt: new Date() };
+
+	test("a row with a drive comes back on its box; a row without one is provisioned on a new box", async () => {
+		foundRow = { ...archived, workspaceDrive: "drive-1" };
+		updated = [];
+		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
+		expect(updated).toEqual([expect.objectContaining({ status: "awake" })]);
+
+		foundRow = { ...archived, workspaceDrive: null };
+		updated = [];
+		queuedJobs = [];
+		expect(await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID })).toEqual(
+			{ unarchived: true },
+		);
+		expect(updated).toEqual([
+			expect.objectContaining({ status: "provisioning", sandboxUrl: null }),
+		]);
+		expect(updated[0]).not.toMatchObject({ providerSandboxId: "box-1" });
+		expect(queuedJobs).toEqual([
+			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
+		]);
+		foundRow = ROW;
+	});
+
+	test("a row to be provisioned again on an environment from before drives is refused, and left archived", async () => {
+		foundRow = { ...archived, workspaceDrive: null };
+		environmentVersion = 1;
+		updated = [];
+		queuedJobs = [];
+		const error = await caller.cloudWorkspace
+			.unarchive({ id: WORKSPACE_ID })
+			.catch((e) => e);
+		expect(error.code).toBe("PRECONDITION_FAILED");
+		expect(error.cause.i18nKey).toBe(
+			"serverError.cloudWorkspace.environmentPredatesDrives",
+		);
+		expect(updated).toEqual([]);
+		expect(queuedJobs).toEqual([]);
+		foundRow = ROW;
 	});
 });

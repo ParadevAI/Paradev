@@ -1,18 +1,12 @@
-import { describe, expect, test } from "bun:test";
-import {
-	existsSync,
-	mkdtempSync,
-	readFileSync,
-	realpathSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, spyOn, test } from "bun:test";
+import * as shell from "shell-env";
 import {
 	applyShellEnvToProcess,
+	clearShellEnvCache,
 	getProcessEnvWithShellEnv,
 	getProcessEnvWithShellPath,
+	getShellEnvironment,
+	getToolEnv,
 } from "./shell-env";
 
 describe("shell env merging", () => {
@@ -78,97 +72,70 @@ describe("getProcessEnvWithShellPath preserves user git env vars", () => {
 	});
 });
 
-describe("shell env cache", () => {
-	test("getShellEnvironment forceRefresh bypasses cached values", async () => {
-		const { clearShellEnvCache, getShellEnvironment } = await import(
-			"./shell-env"
-		);
-		const zshPath = ["/bin/zsh", "/usr/bin/zsh"].find((candidate) =>
-			existsSync(candidate),
-		);
-		if (!zshPath) {
-			return;
-		}
-
-		const tmpDir = mkdtempSync(
-			join(realpathSync(tmpdir()), "shell-env-refresh-test-"),
-		);
-		const zshrcPath = join(tmpDir, ".zshrc");
-		writeFileSync(
-			zshrcPath,
-			'export __SUPERSET_SHELL_ENV_REFRESH_TEST__="first"\n',
-		);
-
-		const origZDOTDIR = process.env.ZDOTDIR;
-		const origShell = process.env.SHELL;
-		process.env.SHELL = zshPath;
-		process.env.ZDOTDIR = tmpDir;
+describe("getToolEnv", () => {
+	test("finds tools on the login-shell PATH when the app starts with the Dock's PATH", async () => {
+		const readShell = spyOn(shell, "shellEnv").mockResolvedValue({
+			PATH: "/Users/me/.nix-profile/bin:/usr/bin:/bin",
+		});
 		clearShellEnvCache();
 
 		try {
-			const cachedEnv = await getShellEnvironment();
-			expect(cachedEnv.__SUPERSET_SHELL_ENV_REFRESH_TEST__).toBe("first");
-
-			writeFileSync(
-				zshrcPath,
-				'export __SUPERSET_SHELL_ENV_REFRESH_TEST__="second"\n',
-			);
-
-			const stillCachedEnv = await getShellEnvironment();
-			expect(stillCachedEnv.__SUPERSET_SHELL_ENV_REFRESH_TEST__).toBe("first");
-
-			const refreshedEnv = await getShellEnvironment({ forceRefresh: true });
-			expect(refreshedEnv.__SUPERSET_SHELL_ENV_REFRESH_TEST__).toBe("second");
+			const entries = (
+				await getToolEnv({ PATH: "/usr/bin:/bin:/usr/sbin:/sbin" })
+			).PATH?.split(":");
+			expect(entries).toContain("/Users/me/.nix-profile/bin");
+			expect(entries?.at(-1)).toEndWith("/tools/bin");
 		} finally {
-			if (origZDOTDIR !== undefined) process.env.ZDOTDIR = origZDOTDIR;
-			else delete process.env.ZDOTDIR;
-			if (origShell !== undefined) process.env.SHELL = origShell;
-			else delete process.env.SHELL;
+			readShell.mockRestore();
 			clearShellEnvCache();
-			rmSync(tmpDir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe("shell env cache", () => {
+	test("getShellEnvironment forceRefresh bypasses cached values", async () => {
+		const readShell = spyOn(shell, "shellEnv")
+			.mockResolvedValueOnce({ PATH: "/first" })
+			.mockResolvedValue({ PATH: "/second" });
+		clearShellEnvCache();
+
+		try {
+			expect((await getShellEnvironment()).PATH).toBe("/first");
+			expect((await getShellEnvironment()).PATH).toBe("/first");
+			expect(readShell).toHaveBeenCalledTimes(1);
+
+			const refreshed = await getShellEnvironment({ forceRefresh: true });
+			expect(refreshed.PATH).toBe("/second");
+			expect((await getShellEnvironment()).PATH).toBe("/second");
+			expect(readShell).toHaveBeenCalledTimes(2);
+		} finally {
+			readShell.mockRestore();
+			clearShellEnvCache();
 		}
 	});
 
 	test("concurrent callers share one shell", async () => {
-		const { clearShellEnvCache, getShellEnvironment } = await import(
-			"./shell-env"
-		);
-		const zshPath = ["/bin/zsh", "/usr/bin/zsh"].find((candidate) =>
-			existsSync(candidate),
-		);
-		if (!zshPath) {
-			return;
-		}
-
-		const tmpDir = mkdtempSync(
-			join(realpathSync(tmpdir()), "shell-env-shared-test-"),
-		);
-		const spawnLogPath = join(tmpDir, "spawns");
-		writeFileSync(join(tmpDir, ".zshrc"), `echo spawn >> "${spawnLogPath}"\n`);
-
-		const origZDOTDIR = process.env.ZDOTDIR;
-		const origShell = process.env.SHELL;
-		process.env.SHELL = zshPath;
-		process.env.ZDOTDIR = tmpDir;
+		const readShell = spyOn(shell, "shellEnv").mockImplementation(async () => ({
+			PATH: "/shared",
+		}));
 		clearShellEnvCache();
 
 		try {
-			await Promise.all([
+			const envs = await Promise.all([
 				getShellEnvironment(),
 				getShellEnvironment(),
 				getShellEnvironment(),
 			]);
 
-			expect(readFileSync(spawnLogPath, "utf8").trim().split("\n")).toEqual([
-				"spawn",
+			expect(envs.map((env) => env.PATH)).toEqual([
+				"/shared",
+				"/shared",
+				"/shared",
 			]);
+			expect(readShell).toHaveBeenCalledTimes(1);
 		} finally {
-			if (origZDOTDIR !== undefined) process.env.ZDOTDIR = origZDOTDIR;
-			else delete process.env.ZDOTDIR;
-			if (origShell !== undefined) process.env.SHELL = origShell;
-			else delete process.env.SHELL;
+			readShell.mockRestore();
 			clearShellEnvCache();
-			rmSync(tmpDir, { recursive: true, force: true });
 		}
 	});
 });

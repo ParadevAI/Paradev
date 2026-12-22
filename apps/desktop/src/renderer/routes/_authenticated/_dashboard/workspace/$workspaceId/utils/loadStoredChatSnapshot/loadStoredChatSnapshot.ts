@@ -1,66 +1,50 @@
 import {
-	emptySnapshot,
-	reduceMany,
-	type SessionSnapshot,
-	storedEnvelopes,
+	type FetchStoredPage,
+	loadStoredFirstPage,
+	type StoredChat,
 } from "@superset/chat/core";
-import type { Envelope } from "@superset/chat/protocol";
+import type { QueryClient } from "@tanstack/react-query";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
-
-const PAGE_SIZE = 1000;
-const MAX_PAGES = 5;
-
-const truncatedSnapshots = new WeakSet<SessionSnapshot>();
-const truncatedChats = new Set<string>();
-
-/** Whether a stored chat had more history than was loaded. */
-export function isTruncatedStoredChat(
-	chatSessionId: string,
-	snapshot: SessionSnapshot,
-): boolean {
-	return truncatedChats.has(chatSessionId) || truncatedSnapshots.has(snapshot);
-}
+import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
 
 /** Shared by every view of one stored chat, so the next one shows it from cache. */
 export function storedChatSnapshotKey(chatSessionId: string | null) {
 	return ["stored-chat-snapshot", chatSessionId] as const;
 }
 
-/**
- * A chat as the database holds it, built the way the live chat builds its own.
- * A long chat keeps its newest events, the part a person reads first.
- */
-export async function loadStoredChatSnapshot(
-	chatSessionId: string,
-): Promise<SessionSnapshot | null> {
-	const pages: Envelope[][] = [];
-	let beforeSeq: number | undefined;
-	let more = false;
-	for (let page = 0; page < MAX_PAGES; page += 1) {
-		const result = await cloudTrpcClient.chatHistory.events.query({
+function storedPages(chatSessionId: string): FetchStoredPage {
+	return (beforeSeq, limit) =>
+		cloudTrpcClient.chatHistory.events.query({
 			chatSessionId,
 			latest: true,
 			beforeSeq,
-			limit: PAGE_SIZE,
+			limit,
 		});
-		const epoch = result.epoch;
-		if (!epoch) return null;
-		pages.unshift(storedEnvelopes(chatSessionId, epoch, result.events));
-		if (result.nextBeforeSeq === null) {
-			more = false;
-			break;
-		}
-		more = true;
-		beforeSeq = result.nextBeforeSeq;
-	}
-	const envelopes = pages.flat();
-	if (envelopes.length === 0) return null;
-	const snapshot = reduceMany(emptySnapshot(), envelopes);
-	if (more) {
-		truncatedSnapshots.add(snapshot);
-		truncatedChats.add(chatSessionId);
-	} else {
-		truncatedChats.delete(chatSessionId);
-	}
-	return snapshot;
+}
+
+/** The newest page, with the older pages the cache holds once it arrives when they still join it. */
+export async function loadStoredChatSnapshot(
+	queryClient: QueryClient,
+	chatSessionId: string,
+): Promise<StoredChat | null> {
+	const fresh = await loadStoredFirstPage(
+		chatSessionId,
+		storedPages(chatSessionId),
+	);
+	return withCachedOlder(
+		queryClient,
+		storedChatSnapshotKey(chatSessionId),
+		fresh,
+	);
+}
+
+export function loadOlderStoredChat(
+	queryClient: QueryClient,
+	chatSessionId: string,
+): Promise<boolean> {
+	return loadOlderIntoCache(
+		queryClient,
+		storedChatSnapshotKey(chatSessionId),
+		storedPages,
+	);
 }

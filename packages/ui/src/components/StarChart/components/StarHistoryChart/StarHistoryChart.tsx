@@ -13,7 +13,7 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from "../../../ui/chart";
-import { formatUTCDate } from "../../utils/starPace";
+import { axisDateFormat, formatUTCDate } from "../../utils/starPace";
 
 interface StarHistoryChartProps {
 	points: StarHistoryPoint[];
@@ -33,6 +33,8 @@ export function StarHistoryChart({
 			color: "var(--chart-1)",
 		},
 	} satisfies ChartConfig;
+
+	const tickFormat = axisDateFormat(points, granularity);
 
 	const data = points.map((point) => ({
 		...point,
@@ -73,13 +75,7 @@ export function StarHistoryChart({
 					fontSize={11}
 					minTickGap={64}
 					tickFormatter={(value: number) =>
-						formatUTCDate(
-							value,
-							granularity === "day"
-								? { month: "short", day: "numeric" }
-								: { month: "short", year: "numeric" },
-							i18n.locale,
-						)
+						formatUTCDate(value, tickFormat, i18n.locale)
 					}
 				/>
 				<YAxis

@@ -47,14 +47,14 @@ export function ChatPreviewCard({ load }: { load: ChatPreviewLoad }) {
 					{load.messages.map((message) => (
 						<li
 							className={cn(
-								"line-clamp-3 text-[11px] leading-[1.45]",
+								"text-[11px] leading-[1.45]",
 								message.from === "user"
 									? "rounded-md bg-foreground/[0.05] px-2 py-1 text-foreground/75"
 									: "text-foreground/60",
 							)}
 							key={message.id}
 						>
-							{message.text}
+							<p className="line-clamp-3 break-words">{message.text}</p>
 						</li>
 					))}
 				</ol>

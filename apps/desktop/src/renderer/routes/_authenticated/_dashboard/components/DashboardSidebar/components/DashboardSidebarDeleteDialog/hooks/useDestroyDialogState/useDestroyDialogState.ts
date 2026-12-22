@@ -40,8 +40,7 @@ export function useDestroyDialogState({
 }: UseDestroyDialogStateOptions) {
 	const { t } = useLingui();
 	const { destroy, inspect, hostTarget } = useDestroyWorkspace(workspaceId);
-	const { workspaces: hostWorkspaces, cache: hostWorkspacesCache } =
-		useHostWorkspaces();
+	const { findWorkspace, cache: hostWorkspacesCache } = useHostWorkspaces();
 	const { navigateAwayFromWorkspace } = useNavigateAwayFromWorkspace();
 	const navigate = useNavigate();
 
@@ -154,9 +153,8 @@ export function useDestroyDialogState({
 			navigateAwayFromWorkspace(workspaceId);
 			toast(`Deleting "${workspaceName}"...`);
 
-			const workspaceHostId = hostWorkspaces.find(
-				(item) => item.id === workspaceId,
-			)?.hostId;
+			// findWorkspace sees archived rows: deletes start from the archived list.
+			const workspaceHostId = findWorkspace(workspaceId)?.hostId;
 
 			try {
 				let result: DestroyWorkspaceSuccess;
@@ -224,7 +222,7 @@ export function useDestroyDialogState({
 			onOpenChange,
 			onDeleted,
 			navigateAwayFromWorkspace,
-			hostWorkspaces,
+			findWorkspace,
 			hostWorkspacesCache,
 			hostId,
 			openHostSettings,

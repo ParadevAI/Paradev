@@ -1,0 +1,145 @@
+---
+title: "How to Keep Skills, Plugins, and MCP Servers in Sync Across Claude Code, Codex, and Other Agents (2026)"
+description: "Keep skills and MCP servers in sync across Claude Code, Codex, and other agents: by hand, with Paradev plugins, or other tools."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+keywords:
+  - sync skills across coding agents
+  - sync mcp servers claude code codex
+  - share skills between claude code and codex
+  - mcp config claude code vs codex
+  - agent skills directory
+  - sync plugins across coding agents
+  - one mcp config for all agents
+  - agents skills folder
+---
+
+To keep skills, plugins, and MCP servers in sync across coding agents, keep one source and let a tool write each agent's own files, because the agents do not read the same ones. [Paradev](https://paradev.com) does this with plugins: you install a plugin once in the desktop app, and it adds the plugin's MCP server to Claude Code's `~/.claude.json` and Codex's `~/.codex/config.toml`, and writes its skills to `~/.claude/skills/paradev/` and `~/.agents/skills/`. To do it without Paradev, install skills with the `skills` CLI, add MCP servers with `claude mcp add` and `codex mcp add`, or run a sync tool such as agentsync or agent-config-sync.
+
+Paradev publishes this guide. Details about other tools come from their own docs and READMEs as of December 2026.
+
+---
+
+## How do I keep skills, plugins, and MCP servers in sync across Claude Code, Codex, and other coding agents?
+
+Treat the three as separate problems. Skills share a file format, so they copy over as they are. MCP servers share a protocol but not a config file, so something has to translate. Plugins are packaged per vendor, so what you carry between agents is the skills and MCP servers inside them.
+
+| | Claude Code | Codex |
+| --- | --- | --- |
+| Personal skills | `~/.claude/skills/<skill-name>/SKILL.md` | `$HOME/.agents/skills` |
+| Project skills | `.claude/skills/` in the repository | `.agents/skills` in the repository |
+| Personal MCP servers | `~/.claude.json` | `~/.codex/config.toml` |
+| Project MCP servers | `.mcp.json` at the project root | `.codex/config.toml`, in trusted projects |
+| MCP format | JSON under `mcpServers` | TOML, one `[mcp_servers.<server-name>]` table per server |
+| Add a remote server | `claude mcp add --transport http <name> <url>` | `codex mcp add <server-name> --url <server-url>` |
+
+The paths come from Anthropic's [skills](https://code.claude.com/docs/en/skills) and [MCP](https://code.claude.com/docs/en/mcp) docs and OpenAI's [skills](https://learn.chatgpt.com/docs/build-skills) and [MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) docs. Per OpenAI, the Codex CLI, the IDE extension, and the ChatGPT desktop app share one MCP configuration.
+
+## How do I sync them by hand?
+
+Keep the skills in one Git repository, install them into each agent's folder, and add each MCP server once per agent. It takes a few commands per agent, and you repeat them when something changes.
+
+**Skills.** A skill is a folder with a `SKILL.md` file. Codex requires `name` and `description` in its frontmatter, and the folder can hold `scripts/`, `references/`, and `assets/`. Claude Code loads the same kind of folder from its own path. The [`skills` CLI](https://github.com/vercel-labs/skills) (MIT) installs a skill repository into the agent you name:
+
+```bash
+npx skills add <source> -a claude-code -g
+npx skills list
+npx skills update
+```
+
+`-a` selects the agent and `-g` makes the skill available across projects. Its README lists OpenCode, Claude Code, Codex, Cursor, and 75 more agents.
+
+**MCP servers.** Add the server to each agent with its own command:
+
+```bash
+claude mcp add --transport http acme https://mcp.example.com/mcp
+codex mcp add acme --url https://mcp.example.com/mcp
+claude mcp list
+codex mcp list
+```
+
+Claude Code's default scope is local, which means the current project only. Pass `--scope user` for all your projects, or `--scope project` to write `.mcp.json`, which a team shares through version control.
+
+**Plugins.** Each vendor has its own plugin system. A Claude Code plugin's skills load as `/plugin-name:skill-name`. A Codex plugin can hold one or more skills and bundle MCP server connections, and ships through a plugin directory shared by ChatGPT and Codex. Sync tools tend to leave plugins alone: agent-config-sync, below, skips them.
+
+**One more source to know about.** Since v2.1.273, Claude Code downloads the skills from your claude.ai account into `~/.claude/skills/synced/` at session start. They are download-only: an edit there is not saved to your account, and a later sync can overwrite it. Set `syncClaudeAiSkills` to `false` in your user settings to stop it.
+
+## How does Paradev keep agents in sync?
+
+You install a plugin once, from **Plugins** in the sidebar, and Paradev sets it up for the agents on that machine. A [Paradev plugin](https://docs.paradev.com/plugins/overview) has two parts: MCP tools the agent can call, and skills that teach the agent when and how to use them.
+
+1. Open **Plugins** in the sidebar, select a plugin, and click **Install**.
+2. If the plugin needs an account, click **Connect an account** and sign in to the service.
+3. Start a new agent session to pick up the new tools and skills.
+
+**What Paradev writes.**
+
+| Agent | MCP tools | Skills |
+| --- | --- | --- |
+| Claude Code | One entry per plugin in `~/.claude.json` (user `mcpServers`) | `~/.claude/skills/paradev/`, loaded as the `paradev` plugin |
+| Codex | `[mcp_servers.<name>]` tables in `~/.codex/config.toml`, inside a marked managed block | `~/.agents/skills/` |
+| Kimi, Vibe, Grok | Not supported yet | `~/.agents/skills/` |
+| Other agents | Not supported yet | Not supported yet |
+
+- **Your entries win.** If you already configured a server with the same name as the plugin for that agent, Paradev leaves yours in place and does not add a copy.
+- **Uninstall cleans up.** Removing a plugin removes the entries Paradev wrote. In Claude Code, an entry you edited stays. In Codex, Paradev owns everything inside its marked block, so put your own servers outside it.
+- **Credentials stay on Paradev.** The entries point at the Paradev proxy. When a plugin needs an account, you connect it in Paradev, and your OAuth tokens are never written to the agents' config files.
+- **Skills refresh at every app launch.** Skills from an uninstalled plugin are removed. Managed files carry a marker, and a skill you wrote at the same path is left alone.
+
+The same route carries Paradev's own [bundled skills](https://docs.paradev.com/skills), which teach agents to drive Paradev. The desktop app installs them at launch. Without the app, `npx skills add https://paradev.com` installs them.
+
+**For a team.** [Organization plugins](https://docs.paradev.com/plugins/organization-plugins) come from a GitHub repository that an owner or admin adds. Each plugin has a setting per role: **Unavailable**, **Available**, or **Installed**, where **Installed** gives it to everyone in that role. Sync runs when the repository is added and when an admin clicks **Sync now**; there is no automatic schedule. To package your own skills and an existing MCP server, see [Build a Plugin](https://docs.paradev.com/plugins/build-a-plugin). A plugin from a marketplace you add yourself installs its skills only.
+
+**Across accounts.** If you use two Claude Code or Codex accounts in Paradev, skills, plugins, MCP servers, and settings are shared across them. See [how to switch between Claude Code accounts](/compare/switch-between-claude-code-accounts).
+
+## Which open-source tools sync agent configuration?
+
+Two projects sync a whole setup, and they take opposite approaches to the source of truth.
+
+- **[agentsync](https://github.com/x0c/agentsync)** (MIT, standalone CLI). You keep the source in `~/.config/agentsync/`: an `AGENTS.md` for instructions, complete skill folders, and an `mcp.json`. Running `agentsync` links or writes them to each installed tool in its native format. `agentsync --check` previews the changes, `--watch` keeps running, and `--rollback latest` restores the last backup. Its README lists Claude Code, Codex, OpenCode, Gemini CLI, Cursor, Amp, and many more, and says it runs locally with no telemetry.
+- **[agent-config-sync](https://github.com/liamdmcgarrigle/agent-config-sync)** (MIT, an agent skill). Claude Code is the source of truth. `npx @nicepkg/vsync sync` copies skills and converts MCP configs to Cursor, OpenCode, and Codex, and Git hooks run it after commits. It keeps `AGENTS.md` in step with `CLAUDE.md`. It does not sync plugins; a pre-commit hook warns when it finds plugins that only Claude Code can use.
+
+## Which option should I pick?
+
+| Option | Skills | MCP servers | Source of truth | Works for a team |
+| --- | --- | --- | --- | --- |
+| By hand | Copy or `npx skills add` | One command per agent | Your repository | Project files in version control |
+| Paradev plugins | Yes | Claude Code and Codex | The plugin you install | Organization plugins with per-role access |
+| agentsync | Yes | Yes | `~/.config/agentsync/` | Not stated in its README |
+| agent-config-sync | Yes | Yes | Claude Code's `.claude/` directory | Per repository, through Git hooks |
+
+Use the manual route for one or two servers that rarely change. Use agentsync or agent-config-sync when you maintain your own skills and MCP servers across many agents. Use Paradev plugins when you want a service such as Linear, Sentry, or Notion connected once, with its credentials held outside the agents' config files. To watch what your agents consume afterward, see [how to track Claude Code and Codex usage](/compare/track-claude-code-and-codex-usage).
+
+## Frequently Asked Questions
+
+### Do Claude Code and Codex use the same skill format?
+
+Yes. Both load a folder with a `SKILL.md` file. They read different folders: Claude Code reads `~/.claude/skills/`, and Codex reads `$HOME/.agents/skills`.
+
+### Can Claude Code and Codex share one MCP config file?
+
+No. Claude Code stores MCP servers as JSON in `~/.claude.json` or a project's `.mcp.json`. Codex stores them as TOML tables in `~/.codex/config.toml`. A sync tool or two `mcp add` commands bridge the gap.
+
+### Does Claude Code read `~/.agents/skills`?
+
+Anthropic's skills docs do not list that folder. They list `~/.claude/skills/`, a project's `.claude/skills/`, and plugins. Paradev writes each plugin's skills to both `~/.agents/skills/` and `~/.claude/skills/paradev/` for that reason.
+
+### Which agents get tools from a Paradev plugin?
+
+Claude Code and Codex get MCP tools and skills. Kimi, Vibe, and Grok get skills. Other agents are not supported yet.
+
+### Does Paradev overwrite MCP servers I set up myself?
+
+No. If a server with the plugin's name already exists for that agent, Paradev leaves yours in place. In Codex, keep your own servers outside Paradev's marked block.
+
+### Where do my API tokens live with each approach?
+
+With `claude mcp add` and `codex mcp add`, you set up the connection and its sign-in in each agent. With a Paradev plugin, you connect the account in Paradev, tool calls go through the Paradev proxy, and credentials never reach the agent or your machine.
+
+### How do I share skills with my team?
+
+Commit them to the repository under `.claude/skills/` and `.agents/skills/`, or publish them as a Paradev organization plugin and set it to **Installed** for the member role.

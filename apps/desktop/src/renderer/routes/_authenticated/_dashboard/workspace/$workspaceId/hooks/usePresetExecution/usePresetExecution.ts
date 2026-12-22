@@ -120,9 +120,6 @@ export function usePresetExecution({
 		[collections],
 	);
 
-	// Read host agent configs from the host service — same data source as the
-	// /settings/agents page, so user edits there propagate here. The hook is
-	// already invalidated by mutations in the agents settings page.
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useAgentConfigs(activeHostUrl);
 	const { data: unfilteredAgents } = useQuery({

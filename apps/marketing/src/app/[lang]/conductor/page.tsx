@@ -37,7 +37,7 @@ const TITLE = msg({
 });
 const DESCRIPTION = msg({
 	message:
-		"Move your worktrees and agents to {companyName} in a few minutes. Free and open source.",
+		"Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT.",
 });
 
 export async function generateMetadata(): Promise<Metadata> {

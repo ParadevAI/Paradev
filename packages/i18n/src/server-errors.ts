@@ -219,12 +219,6 @@ export const serverErrorMessages: Record<
 				message: "targetHostId does not match the workspace's host",
 			}),
 		),
-	"serverError.automation.triggerNotFound": () =>
-		i18n._(
-			msg({
-				message: "Trigger not found",
-			}),
-		),
 	"serverError.automation.v2projectidDoesNotMatchTheWorkspace": () =>
 		i18n._(
 			msg({
@@ -432,14 +426,14 @@ export const serverErrorMessages: Record<
 		i18n._({
 			id: "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly",
 			message:
-				"Cloud workspaces are not enabled for {account}. They come with the Team and Ultra plans: upgrade in Settings, Billing.",
+				"Cloud workspaces are not enabled for {account}. They come with every paid plan: upgrade in Settings, Billing.",
 			values: params,
 		}),
 	"serverError.cloudWorkspace.cloudNeedsPaidPlan": () =>
 		i18n._(
 			msg({
 				message:
-					"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
+					"Cloud workspaces need a paid plan. Upgrade in Settings, Billing to start one.",
 			}),
 		),
 	"serverError.cloudWorkspace.usageLimitReached": (params) =>
@@ -468,6 +462,27 @@ export const serverErrorMessages: Record<
 			msg({
 				message:
 					"This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it",
+			}),
+		),
+	"serverError.cloudWorkspace.environmentHasNoTemplate": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
+			}),
+		),
+	"serverError.cloudWorkspace.environmentPredatesDrives": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it",
+			}),
+		),
+	"serverError.environment.workspaceWithoutDrive": () =>
+		i18n._(
+			msg({
+				message:
+					"This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead",
 			}),
 		),
 	"serverError.environment.repositoryNotConnected": () =>
@@ -786,6 +801,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Rate limit exceeded.",
+			}),
+		),
+	"serverError.leaderboard.hostIdReservedForCloudWorkspaces": () =>
+		i18n._(
+			msg({
+				message: "That host id is reserved for cloud workspaces.",
 			}),
 		),
 	"serverError.leaderboard.thatHandleIsTaken": () =>

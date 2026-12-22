@@ -22,7 +22,7 @@ export function Composer() {
 						<AgentLogo agent="claude" />
 						<span>
 							Claude Code{" "}
-							<span className="text-neutral-100/55">· Opus 5.5</span>
+							<span className="text-neutral-100/55">· Opus 5.6</span>
 						</span>
 						<LuChevronDown className="size-4 text-neutral-100/40" />
 					</span>

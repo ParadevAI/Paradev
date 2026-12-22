@@ -97,7 +97,7 @@ export async function namedDrives(
 
 /**
  * Deletes a box, with its snapshots, then its drive, unless a row names the
- * box; false when one does, a delete is refused, or the drive stays attached.
+ * box; false when it is kept, a delete is refused, or the drive stays attached.
  * No row names what a failed delete leaves, so the cleanup job deletes it once
  * it is 7 days old.
  */

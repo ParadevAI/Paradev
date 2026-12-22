@@ -1,15 +1,16 @@
 import { resolve } from "node:path";
 import { Glob } from "bun";
-import { loadConfig } from "./config";
+import { loadConfig, loadPlugins } from "./config";
 import type { MiddlewareFn } from "./middleware";
 import type { CliCommand, CliGroup } from "./router";
 import { run } from "./runner";
 
 export async function runDev(argv: string[]): Promise<void> {
-	const { config, root } = await loadConfig(process.cwd());
+	const loaded = await loadConfig(process.cwd());
+	const { config, root } = loaded;
 	const commandsDir = resolve(root, config.commandsDir);
 
-	for (const plugin of config.plugins ?? []) Bun.plugin(plugin);
+	for (const plugin of await loadPlugins(loaded)) Bun.plugin(plugin);
 
 	const commandFiles = Array.from(
 		new Glob("**/command.ts").scanSync({

@@ -4,7 +4,8 @@
 # subcommand is idempotent and cheap when nothing changed: files and assets
 # are compared by hash sidecar, steps by version marker.
 #
-#   setup apply-rootfs               copy every tools.tsv row whose <dest>.hash differs
+#   setup apply-rootfs               copy every tools.tsv row whose <dest>.hash differs;
+#                                    exits 1 when a copy fails
 #   setup sync-assets                fetch every assets.tsv row whose <dest>.hash differs,
 #                                    except an archive its step already consumed
 #   setup run-steps [before-host|after-host]
@@ -33,7 +34,7 @@ read_trimmed() { [ -f "$1" ] && tr -d '\n\r' < "$1"; }
 
 # --- files shipped inside the bundle -------------------------------------
 apply_rootfs() {
-	local installed=0 skipped=0
+	local installed=0 skipped=0 failed=0
 	while IFS=$'\t' read -r mode hash src_b64 dest_b64; do
 		[ -n "$mode" ] || continue
 		local src dest
@@ -43,11 +44,14 @@ apply_rootfs() {
 			skipped=$((skipped + 1))
 			continue
 		fi
-		install -D -m "$mode" "$src" "$dest"
-		printf '%s' "$hash" > "${dest}.hash"
-		installed=$((installed + 1))
+		if install -D -m "$mode" "$src" "$dest" && printf '%s' "$hash" > "${dest}.hash"; then
+			installed=$((installed + 1))
+		else
+			failed=$((failed + 1))
+		fi
 	done < "${BUNDLE_DIR}/tools.tsv"
-	log "apply-rootfs installed=${installed} skipped=${skipped}"
+	log "apply-rootfs installed=${installed} skipped=${skipped} failed=${failed}"
+	[ "$failed" -eq 0 ]
 }
 
 # A staged archive the manifest no longer names is an earlier build's; it

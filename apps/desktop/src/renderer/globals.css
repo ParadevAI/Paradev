@@ -276,6 +276,10 @@
 	/* Dark mode scrollbar styling */
 	* {
 		scrollbar-width: thin;
+	}
+
+	/* On `*`, Chromium starts empty scrollbar-color transitions on `transition-all` elements. */
+	:root {
 		scrollbar-color: rgb(63 63 70 / 0.5) transparent;
 	}
 

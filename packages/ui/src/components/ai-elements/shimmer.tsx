@@ -38,9 +38,8 @@ const ShimmerComponent = ({
 }: TextShimmerProps) => (
 	<Component
 		className={cn(
-			variant === "tool"
-				? "m-0 inline-flex h-4 items-center leading-none"
-				: "inline-block",
+			"max-w-full",
+			variant === "tool" ? "m-0 inline-block h-4 leading-4" : "inline-block",
 			className,
 			"relative text-[color-mix(in_oklab,var(--color-foreground)_40%,transparent)]",
 			"motion-reduce:text-muted-foreground",
@@ -49,7 +48,8 @@ const ShimmerComponent = ({
 		onAnimationStart={snapStartedAnimationToStepGrid}
 		style={
 			{
-				"--spread": `${(children?.length ?? 0) * spread}px`,
+				// The ±75% sweep in motion.css clears a band of a quarter of the box. A wider band shows the box edge as a hard line.
+				"--spread": `min(${(children?.length ?? 0) * spread}px, 25%)`,
 				...stepTiming(duration),
 			} as CSSProperties
 		}
@@ -58,14 +58,11 @@ const ShimmerComponent = ({
 		{/* Stepped at 60 fps: each frame of text moving inside a mask is redrawn offscreen on the GPU. */}
 		<span
 			aria-hidden="true"
-			className="pointer-events-none absolute inset-0 animate-shimmer-window [mask-image:linear-gradient(90deg,#0000_calc(50%-var(--spread)),#000,#0000_calc(50%+var(--spread)))] motion-reduce:hidden"
+			className="pointer-events-none absolute inset-0 animate-shimmer-window [text-overflow:inherit] [mask-image:linear-gradient(90deg,#0000_calc(50%-var(--spread)),#000,#0000_calc(50%+var(--spread)))] motion-reduce:hidden"
 		>
 			<span
 				data-text={children}
-				className={cn(
-					"size-full animate-shimmer-text overflow-hidden text-foreground [text-overflow:inherit] before:content-[attr(data-text)]",
-					variant === "tool" ? "flex items-center" : "block",
-				)}
+				className="block size-full animate-shimmer-text overflow-hidden text-foreground [text-overflow:inherit] before:content-[attr(data-text)]"
 			/>
 		</span>
 	</Component>

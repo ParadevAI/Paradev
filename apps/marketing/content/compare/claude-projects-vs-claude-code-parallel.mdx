@@ -1,6 +1,6 @@
 ---
 title: "Claude Projects vs Claude Code Sessions: How to Run Work in Parallel"
-description: "Anthropic put Claude projects in beta on Team and Enterprise plans on November 30, 2026. A coordinator chat splits work into threads that run in parallel in the cloud. How that compares with separate Claude Code sessions in Git worktrees, and with Paradev."
+description: "Claude projects run threads from one chat in parallel in the cloud. How that compares with Claude Code in worktrees and with Paradev."
 date: 2026-12-01
 lastUpdated: 2026-12-01
 type: "tutorial"
@@ -97,21 +97,21 @@ From the app:
 3. Repeat for the next task. Each workspace keeps its own branch and session.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, you do the splitting that the coordinator does in a project, one command per task:
+From the `paradev` CLI, you do the splitting that the coordinator does in a project, one command per task:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name billing-async \
+paradev ws create --local --project PROJECT_ID --name billing-async \
   --branch ai/billing-async --tag billing-cleanup \
   --agent claude --prompt "Move the billing module from callbacks to async/await"
 
-superset ws create --local --project PROJECT_ID --name parser-tests \
+paradev ws create --local --project PROJECT_ID --name parser-tests \
   --branch ai/parser-tests --tag billing-cleanup \
   --agent claude --prompt "Add regression tests for the date parser"
 
-superset ws list --local --tag billing-cleanup
+paradev ws list --local --tag billing-cleanup
 ```
 
-`superset projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name. Replace `--agent claude` with `--agent codex` in one workspace to see how another agent handles the same prompt.
+`paradev projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name. Replace `--agent claude` with `--agent codex` in one workspace to see how another agent handles the same prompt.
 
 For work that should continue with your laptop closed, run workspaces on a host you added through Remote Access, on your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or in a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
 

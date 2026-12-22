@@ -40,7 +40,7 @@
 		"lucide-react": "0.563.0",
 		"next": "16.4.5",
 		"next-themes": "0.4.6",
-		"posthog-js": "1.310.1",
+		"posthog-js": "1.467.1",
 		"posthog-node": "5.28.8",
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
@@ -53,6 +53,7 @@
 	},
 	"devDependencies": {
 		"@lingui/swc-plugin": "6.7.1",
+		"@storybook/react-vite": "11.0.1",
 		"@superset/typescript": "workspace:*",
 		"@tailwindcss/postcss": "4.2.2",
 		"@types/bun": "1.4.3",
@@ -61,6 +62,7 @@
 		"@types/react-dom": "19.2.3",
 		"babel-plugin-react-compiler": "1.0.0",
 		"dotenv": "17.3.1",
+		"storybook": "11.0.1",
 		"tailwindcss": "4.2.2",
 		"typescript": "7.0.2"
 	}

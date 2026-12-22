@@ -43,7 +43,7 @@ export function SessionStatusDialog({
 	const host = useWorkspaceHostTarget(workspaceId);
 	const { workspaces } = useHostWorkspaces();
 	const row = workspaces.find((workspace) => workspace.id === workspaceId);
-	const { account, binding, now, state, status } = useAccountUsage(
+	const { account, binding, now, pdevSession, state, status } = useAccountUsage(
 		workspaceId,
 		terminalId,
 	);
@@ -77,7 +77,11 @@ export function SessionStatusDialog({
 					mode={knownMode ? i18n._(knownMode.title) : mode?.label}
 					workspace={workspace}
 					branch={row?.branch ?? undefined}
-					usage={details.usage}
+					usage={
+						details.usage && pdevSession
+							? { costUsd: pdevSession.costUsd, ...details.usage }
+							: details.usage
+					}
 					limits={{
 						now,
 						status,

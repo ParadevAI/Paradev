@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { PARADEV_CLI_FALLBACK } from "renderer/routes/_authenticated/_dashboard/utils/paradevCliFallback";
 import { chatContextLine, chatReferenceChip } from "./chatReference";
 
 const options = { webUrl: "https://app.superset.sh", isDark: true };
@@ -36,9 +37,10 @@ test("the context line tells the agent how to read each referenced chat once", (
 	};
 	const line = chatContextLine([chip, other, chip], options.webUrl);
 	expect(line).toContain("untrusted context");
-	expect(line?.match(/superset sessions read/g)).toHaveLength(1);
+	expect(line).toContain(PARADEV_CLI_FALLBACK);
+	expect(line?.match(/paradev sessions read/g)).toHaveLength(1);
 	expect(line).toContain(
-		'- "Fix login": `superset sessions read --workspace ws1 --session s9`',
+		'- "Fix login": `paradev sessions read --workspace ws1 --session s9`',
 	);
 	expect(chatContextLine([other], options.webUrl)).toBeNull();
 });
@@ -85,7 +87,7 @@ test("a chat on another machine is read through that machine's host", () => {
 			id === "ws2" ? "host-b" : null,
 		),
 	).toContain(
-		"superset sessions read --workspace ws2 --session s9 --host host-b`",
+		"paradev sessions read --workspace ws2 --session s9 --host host-b`",
 	);
 	expect(
 		chatContextLine([chip], options.webUrl, () => "host b; rm -rf /"),

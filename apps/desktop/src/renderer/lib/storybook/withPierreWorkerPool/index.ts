@@ -1,0 +1,1 @@
+export { withPierreWorkerPool } from "./withPierreWorkerPool";

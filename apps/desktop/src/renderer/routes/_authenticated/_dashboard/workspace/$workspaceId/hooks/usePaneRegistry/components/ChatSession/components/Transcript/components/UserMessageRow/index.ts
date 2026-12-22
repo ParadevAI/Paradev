@@ -1,1 +1,1 @@
-export { type PendingPrompt, UserMessageRow } from "./UserMessageRow";
+export { UserMessageRow } from "./UserMessageRow";

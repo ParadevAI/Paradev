@@ -42,7 +42,7 @@ describe("cloudUsageQueries", () => {
 			workspaceId: "w1",
 		});
 		expect(loaded.boots).toEqual({
-			input: { workspace: "w1", range, limit: 25 },
+			input: { workspace: "w1", range, limit: 15 },
 			enabled: true,
 		});
 	});

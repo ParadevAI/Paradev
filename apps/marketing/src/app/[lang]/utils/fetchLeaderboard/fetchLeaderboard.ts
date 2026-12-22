@@ -83,12 +83,13 @@ export async function fetchModelTrends(
 export async function fetchParticipant(
 	handle: string,
 	options: RangeQuery = {},
+	signal?: AbortSignal,
 ): Promise<ParticipantProfile | null> {
 	try {
-		return await leaderboardClient.leaderboard.public.participant.query({
-			handle,
-			...options,
-		});
+		return await leaderboardClient.leaderboard.public.participant.query(
+			{ handle, ...options },
+			{ signal },
+		);
 	} catch (error) {
 		if (error instanceof TRPCClientError && error.data?.code === "NOT_FOUND") {
 			return null;
@@ -138,8 +139,12 @@ export async function fetchSearch(
 	}
 }
 
-export async function fetchPublicHandles(): Promise<
-	Array<{ handle: string; lastPublishedAt: Date | null }>
+export async function fetchPublicHandles(
+	signal?: AbortSignal,
+): Promise<
+	Array<{ handle: string; lastPublishedAt: Date | null; rank?: number }>
 > {
-	return leaderboardClient.leaderboard.public.handles.query();
+	return leaderboardClient.leaderboard.public.handles.query(undefined, {
+		signal,
+	});
 }

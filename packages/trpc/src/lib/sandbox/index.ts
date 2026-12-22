@@ -26,7 +26,7 @@ export {
 	type ReportSandboxBoxPressureOutcome,
 	reportSandboxBoxPressure,
 } from "./box-pressure";
-export { buildSandboxClaim } from "./claim";
+export { boxVcpus, buildSandboxClaim } from "./claim";
 export { deriveSandboxCredentials } from "./credentials";
 export {
 	listRemoteBranches,
@@ -68,6 +68,7 @@ export {
 	forkDetachedDrive,
 	forkWorkspaceDrive,
 	HOST_SERVICE_PORT,
+	idleStopAt,
 	keepaliveWindowMs,
 	type ListedSandbox,
 	listActiveWorkspaceSandboxes,
@@ -75,7 +76,6 @@ export {
 	listProjectSandboxes,
 	listSandboxSessions,
 	MEMORY_MB_PER_VCPU,
-	promoteSandboxToEnvironment,
 	provisionOnDrive,
 	provisionSandbox,
 	pushManagedEnv,
@@ -90,9 +90,12 @@ export {
 	settleSandbox,
 	stopAndSnapshot,
 	stopForDriveFork,
+	stopIdleSandbox,
 	stopSandbox,
 	stripWorkspaceIdentity,
+	systemClock,
 	topUpSandboxSession,
+	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
 	wakeSandbox,
 } from "./vercel";

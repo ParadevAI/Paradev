@@ -374,7 +374,7 @@ Ano, CLI Paradevu vytváří pracovní prostory a spouští v nich agenty ze she
 <summary>Můžu spouštět kódovací agenty na vzdáleném stroji nebo v cloudu a kontrolovat změny z notebooku?</summary>
 <br />
 
-Ano, se vzdáleným přístupem Paradevu (plán Pro) otevřete z notebooku pracovní prostory hostované na jiném stroji, například na Mac mini nebo serveru. Cloudové pracovní prostory (plány Team a Ultra) spouštějí každý pracovní prostor na vlastním cloudovém stroji, takže agenti pracují dál, i když máte notebook zavřený. [Dokumentace vzdáleného přístupu](https://docs.paradev.com/remote-access)
+Ano, se vzdáleným přístupem Paradevu (plán Pro) otevřete z notebooku pracovní prostory hostované na jiném stroji, například na Mac mini nebo serveru. Cloudové pracovní prostory (placené plány) spouštějí každý pracovní prostor na vlastním cloudovém stroji, takže agenti pracují dál, i když máte notebook zavřený. [Dokumentace vzdáleného přístupu](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -428,7 +428,7 @@ CLI je přibalené k desktopové aplikaci, nebo ho nainstalujte samostatně:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Brzy dorazí iOS aplikace, takže na své agenty dohlédnete i z telefonu.

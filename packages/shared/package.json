@@ -9,6 +9,10 @@
 		"./oauth-resource": "./src/oauth-resource/index.ts",
 		"./browser-api-url": "./src/browser-api-url.ts",
 		"./mdx-to-markdown": "./src/mdx-to-markdown/index.ts",
+		"./detect-git": {
+			"types": "./src/detect-git/index.ts",
+			"default": "./src/detect-git/index.ts"
+		},
 		"./agent-routines": {
 			"types": "./src/agent-routines.ts",
 			"default": "./src/agent-routines.ts"
@@ -148,6 +152,14 @@
 			"types": "./src/cloud-agent-launch.ts",
 			"default": "./src/cloud-agent-launch.ts"
 		},
+		"./agent-run-result": {
+			"types": "./src/agent-run-result.ts",
+			"default": "./src/agent-run-result.ts"
+		},
+		"./chat-session-text": {
+			"types": "./src/chat-session-text.ts",
+			"default": "./src/chat-session-text.ts"
+		},
 		"./cloud-environments": {
 			"types": "./src/cloud-environments.ts",
 			"default": "./src/cloud-environments.ts"
@@ -271,6 +283,18 @@
 		"./sandbox/gate": {
 			"types": "./src/sandbox/gate.ts",
 			"default": "./src/sandbox/gate.ts"
+		},
+		"./sandbox/open": {
+			"types": "./src/sandbox/open.ts",
+			"default": "./src/sandbox/open.ts"
+		},
+		"./sandbox/wake": {
+			"types": "./src/sandbox/wake.ts",
+			"default": "./src/sandbox/wake.ts"
+		},
+		"./sandbox/host-tickets": {
+			"types": "./src/sandbox/host-tickets.ts",
+			"default": "./src/sandbox/host-tickets.ts"
 		},
 		"./sandbox/access": {
 			"types": "./src/sandbox/access.ts",
@@ -516,6 +540,10 @@
 			"types": "./src/channels.ts",
 			"default": "./src/channels.ts"
 		},
+		"./chats-realtime": {
+			"types": "./src/chats-realtime/index.ts",
+			"default": "./src/chats-realtime/index.ts"
+		},
 		"./dev-avatar": {
 			"types": "./src/dev-avatar.ts",
 			"default": "./src/dev-avatar.ts"
@@ -531,6 +559,10 @@
 		"./verify-jwt": {
 			"types": "./src/verify-jwt.ts",
 			"default": "./src/verify-jwt.ts"
+		},
+		"./session-jwt": {
+			"types": "./src/session-jwt/index.ts",
+			"default": "./src/session-jwt/index.ts"
 		},
 		"./install-update-lock": {
 			"types": "./src/install-update-lock.ts",
@@ -583,6 +615,10 @@
 		"./plugins/bundled-skills": {
 			"types": "./src/plugins/bundled-skills.generated.ts",
 			"default": "./src/plugins/bundled-skills.generated.ts"
+		},
+		"./plugins/connect-request": {
+			"types": "./src/plugins/connect-request.ts",
+			"default": "./src/plugins/connect-request.ts"
 		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",
@@ -639,7 +675,7 @@
 		"friendly-words": "1.3.1",
 		"jose": "6.2.13",
 		"rrule": "2.8.1",
-		"semver": "7.7.4",
+		"semver": "7.8.6",
 		"shell-quote": "1.11.0",
 		"smol-toml": "1.9.1",
 		"zod": "4.6.6"

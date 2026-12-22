@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import {
 	type ChatRuntime,
 	FakeHarness,
+	type FakeHarnessScript,
 	type HarnessFactoryOptions,
 	type HarnessStartOptions,
 } from "@superset/chat-runtime";
@@ -24,6 +25,8 @@ let runtime: ChatRuntime;
 let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
+let harnesses: FakeHarness[];
+let script: Pick<FakeHarnessScript, "turns" | "steer">;
 let starts: HarnessStartOptions[];
 let caller: ReturnType<typeof sessionsRouter.createCaller>;
 let ctx: HostServiceContext;
@@ -31,6 +34,8 @@ let ctx: HostServiceContext;
 beforeEach(() => {
 	startDead = false;
 	launches = [];
+	harnesses = [];
+	script = { turns: [[], []] };
 	starts = [];
 	const sqlite = new Database(":memory:");
 	db = drizzle(sqlite, { schema }) as unknown as HostDb;
@@ -92,8 +97,9 @@ beforeEach(() => {
 								},
 							},
 						],
-						turns: [[], []],
+						...script,
 					});
+					harnesses.push(harness);
 					const start = harness.start.bind(harness);
 					harness.start = (startOptions) => {
 						starts.push(startOptions);
@@ -179,6 +185,50 @@ describe("sessions router", () => {
 		expect(continued.sessionId).toBe(created.sessionId);
 		expect(launches).toHaveLength(2);
 	});
+	test("creating, sending to or resuming a chat in an archived workspace unarchives it", async () => {
+		(ctx as unknown as { eventBus: unknown }).eventBus = {
+			broadcastWorkspaceChanged: () => {},
+		};
+		const archive = () =>
+			db
+				.update(schema.workspaces)
+				.set({ archivedAt: Date.now(), archiveReason: "user" })
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.run();
+		const isArchived = () =>
+			db
+				.select({ archivedAt: schema.workspaces.archivedAt })
+				.from(schema.workspaces)
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.get()?.archivedAt != null;
+
+		archive();
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		expect(isArchived()).toBe(false);
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+
+		archive();
+		await caller.send({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+			prompt: "hello",
+		});
+		expect(isArchived()).toBe(false);
+
+		await runtime.live.get(created.sessionId)?.dispose();
+		archive();
+		await caller.resume({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+		expect(isArchived()).toBe(false);
+	});
+
 	test("rejects unsupported agents without terminal fallback", async () => {
 		expect(await caller.capabilities({ agent: "unsupported" })).toEqual({
 			supported: false,
@@ -241,6 +291,88 @@ describe("sessions router", () => {
 		);
 		expect(created.terminalId).toBe(terminalId);
 		expect(runtime.live.get(created.sessionId)?.terminalId).toBe(terminalId);
+	});
+
+	test("send joins the running turn in steer mode and waits for it in queue mode", async () => {
+		script = {
+			steer: true,
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		expect(await caller.send({ ...input, prompt: "Start" })).toMatchObject({
+			queued: false,
+			steered: false,
+		});
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: false, steered: true });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+
+		expect(await caller.send({ ...input, prompt: "Later" })).toMatchObject({
+			queued: true,
+			steered: false,
+		});
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+	});
+
+	test("send in steer mode interrupts the turn of an agent that cannot steer", async () => {
+		script = {
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+				[
+					{
+						kind: "turn",
+						turn: { id: "t2", status: "running", startedAtMs: 2 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		await caller.send({ ...input, prompt: "Start" });
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: true, steered: true });
+		await waitFor(() => harnesses[0]?.prompted.length === 2);
+		expect(harnesses[0]?.steered).toEqual([]);
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.queuedCount === 0,
+		);
+		expect(runtime.live.get(created.sessionId)?.turn?.id).toBe("t2");
 	});
 
 	test("pages read with the before cursor without duplicate or lost events", async () => {
@@ -432,6 +564,7 @@ describe("sessions router", () => {
 			harness: "claude-acp",
 			agentConfigId: "claude-config",
 			terminalId: crypto.randomUUID(),
+			modelId: "claude-other-model",
 			resume: {
 				harnessSessionId: `native-${created.sessionId}`,
 				replacesSessionId: created.sessionId,

@@ -26,6 +26,7 @@ import {
 	WindowControlsInset,
 } from "../WindowControlsInset";
 import { NewWorkspaceButton } from "./components/NewWorkspaceButton";
+import { UpdateButton } from "./components/UpdateButton";
 import { WorkspaceSwitcherButton } from "./components/WorkspaceSwitcherButton";
 import { shellFrameColor } from "./utils/shellFrameColor";
 
@@ -133,13 +134,14 @@ export function TitleBar() {
 							{isListPanelCollapsed && <NewWorkspaceButton />}
 							<PortsDropdown align="start" />
 							<OfflineBadge />
+							<UpdateButton />
 						</ZoomStable>
 					</div>
 					<div className="drag h-full min-w-1 flex-1" />
 				</div>
 				<div
 					className={cn(
-						"flex min-w-min flex-1 overflow-hidden",
+						"flex min-w-0 flex-1 overflow-hidden",
 						mainClaims === 0 && "hidden",
 					)}
 				>
@@ -152,7 +154,7 @@ export function TitleBar() {
 				{mainClaims === 0 && <div className="drag h-full min-w-0 flex-1" />}
 				<div
 					className={cn(
-						"flex min-w-min overflow-hidden",
+						"flex min-w-0 overflow-hidden",
 						sideWidth === null && "hidden",
 					)}
 					style={

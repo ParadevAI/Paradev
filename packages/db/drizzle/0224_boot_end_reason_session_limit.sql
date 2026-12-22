@@ -1,0 +1,1 @@
+ALTER TYPE "public"."cloud_workspace_boot_end_reason" ADD VALUE 'session_limit' BEFORE 'unknown';

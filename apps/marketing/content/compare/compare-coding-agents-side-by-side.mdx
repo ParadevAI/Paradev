@@ -1,6 +1,6 @@
 ---
 title: "How to Compare Coding Agents Side by Side on Your Own Code"
-description: "Give the same task to Claude Code, Codex, Antigravity CLI, and other coding agents, each in its own Git worktree, and keep the best diff. A practical workflow for choosing a coding agent on your own repository."
+description: "Give the same task to Claude Code, Codex, and other agents, each in its own Git worktree, and keep the best diff. A workflow in Paradev."
 date: 2026-10-13
 type: "tutorial"
 competitors:
@@ -45,9 +45,9 @@ Then start one agent in each directory, give each the same prompt, and compare t
 
 ## The Workflow in Paradev
 
-[Paradev](/) is an open-source desktop workspace, under the MIT License, that does the worktree setup for you and runs any CLI agent in it. Claude Code, Codex, Antigravity CLI, Copilot CLI, Cursor's agent, Amp, OpenCode, Droid, Muse Code, Grok Build, Kiro, Devin CLI, Kimi Code, Mistral Vibe, Pi, and Hermes Agent are built-in presets; any other CLI agent runs as a custom command. Each agent uses your own subscription or key, and Paradev never proxies model calls.
+[Paradev](/) is an open-source desktop workspace, under the MIT License, that does the worktree setup for you and runs any CLI agent in it. Claude Code, Codex, Antigravity CLI, Copilot CLI, Cursor's agent, Amp, OpenCode, Droid, Muse Code, Grok Build, Kiro, Devin CLI, Kimi Code, Mistral Vibe, Pi, and Hermes Agent are [built-in presets](https://docs.paradev.com/supported-agents); any other CLI agent runs as a custom command. Each agent uses your own subscription or key, and Paradev never proxies model calls.
 
-1. **Create one workspace per agent from the same base branch.** Each workspace gets its own worktree, branch, and terminal.
+1. **[Create one workspace per agent from the same base branch.](https://docs.paradev.com/recipes/race-agents)** Each workspace gets its own worktree, branch, and terminal.
 2. **Start a different agent in each, with the same prompt.** Keep the prompt identical, including any files or links you attach, so the comparison is fair.
 3. **Let them run in parallel.** The sidebar shows which agents are working and which need input. You can check on them from the [iPhone, iPad, and Android app](/mobile).
 4. **Review each diff.** Open the Changes pane in each workspace to read the diff, and run the app in the in-app browser to try the result.

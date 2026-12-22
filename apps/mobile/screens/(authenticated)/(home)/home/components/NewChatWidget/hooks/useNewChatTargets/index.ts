@@ -1,6 +1,6 @@
 export {
 	CLOUD_TARGET_ID,
+	type NewChatPlace,
 	type NewChatTarget,
-	targetKeyFor,
 	useNewChatTargets,
 } from "./useNewChatTargets";

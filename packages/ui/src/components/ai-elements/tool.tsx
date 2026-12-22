@@ -191,12 +191,10 @@ export const ToolOutput = ({
 		return null;
 	}
 
-	const heading = errorText ? "Error" : (label ?? "Output");
-
 	return (
 		<div className={cn("space-y-1", className)} {...props}>
 			<h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-				{heading}
+				{errorText ? <Trans>Error</Trans> : (label ?? <Trans>Output</Trans>)}
 			</h4>
 			<pre
 				className={cn(

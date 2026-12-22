@@ -374,7 +374,7 @@ Oui, la CLI Paradev crée des espaces de travail et y démarre des agents depuis
 <summary>Puis-je exécuter des agents de codage sur une machine distante ou dans le cloud et relire les changements depuis mon portable ?</summary>
 <br />
 
-Oui, avec l'accès à distance de Paradev (plan Pro), vous ouvrez depuis votre portable des espaces de travail hébergés sur une autre machine, comme un Mac mini ou un serveur. Les espaces de travail cloud (plans Team et Ultra) exécutent chaque espace de travail sur sa propre machine cloud, donc les agents continuent de travailler quand votre portable est fermé. [Documentation de l'accès à distance](https://docs.paradev.com/remote-access)
+Oui, avec l'accès à distance de Paradev (plan Pro), vous ouvrez depuis votre portable des espaces de travail hébergés sur une autre machine, comme un Mac mini ou un serveur. Les espaces de travail cloud (plans payants) exécutent chaque espace de travail sur sa propre machine cloud, donc les agents continuent de travailler quand votre portable est fermé. [Documentation de l'accès à distance](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -428,7 +428,7 @@ La CLI est fournie avec l'app de bureau, ou installez-la seule :
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Une app iOS arrive bientôt pour que vous puissiez suivre vos agents depuis votre téléphone.

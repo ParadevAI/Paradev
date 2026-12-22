@@ -23,7 +23,12 @@ export type {
 } from "./option";
 export { boolean, number, positional, string } from "./option";
 export { formatOutput, table } from "./output";
-export { camelToKebab, isAgentMode, parseArgv } from "./parser";
+export {
+	AGENT_ENV_VARS,
+	camelToKebab,
+	isAgentMode,
+	parseArgv,
+} from "./parser";
 export type { CommandsPluginOptions } from "./plugin";
 export { createCommandsPlugin } from "./plugin";
 export type { CliCommand, CliGroup } from "./router";

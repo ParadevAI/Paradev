@@ -1,9 +1,8 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { pollUntil } from "../../../lib/agent-wait";
+import { boolean, number, string } from "@superset/cli-framework";
+import { terminalsWait } from "@superset/tools/operations/terminals/wait";
+import { withUncappedWait } from "@superset/tools/operations/wait-timeout";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
-
-const POLL_INTERVAL_MS = 500;
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Block until a terminal's screen matches a pattern",
@@ -21,83 +20,24 @@ export default command({
 		timeout: number().min(1).default(600).desc("Seconds before giving up"),
 	},
 	run: async ({ ctx, options, signal }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		let pattern: RegExp;
-		try {
-			pattern = new RegExp(options.match, "m");
-		} catch (error) {
-			throw new CLIError(
-				"--match is not a valid regular expression",
-				String(error),
-			);
-		}
-
-		const { target } = await resolveWorkspaceTarget(
+		const tools = createCliToolContext(
+			ctx,
 			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
 				host: options.host ?? undefined,
 				local: options.local ?? undefined,
 			},
-			options.workspace,
+			{ signal },
 		);
-
-		const client = target.client;
-		const ref = {
-			terminalId: options.terminal,
-			workspaceId: options.workspace,
-		};
-		const { value } = await pollUntil({
-			read: async () => {
-				const [{ text }, { sessions }] = await Promise.all([
-					client.terminal.snapshot.query({
-						...ref,
-						maxLines: options.maxLines ?? undefined,
-					}),
-					client.terminal.list.query({ workspaceId: options.workspace }),
-				]);
-				return {
-					match: pattern.exec(text)?.[0],
-					alive: sessions.some(
-						(session) => session.terminalId === options.terminal,
-					),
-				};
+		return runOperation(
+			withUncappedWait(terminalsWait),
+			{
+				workspaceId: options.workspace,
+				terminalId: options.terminal,
+				match: options.match,
+				maxLines: options.maxLines ?? undefined,
+				timeoutSeconds: options.timeout,
 			},
-			done: ({ match, alive }) => match !== undefined || !alive,
-			timeoutMs: options.timeout * 1000,
-			intervalMs: POLL_INTERVAL_MS,
-			signal,
-		});
-		// The exit can be seen after the screen was read, so read it once more
-		// for output printed just before the terminal ended.
-		const finalScreen = value.alive
-			? null
-			: await client.terminal.snapshot
-					.query({ ...ref, maxLines: options.maxLines ?? undefined })
-					.then((snapshot) => snapshot.text)
-					.catch(() => null);
-		const match =
-			value.match ??
-			(finalScreen === null ? undefined : pattern.exec(finalScreen)?.[0]);
-		if (match !== undefined) {
-			return {
-				data: { terminalId: options.terminal, matched: match },
-				message: match,
-			};
-		}
-		if (!value.alive) {
-			throw new CLIError(
-				`Terminal ${options.terminal} exited without a match for ${options.match}`,
-				"Read its last screen with `paradev terminals read`",
-			);
-		}
-		throw new CLIError(
-			`Timed out after ${options.timeout}s without a match for ${options.match}`,
-			"Check the screen with `paradev terminals read`",
+			tools,
 		);
 	},
 });

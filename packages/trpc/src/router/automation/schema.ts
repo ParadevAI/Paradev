@@ -63,7 +63,7 @@ export const createAutomationSchema = z
 		continueAgentSession: z.boolean().optional(),
 		// With no pinned workspace, the first run's workspace becomes the pin.
 		reuseWorkspace: z.boolean().optional(),
-		// Size of the cloud box each run starts; null = medium.
+		// Size of the cloud box each run starts; null = the default.
 		machineSize: z.enum(MACHINE_SIZES).nullish(),
 		// Optional because an automation may be entirely event-driven. Required
 		// only when no trigger set is supplied, which is the older client shape.
@@ -99,7 +99,7 @@ export const updateAutomationSchema = z.object({
 	group: automationGroupInputSchema.optional(),
 	continueAgentSession: z.boolean().optional(),
 	reuseWorkspace: z.boolean().optional(),
-	// Undefined keeps the existing size; null resets it to medium.
+	// Undefined keeps the existing size; null resets it to the default.
 	machineSize: z.enum(MACHINE_SIZES).nullish(),
 	rrule: rruleBody.optional(),
 	dtstart: z.coerce.date().optional(),
@@ -134,17 +134,11 @@ export const listOrgRunsSchema = z.object({
 	cursor: z
 		.object({ createdAt: z.string().min(1), id: z.string().uuid() })
 		.optional(),
-	status: z.enum(["all", "failed", "missed"]).default("all"),
+	status: z.enum(["all", "failed", "missed", "unsuccessful"]).default("all"),
 	scope: z.enum(["all", "mine"]).default("all"),
 });
 
 export const runPayloadSchema = z.object({ runId: z.string().uuid() });
-
-export const parseRruleSchema = z.object({
-	rrule: rruleBody,
-	timezone: iana,
-	dtstart: z.coerce.date().optional(),
-});
 
 export const sessionKindSchema = z.enum(automationSessionKindValues);
 

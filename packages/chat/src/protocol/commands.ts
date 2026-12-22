@@ -33,6 +33,8 @@ export const createSessionInputSchema = z.object({
 		})
 		.optional(),
 	terminalId: z.string().min(1).optional(),
+	/** `terminalId` names one launch: the chat already made for it in this workspace is returned, also after the host restarted. */
+	reuseLaunchChat: z.boolean().optional(),
 });
 export type CreateSessionInput = z.infer<typeof createSessionInputSchema>;
 
@@ -41,6 +43,8 @@ export const promptInputSchema = z.object({
 	clientId: z.string().min(1),
 	content: z.array(userContentSchema).min(1),
 	steer: z.object({ expectedTurnId: z.string().min(1) }).optional(),
+	/** Joins the running turn only when the agent can take it; otherwise the prompt is queued and the turn keeps running. */
+	softSteer: z.object({ expectedTurnId: z.string().min(1) }).optional(),
 	snapshotWorktree: z.boolean().optional(),
 });
 export type PromptInput = z.infer<typeof promptInputSchema>;

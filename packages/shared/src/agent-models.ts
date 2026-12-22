@@ -1,6 +1,11 @@
 export * from "./model-catalog";
 
-import type { CatalogEffort } from "./model-catalog";
+import type {
+	AgentModelCatalog,
+	CatalogEffort,
+	CatalogModel,
+	CatalogVariant,
+} from "./model-catalog";
 /**
  * Bundled per-agent model, effort, and launch-mode fallbacks for the
  * workspace-create pickers.
@@ -26,6 +31,7 @@ export interface AgentModelOption {
 	 * list has more than one kind of entry in it.
 	 */
 	group?: string;
+	variant?: CatalogVariant;
 }
 
 /**
@@ -65,6 +71,8 @@ export interface AgentModelSupport {
 	 */
 	modelEnv?: string;
 	models: AgentModelOption[];
+	/** The model a launch runs when the user has not picked one. One of `models`. */
+	defaultModel: string;
 }
 
 export interface SupersetChatModel extends AgentModelOption {
@@ -75,7 +83,7 @@ export interface SupersetChatModel extends AgentModelOption {
  * Canonical model catalog served by the cloud `tRPC chat.getModels`.
  */
 export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
-	{ id: "anthropic/claude-opus-5-5", label: "Opus 5.5", provider: "Anthropic" },
+	{ id: "anthropic/claude-opus-5-6", label: "Opus 5.6", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5", label: "Opus 5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-8", label: "Opus 4.8", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-7", label: "Opus 4.7", provider: "Anthropic" },
@@ -91,8 +99,8 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	},
 	{ id: "anthropic/claude-fable-5", label: "Fable 5", provider: "Anthropic" },
 	{
-		id: "anthropic/claude-sonnet-5-5",
-		label: "Sonnet 5.5",
+		id: "anthropic/claude-sonnet-5-6",
+		label: "Sonnet 5.6",
 		provider: "Anthropic",
 	},
 	{ id: "anthropic/claude-sonnet-5", label: "Sonnet 5", provider: "Anthropic" },
@@ -106,6 +114,7 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 		label: "Haiku 4.5",
 		provider: "Anthropic",
 	},
+	{ id: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra", provider: "OpenAI" },
 	{ id: "openai/gpt-6.2-astra", label: "GPT-6.2 Astra", provider: "OpenAI" },
 	{ id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol", provider: "OpenAI" },
 	{ id: "openai/gpt-6.1-sol", label: "GPT-6.1 Sol", provider: "OpenAI" },
@@ -131,6 +140,7 @@ const CURSOR_OTHER_GROUP = "Other";
 export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	{
 		presetId: "claude",
+		defaultModel: "opus",
 		modelFlag: "--model",
 		models: [
 			// Aliases track whatever the CLI considers newest in each family;
@@ -144,9 +154,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "claude-fable-5-2", label: "Fable 5.2", group: PINNED_GROUP },
 			{ id: "claude-fable-5-1", label: "Fable 5.1", group: PINNED_GROUP },
 			{ id: "claude-fable-5", label: "Fable 5", group: PINNED_GROUP },
-			{ id: "claude-opus-5-5", label: "Opus 5.5", group: PINNED_GROUP },
+			{ id: "claude-opus-5-6", label: "Opus 5.6", group: PINNED_GROUP },
 			{ id: "claude-opus-5", label: "Opus 5", group: PINNED_GROUP },
-			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: PINNED_GROUP },
+			{ id: "claude-sonnet-5-6", label: "Sonnet 5.6", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5", label: "Sonnet 5", group: PINNED_GROUP },
 			{ id: "claude-opus-4-8", label: "Opus 4.8", group: PINNED_GROUP },
 			{ id: "claude-opus-4-7", label: "Opus 4.7", group: PINNED_GROUP },
@@ -158,10 +168,12 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "codex",
+		defaultModel: "gpt-6.3-astra",
 		modelFlag: "--model",
 		models: [
 			// Availability is account-dependent; ids and order follow Codex's
-			// live catalog (`codex app-server` → `model/list`, codex 0.169.0).
+			// live catalog (`codex app-server` → `model/list`, codex 0.177.1).
+			{ id: "gpt-6.3-astra", label: "GPT-6.3 Astra" },
 			{ id: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
 			{ id: "gpt-6.2-astra", label: "GPT-6.2 Astra" },
 			{ id: "gpt-6.1-terra", label: "GPT-6.1 Terra" },
@@ -176,6 +188,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "gemini",
+		defaultModel: "gemini-3.1-pro-preview",
 		modelFlag: "--model",
 		models: [
 			{ id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
@@ -186,6 +199,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "agy",
+		defaultModel: "gemini-3.8-flash",
 		modelFlag: "--model",
 		models: [
 			// Family ids; `--effort` picks the level. The catalog is
@@ -193,6 +207,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// against `agy models` (agy 1.4.10, 2026-10-29) except the Gemini 4
 			// models, whose family and level ids ship in the binary (Carbon and
 			// Hydrogen since agy 1.4.11) but need a plan that includes them.
+			{ id: "gemini-4-neon", label: "Gemini 4 Neon" },
 			{ id: "gemini-4-carbon", label: "Gemini 4 Carbon" },
 			{ id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
 			{ id: "gemini-4-argon", label: "Gemini 4 Argon" },
@@ -204,6 +219,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "copilot",
+		defaultModel: "auto",
 		modelFlag: "--model",
 		models: [
 			{ id: "auto", label: "Auto" },
@@ -232,6 +248,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "cursor-agent",
+		defaultModel: "auto",
 		modelFlag: "--model",
 		models: [
 			// cursor-agent has no effort flag: every effort level is its own
@@ -330,6 +347,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "opencode",
+		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
 		models: [
 			// openai ids verified against `opencode models` (2026-08-05), which
@@ -338,9 +356,10 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// appear in that listing; `claude-fable-5-1` was checked against
 			// models.dev directly (2026-09-01), the gpt-6 family likewise
 			// (2026-09-23), `claude-fable-5-2` and the gpt-6.2 family likewise
-			// (2026-11-17).
-			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
-			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12),
+			// `claude-opus-5-6` and `claude-sonnet-5-6` likewise (2026-12-21).
+			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
+			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
@@ -349,6 +368,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "anthropic/claude-sonnet-4-6", label: "Claude Sonnet 4.6" },
 			{ id: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5" },
 			{ id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+			{ id: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra" },
 			{ id: "openai/gpt-6.2-astra", label: "GPT-6.2 Astra" },
 			{ id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol" },
 			{ id: "openai/gpt-6-astra", label: "GPT-6 Astra" },
@@ -361,18 +381,20 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "omp",
+		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
 		models: [
 			// OMP accepts configured role aliases as well as exact
 			// provider/model selectors. Exact ids verified against
 			// `omp models --json` in OMP 18.0.1; `claude-fable-5-1` against the
 			// catalog bundled in OMP 18.1.2; the gpt-6 family against
-			// pi-catalog 18.2.11; `claude-fable-5-2` against pi-catalog 18.18.5.
+			// pi-catalog 18.2.11; `claude-fable-5-2` against pi-catalog 18.18.5;
+			// `claude-opus-5-6` and `claude-sonnet-5-6` against pi-catalog 19.8.7.
 			{ id: "@smol", label: "Configured fast model" },
 			{ id: "@slow", label: "Configured slow model" },
 			{ id: "@plan", label: "Configured plan model" },
-			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
-			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
+			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
@@ -392,6 +414,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "pdev",
+		defaultModel: "pdev/auto",
 		modelFlag: "--model",
 		models: [
 			{ id: "pdev/auto", label: "Auto" },
@@ -403,6 +426,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "vibe",
+		defaultModel: "mistral-medium-3.5",
 		modelFlag: null,
 		modelEnv: "VIBE_ACTIVE_MODEL",
 		models: [
@@ -413,10 +437,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	{
 		// Polygraph's picker selects the harness it launches, not a model: the
 		// selection rides `polygraph session start --agent <id>`. The launch
-		// plumbing is flag-agnostic, so it reuses this catalog. Unset
-		// ("Default") omits the flag and polygraph falls back to its own
-		// `--agent auto` resolution.
+		// plumbing is flag-agnostic, so it reuses this catalog.
 		presetId: "polygraph",
+		defaultModel: "claude",
 		modelFlag: "--agent",
 		models: [
 			{ id: "claude", label: "Claude" },
@@ -461,6 +484,8 @@ export interface AgentEffortSupport {
 	 * is unknown here and may reject the flag (agy's Claude models do).
 	 */
 	requiresModel?: boolean;
+	/** The runtime lists levels per model, and its list wins over `efforts`. */
+	reportsModelEfforts?: boolean;
 }
 
 export interface AgentModeOption extends AgentModelOption {
@@ -597,6 +622,7 @@ const CURSOR_EFFORT_VARIANTS: Readonly<
 };
 
 const AGY_EFFORT_MODELS = [
+	"gemini-4-neon",
 	"gemini-4-carbon",
 	"gemini-4-hydrogen",
 	"gemini-4-argon",
@@ -648,6 +674,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 		presetId: "codex",
 		effortFlag: "-c",
 		effortValuePrefix: "model_reasoning_effort=",
+		reportsModelEfforts: true,
 		efforts: [
 			{ id: "low", label: "Low" },
 			{ id: "medium", label: "Medium" },
@@ -659,6 +686,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 				id: "ultra",
 				label: "Ultra",
 				models: [
+					"gpt-6.3-astra",
 					"gpt-6.2-sol",
 					"gpt-6.2-astra",
 					"gpt-6.1-terra",
@@ -668,6 +696,11 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 					"gpt-5.6-sol",
 					"gpt-5.6-terra",
 				],
+			},
+			{
+				id: "persistent",
+				label: "Persistent",
+				models: ["gpt-6.3-astra"],
 			},
 		],
 	},
@@ -706,7 +739,11 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 			{ id: "low", label: "Low", models: AGY_EFFORT_MODELS },
 			{ id: "medium", label: "Medium", models: AGY_EFFORT_MODELS },
 			{ id: "high", label: "High", models: AGY_EFFORT_MODELS },
-			{ id: "xhigh", label: "xHigh", models: ["gemini-4-hydrogen"] },
+			{
+				id: "xhigh",
+				label: "xHigh",
+				models: ["gemini-4-neon", "gemini-4-hydrogen"],
+			},
 		],
 	},
 	{
@@ -783,9 +820,8 @@ export function getAgentModeSupport(
 
 /**
  * Efforts the given preset offers for `model` — the full curated list minus
- * any option the selected model rejects. An unset model (or an id outside the
- * curated catalog, which `buildAgentModelArgs` drops so the launch runs the
- * agent's own default) keeps the full list. Presets whose effort is a sibling
+ * any option the selected model rejects. An unset or unknown model keeps
+ * the levels every model takes. Presets whose effort is a sibling
  * model id (`modelVariants`) offer only that model's ladder, and nothing when
  * the model is unset or has no ladder. `reported` (the levels the agent listed
  * for this model itself) replaces the bundled table when present.
@@ -809,31 +845,29 @@ export function getAgentEfforts(
 		if (!variants) return [];
 		return support.efforts.filter((effort) => effort.id in variants);
 	}
-	return support.efforts.filter(
-		(effort) => !effort.models || !selected || effort.models.includes(selected),
+	return support.efforts.filter((effort) =>
+		selected
+			? !effort.models || effort.models.includes(selected)
+			: !effort.models,
 	);
 }
 
 /**
  * Argv tokens that select `effort` for the given preset, e.g.
  * `["--effort", "high"]` (codex: `["-c", "model_reasoning_effort=high"]`).
- * Same degrade-to-default contract as `buildAgentModelArgs`: unknown presets,
- * effort ids outside the curated list, and efforts the selected model rejects
- * return `[]`. Presets without an effort flag (cursor-agent) also return `[]`:
- * their effort already rode the `--model` token from `buildAgentModelArgs`.
+ * The effort is sent as written: the agent decides if the model takes it.
+ * Presets without an effort flag (cursor-agent) return `[]`: their effort
+ * rode the `--model` token from `buildAgentModelArgs`.
  */
 export function buildAgentEffortArgs(
 	presetId: string,
 	effort: string | undefined,
-	model?: string,
 	reported?: readonly CatalogEffort[],
 ): string[] {
-	if (!effort) return [];
+	if (!effort || !isWellFormedOptionId(effort)) return [];
 	const support = getAgentEffortSupport(presetId);
 	if (!support?.effortFlag) return [];
 	if (reported?.find((option) => option.id === effort)?.model) return [];
-	const efforts = getAgentEfforts(presetId, model, reported);
-	if (!efforts.some((option) => option.id === effort)) return [];
 	return [support.effortFlag, `${support.effortValuePrefix ?? ""}${effort}`];
 }
 
@@ -851,22 +885,8 @@ export function buildAgentModeArgs(
 	return option ? [...option.args] : [];
 }
 
-/**
- * Whether `model` is an id the preset's launch accepts: a curated picker entry
- * or, for presets whose effort is a sibling model id, any of those siblings.
- * That keeps a preference saved before a sibling was folded into its family
- * (cursor-agent's old "Fable 5 xHigh" entry) launching, and lets CLI callers
- * pass any level id directly.
- */
-export function isCuratedAgentModel(presetId: string, model: string): boolean {
-	const support = getAgentModelSupport(presetId);
-	if (!support) return false;
-	if (support.models.some((option) => option.id === model)) return true;
-	const variants = getAgentEffortSupport(presetId)?.modelVariants;
-	if (!variants) return false;
-	return Object.values(variants).some((ladder) =>
-		Object.values(ladder).includes(model),
-	);
+export function isWellFormedOptionId(id: string): boolean {
+	return /^[^\s\p{Cc}]{1,200}$/u.test(id);
 }
 
 export type AgentModelListing =
@@ -901,29 +921,11 @@ export function getAgentModelListing(
 }
 
 /**
- * True for a bundled model, and for any well-formed id on an agent that lists
- * its own models: the CLI decides whether that id exists.
- */
-export function isLaunchableAgentModel(
-	presetId: string,
-	model: string,
-): boolean {
-	return (
-		isCuratedAgentModel(presetId, model) ||
-		(getAgentModelListing(presetId) !== undefined &&
-			/^[^\s\p{Cc}]{1,200}$/u.test(model))
-	);
-}
-
-/**
  * Argv tokens that select `model` for the given preset, e.g.
- * `["--model", "sonnet"]`. Returns `[]` for unknown presets, presets without
- * a CLI flag (superset chat), an unset model, or a model id that isn't in
- * the preset's curated list — callers can spread the result unconditionally
- * and a stale or arbitrary model id degrades to the CLI default instead of
- * a broken launch. When the preset's effort is a sibling model id
- * (cursor-agent), a curated `effort` swaps that id in; an effort the model
- * has no ladder for launches the model's default level.
+ * `["--model", "sonnet"]`. The id is sent as written, after any replacement
+ * line: the agent decides if it exists. Returns `[]` for presets without a
+ * model flag and for an unset model. When the preset's effort is a sibling
+ * model id (cursor-agent), `effort` swaps that id in.
  */
 export function buildAgentModelArgs(
 	presetId: string,
@@ -931,31 +933,129 @@ export function buildAgentModelArgs(
 	effort?: string,
 	reported?: readonly CatalogEffort[],
 ): string[] {
-	if (!model) return [];
+	if (!model || !isWellFormedOptionId(model)) return [];
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelFlag) return [];
-	if (!isLaunchableAgentModel(presetId, model)) return [];
+	const { modelId } = resolveModel(presetId, model);
 	const variant = !effort
 		? undefined
 		: reported?.length
 			? reported.find((option) => option.id === effort)?.model
-			: getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort];
-	return [support.modelFlag, variant ?? model];
+			: getAgentEffortSupport(presetId)?.modelVariants?.[modelId]?.[effort];
+	return [support.modelFlag, variant ?? modelId];
 }
 
-/**
- * Env vars that select `model` for env-based agents (Vibe has no `--model`
- * flag; the model rides `VIBE_ACTIVE_MODEL`). Same degrade-to-default contract
- * as `buildAgentModelArgs`: unknown presets, presets without `modelEnv`, an
- * unset model, or a model id outside the curated list return `{}`.
- */
+/** Env vars that select `model` for agents that take it from the environment (Vibe). */
 export function buildAgentModelEnv(
 	presetId: string,
 	model: string | undefined,
 ): Record<string, string> {
-	if (!model) return {};
+	if (!model || !isWellFormedOptionId(model)) return {};
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelEnv) return {};
-	if (!support.models.some((option) => option.id === model)) return {};
-	return { [support.modelEnv]: model };
+	return { [support.modelEnv]: resolveModel(presetId, model).modelId };
+}
+
+/** Retired model id to the id that replaces it, per agent. Lines are never removed. */
+export const MODEL_REPLACEMENTS: Readonly<
+	Record<string, Readonly<Record<string, string>>>
+> = {};
+
+/**
+ * The model id a launch sends for `requested`: the id unchanged, unless a
+ * replacement line names its successor. The agent decides if the id exists.
+ */
+export function resolveModel(
+	presetId: string,
+	requested: string,
+	replacements = MODEL_REPLACEMENTS,
+): { modelId: string; replacedFrom?: string } {
+	const lines = replacements[presetId] ?? {};
+	const seen = new Set([requested]);
+	let modelId = requested;
+	for (let next = lines[modelId]; next && !seen.has(next); next = lines[next]) {
+		seen.add(next);
+		modelId = next;
+	}
+	return modelId === requested
+		? { modelId }
+		: { modelId, replacedFrom: requested };
+}
+
+export const DEFAULT_EFFORT_ID = "high";
+
+export interface LaunchSelection {
+	/** The models on offer; undefined when the agent takes no model. */
+	models: CatalogModel[] | undefined;
+	model: CatalogModel | null;
+	efforts: CatalogEffort[];
+	effort: CatalogEffort | null;
+	/** The model the launch names. Null for an unsaved model the agent did not report: the host then decides. */
+	launchModel: string | null;
+	launchEffort: string | null;
+}
+
+/**
+ * The model and effort a launch runs. A saved model is used as written. With
+ * none saved: our default when the agent offers it, else the model the agent
+ * says it runs, else the first one offered.
+ */
+export function resolveLaunchSelection({
+	presetId,
+	saved,
+	catalog,
+}: {
+	presetId: string | null;
+	saved: { model?: string | null; effort?: string | null };
+	catalog?: Pick<AgentModelCatalog, "models" | "defaultModel"> &
+		Partial<Pick<AgentModelCatalog, "availability">>;
+}): LaunchSelection {
+	if (!presetId)
+		return {
+			models: undefined,
+			model: null,
+			efforts: [],
+			effort: null,
+			launchModel: null,
+			launchEffort: null,
+		};
+	const support = getAgentModelSupport(presetId);
+	const offered: CatalogModel[] | undefined = catalog?.models.length
+		? catalog.models
+		: support?.models;
+	const wanted = saved.model
+		? resolveModel(presetId, saved.model).modelId
+		: offered?.some((option) => option.id === support?.defaultModel)
+			? support?.defaultModel
+			: (catalog?.defaultModel?.id ?? offered?.[0]?.id);
+	const model =
+		offered?.find((option) => option.id === wanted) ??
+		(wanted && offered
+			? {
+					id: wanted,
+					label:
+						support?.models.find((option) => option.id === wanted)?.label ??
+						wanted,
+				}
+			: null);
+	const models =
+		model && offered && !offered.includes(model)
+			? [...offered, model]
+			: offered;
+	const efforts: CatalogEffort[] = model?.efforts?.length
+		? model.efforts
+		: getAgentEfforts(presetId, model?.id);
+	const effort =
+		efforts.find((option) => option.id === saved.effort) ??
+		efforts.find((option) => option.id === DEFAULT_EFFORT_ID) ??
+		null;
+	const named = Boolean(saved.model) || catalog?.availability === "reported";
+	return {
+		models,
+		model,
+		efforts,
+		effort,
+		launchModel: named ? (effort?.model ?? model?.id ?? null) : null,
+		launchEffort: effort && !effort.model ? effort.id : null,
+	};
 }

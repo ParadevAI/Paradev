@@ -1,8 +1,8 @@
 ---
 title: "Conductor vs Codex (2026): Local Orchestrator vs OpenAI's Agent"
-description: "Compare Conductor and OpenAI Codex for parallel AI coding. See how a Mac app that runs Codex in worktrees differs from Codex's own cloud app, plus where Paradev fits."
+description: "Conductor vs Codex: a Mac app that runs Codex in local worktrees vs OpenAI's own agent and cloud. Where Paradev fits as a third option."
 date: 2026-07-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - conductor
@@ -16,9 +16,9 @@ keywords:
   - agentic ide
 ---
 
-Conductor is joining Meta and is winding down. Since November 4, 2026, it takes no new sign-ups and the app can no longer be downloaded. This page shows how Conductor and Codex compared, and what existing Conductor users can do.
+Conductor is joining Meta, and its changelog says ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). This page shows how Conductor and Codex compare, and how Conductor users can move to Paradev if they want to.
 
-Conductor and Codex are compared often, but they are different kinds of thing. Codex is OpenAI's coding agent, available as a CLI, an editor extension, a desktop app, and a cloud service. Conductor is a macOS app that runs agents, including Codex, in parallel Git worktrees on your machine. So the real question was where you want Codex to run: inside OpenAI's own app and cloud, or inside a local orchestrator that gives each task its own worktree.
+Conductor and Codex are compared often, but they are different kinds of thing. Codex is OpenAI's coding agent, available as a CLI, an editor extension, a desktop app, and a cloud service. Conductor is a macOS app that runs agents, including Codex, in parallel Git worktrees on your machine, and [Conductor Cloud](https://www.conductor.build/docs/cloud) runs them in managed cloud sandboxes. So the real question is where you want Codex to run: inside OpenAI's own app and cloud, or inside Conductor's orchestrator, locally or in Conductor Cloud, with a workspace per task.
 
 If you want that local orchestration but agent-agnostic on macOS and experimental Linux, [Paradev](/compare/superset-vs-codex) is a third option. This page compares all three.
 
@@ -33,15 +33,15 @@ If you want that local orchestration but agent-agnostic on macOS and experimenta
 | **Parallelism** | Worktree per task (local) | Isolated cloud environments | Local branch-based worktrees; connected hosts; your own Linux servers; cloud workspaces |
 | **Other agents** | Claude Code, Cursor | OpenAI Codex only | Claude Code, OpenCode, Cursor, Gemini, and more |
 | **Platform** | macOS only | CLI, editor, desktop, web, cloud | macOS; experimental Linux AppImage; Windows unavailable |
-| **Pricing** | Not sold; closed to new users since November 4, 2026 | Included with ChatGPT plans | Open source (MIT); free tier + Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/seat/mo |
+| **Pricing** | [Free to use](https://www.conductor.build/docs/reference/harnesses); Conductor Cloud needs a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq) | Included with ChatGPT plans | Open source (MIT); free tier + Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/seat/mo |
 
 ---
 
 ## What Is Conductor?
 
-Conductor is a native macOS app from Melty Labs for running Claude Code, Codex, and Cursor agents in parallel, each in an isolated Git worktree, with a review-and-merge and pull-request flow. It runs those agents locally on your Mac and reuses your existing subscriptions.
+Conductor is a native macOS app, now "Conductor from Meta" on its [site](https://www.conductor.build/), for running Claude Code, Codex, and Cursor agents in parallel, each in an isolated Git worktree, with a review-and-merge and pull-request flow. It runs those agents locally on your Mac or in [Conductor Cloud](https://www.conductor.build/docs/cloud) sandboxes, and reuses your existing subscriptions.
 
-Conductor is joining Meta, announced on November 4, 2026. It no longer takes new sign-ups or sells plans, and existing Pro users keep Pro features for free. The local Mac app gets new models and critical bug fixes until early 2027, then winds down. Conductor Cloud goes read-only on November 13, 2026 and shuts down on November 20, 2026. If you use Conductor today, see [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app and [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and on November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its [docs](https://www.conductor.build/docs/reference/harnesses) say "Conductor is free to use", and [Conductor Cloud](https://www.conductor.build/docs/cloud) needs a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq). If you want to move to Paradev, see [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app and [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
 
 ## What Is Codex?
 
@@ -51,11 +51,11 @@ Codex is OpenAI's agentic coding system, delivered across a terminal CLI, an edi
 
 ### Where the Work Runs
 
-This is the core difference. Conductor runs Codex (and other agents) locally, each task in a Git worktree on your Mac, using your real environment. Codex's own parallelism runs in OpenAI's cloud sandboxes, so your machine can be off but the work happens remotely. Local keeps everything on your disk and offline-capable; cloud is convenient for fire-and-forget tasks.
+Both can run work locally or in the cloud. Conductor runs Codex (and other agents) locally, each task in a Git worktree on your Mac, using your real environment, or in [Conductor Cloud](https://www.conductor.build/docs/cloud), managed sandboxes that keep running after you close your laptop. Codex's own parallelism runs in OpenAI's cloud sandboxes, so your machine can be off but the work happens remotely. Local keeps everything on your disk; cloud is convenient for fire-and-forget tasks.
 
 ### One Agent vs Several
 
-Codex runs OpenAI's Codex. Conductor runs Codex alongside Claude Code and Cursor, so you can compare agents on the same task. If you are all-in on OpenAI, Codex's own app is cohesive. Conductor covered more agents in one place, but it is now closed to new users.
+Codex runs OpenAI's Codex. Conductor runs Codex alongside Claude Code and Cursor, so you can compare agents on the same task. If you are all-in on OpenAI, Codex's own app is cohesive. Conductor covers more agents in one place.
 
 ### Review Flow
 
@@ -67,11 +67,11 @@ Paradev is the option if you want Conductor's local worktree orchestration but a
 
 ## Which Should You Choose?
 
-- **Conductor** is closed to new users and is winding down. If you use it today, follow the [migration guide](https://docs.paradev.com/migrate-from-conductor) to move your work to Paradev.
+- **Choose Conductor** if you want a Mac app for parallel agents with managed [Conductor Cloud](https://www.conductor.build/docs/cloud) sandboxes. If you use it today and want to move, follow the [migration guide](https://docs.paradev.com/migrate-from-conductor).
 - **Choose Codex** if you are standardized on OpenAI and want its cohesive suite with cloud tasks that run while your machine is off.
 - **Choose Paradev** if you want agent-agnostic local orchestration across many agents, on your own machine and remote hosts, not tied to macOS or one vendor.
 
-**Verdict:** Codex is the agent; Conductor is a Mac app that runs it (and others) in local worktrees. Conductor is now closed to new users. Choose Codex for OpenAI's cloud-first suite, and Paradev if you want CLI-agent orchestration on macOS and experimental Linux.
+**Verdict:** Codex is the agent; Conductor is a Mac app that runs it (and others) in local worktrees. Choose Conductor for a Mac app with Conductor Cloud, Codex for OpenAI's cloud-first suite, and Paradev if you want CLI-agent orchestration on macOS and experimental Linux.
 
 ---
 
@@ -83,8 +83,8 @@ No. Codex is OpenAI's coding agent. Conductor is a macOS app that can run Codex 
 
 ### Does Conductor run Codex in the cloud?
 
-The Conductor Mac app runs agents locally on your Mac, each in a Git worktree. Conductor Cloud shuts down on November 20, 2026. Codex's own cloud service runs tasks in OpenAI-managed environments. Paradev also runs Codex locally, and can use your own remote hosts, your own Linux server through Bring Your Own Cloud, or cloud workspaces.
+The Conductor Mac app runs agents locally on your Mac, each in a Git worktree. [Conductor Cloud](https://www.conductor.build/docs/cloud) runs agents in managed cloud sandboxes. Codex's own cloud service runs tasks in OpenAI-managed environments. Paradev also runs Codex locally, and can use your own remote hosts, your own Linux server through Bring Your Own Cloud, or cloud workspaces.
 
 ### What is the difference between Conductor and the Codex app?
 
-The Codex app is OpenAI's own desktop and cloud experience for Codex. Conductor is a third-party Mac app that runs Codex and other agents locally in worktrees, and is now closed to new users. See [Paradev vs Codex App](/compare/superset-vs-codex-app) for the app-specific comparison.
+The Codex app is OpenAI's own desktop and cloud experience for Codex. Conductor is a third-party Mac app that runs Codex and other agents locally in worktrees, with Conductor Cloud for cloud workspaces. See [Paradev vs Codex App](/compare/superset-vs-codex-app) for the app-specific comparison.

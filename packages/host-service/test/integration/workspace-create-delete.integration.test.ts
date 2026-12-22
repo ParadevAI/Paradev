@@ -3,16 +3,18 @@ import { randomUUID } from "node:crypto";
 import {
 	chmodSync,
 	existsSync,
+	mkdirSync,
 	mkdtempSync,
 	realpathSync,
 	renameSync,
 	rmSync,
+	symlinkSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TRPCClientError } from "@trpc/client";
 import { eq } from "drizzle-orm";
-import { workspaces } from "../../src/db/schema";
+import { projects, workspaces } from "../../src/db/schema";
 import { cloudFlows, cloudOk } from "../helpers/cloud-fakes";
 import { createTestHost } from "../helpers/createTestHost";
 import { createGitFixture } from "../helpers/git-fixture";
@@ -61,7 +63,7 @@ describe("workspace.create + workspace.delete integration", () => {
 		expect(existsSync(persisted?.worktreePath ?? "")).toBe(true);
 	});
 
-	test("create() uses the configured host worktree location", async () => {
+	test("create() uses the on-disk spelling under the configured worktree location", async () => {
 		const customRoot = realpathSync(
 			mkdtempSync(join(tmpdir(), "host-service-worktrees-")),
 		);
@@ -72,9 +74,20 @@ describe("workspace.create + workspace.delete integration", () => {
 			});
 			dispose = scenario.dispose;
 
-			await scenario.host.trpc.settings.worktreeLocation.set.mutate({
-				path: customRoot,
+			const base = join(customRoot, "worktrees");
+			const alias = join(customRoot, "alias");
+			mkdirSync(join(base, "myapp", "Feature", "Custom-root"), {
+				recursive: true,
 			});
+			symlinkSync(base, alias);
+			await scenario.host.trpc.settings.worktreeLocation.set.mutate({
+				path: alias,
+			});
+			scenario.host.db
+				.update(projects)
+				.set({ name: "Myapp" })
+				.where(eq(projects.id, scenario.projectId))
+				.run();
 
 			const result = await scenario.host.trpc.workspaces.create.mutate({
 				projectId: scenario.projectId,
@@ -88,10 +101,14 @@ describe("workspace.create + workspace.delete integration", () => {
 				.where(eq(workspaces.id, result?.workspace?.id ?? ""))
 				.get();
 
-			expect(persisted?.worktreePath).toBe(
-				join(customRoot, scenario.projectId, "feature", "custom-root"),
+			const onDisk = realpathSync.native(
+				join(base, "Myapp", "feature", "custom-root"),
 			);
-			expect(existsSync(persisted?.worktreePath ?? "")).toBe(true);
+			expect(persisted?.worktreePath).toBe(onDisk);
+			expect(persisted?.branch).toBe("feature/custom-root");
+			expect(
+				await scenario.repo.git.raw(["worktree", "list", "--porcelain"]),
+			).toContain(`worktree ${onDisk}\n`);
 		} finally {
 			rmSync(customRoot, { recursive: true, force: true });
 		}

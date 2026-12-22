@@ -2,7 +2,7 @@ import { expect, mock, test } from "bun:test";
 import { waitForApproval } from "./waitForApproval";
 
 test("keeps polling a pending sign-in until it is approved", async () => {
-	const answers = ["pending", "pending", "connected"];
+	const answers = ["pending", "pending", "done"];
 	const poll = mock(async () => ({ status: answers.shift() ?? "pending" }));
 	await waitForApproval({
 		poll,
@@ -28,7 +28,7 @@ test("an approval that arrives after the wait was aborted does not count", async
 	const controller = new AbortController();
 	const poll = mock(async () => {
 		controller.abort();
-		return { status: "connected" };
+		return { status: "done" };
 	});
 	await expect(
 		waitForApproval({ poll, intervalMs: 0, signal: controller.signal }),

@@ -76,6 +76,21 @@ describe("buildCloudSidebarWorkspaces", () => {
 		});
 	});
 
+	it("names a workspace from its prompt until the API names it", () => {
+		const layout = build({
+			cloudWorkspaces: [
+				makeCloudWorkspace({
+					id: "new",
+					name: "Cloud workspace",
+					prompt: "Add a dark mode toggle",
+				}),
+			],
+		});
+		expect(layout.repoProjects[0]?.cloudWorkspaces[0]?.name).toBe(
+			"Add a dark mode toggle",
+		);
+	});
+
 	it("files a workspace under the project with the same GitHub repo", () => {
 		const layout = build({
 			cloudWorkspaces: [makeCloudWorkspace({ id: "ws-1" })],

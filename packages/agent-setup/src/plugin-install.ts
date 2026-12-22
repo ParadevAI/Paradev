@@ -58,6 +58,19 @@ const git: typeof execFileAsync = ((
 // along without being named here.
 const SPARSE_PATHS = ["plugins"];
 
+// Git before 2.37 defaults to non-cone mode, where `set` drops top-level files.
+function setSparsePaths(location: string, paths: string[]) {
+	return git("git", [
+		"-c",
+		"core.sparseCheckoutCone=true",
+		"-C",
+		location,
+		"sparse-checkout",
+		"set",
+		...paths,
+	]);
+}
+
 /**
  * The manifest is only readable once something is checked out, so the first
  * checkout takes the conventional directory and this widens it to whatever
@@ -152,6 +165,9 @@ export async function installMarketplace(
 				ref ?? "HEAD",
 			]);
 			await git("git", ["-C", location, "reset", "--hard", "FETCH_HEAD"]);
+			if (!fs.existsSync(path.join(location, MARKETPLACE_FILE))) {
+				await setSparsePaths(location, SPARSE_PATHS);
+			}
 			updated = true;
 		} else {
 			fs.mkdirSync(path.dirname(location), { recursive: true });
@@ -171,13 +187,7 @@ export async function installMarketplace(
 					`https://github.com/${repo}.git`,
 					location,
 				]);
-				await git("git", [
-					"-C",
-					location,
-					"sparse-checkout",
-					"set",
-					...SPARSE_PATHS,
-				]);
+				await setSparsePaths(location, SPARSE_PATHS);
 				await git("git", ["-C", location, "checkout"]);
 			} catch (error) {
 				throw new PluginError(
@@ -194,7 +204,7 @@ export async function installMarketplace(
 
 		const paths = sparsePaths(location);
 		if (paths.length > SPARSE_PATHS.length) {
-			await git("git", ["-C", location, "sparse-checkout", "set", ...paths]);
+			await setSparsePaths(location, paths);
 			await git("git", ["-C", location, "checkout"]);
 		}
 	}

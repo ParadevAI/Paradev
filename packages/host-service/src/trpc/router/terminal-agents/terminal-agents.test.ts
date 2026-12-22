@@ -24,6 +24,7 @@ import {
 	findResumedSuccessor,
 	listAccountRestartCandidates,
 	type ResumeSessionDeps,
+	restartAccountChats,
 	restartAccountSessions,
 	resumeTerminalAgentSession,
 } from "./terminal-agents";
@@ -513,6 +514,51 @@ describe("listAccountRestartCandidates", () => {
 		expect(listAccountRestartCandidates(db, createStore(db), "claude")).toEqual(
 			[],
 		);
+	});
+});
+
+describe("restartAccountChats", () => {
+	it("relaunches the provider's chats that the chat runtime can relaunch, and no terminal", async () => {
+		const db = createTestDb();
+		seedAgentConfig(db);
+		seedAgentConfig(db, {
+			id: CODEX_CONFIG_ID,
+			presetId: "codex",
+			label: "Codex",
+			command: "codex",
+			resumeArgs: ["resume"],
+		});
+		seedLiveBinding(db, { terminalId: "t-terminal" });
+		const store = createStore(db);
+		const seedChat = (chatSessionId: string, agentId: TerminalAgentId) =>
+			store.recordChatEvent({
+				terminalId: `pane-${chatSessionId}`,
+				workspaceId: "ws-1",
+				eventType: "Stop",
+				agentId,
+				chatSessionId,
+				occurredAt: 1,
+			});
+		seedChat("chat-idle", "claude");
+		seedChat("chat-at-work", "claude");
+		seedChat("chat-codex", "codex");
+		const relaunched: string[] = [];
+
+		const restarted = await restartAccountChats(
+			db,
+			store,
+			{
+				canRelaunchSession: (sessionId) => sessionId !== "chat-at-work",
+				relaunchSession: async (sessionId) => {
+					relaunched.push(sessionId);
+					return true;
+				},
+			},
+			"claude",
+		);
+
+		expect(restarted).toEqual(["chat-idle"]);
+		expect(relaunched).toEqual(["chat-idle"]);
 	});
 });
 

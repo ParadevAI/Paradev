@@ -1,0 +1,113 @@
+:root {
+	--slide-duration: 300ms;
+}
+
+[data-sidebar-slide] {
+	--slide-duration: var(--slide-time, 300ms);
+	position: relative;
+	display: flex;
+	flex-shrink: 0;
+	height: 100%;
+}
+
+[data-sidebar-slide][data-edge="right"] {
+	justify-content: flex-end;
+}
+
+.sidebar-slide-layer {
+	display: flex;
+	height: 100%;
+	overflow: hidden;
+	transition: translate var(--slide-duration) ease;
+}
+
+[data-sidebar-slide][data-moving="slide"] > .sidebar-slide-layer {
+	will-change: translate;
+}
+
+[data-sidebar-slide][data-mode="closed"],
+[data-sidebar-slide][data-mode="open"][data-moving="slide"] {
+	width: 0;
+}
+
+[data-sidebar-slide][data-mode="closed"] > .sidebar-slide-layer,
+[data-sidebar-slide][data-mode="open"][data-moving="slide"]
+	> .sidebar-slide-layer {
+	position: absolute;
+	inset-block: 0;
+	z-index: 30;
+	width: var(--slide-width);
+}
+
+[data-sidebar-slide][data-edge="right"] > .sidebar-slide-layer {
+	right: 0;
+}
+
+[data-sidebar-slide][data-edge="left"] > .sidebar-slide-layer {
+	left: 0;
+}
+
+[data-sidebar-slide][data-edge="right"][data-mode="closed"]
+	> .sidebar-slide-layer {
+	translate: 100%;
+}
+
+[data-sidebar-slide][data-edge="left"][data-mode="closed"]
+	> .sidebar-slide-layer {
+	translate: -100%;
+}
+
+[data-sidebar-slide][data-mode="closed"]:not([data-moving])
+	> .sidebar-slide-layer {
+	visibility: hidden;
+}
+
+[data-sidebar-slide][data-mode="open"] {
+	width: calc-size(auto, size);
+}
+
+[data-sidebar-slide][data-mode="expanded"] {
+	width: 100%;
+}
+
+[data-sidebar-slide][data-moving="resize"] {
+	transition: width var(--slide-duration) ease;
+}
+
+[data-sidebar-slide][data-mode="expanded"] > .sidebar-slide-layer {
+	flex: 1;
+	min-width: var(--slide-width);
+}
+
+.slide-follower {
+	width: min(100%, var(--slide-follower-width, 100%));
+	translate: max(0px, (100cqw - var(--slide-follower-width, 100cqw)) / 2) 0;
+}
+
+[data-slide-row]:has(
+		> [data-sidebar-slide][data-mode="open"][data-moving="slide"]
+	)
+	.slide-follower:not(
+		[data-panel-group-direction="horizontal"] *,
+		[data-sidebar-slide] *
+	) {
+	translate: max(
+			0px,
+			(100cqw - var(--slide-width, 0px) - var(--slide-follower-width, 100cqw)) /
+			2
+		)
+		0;
+}
+
+/* Scoped to the row, not :root: a restyle of :root restarts its inherited values. */
+[data-slide-row]:has(> [data-sidebar-slide][data-moving="slide"])
+	.slide-follower {
+	transition: translate var(--slide-duration) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root,
+	[data-sidebar-slide] {
+		--slide-duration: 1ms;
+	}
+}

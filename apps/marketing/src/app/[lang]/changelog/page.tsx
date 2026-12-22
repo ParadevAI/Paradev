@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { FaGithub } from "react-icons/fa";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import {
-	localeUrl,
+	canonicalUrl,
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
@@ -25,23 +25,23 @@ export async function generateMetadata(): Promise<Metadata> {
 	);
 	const description = i18n._(
 		msg({
-			message: "The latest updates, improvements, and new features in Paradev.",
+			message:
+				"Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces.",
 		}),
 	);
 	return {
 		title,
 		description,
 		alternates: {
-			canonical: localeUrl(lang, "/changelog"),
+			...localizedAlternates(lang, "/changelog"),
 			types: {
 				"application/rss+xml": "/changelog.xml",
 			},
-			languages: localizedAlternates(lang, "/changelog").languages,
 		},
 		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,
-			url: localeUrl(lang, "/changelog"),
+			url: canonicalUrl(lang, "/changelog"),
 			images: ["/og-image.png"],
 		}),
 		twitter: {

@@ -171,9 +171,11 @@ export type PromptInputHandle = {
 /**
  * `stacked` puts the toolbar on a row under the text; `inline` is a single
  * pill with the attach button and send controls beside the text, and the
- * toolbar slots are not rendered.
+ * toolbar slots are not rendered; `field` is a form field styled like
+ * `Input`, with no send button and no toolbar slots: Enter adds a line and
+ * ⌘↩ submits.
  */
-export type PromptInputLayout = "stacked" | "inline";
+export type PromptInputLayout = "stacked" | "inline" | "field";
 
 export type PromptInputProps = {
 	ref?: Ref<PromptInputHandle>;
@@ -181,7 +183,7 @@ export type PromptInputProps = {
 	layout?: PromptInputLayout;
 	mentionProviders: ComposerMentionProvider[];
 	commands: PromptInputCommand[];
-	// "background": a turn runs but offers no Stop; Enter queues, ⌘↩ steers.
+	// "background": a turn runs but offers no Stop.
 	status?: "ready" | "streaming" | "background";
 	// Enables the mic button; the app owns speech-to-text.
 	dictation?: PromptInputDictation;
@@ -195,6 +197,10 @@ export type PromptInputProps = {
 	) => false | void | Promise<void>;
 	onStop?: () => void;
 	stopOnEscape?: boolean;
+	/** Enter steers the running turn and ⌘↩ queues. Off, the two swap. */
+	steerByDefault?: boolean;
+	/** ⌘↩ with nothing typed. */
+	onEmptyModifierSubmit?: () => void;
 	allowEmptySubmit?: boolean;
 	disabled?: boolean;
 	pending?: boolean;

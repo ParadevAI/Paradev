@@ -1,8 +1,8 @@
 ---
 title: "Best IDE for OpenAI Codex in 2026: Where to Run It"
-description: "The best places to run OpenAI Codex in 2026, from the CLI and IDE extension to the Codex cloud app and Paradev for parallel worktree sessions."
+description: "Where to run OpenAI Codex in 2026: the CLI, the IDE extension, Codex cloud, and Paradev for parallel local runs in Git worktrees."
 date: 2026-07-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - vs-code
@@ -18,7 +18,9 @@ keywords:
   - codex parallel agents
 ---
 
-OpenAI's Codex is one product with many faces: a terminal CLI, an editor extension, a desktop app, a web experience, and a cloud service that runs tasks in parallel sandboxes. So the best "IDE for Codex" depends on where you want the work to happen. Do you want Codex on your machine, in your editor, or running in the cloud? And do you want to run several Codex tasks at once on the same repository?
+The Codex IDE from OpenAI is the Codex IDE extension, which runs Codex inside VS Code and VS Code-based editors such as Cursor; JetBrains IDEs and Xcode have their own Codex integrations. The best IDE for Codex is the editor you already use for one task at a time, and a workspace that gives each task its own Git worktree, such as Paradev, or Codex cloud when you run several Codex tasks at once.
+
+Codex is one product with many faces: a terminal CLI, an editor extension, the ChatGPT desktop app, a web experience, and a cloud service that runs tasks in parallel sandboxes. So the right choice depends on where you want the work to happen, and on whether you run one task or several on the same repository.
 
 This guide covers each option, including how to get parallel Codex runs with Git worktrees.
 
@@ -29,43 +31,43 @@ This guide covers each option, including how to get parallel Codex runs with Git
 | Where you run Codex | Best for | Parallel tasks on one repo? | Main tradeoff |
 |---|---|---|---|
 | **Paradev** | Running many local Codex tasks at once | Git worktrees for local branch-based workspaces | Not a single-file editor experience |
-| **Codex CLI** | The scriptable, local Codex | Worktrees and an `/agents` view | You review each task yourself |
-| **Codex IDE extension** | Editing alongside Codex | Limited | In-editor, single working copy |
-| **Codex cloud / app** | Fire-and-forget parallel tasks | Yes -- isolated cloud sandboxes | Runs in OpenAI's cloud, tied to a plan |
-| **Cursor** | AI editor that can run Codex-style agents | Local worktrees (its own agents) | Centered on Cursor's own models |
-| **Conductor** | Existing users only; joining Meta, closed to new users | Yes -- worktrees | macOS only |
+| **Codex CLI** | The scriptable, local Codex | An agents overview tracks several tasks | You review each task yourself |
+| **Codex IDE extension** | Editing alongside Codex in VS Code or Cursor | Limited | In-editor, single working copy |
+| **Codex cloud / ChatGPT app** | Fire-and-forget parallel tasks | Yes -- isolated cloud sandboxes; worktree chats in the app | Cloud tasks run in OpenAI's cloud, tied to a plan |
+| **Grok Build (formerly Cursor)** | AI editor with its own parallel agents | Local worktrees (its own agents) | Runs its own agent, not the Codex CLI |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Yes -- worktrees | macOS only |
 
 ## Where You Can Run Codex
 
-Codex shares one account, configuration, and usage limits across its surfaces. The CLI runs locally in your terminal. The IDE extension brings it into your editor. The desktop and web apps add a graphical experience, and the cloud service clones your repo into isolated environments and runs tasks in the background. The key decision is local versus cloud, and single versus parallel.
+Codex shares one account, configuration, and usage limits across its surfaces. The CLI runs locally in your terminal. The IDE extension brings it into your editor. The ChatGPT desktop app, on macOS and Windows with Linux in preview, and the web app add a graphical experience, and the cloud service clones your repo into isolated environments and runs tasks in the background. The key decision is local versus cloud, and single versus parallel.
 
 ## The Options
 
 ### Codex CLI
 
-The CLI is the local, scriptable Codex: it reads your codebase, runs commands, and edits files on your machine. It is the best surface for a single task and for anyone who wants Codex in scripts or over SSH on a remote box. Worktrees have been on by default since September 2026, and the `/agents` view added at OpenAI's DevDay tracks several tasks at once; review across those tasks is still up to you.
+The CLI is the local, scriptable Codex: it reads your codebase, runs commands, and edits files on your machine. It is the best surface for a single task and for anyone who wants Codex in scripts or over SSH on a remote box. The `/agents` view, added at OpenAI's DevDay on September 29, 2026, tracks several tasks at once; review across those tasks is still up to you.
 
 For the direct comparison, see [Paradev vs Codex CLI](/compare/superset-vs-codex).
 
 ### Codex IDE extension
 
-The editor extension puts Codex beside your code so you can review and edit as it works. It is the natural choice if you want Codex inside your existing editor, with the usual single-working-copy limitation for parallel runs.
+The [Codex IDE extension](https://learn.chatgpt.com/docs/codex/ide.md) puts Codex beside your code in VS Code, VS Code Insiders, Cursor, and Windsurf, so you can review and edit as it works, and it can hand a task off to Codex cloud. In Xcode and JetBrains IDEs, you pick Codex in the editor's own AI chat instead. It is the natural choice if you want Codex inside your existing editor, with the usual single-working-copy limitation for parallel runs.
 
-### Codex cloud and desktop app
+### Codex cloud and the ChatGPT desktop app
 
-The Codex cloud experience is the distinctive one: describe a task, and Codex clones your repo into an isolated cloud environment, works in the background without using your machine, and returns a diff and logs to review. You can start several tasks in parallel this way. It is convenient for fire-and-forget work, and it runs in OpenAI's cloud tied to your ChatGPT plan rather than on your local machine. Since DevDay on September 29, 2026, you can also pair the ChatGPT iOS app with a Mac or Windows computer running the desktop app, and start, steer, and review Codex tasks there from your phone.
+The Codex cloud experience is the distinctive one: describe a task, and Codex clones your repo into an isolated cloud environment, works in the background without using your machine, and returns a diff and logs to review. You can start several tasks in parallel this way. It is convenient for fire-and-forget work, and it runs in OpenAI's cloud tied to your ChatGPT plan rather than on your local machine. Locally, the [ChatGPT desktop app](https://learn.chatgpt.com/docs/app.md) runs Codex on macOS and Windows, with Linux in preview, and starts chats in a worktree by default. Since DevDay on September 29, 2026, you can also pair the ChatGPT iOS app with a Mac or Windows computer running the desktop app, and start, steer, and review Codex tasks there from your phone.
 
 For the direct comparison, see [Paradev vs Codex App](/compare/superset-vs-codex-app).
 
-### Cursor
+### Grok Build (formerly Cursor)
 
-Cursor is an AI editor that runs its own parallel agents in local Git worktrees. It is not a dedicated Codex host, but if you want an editor-centric experience with multi-agent runs, it is a strong option alongside running Codex directly.
+[Cursor is now Grok Build](https://cursor.com/), part of SpaceX. It is an AI editor that runs its own parallel agents in local Git worktrees, with models from OpenAI, Anthropic, Google, and others. It is not a dedicated Codex host, but if you want an editor-centric experience with multi-agent runs, it is a strong option alongside running Codex directly. The Codex IDE extension also installs in it.
 
 For the direct comparison, see [Paradev vs Cursor](/compare/superset-vs-cursor).
 
 ### Conductor
 
-Conductor is a macOS app that runs Codex (along with Claude Code, Cursor, and OpenCode) in parallel, each in an isolated Git worktree, with a review-and-merge flow. It is macOS only. Conductor is joining Meta. Since November 4, 2026, it takes no new sign-ups, and you can no longer download the app. Conductor Cloud shuts down on November 20, 2026, and the Mac app gets only new models and critical bug fixes until early 2027. Existing users can follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Conductor is a macOS app that runs Codex (along with Claude Code, Cursor, OpenCode, Muse Code, and Antigravity) in parallel, each in an isolated Git worktree, with a review-and-merge flow. It is macOS only. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 
 For the direct comparison, see [Paradev vs Conductor](/compare/superset-vs-conductor).
 
@@ -76,7 +78,7 @@ Paradev runs the Codex CLI as a first-class agent, using separate Git worktrees 
 ## How To Choose
 
 - For one task or a scriptable/SSH setup, use the Codex CLI.
-- To edit alongside Codex, use the IDE extension.
+- To edit alongside Codex, use the Codex IDE extension in VS Code or Cursor, or the Codex integration in JetBrains or Xcode.
 - For fire-and-forget parallel tasks in the cloud, use Codex cloud.
 - For parallel local Codex runs in separate worktrees, use a workspace like Paradev.
 
@@ -96,19 +98,23 @@ Paradev gives every Codex task its own worktree on your own machine, or its own 
 
 ### Conductor status
 
-Conductor is joining Meta and is closed to new users. Existing users can keep using the Mac app while it winds down.
+Conductor is joining Meta, and its changelog says ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It is a fit for Codex users on a Mac who also want [Conductor Cloud](https://www.conductor.build/docs/cloud).
 
 ## Verdict
 
 The best IDE for Codex depends on where you want work to run. Use the CLI for a single or scripted task, the IDE extension to edit alongside it, and Codex cloud for fire-and-forget parallel tasks in OpenAI's environments. If you want parallel Codex runs on your own machine, each isolated in a Git worktree, a workspace like Paradev is the better answer.
 
-For the broader category, see [Best Agentic IDE in 2026](/compare/best-agentic-ide) and [Best AI Coding Tools and Agents (2026)](/compare/best-ai-coding-agents-2026).
+For the broader category, see [Best Agentic IDE in 2026](/compare/best-agentic-ide), [Best IDE for AI Coding Agents](/compare/best-ide-for-ai-agents), and [Best AI Coding Tools and Agents (2026)](/compare/best-ai-coding-agents-2026). If you also use Claude Code, see [the best IDE for Claude Code](/compare/best-ide-for-claude-code).
 
 ## Frequently Asked Questions
 
+### Is there a Codex IDE?
+
+Not as a separate editor. OpenAI's Codex IDE extension runs Codex inside VS Code, VS Code Insiders, Cursor, and Windsurf, and JetBrains IDEs and Xcode let you pick Codex in their own AI chat. The ChatGPT desktop app also runs Codex with a graphical interface on macOS and Windows, with Linux in preview.
+
 ### What is the best IDE for Codex?
 
-For a single or scripted task, the Codex CLI. For editing alongside it, the IDE extension. For parallel tasks, either Codex cloud (OpenAI's sandboxes) or a local worktree workspace like Paradev.
+For a single or scripted task, the Codex CLI. For editing alongside it, the Codex IDE extension in VS Code or Cursor. For parallel tasks, either Codex cloud (OpenAI's sandboxes) or a local worktree workspace like Paradev.
 
 ### How do I run Codex with Git worktrees?
 

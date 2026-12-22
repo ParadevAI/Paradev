@@ -5,13 +5,19 @@ import { seatLicenseFor } from "./catalog";
 import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
 import type { EnvironmentLimit } from "./environment-limit";
-import { billingRedis } from "./redis";
+import { billingRedis, cacheReadRedis } from "./redis";
 import type { SeatCaps } from "./seat-limit";
 
 const MEMORY_TTL_MS = 10_000;
 const SHARED_TTL_SECONDS = 60;
-const LAST_KNOWN_TTL_SECONDS = 24 * 60 * 60;
+const LAST_KNOWN_TTL_SECONDS = 7 * 24 * 60 * 60;
 const AUTUMN_READ_TIMEOUT_MS = 2_000;
+const CACHE_READ_TIMEOUT_MS = 500;
+
+const cacheReads = cacheReadRedis(CACHE_READ_TIMEOUT_MS);
+
+/** An entry cached before `cloudAccess` was stored reads it from its tier. */
+const TIERS_WITH_CLOUD = ["pro", "team", "ultra", "enterprise"];
 
 const FREE: OrganizationBilling = {
 	tier: "free",
@@ -28,29 +34,9 @@ const FREE: OrganizationBilling = {
 	paymentState: { kind: "ok" },
 	cloudUsage: null,
 	planTier: "free",
+	cloudAccess: false,
 	gatedMachineSizes: [],
 	environmentLimit: 0,
-	seatLimit: null,
-	scheduledSeatLimit: null,
-};
-
-const FAIL_OPEN: OrganizationBilling = {
-	tier: "pro",
-	autumnPlanId: null,
-	status: "active",
-	cancelAt: null,
-	scheduledPlanId: null,
-	scheduledAt: null,
-	periodStart: null,
-	periodEnd: null,
-	startedAt: null,
-	billingInterval: null,
-	lapsed: false,
-	paymentState: { kind: "ok" },
-	cloudUsage: null,
-	planTier: "pro",
-	gatedMachineSizes: [],
-	environmentLimit: null,
 	seatLimit: null,
 	scheduledSeatLimit: null,
 };
@@ -70,11 +56,13 @@ function lastKnownKey(organizationId: string): string {
 
 async function readShared(key: string): Promise<OrganizationBilling | null> {
 	try {
-		const value = await billingRedis.get<OrganizationBilling>(key);
+		const value = await cacheReads.get<OrganizationBilling>(key);
 		if (!value) return value;
+		const planTier = value.planTier ?? value.tier;
 		return {
 			...value,
-			planTier: value.planTier ?? value.tier,
+			planTier,
+			cloudAccess: value.cloudAccess ?? TIERS_WITH_CLOUD.includes(planTier),
 			scheduledPlanId: value.scheduledPlanId ?? null,
 			scheduledAt: value.scheduledAt ?? null,
 			seatLimit: value.seatLimit ?? null,
@@ -127,19 +115,6 @@ async function fetchBilling(
 	}
 }
 
-export function outageBilling(
-	lastKnown: OrganizationBilling | null,
-): OrganizationBilling {
-	if (!lastKnown) return FAIL_OPEN;
-	return {
-		...lastKnown,
-		gatedMachineSizes: [],
-		environmentLimit: null,
-		seatLimit: null,
-		scheduledSeatLimit: null,
-	};
-}
-
 export async function organizationBilling(
 	organizationId: string,
 ): Promise<OrganizationBilling> {
@@ -183,10 +158,10 @@ async function refreshOrganizationBilling(
 	} catch (error) {
 		const lastKnown = await readShared(lastKnownKey(organizationId));
 		console.error(
-			`[billing/plan-state] Autumn unavailable for ${organizationId}; serving ${lastKnown ? "last known" : "fail-open"} state`,
+			`[billing/plan-state] Autumn unavailable for ${organizationId}; serving ${lastKnown ? "last known" : "free"} state`,
 			error,
 		);
-		const fallback = outageBilling(lastKnown);
+		const fallback = lastKnown ?? FREE;
 		memory.set(organizationId, {
 			value: fallback,
 			expiresAt: Date.now() + MEMORY_TTL_MS,
@@ -205,6 +180,12 @@ export async function organizationGatedMachineSizesFromAutumn(
 	organizationId: string,
 ): Promise<MachineSize[]> {
 	return (await organizationBilling(organizationId)).gatedMachineSizes ?? [];
+}
+
+export async function organizationWorkspaceDriveGbFromAutumn(
+	organizationId: string,
+): Promise<number | null> {
+	return (await organizationBilling(organizationId)).workspaceDriveGb ?? null;
 }
 
 export async function organizationEnvironmentLimitFromAutumn(
@@ -243,7 +224,7 @@ export async function invalidateOrganizationBilling(
 ): Promise<void> {
 	memory.delete(organizationId);
 	await billingRedis
-		.del(sharedKey(organizationId))
+		.del(sharedKey(organizationId), lastKnownKey(organizationId))
 		.catch((error) =>
 			console.error("[billing/plan-state] cache invalidate failed", error),
 		);

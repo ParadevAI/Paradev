@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Orchestration for Software Development"
-description: "What agent orchestration means for coding: the primitives (isolation, sessions, review, scheduling, programmatic control), the patterns, and when you actually need it."
+description: "What agent orchestration means for coding: isolation, sessions, review, scheduling, and control, common patterns, what Paradev runs, and when you need it."
 date: 2026-08-17
 lastUpdated: 2026-11-10
 keywords:
@@ -66,13 +66,13 @@ Recurring prompts on a schedule: nightly dependency bumps, morning triage of new
 
 Persistence keeps an agent alive when the app closes. It does nothing when the machine sleeps, loses its network, or goes into a bag. Orchestration at any real size needs somewhere else to run: a second machine you own, a server in your own cloud account, or a hosted sandbox per workspace.
 
-Paradev covers the three: Remote Access for a macOS or Linux machine you add, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) for a Linux server in your own account, and [cloud workspaces](/cloud) on the Team and Ultra plans, where each workspace gets its own cloud machine and keeps working with your laptop closed. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them.
+Paradev covers the three: Remote Access for a macOS or Linux machine you add, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) for a Linux server in your own account, and [cloud workspaces](/cloud) on every paid plan, where each workspace gets its own cloud machine and keeps working with your laptop closed. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them.
 
 ### Programmatic control
 
 An API for the whole loop, so scripts and other agents can create workspaces, launch agents with a prompt, read terminals, and collect results. The emerging standard here is [MCP](https://docs.paradev.com/mcp-server) (Model Context Protocol): expose orchestration as tools, and any MCP-capable agent can drive it. This is how agent-managing-agents setups work in practice, and Paradev ships an MCP server, a [CLI](https://docs.paradev.com/cli/getting-started), and a [TypeScript SDK](https://docs.paradev.com/sdk/getting-started) for exactly this.
 
-![The superset CLI menu: agents, automations, hosts, projects, tasks, terminals, and workspaces, all scriptable from any shell](/changelog/2026-08-09-cli-browser.png)
+![The paradev CLI menu: agents, automations, hosts, projects, tasks, terminals, and workspaces, all scriptable from any shell](/changelog/2026-08-09-cli-browser.png)
 
 ## What Paradev orchestrates
 

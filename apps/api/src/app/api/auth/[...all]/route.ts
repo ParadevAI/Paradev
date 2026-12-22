@@ -1,13 +1,15 @@
 import { setOrganizationCloudTeardown } from "@superset/auth/organization-cloud-teardown";
 import { auth } from "@superset/auth/server";
-import { deleteOrganizationCloud } from "@superset/trpc/organization-teardown";
 import { toNextJsHandler } from "better-auth/next-js";
 
 const ORGANIZATION_DELETE_BUDGET_MS = 30_000;
 
-setOrganizationCloudTeardown((organizationId) =>
-	deleteOrganizationCloud(organizationId, ORGANIZATION_DELETE_BUDGET_MS),
-);
+setOrganizationCloudTeardown(async (organizationId) => {
+	const { deleteOrganizationCloud } = await import(
+		"@superset/trpc/organization-teardown"
+	);
+	return deleteOrganizationCloud(organizationId, ORGANIZATION_DELETE_BUDGET_MS);
+});
 
 const { GET: _GET, POST: _POST } = toNextJsHandler(auth);
 

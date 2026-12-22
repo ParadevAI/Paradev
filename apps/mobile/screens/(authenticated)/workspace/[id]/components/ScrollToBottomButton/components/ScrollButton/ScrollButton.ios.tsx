@@ -9,6 +9,7 @@ import {
 	buttonStyle,
 	frame,
 } from "@expo/ui/swift-ui/modifiers";
+import { useLingui } from "@lingui/react/macro";
 import type {
 	ScrollButtonComponent,
 	ScrollButtonProps,
@@ -35,6 +36,7 @@ export const ScrollButton: ScrollButtonComponent = ({
 	onPress,
 	diameter,
 }) => {
+	const { t } = useLingui();
 	const hostSize = Math.max(SIZE, diameter ?? 0);
 	const labelSize = diameter ? diameter - GLASS_PADDING * 2 : undefined;
 	return (
@@ -49,7 +51,7 @@ export const ScrollButton: ScrollButtonComponent = ({
 					// tiny — the frame is what makes it the 44pt the navigation bar's
 					// own glass buttons render at.
 					frame({ width: SIZE, height: SIZE }),
-					accessibilityLabel("Scroll to bottom"),
+					accessibilityLabel(t({ message: "Scroll to bottom" })),
 				]}
 			>
 				<SwiftUIImage

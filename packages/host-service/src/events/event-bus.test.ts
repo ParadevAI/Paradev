@@ -46,6 +46,30 @@ describe("EventBus agent binding events", () => {
 	});
 });
 
+describe("EventBus liveness", () => {
+	it("answers a client ping with a pong on the same socket only", () => {
+		const eventBus = createEventBus();
+		const pinger: string[] = [];
+		const other: string[] = [];
+		const socket = {
+			readyState: 1,
+			send: (data: string) => pinger.push(data),
+			close() {},
+		};
+		eventBus.handleOpen(socket);
+		eventBus.handleOpen({
+			readyState: 1,
+			send: (data: string) => other.push(data),
+			close() {},
+		});
+
+		eventBus.handleMessage(socket, JSON.stringify({ type: "ping" }));
+
+		expect(pinger.map((data) => JSON.parse(data))).toEqual([{ type: "pong" }]);
+		expect(other).toEqual([]);
+	});
+});
+
 describe("EventBus workspace:create-settled replay", () => {
 	const settled = {
 		workspaceId: "workspace-1",

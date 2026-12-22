@@ -1,8 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import { NextRequest } from "next/server";
-import { config, proxy } from "./proxy";
+import { config, createProxy } from "./proxy";
 
 const ORIGIN = "https://superset.sh";
+const MISSING_HANDLES = new Set(["faq", "swarm"]);
+const proxy = createProxy(async (handle) => {
+	if (MISSING_HANDLES.has(handle)) return "missing";
+	return handle === "api-down" ? "unknown" : "found";
+});
 
 async function run(path: string) {
 	const response = await proxy(new NextRequest(`${ORIGIN}${path}`));
@@ -76,6 +82,35 @@ describe("proxy", () => {
 		expect((await run("/fr/land/other")).rewrite).toBeUndefined();
 	});
 
+	test("sends a missing profile handle to the static 404 page", async () => {
+		expect((await run("/kiet")).rewrite).toBe("/en/user/kiet");
+		expect((await run("/faq")).rewrite).toBe("/en/user/missing--profile");
+		expect((await run("/ja/faq")).rewrite).toBe("/ja/user/missing--profile");
+		expect((await run("/vi/swarm")).rewrite).toBe("/vi/user/missing--profile");
+		for (const locale of ["de", "vi"]) {
+			const response = await proxy(
+				new NextRequest(`${ORIGIN}/${locale}/swarm`),
+			);
+			expect(response.status).toBe(404);
+			expect(response.headers.get("x-robots-tag")).toBe("noindex");
+			expect(
+				response.headers.get("x-middleware-rewrite")?.replace(ORIGIN, ""),
+			).toBe(`/${locale}/user/missing--profile`);
+		}
+		const missing = await proxy(new NextRequest(`${ORIGIN}/faq?ref=x`));
+		expect(missing.status).toBe(404);
+		expect(missing.headers.get("x-robots-tag")).toBe("noindex");
+		expect(missing.headers.get("x-middleware-rewrite")).toBe(
+			`${ORIGIN}/en/user/missing--profile?ref=x`,
+		);
+		const found = await proxy(new NextRequest(`${ORIGIN}/kiet`));
+		expect(found.status).toBe(200);
+		expect(found.headers.get("x-robots-tag")).toBeNull();
+		expect((await run("/api-down")).rewrite).toBe("/en/user/api-down");
+		expect((await run("/user/faq")).location).toBe("/faq");
+		expect(isProfileHandle("missing--profile")).toBe(false);
+	});
+
 	test("serves canonical paths without a redirect", async () => {
 		expect((await run("/careers")).rewrite).toBe("/en/careers");
 		expect(await run("/zh-CN/careers")).toMatchObject({
@@ -84,71 +119,75 @@ describe("proxy", () => {
 		});
 	});
 
-	test("records only the consent region in the cookie", () => {
-		const region = (country: string | null, cookie?: string) => {
+	test("records only the consent region in the cookie", async () => {
+		const region = async (country: string | null, cookie?: string) => {
 			const headers = new Headers();
 			if (country) headers.set("x-vercel-ip-country", country);
 			if (cookie) headers.set("cookie", `paradev-consent-region=${cookie}`);
-			return proxy(
-				new NextRequest(`${ORIGIN}/pricing`, { headers }),
+			return (
+				await proxy(new NextRequest(`${ORIGIN}/pricing`, { headers }))
 			).cookies.get("paradev-consent-region")?.value;
 		};
-		expect(region("DE")).toBe("opt-in");
-		expect(region("gb")).toBe("opt-in");
-		expect(region("CH")).toBe("opt-out");
-		expect(region("US")).toBe("opt-out");
-		expect(region("DE", "opt-in.DE")).toBe("opt-in");
-		expect(region("US", "opt-out.US")).toBe("opt-out");
-		expect(region("US", "opt-out")).toBeUndefined();
+		expect(await region("DE")).toBe("opt-in");
+		expect(await region("gb")).toBe("opt-in");
+		expect(await region("CH")).toBe("opt-out");
+		expect(await region("US")).toBe("opt-out");
+		expect(await region("DE", "opt-in.DE")).toBe("opt-in");
+		expect(await region("US", "opt-out.US")).toBe("opt-out");
+		expect(await region("US", "opt-out")).toBeUndefined();
 	});
 
-	test("puts the visitor's location on the Server-Timing header", () => {
+	test("puts the visitor's location on the Server-Timing header", async () => {
 		const headers = new Headers({
 			"x-vercel-ip-country": "DE",
 			"x-vercel-ip-country-region": "BY",
 			"x-vercel-ip-city": "M%C3%BCnchen",
 		});
 		expect(
-			proxy(new NextRequest(`${ORIGIN}/pricing`, { headers })).headers.get(
-				"server-timing",
-			),
+			(
+				await proxy(new NextRequest(`${ORIGIN}/pricing`, { headers }))
+			).headers.get("server-timing"),
 		).toBe(
 			'geo-country;desc="DE", geo-region;desc="BY", geo-city;desc="M%C3%BCnchen"',
 		);
 		expect(
-			proxy(new NextRequest(`${ORIGIN}/pricing`)).headers.get("server-timing"),
+			(await proxy(new NextRequest(`${ORIGIN}/pricing`))).headers.get(
+				"server-timing",
+			),
 		).toBeNull();
 	});
 
-	test("serves the Markdown twin for a .md URL or a text/markdown request", () => {
-		const rewrite = (path: string, accept?: string) =>
-			proxy(
-				new NextRequest(`${ORIGIN}${path}`, {
-					headers: accept ? { accept } : {},
-				}),
-			)
-				.headers.get("x-middleware-rewrite")
+	test("serves the Markdown twin for a .md URL or a text/markdown request", async () => {
+		const rewrite = async (path: string, accept?: string) =>
+			(
+				await proxy(
+					new NextRequest(`${ORIGIN}${path}`, {
+						headers: accept ? { accept } : {},
+					}),
+				)
+			).headers
+				.get("x-middleware-rewrite")
 				?.replace(ORIGIN, "");
 
-		expect(rewrite("/compare/a-vs-b.md")).toBe("/en/md/compare/a-vs-b");
-		expect(rewrite("/nl/compare/a-vs-b", "text/markdown, */*")).toBe(
+		expect(await rewrite("/compare/a-vs-b.md")).toBe("/en/md/compare/a-vs-b");
+		expect(await rewrite("/nl/compare/a-vs-b", "text/markdown, */*")).toBe(
 			"/nl/md/compare/a-vs-b",
 		);
-		expect(rewrite("/", "text/markdown")).toBe("/index.md");
-		expect(rewrite("/compare/a-vs-b", "text/html, */*")).toBe(
+		expect(await rewrite("/", "text/markdown")).toBe("/index.md");
+		expect(await rewrite("/compare/a-vs-b", "text/html, */*")).toBe(
 			"/en/compare/a-vs-b",
 		);
-		expect(rewrite("/index.md")).toBeUndefined();
-		expect(rewrite("/nothayden.md")).toBeUndefined();
+		expect(await rewrite("/index.md")).toBeUndefined();
+		expect(await rewrite("/nothayden.md")).toBeUndefined();
 	});
 
-	test("advertises the Markdown twin on the HTML page", () => {
-		const page = proxy(new NextRequest(`${ORIGIN}/nl/blog/a-post`));
+	test("advertises the Markdown twin on the HTML page", async () => {
+		const page = await proxy(new NextRequest(`${ORIGIN}/nl/blog/a-post`));
 		expect(page.headers.get("vary")).toBe("Accept");
 		expect(page.headers.get("link")).toBe(
 			'</nl/blog/a-post.md>; rel="alternate"; type="text/markdown"',
 		);
-		const plain = proxy(new NextRequest(`${ORIGIN}/leaderboard`));
+		const plain = await proxy(new NextRequest(`${ORIGIN}/leaderboard`));
 		expect(plain.headers.get("vary")).toBeNull();
 		expect(plain.headers.get("link")).toBeNull();
 	});

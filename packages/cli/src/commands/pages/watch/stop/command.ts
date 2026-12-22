@@ -1,8 +1,12 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { string } from "@superset/cli-framework";
 import { getHostId } from "@superset/shared/host-info";
+import { pagesWatchStop } from "@superset/tools/operations/pages/watch-stop";
 import { command } from "../../../../lib/command";
-import { resolveHostTarget } from "../../../../lib/host-target";
-import { resolvePageId } from "../../pageId";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
+import { pageRefFromArg } from "../../pageRef";
 
 export default command({
 	description: "Stop watching a page for comments",
@@ -10,21 +14,11 @@ export default command({
 		page: string().required().desc("Page id or slug"),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		const pageId = await resolvePageId(ctx, options.page);
-		const target = await resolveHostTarget({
-			requestedHostId: getHostId(),
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-
-		await target.client.pageWatch.unwatch.mutate({ pageId });
-
-		return { data: { pageId }, message: `Stopped watching ${options.page}` };
+		const { data } = await runOperation(
+			pagesWatchStop,
+			{ hostId: getHostId(), ...pageRefFromArg(options.page) },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return { data, message: `Stopped watching ${options.page}` };
 	},
 });

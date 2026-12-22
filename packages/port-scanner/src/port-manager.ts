@@ -9,6 +9,7 @@ import { DetachedProcessResolver } from "./detached.ts";
 import {
 	buildProcessTrees,
 	getListeningPortsForPids,
+	getSystemListeningPorts,
 	type PortInfo,
 	readProcessTable,
 } from "./scanner.ts";
@@ -311,7 +312,7 @@ export class PortManager extends EventEmitter {
 	private async collectSessionPids(
 		scanState: ScanState,
 		force: boolean,
-	): Promise<void> {
+	): Promise<PortInfo[] | null> {
 		const now = Date.now();
 		const dueSessions: {
 			terminalId: string;
@@ -323,8 +324,11 @@ export class PortManager extends EventEmitter {
 			if (!force && !this.isSessionDue(entry, now)) continue;
 			dueSessions.push({ terminalId, pid: entry.pid, session: entry });
 		}
-		if (dueSessions.length === 0) return;
+		if (dueSessions.length === 0) return null;
 
+		const systemPorts = await getSystemListeningPorts(
+			this.ensureScanAbort().signal,
+		);
 		const table = await readProcessTable();
 		const trees = buildProcessTrees(
 			table,
@@ -351,7 +355,11 @@ export class PortManager extends EventEmitter {
 			this.addTerminalPids({ terminalId, workspaceId, pids, scanState });
 		}
 
-		await this.collectDetachedPids(scanState, table);
+		const listenerPids = systemPorts
+			? [...new Set(systemPorts.map(({ pid }) => pid))]
+			: undefined;
+		await this.collectDetachedPids(scanState, table, listenerPids);
+		return systemPorts;
 	}
 
 	/**
@@ -363,12 +371,14 @@ export class PortManager extends EventEmitter {
 	private async collectDetachedPids(
 		scanState: ScanState,
 		table: Awaited<ReturnType<typeof readProcessTable>>,
+		candidatePids?: number[],
 	): Promise<void> {
 		if (scanState.terminalPortMap.size === 0) return;
 		const detached = await this.detachedResolver.resolve({
 			table,
 			excludePids: scanState.allPids,
 			terminalIds: new Set(scanState.terminalPortMap.keys()),
+			candidatePids,
 			signal: this.ensureScanAbort().signal,
 		});
 		for (const [pid, terminalId] of detached) {
@@ -406,18 +416,22 @@ export class PortManager extends EventEmitter {
 	private async buildPortsByTerminal({
 		allPids,
 		pidOwnerMap,
+		systemPorts,
 	}: {
 		allPids: Set<number>;
 		pidOwnerMap: ScanState["pidOwnerMap"];
+		systemPorts: PortInfo[] | null;
 	}): Promise<Map<string, PortInfo[]>> {
 		const portsByTerminal = new Map<string, PortInfo[]>();
 		const allPidList = Array.from(allPids);
 		if (allPidList.length === 0) return portsByTerminal;
 
-		const portInfos = await getListeningPortsForPids(
-			allPidList,
-			this.ensureScanAbort().signal,
-		);
+		const portInfos =
+			systemPorts ??
+			(await getListeningPortsForPids(
+				allPidList,
+				this.ensureScanAbort().signal,
+			));
 		for (const info of portInfos) {
 			const owner = pidOwnerMap.get(info.pid);
 			if (!owner) continue;
@@ -478,11 +492,12 @@ export class PortManager extends EventEmitter {
 
 		try {
 			const scanState = this.createScanState();
-			await this.collectSessionPids(scanState, force);
+			const systemPorts = await this.collectSessionPids(scanState, force);
 
 			const portsByTerminal = await this.buildPortsByTerminal({
 				allPids: scanState.allPids,
 				pidOwnerMap: scanState.pidOwnerMap,
+				systemPorts,
 			});
 
 			this.updatePortsFromScan({
@@ -686,6 +701,7 @@ export class PortManager extends EventEmitter {
 					table,
 					excludePids: new Set([...trees.values()].flat()),
 					terminalIds: new Set([terminalId]),
+					candidatePids: [detectedPort.pid],
 					signal,
 				});
 				if (owners.get(detectedPort.pid) !== terminalId)

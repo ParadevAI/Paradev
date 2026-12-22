@@ -34,6 +34,11 @@ package-lock.json
 pnpm-lock.yaml
 yarn.lock
 /test-results/
+/apps/storybook/storybook-static/
+/apps/storybook/screenshot-diffs/
+/apps/storybook/.vitest/
+/apps/storybook/__screenshots__/*
+!/apps/storybook/__screenshots__/linux/
 /playwright-report/
 /playwright/.cache/
 

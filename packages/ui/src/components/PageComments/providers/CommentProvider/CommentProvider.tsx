@@ -56,6 +56,8 @@ interface CommentContextValue extends CommentStore {
 	rects: Record<string, FrameRect | null>;
 	rectsReady: boolean;
 	setRects: (entries: { id: string; rect: FrameRect | null }[]) => void;
+	/** A fixed clock for relative times; the live clock when unset. */
+	now: Date | undefined;
 }
 
 const CommentContext = createContext<CommentContextValue | null>(null);
@@ -88,6 +90,7 @@ export function CommentProvider({
 	pageOwnerId,
 	enabled: controlledEnabled,
 	onEnabledChange,
+	now,
 	children,
 }: {
 	user: PageCommentUser;
@@ -95,6 +98,7 @@ export function CommentProvider({
 	pageOwnerId?: string | null;
 	enabled?: boolean;
 	onEnabledChange?: (enabled: boolean) => void;
+	now?: Date;
 	children: ReactNode;
 }) {
 	const [uncontrolledEnabled, setUncontrolledEnabled] = useState(false);
@@ -299,6 +303,7 @@ export function CommentProvider({
 			rects,
 			rectsReady,
 			setRects,
+			now,
 		}),
 		[
 			user,
@@ -328,6 +333,7 @@ export function CommentProvider({
 			rects,
 			rectsReady,
 			setRects,
+			now,
 		],
 	);
 

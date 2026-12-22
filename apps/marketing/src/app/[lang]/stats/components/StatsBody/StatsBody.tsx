@@ -9,6 +9,7 @@ import {
 } from "@/app/[lang]/components/ModelBars";
 import { StatStrip } from "@/app/[lang]/components/StatStrip";
 import { TokenSplitBar } from "@/app/[lang]/components/TokenSplitBar";
+import { cacheReadShare } from "@/app/[lang]/utils/cacheReadShare";
 import type {
 	LeaderboardStats,
 	ModelTrends as ModelTrendsData,
@@ -34,12 +35,7 @@ export function StatsBody({
 		models.bySpend,
 		models.byTokens,
 	]);
-	const cacheShare =
-		Number(totals.tokens) > 0
-			? Math.round(
-					(Number(tokenSplit.cachedInput) / Number(totals.tokens)) * 100,
-				)
-			: 0;
+	const cacheShare = Math.round(cacheReadShare(tokenSplit) * 100);
 
 	return (
 		<div className="space-y-6">
@@ -73,7 +69,7 @@ export function StatsBody({
 						}),
 						value: `${cacheShare}%`,
 						hint: t({
-							message: "of all tokens",
+							message: "of input tokens",
 						}),
 					},
 				]}

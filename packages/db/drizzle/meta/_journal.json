@@ -1499,6 +1499,104 @@
       "when": 1796420390408,
       "tag": "0213_environment_builds_provider_sandbox_id",
       "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1796521047422,
+      "tag": "0214_automation_run_error_host_timeout",
+      "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1796583558464,
+      "tag": "0215_user_settings_chat_send_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1796594096067,
+      "tag": "0216_environment_builds_workflow_run_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1796600224338,
+      "tag": "0217_environment_builds_provider_session_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1796640336510,
+      "tag": "0218_chats_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1796726617638,
+      "tag": "0219_user_settings_cloud_onboarded",
+      "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1796820554057,
+      "tag": "0220_chats_task_armed_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1796822212121,
+      "tag": "0221_chats_task_arming_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1796855319665,
+      "tag": "0222_environment_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1796862387079,
+      "tag": "0223_fill_version_again",
+      "breakpoints": true
+    },
+    {
+      "idx": 224,
+      "version": "7",
+      "when": 1796869127796,
+      "tag": "0224_boot_end_reason_session_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1797124225970,
+      "tag": "0225_chat_sessions_creator_workspace_active_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797478202751,
+      "tag": "0226_accounts_provider_id_account_id_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1797513950313,
+      "tag": "0227_user_onboarding",
+      "breakpoints": true
     }
   ]
 }

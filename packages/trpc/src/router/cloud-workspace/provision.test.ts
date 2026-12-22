@@ -5,6 +5,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
+import * as plan from "../../lib/billing/plan";
 import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
@@ -18,21 +19,26 @@ const logged: unknown[] = [];
 const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
-let overlayRoot = false;
 let template: string | null = null;
 const forks: string[] = [];
+const forkSizes: Array<number | undefined> = [];
 let forkError: Error | null = null;
-let environment = { region: "sfo1", sourceKind: "image" };
-stub(environmentBuild, { currentTemplate: async () => template });
+const imageEnvironment = { region: "sfo1", sourceKind: "image" };
+let environment = imageEnvironment;
+stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
-stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
+stub(featureFlags, { organizationFlagEnabled: async () => false });
+stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * 1024 ** 3 });
+let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
 		id: "ws_1",
 		organizationId: "org_1",
 		status: "provisioning",
 		providerSandboxId: "ws-box",
+		version: 1,
+		...(workspaceDrive ? { workspaceDrive } : {}),
 	}),
 });
 stub(sandbox, {
@@ -49,9 +55,12 @@ stub(sandbox, {
 		boxCalls.push(`stop:${name}`);
 		return { sessionId: null };
 	},
-	forkWorkspaceDrive: async (from: string, name: string) => {
+	forkWorkspaceDrive: async (
+		...[from, name, , maxSize]: Parameters<typeof sandbox.forkWorkspaceDrive>
+	) => {
 		if (forkError) throw forkError;
 		forks.push(`${from}->${name}`);
+		forkSizes.push(maxSize);
 	},
 });
 stub(realtime, { nudge: () => {} });
@@ -92,57 +101,82 @@ function rowUpdate(
 	};
 }
 
-describe("a provision under the sandbox-overlay-root flag", () => {
+describe("a provision's drive", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("with the flag on and a current template, the drive's name is on the row and the template forked before the claim; with the flag off, there is no drive", async () => {
+	test("an environment with a template gets a drive forked from it and records version 2", async () => {
 		claimError = new Error("stop after the claim");
-		overlayRoot = true;
 		template = "tpl-1";
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets[0]).toEqual({ workspaceDrive: "drive-ws-box" });
+		expect(sets[0]).toEqual({
+			workspaceDrive: "drive-ws-box",
+			version: 2,
+		});
 		expect(forks).toEqual(["tpl-1->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		sets.length = 0;
-		overlayRoot = false;
-		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
-		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		template = null;
 	});
 
-	test("with no template, an image environment in the overlay region gets an empty drive; a fork environment or another region keeps the old layout", async () => {
+	test("with no template, an image environment in any region gets an empty drive", async () => {
 		claimError = new Error("stop after the claim");
-		overlayRoot = true;
 		forks.length = 0;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(forks).toEqual(["null->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		for (const other of [
-			{ region: "sfo1", sourceKind: "fork" },
-			{ region: "iad1", sourceKind: "image" },
-		]) {
-			environment = other;
-			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-			expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
-		}
-		expect(forks).toHaveLength(1);
-		environment = { region: "sfo1", sourceKind: "image" };
-		overlayRoot = false;
+		environment = { region: "iad1", sourceKind: "image" };
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
+		expect(forks).toHaveLength(2);
+		environment = imageEnvironment;
 	});
 
-	test("a fork that fails fails the row and builds no claim, so no box mounts a drive that is not a fork", async () => {
-		overlayRoot = true;
+	test("an empty drive gets the organization's plan size; a template fork asks for none", async () => {
+		claimError = new Error("stop after the claim");
+		forkSizes.length = 0;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		template = "tpl-1";
-		forkError = new Error("no template to fork drive-ws-box from");
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forkSizes).toEqual([50 * 1024 ** 3, undefined]);
+		template = null;
+		environment = imageEnvironment;
+	});
+
+	test("a fork environment with no template fails the workspace instead of making one without a drive", async () => {
+		environment = { region: "sfo1", sourceKind: "fork" };
+		forks.length = 0;
+		sets.length = 0;
 		const claims = claimedRows.length;
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"failed",
 		);
 		expect(claimedRows).toHaveLength(claims);
-		forkError = null;
-		overlayRoot = false;
+		expect(forks).toEqual([]);
+		expect(sets).not.toContainEqual(
+			expect.objectContaining({ workspaceDrive: expect.anything() }),
+		);
+		expect(sets).toContainEqual(
+			expect.objectContaining({
+				status: "failed",
+				failureReason: "create_failed",
+			}),
+		);
+		environment = imageEnvironment;
+	});
+
+	test("a rerun of a row that already has a drive forks into that drive and writes nothing", async () => {
+		claimError = new Error("stop after the claim");
+		template = "tpl-1";
+		workspaceDrive = "drive-old";
+		forks.length = 0;
+		sets.length = 0;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forks).toEqual(["tpl-1->drive-old"]);
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-old");
+		expect(sets).not.toContainEqual(
+			expect.objectContaining({ workspaceDrive: expect.anything() }),
+		);
+		workspaceDrive = null;
 		template = null;
 	});
 });
@@ -208,7 +242,9 @@ describe("a failed provision records why", () => {
 			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		}
 		expect(
-			sets.map((set) => [set.failureReason, set.failedAt instanceof Date]),
+			sets
+				.filter((set) => "failureReason" in set)
+				.map((set) => [set.failureReason, set.failedAt instanceof Date]),
 		).toEqual([
 			["usage_limit", true],
 			["needs_paid_plan", true],
@@ -248,6 +284,9 @@ describe("a provision whose row another write already moved", () => {
 
 describe("a provision whose host answered", () => {
 	const authorized: { traceId: string; transactionTraceId?: string }[] = [];
+	const created: string[] = [];
+	const released: string[] = [];
+	const steps: string[] = [];
 	const sets: Record<string, unknown>[] = [];
 	const at = 1_789_000_000_000;
 	stub(sandbox, {
@@ -256,20 +295,26 @@ describe("a provision whose host answered", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
-		provisionSandbox: async () => ({
-			providerSandboxId: "ws-box",
-			sandboxUrl: "https://box.test",
-			hostTarget: "https://box.test",
-			expiresAt: null,
-			sessionId: "sess_1",
-		}),
-		settleSandbox: async () => ({
-			stamps: [
-				{ phase: "boot.start", at },
-				{ phase: "host.ready", at: at + 700 },
-			],
-			answeredAt: at + 750,
-		}),
+		provisionSandbox: async () => {
+			created.push("ws-box");
+			return {
+				providerSandboxId: "ws-box",
+				sandboxUrl: "https://box.test",
+				hostTarget: "https://box.test",
+				expiresAt: null,
+				sessionId: "sess_1",
+			};
+		},
+		settleSandbox: async () => {
+			steps.push("settle");
+			return {
+				stamps: [
+					{ phase: "boot.start", at },
+					{ phase: "host.ready", at: at + 700 },
+				],
+				answeredAt: at + 750,
+			};
+		},
 	});
 	stub(meter, {
 		authorizeBoot: async (args: { traceId: string }) => {
@@ -281,13 +326,19 @@ describe("a provision whose host answered", () => {
 			});
 			return { bootId: "boot_1" };
 		},
-		attachBootSession: async () => {},
+		attachBootSession: async () => {
+			steps.push("attach");
+		},
+		releaseBoot: async (bootId: string, cause: string) => {
+			released.push(`${bootId} ${cause}`);
+		},
 	});
 	stub(chatMoves, { queueChatMovesTo: async () => {} });
 	stub(db, {
 		update: () => ({
 			set: (values: Record<string, unknown>) => {
 				sets.push(values);
+				if (values.status === "awake") steps.push("awake");
 				return {
 					where: () =>
 						Object.assign(Promise.resolve([]), {
@@ -302,6 +353,7 @@ describe("a provision whose host answered", () => {
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"provisioned",
 		);
+		expect(steps).toEqual(["attach", "settle", "awake"]);
 		expect(authorized[0]?.transactionTraceId).toMatch(/^[0-9a-f]{32}$/);
 		expect(authorized[0]?.traceId).toBe(authorized[0]?.transactionTraceId);
 		expect(sets.filter((set) => "phases" in set)).toEqual([
@@ -312,6 +364,20 @@ describe("a provision whose host answered", () => {
 				],
 			},
 		]);
+	});
+
+	test("a fork that fails fails the row and makes no box, and the boot authorized beside it is released", async () => {
+		template = "tpl-1";
+		forkError = new Error("no template to fork drive-ws-box from");
+		created.length = 0;
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		forkError = null;
+		environment = imageEnvironment;
+		template = null;
+		expect(created).toEqual([]);
+		expect(released).toEqual(["boot_1 provision_failed"]);
 	});
 });
 
@@ -328,6 +394,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 						organizationId: "org_1",
 						status: "provisioning",
 						providerSandboxId: "ws-box",
+						version: 1,
 					}
 				: undefined;
 		},
@@ -342,6 +409,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 			providerSandboxId: "ws-box",
 			sandboxUrl: "https://box.test",
 		}),
+		settleSandbox: async () => ({ stamps: [], answeredAt: 0 }),
 		deleteSandbox: async (id: string) => {
 			deleted.push(id);
 		},
@@ -352,6 +420,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 	});
 	stub(meter, {
 		authorizeBoot: async () => ({ bootId: "boot_1" }),
+		attachBootSession: async () => {},
 		releaseBoot: async () => {},
 	});
 	stub(db, rowUpdate(false));

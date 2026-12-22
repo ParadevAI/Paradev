@@ -1,96 +1,15 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { OPERATIONS } from "@superset/tools";
 import {
 	type McpToolCallEmitter,
 	setServerToolCallEmitter,
 } from "../define-tool";
+import { registerOperation } from "../register-operation";
+import { WORKSPACE_BOARD_URI } from "../resources/workspace-board";
 
-import * as agentsCreate from "./agents/create";
-import * as agentsList from "./agents/list";
-import * as automationsArchive from "./automations/archive";
-import * as automationsCreate from "./automations/create";
-import * as automationsDelete from "./automations/delete";
-import * as automationsGet from "./automations/get";
-import * as automationsGetPrompt from "./automations/get_prompt";
-import * as automationsList from "./automations/list";
-import * as automationsLogs from "./automations/logs";
-import * as automationsPause from "./automations/pause";
-import * as automationsResume from "./automations/resume";
-import * as automationsRun from "./automations/run";
-import * as automationsSetPrompt from "./automations/set_prompt";
-import * as automationsTriggerOptions from "./automations/trigger_options";
-import * as automationsUpdate from "./automations/update";
-import * as hostsList from "./hosts/list";
-import * as organizationMembersList from "./organization/members/list";
-import * as pagesCommentsList from "./pages/comments/list";
-import * as pagesCommentsReply from "./pages/comments/reply";
-import * as pagesCommentsResolve from "./pages/comments/resolve";
-import * as pagesGet from "./pages/get";
-import * as pagesList from "./pages/list";
-import * as pagesPublish from "./pages/publish";
-import * as pagesPull from "./pages/pull";
-import * as pagesStorage from "./pages/storage";
-import * as pagesVersions from "./pages/versions";
-import * as projectsList from "./projects/list";
-import * as tasksCreate from "./tasks/create";
-import * as tasksDelete from "./tasks/delete";
-import * as tasksGet from "./tasks/get";
-import * as tasksList from "./tasks/list";
-import * as tasksStatusesList from "./tasks/statuses/list";
-import * as tasksUpdate from "./tasks/update";
-import * as terminalsClose from "./terminals/close";
-import * as terminalsCreate from "./terminals/create";
-import * as terminalsList from "./terminals/list";
-import * as terminalsRead from "./terminals/read";
-import * as terminalsSend from "./terminals/send";
-import * as workspacesCreate from "./workspaces/create";
-import * as workspacesDelete from "./workspaces/delete";
-import * as workspacesList from "./workspaces/list";
-import * as workspacesUpdate from "./workspaces/update";
-
-const REGISTRARS = [
-	tasksList,
-	tasksGet,
-	tasksCreate,
-	tasksUpdate,
-	tasksDelete,
-	tasksStatusesList,
-	organizationMembersList,
-	automationsList,
-	automationsGet,
-	automationsGetPrompt,
-	automationsCreate,
-	automationsUpdate,
-	automationsSetPrompt,
-	automationsArchive,
-	automationsDelete,
-	automationsPause,
-	automationsResume,
-	automationsTriggerOptions,
-	automationsRun,
-	automationsLogs,
-	workspacesList,
-	workspacesCreate,
-	workspacesUpdate,
-	workspacesDelete,
-	agentsCreate,
-	agentsList,
-	terminalsCreate,
-	terminalsList,
-	terminalsSend,
-	terminalsRead,
-	terminalsClose,
-	pagesList,
-	pagesGet,
-	pagesVersions,
-	pagesPull,
-	pagesStorage,
-	pagesPublish,
-	pagesCommentsList,
-	pagesCommentsReply,
-	pagesCommentsResolve,
-	projectsList,
-	hostsList,
-];
+const OPERATION_META: Record<string, Record<string, unknown>> = {
+	workspaces_list: { ui: { resourceUri: WORKSPACE_BOARD_URI } },
+};
 
 export interface RegisterToolsOptions {
 	onToolCall?: McpToolCallEmitter;
@@ -101,7 +20,7 @@ export function registerTools(
 	options?: RegisterToolsOptions,
 ): void {
 	setServerToolCallEmitter(server, options?.onToolCall);
-	for (const mod of REGISTRARS) {
-		mod.register(server);
+	for (const operation of OPERATIONS) {
+		registerOperation(server, operation, OPERATION_META[operation.name]);
 	}
 }

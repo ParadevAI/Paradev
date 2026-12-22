@@ -1,0 +1,47 @@
+name: Release Mobile
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platforms to build and submit
+        type: choice
+        options: [all, ios, android]
+        default: all
+
+defaults:
+  tools:
+    bun: 1.4.3
+
+jobs:
+  build_ios:
+    name: Build iOS production
+    if: ${{ inputs.platform != 'android' }}
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  build_android:
+    name: Build Android production
+    if: ${{ inputs.platform != 'ios' }}
+    type: build
+    params:
+      platform: android
+      profile: production
+
+  upload_to_app_store_connect:
+    name: Upload iOS to App Store Connect
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: release
+
+  submit_to_play_production:
+    name: Submit Android to Play production
+    needs: [build_android]
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      profile: release

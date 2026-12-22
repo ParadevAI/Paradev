@@ -41,6 +41,9 @@ export const SANDBOX_PATHS = {
 	homeSeed: "/usr/local/share/superset/home-seed",
 	/** Desktop defaults, an XDG config dir above /etc/xdg; a person's own ~/.config overrides them. */
 	xdgDefaults: "/usr/local/share/superset/xdg",
+	/** Preloaded into host-service; turns on the V8 compile cache the image build fills beside it. */
+	compileCacheImport: "/usr/local/share/superset/compile-cache.mjs",
+	compileCache: "/usr/local/share/superset/compile-cache",
 	backgrounds: "/usr/share/backgrounds/superset",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
@@ -59,6 +62,8 @@ export const SANDBOX_PATHS = {
 	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
 	overlayShared: ["/etc/superset", "/etc/codex"],
 	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
+	/** Run as root right before every stop we send: `freeze`, or `thaw` when the stop failed. */
+	quiesceCommand: "/usr/local/bin/superset-quiesce",
 } as const;
 
 /**
@@ -93,6 +98,14 @@ export function sandboxTemplateDrive(
 export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
 	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
 
+/** A box with its own drive, or on a template-drive environment, runs the newest bundle, not the environment's. */
+export function runsNewestBundle(
+	workspaceDrive: string | null,
+	sourceRef: string,
+): boolean {
+	return !!workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef);
+}
+
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
 	hostService: 4879,
@@ -126,6 +139,9 @@ export const SANDBOX_DISPLAY = {
 export const SANDBOX_TELEMETRY_KEYS = {
 	cloudWorkspaceId: "cloud_workspace.id",
 	organizationId: "organization.id",
+	bootId: "boot.id",
+	environmentId: "environment.id",
+	buildId: "environment_build.id",
 } as const;
 
 /**
@@ -165,6 +181,8 @@ export function sandboxTags(values: SandboxTagValues): Record<string, string> {
 	return tags;
 }
 
+export const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
+
 /** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 
@@ -196,8 +214,6 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
-	/** host-service sends its box events to Sentry Logs. Absent is off. */
-	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
 	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
 	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */
@@ -213,6 +229,8 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID: z.string().uuid().optional(),
 	/** The terminal id the creator promised; the agent launches under it. */
 	SUPERSET_SANDBOX_AGENT_TERMINAL_ID: z.string().uuid().optional(),
+	/** The chat session id the creator asked for; the chat takes it when it is free. */
+	SUPERSET_SANDBOX_AGENT_SESSION_ID: z.string().uuid().optional(),
 });
 
 export type SandboxIdentity = z.infer<typeof sandboxIdentitySchema>;
@@ -324,6 +342,7 @@ export function renderContractShell(): string {
 		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
 		SUPERSET_HOME_SEED_DIR: SANDBOX_PATHS.homeSeed,
 		SUPERSET_XDG_DEFAULTS_DIR: SANDBOX_PATHS.xdgDefaults,
+		SUPERSET_COMPILE_CACHE_IMPORT: SANDBOX_PATHS.compileCacheImport,
 		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
 		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,

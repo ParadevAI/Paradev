@@ -1,5 +1,4 @@
 import { boolean, defineConfig, string } from "@superset/cli-framework";
-import { linguiMacroPlugin } from "@superset/i18n/bun-plugin";
 import { CANONICAL_URLS } from "@superset/shared/constants";
 import { readPublicEnv } from "@superset/shared/public-env";
 import pkg from "./package.json" with { type: "json" };
@@ -11,7 +10,7 @@ export default defineConfig({
 	version: VERSION,
 	commandsDir: "./src/commands",
 	outfile: "./dist/superset",
-	plugins: [linguiMacroPlugin],
+	plugins: "./cli.plugins.ts",
 	define: {
 		"process.env.SUPERSET_VERSION": JSON.stringify(VERSION),
 		"process.env.SUPERSET_CLI_CHANNEL": JSON.stringify(

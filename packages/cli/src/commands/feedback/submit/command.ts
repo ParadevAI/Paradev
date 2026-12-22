@@ -9,6 +9,11 @@ import {
 import os from "node:os";
 import { basename, join } from "node:path";
 import { boolean, CLIError, string } from "@superset/cli-framework";
+import {
+	feedbackSubmit,
+	MAX_ATTACHMENT_TOTAL_BASE64_CHARS,
+	MAX_ATTACHMENTS,
+} from "@superset/tools/operations/feedback/submit";
 import { ApiHttpError } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { env, isDesktopBundled } from "../../../lib/env";
@@ -19,18 +24,10 @@ import {
 	readManifest,
 } from "../../../lib/host/manifest";
 import { resolveOrganizationFromContext } from "../../../lib/resolve-org";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
-/**
- * The tRPC route is a Vercel function, and Vercel rejects request bodies
- * above 4.5 MB with 413 FUNCTION_PAYLOAD_TOO_LARGE before the route's own
- * 14M-char refine ever runs, so that refine is not the real limit. The
- * headroom covers the rest of the body: the report (up to 20k chars), the
- * title, JSON framing, and the diagnostics bundle (under 90k chars encoded).
- */
-const VERCEL_MAX_REQUEST_BODY_BYTES = 4_500_000;
-const REQUEST_BODY_HEADROOM_BYTES = 200_000;
-export const MAX_ATTACHMENT_TOTAL_BASE64_CHARS =
-	VERCEL_MAX_REQUEST_BODY_BYTES - REQUEST_BODY_HEADROOM_BYTES;
+export { MAX_ATTACHMENT_TOTAL_BASE64_CHARS };
+
 /** Raw bytes whose base64 form (4 chars per 3 bytes) fits the encoded budget. */
 export const MAX_ATTACHMENT_TOTAL_BYTES =
 	Math.floor(MAX_ATTACHMENT_TOTAL_BASE64_CHARS / 4) * 3;
@@ -292,19 +289,25 @@ export default command({
 				.catch(() => ctx.config.organizationId);
 			attachments.push(await collectDiagnostics(organizationId));
 		}
-		if (attachments.length > 5) {
-			throw new CLIError("At most 5 attachments per submission");
+		if (attachments.length > MAX_ATTACHMENTS) {
+			throw new CLIError(
+				`At most ${MAX_ATTACHMENTS} attachments per submission`,
+			);
 		}
 
 		try {
-			await ctx.api.support.submitFeedback.mutate({
-				type: options.type,
-				title: options.title,
-				body,
-				appVersion: env.VERSION,
-				os: `${os.platform()} ${os.release()} ${os.arch()}`,
-				attachments: attachments.length > 0 ? attachments : undefined,
-			});
+			return await runOperation(
+				feedbackSubmit,
+				{
+					type: options.type,
+					title: options.title,
+					body,
+					appVersion: env.VERSION,
+					os: `${os.platform()} ${os.release()} ${os.arch()}`,
+					attachments,
+				},
+				createCliToolContext(ctx, { host: undefined, local: undefined }),
+			);
 		} catch (error) {
 			const rejection = describeRejection(error);
 			if (!rejection) throw error;
@@ -315,11 +318,5 @@ export default command({
 					: undefined,
 			);
 		}
-
-		return {
-			data: { submitted: true, attachments: attachments.length },
-			message:
-				"Feedback sent to the Paradev team. A copy was CC'd to your account email; reply there with any follow-up so it stays on the same thread.",
-		};
 	},
 });

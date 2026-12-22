@@ -1,5 +1,7 @@
 import { positional, table } from "@superset/cli-framework";
+import { workspacesActivity } from "@superset/tools/operations/workspaces/activity";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { cloudWorkspaceId } from "../cloudWorkspaceId";
 import { describeActivity } from "./describeActivity";
 
@@ -22,7 +24,11 @@ export default command({
 			["AT", "BY", "WHAT"],
 		),
 	run: async ({ ctx, args }) => {
-		const id = cloudWorkspaceId(args.id as string | undefined);
-		return ctx.api.cloudWorkspace.activity.query({ id });
+		const { data } = await runOperation(
+			workspacesActivity,
+			{ id: cloudWorkspaceId(args.id as string | undefined) },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return data;
 	},
 });

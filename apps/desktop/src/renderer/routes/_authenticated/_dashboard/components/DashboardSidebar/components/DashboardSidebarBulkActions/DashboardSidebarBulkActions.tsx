@@ -8,43 +8,56 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import {
 	LuArchive,
 	LuFolderInput,
 	LuFolderPlus,
-	LuTrash2,
+	LuPin,
 	LuUngroup,
 	LuX,
 } from "react-icons/lu";
+import { useBulkWorkspaceArchiveActions } from "../../hooks/useBulkWorkspaceArchiveActions";
 import { useBulkWorkspaceMoveActions } from "../../hooks/useBulkWorkspaceMoveActions";
-import { useBulkWorkspaceRemoveActions } from "../../hooks/useBulkWorkspaceRemoveActions";
-import { useDashboardSidebarSelection } from "../../providers/DashboardSidebarSelectionProvider";
+import { SESSIONS_CONTAINER } from "../../hooks/useSidebarDnd";
+import {
+	shouldSelectAllWorkspaces,
+	useDashboardSidebarSelection,
+} from "../../providers/DashboardSidebarSelectionProvider";
 import type {
 	DashboardSidebarProject,
+	DashboardSidebarProjectChild,
 	DashboardSidebarWorkspace,
 } from "../../types";
 
 interface DashboardSidebarBulkActionsProps {
 	projects: DashboardSidebarProject[];
+	sessionChildren: DashboardSidebarProjectChild[];
 	children: ReactNode;
 }
 
 export function DashboardSidebarBulkActions({
 	projects,
+	sessionChildren,
 	children,
 }: DashboardSidebarBulkActionsProps) {
 	const { t } = useLingui();
-	const { clearSelection, selectedProjectId } = useDashboardSidebarSelection();
-	const selectedProject = useMemo(
-		() => projects.find((project) => project.id === selectedProjectId) ?? null,
-		[projects, selectedProjectId],
+	const { clearSelection, selectedProjectId, selectWorkspaces } =
+		useDashboardSidebarSelection();
+	const isSessionsLane = selectedProjectId === SESSIONS_CONTAINER;
+	const selectedLaneChildren = useMemo(
+		() =>
+			isSessionsLane
+				? sessionChildren
+				: (projects.find((project) => project.id === selectedProjectId)
+						?.children ?? []),
+		[projects, sessionChildren, selectedProjectId, isSessionsLane],
 	);
 	const { workspacesById, sectionIdByWorkspaceId } = useMemo(() => {
 		const workspaceById = new Map<string, DashboardSidebarWorkspace>();
 		const sectionByWorkspaceId = new Map<string, string>();
 
-		for (const child of selectedProject?.children ?? []) {
+		for (const child of selectedLaneChildren) {
 			if (child.type === "workspace") {
 				workspaceById.set(child.workspace.id, child.workspace);
 				continue;
@@ -60,23 +73,52 @@ export function DashboardSidebarBulkActions({
 			workspacesById: workspaceById,
 			sectionIdByWorkspaceId: sectionByWorkspaceId,
 		};
-	}, [selectedProject]);
+	}, [selectedLaneChildren]);
 	const {
 		createGroupFromSelection,
 		groupedWorkspaceIds,
 		moveSelectionToSection,
+		pinSelection,
 		sectionMenuState,
 		sections,
 		selectedWorkspaces,
 		ungroupSelection,
 	} = useBulkWorkspaceMoveActions({
-		projectId: selectedProjectId,
+		projectId: isSessionsLane ? null : selectedProjectId,
 		workspacesById,
 		sectionIdByWorkspaceId,
 	});
 
-	const { archivableCount, archiveSelection, deletableCount, requestDelete } =
-		useBulkWorkspaceRemoveActions(selectedWorkspaces);
+	const { archivableCount, archiveSelection } =
+		useBulkWorkspaceArchiveActions(selectedWorkspaces);
+
+	const hasSelection = selectedWorkspaces.length > 0;
+	useEffect(() => {
+		if (!hasSelection || selectedProjectId === null) return;
+		const handleKeyDown = (event: KeyboardEvent) => {
+			const hasOpenOverlay =
+				document.querySelector(
+					'[role="dialog"], [role="alertdialog"], [role="menu"]',
+				) !== null;
+			if (
+				!shouldSelectAllWorkspaces({
+					key: event.key,
+					ctrlKey: event.ctrlKey,
+					metaKey: event.metaKey,
+					shiftKey: event.shiftKey,
+					altKey: event.altKey,
+					target: event.target,
+					hasOpenOverlay,
+				})
+			) {
+				return;
+			}
+			event.preventDefault();
+			selectWorkspaces(selectedProjectId, [...workspacesById.keys()]);
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [hasSelection, selectedProjectId, selectWorkspaces, workspacesById]);
 
 	return (
 		<>
@@ -121,6 +163,23 @@ export function DashboardSidebarBulkActions({
 					</span>
 
 					<div className="mx-1 h-4 w-px bg-border" />
+					<Tooltip delayDuration={300}>
+						<TooltipTrigger asChild>
+							<button
+								type="button"
+								onClick={pinSelection}
+								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+								aria-label={t({
+									message: "Pin selected workspaces",
+								})}
+							>
+								<LuPin className="size-3.5" />
+							</button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							<Trans>Pin</Trans>
+						</TooltipContent>
+					</Tooltip>
 
 					<DropdownMenu>
 						<Tooltip delayDuration={300}>
@@ -197,26 +256,6 @@ export function DashboardSidebarBulkActions({
 						</TooltipContent>
 					</Tooltip>
 
-					{deletableCount > 0 && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={requestDelete}
-									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-									aria-label={t({
-										message: "Delete selected workspaces",
-									})}
-								>
-									<LuTrash2 className="size-3.5" />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">
-								<Trans>Delete</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)}
-
 					{archivableCount > 0 && (
 						<Tooltip delayDuration={300}>
 							<TooltipTrigger asChild>
@@ -225,7 +264,7 @@ export function DashboardSidebarBulkActions({
 									onClick={archiveSelection}
 									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
 									aria-label={t({
-										message: "Archive selected cloud workspaces",
+										message: "Archive selected workspaces",
 									})}
 								>
 									<LuArchive className="size-3.5" />

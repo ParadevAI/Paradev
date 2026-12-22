@@ -3,6 +3,7 @@ import {
 	execFile,
 } from "node:child_process";
 import { promisify } from "node:util";
+import { withAppToolsOnPath } from "@superset/agent-setup/paths";
 import { shellEnv } from "shell-env";
 
 const execFileAsync = promisify(execFile);
@@ -221,6 +222,12 @@ export async function getProcessEnvWithShellPath(
 	return env;
 }
 
+export async function getToolEnv(
+	baseEnv: NodeJS.ProcessEnv = process.env,
+): Promise<Record<string, string>> {
+	return withAppToolsOnPath(await getProcessEnvWithShellPath(baseEnv));
+}
+
 /**
  * Execute a command, retrying once with shell environment if it fails with ENOENT.
  * On macOS, GUI apps launched from Finder/Dock get minimal PATH that excludes
@@ -240,7 +247,7 @@ export async function execWithShellEnv(
 		return await execFileAsync(cmd, args, {
 			...options,
 			encoding: "utf8",
-			env: await getProcessEnvWithShellEnv(baseEnv),
+			env: withAppToolsOnPath(await getProcessEnvWithShellEnv(baseEnv)),
 		});
 	} catch (error) {
 		// Only retry on ENOENT (command not found), only on macOS
@@ -267,9 +274,11 @@ export async function execWithShellEnv(
 			);
 
 			// Retry with fixed env (respect caller's other env vars, force PATH if present)
-			const retryEnv = shellEnvResult.PATH
-				? { ...mergedShellEnv, PATH: shellEnvResult.PATH }
-				: mergedShellEnv;
+			const retryEnv = withAppToolsOnPath(
+				shellEnvResult.PATH
+					? { ...mergedShellEnv, PATH: shellEnvResult.PATH }
+					: mergedShellEnv,
+			);
 
 			const result = await execFileAsync(cmd, args, {
 				...options,

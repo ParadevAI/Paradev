@@ -21,8 +21,6 @@ export function describeScreen(
 		switch (sub) {
 			case undefined:
 				return `User is looking at workspace ${name} (its terminal).`;
-			case "sessions":
-				return `User is looking at the sessions of workspace ${name}.`;
 			case "pull-requests":
 			case "pull-request":
 				return `User is looking at pull requests of workspace ${name}.`;

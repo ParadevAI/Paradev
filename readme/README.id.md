@@ -374,7 +374,7 @@ Bisa. Paradev CLI membuat workspace dan memulai agen di dalamnya dari skrip shel
 <summary>Bisakah saya menjalankan agen coding di mesin jarak jauh atau di cloud dan me-review perubahannya dari laptop?</summary>
 <br />
 
-Bisa. Dengan akses jarak jauh Paradev (paket Pro), Anda membuka workspace yang di-host di mesin lain, seperti Mac mini atau server, dari laptop Anda. Workspace cloud (paket Team dan Ultra) menjalankan setiap workspace di mesin cloud-nya sendiri, jadi agen tetap bekerja saat laptop Anda tertutup. [Dokumentasi akses jarak jauh](https://docs.paradev.com/remote-access)
+Bisa. Dengan akses jarak jauh Paradev (paket Pro), Anda membuka workspace yang di-host di mesin lain, seperti Mac mini atau server, dari laptop Anda. Workspace cloud (paket berbayar) menjalankan setiap workspace di mesin cloud-nya sendiri, jadi agen tetap bekerja saat laptop Anda tertutup. [Dokumentasi akses jarak jauh](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -428,7 +428,7 @@ CLI sudah dibundel dengan aplikasi desktop, atau pasang secara terpisah:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Aplikasi iOS segera hadir sehingga Anda bisa memantau agen dari ponsel.

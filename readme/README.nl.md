@@ -374,7 +374,7 @@ Ja, de Paradev-CLI maakt werkruimtes aan en start daarin agents vanuit een shell
 <summary>Kan ik coding agents op een externe machine of in de cloud draaien en de wijzigingen vanaf mijn laptop reviewen?</summary>
 <br />
 
-Ja, met externe toegang van Paradev (Pro-abonnement) open je vanaf je laptop werkruimtes die op een andere machine draaien, zoals een Mac mini of een server. Cloudwerkruimtes (Team- en Ultra-abonnement) draaien elke werkruimte op een eigen cloudmachine, zodat agents doorwerken wanneer je laptop dicht is. [Docs over externe toegang](https://docs.paradev.com/remote-access)
+Ja, met externe toegang van Paradev (Pro-abonnement) open je vanaf je laptop werkruimtes die op een andere machine draaien, zoals een Mac mini of een server. Cloudwerkruimtes (betaalde abonnementen) draaien elke werkruimte op een eigen cloudmachine, zodat agents doorwerken wanneer je laptop dicht is. [Docs over externe toegang](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -428,7 +428,7 @@ De CLI wordt meegeleverd met de desktop-app, of installeer hem los:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Er komt binnenkort een iOS-app zodat je je agents vanaf je telefoon kunt checken.

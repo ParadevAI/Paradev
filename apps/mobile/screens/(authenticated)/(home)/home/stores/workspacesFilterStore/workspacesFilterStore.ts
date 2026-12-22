@@ -9,8 +9,8 @@ import {
 	WORKSPACES_FILTER_VERSION,
 } from "./migrateWorkspacesFilter";
 
-/** Desktop sidebar's sort modes. Projects keep their order in every mode. */
-export type WorkspaceSort = "manual" | "active" | "created";
+/** Desktop sidebar's sort modes, less manual order. Projects keep their order in every mode. */
+export type WorkspaceSort = "active" | "created";
 
 export type CloudStatusFilter = "active" | "archived";
 
@@ -23,10 +23,6 @@ export const SORT_OPTIONS: {
 	value: WorkspaceSort;
 	label: MessageDescriptor;
 }[] = [
-	{
-		label: msg({ message: "Manual order" }),
-		value: "manual",
-	},
 	{
 		label: msg({ message: "Last active" }),
 		value: "active",
@@ -55,7 +51,7 @@ export const useWorkspacesFilterStore = create<WorkspacesFilterStore>()(
 	persist(
 		(set) => ({
 			selection: null,
-			sort: "manual",
+			sort: "active",
 			cloudStatus: "active",
 			cloudCreator: "me",
 			hasHydrated: false,

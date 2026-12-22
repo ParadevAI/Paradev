@@ -16,10 +16,12 @@ export function createStepGrid(clock: () => number | undefined = frameTime) {
 	let x = 0;
 	let y = 0;
 	let samples = 0;
+	let sampledAt: number | undefined;
 
 	const observe = () => {
 		const time = clock();
-		if (time === undefined) return;
+		if (time === undefined || time === sampledAt) return;
+		sampledAt = time;
 		const angle = (2 * Math.PI * time) / FRAME_MS;
 		samples++;
 		const weight = Math.max(PHASE_WEIGHT, 1 / samples);

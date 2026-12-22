@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { Alerter, alert } from "@superset/ui/atoms/Alert";
 import { Avatar } from "@superset/ui/atoms/Avatar";
@@ -17,19 +16,26 @@ import { ShowcaseSection } from "../../../components/ShowcaseSection";
 const REFERENCED_ONLY = [
 	{
 		path: "@superset/ui/form",
-		note: "react-hook-form bindings (FormField, FormItem, FormMessage…)",
+		note: msg({
+			message: "react-hook-form bindings (FormField, FormItem, FormMessage…)",
+		}),
 	},
 	{
 		path: "@superset/ui/chart",
-		note: "Recharts container + tooltip themed via --chart-1…5 tokens",
+		note: msg({
+			message: "Recharts container + tooltip themed via --chart-1…5 tokens",
+		}),
 	},
 	{
 		path: "@superset/ui/sidebar",
-		note: "Full app sidebar system (SidebarProvider, SidebarMenu…)",
+		note: msg({
+			message: "Full app sidebar system (SidebarProvider, SidebarMenu…)",
+		}),
 	},
 ];
 
 export function SupersetSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="superset"
@@ -259,7 +265,7 @@ export function SupersetSection() {
 						>
 							<code className="font-mono text-xs">{entry.path}</code>
 							<span className="text-xs text-muted-foreground">
-								{entry.note}
+								{i18n._(entry.note)}
 							</span>
 						</div>
 					))}

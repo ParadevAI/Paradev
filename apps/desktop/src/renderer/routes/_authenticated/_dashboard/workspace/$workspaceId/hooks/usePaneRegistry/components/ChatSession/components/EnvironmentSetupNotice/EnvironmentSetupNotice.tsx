@@ -8,8 +8,8 @@ import {
 	withEnvironmentSetupSkill,
 } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
+import { setupNotice } from "../../utils/setupNotice";
 
-/** Offered to an environment's creator until it has a build ("image" means it never had one). */
 export function EnvironmentSetupNotice({
 	workspaceId,
 	onSetUp,
@@ -19,11 +19,7 @@ export function EnvironmentSetupNotice({
 }) {
 	const { data: session } = authClient.useSession();
 	const environment = useWorkspaceEnvironment(workspaceId);
-	if (
-		environment?.sourceKind !== "image" ||
-		!session?.user?.id ||
-		environment.createdByUserId !== session.user.id
-	) {
+	if (!environment || setupNotice(environment, session?.user?.id) !== "offer") {
 		return null;
 	}
 	const environmentUrl = new URL(

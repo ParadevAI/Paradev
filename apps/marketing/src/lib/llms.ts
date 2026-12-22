@@ -52,8 +52,8 @@ export function buildCompanyFactsSection(): string[] {
 		`- **Security**: ${BRAND.NAME} has completed a SOC 2 Type II audit; request the report at ${COMPANY.TRUST_URL}.`,
 		"- **Pages**: agents publish self-contained HTML reports as Pages with version history and pinned comments; a page can be shared with anyone who has the link.",
 		`- **Isolation**: ${PRODUCT_ISOLATION_SUMMARY}`,
-		`- **Pricing**: free tier plus paid seats (see ${baseUrl}/pricing). ${BRAND.NAME} never proxies model API calls; you bring your own agent subscriptions and API keys. Free covers one user with local workspaces, the desktop app, and the CLI. Pro adds remote access, automations, the mobile app, and Linear and Slack integrations. Team and Ultra add cloud workspaces, with one shared pool of GB-hours per seat. Enterprise adds SSO, SCIM, audit logs, an uptime SLA, and priority support.`,
-		"- **Cloud workspaces**: workspaces that run in the cloud and work from desktop, iPhone, iPad, and Android without keeping your own computer connected, on the Team and Ultra plans. Remote access to your own machines is a separate option on Pro.",
+		`- **Pricing**: free tier plus paid seats (see ${baseUrl}/pricing). ${BRAND.NAME} never proxies model API calls; you bring your own agent subscriptions and API keys. Free covers one user with local workspaces, the desktop app, and the CLI. Pro adds remote access, automations, the mobile app, and Linear and Slack integrations. Every paid plan (Pro, Team, and Ultra) includes cloud workspaces, with one shared pool of GB-hours per seat. Enterprise adds SSO, SCIM, audit logs, an uptime SLA, and priority support.`,
+		"- **Cloud workspaces**: workspaces that run in the cloud and work from desktop, iPhone, iPad, and Android without keeping your own computer connected, on every paid plan. Remote access to your own machines is a separate option on Pro.",
 		`- **Agents**: works with any CLI coding agent, including Claude Code, OpenAI Codex, OpenCode, Gemini CLI, Copilot, Cursor Agent, Amp, Grok Build, Kimi Code, Mistral Vibe, Devin, and Muse Code, plus custom agents you add.`,
 	];
 }
@@ -111,8 +111,8 @@ export function buildDeveloperResourcesSection(): string[] {
 		`- [OAuth authorization server metadata](${MCP_AUTH_URL}/.well-known/oauth-authorization-server): RFC 8414`,
 		`- [Web Bot Auth key directory](${baseUrl}/.well-known/http-message-signatures-directory): Ed25519 keys ${BRAND.NAME}-operated agents sign requests with (RFC 9421)`,
 		`- [Agent skills](${baseUrl}/skills): official skills for the CLI and MCP server; install with \`npx skills add ${baseUrl}\``,
-		`- [CLI](${docsUrl}/cli/getting-started): \`brew install paradevai/tap/superset\` (Homebrew tap: https://github.com/paradevai/homebrew-tap) or \`curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh\`; reference at ${docsUrl}/cli/cli-reference`,
-		`- [TypeScript SDK](${docsUrl}/sdk/getting-started): \`npm install @superset_sh/sdk\``,
+		`- [CLI](${docsUrl}/cli/getting-started): \`brew install paradevai/tap/paradev\` (Homebrew tap: https://github.com/paradevai/homebrew-tap) or \`curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh\`; reference at ${docsUrl}/cli/cli-reference`,
+		`- [TypeScript SDK](${docsUrl}/sdk/getting-started): \`npm install @superset_sh/sdk\`, then \`import Paradev from '@superset_sh/sdk'\``,
 		`- [Docs llms.txt](${docsUrl}/llms.txt): scoped context for the documentation`,
 		`- [API llms.txt](${baseUrl}/api/llms.txt): scoped index of the API surface`,
 		`- [Blog llms.txt](${baseUrl}/blog/llms.txt): scoped index of blog posts`,

@@ -1,7 +1,6 @@
 import { db } from "@superset/db/client";
 import { connections } from "@superset/db/schema";
 import {
-	CONNECTOR_SLUGS,
 	type ConnectorMethod,
 	getConnector,
 } from "@superset/shared/connectors";
@@ -16,6 +15,7 @@ import {
 	requireConnector,
 	upsertConnection,
 } from "../../lib/connectors";
+import { sendPluginConnected } from "../../lib/plugin-activation";
 import { personProcedure } from "../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
 import { forgetUpstreamTools } from "../plugins/proxy";
@@ -29,20 +29,6 @@ function methodSummary(method: ConnectorMethod) {
 }
 
 export const connectorsRouter = {
-	catalog: personProcedure.query(() =>
-		CONNECTOR_SLUGS.map((slug) => {
-			const connector = requireConnector(slug);
-			return {
-				slug,
-				displayName: connector.displayName,
-				icon: connector.icon,
-				category: connector.category,
-				scope: connector.scope,
-				methods: connector.methods.map(methodSummary),
-			};
-		}),
-	),
-
 	get: personProcedure
 		.input(z.object({ slug: z.string() }))
 		.query(({ input }) => {
@@ -169,6 +155,17 @@ export const connectorsRouter = {
 						: "Already connected in another organization",
 				});
 
+			if (!ctx.client?.telemetryOff) {
+				sendPluginConnected({
+					userId: ctx.session.user.id,
+					organizationId: input.organizationId,
+					connectionId: result.connectionId,
+					plugin: null,
+					connector: input.slug,
+					authMethod: "api_key",
+					isReconnect: result.isReconnect,
+				});
+			}
 			return { connectionId: result.connectionId };
 		}),
 

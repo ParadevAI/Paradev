@@ -7,7 +7,7 @@ import {
 	mock,
 	test,
 } from "bun:test";
-import type { CodeViewItem } from "@pierre/diffs";
+import type { CodeViewItem, FileDiffMetadata } from "@pierre/diffs";
 import type { AppRouter } from "@superset/host-service/trpc";
 import type { TRPCLink } from "@trpc/client";
 import type { ReactNode } from "react";
@@ -46,6 +46,7 @@ const { QueryClient, QueryClientProvider } = await import(
 const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@superset/workspace-client");
 const { useDiffCodeViewItems } = await import("./useDiffCodeViewItems");
+const { createNewFileEditDiff } = await import("../../utils/editableDiff");
 
 const hostLink: TRPCLink<AppRouter> = () => (call) =>
 	observable((observer) => {
@@ -84,6 +85,18 @@ const FILE_B = [
 	"@@ -1,1 +1,2 @@",
 	" const b = 1;",
 	"+const added = 2;",
+	"",
+].join("\n");
+
+const NEW_FILE = [
+	"diff --git a/new.ts b/new.ts",
+	"new file mode 100644",
+	"index 0000000..0000007",
+	"--- /dev/null",
+	"+++ b/new.ts",
+	"@@ -0,0 +1,2 @@",
+	"+const one = 1;",
+	"+const two = 2;",
 	"",
 ].join("\n");
 
@@ -132,13 +145,14 @@ function sortedPaths(
 	return [...(input[key] ?? [])].sort();
 }
 
-function options(files: ChangesetFile[]) {
+function options(
+	files: ChangesetFile[],
+): Parameters<typeof useDiffCodeViewItems>[0] {
 	return {
 		workspaceId: "workspace-1",
 		files,
 		collapsedSet: EMPTY_SET,
 		editingSet: EMPTY_SET,
-		editorRevisionByItemId: EMPTY_MAP,
 		annotationsByPath: EMPTY_MAP,
 	};
 }
@@ -404,5 +418,108 @@ describe("useDiffCodeViewItems", () => {
 		});
 		expect(client.getQueryCache().getAll()).toHaveLength(1);
 		expect(diffItem(result.current.items, "a.ts").version).toBe(a.version);
+	});
+
+	test("an edited new file stays read-only until its complete diff loads", async () => {
+		patchByCategory.set("unstaged", NEW_FILE);
+		let finishLoad: () => void = () => {};
+		const loadNewFileEditDiff = mock(
+			(_itemId: string, fileDiff: FileDiffMetadata, _signal: AbortSignal) =>
+				new Promise<FileDiffMetadata>((resolve, reject) => {
+					const complete = createNewFileEditDiff(
+						fileDiff,
+						"const one = 1;\nconst two = 2;\n",
+					);
+					finishLoad = () =>
+						complete ? resolve(complete) : reject(new Error("stale"));
+				}),
+		);
+		const file = unstagedFile("new.ts", "untracked");
+		const { result, rerender } = renderItems([file]);
+		await waitFor(() => diffItem(result.current.items, "new.ts"));
+		const partial = diffItem(result.current.items, "new.ts").fileDiff;
+		expect(partial.isPartial).toBe(true);
+
+		rerender({
+			...options([file]),
+			editingSet: new Set(["unstaged:new.ts"]),
+			loadNewFileEditDiff,
+		});
+		await waitFor(() => expect(loadNewFileEditDiff).toHaveBeenCalledTimes(1));
+		expect(loadNewFileEditDiff.mock.calls[0]?.[1]).toBe(partial);
+		expect(diffItem(result.current.items, "new.ts").edit).toBe(false);
+
+		await act(async () => finishLoad());
+		await waitFor(() =>
+			expect(diffItem(result.current.items, "new.ts").edit).toBe(true),
+		);
+		expect(diffItem(result.current.items, "new.ts").fileDiff.isPartial).toBe(
+			false,
+		);
+		expect(loadNewFileEditDiff).toHaveBeenCalledTimes(1);
+	});
+
+	test("leaving edit mode aborts a new file's load and ignores its result", async () => {
+		patchByCategory.set("unstaged", NEW_FILE);
+		const finishes: (() => void)[] = [];
+		const signals: AbortSignal[] = [];
+		const loadNewFileEditDiff = mock(
+			(_itemId: string, fileDiff: FileDiffMetadata, signal: AbortSignal) =>
+				new Promise<FileDiffMetadata>((resolve) => {
+					signals.push(signal);
+					const complete = createNewFileEditDiff(
+						fileDiff,
+						"const one = 1;\nconst two = 2;\n",
+					);
+					if (complete) finishes.push(() => resolve(complete));
+				}),
+		);
+		const file = unstagedFile("new.ts", "untracked");
+		const { result, rerender } = renderItems([file]);
+		await waitFor(() => diffItem(result.current.items, "new.ts"));
+		const editing = {
+			...options([file]),
+			editingSet: new Set(["unstaged:new.ts"]),
+			loadNewFileEditDiff,
+		};
+		rerender(editing);
+		await waitFor(() => expect(loadNewFileEditDiff).toHaveBeenCalledTimes(1));
+
+		rerender({ ...options([file]), loadNewFileEditDiff });
+		await waitFor(() => expect(signals[0]?.aborted).toBe(true));
+		rerender(editing);
+		await waitFor(() => expect(loadNewFileEditDiff).toHaveBeenCalledTimes(2));
+		expect(signals[1]?.aborted).toBe(false);
+
+		await act(async () => finishes[0]?.());
+		expect(diffItem(result.current.items, "new.ts").edit).toBe(false);
+		await act(async () => finishes[1]?.());
+		await waitFor(() =>
+			expect(diffItem(result.current.items, "new.ts").edit).toBe(true),
+		);
+	});
+
+	test("unmounting aborts a pending new-file load", async () => {
+		patchByCategory.set("unstaged", NEW_FILE);
+		const signals: AbortSignal[] = [];
+		const loadNewFileEditDiff = mock(
+			(_itemId: string, _fileDiff: FileDiffMetadata, signal: AbortSignal) => {
+				signals.push(signal);
+				return new Promise<FileDiffMetadata>(() => {});
+			},
+		);
+		const file = unstagedFile("new.ts", "untracked");
+		const { result, rerender, unmount } = renderItems([file]);
+		await waitFor(() => diffItem(result.current.items, "new.ts"));
+		rerender({
+			...options([file]),
+			editingSet: new Set(["unstaged:new.ts"]),
+			loadNewFileEditDiff,
+		});
+		await waitFor(() => expect(signals).toHaveLength(1));
+
+		unmount();
+
+		expect(signals[0]?.aborted).toBe(true);
 	});
 });

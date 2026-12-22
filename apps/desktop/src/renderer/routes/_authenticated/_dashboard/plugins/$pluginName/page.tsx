@@ -91,7 +91,14 @@ function PluginDetailPage() {
 
 	const installAfterConnect = useInstallAfterConnect();
 	const onConnected = useCallback(
-		() => void installAfterConnect(pluginName),
+		() =>
+			void installAfterConnect(pluginName).catch((error: unknown) =>
+				console.error(
+					"[plugins] install after connect failed",
+					pluginName,
+					error,
+				),
+			),
 		[installAfterConnect, pluginName],
 	);
 	const [connectedCount, setConnectedCount] = useState(0);

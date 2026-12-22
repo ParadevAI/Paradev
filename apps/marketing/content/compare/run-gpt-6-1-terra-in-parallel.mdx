@@ -1,6 +1,6 @@
 ---
 title: "How to Run GPT-6.1 Terra in Parallel with Codex"
-description: "GPT-6.1 Terra shipped in Codex on October 26, 2026. How to pick it in the Codex CLI, run several Terra sessions at once in separate Git worktrees, and do the same in Paradev."
+description: "How to pick GPT-6.1 Terra in the Codex CLI and run several Terra sessions at once, each in its own Git worktree, by hand or in Paradev."
 date: 2026-11-03
 lastUpdated: 2026-11-05
 type: "tutorial"
@@ -16,7 +16,7 @@ keywords:
   - codex worktrees
 ---
 
-To run GPT-6.1 Terra in parallel, start one Codex session per task, each in its own Git worktree and branch, and launch each with `codex --model gpt-6.1-terra`. In Paradev, create one workspace per task, choose Codex as the agent and GPT-6.1 Terra in the model picker, or pass `--agent codex --model gpt-6.1-terra` to `superset ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+To run GPT-6.1 Terra in parallel, start one Codex session per task, each in its own Git worktree and branch, and launch each with `codex --model gpt-6.1-terra`. In Paradev, create one workspace per task, choose Codex as the agent and GPT-6.1 Terra in the model picker, or pass `--agent codex --model gpt-6.1-terra` to `paradev ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
 
 ## What shipped
 
@@ -93,18 +93,18 @@ From the app:
 3. Write the task prompt and start it. Repeat for the next task.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of Terra workspaces and group them with a tag:
+From the `paradev` CLI, start a batch of Terra workspaces and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name terra-tests \
+paradev ws create --local --project PROJECT_ID --name terra-tests \
   --branch ai/terra-tests --tag terra \
   --agent codex --model gpt-6.1-terra --prompt "Add regression tests for the input parser"
 
-superset ws create --local --project PROJECT_ID --name terra-docs \
+paradev ws create --local --project PROJECT_ID --name terra-docs \
   --branch ai/terra-docs --tag terra \
   --agent codex --model gpt-6.1-terra --prompt "Update the setup guide to match the package scripts"
 
-superset ws list --local --tag terra
+paradev ws list --local --tag terra
 ```
 
 Tagged workspaces collect in a sidebar folder with the tag's name. `--effort` sets reasoning effort for the launch; omit it to use the Codex default. If you leave out `--model`, Codex starts on its own default model.

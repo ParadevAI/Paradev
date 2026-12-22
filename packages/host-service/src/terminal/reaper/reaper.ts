@@ -2,7 +2,6 @@ import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { HostDb } from "../../db/index.ts";
 import { terminalAgentBindings, terminalSessions } from "../../db/schema.ts";
 import { chatPortTerminalIds, portManager } from "../../ports/port-manager.ts";
-import { caught } from "../../runtime/box-log-filter";
 import { markTerminalAgentBindingEnded } from "../../terminal-agents/persistence.ts";
 import { getDaemonClient } from "../daemon-client-singleton.ts";
 import {
@@ -32,7 +31,7 @@ export const PORT_SCAN_WARMUP_DELAYS_MS = [
 	2_000, 5_000, 10_000, 20_000, 45_000, 90_000,
 ];
 
-interface TerminalRow {
+export interface TerminalRow {
 	status: string;
 	originWorkspaceId: string | null;
 	disposeRequestedAt?: number | null;
@@ -83,7 +82,10 @@ export function planMissingTerminalSessions({
  * disposed), so retry it regardless of workspace liveness.
  */
 export function shouldReapRow(row: TerminalRow): boolean {
-	return terminalLifecycleState(row) !== "active" || !row.originWorkspaceId;
+	const lifecycle = terminalLifecycleState(row);
+	return (
+		lifecycle === "disposed" || lifecycle === "exited" || !row.originWorkspaceId
+	);
 }
 
 export interface PortScanSyncPlan {
@@ -268,7 +270,7 @@ function applyPortScanSync(
 			portManager.unregisterSession(terminalId);
 		}
 	} catch (err) {
-		console.warn("[host-service] port-scan sync failed:", caught(err));
+		console.warn("[host-service] port-scan sync failed:", err);
 	}
 }
 
@@ -336,7 +338,7 @@ async function reapOrphanedSessions(
 			missingObservations.reset();
 			console.warn(
 				"[host-service] missing-session reconciliation failed:",
-				caught(err),
+				err,
 			);
 		}
 	}
@@ -412,7 +414,7 @@ export function startTerminalReaper(db: HostDb): () => void {
 			})
 			.catch((err) => {
 				missingObservations.reset();
-				console.warn("[host-service] terminal reaper failed:", caught(err));
+				console.warn("[host-service] terminal reaper failed:", err);
 			})
 			.finally(() => {
 				running = false;
@@ -427,10 +429,7 @@ export function startTerminalReaper(db: HostDb): () => void {
 	const warmupTimers = PORT_SCAN_WARMUP_DELAYS_MS.map((delay) =>
 		setTimeout(() => {
 			void syncPortScans(db).catch((err) => {
-				console.warn(
-					"[host-service] port-scan warm-up sync failed:",
-					caught(err),
-				);
+				console.warn("[host-service] port-scan warm-up sync failed:", err);
 			});
 		}, delay),
 	);

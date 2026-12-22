@@ -13,6 +13,7 @@ const GUARDED_DIRS = [
 	"packages/ui/src",
 	"packages/panes/src",
 	"packages/chat-ui/src",
+	"apps/web/src",
 ];
 const GUARD_DIR = "apps/desktop/src/renderer/lib/animation-guard/";
 

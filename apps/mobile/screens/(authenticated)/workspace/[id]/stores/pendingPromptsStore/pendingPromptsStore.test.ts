@@ -1,9 +1,14 @@
-import { afterEach, expect, test } from "bun:test";
+import { beforeEach, expect, test } from "bun:test";
 import { usePendingPromptsStore } from "./pendingPromptsStore";
 
 const text = (value: string) => [{ type: "text" as const, text: value }];
 
-afterEach(() => usePendingPromptsStore.setState({ bySession: {} }));
+beforeEach(() =>
+	usePendingPromptsStore.setState(
+		usePendingPromptsStore.getInitialState(),
+		true,
+	),
+);
 
 test("a resumed chat takes over the prompts pending on the chat it replaces", () => {
 	const store = usePendingPromptsStore.getState();

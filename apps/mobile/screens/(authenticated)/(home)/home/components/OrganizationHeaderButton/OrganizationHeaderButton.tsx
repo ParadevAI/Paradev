@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { HeaderToolbar } from "@/lib/navigation";
@@ -14,6 +15,7 @@ export function OrganizationHeaderButton({
 	isLoading?: boolean;
 	onPress: () => void;
 }) {
+	const { t } = useLingui();
 	// Naming an organization we have not loaded yet would be a guess, and the
 	// guess is wrong for everyone who belongs to more than one.
 	if (isLoading) return null;
@@ -26,7 +28,7 @@ export function OrganizationHeaderButton({
 				>
 					<OrganizationAvatar name={name} logo={logo} size={26} />
 					<Text className="text-base font-semibold text-foreground">
-						{name ?? "Organization"}
+						{name ?? t({ message: "Organization" })}
 					</Text>
 				</Pressable>
 			</HeaderToolbar.View>

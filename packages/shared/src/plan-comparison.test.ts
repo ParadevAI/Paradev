@@ -3,6 +3,7 @@ import { setupI18n } from "@lingui/core";
 import type { PlanFamily } from "./billing";
 import {
 	COMPARISON_SECTIONS,
+	comparisonAdditions,
 	comparisonValue,
 	familyComparisonValues,
 	type PlanColumn,
@@ -14,6 +15,7 @@ function family(
 	advertisedGbHoursPerSeat: number | null,
 	environments: number | null,
 	maxSeats: number | null = null,
+	largestMachineSize?: PlanFamily["largestMachineSize"],
 ): PlanFamily {
 	return {
 		family: key,
@@ -30,6 +32,7 @@ function family(
 		pack: null,
 		environments,
 		maxSeats,
+		largestMachineSize,
 	};
 }
 
@@ -54,6 +57,36 @@ function rowValues(id: string, catalog: PlanFamily[]) {
 }
 
 describe("comparisonValue", () => {
+	test("the largest machine shows on every plan that has one", () => {
+		const catalog = [
+			family("pro", 20, null, null, null, "large"),
+			family("team", 60, 1200, 5, null, "xlarge"),
+			family("ultra", 200, 4000, 10),
+		];
+		expect(rowValues("largestMachine", catalog)).toEqual([
+			null,
+			"8 vCPU · 16 GB",
+			"16 vCPU · 32 GB",
+			null,
+			expect.objectContaining({ message: "Custom" }),
+		]);
+	});
+
+	test("the disk per workspace shows in GB or TB, and Vercel's 1 TB default for a cloud plan with no drive feature", () => {
+		const catalog = [
+			family("pro", 20, null, null),
+			{ ...family("team", 60, 1200, 5), workspaceDriveGb: 250 },
+			family("ultra", 200, 4000, 10),
+		];
+		expect(rowValues("workspaceDisk", catalog)).toEqual([
+			null,
+			null,
+			"250 GB",
+			"1 TB",
+			expect.objectContaining({ message: "Custom" }),
+		]);
+	});
+
 	test("cloud rows read each plan's catalog values", () => {
 		const catalog = [
 			family("pro", 20, null, null),
@@ -90,6 +123,28 @@ describe("comparisonValue", () => {
 			"Unlimited",
 			unlimited,
 			unlimited,
+		]);
+	});
+});
+
+describe("comparisonAdditions", () => {
+	test("lists only what the next plan adds over the current one", () => {
+		const i18n = setupI18n({ locale: "en" });
+		const pro = family("pro", 20, null, null, 5);
+		const team = family("team", 60, 1200, null);
+		const fromFree = comparisonAdditions(pro, null, i18n).map(
+			({ row }) => row.id,
+		);
+		expect(fromFree).toContain("automations");
+		expect(fromFree).not.toContain("desktopApp");
+		expect(
+			comparisonAdditions(team, pro, i18n).map(({ row, value }) => [
+				row.id,
+				value,
+			]),
+		).toEqual([
+			["teamMembers", "Unlimited"],
+			["cloudGbHours", "1,200"],
 		]);
 	});
 });

@@ -374,7 +374,7 @@ Paradevは各ブランチを専用のworktreeに置き、各ワークスペー�
 <summary>リモートマシンやクラウドでコーディングエージェントを実行し、ノートPCから変更をレビューできますか？</summary>
 <br />
 
-はい。Paradevのリモートアクセス（Proプラン）を使えば、Mac miniやサーバーなど別のマシンでホストされているワークスペースをノートPCから開けます。クラウドワークスペース（TeamプランとUltraプラン）では各ワークスペースが専用のクラウドマシンで動作するため、ノートPCを閉じてもエージェントは作業を続けます。[リモートアクセスのドキュメント](https://docs.paradev.com/remote-access)
+はい。Paradevのリモートアクセス（Proプラン）を使えば、Mac miniやサーバーなど別のマシンでホストされているワークスペースをノートPCから開けます。クラウドワークスペース（有料プラン）では各ワークスペースが専用のクラウドマシンで動作するため、ノートPCを閉じてもエージェントは作業を続けます。[リモートアクセスのドキュメント](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -428,7 +428,7 @@ CLIはデスクトップアプリに同梱されていますが、単体でも�
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 iOSアプリも近日公開予定です。スマートフォンからエージェントを確認できるようになります。

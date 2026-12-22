@@ -1,1 +1,0 @@
-export { usePeriodLabel } from "./usePeriodLabel";

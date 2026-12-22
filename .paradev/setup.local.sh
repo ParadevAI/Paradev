@@ -246,6 +246,8 @@ local_write_env() {
     echo ""
     echo "# Cross-app URLs (allocated ports)"
     write_env_var "NEXT_PUBLIC_API_URL" "http://localhost:$API_PORT"
+    # The local workflow queue calls the API back here; it would use PORT otherwise.
+    write_env_var "WORKFLOW_LOCAL_BASE_URL" "http://localhost:$API_PORT"
     write_env_var "NEXT_PUBLIC_WEB_URL" "http://localhost:$WEB_PORT"
     write_env_var "NEXT_PUBLIC_MARKETING_URL" "http://localhost:$MARKETING_PORT"
     write_env_var "NEXT_PUBLIC_ADMIN_URL" "http://localhost:$ADMIN_PORT"
@@ -333,6 +335,8 @@ local_setup_main() {
   FAILED_STEPS=()
   SKIPPED_STEPS=()
 
+  local close_pane=0
+  setup_runs_alone && close_pane=1
   echo "🚀 Setting up Paradev for LOCAL development..."
   echo ""
 
@@ -357,7 +361,8 @@ local_setup_main() {
   fi
   local_write_config_overlay || step_failed "Write config overlay"
 
-  print_summary "Local setup"
+  print_summary "Local setup" || return 1
+  if [ "$close_pane" = 1 ]; then close_setup_pane; fi
 }
 
 local_setup_main "$@"

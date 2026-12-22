@@ -39,7 +39,7 @@ const qstash = new Client({
  * which is minutes. (`publishJSON` does take a `timeout`, but that is the
  * ceiling QStash puts on calling our consumer, not on this call.) Both callers
  * have a far shorter clock over them: the webhook route answers Linear inside
- * five seconds, and `jobs/sweep-abandoned` holds an advisory lock open across
+ * five seconds, and `sweepAbandonedLinearDeliveries` holds an advisory lock open across
  * its publishes. Three seconds is an order of magnitude above a healthy
  * publish and still leaves the webhook route most of Linear's five.
  */

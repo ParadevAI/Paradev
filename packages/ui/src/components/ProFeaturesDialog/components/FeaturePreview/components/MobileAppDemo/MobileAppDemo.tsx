@@ -74,13 +74,13 @@ export function MobileAppDemo() {
 					<div className="flex items-center justify-between px-5 py-3 border-b border-border">
 						<div className="flex items-center gap-3">
 							<div className="w-8 h-8 rounded-lg bg-foreground/10 flex items-center justify-center">
-								<SupersetIcon className="w-4 h-4 text-white" />
+								<SupersetIcon className="w-4 h-4 text-foreground" />
 							</div>
 							<div>
 								<div className="text-sm font-semibold text-foreground">
 									<Trans>Paradev Agent</Trans>
 								</div>
-								<div className="text-[10px] text-emerald-400">
+								<div className="text-[10px] text-emerald-700 dark:text-emerald-400">
 									<Trans>● Online</Trans>
 								</div>
 							</div>

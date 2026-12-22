@@ -82,27 +82,12 @@ describe("settings search - hosts", () => {
 	});
 });
 
-describe("settings search - quota rings switch", () => {
-	it('searching "sidebar" in Usage returns the quota rings switch', () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "sidebar",
-		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
+it("finds the sidebar quota rings in Agents", () => {
+	const ids = getVisibleItemsForSection({
+		section: "agents",
+		searchQuery: "sidebar",
 	});
-
-	it('searching "quota" matches the quota rings switch', () => {
-		const ids = getIds(searchSettings("quota"));
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
-	});
-
-	it("lists the quota rings switch in Usage without a search", () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "",
-		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
-	});
+	expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
 });
 
 describe("settings search - auto save", () => {
@@ -135,7 +120,7 @@ function visible(
 		isAdmin: true,
 		pluginsEnabled: false,
 		cloudUsageEnabled: false,
-		allowedSections: getOfferedSections(false),
+		allowedSections: getOfferedSections(),
 		...overrides,
 	};
 }
@@ -166,5 +151,63 @@ describe("settings search - visibility", () => {
 				visible({ cloudUsageEnabled: true }),
 			).cloudUsage,
 		).toBe(1);
+	});
+});
+
+describe("settings search - GitHub CLI", () => {
+	it.each([
+		"github",
+		"gh",
+		"github cli",
+	])('"%s" finds the GitHub CLI row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_GITHUB_CLI);
+	});
+});
+
+describe("settings search - archived workspace retention", () => {
+	it.each([
+		"archive",
+		"archived workspaces",
+		"retention",
+		"hour",
+		"1 hour",
+		"1 day",
+		"After 1 hour",
+		"After 1 day",
+		"3 days",
+		"7 days",
+		"auto delete",
+		"days",
+	])('"%s" finds the archive row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION);
+	});
+});
+
+describe("settings search - coding agent install", () => {
+	it.each([
+		"claude",
+		"codex",
+		"install claude",
+		"sign in",
+	])('"%s" finds the agent install rows in Agents', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.AGENTS_INSTALL,
+		);
+		expect(
+			getVisibleItemsForSection({
+				section: "agents",
+				searchQuery: query,
+			}),
+		).toContain(SETTING_ITEM_ID.AGENTS_INSTALL);
 	});
 });

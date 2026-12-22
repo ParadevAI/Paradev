@@ -1,9 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import type { ReactNode } from "react";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useOpenNewWorkspaceForHost } from "renderer/hooks/useOpenNewWorkspace";
@@ -40,8 +38,6 @@ export function ParadevAnywherePanel({
 	const { gateFeature } = usePaywall();
 	const startCliTour = useStartCliTour();
 	const openNewWorkspaceForHost = useOpenNewWorkspaceForHost();
-	// Team and Ultra plans: the flag is evaluated with the org's plan tier.
-	const hasCloud = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 
 	const surfaces: Surface[] = [
 		{
@@ -56,10 +52,7 @@ export function ParadevAnywherePanel({
 			title: t({ message: "Cloud" }),
 			caption: t({ message: "Runs while you sleep" }),
 			scene: <CloudScene />,
-			open:
-				hasCloud === false
-					? () => navigate({ to: "/settings/billing" })
-					: () => openNewWorkspaceForHost(CLOUD_HOST_ID),
+			open: () => openNewWorkspaceForHost(CLOUD_HOST_ID),
 		},
 		{
 			id: "cli",

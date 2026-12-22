@@ -23,6 +23,6 @@ export async function waitForApproval({
 		signal.throwIfAborted();
 		const { status } = await poll();
 		signal.throwIfAborted();
-		if (status === "connected") return;
+		if (status === "done") return;
 	}
 }

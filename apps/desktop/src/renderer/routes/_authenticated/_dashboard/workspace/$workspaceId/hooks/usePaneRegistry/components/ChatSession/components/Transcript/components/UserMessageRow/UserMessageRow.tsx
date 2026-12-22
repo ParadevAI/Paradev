@@ -9,11 +9,14 @@ import {
 import type { AvailableCommand, UserMessage } from "@superset/chat/protocol";
 import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
 import { Message, MessageContent } from "@superset/ui/ai-elements/message";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "@superset/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { Pencil } from "lucide-react";
+import { ChevronRight, Pencil, Zap } from "lucide-react";
 import { useRef, useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
@@ -27,8 +30,10 @@ import {
 } from "../../../../utils/messageElements";
 import { CopyButton } from "../../../CopyButton";
 import { AttachmentImage } from "../AttachmentImage";
+import { DetailScroll } from "../DetailScroll";
 import { MessageTime } from "../MessageTime";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
+import { AutomationName } from "./components/AutomationName";
 import { PastedTextBlock } from "./components/PastedTextBlock";
 import { QuotedReplyBlock } from "./components/QuotedReplyBlock";
 import { SendingCaption } from "./components/SendingCaption";
@@ -52,12 +57,6 @@ function BookkeepingRow({ label }: { label: string }) {
 	);
 }
 
-export type PendingPrompt = {
-	failed: boolean;
-	onRetry: () => void;
-	onDiscard: () => void;
-};
-
 export function UserMessageRow({
 	commands,
 	harness,
@@ -70,15 +69,18 @@ export function UserMessageRow({
 	commands?: ReadonlyMap<string, AvailableCommand> | undefined;
 	/** Which harness spelled this turn; its reader decides what is bookkeeping. */
 	harness: string | undefined;
-	pending?: PendingPrompt | undefined;
+	pending?: boolean | undefined;
 }) {
 	const { t } = useLingui();
 	const raw = userMessageText(item);
 	const note = readBookkeeping(harness, raw);
-	const { text, attachments, pastedTexts, quotes } = parseAttachmentTags(raw);
+	const { automation, text, attachments, pastedTexts, quotes } =
+		parseAttachmentTags(raw);
+	const automationPrefix = automation?.prefix ?? "";
+	const prompt = raw.slice(automationPrefix.length);
 	const elements = elementsAfter(
 		item.content.find((part) => part.type === "text")?.elements,
-		raw.slice(0, splitQuotedReplies(raw).offset),
+		automationPrefix + prompt.slice(0, splitQuotedReplies(prompt).offset),
 	);
 	const segments: MessageSegment[] = splitByElements(
 		text,
@@ -86,7 +88,7 @@ export function UserMessageRow({
 	);
 	const textRef = useRef<HTMLDivElement>(null);
 	const oneLine = useFitsOneLine(textRef);
-	const { editMessage, editableMessageIds } = useChatPaneActions();
+	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
 
@@ -115,7 +117,6 @@ export function UserMessageRow({
 				mediaType: part.mimeType,
 			})),
 	];
-	const sending = pending !== undefined && !pending.failed;
 	const copyable =
 		(text.length > 0 || pastedTexts.length > 0 || quotes.length > 0) &&
 		!pending;
@@ -146,7 +147,10 @@ export function UserMessageRow({
 					onCancel={() => setEditing(false)}
 					onSubmit={(edited) => {
 						setEditing(false);
-						editMessage(item.id, withQuotedReplies(quotes, edited));
+						editMessage(
+							item.id,
+							automationPrefix + withQuotedReplies(quotes, edited),
+						);
 					}}
 				/>
 			</Message>
@@ -161,6 +165,26 @@ export function UserMessageRow({
 				<span className="self-end font-sans text-foreground/45 text-xs">
 					{sender}
 				</span>
+			)}
+			{automation && (
+				<Collapsible className="ml-auto w-full max-w-[min(100%,36rem)]">
+					<CollapsibleTrigger className="group/trigger ml-auto flex max-w-full items-center gap-1.5 rounded py-1 font-sans text-foreground/50 text-sm transition-colors hover:text-foreground/80">
+						<Zap className="size-3.5 shrink-0" />
+						{automation.id && sessionId ? (
+							<AutomationName id={automation.id} sessionId={sessionId} />
+						) : (
+							<Trans>Automation</Trans>
+						)}
+						<ChevronRight className="size-3 shrink-0 transition-transform group-data-[state=open]/trigger:rotate-90" />
+					</CollapsibleTrigger>
+					<CollapsibleContent className="mt-1 border-border/60 border-l pl-3">
+						<DetailScroll contentKey={item.id} focusable>
+							<pre className="whitespace-pre-wrap break-words font-mono text-muted-foreground text-xs select-text">
+								{automationPrefix.trimEnd()}
+							</pre>
+						</DetailScroll>
+					</CollapsibleContent>
+				</Collapsible>
 			)}
 			{(images.length > 0 || imageParts.length > 0) && (
 				<div className="ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2">
@@ -206,10 +230,10 @@ export function UserMessageRow({
 						oneLine
 							? "group-[.is-user]:rounded-full"
 							: "group-[.is-user]:rounded-xl",
-						sending && "relative overflow-hidden",
+						pending && "relative overflow-hidden",
 					)}
 				>
-					{sending && (
+					{pending && (
 						<span
 							aria-hidden="true"
 							className="pointer-events-none absolute inset-0 animate-block-fade [animation-delay:800ms] motion-reduce:hidden"
@@ -261,20 +285,7 @@ export function UserMessageRow({
 					)}
 				</div>
 			)}
-			{sending && <SendingCaption />}
-			{pending?.failed && (
-				<div className="flex items-center gap-2 self-end">
-					<Badge variant="destructive">
-						<Trans>Failed to send</Trans>
-					</Badge>
-					<Button onClick={pending.onRetry} size="sm" variant="ghost">
-						<Trans>Retry</Trans>
-					</Button>
-					<Button onClick={pending.onDiscard} size="sm" variant="ghost">
-						<Trans>Discard</Trans>
-					</Button>
-				</div>
-			)}
+			{pending && <SendingCaption />}
 		</Message>
 	);
 }

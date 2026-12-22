@@ -1,17 +1,17 @@
 ---
 title: Paradev CLI Reference
 seoTitle: "Paradev CLI Reference (formerly Superset CLI)"
-description: Complete reference for Paradev command-line interface, including commands and flags.
+description: Complete reference for the Paradev command-line interface, with commands and flags for auth, hosts, projects, workspaces, agents, terminals, and automations.
 ---
 
 ## Synopsis
 
 ```text
-superset <command> [subcommand] [options]
+paradev <command> [subcommand] [options]
 ```
 
 Run `paradev --help` for the top-level command list, or
-`superset <command> --help` for any group.
+`paradev <command> --help` for any group.
 
 ## Choosing a host
 
@@ -579,7 +579,7 @@ Either way, the project has no workspaces yet. Create one with
 repo's checkout as it is) or `--branch <name>` (its own worktree).
 
 `create` always creates a new cloud project, even if your org already has
-one for the same Git URL. Use [`projects setup`](#superset-projects-setup-id)
+one for the same Git URL. Use [`projects setup`](#paradev-projects-setup-id)
 when adopting an existing project on a fresh machine.
 
 ```bash
@@ -607,9 +607,9 @@ paradev projects create --name "my-app" --local --import ~/code/my-app
 }`}
 >
 Adopt an existing project onto a host without creating a duplicate cloud
-record. Use it instead of [`create`](#superset-projects-create) on a new
+record. Use it instead of [`create`](#paradev-projects-create) on a new
 machine when the repo is already in the org. Find the project ID with
-[`projects list`](#superset-projects-list) (add `--host <id>` for the host that already has the project). Re-running against a project already
+[`projects list`](#paradev-projects-list) (add `--host <id>` for the host that already has the project). Re-running against a project already
 set up at the same path is a no-op.
 
 ```bash
@@ -764,6 +764,8 @@ points you at `paradev start`.
 		{ flag: "--project <nameOrId>", description: "Filter by project name (case-insensitive) or id." },
 		{ flag: "--search <text>", description: "Substring match against workspace name or branch. Alias: -s." },
 		{ flag: "--tag <tag>", description: "Filter to workspaces carrying this tag (case-insensitive)." },
+		{ flag: "--archived", description: "List archived workspaces instead. Restore one with `workspaces unarchive`." },
+		{ flag: "--limit <n>", description: "Return at most this many workspaces, after the filters. Default: all." },
 	]}
 	output={`Array<{
   id: string;
@@ -781,7 +783,8 @@ points you at `paradev start`.
 >
 List workspaces. Host workspaces are host-owned; there is no org-wide listing
 (the desktop app is the cross-host view). `projectName` falls back to the raw
-project id when the host does not know the project's name.
+project id when the host does not know the project's name. Cloud rows leave
+out the prompt the workspace started with.
 </Command>
 
 <Command
@@ -799,8 +802,8 @@ project id when the host does not know the project's name.
 		{ flag: "--host <id>", description: "Target host machineId, or `cloud`. Mutually exclusive with `--local`. Without either, creates in the cloud if your account has cloud workspaces, else on this machine." },
 		{ flag: "--local", description: "Target this machine. Mutually exclusive with `--host`." },
 		{ flag: "--environment <id>", description: "Environment a cloud workspace starts from. Required when more than one environment has repositories; run without it to list their IDs." },
-		{ flag: "--machine-size <size>", description: "Machine size of a cloud workspace: `small`, `medium` (default), `large`, or `xlarge` and `2xlarge` where your organization has them. See [machine sizes](/cloud-workspaces#machine-sizes)." },
-		{ flag: "--agent <preset|uuid|superset>", description: "Agent to spawn after creation." },
+		{ flag: "--machine-size <size>", description: "Machine size of a cloud workspace: `small`, `medium`, `large` (default), or `xlarge` and `2xlarge` where your organization has them. See [machine sizes](/cloud-workspaces#machine-sizes)." },
+		{ flag: "--agent <preset|uuid|superset>", description: "Agent to spawn after creation. It opens as a chat when your chat setting is on and the agent supports chat, and as a terminal otherwise." },
 		{ flag: "--prompt <text>", description: "Initial prompt. Required when `--agent` is set." },
 		{ flag: "--model <id>", description: "Model for the spawned agent. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--effort <level>", description: "Reasoning effort for the spawned agent. Omit to use the agent default." },
@@ -870,15 +873,21 @@ paradev workspaces create --project prj_… --name "perf-spike" --branch perf/sp
 	output={`{ deleted: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
 >
 Archive one or more workspaces. Without `--host` or `--local`, this targets
-cloud workspaces if your account has them, else this machine. The old name
-`delete` remains an alias.
+cloud workspaces if your account has them, else this machine. Restore one with
+`workspaces unarchive`, and see them with `workspaces list --archived`.
 
 - **Cloud workspace:** the sandbox stops within a minute and is deleted after
   7 days. A restore within those 7 days keeps its disk; after that, the
   workspace starts again from a fresh sandbox.
-- **Worktree workspace on a host:** its folder is removed, with any uncommitted
-  changes. Its branch stays, so a restore brings back only committed work. A
-  workspace that shares the project's own checkout keeps that folder.
+- **Workspace on a host:** the workspace leaves the sidebar, the same as
+  Archive in the desktop app. About a minute later its teardown runs and its
+  chats and terminals stop. A terminal still open in a window stops once it is
+  closed, and a workspace on the project's own checkout runs no teardown. The
+  host deletes it after its retention setting (1 day by default, in
+  Settings → Git & worktrees) and keeps its branch. Uncommitted changes, but not gitignored files,
+  are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
+  project repo. A workspace that holds a nested repository, and a session with
+  unsaved work, stay archived. To remove one now, use `workspaces delete`.
 
 `deleted` lists the archived IDs; the field keeps its old name so existing
 scripts still work. Each ID is reported on its own: unknown IDs land in
@@ -888,6 +897,27 @@ still runs. The command exits non-zero if either list is not empty.
 ```bash
 paradev workspaces archive ws_a ws_b ws_c
 ```
+</Command>
+
+<Command
+	name="paradev workspaces delete <id...>"
+	args={[
+		{ name: "id", required: true, variadic: true, description: "Workspace IDs to delete." },
+	]}
+	options={[
+		{ flag: "--host <id>", description: "Host the workspaces live on, or `cloud`." },
+		{ flag: "--local", description: "Target this machine." },
+	]}
+	output={`{ deleted: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
+>
+Delete workspaces on a host now. The project's teardown runs, then the
+worktree folder is removed with any uncommitted changes. Its branch stays. A
+deleted workspace cannot be restored. A teardown failure does not stop the
+delete; it is reported in `warnings`. A workspace that shares the project's own
+checkout keeps that folder.
+
+Cloud workspaces have no permanent delete: this archives them, the same as
+`workspaces archive`. The output is the same as `workspaces archive`.
 </Command>
 
 <Command
@@ -914,12 +944,28 @@ process.
 <Command
 	name="paradev workspaces unarchive <id>"
 	args={[
-		{ name: "id", required: true, description: "Cloud workspace ID." },
+		{ name: "id", required: true, description: "Workspace ID." },
+	]}
+	options={[
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`." },
+		{ flag: "--local", description: "The workspace is on this machine." },
 	]}
 	output={`{ id: string; unarchived: boolean }`}
 >
-Restore an archived cloud workspace. Alias: `restore`. Within 7 days of
-archiving it keeps its disk; after that it starts fresh from its environment.
+Restore an archived workspace. Alias: `restore`. A cloud workspace keeps its
+disk within 7 days of archiving; after that it starts fresh from its
+environment. A workspace archived on a host comes back to the sidebar, and
+runs setup again if its teardown already ran. A host deletes a workspace after
+its retention setting (1 day by default).
+To get back its uncommitted changes after that, run
+`git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>`
+in the project repo. The saved changes stay in the repo until you delete the
+ref with `git update-ref -d refs/paradev/archived/<workspace-id>`.
+
+```bash
+paradev workspaces list --local --archived
+paradev workspaces unarchive --local 0d6a1f6e-…
+```
 </Command>
 
 <Command
@@ -1097,7 +1143,7 @@ paradev workspaces open ws_… --print
 #### Opening a specific session
 
 `workspaces open` targets a workspace, not a session. Terminal sessions started
-with [`agents create`](#superset-agents-create) get panes automatically while
+with [`agents create`](#paradev-agents-create) get panes automatically while
 their workspace is open. Opening the workspace later also creates panes for
 running terminal sessions that are not attached yet, without moving focus. To
 focus a specific session, use a session deep link. The same deep link creates
@@ -1106,8 +1152,8 @@ session `kind` returned by `agents create`:
 
 | `kind` | Example agents | Query param |
 | --- | --- | --- |
-| `chat` | `superset` | `?chatSessionId=<sessionId>` |
-| `terminal` | `claude`, `codex` | `?terminalId=<sessionId>` |
+| `chat` | `superset`, or `claude` and `codex` with the chat setting on | `?chatSessionId=<sessionId>` |
+| `terminal` | `claude`, `codex` with the chat setting off | `?terminalId=<sessionId>` |
 
 ```bash
 # Run the agent with --json, then pull kind + sessionId out of the payload:
@@ -1261,6 +1307,18 @@ Create an environment for cloud workspaces to start from.
 	]}
 >
 Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run.
+</Command>
+
+<Command name="paradev environments config get <environment> [key]">
+Print the environment's stored config.toml, or one dotted key of it, such as `mcp.allow`. A text value prints as is; anything else prints as JSON.
+</Command>
+
+<Command name="paradev environments config set <environment> <key> <value>">
+Set one key of the stored config.toml and keep the rest. The value is read as JSON when the key takes it (`'["linear@superset"]'`, `false`, `3000`), else as text (`"bun dev"`). `@path` reads the value from a file, such as `install.run @install.sh`. The save is refused if someone changed the config since it was read. The config is written again in a standard format, so comments in it are not kept.
+</Command>
+
+<Command name="paradev environments config unset <environment> <key>">
+Remove one key, such as `mcp.allow` or `terminals.dev`. Tables left empty are removed; an empty config is cleared, so the cloud reads the primary repository's `.paradev/config.toml` again.
 </Command>
 
 <Command
@@ -1449,12 +1507,17 @@ paradev agents list --host host_…
 	]}
 	output={`{
   kind: "terminal" | "chat";
-  sessionId: string;
+  sessionId: string; // terminal ID, or chat session ID for a chat
   label: string;
 }`}
 >
 Create an agent session in an existing workspace: starts the named preset (or
-HostAgentConfig instance) in a fresh terminal session on its host.
+HostAgentConfig instance) as a chat or a terminal session on its host. It opens
+as a chat when your chat setting is on and the agent supports chat. It opens as
+a terminal when the setting is off, for an agent without chat, with
+`--resume-session` or `--fork-session`, and when an attachment cannot be found.
+For a chat, `sessionId` is the chat session ID that `paradev sessions` and
+`agents wait --session` take.
 
 ```bash
 paradev agents create --workspace ws_… --agent claude --model sonnet --effort high --prompt "Audit the login flow"
@@ -1478,7 +1541,7 @@ for which agents can fork and what a handoff sends.
 	name="paradev agents read"
 	options={[
 		{ flag: "--workspace <id>", required: true, description: "Workspace ID." },
-		{ flag: "--terminal <id>", required: true, description: "Terminal ID, returned as sessionId by agents create." },
+		{ flag: "--terminal <id>", required: true, description: "Terminal ID, returned as sessionId by agents create for a terminal. For a chat, use `sessions read`." },
 		{ flag: "--host <id>", description: "Target host, or `cloud`. Mutually exclusive with --local." },
 		{ flag: "--local", description: "Read from this machine." },
 	]}
@@ -1499,7 +1562,8 @@ The transcript object in JSON mode, or its text in human-readable mode.
 	name="paradev agents wait"
 	options={[
 		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
-		{ flag: "--terminal <id>", required: true, description: "Terminal the agent runs in (the sessionId from agents create)." },
+		{ flag: "--terminal <id>", description: "Terminal the agent runs in (the sessionId from agents create for a terminal)." },
+		{ flag: "--session <id>", description: "Chat session of an agent that runs as a chat (the sessionId from agents create for a chat). Pass this or `--terminal`." },
 		{ flag: "--until <state>", description: "settled (default: finished its turn or needs input), idle, blocked, or working." },
 		{ flag: "--timeout <seconds>", description: "Give up after this long. Default 600." },
 		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
@@ -1511,8 +1575,10 @@ Returns at once if it is already there. Exits 1 on timeout, and at once if the
 agent exits.
 
 ```bash
-T=$(paradev agents create --workspace ws_… --agent claude --prompt "Add a /health route" --json | jq -r .sessionId)
-paradev agents wait --workspace ws_… --terminal "$T"
+launch=$(paradev agents create --workspace ws_… --agent claude --prompt "Add a /health route" --json)
+# A chat launch returns kind "chat" and its chat session ID.
+by=$([ "$(jq -r .kind <<<"$launch")" = chat ] && echo --session || echo --terminal)
+paradev agents wait --workspace ws_… "$by" "$(jq -r .sessionId <<<"$launch")"
 ```
 
 <CommandReturns>
@@ -1570,15 +1636,19 @@ Model is an override for one launch. Without `--model`, Paradev passes no
 model flag and the agent uses its own default. Ids match
 the desktop model picker: Claude takes a family alias (`fable`, `opus`,
 `sonnet`, `haiku`) that tracks the newest release, or a pinned id such as
-`claude-opus-5-5` or `claude-sonnet-5-5`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
-and the error names every id that agent accepts. Agents without a model
+`claude-opus-5-6` or `claude-sonnet-5-6`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
+and the error names every id that agent accepts. For an agent that opens as a
+chat, the host checks the id against the models the chat reports, which can
+differ from this list. Agents without a model
 picker, including Paradev chat, reject an explicit model override.
 
 #### Agent effort levels
 
 Effort is an override for one launch. Without `--effort`, Paradev passes no
 effort flag and the agent uses its own default. The host rejects unsupported
-values before launching the agent.
+values before launching the agent. For an agent that opens as a chat, the host
+checks the levels the chat reports for its default model. With another
+`--model`, the chat applies the effort only if that model offers it.
 
 | Agent | Supported levels |
 | --- | --- |
@@ -1653,9 +1723,15 @@ PTY exists, not that an agent inside it is working or idle.
   cols: number;
   rows: number;
   text: string;
+} | {
+  terminalId: string;
+  chatSessionId: string;
+  text: string;
 }`}
 >
 Read a terminal's current screen back as text without mutating the session.
+For an agent that runs as a chat, returns its recent messages and
+`chatSessionId` instead of a screen.
 
 ```bash
 paradev terminals read --workspace ws_… --terminal term_… --max-lines 240
@@ -2224,6 +2300,42 @@ paradev pages storage weekly-report --key votes --json
 ```
 </Command>
 
+<Command
+	name="paradev pages storage-set <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+	options={[
+		{ flag: "--key <key>", description: "The key to write." },
+		{ flag: "--value <json>", description: "JSON value to store. For a string, quote it: '\"text\"'." },
+		{ flag: "--scope <scope>", description: "slot (default), private, or shared." },
+	]}
+	output="{ ok: true }"
+>
+Store a JSON value under a key in a page's storage, as you. Use `--scope shared`
+for data the page renders for everyone. Values are at most 64 KiB and a page
+holds at most 20 MiB.
+
+```bash
+paradev pages storage-set weekly-report --key data --value '{"deals":3}' --scope shared
+```
+</Command>
+
+<Command
+	name="paradev pages storage-remove <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+	options={[
+		{ flag: "--key <key>", description: "The key to remove." },
+		{ flag: "--scope <scope>", description: "slot (default), private, or shared." },
+	]}
+	output="{ ok: true }"
+>
+Remove your value under a key in a page's storage. With `--scope shared`, removes
+the one shared value.
+</Command>
+
 ---
 
 ### plugins (alias: `plugin`)
@@ -2489,7 +2601,7 @@ paradev tasks get fix-login-bug
 	options={[
 		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
 		{ flag: "--team <key>", description: "Team key or name. Paradev tasks go to the default team without it; Linear needs it when the workspace has several teams." },
-		{ flag: "--title <title>", required: true, description: "Task title." },
+		{ flag: "--title <title>", required: true, description: "Task title. Keep it short and imperative, about 4-5 words." },
 		{ flag: "--description <text>", description: "Task description." },
 		{ flag: "--priority <urgent|high|medium|low|none>", description: "Priority." },
 		{ flag: "--assignee <userId>", description: "Assignee user ID." },
@@ -2606,8 +2718,8 @@ List automations in the active organization.
 	output="Automation"
 >
 Get an automation's metadata. The prompt body is omitted. Use
-[`automations prompt get`](#superset-automations-prompt-get-id) to read it.
-Use [`automations logs`](#superset-automations-logs-id) for run history.
+[`automations prompt get`](#paradev-automations-prompt-get-id) to read it.
+Use [`automations logs`](#paradev-automations-logs-id) for run history.
 </Command>
 
 <Command
@@ -2703,8 +2815,8 @@ paradev automations trigger-options --group slack
 >
 Update an automation (name, schedule, triggers, agent, host). All flags
 optional. Omitting a flag preserves the existing value: `undefined` means
-"no change", not "clear". Use [`automations prompt get`](#superset-automations-prompt-get-id)
-or [`automations prompt set`](#superset-automations-prompt-set-id) to read or
+"no change", not "clear". Use [`automations prompt get`](#paradev-automations-prompt-get-id)
+or [`automations prompt set`](#paradev-automations-prompt-set-id) to read or
 replace the prompt body.
 </Command>
 

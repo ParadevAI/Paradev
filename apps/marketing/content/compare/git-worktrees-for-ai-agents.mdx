@@ -1,8 +1,8 @@
 ---
 title: "Git Worktrees for AI Coding Agents: The Parallel Workflow"
-description: "How Git worktrees let you run multiple AI coding agents in parallel in separate working directories. Learn the workflow, the tradeoffs, and the tools that automate it."
+description: "How Git worktrees let several AI coding agents share one repo, how to set up .env files and dependencies, and how Paradev automates it."
 date: 2026-07-13
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-07
 type: "tutorial"
 competitors:
   - git-worktrees
@@ -13,9 +13,16 @@ keywords:
   - parallel agents
   - parallel ai coding
   - visual studio code git worktree
+  - git worktree missing .env
+  - git worktree node_modules
+  - copy .env to git worktree
+  - worktree setup script
+  - set up git worktree automatically
 ---
 
 If you run more than one AI coding agent on the same repository, the single most useful tool you can learn is the Git worktree. It is the clean, native way to give each agent its own isolated place to work, so agents edit separate working directories. This guide explains what worktrees are, why they matter for agents, the exact workflow, and the tools that automate it. For the workflow around worktrees, see the complete guide to [parallel coding agents](/parallel-coding-agents).
+
+A new worktree starts without your `.env` files and installed dependencies, so each one needs a setup step before an agent can build or test in it. See [why they are missing and what sets them up automatically](#why-is-my-new-worktree-missing-env-files-and-dependencies-and-what-sets-it-up-automatically).
 
 ---
 
@@ -72,6 +79,64 @@ Worktrees share your machine and usually its credentials. They do not isolate da
 
 A Git merge can succeed while the application fails: one branch might rename an API field that another branch expects. Review contracts as well as textual conflicts. The [three-task walkthrough](/blog/parallel-coding-agents-guide) includes scoped prompts and the review sequence.
 
+## Why is my new worktree missing .env files and dependencies, and what sets it up automatically?
+
+A Git worktree shares the repository's history, but its folder is a fresh checkout of tracked files only. Untracked and ignored files, such as `.env` and `node_modules`, stay in your original checkout, so every new worktree needs its env files copied and its dependencies installed.
+
+### The manual fix
+
+Wrap `git worktree add` in a short script that copies the env file and installs dependencies:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+branch="$1"
+root="$(git worktree list --porcelain | head -1 | cut -d" " -f2-)"
+dir="$root/../$(basename "$root")-$branch"
+
+git worktree add -b "$branch" "$dir" HEAD
+cp "$root/.env" "$dir/.env"
+(cd "$dir" && npm ci)
+```
+
+Run it as `./new-worktree.sh feature-a`. Swap `npm ci` for your package manager, and add a line for each ignored file the project needs.
+
+### Tools that set up a worktree automatically
+
+Each of these copies files, runs setup commands, or both when the worktree is created:
+
+| Tool | What you configure | What it does |
+|---|---|---|
+| **Paradev** | `setup` and `teardown` in `.paradev/config.json` | Runs the setup commands in each new workspace's worktree, and the teardown commands when you delete it |
+| **Claude Code** | A `.worktreeinclude` file at the project root, in `.gitignore` syntax | Copies matching ignored files, such as `.env`, into each worktree Claude Code creates with `claude --worktree` |
+| **claude-worktree-hooks** | `WorktreeCreate` and `WorktreeRemove` hook scripts for Claude Code | Copies `.env` and `.env.local`, runs your install command, and writes a per-branch `DEV_PORT` |
+| **Cursor** | `setup-worktree` in `.cursor/worktrees.json` | Runs the commands in the new worktree. `$ROOT_WORKTREE_PATH` points to the main checkout. |
+| **Kepler by GitKraken** | A `.worktreeinclude` file, plus repository commands set to **Run on worktree creation** | Copies the listed ignored files, then runs the commands in list order |
+| **Worktrunk** | Hooks in `.config/wt.toml` | `pre-start` hooks run once when a worktree is created, and `wt step copy-ignored` copies ignored files from the primary worktree |
+| **copy-env** | A global `post-checkout` Git hook | Copies every `.env*` file from the main repository into a new worktree, for any agent |
+
+### How Paradev sets up each worktree
+
+In Paradev, each local project workspace has its own Git worktree. Create `.paradev/config.json` in the project, and the `setup` commands run in a terminal every time a workspace is created:
+
+```json
+{
+  "setup": ["bun install", "cp \"$SUPERSET_ROOT_PATH/.env\" .env"],
+  "teardown": ["docker-compose down"],
+  "run": ["./.paradev/run.sh"]
+}
+```
+
+- `setup` runs when you create a workspace, and `teardown` runs when you delete it. Both run their commands in order, in the workspace directory.
+- `run` holds the dev server command for the Run button. It starts on demand, not at creation.
+- `SUPERSET_ROOT_PATH` is the path to the root repository, so the `cp` line copies `.env` from your main checkout. `PARADEV_ROOT_PATH` holds the same value.
+- By default an agent launched with the workspace starts at once, in parallel with setup. To start it only after setup succeeds, turn on **Settings → Experimental → Wait for workspace setup before starting agents**.
+- Commit `.paradev/` to share the scripts with your team. For steps only you need, add a `config.local.json` next to `config.json`.
+- For longer logic, call a script: `"setup": ["./.paradev/setup.sh"]`.
+
+A setup script can also reserve a port range for the workspace in a shared file, and a teardown script can release it. See [Project Lifecycle Scripts](https://docs.paradev.com/setup-teardown-scripts) and [Port Management](https://docs.paradev.com/ports).
+
 ## How can I return to a coding task later with its agent session, terminal, branch, and preview still organized?
 
 Keep each task in its own workspace, not in a terminal tab. In Paradev, each worktree workspace keeps its own worktree, branch, terminals, diff, and browser preview. A worktree alone keeps the branch and files, but a plain terminal session ends when you close it.
@@ -82,7 +147,7 @@ Paradev terminals run in a background service, so agents keep running when you c
 
 Give each branch its own worktree and its own dev-server port, and keep the preview next to the terminal that started it. Two dev servers on the same port fail, and a preview in a shared browser tab is easy to confuse with another branch.
 
-Paradev does not assign ports for you, but it finds the ports that each workspace's processes listen on and groups them by workspace. From the port list you can open a dev server in the in-app browser, jump to the terminal that owns it, or stop the process. Label common ports in `.paradev/ports.json`. See [Port Management](https://docs.paradev.com/ports).
+Paradev finds the ports that each workspace's processes listen on and groups them by workspace. From the port list you can open a dev server in the in-app browser, jump to the terminal that owns it, or stop the process. Label common ports in `.paradev/ports.json`. See [Port Management](https://docs.paradev.com/ports).
 
 ## How can I click on an element in my running web app and have a coding agent change it, instead of describing the UI in text?
 
@@ -127,6 +192,10 @@ Give each independent writer its own Git worktree and branch. This prevents shar
 ### Do AI coding tools use Git worktrees?
 
 Many do. Conductor, Orca, Crystal, and Paradev are built around a worktree per task, and Cursor 2.0 uses local worktrees for its parallel agents. See [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+
+### Each new Git worktree is missing my .env files and installed dependencies. What tools set it up automatically?
+
+Worktrees share Git history, not untracked or ignored files, so `.env` and `node_modules` are absent from a new one. Paradev runs the `setup` commands in `.paradev/config.json` in each new workspace's worktree, for example `bun install` and a `cp` of `.env` from the root repository. Claude Code and Kepler copy the files listed in `.worktreeinclude`, Cursor runs `setup-worktree` from `.cursor/worktrees.json`, Worktrunk runs hooks from `.config/wt.toml`, and copy-env is a Git hook that copies `.env*` files.
 
 ### I am new to Git worktrees. What tools make setup and cleanup easier?
 

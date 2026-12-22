@@ -10,7 +10,7 @@ const hook = (
 describe("the runtime fingerprint ignores the home-screen name", () => {
 	const withoutName = JSON.stringify({
 		ios: { infoPlist: { NSSupportsLiveActivities: true } },
-		name: "Superset",
+		name: "Paradev",
 	});
 
 	test("an expo config with a display name hashes like one without it", () => {
@@ -21,7 +21,7 @@ describe("the runtime fingerprint ignores the home-screen name", () => {
 					NSSupportsLiveActivities: true,
 				},
 			},
-			name: "Superset",
+			name: "Paradev",
 		});
 		expect(hook(expoConfigSource, withName)).toBe(withoutName);
 	});
@@ -52,5 +52,27 @@ describe("the runtime fingerprint ignores the home-screen name", () => {
 		expect(fingerprintConfig.ignorePaths).toContain(
 			"../../packages/shared/src/brand.ts",
 		);
+	});
+});
+
+describe("the runtime fingerprint covers mobile's bun patches", () => {
+	const patched = fingerprintConfig.extraSources.map(
+		(source: { filePath: string }) => source.filePath,
+	);
+
+	test("a native patch of a mobile dependency is a fingerprint input", () => {
+		expect(patched).toContain(
+			"../../patches/react-native-screens@4.30.1.patch",
+		);
+	});
+
+	test("a patch that changes only JS of a mobile dependency is not", () => {
+		expect(patched).not.toContain(
+			"../../patches/@xterm%2Fxterm@6.1.0-beta.315.patch",
+		);
+	});
+
+	test("a patch of a package mobile does not use is not", () => {
+		expect(patched).not.toContain("../../patches/node-pty@1.2.0-beta.14.patch");
 	});
 });

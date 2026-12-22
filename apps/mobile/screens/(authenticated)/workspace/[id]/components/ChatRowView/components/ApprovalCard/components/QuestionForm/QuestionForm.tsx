@@ -14,11 +14,16 @@ import { useQuestionDraft } from "@superset/chat/react";
 import { MessageCircleQuestion } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
+import Animated, {
+	FadeIn,
+	LayoutAnimationConfig,
+} from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { AskerLabel } from "../AskerLabel";
 import { QuestionPage } from "./components/QuestionPage";
+import { usePickAdvance } from "./hooks/usePickAdvance";
 
 export function QuestionForm({
 	sessionId,
@@ -45,8 +50,11 @@ export function QuestionForm({
 	const last = index >= pages.length - 1;
 	const several = pages.length > 1;
 
+	const { advanceTo, cancel: cancelAdvance } = usePickAdvance(setPageIndex);
+
 	const respond = (decision: Decision) => {
 		if (!onRespond) return;
+		cancelAdvance();
 		setSending(true);
 		void onRespond(approval.id, decision).finally(() => setSending(false));
 	};
@@ -68,7 +76,11 @@ export function QuestionForm({
 		);
 		respond({ type: "form", values: filled });
 	};
-	const next = () => (last ? submit() : setPageIndex(index + 1));
+	const goTo = (target: number) => {
+		cancelAdvance();
+		setPageIndex(target);
+	};
+	const next = () => (last ? submit() : goTo(index + 1));
 
 	const choicesFor = (field: FormField) =>
 		field.input === "boolean"
@@ -97,7 +109,8 @@ export function QuestionForm({
 		}
 		const unpick = values[field.id] === value;
 		setValues((current) => ({ ...current, [field.id]: unpick ? "" : value }));
-		if (!unpick && !last) setPageIndex(index + 1);
+		if (unpick) cancelAdvance();
+		else if (!last) advanceTo(index + 1);
 	};
 
 	return (
@@ -113,7 +126,7 @@ export function QuestionForm({
 							className="flex-1 py-1"
 							hitSlop={6}
 							key={entry.field.id}
-							onPress={() => setPageIndex(entryIndex)}
+							onPress={() => goTo(entryIndex)}
 						>
 							<View
 								className={cn(
@@ -154,25 +167,31 @@ export function QuestionForm({
 					</Text>
 				) : null}
 			</View>
-			{page ? (
-				<QuestionPage
-					choices={choicesFor(page.field)}
-					disabled={sending || !onRespond}
-					key={page.field.id}
-					onEnter={next}
-					onPick={pick}
-					onType={(fieldId, text) =>
-						setValues((current) => ({ ...current, [fieldId]: text }))
-					}
-					page={page}
-					question={page.field.description ?? form.message}
-					values={values}
-				/>
-			) : (
-				<Text className="text-foreground text-[15px] font-medium leading-snug">
-					{form.message}
-				</Text>
-			)}
+			<LayoutAnimationConfig skipEntering>
+				{page ? (
+					<Animated.View
+						entering={several ? FadeIn.duration(160) : undefined}
+						key={page.field.id}
+					>
+						<QuestionPage
+							choices={choicesFor(page.field)}
+							disabled={sending || !onRespond}
+							onEnter={next}
+							onPick={pick}
+							onType={(fieldId, text) =>
+								setValues((current) => ({ ...current, [fieldId]: text }))
+							}
+							page={page}
+							question={page.field.description ?? form.message}
+							values={values}
+						/>
+					</Animated.View>
+				) : (
+					<Text className="text-foreground text-[15px] font-medium leading-snug">
+						{form.message}
+					</Text>
+				)}
+			</LayoutAnimationConfig>
 			{onRespond ? (
 				<View className="flex-row items-center gap-2 border-t border-white/10 pt-3">
 					<Pressable
@@ -194,7 +213,7 @@ export function QuestionForm({
 								accessibilityRole="button"
 								className="rounded-md bg-white/10 px-3 py-1.5 active:opacity-70"
 								disabled={sending}
-								onPress={() => setPageIndex(index - 1)}
+								onPress={() => goTo(index - 1)}
 							>
 								<Text className="text-foreground text-[13px] font-medium">
 									<Trans>Back</Trans>

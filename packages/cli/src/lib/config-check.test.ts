@@ -40,7 +40,11 @@ describe("checkConfig", () => {
 
 	it("accepts a valid, unexpired auth block without issues", () => {
 		const result = check({
-			auth: { accessToken: "tok", expiresAt: NOW + 3_600_000 },
+			auth: {
+				accessToken: "tok",
+				expiresAt: NOW + 3_600_000,
+				clientId: "paradev-cli",
+			},
 			organizationId: "org-1",
 		});
 		expect(result).toEqual({

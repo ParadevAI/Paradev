@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Avatar } from "@superset/ui/atoms/Avatar";
 import {
 	DropdownMenu,
@@ -21,6 +21,7 @@ interface AssigneeCellProps {
 }
 
 export function AssigneeCell({ info }: AssigneeCellProps) {
+	const { t } = useLingui();
 	const { tasks: taskActions } = useOptimisticActions();
 	const [open, setOpen] = useState(false);
 
@@ -52,6 +53,7 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
+					aria-label={task.assignee?.name ?? t({ message: "No assignee" })}
 					className="cursor-pointer"
 					onClick={(e) => e.stopPropagation()}
 				>

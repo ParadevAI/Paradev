@@ -26,14 +26,10 @@ interface WorkspacesBoardCardProps {
 export const WorkspacesBoardCard = memo(function WorkspacesBoardCard({
 	workspace,
 }: WorkspacesBoardCardProps) {
-	const isArchived = workspace.archivedAt != null;
 	return (
 		<WorkspaceContextMenu workspace={workspace}>
 			{(actions) => (
-				<BoardCardBody
-					workspace={workspace}
-					onOpen={isArchived ? undefined : actions.open}
-				/>
+				<BoardCardBody workspace={workspace} onOpen={actions.open} />
 			)}
 		</WorkspaceContextMenu>
 	);
@@ -61,8 +57,7 @@ function BoardCardBody({
 	const now = useNow(60_000);
 	const { t } = useLingui();
 	const { formatCompactRelativeTime } = useFormat();
-	const isArchived = workspace.archivedAt != null;
-	const isDone = isArchived || workspace.pr?.state === "merged";
+	const isDone = workspace.pr?.state === "merged";
 	const isLocalWorkspace = workspace.type === "local";
 	// Same rule as the list row: the branch line only earns its slot when it
 	// says something the title doesn't.
@@ -73,7 +68,7 @@ function BoardCardBody({
 		workspace.diffStats != null &&
 		(workspace.diffStats.additions > 0 || workspace.diffStats.deletions > 0);
 	const timeLabel = formatCompactRelativeTime(
-		workspace.archivedAt ?? workspaceActivityAt(workspace),
+		workspaceActivityAt(workspace),
 		now,
 	);
 
@@ -82,15 +77,7 @@ function BoardCardBody({
 			{...triggerProps}
 			type="button"
 			onClick={onOpen}
-			// Not `disabled`: React drops mouse events on disabled buttons, so
-			// right-click would never open the Restore menu.
-			aria-disabled={isArchived}
-			className={cn(
-				"w-full rounded-lg border border-border/50 bg-card px-3.5 py-3 text-left shadow-xs transition-colors",
-				isArchived
-					? "cursor-default opacity-60"
-					: "cursor-pointer hover:border-border hover:bg-accent/30",
-			)}
+			className="w-full cursor-pointer rounded-lg border border-border/50 bg-card px-3.5 py-3 text-left shadow-xs transition-colors hover:border-border hover:bg-accent/30"
 		>
 			<div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
 				<WorkspaceProjectIcon
@@ -188,15 +175,6 @@ function BoardCardBody({
 						<span className="text-red-600/80 dark:text-red-400/70">
 							−{formatCount(workspace.diffStats.deletions)}
 						</span>
-					</span>
-				) : null}
-				{isArchived ? (
-					<span className={PILL_CLASS}>
-						{workspace.archiveReason === "merged" ? (
-							<Trans>Merged</Trans>
-						) : (
-							<Trans>Deleted</Trans>
-						)}
 					</span>
 				) : null}
 				<span className="ml-auto flex shrink-0 items-center">

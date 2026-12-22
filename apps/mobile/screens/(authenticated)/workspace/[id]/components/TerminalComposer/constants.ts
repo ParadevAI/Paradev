@@ -41,6 +41,8 @@ export const QUICK_KEYS: TerminalQuickKey[] = [
 	{ id: "down", symbol: "arrow.down", data: "\u001b[B" },
 	{ id: "left", symbol: "arrow.left", data: "\u001b[D" },
 	{ id: "right", symbol: "arrow.right", data: "\u001b[C" },
+	// Codex parks a pending question behind "shift+← to answer".
+	{ id: "shift-left", label: "⇧←", data: "\u001b[1;2D" },
 	{ id: "divider-arrows", data: "", divider: true },
 	{ id: "ctrl-c", label: "^C", data: "\u0003" },
 ];

@@ -15,6 +15,8 @@ export {
 	cloudWorkspaceFailureReasonValues,
 	cloudWorkspaceStatusEnum,
 	cloudWorkspaceStatusValues,
+	type StoredCloudWorkspaceStatus,
+	storedCloudWorkspaceStatusValues,
 } from "@superset/shared/cloud-workspace-status";
 
 export const taskStatusEnumValues = [
@@ -74,14 +76,6 @@ export const commandStatusValues = [
 ] as const;
 export const commandStatusEnum = z.enum(commandStatusValues);
 export type CommandStatus = z.infer<typeof commandStatusEnum>;
-
-/**
- * `asleep`: the box session ended, and the box answers nothing until `access`
- * with `wake` resumes it. Only `sandbox-sleep.ts` and `sandbox-expiry.ts` move
- * a row between `awake` and `asleep`. `ready` and `deleted` are the old names
- * of `awake` and `archived`: no row holds them, and Postgres cannot drop an
- * enum value without rebuilding the type.
- */
 
 /** Who else can open a cloud workspace besides its creator and the people it is shared with. `just_me` predates sharing: it means no one else. */
 export const cloudWorkspaceVisibilityValues = ["just_me", "org"] as const;
@@ -186,7 +180,6 @@ export const environmentBuildTriggerValues = [
 	"manual",
 	"daily",
 	"promote",
-	"release",
 ] as const;
 export type EnvironmentBuildTrigger =
 	(typeof environmentBuildTriggerValues)[number];
@@ -194,6 +187,8 @@ export type EnvironmentBuildTrigger =
 /** `incremental` forks the current golden; `fresh` starts from the base image. */
 export const environmentBuildKindValues = ["incremental", "fresh"] as const;
 export type EnvironmentBuildKind = (typeof environmentBuildKindValues)[number];
+
+export const DRIVE_VERSION = 2;
 
 export const environmentSourceKindValues = ["image", "fork"] as const;
 export const environmentSourceKindEnum = z.enum(environmentSourceKindValues);
@@ -234,6 +229,7 @@ export const automationRunErrorCodeValues = [
 	"cloud_access_denied",
 	"cloud_environment_unusable",
 	"cloud_usage_limit_reached",
+	"host_timeout",
 ] as const;
 export const automationRunErrorCodeEnum = z.enum(automationRunErrorCodeValues);
 export type AutomationRunErrorCode = z.infer<typeof automationRunErrorCodeEnum>;

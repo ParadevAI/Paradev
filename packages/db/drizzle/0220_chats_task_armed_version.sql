@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."tasks" ADD COLUMN "armed_version" integer;

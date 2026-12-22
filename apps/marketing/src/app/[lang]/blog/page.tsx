@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
 import {
-	localeUrl,
+	canonicalUrl,
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
@@ -23,23 +23,22 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"News, updates, and insights from the Paradev team about parallel coding agents and developer productivity.",
+				"News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows.",
 		}),
 	);
 	return {
 		title,
 		description,
 		alternates: {
-			canonical: localeUrl(lang, "/blog"),
+			...localizedAlternates(lang, "/blog"),
 			types: {
 				"application/rss+xml": "/feed.xml",
 			},
-			languages: localizedAlternates(lang, "/blog").languages,
 		},
 		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,
-			url: localeUrl(lang, "/blog"),
+			url: canonicalUrl(lang, "/blog"),
 			images: ["/og-image.png"],
 		}),
 		twitter: {

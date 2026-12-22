@@ -26,7 +26,7 @@ import {
 } from "./constants";
 
 const DESCRIPTION =
-	"Our prediction for when the software factory actually arrives, the four tiers on the way there, and the first production run, starting in September.";
+	"Paradev's prediction for when the software factory actually arrives, the four tiers on the way there, and the first production run, starting in September.";
 
 export const metadata: Metadata = {
 	title: "The Production Run",

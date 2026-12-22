@@ -1,5 +1,7 @@
 import { number, positional, table } from "@superset/cli-framework";
+import { sessionsSearch } from "@superset/tools/operations/sessions/search";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 const CONTROL_CHARS = /\p{Cc}/gu;
 
@@ -32,23 +34,10 @@ export default command({
 			["sessionId", "title", "workspaceId", "snippet", "lastActiveAt"],
 			["SESSION", "TITLE", "WORKSPACE", "MATCH", "UPDATED"],
 		),
-	run: async ({ ctx, args, options }) => {
-		const results = await ctx.api.chatHistory.search.query({
-			query: args.query as string,
-			limit: options.limit,
-		});
-		const rows = results.map((row) => ({
-			sessionId: row.sessionId,
-			title: row.title ?? "",
-			workspaceId: row.workspaceId ?? "",
-			harness: row.harness ?? "",
-			snippet: row.snippet.replace(/\s+/g, " ").trim(),
-			score: row.score,
-			lastActiveAt: row.lastActiveAt.toISOString(),
-		}));
-		return {
-			data: rows,
-			message: `${rows.length} conversation(s) match "${args.query as string}"`,
-		};
-	},
+	run: async ({ ctx, args, options }) =>
+		runOperation(
+			sessionsSearch,
+			{ query: args.query as string, limit: options.limit ?? undefined },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

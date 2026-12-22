@@ -1,4 +1,12 @@
+import {
+	createSessionJwtCache,
+	mintSessionJwt,
+	SESSION_REJECTED_ERROR_NAME,
+	type SessionJwtCache,
+} from "@superset/shared/session-jwt";
 import type { ApiAuthProvider } from "../types";
+
+export { SESSION_REJECTED_ERROR_NAME };
 
 const JWT_REFRESH_BUFFER_MS = 5 * 60 * 1000;
 const JWT_CACHE_DURATION_MS = 55 * 60 * 1000;
@@ -9,7 +17,6 @@ const MINT_RETRY_BASE_MS = 5_000;
 const MINT_RETRY_MAX_MS = 2 * 60 * 1000;
 // Callers share one in-flight mint, so a stalled request must not hold them all.
 const MINT_TIMEOUT_MS = 15_000;
-export const SESSION_REJECTED_ERROR_NAME = "SessionRejectedError";
 
 function looksLikeJwt(token: string): boolean {
 	const parts = token.split(".");
@@ -19,8 +26,8 @@ function looksLikeJwt(token: string): boolean {
 export interface JwtApiAuthProviderOptions {
 	/**
 	 * Returns the current session/api-key/JWT token to authenticate with.
-	 * Called whenever a fresh JWT needs to be minted, so token rotations
-	 * (re-login, refresh) are picked up without restarting the host-service.
+	 * Called on every request, so token rotations (re-login, refresh) are
+	 * picked up without restarting the host-service.
 	 */
 	getSessionToken: () => Promise<string>;
 	onInvalidateCache?: () => void;
@@ -31,26 +38,23 @@ export interface JwtApiAuthProviderOptions {
 export class JwtApiAuthProvider implements ApiAuthProvider {
 	private readonly getSessionToken: () => Promise<string>;
 	private readonly onInvalidateCache?: () => void;
-	private readonly apiUrl: string;
-	private readonly mintTimeoutMs: number;
-	private cachedJwt: string | null = null;
-	private cachedJwtExpiresAt = 0;
-	private inFlightMint: {
-		sessionToken: string;
-		promise: Promise<string>;
-	} | null = null;
-	private mintFailure: {
-		sessionToken: string;
-		error: Error;
-		count: number;
-		retryAt: number;
-	} | null = null;
+	private readonly jwts: SessionJwtCache;
 
 	constructor(options: JwtApiAuthProviderOptions) {
 		this.getSessionToken = options.getSessionToken;
 		this.onInvalidateCache = options.onInvalidateCache;
-		this.apiUrl = options.apiUrl;
-		this.mintTimeoutMs = options.mintTimeoutMs ?? MINT_TIMEOUT_MS;
+		this.jwts = createSessionJwtCache({
+			mint: (sessionToken) =>
+				mintSessionJwt({
+					apiUrl: options.apiUrl,
+					sessionToken,
+					timeoutMs: options.mintTimeoutMs ?? MINT_TIMEOUT_MS,
+				}),
+			refreshLeewayMs: JWT_REFRESH_BUFFER_MS,
+			unreadableExpiryTtlMs: JWT_CACHE_DURATION_MS,
+			retryBaseMs: MINT_RETRY_BASE_MS,
+			retryMaxMs: MINT_RETRY_MAX_MS,
+		});
 	}
 
 	async getHeaders(): Promise<Record<string, string>> {
@@ -59,19 +63,11 @@ export class JwtApiAuthProvider implements ApiAuthProvider {
 	}
 
 	invalidateCache(): void {
-		this.cachedJwt = null;
-		this.cachedJwtExpiresAt = 0;
+		this.jwts.clear();
 		this.onInvalidateCache?.();
 	}
 
 	async getJwt(): Promise<string> {
-		if (
-			this.cachedJwt &&
-			Date.now() < this.cachedJwtExpiresAt - JWT_REFRESH_BUFFER_MS
-		) {
-			return this.cachedJwt;
-		}
-
 		const sessionToken = await this.getSessionToken();
 
 		// CLI OAuth code+PKCE login stores the OAuth access token directly,
@@ -83,60 +79,6 @@ export class JwtApiAuthProvider implements ApiAuthProvider {
 		if (looksLikeJwt(sessionToken)) {
 			return sessionToken;
 		}
-
-		const failure = this.mintFailure;
-		if (
-			failure?.sessionToken === sessionToken &&
-			Date.now() < failure.retryAt
-		) {
-			throw failure.error;
-		}
-		if (this.inFlightMint?.sessionToken === sessionToken) {
-			return this.inFlightMint.promise;
-		}
-		const promise = this.mint(sessionToken).finally(() => {
-			if (this.inFlightMint?.promise === promise) this.inFlightMint = null;
-		});
-		this.inFlightMint = { sessionToken, promise };
-		return promise;
-	}
-
-	private async mint(sessionToken: string): Promise<string> {
-		try {
-			// better-auth's apiKey plugin reads `sk_live_…` from x-api-key, not
-			// Authorization: Bearer; mirror what the CLI's tRPC client does in
-			// packages/cli/src/lib/api-client.ts.
-			const response = await fetch(`${this.apiUrl}/api/auth/token`, {
-				headers: sessionToken.startsWith("sk_live_")
-					? { "x-api-key": sessionToken }
-					: { Authorization: `Bearer ${sessionToken}` },
-				signal: AbortSignal.timeout(this.mintTimeoutMs),
-			});
-			if (!response.ok) {
-				const error = new Error(`Failed to mint JWT: ${response.status}`);
-				if (response.status === 401) error.name = SESSION_REJECTED_ERROR_NAME;
-				throw error;
-			}
-			const data = (await response.json()) as { token: string };
-			this.mintFailure = null;
-			this.cachedJwt = data.token;
-			this.cachedJwtExpiresAt = Date.now() + JWT_CACHE_DURATION_MS;
-			return data.token;
-		} catch (error) {
-			const previous =
-				this.mintFailure?.sessionToken === sessionToken
-					? this.mintFailure.count
-					: 0;
-			const count = previous + 1;
-			this.mintFailure = {
-				sessionToken,
-				error: error instanceof Error ? error : new Error(String(error)),
-				count,
-				retryAt:
-					Date.now() +
-					Math.min(MINT_RETRY_BASE_MS * 2 ** (count - 1), MINT_RETRY_MAX_MS),
-			};
-			throw error;
-		}
+		return this.jwts.get(sessionToken);
 	}
 }

@@ -34,6 +34,7 @@ import {
 	validateAgentModelSelection,
 	validateAgentModeSelection,
 	validateAgentResumeSelection,
+	validateChatLaunchOptions,
 } from "./agents";
 
 const argvConfig = {
@@ -346,8 +347,41 @@ describe("buildTerminalAgentLaunch", () => {
 		expect(launch("opencode", "private/new").fullCommand).toContain(
 			"--model private/new",
 		);
-		expect(() => launch("opencode", "bad id")).toThrow(/Unsupported model/);
-		expect(() => launch("claude", "private/new")).toThrow(/Unsupported model/);
+		expect(() => launch("opencode", "bad id")).toThrow(/Invalid model/);
+	});
+
+	it("drops a chat effort when a chat launch falls back to a terminal that takes none", () => {
+		const db = createTestDb();
+		seedConfig(db);
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000b",
+				presetId: "opencode",
+				label: "OpenCode",
+				command: "opencode",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				resumeArgsJson: "[]",
+				forkArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 1,
+			})
+			.run();
+		const launch = (agent: string, surface?: "chat") =>
+			buildTerminalAgentLaunch(db, {
+				workspaceId: "workspace",
+				agent,
+				prompt: "p",
+				effort: "high",
+				surface,
+			});
+
+		expect(launch("opencode", "chat").fullCommand).toBe("opencode p");
+		expect(() => launch("opencode")).toThrow(
+			/does not support a reasoning effort override/,
+		);
+		expect(launch("claude", "chat").fullCommand).toContain("high");
 	});
 
 	it("resolves the agent config to a runnable command without a terminal", () => {
@@ -557,7 +591,7 @@ describe("buildTerminalAgentLaunch", () => {
 		);
 	});
 
-	it("rejects a stale model instead of launching on the agent default", () => {
+	it("sends a model it does not know to the agent unchanged", () => {
 		const db = createTestDb();
 		db.insert(schema.hostAgentConfigs)
 			.values({
@@ -574,17 +608,17 @@ describe("buildTerminalAgentLaunch", () => {
 			})
 			.run();
 
-		expect(() =>
+		expect(
 			buildTerminalAgentLaunch(db, {
 				workspaceId: "11111111-1111-1111-1111-111111111111",
 				agent: "claude",
 				prompt: "do the thing",
 				model: "claude-opus-9",
-			}),
-		).toThrow(/Unsupported model "claude-opus-9" for Claude/);
+			}).fullCommand,
+		).toContain("--model claude-opus-9");
 	});
 
-	it("accepts and launches the effort levels the agent reported for a model", () => {
+	it("launches an effort the agent reported, and one it did not, unchanged", () => {
 		const db = createTestDb();
 		db.insert(schema.hostAgentConfigs)
 			.values({
@@ -608,7 +642,6 @@ describe("buildTerminalAgentLaunch", () => {
 				model: "gpt-oss-120b",
 				effort,
 			});
-		expect(() => launch("medium")).toThrow(/does not support a reasoning/);
 		recordTerminalCatalog(db, "00000000-0000-0000-0000-00000000000e", {
 			availability: "reported",
 			models: [
@@ -622,7 +655,7 @@ describe("buildTerminalAgentLaunch", () => {
 		expect(launch("medium").fullCommand).toContain(
 			"--model gpt-oss-120b --effort medium",
 		);
-		expect(() => launch("high")).toThrow(/Unsupported reasoning effort "high"/);
+		expect(launch("high").fullCommand).toContain("--effort high");
 	});
 
 	it("throws NOT_FOUND for an unknown agent", () => {
@@ -768,24 +801,16 @@ describe("validateAgentModelSelection", () => {
 		).not.toThrow();
 	});
 
-	it("accepts a pinned legacy model for the selected agent", () => {
+	it("passes a model it does not know to the agent", () => {
 		expect(() =>
-			validateAgentModelSelection("claude", "Claude", "claude-opus-4-8"),
+			validateAgentModelSelection("claude", "Claude", "claude-opus-9"),
 		).not.toThrow();
 	});
 
-	it("rejects an unknown model instead of silently dropping the flag", () => {
-		try {
-			validateAgentModelSelection("claude", "Claude", "claude-opus-9");
-			throw new Error("Expected validation to fail");
-		} catch (error) {
-			expect(error).toBeInstanceOf(TRPCError);
-			expect((error as TRPCError).code).toBe("BAD_REQUEST");
-			expect((error as Error).message).toContain(
-				'Unsupported model "claude-opus-9" for Claude. Choose one of: ',
-			);
-			expect((error as Error).message).toContain("claude-opus-4-8");
-		}
+	it("rejects a malformed model id", () => {
+		expect(() =>
+			validateAgentModelSelection("claude", "Claude", "bad id"),
+		).toThrow('Invalid model "bad id"');
 	});
 
 	it("rejects overrides for agents without model support", () => {
@@ -809,37 +834,10 @@ describe("validateAgentEffortSelection", () => {
 		).not.toThrow();
 	});
 
-	it("accepts a supported effort for the selected agent", () => {
+	it("passes an effort it does not know to the agent", () => {
 		expect(() =>
-			validateAgentEffortSelection("codex", "Codex", "xhigh"),
+			validateAgentEffortSelection("codex", "Codex", "extreme"),
 		).not.toThrow();
-	});
-
-	it("rejects an invalid effort with the supported values", () => {
-		try {
-			validateAgentEffortSelection("codex", "Codex", "extreme");
-			throw new Error("Expected validation to fail");
-		} catch (error) {
-			expect(error).toBeInstanceOf(TRPCError);
-			expect((error as TRPCError).code).toBe("BAD_REQUEST");
-			expect((error as Error).message).toBe(
-				'Unsupported reasoning effort "extreme" for Codex. Choose one of: low, medium, high, xhigh, max, ultra.',
-			);
-		}
-	});
-
-	it("rejects an effort the selected model does not accept", () => {
-		expect(() =>
-			validateAgentEffortSelection("codex", "Codex", "ultra", "gpt-5.6-sol"),
-		).not.toThrow();
-		try {
-			validateAgentEffortSelection("codex", "Codex", "ultra", "gpt-6-luna");
-			throw new Error("Expected validation to fail");
-		} catch (error) {
-			expect((error as Error).message).toBe(
-				'Unsupported reasoning effort "ultra" for Codex with model gpt-6-luna. Choose one of: low, medium, high, xhigh, max.',
-			);
-		}
 	});
 
 	it("rejects overrides for agents without effort support", () => {
@@ -851,48 +849,6 @@ describe("validateAgentEffortSelection", () => {
 			expect((error as TRPCError).code).toBe("BAD_REQUEST");
 			expect((error as Error).message).toBe(
 				"Paradev does not support a reasoning effort override. Omit effort to use the agent default.",
-			);
-		}
-	});
-
-	it("accepts a cursor-agent effort sibling passed as the model itself", () => {
-		expect(() =>
-			validateAgentModelSelection(
-				"cursor-agent",
-				"Cursor Agent",
-				"claude-fable-5-thinking-xhigh",
-			),
-		).not.toThrow();
-	});
-
-	it("accepts cursor-agent efforts only on models with a ladder", () => {
-		expect(() =>
-			validateAgentEffortSelection(
-				"cursor-agent",
-				"Cursor Agent",
-				"low",
-				"claude-opus-4-8-high",
-			),
-		).not.toThrow();
-		try {
-			validateAgentEffortSelection(
-				"cursor-agent",
-				"Cursor Agent",
-				"low",
-				"auto",
-			);
-			throw new Error("Expected validation to fail");
-		} catch (error) {
-			expect((error as Error).message).toBe(
-				"Cursor Agent does not support a reasoning effort override with model auto. Omit effort to use the agent default.",
-			);
-		}
-		try {
-			validateAgentEffortSelection("cursor-agent", "Cursor Agent", "low");
-			throw new Error("Expected validation to fail");
-		} catch (error) {
-			expect((error as Error).message).toBe(
-				"Cursor Agent does not support a reasoning effort override without a model. Omit effort to use the agent default.",
 			);
 		}
 	});
@@ -973,6 +929,21 @@ describe("validateAgentLaunchOptions", () => {
 		expect(() =>
 			validateAgentLaunchOptions(db, { agent: "claude", mode: "auto" }),
 		).toThrow("Claude does not support a launch mode override");
+	});
+});
+
+describe("validateChatLaunchOptions", () => {
+	it("leaves a chat's model and effort to the agent, and rejects a malformed id", () => {
+		expect(() =>
+			validateChatLaunchOptions({
+				surface: "chat",
+				model: "sonet",
+				effort: "ultra",
+			}),
+		).not.toThrow();
+		expect(() =>
+			validateChatLaunchOptions({ surface: "chat", model: "bad id" }),
+		).toThrow('Invalid model "bad id"');
 	});
 });
 

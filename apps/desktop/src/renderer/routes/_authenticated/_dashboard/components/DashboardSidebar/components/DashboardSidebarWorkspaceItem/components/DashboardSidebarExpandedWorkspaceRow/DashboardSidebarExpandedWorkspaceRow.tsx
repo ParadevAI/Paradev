@@ -11,13 +11,14 @@ import {
 	useEffect,
 	useRef,
 } from "react";
-import { HiCheck, HiMiniXMark } from "react-icons/hi2";
+import { HiCheck } from "react-icons/hi2";
 import { LuArchive } from "react-icons/lu";
 import { WorkspaceNameMarquee } from "renderer/components/WorkspaceNameMarquee";
 import { useFocusVisible } from "renderer/hooks/useFocusVisible";
 import { HotkeyLabel } from "renderer/hotkeys";
 import { usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import { openPullRequestLink } from "renderer/lib/github/openPullRequestLink";
+import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { useDashboardSidebarWorkspacePorts } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -54,6 +55,8 @@ interface DashboardSidebarExpandedWorkspaceRowProps
 	/** Present when rendered in the Pinned section: shows the project avatar. */
 	/** projectName is null for pinned project-less "session" workspaces. */
 	pinnedContext?: { projectName: string | null; projectIconUrl: string | null };
+	/** The Dev that created the workspace, shown by its face. */
+	creatorDevId?: string | null;
 	onClick?: MouseEventHandler<HTMLDivElement>;
 	onKeyboardActivate?: KeyboardEventHandler<HTMLDivElement>;
 	onWorkspaceChipsClick?: MouseEventHandler<HTMLDivElement>;
@@ -82,6 +85,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 			isBulkSelectable = false,
 			isSelected = false,
 			pinnedContext,
+			creatorDevId,
 			onClick,
 			onKeyboardActivate,
 			onWorkspaceChipsClick,
@@ -135,9 +139,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 		const creationStatusText = isPending ? t({ message: "Creating…" }) : null;
 		const isCloudWorkspace = hostType === "cloud";
 		const boxPressure = useBoxPressure(isCloudWorkspace ? workspace.id : null);
-		const closeLabel = isCloudWorkspace
-			? t({ message: "Archive workspace" })
-			: t({ message: "Delete workspace" });
+		const closeLabel = t({ message: "Archive workspace" });
 		// The slot stays the PR's button whatever glyph precedence puts in it,
 		// so a working row's PR is one click away, as before.
 		const showsPullRequest = !isPending && pullRequest !== null;
@@ -268,6 +270,10 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 						</span>
 					)}
 
+					{creatorDevId && (
+						<DevFace devId={creatorDevId} size={16} className="mr-2" />
+					)}
+
 					{pinnedContext && (
 						<Tooltip delayDuration={500}>
 							<TooltipTrigger asChild>
@@ -300,6 +306,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 								onChange={onRenameValueChange}
 								onSubmit={onSubmitRename}
 								onCancel={onCancelRename}
+								aria-label={t({ message: "Workspace name" })}
 								className={cn(
 									"h-5 w-full -ml-1 border-none bg-transparent px-1 py-0 text-[13px] leading-tight outline-none",
 								)}
@@ -407,11 +414,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 													className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
 													aria-label={closeLabel}
 												>
-													{isCloudWorkspace ? (
-														<LuArchive className="size-3.5" />
-													) : (
-														<HiMiniXMark className="size-3.5" />
-													)}
+													<LuArchive className="size-3.5" />
 												</button>
 											</TooltipTrigger>
 											<TooltipContent side="top">

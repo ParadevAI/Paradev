@@ -39,7 +39,7 @@ test("shows a closed fence in a sandboxed frame served from the preview scheme",
 		"superset-preview://document/?d=",
 	);
 	expect(view.getByRole("button", { name: "Open full screen" })).toBeTruthy();
-	expect(view.getByRole("button", { name: "Zoom" }).textContent).toContain(
+	expect(view.getByRole("button", { name: /^Zoom/ }).textContent).toContain(
 		"Fit",
 	);
 

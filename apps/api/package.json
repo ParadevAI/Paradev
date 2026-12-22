@@ -26,6 +26,7 @@
 		"@superset/auth": "workspace:*",
 		"@superset/db": "workspace:*",
 		"@superset/email": "workspace:*",
+		"@superset/i18n": "workspace:*",
 		"@superset/mcp": "workspace:*",
 		"@superset/shared": "workspace:*",
 		"@superset/trpc": "workspace:*",
@@ -53,6 +54,7 @@
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
+		"@electric-sql/pglite": "0.5.16",
 		"@lingui/swc-plugin": "6.7.1",
 		"@microsoft/microsoft-graph-types": "2.43.1",
 		"@superset/typescript": "workspace:*",

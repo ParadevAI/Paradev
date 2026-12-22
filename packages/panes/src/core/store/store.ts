@@ -127,7 +127,11 @@ export type GetPaneKey<TData> = (
 	pane: Pick<Pane<TData>, "kind" | "data">,
 ) => string | undefined;
 
-export type FocusRequest = { paneId: string; seq: number };
+export type FocusRequest = {
+	paneId: string;
+	seq: number;
+	onlyIfNothingFocused?: boolean;
+};
 
 export type PlacePane<TData> = (
 	store: WorkspaceStore<TData>,
@@ -137,7 +141,10 @@ export type PlacePane<TData> = (
 export interface WorkspaceStore<TData> extends WorkspaceState<TData> {
 	/** One-shot request for a pane to take keyboard focus. Never persisted. */
 	focusRequest: FocusRequest | null;
-	focusPane: (paneId: string) => void;
+	focusPane: (
+		paneId: string,
+		options?: { onlyIfNothingFocused?: boolean },
+	) => void;
 	clearFocusRequest: (seq: number) => void;
 	findPaneByKey: (key: string) => { tabId: string; pane: Pane<TData> } | null;
 
@@ -344,9 +351,13 @@ export function createWorkspaceStore<TData>(
 	const placePane = options?.placePane;
 	const getPaneKey = options?.getPaneKey;
 	let focusSeq = 0;
-	const requestFocus = (paneId: string): FocusRequest => ({
+	const requestFocus = (
+		paneId: string,
+		onlyIfNothingFocused?: boolean,
+	): FocusRequest => ({
 		paneId,
 		seq: ++focusSeq,
+		...(onlyIfNothingFocused ? { onlyIfNothingFocused } : {}),
 	});
 	return createStore<WorkspaceStore<TData>>((set, get) => ({
 		version: 1,
@@ -354,7 +365,7 @@ export function createWorkspaceStore<TData>(
 		activeTabId: options?.initialState?.activeTabId ?? null,
 		focusRequest: null,
 
-		focusPane: (paneId) => {
+		focusPane: (paneId, options) => {
 			set((s) => {
 				const tab = s.tabs.find((t) => t.panes[paneId]);
 				if (!tab) return s;
@@ -366,7 +377,7 @@ export function createWorkspaceStore<TData>(
 							: s.tabs.map((t) =>
 									t.id === tab.id ? { ...t, activePaneId: paneId } : t,
 								),
-					focusRequest: requestFocus(paneId),
+					focusRequest: requestFocus(paneId, options?.onlyIfNothingFocused),
 				};
 			});
 		},

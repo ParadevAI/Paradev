@@ -18,7 +18,9 @@ describe("sonner dismissable loading toast patch", () => {
 		test(`${name} renders the close button on loading toasts`, () => {
 			const src = readFileSync(join(distDir, name), "utf8");
 			expect(src).toContain("closeButton && !toast.jsx ?");
-			expect(src).not.toContain("toastType !== 'loading' ?");
+			expect(src).not.toContain(
+				"closeButton && !toast.jsx && toastType !== 'loading' ?",
+			);
 		});
 
 		test(`${name} lets loading toasts be swiped and closed`, () => {

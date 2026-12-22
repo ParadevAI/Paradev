@@ -1,0 +1,27 @@
+---
+title: Zapier
+seoTitle: Zapier Plugin
+description: "Run actions in thousands of apps through Zapier from your coding agent: find and enable actions, and read and write app data."
+---
+
+Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.
+
+## Skills
+
+| Skill | What it does |
+|:------|:-------------|
+| `run-zapier-actions` | Finds the right Zapier action, reads before it writes, and asks for your approval before each write |
+
+Skills are named `zapier-<skill>`. In Claude Code they appear as `paradev:zapier-<skill>`.
+
+## MCP Server
+
+Tools come from Zapier's own MCP server at `https://mcp.zapier.com/api/v1/connect`. Paradev proxies each call and adds your credentials. Zapier decides which tools the server offers. See [Zapier's MCP docs](https://docs.zapier.com/mcp/overview/how-tools-work) for the current list.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Zapier in your browser. Paradev registers itself with Zapier when you first connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Zapier connects Paradev to your default Zapier MCP server. You can see it, change its actions, or delete it at [mcp.zapier.com](https://mcp.zapier.com).

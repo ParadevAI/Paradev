@@ -19,7 +19,7 @@ const workspace = (
 	}) as unknown as HostWorkspaceItem;
 
 const options = {
-	sort: "manual" as const,
+	sort: "created" as const,
 	lifted: new Set<string>(),
 	activityTs: () => 0,
 	rowAttention: () => null,
@@ -145,11 +145,11 @@ describe("buildHostSection", () => {
 		expect(bars).toEqual([
 			["project:one", "none"],
 			["loose", "none"],
-			["group:fix", "free-joined"],
+			["group:docs", "free-joined"],
+			["docs-1", "joined-joined"],
+			["group:fix", "joined-joined"],
 			["fix-1", "joined-joined"],
-			["fix-2", "joined-joined"],
-			["group:docs", "joined-joined"],
-			["docs-1", "joined-free"],
+			["fix-2", "joined-free"],
 			["group:plain", "none"],
 			["plain-1", "none"],
 			["project:two", "none"],

@@ -59,6 +59,7 @@
 		"@better-auth/stripe": "1.6.22",
 		"@superset/db": "workspace:*",
 		"@superset/email": "workspace:*",
+		"@superset/i18n": "workspace:*",
 		"@superset/shared": "workspace:*",
 		"@t3-oss/env-core": "0.13.11",
 		"@t3-oss/env-nextjs": "0.13.11",

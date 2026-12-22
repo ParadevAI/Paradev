@@ -1,0 +1,84 @@
+name: Story screenshot baselines
+
+# Makes the baselines on the same runner as the CI job "Stories" and commits them to the branch.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  update:
+    name: Update story screenshots
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'update-screenshots'
+    concurrency:
+      group: story-screenshots-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'pull_request' && github.event.label.name != 'update-screenshots' && format('-{0}', github.run_id) || '' }}
+      cancel-in-progress: false
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Setup Bun
+        id: setup-bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      - name: Cache dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install dependencies
+        run: bun install --frozen --ignore-scripts
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - name: Cache Chromium
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('apps/storybook/package.json') }}
+
+      - name: Install Chromium
+        working-directory: apps/storybook
+        run: bun x playwright install --with-deps chromium
+
+      - name: Make the baselines
+        working-directory: apps/storybook
+        run: |
+          bun run generate
+          rm -rf __screenshots__/linux
+          bun run test:screenshots --update
+
+      - name: Commit the baselines
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git add apps/storybook/__screenshots__/linux
+          if git diff --cached --quiet; then
+            echo "The baselines did not change." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test(storybook): update story screenshots"
+          git push origin "HEAD:$BRANCH"
+          git diff --name-status HEAD~1 HEAD | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the label
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label update-screenshots

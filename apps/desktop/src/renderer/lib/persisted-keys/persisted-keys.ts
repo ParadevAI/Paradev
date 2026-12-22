@@ -9,6 +9,14 @@ interface DeadKey {
  * the writer.
  */
 export const DEAD_KEYS: DeadKey[] = [
+	// Machine-wide cloud onboarding dismissal; replaced by cloud-onboarding-choices-v1, per person
+	{ key: "cloud-onboarding-dismissed-v1", match: "exact" },
+	// The channel side panel's tabs and the emoji picker's skin tone; both removed with the chat redesign
+	{ key: "channel-panels-v1", match: "exact" },
+	{ key: "channels-emoji-skin-tone", match: "exact" },
+	// The channels and Devs title-bar tabs and side panel; replaced by chats
+	{ key: "chat-tabs", match: "exact" },
+	{ key: "channel-panel", match: "exact" },
 	// New workspace composer width; the resize handles were removed
 	{ key: "new-workspace-width", match: "exact" },
 	// Device-local Chat setting; moved to the account (user_settings.experimental_chat)
@@ -62,6 +70,8 @@ export const DEAD_KEYS: DeadKey[] = [
 	{ key: "last-active-v2-workspace", match: "exact" },
 	// v1/v2 surface toggle; v2 is always on
 	{ key: "v2-local-override-v2", match: "exact" },
+	// New workspace page setting; the page is chosen by an experiment flag
+	{ key: "new-workspace-page", match: "exact" },
 	// New-sidebar experiment toggle; the new sidebar is always on
 	{ key: "new-dashboard-sidebar", match: "exact" },
 	// File explorer and search dialog zustand stores had no consumers

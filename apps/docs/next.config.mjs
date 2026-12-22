@@ -74,6 +74,16 @@ const config = {
 				destination: "/cli/getting-started",
 				permanent: true,
 			},
+			{
+				source: "/plugins",
+				destination: "/plugins/overview",
+				permanent: true,
+			},
+			{
+				source: "/plugins/wispr-flow",
+				destination: "/plugins/available/wispr",
+				permanent: true,
+			},
 			// Remote Workspaces was renamed to Remote Access.
 			{
 				source: "/remote-workspaces",
@@ -83,6 +93,12 @@ const config = {
 			{
 				source: "/agents",
 				destination: "/supported-agents",
+				permanent: true,
+			},
+			// Slash commands in the MCP setup steps that crawlers took as URLs.
+			{
+				source: "/:path(mcps|mcp-config)",
+				destination: "/mcp-server",
 				permanent: true,
 			},
 			{

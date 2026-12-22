@@ -38,15 +38,17 @@ Paradev is the workspace for running parallel coding agents. You can run any cod
 
 You need [Git](https://git-scm.com/) and at least one coding agent you already use. [gh](https://cli.github.com/) is optional and enables the pull request workflows; Paradev offers to install it for you. For a full walkthrough, see [Your First Parallel Session](https://docs.paradev.com/first-workspace).
 
-The `superset` CLI comes with the desktop app. You can also install it on its own:
+The `paradev` CLI comes with the desktop app. You can also install it on its own:
 
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
-Paradev was previously named Superset, so the command is still `superset`. It is unrelated to Apache Superset, the business intelligence tool.
+Installed earlier with `brew install paradevai/tap/superset`? It keeps upgrading as before; see [Homebrew](https://docs.paradev.com/cli/getting-started#homebrew) to switch to the new name.
+
+The command is `paradev`. Paradev was previously named Superset, so `superset` still works as an alias. It is unrelated to Apache Superset, the business intelligence tool.
 
 ## Features
 
@@ -126,7 +128,7 @@ Run agents on a schedule or when something happens: a review request, a Slack me
 
 ### Cloud workspaces
 
-Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from desktop, iOS, or Android. Cloud workspaces are included with Team and Ultra.
+Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from desktop, iOS, or Android. Cloud workspaces are included with every paid plan.
 
 [Docs →](https://docs.paradev.com/cloud-workspaces) · [Learn more →](https://paradev.com/cloud)
 
@@ -160,7 +162,7 @@ Drive the entire app and cloud from the CLI, the SDK, or over MCP. Create worksp
 
 </td>
 <td width="50%">
-<a href="https://docs.paradev.com/cli/getting-started"><img src="apps/marketing/public/images/readme/cli-demo.gif" alt="Creating a workspace with an agent from the superset CLI, then listing workspaces" width="100%" /></a>
+<a href="https://docs.paradev.com/cli/getting-started"><img src="apps/marketing/public/images/readme/cli-demo.gif" alt="Creating a workspace with an agent from the paradev CLI, then listing workspaces" width="100%" /></a>
 </td>
 </tr>
 </table>
@@ -205,7 +207,7 @@ Paradev is open source under the MIT License. The Free plan covers local workspa
 <summary>Is Paradev the same as Superset? Is it related to Apache Superset?</summary>
 <br />
 
-Paradev was previously named Superset, which is why the CLI command is still `superset`. It is not related to Apache Superset, the business intelligence tool. [Install docs](https://docs.paradev.com/install)
+Paradev was previously named Superset, which is why `superset` still works as an alias for the `paradev` command. It is not related to Apache Superset, the business intelligence tool. [Install docs](https://docs.paradev.com/install)
 
 </details>
 
@@ -317,7 +319,7 @@ Yes, the Paradev CLI creates workspaces and starts agents in them from a shell s
 <summary>Can I run coding agents on a remote machine or in the cloud and review the changes from my laptop?</summary>
 <br />
 
-Yes, with Paradev remote access (Pro plan) you open workspaces hosted on another machine, such as a Mac mini or a server, from your laptop. Cloud workspaces (Team and Ultra plans) run each workspace on its own cloud machine, so agents keep working when your laptop is closed. [Remote access docs](https://docs.paradev.com/remote-access)
+Yes, with Paradev remote access (Pro plan) you open workspaces hosted on another machine, such as a Mac mini or a server, from your laptop. Cloud workspaces (paid plans) run each workspace on its own cloud machine, so agents keep working when your laptop is closed. [Remote access docs](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -392,6 +394,6 @@ The script starts local Postgres and Redis with Docker and seeds a dev account. 
 
 ## License and pricing
 
-The Free plan covers local workspaces, the desktop app, and the CLI, with no credit card required. Paid plans are optional: the [Pro plan](https://paradev.com/pricing) adds remote access, automations, the iOS and Android apps, and the Linear and Slack integrations, and the Team and Ultra plans add cloud workspaces.
+The Free plan covers local workspaces, the desktop app, and the CLI, with no credit card required. Paid plans are optional: the [Pro plan](https://paradev.com/pricing) adds remote access, cloud workspaces, automations, the iOS and Android apps, and the Linear and Slack integrations.
 
 Paradev is open source under the [MIT License](LICENSE.md). You can inspect, modify, and self-host it, and anyone can file issues, open pull requests, or fork it.

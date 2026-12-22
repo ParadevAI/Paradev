@@ -43,11 +43,7 @@ export const Loader = ({ className, size = 16, ...props }: LoaderProps) => {
 			{...props}
 		>
 			<Animated.View style={animatedStyle}>
-				<Icon
-					as={LoaderIcon}
-					size={size}
-					style={{ height: size, width: size }}
-				/>
+				<Icon as={LoaderIcon} size={size} />
 			</Animated.View>
 		</View>
 	);
