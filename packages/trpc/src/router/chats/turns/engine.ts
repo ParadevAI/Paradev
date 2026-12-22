@@ -337,6 +337,30 @@ export async function endTurnsOn(
 	await stopReplaced(deps, replaced);
 }
 
+/**
+ * Devs taken out of a chat: their turns queued or running there end with no
+ * reply. Call it before their sessions there go, which their commands stop by.
+ */
+export async function endTurnsIn(
+	deps: TurnDeps,
+	groupId: string,
+	agentIds: string[],
+): Promise<void> {
+	if (agentIds.length === 0) return;
+	const replaced = await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
+		.where(
+			and(
+				eq(chatsTurns.groupId, groupId),
+				inArray(chatsTurns.agentId, agentIds),
+				inArray(chatsTurns.status, ["queued", "running"]),
+			),
+		)
+		.returning(replacedColumns);
+	await stopReplaced(deps, replaced);
+}
+
 /** A turn superseded twice keeps the reason it was stopped for first. */
 const firstStopReason = (reason: ChatsTurnStopReason) =>
 	sql<ChatsTurnStopReason>`coalesce(${chatsTurns.stopReason}, ${reason})`;
