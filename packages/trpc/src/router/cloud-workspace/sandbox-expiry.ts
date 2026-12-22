@@ -21,8 +21,8 @@ import {
 } from "./sandbox-sleep";
 
 const WATCH_AFTER_EXPIRY_MS = 5_000;
-// Past this a session still starting is left to the reconcile.
-const MAX_STARTING_WAIT_MS = 2 * 60 * 1000;
+// Past this a session still starting or running is left to the reconcile.
+const MAX_CONFIRM_WAIT_MS = 2 * 60 * 1000;
 // The meter adopts only boxes this listing returns: keep it at least its ADOPT_LOOKBACK_MS.
 const LISTING_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 
@@ -181,16 +181,11 @@ export async function watchSandboxExpiry({
 		await queueWatch(cloudWorkspaceId, live.expiresAt);
 		return "rewatched";
 	}
-	if (live?.starting) {
+	if (live?.starting || live?.running) {
 		const waited = Date.now() - row.sandboxExpiresAt.getTime();
-		if (waited > MAX_STARTING_WAIT_MS) return "skipped";
+		if (waited > MAX_CONFIRM_WAIT_MS) return "skipped";
 		await queueConfirmWatch(cloudWorkspaceId);
 		return "rewatched";
-	}
-	if (live?.running) {
-		throw new Error(
-			`${row.providerSandboxId} is still running past its expiry`,
-		);
 	}
 	const sessionId = live?.sessionId ?? row.sandboxSessionId;
 	const box = row.providerSandboxId;

@@ -108,6 +108,9 @@ configs, and set the sync commit to the commit that holds the change.
     record nothing for a `pending` box.
   - The model treats `WatchFire`'s provider read and its write as one step. The code reads, then
     writes; the same session guard covers the gap.
+  - A session in the model ends exactly at its expiry. In the code Vercel can report it running a
+    little longer: the watch then queues one more watch, with the same 2 minute limit as for a
+    `pending` session, and writes nothing.
   - `WatchFire`'s "still running" branch only moves the expiry in the model. The code calls
     `recordSandboxAwake`, which can also flip an `asleep` row to `awake`, but only for a session
     the row has not recorded.

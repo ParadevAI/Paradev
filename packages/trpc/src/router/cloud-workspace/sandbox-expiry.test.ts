@@ -206,16 +206,28 @@ describe("watchSandboxExpiry", () => {
 		);
 	});
 
-	test("a box Vercel still reports running a few seconds past its expiry fails the watch and stays awake, and the retry records the stop", async () => {
+	test("a box Vercel still reports running past its expiry stays awake and is watched again until it stops, for a bounded time", async () => {
 		storedExpiry = new Date(NOW - 5_000);
 		liveExpiry = storedExpiry;
 		describedSessionId = "session_1";
-		await expect(
-			watchSandboxExpiry({ cloudWorkspaceId: "ws_1" }),
-		).rejects.toThrow("ws-box is still running past its expiry");
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"rewatched",
+		);
+		expect(watches).toMatchObject([
+			{
+				delaySeconds: 5,
+				deduplicationId: expect.stringMatching(/^ws_1-confirm-\d+$/),
+			},
+		]);
+
+		storedExpiry = new Date(NOW - 10 * MINUTE);
+		liveExpiry = storedExpiry;
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"skipped",
+		);
+		expect(watches).toHaveLength(1);
 		expect(storedStatus).toBe("awake");
 		expect(writes).toEqual([]);
-		expect(watches).toEqual([]);
 
 		liveExpiry = null;
 		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
@@ -238,7 +250,7 @@ describe("watchSandboxExpiry", () => {
 		expect(watches[0]?.deduplicationId).toContain("ws_1-confirm-");
 	});
 
-	test("a session still starting long after the idle stop is left to the reconcile", async () => {
+	test("a session still starting long after the expiry is left to the reconcile", async () => {
 		storedStatus = "asleep";
 		storedExpiry = new Date(NOW - 10 * MINUTE);
 		liveStarting = true;
