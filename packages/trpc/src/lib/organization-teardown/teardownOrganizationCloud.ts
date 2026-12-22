@@ -5,9 +5,9 @@ import {
 	environments,
 	files,
 } from "@superset/db/schema";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { fileOriginalKey } from "@superset/shared/usercontent";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
-import { createConcurrencyLimit } from "../../router/cloud-workspace/concurrency-limit";
 import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
 import { transitionCloudWorkspace } from "../../router/cloud-workspace/transition";
 import { deleteObjects } from "../r2";

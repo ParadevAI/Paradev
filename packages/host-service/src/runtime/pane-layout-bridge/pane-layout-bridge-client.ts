@@ -5,7 +5,6 @@ import type {
 import { type TRPC_ERROR_CODE_KEY, TRPCError } from "@trpc/server";
 import type { BrowserBridgeConfig } from "../../types";
 import { bridgeErrorDetail, bridgeFetch } from "../browser-bridge/bridge-fetch";
-import { createConcurrencySlots } from "../concurrency-slots";
 
 const CODE_BY_STATUS: Record<number, TRPC_ERROR_CODE_KEY> = {
 	400: "BAD_REQUEST",
@@ -15,18 +14,17 @@ const CODE_BY_STATUS: Record<number, TRPC_ERROR_CODE_KEY> = {
 	504: "TIMEOUT",
 };
 
-// macOS holds at most 128 unaccepted connections and resets the rest, and
-// `snapshot` sends one op per workspace at once.
-const MAX_CONCURRENT_OPS = 64;
-const withOpSlot = createConcurrencySlots(MAX_CONCURRENT_OPS);
-
 /** Sends pane layout ops to the desktop app over the browser bridge. */
 export class PaneLayoutBridgeClient {
 	constructor(private readonly config: BrowserBridgeConfig) {}
 
 	async apply(request: PaneLayoutRequest): Promise<PaneLayoutOpResult> {
-		const res = await withOpSlot(() =>
-			bridgeFetch(this.config, "POST", "/pane-layout", request, "Desktop app"),
+		const res = await bridgeFetch(
+			this.config,
+			"POST",
+			"/pane-layout",
+			request,
+			"Desktop app",
 		);
 		if (res.ok) return res.body as PaneLayoutOpResult;
 		const detail = bridgeErrorDetail(res.body);

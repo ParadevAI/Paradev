@@ -1,4 +1,5 @@
 import { presetForAcpHarness } from "@superset/chat/core";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import {
 	allLayoutTabs,
 	PANE_AREAS,
@@ -23,6 +24,10 @@ import { resolveOpenPath } from "./resolve-open-path";
 const createTerminalCaller = createCallerFactory(terminalRouter);
 
 type PaneLayoutOp = Parameters<PaneLayoutBridgeClient["apply"]>[0]["op"];
+
+// macOS resets loopback connections past 128 waiting ones, and `snapshot`
+// lists every workspace at once.
+const limitLists = createConcurrencyLimit(64);
 
 const direction = z.enum(PANE_SPLIT_DIRECTIONS);
 const area = z.enum(PANE_AREAS);
@@ -108,7 +113,7 @@ export const panesRouter = router({
 	list: protectedProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.query(({ ctx, input }) =>
-			applyOp(ctx, input.workspaceId, { type: "list" }),
+			limitLists(() => applyOp(ctx, input.workspaceId, { type: "list" })),
 		),
 
 	split: protectedProcedure
