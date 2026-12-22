@@ -42,6 +42,7 @@ const job = (fields: Partial<JobRow> = {}): JobRow => ({
 
 let row: JobRow;
 const closed: Partial<JobRow>[] = [];
+let dropped = 0;
 
 stub(db, {
 	select: () => ({ from: () => ({ where: async () => [row] }) }),
@@ -52,9 +53,22 @@ stub(db, {
 			},
 		}),
 	}),
+	insert: () => ({
+		values: () => ({
+			returning: async () => {
+				throw new Error("the database is down");
+			},
+		}),
+	}),
+	delete: () => ({
+		where: async () => {
+			dropped++;
+		},
+	}),
 });
 
 beforeEach(() => {
+	dropped = 0;
 	row = job();
 	closed.length = 0;
 });
@@ -212,4 +226,17 @@ test("a job's notice shows the real end of a large output", async () => {
 
 	expect(tail?.endsWith("a\nthe-real-end\n")).toBe(true);
 	expect(tail?.length).toBeLessThanOrEqual(2000);
+});
+
+test("an end whose notice could not be stored fails its step, so the retry sends it, and keeps the job's row", async () => {
+	row = job({ status: "done", exitCode: 0, endedAt: STARTED });
+	const deps = {
+		boxes: memoryBoxes(),
+		flags: { isFeatureEnabled: async () => true },
+	} as Partial<TurnDeps> as TurnDeps;
+
+	await expect(endJob(deps, AGENT, row.id)).rejects.toThrow(
+		"the database is down",
+	);
+	expect(dropped).toBe(0);
 });
