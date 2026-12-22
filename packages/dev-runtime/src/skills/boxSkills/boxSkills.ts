@@ -21,6 +21,9 @@ export const BOX_SKILL_PATHS: BoxSkillPaths = {
 /** The file in each cached skill folder that names its `<name>@<version>`, written last. */
 export const SKILL_MARKER = ".skill";
 
+/** A rename that fails when the folder is there already, which `mv` would move into. */
+const RENAME = `node -e 'require("fs").renameSync(process.argv[1], process.argv[2])'`;
+
 const SAFE_SEGMENT = /^(?!\.{1,2}$)[A-Za-z0-9._+-]{1,200}$/;
 
 type Placement =
@@ -222,12 +225,17 @@ export async function syncBoxSkills(input: {
 		return { unpacked: [], linked: [], skipped };
 
 	const lines = ["set -e"];
+	const run = randomUUID();
+	if (toUnpack.length > 0)
+		lines.push(
+			`find ${quote(cacheDir)} -mindepth 1 -maxdepth 1 -name '*.unpacking*' -mmin +60 -exec rm -rf {} +`,
+		);
 	for (const { placement } of toUnpack) {
 		if (placement.kind !== "cached") continue;
 		const tree = await placement.tree();
 		const files = new Map(tree.files);
 		files.set(SKILL_MARKER, new TextEncoder().encode(placement.key));
-		const archive = `${cacheDir}/${placement.key}.tar`;
+		const archive = `${targetOf(placement)}.unpacking-${run}.tar`;
 		await client.writeFile({
 			path: archive,
 			base64: tarArchive({ files, executable: tree.executable }).toString(
@@ -236,17 +244,21 @@ export async function syncBoxSkills(input: {
 			createParents: true,
 		});
 		const target = quote(targetOf(placement));
-		const staging = quote(`${targetOf(placement)}.unpacking`);
+		const inPlace = `[ "$(cat ${quote(`${targetOf(placement)}/${SKILL_MARKER}`)} 2>/dev/null)" = ${quote(placement.key)} ]`;
+		const staging = quote(`${targetOf(placement)}.unpacking-${run}`);
+		// Another turn or helper may put the same skill there meanwhile: its folder is as good.
 		lines.push(
-			`rm -rf ${staging} && mkdir -p ${staging}`,
+			`mkdir -p ${staging}`,
 			`tar -xmf ${quote(archive)} -C ${staging}`,
-			`rm -rf ${target} && mv ${staging} ${target} && rm -f ${quote(archive)}`,
+			`rm -f ${quote(archive)}`,
+			`${RENAME} ${staging} ${target} 2>/dev/null || ${inPlace} || { rm -rf ${target}; ${RENAME} ${staging} ${target}; }`,
+			`rm -rf ${staging}`,
 		);
 	}
 	lines.push(`mkdir -p ${quote(linksDir)}`);
 	for (const { placement } of toLink) {
 		const link = quote(linkOf(placement.name));
-		lines.push(`rm -f ${link} && ln -s ${quote(targetOf(placement))} ${link}`);
+		lines.push(`ln -sfn ${quote(targetOf(placement))} ${link}`);
 	}
 	for (const name of stale) {
 		const link = quote(linkOf(name));
