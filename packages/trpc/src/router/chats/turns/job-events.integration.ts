@@ -19,7 +19,7 @@ const { memoryBoxes } = await import("./scripted");
 const { handleBoxRequest } = await import("./box-api");
 const { devBoxClient } = await import("./box-exec");
 const { generateBoxKeys, signBoxCredential } = await import("./box-tokens");
-const { checkJob } = await import("./job-watch");
+const { checkJob, endJob } = await import("./job-watch");
 const { jobToken } = await import("./job-token");
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -52,7 +52,9 @@ const turns = {
 	boxApiUrl: "",
 	flags: { isFeatureEnabled: async () => true },
 	now: () => NOW,
+	idleTimeoutMs: 60_000,
 	turnRuns: {
+		idleStop: async () => {},
 		start: async () => ({
 			outcome: async () => ({ cancelled: true as const }),
 		}),
@@ -233,6 +235,18 @@ test("a background exit reaches the API from the box and wakes the job's watch, 
 	});
 	expect((await post(DEV, jobId, { event: "exited" })).status).toBe(204);
 	expect(wakesOf(jobId)).toBe(1);
+});
+
+test("a background command that a signal ended, out of memory for example, brings its notice", async () => {
+	const { jobId } = await startJob("echo building; kill -9 $$");
+	await wokenAgain(jobId, 1);
+	expect(await checkJob(turns, DEV, jobId)).toBe("ended");
+	await endJob(turns, DEV, jobId);
+	const notice = await lastNotice();
+	expect(notice).toContain(`<task-id>${jobId}</task-id>`);
+	expect(notice).toContain(
+		'<summary>Command "the build" exited with code 137</summary>',
+	);
 });
 
 test("a command past its time limit is stored as timed out", async () => {

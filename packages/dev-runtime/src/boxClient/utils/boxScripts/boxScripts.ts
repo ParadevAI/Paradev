@@ -270,6 +270,7 @@ export const WATCHER_SCRIPT = script(
 	PRELUDE,
 	JOBS,
 	`
+const os = require("node:os");
 const { spawn } = require("node:child_process");
 const { StringDecoder } = require("node:string_decoder");
 const MAX_LOG_BYTES = 50 * 1024 * 1024;
@@ -392,7 +393,7 @@ child.on("error", (err) => { append(Buffer.from(err.message + "\\n")); finish("f
 child.on("close", (code, signal) => {
   const as = stoppedAs || (fs.existsSync(files.stop) ? "killed" : null);
   if (as) finish(as, null);
-  else if (signal) finish("killed", null);
+  else if (signal) finish("failed", 128 + os.constants.signals[signal]);
   else finish(code === 0 ? "done" : "failed", code);
 });
 `,

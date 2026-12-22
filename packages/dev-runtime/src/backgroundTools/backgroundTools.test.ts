@@ -178,6 +178,13 @@ describe("bash", () => {
 		).rejects.toThrow("nope\n\n\nCommand exited with code 3");
 	});
 
+	test("one that a signal ended has the exit code a shell gives it", async () => {
+		const s = await setup();
+		await expect(
+			s.run("bash", { command: "echo started; kill -9 $$" }),
+		).rejects.toThrow("started\n\n\nCommand exited with code 137");
+	});
+
 	test("in the background: its id and output file at once, recorded as a command that notifies on exit", async () => {
 		const s = await setup();
 		const started = await s.run("bash", {
