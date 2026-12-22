@@ -5,7 +5,11 @@ export function sinceTime(given: string, now: Date): Date | null {
 	const ago = /^(\d{1,6})([mhd])$/.exec(given);
 	if (ago?.[1])
 		return new Date(
-			now.getTime() - Number(ago[1]) * UNIT_MS[ago[2] as keyof typeof UNIT_MS],
+			Math.max(
+				0,
+				now.getTime() -
+					Number(ago[1]) * UNIT_MS[ago[2] as keyof typeof UNIT_MS],
+			),
 		);
 	if (!/^\d{4}-\d{2}-\d{2}/.test(given)) return null;
 	const at = new Date(given);

@@ -13,3 +13,7 @@ test("reads minutes, hours, days and ISO times, and nothing else", () => {
 	expect(at("yesterday")).toBeUndefined();
 	expect(at("1w")).toBeUndefined();
 });
+
+test("a time further back than any event is the start of time", () => {
+	expect(sinceTime("999999d", NOW)).toEqual(new Date(0));
+});
