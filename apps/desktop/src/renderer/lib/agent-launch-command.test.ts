@@ -20,6 +20,15 @@ describe("agent launch command helpers", () => {
 		},
 	};
 
+	it("distinguishes a redirect destination from a retired executable", () => {
+		const retired = (command: string) =>
+			isRetiredAgentLink({ agentId: "deleted", commands: [command] }, []);
+		expect(retired("claude > polygraph")).toBe(false);
+		expect(retired("echo ready >> polygraph")).toBe(false);
+		expect(retired("> log polygraph session start")).toBe(true);
+		expect(retired("echo ready; polygraph")).toBe(true);
+	});
+
 	it("keeps an incomplete linked command editable while the host loads", () => {
 		expect(
 			isRetiredAgentLink({ agentId: "old", commands: ["echo ${"] }, undefined),

@@ -197,10 +197,12 @@ export function AgentsSettings({
 
 	const reorderAgents = (visibleIds: string[]) => {
 		const allConfigs = queryClient.getQueryData<HostAgentConfig[]>(queryKey);
-		const hiddenIds = (allConfigs ?? [])
-			.filter((config) => !isAgentPresetEnabled(config.presetId))
-			.map((config) => config.id);
-		reorderMutation.mutate([...visibleIds, ...hiddenIds]);
+		const ids = [...visibleIds];
+		allConfigs?.forEach((config, index) => {
+			if (!isAgentPresetEnabled(config.presetId))
+				ids.splice(index, 0, config.id);
+		});
+		reorderMutation.mutate(ids);
 	};
 
 	const reorderMutation = useMutation({

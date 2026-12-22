@@ -7,7 +7,7 @@ export const agentsList = defineOperation({
 	cli: ["agents", "list"],
 	title: "List agents",
 	description:
-		"List terminal-agent instances configured on a host (the rows in Settings → Agents on that machine). Returns each row with its instance UUID, presetId, label, command, args, and env. Use to find an `agent` value for `agents_create` or to confirm what's installed before launching.",
+		"List terminal-agent instances configured on a host, excluding retired presets. Returns each listed instance with its instance UUID, presetId, label, command, args, and env. Use to find an `agent` value for `agents_create` or to confirm what's installed before launching.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,

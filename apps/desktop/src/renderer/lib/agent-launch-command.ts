@@ -100,8 +100,13 @@ function commandPrograms(command: string): string[] {
 	} catch {
 		return [];
 	}
-	for (const token of tokens) {
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index];
 		if (typeof token !== "string") {
+			if ("op" in token && ["<", ">", ">>", ">&"].includes(token.op)) {
+				index++;
+				continue;
+			}
 			atCommandStart = "op" in token && token.op !== "glob";
 			continue;
 		}
