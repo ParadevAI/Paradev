@@ -96,6 +96,7 @@ import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
 import { useWorkspaceOpenInHotkey } from "./hooks/useWorkspaceOpenInHotkey";
 import { useWorkspacePaneLayout } from "./hooks/useWorkspacePaneLayout";
 import { useWorkspacePaneOpeners } from "./hooks/useWorkspacePaneOpeners";
+import { useWorkspacePinHotkey } from "./hooks/useWorkspacePinHotkey";
 import { useWorkspaceRightPane } from "./hooks/useWorkspaceRightPane";
 import { useWorkspaceRun } from "./hooks/useWorkspaceRun";
 import { RightPaneLinkTargetProvider } from "./providers/RightPaneLinkTargetProvider";
@@ -616,6 +617,7 @@ function WorkspaceContent() {
 		isMobilePaneEnabled,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
+	useWorkspacePinHotkey(workspaceId, workspace.projectId);
 	useRightSidebarHotkeys({
 		centerStore: store,
 		rightStore,

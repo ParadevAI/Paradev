@@ -16314,6 +16314,9 @@ msgstr "Fissa {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Fissa un feedback su una pagina e lascia che l'agente faccia la modifica."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Fissa il workspace corrente nella barra laterale o rimuovilo dai fissati"
+
 msgid "Pin selected workspaces"
 msgstr "Fissa i workspace selezionati"
 
@@ -22971,6 +22974,9 @@ msgstr "Attiva/disattiva il corsivo"
 
 msgid "Toggle left sidebar"
 msgstr "Mostra/nascondi barra laterale sinistra"
+
+msgid "Toggle Pin Workspace"
+msgstr "Fissa/rimuovi workspace dai fissati"
 
 msgid "Toggle plan"
 msgstr "Mostra/nascondi il piano"

@@ -16314,6 +16314,9 @@ msgstr "Ghim {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Ghim phản hồi lên trang và để agent thực hiện thay đổi."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Ghim hoặc bỏ ghim workspace hiện tại trong thanh bên"
+
 msgid "Pin selected workspaces"
 msgstr "Ghim các workspace đã chọn"
 
@@ -22971,6 +22974,9 @@ msgstr "Bật/tắt in nghiêng"
 
 msgid "Toggle left sidebar"
 msgstr "Bật/tắt thanh bên trái"
+
+msgid "Toggle Pin Workspace"
+msgstr "Ghim/bỏ ghim workspace"
 
 msgid "Toggle plan"
 msgstr "Ẩn/hiện kế hoạch"

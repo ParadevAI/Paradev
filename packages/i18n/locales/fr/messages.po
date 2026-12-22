@@ -16314,6 +16314,9 @@ msgstr "Épingler {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Épinglez vos retours sur une page et laissez l'agent faire la modification."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Épingler ou désépingler l'espace de travail actuel dans la barre latérale"
+
 msgid "Pin selected workspaces"
 msgstr "Épingler les espaces de travail sélectionnés"
 
@@ -22971,6 +22974,9 @@ msgstr "Basculer l'italique"
 
 msgid "Toggle left sidebar"
 msgstr "Afficher/masquer la barre latérale gauche"
+
+msgid "Toggle Pin Workspace"
+msgstr "Épingler/désépingler l'espace de travail"
 
 msgid "Toggle plan"
 msgstr "Afficher ou masquer le plan"

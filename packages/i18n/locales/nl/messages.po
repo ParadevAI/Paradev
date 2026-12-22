@@ -16314,6 +16314,9 @@ msgstr "{name} vastzetten"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Pin feedback op een pagina en laat de agent de wijziging maken."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Huidige werkruimte in de zijbalk vastzetten of losmaken"
+
 msgid "Pin selected workspaces"
 msgstr "Geselecteerde werkruimtes vastzetten"
 
@@ -22971,6 +22974,9 @@ msgstr "Cursief aan/uit"
 
 msgid "Toggle left sidebar"
 msgstr "Linkerzijbalk tonen/verbergen"
+
+msgid "Toggle Pin Workspace"
+msgstr "Werkruimte vastzetten/losmaken"
 
 msgid "Toggle plan"
 msgstr "Plan tonen/verbergen"

@@ -16314,6 +16314,9 @@ msgstr "Připnout {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Připněte zpětnou vazbu ke stránce a nechte agenta provést změnu."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Připnout nebo odepnout aktuální pracovní prostor v postranním panelu"
+
 msgid "Pin selected workspaces"
 msgstr "Připnout vybrané pracovní prostory"
 
@@ -22971,6 +22974,9 @@ msgstr "Přepnout kurzívu"
 
 msgid "Toggle left sidebar"
 msgstr "Přepnout levý panel"
+
+msgid "Toggle Pin Workspace"
+msgstr "Připnout/odepnout pracovní prostor"
 
 msgid "Toggle plan"
 msgstr "Přepnout plán"

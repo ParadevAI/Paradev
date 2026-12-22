@@ -16314,6 +16314,9 @@ msgstr "Sematkan {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Sematkan masukan di halaman dan biarkan agen membuat perubahannya."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Sematkan atau lepas sematan workspace saat ini di sidebar"
+
 msgid "Pin selected workspaces"
 msgstr "Sematkan workspace yang dipilih"
 
@@ -22971,6 +22974,9 @@ msgstr "Alihkan miring"
 
 msgid "Toggle left sidebar"
 msgstr "Alihkan sidebar kiri"
+
+msgid "Toggle Pin Workspace"
+msgstr "Sematkan/Lepas Sematan Workspace"
 
 msgid "Toggle plan"
 msgstr "Alihkan rencana"

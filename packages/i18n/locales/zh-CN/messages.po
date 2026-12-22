@@ -16314,6 +16314,9 @@ msgstr "固定 {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "在页面上留下反馈，让智能体完成修改。"
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "在侧边栏中置顶或取消置顶当前工作区"
+
 msgid "Pin selected workspaces"
 msgstr "置顶选中的工作区"
 
@@ -22971,6 +22974,9 @@ msgstr "切换斜体"
 
 msgid "Toggle left sidebar"
 msgstr "切换左侧边栏"
+
+msgid "Toggle Pin Workspace"
+msgstr "置顶/取消置顶工作区"
 
 msgid "Toggle plan"
 msgstr "切换计划"

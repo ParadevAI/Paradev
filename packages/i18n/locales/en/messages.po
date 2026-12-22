@@ -16314,6 +16314,9 @@ msgstr "Pin {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Pin feedback to a page and let the agent make the change."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Pin or unpin the current workspace in the sidebar"
+
 msgid "Pin selected workspaces"
 msgstr "Pin selected workspaces"
 
@@ -22971,6 +22974,9 @@ msgstr "Toggle italic"
 
 msgid "Toggle left sidebar"
 msgstr "Toggle left sidebar"
+
+msgid "Toggle Pin Workspace"
+msgstr "Toggle Pin Workspace"
 
 msgid "Toggle plan"
 msgstr "Toggle plan"

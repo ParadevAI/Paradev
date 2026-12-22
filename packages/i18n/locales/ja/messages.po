@@ -16314,6 +16314,9 @@ msgstr "{name} をピン留め"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "ページにフィードバックを残し、変更はエージェントに任せましょう。"
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "サイドバーで現在のワークスペースをピン留め、またはピン留めを解除"
+
 msgid "Pin selected workspaces"
 msgstr "選択したワークスペースをピン留め"
 
@@ -22971,6 +22974,9 @@ msgstr "斜体を切り替え"
 
 msgid "Toggle left sidebar"
 msgstr "左サイドバーを切り替え"
+
+msgid "Toggle Pin Workspace"
+msgstr "ワークスペースのピン留めを切り替え"
 
 msgid "Toggle plan"
 msgstr "プランの表示を切り替え"
