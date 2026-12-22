@@ -9,11 +9,21 @@ import {
 	users,
 } from "@superset/db/schema";
 import type { ChatSearch } from "@superset/dev-runtime/chatTools";
-import { and, asc, desc, eq, inArray, like, type SQL, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	between,
+	desc,
+	eq,
+	inArray,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import { sharedFiles, toUser } from "../../views";
 import { BoxRequestError } from "../box-auth";
 import { textWithFile } from "../dev-files";
+import { messageIdRange } from "../message-id-range";
 import { prefixQuery, searchTerms } from "./utils/search-terms";
 import { snippet } from "./utils/snippet";
 
@@ -321,16 +331,15 @@ const SHORT_ID = /^[0-9a-f]{8,35}$/;
 async function messageInScope(groups: string[], given: string) {
 	const id = given.trim().replace(/^#/, "").toLowerCase();
 	const full = z.string().uuid().safeParse(id).success;
-	if (!full && !SHORT_ID.test(id)) throw NOT_HERE();
+	const range = full || SHORT_ID.test(id) ? messageIdRange(id) : null;
+	if (!range) throw NOT_HERE();
 	const found = await db
 		.select({ id: chatsMessages.id, groupId: chatsMessages.groupId })
 		.from(chatsMessages)
 		.where(
 			and(
 				inArray(chatsMessages.groupId, groups),
-				full
-					? eq(chatsMessages.id, id)
-					: like(sql`${chatsMessages.id}::text`, `${id}%`),
+				between(chatsMessages.id, ...range),
 			),
 		)
 		.limit(2);

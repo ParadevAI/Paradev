@@ -282,6 +282,9 @@ describe("opening a hit", () => {
 			after: 0,
 		});
 		expect(short.messages.map((message) => message.id)).toEqual([ids[3]]);
+		await expect(
+			readChatAround(inTeam(), { messageId: "a".repeat(33) }),
+		).rejects.toThrow("No such message in the chats you can search here");
 	});
 
 	test("a message in a group the owner left is refused from the owner's 1:1", async () => {

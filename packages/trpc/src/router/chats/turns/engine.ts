@@ -22,6 +22,7 @@ import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import {
 	and,
 	asc,
+	between,
 	desc,
 	eq,
 	gt,
@@ -61,6 +62,7 @@ import type { FunctionTurnDeps } from "./function-turn";
 import type { HelperRun } from "./helper-flow";
 import { scheduleIdleStop } from "./idle-stop";
 import { type Flags, runtimeForDev, type TurnRuntime } from "./loop-outside";
+import { messageIdRange } from "./message-id-range";
 import {
 	loadRoster,
 	mentionableDevs,
@@ -1719,14 +1721,15 @@ async function quotedMessageId(
 		?.trim()
 		.match(/^#?([0-9a-f][0-9a-f-]{7,35})$/i)?.[1]
 		?.toLowerCase();
-	if (!prefix) return null;
+	const range = prefix ? messageIdRange(prefix) : null;
+	if (!range) return null;
 	const rows = await db
 		.select({ id: chatsMessages.id })
 		.from(chatsMessages)
 		.where(
 			and(
 				eq(chatsMessages.groupId, groupId),
-				sql`${chatsMessages.id}::text like ${`${prefix}%`}`,
+				between(chatsMessages.id, ...range),
 			),
 		)
 		.limit(2);
