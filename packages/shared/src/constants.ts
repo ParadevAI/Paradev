@@ -17,6 +17,14 @@ export const ANDROID_SIGNING_CERT_SHA256: readonly string[] = [
 export const AUTH_PROVIDERS = ["github", "google"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
+/** Released CLIs send this id, and logins saved without a client id belong to it. */
+export const LEGACY_CLI_OAUTH_CLIENT_ID = "superset-cli";
+export const CLI_OAUTH_CLIENT_ID = "paradev-cli";
+export const CLI_OAUTH_CLIENT_IDS: readonly string[] = [
+	LEGACY_CLI_OAUTH_CLIENT_ID,
+	CLI_OAUTH_CLIENT_ID,
+];
+
 export const ORGANIZATION_HEADER = "x-superset-organization-id";
 export const TELEMETRY_HEADER = "x-superset-telemetry";
 export const AGENT_CLIENT_HEADER = "x-superset-agent";

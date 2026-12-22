@@ -49,10 +49,12 @@ let updated: unknown[] = [];
 const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
+let environmentVersion = 2;
 let sizeLookups: (string | null | undefined)[] = [];
 
+let foundRow: Record<string, unknown> = ROW;
 stub(db.query.cloudWorkspaces, {
-	findFirst: async () => ROW,
+	findFirst: async () => foundRow,
 	findMany: async () => [
 		{ ...ROW, status: "provisioning", sandboxUrl: null },
 		{ ...ROW, id: "other-org-row", organizationId: "org-2" },
@@ -64,6 +66,7 @@ stub(db.query.environments, {
 		id: ENVIRONMENT_ID,
 		scope: "organization",
 		machineSize: environmentSize,
+		version: environmentVersion,
 	}),
 });
 stub(db.query.users, {
@@ -194,6 +197,7 @@ stub(sandbox, {
 		};
 	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
+	sandboxExists: async () => true,
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
 		{ id: "repo-1", defaultBranch: "main" },
@@ -204,11 +208,7 @@ stub(sandbox, {
 });
 const mintedTargets: (string | undefined)[] = [];
 let wakeFailure: Error | null = null;
-const markedUnavailable: string[] = [];
 stub(wake, {
-	markSandboxUnavailable: async (row: { id: string }) => {
-		markedUnavailable.push(row.id);
-	},
 	wakeCloudWorkspace: async () => {
 		if (wakeFailure) throw wakeFailure;
 		if (!running) return null;
@@ -291,6 +291,7 @@ beforeEach(() => {
 	updated = [];
 	queuedJobs = [];
 	environmentSize = null;
+	environmentVersion = 2;
 	sizeLookups = [];
 	captured.length = 0;
 });
@@ -410,6 +411,17 @@ describe("cloudWorkspace.create", () => {
 		await expect(create({ machineSize: "2xlarge" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 		});
+	});
+
+	test("refuses an environment from before drives, and records nothing", async () => {
+		environmentVersion = 1;
+		const error = await create({}).catch((e) => e);
+		expect(error.code).toBe("PRECONDITION_FAILED");
+		expect(error.cause.i18nKey).toBe(
+			"serverError.cloudWorkspace.environmentPredatesDrives",
+		);
+		expect(inserted).toEqual([]);
+		expect(queuedJobs).toEqual([]);
 	});
 });
 
@@ -587,7 +599,7 @@ describe("cloudWorkspace.access in one large batch", () => {
 });
 
 describe("cloudWorkspace.access with wake, past the wake deadline", () => {
-	test("answers the could-not-start key, and leaves the workspace as it was", async () => {
+	test("answers the could-not-start key", async () => {
 		wakeFailure = new sandbox.CloudWorkspaceNotStartedError();
 		const error = await caller.cloudWorkspace
 			.access({ id: WORKSPACE_ID, wake: true })
@@ -596,7 +608,6 @@ describe("cloudWorkspace.access with wake, past the wake deadline", () => {
 		expect(error.code).toBe("TIMEOUT");
 		expect(error.message).toBe("The cloud workspace could not start");
 		expect(error.cause.i18nKey).toBe(CLOUD_WORKSPACE_NOT_STARTED_KEY);
-		expect(markedUnavailable).toEqual([]);
 	});
 });
 
@@ -634,5 +645,48 @@ describe("cloudWorkspace.list for an organization without cloud access", () => {
 			const error = await listAs(client, NO_CLOUD_ORG_ID).catch((e) => e);
 			expect(error.code).toBe("FORBIDDEN");
 		}
+	});
+});
+
+describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
+	const archived = { ...ROW, status: "archived", deletedAt: new Date() };
+
+	test("a row with a drive comes back on its box; a row without one is provisioned on a new box", async () => {
+		foundRow = { ...archived, workspaceDrive: "drive-1" };
+		updated = [];
+		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
+		expect(updated).toEqual([expect.objectContaining({ status: "awake" })]);
+
+		foundRow = { ...archived, workspaceDrive: null };
+		updated = [];
+		queuedJobs = [];
+		expect(await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID })).toEqual(
+			{ unarchived: true },
+		);
+		expect(updated).toEqual([
+			expect.objectContaining({ status: "provisioning", sandboxUrl: null }),
+		]);
+		expect(updated[0]).not.toMatchObject({ providerSandboxId: "box-1" });
+		expect(queuedJobs).toEqual([
+			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
+		]);
+		foundRow = ROW;
+	});
+
+	test("a row to be provisioned again on an environment from before drives is refused, and left archived", async () => {
+		foundRow = { ...archived, workspaceDrive: null };
+		environmentVersion = 1;
+		updated = [];
+		queuedJobs = [];
+		const error = await caller.cloudWorkspace
+			.unarchive({ id: WORKSPACE_ID })
+			.catch((e) => e);
+		expect(error.code).toBe("PRECONDITION_FAILED");
+		expect(error.cause.i18nKey).toBe(
+			"serverError.cloudWorkspace.environmentPredatesDrives",
+		);
+		expect(updated).toEqual([]);
+		expect(queuedJobs).toEqual([]);
+		foundRow = ROW;
 	});
 });

@@ -17362,10 +17362,6 @@ msgstr "Arbeitsbereich-Aktivität wird gelesen"
 msgid "Reading your local usage…"
 msgstr "Lokale Nutzungsdaten werden gelesen…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Bereit"
-
 msgid "Ready for review"
 msgstr "Bereit für Review"
 
@@ -17585,9 +17581,6 @@ msgstr "Starte laufende Agenten neu, um sie umzustellen."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relay-Zugriff aktiviert, Verbindung zum Relay wird hergestellt…"
-
-msgid "Release"
-msgstr "Release"
 
 msgid "Release control"
 msgstr "Steuerung freigeben"
@@ -22285,9 +22278,6 @@ msgstr "Der Benutzer möchte, dass der Tooltip nur das Tastenkürzel zeigt.\n"
 msgid "The workspace could not be created."
 msgstr "Der Arbeitsbereich konnte nicht erstellt werden."
 
-msgid "The workspace could not be queued to start."
-msgstr "Der Arbeitsbereich konnte nicht zum Start eingereiht werden."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Der Arbeitsbereich war nicht erreichbar. Prüfe, ob er läuft, und versuche es dann erneut."
 
@@ -22526,6 +22516,9 @@ msgstr "Diese Umgebung hat keine Repositories. Erstelle in den Einstellungen ein
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Diese Umgebung öffnet {environmentRepository}, nicht {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Diese Umgebung verwendet das alte Speicherlayout und kann daher keine Arbeitsbereiche mehr starten. Erstelle eine neue Umgebung und starte den Arbeitsbereich daraus"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Der aktuelle Build dieser Umgebung hat keine Vorlage für neue Arbeitsbereiche. Stelle einen früheren Build im Verlauf der Umgebung wieder her und starte den Arbeitsbereich dann erneut"
@@ -23194,9 +23187,6 @@ msgstr "Automatisierungen aus Gmail auslösen."
 
 msgid "Trigger automations from Teams channel messages."
 msgstr "Automatisierungen aus Nachrichten in Teams-Kanälen auslösen."
-
-msgid "Trigger not found"
-msgstr "Trigger nicht gefunden"
 
 msgid "Triggers"
 msgstr "Auslöser"

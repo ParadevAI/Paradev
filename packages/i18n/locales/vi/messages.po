@@ -17362,10 +17362,6 @@ msgstr "Đang đọc hoạt động của workspace"
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Sẵn sàng"
-
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -17585,9 +17581,6 @@ msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài 
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Đã bật truy cập relay, đang kết nối tới relay…"
-
-msgid "Release"
-msgstr "Bản phát hành"
 
 msgid "Release control"
 msgstr "Ngừng điều khiển"
@@ -22285,9 +22278,6 @@ msgstr "Người dùng muốn chú giải chỉ hiển thị phím tắt.\n"
 msgid "The workspace could not be created."
 msgstr "Không thể tạo workspace."
 
-msgid "The workspace could not be queued to start."
-msgstr "Không thể đưa workspace vào hàng đợi để khởi động."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."
 
@@ -22526,6 +22516,9 @@ msgstr "Environment này không có repository nào. Hãy tạo một environmen
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Môi trường này mở {environmentRepository}, không phải {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Environment này dùng bố cục lưu trữ cũ nên không thể khởi động workspace nữa. Hãy tạo một environment mới, rồi khởi động workspace từ environment đó"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Bản build hiện tại của môi trường này không có mẫu cho không gian làm việc mới. Hãy khôi phục một bản build trước đó trong lịch sử của môi trường, rồi khởi động lại không gian làm việc"
@@ -23194,9 +23187,6 @@ msgstr "Kích hoạt tự động hóa từ Gmail."
 
 msgid "Trigger automations from Teams channel messages."
 msgstr "Kích hoạt tự động hóa từ tin nhắn kênh Teams."
-
-msgid "Trigger not found"
-msgstr "Không tìm thấy trigger"
 
 msgid "Triggers"
 msgstr "Trigger"

@@ -20,7 +20,6 @@ import {
 	boxVcpus,
 	environmentRepositoryRows,
 	primaryRepository,
-	SandboxUnavailableError,
 	sandboxHostSecretFor,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -32,10 +31,7 @@ import {
 import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
-import {
-	markSandboxUnavailable,
-	wakeCloudWorkspace,
-} from "../cloud-workspace/wake";
+import { wakeCloudWorkspace } from "../cloud-workspace/wake";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
 import {
@@ -324,16 +320,10 @@ export async function reachablePin(
 	if (row.status === "asleep") {
 		await assertMayBoot(row.organizationId, await boxVcpus(row));
 	}
-	try {
-		const { hostTarget } = await wakeCloudWorkspace(row, {
-			caller: "automation.dispatch",
-		});
-		return { row, hostTarget };
-	} catch (error) {
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		return null;
-	}
+	const { hostTarget } = await wakeCloudWorkspace(row, {
+		caller: "automation.dispatch",
+	});
+	return { row, hostTarget };
 }
 
 /** The event's pull request branch, only when the event is about the environment's primary repository. */

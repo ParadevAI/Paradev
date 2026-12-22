@@ -697,18 +697,6 @@ export const taskRouter = {
 			return { items, nextCursor };
 		}),
 
-	byOrganization: personProcedure
-		.input(z.string().uuid())
-		.query(async ({ ctx, input }) => {
-			await verifyOrgMembership(ctx.session.user.id, input);
-
-			return db
-				.select(taskColumns)
-				.from(tasks)
-				.where(and(eq(tasks.organizationId, input), isNull(tasks.deletedAt)))
-				.orderBy(desc(tasks.createdAt));
-		}),
-
 	byId: personProcedure
 		.input(z.string().uuid())
 		.query(({ ctx, input }) => getTaskById(ctx.session.user.id, input)),

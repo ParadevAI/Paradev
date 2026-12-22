@@ -1109,7 +1109,7 @@ async function adoptRunningBoxes(
 
 /**
  * Queues a settle for every open boot, then opens a boot for every recent
- * session that has none (a box resumed by a call no one authorized).
+ * session that has none.
  */
 export async function reconcileCloudWorkspaceUsage({
 	active = null,

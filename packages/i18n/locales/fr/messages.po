@@ -17362,10 +17362,6 @@ msgstr "Lecture de l'activité de l'espace de travail"
 msgid "Reading your local usage…"
 msgstr "Lecture de votre utilisation locale…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Prêt"
-
 msgid "Ready for review"
 msgstr "Prêt pour la revue"
 
@@ -17585,9 +17581,6 @@ msgstr "Relancez les agents en cours pour les basculer."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Accès au relais activé, connexion au relais…"
-
-msgid "Release"
-msgstr "Version"
 
 msgid "Release control"
 msgstr "Rendre le contrôle"
@@ -22285,9 +22278,6 @@ msgstr "L’utilisateur veut que l’info-bulle n’affiche que le raccourci.\n"
 msgid "The workspace could not be created."
 msgstr "Impossible de créer l'espace de travail."
 
-msgid "The workspace could not be queued to start."
-msgstr "Impossible de mettre en file le démarrage de l'espace de travail."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Impossible de joindre l'espace de travail. Vérifiez qu'il est en cours d'exécution, puis réessayez."
 
@@ -22526,6 +22516,9 @@ msgstr "Cet environnement n'a aucun dépôt. Créez un environnement avec des d�
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Cet environnement ouvre {environmentRepository}, et non {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Cet environnement utilise l'ancienne organisation du stockage ; il ne peut donc plus lancer d'espaces de travail. Créez un nouvel environnement, puis lancez l'espace de travail à partir de celui-ci"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "La compilation actuelle de cet environnement n'a pas de modèle pour les nouveaux espaces de travail. Restaurez une compilation antérieure dans l'historique de l'environnement, puis relancez l'espace de travail"
@@ -23194,9 +23187,6 @@ msgstr "Déclenchez des automatisations depuis Gmail."
 
 msgid "Trigger automations from Teams channel messages."
 msgstr "Déclenchez des automatisations depuis les messages de canaux Teams."
-
-msgid "Trigger not found"
-msgstr "Déclencheur introuvable"
 
 msgid "Triggers"
 msgstr "Déclencheurs"

@@ -231,18 +231,6 @@ export const githubRouter = {
 			});
 		}),
 
-	listOrganizationPullRequests: personProcedure
-		.input(z.object({ organizationId: z.string().uuid() }))
-		.query(async ({ ctx, input }) => {
-			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
-
-			return db.query.githubPullRequests.findMany({
-				where: eq(githubPullRequests.organizationId, input.organizationId),
-				orderBy: [desc(githubPullRequests.updatedAt)],
-				limit: 100,
-			});
-		}),
-
 	/**
 	 * One pull request per (repository, head branch) ref for sidebar chips:
 	 * an open one wins, else the most recently updated. A repository the App
@@ -426,54 +414,6 @@ export const githubRouter = {
 				checks: toChecks(row?.checks ?? null),
 				createdAt: pr.created_at,
 				updatedAt: pr.updated_at,
-			};
-		}),
-
-	getStats: personProcedure
-		.input(z.object({ organizationId: z.string().uuid() }))
-		.query(async ({ ctx, input }) => {
-			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
-
-			const repos = await db.query.githubRepositories.findMany({
-				where: eq(githubRepositories.organizationId, input.organizationId),
-				columns: { id: true },
-			});
-
-			if (repos.length === 0) {
-				return {
-					repositoryCount: 0,
-					openPullRequestCount: 0,
-					pendingChecksCount: 0,
-					failedChecksCount: 0,
-				};
-			}
-
-			const repoIds = repos.map((r) => r.id);
-
-			// Get open PRs
-			const openPrs = await db.query.githubPullRequests.findMany({
-				where: and(
-					eq(githubPullRequests.state, "open"),
-					inArray(githubPullRequests.repositoryId, repoIds),
-				),
-				columns: {
-					id: true,
-					checksStatus: true,
-				},
-			});
-
-			const pendingChecksCount = openPrs.filter(
-				(pr) => pr.checksStatus === "pending",
-			).length;
-			const failedChecksCount = openPrs.filter(
-				(pr) => pr.checksStatus === "failure",
-			).length;
-
-			return {
-				repositoryCount: repos.length,
-				openPullRequestCount: openPrs.length,
-				pendingChecksCount,
-				failedChecksCount,
 			};
 		}),
 } satisfies TRPCRouterRecord;

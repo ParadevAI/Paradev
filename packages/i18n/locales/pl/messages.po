@@ -17362,10 +17362,6 @@ msgstr "Odczytywanie aktywności obszaru roboczego"
 msgid "Reading your local usage…"
 msgstr "Odczytywanie lokalnego zużycia…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Gotowy"
-
 msgid "Ready for review"
 msgstr "Gotowe do przeglądu"
 
@@ -17585,9 +17581,6 @@ msgstr "Uruchom ponownie działających agentów, aby ich przełączyć."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Dostęp przez przekaźnik włączony, łączenie z przekaźnikiem…"
-
-msgid "Release"
-msgstr "Wydanie"
 
 msgid "Release control"
 msgstr "Zwolnij kontrolę"
@@ -22285,9 +22278,6 @@ msgstr "Użytkownik chce, aby podpowiedź pokazywała tylko skrót.\n"
 msgid "The workspace could not be created."
 msgstr "Nie udało się utworzyć obszaru roboczego."
 
-msgid "The workspace could not be queued to start."
-msgstr "Nie udało się dodać uruchomienia obszaru roboczego do kolejki."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Nie udało się połączyć z obszarem roboczym. Sprawdź, czy działa, i spróbuj ponownie."
 
@@ -22526,6 +22516,9 @@ msgstr "To środowisko nie ma repozytoriów. Utwórz w Ustawieniach środowisko 
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "To środowisko otwiera {environmentRepository}, a nie {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "To środowisko używa starego układu pamięci, więc nie może już uruchamiać obszarów roboczych. Utwórz nowe środowisko i uruchom z niego obszar roboczy"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Bieżąca kompilacja tego środowiska nie ma szablonu dla nowych obszarów roboczych. Przywróć wcześniejszą kompilację z historii środowiska, a następnie uruchom obszar roboczy ponownie"
@@ -23194,9 +23187,6 @@ msgstr "Uruchamiaj automatyzacje z Gmaila."
 
 msgid "Trigger automations from Teams channel messages."
 msgstr "Wyzwalaj automatyzacje z wiadomości na kanałach Teams."
-
-msgid "Trigger not found"
-msgstr "Nie znaleziono wyzwalacza"
 
 msgid "Triggers"
 msgstr "Wyzwalacze"

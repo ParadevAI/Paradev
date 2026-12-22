@@ -17362,10 +17362,6 @@ msgstr "Sedang membaca aktivitas workspace"
 msgid "Reading your local usage…"
 msgstr "Membaca penggunaan lokal Anda…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Siap"
-
 msgid "Ready for review"
 msgstr "Siap direview"
 
@@ -17585,9 +17581,6 @@ msgstr "Jalankan ulang agen yang sedang berjalan untuk menggantinya."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Akses relay aktif, menghubungkan ke relay…"
-
-msgid "Release"
-msgstr "Rilis"
 
 msgid "Release control"
 msgstr "Lepaskan kendali"
@@ -22285,9 +22278,6 @@ msgstr "Pengguna ingin tooltip hanya menampilkan pintasan.\n"
 msgid "The workspace could not be created."
 msgstr "Workspace tidak dapat dibuat."
 
-msgid "The workspace could not be queued to start."
-msgstr "Workspace tidak dapat dimasukkan ke antrean untuk dimulai."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Workspace tidak dapat dijangkau. Pastikan workspace sedang berjalan, lalu coba lagi."
 
@@ -22526,6 +22516,9 @@ msgstr "Environment ini tidak memiliki repositori. Buat environment dengan repos
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Lingkungan ini membuka {environmentRepository}, bukan {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Environment ini menggunakan tata letak penyimpanan lama, sehingga tidak dapat lagi memulai workspace. Buat environment baru, lalu mulai workspace dari environment tersebut"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Build saat ini dari lingkungan ini tidak memiliki templat untuk ruang kerja baru. Pulihkan build sebelumnya di riwayat lingkungan, lalu mulai ruang kerja lagi"
@@ -23194,9 +23187,6 @@ msgstr "Picu otomatisasi dari Gmail."
 
 msgid "Trigger automations from Teams channel messages."
 msgstr "Picu otomatisasi dari pesan channel Teams."
-
-msgid "Trigger not found"
-msgstr "Pemicu tidak ditemukan"
 
 msgid "Triggers"
 msgstr "Pemicu"

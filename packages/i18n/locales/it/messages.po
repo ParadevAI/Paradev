@@ -17362,10 +17362,6 @@ msgstr "Lettura dell'attività del workspace"
 msgid "Reading your local usage…"
 msgstr "Lettura dell'utilizzo locale…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Pronto"
-
 msgid "Ready for review"
 msgstr "Pronto per la revisione"
 
@@ -17585,9 +17581,6 @@ msgstr "Riavvia gli agenti in esecuzione per cambiarli."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Accesso relay attivato, connessione al relay…"
-
-msgid "Release"
-msgstr "Rilascio"
 
 msgid "Release control"
 msgstr "Rilascia il controllo"
@@ -22285,9 +22278,6 @@ msgstr "L’utente vuole che il tooltip mostri solo la scorciatoia.\n"
 msgid "The workspace could not be created."
 msgstr "Impossibile creare il workspace."
 
-msgid "The workspace could not be queued to start."
-msgstr "Impossibile mettere in coda l'avvio del workspace."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Impossibile raggiungere il workspace. Controlla che sia in esecuzione, poi riprova."
 
@@ -22526,6 +22516,9 @@ msgstr "Questo ambiente non ha repository. Crea un ambiente con repository nelle
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Questo ambiente apre {environmentRepository}, non {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Questo ambiente usa il vecchio layout di archiviazione, quindi non può più avviare spazi di lavoro. Crea un nuovo ambiente, poi avvia lo spazio di lavoro da lì"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "La build attuale di questo ambiente non ha un modello per i nuovi spazi di lavoro. Ripristina una build precedente nella cronologia dell'ambiente, poi avvia di nuovo lo spazio di lavoro"
@@ -23194,9 +23187,6 @@ msgstr "Attiva automazioni da Gmail."
 
 msgid "Trigger automations from Teams channel messages."
 msgstr "Attiva automazioni dai messaggi dei canali Teams."
-
-msgid "Trigger not found"
-msgstr "Trigger non trovato"
 
 msgid "Triggers"
 msgstr "Trigger"

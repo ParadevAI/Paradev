@@ -257,7 +257,7 @@
 		"node-diff3": "3.2.1",
 		"pidtree": "0.6.0",
 		"pidusage": "4.0.1",
-		"posthog-js": "1.310.1",
+		"posthog-js": "1.467.1",
 		"posthog-node": "5.28.8",
 		"prebuild-install": "7.1.3",
 		"proper-lockfile": "4.1.2",

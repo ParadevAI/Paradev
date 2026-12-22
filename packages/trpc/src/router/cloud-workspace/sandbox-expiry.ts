@@ -125,7 +125,7 @@ function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
 }
 
 /**
- * The asleep record of an idle stop loses to a wake that resumed the box, and
+ * The asleep record of an idle stop loses to a wake that replaced the box, and
  * that wake can fail before it records: one more watch then finds the box,
  * and watches again while its session is still starting.
  */

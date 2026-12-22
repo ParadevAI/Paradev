@@ -343,7 +343,7 @@ fi
 start_hook() {
 	local api="http://127.0.0.1:${SUPERSET_HOST_SERVICE_PORT}/trpc/sandbox"
 	local auth="Authorization: Bearer ${HOST_SERVICE_SECRET}"
-	local i out started reason pid
+	local i out started reason pid exit_code
 	for i in $(seq 1 1200); do
 		[ -f "${SUPERSET_RUN_DIR}/host-service.ready" ] &&
 			curl -fs -H "$auth" "${api}.status" 2>/dev/null | grep -q '"environmentPushed":true' && break
@@ -352,12 +352,12 @@ start_hook() {
 	if [ "$i" -ge 1200 ]; then stamp "hook.skipped no environment push within 120s"; return 0; fi
 	# host-service stamps how a setup exited; this stamps only whether it started.
 	out="$(curl -fs -X POST -H "$auth" -H 'Content-Type: application/json' -d '{}' "${api}.runStartHook" 2>/dev/null |
-		jq -r '.result.data.json | [(.started | tostring), (.reason // ""), (.pid // "" | tostring)] | join("|")' 2>/dev/null)"
-	IFS='|' read -r started reason pid <<< "$out"
+		jq -r '.result.data.json | [(.started | tostring), (.reason // ""), (.pid // "" | tostring), (.exitCode // "" | tostring)] | join("|")' 2>/dev/null)"
+	IFS='|' read -r started reason pid exit_code <<< "$out"
 	case "${started}:${reason}" in
 		true:*) stamp "hook.started pid=${pid}" ;;
 		false:no-hook) stamp "hook.none" ;;
-		false:failed) stamp "hook.start.failed" ;;
+		false:failed) [ -n "$exit_code" ] || stamp "hook.start.failed" ;;
 		false:*) stamp "hook.skipped ${reason//[^a-z-]/}" ;;
 		*) stamp "hook.start.failed no answer from host-service" ;;
 	esac

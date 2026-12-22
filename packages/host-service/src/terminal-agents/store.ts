@@ -122,11 +122,6 @@ export interface TerminalAgentBindingPersistence {
 		filter?: TerminalAgentBindingListFilter,
 	): TerminalAgentBinding[];
 	listLive?(): TerminalAgentBinding[];
-	findLiveActive?(
-		workspaceId: string,
-		agentId: TerminalAgentId,
-		definitionId?: AgentDefinitionId,
-	): TerminalAgentBinding | undefined;
 }
 
 /**
@@ -652,31 +647,6 @@ export class TerminalAgentStore extends EventEmitter {
 			return undefined;
 		}
 		return roster;
-	}
-
-	findActive(
-		workspaceId: string,
-		agentId: TerminalAgentId,
-		definitionId?: AgentDefinitionId,
-	): TerminalAgentBinding | undefined {
-		if (this.persistence?.findLiveActive) {
-			return this.persistence.findLiveActive(
-				workspaceId,
-				agentId,
-				definitionId,
-			);
-		}
-		let best: TerminalAgentBinding | undefined;
-		for (const binding of this.byTerminal.values()) {
-			if (binding.workspaceId !== workspaceId) continue;
-			if (binding.agentId !== agentId) continue;
-			if (definitionId !== undefined && binding.definitionId !== definitionId)
-				continue;
-			if (!best || binding.lastEventAt > best.lastEventAt) {
-				best = binding;
-			}
-		}
-		return best;
 	}
 
 	/**

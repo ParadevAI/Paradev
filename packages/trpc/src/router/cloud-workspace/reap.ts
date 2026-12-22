@@ -16,7 +16,7 @@ import { recordBoxStopped } from "./sandbox-sleep";
 
 /** How long an archived workspace keeps its box running, so an undo finds it live. */
 export const ARCHIVE_STOP_DELAY_SECONDS = 60;
-/** How long an archived workspace keeps its stopped box for an unarchive to resume. */
+/** How long an archived workspace keeps its stopped box and drive for an unarchive. */
 export const ARCHIVE_GRACE_SECONDS = 7 * 24 * 60 * 60;
 
 export interface ReapArchivedCloudWorkspaceInput {

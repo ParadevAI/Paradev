@@ -1701,6 +1701,43 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"launchdarkly": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "launchdarkly",
+		"version": "1.0.0",
+		"description": "Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs, and search observability logs, traces and errors.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"launchdarkly",
+			"feature-flags",
+			"experimentation",
+			"observability",
+			"releases"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "LaunchDarkly",
+					"category": "Developer tools",
+					"icon": "launchdarkly"
+				},
+				"connector": {
+					"slug": "launchdarkly_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.launchdarkly.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;
