@@ -69,6 +69,8 @@ export interface HarnessAdapter {
 	setMode(modeId: string): Promise<boolean>;
 	/** The start model, effort and mode the agent took. */
 	startSelections?(): Promise<ChatSelections>;
+	/** Includes changes whose session events are still queued. */
+	readonly currentConfigOptions?: readonly SessionConfigOption[];
 	/** Resolves false when the agent refused the change. */
 	setConfigOption?(configId: string, value: string): Promise<boolean>;
 	/** Whether a new session of this agent can start as a `fork` of this one. */

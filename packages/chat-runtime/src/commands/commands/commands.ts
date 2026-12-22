@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
-	activeSpeedOption,
 	type ChatSelections,
 	CONTINUE_PROMPT,
 	deriveQueuedPrompts,
@@ -10,7 +9,6 @@ import {
 	emptySnapshot,
 	isContinuePrompt,
 	isStartingMode,
-	isUltrafastOption,
 	outlineSnapshot,
 	reduceMany,
 	SELECTION_CATEGORIES,
@@ -21,6 +19,7 @@ import {
 	selectionCategoryOf,
 	selectionKey,
 	sessionSelections,
+	speedSelection,
 	userStopOf,
 } from "@superset/chat/core";
 import type {
@@ -1044,24 +1043,21 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				setConfigOptionInputSchema.parse(input);
 			return options.dedupe.run(`setConfigOption:${parsed.commandId}`, () => {
 				const live = options.live.require(parsed.sessionId);
-				const configOptions = live.state.configOptions ?? [];
-				const option = configOptions.find(
+				const option = live.configOptions.find(
 					(entry) => entry.id === parsed.configId,
 				);
 				const category = option ? selectionCategoryOf(option) : undefined;
 				const taken = live.setConfigOption(parsed.configId, parsed.value);
-				const active =
-					category === "fast" && parsed.value === "off"
-						? activeSpeedOption(configOptions)
-						: undefined;
-				if (category && option && (!active || active === option)) {
+				if (category) {
 					const order = pickOrder();
-					const value =
-						isUltrafastOption(option) && parsed.value === "on"
-							? "ultrafast"
-							: parsed.value;
 					void taken.then((accepted) => {
-						if (accepted) rememberTaken(live, category, value, order);
+						if (!accepted) return;
+						const value =
+							category === "fast"
+								? speedSelection(live.configOptions)
+								: parsed.value;
+						if (!value || (parsed.value === "off" && value !== "off")) return;
+						rememberTaken(live, category, value, order);
 					});
 				}
 				if (!parsed.confirm) return;

@@ -74,12 +74,10 @@ export function speedSelection(
 ): "on" | "off" | "ultrafast" | undefined {
 	const active = activeSpeedOption(options);
 	if (active) return isUltrafastOption(active) ? "ultrafast" : "on";
-	return options.some(
-		(option) =>
-			option.currentValue === "off" && selectionCategoryOf(option) === "fast",
-	)
-		? "off"
-		: undefined;
+	const speed = options.find(
+		(option) => selectionCategoryOf(option) === "fast",
+	);
+	return speed?.currentValue === "off" ? "off" : undefined;
 }
 
 export function selectionCategoryOf(

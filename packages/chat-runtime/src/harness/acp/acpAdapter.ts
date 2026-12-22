@@ -588,6 +588,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnUsedTools = false;
 	private modelSetSinceStart = false;
 	private speedSetSinceStart = false;
+	private speedRequest?: Promise<boolean>;
 	private picksBeforeContextReset: ChatSelections | null = null;
 	/** The picks a context reset is setting again; a newer user pick removes its field. */
 	private restoringPicks: ChatSelections | null = null;
@@ -960,24 +961,43 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 	}
 
+	get currentConfigOptions(): readonly SessionConfigOption[] {
+		return this.configOptions;
+	}
+
 	setConfigOption(
 		configId: string,
 		value: string,
 		quiet = false,
 	): Promise<boolean> {
+		const send = () => this.requestConfigOption(configId, value, quiet);
+		if (!isSpeedOptionId(configId)) return send();
+		const request = this.speedRequest ? this.speedRequest.then(send) : send();
+		this.speedRequest = request;
+		void request.then((taken) => {
+			this.speedSetSinceStart ||= taken;
+			if (this.speedRequest === request) this.speedRequest = undefined;
+		});
+		this.trackSelection(request);
+		return request;
+	}
+
+	private requestConfigOption(
+		configId: string,
+		value: string,
+		quiet: boolean,
+	): Promise<boolean> {
 		const client = this.client;
 		const sessionId = this.sessionId;
 		if (!client || !sessionId) return Promise.resolve(false);
 		const previous = this.configOptions;
-		const changesModel = previous.some(
-			(option) => option.id === configId && option.category === "model",
-		);
 		const changed = previous.find((option) => option.id === configId);
 		const category = changed && selectionCategoryOf(changed);
-		if (isSpeedOptionId(configId) && !changed) return Promise.resolve(false);
-		if (category === "fast" && value !== TOGGLE_ON && value !== TOGGLE_OFF)
+		if (
+			isSpeedOptionId(configId) &&
+			(category !== "fast" || (value !== TOGGLE_ON && value !== TOGGLE_OFF))
+		)
 			return Promise.resolve(false);
-		if (category === "fast") this.speedSetSinceStart = true;
 		const field =
 			category === "model"
 				? "modelId"
@@ -1022,11 +1042,12 @@ export class AcpAdapter implements HarnessAdapter {
 			},
 			this.requestTimeoutMs(),
 		);
-		this.trackSelection(request);
+		if (category !== "fast") this.trackSelection(request);
 		request
 			.then((response) => this.handleConfigOptions(response))
 			.catch((error: Error) => {
 				if (error instanceof AcpTimeoutError) {
+					if (category === "fast") this.speedSetSinceStart = true;
 					this.emitNotice("error", unconfirmedSelectionMessage(error));
 					return;
 				}
@@ -1046,7 +1067,11 @@ export class AcpAdapter implements HarnessAdapter {
 			});
 		return request.then(
 			() => {
-				if (changesModel) {
+				if (category === "fast") {
+					const reported = this.configOptions.find((o) => o.id === configId);
+					return reported?.currentValue === value;
+				}
+				if (category === "model") {
 					this.unavailableStartModel = undefined;
 					this.modelSetSinceStart = true;
 				}
@@ -2635,9 +2660,10 @@ export class AcpAdapter implements HarnessAdapter {
 	private async applyStartSpeed(
 		wanted: string | undefined,
 	): Promise<string | undefined> {
-		if (this.speedSetSinceStart) return undefined;
+		if (!wanted || this.speedRequest || this.speedSetSinceStart)
+			return undefined;
 		const active = speedSelection(this.configOptions);
-		if (!wanted || wanted === active) return wanted;
+		if (wanted === active) return wanted;
 		const target = wanted === TOGGLE_OFF ? active : wanted;
 		if (target !== TOGGLE_ON && target !== "ultrafast") return undefined;
 		const option = this.configOptions.find(

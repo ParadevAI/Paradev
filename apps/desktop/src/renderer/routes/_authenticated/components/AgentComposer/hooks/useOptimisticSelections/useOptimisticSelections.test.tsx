@@ -33,6 +33,9 @@ test("the settled value takes over once it moves off the picked-against one", ()
 
 	hook.rerender({ effort: "low" });
 	expect(hook.result.current.shown("effort")).toBe("low");
+
+	hook.rerender({ effort: "high" });
+	expect(hook.result.current.shown("effort")).toBe("high");
 });
 
 test("a pick the agent never echoes reverts after the settle delay", async () => {

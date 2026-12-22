@@ -115,6 +115,7 @@ export function ModelPicker({
 	const ultrafast = settings.find(isUltrafastOption);
 	const fastOn = fast?.currentValue === "on";
 	const ultrafastOn = ultrafast?.currentValue === "on";
+	const SpeedIcon = ultrafastOn ? FastForward : LuZap;
 	const thinking = settings.find(
 		(option) => option.id === "thinking" && isToggleOption(option),
 	);
@@ -229,14 +230,7 @@ export function ModelPicker({
 							className="flex shrink-0 items-center text-highlight"
 							data-slot="fast-indicator"
 						>
-							{ultrafastOn ? (
-								<FastForward
-									aria-hidden="true"
-									className="size-3.5 fill-current"
-								/>
-							) : (
-								<LuZap aria-hidden="true" className="size-3.5 fill-current" />
-							)}
+							<SpeedIcon aria-hidden="true" className="size-3.5 fill-current" />
 							<span className="sr-only">
 								{ultrafastOn
 									? t({ message: "Ultrafast" })
