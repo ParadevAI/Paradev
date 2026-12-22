@@ -1601,43 +1601,15 @@
     {
       "idx": 228,
       "version": "7",
-      "when": 1797580330790,
-      "tag": "0228_chats_messages_tool_call",
+      "when": 1797943682258,
+      "tag": "0228_chats_messages_for_devs",
       "breakpoints": true
     },
     {
       "idx": 229,
       "version": "7",
-      "when": 1797876271819,
+      "when": 1797943684643,
       "tag": "0229_chats_dev_runtime",
-      "breakpoints": true
-    },
-    {
-      "idx": 230,
-      "version": "7",
-      "when": 1797876274256,
-      "tag": "0230_dev_automations",
-      "breakpoints": true
-    },
-    {
-      "idx": 231,
-      "version": "7",
-      "when": 1797934889004,
-      "tag": "0231_chats_idle_stop_and_open_work",
-      "breakpoints": true
-    },
-    {
-      "idx": 232,
-      "version": "7",
-      "when": 1797937883139,
-      "tag": "0232_chats_drop_owner_notes",
-      "breakpoints": true
-    },
-    {
-      "idx": 233,
-      "version": "7",
-      "when": 1797939122523,
-      "tag": "0233_dev_automation_changes",
       "breakpoints": true
     }
   ]

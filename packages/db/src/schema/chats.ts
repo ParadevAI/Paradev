@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { organizations, users } from "./auth";
-import { automationRuns, files, tasks } from "./schema";
+import { files, tasks } from "./schema";
 
 export const chatsSchema = pgSchema("chats");
 
@@ -234,10 +234,8 @@ export const chatsMessages = chatsSchema.table(
 		/** The model's tool call that posted it, so a retried step can see the post was made. */
 		toolCallId: text("tool_call_id"),
 		/** The automation run whose event this message shows: one event message per run. */
-		automationRunId: uuid("automation_run_id").references(
-			(): AnyPgColumn => automationRuns.id,
-			{ onDelete: "set null" },
-		),
+		// No foreign key: it would lock automation_runs after automations (a deadlock against run inserts), and a deleted run would leave its event "working".
+		automationRunId: uuid("automation_run_id"),
 		event: jsonb("event").$type<ChatsMessageEvent>(),
 		/** Null while the Dev works on the event. */
 		eventStatus: chatsEventStatus("event_status"),

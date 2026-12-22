@@ -1,5 +1,5 @@
 {
-  "id": "1ece0c7d-7ad0-4600-8768-b8465ea24688",
+  "id": "160a3ace-280e-479d-bbab-78047bcc4e66",
   "prevId": "1666dd59-a889-4652-9a2e-1a984503cc5f",
   "version": "7",
   "dialect": "postgresql",
@@ -5631,6 +5631,37 @@
           "primaryKey": false,
           "notNull": false
         },
+        "automation_run_id": {
+          "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event": {
+          "name": "event",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_status": {
+          "name": "event_status",
+          "type": "event_status",
+          "typeSchema": "chats",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_note": {
+          "name": "event_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automation_change": {
+          "name": "automation_change",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "edited_at": {
           "name": "edited_at",
           "type": "timestamp with time zone",
@@ -5803,6 +5834,37 @@
           ],
           "isUnique": true,
           "where": "\"chats\".\"messages\".\"tool_call_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_text_search_idx": {
+          "name": "messages_text_search_idx",
+          "columns": [
+            {
+              "expression": "to_tsvector('simple', \"text\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "messages_automation_run_idx": {
+          "name": "messages_automation_run_idx",
+          "columns": [
+            {
+              "expression": "automation_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"automation_run_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -21081,6 +21143,16 @@
         "waking",
         "idle",
         "running"
+      ]
+    },
+    "chats.event_status": {
+      "name": "event_status",
+      "schema": "chats",
+      "values": [
+        "told",
+        "did",
+        "skipped",
+        "failed"
       ]
     },
     "chats.group_kind": {

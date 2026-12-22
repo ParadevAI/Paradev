@@ -2079,6 +2079,9 @@ export const automations = pgTable(
 		index("automations_dev_agent_idx")
 			.on(t.devAgentId)
 			.where(sql`${t.devAgentId} is not null`),
+		index("automations_dev_group_idx")
+			.on(t.devGroupId)
+			.where(sql`${t.devGroupId} is not null`),
 		check(
 			"automations_dev_target_check",
 			sql`(${t.devAgentId} is null and ${t.devGroupId} is null) or (${t.devAgentId} is not null and ${t.devGroupId} is not null and ${t.targetHostId} is null and ${t.v2ProjectId} is null and ${t.v2WorkspaceId} is null and ${t.cloudWorkspaceId} is null and ${t.environmentId} is null)`,

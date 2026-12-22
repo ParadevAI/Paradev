@@ -1,6 +1,6 @@
 {
-  "id": "2bb239b5-a023-446c-9aae-fb5877b1578b",
-  "prevId": "1ece0c7d-7ad0-4600-8768-b8465ea24688",
+  "id": "b3ffef26-8dbb-4b64-a46e-c381fdd24dad",
+  "prevId": "160a3ace-280e-479d-bbab-78047bcc4e66",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4811,6 +4811,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "idle_stop_at": {
+          "name": "idle_stop_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "last_active_at": {
           "name": "last_active_at",
           "type": "timestamp with time zone",
@@ -6037,6 +6043,37 @@
           "primaryKey": false,
           "notNull": false
         },
+        "automation_run_id": {
+          "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event": {
+          "name": "event",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_status": {
+          "name": "event_status",
+          "type": "event_status",
+          "typeSchema": "chats",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_note": {
+          "name": "event_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automation_change": {
+          "name": "automation_change",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "edited_at": {
           "name": "edited_at",
           "type": "timestamp with time zone",
@@ -6226,6 +6263,22 @@
           "isUnique": false,
           "concurrently": false,
           "method": "gin",
+          "with": {}
+        },
+        "messages_automation_run_idx": {
+          "name": "messages_automation_run_idx",
+          "columns": [
+            {
+              "expression": "automation_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"automation_run_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
           "with": {}
         }
       },
@@ -6501,46 +6554,6 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "chats.owner_notes": {
-      "name": "owner_notes",
-      "schema": "chats",
-      "columns": {
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "owner_notes_agent_id_agents_id_fk": {
-          "name": "owner_notes_agent_id_agents_id_fk",
-          "tableFrom": "owner_notes",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -7545,6 +7558,28 @@
           "method": "btree",
           "with": {}
         },
+        "tasks_unhandled_time_idx": {
+          "name": "tasks_unhandled_time_idx",
+          "columns": [
+            {
+              "expression": "scheduled_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "assignee_agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"tasks\".\"armed_version\" is distinct from \"chats\".\"tasks\".\"schedule_version\" and \"chats\".\"tasks\".\"series_id\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "tasks_series_occurrence_idx": {
           "name": "tasks_series_occurrence_idx",
           "columns": [
@@ -7698,6 +7733,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "automation_run_id": {
+          "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "started_by": {
           "name": "started_by",
           "type": "turn_started_by",
@@ -7807,6 +7848,22 @@
           "method": "btree",
           "with": {}
         },
+        "turns_open_idx": {
+          "name": "turns_open_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"turns\".\"status\" in ('queued', 'running')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "turns_agent_group_created_idx": {
           "name": "turns_agent_group_created_idx",
           "columns": [
@@ -7893,6 +7950,22 @@
           ],
           "isUnique": false,
           "where": "\"chats\".\"turns\".\"message_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "turns_automation_run_idx": {
+          "name": "turns_automation_run_idx",
+          "columns": [
+            {
+              "expression": "automation_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"turns\".\"automation_run_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -12217,6 +12290,31 @@
           "primaryKey": false,
           "notNull": false
         },
+        "dev_agent_id": {
+          "name": "dev_agent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dev_group_id": {
+          "name": "dev_group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by_dev": {
+          "name": "created_by_dev",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "trigger_labels": {
+          "name": "trigger_labels",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "tags": {
           "name": "tags",
           "type": "jsonb",
@@ -12308,6 +12406,38 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "automations_dev_agent_idx": {
+          "name": "automations_dev_agent_idx",
+          "columns": [
+            {
+              "expression": "dev_agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"automations\".\"dev_agent_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "automations_dev_group_idx": {
+          "name": "automations_dev_group_idx",
+          "columns": [
+            {
+              "expression": "dev_group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"automations\".\"dev_group_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -12364,6 +12494,34 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "automations_dev_agent_id_agents_id_fk": {
+          "name": "automations_dev_agent_id_agents_id_fk",
+          "tableFrom": "automations",
+          "tableTo": "agents",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "dev_agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "automations_dev_group_id_groups_id_fk": {
+          "name": "automations_dev_group_id_groups_id_fk",
+          "tableFrom": "automations",
+          "tableTo": "groups",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "dev_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12378,7 +12536,12 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "automations_dev_target_check": {
+          "name": "automations_dev_target_check",
+          "value": "(\"automations\".\"dev_agent_id\" is null and \"automations\".\"dev_group_id\" is null) or (\"automations\".\"dev_agent_id\" is not null and \"automations\".\"dev_group_id\" is not null and \"automations\".\"target_host_id\" is null and \"automations\".\"v2_project_id\" is null and \"automations\".\"v2_workspace_id\" is null and \"automations\".\"cloud_workspace_id\" is null and \"automations\".\"environment_id\" is null)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.aws_marketplace_customers": {
@@ -21752,6 +21915,16 @@
         "running"
       ]
     },
+    "chats.event_status": {
+      "name": "event_status",
+      "schema": "chats",
+      "values": [
+        "told",
+        "did",
+        "skipped",
+        "failed"
+      ]
+    },
     "chats.group_kind": {
       "name": "group_kind",
       "schema": "chats",
@@ -21882,7 +22055,8 @@
         "notice",
         "hello",
         "added",
-        "answer"
+        "answer",
+        "automation"
       ]
     },
     "chats.turn_status": {

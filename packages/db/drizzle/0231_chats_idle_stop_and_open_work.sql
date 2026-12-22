@@ -1,3 +1,0 @@
-ALTER TABLE "chats"."agents" ADD COLUMN "idle_stop_at" timestamp with time zone;--> statement-breakpoint
-CREATE INDEX "tasks_unhandled_time_idx" ON "chats"."tasks" USING btree ("scheduled_at","assignee_agent_id") WHERE "chats"."tasks"."armed_version" is distinct from "chats"."tasks"."schedule_version" and "chats"."tasks"."series_id" is null;--> statement-breakpoint
-CREATE INDEX "turns_open_idx" ON "chats"."turns" USING btree ("status") WHERE "chats"."turns"."status" in ('queued', 'running');

@@ -1,1 +1,0 @@
-DROP TABLE "chats"."owner_notes" CASCADE;
