@@ -1350,7 +1350,7 @@ export async function enqueueAutomationTurn(
 	input: {
 		agentId: string;
 		groupId: string;
-		userId: string;
+		userId: string | null;
 		prompt: string;
 		automationRunId: string;
 	},

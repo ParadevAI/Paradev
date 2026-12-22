@@ -32,23 +32,33 @@ export interface DevTarget {
 	devGroupId: string;
 }
 
-export type DevTargetCheck =
-	| { ok: true; organizationId: string }
-	| {
-			ok: false;
-			code: "NOT_FOUND" | "FORBIDDEN" | "PRECONDITION_FAILED";
-			message: string;
-	  };
+type Refusal = {
+	ok: false;
+	code: "NOT_FOUND" | "FORBIDDEN" | "PRECONDITION_FAILED";
+	message: string;
+};
 
-const refuse = (
-	code: "NOT_FOUND" | "FORBIDDEN" | "PRECONDITION_FAILED",
-	message: string,
-): DevTargetCheck => ({ ok: false, code, message });
+/** `ownerUserId`: whose plugins and connections the Dev has; null for a group's Dev, which has none. */
+type DevFacts = {
+	ok: true;
+	organizationId: string;
+	ownerUserId: string | null;
+};
 
-/** A member of the chat who is still in its organization. */
-async function inChat(userId: string, groupId: string): Promise<boolean> {
+export type DevRunCheck = DevFacts | Refusal;
+/** `canChange`: the person is the Dev's owner, so they may change its automations and not only see them. */
+export type DevAccessCheck = (DevFacts & { canChange: boolean }) | Refusal;
+
+const refuse = (code: Refusal["code"], message: string): Refusal => ({
+	ok: false,
+	code,
+	message,
+});
+
+/** The role in the chat of a member who is still in its organization. */
+async function roleIn(userId: string, groupId: string) {
 	const [row] = await db
-		.select({ userId: chatsGroupMembers.userId })
+		.select({ role: chatsGroupMembers.role })
 		.from(chatsGroupMembers)
 		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsGroupMembers.groupId))
 		.innerJoin(
@@ -65,14 +75,10 @@ async function inChat(userId: string, groupId: string): Promise<boolean> {
 			),
 		)
 		.limit(1);
-	return Boolean(row);
+	return row?.role ?? null;
 }
 
-/** Whether the person may use the Dev in automations: a person's own Dev only its owner, a group's Dev a member of that group. */
-export async function checkDevAccess(
-	userId: string,
-	devAgentId: string,
-): Promise<DevTargetCheck> {
+async function findDev(devAgentId: string) {
 	const [dev] = await db
 		.select({
 			organizationId: chatsAgents.organizationId,
@@ -81,20 +87,32 @@ export async function checkDevAccess(
 		})
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, devAgentId));
+	return dev;
+}
+
+/**
+ * Whether the person may see the Dev's automations: a person's own Dev only its
+ * owner, a group's Dev a member of that group. A group's Dev has no owner of its
+ * own, so the group's owner changes its automations.
+ */
+export async function checkDevAccess(
+	userId: string,
+	devAgentId: string,
+): Promise<DevAccessCheck> {
+	const dev = await findDev(devAgentId);
 	if (!dev) return refuse("NOT_FOUND", "Dev not found");
-	if (dev.ownerUserId !== null) {
+	const { organizationId, ownerUserId } = dev;
+	if (ownerUserId !== null) {
 		const owns =
-			dev.ownerUserId === userId &&
-			(await findOrgMembership({
-				userId,
-				organizationId: dev.organizationId,
-			}));
+			ownerUserId === userId &&
+			(await findOrgMembership({ userId, organizationId }));
 		return owns
-			? { ok: true, organizationId: dev.organizationId }
+			? { ok: true, organizationId, ownerUserId, canChange: true }
 			: refuse("FORBIDDEN", "Only its owner can use this Dev in automations");
 	}
-	return dev.groupId && (await inChat(userId, dev.groupId))
-		? { ok: true, organizationId: dev.organizationId }
+	const role = dev.groupId ? await roleIn(userId, dev.groupId) : null;
+	return role
+		? { ok: true, organizationId, ownerUserId, canChange: role === "owner" }
 		: refuse(
 				"FORBIDDEN",
 				"Only a member of its group can use this Dev in automations",
@@ -102,18 +120,17 @@ export async function checkDevAccess(
 }
 
 /**
- * Whether the person may point an automation at the Dev in the chat: access
- * to the Dev, the Dev and the person both in the chat, and the Dev's
- * organization running Devs outside their box. Checked when an automation is
- * saved and again at each of its runs.
+ * Whether the Dev can run automations in the chat, whoever made them: it exists,
+ * it is in the chat, and its organization runs Devs outside their box. Checked at
+ * each run.
  */
-export async function checkDevTarget(
-	userId: string,
+export async function checkDevRuns(
 	target: DevTarget,
 	flags: Flags = posthog,
-): Promise<DevTargetCheck> {
-	const access = await checkDevAccess(userId, target.devAgentId);
-	if (!access.ok) return access;
+): Promise<DevRunCheck> {
+	const dev = await findDev(target.devAgentId);
+	if (!dev) return refuse("NOT_FOUND", "Dev not found");
+	const { organizationId, ownerUserId } = dev;
 	const [chat] = await db
 		.select({ groupId: chatsGroupAgents.groupId })
 		.from(chatsGroupAgents)
@@ -122,32 +139,44 @@ export async function checkDevTarget(
 			and(
 				eq(chatsGroupAgents.groupId, target.devGroupId),
 				eq(chatsGroupAgents.agentId, target.devAgentId),
-				eq(chatsGroups.organizationId, access.organizationId),
+				eq(chatsGroups.organizationId, organizationId),
 			),
 		)
 		.limit(1);
-	if (!chat || !(await inChat(userId, target.devGroupId))) {
-		return refuse("NOT_FOUND", "The Dev is not in that chat");
-	}
+	if (!chat) return refuse("NOT_FOUND", "The Dev is not in that chat");
 	if (
-		!(await organizationFlagEnabled(
-			flags,
-			LOOP_OUTSIDE_FLAG,
-			access.organizationId,
-		))
+		!(await organizationFlagEnabled(flags, LOOP_OUTSIDE_FLAG, organizationId))
 	) {
 		return refuse(
 			"PRECONDITION_FAILED",
 			`Automations cannot run Devs in this organization yet: it needs the ${LOOP_OUTSIDE_FLAG} feature on`,
 		);
 	}
-	return access;
+	return { ok: true, organizationId, ownerUserId };
+}
+
+export const NOT_THE_OWNER = "Only the Dev's owner can change its automations";
+
+/** Whether the person may point an automation at the Dev in the chat: they own the Dev, are in the chat, and the Dev can run there. */
+export async function checkDevTarget(
+	userId: string,
+	target: DevTarget,
+	flags: Flags = posthog,
+): Promise<DevRunCheck> {
+	const access = await checkDevAccess(userId, target.devAgentId);
+	if (!access.ok) return access;
+	if (!access.canChange) return refuse("FORBIDDEN", NOT_THE_OWNER);
+	const runs = await checkDevRuns(target, flags);
+	if (!runs.ok) return runs;
+	return (await roleIn(userId, target.devGroupId))
+		? runs
+		: refuse("NOT_FOUND", "The Dev is not in that chat");
 }
 
 /**
  * One run of an automation that targets a Dev: a turn for the Dev in its
- * chat, linked to the run. The run's author must still have access to the
- * Dev, or the run is rejected. A repeated cause finds its run and does nothing.
+ * chat, linked to the run, for the Dev's owner. A Dev that cannot run there
+ * rejects the run. A repeated cause finds its run and does nothing.
  */
 export async function dispatchToDev(
 	automation: DispatchableAutomation & DevTarget,
@@ -155,18 +184,14 @@ export async function dispatchToDev(
 	deps: TurnDeps | null = chatsTurnRuntime(),
 	now = new Date(),
 ): Promise<DispatchOutcome> {
-	const check = await checkDevTarget(
-		automation.ownerUserId,
-		automation,
-		deps?.flags ?? posthog,
-	);
+	const check = await checkDevRuns(automation, deps?.flags ?? posthog);
 	const refusal = !check.ok
 		? check.message
 		: check.organizationId !== automation.organizationId
 			? "The Dev is not in this automation's organization"
 			: null;
 	const error = refusal ?? (deps ? null : "Devs do not run here");
-	if (error !== null || !deps) {
+	if (error !== null || !deps || !check.ok) {
 		const [run] = await db
 			.insert(automationRuns)
 			.values({
@@ -225,7 +250,7 @@ export async function dispatchToDev(
 		await enqueueAutomationTurn(deps, {
 			agentId: automation.devAgentId,
 			groupId: automation.devGroupId,
-			userId: automation.ownerUserId,
+			userId: check.ownerUserId,
 			automationRunId: run.id,
 			prompt: devRunPrompt({
 				name: automation.name,

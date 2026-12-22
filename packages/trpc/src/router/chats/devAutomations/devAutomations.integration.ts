@@ -16,14 +16,17 @@ const {
 	automationRuns,
 	automations,
 	automationTriggers,
-	chatsGroupMembers,
+	chatsGroupAgents,
 	chatsTurns,
 	members,
 	organizations,
 	subscriptions,
 	users,
 } = await import("@superset/db/schema");
-const { and, eq, inArray } = await import("drizzle-orm");
+const { findMemberRemovalEffects, findTriggerCandidates } = await import(
+	"@superset/db/utils"
+);
+const { eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { automationRouter } = await import("../../automation");
 const { dispatchAutomation } = await import("../../automation/dispatch");
@@ -271,7 +274,7 @@ test("a person's own Dev: its owner makes, lists and changes its automations; ot
 	expect(await owner.chats.devAutomations.list({ devId: dev.id })).toEqual([]);
 });
 
-test("a group's Dev: any member of the group may use it, only the author changes an automation, and an outsider is refused", async () => {
+test("a group's Dev: its members see its automations, only the group's owner makes and changes them", async () => {
 	const { group, dev } = await owner.chats.createGroup({
 		organizationId: ORG,
 		title: "Release",
@@ -284,28 +287,48 @@ test("a group's Dev: any member of the group may use it, only the author changes
 		prompt: "Write the release notes.",
 		triggers: WEBHOOK,
 	};
-	const created = await member.chats.devAutomations.create(input);
-	expect(created.ownerUserId).toBe(MEMBER);
-	expect(await code(outsider.chats.devAutomations.create(input))).toBe(
+	expect(await code(member.chats.devAutomations.create(input))).toBe(
 		"FORBIDDEN",
 	);
+	const { id } = await owner.chats.devAutomations.create(input);
 	expect(
-		await code(
-			owner.chats.devAutomations.update({
-				id: created.id,
-				prompt: "Something else.",
-			}),
+		(await member.chats.devAutomations.list({ devId: dev.id })).map(
+			(row) => row.id,
 		),
-	).toBe("FORBIDDEN");
+	).toEqual([id]);
+	expect(await member.chats.devAutomations.runs({ id })).toEqual([]);
+	for (const call of [
+		() => member.chats.devAutomations.update({ id, name: "Mine now" }),
+		() => member.chats.devAutomations.pause({ id }),
+		() => member.chats.devAutomations.resume({ id }),
+		() => member.chats.devAutomations.delete({ id }),
+	]) {
+		expect(await code(call())).toBe("FORBIDDEN");
+	}
+	expect(await code(outsider.chats.devAutomations.runs({ id }))).toBe(
+		"NOT_FOUND",
+	);
+});
+
+test("the group's owner changes an automation another person made", async () => {
+	const { group, dev } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Handover",
+	});
+	const { id } = await owner.chats.devAutomations.create({
+		devId: dev.id,
+		chatId: group.id,
+		name: "Handover",
+		prompt: "Report.",
+		triggers: WEBHOOK,
+	});
+	await db
+		.update(automations)
+		.set({ ownerUserId: MEMBER })
+		.where(eq(automations.id, id));
 	expect(
-		await code(owner.chats.devAutomations.resume({ id: created.id })),
-	).toBe("FORBIDDEN");
-	expect(
-		(await owner.chats.devAutomations.pause({ id: created.id })).enabled,
-	).toBe(false);
-	expect(
-		await code(outsider.chats.devAutomations.runs({ id: created.id })),
-	).toBe("NOT_FOUND");
+		await owner.chats.devAutomations.update({ id, name: "Taken over" }),
+	).toMatchObject({ name: "Taken over", ownerUserId: MEMBER });
 });
 
 test("a Dev whose organization does not run Devs outside the box cannot be a target", async () => {
@@ -468,47 +491,123 @@ test("the run's status follows its turn, and a second run waits behind the runni
 	]);
 });
 
-test("a run whose author lost access to the Dev is rejected and starts no turn", async () => {
+test("a run after the person who made the automation left still runs, charged to nobody but the group's Dev", async () => {
 	const { group, dev } = await owner.chats.createGroup({
 		organizationId: ORG,
 		title: "Support",
 	});
-	await owner.chats.addMember({ groupId: group.id, userId: MEMBER });
-	const created = await member.chats.devAutomations.create({
+	const created = await owner.chats.devAutomations.create({
 		devId: dev.id,
 		chatId: group.id,
 		name: "Support digest",
 		prompt: "Summarise the tickets.",
 		triggers: WEBHOOK,
 	});
-	const eventId = await webhookEvent(created.id, { tickets: 4 });
 	await db
-		.delete(chatsGroupMembers)
-		.where(
-			and(
-				eq(chatsGroupMembers.groupId, group.id),
-				eq(chatsGroupMembers.userId, MEMBER),
-			),
-		);
+		.update(automations)
+		.set({ ownerUserId: OUTSIDER })
+		.where(eq(automations.id, created.id));
 
+	const outcome = await dispatchEvent(
+		created.id,
+		await webhookEvent(created.id, { tickets: 4 }),
+	);
+	expect(outcome.status).toBe("dispatched");
+	expect(await turnsOfRun((outcome as { runId: string }).runId)).toMatchObject([
+		{ agentId: dev.id, userId: null, status: "queued" },
+	]);
+});
+
+test("a run acts for the Dev's owner, not for the person who made the automation", async () => {
+	const { dev, group } = await ownersDev();
+	const created = await owner.chats.devAutomations.create({
+		devId: dev.id,
+		chatId: group.id,
+		name: "Whose turn",
+		prompt: "Report.",
+		triggers: WEBHOOK,
+	});
+	await db
+		.update(automations)
+		.set({ ownerUserId: OUTSIDER })
+		.where(eq(automations.id, created.id));
+	const { runId } = (await dispatchEvent(
+		created.id,
+		await webhookEvent(created.id, {}),
+	)) as { runId: string };
+	expect(await turnsOfRun(runId)).toMatchObject([{ userId: OWNER }]);
+});
+
+test("a run of a Dev that is no longer in the chat is rejected and starts no turn", async () => {
+	const { dev, group } = await ownersDev();
+	const created = await owner.chats.devAutomations.create({
+		devId: dev.id,
+		chatId: group.id,
+		name: "Gone",
+		prompt: "Report.",
+		triggers: WEBHOOK,
+	});
+	const eventId = await webhookEvent(created.id, {});
+	await db
+		.delete(chatsGroupAgents)
+		.where(eq(chatsGroupAgents.groupId, group.id));
 	const outcome = await dispatchEvent(created.id, eventId);
 	expect(outcome).toMatchObject({
 		status: "dispatch_failed",
-		error: "Only a member of its group can use this Dev in automations",
+		error: "The Dev is not in that chat",
 	});
-	const runId = (outcome as { runId: string }).runId;
-	expect(await turnsOfRun(runId)).toEqual([]);
+	expect(await turnsOfRun((outcome as { runId: string }).runId)).toEqual([]);
 	expect(started).toEqual([]);
-	expect(
-		await owner.chats.devAutomations.runs({ id: created.id }),
-	).toMatchObject([
-		{
-			id: runId,
-			status: "failed",
-			error: "Only a member of its group can use this Dev in automations",
-			turnId: null,
-		},
-	]);
+});
+
+test("a person who leaves the organization pauses their Devs' automations, not the ones they made for others", async () => {
+	const { dev, group } = await ownersDev();
+	const make = (name: string) =>
+		owner.chats.devAutomations.create({
+			devId: dev.id,
+			chatId: group.id,
+			name,
+			prompt: "Report.",
+			triggers: WEBHOOK,
+		});
+	const { id } = await make("Stays on");
+	await db
+		.update(automations)
+		.set({ ownerUserId: OUTSIDER })
+		.where(eq(automations.id, id));
+	const touched = async (userId: string) =>
+		(
+			await findMemberRemovalEffects({ userId, organizationId: ORG })
+		).automations.map((row) => row.id);
+	expect(await touched(OUTSIDER)).not.toContain(id);
+	expect(await touched(OWNER)).toContain(id);
+});
+
+test("an event for one person's account matches a Dev's automation by the Dev's owner", async () => {
+	const { dev, group } = await ownersDev();
+	const created = await owner.chats.devAutomations.create({
+		devId: dev.id,
+		chatId: group.id,
+		name: "Mail",
+		prompt: "Report.",
+		triggers: WEBHOOK,
+	});
+	await db
+		.update(automations)
+		.set({ ownerUserId: OUTSIDER })
+		.where(eq(automations.id, created.id));
+	const matching = async (ownerUserId?: string) =>
+		(
+			await findTriggerCandidates({
+				organizationId: ORG,
+				kind: "webhook",
+				automationId: created.id,
+				ownerUserId,
+			})
+		).map((row) => row.ownerUserId);
+	expect(await matching(OUTSIDER)).toEqual([]);
+	expect(await matching(OWNER)).toEqual([OWNER]);
+	expect(await matching()).toEqual([OWNER]);
 });
 
 test("a run in an organization whose Devs no longer run outside the box is rejected", async () => {
