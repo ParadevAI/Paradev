@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { ToolDefinition } from "@superset_sh/harness/embed";
 import type { BackgroundHost, TaskRecord } from "../background/index.ts";
 import { jobLogPath } from "../background/index.ts";
-import { createBoxClient } from "../boxClient/index.ts";
+import { createBoxClient, OUTPUT_SCRIPT } from "../boxClient/index.ts";
 import { localBox, localJobEvents } from "../localBox/index.ts";
 import {
 	type BackgroundToolsOptions,
@@ -29,8 +29,11 @@ async function setup(
 		canBackground?: boolean;
 		limits?: Partial<CommandLimits>;
 		stepLeftMs?: () => number;
+		/** This many reads of a command's output fail first, as when the box is not reached. */
+		unansweredReads?: number;
 	} = {},
 ) {
+	let unanswered = opts.unansweredReads ?? 0;
 	const local = localBox({ root: join(root, `box-${++n}`) });
 	const { jobs: jobsDir } = local.dirs;
 	const matched: { lines: string[] }[] = [];
@@ -46,7 +49,14 @@ async function setup(
 	});
 	routes.push(route);
 	const box = createBoxClient({
-		box: async () => local.commands,
+		box: async () => ({
+			...local.commands,
+			run: async (call) => {
+				if (call.script === OUTPUT_SCRIPT && unanswered-- > 0)
+					throw new Error("no answer");
+				return local.commands.run(call);
+			},
+		}),
 		dirs: local.dirs,
 		env: { DEV_GROUP_ID: "g1" },
 		apiUrl: route.url,
@@ -134,6 +144,13 @@ async function setup(
 	};
 }
 
+async function jobsOf(s: Awaited<ReturnType<typeof setup>>) {
+	for (;;) {
+		const jobs = await s.box.list({ sessionId: SESSION, status: "running" });
+		if (jobs.length > 0) return jobs;
+	}
+}
+
 describe("bash", () => {
 	test("background commands and monitors started at once stay within their limits; the process of one refused is stopped", async () => {
 		const s = await setup({ limits: { backgroundCommands: 2, monitors: 1 } });
@@ -183,6 +200,23 @@ describe("bash", () => {
 		await expect(
 			s.run("bash", { command: "echo started; kill -9 $$" }),
 		).rejects.toThrow("started\n\n\nCommand exited with code 137");
+	});
+
+	test("one whose box went away says so, and not an exit code it never had", async () => {
+		const s = await setup();
+		const gone = s.run("bash", { command: "echo started; sleep 30" });
+		const [job] = await jobsOf(s);
+		if (!job) throw new Error("no job");
+		rmSync(join(s.jobsDir, SESSION, `${job.jobId}.json`));
+		await expect(gone).rejects.toThrow(
+			"Command didn't finish: the box it ran in stopped.",
+		);
+	});
+
+	test("one goes on when the box did not answer once", async () => {
+		const s = await setup({ unansweredReads: 1 });
+		const built = await s.run("bash", { command: "echo built" });
+		expect(s.text(built)).toBe("built\n");
 	});
 
 	test("in the background: its id and output file at once, recorded as a command that notifies on exit", async () => {

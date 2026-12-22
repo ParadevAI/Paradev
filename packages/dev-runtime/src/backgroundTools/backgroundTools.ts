@@ -133,6 +133,9 @@ const tail = (text: string) =>
 		maxBytes: DEFAULT_MAX_BYTES,
 	}).content;
 
+const isHostError = (error: unknown, code: string) =>
+	error instanceof HostCallError && error.code === code;
+
 const text = (value: string) => [{ type: "text" as const, text: value }];
 
 /**
@@ -186,18 +189,37 @@ function commands(opts: BackgroundToolsOptions) {
 	const backgroundNote = (id: string) =>
 		`Its output goes to ${opts.outputFile(id)}. You'll get a notice when it exits: don't poll that file or sleep. Read it only when someone asks how it's going or you need a line from it (a server's "ready", say); \`task_stop\` ${id} stops it.`;
 
+	/** One read of a process; asked again once when the box did not answer. Null when the box has no record of it. */
+	async function readOutput(jobId: string, fromOffset: number, waitMs: number) {
+		const ask = () => box.output({ sessionId, jobId, fromOffset, waitMs });
+		try {
+			return await ask().catch((error: unknown) => {
+				if (isHostError(error, "offline")) return ask();
+				throw error;
+			});
+		} catch (error) {
+			if (isHostError(error, "NOT_FOUND")) return null;
+			throw error;
+		}
+	}
+
 	/** Reads a running process until it ends or `untilMs` passes; the output's head is dropped past a few windows. */
 	async function follow(jobId: string, untilMs: number, signal?: AbortSignal) {
 		let output = "";
 		let offset = 0;
 		for (;;) {
 			const left = untilMs - Date.now();
-			const read = await box.output({
-				sessionId,
+			const read = await readOutput(
 				jobId,
-				fromOffset: offset,
-				waitMs: Math.max(0, Math.min(READ_WAIT_MS, left)),
-			});
+				offset,
+				Math.max(0, Math.min(READ_WAIT_MS, left)),
+			);
+			if (!read)
+				return {
+					ended: true,
+					read: { status: "lost", exitCode: null },
+					output,
+				} as const;
 			output += read.chunk;
 			if (output.length > 4 * DEFAULT_MAX_BYTES)
 				output = output.slice(-2 * DEFAULT_MAX_BYTES);
@@ -251,6 +273,10 @@ function commands(opts: BackgroundToolsOptions) {
 				throw new Error(
 					`${output}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.`,
 				);
+			if (run.read.status === "lost")
+				throw new Error(
+					`${output}\n\nCommand didn't finish: the box it ran in stopped. Check its effect before you repeat it.`,
+				);
 			const code = run.read.exitCode ?? 1;
 			if (run.read.status !== "done" || code !== 0)
 				throw new Error(`${output}\n\nCommand exited with code ${code}`);
@@ -287,13 +313,7 @@ function commands(opts: BackgroundToolsOptions) {
 		};
 		const description =
 			asked.description?.trim() || firstLine(asked.command ?? "");
-		const job = await box
-			.output({ sessionId, jobId: id, fromOffset: 0, waitMs: 0 })
-			.catch((error: unknown) => {
-				if (error instanceof HostCallError && error.code === "NOT_FOUND")
-					return undefined;
-				throw error;
-			});
+		const job = await readOutput(id, 0, 0);
 		if (!job)
 			return "the box has no record of it: it never started, or the box was replaced since. Check its effect before you repeat it.";
 		if (job.status === "running" && (watches || asked.run_in_background)) {
