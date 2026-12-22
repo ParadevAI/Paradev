@@ -1,3 +1,4 @@
+import { isRetiredAgentPreset } from "@superset/shared/host-agent-presets";
 import { z } from "zod";
 import { defineOperation } from "../../operation";
 
@@ -22,6 +23,7 @@ export const agentsList = defineOperation({
 	}),
 	async run(input, ctx) {
 		const host = await ctx.host(input.hostId);
-		return host.settings.agentConfigs.list.query();
+		const configs = await host.settings.agentConfigs.list.query();
+		return configs.filter((config) => !isRetiredAgentPreset(config.presetId));
 	},
 });

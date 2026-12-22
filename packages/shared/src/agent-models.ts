@@ -434,19 +434,6 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "devstral-small", label: "Devstral Small" },
 		],
 	},
-	{
-		// Polygraph's picker selects the harness it launches, not a model: the
-		// selection rides `polygraph session start --agent <id>`. The launch
-		// plumbing is flag-agnostic, so it reuses this catalog.
-		presetId: "polygraph",
-		defaultModel: "claude",
-		modelFlag: "--agent",
-		models: [
-			{ id: "claude", label: "Claude" },
-			{ id: "codex", label: "Codex" },
-			{ id: "opencode", label: "OpenCode" },
-		],
-	},
 ];
 
 export interface AgentEffortOption extends AgentModelOption {
