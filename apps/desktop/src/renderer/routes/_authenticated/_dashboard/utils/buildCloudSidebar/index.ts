@@ -1,6 +1,6 @@
 export {
 	buildCloudSidebar,
 	type CloudSidebarLayout,
-	isCloudWorkspaceRead,
 	isInCloudSidebar,
+	isMyCloudWorkspace,
 } from "./buildCloudSidebar";

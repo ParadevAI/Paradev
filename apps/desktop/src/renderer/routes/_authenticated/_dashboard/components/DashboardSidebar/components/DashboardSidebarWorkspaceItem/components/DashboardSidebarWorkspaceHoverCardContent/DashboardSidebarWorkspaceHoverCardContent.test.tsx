@@ -39,7 +39,7 @@ function workspaceWithName(name: string): DashboardSidebarWorkspace {
 		pendingTransaction: null,
 		isMine: null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 	};
 }
 

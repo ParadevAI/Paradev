@@ -147,13 +147,12 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 		const portGroup = useDashboardSidebarWorkspacePorts(workspace.id);
 		const ports =
 			inlinePortsEnabled && !isPending ? (portGroup?.ports ?? []) : [];
-		const sandboxStatus = workspace.sandboxStatus;
+		const sandboxStatus = workspace.sandbox?.status ?? null;
 		const sandboxLabel =
-			sandboxStatus === "failed"
-				? t({ message: "Sandbox stopped responding" })
-				: sandboxStatus === "provisioning"
-					? t({ message: "Creating the sandbox" })
-					: null;
+			workspace.sandbox &&
+			(sandboxStatus === "failed" || sandboxStatus === "provisioning")
+				? t(workspace.sandbox.label)
+				: null;
 		const leadIndicator = (
 			<DashboardSidebarWorkspaceLeadIndicator
 				workspaceStatus={workspaceStatus}
@@ -381,9 +380,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 											hostType={hostType}
 											hostIsOnline={hostIsOnline}
 											pressure={boxPressure?.level ?? null}
-											cloudState={
-												workspace.sandboxStatus === "asleep" ? "asleep" : "on"
-											}
+											cloudState={sandboxStatus === "asleep" ? "asleep" : "on"}
 										/>
 									)}
 								</span>

@@ -1,5 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
+import type { CloudSandboxState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import type {
 	AccessibleV2Workspace,
 	WorkspacePrState,
@@ -57,7 +58,7 @@ type BoardColumnInputs = Pick<
 	"archivedAt" | "archiveReason" | "agentStatus" | "type"
 > & {
 	pr: { state: WorkspacePrState } | null;
-	sandboxStatus?: AccessibleV2Workspace["sandboxStatus"];
+	sandbox?: Pick<CloudSandboxState, "status"> | null;
 };
 
 /**
@@ -89,14 +90,14 @@ export function deriveBoardColumn(
 	}
 	if (workspace.pr?.state === "merged") return "merged";
 	if (
-		workspace.sandboxStatus === "failed" ||
+		workspace.sandbox?.status === "failed" ||
 		workspace.agentStatus === "permission" ||
 		workspace.agentStatus === "failed"
 	) {
 		return "attention";
 	}
 	if (
-		workspace.sandboxStatus === "provisioning" ||
+		workspace.sandbox?.status === "provisioning" ||
 		workspace.agentStatus === "working"
 	) {
 		return "working";

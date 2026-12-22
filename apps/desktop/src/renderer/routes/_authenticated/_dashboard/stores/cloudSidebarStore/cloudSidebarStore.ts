@@ -12,7 +12,6 @@ export interface CloudSidebarEntry {
 	/** Unset: in the sidebar exactly when you created the box. */
 	inSidebar?: boolean;
 	groupId?: string;
-	lastReadAt?: number;
 }
 
 export interface CloudSidebarOrgState {
@@ -41,13 +40,6 @@ interface CloudSidebarState {
 	renameGroup: (organizationId: string, groupId: string, name: string) => void;
 	deleteGroup: (organizationId: string, groupId: string) => void;
 	toggleGroupCollapsed: (organizationId: string, groupId: string) => void;
-	/** `notifiedAt` guards against the sandbox's clock running ahead of this one. */
-	markRead: (
-		organizationId: string,
-		workspaceId: string,
-		notifiedAt: number | null,
-	) => void;
-	markUnread: (organizationId: string, workspaceId: string) => void;
 	pruneEntries: (organizationId: string, liveWorkspaceIds: Set<string>) => void;
 }
 
@@ -129,12 +121,6 @@ export const useCloudSidebarStore = create<CloudSidebarState>()(
 									: group,
 							),
 						})),
-					markRead: (organizationId, workspaceId, notifiedAt) =>
-						updateEntry(organizationId, workspaceId, {
-							lastReadAt: Math.max(Date.now(), notifiedAt ?? 0),
-						}),
-					markUnread: (organizationId, workspaceId) =>
-						updateEntry(organizationId, workspaceId, { lastReadAt: 0 }),
 					pruneEntries: (organizationId, liveWorkspaceIds) => {
 						const org = get().byOrganization[organizationId];
 						if (!org) return;

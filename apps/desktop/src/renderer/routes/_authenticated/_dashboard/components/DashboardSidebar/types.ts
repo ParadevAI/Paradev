@@ -1,3 +1,4 @@
+import type { CloudSandboxState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
 
 export type DashboardSidebarWorkspaceHostType =
@@ -66,8 +67,7 @@ export interface DashboardSidebarWorkspace {
 	/** Whether the signed-in user created it; null when the host doesn't say. */
 	isMine: boolean | null;
 	creator: DashboardSidebarWorkspaceCreator | null;
-	/** A cloud sandbox still being made, failed, or asleep; null otherwise. */
-	sandboxStatus: "provisioning" | "failed" | "asleep" | null;
+	sandbox: CloudSandboxState | null;
 }
 
 /**

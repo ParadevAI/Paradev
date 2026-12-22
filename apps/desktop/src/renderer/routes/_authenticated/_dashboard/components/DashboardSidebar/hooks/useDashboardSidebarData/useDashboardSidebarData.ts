@@ -462,16 +462,7 @@ export function useDashboardSidebarData() {
 			t,
 		],
 	);
-	const cloudRowById = useMemo(() => {
-		const byId = new Map<string, DashboardSidebarWorkspace>();
-		for (const rows of cloudLayout.byProjectId.values()) {
-			for (const row of rows) byId.set(row.id, row);
-		}
-		for (const repoProject of cloudLayout.repoProjects) {
-			for (const row of repoProject.cloudWorkspaces) byId.set(row.id, row);
-		}
-		return byId;
-	}, [cloudLayout]);
+	const cloudRowById = cloudLayout.rowById;
 	const standInProjectIds = useMemo(
 		() =>
 			new Set(cloudLayout.repoProjects.map((repoProject) => repoProject.id)),

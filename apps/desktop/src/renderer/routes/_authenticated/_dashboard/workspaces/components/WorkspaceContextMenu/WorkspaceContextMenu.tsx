@@ -114,12 +114,6 @@ export function WorkspaceContextMenu({
 		for (const terminal of workspace.seenMarks.terminals) {
 			notifications.markTerminalSeen(terminal.terminalId, terminal.lastEventAt);
 		}
-		if (workspace.seenMarks.reportedAt !== null) {
-			notifications.markWorkspaceSeen(
-				workspace.id,
-				workspace.seenMarks.reportedAt,
-			);
-		}
 	}, [workspace.id, workspace.seenMarks]);
 
 	const open = useCallback(() => {
@@ -343,7 +337,8 @@ export function WorkspaceContextMenu({
 							<LuLink className="size-4" />
 							<Trans>Copy link</Trans>
 						</ContextMenuItem>
-						{workspace.sandboxStatus === null ? (
+						{workspace.sandbox === null ||
+						workspace.sandbox.status === "asleep" ? (
 							<ContextMenuItem onSelect={handleSaveAsEnvironment}>
 								<LuBox className="size-4" />
 								<Trans>Save as environment</Trans>

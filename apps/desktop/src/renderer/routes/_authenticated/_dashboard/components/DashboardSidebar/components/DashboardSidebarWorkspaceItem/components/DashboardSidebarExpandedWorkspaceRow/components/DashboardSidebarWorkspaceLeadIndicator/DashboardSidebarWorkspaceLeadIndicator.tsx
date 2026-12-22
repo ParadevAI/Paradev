@@ -1,12 +1,10 @@
 import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
 import { cn } from "@superset/ui/utils";
 import type { ReactNode } from "react";
+import type { CloudSandboxState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import { StatusIndicator } from "renderer/screens/main/components/StatusIndicator";
 import type { ActivePaneStatus } from "shared/tabs-types";
-import type {
-	DashboardSidebarWorkspace,
-	DashboardSidebarWorkspacePullRequest,
-} from "../../../../../../types";
+import type { DashboardSidebarWorkspacePullRequest } from "../../../../../../types";
 import {
 	PR_COLOR_BY_STATE,
 	PR_ICON_BY_STATE,
@@ -15,7 +13,7 @@ import {
 interface DashboardSidebarWorkspaceLeadIndicatorProps {
 	workspaceStatus: ActivePaneStatus | null;
 	isCreatePending: boolean;
-	sandboxStatus?: DashboardSidebarWorkspace["sandboxStatus"];
+	sandboxStatus?: CloudSandboxState["status"] | null;
 	pullRequestState: DashboardSidebarWorkspacePullRequest["state"] | null;
 }
 

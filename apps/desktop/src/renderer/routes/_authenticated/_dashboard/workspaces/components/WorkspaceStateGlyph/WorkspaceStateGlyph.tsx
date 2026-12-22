@@ -20,16 +20,16 @@ interface WorkspaceStateGlyphProps {
 
 export function WorkspaceStateGlyph({ workspace }: WorkspaceStateGlyphProps) {
 	const { t } = useLingui();
-	const { agentStatus, sandboxStatus } = workspace;
+	const { agentStatus, sandbox } = workspace;
 
 	let glyph: React.ReactNode;
 	let label: string;
-	if (sandboxStatus === "failed") {
+	if (sandbox?.status === "failed") {
 		glyph = <LuInfo className="size-3.5 text-red-400" />;
-		label = t({ message: "Sandbox stopped responding" });
-	} else if (sandboxStatus === "provisioning") {
+		label = t(sandbox.label);
+	} else if (sandbox?.status === "provisioning") {
 		glyph = <WaveSpinner className="text-muted-foreground/60" />;
-		label = t({ message: "Creating the sandbox" });
+		label = t(sandbox.label);
 	} else if (agentStatus === "working") {
 		glyph = <WaveSpinner className="text-amber-500" />;
 		label = getStatusTooltip(agentStatus);
