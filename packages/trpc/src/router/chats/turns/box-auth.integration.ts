@@ -292,6 +292,51 @@ test("an ended turn's token and an expired token are refused", async () => {
 	});
 });
 
+test("a Dev taken out of a group stops its turns there, and their tokens read and post nothing more", async () => {
+	const { dev } = await devWithTurn("function");
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Launch",
+	});
+	const inGroup = { groupId: group.id, devId: dev.devId };
+	await owner.chats.addDevToGroup(inGroup);
+	const turns = await db
+		.insert(chatsTurns)
+		.values(
+			(["running", "queued"] as const).map((status) => ({
+				agentId: dev.devId,
+				groupId: group.id,
+				prompt: "check",
+				userId: OWNER,
+				runtime: "function" as const,
+				status,
+			})),
+		)
+		.returning({ id: chatsTurns.id });
+	const there = { ...dev, groupId: group.id };
+	const token = await tokenOf(there, turns[0]?.id ?? "");
+	expect((await routes(there, { token })).read.status).toBe(200);
+
+	await owner.chats.removeDevFromGroup(inGroup);
+
+	const refused = refusedAs("forbidden", 403);
+	expect(await routes(there, { token })).toEqual({
+		read: refused,
+		post: refused,
+		model: { status: 403, code: "permission_error" },
+		app: refused,
+	});
+	const after = await db
+		.select({
+			superseded: chatsTurns.superseded,
+			stopReason: chatsTurns.stopReason,
+		})
+		.from(chatsTurns)
+		.where(eq(chatsTurns.groupId, group.id));
+	const cancelled = { superseded: true, stopReason: "cancelled" as const };
+	expect(after).toEqual([cancelled, cancelled]);
+});
+
 test("a function turn's box still reaches the job-event route with its credential, and nothing else does", async () => {
 	const { dev, turnId } = await devWithTurn("function");
 	const path = "/jobs/p_1/events";

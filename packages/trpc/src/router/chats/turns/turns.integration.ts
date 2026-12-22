@@ -48,6 +48,8 @@ const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { generateBoxKeys } = await import("./box-tokens");
+const { stepChatActions } = await import("./chat-actions");
+const { askQuestion, askSchema } = await import("./questions");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -318,6 +320,58 @@ test("a newer message replaces the turn for the one before it", async () => {
 	]);
 });
 
+test("a replaced turn that still runs can't post a question", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Late",
+		color: COLOR,
+		description: "Asks too late",
+	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			superseded: true,
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	const claims = {
+		agentId: dev.id,
+		groupId: group.id,
+		userId: OWNER,
+		turnId: turn?.id ?? "",
+	};
+	await expect(
+		askQuestion(claims, askSchema.parse({ kind: "confirm", title: "Go on?" })),
+	).rejects.toThrow("This turn can't ask the chat");
+	expect(await thread(group.id)).toEqual([]);
+});
+
+test("a note each step of a turn repeats, as for an app that didn't open, is in the chat once", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Noted",
+		color: COLOR,
+		description: "Has a broken app",
+	});
+	const claims = {
+		agentId: dev.id,
+		groupId: group.id,
+		userId: OWNER,
+		turnId: crypto.randomUUID(),
+	};
+	for (const app of ["Linear", "Linear", "Github"])
+		await stepChatActions(claims).questions.notify(
+			`${app} couldn't be opened.`,
+		);
+	expect(await thread(group.id)).toEqual([
+		"note: Noted says: Linear couldn't be opened.",
+		"note: Noted says: Github couldn't be opened.",
+	]);
+});
+
 test("an edit of a message whose turn runs restarts the turn on the edited text", async () => {
 	const { group } = await owner.chats.createDev({
 		organizationId: ORG,
@@ -473,6 +527,34 @@ test("a retried finish of a turn its first attempt ended still frees the Dev and
 		"note: Retried couldn't reply: it broke",
 	]);
 	expect(published).toContainEqual({ type: "turn.ended" });
+});
+
+test("a finish retried after it left its note leaves one note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Twice",
+		color: COLOR,
+		description: "Finishes twice",
+	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, { timedOut: false, error: "it broke" });
+	await finishTurn(deps, turn.id, {
+		timedOut: false,
+		error: "it broke",
+		retried: true,
+	});
+	expect(await thread(group.id)).toEqual([
+		"note: Twice couldn't reply: it broke",
+	]);
 });
 
 test("a turn that failed after it posted its reply keeps the error and leaves no note", async () => {

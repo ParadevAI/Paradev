@@ -33,10 +33,16 @@ export interface ChatTask {
 	statusProvider: string | null;
 }
 
-/** Who did something to a task. A Dev acts for the person its turn is for. */
+/** Who did something to a task. A Dev acts for the person its turn is for; `forOwner` when that is its owner. */
 export type TaskActor =
 	| { kind: "user"; userId: string }
-	| { kind: "dev"; agentId: string; userId: string | null; turnId?: string };
+	| {
+			kind: "dev";
+			agentId: string;
+			userId: string | null;
+			forOwner?: boolean;
+			turnId?: string;
+	  };
 
 const STATUS_BY_TYPE: Record<string, TaskStatus> = {
 	started: "in_progress",

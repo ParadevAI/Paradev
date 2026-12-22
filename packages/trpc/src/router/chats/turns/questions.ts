@@ -211,12 +211,13 @@ export async function askQuestion(
 		const [turn] = await tx
 			.select({
 				status: chatsTurns.status,
+				superseded: chatsTurns.superseded,
 				parent: chatsTurns.parentTurnId,
 				taskId: chatsTurns.taskId,
 			})
 			.from(chatsTurns)
 			.where(eq(chatsTurns.id, claims.turnId));
-		if (turn?.status !== "running" || turn.parent) {
+		if (turn?.status !== "running" || turn.superseded || turn.parent) {
 			throw new QuestionError(
 				409,
 				"not_a_reply",

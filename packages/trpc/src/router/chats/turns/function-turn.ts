@@ -41,6 +41,7 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
+	postedInTurn,
 	settleFunctionTurn,
 	type TurnDeps,
 } from "./engine";
@@ -119,7 +120,13 @@ export async function runFunctionStep(
 		return state("failed");
 	}
 	const { turn } = started;
-	if (turn.settledAt) return state(turn.error ? "failed" : "done");
+	if (turn.settledAt) {
+		if (!turn.error) return state("done");
+		return {
+			state: "failed",
+			...((await postedInTurn(turn)) ? { replied: true } : {}),
+		};
+	}
 	const now = () => deps.now?.() ?? new Date();
 	const untilMs = (turn.startedAt ?? now()).getTime() + TURN_MAX_MS;
 	if (now().getTime() >= untilMs) return { state: "continue", timedOut: true };

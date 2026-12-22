@@ -337,6 +337,30 @@ export async function endTurnsOn(
 	await stopReplaced(deps, replaced);
 }
 
+/**
+ * Devs taken out of a chat: their turns queued or running there end with no
+ * reply. Call it before their sessions there go, which their commands stop by.
+ */
+export async function endTurnsIn(
+	deps: TurnDeps,
+	groupId: string,
+	agentIds: string[],
+): Promise<void> {
+	if (agentIds.length === 0) return;
+	const replaced = await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
+		.where(
+			and(
+				eq(chatsTurns.groupId, groupId),
+				inArray(chatsTurns.agentId, agentIds),
+				inArray(chatsTurns.status, ["queued", "running"]),
+			),
+		)
+		.returning(replacedColumns);
+	await stopReplaced(deps, replaced);
+}
+
 /** A turn superseded twice keeps the reason it was stopped for first. */
 const firstStopReason = (reason: ChatsTurnStopReason) =>
 	sql<ChatsTurnStopReason>`coalesce(${chatsTurns.stopReason}, ${reason})`;
@@ -372,11 +396,13 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 			.where(and(eq(chatsTurns.id, turnId), eq(chatsTurns.status, "queued")))
 			.returning();
 		if (turn) {
+			const onEvent = await settleTurnEvent(turn, { error }).catch(() => false);
 			publishChats(chatsGroupChannel(turn.groupId), {
 				type: "turn.ended",
 				...turnEvent(turn),
 				error,
 				reason: "failed",
+				...(turn.parentTurnId ? {} : { noted: true }),
 			});
 			if (turn.taskId) {
 				await markTaskTurnEnded(
@@ -384,8 +410,8 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
 			}
-			await settleTurnEvent(turn, { error }).catch(() => {});
-			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
+			if (!turn.parentTurnId && !onEvent)
+				await postNote(turn, error).catch(() => {});
 		}
 		throw new TurnNotStarted(error, { cause: failure });
 	}
@@ -509,8 +535,19 @@ export async function claimTurn(
 	});
 	const settled = ended as { turn: TurnRow; error: string | null } | null;
 	if (settled) {
-		publishRunChanged(settled.turn);
-		await settleTurnEvent(settled.turn, settled);
+		const { turn, error } = settled;
+		const unsaid = (failure: unknown) =>
+			console.error(`[chats] turn ${turnId}: its end was not told:`, failure);
+		publishRunChanged(turn);
+		const onEvent = await settleTurnEvent(turn, settled);
+		if (error && turn.taskId) {
+			await markTaskTurnEnded(
+				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
+				{ error, superseded: false, answer: null },
+			).catch(unsaid);
+		}
+		if (error && !turn.parentTurnId && !onEvent)
+			await postNote(turn, error).catch(unsaid);
 		await settleDevStatus(settled.turn, {
 			boxUp: (await deps.boxes.status(settled.turn.agentId)) !== null,
 			now: nowOf(deps),
@@ -704,6 +741,38 @@ async function wakeBox(
 		);
 	}
 	return box;
+}
+
+/**
+ * Stops the Dev's box now, unless a turn or background work of it still runs.
+ * Under the Dev's row lock, so a turn claimed meanwhile wakes a fresh box.
+ */
+export async function stopUnlessWorking(
+	deps: TurnDeps,
+	agentId: string,
+): Promise<boolean> {
+	return dbWs.transaction(async (tx) => {
+		await tx
+			.select({ id: chatsAgents.id })
+			.from(chatsAgents)
+			.where(eq(chatsAgents.id, agentId))
+			.for("update");
+		const [running] = await tx
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(eq(chatsTurns.agentId, agentId), eq(chatsTurns.status, "running")),
+			)
+			.limit(1);
+		if (running) return false;
+		const works = await worksInBackground(tx, agentId);
+		if (!works) await deps.boxes.stop(agentId);
+		await tx
+			.update(chatsAgents)
+			.set(works ? { status: "idle" } : { status: "stopped", boxId: null })
+			.where(eq(chatsAgents.id, agentId));
+		return !works;
+	});
 }
 
 /** Whether a command, monitor or helper of the Dev still works: each one's end brings a notice turn. */
@@ -1962,10 +2031,22 @@ export async function finishTurn(
 		last = ended;
 		// Read after this turn's end, so of two turns that end together at least one sees the other ended.
 		await settleDevStatus(turn, { boxUp, now });
+		const onEvent = ended
+			? await settleTurnEvent(ended, { error }).catch((failure: unknown) => {
+					console.error(
+						`[chats] turn ${turnId}: its event was not settled:`,
+						failure,
+					);
+					return false;
+				})
+			: false;
+		const noted =
+			error !== null && !turn.parentTurnId && (onEvent || !opts.replied);
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.ended",
 			...turnEvent(turn),
 			...(error ? { error } : {}),
+			...(noted ? { noted } : {}),
 			reason: endReason(ended ?? turn, error),
 		});
 		publishRunChanged(turn);
@@ -1988,17 +2069,9 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended) {
-			await settleTurnEvent(ended, { error }).catch((failure: unknown) =>
-				console.error(
-					`[chats] turn ${turnId}: its event was not settled:`,
-					failure,
-				),
-			);
-		}
 		if (ended && error && opts.replied) {
 			console.warn(`[chats] turn ${turnId} failed after its reply: ${error}`);
-		} else if (ended && error && !turn.parentTurnId) {
+		} else if (ended && error && noted && !onEvent) {
 			await postNote(turn, error);
 		}
 	}
@@ -2125,13 +2198,31 @@ async function restartQueuedTurns(deps: TurnDeps, agentId?: string) {
 }
 
 /** A line with no author, which clients show as a centred note. */
-const postNote = (turn: TurnRow, error: string) =>
-	postDevNote(turn, `couldn't reply: ${error}`);
+/** Whether the Dev posted in the chat during the turn. */
+export async function postedInTurn(
+	turn: Pick<TurnRow, "id" | "agentId">,
+): Promise<boolean> {
+	const [posted] = await db
+		.select({ id: chatsMessages.id })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.turnId, turn.id),
+				eq(chatsMessages.authorAgentId, turn.agentId),
+			),
+		)
+		.limit(1);
+	return posted !== undefined;
+}
 
-/** A line about a Dev, shown as a note in its chat: no author, centred. */
+const postNote = (turn: TurnRow, error: string) =>
+	postDevNote(turn, `couldn't reply: ${error}`, `turn-failed:${turn.id}`);
+
+/** A line about a Dev, shown as a note in its chat: no author, centred. The same `clientId` posts once. */
 export async function postDevNote(
 	turn: { agentId: string; groupId: string },
 	said: string,
+	clientId?: string,
 ) {
 	const [agent] = await db
 		.select({ name: chatsAgents.name })
@@ -2142,7 +2233,9 @@ export async function postDevNote(
 		.values({
 			groupId: turn.groupId,
 			text: `${agent?.name ?? "The Dev"} ${said}`,
+			clientId,
 		})
+		.onConflictDoNothing()
 		.returning();
 	if (!note) return;
 	publishChats(chatsGroupChannel(turn.groupId), {

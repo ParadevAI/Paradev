@@ -139,6 +139,7 @@ function failureNote(error: string | null, superseded: boolean) {
  * At an automation turn's end, for an event the Dev did not report: failed
  * when the turn failed or was stopped; told when the Dev posted in the turn,
  * with its first message as the note; otherwise skipped, with its final text.
+ * True when the event shows that the turn failed.
  */
 export async function settleTurnEvent(
 	turn: Pick<
@@ -146,8 +147,8 @@ export async function settleTurnEvent(
 		"id" | "agentId" | "automationRunId" | "superseded" | "answer"
 	>,
 	ended: { error: string | null },
-): Promise<void> {
-	if (!turn.automationRunId) return;
+): Promise<boolean> {
+	if (!turn.automationRunId) return false;
 	if (ended.error || turn.superseded) {
 		await setEventStatus(
 			turn.automationRunId,
@@ -155,7 +156,11 @@ export async function settleTurnEvent(
 			failureNote(ended.error, turn.superseded),
 			{ onlyOpen: true },
 		);
-		return;
+		const [event] = await db
+			.select({ status: chatsMessages.eventStatus })
+			.from(chatsMessages)
+			.where(eq(chatsMessages.automationRunId, turn.automationRunId));
+		return event?.status === "failed";
 	}
 	const [posted] = await db
 		.select({ text: chatsMessages.text })
@@ -175,4 +180,5 @@ export async function settleTurnEvent(
 		: setEventStatus(turn.automationRunId, "skipped", turn.answer ?? null, {
 				onlyOpen: true,
 			}));
+	return false;
 }

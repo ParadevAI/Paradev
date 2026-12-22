@@ -235,6 +235,7 @@ export interface TurnRow {
 	status: (typeof chatsTurns.$inferSelect)["status"];
 }
 
+/** The turn, while its Dev is in its chat. */
 async function findTurn(turnId: string): Promise<TurnRow | undefined> {
 	const [turn] = await db
 		.select({
@@ -245,6 +246,13 @@ async function findTurn(turnId: string): Promise<TurnRow | undefined> {
 			status: chatsTurns.status,
 		})
 		.from(chatsTurns)
+		.innerJoin(
+			chatsGroupAgents,
+			and(
+				eq(chatsGroupAgents.groupId, chatsTurns.groupId),
+				eq(chatsGroupAgents.agentId, chatsTurns.agentId),
+			),
+		)
 		.where(eq(chatsTurns.id, turnId));
 	return turn;
 }
@@ -266,7 +274,7 @@ async function helperWorks(agentId: string, helperId: string) {
 
 /**
  * The turn a request with a turn token acts in: the token's turn, while it
- * runs, in the token's chat only. A helper's token acts in the turn that
+ * runs and its Dev is in the chat, in the token's chat only. A helper's token acts in the turn that
  * started the helper, while the helper works.
  */
 export async function tokenTurn(

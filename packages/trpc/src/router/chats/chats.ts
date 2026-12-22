@@ -106,6 +106,7 @@ import {
 	sessionsOf,
 } from "./turns/cleanup";
 import {
+	endTurnsIn,
 	endTurnsOn,
 	enqueueHelloTurn,
 	enqueueInstalledTurn,
@@ -1633,11 +1634,10 @@ export const chatsRouter = {
 					.returning();
 				return row;
 			});
-			await releaseChat(
-				chatsTurnRuntime(),
-				input.groupId,
-				theirDevs.map((dev) => dev.id),
-			);
+			const devIds = theirDevs.map((dev) => dev.id);
+			const runtime = chatsTurnRuntime();
+			if (runtime) await endTurnsIn(runtime, input.groupId, devIds);
+			await releaseChat(runtime, input.groupId, devIds);
 			if (heir) {
 				publishChats(chatsUserChannel(heir.userId), { type: "groups.changed" });
 			}
@@ -2246,7 +2246,9 @@ export const chatsRouter = {
 						eq(chatsGroupAgents.agentId, input.devId),
 					),
 				);
-			await releaseChat(chatsTurnRuntime(), input.groupId, [input.devId]);
+			const runtime = chatsTurnRuntime();
+			if (runtime) await endTurnsIn(runtime, input.groupId, [input.devId]);
+			await releaseChat(runtime, input.groupId, [input.devId]);
 			publishChats(chatsGroupChannel(input.groupId), {
 				type: "group_dev.removed",
 				groupId: input.groupId,

@@ -157,7 +157,7 @@ function assertActorIn(actor: TaskActor, chat: Chat) {
 		return;
 	}
 	if (chat.roster.some((dev) => dev.id === actor.agentId)) return;
-	if (!isMember(actor.userId)) {
+	if (!actor.forOwner || !isMember(actor.userId)) {
 		throw new TaskError(403, "forbidden", "This Dev isn't in that chat");
 	}
 }
@@ -1036,10 +1036,13 @@ export async function devActor(claims: {
 		.select({ ownerUserId: chatsAgents.ownerUserId })
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
+	const ownerUserId = agent?.ownerUserId ?? null;
+	const userId = claims.userId ?? ownerUserId;
 	return {
 		kind: "dev",
 		agentId: claims.agentId,
-		userId: claims.userId ?? agent?.ownerUserId ?? null,
+		userId,
+		forOwner: userId !== null && userId === ownerUserId,
 		turnId: claims.turnId,
 	};
 }

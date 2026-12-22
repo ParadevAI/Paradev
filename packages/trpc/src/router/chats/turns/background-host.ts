@@ -130,8 +130,15 @@ export function backgroundHost(
 				});
 				return "added";
 			});
-			if (outcome === "added")
-				await deps.turnRuns.watchJob(scope.agentId, record.id);
+			if (outcome === "added") {
+				try {
+					await deps.turnRuns.watchJob(scope.agentId, record.id);
+				} catch (error) {
+					// Kept, the retried step would find it known and give it no watcher.
+					await db.delete(chatsJobs).where(eq(chatsJobs.id, record.id));
+					throw error;
+				}
+			}
 			return outcome !== "full";
 		},
 		async stop(id) {

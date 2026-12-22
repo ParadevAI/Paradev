@@ -26,6 +26,7 @@ import { gatewayKey } from "./gateway-key";
 import { httpRunner } from "./http-runner";
 import { inlineTurnRuns } from "./inline-runs";
 import { withKeptStatus } from "./kept-status";
+import { endLostWork } from "./lost-work";
 import { memoryBoxes, scriptedReply, scriptedRunner } from "./scripted";
 import { memorySessionLogs, realtimeSessionLogs } from "./session-logs";
 import { gatewaySpeakUp } from "./speak-up";
@@ -316,6 +317,7 @@ export async function armMissedChatTasks() {
 	const runtime = chatsTurnRuntime();
 	if (!runtime) return { handled: 0, failed: 0, lostTurns: 0 };
 	const lostTurns = await endStaleTurns(runtime);
+	await endLostWork(runtime);
 	const result = { ...(await armMissedTasks(runtime)), lostTurns };
 	if (result.failed > 0) {
 		throw new Error(

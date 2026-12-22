@@ -557,6 +557,23 @@ describe("turns that couldn't finish", () => {
 		).toEqual([]);
 	});
 
+	test("a turn whose failure the chat already shows, in a note or on its event, says nothing more", () => {
+		const state = play([
+			started("jun", "t1"),
+			event({
+				type: "turn.ended",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t1",
+				error: "it took too long",
+				reason: "failed",
+				noted: true,
+			}),
+		]);
+		expect(chatTurns(state, "g1", DEVS)).toEqual([]);
+		expect(chatFailures(state, "g1")).toEqual([]);
+	});
+
 	test("a turn that was stopped, replaced by a newer message or ended by a deleted message says nothing, even with an error", () => {
 		for (const reason of ["cancelled", "replaced", "deleted"] as const) {
 			const state = play([

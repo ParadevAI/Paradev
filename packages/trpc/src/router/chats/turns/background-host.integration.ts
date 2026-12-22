@@ -22,11 +22,13 @@ const OWNER = crypto.randomUUID();
 const watched: string[] = [];
 let sessionId = "";
 let turnId = "";
+let failWatch = false;
 
 const deps = {
 	boxes: memoryBoxes(),
 	turnRuns: {
 		watchJob: async (_agentId: string, jobId: string) => {
+			if (failWatch) throw new Error("no workflow");
 			watched.push(jobId);
 		},
 	},
@@ -102,6 +104,22 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	expect(await background.stop(build)).toEqual({});
 	expect(await background.stop(build)).toBeUndefined();
 	expect((await background.get(build))?.status).toBe("stopped");
+});
+
+test("a command whose watcher could not start is not kept, so the retried step records it with one", async () => {
+	const record = {
+		id: crypto.randomUUID(),
+		kind: "shell" as const,
+		description: "the build",
+		lifeMs: 60_000,
+	};
+	failWatch = true;
+	await expect(host().start(record)).rejects.toThrow("no workflow");
+	expect(await host().get(record.id)).toBeUndefined();
+	failWatch = false;
+	expect(await host().start(record)).toBe(true);
+	expect(watched.filter((id) => id === record.id)).toHaveLength(1);
+	await host().stop(record.id);
 });
 
 test("commands started at once for one Dev stay within the limit, across its chats' sessions", async () => {

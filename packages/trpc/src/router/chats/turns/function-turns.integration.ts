@@ -711,6 +711,34 @@ test("a retried step of a turn that already settled returns its end and does not
 	expect(await thread(groupId)).toEqual([]);
 });
 
+test("a retried step of a turn that failed after its reply still says it replied", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			runtime: "function",
+			status: "running",
+			prompt: "say hi",
+			startedAt: new Date(),
+			settledAt: new Date(),
+			error: "Today's usage limit for Devs is reached.",
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await db
+		.insert(chatsMessages)
+		.values({ groupId, authorAgentId: devId, turnId: turn.id, text: "hi" });
+	expect(await runFunctionStep(deps, turn.id, 0, 2)).toEqual({
+		state: "failed",
+		replied: true,
+	});
+});
+
 test("a function turn no step ended writes its end to the session's log", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
