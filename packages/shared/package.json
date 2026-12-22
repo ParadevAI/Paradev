@@ -184,6 +184,10 @@
 			"types": "./src/brand.ts",
 			"default": "./src/brand.ts"
 		},
+		"./concurrency-limit": {
+			"types": "./src/concurrency-limit.ts",
+			"default": "./src/concurrency-limit.ts"
+		},
 		"./constants": {
 			"types": "./src/constants.ts",
 			"default": "./src/constants.ts"
