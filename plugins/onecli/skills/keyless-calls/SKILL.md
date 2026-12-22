@@ -59,7 +59,9 @@ Run `onecli status`. Stop at the first line below that fits.
 - **`"token_source":"agent.env"`.** A session was connected here on purpose.
   Run `onecli services` to see what it covers. If it covers far more services
   than the task needs, or runs far longer, say so to the user and offer a
-  narrower one; otherwise use it.
+  narrower one; otherwise use it. A narrower one replaces this session:
+  `onecli connect` is refused while one is held here. When the user agrees,
+  run `onecli disconnect`, which ends this session, then connect as above.
 
 Tell the user what `onecli connect` changes before you run it, and run it only
 when they agree: until `onecli disconnect`, Claude Code on this computer sends
