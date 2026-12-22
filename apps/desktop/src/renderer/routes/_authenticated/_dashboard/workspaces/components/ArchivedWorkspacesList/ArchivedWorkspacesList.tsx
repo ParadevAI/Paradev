@@ -6,7 +6,6 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "@superset/ui/empty";
-import { Link } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef } from "react";
 import { LuArchive, LuSearchX } from "react-icons/lu";
@@ -14,7 +13,7 @@ import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useAr
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useWorkspacesFilterStore } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
-import { ArchivedRetentionText } from "./components/ArchivedRetentionText";
+import { ArchivedWorkspaceRetentionSelect } from "renderer/routes/_authenticated/components/ArchivedWorkspaceRetentionSelect";
 import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
 import { DeleteArchivedWorkspacesButton } from "./components/DeleteArchivedWorkspacesButton";
 import { archivedDeletesAt } from "./utils/archivedDeletesAt";
@@ -35,7 +34,9 @@ export function ArchivedWorkspacesList({
 	const hasSearch = useWorkspacesFilterStore(
 		(state) => state.searchQuery.trim() !== "",
 	);
-	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
+	const localHostUrl = useHostUrl(null);
+	const retention = useArchivedWorkspaceRetention(localHostUrl);
+	const { hours, overrides } = retention;
 
 	const rows = useMemo(
 		() =>
@@ -91,18 +92,21 @@ export function ArchivedWorkspacesList({
 		<div className="flex min-h-0 flex-1 flex-col">
 			{hasDeviceArchive ? (
 				<div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-6">
-					<ArchivedRetentionText
-						workspaces={rows}
-						retentionHours={hours}
-						overrides={overrides}
-						className="min-w-0 truncate"
-					/>
-					<Link
-						to="/settings/git"
-						className="shrink-0 text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
-					>
-						<Trans>Change</Trans>
-					</Link>
+					<span className="text-[11px] text-muted-foreground">
+						<Trans>Delete archived workspaces</Trans>
+					</span>
+					{retention.supported ? (
+						<ArchivedWorkspaceRetentionSelect
+							value={retention.hours}
+							hasPreviousDefaults={!!retention.overrides?.length}
+							supportsHours={retention.supportsHours}
+							disabled={
+								!localHostUrl || retention.isLoading || retention.isSaving
+							}
+							triggerClassName="h-7! w-auto gap-1.5 px-2 text-xs"
+							onChange={retention.setHours}
+						/>
+					) : null}
 					<span className="flex-1" />
 					<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
 				</div>

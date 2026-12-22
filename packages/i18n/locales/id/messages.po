@@ -1043,12 +1043,6 @@ msgstr "{current} dari {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} dari {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Dihapus # hari setelah diarsipkan} other {Dihapus # hari setelah diarsipkan}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Ruang kerja di perangkat Anda dihapus # hari setelah diarsipkan} other {Ruang kerja di perangkat Anda dihapus # hari setelah diarsipkan}}"
-
 msgid "{days} at {time}"
 msgstr "{days} pukul {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} sedang offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} untuk menyembunyikan"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Dihapus # jam setelah diarsipkan} other {Dihapus # jam setelah diarsipkan}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Ruang kerja di perangkat Anda dihapus # jam setelah diarsipkan} other {Ruang kerja di perangkat Anda dihapus # jam setelah diarsipkan}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} jam per kursi setiap bulan"
@@ -4440,9 +4428,6 @@ msgstr "Kesalahan Sertifikat"
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
 
-msgid "Change"
-msgstr "Ubah"
-
 msgid "Change avatar"
 msgstr "Ganti avatar"
 
@@ -7703,9 +7688,6 @@ msgstr "Dihapus {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Menghapus {name}"
-
-msgid "Deleted a minute after archiving"
-msgstr "Dihapus satu menit setelah diarsipkan"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "Worktree workspace tidak tersedia"
 
 msgid "Workspaces"
 msgstr "Workspace"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Ruang kerja di perangkat Anda dihapus satu menit setelah diarsipkan"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Ruang kerja di perangkat Anda dihapus beberapa waktu setelah diarsipkan"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."

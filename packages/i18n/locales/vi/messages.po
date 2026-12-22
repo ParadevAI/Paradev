@@ -1043,12 +1043,6 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Bị xóa sau # ngày kể từ khi lưu trữ} other {Bị xóa sau # ngày kể từ khi lưu trữ}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # ngày kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # ngày kể từ khi lưu trữ}}"
-
 msgid "{days} at {time}"
 msgstr "{days} lúc {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} đang ngoại tuyến"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} để ẩn"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Bị xóa sau # giờ kể từ khi lưu trữ} other {Bị xóa sau # giờ kể từ khi lưu trữ}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} giờ cho mỗi người dùng mỗi tháng"
@@ -4440,9 +4428,6 @@ msgstr "Lỗi chứng chỉ"
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
 
-msgid "Change"
-msgstr "Thay đổi"
-
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
 
@@ -7703,9 +7688,6 @@ msgstr "Đã xóa {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Đã xóa {name}"
-
-msgid "Deleted a minute after archiving"
-msgstr "Bị xóa sau một phút kể từ khi lưu trữ"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "Worktree của workspace không khả dụng"
 
 msgid "Workspaces"
 msgstr "Workspace"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau một phút kể từ khi lưu trữ"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Không gian làm việc trên thiết bị của bạn bị xóa một thời gian sau khi lưu trữ"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Các workspace khởi động từ môi trường này sẽ không còn nhận được nó."

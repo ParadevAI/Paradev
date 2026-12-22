@@ -1043,12 +1043,6 @@ msgstr "{total}+개 중 {current}번째"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} 중 {currentPage}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {보관 후 #일이 지나면 삭제됩니다} other {보관 후 #일이 지나면 삭제됩니다}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName}이(가) 오프라인입니다"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}로 숨기기"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {보관 후 #시간이 지나면 삭제됩니다} other {보관 후 #시간이 지나면 삭제됩니다}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {내 기기의 워크스페이스는 보관 후 #시간이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #시간이 지나면 삭제됩니다}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "좌석당 매월 {hours}시간"
@@ -4440,9 +4428,6 @@ msgstr "인증서 오류"
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
 
-msgid "Change"
-msgstr "변경"
-
 msgid "Change avatar"
 msgstr "아바타 변경"
 
@@ -7703,9 +7688,6 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
-
-msgid "Deleted a minute after archiving"
-msgstr "보관 후 1분이 지나면 삭제됩니다"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 
 msgid "Workspaces"
 msgstr "워크스페이스"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 1분이 지나면 삭제됩니다"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나면 삭제됩니다"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."

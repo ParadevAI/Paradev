@@ -1043,12 +1043,6 @@ msgstr "{current} sur {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} sur {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Supprimés # jour après leur archivage} other {Supprimés # jours après leur archivage}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Les espaces de travail sur vos appareils sont supprimés # jour après leur archivage} other {Les espaces de travail sur vos appareils sont supprimés # jours après leur archivage}}"
-
 msgid "{days} at {time}"
 msgstr "{days} à {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} est hors ligne"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} pour masquer"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Supprimés # heure après leur archivage} other {Supprimés # heures après leur archivage}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Les espaces de travail sur vos appareils sont supprimés # heure après leur archivage} other {Les espaces de travail sur vos appareils sont supprimés # heures après leur archivage}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} heures par siège et par mois"
@@ -4440,9 +4428,6 @@ msgstr "Erreur de certificat"
 msgid "Chain of Thought"
 msgstr "Chaîne de raisonnement"
 
-msgid "Change"
-msgstr "Modifier"
-
 msgid "Change avatar"
 msgstr "Changer d'avatar"
 
@@ -7703,9 +7688,6 @@ msgstr "Supprimé {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} supprimé"
-
-msgid "Deleted a minute after archiving"
-msgstr "Supprimés une minute après leur archivage"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "Worktree de l'espace de travail indisponible"
 
 msgid "Workspaces"
 msgstr "Espaces de travail"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Les espaces de travail sur vos appareils sont supprimés une minute après leur archivage"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Les espaces de travail sur vos appareils sont supprimés quelque temps après leur archivage"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Les espaces de travail démarrés depuis cet environnement ne le recevront plus."

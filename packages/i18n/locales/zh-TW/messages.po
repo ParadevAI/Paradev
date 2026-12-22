@@ -1043,12 +1043,6 @@ msgstr "第 {current} 項，共 {total}+ 項"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {封存 # 天後刪除} other {封存 # 天後刪除}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {你裝置上的工作區在封存 # 天後刪除} other {你裝置上的工作區在封存 # 天後刪除}}"
-
 msgid "{days} at {time}"
 msgstr "{days}{time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName}已離線"
 
 msgid "{hotkeyText} to hide"
 msgstr "按{hotkeyText}隱藏"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {封存 # 小時後刪除} other {封存 # 小時後刪除}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {你裝置上的工作區在封存 # 小時後刪除} other {你裝置上的工作區在封存 # 小時後刪除}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "每席位每月 {hours} 小時"
@@ -4440,9 +4428,6 @@ msgstr "證書錯誤"
 msgid "Chain of Thought"
 msgstr "思維鏈"
 
-msgid "Change"
-msgstr "變更"
-
 msgid "Change avatar"
 msgstr "更換頭像"
 
@@ -7703,9 +7688,6 @@ msgstr "{deletedWhen}刪除 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "已刪除{name}"
-
-msgid "Deleted a minute after archiving"
-msgstr "封存 1 分鐘後刪除"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "工作區worktree不可用"
 
 msgid "Workspaces"
 msgstr "工作區"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "你裝置上的工作區在封存 1 分鐘後刪除"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "你裝置上的工作區在封存一段時間後刪除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "從此環境啟動的工作區將不再收到它。"

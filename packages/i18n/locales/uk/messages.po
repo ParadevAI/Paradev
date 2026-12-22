@@ -1037,12 +1037,6 @@ msgstr "{current} з {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} з {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Видаляються через # день після архівування} few {Видаляються через # дні після архівування} many {Видаляються через # днів після архівування} other {Видаляються через # дня після архівування}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Робочі простори на ваших пристроях видаляються через # день після архівування} few {Робочі простори на ваших пристроях видаляються через # дні після архівування} many {Робочі простори на ваших пристроях видаляються через # днів після архівування} other {Робочі простори на ваших пристроях видаляються через # дня після архівування}}"
-
 msgid "{days} at {time}"
 msgstr "{days} о {time}"
 
@@ -1151,12 +1145,6 @@ msgstr "{hostName} не в мережі"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}, щоб сховати"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Видаляються через # годину після архівування} few {Видаляються через # години після архівування} many {Видаляються через # годин після архівування} other {Видаляються через # години після архівування}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Робочі простори на ваших пристроях видаляються через # годину після архівування} few {Робочі простори на ваших пристроях видаляються через # години після архівування} many {Робочі простори на ваших пристроях видаляються через # годин після архівування} other {Робочі простори на ваших пристроях видаляються через # години після архівування}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} год на місце щомісяця"
@@ -4434,9 +4422,6 @@ msgstr "Помилка сертифіката"
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
 
-msgid "Change"
-msgstr "Змінити"
-
 msgid "Change avatar"
 msgstr "Змінити аватар"
 
@@ -7697,9 +7682,6 @@ msgstr "Видалено {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} видалено"
-
-msgid "Deleted a minute after archiving"
-msgstr "Видаляються через хвилину після архівування"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24775,12 +24757,6 @@ msgstr "Worktree робочого простору недоступний"
 
 msgid "Workspaces"
 msgstr "Робочі простори"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через хвилину після архівування"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через деякий час після архівування"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."

@@ -1043,12 +1043,6 @@ msgstr "{current} z {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} z {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Usuwane # dzień po archiwizacji} few {Usuwane # dni po archiwizacji} many {Usuwane # dni po archiwizacji} other {Usuwane # dnia po archiwizacji}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Obszary robocze na Twoich urządzeniach są usuwane # dzień po archiwizacji} few {Obszary robocze na Twoich urządzeniach są usuwane # dni po archiwizacji} many {Obszary robocze na Twoich urządzeniach są usuwane # dni po archiwizacji} other {Obszary robocze na Twoich urządzeniach są usuwane # dnia po archiwizacji}}"
-
 msgid "{days} at {time}"
 msgstr "{days} o {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} jest offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} aby ukryć"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Usuwane # godzinę po archiwizacji} few {Usuwane # godziny po archiwizacji} many {Usuwane # godzin po archiwizacji} other {Usuwane # godziny po archiwizacji}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Obszary robocze na Twoich urządzeniach są usuwane # godzinę po archiwizacji} few {Obszary robocze na Twoich urządzeniach są usuwane # godziny po archiwizacji} many {Obszary robocze na Twoich urządzeniach są usuwane # godzin po archiwizacji} other {Obszary robocze na Twoich urządzeniach są usuwane # godziny po archiwizacji}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} godzin na miejsce miesięcznie"
@@ -4440,9 +4428,6 @@ msgstr "Błąd certyfikatu"
 msgid "Chain of Thought"
 msgstr "Tok rozumowania"
 
-msgid "Change"
-msgstr "Zmień"
-
 msgid "Change avatar"
 msgstr "Zmień awatar"
 
@@ -7703,9 +7688,6 @@ msgstr "Usunięto {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Usunięto {name}"
-
-msgid "Deleted a minute after archiving"
-msgstr "Usuwane minutę po archiwizacji"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "Worktree obszaru roboczego niedostępny"
 
 msgid "Workspaces"
 msgstr "Obszary robocze"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Obszary robocze na Twoich urządzeniach są usuwane minutę po archiwizacji"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Obszary robocze na Twoich urządzeniach są usuwane jakiś czas po archiwizacji"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace'y uruchamiane z tego środowiska przestaną ją otrzymywać."

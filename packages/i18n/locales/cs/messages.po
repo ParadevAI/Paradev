@@ -1043,12 +1043,6 @@ msgstr "{current} z {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} z {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Smažou se # den po archivaci} few {Smažou se # dny po archivaci} many {Smažou se # dne po archivaci} other {Smažou se # dní po archivaci}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Pracovní prostory na vašich zařízeních se smažou # den po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # dny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # dne po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # dní po archivaci}}"
-
 msgid "{days} at {time}"
 msgstr "{days} v {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} je offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} skryje"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Smažou se # hodinu po archivaci} few {Smažou se # hodiny po archivaci} many {Smažou se # hodiny po archivaci} other {Smažou se # hodin po archivaci}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Pracovní prostory na vašich zařízeních se smažou # hodinu po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # hodin po archivaci}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} hodin na místo měsíčně"
@@ -4440,9 +4428,6 @@ msgstr "Chyba certifikátu"
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
 
-msgid "Change"
-msgstr "Změnit"
-
 msgid "Change avatar"
 msgstr "Změnit avatar"
 
@@ -7703,9 +7688,6 @@ msgstr "Smazáno {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} smazán"
-
-msgid "Deleted a minute after archiving"
-msgstr "Smažou se minutu po archivaci"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "Worktree pracovního prostoru není k dispozici"
 
 msgid "Workspaces"
 msgstr "Pracovní prostory"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Pracovní prostory na vašich zařízeních se smažou minutu po archivaci"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Pracovní prostory na vašich zařízeních se smažou nějakou dobu po archivaci"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."

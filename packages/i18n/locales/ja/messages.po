@@ -1043,12 +1043,6 @@ msgstr "{total}+ 件中 {current} 件目"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {アーカイブから#日後に削除されます} other {アーカイブから#日後に削除されます}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName}はオフラインです"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}で隠す"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {アーカイブから#時間後に削除されます} other {アーカイブから#時間後に削除されます}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {お使いのデバイス上のワークスペースはアーカイブから#時間後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#時間後に削除されます}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "1席あたり毎月 {hours} 時間"
@@ -4440,9 +4428,6 @@ msgstr "証明書エラー"
 msgid "Chain of Thought"
 msgstr "思考プロセス"
 
-msgid "Change"
-msgstr "変更"
-
 msgid "Change avatar"
 msgstr "アバターを変更"
 
@@ -7703,9 +7688,6 @@ msgstr "{deletedWhen}に削除 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name}を削除しました"
-
-msgid "Deleted a minute after archiving"
-msgstr "アーカイブから1分後に削除されます"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "ワークスペースのworktreeを利用できません"
 
 msgid "Workspaces"
 msgstr "ワークスペース"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "お使いのデバイス上のワークスペースはアーカイブから1分後に削除されます"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "お使いのデバイス上のワークスペースはアーカイブからしばらくすると削除されます"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"

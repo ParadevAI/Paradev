@@ -1043,12 +1043,6 @@ msgstr "{current} of {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} of {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-
 msgid "{days} at {time}"
 msgstr "{days} at {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} is offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} to hide"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} hours per seat each month"
@@ -4440,9 +4428,6 @@ msgstr "Certificate Error"
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
 
-msgid "Change"
-msgstr "Change"
-
 msgid "Change avatar"
 msgstr "Change avatar"
 
@@ -7703,9 +7688,6 @@ msgstr "Deleted {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Deleted {name}"
-
-msgid "Deleted a minute after archiving"
-msgstr "Deleted a minute after archiving"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "Workspace worktree not available"
 
 msgid "Workspaces"
 msgstr "Workspaces"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Workspaces on your devices are deleted a minute after archiving"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Workspaces on your devices are deleted some time after archiving"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces started from this environment will stop receiving it."

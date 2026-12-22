@@ -1043,12 +1043,6 @@ msgstr "{current} de {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} de {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Excluídas # dia após o arquivamento} other {Excluídas # dias após o arquivamento}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Áreas de trabalho nos seus dispositivos são excluídas # dia após o arquivamento} other {Áreas de trabalho nos seus dispositivos são excluídas # dias após o arquivamento}}"
-
 msgid "{days} at {time}"
 msgstr "{days} às {time}"
 
@@ -1157,12 +1151,6 @@ msgstr "{hostName} está offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} para ocultar"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Excluídas # hora após o arquivamento} other {Excluídas # horas após o arquivamento}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Áreas de trabalho nos seus dispositivos são excluídas # hora após o arquivamento} other {Áreas de trabalho nos seus dispositivos são excluídas # horas após o arquivamento}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} horas por assento ao mês"
@@ -4440,9 +4428,6 @@ msgstr "Erro de certificado"
 msgid "Chain of Thought"
 msgstr "Cadeia de raciocínio"
 
-msgid "Change"
-msgstr "Alterar"
-
 msgid "Change avatar"
 msgstr "Trocar o avatar"
 
@@ -7703,9 +7688,6 @@ msgstr "Excluído {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} excluído"
-
-msgid "Deleted a minute after archiving"
-msgstr "Excluídas um minuto após o arquivamento"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -24781,12 +24763,6 @@ msgstr "A worktree da área de trabalho não está disponível"
 
 msgid "Workspaces"
 msgstr "Áreas de trabalho"
-
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Áreas de trabalho nos seus dispositivos são excluídas um minuto após o arquivamento"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Áreas de trabalho nos seus dispositivos são excluídas algum tempo após o arquivamento"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces iniciados a partir deste ambiente deixarão de recebê-la."

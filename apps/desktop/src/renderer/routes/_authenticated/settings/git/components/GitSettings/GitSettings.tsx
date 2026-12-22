@@ -12,6 +12,7 @@ import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useAr
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
+import { ArchivedWorkspaceRetentionSelect } from "renderer/routes/_authenticated/components/ArchivedWorkspaceRetentionSelect";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
@@ -32,7 +33,6 @@ import {
 	SETTING_ITEM_ID,
 } from "../../../utils/settings-search";
 import { GitHubCliRow } from "../GitHubCliRow";
-import { ArchivedWorkspaceRetentionSelect } from "./components/ArchivedWorkspaceRetentionSelect";
 
 interface GitSettingsProps {
 	hostId: string | null;
