@@ -47,13 +47,17 @@ Your keys stay in your OneCLI vault. They do not go to Paradev or to the agent. 
 
 ## One session per agent
 
-To send every call of a terminal agent through OneCLI, change its launch command in **Agent settings**:
+To start a terminal agent with a OneCLI session of its own, change its launch command in **Agent settings**:
 
 ```sh
 onecli run --services github,stripe -- claude
 ```
 
 `github,stripe` is an example. Use the names of the services in your vault that this agent needs. This needs the machine signed in with `onecli login`. Each launch then gets its own session for those services only, and the session ends when the agent exits.
+
+Add `--enforce` to run the agent in a sandbox whose only way out is OneCLI. Without it, a call that does not use the proxy settings skips OneCLI, and no rule applies to that call.
+
+If a `onecli connect` session is already on the machine, OneCLI refuses `--services`. Leave it out and `onecli run -- claude` uses that session, or run `onecli disconnect` first.
 
 Paradev's native chat does not use the launch command. It uses the session from `onecli connect`.
 
