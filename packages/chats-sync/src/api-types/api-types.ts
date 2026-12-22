@@ -640,7 +640,7 @@ export type RealtimeEvent =
 			triggerId?: string;
 	  }
 	/**
-	 * `error`: the turn failed; the server also posted a note in the chat saying why (unless an app or a trigger asked).
+	 * `error`: the turn failed. `noted`: the chat says why, in a note or on the automation's event.
 	 * `reason`: why it ended; servers before it send none.
 	 */
 	| {
@@ -652,6 +652,7 @@ export type RealtimeEvent =
 			appId?: string;
 			triggerId?: string;
 			error?: string;
+			noted?: boolean;
 			reason?: TurnEndReason;
 	  }
 	/** An automation of a Dev in the chat changed, or a run of one started or ended: read the chat's list again. */

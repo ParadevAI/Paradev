@@ -372,11 +372,13 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 			.where(and(eq(chatsTurns.id, turnId), eq(chatsTurns.status, "queued")))
 			.returning();
 		if (turn) {
+			const onEvent = await settleTurnEvent(turn, { error }).catch(() => false);
 			publishChats(chatsGroupChannel(turn.groupId), {
 				type: "turn.ended",
 				...turnEvent(turn),
 				error,
 				reason: "failed",
+				...(turn.parentTurnId ? {} : { noted: true }),
 			});
 			if (turn.taskId) {
 				await markTaskTurnEnded(
@@ -384,8 +386,8 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
 			}
-			await settleTurnEvent(turn, { error }).catch(() => {});
-			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
+			if (!turn.parentTurnId && !onEvent)
+				await postNote(turn, error).catch(() => {});
 		}
 		throw new TurnNotStarted(error, { cause: failure });
 	}
@@ -1962,10 +1964,22 @@ export async function finishTurn(
 		last = ended;
 		// Read after this turn's end, so of two turns that end together at least one sees the other ended.
 		await settleDevStatus(turn, { boxUp, now });
+		const onEvent = ended
+			? await settleTurnEvent(ended, { error }).catch((failure: unknown) => {
+					console.error(
+						`[chats] turn ${turnId}: its event was not settled:`,
+						failure,
+					);
+					return false;
+				})
+			: false;
+		const noted =
+			error !== null && !turn.parentTurnId && (onEvent || !opts.replied);
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.ended",
 			...turnEvent(turn),
 			...(error ? { error } : {}),
+			...(noted ? { noted } : {}),
 			reason: endReason(ended ?? turn, error),
 		});
 		publishRunChanged(turn);
@@ -1988,17 +2002,9 @@ export async function finishTurn(
 				),
 			);
 		}
-		if (ended) {
-			await settleTurnEvent(ended, { error }).catch((failure: unknown) =>
-				console.error(
-					`[chats] turn ${turnId}: its event was not settled:`,
-					failure,
-				),
-			);
-		}
 		if (ended && error && opts.replied) {
 			console.warn(`[chats] turn ${turnId} failed after its reply: ${error}`);
-		} else if (ended && error && !turn.parentTurnId) {
+		} else if (ended && error && noted && !onEvent) {
 			await postNote(turn, error);
 		}
 	}
@@ -2125,13 +2131,31 @@ async function restartQueuedTurns(deps: TurnDeps, agentId?: string) {
 }
 
 /** A line with no author, which clients show as a centred note. */
-const postNote = (turn: TurnRow, error: string) =>
-	postDevNote(turn, `couldn't reply: ${error}`);
+/** Whether the Dev posted in the chat during the turn. */
+export async function postedInTurn(
+	turn: Pick<TurnRow, "id" | "agentId">,
+): Promise<boolean> {
+	const [posted] = await db
+		.select({ id: chatsMessages.id })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.turnId, turn.id),
+				eq(chatsMessages.authorAgentId, turn.agentId),
+			),
+		)
+		.limit(1);
+	return posted !== undefined;
+}
 
-/** A line about a Dev, shown as a note in its chat: no author, centred. */
+const postNote = (turn: TurnRow, error: string) =>
+	postDevNote(turn, `couldn't reply: ${error}`, `turn-failed:${turn.id}`);
+
+/** A line about a Dev, shown as a note in its chat: no author, centred. The same `clientId` posts once. */
 export async function postDevNote(
 	turn: { agentId: string; groupId: string },
 	said: string,
+	clientId?: string,
 ) {
 	const [agent] = await db
 		.select({ name: chatsAgents.name })
@@ -2142,7 +2166,9 @@ export async function postDevNote(
 		.values({
 			groupId: turn.groupId,
 			text: `${agent?.name ?? "The Dev"} ${said}`,
+			clientId,
 		})
+		.onConflictDoNothing()
 		.returning();
 	if (!note) return;
 	publishChats(chatsGroupChannel(turn.groupId), {

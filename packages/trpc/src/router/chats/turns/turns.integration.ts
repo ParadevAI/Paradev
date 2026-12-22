@@ -475,6 +475,34 @@ test("a retried finish of a turn its first attempt ended still frees the Dev and
 	expect(published).toContainEqual({ type: "turn.ended" });
 });
 
+test("a finish retried after it left its note leaves one note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Twice",
+		color: COLOR,
+		description: "Finishes twice",
+	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	await finishTurn(deps, turn.id, { timedOut: false, error: "it broke" });
+	await finishTurn(deps, turn.id, {
+		timedOut: false,
+		error: "it broke",
+		retried: true,
+	});
+	expect(await thread(group.id)).toEqual([
+		"note: Twice couldn't reply: it broke",
+	]);
+});
+
 test("a turn that failed after it posted its reply keeps the error and leaves no note", async () => {
 	const { group, dev } = await owner.chats.createDev({
 		organizationId: ORG,

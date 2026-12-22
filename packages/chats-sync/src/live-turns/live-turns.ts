@@ -287,7 +287,8 @@ function handOver(
 const STOPPED = new Set<TurnEndReason>(["cancelled", "replaced", "deleted"]);
 
 /**
- * A turn that failed in the chat says so, unless it was stopped; a `dev ask` turn shows inside the asking turn instead.
+ * A turn that failed in the chat says so, unless it was stopped or the chat says it already; a `dev ask` turn shows
+ * inside the asking turn instead.
  */
 function settle(
 	state: LiveTurns,
@@ -296,7 +297,11 @@ function settle(
 ): LiveTurns {
 	if (event.parentTurnId || known?.parentTurnId) return state;
 	const { devId, groupId, turnId } = event;
-	if (!event.error || (event.reason && STOPPED.has(event.reason))) {
+	if (
+		!event.error ||
+		event.noted ||
+		(event.reason && STOPPED.has(event.reason))
+	) {
 		return startedAgain(state, devId, groupId);
 	}
 	return {

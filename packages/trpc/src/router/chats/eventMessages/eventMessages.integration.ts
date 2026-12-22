@@ -382,6 +382,55 @@ test("a turn that fails or is stopped marks its event failed with a plain reason
 	});
 });
 
+/** The lines a person sees in the chat, and whether each `turn.ended` said the chat has the failure. */
+async function failureLines(groupId: string) {
+	const messages = await db
+		.select()
+		.from(chatsMessages)
+		.where(eq(chatsMessages.groupId, groupId));
+	return {
+		notes: messages.filter((m) => !m.authorAgentId).map((m) => m.text),
+		noted: published
+			.filter((p) => p.data.type === "turn.ended")
+			.map((p) => p.data.noted),
+	};
+}
+
+test("a failed automation turn says so once: on its event, or in a note when its event shows a report", async () => {
+	const failing = await dispatchedTurn();
+	await finishTurn(deps, failing.turn.id, {
+		timedOut: false,
+		error: "it broke",
+	});
+	await finishTurn(deps, failing.turn.id, {
+		timedOut: false,
+		error: "it broke",
+		retried: true,
+	});
+	expect(await failureLines(failing.group.id)).toEqual({
+		notes: [],
+		noted: [true, true],
+	});
+
+	const reported = await dispatchedTurn();
+	await reportEvent(reported.claims, { status: "did", note: "Labelled it" });
+	await finishTurn(deps, reported.turn.id, {
+		timedOut: false,
+		error: "it took too long",
+	});
+	expect(await failureLines(reported.group.id)).toEqual({
+		notes: [`${reported.dev.name} couldn't reply: it took too long`],
+		noted: [true],
+	});
+
+	const { group, automationId } = await devAutomation();
+	published.length = 0;
+	startFails = true;
+	await dispatch(automationId, await githubEvent());
+	expect((await eventOf(group.id)).eventStatus).toBe("failed");
+	expect(await failureLines(group.id)).toEqual({ notes: [], noted: [true] });
+});
+
 test("a rejected run posts nothing in the chat", async () => {
 	const { group, automationId } = await devAutomation();
 	deps.flags = { isFeatureEnabled: () => Promise.resolve(false) } as never;
