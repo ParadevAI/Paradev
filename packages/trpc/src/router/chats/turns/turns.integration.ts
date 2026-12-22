@@ -48,6 +48,7 @@ const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { generateBoxKeys } = await import("./box-tokens");
+const { stepChatActions } = await import("./chat-actions");
 const { askQuestion, askSchema } = await import("./questions");
 const keys = generateBoxKeys();
 
@@ -346,6 +347,29 @@ test("a replaced turn that still runs can't post a question", async () => {
 		askQuestion(claims, askSchema.parse({ kind: "confirm", title: "Go on?" })),
 	).rejects.toThrow("This turn can't ask the chat");
 	expect(await thread(group.id)).toEqual([]);
+});
+
+test("a note each step of a turn repeats, as for an app that didn't open, is in the chat once", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Noted",
+		color: COLOR,
+		description: "Has a broken app",
+	});
+	const claims = {
+		agentId: dev.id,
+		groupId: group.id,
+		userId: OWNER,
+		turnId: crypto.randomUUID(),
+	};
+	for (const app of ["Linear", "Linear", "Github"])
+		await stepChatActions(claims).questions.notify(
+			`${app} couldn't be opened.`,
+		);
+	expect(await thread(group.id)).toEqual([
+		"note: Noted says: Linear couldn't be opened.",
+		"note: Noted says: Github couldn't be opened.",
+	]);
 });
 
 test("an edit of a message whose turn runs restarts the turn on the edited text", async () => {

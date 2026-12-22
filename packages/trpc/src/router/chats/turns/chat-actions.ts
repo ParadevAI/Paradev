@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { db } from "@superset/db/client";
 import {
 	chatsAgents,
@@ -176,6 +177,13 @@ function aborted(signal: AbortSignal) {
 	});
 }
 
+/** Each step is a new harness session, which says again what is wrong: a chat hears the same note once a day. */
+function dailyNoteId(agentId: string, text: string): string {
+	const day = new Date().toISOString().slice(0, 10);
+	const key = createHash("sha256").update(`${agentId}:${text}`).digest("hex");
+	return `dev-note:${day}:${key}`;
+}
+
 /**
  * The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly.
  * `reportsEvent`: an automation's turn, which reports what it did with its event.
@@ -215,7 +223,8 @@ export function stepChatActions(
 			release: async (id) =>
 				(await releaseQuestion(claims, id)) as QuestionStatus,
 			cancel: (id) => cancelQuestion(claims, id),
-			notify: (text) => postDevNote(claims, `says: ${text}`),
+			notify: (text) =>
+				postDevNote(claims, `says: ${text}`, dailyNoteId(claims.agentId, text)),
 		},
 		...(opts.reportsEvent
 			? { reportEvent: (input) => reportEvent(claims, input) }
