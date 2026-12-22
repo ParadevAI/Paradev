@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { speedSelection } from "@superset/chat/core";
 import type { SessionUsage } from "@superset/chat/protocol";
 import { formatPercent } from "@superset/i18n/format";
 import type { ReactNode } from "react";
@@ -12,7 +13,7 @@ export type SessionStatusContentProps = {
 	agent?: string;
 	model?: string;
 	effort?: string;
-	fast?: boolean;
+	speed?: ReturnType<typeof speedSelection>;
 	mode?: string;
 	workspace?: WorkspaceKind;
 	branch?: string;
@@ -33,7 +34,7 @@ export function SessionStatusContent({
 	agent,
 	model,
 	effort,
-	fast,
+	speed,
 	mode,
 	workspace,
 	branch,
@@ -54,12 +55,14 @@ export function SessionStatusContent({
 		[t({ message: "Model" }), model],
 		[t({ message: "Effort" }), effort],
 		[
-			t({ message: "Fast" }),
-			fast === undefined
+			speed === "ultrafast"
+				? t({ message: "Ultrafast" })
+				: t({ message: "Fast" }),
+			speed === undefined
 				? undefined
-				: fast
-					? t({ message: "On" })
-					: t({ message: "Off" }),
+				: speed === "off"
+					? t({ message: "Off" })
+					: t({ message: "On" }),
 		],
 		[t({ message: "Mode" }), mode],
 		[t({ message: "Workspace" }), workspaceLabel],

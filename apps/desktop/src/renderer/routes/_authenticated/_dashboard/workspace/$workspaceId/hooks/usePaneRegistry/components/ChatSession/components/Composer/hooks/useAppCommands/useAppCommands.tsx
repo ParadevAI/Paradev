@@ -1,5 +1,6 @@
 import type { I18n } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
+import { activeSpeedOption, isFastOption } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
@@ -14,7 +15,6 @@ import { toast } from "@superset/ui/sonner";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
-import { fastOption } from "renderer/routes/_authenticated/components/AgentComposer/utils/toggleOption";
 import type { ChatForkTarget } from "../../../../types";
 import { commandChip } from "../../../../utils/commandChip";
 import {
@@ -107,7 +107,8 @@ export function useAppCommands({
 				}
 			: {};
 		if (toSubagent) return mcp;
-		const fast = fastOption(configOptions ?? []);
+		const fast = configOptions?.find(isFastOption);
+		const activeSpeed = activeSpeedOption(configOptions ?? []);
 		const plan = planControl({
 			configOptions: configOptions ?? [],
 			modes: modes ?? [],
@@ -127,9 +128,12 @@ export function useAppCommands({
 			...(fast && onSetConfigOption
 				? {
 						fast: {
-							on: fast.currentValue === "on",
+							on: Boolean(activeSpeed),
 							set: (on: boolean) =>
-								onSetConfigOption(fast.id, on ? "on" : "off"),
+								onSetConfigOption(
+									!on && activeSpeed ? activeSpeed.id : fast.id,
+									on ? "on" : "off",
+								),
 						},
 					}
 				: !fast &&

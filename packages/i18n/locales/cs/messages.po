@@ -23517,6 +23517,9 @@ msgstr "Typografie a chování kurzoru v terminálových panelech V2."
 msgid "Typography used in V2 editors and diff views."
 msgstr "Typografie použitá v editorech V2 a v zobrazení rozdílů."
 
+msgid "Ultrafast"
+msgstr "Ultrarychlý"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Aktualizace nelze zkontrolovat. Zkontrolujte prosím připojení k internetu."
 

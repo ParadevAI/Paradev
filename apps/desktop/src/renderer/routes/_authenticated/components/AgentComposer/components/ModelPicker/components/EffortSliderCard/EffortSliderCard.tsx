@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import { Slider } from "@superset/ui/slider";
 import { cn } from "@superset/ui/utils";
+import { FastForward } from "lucide-react";
 import { useState } from "react";
 import { LuBrain, LuZap } from "react-icons/lu";
 import { TraitToggle } from "./components/TraitToggle";
@@ -12,11 +13,13 @@ const SNAP_MOTION_CLASS =
 export function EffortSliderCard({
 	effort,
 	fast,
+	ultrafast,
 	thinking,
 	onSelect,
 }: {
 	effort: SessionConfigOption;
 	fast: SessionConfigOption | undefined;
+	ultrafast?: SessionConfigOption;
 	thinking?: SessionConfigOption;
 	onSelect: (configId: string, value: string) => void;
 }) {
@@ -53,7 +56,16 @@ export function EffortSliderCard({
 					{levels[index]?.label ?? effort.label}
 				</span>
 				<div className="flex min-h-6 justify-end">
-					{thinking ? (
+					{ultrafast ? (
+						<TraitToggle
+							icon={(on) => (
+								<FastForward className={cn("size-3.5", on && "fill-current")} />
+							)}
+							label={t({ message: "Ultrafast" })}
+							onSelect={onSelect}
+							option={ultrafast}
+						/>
+					) : thinking ? (
 						<TraitToggle
 							icon={() => <LuBrain className="size-3.5" />}
 							label={t({ message: "Thinking" })}

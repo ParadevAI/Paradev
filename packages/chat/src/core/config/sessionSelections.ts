@@ -38,20 +38,54 @@ export function isSelectionCategory(
 
 /** Claude lists fast mode as `fast` with no category, Codex as `fast-mode`. */
 const FAST_OPTION_IDS = new Set(["fast", "fast-mode"]);
+const ULTRAFAST_OPTION_ID = "ultrafast-mode";
 
-export function isFastOption(option: SessionConfigOption): boolean {
+export function isSpeedOptionId(id: string): boolean {
+	return FAST_OPTION_IDS.has(id) || id === ULTRAFAST_OPTION_ID;
+}
+
+export function isToggleOption(option: SessionConfigOption): boolean {
 	return (
-		FAST_OPTION_IDS.has(option.id) &&
 		option.options.length === 2 &&
 		option.options.some((entry) => entry.id === "on") &&
 		option.options.some((entry) => entry.id === "off")
 	);
 }
 
+export function isFastOption(option: SessionConfigOption): boolean {
+	return FAST_OPTION_IDS.has(option.id) && isToggleOption(option);
+}
+
+export function isUltrafastOption(option: SessionConfigOption): boolean {
+	return option.id === ULTRAFAST_OPTION_ID && isToggleOption(option);
+}
+
+export function activeSpeedOption(
+	options: readonly SessionConfigOption[],
+): SessionConfigOption | undefined {
+	return options.find(
+		(option) =>
+			option.currentValue === "on" && selectionCategoryOf(option) === "fast",
+	);
+}
+
+export function speedSelection(
+	options: readonly SessionConfigOption[],
+): "on" | "off" | "ultrafast" | undefined {
+	const active = activeSpeedOption(options);
+	if (active) return isUltrafastOption(active) ? "ultrafast" : "on";
+	return options.some(
+		(option) =>
+			option.currentValue === "off" && selectionCategoryOf(option) === "fast",
+	)
+		? "off"
+		: undefined;
+}
+
 export function selectionCategoryOf(
 	option: SessionConfigOption,
 ): SelectionCategory | undefined {
-	if (isFastOption(option)) return "fast";
+	if (isFastOption(option) || isUltrafastOption(option)) return "fast";
 	return option.category !== "fast" && isSelectionCategory(option.category)
 		? option.category
 		: undefined;
@@ -79,7 +113,7 @@ export function sessionSelections(
 	const modelId = currentValue(session, "model") ?? session.modelId;
 	const effortId = currentValue(session, "thought_level");
 	const modeId = session.modeId;
-	const fast = currentValue(session, "fast");
+	const fast = speedSelection(session.configOptions ?? []);
 	return {
 		...(modelId ? { modelId } : {}),
 		...(effortId ? { effortId } : {}),

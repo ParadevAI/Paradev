@@ -7446,6 +7446,112 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	const codexSpeed = (id: string, currentValue: boolean) => ({
+		id,
+		name: id,
+		category: "speed",
+		type: "boolean",
+		currentValue,
+	});
+
+	it("switches Codex speeds with one boolean request and clears the previous toggle", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			codexSpeed("fast-mode", true),
+			codexSpeed("ultrafast-mode", false),
+		];
+		const { adapter, events } = startAdapter(agent, undefined, {
+			fast: "ultrafast",
+		});
+		const enabled = () =>
+			sessionsOf(events)
+				.pop()
+				?.configOptions?.filter((option) => option.currentValue === "on")
+				.map((option) => option.id);
+		expect(await adapter.startSelections()).toEqual({ fast: "ultrafast" });
+		expect(enabled()).toEqual(["ultrafast-mode"]);
+		await adapter.setConfigOption("fast-mode", "on");
+		expect(enabled()).toEqual(["fast-mode"]);
+		expect(
+			agent.sent
+				.filter((frame) => frame.method === "session/set_config_option")
+				.map((frame) => frame.params),
+		).toMatchObject([
+			{ configId: "ultrafast-mode", type: "boolean", value: true },
+			{ configId: "fast-mode", type: "boolean", value: true },
+		]);
+		await adapter.dispose();
+	});
+
+	it("keeps a speed picked while the start effort is pending", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			EFFORT_OPTION,
+			codexSpeed("fast-mode", false),
+			codexSpeed("ultrafast-mode", false),
+		];
+		agent.holdSelections = true;
+		const { adapter, events } = startAdapter(agent, undefined, {
+			effortId: "low",
+			fast: "ultrafast",
+		});
+		await flush();
+		agent.holdSelections = false;
+		await adapter.setConfigOption("fast-mode", "on");
+		agent.releaseSelections();
+		expect(await adapter.startSelections()).toEqual({ effortId: "low" });
+		expect(
+			sessionsOf(events)
+				.pop()
+				?.configOptions?.find((o) => o.currentValue === "on")?.id,
+		).toBe("fast-mode");
+		await adapter.dispose();
+	});
+
+	it("turns off the active speed for a legacy Codex select option", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = ["fast-mode", "ultrafast-mode"].map(
+			(id) => ({
+				id,
+				name: id,
+				type: "select",
+				currentValue: id === "fast-mode" ? "off" : "on",
+				options: [
+					{ value: "on", name: "On" },
+					{ value: "off", name: "Off" },
+				],
+			}),
+		);
+		const { adapter } = startAdapter(agent, undefined, { fast: "off" });
+		expect(await adapter.startSelections()).toEqual({ fast: "off" });
+		const request = agent.sent.find(
+			(frame) => frame.method === "session/set_config_option",
+		);
+		expect(request?.params).toEqual({
+			sessionId: "sess-1",
+			configId: "ultrafast-mode",
+			value: "off",
+		});
+		await adapter.dispose();
+	});
+
+	it("skips a saved Ultrafast choice on a model that only offers Fast", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			codexSpeed("fast-mode", false),
+		];
+		const { adapter } = startAdapter(agent, undefined, { fast: "ultrafast" });
+		expect(await adapter.startSelections()).toEqual({});
+		expect(
+			agent.sent.some((frame) => frame.method === "session/set_config_option"),
+		).toBe(false);
+		await adapter.dispose();
+	});
+
 	it("sets a boolean fast option with a boolean on ACP v2", async () => {
 		const agent = new FakeAcpAgent();
 		agent.newSessionConfigOptions = [

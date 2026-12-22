@@ -23517,6 +23517,9 @@ msgstr "V2終端面板中使用的排版和游標行為。"
 msgid "Typography used in V2 editors and diff views."
 msgstr "V2編輯器和差異檢視中使用的排版。"
 
+msgid "Ultrafast"
+msgstr "極速"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "無法檢查更新。請檢查你的網路連線。"
 

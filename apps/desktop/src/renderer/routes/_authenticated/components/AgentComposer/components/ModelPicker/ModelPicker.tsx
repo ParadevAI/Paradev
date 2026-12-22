@@ -1,4 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import {
+	activeSpeedOption,
+	isFastOption,
+	isToggleOption,
+	isUltrafastOption,
+} from "@superset/chat/core";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
 	DropdownMenu,
@@ -11,7 +17,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { Settings2 } from "lucide-react";
+import { FastForward, Settings2 } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { LuBrain, LuCheck, LuChevronDown, LuZap } from "react-icons/lu";
 import {
@@ -26,7 +32,6 @@ import {
 } from "../../constants";
 import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
 import { currentLabel } from "../../utils/configOptionLabels";
-import { fastOption, thinkingOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
 import type { AgentSwitcher } from "./types";
@@ -60,25 +65,33 @@ export function ModelPicker({
 	const settingsRef = useRef<HTMLDivElement>(null);
 	const isDark = useIsDarkTheme();
 	const settled = useMemo(
-		() =>
-			Object.fromEntries(
-				configOptions.map((option) => [option.id, option.currentValue]),
+		() => ({
+			speed: activeSpeedOption(configOptions)?.id,
+			...Object.fromEntries(
+				configOptions.map((option) => [
+					`option:${option.id}`,
+					option.currentValue,
+				]),
 			),
+		}),
 		[configOptions],
 	);
 	const { shown, select } = useOptimisticSelections(settled);
 	const options = useMemo(
 		() =>
 			configOptions.map((option) => {
-				const value = shown(option.id) ?? option.currentValue;
+				const value =
+					isFastOption(option) || isUltrafastOption(option)
+						? shown("speed") === option.id
+							? "on"
+							: "off"
+						: (shown(`option:${option.id}`) ?? option.currentValue);
 				return value === option.currentValue
 					? option
 					: { ...option, currentValue: value };
 			}),
 		[configOptions, shown],
 	);
-	const choose = (configId: string, value: string) =>
-		select(configId, value, () => onSelect(configId, value));
 	const currentAgent = agentSwitcher?.agents.find(
 		(agent) => agent.presetId === agentSwitcher.currentPresetId,
 	);
@@ -98,16 +111,28 @@ export function ModelPicker({
 			option.category !== "mode" &&
 			option.options.length > 0,
 	);
-	const fast = fastOption(settings);
+	const fast = settings.find(isFastOption);
+	const ultrafast = settings.find(isUltrafastOption);
 	const fastOn = fast?.currentValue === "on";
-	const thinking = thinkingOption(settings);
+	const ultrafastOn = ultrafast?.currentValue === "on";
+	const thinking = settings.find(
+		(option) => option.id === "thinking" && isToggleOption(option),
+	);
 	const thinkingOn = thinking?.currentValue === "on";
 	const effort = settings.find((option) => option.category === "thought_level");
-	// The slider card owns effort and the fast and thinking toggles; the rest stay as rows.
+	const choose = (configId: string, value: string) => {
+		const commit = () => onSelect(configId, value);
+		if (configId === fast?.id || configId === ultrafast?.id) {
+			select("speed", value === "on" ? configId : "off", commit);
+		} else {
+			select(`option:${configId}`, value, commit);
+		}
+	};
+	const rightToggle = ultrafast ?? thinking;
 	const rows = settings.filter(
 		(option) =>
 			option !== effort &&
-			(effort ? option !== fast && option !== thinking : true),
+			(!effort || (option !== fast && option !== rightToggle)),
 	);
 	if (!model && settings.length === 0 && !canSwitchAgent) return null;
 	const showsModels = Boolean(model) || canSwitchAgent;
@@ -199,13 +224,24 @@ export function ModelPicker({
 							{effortLabel}
 						</span>
 					) : null}
-					{fastOn ? (
+					{fastOn || ultrafastOn ? (
 						<span
 							className="flex shrink-0 items-center text-highlight"
 							data-slot="fast-indicator"
 						>
-							<LuZap aria-hidden="true" className="size-3.5 fill-current" />
-							<span className="sr-only">{t({ message: "Fast" })}</span>
+							{ultrafastOn ? (
+								<FastForward
+									aria-hidden="true"
+									className="size-3.5 fill-current"
+								/>
+							) : (
+								<LuZap aria-hidden="true" className="size-3.5 fill-current" />
+							)}
+							<span className="sr-only">
+								{ultrafastOn
+									? t({ message: "Ultrafast" })
+									: t({ message: "Fast" })}
+							</span>
 						</span>
 					) : null}
 					{thinkingOn ? (
@@ -260,6 +296,7 @@ export function ModelPicker({
 							<EffortSliderCard
 								effort={effort}
 								fast={fast}
+								ultrafast={ultrafast}
 								onSelect={choose}
 								thinking={thinking}
 							/>

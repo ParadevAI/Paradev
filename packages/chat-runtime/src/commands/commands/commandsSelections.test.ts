@@ -13,7 +13,7 @@ import { FAKE_HARNESS, waitFor } from "../../testing/testUtils";
 
 const OTHER_HARNESS = "other-fake";
 
-const configOptions: SessionConfigOption[] = [
+const DEFAULT_CONFIG_OPTIONS: SessionConfigOption[] = [
 	{
 		id: "model",
 		label: "Model",
@@ -45,7 +45,7 @@ const configOptions: SessionConfigOption[] = [
 	},
 ];
 
-function selectionRuntime() {
+function selectionRuntime(configOptions = DEFAULT_CONFIG_OPTIONS) {
 	const starts: ChatSelections[] = [];
 	const held: (() => void)[] = [];
 	let holdSettings = false;
@@ -224,6 +224,56 @@ describe("chat selections", () => {
 		create(FAKE_HARNESS);
 
 		expect(starts.slice(1)).toEqual([{ fast: "on" }, { fast: "off" }]);
+		await runtime.dispose();
+	});
+
+	const codexSpeeds = ["fast-mode", "ultrafast-mode"].map((id) => ({
+		id,
+		label: id,
+		currentValue: "off",
+		options: [
+			{ id: "off", label: "Off" },
+			{ id: "on", label: "On" },
+		],
+	}));
+
+	test("a Codex chat remembers Ultrafast as a distinct speed only once accepted", async () => {
+		const { runtime, starts, create, idle, hold, held } =
+			selectionRuntime(codexSpeeds);
+		const { sessionId } = create(FAKE_HARNESS);
+		await idle(sessionId);
+		hold(true);
+		const change = runtime.commands.setConfigOption({
+			commandId: randomUUID(),
+			sessionId,
+			configId: "ultrafast-mode",
+			value: "on",
+			confirm: true,
+		});
+		create(FAKE_HARNESS);
+		held.shift()?.();
+		await change;
+		create(FAKE_HARNESS);
+		expect(starts.slice(1)).toEqual([{}, { fast: "ultrafast" }]);
+		await runtime.dispose();
+	});
+
+	test("turning an inactive speed off keeps the remembered active speed", async () => {
+		const { runtime, starts, create, idle } = selectionRuntime(codexSpeeds);
+		const { sessionId } = create(FAKE_HARNESS);
+		await idle(sessionId);
+		const pick = (configId: string, value: string) =>
+			runtime.commands.setConfigOption({
+				commandId: randomUUID(),
+				sessionId,
+				configId,
+				value,
+				confirm: true,
+			});
+		await pick("ultrafast-mode", "on");
+		await pick("fast-mode", "off");
+		create(FAKE_HARNESS);
+		expect(starts[1]).toEqual({ fast: "ultrafast" });
 		await runtime.dispose();
 	});
 

@@ -3,8 +3,12 @@ import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type ChatSelections,
+	isFastOption,
+	isSpeedOptionId,
+	isUltrafastOption,
 	type SelectionCategory,
 	selectionCategoryOf,
+	speedSelection,
 } from "@superset/chat/core";
 import type {
 	ApprovalRequest,
@@ -123,7 +127,6 @@ import {
  */
 const LATEST_PROTOCOL_VERSION = 2;
 
-const FAST_CONFIG_ID = "fast";
 /** claude-agent-acp's picker for the main-thread agent persona, listed when a repository defines custom agents. */
 const AGENT_PERSONA_CONFIG_ID = "agent";
 const TOGGLE_ON = "on";
@@ -584,6 +587,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnReply = "";
 	private turnUsedTools = false;
 	private modelSetSinceStart = false;
+	private speedSetSinceStart = false;
 	private picksBeforeContextReset: ChatSelections | null = null;
 	/** The picks a context reset is setting again; a newer user pick removes its field. */
 	private restoringPicks: ChatSelections | null = null;
@@ -970,6 +974,10 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 		const changed = previous.find((option) => option.id === configId);
 		const category = changed && selectionCategoryOf(changed);
+		if (isSpeedOptionId(configId) && !changed) return Promise.resolve(false);
+		if (category === "fast" && value !== TOGGLE_ON && value !== TOGGLE_OFF)
+			return Promise.resolve(false);
+		if (category === "fast") this.speedSetSinceStart = true;
 		const field =
 			category === "model"
 				? "modelId"
@@ -984,9 +992,16 @@ export class AcpAdapter implements HarnessAdapter {
 			configId === this.modeConfigId ? this.modeId : undefined;
 		// A value the agent does not list shows only after the agent takes it.
 		if (changed?.options.some((entry) => entry.id === value)) {
-			this.configOptions = previous.map((option) =>
-				option.id === configId ? { ...option, currentValue: value } : option,
-			);
+			this.configOptions = previous.map((option) => {
+				if (option.id === configId) return { ...option, currentValue: value };
+				if (
+					category === "fast" &&
+					value === TOGGLE_ON &&
+					selectionCategoryOf(option) === "fast"
+				)
+					return { ...option, currentValue: TOGGLE_OFF };
+				return option;
+			});
 			this.emitSession({
 				configOptions: this.configOptions,
 				...(configId === this.modeConfigId ? { modeId: value } : {}),
@@ -2506,7 +2521,7 @@ export class AcpAdapter implements HarnessAdapter {
 			const id = option.configId ?? option.id;
 			if (!id || id === AGENT_PERSONA_CONFIG_ID) return [];
 			if (option.type === "boolean") {
-				if (id !== FAST_CONFIG_ID) return [];
+				if (!isSpeedOptionId(id)) return [];
 				this.booleanConfigIds.add(id);
 				return [
 					{
@@ -2617,12 +2632,28 @@ export class AcpAdapter implements HarnessAdapter {
 		return resumed ? undefined : this.options.defaultModeId;
 	}
 
+	private async applyStartSpeed(
+		wanted: string | undefined,
+	): Promise<string | undefined> {
+		if (this.speedSetSinceStart) return undefined;
+		const active = speedSelection(this.configOptions);
+		if (!wanted || wanted === active) return wanted;
+		const target = wanted === TOGGLE_OFF ? active : wanted;
+		if (target !== TOGGLE_ON && target !== "ultrafast") return undefined;
+		const option = this.configOptions.find(
+			target === "ultrafast" ? isUltrafastOption : isFastOption,
+		);
+		if (!option) return undefined;
+		const value = wanted === TOGGLE_OFF ? TOGGLE_OFF : TOGGLE_ON;
+		return (await this.setConfigOption(option.id, value)) ? wanted : undefined;
+	}
+
 	/**
 	 * Resolves to the value the agent took, or undefined when it took none.
 	 * A named model or effort the agent does not list goes to it unchanged.
 	 */
 	private applyStartSelection(
-		category: SelectionCategory,
+		category: Exclude<SelectionCategory, "fast">,
 		wanted: string | undefined,
 		named = true,
 	): Promise<string | undefined> {
@@ -2639,8 +2670,7 @@ export class AcpAdapter implements HarnessAdapter {
 				taken ? wanted : undefined,
 			);
 		}
-		if (!named || category === "mode" || category === "fast")
-			return Promise.resolve(undefined);
+		if (!named || category === "mode") return Promise.resolve(undefined);
 		return this.setConfigOption(option.id, wanted, true).then((taken) => {
 			if (!taken) return undefined;
 			const reported = current();
@@ -2681,7 +2711,7 @@ export class AcpAdapter implements HarnessAdapter {
 					.then(() => model)
 					.then((modelId) =>
 						modelId || !wanted.modelId
-							? this.applyStartSelection("fast", wanted.fast)
+							? this.applyStartSpeed(wanted.fast)
 							: undefined,
 					)
 			: Promise.resolve(undefined);

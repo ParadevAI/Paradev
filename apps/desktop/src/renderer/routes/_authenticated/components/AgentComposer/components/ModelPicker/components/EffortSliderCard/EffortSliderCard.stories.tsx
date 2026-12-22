@@ -76,6 +76,13 @@ export const Fast: Story = {
 	},
 };
 
+export const Ultrafast: Story = {
+	args: {
+		fast: toggle("fast-mode", "Fast mode", false),
+		ultrafast: toggle("ultrafast-mode", "Ultrafast mode", true),
+	},
+};
+
 export const FastOnWithThinking: Story = {
 	args: {
 		fast: toggle("fast", "Fast", true),

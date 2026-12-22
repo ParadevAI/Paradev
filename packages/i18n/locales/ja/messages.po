@@ -23517,6 +23517,9 @@ msgstr "V2ターミナルパネルで使用するタイポグラフィとカー�
 msgid "Typography used in V2 editors and diff views."
 msgstr "V2エディタと差分ビューで使用するタイポグラフィ。"
 
+msgid "Ultrafast"
+msgstr "超高速"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "アップデートを確認できません。インターネット接続を確認してください。"
 
