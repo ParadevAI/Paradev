@@ -976,6 +976,7 @@
         "@earendil-works/pi-ai": "1.8.0",
         "@earendil-works/pi-coding-agent": "1.8.0",
         "@earendil-works/pi-mcp": "1.8.0",
+        "@superset/dev-runtime": "workspace:*",
         "jose": "6.2.13",
         "typebox": "1.3.27",
         "ws": "8.23.0",
@@ -1085,6 +1086,25 @@
         "@types/node": "24.12.0",
         "bun-types": "1.4.3",
         "drizzle-kit": "0.31.8",
+        "typescript": "7.0.2",
+      },
+    },
+    "packages/dev-runtime": {
+      "name": "@superset/dev-runtime",
+      "version": "0.0.1",
+      "dependencies": {
+        "@agentclientprotocol/sdk": "1.8.0",
+        "@earendil-works/pi-ai": "1.8.0",
+        "@earendil-works/pi-coding-agent": "1.8.0",
+        "@earendil-works/pi-mcp": "1.8.0",
+        "@superset/chats-core": "workspace:*",
+        "@superset/shared": "workspace:*",
+        "@superset_sh/harness": "0.3.0",
+        "typebox": "1.3.27",
+      },
+      "devDependencies": {
+        "@superset/typescript": "workspace:*",
+        "bun-types": "1.4.3",
         "typescript": "7.0.2",
       },
     },
@@ -1420,6 +1440,7 @@
         "@superset/chats-core": "workspace:*",
         "@superset/chats-sync": "workspace:*",
         "@superset/db": "workspace:*",
+        "@superset/dev-runtime": "workspace:*",
         "@superset/email": "workspace:*",
         "@superset/i18n": "workspace:*",
         "@superset/shared": "workspace:*",
@@ -3411,6 +3432,8 @@
 
     "@superset/desktop": ["@superset/desktop@workspace:apps/desktop"],
 
+    "@superset/dev-runtime": ["@superset/dev-runtime@workspace:packages/dev-runtime"],
+
     "@superset/docs": ["@superset/docs@workspace:apps/docs"],
 
     "@superset/email": ["@superset/email@workspace:packages/email"],
@@ -3470,6 +3493,8 @@
     "@superset/workspace-client": ["@superset/workspace-client@workspace:packages/workspace-client"],
 
     "@superset/workspace-fs": ["@superset/workspace-fs@workspace:packages/workspace-fs"],
+
+    "@superset_sh/harness": ["@superset_sh/harness@0.3.0", "", { "dependencies": { "quickjs-wasi": "3.6.2", "typebox": "1.3.27" } }, "sha512-bxh6YbAP48oMp8Dlsn2NqvwQX3Pz0Hd3uD2DQbon+kaOJtmwurDshdqJGso0q3Z4J0TfCKHnRIVTEGVGWEwtXw=="],
 
     "@sveltejs/load-config": ["@sveltejs/load-config@0.2.3", "", {}, "sha512-VT3qmUb8pRV2QrZjd8iAmtg8lf4W0TIjZbvXtz5MKei/q96teWZgGJyyidJzOjzZzvdq616eSRVeMYIQChUTAQ=="],
 
