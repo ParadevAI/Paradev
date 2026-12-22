@@ -544,6 +544,11 @@ msgstr "{0} はこのマシンには設定されていますが、アカウン�
 msgid "{0} is working on it"
 msgstr "{0} が作業中です"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "残り{0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "他{0}件。検索条件を絞ってください"
@@ -7688,11 +7693,6 @@ msgstr "{1} 台中 {0} 台のデバイスから「{projectName}」を削除し�
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "「{projectName}」を削除しました。30 日間は「設定 → プロジェクト」から復元できます。"
 
-#. The placeholder is a relative time in the future, such as 'in 21 hours'
-#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
-msgid "Deleted {0}"
-msgstr "{0}に削除"
-
 msgid "Deleted {completed} of {total}…"
 msgstr "{total}件中{completed}件を削除済み…"
 
@@ -9064,6 +9064,7 @@ msgstr "エージェントの追加に失敗しました"
 msgid "Failed to add member"
 msgstr "メンバーの追加に失敗しました"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "「{name}」のアーカイブに失敗しました: {0}"
@@ -18331,6 +18332,12 @@ msgstr "ページを復元しました"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "ワークスペースを復元しました"
+
+msgid "Restoring \"{name}\"…"
+msgstr "「{name}」を復元中…"
+
+msgid "Restoring \"{workspaceName}\"…"
+msgstr "「{workspaceName}」を復元中…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"

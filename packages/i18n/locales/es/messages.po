@@ -544,6 +544,11 @@ msgstr "{0} está configurado en este equipo, pero no en tu cuenta"
 msgid "{0} is working on it"
 msgstr "{0} está trabajando en ello"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Quedan {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0} más: afina tu búsqueda"
@@ -7688,11 +7693,6 @@ msgstr "Se eliminó \"{projectName}\" de {0} de {1} dispositivos. Los demás con
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "Se eliminó \"{projectName}\". Puedes restaurarlo desde Configuración → Proyectos durante 30 días."
 
-#. The placeholder is a relative time in the future, such as 'in 21 hours'
-#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
-msgid "Deleted {0}"
-msgstr "Se elimina {0}"
-
 msgid "Deleted {completed} of {total}…"
 msgstr "Eliminados {completed} de {total}…"
 
@@ -9064,6 +9064,7 @@ msgstr "No se pudo añadir el agente"
 msgid "Failed to add member"
 msgstr "No se pudo añadir el miembro"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "No se pudo archivar \"{name}\": {0}"
@@ -18331,6 +18332,12 @@ msgstr "Página restaurada"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Espacio de trabajo restaurado"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Restaurando \"{name}\"…"
+
+msgid "Restoring \"{workspaceName}\"…"
+msgstr "Restaurando \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"

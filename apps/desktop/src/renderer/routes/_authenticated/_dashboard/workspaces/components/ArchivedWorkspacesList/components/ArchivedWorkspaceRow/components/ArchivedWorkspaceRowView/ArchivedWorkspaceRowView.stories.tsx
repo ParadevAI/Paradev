@@ -10,7 +10,7 @@ const meta = {
 		projectIconUrl: null,
 		place: "this-device",
 		placeLabel: "Avi's MacBook Pro",
-		timeLabel: "Deleted in 21 hours",
+		timeLabel: "21h left",
 		restore: { onRestore: fn() },
 		onDeleteForever: fn(),
 		onRowClick: fn(),
@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 export const Archived: Story = {};
 
 export const DeletedSoon: Story = {
-	args: { timeLabel: "Deleted in 40 minutes", isDeletedSoon: true },
+	args: { timeLabel: "40m left", isDeletedSoon: true },
 };
 
 export const CloudArchive: Story = {
@@ -67,13 +67,22 @@ export const RestoreButtonDoesNotAlsoClickTheRow: Story = {
 	},
 };
 
-export const DeleteForeverDoesNotAlsoClickTheRow: Story = {
+export const DeleteForeverAppearsOnKeyboardFocus: Story = {
 	args: { onDeleteForever: fn(), onRowClick: fn() },
 	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.queryByRole("button", { name: "Delete forever" }),
+		).toBeNull();
+		await userEvent.tab();
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Delete forever" }),
+			await canvas.findByRole("button", { name: "Delete forever" }),
 		);
 		await expect(args.onDeleteForever).toHaveBeenCalledTimes(1);
 		await expect(args.onRowClick).not.toHaveBeenCalled();
 	},
+};
+
+export const BackAfterFailedRestore: Story = {
+	args: { isBackAfterFailedRestore: true },
 };

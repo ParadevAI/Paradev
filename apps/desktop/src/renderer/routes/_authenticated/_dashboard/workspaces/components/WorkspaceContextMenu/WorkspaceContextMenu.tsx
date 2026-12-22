@@ -51,8 +51,6 @@ export interface WorkspaceActions {
 	openDeleteDialog: () => void;
 	canDelete: boolean;
 	restore: () => void;
-	/** Restores, then navigates to the workspace when the restore is instant. */
-	restoreAndOpen: () => void;
 	/** An archived row that can come back. */
 	canRestore: boolean;
 	/** The restore waits on the row's device coming online. */
@@ -229,44 +227,27 @@ export function WorkspaceContextMenu({
 
 	// A cloud restore goes through the one globally-mounted
 	// RestoreCloudWorkspaceMount, which owns the mutation for every row.
-	const runRestore = useCallback(
-		async (andOpen: boolean) => {
-			if (!canRestore || isRestoreBlocked) return;
-			const pathnameAtRequest = router.state.location.pathname;
-			if (isCloud) {
-				useRestoreCloudWorkspaceIntent.getState().request({
-					workspaceId: workspace.id,
-					workspaceName,
-				});
-				return;
-			}
-			await unarchiveWorkspace({
+	const restore = useCallback(() => {
+		if (!canRestore || isRestoreBlocked) return;
+		if (isCloud) {
+			useRestoreCloudWorkspaceIntent.getState().request({
 				workspaceId: workspace.id,
-				source: "workspaces-page",
-				shouldOpen: andOpen
-					? () => router.state.location.pathname === pathnameAtRequest
-					: undefined,
+				workspaceName,
 			});
-		},
-		[
-			canRestore,
-			isCloud,
-			isRestoreBlocked,
-			router,
-			unarchiveWorkspace,
-			workspace.id,
-			workspaceName,
-		],
-	);
-	const restore = useCallback(() => void runRestore(false), [runRestore]);
-	const restoreAndOpen = useCallback(() => {
-		const go = () => void runRestore(true);
-		if (workspace.hostType === "remote-device") {
-			gateFeature(GATED_FEATURES.REMOTE_ACCESS, go);
 			return;
 		}
-		go();
-	}, [gateFeature, runRestore, workspace.hostType]);
+		void unarchiveWorkspace({
+			workspaceId: workspace.id,
+			source: "workspaces-page",
+		});
+	}, [
+		canRestore,
+		isCloud,
+		isRestoreBlocked,
+		unarchiveWorkspace,
+		workspace.id,
+		workspaceName,
+	]);
 
 	const archive = useCallback(() => {
 		useArchiveWorkspaceIntent.getState().request({
@@ -297,7 +278,6 @@ export function WorkspaceContextMenu({
 					openDeleteDialog,
 					canDelete,
 					restore,
-					restoreAndOpen,
 					canRestore,
 					isRestoreBlocked,
 				})}

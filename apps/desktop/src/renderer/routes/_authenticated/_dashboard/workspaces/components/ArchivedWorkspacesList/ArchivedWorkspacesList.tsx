@@ -81,6 +81,7 @@ export function ArchivedWorkspacesList({
 			{rows.length > 0 ? (
 				<div
 					ref={scrollRef}
+					data-archived-rows
 					className="@container min-h-0 flex-1 overflow-y-auto"
 				>
 					<div

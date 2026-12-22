@@ -544,6 +544,11 @@ msgstr "{0} sudah disiapkan di mesin ini, tetapi tidak di akun Anda"
 msgid "{0} is working on it"
 msgstr "{0} sedang mengerjakannya"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Sisa {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0} lagi. Persempit pencarian Anda"
@@ -7688,11 +7693,6 @@ msgstr "\"{projectName}\" dihapus dari {0} dari {1} perangkat. Perangkat lain te
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" dihapus. Anda dapat memulihkannya dari Pengaturan → Proyek selama 30 hari."
 
-#. The placeholder is a relative time in the future, such as 'in 21 hours'
-#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
-msgid "Deleted {0}"
-msgstr "Dihapus {0}"
-
 msgid "Deleted {completed} of {total}…"
 msgstr "{completed} dari {total} dihapus…"
 
@@ -9064,6 +9064,7 @@ msgstr "Gagal menambah agen"
 msgid "Failed to add member"
 msgstr "Gagal menambah anggota"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Gagal mengarsipkan \"{name}\": {0}"
@@ -18331,6 +18332,12 @@ msgstr "Halaman dipulihkan"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Workspace dipulihkan"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Memulihkan \"{name}\"…"
+
+msgid "Restoring \"{workspaceName}\"…"
+msgstr "Memulihkan \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"

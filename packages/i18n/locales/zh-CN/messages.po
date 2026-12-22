@@ -544,6 +544,11 @@ msgstr "{0} 已在本机设置，但未在你的账户中设置"
 msgid "{0} is working on it"
 msgstr "{0} 正在处理"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "剩余 {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "还有{0}个。请细化搜索"
@@ -7688,11 +7693,6 @@ msgstr "已从 {1} 台设备中的 {0} 台删除“{projectName}”。其他设�
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "已删除“{projectName}”。你可以在 30 天内从“设置 → 项目”恢复它。"
 
-#. The placeholder is a relative time in the future, such as 'in 21 hours'
-#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
-msgid "Deleted {0}"
-msgstr "{0}删除"
-
 msgid "Deleted {completed} of {total}…"
 msgstr "已删除 {completed} 个，共 {total} 个…"
 
@@ -9064,6 +9064,7 @@ msgstr "添加智能体失败"
 msgid "Failed to add member"
 msgstr "添加成员失败"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "归档“{name}”失败：{0}"
@@ -18331,6 +18332,12 @@ msgstr "已恢复页面"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "已恢复工作区"
+
+msgid "Restoring \"{name}\"…"
+msgstr "正在恢复“{name}”…"
+
+msgid "Restoring \"{workspaceName}\"…"
+msgstr "正在恢复“{workspaceName}”…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"

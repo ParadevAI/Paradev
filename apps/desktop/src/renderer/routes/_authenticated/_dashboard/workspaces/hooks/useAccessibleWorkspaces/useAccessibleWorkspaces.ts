@@ -642,7 +642,7 @@ export function useAccessibleWorkspaces(
 	const {
 		data: archivedCloudRows = [],
 		isLoading: archivedCloudLoading,
-		isError: archivedCloudFailed,
+		error: archivedCloudError,
 		refetch: refetchArchivedCloud,
 	} = cloudTrpc.cloudWorkspace.list.useQuery(
 		{ organizationId: activeOrganizationId ?? "", archived: true },
@@ -882,7 +882,11 @@ export function useAccessibleWorkspaces(
 		hostsById,
 		projectsById,
 		cloudEnabled,
-		archivedCloudFailed,
+		// An account without cloud access is refused with FORBIDDEN: it has no
+		// cloud archives to fail to load.
+		archivedCloudFailed:
+			archivedCloudError != null &&
+			archivedCloudError.data?.code !== "FORBIDDEN",
 		retryArchivedCloud: () => void refetchArchivedCloud(),
 	};
 }

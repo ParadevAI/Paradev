@@ -544,6 +544,11 @@ msgstr "{0}이(가) 이 컴퓨터에는 설정되어 있지만 계정에는 없�
 msgid "{0} is working on it"
 msgstr "{0}이(가) 작업 중입니다"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "{0} 남음"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0}개 더 있습니다. 검색어를 좁혀 보세요"
@@ -7688,11 +7693,6 @@ msgstr "기기 {1}대 중 {0}대에서 \"{projectName}\"을(를) 삭제했습니
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\"을(를) 삭제했습니다. 30일 동안 설정 → 프로젝트에서 복원할 수 있습니다."
 
-#. The placeholder is a relative time in the future, such as 'in 21 hours'
-#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
-msgid "Deleted {0}"
-msgstr "{0} 삭제 예정"
-
 msgid "Deleted {completed} of {total}…"
 msgstr "{total}개 중 {completed}개 삭제됨…"
 
@@ -9064,6 +9064,7 @@ msgstr "에이전트를 추가하지 못했습니다"
 msgid "Failed to add member"
 msgstr "멤버를 추가하지 못했습니다"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "\"{name}\" 보관 실패: {0}"
@@ -18331,6 +18332,12 @@ msgstr "페이지 복원 완료"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "워크스페이스 복원 완료"
+
+msgid "Restoring \"{name}\"…"
+msgstr "\"{name}\"을(를) 복원하는 중…"
+
+msgid "Restoring \"{workspaceName}\"…"
+msgstr "\"{workspaceName}\"을(를) 복원하는 중…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"

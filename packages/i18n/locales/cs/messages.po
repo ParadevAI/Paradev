@@ -544,6 +544,11 @@ msgstr "{0} je nastaven na tomto počítači, ale ne ve vašem účtu"
 msgid "{0} is working on it"
 msgstr "{0} na tom pracuje"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Zbývá {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "Ještě {0}. Upřesněte hledání"
@@ -7688,11 +7693,6 @@ msgstr "„{projectName}“ smazán na {0} z {1} zařízení. Ostatní si kopii 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "„{projectName}“ smazán. Můžete ho obnovit v Nastavení → Projekty po dobu 30 dnů."
 
-#. The placeholder is a relative time in the future, such as 'in 21 hours'
-#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
-msgid "Deleted {0}"
-msgstr "Smazání {0}"
-
 msgid "Deleted {completed} of {total}…"
 msgstr "Smazáno {completed} z {total}…"
 
@@ -9064,6 +9064,7 @@ msgstr "Nepodařilo se přidat agenta"
 msgid "Failed to add member"
 msgstr "Nepodařilo se přidat člena"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Archivace „{name}“ selhala: {0}"
@@ -18331,6 +18332,12 @@ msgstr "Stránka obnovena"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Pracovní prostor obnoven"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Obnovuji „{name}“…"
+
+msgid "Restoring \"{workspaceName}\"…"
+msgstr "Obnovuji „{workspaceName}“…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"

@@ -14,6 +14,7 @@ interface ArchivedWorkspaceRowViewProps {
 	placeLabel: string;
 	timeLabel: ReactNode;
 	isDeletedSoon?: boolean;
+	isBackAfterFailedRestore?: boolean;
 	/** Absent for a workspace that cannot be restored from here. */
 	restore?: {
 		/** Set while the restore cannot run, with the reason. */
@@ -26,6 +27,18 @@ interface ArchivedWorkspaceRowViewProps {
 	onRowClick?: () => void;
 }
 
+function neighbourRow(
+	row: HTMLElement,
+	offset: 1 | -1,
+): HTMLElement | undefined {
+	const rows = Array.from(
+		row
+			.closest("[data-archived-rows]")
+			?.querySelectorAll<HTMLElement>("[data-archived-row]") ?? [],
+	);
+	return rows[rows.indexOf(row) + offset];
+}
+
 export function ArchivedWorkspaceRowView({
 	name,
 	projectName,
@@ -34,6 +47,7 @@ export function ArchivedWorkspaceRowView({
 	placeLabel,
 	timeLabel,
 	isDeletedSoon = false,
+	isBackAfterFailedRestore = false,
 	restore,
 	onDeleteForever,
 	onRowClick,
@@ -45,8 +59,10 @@ export function ArchivedWorkspaceRowView({
 	>) {
 	const { t } = useLingui();
 	const project = projectName ?? t({ message: "Session" });
-	const rowClass =
-		"flex min-h-11 items-center gap-3 border-b border-border/40 px-6 py-2 text-sm outline-none transition-colors";
+	const rowClass = cn(
+		"group flex min-h-11 items-center gap-3 border-b border-border/40 px-6 py-2 text-sm outline-none transition-colors duration-300",
+		isBackAfterFailedRestore && "bg-amber-500/10",
+	);
 
 	const content = (
 		<>
@@ -94,6 +110,21 @@ export function ArchivedWorkspaceRowView({
 			</span>
 
 			<span className="flex shrink-0 items-center gap-1.5">
+				{onDeleteForever ? (
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						className="invisible h-7 shrink-0 px-2.5 text-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive group-focus-within:visible group-hover:visible"
+						onClick={(event) => {
+							event.stopPropagation();
+							onDeleteForever();
+						}}
+						onKeyDown={(event) => event.stopPropagation()}
+					>
+						<Trans>Delete forever</Trans>
+					</Button>
+				) : null}
 				{restore ? (
 					<Button
 						type="button"
@@ -111,21 +142,6 @@ export function ArchivedWorkspaceRowView({
 						<Trans>Restore</Trans>
 					</Button>
 				) : null}
-				{onDeleteForever ? (
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						className="h-7 shrink-0 px-2.5 text-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive"
-						onClick={(event) => {
-							event.stopPropagation();
-							onDeleteForever();
-						}}
-						onKeyDown={(event) => event.stopPropagation()}
-					>
-						<Trans>Delete forever</Trans>
-					</Button>
-				) : null}
 			</span>
 		</>
 	);
@@ -137,18 +153,31 @@ export function ArchivedWorkspaceRowView({
 			</div>
 		);
 	}
+	const restoreAndKeepFocus = (row: HTMLElement) => {
+		const next = neighbourRow(row, 1) ?? neighbourRow(row, -1);
+		onRowClick();
+		next?.focus();
+	};
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: The row contains a nested button, so it cannot be a native button.
 		<div
 			{...contextMenuTriggerProps}
 			role="button"
 			tabIndex={0}
+			data-archived-row
 			onClick={onRowClick}
 			onKeyDown={(event) => {
 				if (event.target !== event.currentTarget) return;
+				if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+					event.preventDefault();
+					neighbourRow(
+						event.currentTarget,
+						event.key === "ArrowDown" ? 1 : -1,
+					)?.focus();
+				}
 				if (event.key === "Enter" || event.key === " ") {
 					event.preventDefault();
-					onRowClick();
+					restoreAndKeepFocus(event.currentTarget);
 				}
 			}}
 			className={cn(
