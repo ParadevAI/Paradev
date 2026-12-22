@@ -33,6 +33,7 @@ import { countEvents } from "../triggerEvents";
 import { assertPlan } from "../utils/assertPlan";
 import { shortConfig } from "../utils/devTrigger";
 import { nameInput, promptInput } from "../utils/inputs";
+import { leftAccountOf } from "../utils/personLeft";
 import { isPersonalApp, triggerAccounts } from "../utils/triggerAccounts";
 import { appName } from "../utils/triggerCatalogue";
 import { listEvents, showEvent } from "./ownEvents";
@@ -338,6 +339,8 @@ export async function switchTrigger(
 ): Promise<OwnTrigger> {
 	const dev = await changingDev(claims);
 	const row = await own(claims, id);
+	const left = enabled && !row.enabled ? await leftAccountOf(row) : null;
+	if (left) throw refused(409, "person_left", left);
 	return once(
 		claims,
 		toolCallId,

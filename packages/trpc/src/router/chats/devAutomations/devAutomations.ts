@@ -34,6 +34,7 @@ import { assertPlan } from "./utils/assertPlan";
 import { devRunStatus } from "./utils/devRunStatus";
 import { nameInput, promptInput, triggersInput } from "./utils/inputs";
 import { needsAccount } from "./utils/needsAccount";
+import { leftAccountOf } from "./utils/personLeft";
 import { triggerAccounts } from "./utils/triggerAccounts";
 import { triggerLabels } from "./utils/triggerLabels";
 
@@ -266,6 +267,9 @@ export const devAutomationsRouter = {
 	resume: chatsProcedure.input(idInput).mutation(async ({ ctx, input }) => {
 		const userId = ctx.session.user.id;
 		const { row } = await devAutomationFor(userId, input.id, { change: true });
+		const left = row.enabled ? null : await leftAccountOf(row);
+		if (left)
+			throw new TRPCError({ code: "PRECONDITION_FAILED", message: left });
 		const check = await checkDevTarget(userId, row);
 		assertAllowed(check);
 		await assertPlan(check.organizationId);

@@ -68,6 +68,8 @@ import { presignedGetUrl } from "../../lib/r2";
 import { chatsDebugRouter } from "./debug";
 import { debugViewOn, findDebugAccess } from "./debug/utils/debugAccess";
 import { devAutomationsRouter } from "./devAutomations";
+import { pauseTriggersOf } from "./devAutomations/utils/personLeft";
+import { publishAutomationsChanged } from "./devAutomations/utils/publishAutomationsChanged";
 import { publishChats } from "./publish";
 import {
 	allListings,
@@ -1634,6 +1636,12 @@ export const chatsRouter = {
 					.returning();
 				return row;
 			});
+			const pausedNotes = await dbWs.transaction((tx) =>
+				pauseTriggersOf(tx, input.groupId, {
+					id: person.id,
+					name: toUser(person).displayName,
+				}),
+			);
 			const devIds = theirDevs.map((dev) => dev.id);
 			const runtime = chatsTurnRuntime();
 			if (runtime) await endTurnsIn(runtime, input.groupId, devIds);
@@ -1649,13 +1657,14 @@ export const chatsRouter = {
 					devId: dev.id,
 				});
 			}
-			if (note) {
+			for (const shown of note ? [note, ...pausedNotes] : pausedNotes) {
 				publishChats(channel, {
 					type: "message.created",
-					message: await messageView(note),
+					message: await messageView(shown),
 					task: null,
 				});
 			}
+			if (pausedNotes.length > 0) publishAutomationsChanged(input.groupId);
 			publishChats(channel, {
 				type: "member.left",
 				groupId: input.groupId,

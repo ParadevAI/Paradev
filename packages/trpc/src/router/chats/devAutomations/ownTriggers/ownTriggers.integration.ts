@@ -38,7 +38,7 @@ const {
 	users,
 } = await import("@superset/db/schema");
 const { findTriggerCandidates } = await import("@superset/db/utils");
-const { and, eq, inArray, isNotNull } = await import("drizzle-orm");
+const { and, eq, inArray, isNotNull, isNull } = await import("drizzle-orm");
 const { triggerMatches } = await import("@superset/shared/automation-matching");
 const { chatsRouter } = await import("../../chats");
 const { dispatchAutomation } = await import("../../../automation/dispatch");
@@ -1086,4 +1086,48 @@ test("triggers of a chat the Dev left do not use up its 20", async () => {
 	});
 	expect(await tool.list({})).toMatchObject({ total: 0 });
 	expect(await message(tool.add(WATCH, "c2"))).toBe("accepted");
+});
+
+test("a member who leaves pauses the group Dev's triggers on their own account, with a note, and they stay paused", async () => {
+	const dev = await groupsDev();
+	await slackAccountOf(MEMBER, "Beta");
+	const { triggers: forMember } = await turnFor(dev, "message", MEMBER);
+	const theirs = await forMember.add(
+		{ ...WATCH, title: "Beta questions" },
+		"c1",
+	);
+	const theirSchedule = await forMember.add(DAILY, "c2");
+	const { triggers: forOwner } = await turnFor(dev);
+	const owners = await forOwner.add(WATCH, "c3");
+
+	await member.chats.removeMember({ groupId: dev.groupId, userId: MEMBER });
+
+	const enabled = async (id: string) => (await devAutomation(id))?.enabled;
+	expect(await enabled(theirs.id)).toBe(false);
+	expect(await enabled(theirSchedule.id)).toBe(true);
+	expect(await enabled(owners.id)).toBe(true);
+	const notes = await db
+		.select({ text: chatsMessages.text })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.groupId, dev.groupId),
+				isNull(chatsMessages.authorId),
+				isNull(chatsMessages.authorAgentId),
+			),
+		)
+		.orderBy(chatsMessages.createdAt);
+	expect(notes.map(({ text }) => text).slice(-2)).toEqual([
+		"Person 1 left the group",
+		expect.stringContaining(
+			"“Beta questions”: it listened on Person 1's Slack account",
+		),
+	]);
+	const left =
+		"It listened on Person 1's Slack account, and they left the chat. Add a new trigger instead: it listens on the account of the person who asks for it.";
+	expect(
+		await message(owner.chats.devAutomations.resume({ id: theirs.id })),
+	).toBe(left);
+	expect(await message(forOwner.resume(theirs.id, "c4"))).toBe(left);
+	expect(await enabled(theirs.id)).toBe(false);
 });
