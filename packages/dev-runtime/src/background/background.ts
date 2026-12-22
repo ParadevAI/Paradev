@@ -49,8 +49,12 @@ export function noticeText(
 ): string {
 	const tag = (name: string, value: string | undefined) =>
 		value ? `<${name}>${esc(value)}</${name}>` : null;
+	const what =
+		end.status === "event"
+			? "a monitor you started saw something"
+			: "work you started ended";
 	return [
-		"[Background notice: work you started ended. This is the system, not a message from anyone in the chat.]",
+		`[Background notice: ${what}. This is the system, not a message from anyone in the chat.]`,
 		"<task-notification>",
 		tag("task-id", task.id),
 		tag("task-type", task.kind),

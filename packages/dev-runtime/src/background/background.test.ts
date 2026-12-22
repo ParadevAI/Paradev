@@ -34,6 +34,17 @@ describe("background notices", () => {
 		);
 	});
 
+	test("a monitor's event does not say the work ended", () => {
+		const text = noticeText(
+			{ id: "mon-1", kind: "monitor" },
+			monitorEvent("deploys", ["deployed v42"]),
+		);
+		expect(text).toStartWith(
+			"[Background notice: a monitor you started saw something. This is the system,",
+		);
+		expect(text).not.toContain("ended");
+	});
+
 	test("a command's end says how it ended, with its output file and last lines", () => {
 		const base = {
 			description: "the build",

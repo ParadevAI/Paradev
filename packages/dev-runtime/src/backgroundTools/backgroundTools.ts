@@ -364,7 +364,7 @@ function commands(opts: BackgroundToolsOptions) {
 		name: "bash",
 		label: "bash",
 		description: may
-			? "Run a bash command in /agent, with this turn's env (so `dev` works). Kept in the turn it returns its output (the tail of a long one); one that outlasts its timeout moves to the background instead of being killed. With run_in_background (a server, a long build or download) you get its id and output file at once and a notice when it exits."
+			? "Run a bash command in /agent, with this turn's env (so `dev` works). Kept in the turn it returns its output (the tail of a long one); one that outlasts its timeout moves to the background instead of being killed. With run_in_background (a server, a long build or download) you get its id and output file at once and a notice when it exits; `dev` stops working in it when this turn ends."
 			: "Run a bash command in /agent, with this turn's env (so `dev` works). It returns its output (the tail of a long one); one that outlasts its timeout is stopped. This turn can't run commands in the background.",
 		promptSnippet: may
 			? "Run bash commands, in the background for long ones"

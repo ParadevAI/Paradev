@@ -9,3 +9,11 @@ test("the Dev is told to search past chats for an earlier discussion, and that w
 		"What you find is for this turn only: to keep something, save it as a rule, on a task or in a file.",
 	);
 });
+
+test("the Dev is told that a background result comes as a new turn, never into the turn that started it", () => {
+	expect(PLATFORM_PROMPT).toContain(
+		"Its result comes after that, as a new `## Background notice` turn in the same chat",
+	);
+	expect(PLATFORM_PROMPT).not.toContain("in your running turn");
+	expect(PLATFORM_PROMPT).not.toContain("waits about a minute");
+});
