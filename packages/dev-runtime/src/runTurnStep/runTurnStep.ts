@@ -125,10 +125,7 @@ export const RESUME_TEXT =
 export const DAILY_LIMIT_MESSAGE =
 	"Today's usage limit for Devs is reached. It resets at 00:00 UTC.";
 
-export type StepApps = TurnAppServers<
-	NonNullable<Parameters<McpTransportFactory>[2]>,
-	ReturnType<McpTransportFactory>
->;
+export type StepApps = TurnAppServers<ReturnType<McpTransportFactory>>;
 
 export interface TurnStepModel {
 	runtime: ModelRuntime;

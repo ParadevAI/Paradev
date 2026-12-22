@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import type { McpTransportFactory } from "@earendil-works/pi-coding-agent";
 import { McpClient, StreamableHttpTransport } from "@earendil-works/pi-mcp";
 import type { TurnApp } from "../../definition/index.ts";
 import { type ToolCallIds, toolCallIds } from "../toolCallIds/index.ts";
@@ -92,7 +93,7 @@ async function connect(opts: Options) {
 	const [server] = servers;
 	if (!server) throw new Error("no server");
 	const client = new McpClient({ name: "test", version: "1" });
-	await client.connect(createTransport(server, "/", undefined));
+	await client.connect(createTransport(server));
 	return client;
 }
 
@@ -164,4 +165,27 @@ test("a tool call sends its tool call id", async () => {
 	expect(seen.filter((request) => request.method !== "tools/call")).toSatisfy(
 		(requests) => requests.every((r) => r.toolCall === null),
 	);
+});
+
+test("a request is sent without pi's stored sign-in, which needs a writable home", async () => {
+	seen.length = 0;
+	const { servers, createTransport } = appServers({
+		now: () => 0,
+		tokens: ["turn-1"],
+	});
+	const [server] = servers;
+	if (!server) throw new Error("no server");
+	const readOnlyHome = {
+		token: async () => {
+			throw new Error("EROFS: read-only file system, mkdir '/home/user/.pi'");
+		},
+	};
+	const openTransport: McpTransportFactory = createTransport;
+	const client = new McpClient({ name: "test", version: "1" });
+	await client.connect(openTransport(server, "/", readOnlyHome));
+	expect((await client.listTools()).map((tool) => tool.name)).toEqual([
+		"list_issues",
+	]);
+	await client.close();
+	expect(seen[0]).toMatchObject({ method: "initialize", turn: "turn-1" });
 });

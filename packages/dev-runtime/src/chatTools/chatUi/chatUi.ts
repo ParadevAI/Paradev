@@ -308,6 +308,7 @@ export function createChatUi(opts: {
 			if (message.startsWith(APP_PROBLEMS)) {
 				if (note === appNote) return;
 				appNote = note;
+				console.error(`dev-runtime: ${message}`);
 			}
 			void opts.api
 				.notify(note)
