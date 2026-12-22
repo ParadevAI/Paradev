@@ -19,7 +19,6 @@ import {
 	selectionCategoryOf,
 	selectionKey,
 	sessionSelections,
-	speedSelection,
 	userStopOf,
 } from "@superset/chat/core";
 import type {
@@ -1043,7 +1042,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				setConfigOptionInputSchema.parse(input);
 			return options.dedupe.run(`setConfigOption:${parsed.commandId}`, () => {
 				const live = options.live.require(parsed.sessionId);
-				const option = live.configOptions.find(
+				const option = live.state.configOptions?.find(
 					(entry) => entry.id === parsed.configId,
 				);
 				const category = option ? selectionCategoryOf(option) : undefined;
@@ -1051,13 +1050,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (category) {
 					const order = pickOrder();
 					void taken.then((accepted) => {
-						if (!accepted) return;
-						const value =
-							category === "fast"
-								? speedSelection(live.configOptions)
-								: parsed.value;
-						if (!value || (parsed.value === "off" && value !== "off")) return;
-						rememberTaken(live, category, value, order);
+						if (accepted) rememberTaken(live, category, parsed.value, order);
 					});
 				}
 				if (!parsed.confirm) return;

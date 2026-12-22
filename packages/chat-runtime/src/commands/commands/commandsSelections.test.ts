@@ -34,16 +34,15 @@ const configOptions: SessionConfigOption[] = [
 			{ id: "high", label: "High" },
 		],
 	},
-	...["fast-mode", "ultrafast-mode"].map((id) => ({
-		id,
-		label: id,
-		category: "speed",
+	{
+		id: "fast",
+		label: "Fast mode",
 		currentValue: "off",
 		options: [
 			{ id: "off", label: "Off" },
 			{ id: "on", label: "On" },
 		],
-	})),
+	},
 ];
 
 function selectionRuntime() {
@@ -54,7 +53,7 @@ function selectionRuntime() {
 		holdSettings = on;
 	};
 	class SelectableHarness extends FakeHarness {
-		currentConfigOptions = configOptions;
+		private options = configOptions;
 
 		private started: ChatSelections = {};
 
@@ -84,16 +83,10 @@ function selectionRuntime() {
 		}
 
 		setConfigOption(configId: string, value: string): Promise<boolean> {
-			this.currentConfigOptions = this.currentConfigOptions.map((option) => {
-				if (option.id === configId) return { ...option, currentValue: value };
-				if (value === "on" && option.category === "speed")
-					return { ...option, currentValue: "off" };
-				return option;
-			});
-			this.emit({
-				kind: "session",
-				session: { configOptions: this.currentConfigOptions },
-			});
+			this.options = this.options.map((option) =>
+				option.id === configId ? { ...option, currentValue: value } : option,
+			);
+			this.emit({ kind: "session", session: { configOptions: this.options } });
 			if (!holdSettings) return Promise.resolve(true);
 			return new Promise((resolve) => held.push(() => resolve(true)));
 		}
@@ -221,7 +214,7 @@ describe("chat selections", () => {
 			await runtime.commands.setConfigOption({
 				commandId: randomUUID(),
 				sessionId,
-				configId: "fast-mode",
+				configId: "fast",
 				value,
 				confirm: true,
 			});
@@ -309,33 +302,29 @@ describe("chat selections", () => {
 		await runtime.dispose();
 	});
 
-	test.each([
-		["fast-mode", "ultrafast"],
-		["ultrafast-mode", "off"],
-	])("remembers the last speed when %s off settles before Ultrafast on", async (id, expected) => {
-		const { runtime, starts, create, idle, held, hold } = selectionRuntime();
+	test("a setting that settles after a newer one is not remembered over it", async () => {
+		const { runtime, starts, create, idle, settled, held, hold } =
+			selectionRuntime();
 		const source = create(OTHER_HARNESS);
 		await idle(source.sessionId);
-		const change = (configId: string, value: string) =>
-			runtime.commands.setConfigOption({
+		hold(true);
+		for (const value of ["on", "off"]) {
+			void runtime.commands.setConfigOption({
 				commandId: randomUUID(),
 				sessionId: source.sessionId,
-				configId,
+				configId: "fast",
 				value,
-				confirm: true,
 			});
-		await change("fast-mode", "on");
-		hold(true);
-		const enable = change("ultrafast-mode", "on");
-		const disable = change(id, "off");
-		create(OTHER_HARNESS);
+		}
 		hold(false);
 		held[1]?.();
-		await disable;
+		await settled();
 		held[0]?.();
-		await enable;
+		await settled();
+
 		create(OTHER_HARNESS);
-		expect(starts.slice(1)).toEqual([{ fast: "on" }, { fast: expected }]);
+
+		expect(starts[1]).toEqual({ fast: "off" });
 		await runtime.dispose();
 	});
 

@@ -5,9 +5,8 @@ import {
 	sessionSelections,
 } from "./sessionSelections";
 
-test("only the model, effort, mode and fast categories are selections", () => {
+test("only the model, effort and mode categories are selections", () => {
 	expect(isSelectionCategory("thought_level")).toBe(true);
-	expect(isSelectionCategory("fast")).toBe(true);
 	expect(isSelectionCategory("constructor")).toBe(false);
 	expect(isSelectionCategory("collaboration_mode")).toBe(false);
 	expect(isSelectionCategory(undefined)).toBe(false);
@@ -32,25 +31,25 @@ test("fast mode is a selection by its id, not its category", () => {
 	expect(
 		selectionCategoryOf({ ...fast, id: "speed", category: "fast" }),
 	).toBeUndefined();
-	expect(
-		sessionSelections({
-			status: "idle",
-			harness: "claude-acp",
-			configOptions: [fast],
-		}),
-	).toEqual({
+	expect(sessionSelections({ status: "idle", configOptions: [fast] })).toEqual({
 		fast: "on",
 	});
 });
 
-test("a resumed chat keeps the active Codex speed regardless of option order", () => {
-	const speed = (configOptions: (typeof fast)[]) =>
-		sessionSelections({ status: "idle", harness: "codex-acp", configOptions })
-			.fast;
-	const regular = { ...fast, id: "fast-mode" };
-	const ultra = { ...fast, id: "ultrafast-mode" };
-	expect(speed([{ ...regular, currentValue: "off" }, ultra])).toBe("ultrafast");
-	expect(speed([{ ...ultra, currentValue: "off" }, regular])).toBe("on");
-	expect(speed([{ ...ultra, currentValue: "off" }])).toBe("off");
-	expect(speed([{ ...ultra, options: [] }])).toBeUndefined();
+test("the merged speed option is the fast selection, and its tier is the value", () => {
+	const speed = {
+		id: "speed",
+		label: "Speed",
+		category: "speed",
+		currentValue: "ultrafast",
+		options: [
+			{ id: "off", label: "Off" },
+			{ id: "on", label: "Fast mode" },
+			{ id: "ultrafast", label: "Ultrafast mode" },
+		],
+	};
+	expect(selectionCategoryOf(speed)).toBe("fast");
+	expect(sessionSelections({ status: "idle", configOptions: [speed] })).toEqual(
+		{ fast: "ultrafast" },
+	);
 });

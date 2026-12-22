@@ -21,16 +21,17 @@ const meta = {
 					{ id: "high", label: "High" },
 				],
 			},
-			...["Fast", "Ultrafast"].map((name) => ({
-				id: `${name.toLowerCase()}-mode`,
+			{
+				id: "speed",
 				category: "speed",
-				label: `${name} mode`,
+				label: "Speed",
 				currentValue: "off",
 				options: [
-					{ id: "on", label: "On" },
 					{ id: "off", label: "Off" },
+					{ id: "on", label: "Fast mode" },
+					{ id: "ultrafast", label: "Ultrafast mode" },
 				],
-			})),
+			},
 		],
 	},
 } satisfies Meta<typeof ModelPicker>;
@@ -51,9 +52,9 @@ export const CodexSpeed: Story = {
 		await userEvent.click(ultrafast);
 		await expect(ultrafast).toHaveAttribute("aria-pressed", "false");
 		await expect(mocked(args.onSelect).mock.calls).toEqual([
-			["fast-mode", "on"],
-			["ultrafast-mode", "on"],
-			["ultrafast-mode", "off"],
+			["speed", "on"],
+			["speed", "ultrafast"],
+			["speed", "off"],
 		]);
 	},
 };

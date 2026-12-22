@@ -1,4 +1,4 @@
-import { speedSelection } from "@superset/chat/core";
+import { isSpeedOption } from "@superset/chat/core";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 
 export function currentLabel(option: SessionConfigOption | undefined) {
@@ -16,6 +16,6 @@ export function configOptionLabels(configOptions: SessionConfigOption[]) {
 	return {
 		model: currentLabel(model) ?? model?.label,
 		effort: currentLabel(effort),
-		speed: speedSelection(configOptions),
+		speed: configOptions.find(isSpeedOption)?.currentValue,
 	};
 }

@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import {
-	activeSpeedOption,
-	isFastOption,
-	isToggleOption,
-	isUltrafastOption,
+	isSpeedOption,
+	SPEED_FAST,
+	SPEED_OFF,
+	SPEED_ULTRAFAST,
 } from "@superset/chat/core";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
@@ -32,6 +32,7 @@ import {
 } from "../../constants";
 import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
 import { currentLabel } from "../../utils/configOptionLabels";
+import { thinkingOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
 import type { AgentSwitcher } from "./types";
@@ -45,6 +46,8 @@ export type ModelPickerProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 };
+
+const CARD_SPEED_TIERS = new Set([SPEED_OFF, SPEED_FAST, SPEED_ULTRAFAST]);
 
 const TRAIT_ROW_CLASS = cn(
 	MENU_ROW_CLASS,
@@ -65,33 +68,25 @@ export function ModelPicker({
 	const settingsRef = useRef<HTMLDivElement>(null);
 	const isDark = useIsDarkTheme();
 	const settled = useMemo(
-		() => ({
-			speed: activeSpeedOption(configOptions)?.id,
-			...Object.fromEntries(
-				configOptions.map((option) => [
-					`option:${option.id}`,
-					option.currentValue,
-				]),
+		() =>
+			Object.fromEntries(
+				configOptions.map((option) => [option.id, option.currentValue]),
 			),
-		}),
 		[configOptions],
 	);
 	const { shown, select } = useOptimisticSelections(settled);
 	const options = useMemo(
 		() =>
 			configOptions.map((option) => {
-				const value =
-					isFastOption(option) || isUltrafastOption(option)
-						? shown("speed") === option.id
-							? "on"
-							: "off"
-						: (shown(`option:${option.id}`) ?? option.currentValue);
+				const value = shown(option.id) ?? option.currentValue;
 				return value === option.currentValue
 					? option
 					: { ...option, currentValue: value };
 			}),
 		[configOptions, shown],
 	);
+	const choose = (configId: string, value: string) =>
+		select(configId, value, () => onSelect(configId, value));
 	const currentAgent = agentSwitcher?.agents.find(
 		(agent) => agent.presetId === agentSwitcher.currentPresetId,
 	);
@@ -111,29 +106,24 @@ export function ModelPicker({
 			option.category !== "mode" &&
 			option.options.length > 0,
 	);
-	const fast = settings.find(isFastOption);
-	const ultrafast = settings.find(isUltrafastOption);
-	const fastOn = fast?.currentValue === "on";
-	const ultrafastOn = ultrafast?.currentValue === "on";
-	const SpeedIcon = ultrafastOn ? FastForward : LuZap;
-	const thinking = settings.find(
-		(option) => option.id === "thinking" && isToggleOption(option),
-	);
+	const speed = settings.find(isSpeedOption);
+	const speedTier = speed?.currentValue ?? SPEED_OFF;
+	const SpeedIcon = speedTier === SPEED_ULTRAFAST ? FastForward : LuZap;
+	const thinking = thinkingOption(settings);
 	const thinkingOn = thinking?.currentValue === "on";
 	const effort = settings.find((option) => option.category === "thought_level");
-	const choose = (configId: string, value: string) => {
-		const commit = () => onSelect(configId, value);
-		if (configId === fast?.id || configId === ultrafast?.id) {
-			select("speed", value === "on" ? configId : "off", commit);
-		} else {
-			select(`option:${configId}`, value, commit);
-		}
-	};
-	const rightToggle = ultrafast ?? thinking;
+	// The slider card owns effort, the Fast and Ultrafast tiers and one more toggle.
+	// A speed option with another tier, and thinking beside Ultrafast, stay as rows.
+	const tiers = speed?.options.map((entry) => entry.id) ?? [];
+	const cardSpeed = tiers.every((tier) => CARD_SPEED_TIERS.has(tier))
+		? speed
+		: undefined;
+	const cardThinking =
+		cardSpeed && tiers.includes(SPEED_ULTRAFAST) ? undefined : thinking;
 	const rows = settings.filter(
 		(option) =>
 			option !== effort &&
-			(!effort || (option !== fast && option !== rightToggle)),
+			(effort ? option !== cardSpeed && option !== cardThinking : true),
 	);
 	if (!model && settings.length === 0 && !canSwitchAgent) return null;
 	const showsModels = Boolean(model) || canSwitchAgent;
@@ -225,14 +215,14 @@ export function ModelPicker({
 							{effortLabel}
 						</span>
 					) : null}
-					{fastOn || ultrafastOn ? (
+					{speedTier !== SPEED_OFF ? (
 						<span
 							className="flex shrink-0 items-center text-highlight"
 							data-slot="fast-indicator"
 						>
 							<SpeedIcon aria-hidden="true" className="size-3.5 fill-current" />
 							<span className="sr-only">
-								{ultrafastOn
+								{speedTier === SPEED_ULTRAFAST
 									? t({ message: "Ultrafast" })
 									: t({ message: "Fast" })}
 							</span>
@@ -289,10 +279,9 @@ export function ModelPicker({
 						{effort ? (
 							<EffortSliderCard
 								effort={effort}
-								fast={fast}
-								ultrafast={ultrafast}
 								onSelect={choose}
-								thinking={thinking}
+								speed={cardSpeed}
+								thinking={cardThinking}
 							/>
 						) : null}
 						{rows.map((option) => (

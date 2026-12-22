@@ -221,14 +221,6 @@ export class LiveSession {
 		return this.sessionState;
 	}
 
-	get configOptions() {
-		return (
-			this.options.adapter.currentConfigOptions ??
-			this.sessionState.configOptions ??
-			[]
-		);
-	}
-
 	get turn(): Turn | null {
 		return this.currentTurn;
 	}

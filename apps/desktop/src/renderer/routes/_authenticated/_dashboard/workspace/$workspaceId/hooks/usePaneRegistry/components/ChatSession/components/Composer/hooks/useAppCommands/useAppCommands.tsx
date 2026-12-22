@@ -1,6 +1,6 @@
 import type { I18n } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
-import { activeSpeedOption, isFastOption } from "@superset/chat/core";
+import { isSpeedOption, SPEED_FAST, SPEED_OFF } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
@@ -107,8 +107,10 @@ export function useAppCommands({
 				}
 			: {};
 		if (toSubagent) return mcp;
-		const fast = configOptions?.find(isFastOption);
-		const activeSpeed = activeSpeedOption(configOptions ?? []);
+		const speed = configOptions?.find(isSpeedOption);
+		const fastTier =
+			speed?.options.find((entry) => entry.id === SPEED_FAST) ??
+			speed?.options.find((entry) => entry.id !== SPEED_OFF);
 		const plan = planControl({
 			configOptions: configOptions ?? [],
 			modes: modes ?? [],
@@ -125,18 +127,15 @@ export function useAppCommands({
 			...(openModelPicker
 				? { openModelPicker: leaveComposer(openModelPicker) }
 				: {}),
-			...(fast && onSetConfigOption
+			...(speed && fastTier && onSetConfigOption
 				? {
 						fast: {
-							on: Boolean(activeSpeed),
+							on: speed.currentValue !== SPEED_OFF,
 							set: (on: boolean) =>
-								onSetConfigOption(
-									!on && activeSpeed ? activeSpeed.id : fast.id,
-									on ? "on" : "off",
-								),
+								onSetConfigOption(speed.id, on ? fastTier.id : SPEED_OFF),
 						},
 					}
-				: !fast &&
+				: !speed &&
 						presetId === CLAUDE_PRESET_ID &&
 						availableCommands.some((command) => command.name === "fast")
 					? {

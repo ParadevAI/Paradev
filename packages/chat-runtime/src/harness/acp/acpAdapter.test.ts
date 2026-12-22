@@ -320,6 +320,16 @@ class FakeAcpAgent {
 		if (id !== undefined) this.respond(id, null);
 	}
 
+	rejectFirstSelection(): void {
+		const id = this.heldSelections.shift();
+		if (id === undefined) return;
+		this.deliver({
+			jsonrpc: "2.0",
+			id,
+			error: { code: -32602, message: "not allowed" },
+		});
+	}
+
 	lastPermissionResponse(): Record<string, unknown> | undefined {
 		return this.sent.find((f) => f.id === 9001);
 	}
@@ -7446,79 +7456,6 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
-	const fast = {
-		id: "fast-mode",
-		name: "Fast",
-		type: "boolean",
-		currentValue: false,
-	};
-	const ultra = { ...fast, id: "ultrafast-mode", name: "Ultrafast" };
-
-	it("switches Codex speeds with one boolean request and clears the previous toggle", async () => {
-		const agent = new FakeAcpAgent();
-		agent.newSessionConfigOptions = [{ ...fast, currentValue: true }, ultra];
-		const { adapter, events } = startAdapter(agent, undefined, {
-			fast: "ultrafast",
-		});
-		const states = () =>
-			sessionsOf(events)
-				.pop()
-				?.configOptions?.map((o) => o.currentValue);
-		expect(await adapter.startSelections()).toEqual({ fast: "ultrafast" });
-		expect(states()).toEqual(["off", "on"]);
-		await adapter.setConfigOption(fast.id, "on");
-		expect(states()).toEqual(["on", "off"]);
-		expect(
-			agent.sent
-				.filter((f) => f.method === "session/set_config_option")
-				.map((f) => f.params),
-		).toMatchObject([
-			{ configId: ultra.id, type: "boolean", value: true },
-			{ configId: fast.id, type: "boolean", value: true },
-		]);
-		await adapter.dispose();
-	});
-
-	it.each([
-		"accepted",
-		"rejected",
-	])("respects a manual pick %s while startup effort is pending", async (result) => {
-		const rejected = result === "rejected";
-		const agent = new FakeAcpAgent();
-		agent.newSessionConfigOptions = [EFFORT_OPTION, fast, ultra];
-		agent.holdSelections = true;
-		const { adapter } = startAdapter(agent, undefined, {
-			effortId: "low",
-			fast: "ultrafast",
-		});
-		await flush();
-		agent.holdSelections = false;
-		agent.rejectSelections = rejected;
-		await adapter.setConfigOption(fast.id, "on");
-		agent.rejectSelections = false;
-		agent.releaseSelections();
-		expect(await adapter.startSelections()).toEqual(
-			rejected ? { effortId: "low", fast: "ultrafast" } : { effortId: "low" },
-		);
-		await adapter.dispose();
-	});
-
-	it.each([
-		"missing",
-		"declined",
-	])("skips a saved Ultrafast choice when %s", async (result) => {
-		const listed = result === "declined";
-		const agent = new FakeAcpAgent();
-		agent.newSessionConfigOptions = listed ? [fast, ultra] : [fast];
-		agent.selectionReply = { configOptions: agent.newSessionConfigOptions };
-		const { adapter } = startAdapter(agent, undefined, { fast: "ultrafast" });
-		expect(await adapter.startSelections()).toEqual({});
-		expect(
-			agent.sent.some((f) => f.method === "session/set_config_option"),
-		).toBe(listed);
-		await adapter.dispose();
-	});
-
 	it("sets a boolean fast option with a boolean on ACP v2", async () => {
 		const agent = new FakeAcpAgent();
 		agent.newSessionConfigOptions = [
@@ -7539,19 +7476,141 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	const SPEED_TOGGLES = ["Fast mode", "Ultrafast mode"].map((name) => ({
+		id: name.toLowerCase().replace(" ", "-"),
+		name,
+		type: "boolean",
+		category: "speed",
+		currentValue: false,
+	}));
+	const optionValues = (events: AdapterEvent[]) =>
+		Object.fromEntries(
+			(
+				sessionsOf(events)
+					.filter((session) => session.configOptions)
+					.pop()?.configOptions ?? []
+			).map((option) => [option.id, option.currentValue]),
+		);
+	const settingsSent = (agent: FakeAcpAgent) =>
+		agent.sent
+			.filter((f) => f.method === "session/set_config_option")
+			.map((f) => f.params);
+
+	it("lists an agent's speed toggles as one option and sets the toggle of the picked tier", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION, ...SPEED_TOGGLES];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const options = sessionsOf(events).pop()?.configOptions ?? [];
+		expect(options.map((option) => option.id)).toEqual(["model", "speed"]);
+		expect(options[1]).toMatchObject({
+			currentValue: "off",
+			options: [
+				{ id: "off", label: "Off" },
+				{ id: "on", label: "Fast mode" },
+				{ id: "ultrafast", label: "Ultrafast mode" },
+			],
+		});
+
+		for (const tier of ["ultrafast", "on", "off"])
+			expect(await adapter.setConfigOption("speed", tier)).toBe(true);
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "ultrafast-mode", type: "boolean", value: true },
+			{ configId: "fast-mode", type: "boolean", value: true },
+			{ configId: "fast-mode", type: "boolean", value: false },
+		]);
+		await flush();
+		expect(optionValues(events)).toEqual({ model: "opus", speed: "off" });
+
+		await adapter.dispose();
+	});
+
+	it("starts a chat on the saved speed tier", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = SPEED_TOGGLES;
+		const { adapter } = startAdapter(agent, undefined, { fast: "ultrafast" });
+
+		expect(await adapter.startSelections()).toEqual({ fast: "ultrafast" });
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "ultrafast-mode", value: true },
+		]);
+
+		await adapter.dispose();
+	});
+
 	it.each([
-		["fast", "on"],
-		["ultrafast-mode", "off"],
-	])("sets the legacy %s toggle after the start model", async (id, value) => {
+		"does not offer",
+		"declines",
+	])("starts at standard speed when the agent %s the saved tier", async (result) => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions =
+			result === "declines" ? SPEED_TOGGLES : SPEED_TOGGLES.slice(0, 1);
+		agent.selectionReply = { configOptions: agent.newSessionConfigOptions };
+		const { adapter, events } = startAdapter(agent, undefined, {
+			fast: "ultrafast",
+		});
+
+		expect(await adapter.startSelections()).toEqual({});
+		await flush();
+		expect(optionValues(events)).toEqual({ speed: "off" });
+
+		await adapter.dispose();
+	});
+
+	it("keeps a speed the user picks while the chat is starting", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION, ...SPEED_TOGGLES];
+		agent.holdSelections = true;
+		const { adapter } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+			fast: "ultrafast",
+		});
+		await flush();
+
+		const picked = adapter.setConfigOption("speed", "on");
+		agent.holdSelections = false;
+		agent.releaseSelections();
+
+		expect(await picked).toBe(true);
+		expect(await adapter.startSelections()).toEqual({ modelId: "sonnet" });
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "model" },
+			{ configId: "fast-mode", value: true },
+		]);
+
+		await adapter.dispose();
+	});
+
+	it("a refused change undoes only its own option", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [EFFORT_OPTION, ...SPEED_TOGGLES];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		agent.holdSelections = true;
+		const effort = adapter.setConfigOption("effort", "low");
+		await flush();
+		agent.holdSelections = false;
+		expect(await adapter.setConfigOption("speed", "on")).toBe(true);
+		agent.rejectFirstSelection();
+
+		expect(await effort).toBe(false);
+		await flush();
+		expect(optionValues(events)).toEqual({ effort: "high", speed: "on" });
+
+		await adapter.dispose();
+	});
+
+	it("turns fast mode on once the agent has taken the start model", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
 		agent.newSessionConfigOptions = [
 			MODEL_OPTION,
 			{
-				id,
+				id: "fast",
 				name: "Fast mode",
 				type: "select",
-				currentValue: value === "on" ? "off" : "on",
+				currentValue: "off",
 				options: [
 					{ value: "off", name: "Off" },
 					{ value: "on", name: "On" },
@@ -7561,7 +7620,7 @@ describe("AcpAdapter config options", () => {
 		agent.holdSelections = true;
 		const { adapter } = startAdapter(agent, undefined, {
 			modelId: "sonnet",
-			fast: value,
+			fast: "on",
 		});
 		const configured = () =>
 			agent.sent
@@ -7577,11 +7636,11 @@ describe("AcpAdapter config options", () => {
 		await flush(20);
 		expect(configured()).toEqual([
 			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
-			{ sessionId: "sess-1", configId: id, value },
+			{ sessionId: "sess-1", configId: "fast", value: "on" },
 		]);
 		expect(await adapter.startSelections()).toEqual({
 			modelId: "sonnet",
-			fast: value,
+			fast: "on",
 		});
 
 		await adapter.dispose();

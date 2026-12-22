@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { speedSelection } from "@superset/chat/core";
+import { SPEED_OFF, SPEED_ULTRAFAST } from "@superset/chat/core";
 import type { SessionUsage } from "@superset/chat/protocol";
 import { formatPercent } from "@superset/i18n/format";
 import type { ReactNode } from "react";
@@ -13,7 +13,8 @@ export type SessionStatusContentProps = {
 	agent?: string;
 	model?: string;
 	effort?: string;
-	speed?: ReturnType<typeof speedSelection>;
+	/** The tier of the chat's speed option. */
+	speed?: string;
 	mode?: string;
 	workspace?: WorkspaceKind;
 	branch?: string;
@@ -55,12 +56,12 @@ export function SessionStatusContent({
 		[t({ message: "Model" }), model],
 		[t({ message: "Effort" }), effort],
 		[
-			speed === "ultrafast"
+			speed === SPEED_ULTRAFAST
 				? t({ message: "Ultrafast" })
 				: t({ message: "Fast" }),
 			speed === undefined
 				? undefined
-				: speed === "off"
+				: speed === SPEED_OFF
 					? t({ message: "Off" })
 					: t({ message: "On" }),
 		],

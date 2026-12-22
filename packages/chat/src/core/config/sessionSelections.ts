@@ -36,13 +36,12 @@ export function isSelectionCategory(
 	return category !== undefined && Object.hasOwn(SELECTION_KEYS, category);
 }
 
-/** Claude lists fast mode as `fast` with no category, Codex as `fast-mode`. */
-const FAST_OPTION_IDS = new Set(["fast", "fast-mode"]);
-const ULTRAFAST_OPTION_ID = "ultrafast-mode";
-
-export function isSpeedOptionId(id: string): boolean {
-	return FAST_OPTION_IDS.has(id) || id === ULTRAFAST_OPTION_ID;
-}
+export const SPEED_OPTION_ID = "speed";
+export const SPEED_CATEGORY = "speed";
+export const SPEED_OFF = "off";
+/** Fast was a toggle before there were tiers, so a saved `on` means Fast. */
+export const SPEED_FAST = "on";
+export const SPEED_ULTRAFAST = "ultrafast";
 
 export function isToggleOption(option: SessionConfigOption): boolean {
 	return (
@@ -52,38 +51,23 @@ export function isToggleOption(option: SessionConfigOption): boolean {
 	);
 }
 
-export function isFastOption(option: SessionConfigOption): boolean {
-	return FAST_OPTION_IDS.has(option.id) && isToggleOption(option);
-}
+/** Claude lists fast mode as `fast` with no category, older Codex as `fast-mode`. */
+const FAST_TOGGLE_IDS = new Set(["fast", "fast-mode"]);
 
-export function isUltrafastOption(option: SessionConfigOption): boolean {
-	return option.id === ULTRAFAST_OPTION_ID && isToggleOption(option);
-}
-
-export function activeSpeedOption(
-	options: readonly SessionConfigOption[],
-): SessionConfigOption | undefined {
-	return options.find(
-		(option) =>
-			option.currentValue === "on" && selectionCategoryOf(option) === "fast",
+/** The one option that sets how fast the agent answers: a Fast toggle, or the tiers the ACP adapter merged. */
+export function isSpeedOption(option: SessionConfigOption): boolean {
+	if (FAST_TOGGLE_IDS.has(option.id)) return isToggleOption(option);
+	return (
+		option.id === SPEED_OPTION_ID &&
+		option.category === SPEED_CATEGORY &&
+		option.options.some((entry) => entry.id === SPEED_OFF)
 	);
-}
-
-export function speedSelection(
-	options: readonly SessionConfigOption[],
-): "on" | "off" | "ultrafast" | undefined {
-	const active = activeSpeedOption(options);
-	if (active) return isUltrafastOption(active) ? "ultrafast" : "on";
-	const speed = options.find(
-		(option) => selectionCategoryOf(option) === "fast",
-	);
-	return speed?.currentValue === "off" ? "off" : undefined;
 }
 
 export function selectionCategoryOf(
 	option: SessionConfigOption,
 ): SelectionCategory | undefined {
-	if (isFastOption(option) || isUltrafastOption(option)) return "fast";
+	if (isSpeedOption(option)) return "fast";
 	return option.category !== "fast" && isSelectionCategory(option.category)
 		? option.category
 		: undefined;
@@ -111,7 +95,7 @@ export function sessionSelections(
 	const modelId = currentValue(session, "model") ?? session.modelId;
 	const effortId = currentValue(session, "thought_level");
 	const modeId = session.modeId;
-	const fast = speedSelection(session.configOptions ?? []);
+	const fast = currentValue(session, "fast");
 	return {
 		...(modelId ? { modelId } : {}),
 		...(effortId ? { effortId } : {}),
