@@ -1,6 +1,11 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { Task } from "@superset/chats-core";
-import type { RealtimeEvent, SyncSignal } from "../api-types/api-types.ts";
+import type {
+	ApiRunningTurn,
+	RealtimeEvent,
+	SyncSignal,
+	TurnEndReason,
+} from "../api-types/api-types.ts";
 import {
 	applySessionUpdate,
 	askedDevId,
@@ -29,6 +34,19 @@ export interface LiveTurns {
 	finished: LiveTurn[];
 	/** Trigger turns running now: quiet work that never shows as "working" in the chat (it ends as a batch). */
 	quiet: QuietTurn[];
+	/**
+	 * Each Dev's last turn in a chat that couldn't finish, until a person writes there, the Dev starts again, or the
+	 * server's note says why.
+	 */
+	failures: FailedTurn[];
+}
+
+export interface FailedTurn {
+	devId: string;
+	groupId: string;
+	turnId: string;
+	/** Why, in the server's words: its note in the chat ends with the same. */
+	error: string;
 }
 
 /** A trigger turn, kept so its box's status and its `turn.ended` don't bring up (or end) a live row. */
@@ -38,12 +56,21 @@ export interface QuietTurn {
 	turnId: string;
 }
 
-/** What drives the live state: the sync store's signals (realtime events, bootstraps) and box stream updates. */
+/**
+ * What drives the live state: the sync store's signals (realtime events, bootstraps), box stream updates, and a
+ * function turn's whole stream as its session log has it so far.
+ */
 export type LiveAction =
 	| SyncSignal
-	| { type: "update"; turnId: string; update: SessionUpdate };
+	| { type: "update"; turnId: string; update: SessionUpdate }
+	| { type: "stream"; turnId: string; stream: TurnStream };
 
-export const EMPTY_LIVE: LiveTurns = { active: [], finished: [], quiet: [] };
+export const EMPTY_LIVE: LiveTurns = {
+	active: [],
+	finished: [],
+	quiet: [],
+	failures: [],
+};
 
 /** How long a new Dev's "getting ready" row outlasts bootstraps that find it still at rest. */
 const FIRST_TURN_GRACE_MS = 30_000;
@@ -63,8 +90,10 @@ function finish(
 ): LiveTurns {
 	const done = state.active.filter(ended);
 	if (!done.length) return state;
-	// A turn that never reached its stream has nothing to reopen.
-	const kept = done.filter((t) => t.stream.blocks.length > 0);
+	// A turn that never reached its stream has nothing to reopen, and no one loads more of one that is over.
+	const kept = done
+		.filter((t) => t.stream.blocks.length > 0)
+		.map((t) => ({ ...t, stream: { ...t.stream, older: undefined } }));
 	return {
 		...state,
 		active: state.active.filter((t) => !ended(t)),
@@ -116,6 +145,19 @@ function startQuiet(
 	};
 }
 
+function clearFailures(
+	state: LiveTurns,
+	cleared: (failure: FailedTurn) => boolean,
+): LiveTurns {
+	const failures = state.failures.filter((failure) => !cleared(failure));
+	return failures.length === state.failures.length
+		? state
+		: { ...state, failures };
+}
+
+const startedAgain = (state: LiveTurns, devId: string, groupId: string) =>
+	clearFailures(state, (failure) => same(failure, devId, groupId));
+
 const isQuiet = (state: LiveTurns, devId: string, groupId: string) =>
 	state.quiet.some((q) => same(q, devId, groupId));
 
@@ -144,16 +186,21 @@ function applyEvent(
 				return state;
 			if (status === "waking")
 				return upsert(
-					state,
+					startedAgain(state, devId, groupId),
 					devId,
 					groupId,
 					(t) => t ?? fresh(devId, groupId, at),
 				);
 			if (status === "running")
-				return upsert(state, devId, groupId, (t) => ({
-					...(t ?? fresh(devId, groupId, at)),
-					phase: "running",
-				}));
+				return upsert(
+					startedAgain(state, devId, groupId),
+					devId,
+					groupId,
+					(t) => ({
+						...(t ?? fresh(devId, groupId, at)),
+						phase: "running",
+					}),
+				);
 			// Idle or stopped: whatever this client thought was running there is over (also covers a missed `turn.ended`).
 			return finish(unquiet(state, devId, groupId), (t) =>
 				same(t, devId, groupId),
@@ -162,10 +209,16 @@ function applyEvent(
 		case "turn.started": {
 			const { devId, groupId, turnId, parentTurnId, triggerId } = event;
 			if (triggerId) return startQuiet(state, { devId, groupId, turnId });
-			return upsert(unquiet(state, devId, groupId), devId, groupId, (t) => ({
+			const again = startedAgain(
+				unquiet(state, devId, groupId),
+				devId,
+				groupId,
+			);
+			return upsert(again, devId, groupId, (t) => ({
 				...(t ?? fresh(devId, groupId, at)),
 				// A new turn (a newer message restarted it) starts with an empty stream.
 				...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
+				...(t && t.turnId !== turnId ? { since: Math.max(t.since, at) } : {}),
 				turnId,
 				parentTurnId: parentTurnId ?? null,
 				phase: "running",
@@ -181,14 +234,33 @@ function applyEvent(
 					? state
 					: { ...state, quiet };
 			}
-			return finish(state, (t) => same(t, event.devId, event.groupId));
+			return settle(
+				event.reason === "replaced"
+					? handOver(state, event, at)
+					: finish(
+							state,
+							(t) =>
+								same(t, event.devId, event.groupId) &&
+								(t.turnId === event.turnId || t.turnId === null),
+						),
+				event,
+				state.active.find((t) => t.turnId === event.turnId),
+			);
 		// The turn's last words arrive as the message: its live view would show them twice until `turn.ended`. A row whose
 		// turn this client never heard start (a new Dev's first) is that Dev's in that chat.
 		case "message.created": {
-			const { turnId, authorDevId, groupId } = event.message;
-			if (!event.endsTurn || !turnId) return state;
+			const { turnId, authorDevId, authorId, groupId, text } = event.message;
+			const read = authorDevId
+				? state
+				: clearFailures(
+						state,
+						(failure) =>
+							failure.groupId === groupId &&
+							(authorId !== null || text.endsWith(failure.error)),
+					);
+			if (!event.endsTurn || !turnId) return read;
 			return finish(
-				state,
+				read,
 				(t) =>
 					t.turnId === turnId ||
 					(t.turnId === null &&
@@ -199,6 +271,72 @@ function applyEvent(
 		default:
 			return state;
 	}
+}
+
+/** A replaced turn's row waits for the newer turn that replaced it, so the Dev shows working between the two. */
+function handOver(
+	state: LiveTurns,
+	{
+		devId,
+		groupId,
+		turnId,
+	}: { devId: string; groupId: string; turnId: string },
+	at: number,
+): LiveTurns {
+	const ended = state.active.find(
+		(t) => same(t, devId, groupId) && t.turnId === turnId,
+	);
+	if (!ended) return state;
+	const waiting: LiveTurn = { ...fresh(devId, groupId, at), phase: "running" };
+	return {
+		...finish(state, (t) => t === ended),
+		active: state.active.map((t) => (t === ended ? waiting : t)),
+	};
+}
+
+/** Ends that are no outcome of the Dev's work: a turn stopped this way never says it couldn't finish. */
+const STOPPED = new Set<TurnEndReason>(["cancelled", "replaced", "deleted"]);
+
+/**
+ * A turn that failed in the chat says so, unless it was stopped or the chat says it already; a `dev ask` turn shows
+ * inside the asking turn instead.
+ */
+function settle(
+	state: LiveTurns,
+	event: Extract<RealtimeEvent, { type: "turn.ended" }>,
+	known: LiveTurn | undefined,
+): LiveTurns {
+	if (event.parentTurnId || known?.parentTurnId) return state;
+	const { devId, groupId, turnId, error } = event;
+	if (!error || event.noted || (event.reason && STOPPED.has(event.reason))) {
+		return startedAgain(state, devId, groupId);
+	}
+	return {
+		...state,
+		failures: [
+			...startedAgain(state, devId, groupId).failures,
+			{ devId, groupId, turnId, error },
+		],
+	};
+}
+
+/** A turn a bootstrap found running, shown as its `turn.started` would be, unless the app heard a newer one there. */
+function startFromBootstrap(
+	state: LiveTurns,
+	turn: ApiRunningTurn,
+	requestedAt: number,
+): LiveTurns {
+	const { devId, groupId, turnId } = turn;
+	const known = state.active.find((t) => same(t, devId, groupId));
+	if (known && (known.turnId === turnId || known.since > requestedAt))
+		return state;
+	return upsert(state, devId, groupId, (t) => ({
+		...(t ?? fresh(devId, groupId, requestedAt)),
+		...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
+		turnId,
+		parentTurnId: turn.parentTurnId ?? null,
+		phase: "running",
+	}));
 }
 
 /** The app's view of every Dev at work in its chats. Pure, so it's tested without sockets or React. */
@@ -227,19 +365,30 @@ export function liveTurnsReducer(
 					.map((m) => m.id),
 			);
 			const quiet = state.quiet.filter((q) => !resting.has(q.devId));
-			return finish(
+			const listed =
+				action.runningTurns &&
+				new Set(action.runningTurns.map((turn) => turn.turnId));
+			// A Dev that works in another chat is not at rest: its turn here is over when the server doesn't list it.
+			const isOver = (t: LiveTurn) =>
+				resting.has(t.devId) ||
+				(!!listed && t.turnId !== null && !listed.has(t.turnId));
+			const settled = finish(
 				quiet.length === state.quiet.length ? state : { ...state, quiet },
-				(t) => resting.has(t.devId) && t.since <= action.requestedAt,
+				(t) => t.since <= action.requestedAt && isOver(t),
+			);
+			return (action.runningTurns ?? []).reduce(
+				(next, turn) => startFromBootstrap(next, turn, action.requestedAt),
+				settled,
 			);
 		}
-		case "update": {
+		case "update":
+		case "stream": {
 			const turn = state.active.find((t) => t.turnId === action.turnId);
 			if (!turn) return state;
-			const stream = applySessionUpdate(
-				turn.stream,
-				action.turnId,
-				action.update,
-			);
+			const stream =
+				action.type === "stream"
+					? action.stream
+					: applySessionUpdate(turn.stream, action.turnId, action.update);
 			return stream === turn.stream
 				? state
 				: {
@@ -250,6 +399,15 @@ export function liveTurnsReducer(
 					};
 		}
 	}
+}
+
+/** The Devs' last turns in a chat that couldn't finish, for those not working there now. */
+export function chatFailures(state: LiveTurns, groupId: string): FailedTurn[] {
+	return state.failures.filter(
+		(failure) =>
+			failure.groupId === groupId &&
+			!state.active.some((t) => same(t, failure.devId, groupId)),
+	);
 }
 
 /** Groups where a Dev is working right now, for the sidebar's activity dot. */
