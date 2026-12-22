@@ -139,7 +139,7 @@ export const devAutomationsRouter = {
 				/** Only this Dev's; for Task updates, where the chat may have several. */
 				devId: z.string().uuid().optional(),
 				limit: z.number().int().min(1).max(EVENTS_MAX).default(50),
-				offset: z.number().int().min(0).default(0),
+				cursor: z.number().int().min(0).default(0),
 			}),
 		)
 		.query(({ ctx, input }) => chatTriggerEvents(ctx.session.user.id, input)),

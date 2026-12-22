@@ -891,8 +891,11 @@ test("the chat's page has its triggers with today's count and their events, for 
 	});
 	expect(first).toMatchObject({
 		events: [{ id: runId, from: null, messageId: expect.any(String) }],
-		nextOffset: 1,
+		nextCursor: 1,
 	});
+	expect(
+		await member.chats.devAutomations.eventsForChat({ ...events, cursor: 1 }),
+	).toMatchObject({ events: [{}], nextCursor: null });
 	expect(await refusal(outsider.chats.devAutomations.listForChat(asked))).toBe(
 		"NOT_FOUND",
 	);

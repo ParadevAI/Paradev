@@ -12,7 +12,7 @@ import {
 	tasksOf,
 	typingLabel,
 } from "@superset/chats-core";
-import { chatFailures, chatTurns } from "@superset/chats-sync";
+import { chatFailures, chatTurns, olderMessagesOf } from "@superset/chats-sync";
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
@@ -47,6 +47,7 @@ import type { MessageActions } from "../MessageItem";
 import { PagePanel } from "../PagePanel";
 import { TaskPanel } from "../TaskPanel";
 import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
+import { useMessageJump } from "./hooks/useMessageJump";
 import {
 	initialPanel,
 	type Panel,
@@ -55,7 +56,6 @@ import {
 } from "./utils/chatPanel";
 
 const NOW_TICK_MS = 30_000;
-const HIGHLIGHT_MS = 1600;
 const MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES / (1024 * 1024);
 
 /** One chat: its header pill, the conversation, the composer, and the details beside it. */
@@ -83,7 +83,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		}),
 		[],
 	);
-	const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
 	const state = chats?.state ?? null;
 	const live = chats?.live;
@@ -120,13 +119,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	const rowRef = useRef<HTMLDivElement>(null);
 	stateRef.current = state;
 
-	const jumpTo = useCallback((messageId: string) => {
-		document
-			.querySelector(`[data-message-id="${CSS.escape(messageId)}"]`)
-			?.scrollIntoView({ block: "center" });
-		setHighlightedId(messageId);
-		setTimeout(() => setHighlightedId(null), HIGHLIGHT_MS);
-	}, []);
+	const loadOlder = useCallback(
+		() => void live?.loadOlderMessages(chatId),
+		[live, chatId],
+	);
+	const messages = useMemo(
+		() => (state ? messagesOf(state, chatId) : []),
+		[state, chatId],
+	);
+	const { highlightedId, jumpTo } = useMessageJump({
+		messages,
+		older: state ? olderMessagesOf(state, chatId) : NO_OLDER_MESSAGES,
+		onLoadOlder: loadOlder,
+		onMissing: useCallback(
+			() => toast.error(t({ message: "Couldn't find the message" })),
+			[t],
+		),
+	});
 
 	const actions = useMemo<MessageActions>(
 		() => ({
@@ -175,11 +184,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			},
 		}),
 		[dispatch, live, copyToClipboard, jumpTo, t],
-	);
-
-	const loadOlder = useCallback(
-		() => void live?.loadOlderMessages(chatId),
-		[live, chatId],
 	);
 
 	if (!chats || !state) return <StateScreenShell />;
@@ -264,7 +268,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		: [];
 	const detailedMessage =
 		panel?.kind === "message"
-			? messagesOf(state, chatId).find((message) => message.id === panel.id)
+			? messages.find((message) => message.id === panel.id)
 			: undefined;
 	const openTask =
 		panel?.kind === "task"
@@ -462,6 +466,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					scope={scope}
 					onScope={setScope}
 					onOpenTask={(id) => setPanel({ kind: "task", id })}
+					onShowMessage={jumpTo}
 					onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
 					onClose={close}
 				/>
@@ -470,5 +475,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	);
 }
 
+const NO_OLDER_MESSAGES = { hasMore: false, loading: false };
 const NOBODY: readonly string[] = [];
 const noSubscription = () => () => {};

@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 export const Created: Story = {
 	play: async ({ canvasElement, args }) => {
 		const card = within(canvasElement).getByRole("button", {
-			name: "Made an automation Watch #support New message in #support",
+			name: "Added the trigger “Watch #support” New message in #support",
 		});
 		await userEvent.click(card);
 		await expect(args.onOpen).toHaveBeenCalledOnce();
@@ -70,6 +70,11 @@ export const Resumed: Story = {
 	args: { change: { ...AUTOMATION_CHANGE, action: "resumed" } },
 };
 
-export const Deleted: Story = {
+export const Removed: Story = {
 	args: { change: { ...AUTOMATION_CHANGE, action: "deleted" } },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("Removed the trigger “Watch #support”"),
+		).toBeVisible();
+	},
 };

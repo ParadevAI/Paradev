@@ -1053,6 +1053,9 @@ msgstr "{count} hosts ejecutan un servicio de host más antiguo que esta app"
 msgid "{count} selected"
 msgstr "{count} seleccionadas"
 
+msgid "{count} today"
+msgstr "{count} hoy"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variables no se pueden guardar. Revisa las filas resaltadas"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "+{hiddenCount} anteriores"
 
+msgid "+{more} more"
+msgstr "+{more} más"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> no está conectado al relay de Paradev, así que se omitirán sus ejecuciones. Revisa su <1>configuración de host</1> y comprueba que el acceso por relay esté activado en Configuración > Acceso remoto en ese dispositivo."
@@ -2200,8 +2206,8 @@ msgstr "Acciones"
 msgid "Actions for {0}"
 msgstr "Acciones para {0}"
 
-msgid "Actions for {name}"
-msgstr "Acciones para {name}"
+msgid "Actions for {title}"
+msgstr "Acciones para {title}"
 
 msgid "Active"
 msgstr "Activo"
@@ -2541,6 +2547,9 @@ msgstr "Se añadió 1 archivo a {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Se añaden solo al lanzar con un prompt, p. ej. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "Se añadió el disparador «{name}»"
 
 msgid "Added to agent input"
 msgstr "Añadido a la entrada del agente"
@@ -3863,6 +3872,9 @@ msgstr "Volver a páginas"
 msgid "Back to the leaderboard"
 msgstr "Volver a la clasificación"
 
+msgid "Back to triggers"
+msgstr "Volver a los disparadores"
+
 msgid "Backed by"
 msgstr "Con el respaldo de"
 
@@ -4575,12 +4587,12 @@ msgstr "Cambiar tu configuración de privacidad"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Tasa de fallos por cambio igual o inferior a la de referencia de la era humana durante dos trimestres seguidos."
 
-msgid "Changed an automation"
-msgstr "Automatización modificada"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Configuración del entorno cambiada"
+
+msgid "Changed the trigger “{name}”"
+msgstr "Se cambió el disparador «{name}»"
 
 msgid "Changelog"
 msgstr "Registro de cambios"
@@ -5515,6 +5527,9 @@ msgstr "Comentarios"
 
 msgid "Comments could not be loaded"
 msgstr "No se pudieron cargar los comentarios"
+
+msgid "Comments on tasks"
+msgstr "Comentarios en tareas"
 
 msgid "Commit"
 msgstr "Hacer commit"
@@ -6621,15 +6636,15 @@ msgstr "No se pudo bifurcar la conversación"
 msgid "Couldn't cancel the move"
 msgstr "No se pudo cancelar el traslado"
 
-msgid "Couldn't change the automation"
-msgstr "No se pudo cambiar la automatización"
-
 msgid "Couldn't change the group color"
 msgstr "No se pudo cambiar el color del grupo"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "No se pudo cambiar el tamaño de la máquina: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "No se pudo cambiar el disparador"
 
 msgid "Couldn't check"
 msgstr "No se pudo comprobar"
@@ -6703,6 +6718,9 @@ msgstr "No se pudo terminar el traslado"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "No se sabe cómo va el traslado de este chat. Si no se trasladó, sigue en el espacio de trabajo de origen."
 
+msgid "Couldn't find the message"
+msgstr "No se pudo encontrar el mensaje"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "No se pudo terminar de eliminar los espacios de trabajo"
 
@@ -6759,11 +6777,14 @@ msgstr "No se pudieron cargar los comentarios de la revisión"
 msgid "Couldn't load runs"
 msgstr "No se pudieron cargar las ejecuciones"
 
-msgid "Couldn't load the automations."
-msgstr "No se pudieron cargar las automatizaciones."
-
 msgid "Couldn't load the Devs."
 msgstr "No se pudieron cargar los Devs."
+
+msgid "Couldn't load the events."
+msgstr "No se pudieron cargar los eventos."
+
+msgid "Couldn't load the triggers."
+msgstr "No se pudieron cargar los disparadores."
 
 msgid "Couldn't load this chat's messages."
 msgstr "No se pudieron cargar los mensajes de este chat."
@@ -7777,9 +7798,6 @@ msgstr "Eliminado {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} eliminado"
-
-msgid "Deleted an automation"
-msgstr "Automatización eliminada"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Registro de eventos"
 
 msgid "Event triggered"
 msgstr "Disparada por un evento"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "Los eventos van a {onlyDevName}. Solo te escribe cuando hace falta alguien."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "Los eventos van al Dev al que pertenece el disparador."
 
 msgid "Every {day}"
 msgstr "Cada {day}"
@@ -10554,9 +10578,6 @@ msgstr "Tiene acceso"
 msgid "Has conflicts"
 msgstr "Tiene conflictos"
 
-msgid "Has not run yet"
-msgstr "Aún no se ha ejecutado"
-
 msgid "Has uncommitted changes"
 msgstr "Tiene cambios sin commit"
 
@@ -11666,6 +11687,9 @@ msgstr "Sus comentarios e historial también se eliminan."
 msgid "Its connected accounts were disconnected."
 msgstr "Sus cuentas conectadas se han desconectado."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "Sus eventos ya no irán al Dev. Para detenerlo solo por un tiempo, ponlo en pausa."
+
 msgid "Its instructions"
 msgstr "Sus instrucciones"
 
@@ -11917,12 +11941,6 @@ msgstr "Última ejecución (resultado)"
 
 msgid "Last run (time)"
 msgstr "Última ejecución (hora)"
-
-msgid "Last run failed, {when}"
-msgstr "La última ejecución falló, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "La última ejecución funcionó, {when}"
 
 msgid "Last seen"
 msgstr "Visto por última vez"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Automatización creada"
-
-msgid "Made by {maker}"
-msgstr "Creada por {maker}"
-
-msgid "Made by you"
-msgstr "Creada por ti"
-
 msgid "Magenta"
 msgstr "Magenta"
 
@@ -12768,6 +12777,9 @@ msgstr "Gestionar cuentas en Ajustes → Agentes"
 
 msgid "Manage accounts…"
 msgstr "Gestionar cuentas…"
+
+msgid "Manage connected accounts"
+msgstr "Gestionar cuentas conectadas"
 
 msgid "Manage environment"
 msgstr "Administrar entorno"
@@ -14655,6 +14667,9 @@ msgstr "Notas"
 msgid "Nothing archived"
 msgstr "No hay nada archivado"
 
+msgid "Nothing came in yet."
+msgstr "Aún no ha llegado nada."
+
 msgid "Nothing finished yet."
 msgstr "Aún no hay nada terminado."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "En pausa"
 
-msgid "Paused an automation"
-msgstr "Automatización pausada"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatización pausada"
+
+msgid "Paused the trigger “{name}”"
+msgstr "Se pausó el disparador «{name}»"
 
 msgid "Paused when Paradev closed"
 msgstr "En pausa al cerrarse Paradev"
@@ -17825,6 +17840,9 @@ msgstr "¿Quitar {name}?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "¿Quitar {repo}? Todos los plugins sincronizados desde él se quitan de tu organización y de todos los miembros que los tengan instalados."
 
+msgid "Remove {title}?"
+msgstr "¿Quitar {title}?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "¿Quitar #{prNumber} de la cola de fusión?"
 
@@ -17952,6 +17970,9 @@ msgstr "Quitada de la cola de fusión"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Almacenamiento de la página eliminado"
+
+msgid "Removed the trigger “{name}”"
+msgstr "Se quitó el disparador «{name}»"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Reanudar al restablecerse"
 msgid "Resume automation"
 msgstr "Reanudar la automatización"
 
-msgid "Resumed an automation"
-msgstr "Automatización reanudada"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automatización reanudada"
@@ -18534,6 +18552,9 @@ msgstr "Automatización reanudada"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sesión de chat reanudada"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "Se reanudó el disparador «{name}»"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Muéstrame lo que puede hacer la CLI de Paradev. Ejecuta `paradev --help
 msgid "Show more"
 msgstr "Mostrar más"
 
+msgid "Show older events"
+msgstr "Mostrar eventos anteriores"
+
 msgid "Show on Sidebar"
 msgstr "Mostrar en la barra lateral"
 
@@ -21689,6 +21713,9 @@ msgstr "Título de la tarea"
 msgid "Task tracker updated"
 msgstr "Gestor de tareas actualizado"
 
+msgid "Task updates"
+msgstr "Novedades de tareas"
+
 msgid "Tasks"
 msgstr "Tareas"
 
@@ -22067,9 +22094,6 @@ msgstr "El Dev"
 
 msgid "The Dev can't post there."
 msgstr "El Dev no puede publicar allí."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "El Dev dejará de ejecutarla. Para detenerla solo por un tiempo, ponla en pausa."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "El dispositivo no respondió a tiempo. Puede que esté en reposo, ocupado o desconectado. Es posible que la ejecución haya empezado allí de todos modos, así que revisa el dispositivo antes de volver a ejecutarla."
@@ -23353,6 +23377,12 @@ msgstr "Dispara automatizaciones desde los mensajes de los canales de Teams."
 msgid "Triggers"
 msgstr "Disparadores"
 
+msgid "Triggers require the Pro plan."
+msgstr "Los disparadores requieren el plan Pro."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Los disparadores funcionan con las cuentas que conectas."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Cierto para el trabajo rutinario, todavía no para las refactorizaciones espinosas."
 
@@ -23415,7 +23445,6 @@ msgstr "Activar {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Activa Diseño y haz clic en la parte de la página que quieras cambiar."
-
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Convertir conversaciones de Slack en tareas, ejecutar agentes desde el espacio de trabajo y mantener al equipo al tanto allí donde empieza el trabajo."
@@ -24399,9 +24428,6 @@ msgstr "Esperando tu respuesta"
 
 msgid "Waiting on background work"
 msgstr "Esperando el trabajo en segundo plano"
-
-msgid "Waiting to run"
-msgstr "En espera de ejecución"
 
 msgid "Waking up…"
 msgstr "Despertando…"

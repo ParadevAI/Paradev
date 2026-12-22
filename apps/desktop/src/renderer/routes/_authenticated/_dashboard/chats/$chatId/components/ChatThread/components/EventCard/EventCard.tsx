@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type ChatState,
-	type EventStatus,
 	type Message,
 	renderMentions,
 } from "@superset/chats-core";
@@ -10,15 +9,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { LuReply } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { useEventStatus } from "../../../../hooks/useEventStatus";
 import { useEventSourceLabel } from "../../hooks/useEventSourceLabel";
-
-const DOT: Record<EventStatus | "working", string> = {
-	working: "bg-muted-foreground/40",
-	told: "bg-warning",
-	did: "bg-success",
-	skipped: "bg-muted-foreground/60",
-	failed: "bg-destructive",
-};
 
 interface EventCardProps {
 	state: ChatState;
@@ -29,7 +21,7 @@ interface EventCardProps {
 	onTalk: (message: Message) => void;
 }
 
-/** An automation's event that came to a Dev, and what the Dev did with it. */
+/** A trigger's event that came to a Dev, and what the Dev did with it. */
 export function EventCard({
 	state,
 	message,
@@ -38,6 +30,7 @@ export function EventCard({
 }: EventCardProps) {
 	const { t } = useLingui();
 	const sourceLabel = useEventSourceLabel();
+	const eventStatus = useEventStatus();
 	const event = message.event;
 	if (!event) return null;
 	const devId = message.authorDevId ?? "";
@@ -52,13 +45,7 @@ export function EventCard({
 						: state.members[ref.id]?.name) ?? t({ message: "someone" }),
 			)
 		: null;
-	const statusLabel = {
-		working: t({ message: "Working on it" }),
-		told: t({ message: "Told the chat" }),
-		did: t({ message: "Handled" }),
-		skipped: t({ message: "Nothing needed" }),
-		failed: t({ message: "Could not finish" }),
-	}[status];
+	const { label: statusLabel, dot } = eventStatus(status);
 	const sentAt = new Date(message.at);
 
 	return (
@@ -87,7 +74,7 @@ export function EventCard({
 							role="img"
 							aria-label={statusLabel}
 							title={statusLabel}
-							className={cn("size-2 shrink-0 rounded-full", DOT[status])}
+							className={cn("size-2 shrink-0 rounded-full", dot)}
 						/>
 						<span className="min-w-0 flex-1 truncate">
 							{sourceLabel(event.source)} · {event.automationName}

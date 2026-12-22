@@ -1053,6 +1053,9 @@ msgstr "{count} hostitelů používá starší službu hostitele než tato aplik
 msgid "{count} selected"
 msgstr "Vybráno: {count}"
 
+msgid "{count} today"
+msgstr "{count} dnes"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Proměnné nelze uložit ({count}). Podívejte se na zvýrazněné řádky"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "+{hiddenCount} dřívějších"
 
+msgid "+{more} more"
+msgstr "+{more} další"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> není připojen k Paradev relay, takže jeho běhy budou přeskočeny. Zkontrolujte jeho <1>nastavení hosta</1> a ujistěte se, že je na tom zařízení zapnutý přístup přes relay v Nastavení > Vzdálený přístup."
@@ -2200,8 +2206,8 @@ msgstr "Akce"
 msgid "Actions for {0}"
 msgstr "Akce pro {0}"
 
-msgid "Actions for {name}"
-msgstr "Akce pro {name}"
+msgid "Actions for {title}"
+msgstr "Akce pro {title}"
 
 msgid "Active"
 msgstr "Aktivní"
@@ -2541,6 +2547,9 @@ msgstr "Přidán 1 soubor do {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Přidá se jen při spuštění s promptem, např. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "Spouštěč „{name}“ přidán"
 
 msgid "Added to agent input"
 msgstr "Přidáno do vstupu agenta"
@@ -3863,6 +3872,9 @@ msgstr "Zpět na stránky"
 msgid "Back to the leaderboard"
 msgstr "Zpět na žebříček"
 
+msgid "Back to triggers"
+msgstr "Zpět na spouštěče"
+
 msgid "Backed by"
 msgstr "Podporují nás"
 
@@ -4575,12 +4587,12 @@ msgstr "Měnit nastavení ochrany soukromí"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Míra selhání změn na úrovni lidské éry nebo pod ní po dvě čtvrtletí po sobě."
 
-msgid "Changed an automation"
-msgstr "Automatizace změněna"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Konfigurace prostředí změněna"
+
+msgid "Changed the trigger “{name}”"
+msgstr "Spouštěč „{name}“ změněn"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -5515,6 +5527,9 @@ msgstr "Komentáře"
 
 msgid "Comments could not be loaded"
 msgstr "Komentáře se nepodařilo načíst"
+
+msgid "Comments on tasks"
+msgstr "Komentáře k úkolům"
 
 msgid "Commit"
 msgstr "Commitnout"
@@ -6621,15 +6636,15 @@ msgstr "Konverzaci se nepodařilo rozvětvit"
 msgid "Couldn't cancel the move"
 msgstr "Přesun se nepodařilo zrušit"
 
-msgid "Couldn't change the automation"
-msgstr "Automatizaci se nepodařilo změnit"
-
 msgid "Couldn't change the group color"
 msgstr "Barvu skupiny se nepodařilo změnit"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Velikost stroje se nepodařilo změnit: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "Spouštěč se nepodařilo změnit"
 
 msgid "Couldn't check"
 msgstr "Nepodařilo se ověřit"
@@ -6703,6 +6718,9 @@ msgstr "Přesun se nepodařilo ukončit"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Není známo, jak probíhá přesun tohoto chatu. Pokud se nepřesunul, je stále v původním pracovním prostoru."
 
+msgid "Couldn't find the message"
+msgstr "Zprávu se nepodařilo najít"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Mazání pracovních prostorů se nepodařilo dokončit"
 
@@ -6759,11 +6777,14 @@ msgstr "Nepodařilo se načíst komentáře k revizi"
 msgid "Couldn't load runs"
 msgstr "Běhy se nepodařilo načíst"
 
-msgid "Couldn't load the automations."
-msgstr "Automatizace se nepodařilo načíst."
-
 msgid "Couldn't load the Devs."
 msgstr "Devy se nepodařilo načíst."
+
+msgid "Couldn't load the events."
+msgstr "Události se nepodařilo načíst."
+
+msgid "Couldn't load the triggers."
+msgstr "Spouštěče se nepodařilo načíst."
 
 msgid "Couldn't load this chat's messages."
 msgstr "Zprávy tohoto chatu se nepodařilo načíst."
@@ -7777,9 +7798,6 @@ msgstr "Smazáno {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} smazán"
-
-msgid "Deleted an automation"
-msgstr "Automatizace smazána"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Protokol událostí"
 
 msgid "Event triggered"
 msgstr "Spuštěno událostí"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "Události dostává {onlyDevName}. Napíše vám, jen když je potřeba člověk."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "Události dostává Dev, kterému spouštěč patří."
 
 msgid "Every {day}"
 msgstr "Každý týden: {day}"
@@ -10554,9 +10578,6 @@ msgstr "Má přístup"
 msgid "Has conflicts"
 msgstr "Má konflikty"
 
-msgid "Has not run yet"
-msgstr "Zatím neproběhla"
-
 msgid "Has uncommitted changes"
 msgstr "Obsahuje necommitnuté změny"
 
@@ -11666,6 +11687,9 @@ msgstr "Smažou se i jeho komentáře a historie."
 msgid "Its connected accounts were disconnected."
 msgstr "Připojené účty byly odpojeny."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "Jeho události už Dev nebude dostávat. Pokud ho chcete jen na čas zastavit, pozastavte ho."
+
 msgid "Its instructions"
 msgstr "Jeho pokyny"
 
@@ -11917,12 +11941,6 @@ msgstr "Poslední běh (výsledek)"
 
 msgid "Last run (time)"
 msgstr "Poslední běh (čas)"
-
-msgid "Last run failed, {when}"
-msgstr "Poslední běh selhal, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "Poslední běh byl úspěšný, {when}"
 
 msgid "Last seen"
 msgstr "Naposledy viděn"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Automatizace vytvořena"
-
-msgid "Made by {maker}"
-msgstr "Autor: {maker}"
-
-msgid "Made by you"
-msgstr "Autor: vy"
-
 msgid "Magenta"
 msgstr "Purpurová"
 
@@ -12768,6 +12777,9 @@ msgstr "Spravovat účty v Nastavení → Agenti"
 
 msgid "Manage accounts…"
 msgstr "Správa účtů…"
+
+msgid "Manage connected accounts"
+msgstr "Spravovat připojené účty"
 
 msgid "Manage environment"
 msgstr "Spravovat prostředí"
@@ -14655,6 +14667,9 @@ msgstr "Poznámky"
 msgid "Nothing archived"
 msgstr "Nic archivovaného"
 
+msgid "Nothing came in yet."
+msgstr "Zatím nic nepřišlo."
+
 msgid "Nothing finished yet."
 msgstr "Zatím nic dokončeného."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Pozastaveno"
 
-msgid "Paused an automation"
-msgstr "Automatizace pozastavena"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatizace pozastavena"
+
+msgid "Paused the trigger “{name}”"
+msgstr "Spouštěč „{name}“ pozastaven"
 
 msgid "Paused when Paradev closed"
 msgstr "Pozastaveno při zavření aplikace Paradev"
@@ -17825,6 +17840,9 @@ msgstr "Odebrat {name}?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Odebrat {repo}? Všechny pluginy z něj synchronizované budou odebrány z vaší organizace i všem členům, kteří je mají nainstalované."
 
+msgid "Remove {title}?"
+msgstr "Odebrat {title}?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Odebrat #{prNumber} z fronty sloučení?"
 
@@ -17952,6 +17970,9 @@ msgstr "Odebráno z fronty slučování"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Úložiště stránky odebráno"
+
+msgid "Removed the trigger “{name}”"
+msgstr "Spouštěč „{name}“ odebrán"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Pokračovat po obnovení"
 msgid "Resume automation"
 msgstr "Pokračovat v automatizaci"
 
-msgid "Resumed an automation"
-msgstr "Automatizace obnovena"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Pozastavení automatizace zrušeno"
@@ -18534,6 +18552,9 @@ msgstr "Pozastavení automatizace zrušeno"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Chatovací relace navázána"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "Spouštěč „{name}“ obnoven"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Ukaž mi, co umí Paradev CLI. Spusť `paradev --help` a `paradev schema
 msgid "Show more"
 msgstr "Zobrazit více"
 
+msgid "Show older events"
+msgstr "Zobrazit starší události"
+
 msgid "Show on Sidebar"
 msgstr "Zobrazit na postranním panelu"
 
@@ -21689,6 +21713,9 @@ msgstr "Název úkolu"
 msgid "Task tracker updated"
 msgstr "Sledování úkolů aktualizováno"
 
+msgid "Task updates"
+msgstr "Aktualizace úkolů"
+
 msgid "Tasks"
 msgstr "Úkoly"
 
@@ -22067,9 +22094,6 @@ msgstr "Dev"
 
 msgid "The Dev can't post there."
 msgstr "Dev tam nemůže psát."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "Dev ji už nebude spouštět. Pokud ji chcete jen na čas zastavit, pozastavte ji."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Zařízení neodpovědělo včas. Může být v režimu spánku, zaneprázdněné nebo odpojené. Běh se na něm přesto mohl spustit, proto zařízení zkontrolujte, než jej spustíte znovu."
@@ -23353,6 +23377,12 @@ msgstr "Spouštějte automatizace ze zpráv v kanálech Teams."
 msgid "Triggers"
 msgstr "Spouštěče"
 
+msgid "Triggers require the Pro plan."
+msgstr "Spouštěče vyžadují tarif Pro."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Spouštěče běží na účtech, které připojíte."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Platí pro rutinní práci, zatím ne pro ošklivé refaktory."
 
@@ -23415,7 +23445,6 @@ msgstr "Zapnout {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
-
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."
@@ -24399,9 +24428,6 @@ msgstr "Čeká na váš vstup"
 
 msgid "Waiting on background work"
 msgstr "Čeká se na práci na pozadí"
-
-msgid "Waiting to run"
-msgstr "Čeká na spuštění"
 
 msgid "Waking up…"
 msgstr "Probouzí se…"

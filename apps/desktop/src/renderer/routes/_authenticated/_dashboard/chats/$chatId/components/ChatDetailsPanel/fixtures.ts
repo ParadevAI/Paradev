@@ -6,7 +6,8 @@ import {
 	bootstrap,
 	PRIYA,
 } from "@superset/chats-sync/test-fixtures";
-import type { ChatAutomation } from "./components/ChatTriggersPage";
+import type { ChatTriggers } from "./components/ChatTriggersPage";
+import type { TriggerEvent } from "./components/ChatTriggersPage/hooks/useTriggerEvents";
 
 export const NOW = new Date("2026-10-10T12:00:00.000Z");
 
@@ -120,64 +121,124 @@ export const MEMBERS = [
 
 const slackMessages = (
 	channelId: string,
-): ChatAutomation["triggers"][number] => ({
-	id: `trigger-${channelId}`,
+	account: string,
+): ChatTriggers["triggers"][number]["source"] => ({
 	kind: "slack",
 	config: {
 		event: "message_in_channel",
 		channels: { mode: "list", ids: [channelId] },
 	},
-	nextRunAt: null,
+	account,
 });
 
 /** Newest first, as the API lists them. The viewer owns the Dev of the first two. */
-export const AUTOMATIONS: ChatAutomation[] = [
-	{
-		id: "auto-support",
-		name: "Watch #support",
-		devId: "m-me",
-		enabled: true,
-		triggers: [slackMessages("C0123")],
-		triggerLabels: { C0123: "#support" },
-		madeBy: null,
-		lastRun: {
-			at: new Date("2026-10-10T10:00:00.000Z"),
-			status: "succeeded",
-			error: null,
+export const TRIGGERS: ChatTriggers = {
+	triggers: [
+		{
+			id: "auto-support",
+			title: "Watch #support",
+			devId: "m-me",
+			enabled: true,
+			source: slackMessages("C0123", "Acme"),
+			more: 0,
+			labels: { C0123: "#support" },
+			today: 12,
+			canChange: true,
 		},
-		canChange: true,
-	},
-	{
-		id: "auto-morning",
-		name: "Morning summary of open pull requests",
-		devId: "m-me",
-		enabled: false,
-		triggers: [
-			{
-				id: "trigger-morning",
+		{
+			id: "auto-morning",
+			title: "Morning summary of open pull requests",
+			devId: "m-me",
+			enabled: false,
+			source: {
 				kind: "schedule",
 				config: { rrule: "FREQ=DAILY;BYHOUR=9;BYMINUTE=0" },
-				nextRunAt: null,
+				account: null,
 			},
-		],
-		triggerLabels: {},
-		madeBy: { id: "u1", name: "harshith" },
-		lastRun: {
-			at: new Date("2026-10-08T09:00:00.000Z"),
-			status: "failed",
-			error: "GitHub is not connected.",
+			more: 0,
+			labels: {},
+			today: 0,
+			canChange: true,
 		},
-		canChange: true,
-	},
-	{
-		id: "auto-deals",
-		name: "Tell the group about new flight deals",
+		{
+			id: "auto-deals",
+			title: "Tell the group about new flight deals",
+			devId: "m-trip",
+			enabled: true,
+			source: slackMessages("C0456", "Trip deals"),
+			more: 2,
+			labels: { C0456: "#flight-deals" },
+			today: 1,
+			canChange: false,
+		},
+	],
+	taskUpdates: [
+		{ devId: "m-me", today: 2 },
+		{ devId: "m-trip", today: 1 },
+		{ devId: "m-scout", today: 0 },
+	],
+};
+
+const supportEvent = (
+	event: Pick<TriggerEvent, "id" | "title" | "outcome"> & Partial<TriggerEvent>,
+): TriggerEvent => ({
+	at: new Date("2026-10-10T10:00:00.000Z"),
+	devId: "m-me",
+	from: "Priya",
+	note: null,
+	link: null,
+	messageId: `message-${event.id}`,
+	taskId: null,
+	...event,
+});
+
+export const SUPPORT_EVENTS: TriggerEvent[] = [
+	supportEvent({
+		id: "e-working",
+		title: "The invoice page is empty",
+		outcome: "working",
+		at: new Date("2026-10-10T11:58:00.000Z"),
+	}),
+	supportEvent({
+		id: "e-told",
+		title: "A customer asks for a refund of €900",
+		outcome: "told",
+		note: "This is over the €500 limit, so someone needs to approve it.",
+		at: new Date("2026-10-10T11:20:00.000Z"),
+	}),
+	supportEvent({
+		id: "e-did",
+		title: "How do I change the email of my account?",
+		outcome: "did",
+		note: "Answered in the thread with the steps.",
+		link: "https://acme.slack.com/archives/C0123/p1760090400",
+	}),
+	supportEvent({
+		id: "e-skipped",
+		title: "Thanks, that worked!",
+		outcome: "skipped",
+		from: null,
+		at: new Date("2026-10-09T15:00:00.000Z"),
+	}),
+	supportEvent({
+		id: "e-failed",
+		title: "The export never ends",
+		outcome: "failed",
+		note: "The Dev ran out of time.",
+		messageId: null,
+		at: new Date("2026-10-01T15:00:00.000Z"),
+	}),
+];
+
+export const TASK_EVENTS: TriggerEvent[] = [
+	supportEvent({
+		id: "e-hotel",
+		title: "Ask the hotel about a late check-in",
+		outcome: "did",
 		devId: "m-trip",
-		enabled: true,
-		triggers: [slackMessages("C0456")],
-		triggerLabels: { C0456: "#flight-deals" },
-		madeBy: { id: PRIYA.id, name: "Priya" },
-		lastRun: null,
-		canChange: false,
-	},
+		note: "Moved the check-in to 23:00.",
+		link: "https://app.paradev.test/tasks/TRIP-2",
+		messageId: null,
+		taskId: "t-hotel",
+	}),
 ];

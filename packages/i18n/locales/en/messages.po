@@ -1053,6 +1053,9 @@ msgstr "{count} hosts run an older host service than this app"
 msgid "{count} selected"
 msgstr "{count} selected"
 
+msgid "{count} today"
+msgstr "{count} today"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variables can't be saved. See the highlighted rows"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "+{hiddenCount} earlier"
 
+msgid "+{more} more"
+msgstr "+{more} more"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
@@ -2200,8 +2206,8 @@ msgstr "Actions"
 msgid "Actions for {0}"
 msgstr "Actions for {0}"
 
-msgid "Actions for {name}"
-msgstr "Actions for {name}"
+msgid "Actions for {title}"
+msgstr "Actions for {title}"
 
 msgid "Active"
 msgstr "Active"
@@ -2541,6 +2547,9 @@ msgstr "Added 1 file to {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "Added the trigger “{name}”"
 
 msgid "Added to agent input"
 msgstr "Added to agent input"
@@ -3863,6 +3872,9 @@ msgstr "Back to pages"
 msgid "Back to the leaderboard"
 msgstr "Back to the leaderboard"
 
+msgid "Back to triggers"
+msgstr "Back to triggers"
+
 msgid "Backed by"
 msgstr "Backed by"
 
@@ -4575,12 +4587,12 @@ msgstr "Change your privacy-related settings"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 
-msgid "Changed an automation"
-msgstr "Changed an automation"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Changed environment config"
+
+msgid "Changed the trigger “{name}”"
+msgstr "Changed the trigger “{name}”"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -5515,6 +5527,9 @@ msgstr "Comments"
 
 msgid "Comments could not be loaded"
 msgstr "Comments could not be loaded"
+
+msgid "Comments on tasks"
+msgstr "Comments on tasks"
 
 msgid "Commit"
 msgstr "Commit"
@@ -6621,15 +6636,15 @@ msgstr "Couldn't branch the conversation"
 msgid "Couldn't cancel the move"
 msgstr "Couldn't cancel the move"
 
-msgid "Couldn't change the automation"
-msgstr "Couldn't change the automation"
-
 msgid "Couldn't change the group color"
 msgstr "Couldn't change the group color"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Couldn't change the machine size: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "Couldn't change the trigger"
 
 msgid "Couldn't check"
 msgstr "Couldn't check"
@@ -6703,6 +6718,9 @@ msgstr "Couldn't end the move"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 
+msgid "Couldn't find the message"
+msgstr "Couldn't find the message"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Couldn’t finish deleting workspaces"
 
@@ -6759,11 +6777,14 @@ msgstr "Couldn't load review comments"
 msgid "Couldn't load runs"
 msgstr "Couldn't load runs"
 
-msgid "Couldn't load the automations."
-msgstr "Couldn't load the automations."
-
 msgid "Couldn't load the Devs."
 msgstr "Couldn't load the Devs."
+
+msgid "Couldn't load the events."
+msgstr "Couldn't load the events."
+
+msgid "Couldn't load the triggers."
+msgstr "Couldn't load the triggers."
 
 msgid "Couldn't load this chat's messages."
 msgstr "Couldn't load this chat's messages."
@@ -7777,9 +7798,6 @@ msgstr "Deleted {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Deleted {name}"
-
-msgid "Deleted an automation"
-msgstr "Deleted an automation"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Event log"
 
 msgid "Event triggered"
 msgstr "Event triggered"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "Events go to {onlyDevName}. It messages you only when someone's needed."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "Events go to the Dev that owns the trigger."
 
 msgid "Every {day}"
 msgstr "Every {day}"
@@ -10554,9 +10578,6 @@ msgstr "Has access"
 msgid "Has conflicts"
 msgstr "Has conflicts"
 
-msgid "Has not run yet"
-msgstr "Has not run yet"
-
 msgid "Has uncommitted changes"
 msgstr "Has uncommitted changes"
 
@@ -11666,6 +11687,9 @@ msgstr "Its comments and history go with it."
 msgid "Its connected accounts were disconnected."
 msgstr "Its connected accounts were disconnected."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "Its events no longer go to the Dev. To only stop it for a while, pause it."
+
 msgid "Its instructions"
 msgstr "Its instructions"
 
@@ -11917,12 +11941,6 @@ msgstr "Last run (result)"
 
 msgid "Last run (time)"
 msgstr "Last run (time)"
-
-msgid "Last run failed, {when}"
-msgstr "Last run failed, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "Last run worked, {when}"
 
 msgid "Last seen"
 msgstr "Last seen"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Made an automation"
-
-msgid "Made by {maker}"
-msgstr "Made by {maker}"
-
-msgid "Made by you"
-msgstr "Made by you"
-
 msgid "Magenta"
 msgstr "Magenta"
 
@@ -12768,6 +12777,9 @@ msgstr "Manage accounts in Settings → Agents"
 
 msgid "Manage accounts…"
 msgstr "Manage accounts…"
+
+msgid "Manage connected accounts"
+msgstr "Manage connected accounts"
 
 msgid "Manage environment"
 msgstr "Manage environment"
@@ -14655,6 +14667,9 @@ msgstr "Notes"
 msgid "Nothing archived"
 msgstr "Nothing archived"
 
+msgid "Nothing came in yet."
+msgstr "Nothing came in yet."
+
 msgid "Nothing finished yet."
 msgstr "Nothing finished yet."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Paused"
 
-msgid "Paused an automation"
-msgstr "Paused an automation"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Paused automation"
+
+msgid "Paused the trigger “{name}”"
+msgstr "Paused the trigger “{name}”"
 
 msgid "Paused when Paradev closed"
 msgstr "Paused when Paradev closed"
@@ -17825,6 +17840,9 @@ msgstr "Remove {name}?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 
+msgid "Remove {title}?"
+msgstr "Remove {title}?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Remove #{prNumber} from the merge queue?"
 
@@ -17952,6 +17970,9 @@ msgstr "Removed from the merge queue"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Removed page storage"
+
+msgid "Removed the trigger “{name}”"
+msgstr "Removed the trigger “{name}”"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Resume at reset"
 msgid "Resume automation"
 msgstr "Resume automation"
 
-msgid "Resumed an automation"
-msgstr "Resumed an automation"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Resumed automation"
@@ -18534,6 +18552,9 @@ msgstr "Resumed automation"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Resumed chat session"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "Resumed the trigger “{name}”"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev s
 msgid "Show more"
 msgstr "Show more"
 
+msgid "Show older events"
+msgstr "Show older events"
+
 msgid "Show on Sidebar"
 msgstr "Show on Sidebar"
 
@@ -21689,6 +21713,9 @@ msgstr "Task title"
 msgid "Task tracker updated"
 msgstr "Task tracker updated"
 
+msgid "Task updates"
+msgstr "Task updates"
+
 msgid "Tasks"
 msgstr "Tasks"
 
@@ -22067,9 +22094,6 @@ msgstr "The Dev"
 
 msgid "The Dev can't post there."
 msgstr "The Dev can't post there."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "The Dev no longer runs it. To only stop it for a while, pause it."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
@@ -23353,6 +23377,12 @@ msgstr "Trigger automations from Teams channel messages."
 msgid "Triggers"
 msgstr "Triggers"
 
+msgid "Triggers require the Pro plan."
+msgstr "Triggers require the Pro plan."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Triggers run on accounts you connect."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "True for routine work, not yet for gnarly refactors."
 
@@ -23415,7 +23445,6 @@ msgstr "Turn on {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Turn on Design and click the part of the page you want to change."
-
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
@@ -24399,9 +24428,6 @@ msgstr "Waiting for your input"
 
 msgid "Waiting on background work"
 msgstr "Waiting on background work"
-
-msgid "Waiting to run"
-msgstr "Waiting to run"
 
 msgid "Waking up…"
 msgstr "Waking up…"

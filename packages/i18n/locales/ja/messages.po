@@ -1053,6 +1053,9 @@ msgstr "{count}台のホストがこのアプリより古いホストサービ�
 msgid "{count} selected"
 msgstr "{count}件を選択中"
 
+msgid "{count} today"
+msgstr "今日 {count} 件"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} 個の変数を保存できません。強調表示された行を確認してください"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "以前の{hiddenCount}件"
 
+msgid "+{more} more"
+msgstr "他 {more} 件"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0>はParadevリレーに接続されていないため、実行はスキップされます。<1>ホスト設定</1>を確認し、そのデバイスの「設定 > リモートアクセス」でリレーアクセスが有効になっていることを確認してください。"
@@ -2200,8 +2206,8 @@ msgstr "アクション"
 msgid "Actions for {0}"
 msgstr "{0}の操作"
 
-msgid "Actions for {name}"
-msgstr "{name} の操作"
+msgid "Actions for {title}"
+msgstr "{title} の操作"
 
 msgid "Active"
 msgstr "有効"
@@ -2541,6 +2547,9 @@ msgstr "1件のファイルを{where}に追加しました"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "プロンプト付きで起動するときのみ追加されます、例: <0>--</0>、<1>--prompt</1>、<2>-i</2>。"
+
+msgid "Added the trigger “{name}”"
+msgstr "トリガー「{name}」を追加しました"
 
 msgid "Added to agent input"
 msgstr "エージェントの入力欄に追加しました"
@@ -3863,6 +3872,9 @@ msgstr "ページ"
 msgid "Back to the leaderboard"
 msgstr "リーダーボードに戻る"
 
+msgid "Back to triggers"
+msgstr "トリガーに戻る"
+
 msgid "Backed by"
 msgstr "支援者"
 
@@ -4575,12 +4587,12 @@ msgstr "プライバシー関連の設定の変更"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "変更失敗率が2四半期連続で人間の時代の基準値以下に収まる。"
 
-msgid "Changed an automation"
-msgstr "オートメーションを変更しました"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "環境設定を変更しました"
+
+msgid "Changed the trigger “{name}”"
+msgstr "トリガー「{name}」を変更しました"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -5515,6 +5527,9 @@ msgstr "コメント"
 
 msgid "Comments could not be loaded"
 msgstr "コメントを読み込めませんでした"
+
+msgid "Comments on tasks"
+msgstr "タスクへのコメント"
 
 msgid "Commit"
 msgstr "コミット"
@@ -6621,15 +6636,15 @@ msgstr "会話を分岐できませんでした"
 msgid "Couldn't cancel the move"
 msgstr "移動をキャンセルできませんでした"
 
-msgid "Couldn't change the automation"
-msgstr "オートメーションを変更できませんでした"
-
 msgid "Couldn't change the group color"
 msgstr "グループの色を変更できませんでした"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "マシンサイズを変更できませんでした: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "トリガーを変更できませんでした"
 
 msgid "Couldn't check"
 msgstr "確認できませんでした"
@@ -6703,6 +6718,9 @@ msgstr "移動を終了できませんでした"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "このチャットの移動の状況がわかりません。移動していない場合は、元のワークスペースにあります。"
 
+msgid "Couldn't find the message"
+msgstr "メッセージが見つかりませんでした"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "ワークスペースの削除を完了できませんでした"
 
@@ -6759,11 +6777,14 @@ msgstr "レビューコメントを読み込めませんでした"
 msgid "Couldn't load runs"
 msgstr "実行履歴を読み込めませんでした"
 
-msgid "Couldn't load the automations."
-msgstr "オートメーションを読み込めませんでした。"
-
 msgid "Couldn't load the Devs."
 msgstr "Dev を読み込めませんでした。"
+
+msgid "Couldn't load the events."
+msgstr "イベントを読み込めませんでした。"
+
+msgid "Couldn't load the triggers."
+msgstr "トリガーを読み込めませんでした。"
 
 msgid "Couldn't load this chat's messages."
 msgstr "このチャットのメッセージを読み込めませんでした。"
@@ -7777,9 +7798,6 @@ msgstr "{deletedWhen}に削除 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name}を削除しました"
-
-msgid "Deleted an automation"
-msgstr "オートメーションを削除しました"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "イベントログ"
 
 msgid "Event triggered"
 msgstr "イベントトリガー"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "イベントは {onlyDevName} に届きます。人の対応が必要なときだけメッセージが届きます。"
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "イベントはトリガーを持つ Dev に届きます。"
 
 msgid "Every {day}"
 msgstr "毎週{day}"
@@ -10554,9 +10578,6 @@ msgstr "アクセス権あり"
 msgid "Has conflicts"
 msgstr "コンフリクトあり"
 
-msgid "Has not run yet"
-msgstr "まだ実行されていません"
-
 msgid "Has uncommitted changes"
 msgstr "未コミットの変更があります"
 
@@ -11666,6 +11687,9 @@ msgstr "コメントと履歴も削除されます。"
 msgid "Its connected accounts were disconnected."
 msgstr "接続済みのアカウントは切断されました。"
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "このトリガーのイベントは Dev に届かなくなります。しばらく止めるだけなら、一時停止してください。"
+
 msgid "Its instructions"
 msgstr "この Dev への指示"
 
@@ -11917,12 +11941,6 @@ msgstr "最終実行（結果）"
 
 msgid "Last run (time)"
 msgstr "最終実行（時刻）"
-
-msgid "Last run failed, {when}"
-msgstr "前回の実行は失敗（{when}）"
-
-msgid "Last run worked, {when}"
-msgstr "前回の実行は成功（{when}）"
 
 msgid "Last seen"
 msgstr "最終確認"
@@ -12712,15 +12730,6 @@ msgstr "macOS、Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS、Windows、Linux"
 
-msgid "Made an automation"
-msgstr "オートメーションを作成しました"
-
-msgid "Made by {maker}"
-msgstr "作成者: {maker}"
-
-msgid "Made by you"
-msgstr "作成者: あなた"
-
 msgid "Magenta"
 msgstr "マゼンタ"
 
@@ -12768,6 +12777,9 @@ msgstr "設定 → エージェント でアカウントを管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
+
+msgid "Manage connected accounts"
+msgstr "接続済みアカウントを管理"
 
 msgid "Manage environment"
 msgstr "環境を管理"
@@ -14655,6 +14667,9 @@ msgstr "ノート"
 msgid "Nothing archived"
 msgstr "アーカイブはありません"
 
+msgid "Nothing came in yet."
+msgstr "まだ何も届いていません。"
+
 msgid "Nothing finished yet."
 msgstr "完了したものはまだありません。"
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "一時停止"
 
-msgid "Paused an automation"
-msgstr "オートメーションを一時停止しました"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "オートメーションを一時停止しました"
+
+msgid "Paused the trigger “{name}”"
+msgstr "トリガー「{name}」を一時停止しました"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev の終了時に一時停止しました"
@@ -17825,6 +17840,9 @@ msgstr "{name} を削除しますか?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} を削除しますか？このリポジトリから同期されたプラグインはすべて、組織からも、インストール済みのすべてのメンバーからも削除されます。"
 
+msgid "Remove {title}?"
+msgstr "{title} を削除しますか？"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber} をマージキューから外しますか?"
 
@@ -17952,6 +17970,9 @@ msgstr "マージキューから外しました"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "ページのストレージを削除しました"
+
+msgid "Removed the trigger “{name}”"
+msgstr "トリガー「{name}」を削除しました"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "リセット時に再開"
 msgid "Resume automation"
 msgstr "オートメーションを再開"
 
-msgid "Resumed an automation"
-msgstr "オートメーションを再開しました"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "オートメーションを再開しました"
@@ -18534,6 +18552,9 @@ msgstr "オートメーションを再開しました"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "チャットセッションを再開しました"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "トリガー「{name}」を再開しました"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Paradev CLI で何ができるか見せてください。`paradev --help
 msgid "Show more"
 msgstr "もっと見る"
 
+msgid "Show older events"
+msgstr "以前のイベントを表示"
+
 msgid "Show on Sidebar"
 msgstr "サイドバーに表示"
 
@@ -21689,6 +21713,9 @@ msgstr "タスクのタイトル"
 msgid "Task tracker updated"
 msgstr "タスクの管理先を更新しました"
 
+msgid "Task updates"
+msgstr "タスクの更新"
+
 msgid "Tasks"
 msgstr "タスク"
 
@@ -22067,9 +22094,6 @@ msgstr "Dev"
 
 msgid "The Dev can't post there."
 msgstr "Dev はそこに投稿できません。"
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "Dev はこれを実行しなくなります。しばらく止めるだけなら、一時停止してください。"
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "デバイスが時間内に応答しませんでした。スリープ中、ビジー状態、または切断されている可能性があります。デバイス上で実行がすでに開始されている可能性があるため、再実行する前にデバイスを確認してください。"
@@ -23353,6 +23377,12 @@ msgstr "Teamsのチャンネルメッセージからオートメーションを�
 msgid "Triggers"
 msgstr "トリガー"
 
+msgid "Triggers require the Pro plan."
+msgstr "トリガーにはProプランが必要です。"
+
+msgid "Triggers run on accounts you connect."
+msgstr "トリガーは接続したアカウントで動作します。"
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "定型作業では成立しますが、厄介なリファクタリングではまだです。"
 
@@ -23415,7 +23445,6 @@ msgstr "{displayName} をオンにする"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
-
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slackの会話をタスクに変え、ワークスペースからエージェントを実行し、仕事が始まる場所でチームと共有できます。"
@@ -24399,9 +24428,6 @@ msgstr "入力を待っています"
 
 msgid "Waiting on background work"
 msgstr "バックグラウンド処理を待っています"
-
-msgid "Waiting to run"
-msgstr "実行待ち"
 
 msgid "Waking up…"
 msgstr "起動中…"

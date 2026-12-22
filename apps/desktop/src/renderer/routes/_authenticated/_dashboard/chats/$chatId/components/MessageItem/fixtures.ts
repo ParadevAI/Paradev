@@ -67,7 +67,7 @@ export const STATE = fromBootstrap(
 				groupId: "g-trip",
 				authorId: null,
 				authorDevId: "m-trip",
-				text: "Created the automation “Watch #support”",
+				text: "Added the trigger “Watch #support”",
 				automationChange: AUTOMATION_CHANGE,
 				at: "2026-10-10T09:04:00.000Z",
 			}),

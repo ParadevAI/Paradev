@@ -1053,6 +1053,9 @@ msgstr "{count} хостов работают на более старой ве�
 msgid "{count} selected"
 msgstr "Выбрано: {count}"
 
+msgid "{count} today"
+msgstr "{count} сегодня"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Нельзя сохранить переменные ({count}). См. выделенные строки"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "ещё +{hiddenCount} ранее"
 
+msgid "+{more} more"
+msgstr "ещё {more}"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> не подключён к реле Paradev, поэтому его запуски будут пропускаться. Проверьте <1>настройки хоста</1> и убедитесь, что на том устройстве включён доступ через реле в Настройки > Удалённый доступ."
@@ -2200,8 +2206,8 @@ msgstr "Действия"
 msgid "Actions for {0}"
 msgstr "Действия для {0}"
 
-msgid "Actions for {name}"
-msgstr "Действия для {name}"
+msgid "Actions for {title}"
+msgstr "Действия для {title}"
 
 msgid "Active"
 msgstr "Активна"
@@ -2541,6 +2547,9 @@ msgstr "В {where} добавлен 1 файл"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Добавляются только при запуске с промптом, например, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "Триггер «{name}» добавлен"
 
 msgid "Added to agent input"
 msgstr "Добавлено в поле ввода агента"
@@ -3863,6 +3872,9 @@ msgstr "К страницам"
 msgid "Back to the leaderboard"
 msgstr "Вернуться к рейтингу"
 
+msgid "Back to triggers"
+msgstr "Назад к триггерам"
+
 msgid "Backed by"
 msgstr "Нас поддерживают"
 
@@ -4575,12 +4587,12 @@ msgstr "Изменять настройки конфиденциальности
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Доля неудачных изменений на уровне человеческой эпохи или ниже два квартала подряд."
 
-msgid "Changed an automation"
-msgstr "Автоматизация изменена"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Конфигурация окружения изменена"
+
+msgid "Changed the trigger “{name}”"
+msgstr "Триггер «{name}» изменён"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -5515,6 +5527,9 @@ msgstr "Комментарии"
 
 msgid "Comments could not be loaded"
 msgstr "Не удалось загрузить комментарии"
+
+msgid "Comments on tasks"
+msgstr "Комментарии к задачам"
 
 msgid "Commit"
 msgstr "Закоммитить"
@@ -6621,15 +6636,15 @@ msgstr "Не удалось ответвить разговор"
 msgid "Couldn't cancel the move"
 msgstr "Не удалось отменить перенос"
 
-msgid "Couldn't change the automation"
-msgstr "Не удалось изменить автоматизацию"
-
 msgid "Couldn't change the group color"
 msgstr "Не удалось изменить цвет группы"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Не удалось изменить размер машины: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "Не удалось изменить триггер"
 
 msgid "Couldn't check"
 msgstr "Не удалось проверить"
@@ -6703,6 +6718,9 @@ msgstr "Не удалось завершить перенос"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Неизвестно, как идёт перенос этого чата. Если он не перенёсся, он всё ещё в исходной рабочей области."
 
+msgid "Couldn't find the message"
+msgstr "Не удалось найти сообщение"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Не удалось завершить удаление рабочих областей"
 
@@ -6759,11 +6777,14 @@ msgstr "Не удалось загрузить комментарии ревью
 msgid "Couldn't load runs"
 msgstr "Не удалось загрузить запуски"
 
-msgid "Couldn't load the automations."
-msgstr "Не удалось загрузить автоматизации."
-
 msgid "Couldn't load the Devs."
 msgstr "Не удалось загрузить список Dev."
+
+msgid "Couldn't load the events."
+msgstr "Не удалось загрузить события."
+
+msgid "Couldn't load the triggers."
+msgstr "Не удалось загрузить триггеры."
 
 msgid "Couldn't load this chat's messages."
 msgstr "Не удалось загрузить сообщения этого чата."
@@ -7777,9 +7798,6 @@ msgstr "Удалён {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} удалён"
-
-msgid "Deleted an automation"
-msgstr "Автоматизация удалена"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Журнал событий"
 
 msgid "Event triggered"
 msgstr "По событию"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "События получает {onlyDevName}. Вам придёт сообщение, только если нужен человек."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "События получает Dev, которому принадлежит триггер."
 
 msgid "Every {day}"
 msgstr "Каждую неделю: {day}"
@@ -10554,9 +10578,6 @@ msgstr "Есть доступ"
 msgid "Has conflicts"
 msgstr "Есть конфликты"
 
-msgid "Has not run yet"
-msgstr "Ещё не запускалась"
-
 msgid "Has uncommitted changes"
 msgstr "Есть незакоммиченные изменения"
 
@@ -11666,6 +11687,9 @@ msgstr "Комментарии и история тоже будут удале�
 msgid "Its connected accounts were disconnected."
 msgstr "Подключённые аккаунты были отключены."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "Dev больше не будет получать его события. Чтобы остановить его только на время, приостановите его."
+
 msgid "Its instructions"
 msgstr "Его инструкции"
 
@@ -11917,12 +11941,6 @@ msgstr "Последний запуск (результат)"
 
 msgid "Last run (time)"
 msgstr "Последний запуск (время)"
-
-msgid "Last run failed, {when}"
-msgstr "Последний запуск не удался, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "Последний запуск прошёл успешно, {when}"
 
 msgid "Last seen"
 msgstr "Последний раз в сети"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Автоматизация создана"
-
-msgid "Made by {maker}"
-msgstr "Автор: {maker}"
-
-msgid "Made by you"
-msgstr "Автор: вы"
-
 msgid "Magenta"
 msgstr "Пурпурный"
 
@@ -12768,6 +12777,9 @@ msgstr "Управлять аккаунтами в Настройки → Аге
 
 msgid "Manage accounts…"
 msgstr "Управление аккаунтами…"
+
+msgid "Manage connected accounts"
+msgstr "Управлять подключёнными аккаунтами"
 
 msgid "Manage environment"
 msgstr "Управлять окружением"
@@ -14655,6 +14667,9 @@ msgstr "Заметки"
 msgid "Nothing archived"
 msgstr "В архиве ничего нет"
 
+msgid "Nothing came in yet."
+msgstr "Пока ничего не пришло."
+
 msgid "Nothing finished yet."
 msgstr "Пока ничего не завершено."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Приостановлен"
 
-msgid "Paused an automation"
-msgstr "Автоматизация приостановлена"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Автоматизация приостановлена"
+
+msgid "Paused the trigger “{name}”"
+msgstr "Триггер «{name}» приостановлен"
 
 msgid "Paused when Paradev closed"
 msgstr "Приостановлено при закрытии Paradev"
@@ -17825,6 +17840,9 @@ msgstr "Удалить {name}?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Удалить {repo}? Все синхронизированные из него плагины будут удалены из вашей организации и у всех участников, которые их установили."
 
+msgid "Remove {title}?"
+msgstr "Удалить {title}?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Убрать #{prNumber} из очереди слияния?"
 
@@ -17952,6 +17970,9 @@ msgstr "Убрано из очереди объединения"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Хранилище страницы удалено"
+
+msgid "Removed the trigger “{name}”"
+msgstr "Триггер «{name}» удалён"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Продолжить после сброса"
 msgid "Resume automation"
 msgstr "Возобновить автоматизацию"
 
-msgid "Resumed an automation"
-msgstr "Автоматизация возобновлена"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Автоматизация возобновлена"
@@ -18534,6 +18552,9 @@ msgstr "Автоматизация возобновлена"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Сессия чата возобновлена"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "Триггер «{name}» возобновлён"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Покажи, что умеет Paradev CLI. Запусти `paradev --h
 msgid "Show more"
 msgstr "Показать больше"
 
+msgid "Show older events"
+msgstr "Показать более ранние события"
+
 msgid "Show on Sidebar"
 msgstr "Показать на боковой панели"
 
@@ -21689,6 +21713,9 @@ msgstr "Название задачи"
 msgid "Task tracker updated"
 msgstr "Система управления задачами обновлена"
 
+msgid "Task updates"
+msgstr "Обновления задач"
+
 msgid "Tasks"
 msgstr "Задачи"
 
@@ -22067,9 +22094,6 @@ msgstr "Dev"
 
 msgid "The Dev can't post there."
 msgstr "Dev не может публиковать там."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "Dev больше не будет её запускать. Чтобы остановить её только на время, приостановите её."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Устройство не ответило вовремя. Возможно, оно в спящем режиме, занято или отключено. Запуск всё же мог начаться на нём, поэтому проверьте устройство, прежде чем запускать снова."
@@ -23353,6 +23377,12 @@ msgstr "Запускайте автоматизации по сообщения�
 msgid "Triggers"
 msgstr "Триггеры"
 
+msgid "Triggers require the Pro plan."
+msgstr "Для триггеров нужен план Pro."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Триггеры работают с аккаунтами, которые вы подключаете."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Верно для рутины, но пока не для сложных рефакторингов."
 
@@ -23415,7 +23445,6 @@ msgstr "Включить {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Включите «Дизайн» и нажмите на ту часть страницы, которую хотите изменить."
-
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Превращайте обсуждения в Slack в задачи, запускайте агентов из рабочей области и держите команду в курсе там, где начинается работа."
@@ -24399,9 +24428,6 @@ msgstr "Ждёт вашего ответа"
 
 msgid "Waiting on background work"
 msgstr "Ожидание фоновых задач"
-
-msgid "Waiting to run"
-msgstr "Ожидает запуска"
 
 msgid "Waking up…"
 msgstr "Просыпается…"

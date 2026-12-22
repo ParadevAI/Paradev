@@ -21,7 +21,8 @@ interface EventSummaryProps {
 
 /**
  * A run of a Dev's events as one row: how many came in and from where, what the Dev did with them, and the events it
- * told the chat about as their own cards, since each needs a person. "Show all" opens every card in place.
+ * told the chat about as their own cards, since each needs a person. "Show all" opens every card in place, and so does
+ * a jump to one of the folded events.
  */
 export function EventSummary({
 	state,
@@ -34,6 +35,13 @@ export function EventSummary({
 	const sourceLabel = useEventSourceLabel();
 	const [open, setOpen] = useState(false);
 	const { counts } = stretch;
+	const isShown = (message: Message) => open || message.eventStatus === "told";
+	if (
+		stretch.events.some(
+			(message) => message.id === highlightedId && !isShown(message),
+		)
+	)
+		setOpen(true);
 	const devName = state.devs[stretch.devId]?.name ?? t({ message: "Dev" });
 
 	const sources = formatList(

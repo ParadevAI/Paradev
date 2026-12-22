@@ -20,16 +20,16 @@ interface AutomationCardProps {
 	onOpen: () => void;
 }
 
-/** What a Dev did to one of its automations: its name and what starts it, as they were then. */
+/** What a Dev did to one of its triggers: its name and what it listens to, as they were then. */
 export function AutomationCard({ change, onOpen }: AutomationCardProps) {
 	const { t } = useLingui();
 	const { name, action, triggers, labels } = change;
 	const actionLine: Record<AutomationAction, string> = {
-		created: t({ message: "Made an automation" }),
-		changed: t({ message: "Changed an automation" }),
-		paused: t({ message: "Paused an automation" }),
-		resumed: t({ message: "Resumed an automation" }),
-		deleted: t({ message: "Deleted an automation" }),
+		created: t({ message: `Added the trigger “${name}”` }),
+		changed: t({ message: `Changed the trigger “${name}”` }),
+		paused: t({ message: `Paused the trigger “${name}”` }),
+		resumed: t({ message: `Resumed the trigger “${name}”` }),
+		deleted: t({ message: `Removed the trigger “${name}”` }),
 	};
 	const Icon = ACTION_ICON[action];
 	return (
@@ -41,20 +41,16 @@ export function AutomationCard({ change, onOpen }: AutomationCardProps) {
 				"flex w-80 max-w-full flex-col gap-1.5 rounded-[18px] px-3.5 py-2.5 text-left",
 			)}
 		>
-			<span className="flex items-center gap-1.5 text-muted-foreground text-xs">
-				<Icon className="size-3.5 shrink-0" aria-hidden="true" />
-				{actionLine[action]}
+			<span className="flex min-w-0 items-start gap-1.5 text-sm">
+				<Icon
+					className="mt-1 size-3.5 shrink-0 text-muted-foreground"
+					aria-hidden="true"
+				/>
+				<span className="line-clamp-2 min-w-0 break-words font-medium leading-6">
+					{actionLine[action]}
+				</span>
 			</span>
 			<span className="flex min-w-0 max-w-full flex-col gap-0.5">
-				<span
-					className={cn(
-						"truncate font-medium text-sm leading-6",
-						action === "deleted" &&
-							"text-muted-foreground line-through decoration-1",
-					)}
-				>
-					{name}
-				</span>
 				{triggers.map((trigger, index) => (
 					<TriggerLine
 						// biome-ignore lint/suspicious/noArrayIndexKey: the card is a fixed record, its triggers never move

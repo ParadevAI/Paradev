@@ -11,19 +11,19 @@ import {
 } from "@superset/ui/alert-dialog";
 import { useState } from "react";
 
-interface DeleteAutomationDialogProps {
-	/** The automation to delete, or null when the dialog is closed. */
+interface RemoveTriggerDialogProps {
+	/** The trigger to remove, or null when the dialog is closed. */
 	name: string | null;
 	onCancel: () => void;
 	onConfirm: () => void;
 }
 
-/** Asks before a Dev's automation is deleted. */
-export function DeleteAutomationDialog({
+/** Asks before a trigger is removed. */
+export function RemoveTriggerDialog({
 	name,
 	onCancel,
 	onConfirm,
-}: DeleteAutomationDialogProps) {
+}: RemoveTriggerDialogProps) {
 	const [shown, setShown] = useState(name);
 	if (name !== null && name !== shown) setShown(name);
 	const title = shown ?? "";
@@ -37,11 +37,12 @@ export function DeleteAutomationDialog({
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
-						<Trans>Delete {title}?</Trans>
+						<Trans>Remove {title}?</Trans>
 					</AlertDialogTitle>
 					<AlertDialogDescription>
 						<Trans>
-							The Dev no longer runs it. To only stop it for a while, pause it.
+							Its events no longer go to the Dev. To only stop it for a while,
+							pause it.
 						</Trans>
 					</AlertDialogDescription>
 				</AlertDialogHeader>
@@ -50,7 +51,7 @@ export function DeleteAutomationDialog({
 						<Trans>Cancel</Trans>
 					</AlertDialogCancel>
 					<AlertDialogAction variant="destructive" onClick={onConfirm}>
-						<Trans>Delete</Trans>
+						<Trans>Remove</Trans>
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

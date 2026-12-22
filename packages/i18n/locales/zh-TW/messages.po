@@ -1053,6 +1053,9 @@ msgstr "{count} 台主機執行的主機服務比此應用程式舊"
 msgid "{count} selected"
 msgstr "已選取 {count} 個"
 
+msgid "{count} today"
+msgstr "今天 {count} 個"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "有 {count} 個變數無法儲存。請查看醒目標示的列"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "更早的+{hiddenCount}條"
 
+msgid "+{more} more"
+msgstr "另外 {more} 個"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0>沒有連線到Paradev中繼，它的執行會被跳過。請檢查它的<1>主機設定</1>，並確認該裝置的「設定>遠端存取」中開啟了中繼存取。"
@@ -2200,8 +2206,8 @@ msgstr "操作"
 msgid "Actions for {0}"
 msgstr "{0}的操作"
 
-msgid "Actions for {name}"
-msgstr "{name} 的操作"
+msgid "Actions for {title}"
+msgstr "{title} 的操作"
 
 msgid "Active"
 msgstr "啟用中"
@@ -2541,6 +2547,9 @@ msgstr "已向{where}新增1個檔案"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "僅在帶提示詞啟動時新增，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
+
+msgid "Added the trigger “{name}”"
+msgstr "新增了觸發器「{name}」"
 
 msgid "Added to agent input"
 msgstr "已加入代理程式輸入框"
@@ -3863,6 +3872,9 @@ msgstr "返回頁面"
 msgid "Back to the leaderboard"
 msgstr "返回排行榜"
 
+msgid "Back to triggers"
+msgstr "返回觸發器"
+
 msgid "Backed by"
 msgstr "投資方"
 
@@ -4575,12 +4587,12 @@ msgstr "變更你的隱私權相關設定"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "變更失敗率連續兩個季度不高於人類時代的基線。"
 
-msgid "Changed an automation"
-msgstr "變更了自動化"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "已變更環境設定"
+
+msgid "Changed the trigger “{name}”"
+msgstr "變更了觸發器「{name}」"
 
 msgid "Changelog"
 msgstr "更新日誌"
@@ -5515,6 +5527,9 @@ msgstr "評論"
 
 msgid "Comments could not be loaded"
 msgstr "無法載入留言"
+
+msgid "Comments on tasks"
+msgstr "任務評論"
 
 msgid "Commit"
 msgstr "提交"
@@ -6621,15 +6636,15 @@ msgstr "無法分叉對話"
 msgid "Couldn't cancel the move"
 msgstr "無法取消移動"
 
-msgid "Couldn't change the automation"
-msgstr "無法變更自動化"
-
 msgid "Couldn't change the group color"
 msgstr "無法變更群組顏色"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "無法變更機器規格：{0}"
+
+msgid "Couldn't change the trigger"
+msgstr "無法變更觸發器"
 
 msgid "Couldn't check"
 msgstr "無法檢查"
@@ -6703,6 +6718,9 @@ msgstr "無法結束移動"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "不清楚此聊天的移動進度。如果它沒有被移動，仍在原本的工作區中。"
 
+msgid "Couldn't find the message"
+msgstr "找不到該訊息"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "沒能完成工作區的刪除"
 
@@ -6759,11 +6777,14 @@ msgstr "無法載入審查評論"
 msgid "Couldn't load runs"
 msgstr "無法載入執行紀錄"
 
-msgid "Couldn't load the automations."
-msgstr "無法載入自動化。"
-
 msgid "Couldn't load the Devs."
 msgstr "無法載入 Dev。"
+
+msgid "Couldn't load the events."
+msgstr "無法載入事件。"
+
+msgid "Couldn't load the triggers."
+msgstr "無法載入觸發器。"
 
 msgid "Couldn't load this chat's messages."
 msgstr "無法載入此聊天的訊息。"
@@ -7777,9 +7798,6 @@ msgstr "{deletedWhen}刪除 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "已刪除{name}"
-
-msgid "Deleted an automation"
-msgstr "刪除了自動化"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "事件記錄"
 
 msgid "Event triggered"
 msgstr "事件觸發"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "事件會傳送給 {onlyDevName}。只有需要有人處理時，它才會傳訊息給你。"
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "事件會傳送給觸發器所屬的 Dev。"
 
 msgid "Every {day}"
 msgstr "每{day}"
@@ -10554,9 +10578,6 @@ msgstr "有存取權限"
 msgid "Has conflicts"
 msgstr "有衝突"
 
-msgid "Has not run yet"
-msgstr "尚未執行"
-
 msgid "Has uncommitted changes"
 msgstr "有未提交的改動"
 
@@ -11666,6 +11687,9 @@ msgstr "其留言和歷史記錄也會一併刪除。"
 msgid "Its connected accounts were disconnected."
 msgstr "其已連接的帳號已中斷連線。"
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "它的事件將不再傳送給 Dev。如果只想停一段時間，請暫停它。"
+
 msgid "Its instructions"
 msgstr "它的指示"
 
@@ -11917,12 +11941,6 @@ msgstr "上次執行（結果）"
 
 msgid "Last run (time)"
 msgstr "上次執行（時間）"
-
-msgid "Last run failed, {when}"
-msgstr "上次執行失敗，{when}"
-
-msgid "Last run worked, {when}"
-msgstr "上次執行成功，{when}"
 
 msgid "Last seen"
 msgstr "最後上線"
@@ -12712,15 +12730,6 @@ msgstr "macOS、Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS、Windows、Linux"
 
-msgid "Made an automation"
-msgstr "建立了自動化"
-
-msgid "Made by {maker}"
-msgstr "由 {maker} 建立"
-
-msgid "Made by you"
-msgstr "由你建立"
-
 msgid "Magenta"
 msgstr "品紅"
 
@@ -12768,6 +12777,9 @@ msgstr "在 設定 → 代理程式 中管理帳號"
 
 msgid "Manage accounts…"
 msgstr "管理帳號…"
+
+msgid "Manage connected accounts"
+msgstr "管理已連接帳號"
 
 msgid "Manage environment"
 msgstr "管理環境"
@@ -14655,6 +14667,9 @@ msgstr "筆記"
 msgid "Nothing archived"
 msgstr "沒有已歸檔的內容"
 
+msgid "Nothing came in yet."
+msgstr "還沒有收到任何事件。"
+
 msgid "Nothing finished yet."
 msgstr "尚無已完成的任務。"
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "已暫停"
 
-msgid "Paused an automation"
-msgstr "暫停了自動化"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "已暫停自動化"
+
+msgid "Paused the trigger “{name}”"
+msgstr "暫停了觸發器「{name}」"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev 關閉時已暫停"
@@ -17825,6 +17840,9 @@ msgstr "移除 {name}？"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "要移除 {repo} 嗎？從中同步的所有外掛都會從你的組織以及所有已安裝的成員那裡移除。"
 
+msgid "Remove {title}?"
+msgstr "移除 {title}？"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "將 #{prNumber} 移出合併佇列？"
 
@@ -17952,6 +17970,9 @@ msgstr "已移出合併佇列"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "已從頁面儲存空間移除"
+
+msgid "Removed the trigger “{name}”"
+msgstr "移除了觸發器「{name}」"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "重設後繼續"
 msgid "Resume automation"
 msgstr "恢復自動化"
 
-msgid "Resumed an automation"
-msgstr "繼續了自動化"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "已恢復自動化"
@@ -18534,6 +18552,9 @@ msgstr "已恢復自動化"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "已繼續聊天會話"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "繼續了觸發器「{name}」"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "向我展示 Paradev CLI 能做什麼。執行 `paradev --help` 和 `par
 msgid "Show more"
 msgstr "顯示更多"
 
+msgid "Show older events"
+msgstr "顯示較早的事件"
+
 msgid "Show on Sidebar"
 msgstr "顯示於側邊欄"
 
@@ -21689,6 +21713,9 @@ msgstr "任務標題"
 msgid "Task tracker updated"
 msgstr "任務管理位置已更新"
 
+msgid "Task updates"
+msgstr "任務更新"
+
 msgid "Tasks"
 msgstr "任務"
 
@@ -22067,9 +22094,6 @@ msgstr "Dev"
 
 msgid "The Dev can't post there."
 msgstr "該 Dev 無法在那裡發文。"
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "Dev 將不再執行它。如果只想停一段時間，請暫停它。"
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "裝置未及時回應。裝置可能處於睡眠狀態、忙碌中或已中斷連線。執行可能已在裝置上啟動，請先檢查裝置再重新執行。"
@@ -23353,6 +23377,12 @@ msgstr "用Teams頻道訊息觸發自動化。"
 msgid "Triggers"
 msgstr "觸發器"
 
+msgid "Triggers require the Pro plan."
+msgstr "觸發器需要Pro方案。"
+
+msgid "Triggers run on accounts you connect."
+msgstr "觸發器使用你連接的帳號執行。"
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "常規工作成立，棘手的重構還不行。"
 
@@ -23415,7 +23445,6 @@ msgstr "開啟 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "開啟「設計」，然後點擊頁面上想修改的部分。"
-
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack對話變成任務，從工作區執行代理程式，讓隊友在工作開始的地方保持同步。"
@@ -24399,9 +24428,6 @@ msgstr "等待你的輸入"
 
 msgid "Waiting on background work"
 msgstr "正在等待背景工作"
-
-msgid "Waiting to run"
-msgstr "等待執行"
 
 msgid "Waking up…"
 msgstr "正在喚醒…"

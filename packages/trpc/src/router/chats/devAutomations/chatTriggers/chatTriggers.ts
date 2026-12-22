@@ -175,9 +175,9 @@ export async function chatTriggerEvents(
 		triggerId: string;
 		devId?: string;
 		limit: number;
-		offset: number;
+		cursor: number;
 	},
-): Promise<{ events: ChatTriggerEvent[]; nextOffset: number | null }> {
+): Promise<{ events: ChatTriggerEvent[]; nextCursor: number | null }> {
 	await assertMember(userId, input.chatId);
 	const isTaskUpdates = input.triggerId === TASK_UPDATES;
 	const devs = (await devsIn(input.chatId))
@@ -203,7 +203,7 @@ export async function chatTriggerEvents(
 			chatIds: [input.chatId],
 			taskUpdates: isTaskUpdates,
 		},
-		{ since: new Date(0), limit: input.limit, offset: input.offset },
+		{ since: new Date(0), limit: input.limit, offset: input.cursor },
 	);
 	return {
 		events: events.map((event) => ({
@@ -218,6 +218,6 @@ export async function chatTriggerEvents(
 			messageId: event.messageId,
 			taskId: event.taskId,
 		})),
-		nextOffset,
+		nextCursor: nextOffset,
 	};
 }

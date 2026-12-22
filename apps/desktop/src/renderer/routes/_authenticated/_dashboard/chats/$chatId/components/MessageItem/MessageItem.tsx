@@ -47,7 +47,7 @@ export interface MessageActions {
 	details: (message: Message) => void;
 	openTask: (taskId: string) => void;
 	toggleTask: (taskId: string) => void;
-	/** Shows the chat's automations. */
+	/** Shows the chat's triggers. */
 	openTriggers: () => void;
 	fileLink: (fileId: string) => Promise<string>;
 	openFile: (file: SharedFile) => void;

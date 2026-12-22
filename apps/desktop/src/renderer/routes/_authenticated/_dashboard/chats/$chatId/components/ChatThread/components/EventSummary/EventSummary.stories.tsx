@@ -61,6 +61,19 @@ export const Opened: Story = {
 	},
 };
 
+export const OpensForAJumpToAFoldedEvent: Story = {
+	args: { highlightedId: QUIET[1]?.id },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Hide events" }),
+		).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", { name: "Talk about this" }),
+		).toHaveLength(QUIET.length);
+	},
+};
+
 export const WithToldEvent: Story = {
 	args: { stretch: stretchOf(STRETCH) },
 	play: async ({ canvasElement }) => {
