@@ -19,7 +19,7 @@ const RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 30_000];
 
 interface Deps {
 	api: Pick<SyncApi, "bootstrap" | "realtimeToken">;
-	/** The realtime Worker's channels, e.g. `ws://localhost:8787/realtime`. */
+	/** The realtime Worker's base, e.g. `ws://localhost:8787/realtime`. */
 	realtimeUrl: string;
 	/** A fresh `/bootstrap` (events heard while it was in flight replayed on top) and the clientIds the server has. */
 	onSnapshot: (fresh: ChatState, confirmedClientIds: Set<string>) => void;
@@ -41,12 +41,12 @@ interface Deps {
 }
 
 /**
- * Keeps a client's state in step with the server: bootstraps, then applies realtime events. Channels resume by seq
- * after a drop, replaying what was missed; a first connection, or a gap older than a channel keeps, re-bootstraps
+ * Keeps a client's state in step with the server: bootstraps, then applies realtime events. The channel resumes by seq
+ * after a drop, replaying what was missed; a first connection, or a gap older than the channel keeps, re-bootstraps
  * instead (replays of events already applied are harmless: applying events is idempotent). `refresh` re-bootstraps on
  * demand (e.g. a Retry button); `groupsChanged` does what the server's `groups.changed` does, for a client that just
- * joined or created a chat and shouldn't wait on realtime to see it whole and hear it; `resume` checks the sockets when
- * the app comes back to the foreground.
+ * joined or created a chat and shouldn't wait on realtime to see it whole; `resume` checks the socket when the app comes
+ * back to the foreground.
  */
 export function startSync(deps: Deps) {
 	const retryDelays = deps.retryDelaysMs ?? RETRY_DELAYS_MS;
@@ -103,11 +103,8 @@ export function startSync(deps: Deps) {
 		}
 	}
 
-	/** Joined, created or left a group: a new token lists the new channels, and a bootstrap brings the groups. */
-	function groupsChanged() {
-		realtime.refresh();
-		void refresh();
-	}
+	/** Joined, created or left a group: a bootstrap brings the groups. */
+	const groupsChanged = () => void refresh();
 
 	void refresh();
 	const realtime = connectRealtime({
@@ -115,9 +112,6 @@ export function startSync(deps: Deps) {
 		getToken: deps.api.realtimeToken,
 		onEvent: (event) => {
 			if (event.type === "groups.changed") return groupsChanged();
-			// The event drops the group; a new token, which no longer lists its channel, closes that.
-			if (event.type === "group.deleted" || event.type === "member.left")
-				realtime.refresh();
 			deps.onEvent(event);
 			inFlight?.push(event);
 			deps.signal({ type: "event", event, at: Date.now() });

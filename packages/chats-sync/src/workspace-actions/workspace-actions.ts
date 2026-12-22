@@ -33,7 +33,7 @@ interface Deps {
 	/** Waits before each quiet repeat of a change that got no answer (see `retryOnNetworkError`). */
 	retryDelaysMs?: number[];
 	/**
-	 * The viewer joined or created a chat: re-bootstrap and take a token for its channel now (the sync session's
+	 * The viewer joined or created a chat: re-bootstrap now (the sync session's
 	 * `groupsChanged`), so its Dev, messages and new messages show without waiting on realtime's `groups.changed`.
 	 */
 	groupsChanged: () => void;

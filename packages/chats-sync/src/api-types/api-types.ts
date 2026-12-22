@@ -543,7 +543,7 @@ export interface TriggerPatch {
 	paused?: boolean;
 }
 
-/** Events on the user's and groups' realtime channels. */
+/** Events on the person's realtime channel: their own and those of every chat they are in. */
 export type RealtimeEvent =
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
 	| ({ type: "message.created"; endsTurn?: boolean } & SentMessage)
@@ -566,15 +566,16 @@ export type RealtimeEvent =
 	/** A new version was published or restored (a draft going live included). */
 	| { type: "app.updated"; app: ApiApp }
 	| AppStorageEvent
-	/** On the user's channel: they joined or left a group, so their realtime channels change (a new token). */
+	/** The person joined or left a group: the client loads their groups again. */
 	| { type: "groups.changed" }
 	| { type: "group.updated"; group: { id: string; title: string } }
-	/** On each member's own channel: the group, and everything in it, is gone. */
+	/** The group, and everything in it, is gone. */
 	| { type: "group.deleted"; groupId: string; title: string; deletedBy: string }
 	| { type: "member.joined"; groupId: string; member: ApiMember }
 	/** A person left a group or was removed from it. */
 	| { type: "member.left"; groupId: string; userId: string }
-	| { type: "dev.updated"; dev: ApiDev }
+	/** `groupId`: a chat it is in, whose members hear this; absent on its owner's own copy. */
+	| { type: "dev.updated"; groupId?: string; dev: ApiDev }
 	| { type: "dev.deleted"; devId: string }
 	| ({ type: "group_dev.added" } & AddedGroupDev)
 	| { type: "group_dev.removed"; groupId: string; devId: string }
@@ -631,8 +632,8 @@ export type RealtimeEvent =
 export type SyncSignal =
 	| { type: "event"; event: RealtimeEvent; at: number }
 	/**
-	 * The viewer just made a Dev whose first turn is starting in its 1:1. Its `dev.status` and `turn.started` go
-	 * out before the app has the chat's channel, so the app says it's getting ready itself.
+	 * The viewer just made a Dev whose first turn is starting in its 1:1. Its `dev.status` and `turn.started` can
+	 * lag behind the answer that made it, so the app says it's getting ready itself.
 	 */
 	| { type: "first-turn"; devId: string; groupId: string; at: number }
 	| {

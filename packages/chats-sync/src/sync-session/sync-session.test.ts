@@ -11,24 +11,28 @@ import type { SyncStatus } from "../sync-status/sync-status.ts";
 import { apiMessage, bootstrap } from "../test-fixtures/test-fixtures.ts";
 import { startSync } from "./sync-session.ts";
 
-const CHANNEL = "group:g-me";
+const CHANNEL = "user:u1";
 const jwt = `h.${btoa(JSON.stringify({ exp: 4_000_000_000 })).replace(/=+$/, "")}.s`;
 
 /** One fake channel socket the test pushes frames into. */
 function fakeSocket() {
 	const listeners = new Map<string, ((event: unknown) => void)[]>();
-	const factory: SocketFactory = () => ({
-		readyState: 1,
-		send: () => {},
-		close: () => {},
-		addEventListener: (type: string, listener: (event: unknown) => void) =>
-			listeners.set(type, [...(listeners.get(type) ?? []), listener]),
-	});
+	let opened = 0;
+	const factory: SocketFactory = () => {
+		opened++;
+		return {
+			readyState: 1,
+			send: () => {},
+			close: () => {},
+			addEventListener: (type: string, listener: (event: unknown) => void) =>
+				listeners.set(type, [...(listeners.get(type) ?? []), listener]),
+		};
+	};
 	const fire = (frame: unknown) => {
 		for (const l of listeners.get("message") ?? [])
 			l({ data: JSON.stringify(frame) });
 	};
-	return { factory, fire };
+	return { factory, fire, opened: () => opened };
 }
 
 const deferred = <T>() => {
@@ -107,13 +111,12 @@ describe("startSync", () => {
 		session.stop();
 	});
 
-	test("group.deleted is applied without a re-bootstrap, and a fresh token closes the group's channel", async () => {
+	test("group.deleted is applied without a re-bootstrap or a new token", async () => {
 		const { session, socket, snapshots, events, tokens } = setup([
 			Promise.resolve(bootstrap()),
 		]);
 		await settle();
 		socket.fire({ type: "hello", channel: CHANNEL, seq: 1, resumed: true });
-		const before = tokens();
 		const deleted = {
 			type: "group.deleted",
 			groupId: "g-trip",
@@ -124,21 +127,31 @@ describe("startSync", () => {
 		await settle();
 		expect(events).toEqual([deleted]);
 		expect(snapshots).toHaveLength(1);
-		expect(tokens()).toBe(before + 1);
+		expect(tokens()).toBe(1);
 		session.stop();
 	});
 
-	test("groupsChanged, after joining or creating a chat, gets a fresh token and re-bootstraps without waiting on realtime", async () => {
-		const { session, snapshots, tokens } = setup([
+	test("joining or leaving a chat, said by the app or by the server, re-bootstraps on the same socket and token", async () => {
+		const { session, socket, snapshots, tokens } = setup([
+			Promise.resolve(bootstrap()),
 			Promise.resolve(bootstrap()),
 			Promise.resolve(bootstrap()),
 		]);
 		await settle();
-		const before = tokens();
+		socket.fire({ type: "hello", channel: CHANNEL, seq: 1, resumed: true });
 		session.groupsChanged();
 		await settle();
 		expect(snapshots).toHaveLength(2);
-		expect(tokens()).toBe(before + 1);
+		socket.fire({
+			type: "event",
+			channel: CHANNEL,
+			seq: 2,
+			data: { type: "groups.changed" },
+		});
+		await settle();
+		expect(snapshots).toHaveLength(3);
+		expect(tokens()).toBe(1);
+		expect(socket.opened()).toBe(1);
 		session.stop();
 	});
 

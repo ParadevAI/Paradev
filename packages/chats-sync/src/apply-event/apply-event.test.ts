@@ -443,6 +443,19 @@ describe("groups and Devs", () => {
 		});
 	});
 
+	test("dev.updated for a chat that isn't here (another organization's) adds no Dev", () => {
+		const dev = apiDev({ id: "m-elsewhere" });
+		const state = base();
+		expect(
+			applyEvent(state, { type: "dev.updated", groupId: "g-elsewhere", dev }),
+		).toBe(state);
+		expect(
+			applyEvent(state, { type: "dev.updated", groupId: "g-trip", dev }).devs[
+				"m-elsewhere"
+			],
+		).toBeDefined();
+	});
+
 	test("dev.updated sets a chosen look, and takes it back to automatic", () => {
 		const dressed = applyEvent(base(), {
 			type: "dev.updated",

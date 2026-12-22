@@ -96,7 +96,10 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 						: { ...c, memberIds: [...c.memberIds, event.member.id] },
 			);
 		case "dev.updated":
-			return upsertDev(state, event.dev);
+			// The channel also carries chats of the person's other organizations.
+			return event.groupId && !hasChat(state, event.groupId)
+				? state
+				: upsertDev(state, event.dev);
 		case "dev.deleted":
 			return removeDev(state, event.devId);
 		case "member.left":
@@ -129,7 +132,7 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 				: state;
 		// `app.storage` is for the app's frame, `task.activity` for an open task's detail, `trigger.changed`/`.deleted` for
 		// the triggers screens, and status/turn events for the live view, all through the store's signals;
-		// on `groups.changed` the store refreshes its realtime token and re-bootstraps. A newer server may also publish
+		// on `groups.changed` the store re-bootstraps. A newer server may also publish
 		// events this build doesn't know; dropping them beats losing the whole state.
 		default:
 			return state;
@@ -193,7 +196,7 @@ export function applyGroup(
 }
 
 /**
- * Merges rather than replaces: a group channel carries what every member may see, so it must not wipe the description
+ * Merges rather than replaces: a group's event carries what every member may see, so it must not wipe the description
  * text the owner's copy has, nor reword the owner's personal Dev as someone else's ("Alice's personal
  * Dev"): the owner's copy, which has `descriptionText`, keeps its own description.
  */

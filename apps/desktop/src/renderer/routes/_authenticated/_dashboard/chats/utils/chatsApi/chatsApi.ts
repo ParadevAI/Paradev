@@ -158,7 +158,10 @@ export function createChatsApi(
 				ChatsApi["messageDetails"]
 			>,
 		bootstrap: () => call(chats.bootstrap.query({ organizationId })),
-		realtimeToken: () => call(chats.realtimeTicket.query({ organizationId })),
+		realtimeToken: () =>
+			call(
+				chats.realtimeTicket.query({ organizationId, userChannelOnly: true }),
+			),
 		sendMessage: (groupId, body) =>
 			call(
 				chats.sendMessage.mutate({
