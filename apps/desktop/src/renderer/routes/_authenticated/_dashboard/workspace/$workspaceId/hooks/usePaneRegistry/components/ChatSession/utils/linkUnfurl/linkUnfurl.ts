@@ -16,6 +16,7 @@ type LinkUnfurler = (target: LinkTarget, webUrl: string) => LinkUnfurl | null;
 
 const HUGGING_FACE_HOST = /(^|\.)(huggingface\.co|hf\.co|hf\.space)$/;
 const HUGGING_FACE_FILE_PATH = /\/(blob|resolve|raw)\//;
+const HUGGING_FACE_SPACE_HOST = /(^|\.)hf\.space$/;
 
 const SERVICE_HOSTS: [RegExp, string][] = [
 	[/^mail\.google\.com$/, "gmail"],
@@ -130,7 +131,11 @@ const linearIssue: LinkUnfurler = ({ url }) => {
 const huggingfaceFile: LinkUnfurler = (target, webUrl) => {
 	const { url } = target;
 	if (!url || !HUGGING_FACE_HOST.test(url.hostname)) return null;
-	if (!HUGGING_FACE_FILE_PATH.test(url.pathname)) return null;
+	if (
+		!HUGGING_FACE_SPACE_HOST.test(url.hostname) &&
+		!HUGGING_FACE_FILE_PATH.test(url.pathname)
+	)
+		return null;
 	const unfurl = file(target, webUrl);
 	return unfurl?.label
 		? { icon: { kind: "plugin", name: "huggingface" }, label: unfurl.label }
