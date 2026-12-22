@@ -40,6 +40,7 @@ import {
 } from "./components/QuickAddPresets";
 import type { AutoApplyField } from "./constants";
 import type { PresetProjectOption } from "./preset-project-options";
+import { reorderVisiblePresets } from "./utils/reorderVisiblePresets";
 
 const DESCRIPTION_BY_PRESET_ID = new Map<string, string>(
 	HOST_AGENT_PRESETS.map((preset) => [preset.presetId, preset.description]),
@@ -344,27 +345,6 @@ export function PresetsSection({
 		[updatePreset],
 	);
 
-	const reorderPresets = useCallback(
-		(presetId: string, targetIndex: number) => {
-			const orderedIds = presetRows.map((preset) => preset.id);
-			const currentIndex = orderedIds.indexOf(presetId);
-			if (currentIndex === -1) return;
-			const target = [...visibleIds][targetIndex];
-			if (!target) return;
-			const targetOrder = orderedIds.indexOf(target);
-
-			const [moved] = orderedIds.splice(currentIndex, 1);
-			orderedIds.splice(targetOrder, 0, moved);
-
-			for (const [index, id] of orderedIds.entries()) {
-				collections.terminalPresets.update(id, (draft) => {
-					draft.tabOrder = index;
-				});
-			}
-		},
-		[collections.terminalPresets, presetRows, visibleIds],
-	);
-
 	const handleCellChange = useCallback(
 		(rowIndex: number, column: PresetColumnKey, value: string) => {
 			setLocalPresets((prev) =>
@@ -534,24 +514,30 @@ export function PresetsSection({
 
 	const handleLocalReorder = useCallback(
 		(fromIndex: number, toIndex: number) => {
-			setLocalPresets((prev) => {
-				const visible = prev.filter((row) => visibleIds.has(row.id));
-				const [removed] = visible.splice(fromIndex, 1);
-				visible.splice(toIndex, 0, removed);
-				let index = 0;
-				return prev.map((row) =>
-					visibleIds.has(row.id) ? visible[index++] : row,
-				);
-			});
+			setLocalPresets((prev) =>
+				reorderVisiblePresets(prev, visibleIds, fromIndex, toIndex),
+			);
 		},
 		[visibleIds],
 	);
 
 	const handlePersistReorder = useCallback(
 		(presetId: string, targetIndex: number) => {
-			reorderPresets(presetId, targetIndex);
+			const fromIndex = [...visibleIds].indexOf(presetId);
+			const ordered = reorderVisiblePresets(
+				presetRows,
+				visibleIds,
+				fromIndex,
+				targetIndex,
+			);
+			for (const [index, row] of ordered.entries()) {
+				if (row.tabOrder === index) continue;
+				collections.terminalPresets.update(row.id, (draft) => {
+					draft.tabOrder = index;
+				});
+			}
 		},
-		[reorderPresets],
+		[collections.terminalPresets, presetRows, visibleIds],
 	);
 
 	const handleCloseEditor = useCallback(() => {
