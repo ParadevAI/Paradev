@@ -17,7 +17,6 @@ import { waitUntil } from "@vercel/functions";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { anchorAttachments } from "../../lib/attachments";
 import { resolveMachineSize } from "../../lib/billing/plan";
-import { logControl } from "../../lib/control-log";
 import {
 	githubRepositoriesOutOfReach,
 	githubUserTokenFor,
@@ -32,6 +31,7 @@ import {
 import { pushWorkspaceAccess } from "../../lib/workspace-access";
 import { userError } from "../../trpc";
 import { recordCloudWorkspaceActivity } from "./activity";
+import { archiveCloudWorkspace } from "./archive";
 import { publishCloudWorkspaceJob } from "./jobs";
 import { assertMayBoot } from "./meter";
 import {
@@ -43,7 +43,6 @@ import {
 } from "./provision";
 import { queuedLaunch } from "./queued-launch";
 import { linkTask } from "./record";
-import { transitionCloudWorkspace } from "./transition";
 
 /** An environment this user may start a workspace from, or a user-facing NOT_FOUND. */
 export async function loadUsableEnvironment(args: {
@@ -315,18 +314,7 @@ async function start(args: StartCloudWorkspaceInput) {
 	try {
 		await args.beforeProvision?.(row.id);
 	} catch (error) {
-		const archived = await transitionCloudWorkspace({
-			id: row.id,
-			from: ["provisioning"],
-			to: "archived",
-		});
-		if (archived) {
-			logControl(
-				"workspace.archived",
-				{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
-				{ trigger: "move_failed" },
-			);
-		}
+		await archiveCloudWorkspace(row, { kind: "system" }, "move_failed");
 		throw error;
 	}
 	nudge(row.organizationId, "cloud_workspaces");

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces } from "@superset/db/schema";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 import {
 	sandboxGateApiKey,
@@ -10,7 +11,6 @@ import { eq } from "drizzle-orm";
 import { env } from "../../env";
 import { isMember } from "../../lib/cloud-guards";
 import { canOpenWorkspace } from "./access";
-import { isLiveStatus } from "./live";
 
 export type GateAddress =
 	| { target: string }
@@ -62,7 +62,7 @@ export async function gateAddress(
 		if (row.status === "awake" && row.sandboxUrl) {
 			return { target: row.sandboxUrl };
 		}
-		if (isLiveStatus(row.status)) return "asleep";
+		if (isLiveCloudWorkspaceStatus(row.status)) return "asleep";
 		if (row.status !== "provisioning") return "unknown";
 		if (now() >= deadline) return "provisioning";
 		await sleep();

@@ -2,6 +2,7 @@ import type {
 	CloudWorkspaceStatus,
 	StoredCloudWorkspaceStatus,
 } from "@superset/db/schema";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import semver from "semver";
 import type { ApiClientInfo } from "../../trpc";
 
@@ -36,7 +37,7 @@ export function cloudWorkspaceStatusFor(
 	status: StoredCloudWorkspaceStatus,
 ): CloudWorkspaceStatus {
 	if (!client || !readsOnlyLegacyStatus(client)) return status;
-	if (status === "awake" || status === "asleep") return "ready";
+	if (isLiveCloudWorkspaceStatus(status)) return "ready";
 	if (status === "archived") return "deleted";
 	return status;
 }

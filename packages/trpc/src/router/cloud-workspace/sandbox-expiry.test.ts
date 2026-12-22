@@ -432,10 +432,12 @@ describe("a stale record never marks a running box asleep", () => {
 			expiresAt: new Date(NOW + 60 * MINUTE),
 			sessionId: "session_1",
 		});
-		const asleepBranch = writes[0]?.where.match(
-			/"status" = \$(\d+) and "cloud_workspaces"\."sandbox_session_id" is distinct from \$(\d+)/,
+		const sameSessionBranch = writes[0]?.where.match(
+			/"sandbox_session_id" is distinct from \$(\d+) or \("cloud_workspaces"\."status" = \$(\d+)/,
 		);
-		expect(writes[0]?.params[Number(asleepBranch?.[1]) - 1]).toBe("asleep");
-		expect(writes[0]?.params[Number(asleepBranch?.[2]) - 1]).toBe("session_1");
+		expect(writes[0]?.params[Number(sameSessionBranch?.[1]) - 1]).toBe(
+			"session_1",
+		);
+		expect(writes[0]?.params[Number(sameSessionBranch?.[2]) - 1]).toBe("awake");
 	});
 });

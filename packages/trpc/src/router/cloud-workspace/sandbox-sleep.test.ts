@@ -24,7 +24,7 @@ async function reasonsAfter(
 ): Promise<Record<string, string | null>> {
 	await pg.exec(`
 		DROP TABLE IF EXISTS cloud_workspace_boots, cloud_workspaces;
-		CREATE TABLE cloud_workspaces (id text, organization_id text, status text, provider_sandbox_id text, sandbox_expires_at timestamptz, sandbox_session_id text, updated_at timestamptz);
+		CREATE TABLE cloud_workspaces (id text, organization_id text, status text, provider_sandbox_id text, sandbox_expires_at timestamptz, sandbox_session_id text, failure_reason text, failed_at timestamptz, updated_at timestamptz);
 		CREATE TABLE cloud_workspace_boots (id text, cloud_workspace_id text, vercel_session_id text, started_at timestamptz DEFAULT now(), stopped_at timestamptz, end_reason text, updated_at timestamptz);
 		INSERT INTO cloud_workspace_boots (id, cloud_workspace_id, vercel_session_id, stopped_at, end_reason) VALUES ${boots};
 	`);

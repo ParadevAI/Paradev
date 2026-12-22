@@ -172,6 +172,31 @@ Reap ==
   /\ box' = "stopped"
   /\ UNCHANGED <<name, stopName, status, expiresAt, now, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
 
+\* --- unarchive: a running box is recorded awake and watched, a stopped one
+\* asleep; a gone one is made again under a new name ----------------------
+Unarchive ==
+  /\ status = "archived"
+  /\ CASE box = "running" ->
+          /\ status' = "awake" /\ expiresAt' = boxExpires
+          /\ watch' = watch \cup {IdleAt(boxExpires)}
+          /\ UNCHANGED name
+       [] box = "stopped" ->
+          /\ status' = "asleep"
+          /\ UNCHANGED <<name, expiresAt, watch>>
+       [] OTHER ->
+          /\ status' = "provisioning" /\ name' = name + 1
+          /\ UNCHANGED <<expiresAt, watch>>
+  /\ UNCHANGED <<stopName, now, box, boxExpires, inflight, snap, closed, stopSeen, gen, snapGen>>
+
+\* --- the wait's retire: an asleep row past its wait, or a create stuck in
+\* provisioning, fails under a new name and its box is deleted. A wake in
+\* flight holds an open boot, which keeps the row; a running box is stopped
+\* first and the row kept for the next pass.
+Retire ==
+  /\ status \in {"asleep", "provisioning"} /\ "wake" \notin inflight /\ box /= "running"
+  /\ status' = "failed" /\ name' = name + 1 /\ box' = "none"
+  /\ UNCHANGED <<stopName, expiresAt, now, boxExpires, watch, inflight, snap, closed, stopSeen, gen, snapGen>>
+
 Done == now = MaxT /\ UNCHANGED vars
 
 Next ==
@@ -179,12 +204,13 @@ Next ==
   \/ WakeMove \/ WakeFindGone \/ WakeCreate \/ WakeAbandon
   \/ WakeRecord \/ TopUpExtend \/ TopUpRecord
   \/ StopBox \/ StopRecord \/ WatchFire
-  \/ ReconcileList \/ ReconcileApply \/ Archive \/ Reap \/ Done
+  \/ ReconcileList \/ ReconcileApply \/ Archive \/ Reap
+  \/ Unarchive \/ Retire \/ Done
 
 Spec == Init /\ [][Next]_vars
 
-\* Bound: at most MaxGen sessions per run of the model; wakes do not advance the clock.
-Bound == gen <= MaxGen /\ closed <= 2 /\ Cardinality(watch) <= 3
+\* Bound: at most MaxGen sessions and box names per run of the model; wakes do not advance the clock.
+Bound == gen <= MaxGen /\ name <= MaxGen /\ closed <= 2 /\ Cardinality(watch) <= 3
 
 \* --- the rules ----------------------------------------------------------
 \* A row never says asleep while its box runs, unless a wake is mid-flight.

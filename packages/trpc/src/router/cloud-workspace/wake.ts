@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import {
 	CLOUD_WORKSPACE_BOOTED_ATTRIBUTE,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
@@ -111,10 +112,6 @@ export async function wakeCloudWorkspace(
 	}
 }
 
-/**
- * A box another wake is making for this row: its boot is open and has no session yet.
- * A wake waits for that box instead of making its own boot and billing lock.
- */
 export function wakeFailureFields(
 	error: unknown,
 ): Record<string, string | number> {
@@ -132,6 +129,10 @@ export function wakeFailureFields(
 	};
 }
 
+/**
+ * A box another wake is making for this row: its boot is open and has no session yet.
+ * A wake waits for that box instead of making its own boot and billing lock.
+ */
 async function joinBootUnderWay(
 	row: CloudWorkspaceRow,
 ): Promise<CloudWorkspaceRow> {
@@ -145,7 +146,7 @@ async function joinBootUnderWay(
 		.select()
 		.from(cloudWorkspaces)
 		.where(eq(cloudWorkspaces.id, row.id));
-	if (current?.status !== "awake" && current?.status !== "asleep") {
+	if (!current || !isLiveCloudWorkspaceStatus(current.status)) {
 		throw new CloudWorkspaceNotStartedError();
 	}
 	return current;
@@ -155,26 +156,6 @@ const BOOT_UNDER_WAY_POLL_MS = 500;
 /** Deleting a box drops its session from Vercel's API; the admin cost mirror reads sessions every 10 minutes. */
 const COST_MIRROR_READ_MS = 20 * 60 * 1000;
 const WINNER_RECORD_MARGIN_MS = 15_000;
-
-async function otherWakeUnderWay(
-	cloudWorkspaceId: string,
-	ownBootId: string | null,
-): Promise<boolean> {
-	const [boot] = await db
-		.select({ id: cloudWorkspaceBoots.id })
-		.from(cloudWorkspaceBoots)
-		.where(
-			and(
-				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
-				isNull(cloudWorkspaceBoots.stoppedAt),
-				isNull(cloudWorkspaceBoots.vercelSessionId),
-				ownBootId ? ne(cloudWorkspaceBoots.id, ownBootId) : undefined,
-				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
-			),
-		)
-		.limit(1);
-	return Boolean(boot);
-}
 
 /** A session the row held before this wake can be a crashed box's, so only a newer one counts. */
 async function awaitOtherWake(
@@ -205,13 +186,16 @@ async function awaitOtherWake(
 				agentCredentialsChanged: false,
 			};
 		}
-		if (current?.status !== "asleep" && current?.status !== "awake") break;
+		if (!current || !isLiveCloudWorkspaceStatus(current.status)) break;
 		await systemClock.sleep(BOOT_UNDER_WAY_POLL_MS);
 	}
 	return null;
 }
 
-async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
+async function bootUnderWay(
+	cloudWorkspaceId: string,
+	except: string | null = null,
+): Promise<boolean> {
 	const [boot] = await db
 		.select({ id: cloudWorkspaceBoots.id })
 		.from(cloudWorkspaceBoots)
@@ -220,6 +204,7 @@ async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
 				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
 				isNull(cloudWorkspaceBoots.stoppedAt),
 				isNull(cloudWorkspaceBoots.vercelSessionId),
+				except ? ne(cloudWorkspaceBoots.id, except) : undefined,
 				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
 			),
 		)
@@ -335,10 +320,7 @@ async function wake(
 				.catch(() => {});
 		}
 		const refused = isCloudUsageRefusal(error);
-		if (
-			!refused &&
-			(await otherWakeUnderWay(row.id, bootId).catch(() => false))
-		) {
+		if (!refused && (await bootUnderWay(row.id, bootId).catch(() => false))) {
 			race.error = error;
 			return null;
 		}

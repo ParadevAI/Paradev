@@ -14,6 +14,7 @@ import {
 } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import { apiPhases, recordBootSpans } from "../../lib/sandbox";
+import { transitionCloudWorkspace } from "./transition";
 
 /** Sleep writes must not count as an edit: `updatedAt` orders and dates rows. */
 export const keepUpdatedAt = { updatedAt: sql`${cloudWorkspaces.updatedAt}` };
@@ -235,18 +236,16 @@ async function markAsleep(
 		...(sessionId ? { sandboxSessionId: sessionId } : {}),
 		...keepUpdatedAt,
 	};
-	const [slept] = await db
-		.update(cloudWorkspaces)
-		.set({ status: "asleep", ...recorded })
-		.where(
-			and(
-				eq(cloudWorkspaces.id, cloudWorkspaceId),
-				eq(cloudWorkspaces.status, "awake"),
-				eq(cloudWorkspaces.providerSandboxId, box),
-				stillStoppedSession(sessionId),
-			),
-		)
-		.returning({ organizationId: cloudWorkspaces.organizationId });
+	const slept = await transitionCloudWorkspace({
+		id: cloudWorkspaceId,
+		from: ["awake"],
+		to: "asleep",
+		set: recorded,
+		where: and(
+			eq(cloudWorkspaces.providerSandboxId, box),
+			stillStoppedSession(sessionId),
+		),
+	});
 	if (slept) {
 		nudge(slept.organizationId, "cloud_workspaces");
 		logControl(
