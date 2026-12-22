@@ -1,7 +1,5 @@
-import {
-	type WorkspacesFilters,
-	workspacesFilters,
-} from "@superset/ui/cloud-usage-page";
+import type { WorkspacesFilters } from "@superset/ui/cloud-usage-page";
+import { workspacesFilters } from "@superset/ui/cloud-usage-page/workspaces-filters";
 
 /** `period` is a period id; absent means the newest. The rest are the Workspaces page's filters. */
 export function cloudUsageSearch(

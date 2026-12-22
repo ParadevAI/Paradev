@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	existsSync,
 	mkdtempSync,
+	readFileSync,
 	realpathSync,
 	rmSync,
 	writeFileSync,
@@ -118,6 +119,49 @@ describe("shell env cache", () => {
 
 			const refreshedEnv = await getShellEnvironment({ forceRefresh: true });
 			expect(refreshedEnv.__SUPERSET_SHELL_ENV_REFRESH_TEST__).toBe("second");
+		} finally {
+			if (origZDOTDIR !== undefined) process.env.ZDOTDIR = origZDOTDIR;
+			else delete process.env.ZDOTDIR;
+			if (origShell !== undefined) process.env.SHELL = origShell;
+			else delete process.env.SHELL;
+			clearShellEnvCache();
+			rmSync(tmpDir, { recursive: true, force: true });
+		}
+	});
+
+	test("concurrent callers share one shell", async () => {
+		const { clearShellEnvCache, getShellEnvironment } = await import(
+			"./shell-env"
+		);
+		const zshPath = ["/bin/zsh", "/usr/bin/zsh"].find((candidate) =>
+			existsSync(candidate),
+		);
+		if (!zshPath) {
+			return;
+		}
+
+		const tmpDir = mkdtempSync(
+			join(realpathSync(tmpdir()), "shell-env-shared-test-"),
+		);
+		const spawnLogPath = join(tmpDir, "spawns");
+		writeFileSync(join(tmpDir, ".zshrc"), `echo spawn >> "${spawnLogPath}"\n`);
+
+		const origZDOTDIR = process.env.ZDOTDIR;
+		const origShell = process.env.SHELL;
+		process.env.SHELL = zshPath;
+		process.env.ZDOTDIR = tmpDir;
+		clearShellEnvCache();
+
+		try {
+			await Promise.all([
+				getShellEnvironment(),
+				getShellEnvironment(),
+				getShellEnvironment(),
+			]);
+
+			expect(readFileSync(spawnLogPath, "utf8").trim().split("\n")).toEqual([
+				"spawn",
+			]);
 		} finally {
 			if (origZDOTDIR !== undefined) process.env.ZDOTDIR = origZDOTDIR;
 			else delete process.env.ZDOTDIR;

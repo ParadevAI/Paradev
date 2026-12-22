@@ -38,9 +38,16 @@ const IGNORED_DIRS_REFRESH_MIN_MS = 5_000;
 /**
  * `.git/` top-level dirs whose churn never changes `git status`: `objects/**`
  * (fetch/gc/repack blobs — the bulk of idle churn), `lfs/**` (object cache),
- * `logs/**` (reflog). A real state change always touches refs/index/HEAD too.
+ * `logs/**` (reflog), `worktrees/**` (the private HEAD and index of linked
+ * worktrees, seen only from the main checkout). A real state change always
+ * touches refs/index/HEAD too.
  */
-const IGNORED_GIT_DIR_TOP_LEVELS = new Set(["objects", "lfs", "logs"]);
+const IGNORED_GIT_DIR_TOP_LEVELS = new Set([
+	"objects",
+	"lfs",
+	"logs",
+	"worktrees",
+]);
 
 /**
  * `.git/` files whose churn never changes `git status`: `FETCH_HEAD`, rewritten

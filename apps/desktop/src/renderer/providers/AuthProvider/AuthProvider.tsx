@@ -25,25 +25,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		let cancelled = false;
 
-		async function fetchSessionAndJwt(tokenAtStart: string) {
-			try {
-				await refetchSession();
-			} catch (err) {
+		function fetchSessionAndJwt(tokenAtStart: string) {
+			const session = refetchSession().catch((err: unknown) => {
 				console.warn(
 					"[AuthProvider] session refetch failed during hydration",
 					err,
 				);
-			}
-			try {
-				const res = await authClient.token();
-				// A response outliving the hydration timeout must not resurrect a
-				// JWT after sign-out or a token change.
-				if (res.data?.token && getAuthToken() === tokenAtStart) {
-					setJwt(res.data.token);
-				}
-			} catch (err) {
-				console.warn("[AuthProvider] JWT fetch failed during hydration", err);
-			}
+			});
+			const jwt = authClient
+				.token()
+				.then((res) => {
+					// A response outliving the hydration timeout must not resurrect a
+					// JWT after sign-out or a token change.
+					if (res.data?.token && getAuthToken() === tokenAtStart) {
+						setJwt(res.data.token);
+					}
+				})
+				.catch((err: unknown) => {
+					console.warn("[AuthProvider] JWT fetch failed during hydration", err);
+				});
+			return Promise.all([session, jwt]);
 		}
 
 		async function hydrate() {

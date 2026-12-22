@@ -25,7 +25,7 @@ import {
 	Plus,
 	Smartphone,
 } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
 	LuArrowDownToLine,
 	LuBot,
@@ -96,40 +96,43 @@ import type { OpenReviewDiff } from "../useReviewCommentNavigation";
 import type { TerminalLauncher } from "../useTerminalLauncher";
 import { AgentTerminalPane } from "./components/AgentTerminalPane";
 import { BrowserPane, BrowserPaneToolbar } from "./components/BrowserPane";
-import { ChangesListPane } from "./components/ChangesListPane";
 import { ChatPane } from "./components/ChatPane";
 import { ChatPaneTitle } from "./components/ChatPaneTitle";
-import { CommentPane } from "./components/CommentPane";
 import { CommentPaneHeaderExtras } from "./components/CommentPane/components/CommentPaneHeaderExtras";
 import { CommentPaneTitle } from "./components/CommentPane/components/CommentPaneTitle";
-import { DesktopPane } from "./components/DesktopPane";
-import { DiffPane } from "./components/DiffPane";
 import { DiffPaneHeaderSlot } from "./components/DiffPane/components/DiffPaneHeaderSlot";
 import {
 	diffPaneActionsSlotId,
 	diffPaneTitleSlotId,
 } from "./components/DiffPane/utils/headerSlots";
-import { FilePane } from "./components/FilePane";
-import { FilePaneHeaderExtras } from "./components/FilePane/components/FilePaneHeaderExtras";
-import { FilesTreePane } from "./components/FilesTreePane";
 import { FileViewLayout } from "./components/FileViewLayout";
-import { MobilePane } from "./components/MobilePane";
-import { PagePane } from "./components/PagePane";
 import { PagePaneHeaderExtras } from "./components/PagePaneHeaderExtras";
 import { PagePaneTitle } from "./components/PagePaneTitle";
-import { PagesListPane } from "./components/PagesListPane";
 import { PagesListPaneTitle } from "./components/PagesListPaneTitle";
 import { PendingCloudLaunchPane } from "./components/PendingCloudLaunchPane";
-import { PullRequestPane } from "./components/PullRequestPane";
 import { PullRequestPaneHeaderExtras } from "./components/PullRequestPane/components/PullRequestPaneHeaderExtras";
-import { ReviewPane } from "./components/ReviewPane";
-import { SubagentPane } from "./components/SubagentPane";
 import { TerminalPaneHeaderExtras } from "./components/TerminalPane/components/TerminalPaneHeaderExtras";
 import { TerminalPaneIcon } from "./components/TerminalPane/components/TerminalPaneIcon";
 import { TerminalSessionDropdown } from "./components/TerminalPane/components/TerminalSessionDropdown";
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
+import {
+	ChangesListPane,
+	CommentPane,
+	DesktopPane,
+	DiffPane,
+	FilePane,
+	FilePaneHeaderExtras,
+	FilesTreePane,
+	MobilePane,
+	PagePane,
+	PagesListPane,
+	PullRequestPane,
+	preloadLazyPanes,
+	ReviewPane,
+	SubagentPane,
+} from "./lazyPanes";
 import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
@@ -209,6 +212,10 @@ export function usePaneRegistry({
 	const { t } = useLingui();
 	const { workspace } = useWorkspace();
 	const workspaceId = workspace.id;
+	useEffect(() => {
+		const handle = requestIdleCallback(preloadLazyPanes);
+		return () => cancelIdleCallback(handle);
+	}, []);
 	const closeChatWithUndo = useUndoableChatClose({
 		workspaceId,
 		store,
