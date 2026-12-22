@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
+import { createConcurrencySlots } from "../../../runtime/concurrency-slots";
 import { createGitEnvResolver } from "../../../runtime/git";
 import { createUserSimpleGit } from "../../../runtime/git/simple-git";
 import type { HostServiceContext } from "../../../types";
@@ -67,20 +68,9 @@ import { attachSpawnFailureDiagnostics } from "./utils/spawn-failure-diagnostics
 // gitStatusRefreshLimiter; without a cap here, a burst of distinct-commit
 // diffs could occupy every pool worker ahead of limiter-admitted statuses.
 const MAX_CONCURRENT_COMMIT_FILE_TASKS = 2;
-let activeCommitFileTasks = 0;
-const commitFileWaiters: (() => void)[] = [];
-async function withCommitFilesSlot<T>(fn: () => Promise<T>): Promise<T> {
-	if (activeCommitFileTasks >= MAX_CONCURRENT_COMMIT_FILE_TASKS) {
-		await new Promise<void>((resolve) => commitFileWaiters.push(resolve));
-	}
-	activeCommitFileTasks++;
-	try {
-		return await fn();
-	} finally {
-		activeCommitFileTasks--;
-		commitFileWaiters.shift()?.();
-	}
-}
+const withCommitFilesSlot = createConcurrencySlots(
+	MAX_CONCURRENT_COMMIT_FILE_TASKS,
+);
 
 // Identical requests share one slot AND one task — deduping outside the
 // semaphore keeps same-commit bursts from consuming both cap slots or
