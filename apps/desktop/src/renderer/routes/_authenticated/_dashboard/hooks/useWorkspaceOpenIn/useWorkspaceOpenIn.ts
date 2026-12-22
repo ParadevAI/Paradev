@@ -7,6 +7,7 @@ import { useHotkey, useHotkeyDisplay } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useProjectDefaultApp } from "renderer/routes/_authenticated/hooks/useProjectDefaultApp";
 import { useThemeStore } from "renderer/stores";
+import { useCopyWorktreePath } from "../useCopyWorktreePath";
 
 interface UseWorkspaceOpenInOptions {
 	worktreePath: string | null;
@@ -41,20 +42,7 @@ export function useWorkspaceOpenIn({
 				}),
 			),
 	});
-	const copyPath = electronTrpc.external.copyPath.useMutation({
-		onSuccess: () =>
-			toast.success(
-				t({
-					message: "Path copied to clipboard",
-				}),
-			),
-		onError: (error) =>
-			toast.error(
-				t({
-					message: `Failed to copy path: ${error.message}`,
-				}),
-			),
-	});
+	const copyPath = useCopyWorktreePath();
 
 	const currentApp = useMemo(
 		() => getAppOption(resolvedApp) ?? null,
