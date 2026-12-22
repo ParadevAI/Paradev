@@ -10,13 +10,20 @@ import { Button } from "@superset/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@superset/ui/dialog";
 import { cn } from "@superset/ui/utils";
 import { useLiveQuery } from "@tanstack/react-db";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
-import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
-import { getAgentCommandText } from "renderer/lib/agent-launch-command";
+import {
+	useAgentConfigs,
+	v2AgentConfigsQueryOptions,
+} from "renderer/hooks/useAgentConfigs";
+import {
+	getAgentCommandText,
+	isRetiredAgentLink,
+} from "renderer/lib/agent-launch-command";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -74,6 +81,10 @@ export function PresetsSection({
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useAgentConfigs(activeHostUrl);
 
+	const { data: allAgents } = useQuery({
+		...v2AgentConfigsQueryOptions(activeHostUrl),
+		enabled: !!activeHostUrl,
+	});
 	const { data: presetRows = [] } = useLiveQuery(
 		(query) =>
 			query
@@ -95,8 +106,11 @@ export function PresetsSection({
 	// TerminalPresetRow is a superset of TerminalPreset — safe to cast
 	// for the prop-driven sub-components.
 	const serverPresets = useMemo<TerminalPreset[]>(
-		() => presetRows as unknown as TerminalPreset[],
-		[presetRows],
+		() =>
+			presetRows.filter(
+				(row) => !isRetiredAgentLink(row, allAgents),
+			) as unknown as TerminalPreset[],
+		[presetRows, allAgents],
 	);
 
 	const [localPresets, setLocalPresets] =
@@ -328,10 +342,12 @@ export function PresetsSection({
 			const orderedIds = presetRows.map((preset) => preset.id);
 			const currentIndex = orderedIds.indexOf(presetId);
 			if (currentIndex === -1) return;
-			if (targetIndex < 0 || targetIndex >= orderedIds.length) return;
+			const target = serverPresets[targetIndex];
+			if (!target) return;
+			const targetOrder = orderedIds.indexOf(target.id);
 
 			const [moved] = orderedIds.splice(currentIndex, 1);
-			orderedIds.splice(targetIndex, 0, moved);
+			orderedIds.splice(targetOrder, 0, moved);
 
 			for (const [index, id] of orderedIds.entries()) {
 				collections.terminalPresets.update(id, (draft) => {
@@ -339,7 +355,7 @@ export function PresetsSection({
 				});
 			}
 		},
-		[collections.terminalPresets, presetRows],
+		[collections.terminalPresets, presetRows, serverPresets],
 	);
 
 	const handleCellChange = useCallback(

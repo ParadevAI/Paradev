@@ -33,6 +33,14 @@ describe("isLinkedPresetVisible", () => {
 });
 
 describe("isLinkedPresetLaunchable", () => {
+	it("hides retired links after a host reset without hiding standalone scripts", () => {
+		const commands = ["polygraph session start"];
+		expect(
+			isLinkedPresetLaunchable({ agentId: "old", commands }, [], flagOn),
+		).toBe(false);
+		expect(isLinkedPresetLaunchable({ commands }, [], flagOn)).toBe(true);
+	});
+
 	const pdevPreset = { agentId: "uuid-pdev", commands: ["pdev --model x"] };
 	const claudePreset = { agentId: "uuid-claude", commands: ["claude"] };
 
