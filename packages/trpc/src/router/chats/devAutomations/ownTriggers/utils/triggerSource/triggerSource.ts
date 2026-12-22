@@ -25,7 +25,8 @@ type Source = { trigger: DraftTrigger; labels: Record<string, string> };
 const SCHEDULE_PROBLEMS = {
 	nothing_to_do: "It never runs",
 	invalid_schedule: "Its rrule or timezone is not valid",
-	too_frequent: "It runs more than once an hour, which is the most",
+	too_frequent:
+		"It runs more than once an hour: make it run at most once an hour",
 	in_the_past: "It never runs again",
 } as const;
 
