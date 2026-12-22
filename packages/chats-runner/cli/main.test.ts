@@ -3,6 +3,17 @@ import { join } from "node:path";
 
 const seen: Headers[] = [];
 const asked: string[] = [];
+const bodies: string[] = [];
+const WATCH = {
+	id: "22222222-2222-4333-8444-555555555555",
+	name: "Watch #support",
+	prompt: "Tell the chat about new questions.",
+	paused: false,
+	here: true,
+	madeBy: "you",
+	triggers: [{ kind: "slack", event: "message_in_channel", channels: ["C1"] }],
+	names: { C1: "#support" },
+};
 const HIT = {
 	chat: "Offsite team",
 	chatId: "c1",
@@ -12,6 +23,19 @@ const HIT = {
 	snippet: "…decided on Lisbon for the offsite.",
 };
 const answers: Record<string, unknown> = {
+	"/cli/automations": { automations: [WATCH], automation: WATCH },
+	"/cli/automations/options": {
+		lists: [
+			{
+				field: "channels",
+				total: 1,
+				options: [{ id: "C1", name: "#support" }],
+			},
+		],
+	},
+	[`/cli/automations/${WATCH.id}/pause`]: {
+		automation: { ...WATCH, paused: true },
+	},
 	"/cli/search": { hits: [HIT], next: "cursor-2" },
 	"/cli/messages/1a2b3c4d/around": {
 		chat: "Offsite team",
@@ -34,8 +58,9 @@ const answers: Record<string, unknown> = {
 };
 const api = Bun.serve({
 	port: 0,
-	fetch(request) {
+	async fetch(request) {
 		seen.push(request.headers);
+		if (request.method === "POST") bodies.push(await request.text());
 		const url = new URL(request.url);
 		asked.push(`${url.pathname}${url.search}`);
 		return Response.json(answers[url.pathname] ?? { people: [], devs: [] });
@@ -132,4 +157,44 @@ test("dev chat read --around asks for the messages around that id and marks it",
 			"",
 		].join("\n"),
 	);
+});
+
+test("dev automations looks up a channel and creates an automation that watches it", async () => {
+	const options = await output(
+		"automations",
+		"options",
+		"slack",
+		"--search",
+		"support",
+	);
+	expect(options.asked).toEqual([
+		"/cli/automations/options?source=slack&search=support",
+	]);
+	expect(options.printed).toBe("channels:\n  C1  #support\n");
+
+	bodies.length = 0;
+	const created = await output(
+		"automations",
+		"create",
+		WATCH.name,
+		"--prompt",
+		WATCH.prompt,
+		"--trigger",
+		JSON.stringify(WATCH.triggers[0]),
+	);
+	expect(bodies.map((body) => JSON.parse(body))).toEqual([
+		{ name: WATCH.name, prompt: WATCH.prompt, triggers: WATCH.triggers },
+	]);
+	expect(created.printed).toStartWith(
+		`Created ${WATCH.id}  Watch #support (active, made by you)`,
+	);
+});
+
+test("dev automations lists and pauses by id", async () => {
+	expect((await output("automations", "list")).printed).toContain(
+		"(C1 is #support)",
+	);
+	const paused = await output("automations", "pause", WATCH.id);
+	expect(paused.asked).toEqual([`/cli/automations/${WATCH.id}/pause`]);
+	expect(paused.printed).toContain("(paused, made by you)");
 });

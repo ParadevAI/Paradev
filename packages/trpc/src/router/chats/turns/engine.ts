@@ -38,6 +38,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import { env } from "../../../env";
 import { posthog } from "../../../lib/analytics";
+import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
 import {
@@ -513,6 +514,7 @@ export async function claimTurn(
 	});
 	const settled = ended as { turn: TurnRow; error: string | null } | null;
 	if (settled) {
+		publishRunChanged(settled.turn);
 		await settleTurnEvent(settled.turn, settled);
 		await settleDevStatus(settled.turn, {
 			boxUp: (await deps.boxes.status(settled.turn.agentId)) !== null,
@@ -1365,6 +1367,10 @@ export async function enqueueAutomationTurn(
 	return turn.id;
 }
 
+function publishRunChanged(turn: TurnRow) {
+	if (turn.automationRunId) publishAutomationsChanged(turn.groupId);
+}
+
 /** A turn ended while waiting on a question: nobody will act on its answer. */
 async function closeTurnQuestions(turnId: string) {
 	const closed = await db
@@ -1670,6 +1676,7 @@ export async function beginFunctionTurn(
 ): Promise<void> {
 	const running = async () => {
 		await setStatus(turn.agentId, turn.groupId, "running");
+		publishRunChanged(turn);
 		publishChats(chatsGroupChannel(turn.groupId), {
 			type: "turn.started",
 			...turnEvent(turn),
@@ -1967,6 +1974,7 @@ export async function finishTurn(
 			...(error ? { error } : {}),
 			reason: endReason(ended ?? turn, error),
 		});
+		publishRunChanged(turn);
 		if (ended && inFunction && !opts.logged && !turn.settledAt) {
 			await endInSessionLog(deps, ended, now).catch((failure: unknown) =>
 				console.error(

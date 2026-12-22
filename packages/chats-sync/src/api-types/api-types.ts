@@ -1,5 +1,6 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type {
+	AutomationChange,
 	CallRecord,
 	EventStatus,
 	McpServer,
@@ -117,6 +118,8 @@ export interface ApiMessage {
 	/** Null while the Dev works on the event. */
 	eventStatus?: EventStatus | null;
 	eventNote?: string | null;
+	/** Set on a Dev's card for a change to one of its automations. */
+	automationChange?: AutomationChange | null;
 	clientId: string | null;
 	at: string;
 }
@@ -651,6 +654,8 @@ export type RealtimeEvent =
 			error?: string;
 			reason?: TurnEndReason;
 	  }
+	/** An automation of a Dev in the chat changed, or a run of one started or ended: read the chat's list again. */
+	| { type: "dev_automations.changed"; groupId: string }
 	| { type: "trigger.changed"; trigger: ApiTrigger }
 	| { type: "trigger.deleted"; groupId: string; triggerId: string }
 	/** A trigger turn took events (`finished` false), or is done (its outcome; a count of 0 when it gave them back); the same batch again replaces it. */

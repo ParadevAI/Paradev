@@ -10,6 +10,14 @@ import { waitUntil } from "@vercel/functions";
 import { and, eq, gte, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
+	changeOwn,
+	createOwn,
+	deleteOwn,
+	listOwn,
+	switchOwn,
+	triggerChoices,
+} from "../devAutomations/ownAutomations";
+import {
 	chatTaskDetail,
 	commentOnChatTask,
 	createChatTask,
@@ -450,6 +458,35 @@ async function tasks(deps: BoxApiDeps, request: Request, path: string) {
 	return json(200, { task: view });
 }
 
+/** `dev automations`: a Dev's changes to its own automations. */
+async function changeAutomations(
+	deps: BoxApiDeps,
+	request: Request,
+	path: string,
+) {
+	const claims = await requestTurn(deps.keys, request.headers);
+	if (path === "/cli/automations") {
+		return json(201, {
+			automation: await createOwn(claims, await request.json()),
+		});
+	}
+	const [, id, action] =
+		/^\/cli\/automations\/([0-9a-f-]{36})\/(update|pause|resume|delete)$/.exec(
+			path,
+		) ?? [];
+	if (!id) return json(404, { code: "not_found", message: "Unknown route" });
+	if (action === "delete") {
+		await deleteOwn(claims, id);
+		return new Response(null, { status: 204 });
+	}
+	return json(200, {
+		automation:
+			action === "update"
+				? await changeOwn(claims, id, await request.json())
+				: await switchOwn(claims, id, action === "resume"),
+	});
+}
+
 const noteText = z.object({ text: z.string().trim().min(1).max(2_000) });
 
 const waitSeconds = z.coerce
@@ -496,6 +533,17 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		return json(
 			200,
 			await readChatAround(claims, { messageId: around[1], ...counts }),
+		);
+	}
+	if (path === "/cli/automations")
+		return json(200, { automations: await listOwn(claims) });
+	if (path === "/cli/automations/options") {
+		return json(
+			200,
+			await triggerChoices(
+				claims,
+				Object.fromEntries(new URL(request.url).searchParams),
+			),
 		);
 	}
 	const answer = /^\/cli\/questions\/([0-9a-f-]{36})\/answer$/.exec(path);
@@ -567,6 +615,9 @@ export async function handleBoxRequest(
 		if (settle?.[1]) return await settled(deps, request, settle[1]);
 		const job = /^\/jobs\/([A-Za-z0-9_-]{1,100})\/events$/.exec(path);
 		if (job?.[1]) return await jobEvent(deps, request, job[1]);
+		if (path === "/cli/automations" || path.startsWith("/cli/automations/")) {
+			return await changeAutomations(deps, request, path);
+		}
 		await refuseHelperChange(deps.keys, request.headers);
 		if (path === "/cli/ask") return await ask(deps, request);
 		if (path === "/cli/notifications") return await notice(deps, request);

@@ -11,6 +11,7 @@ import { findOrgMembership } from "@superset/db/utils";
 import { and, eq } from "drizzle-orm";
 import { posthog } from "../../../lib/analytics";
 import { organizationFlagEnabled } from "../../../lib/feature-flags";
+import { publishAutomationsChanged } from "../../chats/devAutomations/utils/publishAutomationsChanged";
 import { failRunEvent, postEventMessage } from "../../chats/eventMessages";
 import {
 	enqueueAutomationTurn,
@@ -183,6 +184,18 @@ export async function dispatchToDev(
 	cause: RunCause,
 	deps: TurnDeps | null = chatsTurnRuntime(),
 	now = new Date(),
+): Promise<DispatchOutcome> {
+	const outcome = await startRun(automation, cause, deps, now);
+	if (outcome.status !== "conflict")
+		publishAutomationsChanged(automation.devGroupId);
+	return outcome;
+}
+
+async function startRun(
+	automation: DispatchableAutomation & DevTarget,
+	cause: RunCause,
+	deps: TurnDeps | null,
+	now: Date,
 ): Promise<DispatchOutcome> {
 	const check = await checkDevRuns(automation, deps?.flags ?? posthog);
 	const refusal = !check.ok

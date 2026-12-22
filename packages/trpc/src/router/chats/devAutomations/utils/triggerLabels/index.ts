@@ -1,1 +1,1 @@
-export { triggerLabels, unknownIds } from "./triggerLabels";
+export { triggerLabels } from "./triggerLabels";

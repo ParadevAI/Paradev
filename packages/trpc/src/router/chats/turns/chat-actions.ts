@@ -17,6 +17,7 @@ import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq, gt } from "drizzle-orm";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
+import { stepAutomations } from "../devAutomations/ownAutomations";
 import { reportEvent } from "../eventMessages";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -219,6 +220,7 @@ export function stepChatActions(
 		...(opts.reportsEvent
 			? { reportEvent: (input) => reportEvent(claims, input) }
 			: {}),
+		automations: stepAutomations(claims),
 		connect: (request) => showConnectCard(claims, request),
 		switchOn: (ready) => showSwitchOnCard(claims, ready),
 		async findByToolCall(toolCallId) {

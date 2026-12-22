@@ -122,7 +122,7 @@ export async function triggerLabels(
 }
 
 /** The ids that are not in a list that loaded: an empty list says nothing about them. */
-export const unknownIds = (found: NamedIds[]): string[] =>
+const unknownIds = (found: NamedIds[]): string[] =>
 	found.flatMap(({ field, ids, options }) =>
 		options.length
 			? ids

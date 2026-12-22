@@ -165,6 +165,9 @@ export const toMessage = (
 				eventNote: message.eventNote,
 			}
 		: {}),
+	...(message.automationChange
+		? { automationChange: message.automationChange }
+		: {}),
 	clientId: message.clientId,
 	at: message.createdAt.toISOString(),
 });

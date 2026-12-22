@@ -99,6 +99,7 @@ export const toMessage = (m: ApiMessage): Message => ({
 	...(m.event ? { event: m.event } : {}),
 	...(m.eventStatus ? { eventStatus: m.eventStatus } : {}),
 	...(m.eventNote ? { eventNote: m.eventNote } : {}),
+	...(m.automationChange ? { automationChange: m.automationChange } : {}),
 });
 
 /** A saved view as the apps keep it; the spec is read as the apps read any stored one. */

@@ -110,6 +110,8 @@ export interface Message {
 	eventStatus?: EventStatus;
 	/** The Dev's short note on what it did. */
 	eventNote?: string;
+	/** Set on a Dev's card for a change to one of its automations; `text` says it in plain words. */
+	automationChange?: AutomationChange;
 	/** This device's own file or voice note, still on its way up; never from the server. */
 	upload?: MessageUpload;
 	/**
@@ -117,6 +119,29 @@ export interface Message {
 	 * so a picture never blinks as its send is confirmed; never from the server.
 	 */
 	localUri?: string;
+}
+
+export type AutomationAction =
+	| "created"
+	| "changed"
+	| "paused"
+	| "resumed"
+	| "deleted";
+
+/** What starts an automation: the trigger's kind, and its settings as the provider names them. */
+export interface AutomationTrigger {
+	kind: string;
+	config: Record<string, unknown>;
+}
+
+/** What a Dev did to one of its automations, with the automation as it was then. */
+export interface AutomationChange {
+	automationId: string;
+	name: string;
+	action: AutomationAction;
+	triggers: AutomationTrigger[];
+	/** Names of the ids in the triggers, e.g. a Slack channel's "#support". */
+	labels: Record<string, string>;
 }
 
 /** An automation's event as its message shows it. `source` is the provider (github, linear, sentry, slack…) or "schedule". */

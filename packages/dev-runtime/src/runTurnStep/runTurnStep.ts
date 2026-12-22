@@ -41,6 +41,10 @@ import {
 } from "../backgroundTools/index.ts";
 import { BOX_DIRS } from "../boxClient/index.ts";
 import {
+	AUTOMATIONS_TOOL,
+	automationsExtension,
+} from "../chatTools/automationsTool/index.ts";
+import {
 	CHAT_SEARCH_TOOLS,
 	type ChatActions,
 	type ChatSearch,
@@ -253,7 +257,7 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		: mayHaveRunText(call.id);
 }
 
-const CHAT_POSTS = new Set(["reply", "send_update"]);
+const CHAT_POSTS = new Set(["reply", "send_update", AUTOMATIONS_TOOL]);
 
 async function chatPostNote(
 	chat: StepChatActions | undefined,
@@ -262,6 +266,10 @@ async function chatPostNote(
 	if (!chat) return undefined;
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
+	if (call.name === AUTOMATIONS_TOOL)
+		return found
+			? "the change was made, and its card is in the chat. Do not make it again."
+			: "it changed nothing.";
 	return found
 		? `it was posted (message ${found.messageId}). Do not post it again.`
 		: "it was not posted.";
@@ -585,6 +593,7 @@ export async function runTurnStep(
 					replyExtension(chat),
 					updateExtension(chat),
 					...(chat.reportEvent ? [reportEventExtension(chat.reportEvent)] : []),
+					...(chat.automations ? [automationsExtension(chat.automations)] : []),
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
@@ -685,6 +694,7 @@ export async function runTurnStep(
 						...(chat ? CHAT_TOOLS : []),
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
+						...(chat?.automations ? [AUTOMATIONS_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(saveOwnerNotes ? [OWNER_NOTES_TOOL] : []),
 						...(withSkills ? ["load_skill"] : []),

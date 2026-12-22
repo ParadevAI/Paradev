@@ -18,7 +18,6 @@ import { joinSlackTriggerChannels } from "../../../integration/slack/joinChannel
 import { publishChats } from "../../publish";
 import { messageView } from "../../views";
 import { publishAutomationsChanged } from "../utils/publishAutomationsChanged";
-import { triggerLabels } from "../utils/triggerLabels";
 
 type Automation = typeof automations.$inferSelect;
 type Message = typeof chatsMessages.$inferSelect;
@@ -53,7 +52,7 @@ function asDevs(row: Automation | undefined): DevAutomation {
 	return { ...row, devAgentId: row.devAgentId, devGroupId: row.devGroupId };
 }
 
-export const triggerColumns = {
+const triggerColumns = {
 	id: automationTriggers.id,
 	automationId: automationTriggers.automationId,
 	kind: automationTriggers.kind,
@@ -154,7 +153,7 @@ async function announce(card: Message | undefined, groupIds: string[]) {
 	});
 }
 
-/** `accountUserId`: whose connections name the triggers' ids and join their Slack channels. */
+/** `accountUserId`: whose connection joins the triggers' Slack channels. */
 export async function addAutomation(
 	input: {
 		organizationId: string;
@@ -165,13 +164,10 @@ export async function addAutomation(
 		name: string;
 		prompt: string;
 		triggers: DraftTrigger[];
+		labels: Record<string, string>;
 	},
 	by: { turn?: ChangingTurn; max?: number } = {},
 ): Promise<Automation> {
-	const { labels } = await triggerLabels(
-		input.triggers.map((trigger) => trigger.config),
-		{ organizationId: input.organizationId, userId: input.accountUserId },
-	);
 	const { row, card } = await dbWs.transaction(async (tx) => {
 		if (by.max !== undefined) {
 			await tx
@@ -196,7 +192,7 @@ export async function addAutomation(
 				agent: "dev",
 				devAgentId: input.devAgentId,
 				devGroupId: input.devGroupId,
-				triggerLabels: labels,
+				triggerLabels: input.labels,
 				tags: [],
 			})
 			.returning();
@@ -225,18 +221,11 @@ export async function changeAutomation(
 		name?: string;
 		prompt?: string;
 		triggers?: DraftTrigger[];
+		labels?: Record<string, string>;
 	},
 	turn?: ChangingTurn,
 ): Promise<Automation> {
 	const { triggers, accountUserId } = change;
-	const labels = triggers
-		? (
-				await triggerLabels(
-					triggers.map((trigger) => trigger.config),
-					{ organizationId: existing.organizationId, userId: accountUserId },
-				)
-			).labels
-		: undefined;
 	const { row, card } = await dbWs.transaction(async (tx) => {
 		const [row] = await tx
 			.update(automations)
@@ -244,7 +233,7 @@ export async function changeAutomation(
 				devGroupId: change.devGroupId ?? existing.devGroupId,
 				name: change.name,
 				prompt: change.prompt,
-				triggerLabels: labels,
+				triggerLabels: change.labels,
 			})
 			.where(eq(automations.id, existing.id))
 			.returning();

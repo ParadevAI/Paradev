@@ -171,6 +171,120 @@ async function taskCommand([action, ...args]: string[]) {
 	}
 }
 
+interface CliAutomation {
+	id: string;
+	name: string;
+	prompt: string;
+	paused: boolean;
+	here: boolean;
+	madeBy: string;
+	triggers: Record<string, unknown>[];
+	names: Record<string, string>;
+}
+
+const AUTOMATION_FLAGS = new Set([
+	"--name",
+	"--prompt",
+	"--trigger",
+	"--search",
+]);
+
+function formatAutomation(automation: CliAutomation): string {
+	const states = [
+		automation.paused ? "paused" : "active",
+		`made by ${automation.madeBy}`,
+		...(automation.here ? [] : ["runs in another chat"]),
+	];
+	const names = Object.entries(automation.names).map(
+		([id, name]) => `${id} is ${name}`,
+	);
+	return [
+		`${automation.id}  ${automation.name} (${states.join(", ")})`,
+		...automation.triggers.map(
+			(trigger) => `  --trigger '${JSON.stringify(trigger)}'`,
+		),
+		...(names.length ? [`  (${names.join(", ")})`] : []),
+		`  ${automation.prompt}`,
+	].join("\n");
+}
+
+function triggerFlags(args: string[]): unknown[] {
+	return args.flatMap((arg, i) => {
+		if (arg !== "--trigger") return [];
+		try {
+			return [JSON.parse(args[i + 1] ?? "")];
+		} catch {
+			throw new Error(`--trigger takes JSON, e.g. ${TRIGGER_EXAMPLE}`);
+		}
+	});
+}
+
+async function automationFields(args: string[]) {
+	const prompt = flag(args, "--prompt");
+	const triggers = triggerFlags(args);
+	return {
+		...(flag(args, "--name") ? { name: flag(args, "--name") } : {}),
+		...(prompt ? { prompt: await textOf([prompt]) } : {}),
+		...(triggers.length ? { triggers } : {}),
+	};
+}
+
+async function automationsCommand([action, ...args]: string[]) {
+	const id = args[0];
+	if (action === "list") {
+		const { automations } = (await call("/cli/automations")) as {
+			automations: CliAutomation[];
+		};
+		for (const automation of automations)
+			console.log(formatAutomation(automation));
+		if (automations.length === 0) console.log("No automations.");
+	} else if (action === "options" && id) {
+		const query = new URLSearchParams({ source: id });
+		const search = flag(args, "--search");
+		if (search) query.set("search", search);
+		const { lists } = (await call(`/cli/automations/options?${query}`)) as {
+			lists: {
+				field: string;
+				total: number;
+				options: { id: string; name: string }[];
+			}[];
+		};
+		for (const { field, total, options } of lists) {
+			console.log(`${field}:`);
+			for (const option of options)
+				console.log(`  ${option.id}  ${option.name}`);
+			if (total > options.length)
+				console.log(`  ${total - options.length} more: add --search "<name>"`);
+		}
+		if (lists.length === 0)
+			console.log(`Nothing found. Is ${id} connected, and the name right?`);
+	} else if (action === "create") {
+		const fields = await automationFields(args);
+		const name = fields.name ?? leading(args, AUTOMATION_FLAGS);
+		if (!name || !fields.prompt || !fields.triggers) throw new Error(USAGE);
+		const { automation } = (await call("/cli/automations", {
+			...fields,
+			name,
+		})) as { automation: CliAutomation };
+		console.log(`Created ${formatAutomation(automation)}`);
+	} else if (
+		(action === "update" || action === "pause" || action === "resume") &&
+		id
+	) {
+		const { automation } = (await call(
+			`/cli/automations/${id}/${action}`,
+			action === "update" ? await automationFields(args) : {},
+		)) as { automation: CliAutomation };
+		const said = { update: "Changed", pause: "Paused", resume: "Resumed" };
+		console.log(`${said[action]} ${formatAutomation(automation)}`);
+	} else if (action === "delete" && id) {
+		await call(`/cli/automations/${id}/delete`, {});
+		console.log("Deleted.");
+	} else {
+		throw new Error(USAGE);
+	}
+}
+
 const FILE_TYPES: Record<string, string> = {
 	".pdf": "application/pdf",
 	".png": "image/png",
@@ -263,6 +377,9 @@ async function readAround(given: string) {
 	}
 }
 
+const TRIGGER_EXAMPLE =
+	'{"kind":"slack","event":"message_in_channel","channels":["C0123"]}';
+
 const USAGE = `Usage:
   dev reply "<your reply>"        your answer in the chat (or - to read it from stdin)
   dev update "<a progress note>"  a message mid-turn
@@ -280,7 +397,14 @@ const USAGE = `Usage:
   dev task update <id> [--title] [--description] [--status todo|in_progress|done] [--assignee <name|me|none>] [--due "<when>"|none] [--remind]
   dev task start|done|reopen <id>
   dev task comment <id> "<note>"  a note on the task
-  dev task delete <id>`;
+  dev task delete <id>
+  dev automations list            what wakes you: your automations here
+  dev automations options <slack|github|linear|sentry|notion|microsoft_teams|gmail> [--search "<name>"]  the ids a trigger needs
+  dev automations create "<name>" --prompt "<what you do each time, or - for stdin>" --trigger '<json>' [--trigger '<json>']
+      --trigger '${TRIGGER_EXAMPLE}'
+      --trigger '{"kind":"schedule","rrule":"FREQ=DAILY;BYHOUR=9;BYMINUTE=0","timezone":"Europe/Berlin"}'
+  dev automations update <id> [--name "<name>"] [--prompt "<text>"] [--trigger '<json>']  triggers given replace them all
+  dev automations pause|resume|delete <id>`;
 
 const [command, ...rest] = process.argv.slice(2);
 
@@ -359,6 +483,8 @@ try {
 		console.log(saved);
 	} else if (command === "task") {
 		await taskCommand(rest);
+	} else if (command === "automations") {
+		await automationsCommand(rest);
 	} else if (command === "members") {
 		const { people, devs } = (await call("/cli/members")) as {
 			people: { id: string; name: string; role: string }[];

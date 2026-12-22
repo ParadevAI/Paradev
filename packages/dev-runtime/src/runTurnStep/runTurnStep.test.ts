@@ -655,6 +655,36 @@ describe("runTurnStep", () => {
 		expect(await offeredWith()).toBe(false);
 	});
 
+	test("the automations tool changes one through the chat actions, once for its call", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const paused: string[][] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[fauxToolCall("automations", { action: "pause", id: "a1" })],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(""),
+		]);
+		await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box,
+				chatActions: {
+					...fakeChat().actions,
+					automations: {
+						pause: async (id: string, call: string) => {
+							paused.push([id, call]);
+							throw new Error("not needed here");
+						},
+					} as never,
+				},
+				model,
+			}),
+		);
+		expect(paused).toEqual([["a1", expect.any(String)]]);
+	});
+
 	test("the owner's notes tool saves the whole notes the Dev gives it", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();

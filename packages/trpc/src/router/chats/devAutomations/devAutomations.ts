@@ -19,6 +19,7 @@ import {
 	hashWebhookToken,
 } from "../../automation/webhookSecret";
 import { chatsProcedure } from "../utils/chatsProcedure";
+import { chatAutomations } from "./chatAutomations";
 import {
 	addAutomation,
 	automationViews,
@@ -31,6 +32,8 @@ import {
 import { assertPlan } from "./utils/assertPlan";
 import { devRunStatus } from "./utils/devRunStatus";
 import { nameInput, promptInput, triggersInput } from "./utils/inputs";
+import { needsAccount } from "./utils/needsAccount";
+import { triggerLabels } from "./utils/triggerLabels";
 
 const RUNS_MAX = 50;
 
@@ -61,6 +64,22 @@ async function devAutomationFor(
 		throw new TRPCError({ code: "FORBIDDEN", message: NOT_THE_OWNER });
 	}
 	return { row, accountUserId: access.ownerUserId ?? userId };
+}
+
+async function labelsFor(
+	triggers: z.infer<typeof triggersInput>,
+	dev: { organizationId: string; ownerUserId: string | null },
+	userId: string,
+) {
+	const configs = triggers.map((trigger) => trigger.config);
+	const lacksAccount = dev.ownerUserId === null ? needsAccount(configs) : null;
+	if (lacksAccount)
+		throw new TRPCError({ code: "BAD_REQUEST", message: lacksAccount });
+	const { labels } = await triggerLabels(configs, {
+		organizationId: dev.organizationId,
+		userId,
+	});
+	return labels;
 }
 
 async function view(row: typeof automations.$inferSelect) {
@@ -104,6 +123,12 @@ export const devAutomationsRouter = {
 			return automationViews(rows);
 		}),
 
+	listForChat: chatsProcedure
+		.input(z.object({ chatId: z.string().uuid() }))
+		.query(({ ctx, input }) =>
+			chatAutomations(ctx.session.user.id, input.chatId),
+		),
+
 	create: chatsProcedure
 		.input(
 			z.object({
@@ -120,15 +145,17 @@ export const devAutomationsRouter = {
 			const check = await checkDevTarget(userId, target);
 			assertAllowed(check);
 			await assertPlan(check.organizationId);
+			const accountUserId = check.ownerUserId ?? userId;
 			return view(
 				await addAutomation({
 					...target,
 					organizationId: check.organizationId,
 					ownerUserId: userId,
-					accountUserId: check.ownerUserId ?? userId,
+					accountUserId,
 					name: input.name,
 					prompt: input.prompt,
 					triggers: input.triggers,
+					labels: await labelsFor(input.triggers, check, accountUserId),
 				}),
 			);
 		}),
@@ -148,14 +175,20 @@ export const devAutomationsRouter = {
 				change: true,
 			});
 			const devGroupId = input.chatId ?? row.devGroupId;
-			assertAllowed(await checkDevTarget(userId, { ...row, devGroupId }));
+			const check = await checkDevTarget(userId, { ...row, devGroupId });
+			assertAllowed(check);
 			return view(
 				await changeAutomation(row, {
 					accountUserId,
 					devGroupId,
 					name: input.name,
 					prompt: input.prompt,
-					triggers: input.triggers,
+					...(input.triggers
+						? {
+								triggers: input.triggers,
+								labels: await labelsFor(input.triggers, check, accountUserId),
+							}
+						: {}),
 				}),
 			);
 		}),

@@ -175,6 +175,8 @@ const READ_COMMANDS = [
 	["task", "list"],
 	["task", "show"],
 	["file", "list"],
+	["automations", "list"],
+	["automations", "options"],
 ];
 
 /** Why a helper may not run `dev <args>`, or null when it may. */
