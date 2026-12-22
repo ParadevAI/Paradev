@@ -27,7 +27,7 @@ The skill works in this order:
 2. If there is no session, it asks you before it runs `onecli connect`. You get a link and a short code. You open the link, check the code, and pick the vault, the services and the end time.
 3. The agent runs the command through OneCLI, for example `onecli exec -- gh pr list`. OneCLI checks the call against your rules, adds the key and sends it.
 
-Your rules decide each call outside the model. A call is allowed, blocked, or held until you approve it.
+Your rules decide each call that goes through OneCLI, outside the model. A call is allowed, blocked, or held until you approve it.
 
 ## MCP Server
 
@@ -55,7 +55,7 @@ onecli run --services github,stripe -- claude
 
 `github,stripe` is an example. Use the names of the services in your vault that this agent needs. This needs the machine signed in with `onecli login`. Each launch then gets its own session for those services only, and the session ends when the agent exits.
 
-Add `--enforce` to run the agent in a sandbox whose only way out is OneCLI. Without it, a call that does not use the proxy settings skips OneCLI, and no rule applies to that call.
+OneCLI sets proxy settings for the agent. A call that does not use them skips OneCLI, and no rule applies to that call. With `--enforce`, Claude Code's Bash tool can reach the network only through OneCLI. The rest of the agent is not confined.
 
 If a `onecli connect` session is already on the machine, OneCLI refuses `--services`. Leave it out and `onecli run -- claude` uses that session, or run `onecli disconnect` first.
 
@@ -63,7 +63,7 @@ Paradev's native chat does not use the launch command. It uses the session from 
 
 ## Limits
 
-- **`onecli connect` applies to the whole machine.** Until you run `onecli disconnect`, Claude Code on that machine sends its calls through OneCLI with that session, in every workspace.
+- **`onecli connect` applies to the whole machine.** Until you run `onecli disconnect`, Claude Code on that machine has OneCLI's proxy settings, in every workspace. Its calls that use them go through OneCLI with that session.
 - **The first `onecli run` changes Claude Code's settings.** It adds one OneCLI hook and installs the OneCLI skill.
 - **Plugin tools are not covered.** Tools that run on Paradev's servers, such as other plugins' tools, do not go through OneCLI.
 - **Cloud workspaces are not tested.** The `onecli` CLI has to be installed in the workspace.

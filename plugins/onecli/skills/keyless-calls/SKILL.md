@@ -9,9 +9,9 @@ OneCLI keeps the user's API keys in a vault. When you call an API through
 OneCLI, it adds the right key as the call leaves this computer. You never see
 a key, and you never ask the user for one.
 
-The user's rules decide every call, outside of you. A call is allowed, blocked,
-or held until the user approves it. You cannot change the rules, and you do not
-look for a way round them.
+The user's rules decide each call that goes through OneCLI, outside of you. A
+call is allowed, blocked, or held until the user approves it. You cannot change
+the rules, and you do not look for a way round them.
 
 This skill gets OneCLI ready in this workspace. Start at step 1.
 
@@ -21,11 +21,13 @@ This skill gets OneCLI ready in this workspace. Start at step 1.
 printenv ONECLI_GATEWAY
 ```
 
-- `true`: the user started you with `onecli run`. Your calls already go
-  through OneCLI. Call each API at its normal address and send no key. Run
-  `onecli services` once to see what this session covers. If it covers far
-  more services than the task needs, say so to the user. If the command
-  cannot answer, go on. Then skip to step 3.
+- `true`: the user started you with `onecli run`. Calls that use the proxy
+  settings you were started with already go through OneCLI. Call each API at
+  its normal address and send no key. Run `onecli status` and
+  `onecli services` once to see when this session ends and what it covers.
+  If it covers far more services than the task needs, or runs far longer,
+  say so to the user. If they cannot answer, tell the user the scope could
+  not be checked, and go on. Then skip to step 3.
 - Nothing printed: go to step 2.
 
 ## 2. Get a session, with the least access the task needs
@@ -69,8 +71,9 @@ Run `onecli status`. Stop at the first line below that fits.
   code, with a sign-in you connect only the services the task needs.
 
 Tell the user what `onecli connect` changes before you run it, and run it only
-when they agree: until `onecli disconnect`, Claude Code on this computer sends
-its calls through OneCLI with this session, in every workspace. Propose the
+when they agree: until `onecli disconnect`, Claude Code on this computer has
+OneCLI's proxy settings, in every workspace, and its calls that use them go
+through OneCLI with this session. Propose the
 services and the end time with it. `--no-profile` leaves their shell profile
 alone.
 
@@ -121,8 +124,9 @@ have in the vault and this agent needs, nothing more.
 This needs the computer signed in with `onecli login` (the `onecli connect`
 link-and-code setup from step 2 is not enough: with only that session,
 `--services` is refused). Signed in, each terminal launch gets its own session
-for those services only, and the session ends when the agent exits. Add
-`--enforce` and no call from that agent can skip OneCLI. The first run adds one
+for those services only, and the session ends when the agent exits. With
+`--enforce`, Claude Code's Bash tool can reach the network only through
+OneCLI. The rest of the agent is not confined. The first run adds one
 OneCLI hook to Claude Code's settings and installs the OneCLI skill.
 
 With a `onecli connect` session already on this computer, leave out
