@@ -45,9 +45,18 @@ const deferred = <T>() => {
 	return { promise, resolve, reject };
 };
 
+/** Handled already, so one not yet asked for isn't an unhandled rejection. */
+const refused = (error: Error) => {
+	const failed = Promise.reject<Bootstrap>(error);
+	failed.catch(() => {});
+	return failed;
+};
+
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-function setup(bootstraps: Promise<Bootstrap>[]) {
+/** `connectWaitMs` 0: the first bootstrap goes ahead before realtime says hello. */
+function setup(bootstraps: Promise<Bootstrap>[], connectWaitMs = 0) {
+	let asked = 0;
 	const socket = fakeSocket();
 	const snapshots: ChatState[] = [];
 	const events: RealtimeEvent[] = [];
@@ -59,7 +68,10 @@ function setup(bootstraps: Promise<Bootstrap>[]) {
 	let tokens = 0;
 	const session = startSync({
 		api: {
-			bootstrap: () => bootstraps.shift()!,
+			bootstrap: () => {
+				asked++;
+				return bootstraps.shift()!;
+			},
 			realtimeToken: async () => {
 				tokens++;
 				return { token: jwt, channels: [CHANNEL] };
@@ -74,6 +86,7 @@ function setup(bootstraps: Promise<Bootstrap>[]) {
 		onStatus: (status) => statuses.push([status, snapshots.length]),
 		statusDelayMs: 5,
 		retryDelaysMs: [10],
+		firstConnectionWaitMs: connectWaitMs,
 		onUnauthorized: () => unauthorized++,
 		socket: socket.factory,
 	});
@@ -86,10 +99,84 @@ function setup(bootstraps: Promise<Bootstrap>[]) {
 		statuses,
 		counts: () => ({ unauthorized, loadErrors }),
 		tokens: () => tokens,
+		bootstraps: () => asked,
 	};
 }
 
 describe("startSync", () => {
+	test("a start is one bootstrap, asked for once realtime is connected", async () => {
+		const { session, socket, snapshots, bootstraps } = setup(
+			[Promise.resolve(bootstrap())],
+			10_000,
+		);
+		await settle();
+		expect(bootstraps()).toBe(0);
+		socket.fire({ type: "hello", channel: CHANNEL, seq: 1, resumed: false });
+		await settle();
+		expect(bootstraps()).toBe(1);
+		expect(snapshots).toHaveLength(1);
+		session.stop();
+	});
+
+	test("a start with realtime slow to connect doesn't wait for it, and catches up once it does", async () => {
+		const { session, socket, bootstraps } = setup([
+			Promise.resolve(bootstrap()),
+			Promise.resolve(bootstrap()),
+		]);
+		await settle();
+		expect(bootstraps()).toBe(1);
+		socket.fire({ type: "hello", channel: CHANNEL, seq: 1, resumed: false });
+		expect(bootstraps()).toBe(2);
+		session.stop();
+	});
+
+	test("creating a chat is one bootstrap, whether the app or the server says so first", async () => {
+		for (const appFirst of [true, false]) {
+			const { session, socket, bootstraps } = setup(
+				Array.from({ length: 4 }, () => Promise.resolve(bootstrap())),
+			);
+			await settle();
+			const said = [
+				() => session.groupsChanged("g-new"),
+				() =>
+					socket.fire({
+						type: "event",
+						channel: CHANNEL,
+						seq: 2,
+						data: { type: "groups.changed", joinedGroupId: "g-new" },
+					}),
+			];
+			if (!appFirst) said.reverse();
+			for (const say of said) say();
+			expect(bootstraps()).toBe(2);
+			// Another chat, or one the server doesn't name, is a change of its own.
+			socket.fire({
+				type: "event",
+				channel: CHANNEL,
+				seq: 3,
+				data: { type: "groups.changed", joinedGroupId: "g-other" },
+			});
+			expect(bootstraps()).toBe(3);
+			await settle();
+			session.stop();
+		}
+	});
+
+	test("a chat left and joined again is loaded again", async () => {
+		const { session, socket, bootstraps } = setup(
+			Array.from({ length: 3 }, () => Promise.resolve(bootstrap())),
+		);
+		await settle();
+		const event = (seq: number, data: object) =>
+			socket.fire({ type: "event", channel: CHANNEL, seq, data });
+		event(2, { type: "groups.changed", joinedGroupId: "g-trip" });
+		event(3, { type: "member.left", groupId: "g-trip", userId: "u1" });
+		session.groupsChanged("g-trip");
+		expect(bootstraps()).toBe(3);
+		await settle();
+		session.stop();
+	});
+
 	test("an event heard while the bootstrap is in flight is replayed on top of its snapshot", async () => {
 		const first = deferred<Bootstrap>();
 		const { session, socket, snapshots, events, signals } = setup([
@@ -139,7 +226,7 @@ describe("startSync", () => {
 		]);
 		await settle();
 		socket.fire({ type: "hello", channel: CHANNEL, seq: 1, resumed: true });
-		session.groupsChanged();
+		session.groupsChanged("g-new");
 		await settle();
 		expect(snapshots).toHaveLength(2);
 		socket.fire({
@@ -161,6 +248,7 @@ describe("startSync", () => {
 			slow.promise,
 			Promise.resolve(bootstrap({ messages: [] })),
 		]);
+		await settle();
 		await session.refresh();
 		slow.resolve(bootstrap());
 		await settle();
@@ -195,11 +283,11 @@ describe("startSync", () => {
 	});
 
 	test("a 401 signs out; other failures are load errors", async () => {
-		const a = setup([Promise.reject(new ApiError(401, "unauthorized", "no"))]);
+		const a = setup([refused(new ApiError(401, "unauthorized", "no"))]);
 		await settle();
 		expect(a.counts()).toEqual({ unauthorized: 1, loadErrors: 0 });
 		a.session.stop();
-		const b = setup([Promise.reject(new TypeError("offline"))]);
+		const b = setup([refused(new TypeError("offline"))]);
 		await settle();
 		expect(b.counts()).toEqual({ unauthorized: 0, loadErrors: 1 });
 		b.session.stop();
@@ -209,10 +297,8 @@ describe("startSync", () => {
 	});
 
 	test("a refresh asked for while a retry waits takes its place; one success ends the retries", async () => {
-		const failed = Promise.reject(new TypeError("offline"));
-		failed.catch(() => {});
 		const { session, snapshots, counts } = setup([
-			failed,
+			refused(new TypeError("offline")),
 			Promise.resolve(bootstrap()),
 		]);
 		await settle();
@@ -227,12 +313,7 @@ describe("startSync", () => {
 	});
 
 	test("a failed bootstrap keeps reading updating and is tried again until one lands", async () => {
-		// Handled now, so the one not yet asked for isn't an unhandled rejection.
-		const offline = () => {
-			const failed = Promise.reject(new TypeError("offline"));
-			failed.catch(() => {});
-			return failed;
-		};
+		const offline = () => refused(new TypeError("offline"));
 		const { session, socket, snapshots, statuses, counts } = setup([
 			offline(),
 			offline(),

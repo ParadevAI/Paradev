@@ -16,6 +16,8 @@ import {
 
 /** A failed bootstrap's retries: quick at first (a blip), then every half minute. */
 const RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 30_000];
+/** How long the first bootstrap waits for realtime to connect, so that one bootstrap misses nothing. */
+const FIRST_CONNECTION_WAIT_MS = 1_000;
 
 interface Deps {
 	api: Pick<SyncApi, "bootstrap" | "realtimeToken">;
@@ -36,6 +38,8 @@ interface Deps {
 	statusDelayMs?: number;
 	/** How long to wait before trying a failed bootstrap again, one per attempt in a row, the last repeating. */
 	retryDelaysMs?: number[];
+	/** How long to wait for realtime before bootstrapping without it (`FIRST_CONNECTION_WAIT_MS` by default). */
+	firstConnectionWaitMs?: number;
 	onUnauthorized: () => void;
 	socket?: SocketFactory;
 }
@@ -43,7 +47,8 @@ interface Deps {
 /**
  * Keeps a client's state in step with the server: bootstraps, then applies realtime events. The channel resumes by seq
  * after a drop, replaying what was missed; a first connection, or a gap older than the channel keeps, re-bootstraps
- * instead (replays of events already applied are harmless: applying events is idempotent). `refresh` re-bootstraps on
+ * instead (replays of events already applied are harmless: applying events is idempotent). The first bootstrap starts
+ * when realtime connects, since one started earlier could miss an event from in between. `refresh` re-bootstraps on
  * demand (e.g. a Retry button); `groupsChanged` does what the server's `groups.changed` does, for a client that just
  * joined or created a chat and shouldn't wait on realtime to see it whole; `resume` checks the socket when the app comes
  * back to the foreground.
@@ -53,7 +58,7 @@ export function startSync(deps: Deps) {
 	let failures = 0;
 	let retry: ReturnType<typeof setTimeout> | null = null;
 	let stopped = false;
-	// Bootstraps can overlap (start + realtime connect); only the most recently started one may land.
+	// Bootstraps can overlap (a Retry button + realtime connect); only the most recently started one may land.
 	let refreshSeq = 0;
 	// Events heard while the latest bootstrap is in flight: its snapshot may predate them, so they're replayed on top.
 	let inFlight: RealtimeEvent[] | null = null;
@@ -64,7 +69,11 @@ export function startSync(deps: Deps) {
 		delayMs: deps.statusDelayMs,
 	});
 
+	// Chats whose joining only the app, or only the server, has said so far: the other one's word needs no bootstrap.
+	const joined = new Map<string, "app" | "server">();
+
 	async function refresh() {
+		clearTimeout(firstConnection);
 		if (retry) clearTimeout(retry);
 		retry = null;
 		const seq = ++refreshSeq;
@@ -103,15 +112,36 @@ export function startSync(deps: Deps) {
 		}
 	}
 
-	/** Joined, created or left a group: a bootstrap brings the groups. */
-	const groupsChanged = () => void refresh();
+	/** Joined (`joinedId`), created or left a group: a bootstrap brings the groups. */
+	function groupsChanged(joinedId: string | undefined, by: "app" | "server") {
+		if (joinedId) {
+			const said = joined.get(joinedId);
+			if (said && said !== by) {
+				joined.delete(joinedId);
+				return;
+			}
+			joined.set(joinedId, by);
+		}
+		void refresh();
+	}
 
-	void refresh();
+	function resync() {
+		joined.clear();
+		void refresh();
+	}
+
+	const firstConnection = setTimeout(
+		() => void refresh(),
+		deps.firstConnectionWaitMs ?? FIRST_CONNECTION_WAIT_MS,
+	);
 	const realtime = connectRealtime({
 		url: deps.realtimeUrl,
 		getToken: deps.api.realtimeToken,
 		onEvent: (event) => {
-			if (event.type === "groups.changed") return groupsChanged();
+			if (event.type === "groups.changed")
+				return groupsChanged(event.joinedGroupId, "server");
+			if (event.type === "member.left" || event.type === "group.deleted")
+				joined.delete(event.groupId);
 			deps.onEvent(event);
 			inFlight?.push(event);
 			deps.signal({ type: "event", event, at: Date.now() });
@@ -121,17 +151,21 @@ export function startSync(deps: Deps) {
 			deps.onConnection(connection);
 		},
 		onChecking: (checking) => status.set({ checking }),
-		onResync: () => void refresh(),
-		onUnauthorized: deps.onUnauthorized,
+		onResync: resync,
+		onUnauthorized: () => {
+			clearTimeout(firstConnection);
+			deps.onUnauthorized();
+		},
 		socket: deps.socket,
 	});
 
 	return {
 		refresh,
-		groupsChanged,
+		groupsChanged: (joinedId: string) => groupsChanged(joinedId, "app"),
 		resume: realtime.check,
 		stop: () => {
 			stopped = true;
+			clearTimeout(firstConnection);
 			if (retry) clearTimeout(retry);
 			status.stop();
 			realtime.disconnect();

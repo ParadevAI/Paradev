@@ -16,7 +16,7 @@ function setup(api: Partial<SyncApi>, start: Partial<Bootstrap> = {}) {
 	let state: ChatState = fromBootstrap(bootstrap(start));
 	const failures: string[] = [];
 	const signals: SyncSignal[] = [];
-	let groupsChanged = 0;
+	const joined: string[] = [];
 	const reject = () => Promise.reject(new ApiError(500, "internal", "boom"));
 	const actions = createWorkspaceActions({
 		api: new Proxy(api, {
@@ -25,7 +25,7 @@ function setup(api: Partial<SyncApi>, start: Partial<Bootstrap> = {}) {
 		getState: () => state,
 		update: (change) => (state = change(state)),
 		fail: (title) => failures.push(title),
-		groupsChanged: () => groupsChanged++,
+		groupsChanged: (id) => joined.push(id),
 		signal: (s) => signals.push(s),
 		retryDelaysMs: [0, 0],
 	});
@@ -34,7 +34,7 @@ function setup(api: Partial<SyncApi>, start: Partial<Bootstrap> = {}) {
 		failures,
 		signals,
 		state: () => state,
-		groupsChanged: () => groupsChanged,
+		joined,
 	};
 }
 
@@ -83,7 +83,7 @@ describe("workspace actions", () => {
 			groupDev: { groupId: "g-new", devId: "m-sol", addedBy: "u1" },
 			firstTurnId,
 		});
-		const { actions, signals, groupsChanged } = setup({
+		const { actions, signals, joined } = setup({
 			createAgent: async () => created("turn-1"),
 		});
 		expect(
@@ -96,7 +96,7 @@ describe("workspace actions", () => {
 		expect(signals).toMatchObject([
 			{ type: "first-turn", devId: "m-sol", groupId: "g-new" },
 		]);
-		expect(groupsChanged()).toBe(1);
+		expect(joined).toEqual(["g-new"]);
 		// A server that starts no first turn (or an older one) says nothing.
 		const quiet = setup({ createAgent: async () => created(null) });
 		await quiet.actions.createAgent({
@@ -563,10 +563,10 @@ describe("workspace actions", () => {
 		const joined = setup({ acceptInvite: async () => ({ group }) });
 		expect(await joined.actions.acceptInvite("tok")).toBe("g-new");
 		expect(joined.state().chats.some((c) => c.id === "g-new")).toBe(true);
-		expect(joined.groupsChanged()).toBe(1);
+		expect(joined.joined).toHaveLength(1);
 
 		const failed = setup({});
 		expect(await failed.actions.acceptInvite("tok")).toBeNull();
-		expect(failed.groupsChanged()).toBe(0);
+		expect(failed.joined).toEqual([]);
 	});
 });

@@ -566,8 +566,8 @@ export type RealtimeEvent =
 	/** A new version was published or restored (a draft going live included). */
 	| { type: "app.updated"; app: ApiApp }
 	| AppStorageEvent
-	/** The person joined or left a group: the client loads their groups again. */
-	| { type: "groups.changed" }
+	/** The person joined (`joinedGroupId`) or left a group: the client loads their groups again. */
+	| { type: "groups.changed"; joinedGroupId?: string }
 	| { type: "group.updated"; group: { id: string; title: string } }
 	/** The group, and everything in it, is gone. */
 	| { type: "group.deleted"; groupId: string; title: string; deletedBy: string }
@@ -621,7 +621,7 @@ export type RealtimeEvent =
 	| { type: "trigger.deleted"; groupId: string; triggerId: string }
 	/** A trigger turn took events (`finished` false), or is done (its outcome; a count of 0 when it gave them back); the same batch again replaces it. */
 	| { type: "trigger.batch"; batch: ApiTriggerBatch }
-	/** Someone read the chat further: a person, in an app, or a Dev, given it in a turn. */
+	/** Someone read the chat further: a person, in an app, or a Dev, given it in a turn. Live sockets only. */
 	| ({ type: "chat.read" } & ApiChatRead)
 	/** A Dev rewrote its brief of the chat. */
 	| ({ type: "chat.brief" } & ApiChatBrief)

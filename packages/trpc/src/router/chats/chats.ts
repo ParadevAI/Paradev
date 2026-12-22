@@ -1277,7 +1277,10 @@ export const chatsRouter = {
 				if (!link) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 				return { groupId: group.id, agent, link };
 			});
-			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
+			publishChats(chatsUserChannel(userId), {
+				type: "groups.changed",
+				joinedGroupId: created.groupId,
+			});
 			await sayHello({
 				userId,
 				agent: created.agent,
@@ -1429,6 +1432,7 @@ export const chatsRouter = {
 				});
 				publishChats(chatsUserChannel(input.userId), {
 					type: "groups.changed",
+					joinedGroupId: input.groupId,
 				});
 			}
 			return { member };
@@ -1617,7 +1621,10 @@ export const chatsRouter = {
 					message: "You already have a personal Dev here",
 				});
 			}
-			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
+			publishChats(chatsUserChannel(userId), {
+				type: "groups.changed",
+				joinedGroupId: created.groupId,
+			});
 			await sayHello({
 				userId,
 				agent: created.agent,
@@ -1664,7 +1671,10 @@ export const chatsRouter = {
 				});
 				return { agent, ...direct };
 			});
-			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
+			publishChats(chatsUserChannel(userId), {
+				type: "groups.changed",
+				joinedGroupId: created.groupId,
+			});
 			await sayHello({
 				userId,
 				agent: created.agent,
@@ -1816,7 +1826,10 @@ export const chatsRouter = {
 						message: `You already have ${listing.name}`,
 					});
 				}
-				publishChats(chatsUserChannel(user.id), { type: "groups.changed" });
+				publishChats(chatsUserChannel(user.id), {
+					type: "groups.changed",
+					joinedGroupId: created.groupId,
+				});
 				return {
 					dev: agentView(created.agent, { owner: true }),
 					group: await loadGroup(created.groupId),

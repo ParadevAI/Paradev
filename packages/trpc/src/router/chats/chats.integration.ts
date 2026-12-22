@@ -22,20 +22,26 @@ mock.module("../../lib/r2", () => ({
 	}),
 }));
 
+type PublishOptions = {
+	alsoTo?: string[];
+	notTo?: string | null;
+};
 const published: {
 	channel: string;
 	type: string;
-	options?: { alsoTo?: string[]; notTo?: string | null };
+	joinedGroupId?: string;
+	options?: PublishOptions;
 }[] = [];
 mock.module("./publish", () => ({
 	publishChats: (
 		channel: string,
-		data: { type: string },
-		options?: { alsoTo?: string[]; notTo?: string | null },
+		data: { type: string; joinedGroupId?: string },
+		options?: PublishOptions,
 	) => {
 		published.push({
 			channel,
 			type: data.type,
+			...(data.joinedGroupId ? { joinedGroupId: data.joinedGroupId } : {}),
 			...(options ? { options } : {}),
 		});
 	},
@@ -193,6 +199,18 @@ test("a removed person is still told they left, and a Dev's owner hears its upda
 		type: "member.left",
 		options: { alsoTo: [MEMBER] },
 	});
+});
+
+test("whoever joins a chat hears which one it is", async () => {
+	published.length = 0;
+	const { group } = await sharedGroup();
+	expect(published.filter((event) => event.type === "groups.changed")).toEqual(
+		[OWNER, MEMBER].map((userId) => ({
+			channel: chatsUserChannel(userId),
+			type: "groups.changed",
+			joinedGroupId: group.id,
+		})),
+	);
 });
 
 test("only a group's owner renames or deletes it", async () => {

@@ -36,7 +36,7 @@ interface Deps {
 	 * The viewer joined or created a chat: re-bootstrap now (the sync session's
 	 * `groupsChanged`), so its Dev, messages and new messages show without waiting on realtime's `groups.changed`.
 	 */
-	groupsChanged: () => void;
+	groupsChanged: (joinedId: string) => void;
 	/** Tells the live views (a new Dev's first turn, which they'd otherwise hear nothing of). */
 	signal?: (signal: SyncSignal) => void;
 }
@@ -81,7 +81,7 @@ export function createWorkspaceActions({
 					groupId: created.group.id,
 					at: Date.now(),
 				});
-			groupsChanged();
+			groupsChanged(created.group.id);
 			return created.group.id;
 		} catch (err) {
 			fail(failTitle, err);
@@ -212,7 +212,7 @@ export function createWorkspaceActions({
 							groupId: installed.group.id,
 							at: Date.now(),
 						});
-					groupsChanged();
+					groupsChanged(installed.group.id);
 					return installed.group.id;
 				}
 				update((s) => applyAddedGroupDev(s, installed));
@@ -357,7 +357,7 @@ export function createWorkspaceActions({
 			try {
 				const { group } = await api.acceptInvite(token);
 				update((s) => applyGroup(s, group));
-				groupsChanged();
+				groupsChanged(group.id);
 				return group.id;
 			} catch (err) {
 				fail("Couldn't join the group", err);

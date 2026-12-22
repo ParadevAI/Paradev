@@ -218,7 +218,7 @@ export function useChatsStore(organizationId: string) {
 				getState: () => stateRef.current,
 				update,
 				fail,
-				groupsChanged: () => session.current?.groupsChanged(),
+				groupsChanged: (joinedId) => session.current?.groupsChanged(joinedId),
 				signal,
 			}),
 		[api, update, fail, signal],
