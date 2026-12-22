@@ -134,6 +134,14 @@ async function loadReadyWorkspace(
 	return row;
 }
 
+function stillStarting(cause?: unknown): TRPCError {
+	return new TRPCError({
+		code: "TIMEOUT",
+		message: "Cloud workspace is still starting",
+		cause,
+	});
+}
+
 /** The box as the provider reports it, recorded on the row. A gone box is unavailable. */
 async function readBox(row: typeof cloudWorkspaces.$inferSelect) {
 	const box = await describeSandbox(row.providerSandboxId);
@@ -168,13 +176,7 @@ function toUserError(error: unknown): never {
 			i18nKey: CLOUD_WORKSPACE_NOT_STARTED_KEY,
 		});
 	}
-	if (error instanceof SandboxNotReadyError) {
-		throw new TRPCError({
-			code: "TIMEOUT",
-			message: "Cloud workspace is still starting",
-			cause: error,
-		});
-	}
+	if (error instanceof SandboxNotReadyError) throw stillStarting(error);
 	throw error;
 }
 
@@ -1011,6 +1013,7 @@ export const cloudWorkspaceRouter = {
 				row.workspaceDrive
 					? await describeSandbox(row.providerSandboxId)
 					: null;
+			if (box?.session.state === "starting") throw stillStarting();
 			if (row.status === "archived" && !box) {
 				const environment = await db.query.environments.findFirst({
 					columns: { version: true },
