@@ -298,6 +298,27 @@ describe("commands", () => {
 		expect(output.trim()).toBe("100000");
 	});
 
+	test("a command larger than one argument may be still runs", async () => {
+		const { client } = setup();
+		const { output, last } = await run(
+			client,
+			`printf %s '${"y".repeat(200_000)}' | wc -c`,
+			"huge",
+		);
+		expect(output.trim()).toBe("200000");
+		expect(last.status).toBe("done");
+	});
+
+	test("a large command in a script with more bytes than characters still runs", async () => {
+		const { client } = setup();
+		const { output } = await run(
+			client,
+			`printf %s '${"日".repeat(50_000)}' | wc -c`,
+			"wide",
+		);
+		expect(output.trim()).toBe("150000");
+	});
+
 	test("a job whose watcher went away is lost", async () => {
 		const { box, client } = setup();
 		const { jobId } = await client.exec({

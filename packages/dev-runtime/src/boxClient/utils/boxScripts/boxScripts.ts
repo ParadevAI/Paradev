@@ -61,7 +61,7 @@ const absolute = (input, wanted) => {
  * start finds it), `<id>.log` (the output), `<id>.exit.json` (how it ended)
  * and `j_<hash>.alias` (the id pdev derives from the call, holding the job's
  * id). In `temp/<id>/`: `pid.json` (the watcher's lock and pids), `stop` (a
- * stop asked) and `matched-<n>.json` (a monitor's lines not yet taken by the API).
+ * stop asked), `command.sh` (a command too large for one argument) and `matched-<n>.json` (a monitor's lines not yet taken by the API).
  */
 const JOBS = `
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
@@ -343,7 +343,13 @@ const matchLines = (text) => {
   sendMatches(false);
 };
 
-const child = spawn("bash", ["-c", meta.command], { cwd: meta.cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+const MAX_ARG_BYTES = 100 * 1024;
+const asFile = () => {
+  const file = path.join(files.live, "command.sh");
+  fs.writeFileSync(file, meta.command, { mode: 0o600 });
+  return [file];
+};
+const child = spawn("bash", Buffer.byteLength(meta.command) > MAX_ARG_BYTES ? asFile() : ["-c", meta.command], { cwd: meta.cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
 writeJson(files.pid, { watcher: process.pid, command: child.pid || null });
 const onData = (data) => { append(data); if (pattern) matchLines(decoder.write(data)); };
 child.stdout.on("data", onData);

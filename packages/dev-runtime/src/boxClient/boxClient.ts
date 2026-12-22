@@ -195,7 +195,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		const dirs = dirsOf(box);
 		const body = JSON.stringify({ ...dirs, cwd: dirs.agent, ...input });
 		const env: Record<string, string> = { ...opts.env };
-		if (body.length <= ENV_INPUT_MAX) env[SCRIPT_INPUT_ENV] = body;
+		if (Buffer.byteLength(body) <= ENV_INPUT_MAX) env[SCRIPT_INPUT_ENV] = body;
 		else {
 			const file = `${dirs.temp}/input-${randomUUID()}.json`;
 			await reaching(() => box.writeFile(file, Buffer.from(body)));
