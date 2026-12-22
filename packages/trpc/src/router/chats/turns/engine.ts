@@ -46,11 +46,6 @@ import {
 	taskTurnText,
 } from "../tasks/task-turn";
 import { messageView, sharedFiles, toQuestion, toUser } from "../views";
-import {
-	copyAgentFiles,
-	copyAgentFilesBeforeStop,
-	dropExistingAgentFilesCopy,
-} from "./agent-files";
 import { devPlugins, mayUseParadev, turnApps } from "./app-access";
 import { type BoxKeys, signBoxCredential } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
@@ -799,7 +794,6 @@ export async function wakeForTurn(
 		.update(chatsTurns)
 		.set({ boxId: box.boxId })
 		.where(eq(chatsTurns.id, turnId));
-	await dropExistingAgentFilesCopy(turn.agentId);
 	await setStatus(turn.agentId, turn.groupId, "running", { boxId: box.boxId });
 	publishChats(chatsGroupChannel(turn.groupId), {
 		type: "turn.started",
@@ -2013,17 +2007,7 @@ export async function finishTurn(
 			),
 		last ?? findTurn(turnId),
 	]);
-	await Promise.all([
-		...queued.map((next) => deps.turnRuns.free(next.id)),
-		inFunction && boxUp
-			? copyAgentFiles(deps, turn.agentId).catch((error: unknown) =>
-					console.error(
-						`[chats] turn ${turnId}: the Dev's files were not copied:`,
-						error,
-					),
-				)
-			: null,
-	]);
+	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
 	if (boxUp) await scheduleIdleStop(deps, turn.agentId);
 	return outcomeOf(latest);
 }
@@ -2207,7 +2191,6 @@ export async function stopIfIdle(
 		// Its notice brings a turn, whose end schedules the idle stop again.
 		const box = await deps.boxes.status(agentId, { fresh: true });
 		if (box && (await boxBusy(deps, box))) return false;
-		if (box) await copyAgentFilesBeforeStop(deps, tx, agentId);
 		await deps.boxes.stop(agentId);
 		await tx
 			.update(chatsAgents)
