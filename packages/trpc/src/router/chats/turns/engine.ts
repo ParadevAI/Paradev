@@ -63,6 +63,7 @@ import type { HelperRun } from "./helper-flow";
 import { scheduleIdleStop } from "./idle-stop";
 import { type Flags, runtimeForDev, type TurnRuntime } from "./loop-outside";
 import { messageIdRange } from "./message-id-range";
+import { rememberedFlags } from "./remembered-flags";
 import {
 	loadRoster,
 	mentionableDevs,
@@ -142,7 +143,7 @@ export interface TurnDeps {
 	/** New Devs and new groups' Devs open their chats with a hello. */
 	greets: boolean;
 	idleTimeoutMs: number;
-	/** Where a queued turn's runtime comes from; PostHog unless a test gives others. */
+	/** Where a queued turn's runtime comes from; PostHog, remembered for a while, unless a test gives others. */
 	flags?: Flags;
 	now?: () => Date;
 	/** What a turn whose runtime is "function" runs on; absent where none run. */
@@ -349,9 +350,11 @@ const endReason = (
 ): TurnEndReason =>
 	turn.superseded ? (turn.stopReason ?? "replaced") : error ? "failed" : "done";
 
+const turnFlags = rememberedFlags(posthog);
+
 /** What a new turn of the Dev runs on: read from the flag once, when the turn is queued, and kept on its row. */
 export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
-	return runtimeForDev(deps.flags ?? posthog, agentId);
+	return runtimeForDev(deps.flags ?? turnFlags, agentId);
 }
 
 /** A turn got no run, and was ended with a note saying so. */
