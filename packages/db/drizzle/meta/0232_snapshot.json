@@ -1,5 +1,5 @@
 {
-  "id": "a13f0fbf-f13c-4039-b446-c81e9dbbde43",
+  "id": "3d22f9c2-4c54-4024-8333-46a7f362c226",
   "prevId": "a5abc850-0e16-433a-952b-4e4e42bfd21a",
   "version": "7",
   "dialect": "postgresql",
@@ -4546,52 +4546,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "chats.agent_files": {
-      "name": "agent_files",
-      "schema": "chats",
-      "columns": {
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "files": {
-          "name": "files",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "read_at": {
-          "name": "read_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "agent_files_agent_id_agents_id_fk": {
-          "name": "agent_files_agent_id_agents_id_fk",
-          "tableFrom": "agent_files",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "chats.agent_reads": {
       "name": "agent_reads",
       "schema": "chats",
@@ -6607,46 +6561,6 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "chats.owner_notes": {
-      "name": "owner_notes",
-      "schema": "chats",
-      "columns": {
-        "agent_id": {
-          "name": "agent_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "owner_notes_agent_id_agents_id_fk": {
-          "name": "owner_notes_agent_id_agents_id_fk",
-          "tableFrom": "owner_notes",
-          "tableTo": "agents",
-          "schemaTo": "chats",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },

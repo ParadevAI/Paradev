@@ -92,7 +92,6 @@ export interface BoxClient extends HostClient {
 		agentDir?: string;
 		/** Without it, the rules of every chat. */
 		chatId?: string;
-		ownerNotes: boolean;
 		maxBytes: number;
 		largest: number;
 		maxSkills: number;

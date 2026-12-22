@@ -112,7 +112,6 @@ import {
 	restartTurnsOn,
 } from "./turns/engine";
 import { STALE_TURN_MS } from "./turns/flow";
-import { OWNER_NOTES_FILE, storedOwnerNotes } from "./turns/owner-notes";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import { chatsProcedure } from "./utils/chatsProcedure";
 import {
@@ -2086,8 +2085,8 @@ export const chatsRouter = {
 		}),
 
 	/**
-	 * What a Dev keeps for one chat: its instructions, that chat's rules, and,
-	 * for its owner only, what it knows about them. A member's own
+	 * What a Dev keeps in its folder for one chat: its instructions, that chat's
+	 * rules, and, for its owner only, what it knows about them. A member's own
 	 * Dev shows this to its owner alone; a group's Dev to the group's members.
 	 */
 	devMemory: chatsProcedure
@@ -2116,20 +2115,17 @@ export const chatsRouter = {
 			const runtime = chatsTurnRuntime();
 			if (!runtime) return { available: false as const };
 			const rules = `rules/${input.groupId}.md`;
-			const stored = isOwner ? await storedOwnerNotes(input.devId) : null;
-			const aboutFile = isOwner && stored === null ? [OWNER_NOTES_FILE] : [];
+			const about = "memory/you.md";
 			const files = await runtime.boxes.readFiles(
 				input.devId,
-				["AGENTS.md", rules, ...aboutFile],
+				["AGENTS.md", rules, ...(isOwner ? [about] : [])],
 				DEV_MEMORY_MAX_BYTES,
 			);
 			return {
 				available: true as const,
 				instructions: files["AGENTS.md"] ?? null,
 				rules: files[rules] ?? null,
-				about: isOwner
-					? (stored ?? files[OWNER_NOTES_FILE] ?? null) || null
-					: undefined,
+				about: isOwner ? (files[about] ?? null) : undefined,
 			};
 		}),
 

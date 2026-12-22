@@ -67,15 +67,15 @@ describe("the Dev's files", () => {
 		expect(calls).toEqual(["run"]);
 	});
 
-	test("leave memory/you.md out once the owner's notes are stored, and with no chat hold every chat's rules", async () => {
+	test("with no chat hold every chat's rules", async () => {
 		const files = await readAgentFiles(folderBox(folder).client, {
 			maxBytes: 1024,
-			ownerNotes: false,
 		});
 		expect(files.map((file) => file.path)).toEqual([
 			"AGENTS.md",
 			"rules/chat-1.md",
 			"rules/chat-2.md",
+			"memory/you.md",
 			"skills/budget/SKILL.md",
 		]);
 	});

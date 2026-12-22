@@ -1,4 +1,3 @@
-import type { AgentFile } from "@superset/dev-runtime/agentFiles";
 import type { StepState } from "@superset/dev-runtime/runTurnStep";
 import { waitedInput } from "@superset/dev-runtime/subagents";
 import type { TurnRuntime } from "./loop-outside";
@@ -39,8 +38,6 @@ export interface StepResult {
 	timedOut?: true;
 	/** The turn's reply was posted before the step failed: the turn is done. */
 	replied?: true;
-	/** The Dev's files as the step read them, for the turn's next step. */
-	files?: AgentFile[];
 }
 
 /** How a turn ends. `logged`: its last step wrote the turn's end to the session's log. */
@@ -62,13 +59,8 @@ export interface TurnFlow {
 	claim(turnId: string): Promise<Claim>;
 	/** What the turn runs on, from its row. */
 	runtime(turnId: string): Promise<TurnRuntime | null>;
-	/** One step of a function turn: `continue` or `waiting` until the turn ends. `files`: from the step before. */
-	step(
-		turnId: string,
-		step: number,
-		resumeInput?: string,
-		files?: AgentFile[],
-	): Promise<StepResult>;
+	/** One step of a function turn: `continue` or `waiting` until the turn ends. */
+	step(turnId: string, step: number, resumeInput?: string): Promise<StepResult>;
 	/** The results of the helpers the turn waits for, or null while one still works. */
 	waited(turnId: string, ids: string[]): Promise<string[] | null>;
 	/** Resolves when a helper the turn waits for may have ended, the turn was superseded, or after `ms`. */
@@ -142,11 +134,10 @@ export async function runTurnFlow(
 	if (claimed.kind === "done") return claimed.outcome;
 	if ((claimed.runtime ?? (await runtime(turnId))) === "function") {
 		let resumeInput: string | undefined;
-		let files: AgentFile[] | undefined;
 		for (let next = 0; next < MAX_STEPS; next++) {
 			let result: StepResult;
 			try {
-				result = await step(turnId, next, resumeInput, files);
+				result = await step(turnId, next, resumeInput);
 			} catch (error) {
 				console.error(`[chats] turn ${turnId}: step ${next} failed:`, error);
 				return finish(turnId, {
@@ -155,7 +146,6 @@ export async function runTurnFlow(
 				});
 			}
 			resumeInput = undefined;
-			files = result.files;
 			if (result.timedOut) return finish(turnId, { timedOut: true });
 			if (result.state === "waiting") {
 				const ids = result.waiting ?? [];

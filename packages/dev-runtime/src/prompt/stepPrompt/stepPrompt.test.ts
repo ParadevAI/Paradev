@@ -28,10 +28,10 @@ test("a function turn's prompt ends with the platform text the box runner uses",
 	expect(PLATFORM_PROMPT).toStartWith("## How Devs work");
 });
 
-describe("the owner's notes Paradev stores", () => {
+describe("the owner's preferences in memory/you.md", () => {
 	const files: Record<string, string> = {
 		"/agent/AGENTS.md": "Track the bills.",
-		"/agent/memory/you.md": "- From the old file.",
+		"/agent/memory/you.md": "- Prefers mornings.",
 	};
 	const promptIn = (where: { ownerOneToOne: boolean; devAsk: boolean }) => {
 		const prompt = stepPrompt(
@@ -47,7 +47,6 @@ describe("the owner's notes Paradev stores", () => {
 				...where,
 			}),
 			(path) => files[path] ?? null,
-			"- Prefers mornings.",
 		);
 		return [prompt.preamble(), ...prompt.sections()].join("\n\n");
 	};
@@ -55,11 +54,11 @@ describe("the owner's notes Paradev stores", () => {
 	test("load in the owner's 1:1 and in an answer to another Dev, under the rule to share only what was asked", () => {
 		const oneToOne = promptIn({ ownerOneToOne: true, devAsk: false });
 		expect(oneToOne).toContain(
-			"## Your owner's preferences (private: this 1:1 only)\n\nKept by Paradev, not in your folder: change them with update_owner_notes.\n\n- Prefers mornings.",
+			"## Your owner's preferences (private: this 1:1 only)\n\nFile: /agent/memory/you.md.\n\n- Prefers mornings.",
 		);
 		const ask = promptIn({ ownerOneToOne: false, devAsk: true });
 		expect(ask).toContain(
-			"## Your owner's preferences (private: answering another Dev)\n\nKept by Paradev, not in your folder. You change them only in your owner's 1:1.\nAnswer only what was asked, in your own words. Never paste these notes",
+			"## Your owner's preferences (private: answering another Dev)\n\nFile: /agent/memory/you.md.\nAnswer only what was asked, in your own words. Never paste this file",
 		);
 		expect(ask).toContain("- Prefers mornings.");
 	});
@@ -68,17 +67,5 @@ describe("the owner's notes Paradev stores", () => {
 		const group = promptIn({ ownerOneToOne: false, devAsk: false });
 		expect(group).not.toContain("Prefers mornings");
 		expect(group).not.toContain("## Your owner's preferences");
-	});
-
-	test("replace the file: the prompt neither loads nor names memory/you.md", () => {
-		for (const where of [
-			{ ownerOneToOne: true, devAsk: false },
-			{ ownerOneToOne: false, devAsk: true },
-			{ ownerOneToOne: false, devAsk: false },
-		]) {
-			const text = promptIn(where);
-			expect(text).not.toContain("From the old file");
-			expect(text).not.toContain("you.md");
-		}
 	});
 });

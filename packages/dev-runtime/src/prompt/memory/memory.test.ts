@@ -209,23 +209,6 @@ describe("memory in the system prompt", () => {
 		expect(sections[1]).toEndWith("\n\n- Prefers mornings for calls.");
 	});
 
-	test("stored notes name their tool in the owner's 1:1, and are read-only to another Dev's ask", () => {
-		const stored = (where: { ownerOneToOne: boolean; devAsk: boolean }) =>
-			memoryPrompt({
-				agentDir,
-				read,
-				groupId: TRIP,
-				ownerNotes: "- Evenings.",
-				...where,
-			})[1] ?? "";
-		const oneToOne = stored({ ownerOneToOne: true, devAsk: false });
-		expect(oneToOne).toContain("change them with update_owner_notes.");
-		const ask = stored({ ownerOneToOne: false, devAsk: true });
-		expect(ask).not.toContain("update_owner_notes");
-		expect(ask).toContain("You change them only in your owner's 1:1.");
-		expect(ask).toEndWith("\n\n- Evenings.");
-	});
-
 	test("missing files are fine: the section names the file to write", () => {
 		expect(
 			memoryPrompt({

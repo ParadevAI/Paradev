@@ -6,6 +6,6 @@ test("the Dev is told to search past chats for an earlier discussion, and that w
 		"- When someone refers to an earlier discussion or decision you don't have, search your past chats with `search_chats`",
 	);
 	expect(PLATFORM_PROMPT).toContain(
-		"What you find is for this turn only: to keep something, save it as an owner note, on a task or in a file.",
+		"What you find is for this turn only: to keep something, save it as a rule, on a task or in a file.",
 	);
 });

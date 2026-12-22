@@ -28,7 +28,6 @@ import { budgetApp } from "./fauxApps.ts";
 import { CHAT_TURN } from "./utils/chatTurn/index.ts";
 import {
 	helperStep,
-	ownerNoteStep,
 	SLOW_STEP_MS,
 	slowSteps,
 	toolPathStep,
@@ -275,8 +274,6 @@ function devScript({
 				),
 			]);
 		}
-		const note = ownerNoteStep(context, message, results);
-		if (note) return note;
 		if (message.startsWith(QUESTION) && /\buse linear\b/i.test(message))
 			return linearForAsker(results, name);
 		if (message.startsWith(QUESTION)) {

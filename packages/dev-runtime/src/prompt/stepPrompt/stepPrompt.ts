@@ -6,34 +6,25 @@ import {
 	type ReadAgentFile,
 } from "../memory/index.ts";
 import { identityLine, orientationPrompt } from "../orientation/index.ts";
-import { platformPrompt } from "../platform/index.ts";
+import { PLATFORM_PROMPT } from "../platform/index.ts";
 
 /**
  * A turn step's system prompt, in the box runner's order: who the Dev is and its owner's instructions, then the
- * chat's rules and memory, its apps, and the platform's part last. `read` reads the Dev's files. `ownerNotes`: the
- * owner's preferences as Paradev stores them; without it they are the Dev's `memory/you.md`.
+ * chat's rules and memory, its apps, and the platform's part last. `read` reads the Dev's files.
  */
-export function stepPrompt(
-	definition: DevDefinition,
-	read: ReadAgentFile,
-	ownerNotes?: string,
-) {
+export function stepPrompt(definition: DevDefinition, read: ReadAgentFile) {
 	const { identity, agentDir, chatId, ownerOneToOne, devAsk } =
 		definition.instructions;
-	const ownerNotesStored = ownerNotes !== undefined;
 	return {
 		preamble: () =>
 			[
 				identityLine(identity),
-				...(identity
-					? [orientationPrompt(identity, agentDir, { ownerNotesStored })]
-					: []),
+				...(identity ? [orientationPrompt(identity, agentDir)] : []),
 				...ownerNotesPrompt({
 					agentDir,
 					identity,
 					ownerOneToOne,
 					read,
-					ownerNotesStored,
 				}),
 			].join("\n\n"),
 		sections: () => [
@@ -43,10 +34,9 @@ export function stepPrompt(
 				ownerOneToOne,
 				devAsk,
 				read,
-				ownerNotes,
 			}),
 			...appsPrompt(definition.apps),
-			platformPrompt({ ownerNotesStored }),
+			PLATFORM_PROMPT,
 		],
 	};
 }

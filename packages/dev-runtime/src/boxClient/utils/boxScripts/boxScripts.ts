@@ -170,8 +170,8 @@ export const READDIR_SCRIPT = script(
 );
 
 /**
- * `{agentDir?, chatId?, ownerNotes, maxBytes, largest, maxSkills}`: the text of the files a prompt is made of, each
- * cut at `maxBytes`: `AGENTS.md`, the rules of `chatId` or of every chat, `memory/you.md` with `ownerNotes`, and each
+ * `{agentDir?, chatId?, maxBytes, largest, maxSkills}`: the text of the files a prompt is made of, each
+ * cut at `maxBytes`: `AGENTS.md`, the rules of `chatId` or of every chat, `memory/you.md`, and each
  * `skills/<name>/SKILL.md`. Files over `largest` are named in `tooLarge` and not read.
  */
 export const AGENT_FILES_SCRIPT = script(
@@ -192,7 +192,7 @@ export const AGENT_FILES_SCRIPT = script(
   for (const rel of [
     "AGENTS.md",
     ...rules.map((name) => "rules/" + name),
-    ...(input.ownerNotes ? ["memory/you.md"] : []),
+    "memory/you.md",
     ...skills.map((name) => "skills/" + name + "/SKILL.md"),
   ]) found(() => {
     const full = path.join(root, rel);

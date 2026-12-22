@@ -81,7 +81,7 @@ export function chatSearchExtension(chats: ChatSearch) {
 			name: SEARCH_CHATS_TOOL,
 			label: "Search chats",
 			description:
-				"Search what was said in your past chats that everyone here may read: in your owner's 1:1, every chat you share with them; in a group, this group only. Use it when someone refers to an earlier discussion or decision you don't have. Hits with more of the words come first, then the newest. What you find is context for this turn: to keep something, save it as an owner note, on a task or in a file.",
+				"Search what was said in your past chats that everyone here may read: in your owner's 1:1, every chat you share with them; in a group, this group only. Use it when someone refers to an earlier discussion or decision you don't have. Hits with more of the words come first, then the newest. What you find is context for this turn: to keep something, save it as a rule, on a task or in a file.",
 			promptSnippet: "Search past chats for an earlier discussion or decision",
 			parameters: SearchParams,
 			async execute(_toolCallId, params) {

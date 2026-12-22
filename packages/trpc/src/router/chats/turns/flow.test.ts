@@ -97,23 +97,6 @@ describe("runTurnFlow", () => {
 		]);
 	});
 
-	test("the Dev's files a step read go to the next step", async () => {
-		const given: unknown[] = [];
-		const files = [{ path: "AGENTS.md", content: "Track rent." }];
-		const { flow } = recorded("function", []);
-		flow.waited = async () => [];
-		flow.step = async (_turnId, step, _resumeInput, from) => {
-			given.push(from);
-			return step === 0
-				? { state: "waiting", files }
-				: step === 1
-					? { state: "continue", files }
-					: { state: "done" };
-		};
-		await runTurnFlow("turn-1", flow);
-		expect(given).toEqual([undefined, files, files]);
-	});
-
 	test("a function turn that never ends stops after its last step", async () => {
 		const { flow, calls } = recorded("function", []);
 		await runTurnFlow("turn-1", flow);
