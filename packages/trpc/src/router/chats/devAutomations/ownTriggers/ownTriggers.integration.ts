@@ -520,44 +520,47 @@ test("the CLI routes do the same with the turn's token, and nothing without it",
 	expect(await cardsIn(dev.groupId)).toHaveLength(3);
 });
 
-test("a helper of a person's turn may change triggers, one of a trigger event's turn may not", async () => {
+test("a helper's token reads triggers and changes none", async () => {
 	const dev = await ownersDev();
-	const asHelperOf = async (startedBy: StartedBy) => {
-		const { claims } = await turnFor(dev, startedBy);
-		const [parent] = await db
-			.insert(chatsSessions)
-			.values({ ...dev, kind: "chat", archivedAt: new Date() })
-			.returning({ id: chatsSessions.id });
-		const [session] = await db
-			.insert(chatsSessions)
-			.values({ ...dev, kind: "helper", parentSessionId: parent?.id })
-			.returning({ id: chatsSessions.id });
-		const helperId = session?.id ?? "";
-		await db.insert(chatsHelpers).values({
-			sessionId: helperId,
-			type: "researcher",
-			description: "the channel",
-			runId: crypto.randomUUID(),
-		});
-		const { token } = await signTurnToken(keys, {
-			turnId: claims.turnId,
-			...dev,
-			helperId,
-			now: Date.now(),
-		});
-		const response = await handleBoxRequest(
+	const { claims } = await turnFor(dev);
+	const [parent] = await db
+		.insert(chatsSessions)
+		.values({ ...dev, kind: "chat", archivedAt: new Date() })
+		.returning({ id: chatsSessions.id });
+	const [session] = await db
+		.insert(chatsSessions)
+		.values({ ...dev, kind: "helper", parentSessionId: parent?.id })
+		.returning({ id: chatsSessions.id });
+	const helperId = session?.id ?? "";
+	await db.insert(chatsHelpers).values({
+		sessionId: helperId,
+		type: "researcher",
+		description: "the channel",
+		runId: crypto.randomUUID(),
+	});
+	const { token } = await signTurnToken(keys, {
+		turnId: claims.turnId,
+		...dev,
+		helperId,
+		now: Date.now(),
+	});
+	const call = (path: string, body?: unknown) =>
+		handleBoxRequest(
 			{ keys, turns: deps },
-			new Request("http://api.test/cli/triggers", {
-				method: "POST",
+			new Request(`http://api.test${path}`, {
+				method: body === undefined ? "GET" : "POST",
 				headers: { "x-dev-turn": token },
-				body: JSON.stringify(WATCH),
+				...(body === undefined ? {} : { body: JSON.stringify(body) }),
 			}),
-			"/cli/triggers",
+			path,
 		);
-		return response.status;
-	};
-	expect(await asHelperOf("message")).toBe(201);
-	expect(await asHelperOf("automation")).toBe(403);
+	expect((await call("/cli/triggers")).status).toBe(200);
+	const added = await call("/cli/triggers", WATCH);
+	expect(added.status).toBe(403);
+	expect(await added.json()).toMatchObject({ code: "helper" });
+	expect(await (await call("/cli/triggers")).json()).toMatchObject({
+		total: 0,
+	});
 });
 
 test("a matching Slack message then becomes one turn for the Dev in the chat", async () => {

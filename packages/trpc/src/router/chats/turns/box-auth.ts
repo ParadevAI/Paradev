@@ -223,7 +223,7 @@ export async function refuseHelperChange(
 		throw new BoxRequestError(
 			403,
 			"helper",
-			"A helper can only read the chat. Replying, asking, notices, tasks and files are for the Dev you work for: put what should happen in your result.",
+			"A helper can only read the chat. Replying, asking, notices, triggers, tasks and files are for the Dev you work for: put what should happen in your result.",
 		);
 }
 
