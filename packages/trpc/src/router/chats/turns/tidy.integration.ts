@@ -20,7 +20,14 @@ const { helperTasks } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { endJob } = await import("./job-watch");
-const { endHelper, startHelper, stopIdleDev } = await import("./helpers");
+const {
+	endHelper,
+	endLostHelpers,
+	HELPER_CLAIM_MS,
+	messageHelper,
+	startHelper,
+	stopIdleDev,
+} = await import("./helpers");
 const { openSession, rollOverSession } = await import("./sessions");
 const { STALE_JOB_MS } = await import("./tidy");
 
@@ -35,6 +42,7 @@ const NOW = new Date("2026-12-18T12:00:00Z");
 let runs: HelperRun[] = [];
 let notices: string[] = [];
 let deletedLogs: string[] = [];
+let archivedLogs: string[] = [];
 let failLogs = false;
 let failedDeletes = 0;
 let clock = NOW;
@@ -57,6 +65,9 @@ const deps = {
 			}
 			deletedLogs.push(sessionId);
 			await logs.deleteSessionLog(sessionId);
+		},
+		archiveSessionLog: async (sessionId: string) => {
+			archivedLogs.push(sessionId);
 		},
 	},
 	turnRuns: {
@@ -187,6 +198,7 @@ beforeEach(async () => {
 	runs = [];
 	notices = [];
 	deletedLogs = [];
+	archivedLogs = [];
 	failLogs = false;
 	failedDeletes = 0;
 	clock = NOW;
@@ -423,4 +435,43 @@ test("a chat's archived sessions and turns are kept for good", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, turnId));
 	expect(turns).toHaveLength(1);
+});
+
+test("a chat session's log is archived at its rollover", async () => {
+	const first = session;
+	await rollOver(first);
+	expect(archivedLogs).toEqual([first.id]);
+});
+
+test("a helper's log is archived when the helper ends, not at the next rollover: done, stopped or lost", async () => {
+	const done = await startOne(session.id);
+	expect(archivedLogs).toEqual([]);
+	await endHelper(deps, done.run, { answer: "Rent is 1200." });
+	expect(archivedLogs).toEqual([done.id]);
+
+	const stopped = await startOne(session.id);
+	await helpers().stop(stopped.id);
+	await endHelper(deps, stopped.run, { cancelled: true });
+	expect(archivedLogs).toEqual([done.id, stopped.id]);
+
+	const lost = await startOne(session.id);
+	clock = new Date(NOW.getTime() + HELPER_CLAIM_MS + 1);
+	await endLostHelpers(deps, DEV);
+	expect(archivedLogs).toEqual([done.id, stopped.id, lost.id]);
+});
+
+test("a message to an ended helper whose log has expired finds no such agent", async () => {
+	const done = await startOne(session.id);
+	await endHelper(deps, done.run, { answer: "Rent is 1200." });
+	await logs.deleteSessionLog(done.id);
+
+	await expect(
+		messageHelper(deps, parentOf(session.id), {
+			id: done.id,
+			toolCallId: "call-late",
+			message: "and 2023?",
+			background: true,
+		}),
+	).rejects.toThrow(`No agent ${done.id} in this chat.`);
+	expect((await helperOf(done.id))?.status).toBe("ended");
 });

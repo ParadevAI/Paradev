@@ -6,7 +6,8 @@ import {
 } from "@superset/db/schema";
 import {
 	httpSessionLog,
-	type SessionLog,
+	type SessionLogClient,
+	SessionLogGone,
 	turnTraceOf,
 } from "@superset/dev-runtime/sessionLog";
 import { signAgentSessionTicket } from "@superset/shared/usercontent";
@@ -30,7 +31,7 @@ type Turn = Pick<
 export interface TurnTraceDeps {
 	/** The sessions of the turn's Dev and chat that were open while it ran, newest first. */
 	sessionsOf(turn: Turn): Promise<string[]>;
-	logOf(sessionId: string): Pick<SessionLog, "read">;
+	logOf(sessionId: string): Pick<SessionLogClient, "readTurn">;
 }
 
 interface SessionLink {
@@ -95,7 +96,8 @@ const logOf = (sessionId: string) =>
 
 /**
  * A box turn's trace is the one its runner reported. A function turn's comes from the logs of the sessions it ran in,
- * oldest first, each time it is asked for; a log that cannot be read gives no trace, as a box turn that reported none.
+ * oldest first, each time it is asked for. A log that has expired adds nothing; one that cannot be read gives no trace,
+ * as a box turn that reported none.
  */
 export async function turnTrace(
 	turn: Turn,
@@ -105,7 +107,15 @@ export async function turnTrace(
 	try {
 		const sessions = (await deps.sessionsOf(turn)).reverse();
 		const logs = await Promise.all(
-			sessions.map((sessionId) => deps.logOf(sessionId).read()),
+			sessions.map((sessionId) =>
+				deps
+					.logOf(sessionId)
+					.readTurn(turn.id)
+					.catch((error: unknown) => {
+						if (error instanceof SessionLogGone) return [];
+						throw error;
+					}),
+			),
 		);
 		return turnTraceOf(logs.flat(), {
 			id: turn.id,

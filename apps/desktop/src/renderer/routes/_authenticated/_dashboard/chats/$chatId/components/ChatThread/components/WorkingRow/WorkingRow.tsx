@@ -18,6 +18,7 @@ interface WorkingRowProps {
 	isGroup: boolean;
 	/** The Dev owner's debug view: what the Dev thinks and does. Without it, only that it is working. */
 	showsWork: boolean;
+	onLoadOlderWork?: (turnId: string) => void;
 }
 
 /**
@@ -32,6 +33,7 @@ export function WorkingRow({
 	turn,
 	isGroup,
 	showsWork,
+	onLoadOlderWork,
 }: WorkingRowProps) {
 	const { t } = useLingui();
 	const name = state.devs[turn.devId]?.name ?? "";
@@ -65,7 +67,12 @@ export function WorkingRow({
 						<TurnStatusLine name={name} status="working" />
 					) : (
 						<>
-							<TurnBlocks state={state} live={live} turn={turn} />
+							<TurnBlocks
+								state={state}
+								live={live}
+								turn={turn}
+								onLoadOlder={onLoadOlderWork}
+							/>
 							{quiet && (
 								<WorkingLine
 									label={

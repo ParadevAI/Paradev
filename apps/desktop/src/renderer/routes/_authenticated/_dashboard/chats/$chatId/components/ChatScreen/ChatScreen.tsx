@@ -337,6 +337,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						live={chats.turns}
 						failures={failures}
 						showsWork={chats.showsWork}
+						onLoadOlderWork={live?.loadOlderWork}
 						intro={
 							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
 								<ChatFace chat={chat} size={60} />

@@ -188,6 +188,7 @@ export function useChatsStore(organizationId: string) {
 				getState: () => stateRef.current,
 				update,
 			}).loadOlderMessages,
+			loadOlderWork: watches.loadOlder,
 			reads: createReadMarker({
 				send: api.markRead,
 				getState: () => stateRef.current,
@@ -203,7 +204,7 @@ export function useChatsStore(organizationId: string) {
 				reporter: createTypingReporter({ send: api.reportTyping }),
 			},
 		}),
-		[api, update, subscribe, messageDetails],
+		[api, update, subscribe, messageDetails, watches],
 	);
 	useEffect(() => live.reads.stop, [live]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new message in the chat on screen is read too

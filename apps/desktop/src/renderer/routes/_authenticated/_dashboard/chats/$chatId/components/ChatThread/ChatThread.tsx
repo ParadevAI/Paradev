@@ -43,6 +43,8 @@ interface ChatThreadProps {
 	failures: FailedTurn[];
 	/** Whether the person sees what a Dev does, or only that it is working. */
 	showsWork: (devId: string) => boolean;
+	/** Loads what a running turn did before what is shown of it. */
+	onLoadOlderWork?: (turnId: string) => void;
 }
 
 /**
@@ -63,6 +65,7 @@ export function ChatThread({
 	live,
 	failures,
 	showsWork,
+	onLoadOlderWork,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
 	const rows = useMemo(
@@ -227,6 +230,7 @@ export function ChatThread({
 						turn={turn}
 						isGroup={isGroup}
 						showsWork={showsWork(turn.devId)}
+						onLoadOlderWork={onLoadOlderWork}
 					/>
 				))}
 				{failures.map((failure) => (

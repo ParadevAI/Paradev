@@ -21,7 +21,12 @@ export interface LogItem {
 
 /** A chat-v3 envelope from a session log's stream: a stored event, a live delta, or a reset. */
 export interface LogEnvelope {
-	event?: { type: string; turnId?: string; item?: object };
+	event?: {
+		type: string;
+		turnId?: string;
+		item?: object;
+		turn?: { id: string; status: string };
+	};
 	delta?: unknown;
 	reset?: { reason: string };
 }
@@ -52,6 +57,39 @@ export function applyLogEnvelope(
 	return {
 		order: item.id in state.items ? state.order : [...state.order, item.id],
 		items: { ...state.items, [item.id]: item },
+	};
+}
+
+/** Puts what came earlier in front; an item both have is the later one's. */
+export function joinLogTurns(earlier: LogTurn, later: LogTurn): LogTurn {
+	return {
+		order: [
+			...earlier.order,
+			...later.order.filter((id) => !(id in earlier.items)),
+		],
+		items: { ...earlier.items, ...later.items },
+	};
+}
+
+/**
+ * One page of the session log, as the turn `turnId` sees it. `startsBefore` says the turn did more before the page:
+ * the page is of the turn, and its start is not in it.
+ */
+export function logTurnPage(
+	turnId: string,
+	envelopes: LogEnvelope[],
+): { seen: LogTurn; startsBefore: boolean } {
+	return {
+		seen: envelopes.reduce(
+			(seen, envelope) => applyLogEnvelope(seen, turnId, envelope),
+			EMPTY_LOG_TURN,
+		),
+		startsBefore:
+			envelopes.some(({ event }) => event?.turnId === turnId) &&
+			!envelopes.some(
+				({ event }) =>
+					event?.turn?.id === turnId && event.turn.status === "running",
+			),
 	};
 }
 
@@ -90,16 +128,19 @@ function toolBlock(item: LogItem): ToolBlock {
 }
 
 /** The turn as the live view draws it: the Dev's text, thinking and tool calls, as a box turn's stream has them. */
-export function logTurnStream(state: LogTurn): TurnStream {
+export function logTurnStream(
+	state: LogTurn,
+	older?: TurnStream["older"],
+): TurnStream {
 	const blocks: TurnStream["blocks"] = [];
 	for (const id of state.order) {
 		const item = state.items[id];
 		if (!item) continue;
 		if (item.kind === "agent_message" && item.text)
-			blocks.push({ kind: "text", text: item.text });
+			blocks.push({ kind: "text", text: item.text, id });
 		else if (item.kind === "reasoning" && item.text)
-			blocks.push({ kind: "thought", text: item.text });
+			blocks.push({ kind: "thought", text: item.text, id });
 		else if (item.kind === "tool_call") blocks.push(toolBlock(item));
 	}
-	return { inTurn: true, blocks };
+	return { inTurn: true, blocks, ...(older ? { older } : {}) };
 }

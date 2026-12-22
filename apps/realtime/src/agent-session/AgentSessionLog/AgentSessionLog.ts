@@ -10,6 +10,7 @@ import type {
 	SessionState,
 	Turn,
 } from "@superset/chat/protocol";
+import { mergeTextChunks } from "./utils/mergeTextChunks";
 
 export interface SqlCursor<T> {
 	toArray(): T[];
@@ -73,6 +74,9 @@ export interface SessionHead {
 	updatedAt: number | null;
 }
 
+/** How long an archived session's log is kept after the archive or its last write, whichever is later. */
+export const ARCHIVED_LOG_KEPT_MS = 30 * 24 * 60 * 60_000;
+
 const HARNESS = "agent-harness";
 const MAX_VALUE_CHARS = 1_500_000;
 
@@ -118,6 +122,35 @@ export class AgentSessionLog {
 		return (
 			this.sql.exec("SELECT 1 FROM meta WHERE key = 'deleted'").toArray()
 				.length > 0
+		);
+	}
+
+	/** The session has ended: its log expires. A session that ends again starts the wait again. */
+	archive(): void {
+		if (this.isDeleted()) return;
+		this.sql.exec(
+			"INSERT OR REPLACE INTO meta (key, value) VALUES ('archived', ?)",
+			String(this.now()),
+		);
+	}
+
+	/** When the log is to be deleted; null while its session is open. Each later write moves it on, so a helper that works again keeps its log. */
+	expiresAt(): number | null {
+		if (this.isDeleted()) return null;
+		const [archived] = this.sql
+			.exec<{ value: string }>("SELECT value FROM meta WHERE key = 'archived'")
+			.toArray();
+		if (!archived) return null;
+		const [last] = this.sql
+			.exec<{ at: number }>(
+				`SELECT max(
+					coalesce((SELECT at FROM steps ORDER BY rowid DESC LIMIT 1), 0),
+					coalesce((SELECT at FROM inbox ORDER BY seq DESC LIMIT 1), 0)
+				) AS at`,
+			)
+			.toArray();
+		return (
+			Math.max(Number(archived.value), last?.at ?? 0) + ARCHIVED_LOG_KEPT_MS
 		);
 	}
 
@@ -188,16 +221,12 @@ export class AgentSessionLog {
 						mapper.startTurn(input.turnId, input.turnStart.startedAtMs),
 					);
 				}
-				for (const update of input.acp ?? []) {
-					this.sql.exec(
-						"INSERT INTO acp (turn_id, step_key, update_json) VALUES (?, ?, ?)",
-						input.turnId,
-						input.stepKey,
-						boundedJson(update),
-					);
+				for (const update of input.acp ?? [])
 					outputs.push(mapper.apply(update, input.turnId));
-				}
-				if (input.turnEnd) outputs.push(mapper.endTurn(input.turnEnd));
+				if (input.turnEnd) {
+					outputs.push(mapper.endTurn(input.turnEnd));
+					this.trimAcp(input.turnId);
+				} else this.keepAcp(input);
 
 				for (const out of outputs) {
 					for (const event of out.events) {
@@ -303,7 +332,12 @@ export class AgentSessionLog {
 	}
 
 	transcript(
-		query: { afterSeq?: number; stepKey?: string; limit?: number } = {},
+		query: {
+			afterSeq?: number;
+			stepKey?: string;
+			turnId?: string;
+			limit?: number;
+		} = {},
 	): TranscriptRow[] {
 		this.ensureSchema();
 		const rows = query.stepKey
@@ -315,8 +349,11 @@ export class AgentSessionLog {
 					.toArray()
 			: this.sql
 					.exec<{ seq: number; step_key: string; entry: string }>(
-						"SELECT seq, step_key, entry FROM transcript WHERE seq > ? ORDER BY seq LIMIT ?",
+						`SELECT seq, step_key, entry FROM transcript WHERE seq > ?${query.turnId ? " AND substr(step_key, 1, ?) = ?" : ""} ORDER BY seq LIMIT ?`,
 						query.afterSeq ?? 0,
+						...(query.turnId
+							? [query.turnId.length + 1, `${query.turnId}:`]
+							: []),
 						query.limit ?? 1_000,
 					)
 					.toArray();
@@ -333,6 +370,45 @@ export class AgentSessionLog {
 		event: DurableEvent,
 	): DurableEnvelope {
 		return { v: 1, sessionId: this.sessionId, ts, cursor, event };
+	}
+
+	private keepAcp(input: AppendInput): void {
+		for (const update of mergeTextChunks(input.acp ?? []))
+			this.sql.exec(
+				"INSERT INTO acp (turn_id, step_key, update_json) VALUES (?, ?, ?)",
+				input.turnId,
+				input.stepKey,
+				boundedJson(update),
+			);
+	}
+
+	/**
+	 * The ACP rows only rebuild an open turn, so an ended one drops them. What a
+	 * late step of it could still add to stays until the next turn ends: the
+	 * tool calls with no result, and the last message that has an id.
+	 */
+	private trimAcp(endedTurnId: string): void {
+		this.sql.exec("DELETE FROM acp WHERE turn_id <> ?", endedTurnId);
+		this.sql.exec(
+			`WITH turn AS (
+				SELECT seq,
+					json_extract(update_json, '$.toolCallId') AS call_id,
+					json_extract(update_json, '$.messageId') AS message_id,
+					json_extract(update_json, '$.status') AS status
+				FROM acp WHERE turn_id = ?
+			)
+			DELETE FROM acp WHERE seq IN (
+				SELECT seq FROM turn
+				WHERE (call_id IS NULL OR call_id IN (
+					SELECT call_id FROM turn WHERE status IN ('completed', 'failed')
+				))
+				AND message_id IS NOT coalesce(
+					(SELECT message_id FROM turn WHERE message_id IS NOT NULL ORDER BY seq DESC LIMIT 1),
+					''
+				)
+			)`,
+			endedTurnId,
+		);
 	}
 
 	private mapperFor(turnId: string): AcpEventMapper {

@@ -47,6 +47,8 @@ export interface SessionLogClient extends SessionLog {
 	markRead(messageIds: string[]): Promise<void>;
 	/** The entries one append wrote. */
 	readStep(stepKey: string): Promise<TranscriptRow[]>;
+	/** The entries one turn's steps wrote, oldest first. */
+	readTurn(turnId: string): Promise<TranscriptRow[]>;
 }
 
 /** The session's log was deleted, with its Dev or chat or by hand: nothing is read from it or written to it again. */
@@ -118,18 +120,20 @@ export function httpSessionLog(options: {
 			headers: { "content-type": "application/json" },
 			body: JSON.stringify(body),
 		});
+	const readPages = async (only = "") => {
+		const rows: TranscriptRow[] = [];
+		for (;;) {
+			const after = rows.at(-1)?.seq ?? 0;
+			const page = await request<{ entries: TranscriptRow[] }>(
+				`transcript?after=${after}${only}`,
+			);
+			if (page.entries.length === 0) return rows;
+			rows.push(...page.entries);
+		}
+	};
 	return {
-		async read() {
-			const rows: TranscriptRow[] = [];
-			for (;;) {
-				const after = rows.at(-1)?.seq ?? 0;
-				const page = await request<{ entries: TranscriptRow[] }>(
-					`transcript?after=${after}`,
-				);
-				if (page.entries.length === 0) return rows;
-				rows.push(...page.entries);
-			}
-		},
+		read: () => readPages(),
+		readTurn: (turnId) => readPages(`&turnId=${encodeURIComponent(turnId)}`),
 		append: (input) => post(input),
 		sendMessage: (message) => post({ kind: "message", ...message }),
 		async markRead(messageIds) {

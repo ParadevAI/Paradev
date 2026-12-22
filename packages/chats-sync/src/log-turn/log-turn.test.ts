@@ -2,8 +2,10 @@ import { describe, expect, it } from "bun:test";
 import {
 	applyLogEnvelope,
 	EMPTY_LOG_TURN,
+	joinLogTurns,
 	type LogEnvelope,
 	type LogItem,
+	logTurnPage,
 	logTurnStream,
 } from "./log-turn.ts";
 
@@ -39,7 +41,7 @@ describe("logTurnStream", () => {
 		expect(logTurnStream(state)).toEqual({
 			inTurn: true,
 			blocks: [
-				{ kind: "thought", text: "Checking the tests" },
+				{ kind: "thought", text: "Checking the tests", id: "r1" },
 				{
 					kind: "tool",
 					id: "call_1",
@@ -51,7 +53,7 @@ describe("logTurnStream", () => {
 					ask: null,
 					name: "bash",
 				},
-				{ kind: "text", text: "All good" },
+				{ kind: "text", text: "All good", id: "m1" },
 			],
 		});
 	});
@@ -89,5 +91,45 @@ describe("logTurnStream", () => {
 			{ reset: { reason: "epoch_changed" } },
 		]);
 		expect(state).toBe(EMPTY_LOG_TURN);
+	});
+});
+
+describe("logTurnPage", () => {
+	const started = (id: string): LogEnvelope => ({
+		event: { type: "turn", turn: { id, status: "running" } },
+	});
+
+	it("says whether the turn did more before the page", () => {
+		const startsBefore = (envelopes: LogEnvelope[]) =>
+			logTurnPage("t1", envelopes).startsBefore;
+		expect(startsBefore([item("t1", bash("running"))])).toBe(true);
+		expect(startsBefore([started("t1"), item("t1", bash("running"))])).toBe(
+			false,
+		);
+		expect(startsBefore([started("t0"), item("t0", bash("running"))])).toBe(
+			false,
+		);
+	});
+
+	it("goes in front of what is there, and does not take a tool call back to an earlier state", () => {
+		const page = logTurnPage("t1", [
+			item("t1", { id: "r1", kind: "reasoning", text: "Checking the tests" }),
+			item("t1", bash("running")),
+		]);
+		const joined = joinLogTurns(
+			page.seen,
+			apply([
+				item("t1", bash("completed")),
+				item("t1", { id: "m1", kind: "agent_message", text: "All good" }),
+			]),
+		);
+		expect(logTurnStream(joined, "more")).toMatchObject({
+			older: "more",
+			blocks: [
+				{ id: "r1" },
+				{ id: "call_1", status: "completed" },
+				{ id: "m1" },
+			],
+		});
 	});
 });

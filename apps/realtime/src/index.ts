@@ -726,9 +726,10 @@ app.get("/v2/agent-runtime/sessions/:sessionId/transcript", async (c) => {
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const after = Math.max(Number(c.req.query("after") ?? 0) || 0, 0);
 	const stepKey = c.req.query("stepKey");
+	const turnId = c.req.query("turnId");
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
 	const entries = await stub.transcript(
-		stepKey ? { stepKey } : { afterSeq: after },
+		stepKey ? { stepKey } : { afterSeq: after, ...(turnId ? { turnId } : {}) },
 	);
 	if (entries === "deleted")
 		return c.json({ error: "The session was deleted" }, 410);
@@ -790,6 +791,14 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 	const result = await stub.append(body);
 	if (result.deleted) return c.json({ error: "The session was deleted" }, 410);
 	return c.json(result);
+});
+
+app.post("/v2/agent-runtime/sessions/:sessionId/archive", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "delete");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	await stub.archive();
+	return c.body(null, 204);
 });
 
 app.delete("/v2/agent-runtime/sessions/:sessionId", async (c) => {

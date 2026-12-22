@@ -14,7 +14,10 @@ import {
 	type ModelUsage,
 	runTurnStep,
 } from "@superset/dev-runtime/runTurnStep";
-import type { SessionLogClient } from "@superset/dev-runtime/sessionLog";
+import {
+	type SessionLogClient,
+	SessionLogGone,
+} from "@superset/dev-runtime/sessionLog";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import {
 	type AgentRun,
@@ -49,7 +52,7 @@ import {
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
 import { scheduleIdleStop } from "./idle-stop";
 import { stepChecks } from "./step-checks";
-import { dropEndedHelpers, tidyDev } from "./tidy";
+import { archiveSessionLog, dropEndedHelpers, tidyDev } from "./tidy";
 
 /** Helpers of one Dev that may work in the background at once, across its chats. */
 export const MAX_BACKGROUND_HELPERS = DEFAULT_LIMITS.background;
@@ -211,7 +214,8 @@ export async function startHelper(
  * Tells a helper of this Dev in this chat more: the message goes into its
  * session log, once per `send_message` call. A working one reads it before
  * its next step. An ended one takes it as the input of its next run, with its
- * history, under the Dev's row lock so the limits hold. The helper's row is
+ * history, under the Dev's row lock so the limits hold; one whose log has
+ * expired is as if it were not there. The helper's row is
  * held while the message is written, so its end, which reports the messages
  * it did not read, comes after it.
  */
@@ -244,15 +248,23 @@ export async function messageHelper(
 					)
 					.for("update")
 			: [];
-		if (!helper) return { refused: `No agent ${input.id} in this chat.` };
-		const log = helperLog(deps, helper.sessionId);
-		if (helper.status === "running") {
-			await log.sendMessage(message);
-			return { helper, how: "queued" as const };
-		}
+		const unknown = { refused: `No agent ${input.id} in this chat.` };
+		if (!helper) return unknown;
+		const send = () =>
+			helperLog(deps, helper.sessionId)
+				.sendMessage(message)
+				.then(
+					() => true,
+					(error: unknown) => {
+						if (error instanceof SessionLogGone) return false;
+						throw error;
+					},
+				);
+		if (helper.status === "running")
+			return (await send()) ? { helper, how: "queued" as const } : unknown;
 		const full = await hasRoom(tx, parent, input.background);
 		if (full) return { refused: full };
-		await log.sendMessage(message);
+		if (!(await send())) return unknown;
 		await tx
 			.update(chatsHelpers)
 			.set({
@@ -523,8 +535,9 @@ async function noticeLostHelpers(
 	deps: TurnDeps,
 	lost: LostHelper[],
 ): Promise<void> {
-	await Promise.all(
-		lost.map(async (helper) => {
+	await Promise.all([
+		...lost.map((helper) => archiveSessionLog(deps, helper.sessionId)),
+		...lost.map(async (helper) => {
 			if (helper.waitingTurnId && !(await isTurnSettled(helper.waitingTurnId)))
 				return deps.turnRuns.agentsEnded(helper.waitingTurnId);
 			if (helper.waitingTurnId && !(await mayNotice(helper.waitingTurnId)))
@@ -541,7 +554,7 @@ async function noticeLostHelpers(
 				),
 			);
 		}),
-	);
+	]);
 }
 
 /**
@@ -720,7 +733,7 @@ const stopReasonOf = (
 
 /**
  * A helper's run ended: its result goes into its session log, then its row
- * closes. The log is written first, so a next run, which only a closed row
+ * closes and its log is archived. The log is written first, so a next run, which only a closed row
  * lets start, reads it after the run's last entry. A helper the turn waits
  * for wakes that turn, whose next step reads the result; one in the
  * background, or whose turn is over, sends a notice to its chat. A helper
@@ -734,7 +747,8 @@ export async function endHelper(
 	run: HelperRun,
 	outcome: HelperOutcome,
 ): Promise<void> {
-	if ("cancelled" in outcome || !deps.functionTurns) return;
+	if (!deps.functionTurns) return;
+	if ("cancelled" in outcome) return archiveSessionLog(deps, run.sessionId);
 	const now = nowOf(deps);
 	const thisRun = and(
 		eq(chatsHelpers.sessionId, run.sessionId),
@@ -760,11 +774,14 @@ export async function endHelper(
 			transcript: [helperResultEntry(result, last?.id ?? null, now)],
 		});
 	}
-	const [updated] = await db
-		.update(chatsHelpers)
-		.set({ status: "ended", stopReason: stopReasonOf(outcome), endedAt: now })
-		.where(and(thisRun, eq(chatsHelpers.status, "running")))
-		.returning();
+	const [[updated]] = await Promise.all([
+		db
+			.update(chatsHelpers)
+			.set({ status: "ended", stopReason: stopReasonOf(outcome), endedAt: now })
+			.where(and(thisRun, eq(chatsHelpers.status, "running")))
+			.returning(),
+		archiveSessionLog(deps, run.sessionId),
+	]);
 	const [closed] = updated
 		? [updated]
 		: await db

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ChatsTurnTrace } from "@superset/db/schema";
+import { SessionLogGone } from "@superset/dev-runtime/sessionLog";
 import { newestFirst, turnTrace } from "./turnTrace";
 
 const STARTED = new Date(Date.UTC(2026, 11, 16, 12));
@@ -44,7 +45,7 @@ const rowsOf = (entries: unknown[]) =>
 
 const logWith = (entries: unknown[]) => ({
 	sessionsOf: async () => ["session-1"],
-	logOf: () => ({ read: async () => rowsOf(entries) }),
+	logOf: () => ({ readTurn: async () => rowsOf(entries) }),
 });
 
 const unread = {
@@ -81,7 +82,7 @@ test("a session log that fails to read gives no trace", async () => {
 	const failing = {
 		sessionsOf: async () => ["session-1"],
 		logOf: () => ({
-			read: async () => {
+			readTurn: async () => {
 				throw new Error("Session log transcript failed: 503");
 			},
 		}),
@@ -96,13 +97,30 @@ test("a turn that spans a rollover shows the steps of every session it ran in, o
 	};
 	const trace = await turnTrace(turnOf("function"), {
 		sessionsOf: async () => ["session-2", "session-1"],
-		logOf: (sessionId) => ({ read: async () => rowsOf(logs[sessionId] ?? []) }),
+		logOf: (sessionId) => ({
+			readTurn: async () => rowsOf(logs[sessionId] ?? []),
+		}),
 	});
 	expect(trace?.updates).toEqual([
 		{
 			sessionUpdate: "agent_message_chunk",
 			content: { type: "text", text: "First the build. Then the tests." },
 		},
+	]);
+});
+
+test("a session whose log expired leaves the rest of the turn's trace", async () => {
+	const trace = await turnTrace(turnOf("function"), {
+		sessionsOf: async () => ["session-2", "session-1"],
+		logOf: (sessionId) => ({
+			readTurn: async () => {
+				if (sessionId === "session-1") throw new SessionLogGone(sessionId);
+				return rowsOf([said("a2", "Then the tests.")]);
+			},
+		}),
+	});
+	expect(trace?.updates).toMatchObject([
+		{ content: { text: "Then the tests." } },
 	]);
 });
 
