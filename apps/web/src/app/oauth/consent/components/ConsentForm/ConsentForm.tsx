@@ -71,6 +71,11 @@ const SCOPE_DESCRIPTIONS: Record<
 	},
 };
 
+const FIRST_PARTY_CLIENT_NAMES: Record<string, string> = {
+	"superset-cli": "Paradev CLI",
+	"superset-desktop": "Paradev Desktop",
+};
+
 export function ConsentForm({
 	clientId,
 	clientName,
@@ -146,7 +151,10 @@ export function ConsentForm({
 		}
 	};
 
-	const displayName = clientName ?? getClientDisplayName(clientId, i18n);
+	const displayName =
+		FIRST_PARTY_CLIENT_NAMES[clientId] ??
+		clientName ??
+		getClientDisplayName(clientId, i18n);
 
 	return (
 		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
@@ -301,7 +309,6 @@ export function ConsentForm({
 function getClientDisplayName(clientId: string, i18n: I18n): string {
 	const knownClients: Record<string, string> = {
 		"claude-code": "Claude Code",
-		"superset-desktop": "Paradev Desktop",
 	};
 	if (knownClients[clientId]) {
 		return knownClients[clientId];

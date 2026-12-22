@@ -93,7 +93,6 @@ export const env = createEnv({
 		// local API sets a public tunnel here, since a box cannot reach localhost.
 		SANDBOX_API_URL: z.string().url().optional(),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
-		SAZABI_OTLP_URL_SANDBOX: z.string().url(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
 			.enum(["development", "preview", "production"])
 			.optional(),

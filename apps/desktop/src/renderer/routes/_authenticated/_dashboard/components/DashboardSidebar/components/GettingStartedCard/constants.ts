@@ -26,4 +26,10 @@ export const GETTING_STARTED_STEPS = [
 		feature: GATED_FEATURES.CLOUD_WORKSPACES,
 		to: "/settings/connections",
 	},
+	{
+		progressIndex: 4,
+		label: msg({ message: "Set up cloud" }),
+		feature: GATED_FEATURES.CLOUD_WORKSPACES,
+		opensCloudOnboarding: true,
+	},
 ] as const;

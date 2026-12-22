@@ -13,6 +13,10 @@ import { toHostWorkspaceRow } from "renderer/hooks/host-workspaces/useHostWorksp
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useNavigateAwayFromWorkspace } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useNavigateAwayFromWorkspace";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import {
+	BUILT_IN_VIEW_ARCHIVED,
+	useWorkspacesFilterStore,
+} from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { useUndoStack } from "renderer/stores/undo-stack";
@@ -61,7 +65,12 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 	);
 
 	const openArchivedView = useCallback(() => {
-		void navigate({ to: "/workspaces", search: { archived: true } });
+		// The page reads its search params once per mount, so the store is set too.
+		useWorkspacesFilterStore.getState().applyView(BUILT_IN_VIEW_ARCHIVED);
+		void navigate({
+			to: "/workspaces",
+			search: { tab: BUILT_IN_VIEW_ARCHIVED },
+		});
 	}, [navigate]);
 
 	const unarchiveWorkspace = useUnarchiveWorkspace();

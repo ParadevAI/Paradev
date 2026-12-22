@@ -329,6 +329,10 @@ msgstr "{0, plural, one {Не вдалося видалити # робочий �
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Створення # робочого простору...} few {Створення # робочих просторів...} many {Створення # робочих просторів...} other {Створення # робочого простору...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Видалити # архівований робочий простір зараз?} few {Видалити # архівовані робочі простори зараз?} many {Видалити # архівованих робочих просторів зараз?} other {Видалити # архівованого робочого простору зараз?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Видалити # автоматизацію назавжди?} few {Видалити # автоматизації назавжди?} many {Видалити # автоматизацій назавжди?} other {Видалити # автоматизації назавжди?}}"
@@ -557,6 +561,11 @@ msgstr "{0} налаштовано на цьому комп'ютері, але �
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} працює над цим"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Залишилося {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1056,12 +1065,6 @@ msgstr "{current} з {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} з {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Видаляються через # день після архівування} few {Видаляються через # дні після архівування} many {Видаляються через # днів після архівування} other {Видаляються через # дня після архівування}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Робочі простори на ваших пристроях видаляються через # день після архівування} few {Робочі простори на ваших пристроях видаляються через # дні після архівування} many {Робочі простори на ваших пристроях видаляються через # днів після архівування} other {Робочі простори на ваших пристроях видаляються через # дня після архівування}}"
-
 msgid "{days} at {time}"
 msgstr "{days} о {time}"
 
@@ -1237,10 +1240,8 @@ msgstr "{localHostName} (цей пристрій)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (немає у вашому тарифі)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, one {# результат за запитом «{query}»} few {# результати за запитом «{query}»} many {# результатів за запитом «{query}»} other {# результату за запитом «{query}»}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Не більше # хоста одночасно} other {Не більше # хостів одночасно}}"
@@ -1582,6 +1583,14 @@ msgstr "{shown} з {total}"
 #. placeholder {1}: formatTokens(shownTokens)
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "Показано: {shownCount} · {0} · {1} токенів"
+
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} ГБ"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} ТБ"
 
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} ГБ"
@@ -2569,6 +2578,12 @@ msgstr "Перенесіть робочі простори v1 до відпов�
 msgid "After"
 msgstr "Після"
 
+msgid "After 1 day"
+msgstr "Через 1 день"
+
+msgid "After 1 hour"
+msgstr "Через 1 годину"
+
 msgid "After 3 days"
 msgstr "Через 3 дні"
 
@@ -3365,7 +3380,9 @@ msgstr "Архівовано · {0}"
 msgid "Archived \"{0}\""
 msgstr "«{0}» архівовано"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Архівовано {0}"
 
@@ -3380,9 +3397,6 @@ msgstr "Архівовано середовище"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Архівовано сторінку"
-
-msgid "Archived shown"
-msgstr "Показано архівовані"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4587,6 +4601,9 @@ msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Зміна конфігурації середовища"
 
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Зміна цього налаштування також впливає на вже архівовані робочі простори. Якщо вибрати «Одразу», ви матимете 1 хвилину на скасування. Під час видалення зберігаються гілка та незакомічені зміни."
+
 msgid "Changing to {label}…"
 msgstr "Перехід на {label}…"
 
@@ -5237,6 +5254,9 @@ msgstr "Хмарні середовища клонують ваші репози
 
 msgid "Cloud GB-hours per seat each month"
 msgstr "Хмарні ГБ-години на місце щомісяця"
+
+msgid "Cloud is already set up."
+msgstr "Хмару вже налаштовано."
 
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
@@ -6611,6 +6631,9 @@ msgstr "Не вдалося перевірити"
 msgid "Couldn't check the move"
 msgstr "Не вдалося перевірити перенесення"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Не вдалося перевірити архівовані робочі простори на цьому пристрої. Налаштування не змінено."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Не вдалося перевірити, на що вплине видалення цього учасника"
 
@@ -6619,6 +6642,9 @@ msgstr "Не вдалося закрити термінал"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Не вдалося підтвердити статус зірки. Перевірте, що GitHub CLI (`gh`) встановлено, вхід у нього виконано і є з'єднання з мережею"
+
+msgid "Couldn't confirm the organization switch"
+msgstr "Не вдалося підтвердити зміну організації"
 
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Не вдалося підключитися (помилка {status}). Спробуйте ще раз."
@@ -6693,6 +6719,9 @@ msgstr "Не вдалося завантажити {filename}"
 msgid "Couldn't load agent settings: {0}"
 msgstr "Не вдалося завантажити налаштування агента: {0}"
 
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Не вдалося завантажити архівовані хмарні робочі простори."
+
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
 msgstr "Не вдалося завантажити автоматизацію: {0}"
@@ -6744,6 +6773,9 @@ msgstr "Не вдалося завантажити дані цього запу�
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Не вдалося завантажити чати. Повторна спроба…"
+
+msgid "Couldn't load your organizations."
+msgstr "Не вдалося завантажити ваші організації."
 
 msgid "Couldn't load your plugins."
 msgstr "Не вдалося завантажити ваші плагіни."
@@ -6850,9 +6882,6 @@ msgstr "Не вдалося перезапустити робочий прост
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не вдалося відновити «{projectName}»"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Не вдалося відновити «{workspaceName}»"
-
 msgid "Couldn't save"
 msgstr "Не вдалося зберегти"
 
@@ -6933,6 +6962,9 @@ msgstr "Не вдалося зупинити фонове завдання"
 
 msgid "Couldn't stop the chat"
 msgstr "Не вдалося зупинити чат"
+
+msgid "Couldn't switch organization"
+msgstr "Не вдалося змінити організацію"
 
 msgid "Couldn't switch the account"
 msgstr "Не вдалося перемкнути обліковий запис"
@@ -7337,6 +7369,9 @@ msgstr "Поточний доступ"
 msgid "Current level"
 msgstr "Поточний рівень"
 
+msgid "Current organization"
+msgstr "Поточна організація"
+
 msgid "Current pace"
 msgstr "Поточний темп"
 
@@ -7588,6 +7623,9 @@ msgstr "«Усе одно видалити» повністю пропустит
 msgid "Delete archived workspaces"
 msgstr "Видаляти архівовані робочі простори"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Видаляти архівовані робочі простори на цьому пристрої"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Видалити команду {0}"
@@ -7600,6 +7638,9 @@ msgstr "Не вдалося видалити"
 
 msgid "Delete file"
 msgstr "Видалити файл"
+
+msgid "Delete forever"
+msgstr "Видалити назавжди"
 
 msgid "Delete group"
 msgstr "Видалити групу"
@@ -7731,9 +7772,6 @@ msgstr "Видалено {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} видалено"
 
-msgid "Deleted a minute after archiving"
-msgstr "Видаляються через хвилину після архівування"
-
 msgid "Deleted an automation"
 msgstr "Автоматизацію видалено"
 
@@ -7810,6 +7848,9 @@ msgstr "Видалення організації..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Видалення сторінки"
+
+msgid "Deleting soon"
+msgstr "Незабаром буде видалено"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -8128,6 +8169,9 @@ msgstr "Знаходьте dev-сервери у вашій мережі та п
 
 msgid "Discovery index"
 msgstr "Індекс виявлення"
+
+msgid "Disk per workspace"
+msgstr "Диск на робочий простір"
 
 msgid "Disk version"
 msgstr "Версія на диску"
@@ -9090,6 +9134,7 @@ msgstr "Не вдалося додати агента"
 msgid "Failed to add member"
 msgstr "Не вдалося додати учасника"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Не вдалося архівувати «{name}»: {0}"
@@ -10373,6 +10418,9 @@ msgstr "На головну"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Пройдіть кроки першого запуску ще раз. Проєкти й налаштування залишаться без змін."
 
+msgid "Go to Archived"
+msgstr "Перейти до архіву"
+
 msgid "Go to home"
 msgstr "На головну"
 
@@ -10942,9 +10990,6 @@ msgstr "Зображення"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Одразу"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "«Одразу» видаляє робочий простір через хвилину після архівування. У цю хвилину запускається очищення, а відновлення після нього знову запускає налаштування. Незакомічені зміни зберігаються, гілки залишаються."
 
 msgid "Impersonates someone"
 msgstr "Видає себе за іншу особу"
@@ -12651,6 +12696,9 @@ msgstr "Хмарні робочі простори без прив'язки до
 
 msgid "macOS"
 msgstr "macOS"
+
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS показує сповіщення та відтворює їхній звук, тож режим «Не турбувати» може його вимкнути."
 
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
@@ -14598,6 +14646,9 @@ msgstr "Примітка"
 msgid "Notes"
 msgstr "Нотатки"
 
+msgid "Nothing archived"
+msgstr "В архіві нічого немає"
+
 msgid "Nothing finished yet."
 msgstr "Поки нічого не завершено."
 
@@ -15644,6 +15695,9 @@ msgstr "URL організації оновлено!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Організація: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Організації"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Організуйте роботу за командами. Завдання й інтеграції можуть синхронізуватися окремо для кожної команди."
@@ -17443,10 +17497,6 @@ msgstr "Читання активності робочого простору"
 msgid "Reading your local usage…"
 msgstr "Читання даних про локальне використання…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Готово"
-
 msgid "Ready for review"
 msgstr "Готово до рев'ю"
 
@@ -17666,9 +17716,6 @@ msgstr "Перезапустіть запущених агентів, щоб п�
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через релей увімкнено, підключення до релея…"
-
-msgid "Release"
-msgstr "Реліз"
 
 msgid "Release control"
 msgstr "Віддати керування"
@@ -18376,9 +18423,6 @@ msgstr "Відновити цю версію?"
 msgid "Restore width"
 msgstr "Відновити ширину"
 
-msgid "Restore workspace"
-msgstr "Відновити робочий простір"
-
 msgid "Restored"
 msgstr "Відновлено"
 
@@ -18414,6 +18458,9 @@ msgstr "Відновлено сторінку"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Відновлено робочий простір"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Відновлення «{name}»…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Відновлення «{workspaceName}»…"
@@ -18788,9 +18835,6 @@ msgstr "Запуск за розкладом або за подіями, зап�
 
 msgid "Run on any machine"
 msgstr "На будь-якій машині"
-
-msgid "Run on this computer"
-msgstr "Запустити на цьому комп’ютері"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Запускайте кодинг-агентів паралельно з Paradev"
@@ -19848,6 +19892,9 @@ msgstr "Налаштувати хост через SSH"
 msgid "Set up an automation"
 msgstr "Налаштуйте автоматизацію"
 
+msgid "Set up cloud"
+msgstr "Налаштуйте хмару"
+
 msgid "Set up Environment"
 msgstr "Налаштувати середовище"
 
@@ -20086,9 +20133,6 @@ msgstr "Показати всі моделі"
 
 msgid "Show Apple's installer"
 msgstr "Показати інсталятор Apple"
-
-msgid "Show archived"
-msgstr "Показати архівні"
 
 msgid "Show Borders"
 msgstr "Показувати межі"
@@ -20611,6 +20655,9 @@ msgstr "Відкласти"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "тому рамка на двох сторонах повернутого квадрата завжди спрямована назовні."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Щоб хмарні робочі простори могли отримувати ваші репозиторії."
 
 msgid "So how did we get here?"
 msgstr "То як ми до цього дійшли?"
@@ -21353,6 +21400,9 @@ msgstr "Регулярність · активних днів із 30"
 msgid "Switch account"
 msgstr "Змінити обліковий запис"
 
+msgid "Switch account?"
+msgstr "Змінити обліковий запис?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Перейдіть із Orca на {companyName}"
 
@@ -21454,9 +21504,6 @@ msgstr "Змінити робочий простір"
 
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
-
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Перемкнено на цей комп’ютер. Натисніть «Надіслати», щоб запустити промпт тут."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21858,6 +21905,9 @@ msgstr "Цей запуск пропущено, і його не буде пов
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026 рік"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Обліковий запис, який кожен агент використовує під час роботи в хмарі."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Обліковий запис досяг ліміту використання або витрат, тому цей запит зупинено. Дочекайтеся скидання ліміту, попросіть постачальника або адміністратора збільшити його чи перейдіть на інший обліковий запис."
@@ -22378,9 +22428,6 @@ msgstr "Користувач хоче, щоб підказка показува�
 msgid "The workspace could not be created."
 msgstr "Не вдалося створити робочий простір."
 
-msgid "The workspace could not be queued to start."
-msgstr "Не вдалося поставити запуск робочого простору в чергу."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не вдалося підключитися до робочого простору. Перевірте, що він запущений, і спробуйте ще раз."
 
@@ -22434,6 +22481,9 @@ msgstr "У цих папках досі є ваші файли, але вони 
 
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Вони старші за новий ліміт, тому цей пристрій видалить їхні папки протягом кількох хвилин. Гілки зберігаються, незакомічені зміни теж. Файли, які git ігнорує, буде втрачено."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Вони працюють на підписках і ключах, які у вас уже є."
@@ -22619,6 +22669,9 @@ msgstr "У цьому середовищі немає репозиторіїв. 
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Це середовище відкриває {environmentRepository}, а не {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Це середовище використовує стару структуру сховища, тому в ньому більше не можна запускати робочі простори. Створіть нове середовище, а потім запустіть робочий простір із нього"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Поточна збірка цього середовища не має шаблону для нових робочих просторів. Відновіть попередню збірку в історії середовища, а потім знову запустіть робочий простір"
@@ -23291,9 +23344,6 @@ msgstr "Запускайте автоматизації з Gmail."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Запускайте автоматизації з повідомлень у каналах Teams."
 
-msgid "Trigger not found"
-msgstr "Тригер не знайдено"
-
 msgid "Triggers"
 msgstr "Тригери"
 
@@ -23359,6 +23409,7 @@ msgstr "Увімкнути {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
+
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."
@@ -23940,9 +23991,6 @@ msgstr "Використання: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Використати «{0}»"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Використати натомість {builtInAgentLabel}"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
 
@@ -24499,6 +24547,9 @@ msgstr "З поверненням"
 msgid "Welcome to {appName}"
 msgstr "Ласкаво просимо до {appName}"
 
+msgid "Welcome to cloud"
+msgstr "Ласкаво просимо до хмари"
+
 msgid "Welcome to Paradev"
 msgstr "Ласкаво просимо до Paradev"
 
@@ -24875,14 +24926,11 @@ msgstr "Worktree робочого простору недоступний"
 msgid "Workspaces"
 msgstr "Робочі простори"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через хвилину після архівування"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через деякий час після архівування"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Архівовані робочі простори залишаються тут, доки їх не буде видалено."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Тут з'являться робочі простори, які ви можете відкрити."
@@ -25189,6 +25237,10 @@ msgstr "Ваше місце було б <0>#{0}</0> із {1}."
 msgid "You'd be one of the first on the board."
 msgstr "Ви були б одним із перших у рейтингу."
 
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Ви вийдете з облікового запису {0}, щоб увійти в інший."
+
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Щоб користуватися Paradev на цьому пристрої, потрібно знову ввійти."
 
@@ -25351,14 +25403,14 @@ msgstr "Ваш тариф не передбачає хмарних середо�
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Ваш тариф не передбачає хмарних середовищ. Покращте тариф у розділі «Налаштування», «Оплата», щоб створити середовище."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Тепер ваш план містить хмарні робочі простори. Агенти працюють на машині в хмарі, тому продовжують роботу, навіть коли цей комп’ютер вимкнено."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Ваш тариф зміниться на {planName} {startDate}. Сьогодні нічого не списується."
 
 msgid "Your prompt"
 msgstr "Ваш промпт"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Промпт буде надіслано, коли ви завершите."
 
 msgid "Your rank"
 msgstr "Ваше місце"

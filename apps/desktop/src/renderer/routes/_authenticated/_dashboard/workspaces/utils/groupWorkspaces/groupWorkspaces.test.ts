@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import {
-	GROUP_KEY_ARCHIVED,
 	GROUP_KEY_CLOUD,
 	GROUP_KEY_SESSIONS,
 	GROUP_KEY_UNKNOWN_CREATOR,
@@ -45,7 +44,6 @@ function make(
 
 const options = {
 	orderBy: "activity" as const,
-	showArchived: false,
 };
 
 describe("groupWorkspaces", () => {
@@ -66,36 +64,17 @@ describe("groupWorkspaces", () => {
 		expect(sections[0].column).toBe("attention");
 	});
 
-	test("archived rows are dropped unless showArchived is on", () => {
-		const rows = [make(), make({ archivedAt: 1, archiveReason: "deleted" })];
+	test("archived rows never appear, whatever the reason", () => {
+		const rows = [
+			make(),
+			make({ archivedAt: 1, archiveReason: "user" }),
+			make({ archivedAt: 1, archiveReason: "deleted" }),
+		];
 		expect(
 			groupWorkspaces(rows, { ...options, groupBy: "status" }).map(
-				(section) => section.key,
+				(section) => [section.key, section.workspaces.length],
 			),
-		).toEqual(["idle"]);
-		expect(
-			groupWorkspaces(rows, {
-				...options,
-				groupBy: "status",
-				showArchived: true,
-			}).map((section) => section.key),
-		).toEqual(["idle", "deleted"]);
-	});
-
-	test("status grouping lists user archives in their own section", () => {
-		const sections = groupWorkspaces(
-			[
-				make(),
-				make({ archivedAt: 1, archiveReason: "user" }),
-				make({ archivedAt: 1, archiveReason: "deleted" }),
-			],
-			{ ...options, groupBy: "status", showArchived: true },
-		);
-		expect(sections.map((section) => section.key)).toEqual([
-			"idle",
-			"archived",
-			"deleted",
-		]);
+		).toEqual([["idle", 1]]);
 	});
 
 	test("project grouping puts sessions last and busiest project first", () => {
@@ -186,35 +165,6 @@ describe("groupWorkspaces", () => {
 			"alpha",
 			"yankee",
 		]);
-	});
-
-	test("archived rows form their own last section outside status grouping", () => {
-		const rows = [
-			make({ archivedAt: 1, archiveReason: "merged", lastAgentEventAt: 9_000 }),
-			make({ lastAgentEventAt: 1_000 }),
-			make({
-				projectId: "project-b",
-				projectName: "Beta",
-				lastAgentEventAt: 2_000,
-			}),
-		];
-		expect(
-			groupWorkspaces(rows, {
-				...options,
-				groupBy: "none",
-				showArchived: true,
-			}).map((section) => [section.key, section.workspaces.length]),
-		).toEqual([
-			["all", 2],
-			[GROUP_KEY_ARCHIVED, 1],
-		]);
-		expect(
-			groupWorkspaces(rows, {
-				...options,
-				groupBy: "project",
-				showArchived: true,
-			}).map((section) => section.key),
-		).toEqual(["project-b", "project-a", GROUP_KEY_ARCHIVED]);
 	});
 
 	test("rows inside a section follow the chosen ordering", () => {

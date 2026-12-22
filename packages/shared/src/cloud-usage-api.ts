@@ -7,7 +7,7 @@ import {
 import {
 	cloudWorkspaceBootEndReasonEnum,
 	cloudWorkspaceFailureReasonEnum,
-	cloudWorkspaceStatusEnum,
+	storedCloudWorkspaceStatusValues,
 } from "./cloud-workspace-status";
 
 /** The cloud router's outputs. The router validates against these and packages/ui reads its types from them. */
@@ -61,7 +61,7 @@ export const cloudUsageOutputSchema = z.object({
 					z.object({
 						id: z.string(),
 						name: z.string(),
-						status: cloudWorkspaceStatusEnum,
+						status: z.enum(storedCloudWorkspaceStatusValues),
 						deleted: z.boolean(),
 						size: machineSizeSchema,
 						owner: userRefSchema.nullable(),

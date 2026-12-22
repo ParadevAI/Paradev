@@ -66,7 +66,7 @@ export default command({
 			}
 			if (exitCode === COMMAND_NOT_FOUND) {
 				throw new CLIError(
-					`\`superset\` is not installed on ${options.ssh}`,
+					`The Paradev CLI is not installed on ${options.ssh}`,
 					"Install the CLI there and run `paradev auth login`",
 				);
 			}

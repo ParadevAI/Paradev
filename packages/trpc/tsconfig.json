@@ -4,12 +4,6 @@
 		"types": ["bun-types"],
 		"jsx": "react-jsx"
 	},
-	"include": [
-		"src",
-		"test",
-		"scripts/convert-environment",
-		"scripts/archive-gone-workspaces",
-		"scripts/integration-db"
-	],
+	"include": ["src", "test", "scripts/integration-db"],
 	"exclude": ["node_modules", "src/**/*.integration.ts"]
 }

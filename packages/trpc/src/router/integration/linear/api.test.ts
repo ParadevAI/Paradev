@@ -18,6 +18,7 @@ const rawIssue = {
 	priority: 2,
 	createdAt: "2026-09-01T00:00:00.000Z",
 	updatedAt: "2026-09-02T00:00:00.000Z",
+	dueDate: null,
 	state: {
 		id: "s1",
 		name: "Todo",
@@ -86,6 +87,27 @@ describe("listIssues", () => {
 			{ id: "l1", name: "Bug", color: "#f00" },
 		]);
 		expect(rawRequest.mock.calls[0]?.[0]).toContain("orderBy: updatedAt");
+	});
+
+	test("sends a sort instead of orderBy, due dates without one last", async () => {
+		const { client, rawRequest } = clientReturning({
+			issues: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } },
+		});
+		await listIssues(client, {
+			filter: {},
+			sort: { by: "dueDate", order: "asc" },
+		});
+		await listIssues(client, {
+			filter: {},
+			sort: { by: "priority", order: "desc" },
+		});
+		expect(rawRequest.mock.calls[0]?.[0]).not.toContain("orderBy");
+		expect(rawRequest.mock.calls[0]?.[1]).toMatchObject({
+			sort: [{ dueDate: { order: "Ascending", nulls: "last" } }],
+		});
+		expect(rawRequest.mock.calls[1]?.[1]).toMatchObject({
+			sort: [{ priority: { order: "Descending" } }],
+		});
 	});
 
 	test("uses Linear's search when there is a term, one request per page", async () => {

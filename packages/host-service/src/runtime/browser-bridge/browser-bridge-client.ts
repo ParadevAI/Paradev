@@ -83,14 +83,6 @@ export class BrowserBridgeClient {
 		);
 	}
 
-	reload(workspaceId: string, paneId: string, hard: boolean) {
-		return this.request<{ ok: true }>(
-			"POST",
-			`/panes/${encodeURIComponent(paneId)}/reload`,
-			{ workspaceId, hard },
-		);
-	}
-
 	screenshot(workspaceId: string, paneId: string) {
 		return this.request<{ base64: string }>(
 			"POST",

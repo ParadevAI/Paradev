@@ -14,12 +14,7 @@ import {
 	localDefaultAgents,
 	syncRouteState,
 } from "./route-state";
-import type {
-	RouterAccount,
-	RouterMember,
-	RouterPdevUsage,
-	RouterUsage,
-} from "./types";
+import type { RouterAccount, RouterMember, RouterPdevUsage } from "./types";
 
 const READ_TIMEOUT_MS = 20_000;
 const DAYS = z.number().int().min(1).max(365);
@@ -247,13 +242,6 @@ export const agentRouterRouter = router({
 			forgetAccount(routerOrderKey(input.id));
 			return result;
 		}),
-
-	myUsage: queryProcedure
-		.meta({ timeoutMs: READ_TIMEOUT_MS })
-		.input(z.object({ days: DAYS }))
-		.query(({ ctx, input }) =>
-			callRouter<RouterUsage>(caller(ctx), `/v1/me/usage?days=${input.days}`),
-		),
 
 	pdevUsage: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })

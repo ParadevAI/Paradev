@@ -1,7 +1,6 @@
 import { db } from "@superset/db/client";
 import { connections } from "@superset/db/schema";
 import {
-	CONNECTOR_SLUGS,
 	type ConnectorMethod,
 	getConnector,
 } from "@superset/shared/connectors";
@@ -30,20 +29,6 @@ function methodSummary(method: ConnectorMethod) {
 }
 
 export const connectorsRouter = {
-	catalog: personProcedure.query(() =>
-		CONNECTOR_SLUGS.map((slug) => {
-			const connector = requireConnector(slug);
-			return {
-				slug,
-				displayName: connector.displayName,
-				icon: connector.icon,
-				category: connector.category,
-				scope: connector.scope,
-				methods: connector.methods.map(methodSummary),
-			};
-		}),
-	),
-
 	get: personProcedure
 		.input(z.object({ slug: z.string() }))
 		.query(({ input }) => {

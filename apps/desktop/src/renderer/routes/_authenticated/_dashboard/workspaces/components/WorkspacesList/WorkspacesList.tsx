@@ -14,7 +14,6 @@ import { cn } from "@superset/ui/utils";
 import { type Range, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-	LuArchive,
 	LuChevronDown,
 	LuChevronRight,
 	LuLayers,
@@ -23,9 +22,7 @@ import {
 	LuTerminal,
 } from "react-icons/lu";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
-import { ArchivedRetentionNote } from "renderer/routes/_authenticated/_dashboard/workspaces/components/ArchivedRetentionNote";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
-import { DeleteArchivedWorkspacesButton } from "renderer/routes/_authenticated/_dashboard/workspaces/components/DeleteArchivedWorkspacesButton";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useCurrentViewFilters } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useCurrentViewFilters";
@@ -37,7 +34,6 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { BOARD_COLUMN_LABELS } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import {
-	GROUP_KEY_ARCHIVED,
 	GROUP_KEY_CLOUD,
 	groupWorkspaces,
 	type WorkspaceSection,
@@ -86,7 +82,6 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 	const setSearchQuery = useWorkspacesFilterStore(
 		(state) => state.setSearchQuery,
 	);
-	const showArchived = useWorkspacesFilterStore((state) => state.showArchived);
 	const groupBy = useWorkspacesFilterStore((state) => state.groupBy);
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 	// Status sections persist their collapse in the project-meta store under a
@@ -118,8 +113,8 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 	);
 
 	const sections = useMemo(
-		() => groupWorkspaces(workspaces, { groupBy, orderBy, showArchived }),
-		[workspaces, groupBy, orderBy, showArchived],
+		() => groupWorkspaces(workspaces, { groupBy, orderBy }),
+		[workspaces, groupBy, orderBy],
 	);
 
 	// One flat header/row sequence for the virtualizer; collapsed sections
@@ -136,8 +131,7 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 					? (persistedCollapsed[collapseKey]?.isCollapsed ?? false)
 					: sessionCollapsed.has(collapseKey);
 			const isCollapsed = wantsCollapsed && !containsCurrent;
-			// Flat list: no band, except the archived tail, which keeps its own.
-			if (section.groupBy === "none" && section.key !== GROUP_KEY_ARCHIVED) {
+			if (section.groupBy === "none") {
 				for (const workspace of section.workspaces) {
 					list.push({ kind: "row", key: workspace.id, workspace });
 				}
@@ -192,7 +186,6 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 			getViewFilters(BUILT_IN_VIEW_ALL, savedViews),
 		);
 
-	// Sections, not the input rows: the archived window can drop everything.
 	if (sections.length === 0) {
 		// A host that hasn't answered yet must not read as empty (cache-first rule).
 		if (!isReady) return <div className="min-h-0 flex-1" />;
@@ -335,33 +328,13 @@ function SectionHeader({
 				<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
 					{section.workspaces.length}
 				</span>
-				{isArchivedSection(section) && !isCollapsed ? (
-					<ArchivedRetentionNote
-						workspaces={section.workspaces}
-						className="min-w-0 truncate text-muted-foreground/70 before:content-['·_']"
-					/>
-				) : null}
 			</button>
-			{isArchivedSection(section) ? (
-				<DeleteArchivedWorkspacesButton
-					workspaces={section.workspaces}
-					className="mr-3"
-				/>
-			) : null}
 		</div>
-	);
-}
-
-function isArchivedSection(section: WorkspaceSection): boolean {
-	return (
-		section.key === GROUP_KEY_ARCHIVED ||
-		(section.groupBy === "status" && section.key === "archived")
 	);
 }
 
 function SectionLabel({ section }: { section: WorkspaceSection }) {
 	const { sample } = section;
-	if (section.key === GROUP_KEY_ARCHIVED) return <Trans>Archived</Trans>;
 	switch (section.groupBy) {
 		case "status":
 			return section.column
@@ -384,9 +357,6 @@ function SectionLabel({ section }: { section: WorkspaceSection }) {
 
 function SectionGlyph({ section }: { section: WorkspaceSection }) {
 	const { sample } = section;
-	if (section.key === GROUP_KEY_ARCHIVED) {
-		return <LuArchive className="size-3 text-muted-foreground/70" />;
-	}
 	switch (section.groupBy) {
 		case "status":
 			return section.column ? (

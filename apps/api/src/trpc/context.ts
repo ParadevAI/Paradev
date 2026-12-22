@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { auth, getRequestSession, type Session } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import * as authSchema from "@superset/db/schema/auth";
+import { CLI_OAUTH_CLIENT_IDS } from "@superset/shared/constants";
 import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import {
 	acceptedAudiences,
@@ -18,7 +19,7 @@ import { env } from "@/env";
 
 const apiUrl = env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
 
-const TRUSTED_API_CLIENTS = new Set(["superset-cli"]);
+const TRUSTED_API_CLIENTS = new Set(CLI_OAUTH_CLIENT_IDS);
 
 function looksLikeJwt(token: string): boolean {
 	const parts = token.split(".");
