@@ -450,6 +450,56 @@ describe("runTurnStep", () => {
 		expect(appends.filter((append) => append.turnStart)).toHaveLength(1);
 	});
 
+	test("a background command a stopped step started, not recorded yet, is recorded on retry and not waited for", async () => {
+		const boxCwd = mkdtempSync(join(root, "box-"));
+		const box = localClient(boxCwd);
+		const recorded: string[] = [];
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
+		let note = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("bash", {
+						command: "sleep 30",
+						run_in_background: true,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Lost."),
+			(context) => {
+				note = contextText(context);
+				return fauxAssistantMessage("It runs.");
+			},
+		]);
+		let records = true;
+		const input = stepInput({
+			sessionLog: log,
+			box,
+			model,
+			definition: definition(boxCwd),
+			background: {
+				...noBackground,
+				start: async (record) => {
+					if (records) throw new Error("the step stopped here");
+					recorded.push(record.id);
+					return true;
+				},
+			},
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		records = false;
+		const retried = await runTurnStep({
+			...input,
+			turn: { ...input.turn, attempt: 1 },
+		});
+		const [job] = await box.list!({ sessionId: SESSION_ID });
+		await box.kill({ sessionId: SESSION_ID, jobId: job!.jobId });
+		expect(retried).toMatchObject({ state: "done", answer: "It runs." });
+		expect(recorded).toEqual([job!.jobId]);
+		expect(note).toContain(`runs in the background with ID ${job!.jobId}`);
+	});
+
 	test("a reply cut off by a throw is answered posted on retry, and not posted twice", async () => {
 		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
 		const { box } = fakeBox();

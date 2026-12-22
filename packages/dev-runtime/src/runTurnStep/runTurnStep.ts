@@ -36,8 +36,10 @@ import {
 import { type BackgroundHost, jobLogPath } from "../background/index.ts";
 import {
 	BACKGROUND_TOOLS,
+	type BackgroundToolsOptions,
 	backgroundTools,
 	type CommandLimits,
+	interruptedCommand,
 } from "../backgroundTools/index.ts";
 import { BOX_DIRS } from "../boxClient/index.ts";
 import {
@@ -508,6 +510,19 @@ export async function runTurnStep(
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
 	const stepStartedAt = now();
 	const stepLeftMs = () => stepStartedAt + budgetMs - now();
+	const commands: BackgroundToolsOptions | undefined =
+		!helper && input.background
+			? {
+					box,
+					sessionId: input.session.id,
+					background: input.background,
+					canBackground,
+					outputFile: (jobId) =>
+						jobLogPath(input.jobsDir ?? BOX_DIRS.jobs, input.session.id, jobId),
+					...(input.commandLimits ? { limits: input.commandLimits } : {}),
+					stepLeftMs,
+				}
+			: undefined;
 	const customTools: ToolDefinition[] = helper
 		? [
 				...fileTools(
@@ -531,17 +546,8 @@ export async function runTurnStep(
 						),
 				}),
 			]
-		: input.background
-			? backgroundTools({
-					box,
-					sessionId: input.session.id,
-					background: input.background,
-					canBackground,
-					outputFile: (jobId) =>
-						jobLogPath(input.jobsDir ?? BOX_DIRS.jobs, input.session.id, jobId),
-					...(input.commandLimits ? { limits: input.commandLimits } : {}),
-					stepLeftMs,
-				})
+		: commands
+			? backgroundTools(commands)
 			: [];
 	const waitFor = (id: string) => {
 		if (!waiting.includes(id)) waiting.push(id);
@@ -561,14 +567,16 @@ export async function runTurnStep(
 		...(pdevEmbedResources({
 			host: box,
 			cwd: helper ? helper.folders.scratch : definition.instructions.agentDir,
-			checkInterruptedCall: (call) =>
+			checkInterruptedCall: (call, { signal }) =>
 				call.name.startsWith("mcp__")
 					? appCallNote(session, call)
 					: CHAT_POSTS.has(call.name)
 						? chatPostNote(input.chatActions, call)
 						: call.name === "agent"
 							? agentStartNote(input.subagents, call.id, waitFor)
-							: undefined,
+							: commands
+								? interruptedCommand(commands, call, signal)
+								: undefined,
 			durableShells: false,
 			agentsMd: false,
 			askUserQuestion: false,
