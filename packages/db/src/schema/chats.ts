@@ -161,6 +161,33 @@ export const chatsGroupAgents = chatsSchema.table(
 	],
 );
 
+export const chatsEventStatus = chatsSchema.enum("event_status", [
+	"told",
+	"did",
+	"skipped",
+	"failed",
+]);
+
+/** What people see about an automation's event that came to a Dev. `source` is the provider, or "schedule". */
+export interface ChatsMessageEvent {
+	automationId: string;
+	automationName: string;
+	source: string;
+	title: string;
+	url: string | null;
+	at: string;
+}
+
+/** What a Dev did to one of its automations, as its card shows it: the automation as it was then. */
+export interface ChatsAutomationChange {
+	automationId: string;
+	name: string;
+	action: "created" | "changed" | "paused" | "resumed" | "deleted";
+	triggers: { kind: string; config: Record<string, unknown> }[];
+	/** Names of the ids in the triggers. */
+	labels: Record<string, string>;
+}
+
 export const chatsMessages = chatsSchema.table(
 	"messages",
 	{
@@ -200,6 +227,16 @@ export const chatsMessages = chatsSchema.table(
 			(): AnyPgColumn => chatsMessages.id,
 			{ onDelete: "set null" },
 		),
+		/** The model's tool call that posted it, so a retried step can see the post was made. */
+		toolCallId: text("tool_call_id"),
+		/** The automation run whose event this message shows: one event message per run. */
+		// No foreign key: it would lock automation_runs after automations (a deadlock against run inserts), and a deleted run would leave its event "working".
+		automationRunId: uuid("automation_run_id"),
+		event: jsonb("event").$type<ChatsMessageEvent>(),
+		/** Null while the Dev works on the event. */
+		eventStatus: chatsEventStatus("event_status"),
+		eventNote: text("event_note"),
+		automationChange: jsonb("automation_change").$type<ChatsAutomationChange>(),
 		editedAt: timestamp("edited_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -220,6 +257,16 @@ export const chatsMessages = chatsSchema.table(
 		uniqueIndex("messages_group_client_idx")
 			.on(t.groupId, t.clientId)
 			.where(sql`${t.clientId} is not null`),
+		uniqueIndex("messages_turn_tool_call_idx")
+			.on(t.turnId, t.toolCallId)
+			.where(sql`${t.toolCallId} is not null`),
+		index("messages_text_search_idx").using(
+			"gin",
+			sql`to_tsvector('simple', ${t.text})`,
+		),
+		uniqueIndex("messages_automation_run_idx")
+			.on(t.automationRunId)
+			.where(sql`${t.automationRunId} is not null`),
 	],
 );
 
