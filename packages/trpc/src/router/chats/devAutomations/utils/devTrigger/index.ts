@@ -1,1 +1,1 @@
-export { parseDevTriggers, shortTrigger } from "./devTrigger";
+export { FLAGS, parseDevTrigger, SCOPES, shortConfig } from "./devTrigger";

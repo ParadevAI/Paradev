@@ -10,7 +10,7 @@ export interface EventReport {
 	note: string;
 }
 
-/** Records what the Dev did with its automation turn's event, on the event's message. */
+/** Records what the Dev did with its turn's event, on the event's message. */
 export type ReportEvent = (report: EventReport) => Promise<void>;
 
 const ReportParams = Type.Object({
@@ -30,15 +30,15 @@ const ReportParams = Type.Object({
 const isStatus = (value: unknown): value is EventReport["status"] =>
 	(STATUSES as readonly unknown[]).includes(value);
 
-/** The `report_event` tool, only in an automation's turn: what came of the event, shown on its message in the chat. */
+/** The `report_event` tool, only in a trigger event's turn: what came of the event, shown on its message in the chat. */
 export function reportEventExtension(report: ReportEvent) {
 	return (pi: ExtensionAPI) => {
 		pi.registerTool({
 			name: REPORT_EVENT_TOOL,
 			label: "Report event",
 			description:
-				"Say what you did with this automation's event, before you finish: told, did or skipped, and a note of a few words. People see it on the event's message. Call it once; a second call replaces the first.",
-			promptSnippet: "Report what you did with the automation's event",
+				"Say what you did with this turn's event, before you finish: told, did or skipped, and a note of a few words. People see it on the event's message. Call it once; a second call replaces the first.",
+			promptSnippet: "Report what you did with the trigger's event",
 			parameters: ReportParams,
 			executionMode: "sequential",
 			async execute(_toolCallId, params) {

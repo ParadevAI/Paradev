@@ -6,7 +6,7 @@ import { ToolCard } from "./components/ToolCard";
 interface ToolCardsProps {
 	/** Tasks not done yet. */
 	openTasks: number;
-	/** Automations that are on; null until they load. */
+	/** Triggers that are on; null until they load. */
 	activeTriggers: number | null;
 	/** Plugins in use; null when the viewer may not see them. */
 	plugins: number | null;

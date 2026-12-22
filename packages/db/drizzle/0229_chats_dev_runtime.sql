@@ -55,6 +55,7 @@ CREATE TABLE "chats"."sessions" (
 ALTER TABLE "chats"."agents" ADD COLUMN "box_wake_until" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "chats"."agents" ADD COLUMN "idle_stop_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "automation_run_id" uuid;--> statement-breakpoint
+ALTER TABLE "chats"."turns" ADD COLUMN "task_note_id" uuid;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "started_by" "chats"."turn_started_by" DEFAULT 'message' NOT NULL;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "runtime" "chats"."turn_runtime" DEFAULT 'box' NOT NULL;--> statement-breakpoint
 ALTER TABLE "chats"."turns" ADD COLUMN "stop_reason" text;--> statement-breakpoint

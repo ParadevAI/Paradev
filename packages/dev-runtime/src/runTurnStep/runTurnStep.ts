@@ -43,10 +43,6 @@ import {
 } from "../backgroundTools/index.ts";
 import { BOX_DIRS } from "../boxClient/index.ts";
 import {
-	AUTOMATIONS_TOOL,
-	automationsExtension,
-} from "../chatTools/automationsTool/index.ts";
-import {
 	CHAT_SEARCH_TOOLS,
 	type ChatActions,
 	type ChatSearch,
@@ -61,6 +57,10 @@ import {
 	REPORT_EVENT_TOOL,
 	reportEventExtension,
 } from "../chatTools/reportEventTool/index.ts";
+import {
+	TRIGGERS_TOOL,
+	triggersExtension,
+} from "../chatTools/triggersTool/index.ts";
 import {
 	type DevDefinition,
 	MODEL_REQUEST_ROOM_MS,
@@ -253,7 +253,7 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		: mayHaveRunText(call.id);
 }
 
-const CHAT_POSTS = new Set(["reply", "send_update", AUTOMATIONS_TOOL]);
+const CHAT_POSTS = new Set(["reply", "send_update", TRIGGERS_TOOL]);
 
 async function chatPostNote(
 	chat: StepChatActions | undefined,
@@ -262,7 +262,7 @@ async function chatPostNote(
 	if (!chat) return undefined;
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
-	if (call.name === AUTOMATIONS_TOOL)
+	if (call.name === TRIGGERS_TOOL)
 		return found
 			? "the change was made, and its card is in the chat. Do not make it again."
 			: "it changed nothing.";
@@ -590,7 +590,7 @@ export async function runTurnStep(
 					replyExtension(chat),
 					updateExtension(chat),
 					...(chat.reportEvent ? [reportEventExtension(chat.reportEvent)] : []),
-					...(chat.automations ? [automationsExtension(chat.automations)] : []),
+					...(chat.triggers ? [triggersExtension(chat.triggers)] : []),
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
@@ -690,7 +690,7 @@ export async function runTurnStep(
 						...(chat ? CHAT_TOOLS : []),
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
-						...(chat?.automations ? [AUTOMATIONS_TOOL] : []),
+						...(chat?.triggers ? [TRIGGERS_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),

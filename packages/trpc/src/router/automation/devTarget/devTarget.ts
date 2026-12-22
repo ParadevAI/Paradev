@@ -109,14 +109,14 @@ export async function checkDevAccess(
 			(await findOrgMembership({ userId, organizationId }));
 		return owns
 			? { ok: true, organizationId, ownerUserId, canChange: true }
-			: refuse("FORBIDDEN", "Only its owner can use this Dev in automations");
+			: refuse("FORBIDDEN", "Only its owner can use this Dev's triggers");
 	}
 	const role = dev.groupId ? await roleIn(userId, dev.groupId) : null;
 	return role
 		? { ok: true, organizationId, ownerUserId, canChange: role === "owner" }
 		: refuse(
 				"FORBIDDEN",
-				"Only a member of its group can use this Dev in automations",
+				"Only a member of its group can use this Dev's triggers",
 			);
 }
 
@@ -156,13 +156,13 @@ export async function checkDevRuns(
 	) {
 		return refuse(
 			"PRECONDITION_FAILED",
-			`Automations cannot run Devs in this organization yet: it needs the ${LOOP_OUTSIDE_FLAG} feature on`,
+			`Devs have no triggers in this organization yet: it needs the ${LOOP_OUTSIDE_FLAG} feature on`,
 		);
 	}
 	return { ok: true, organizationId, ownerUserId };
 }
 
-export const NOT_THE_OWNER = "Only the Dev's owner can change its automations";
+export const NOT_THE_OWNER = "Only the Dev's owner can change its triggers";
 
 /** Whether the person may point an automation at the Dev in the chat: they own the Dev, are in the chat, and the Dev can run there. */
 export async function checkDevTarget(

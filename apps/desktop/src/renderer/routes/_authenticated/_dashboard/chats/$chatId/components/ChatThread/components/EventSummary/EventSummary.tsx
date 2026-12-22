@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { ChatState, Message } from "@superset/chats-core";
 import { formatClockTime } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { useEventSourceLabel } from "../../hooks/useEventSourceLabel";
 import type { EventStretch } from "../../utils/eventStretches";
@@ -22,7 +22,7 @@ interface EventSummaryProps {
 /**
  * A run of a Dev's events as one row: how many came in and from where, what the Dev did with them, and the events it
  * told the chat about as their own cards, since each needs a person. "Show all" opens every card in place, and so does
- * a jump to an event that is folded away.
+ * a jump to one of the folded events.
  */
 export function EventSummary({
 	state,
@@ -34,20 +34,14 @@ export function EventSummary({
 	const { formatNumber, formatList } = useFormat();
 	const sourceLabel = useEventSourceLabel();
 	const [open, setOpen] = useState(false);
-	const cards = useRef<HTMLDivElement>(null);
-	const jumpedToId = stretch.events.some(({ id }) => id === highlightedId)
-		? highlightedId
-		: null;
-	useEffect(() => {
-		if (jumpedToId) setOpen(true);
-	}, [jumpedToId]);
-	useEffect(() => {
-		if (!open || !jumpedToId) return;
-		cards.current
-			?.querySelector(`[data-message-id="${CSS.escape(jumpedToId)}"]`)
-			?.scrollIntoView({ block: "center" });
-	}, [open, jumpedToId]);
 	const { counts } = stretch;
+	const isShown = (message: Message) => open || message.eventStatus === "told";
+	if (
+		stretch.events.some(
+			(message) => message.id === highlightedId && !isShown(message),
+		)
+	)
+		setOpen(true);
 	const devName = state.devs[stretch.devId]?.name ?? t({ message: "Dev" });
 
 	const sources = formatList(
@@ -115,7 +109,7 @@ export function EventSummary({
 	const shownCards = open ? stretch.events : counts.told;
 
 	return (
-		<div ref={cards} data-event-stretch={stretch.key}>
+		<div data-event-stretch={stretch.key}>
 			<div className="flex px-4 pt-2.5">
 				<div className="mr-2 flex w-6 shrink-0 items-start pt-5">
 					<DevFace devId={stretch.devId} size={24} />

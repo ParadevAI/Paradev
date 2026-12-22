@@ -1,54 +1,74 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Dev } from "@superset/chats-core";
+import type { ChatState, Dev } from "@superset/chats-core";
 import { errorMessage } from "@superset/i18n/errors";
 import type { RouterOutputs } from "@superset/trpc";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { useState } from "react";
-import { LuLoaderCircle, LuZap } from "react-icons/lu";
+import { LuLoaderCircle } from "react-icons/lu";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { AutomationRow } from "./components/AutomationRow";
-import { DeleteAutomationDialog } from "./components/DeleteAutomationDialog";
+import { describeTrigger } from "../../../../utils/describeTrigger";
+import type { SubscribeToSignals } from "../../hooks/useTriggerSignals";
+import { RemoveTriggerDialog } from "./components/RemoveTriggerDialog";
+import { TaskUpdatesRow } from "./components/TaskUpdatesRow";
+import { TriggerEvents } from "./components/TriggerEvents";
+import { TriggerRow } from "./components/TriggerRow";
 
-export type ChatAutomation =
-	RouterOutputs["chats"]["devAutomations"]["listForChat"][number];
+/** The id the API gives the built-in Task updates. */
+const TASK_UPDATES = "tasks";
+
+export type ChatTriggers =
+	RouterOutputs["chats"]["devAutomations"]["listForChat"];
+export type ChatTrigger = ChatTriggers["triggers"][number];
 
 interface ChatTriggersPageProps {
-	/** Undefined until it loads. */
-	automations: ChatAutomation[] | undefined;
+	chatId: string;
+	state: ChatState;
+	/** Undefined until they load. */
+	list: ChatTriggers | undefined;
 	hasLoadError: boolean;
 	onReload: () => void;
+	/** The chat's Devs. */
 	devs: Dev[];
-	meId: string;
-	/** Each row says whose automation it is. */
-	named: boolean;
+	/** The one Dev whose triggers show, or null for every Dev's. */
+	scope: string | null;
 	/** The Dev a person asks for one here, when there is one. */
 	devName: string | null;
 	now: Date;
+	subscribe: SubscribeToSignals;
+	onOpenTask: (taskId: string) => void;
+	onShowMessage: (messageId: string) => void;
+	onManageAccounts: () => void;
 }
 
 /**
- * What wakes the chat's Devs on its own. There is no way to add one here: a
- * person asks a Dev in the chat. A Dev's owner can pause, resume and delete.
+ * What wakes the chat's Devs on its own, with what came in today; a row opens its events. There is no way to add a
+ * trigger here: a person asks a Dev in the chat. A Dev's owner can pause, resume and remove.
  */
 export function ChatTriggersPage({
-	automations,
+	chatId,
+	state,
+	list,
 	hasLoadError,
 	onReload,
 	devs,
-	meId,
-	named,
+	scope,
 	devName,
 	now,
+	subscribe,
+	onOpenTask,
+	onShowMessage,
+	onManageAccounts,
 }: ChatTriggersPageProps) {
 	const { t } = useLingui();
-	const [deleting, setDeleting] = useState<ChatAutomation | null>(null);
+	const [openId, setOpenId] = useState<string | null>(null);
+	const [removing, setRemoving] = useState<ChatTrigger | null>(null);
 	const settled = {
 		onSettled: onReload,
 		onError: (error: unknown) => {
 			toast.error(
-				errorMessage(error, t({ message: "Couldn't change the automation" })),
+				errorMessage(error, t({ message: "Couldn't change the trigger" })),
 			);
 		},
 	};
@@ -58,11 +78,11 @@ export function ChatTriggersPage({
 	const busyId = [pause, resume, remove].find((change) => change.isPending)
 		?.variables?.id;
 
-	if (!automations) {
+	if (!list) {
 		return hasLoadError ? (
 			<div className="flex flex-col items-center gap-3 px-6 pt-10 text-center">
 				<p className="text-muted-foreground text-sm">
-					<Trans>Couldn't load the automations.</Trans>
+					<Trans>Couldn't load the triggers.</Trans>
 				</p>
 				<Button variant="outline" size="sm" onClick={onReload}>
 					<Trans>Try again</Trans>
@@ -74,53 +94,124 @@ export function ChatTriggersPage({
 			</div>
 		);
 	}
-	if (automations.length === 0) {
+
+	const named = devs.length > 1;
+	const isShown = ({ devId }: { devId: string }) =>
+		scope === null ? devs.some(({ id }) => id === devId) : devId === scope;
+	const triggers = list.triggers.filter(isShown);
+	const commentsToday = list.taskUpdates
+		.filter(isShown)
+		.reduce((sum, { today }) => sum + today, 0);
+	const opened = triggers.find(({ id }) => id === openId);
+	const events = {
+		chatId,
+		state,
+		now,
+		subscribe,
+		onBack: () => setOpenId(null),
+		onOpenTask,
+		onShowMessage,
+	};
+
+	if (openId === TASK_UPDATES) {
 		return (
-			<div className="flex flex-col items-center gap-2 px-6 pt-10 text-center">
-				<LuZap className="size-6 text-muted-foreground" />
-				<p className="font-medium text-sm">
-					<Trans>No triggers yet</Trans>
-				</p>
-				<p className="text-muted-foreground text-xs">
-					{devName ? (
-						<Trans>
-							Ask {devName} in the chat to watch a Slack channel or to do
-							something every morning, and it shows here.
-						</Trans>
-					) : (
-						<Trans>
-							Ask a Dev in the chat to watch a Slack channel or to do something
-							every morning, and it shows here.
-						</Trans>
-					)}
-				</p>
-			</div>
+			<TriggerEvents
+				{...events}
+				triggerId={TASK_UPDATES}
+				title={t({ message: "Task updates" })}
+				description={t({ message: "Comments on tasks" })}
+				devId={scope}
+				named={named && scope === null}
+			/>
 		);
 	}
+	if (opened) {
+		return (
+			<TriggerEvents
+				{...events}
+				key={opened.id}
+				triggerId={opened.id}
+				title={opened.title}
+				description={
+					opened.source && describeTrigger(opened.source, opened.labels)
+				}
+				devId={null}
+				named={false}
+			/>
+		);
+	}
+
+	const onlyDevName = devs[0]?.name;
 	return (
 		<>
-			<ul className="flex flex-col gap-1 px-2 pb-6">
-				{automations.map((automation) => (
-					<AutomationRow
-						key={automation.id}
-						automation={automation}
-						dev={devs.find((dev) => dev.id === automation.devId)}
-						meId={meId}
-						named={named}
-						now={now}
-						isBusy={automation.id === busyId}
-						onPause={() => pause.mutate({ id: automation.id })}
-						onResume={() => resume.mutate({ id: automation.id })}
-						onDelete={() => setDeleting(automation)}
+			<p className="px-4 text-muted-foreground text-xs">
+				{named || !onlyDevName ? (
+					<Trans>Events go to the Dev that owns the trigger.</Trans>
+				) : (
+					<Trans>
+						Events go to {onlyDevName}. It messages you only when someone's
+						needed.
+					</Trans>
+				)}
+			</p>
+			{triggers.length === 0 && (
+				<div className="flex flex-col gap-1 px-4">
+					<p className="font-medium text-sm">
+						<Trans>No triggers yet</Trans>
+					</p>
+					<p className="text-muted-foreground text-xs">
+						{devName ? (
+							<Trans>
+								Ask {devName} in the chat to watch a Slack channel or to do
+								something every morning, and it shows here.
+							</Trans>
+						) : (
+							<Trans>
+								Ask a Dev in the chat to watch a Slack channel or to do
+								something every morning, and it shows here.
+							</Trans>
+						)}
+					</p>
+				</div>
+			)}
+			<ul className="flex flex-col gap-0.5 px-2">
+				{triggers.map((trigger) => (
+					<TriggerRow
+						key={trigger.id}
+						trigger={trigger}
+						devName={
+							named
+								? (devs.find(({ id }) => id === trigger.devId)?.name ?? null)
+								: null
+						}
+						isBusy={trigger.id === busyId}
+						onOpen={() => setOpenId(trigger.id)}
+						onPause={() => pause.mutate({ id: trigger.id })}
+						onResume={() => resume.mutate({ id: trigger.id })}
+						onRemove={() => setRemoving(trigger)}
 					/>
 				))}
+				<TaskUpdatesRow
+					today={commentsToday}
+					onOpen={() => setOpenId(TASK_UPDATES)}
+				/>
 			</ul>
-			<DeleteAutomationDialog
-				name={deleting?.name ?? null}
-				onCancel={() => setDeleting(null)}
+			<p className="px-4 pb-6 text-muted-foreground text-xs">
+				<Trans>Triggers run on accounts you connect.</Trans>{" "}
+				<button
+					type="button"
+					onClick={onManageAccounts}
+					className="font-medium text-foreground underline-offset-2 hover:underline"
+				>
+					<Trans>Manage connected accounts</Trans>
+				</button>
+			</p>
+			<RemoveTriggerDialog
+				name={removing?.title ?? null}
+				onCancel={() => setRemoving(null)}
 				onConfirm={() => {
-					if (deleting) remove.mutate({ id: deleting.id });
-					setDeleting(null);
+					if (removing) remove.mutate({ id: removing.id });
+					setRemoving(null);
 				}}
 			/>
 		</>

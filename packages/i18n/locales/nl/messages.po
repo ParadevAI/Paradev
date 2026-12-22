@@ -1053,6 +1053,9 @@ msgstr "{count} hosts draaien een oudere hostservice dan deze app"
 msgid "{count} selected"
 msgstr "{count} geselecteerd"
 
+msgid "{count} today"
+msgstr "{count} vandaag"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabelen kunnen niet worden opgeslagen. Zie de gemarkeerde rijen"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "+{hiddenCount} eerder"
 
+msgid "+{more} more"
+msgstr "+{more} meer"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> is niet verbonden met de Paradev-relay, dus de runs worden overgeslagen. Controleer de <1>hostinstellingen</1> en zorg dat relaytoegang aanstaat bij Instellingen > Externe toegang op dat apparaat."
@@ -2200,8 +2206,8 @@ msgstr "Acties"
 msgid "Actions for {0}"
 msgstr "Acties voor {0}"
 
-msgid "Actions for {name}"
-msgstr "Acties voor {name}"
+msgid "Actions for {title}"
+msgstr "Acties voor {title}"
 
 msgid "Active"
 msgstr "Actief"
@@ -2541,6 +2547,9 @@ msgstr "1 bestand toegevoegd aan {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Alleen toegevoegd bij starten met een prompt, bijv. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "Trigger “{name}” toegevoegd"
 
 msgid "Added to agent input"
 msgstr "Toegevoegd aan de invoer van de agent"
@@ -3863,6 +3872,9 @@ msgstr "Terug naar pagina's"
 msgid "Back to the leaderboard"
 msgstr "Terug naar de ranglijst"
 
+msgid "Back to triggers"
+msgstr "Terug naar triggers"
+
 msgid "Backed by"
 msgstr "Gesteund door"
 
@@ -4575,12 +4587,12 @@ msgstr "Je privacyinstellingen wijzigen"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Het percentage mislukte wijzigingen ligt twee kwartalen op rij op of onder het niveau van het menselijke tijdperk."
 
-msgid "Changed an automation"
-msgstr "Automatisering gewijzigd"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Omgevingsconfiguratie gewijzigd"
+
+msgid "Changed the trigger “{name}”"
+msgstr "Trigger “{name}” gewijzigd"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -5515,6 +5527,9 @@ msgstr "Reacties"
 
 msgid "Comments could not be loaded"
 msgstr "Reacties konden niet worden geladen"
+
+msgid "Comments on tasks"
+msgstr "Reacties op taken"
 
 msgid "Commit"
 msgstr "Committen"
@@ -6621,15 +6636,15 @@ msgstr "Kon het gesprek niet afsplitsen"
 msgid "Couldn't cancel the move"
 msgstr "Kan het verplaatsen niet annuleren"
 
-msgid "Couldn't change the automation"
-msgstr "Kan de automatisering niet wijzigen"
-
 msgid "Couldn't change the group color"
 msgstr "Kan de groepskleur niet wijzigen"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Kan de machinegrootte niet wijzigen: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "Kan de trigger niet wijzigen"
 
 msgid "Couldn't check"
 msgstr "Kon niet controleren"
@@ -6703,6 +6718,9 @@ msgstr "Kan het verplaatsen niet beëindigen"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Onbekend hoe het verplaatsen van deze chat gaat. Als hij niet is verplaatst, staat hij nog in de werkruimte waar hij vandaan kwam."
 
+msgid "Couldn't find the message"
+msgstr "Kan het bericht niet vinden"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Kon het verwijderen van werkruimtes niet afronden"
 
@@ -6759,11 +6777,14 @@ msgstr "Kan reviewopmerkingen niet laden"
 msgid "Couldn't load runs"
 msgstr "Kan runs niet laden"
 
-msgid "Couldn't load the automations."
-msgstr "Kan de automatiseringen niet laden."
-
 msgid "Couldn't load the Devs."
 msgstr "De Devs konden niet worden geladen."
+
+msgid "Couldn't load the events."
+msgstr "Kan de gebeurtenissen niet laden."
+
+msgid "Couldn't load the triggers."
+msgstr "Kan de triggers niet laden."
 
 msgid "Couldn't load this chat's messages."
 msgstr "Kan de berichten van deze chat niet laden."
@@ -7777,9 +7798,6 @@ msgstr "Verwijderd {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} verwijderd"
-
-msgid "Deleted an automation"
-msgstr "Automatisering verwijderd"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Gebeurtenislog"
 
 msgid "Event triggered"
 msgstr "Gebeurtenis getriggerd"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "Gebeurtenissen gaan naar {onlyDevName}. Je krijgt alleen een bericht als er iemand nodig is."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "Gebeurtenissen gaan naar de Dev van wie de trigger is."
 
 msgid "Every {day}"
 msgstr "Elke {day}"
@@ -10554,9 +10578,6 @@ msgstr "Heeft toegang"
 msgid "Has conflicts"
 msgstr "Heeft conflicten"
 
-msgid "Has not run yet"
-msgstr "Nog niet uitgevoerd"
-
 msgid "Has uncommitted changes"
 msgstr "Heeft niet-gecommitte wijzigingen"
 
@@ -11666,6 +11687,9 @@ msgstr "De reacties en geschiedenis worden ook verwijderd."
 msgid "Its connected accounts were disconnected."
 msgstr "De gekoppelde accounts zijn ontkoppeld."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "De gebeurtenissen gaan niet meer naar de Dev. Pauzeer de trigger als je die alleen even wilt stoppen."
+
 msgid "Its instructions"
 msgstr "Zijn instructies"
 
@@ -11917,12 +11941,6 @@ msgstr "Laatste run (resultaat)"
 
 msgid "Last run (time)"
 msgstr "Laatste run (tijd)"
-
-msgid "Last run failed, {when}"
-msgstr "Laatste run mislukt, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "Laatste run gelukt, {when}"
 
 msgid "Last seen"
 msgstr "Laatst gezien"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Automatisering gemaakt"
-
-msgid "Made by {maker}"
-msgstr "Gemaakt door {maker}"
-
-msgid "Made by you"
-msgstr "Gemaakt door jou"
-
 msgid "Magenta"
 msgstr "Magenta"
 
@@ -12768,6 +12777,9 @@ msgstr "Accounts beheren in Instellingen → Agents"
 
 msgid "Manage accounts…"
 msgstr "Accounts beheren…"
+
+msgid "Manage connected accounts"
+msgstr "Verbonden accounts beheren"
 
 msgid "Manage environment"
 msgstr "Omgeving beheren"
@@ -14655,6 +14667,9 @@ msgstr "Notities"
 msgid "Nothing archived"
 msgstr "Niets gearchiveerd"
 
+msgid "Nothing came in yet."
+msgstr "Er is nog niets binnengekomen."
+
 msgid "Nothing finished yet."
 msgstr "Nog niets afgerond."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Gepauzeerd"
 
-msgid "Paused an automation"
-msgstr "Automatisering gepauzeerd"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatisering gepauzeerd"
+
+msgid "Paused the trigger “{name}”"
+msgstr "Trigger “{name}” gepauzeerd"
 
 msgid "Paused when Paradev closed"
 msgstr "Gepauzeerd toen Paradev werd gesloten"
@@ -17825,6 +17840,9 @@ msgstr "{name} verwijderen?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} verwijderen? Alle plugins die eruit zijn gesynchroniseerd, worden uit je organisatie en bij elk lid dat ze heeft geïnstalleerd verwijderd."
 
+msgid "Remove {title}?"
+msgstr "{title} verwijderen?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber} uit de merge-wachtrij verwijderen?"
 
@@ -17952,6 +17970,9 @@ msgstr "Uit de mergewachtrij gehaald"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Paginaopslag verwijderd"
+
+msgid "Removed the trigger “{name}”"
+msgstr "Trigger “{name}” verwijderd"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Hervatten bij reset"
 msgid "Resume automation"
 msgstr "Automatisering hervatten"
 
-msgid "Resumed an automation"
-msgstr "Automatisering hervat"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automatisering hervat"
@@ -18534,6 +18552,9 @@ msgstr "Automatisering hervat"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Chatsessie hervat"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "Trigger “{name}” hervat"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Laat me zien wat de Paradev-CLI kan. Voer `paradev --help` en `paradev s
 msgid "Show more"
 msgstr "Meer tonen"
 
+msgid "Show older events"
+msgstr "Oudere gebeurtenissen tonen"
+
 msgid "Show on Sidebar"
 msgstr "In de zijbalk tonen"
 
@@ -21689,6 +21713,9 @@ msgstr "Titel van taak"
 msgid "Task tracker updated"
 msgstr "Takenbeheer bijgewerkt"
 
+msgid "Task updates"
+msgstr "Taakupdates"
+
 msgid "Tasks"
 msgstr "Taken"
 
@@ -22067,9 +22094,6 @@ msgstr "De Dev"
 
 msgid "The Dev can't post there."
 msgstr "De Dev kan daar niet posten."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "De Dev voert deze niet meer uit. Pauzeer de automatisering als je die alleen even wilt stoppen."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Het apparaat reageerde niet op tijd. Het staat misschien in slaapstand, is bezet of heeft geen verbinding. De run kan daar toch zijn gestart, dus controleer het apparaat voordat je hem opnieuw uitvoert."
@@ -23353,6 +23377,12 @@ msgstr "Trigger automatiseringen vanuit berichten in Teams-kanalen."
 msgid "Triggers"
 msgstr "Triggers"
 
+msgid "Triggers require the Pro plan."
+msgstr "Triggers vereisen het Pro-abonnement."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Triggers werken met de accounts die je verbindt."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Waar voor routinewerk, nog niet voor lastige refactors."
 
@@ -24398,9 +24428,6 @@ msgstr "Wacht op je invoer"
 
 msgid "Waiting on background work"
 msgstr "Wacht op achtergrondwerk"
-
-msgid "Waiting to run"
-msgstr "Wacht op uitvoering"
 
 msgid "Waking up…"
 msgstr "Wordt wakker…"

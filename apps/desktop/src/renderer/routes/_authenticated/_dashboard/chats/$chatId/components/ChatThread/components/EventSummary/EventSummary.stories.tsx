@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { eventCounts } from "../../utils/eventStretches";
 import { NOW, STATE, STRETCH } from "../EventCard/fixtures";
 import { EventSummary } from "./EventSummary";
@@ -61,6 +61,19 @@ export const Opened: Story = {
 	},
 };
 
+export const OpensForAJumpToAFoldedEvent: Story = {
+	args: { highlightedId: QUIET[1]?.id },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Hide events" }),
+		).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", { name: "Talk about this" }),
+		).toHaveLength(QUIET.length);
+	},
+};
+
 export const WithToldEvent: Story = {
 	args: { stretch: stretchOf(STRETCH) },
 	play: async ({ canvasElement }) => {
@@ -74,27 +87,4 @@ export const WithToldEvent: Story = {
 			canvas.getAllByRole("button", { name: "Talk about this" }),
 		).toHaveLength(1);
 	},
-};
-
-export const JumpedToFoldedEvent: Story = {
-	args: { highlightedId: "sentry-2" },
-	play: async ({ canvasElement }) => {
-		const event = await within(canvasElement).findByRole("link", {
-			name: "Timeout in /api/search",
-		});
-		await waitFor(() => {
-			const { top, bottom } = event.getBoundingClientRect();
-			expect(top).toBeGreaterThanOrEqual(0);
-			expect(bottom).toBeLessThanOrEqual(window.innerHeight);
-		});
-	},
-	decorators: [
-		(Story) => (
-			<div>
-				<div className="h-[1500px]" />
-				<Story />
-				<div className="h-[1500px]" />
-			</div>
-		),
-	],
 };

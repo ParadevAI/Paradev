@@ -25,7 +25,7 @@ import { EditDevDialog } from "./components/EditDevDialog";
 import { GroupSettingsDialog } from "./components/GroupSettingsDialog";
 import { PanelHeader } from "./components/PanelHeader";
 import { ToolCards } from "./components/ToolCards";
-import { useChatAutomations } from "./hooks/useChatAutomations";
+import { useChatTriggers } from "./hooks/useChatTriggers";
 import type { InfoPage } from "./types";
 
 interface ChatDetailsPanelProps {
@@ -40,6 +40,8 @@ interface ChatDetailsPanelProps {
 	onScope: (scope: DevScope) => void;
 	onOpenTask: (taskId: string) => void;
 	onToggleTask: (taskId: string) => void;
+	/** Shows a message in the thread. */
+	onShowMessage: (messageId: string) => void;
 	onClose: () => void;
 }
 
@@ -60,6 +62,7 @@ export function ChatDetailsPanel({
 	onScope,
 	onOpenTask,
 	onToggleTask,
+	onShowMessage,
 	onClose,
 }: ChatDetailsPanelProps) {
 	const { t } = useLingui();
@@ -75,13 +78,8 @@ export function ChatDetailsPanel({
 	const devs = chatDevs(state, chat);
 	const shown = infoScope(devs, scope);
 	const allTasks = tasksOf(state, chat.id);
-	const automations = useChatAutomations({
-		chatId: chat.id,
-		subscribe: chats?.live.subscribe ?? null,
-	});
-	const chatAutomations = automations.data?.filter((automation) =>
-		devs.some((dev) => dev.id === automation.devId),
-	);
+	const subscribe = chats?.live.subscribe ?? null;
+	const triggers = useChatTriggers({ chatId: chat.id, now, subscribe });
 	const pluginDevs = devs.filter((dev) => dev.plugins !== undefined);
 	const memoryDevs = devs.filter((dev) => canOpenFolder(dev, state.meId));
 	const named = devs.length > 1;
@@ -149,7 +147,10 @@ export function ChatDetailsPanel({
 					<ToolCards
 						openTasks={allTasks.filter((task) => task.status !== "done").length}
 						activeTriggers={
-							chatAutomations?.filter(({ enabled }) => enabled).length ?? null
+							triggers.data?.triggers.filter(
+								({ enabled, devId }) =>
+									enabled && devs.some((dev) => dev.id === devId),
+							).length ?? null
 						}
 						plugins={
 							pluginDevs.length === 0
@@ -179,16 +180,20 @@ export function ChatDetailsPanel({
 				)}
 				{page === "triggers" && (
 					<ChatTriggersPage
-						automations={chatAutomations?.filter(
-							({ devId }) => shown === null || devId === shown,
-						)}
-						hasLoadError={automations.isError}
-						onReload={() => void automations.refetch()}
+						key={chat.id}
+						chatId={chat.id}
+						state={state}
+						list={triggers.data}
+						hasLoadError={triggers.isError}
+						onReload={() => void triggers.refetch()}
 						devs={devs}
-						meId={state.meId}
-						named={named}
+						scope={shown}
 						devName={askDev?.name ?? null}
 						now={now}
+						subscribe={subscribe}
+						onOpenTask={onOpenTask}
+						onShowMessage={onShowMessage}
+						onManageAccounts={() => onPage("plugins")}
 					/>
 				)}
 				{page === "plugins" && (

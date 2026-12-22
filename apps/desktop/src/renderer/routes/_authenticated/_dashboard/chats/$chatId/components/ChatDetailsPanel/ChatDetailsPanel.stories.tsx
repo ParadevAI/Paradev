@@ -5,7 +5,6 @@ import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatDetailsPanel } from "./ChatDetailsPanel";
 import {
-	AUTOMATIONS,
 	DIRECT,
 	GROUP,
 	INSTALLED_PLUGINS,
@@ -13,6 +12,7 @@ import {
 	MEMORY,
 	NOW,
 	STATE,
+	TRIGGERS,
 } from "./fixtures";
 
 type Props = ComponentProps<typeof ChatDetailsPanel>;
@@ -50,13 +50,14 @@ const meta = {
 		onScope: fn(),
 		onOpenTask: fn(),
 		onToggleTask: fn(),
+		onShowMessage: fn(),
 		onClose: fn(),
 	},
 	render: (args) => (
 		<StoryRouter>
 			<StoryCloudTrpcProvider
 				answers={{
-					"chats.devAutomations.listForChat": () => AUTOMATIONS,
+					"chats.devAutomations.listForChat": () => TRIGGERS,
 					"chats.devMemory": () => MEMORY,
 					"organization.listMembers": () => MEMBERS,
 					"plugins.list": () => INSTALLED_PLUGINS,
@@ -270,6 +271,11 @@ export const Triggers: Story = {
 		await expect(
 			canvas.getByText("Tell the group about new flight deals"),
 		).toBeVisible();
+		await expect(canvas.getByText("Comments on tasks · 1 today")).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Manage connected accounts" }),
+		);
+		await expect(args.onPage).toHaveBeenLastCalledWith("plugins");
 	},
 };
 

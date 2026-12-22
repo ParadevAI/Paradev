@@ -83,10 +83,9 @@ export const ThreadWithCards: Story = {
 		).toBeNull();
 		await userEvent.click(canvas.getByText("Book the flights to Lisbon"));
 		await expect(actions.openTask).toHaveBeenCalledWith("t-flights");
-		await expect(
-			canvas.queryByText("Created the automation “Watch #support”"),
-		).toBeNull();
-		await userEvent.click(canvas.getByText("Watch #support"));
+		await userEvent.click(
+			canvas.getByText("Added the trigger “Watch #support”"),
+		);
 		await expect(actions.openTriggers).toHaveBeenCalledOnce();
 		const pageCards = await canvas.findAllByRole("link", {
 			name: /Lisbon trip: flights and hotels/,

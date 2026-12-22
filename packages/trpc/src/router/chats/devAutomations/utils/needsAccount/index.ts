@@ -1,1 +1,1 @@
-export { needsAccount } from "./needsAccount";
+export { needsAccount, needsOwner } from "./needsAccount";

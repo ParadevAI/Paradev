@@ -5,7 +5,11 @@ import {
 	type SelectConnection,
 } from "@superset/db/schema";
 import { eq, sql } from "drizzle-orm";
-import { connectionById, userConnection } from "../../../lib/connectors";
+import {
+	type ConnectionLookupOptions,
+	connectionById,
+	userConnection,
+} from "../../../lib/connectors";
 import { GMAIL_READ_SCOPES } from "./constants";
 
 /**
@@ -29,8 +33,9 @@ export function googleConfigOf(state: unknown): GoogleConfig {
 export async function findGoogleConnection(
 	organizationId: string,
 	userId: string,
+	options: ConnectionLookupOptions = {},
 ): Promise<SelectConnection | null> {
-	return userConnection(organizationId, "google", userId);
+	return userConnection(organizationId, "google", userId, options);
 }
 
 /** A member can connect more than one Google account; a live one wins. */

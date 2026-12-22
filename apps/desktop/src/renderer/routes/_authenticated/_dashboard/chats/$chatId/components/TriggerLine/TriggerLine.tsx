@@ -8,7 +8,7 @@ interface TriggerLineProps {
 	labels: Record<string, string>;
 }
 
-/** What starts a Dev's automation, in words beside its provider's icon. */
+/** What a trigger listens to, in words beside its provider's icon. */
 export function TriggerLine({ trigger, labels }: TriggerLineProps) {
 	const Icon = triggerProvider(trigger.kind)?.icon ?? LuZap;
 	return (

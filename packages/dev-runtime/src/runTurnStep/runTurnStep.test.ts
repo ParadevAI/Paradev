@@ -736,13 +736,13 @@ describe("runTurnStep", () => {
 		expect(await offeredWith()).toBe(false);
 	});
 
-	test("the automations tool changes one through the chat actions, once for its call", async () => {
+	test("the triggers tool changes one through the chat actions, once for its call", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
 		const paused: string[][] = [];
 		const model = await scriptedModel([
 			fauxAssistantMessage(
-				[fauxToolCall("automations", { action: "pause", id: "a1" })],
+				[fauxToolCall("triggers", { action: "pause", id: "a1" })],
 				{ stopReason: "toolUse" },
 			),
 			fauxAssistantMessage(""),
@@ -753,7 +753,7 @@ describe("runTurnStep", () => {
 				box,
 				chatActions: {
 					...fakeChat().actions,
-					automations: {
+					triggers: {
 						pause: async (id: string, call: string) => {
 							paused.push([id, call]);
 							throw new Error("not needed here");

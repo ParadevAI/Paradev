@@ -117,8 +117,8 @@ test("the keyless dev model says the name its definition gives", async () => {
 	});
 });
 
-test("the keyless dev model answers an automation's turn in the chat", async () => {
+test("the keyless dev model answers a trigger event's turn in the chat", async () => {
 	expect(
-		await keylessStep("## Automation\n- Automation: Daily\n\nSay hello."),
+		await keylessStep("## Trigger event\n- Trigger: Daily\n\nSay hello."),
 	).toEqual({ state: "done", posted: ["hello from Juniper"] });
 });

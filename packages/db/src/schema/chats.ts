@@ -426,6 +426,9 @@ export const chatsTurns = chatsSchema.table(
 		/** The automation run that started it; the run's status is read from this turn. */
 		// No foreign key: adding one locks automation_runs after automations, which deadlocks against run inserts.
 		automationRunId: uuid("automation_run_id"),
+		/** The task comment that started it; the Task updates trigger reads its sender, text and task from here. */
+		// No foreign key: adding one locks task_notes, and the turn outlives a deleted note.
+		taskNoteId: uuid("task_note_id"),
 		/** Rows from before it was kept read as `message`. */
 		startedBy: chatsTurnStartedBy("started_by").notNull().default("message"),
 		status: chatsTurnStatus("status").notNull().default("queued"),

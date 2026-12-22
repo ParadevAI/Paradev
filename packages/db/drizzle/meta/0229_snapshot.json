@@ -1,6 +1,6 @@
 {
-  "id": "b3ffef26-8dbb-4b64-a46e-c381fdd24dad",
-  "prevId": "160a3ace-280e-479d-bbab-78047bcc4e66",
+  "id": "bfd66e60-f2ee-40b1-af73-f720e6d2bb99",
+  "prevId": "22496dd5-a56a-40e0-ad46-b831d7a0d62f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -7735,6 +7735,12 @@
         },
         "automation_run_id": {
           "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "task_note_id": {
+          "name": "task_note_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false

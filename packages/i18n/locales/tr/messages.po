@@ -1053,6 +1053,9 @@ msgstr "{count} ana makine bu uygulamadan daha eski bir ana makine hizmeti çal�
 msgid "{count} selected"
 msgstr "{count} seçildi"
 
+msgid "{count} today"
+msgstr "bugün {count}"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} değişken kaydedilemiyor. Vurgulanan satırlara bakın"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "+{hiddenCount} daha önce"
 
+msgid "+{more} more"
+msgstr "+{more} daha"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> Paradev rölesine bağlı değil, bu yüzden çalıştırmaları atlanacak. <1>Host ayarlarını</1> kontrol edin ve o cihazda Ayarlar > Uzaktan erişim bölümünde röle erişiminin açık olduğundan emin olun."
@@ -2200,8 +2206,8 @@ msgstr "Eylemler"
 msgid "Actions for {0}"
 msgstr "{0} için eylemler"
 
-msgid "Actions for {name}"
-msgstr "{name} için işlemler"
+msgid "Actions for {title}"
+msgstr "{title} için işlemler"
 
 msgid "Active"
 msgstr "Etkin"
@@ -2541,6 +2547,9 @@ msgstr "{where} konumuna 1 dosya eklendi"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "“{name}” tetikleyicisi eklendi"
 
 msgid "Added to agent input"
 msgstr "Ajan girişine eklendi"
@@ -3863,6 +3872,9 @@ msgstr "Sayfalara dön"
 msgid "Back to the leaderboard"
 msgstr "Lider tablosuna dön"
 
+msgid "Back to triggers"
+msgstr "Tetikleyicilere dön"
+
 msgid "Backed by"
 msgstr "Destekçilerimiz"
 
@@ -4575,12 +4587,12 @@ msgstr "Gizlilikle ilgili ayarlarınızı değiştirme"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Değişiklik hata oranı, iki ardışık çeyrek boyunca insan dönemi taban çizgisinde veya altında kalır."
 
-msgid "Changed an automation"
-msgstr "Otomasyon değiştirildi"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Ortam yapılandırması değiştirildi"
+
+msgid "Changed the trigger “{name}”"
+msgstr "“{name}” tetikleyicisi değiştirildi"
 
 msgid "Changelog"
 msgstr "Değişiklik günlüğü"
@@ -5515,6 +5527,9 @@ msgstr "Yorumlar"
 
 msgid "Comments could not be loaded"
 msgstr "Yorumlar yüklenemedi"
+
+msgid "Comments on tasks"
+msgstr "Görevlerdeki yorumlar"
 
 msgid "Commit"
 msgstr "Commit et"
@@ -6621,15 +6636,15 @@ msgstr "Konuşma çatallanamadı"
 msgid "Couldn't cancel the move"
 msgstr "Taşıma iptal edilemedi"
 
-msgid "Couldn't change the automation"
-msgstr "Otomasyon değiştirilemedi"
-
 msgid "Couldn't change the group color"
 msgstr "Grup rengi değiştirilemedi"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Makine boyutu değiştirilemedi: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "Tetikleyici değiştirilemedi"
 
 msgid "Couldn't check"
 msgstr "Kontrol edilemedi"
@@ -6703,6 +6718,9 @@ msgstr "Taşıma sonlandırılamadı"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Bu sohbetin taşınmasının ne durumda olduğu bilinmiyor. Taşınmadıysa hâlâ geldiği çalışma alanındadır."
 
+msgid "Couldn't find the message"
+msgstr "Mesaj bulunamadı"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Çalışma alanlarını silme işlemi tamamlanamadı"
 
@@ -6759,11 +6777,14 @@ msgstr "İnceleme yorumları yüklenemedi"
 msgid "Couldn't load runs"
 msgstr "Çalıştırmalar yüklenemedi"
 
-msgid "Couldn't load the automations."
-msgstr "Otomasyonlar yüklenemedi."
-
 msgid "Couldn't load the Devs."
 msgstr "Dev'ler yüklenemedi."
+
+msgid "Couldn't load the events."
+msgstr "Olaylar yüklenemedi."
+
+msgid "Couldn't load the triggers."
+msgstr "Tetikleyiciler yüklenemedi."
 
 msgid "Couldn't load this chat's messages."
 msgstr "Bu sohbetin mesajları yüklenemedi."
@@ -7777,9 +7798,6 @@ msgstr "{deletedWhen} silindi · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name} silindi"
-
-msgid "Deleted an automation"
-msgstr "Otomasyon silindi"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Olay günlüğü"
 
 msgid "Event triggered"
 msgstr "Olay tetiklendi"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "Olaylar şuraya gider: {onlyDevName}. Yalnızca birine ihtiyaç olduğunda size mesaj gelir."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "Olaylar, tetikleyicinin sahibi olan Dev'e gider."
 
 msgid "Every {day}"
 msgstr "Her {day}"
@@ -10554,9 +10578,6 @@ msgstr "Erişimi var"
 msgid "Has conflicts"
 msgstr "Çakışma var"
 
-msgid "Has not run yet"
-msgstr "Henüz çalışmadı"
-
 msgid "Has uncommitted changes"
 msgstr "Commit'lenmemiş değişiklikler var"
 
@@ -11666,6 +11687,9 @@ msgstr "Yorumları ve geçmişi de silinir."
 msgid "Its connected accounts were disconnected."
 msgstr "Bağlı hesapların bağlantısı kesildi."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "Olayları artık Dev'e gitmez. Yalnızca bir süre durdurmak için duraklatın."
+
 msgid "Its instructions"
 msgstr "Talimatları"
 
@@ -11917,12 +11941,6 @@ msgstr "Son çalıştırma (sonuç)"
 
 msgid "Last run (time)"
 msgstr "Son çalıştırma (zaman)"
-
-msgid "Last run failed, {when}"
-msgstr "Son çalıştırma başarısız oldu, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "Son çalıştırma başarılı oldu, {when}"
 
 msgid "Last seen"
 msgstr "Son görülme"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Otomasyon oluşturuldu"
-
-msgid "Made by {maker}"
-msgstr "Oluşturan: {maker}"
-
-msgid "Made by you"
-msgstr "Oluşturan: siz"
-
 msgid "Magenta"
 msgstr "Macenta"
 
@@ -12768,6 +12777,9 @@ msgstr "Hesapları Ayarlar → Ajanlar bölümünde yönetin"
 
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
+
+msgid "Manage connected accounts"
+msgstr "Bağlı hesapları yönet"
 
 msgid "Manage environment"
 msgstr "Ortamı yönet"
@@ -14655,6 +14667,9 @@ msgstr "Notlar"
 msgid "Nothing archived"
 msgstr "Arşivlenmiş bir şey yok"
 
+msgid "Nothing came in yet."
+msgstr "Henüz bir şey gelmedi."
+
 msgid "Nothing finished yet."
 msgstr "Henüz biten bir şey yok."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Duraklatıldı"
 
-msgid "Paused an automation"
-msgstr "Otomasyon duraklatıldı"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Otomasyon duraklatıldı"
+
+msgid "Paused the trigger “{name}”"
+msgstr "“{name}” tetikleyicisi duraklatıldı"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev kapanınca duraklatıldı"
@@ -17825,6 +17840,9 @@ msgstr "{name} kaldırılsın mı?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} kaldırılsın mı? Ondan eşitlenen tüm eklentiler kuruluşunuzdan ve onları yüklemiş her üyeden kaldırılır."
 
+msgid "Remove {title}?"
+msgstr "{title} kaldırılsın mı?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber} birleştirme kuyruğundan çıkarılsın mı?"
 
@@ -17952,6 +17970,9 @@ msgstr "Birleştirme kuyruğundan çıkarıldı"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Sayfa depolamasından kaldırıldı"
+
+msgid "Removed the trigger “{name}”"
+msgstr "“{name}” tetikleyicisi kaldırıldı"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Sıfırlanınca devam et"
 msgid "Resume automation"
 msgstr "Otomasyonu sürdür"
 
-msgid "Resumed an automation"
-msgstr "Otomasyon sürdürüldü"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Otomasyon sürdürüldü"
@@ -18534,6 +18552,9 @@ msgstr "Otomasyon sürdürüldü"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sohbet oturumu sürdürüldü"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "“{name}” tetikleyicisi sürdürüldü"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek i�
 msgid "Show more"
 msgstr "Daha fazla göster"
 
+msgid "Show older events"
+msgstr "Daha eski olayları göster"
+
 msgid "Show on Sidebar"
 msgstr "Kenar çubuğunda göster"
 
@@ -21689,6 +21713,9 @@ msgstr "Görev başlığı"
 msgid "Task tracker updated"
 msgstr "Görev takibi güncellendi"
 
+msgid "Task updates"
+msgstr "Görev güncellemeleri"
+
 msgid "Tasks"
 msgstr "Görevler"
 
@@ -22067,9 +22094,6 @@ msgstr "Dev"
 
 msgid "The Dev can't post there."
 msgstr "Dev oraya gönderi yapamaz."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "Dev artık bunu çalıştırmaz. Yalnızca bir süre durdurmak için duraklatın."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Cihaz zamanında yanıt vermedi. Uykuda, meşgul veya bağlantısı kesilmiş olabilir. Çalıştırma orada yine de başlamış olabilir, bu yüzden yeniden çalıştırmadan önce cihazı kontrol edin."
@@ -23353,6 +23377,12 @@ msgstr "Otomasyonları Teams kanal mesajlarından tetikleyin."
 msgid "Triggers"
 msgstr "Tetikleyiciler"
 
+msgid "Triggers require the Pro plan."
+msgstr "Tetikleyiciler Pro planı gerektirir."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Tetikleyiciler, bağladığınız hesaplarla çalışır."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Rutin işler için doğru, çetrefilli yeniden düzenlemeler için henüz değil."
 
@@ -24398,9 +24428,6 @@ msgstr "Girdinizi bekliyor"
 
 msgid "Waiting on background work"
 msgstr "Arka plan işi bekleniyor"
-
-msgid "Waiting to run"
-msgstr "Çalıştırılmayı bekliyor"
 
 msgid "Waking up…"
 msgstr "Uyanıyor…"

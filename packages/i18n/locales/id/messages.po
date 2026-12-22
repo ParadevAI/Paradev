@@ -1053,6 +1053,9 @@ msgstr "{count} host menjalankan layanan host yang lebih lama dari aplikasi ini"
 msgid "{count} selected"
 msgstr "{count} dipilih"
 
+msgid "{count} today"
+msgstr "{count} hari ini"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabel tidak dapat disimpan. Lihat baris yang disorot"
 
@@ -1809,6 +1812,9 @@ msgstr "+{hiddenCount}"
 msgid "+{hiddenCount} earlier"
 msgstr "+{hiddenCount} sebelumnya"
 
+msgid "+{more} more"
+msgstr "+{more} lainnya"
+
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
 msgstr "<0>{0}</0> tidak terhubung ke relay Paradev, jadi run-nya akan dilewati. Periksa <1>pengaturan host</1>-nya, dan pastikan akses relay aktif di Pengaturan > Akses Jarak Jauh pada perangkat itu."
@@ -2200,8 +2206,8 @@ msgstr "Aksi"
 msgid "Actions for {0}"
 msgstr "Aksi untuk {0}"
 
-msgid "Actions for {name}"
-msgstr "Tindakan untuk {name}"
+msgid "Actions for {title}"
+msgstr "Tindakan untuk {title}"
 
 msgid "Active"
 msgstr "Aktif"
@@ -2541,6 +2547,9 @@ msgstr "Menambahkan 1 file ke {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Ditambahkan hanya saat menjalankan dengan prompt, mis. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "Pemicu “{name}” ditambahkan"
 
 msgid "Added to agent input"
 msgstr "Ditambahkan ke input agen"
@@ -3863,6 +3872,9 @@ msgstr "Kembali ke halaman"
 msgid "Back to the leaderboard"
 msgstr "Kembali ke papan peringkat"
 
+msgid "Back to triggers"
+msgstr "Kembali ke pemicu"
+
 msgid "Backed by"
 msgstr "Didukung oleh"
 
@@ -4575,12 +4587,12 @@ msgstr "Mengubah setelan terkait privasi"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Tingkat kegagalan perubahan sama atau di bawah baseline era manusia selama dua kuartal berturut-turut."
 
-msgid "Changed an automation"
-msgstr "Otomatisasi diubah"
-
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Konfigurasi environment diubah"
+
+msgid "Changed the trigger “{name}”"
+msgstr "Pemicu “{name}” diubah"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -5515,6 +5527,9 @@ msgstr "Komentar"
 
 msgid "Comments could not be loaded"
 msgstr "Komentar tidak bisa dimuat"
+
+msgid "Comments on tasks"
+msgstr "Komentar pada tugas"
 
 msgid "Commit"
 msgstr "Commit"
@@ -6621,15 +6636,15 @@ msgstr "Tidak dapat mencabangkan percakapan"
 msgid "Couldn't cancel the move"
 msgstr "Tidak dapat membatalkan pemindahan"
 
-msgid "Couldn't change the automation"
-msgstr "Tidak dapat mengubah otomatisasi"
-
 msgid "Couldn't change the group color"
 msgstr "Tidak dapat mengubah warna grup"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Tidak dapat mengubah ukuran mesin: {0}"
+
+msgid "Couldn't change the trigger"
+msgstr "Tidak dapat mengubah pemicu"
 
 msgid "Couldn't check"
 msgstr "Tidak bisa diperiksa"
@@ -6703,6 +6718,9 @@ msgstr "Tidak dapat mengakhiri pemindahan"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Tidak diketahui bagaimana pemindahan chat ini berjalan. Jika tidak dipindahkan, chat masih ada di workspace asalnya."
 
+msgid "Couldn't find the message"
+msgstr "Tidak dapat menemukan pesan"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Tidak bisa menyelesaikan penghapusan workspace"
 
@@ -6759,11 +6777,14 @@ msgstr "Tidak bisa memuat komentar review"
 msgid "Couldn't load runs"
 msgstr "Tidak dapat memuat run"
 
-msgid "Couldn't load the automations."
-msgstr "Tidak dapat memuat otomatisasi."
-
 msgid "Couldn't load the Devs."
 msgstr "Tidak dapat memuat Dev."
+
+msgid "Couldn't load the events."
+msgstr "Tidak dapat memuat peristiwa."
+
+msgid "Couldn't load the triggers."
+msgstr "Tidak dapat memuat pemicu."
 
 msgid "Couldn't load this chat's messages."
 msgstr "Tidak dapat memuat pesan chat ini."
@@ -7777,9 +7798,6 @@ msgstr "Dihapus {deletedWhen} · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "Menghapus {name}"
-
-msgid "Deleted an automation"
-msgstr "Otomatisasi dihapus"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8846,6 +8864,12 @@ msgstr "Log peristiwa"
 
 msgid "Event triggered"
 msgstr "Dipicu event"
+
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "Peristiwa dikirim ke {onlyDevName}. Anda hanya dikirimi pesan saat seseorang dibutuhkan."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "Peristiwa dikirim ke Dev pemilik pemicu."
 
 msgid "Every {day}"
 msgstr "Setiap {day}"
@@ -10554,9 +10578,6 @@ msgstr "Punya akses"
 msgid "Has conflicts"
 msgstr "Ada konflik"
 
-msgid "Has not run yet"
-msgstr "Belum pernah berjalan"
-
 msgid "Has uncommitted changes"
 msgstr "Ada perubahan yang belum di-commit"
 
@@ -11666,6 +11687,9 @@ msgstr "Komentar dan riwayatnya ikut terhapus."
 msgid "Its connected accounts were disconnected."
 msgstr "Akun yang terhubung telah diputuskan."
 
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "Peristiwanya tidak lagi dikirim ke Dev. Untuk menghentikannya sementara saja, jeda pemicu ini."
+
 msgid "Its instructions"
 msgstr "Instruksinya"
 
@@ -11917,12 +11941,6 @@ msgstr "Run terakhir (hasil)"
 
 msgid "Last run (time)"
 msgstr "Run terakhir (waktu)"
-
-msgid "Last run failed, {when}"
-msgstr "Proses terakhir gagal, {when}"
-
-msgid "Last run worked, {when}"
-msgstr "Proses terakhir berhasil, {when}"
 
 msgid "Last seen"
 msgstr "Terakhir terlihat"
@@ -12712,15 +12730,6 @@ msgstr "macOS, Linux"
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
 
-msgid "Made an automation"
-msgstr "Otomatisasi dibuat"
-
-msgid "Made by {maker}"
-msgstr "Dibuat oleh {maker}"
-
-msgid "Made by you"
-msgstr "Dibuat oleh Anda"
-
 msgid "Magenta"
 msgstr "Magenta"
 
@@ -12768,6 +12777,9 @@ msgstr "Kelola akun di Pengaturan → Agen"
 
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
+
+msgid "Manage connected accounts"
+msgstr "Kelola akun terhubung"
 
 msgid "Manage environment"
 msgstr "Kelola environment"
@@ -14655,6 +14667,9 @@ msgstr "Catatan"
 msgid "Nothing archived"
 msgstr "Tidak ada yang diarsipkan"
 
+msgid "Nothing came in yet."
+msgstr "Belum ada yang masuk."
+
 msgid "Nothing finished yet."
 msgstr "Belum ada yang selesai."
 
@@ -16234,12 +16249,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Dijeda"
 
-msgid "Paused an automation"
-msgstr "Otomatisasi dijeda"
-
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Otomatisasi dijeda"
+
+msgid "Paused the trigger “{name}”"
+msgstr "Pemicu “{name}” dijeda"
 
 msgid "Paused when Paradev closed"
 msgstr "Dijeda saat Paradev ditutup"
@@ -17825,6 +17840,9 @@ msgstr "Hapus {name}?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Hapus {repo}? Semua plugin yang disinkronkan darinya dihapus dari organisasi Anda dan dari setiap anggota yang memasangnya."
 
+msgid "Remove {title}?"
+msgstr "Hapus {title}?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Hapus #{prNumber} dari antrean merge?"
 
@@ -17952,6 +17970,9 @@ msgstr "Dikeluarkan dari antrean merge"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Penyimpanan halaman dihapus"
+
+msgid "Removed the trigger “{name}”"
+msgstr "Pemicu “{name}” dihapus"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18524,9 +18545,6 @@ msgstr "Lanjutkan saat direset"
 msgid "Resume automation"
 msgstr "Lanjutkan otomatisasi"
 
-msgid "Resumed an automation"
-msgstr "Otomatisasi dilanjutkan"
-
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Otomatisasi dilanjutkan"
@@ -18534,6 +18552,9 @@ msgstr "Otomatisasi dilanjutkan"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sesi chat dilanjutkan"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "Pemicu “{name}” dilanjutkan"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -20227,6 +20248,9 @@ msgstr "Tunjukkan apa yang bisa dilakukan CLI Paradev. Jalankan `paradev --help`
 msgid "Show more"
 msgstr "Tampilkan selengkapnya"
 
+msgid "Show older events"
+msgstr "Tampilkan peristiwa lama"
+
 msgid "Show on Sidebar"
 msgstr "Tampilkan di Sidebar"
 
@@ -21689,6 +21713,9 @@ msgstr "Judul tugas"
 msgid "Task tracker updated"
 msgstr "Pelacak tugas diperbarui"
 
+msgid "Task updates"
+msgstr "Pembaruan tugas"
+
 msgid "Tasks"
 msgstr "Tugas"
 
@@ -22067,9 +22094,6 @@ msgstr "Dev"
 
 msgid "The Dev can't post there."
 msgstr "Dev tidak dapat memposting di sana."
-
-msgid "The Dev no longer runs it. To only stop it for a while, pause it."
-msgstr "Dev tidak lagi menjalankannya. Untuk menghentikannya sementara saja, jeda otomatisasi ini."
 
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Perangkat tidak merespons tepat waktu. Perangkat mungkin sedang tidur, sibuk, atau terputus. Run mungkin tetap sudah dimulai di sana, jadi periksa perangkat sebelum menjalankannya lagi."
@@ -23353,6 +23377,12 @@ msgstr "Picu otomatisasi dari pesan channel Teams."
 msgid "Triggers"
 msgstr "Pemicu"
 
+msgid "Triggers require the Pro plan."
+msgstr "Pemicu memerlukan paket Pro."
+
+msgid "Triggers run on accounts you connect."
+msgstr "Pemicu berjalan pada akun yang Anda hubungkan."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Berlaku untuk pekerjaan rutin, belum untuk refactor yang rumit."
 
@@ -24398,9 +24428,6 @@ msgstr "Menunggu masukan Anda"
 
 msgid "Waiting on background work"
 msgstr "Menunggu pekerjaan latar belakang"
-
-msgid "Waiting to run"
-msgstr "Menunggu dijalankan"
 
 msgid "Waking up…"
 msgstr "Sedang bangun…"

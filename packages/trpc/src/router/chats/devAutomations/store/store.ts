@@ -95,11 +95,11 @@ export async function automationViews(rows: Automation[]) {
 }
 
 const VERB: Record<ChatsAutomationChange["action"], string> = {
-	created: "Created",
+	created: "Added",
 	changed: "Changed",
 	paused: "Paused",
 	resumed: "Resumed",
-	deleted: "Deleted",
+	deleted: "Removed",
 };
 
 /** The Dev's card for its change, in the change's own transaction, so neither is there without the other. */
@@ -125,7 +125,7 @@ async function insertCard(
 			authorAgentId: turn.agentId,
 			turnId: turn.turnId,
 			toolCallId: turn.toolCallId ?? null,
-			text: `${VERB[action]} the automation “${row.name}”`,
+			text: `${VERB[action]} the trigger “${row.name}”`,
 			automationChange: {
 				automationId: row.id,
 				name: row.name,
@@ -152,6 +152,10 @@ async function announce(card: Message | undefined, groupIds: string[]) {
 		task: null,
 	});
 }
+
+/** The account a Dev's one Slack trigger is pinned to. */
+const pinnedAccount = (triggers: DraftTrigger[]) =>
+	triggers.length === 1 ? (triggers[0]?.connectionId ?? undefined) : undefined;
 
 /** `accountUserId`: whose connection joins the triggers' Slack channels. */
 export async function addAutomation(
@@ -208,6 +212,7 @@ export async function addAutomation(
 		input.organizationId,
 		input.accountUserId,
 		input.triggers,
+		pinnedAccount(input.triggers),
 	);
 	await announce(card, [input.devGroupId]);
 	return row;
@@ -248,7 +253,12 @@ export async function changeAutomation(
 		return { row, card: await insertCard(tx, turn, "changed", row) };
 	});
 	if (triggers) {
-		await joinSlackTriggerChannels(row.organizationId, accountUserId, triggers);
+		await joinSlackTriggerChannels(
+			row.organizationId,
+			accountUserId,
+			triggers,
+			pinnedAccount(triggers),
+		);
 	}
 	await announce(card, [
 		existing.devGroupId,

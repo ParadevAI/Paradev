@@ -18,7 +18,7 @@ import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { and, eq, gt } from "drizzle-orm";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
-import { stepAutomations } from "../devAutomations/ownAutomations";
+import { stepTriggers } from "../devAutomations/ownTriggers";
 import { reportEvent } from "../eventMessages";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -186,7 +186,7 @@ function dailyNoteId(agentId: string, text: string): string {
 
 /**
  * The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly.
- * `reportsEvent`: an automation's turn, which reports what it did with its event.
+ * `reportsEvent`: a trigger event's turn, which reports what it did with its event.
  */
 export function stepChatActions(
 	claims: BoxClaims,
@@ -229,7 +229,7 @@ export function stepChatActions(
 		...(opts.reportsEvent
 			? { reportEvent: (input) => reportEvent(claims, input) }
 			: {}),
-		automations: stepAutomations(claims),
+		triggers: stepTriggers(claims),
 		connect: (request) => showConnectCard(claims, request),
 		switchOn: (ready) => showSwitchOnCard(claims, ready),
 		async findByToolCall(toolCallId) {
