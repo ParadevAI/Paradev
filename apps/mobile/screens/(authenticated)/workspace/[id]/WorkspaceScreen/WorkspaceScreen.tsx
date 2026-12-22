@@ -180,7 +180,7 @@ import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
 import { startAgentChat, startStoredLaunch } from "../utils/startAgentChat";
 import { ChatPane, type ChatPaneHandle } from "./components/ChatPane";
-import { CloudWorkspaceBanner } from "./components/CloudWorkspaceBanner";
+import { CloudWorkspaceRefusedState } from "./components/CloudWorkspaceRefusedState";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
@@ -899,6 +899,7 @@ export function WorkspaceScreen() {
 		(listUnknown || storedChat.loading);
 	const chatShown = chatOpen || launching || failedCreate !== null;
 	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
+	const refusal = cloud && !failedCreate ? sandboxRefusal : null;
 	const storedPick = storedChatPick({
 		tabsHydrated,
 		sessionsUnknown: listUnknown,
@@ -1615,6 +1616,7 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		!wakeFailed &&
+		!refusal &&
 		(failedCreate !== null ||
 			blankChat ||
 			(activeTerminalId !== null &&
@@ -1806,14 +1808,18 @@ export function WorkspaceScreen() {
 				/>
 			) : null}
 
-			{banner && activeTerminalId && host && !chatShown ? (
+			{banner && activeTerminalId && host && !chatShown && !refusal ? (
 				<View className="bg-muted px-3 py-1.5">
 					<Text className="text-muted-foreground text-center text-xs">
 						{banner}
 					</Text>
 				</View>
 			) : null}
-			{shownConnection === "error" && activeTerminalId && host && !chatShown ? (
+			{shownConnection === "error" &&
+			activeTerminalId &&
+			host &&
+			!chatShown &&
+			!refusal ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1838,7 +1844,15 @@ export function WorkspaceScreen() {
 			>
 				<LoadClockContext.Provider value={loadClock}>
 					<View className="flex-1">
-						{hostCompatibility.incompatible ? (
+						{refusal ? (
+							<CloudWorkspaceRefusedState
+								message={refusal.message}
+								onManagePlan={canManagePlan ? openBillingSettings : undefined}
+								onRetry={retrySandbox}
+								retrying={sandboxRetrying}
+								title={refusal.title}
+							/>
+						) : hostCompatibility.incompatible ? (
 							<WorkspacePlaceholder
 								body={t({
 									message: `${host?.name ?? t({ message: "This host" })} is running host service ${hostCompatibility.hostVersion} — this app needs ${hostCompatibility.minVersion} or newer. Update ${appName} on that machine.`,
@@ -2054,14 +2068,6 @@ export function WorkspaceScreen() {
 							/>
 						)}
 					</View>
-					{cloud && !failedCreate && sandboxRefusal ? (
-						<CloudWorkspaceBanner
-							message={sandboxRefusal}
-							onManagePlan={canManagePlan ? openBillingSettings : undefined}
-							onRetry={retrySandbox}
-							retrying={sandboxRetrying}
-						/>
-					) : null}
 				</LoadClockContext.Provider>
 			</View>
 

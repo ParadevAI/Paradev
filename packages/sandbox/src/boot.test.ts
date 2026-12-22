@@ -570,6 +570,49 @@ link_agents`,
 		expect(boot.slice(rest, ready)).toMatch(/wait "\$checkout_pid"/);
 	});
 
+	test("the start hook stamps a failed start only when host-service has not stamped the exit", () => {
+		const start = boot.indexOf("start_hook() {");
+		const block = boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+		const runDir = mkdtempSync(join(tmpdir(), "start-hook-stamp-"));
+		writeFileSync(join(runDir, "host-service.ready"), "");
+		const stamps = (outcome: object | null) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "$*"; }
+curl() {
+	case "$*" in
+		*sandbox.status*) echo '"environmentPushed":true' ;;
+		*) [ -n "$ANSWER" ] && echo "$ANSWER" ;;
+	esac
+}
+${block}start_hook`,
+				],
+				{
+					encoding: "utf8",
+					env: {
+						PATH: process.env.PATH,
+						SUPERSET_RUN_DIR: runDir,
+						SUPERSET_HOST_SERVICE_PORT: "1",
+						HOST_SERVICE_SECRET: "secret",
+						ANSWER: outcome
+							? JSON.stringify({ result: { data: { json: outcome } } })
+							: "",
+					},
+				},
+			).stdout.trim();
+		expect(stamps({ started: true, pid: 42 })).toBe("hook.started pid=42");
+		expect(
+			stamps({ started: false, reason: "failed", exitCode: 127, log: "a|b" }),
+		).toBe("");
+		expect(stamps({ started: false, reason: "failed", log: "no pty" })).toBe(
+			"hook.start.failed",
+		);
+		expect(stamps(null)).toBe("hook.start.failed no answer from host-service");
+	});
+
 	describe("on an overlay root", () => {
 		const branchEnd = '\n\tplatform_passes "$@"\nfi\n';
 		const from = boot.indexOf("after_host_passes() {");

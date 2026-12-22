@@ -60,6 +60,7 @@ export const SETTING_ITEM_ID = {
 	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
+	GIT_ARCHIVED_WORKSPACE_RETENTION: "git-archived-workspace-retention",
 
 	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
@@ -113,6 +114,7 @@ export const SETTING_ITEM_ID = {
 	PERMISSIONS_MICROPHONE: "permissions-microphone",
 	PERMISSIONS_APPLE_EVENTS: "permissions-apple-events",
 	PERMISSIONS_LOCAL_NETWORK: "permissions-local-network",
+	PERMISSIONS_NOTIFICATIONS: "permissions-notifications",
 
 	SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY:
 		"security-expose-host-service-via-relay",
@@ -865,6 +867,33 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"storage",
 			"base",
 			"default",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
+		section: "git",
+		title: "Delete archived workspaces",
+		description: "How long an archived workspace is kept before it is deleted",
+		keywords: [
+			"archive",
+			"archived",
+			"archiving",
+			"delete",
+			"retention",
+			"cleanup",
+			"teardown",
+			"restore",
+			"workspace",
+			"worktree",
+			"disk space",
+			"days",
+			"hours",
+			"after 1 hour",
+			"after 1 day",
+			"after 3 days",
+			"after 7 days",
+			"immediately",
+			"auto delete",
 		],
 	},
 	{
@@ -1757,6 +1786,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"security",
 			"privacy",
 			"development servers",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.PERMISSIONS_NOTIFICATIONS,
+		section: "permissions",
+		title: "Notifications",
+		description:
+			"macOS shows notifications and plays their sound, so Do Not Disturb can silence it",
+		keywords: [
+			"permissions",
+			"notifications",
+			"do not disturb",
+			"focus",
+			"sound",
+			"macos",
 		],
 	},
 	{

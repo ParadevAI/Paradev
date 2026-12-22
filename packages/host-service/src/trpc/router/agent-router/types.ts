@@ -28,25 +28,6 @@ export interface RouterAccount {
 	createdAt: string;
 }
 
-export interface UsageTotals {
-	requests: number;
-	tokens: number;
-	inputTokens: number;
-	outputTokens: number;
-	costUsd: number;
-	errors: number;
-}
-
-export interface RouterUsage {
-	days: number;
-	linked: boolean;
-	totals: UsageTotals;
-	daily: (UsageTotals & { day: string })[];
-	byAgent: (UsageTotals & { agent: string })[];
-	byPaidBy: (UsageTotals & { paidBy: string })[];
-	byModel: (UsageTotals & { model: string })[];
-}
-
 export interface RouterPdevWindow extends RouterQuotaWindow {
 	spentUsd: number;
 	limitUsd: number;

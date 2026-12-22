@@ -28,6 +28,7 @@ describe("buildMinimalEnv", () => {
 		"DISPLAY",
 		"XAUTHORITY",
 		"WAYLAND_DISPLAY",
+		"XDG_RUNTIME_DIR",
 	];
 	const original: Record<string, string | undefined> = {};
 
@@ -69,10 +70,12 @@ describe("buildMinimalEnv", () => {
 		expect(env.XAUTHORITY).toBe("/tmp/xauth_abc123");
 	});
 
-	test("propagates WAYLAND_DISPLAY so Wayland clipboard reads work (#5003)", () => {
+	test("propagates WAYLAND_DISPLAY with XDG_RUNTIME_DIR so Wayland clipboard reads work (#5003)", () => {
 		process.env.WAYLAND_DISPLAY = "wayland-0";
+		process.env.XDG_RUNTIME_DIR = "/run/user/1000";
 		const env = buildMinimalEnv();
 		expect(env.WAYLAND_DISPLAY).toBe("wayland-0");
+		expect(env.XDG_RUNTIME_DIR).toBe("/run/user/1000");
 	});
 });
 

@@ -81,6 +81,12 @@ const { usePageWatchers } = await import("../../usePageWatchers");
 const { useTerminalAgentBindings } = await import(
 	"../../useTerminalAgentBindings"
 );
+const { WorkspaceTabStatusProvider } = await import(
+	"renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/providers/WorkspaceTabStatusProvider"
+);
+const { NotificationStatusIndicator } = await import(
+	"renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/components/NotificationStatusIndicator"
+);
 function Probe() {
 	const watchers = usePageWatchers("workspace");
 	const bindings = useTerminalAgentBindings("workspace");
@@ -113,6 +119,39 @@ afterEach(() => {
 });
 afterAll(async () => {
 	if (!registered) await GlobalRegistrator.unregister();
+});
+test("tab indicators share one connection and refresh their own statuses on reconnect", async () => {
+	const host = makeHost();
+	hosts.set(hostUrl, host);
+	const queryClient = client();
+	queryClient.setQueryData(["terminal-agent-bindings", "workspace"], []);
+	const view = render(
+		<QueryClientProvider client={queryClient}>
+			<WorkspaceTabStatusProvider workspaceId="workspace">
+				<NotificationStatusIndicator
+					sources={["terminal:a"]}
+					className="first"
+				/>
+				<NotificationStatusIndicator
+					sources={["terminal:b"]}
+					className="second"
+				/>
+			</WorkspaceTabStatusProvider>
+		</QueryClientProvider>,
+	);
+	expect(host.subscribers).toBe(1);
+	expect(view.container.childElementCount).toBe(0);
+	const binding = { terminalId: "b", lastEventType: "Failed", lastEventAt: 1 };
+	host.bindings = [binding];
+	await act(async () => {
+		host.emit("reconnecting");
+		host.emit("open");
+	});
+	await waitFor(() =>
+		expect(view.container.querySelector(".second")).not.toBeNull(),
+	);
+	expect(view.container.querySelector(".first")).toBeNull();
+	expect(host.reads).toBe(1);
 });
 test("both windows recover watcher and agent changes missed during disconnect", async () => {
 	const host = makeHost();

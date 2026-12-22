@@ -319,6 +319,10 @@ msgstr "{0, plural, one {워크스페이스 #개를 삭제하지 못했습니다
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {워크스페이스 #개 만드는 중...} other {워크스페이스 #개 만드는 중...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {보관된 워크스페이스 #개를 지금 삭제할까요?} other {보관된 워크스페이스 #개를 지금 삭제할까요?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {자동화 #개를 영구적으로 삭제할까요?} other {자동화 #개를 영구적으로 삭제할까요?}}"
@@ -539,6 +543,11 @@ msgstr "{0}이(가) 이 컴퓨터에는 설정되어 있지만 계정에는 없�
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0}이(가) 작업 중입니다"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "{0} 남음"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{total}+개 중 {current}번째"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} 중 {currentPage}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {보관 후 #일이 지나면 삭제됩니다} other {보관 후 #일이 지나면 삭제됩니다}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1215,10 +1218,8 @@ msgstr "{localHostName} (이 기기)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (요금제에 포함되지 않음)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {“{query}” 검색 결과 #개}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {한 번에 최대 #개 호스트}}"
@@ -1539,6 +1540,14 @@ msgstr "{total}개 중 {shown}개"
 #. placeholder {1}: formatTokens(shownTokens)
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "{shownCount}개 표시 · {0} · 토큰 {1}개"
+
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
 
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
@@ -2523,6 +2532,12 @@ msgstr "v1 작업 공간을 가져온 해당 v2 프로젝트에 연결합니다.
 msgid "After"
 msgstr "변경 후"
 
+msgid "After 1 day"
+msgstr "1일 후"
+
+msgid "After 1 hour"
+msgstr "1시간 후"
+
 msgid "After 3 days"
 msgstr "3일 후"
 
@@ -3316,7 +3331,9 @@ msgstr "보관됨 · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\"을(를) 보관했습니다"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "보관됨 {0}"
 
@@ -3331,9 +3348,6 @@ msgstr "환경 보관 완료"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "페이지 보관 완료"
-
-msgid "Archived shown"
-msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4523,6 +4537,9 @@ msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "환경 설정 변경 중"
 
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "이 설정을 변경하면 이미 보관된 워크스페이스에도 적용됩니다. “즉시”를 선택해도 1분 이내에 취소할 수 있습니다. 삭제 시 브랜치는 유지되고 커밋하지 않은 변경 사항은 저장됩니다."
+
 msgid "Changing to {label}…"
 msgstr "{label}(으)로 변경하는 중…"
 
@@ -5174,6 +5191,9 @@ msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합�
 msgid "Cloud GB-hours per seat each month"
 msgstr "좌석당 매월 클라우드 GB 시간"
 
+msgid "Cloud is already set up."
+msgstr "클라우드가 이미 설정되어 있습니다."
+
 msgid "Cloud sandboxes"
 msgstr "클라우드 샌드박스"
 
@@ -5197,6 +5217,9 @@ msgstr "이번 기간의 클라우드 사용량을 모두 사용했습니다. �
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "이번 기간의 클라우드 사용량을 모두 사용했습니다. 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud usage limit reached"
+msgstr "클라우드 사용량 한도에 도달했습니다"
 
 msgid "Cloud workspace"
 msgstr "클라우드 워크스페이스"
@@ -6538,6 +6561,9 @@ msgstr "확인할 수 없음"
 msgid "Couldn't check the move"
 msgstr "옮기기를 확인하지 못했습니다"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "이 기기의 보관된 워크스페이스를 확인할 수 없습니다. 설정은 변경되지 않았습니다."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "이 멤버 제거의 영향을 확인할 수 없습니다"
 
@@ -6546,6 +6572,9 @@ msgstr "터미널을 닫을 수 없습니다"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "스타 상태를 확인하지 못했습니다. GitHub CLI(`gh`)가 설치되어 로그인되어 있는지, 네트워크에 연결되어 있는지 확인하세요"
+
+msgid "Couldn't confirm the organization switch"
+msgstr "조직 전환을 확인할 수 없습니다"
 
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "연결하지 못했어요(오류 {status}). 다시 시도해 주세요."
@@ -6620,6 +6649,9 @@ msgstr "{filename}을(를) 불러올 수 없습니다"
 msgid "Couldn't load agent settings: {0}"
 msgstr "에이전트 설정을 불러오지 못했습니다: {0}"
 
+msgid "Couldn't load archived cloud workspaces."
+msgstr "보관된 클라우드 워크스페이스를 불러올 수 없습니다."
+
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
 msgstr "자동화를 불러오지 못했습니다: {0}"
@@ -6668,6 +6700,9 @@ msgstr "이 실행의 페이로드를 불러오지 못했습니다."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "채팅을 불러오지 못했습니다. 다시 시도하는 중…"
+
+msgid "Couldn't load your organizations."
+msgstr "조직 목록을 불러올 수 없습니다."
 
 msgid "Couldn't load your plugins."
 msgstr "플러그인을 불러오지 못했습니다."
@@ -6777,9 +6812,6 @@ msgstr "워크스페이스를 다시 시작할 수 없습니다: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원하지 못했습니다"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "\"{workspaceName}\"을(를) 복원하지 못했습니다"
-
 msgid "Couldn't save"
 msgstr "저장하지 못했습니다"
 
@@ -6860,6 +6892,9 @@ msgstr "백그라운드 작업을 중지할 수 없습니다"
 
 msgid "Couldn't stop the chat"
 msgstr "채팅을 중지할 수 없습니다"
+
+msgid "Couldn't switch organization"
+msgstr "조직을 전환할 수 없습니다"
 
 msgid "Couldn't switch the account"
 msgstr "계정을 전환할 수 없습니다"
@@ -7264,6 +7299,9 @@ msgstr "현재 접근 권한"
 msgid "Current level"
 msgstr "현재 단계"
 
+msgid "Current organization"
+msgstr "현재 조직"
+
 msgid "Current pace"
 msgstr "현재 속도"
 
@@ -7515,6 +7553,9 @@ msgstr "그래도 삭제하면 정리 스크립트를 완전히 건너뜁니다.
 msgid "Delete archived workspaces"
 msgstr "보관한 워크스페이스 삭제"
 
+msgid "Delete archived workspaces on this device"
+msgstr "이 기기의 보관된 워크스페이스 삭제"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "명령 {0} 삭제"
@@ -7527,6 +7568,9 @@ msgstr "삭제 실패"
 
 msgid "Delete file"
 msgstr "파일 삭제"
+
+msgid "Delete forever"
+msgstr "영구 삭제"
 
 msgid "Delete group"
 msgstr "그룹 삭제"
@@ -7658,9 +7702,6 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
 
-msgid "Deleted a minute after archiving"
-msgstr "보관 후 1분이 지나면 삭제됩니다"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "자동화 삭제 완료"
@@ -7734,6 +7775,9 @@ msgstr "조직을 삭제하는 중..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "페이지 삭제 중"
+
+msgid "Deleting soon"
+msgstr "곧 삭제됨"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -8055,6 +8099,9 @@ msgstr "네트워크에 있는 개발 서버를 찾아 연결합니다."
 
 msgid "Discovery index"
 msgstr "디스커버리 인덱스"
+
+msgid "Disk per workspace"
+msgstr "워크스페이스당 디스크"
 
 msgid "Disk version"
 msgstr "디스크 버전"
@@ -8679,6 +8726,9 @@ msgstr "환경을 보관했습니다"
 msgid "Environment history"
 msgstr "환경 기록"
 
+msgid "Environment limit reached"
+msgstr "환경 한도에 도달했습니다"
+
 msgid "Environment not found"
 msgstr "환경을 찾을 수 없습니다"
 
@@ -8754,9 +8804,6 @@ msgstr "모든 유료 플랜에는 Paradev Mobile, 자동화, 클라우드 워�
 msgid "Every publish is a version"
 msgstr "게시할 때마다 버전이 됩니다"
 
-msgid "Every run so far found a host online."
-msgstr "지금까지 모든 실행이 온라인 호스트를 찾았습니다."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "출시 이후 <0>{repoSlug}</0>의 모든 스타를 그래프로 나타냈습니다."
 
@@ -8768,6 +8815,9 @@ msgstr "매주 수요일 오전 9시에 이번 주 머지된 PR을 검토하고,
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "평일 오전 9시마다 새 GitHub 이슈를 읽고, 라벨을 적용하고, 검토용 첫 답변 초안을 작성합니다."
+
+msgid "Everyone"
+msgstr "모든 사용자"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "이것이 일반화될 수 있는지를 두고 모두가 논쟁합니다. 그 논쟁 자체가 해당 단계에 도달했다는 신호입니다."
@@ -9014,6 +9064,7 @@ msgstr "에이전트를 추가하지 못했습니다"
 msgid "Failed to add member"
 msgstr "멤버를 추가하지 못했습니다"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "\"{name}\" 보관 실패: {0}"
@@ -10294,6 +10345,9 @@ msgstr "홈으로"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "처음 실행 단계를 다시 진행합니다. 프로젝트와 설정은 그대로 유지됩니다."
 
+msgid "Go to Archived"
+msgstr "보관됨으로 이동"
+
 msgid "Go to home"
 msgstr "홈으로 이동"
 
@@ -10857,9 +10911,6 @@ msgstr "이미지"
 msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "즉시"
-
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "'즉시'를 선택하면 보관 후 1분이 지나 워크스페이스가 삭제됩니다. 그때 정리 스크립트가 실행되며, 그 후 복원하면 설정 스크립트가 다시 실행됩니다. 커밋되지 않은 변경 사항은 저장되고 브랜치는 유지됩니다."
 
 msgid "Impersonates someone"
 msgstr "타인 사칭"
@@ -12561,6 +12612,9 @@ msgstr "머신에 묶이지 않는 클라우드 워크스페이스를 몇 초 �
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS가 알림을 표시하고 소리를 재생하므로 방해금지 모드에서 소리를 끌 수 있습니다."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 
@@ -12971,9 +13025,6 @@ msgstr "최소 대비"
 msgid "missed"
 msgstr "놓침"
 
-msgid "Missed"
-msgstr "놓침"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "놓침 <0>· 7일</0>"
 
@@ -13329,9 +13380,6 @@ msgstr "실시간 채팅/툴 호출 상태(ToolUIPart, 스트림)나 앱 셸이 
 msgid "Needs"
 msgstr "필요 항목"
 
-msgid "Needs a retry"
-msgstr "재시도 필요"
-
 msgid "Needs Action"
 msgstr "조치 필요"
 
@@ -13343,6 +13391,9 @@ msgstr "입력 필요"
 
 msgid "Needs me"
 msgstr "내 확인 필요"
+
+msgid "Needs retry"
+msgstr "재시도 필요"
 
 msgid "Needs tests"
 msgstr "테스트 필요"
@@ -14483,6 +14534,9 @@ msgstr "참고"
 msgid "Notes"
 msgstr "노트"
 
+msgid "Nothing archived"
+msgstr "보관된 항목 없음"
+
 msgid "Nothing finished yet."
 msgstr "아직 완료된 작업이 없습니다."
 
@@ -14766,6 +14820,9 @@ msgstr "신뢰할 수 있는 출처의 테마만 가져오세요."
 
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "이 에이전트는 만든 사람이나 조직 관리자만 변경할 수 있습니다"
+
+msgid "Only me"
+msgstr "나만"
 
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "이 컴퓨터에서만: git에서 무시되며 이 리포지토리의 모든 worktree에 적용됩니다. 여기에서 설정한 키는 공유된 값을 대체합니다."
@@ -15514,6 +15571,9 @@ msgstr "조직 URL을 업데이트했습니다!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "조직: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "조직"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "작업을 팀 단위로 정리하세요. 작업과 연동은 팀별로 동기화할 수 있습니다."
@@ -17314,10 +17374,6 @@ msgstr "워크스페이스 활동 읽는 중"
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "준비됨"
-
 msgid "Ready for review"
 msgstr "리뷰 준비됨"
 
@@ -17537,9 +17593,6 @@ msgstr "실행 중인 에이전트는 다시 실행해야 바뀝니다."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "릴레이 접근이 활성화되었습니다. 릴레이에 연결하는 중…"
-
-msgid "Release"
-msgstr "릴리스"
 
 msgid "Release control"
 msgstr "제어 해제"
@@ -18244,9 +18297,6 @@ msgstr "이 버전을 복원할까요?"
 msgid "Restore width"
 msgstr "너비 복원"
 
-msgid "Restore workspace"
-msgstr "워크스페이스 복원"
-
 msgid "Restored"
 msgstr "복원됨"
 
@@ -18282,6 +18332,9 @@ msgstr "페이지 복원 완료"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "워크스페이스 복원 완료"
+
+msgid "Restoring \"{name}\"…"
+msgstr "\"{name}\"을(를) 복원하는 중…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\"을(를) 복원하는 중…"
@@ -18630,6 +18683,9 @@ msgstr "노트북을 덮어도 계속 작업하는 Paradev 클라우드 워크�
 msgid "Run commands and navigate the application."
 msgstr "명령을 실행하고 앱을 탐색합니다."
 
+msgid "Run history"
+msgstr "실행 기록"
+
 msgid "Run History"
 msgstr "실행 기록"
 
@@ -18650,9 +18706,6 @@ msgstr "일정이나 이벤트로 실행, 필요할 때 실행, 일시 중지, �
 
 msgid "Run on any machine"
 msgstr "어떤 머신에서든 실행"
-
-msgid "Run on this computer"
-msgstr "이 컴퓨터에서 실행"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev로 병렬 코딩 에이전트 실행"
@@ -19713,6 +19766,9 @@ msgstr "SSH로 호스트 설정"
 msgid "Set up an automation"
 msgstr "자동화 설정하기"
 
+msgid "Set up cloud"
+msgstr "클라우드 설정하기"
+
 msgid "Set up Environment"
 msgstr "환경 설정"
 
@@ -19948,9 +20004,6 @@ msgstr "모든 모델 보기"
 
 msgid "Show Apple's installer"
 msgstr "Apple 설치 프로그램 보기"
-
-msgid "Show archived"
-msgstr "보관된 항목 표시"
 
 msgid "Show Borders"
 msgstr "테두리 표시"
@@ -20470,6 +20523,9 @@ msgstr "다시 알림"
 
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "회전된 정사각형의 두 변에 있는 테두리가 항상 바깥을 향합니다."
+
+msgid "So cloud workspaces can check out your repositories."
+msgstr "클라우드 워크스페이스가 저장소를 체크아웃할 수 있도록 합니다."
 
 msgid "So how did we get here?"
 msgstr "어떻게 여기까지 왔을까요?"
@@ -21209,6 +21265,9 @@ msgstr "지속성 · 30일 중 활동 일수"
 msgid "Switch account"
 msgstr "계정 전환"
 
+msgid "Switch account?"
+msgstr "계정을 전환할까요?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca에서 {companyName}(으)로 전환"
 
@@ -21310,9 +21369,6 @@ msgstr "워크스페이스 전환"
 
 msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
-
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "이 컴퓨터로 전환했습니다. 보내기를 눌러 여기에서 프롬프트를 실행하세요."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21711,6 +21767,9 @@ msgstr "해당 실행은 건너뛰며 재시도하지 않습니다. 나중에 �
 
 msgid "The 2026 bet"
 msgstr "2026년의 베팅"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "각 에이전트가 클라우드에서 실행될 때 사용하는 계정입니다."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "계정이 사용량 또는 지출 한도에 도달하여 이 요청이 중지되었습니다. 한도가 재설정될 때까지 기다리거나, 제공업체 또는 관리자에게 한도를 높여 달라고 요청하거나, 다른 계정으로 전환하세요."
@@ -22228,9 +22287,6 @@ msgstr "사용자는 툴팁에 단축키만 표시하기를 원합니다.\n"
 msgid "The workspace could not be created."
 msgstr "워크스페이스를 만들 수 없습니다."
 
-msgid "The workspace could not be queued to start."
-msgstr "워크스페이스 시작을 대기열에 넣을 수 없습니다."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "워크스페이스에 연결할 수 없습니다. 실행 중인지 확인한 다음 다시 시도하세요."
 
@@ -22284,6 +22340,9 @@ msgstr "이 폴더들에는 아직 파일이 있지만 새 Paradev로 자동으�
 
 msgid "These ports are still in use"
 msgstr "이 포트들은 아직 사용 중입니다"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "새 기한을 넘겼으므로 이 기기가 몇 분 안에 해당 폴더를 삭제합니다. 브랜치는 유지되고 커밋되지 않은 변경 사항은 저장됩니다. git이 무시하는 파일은 사라집니다."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "이미 가지고 있는 구독과 키로 실행됩니다."
@@ -22469,6 +22528,9 @@ msgstr "이 환경에는 저장소가 없습니다. 설정에서 저장소가 �
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "이 환경은 {repository}이(가) 아니라 {environmentRepository}을(를) 엽니다"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "이 환경은 이전 저장소 구조를 사용하므로 더 이상 워크스페이스를 시작할 수 없습니다. 새 환경을 만든 다음 그 환경에서 워크스페이스를 시작하세요"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "이 환경의 현재 빌드에는 새 워크스페이스용 템플릿이 없습니다. 환경 기록에서 이전 빌드를 복원한 다음 워크스페이스를 다시 시작하세요"
@@ -23138,9 +23200,6 @@ msgstr "Gmail에서 자동화를 트리거합니다."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Teams 채널 메시지에서 자동화를 트리거합니다."
 
-msgid "Trigger not found"
-msgstr "트리거를 찾을 수 없습니다"
-
 msgid "Triggers"
 msgstr "트리거"
 
@@ -23790,9 +23849,6 @@ msgstr "사용법: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” 사용"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "대신 {builtInAgentLabel} 사용"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
 
@@ -24343,6 +24399,9 @@ msgstr "다시 오신 것을 환영합니다"
 msgid "Welcome to {appName}"
 msgstr "{appName}에 오신 것을 환영합니다"
 
+msgid "Welcome to cloud"
+msgstr "클라우드에 오신 것을 환영합니다"
+
 msgid "Welcome to Paradev"
 msgstr "Paradev에 오신 것을 환영합니다"
 
@@ -24725,14 +24784,11 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 msgid "Workspaces"
 msgstr "워크스페이스"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 1분이 지나면 삭제됩니다"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나면 삭제됩니다"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "보관한 워크스페이스는 삭제될 때까지 여기에 남아 있습니다."
 
 msgid "Workspaces you can open will show up here."
 msgstr "열 수 있는 워크스페이스가 여기에 표시됩니다."
@@ -25039,6 +25095,10 @@ msgstr "{1}명 중 <0>#{0}</0>위가 됩니다."
 msgid "You'd be one of the first on the board."
 msgstr "순위표에 가장 먼저 오르는 사람 중 한 명이 됩니다."
 
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "다른 계정으로 로그인할 수 있도록 {0} 계정에서 로그아웃합니다."
+
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "이 기기에서 Paradev를 사용하려면 다시 로그인해야 합니다."
 
@@ -25201,14 +25261,14 @@ msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니다. 환경을 만들려면 설정, 결제에서 업그레이드하세요."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "이제 요금제에 클라우드 워크스페이스가 포함됩니다. 에이전트는 클라우드의 머신에서 실행되므로 이 컴퓨터가 꺼져 있어도 계속 작업합니다."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "{startDate}에 플랜이 {planName}(으)로 바뀝니다. 오늘은 결제되지 않습니다."
 
 msgid "Your prompt"
 msgstr "입력한 프롬프트"
-
-msgid "Your prompt is sent when you finish."
-msgstr "완료하면 프롬프트가 전송됩니다."
 
 msgid "Your rank"
 msgstr "내 순위"

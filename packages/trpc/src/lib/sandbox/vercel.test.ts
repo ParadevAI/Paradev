@@ -21,10 +21,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Sentry from "@sentry/core";
-import {
-	LEGACY_SAZABI_SENTRY_DSN,
-	SANDBOX_PATHS,
-} from "@superset/shared/sandbox/contract";
+import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
 import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
 import {
@@ -42,13 +39,11 @@ import {
 	keepaliveWindowMs,
 	listActiveWorkspaceSandboxes,
 	listSandboxSessions,
-	promoteSandboxToEnvironment,
 	provisionOnDrive,
 	provisionSandbox,
 	type SandboxClaim,
 	SandboxCrashedError,
 	SandboxNotReadyError,
-	SandboxUnavailableError,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
 	stopIdleSandbox,
@@ -567,8 +562,6 @@ const identity = {
 	SUPERSET_SANDBOX_REPOSITORIES: "[]",
 	SUPERSET_SANDBOX_IMAGE_TAG: "image",
 	SUPERSET_SANDBOX_PROVIDER: "vercel",
-	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_BUNDLE_SHA: "a".repeat(64),
 };
 
@@ -998,77 +991,6 @@ describe("forkDetachedDrive", () => {
 	});
 });
 
-describe("promoteSandboxToEnvironment", () => {
-	let fake = fakeBox("running");
-	let sourceSnapshot: string | undefined;
-	let createTags: unknown;
-	const golden = {
-		currentSnapshotId: "snap_golden_0",
-		runCommand: async () => {},
-		stop: async () => {},
-	};
-	stub(Sandbox, {
-		get: async ({ name }: { name: string }) =>
-			name === "ws-box"
-				? fake.get()
-				: { status: "stopped", currentSnapshotId: "snap_golden_1" },
-		create: async (params: {
-			tags: unknown;
-			source: { snapshotId: string };
-		}) => {
-			createTags = params.tags;
-			sourceSnapshot = params.source.snapshotId;
-			return golden;
-		},
-	});
-	const promote = () =>
-		promoteSandboxToEnvironment({
-			sourceSandbox: "ws-box",
-			goldenName: "env-1",
-			organizationId: "org_1",
-			environmentId: "env_1",
-		});
-
-	test("snapshots a running source through its session and leaves its restart to the caller", async () => {
-		fake = fakeBox("running");
-		expect(await promote()).toEqual({
-			goldenName: "env-1",
-			region: "iad1",
-			stopped: { sessionId: "sess_A" },
-		});
-		expect(sourceSnapshot).toBe("snap_now");
-		expect(createTags).toEqual({
-			kind: "environment",
-			org: "org_1",
-			environment: "env_1",
-		});
-		expect(fake.box.resumes).toEqual([]);
-	});
-
-	test("builds from a stopped source's last stop without resuming it", async () => {
-		fake = fakeBox("stopped");
-		expect((await promote()).stopped).toBeNull();
-		expect(sourceSnapshot).toBe("snap_stop_0");
-		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
-	});
-
-	test("a stopped source with no snapshot to build from fails at once", async () => {
-		fake = fakeBox("stopped");
-		fake.box.snapshotId = undefined;
-		sourceSnapshot = undefined;
-		await expect(promote()).rejects.toBeInstanceOf(SandboxUnavailableError);
-		expect(sourceSnapshot).toBeUndefined();
-		expect(fake.box.resumes).toEqual([]);
-	});
-
-	test("a source that stops before its snapshot is built from that stop's snapshot", async () => {
-		fake = stopsAfterRead(fakeBox("running"));
-		await promote();
-		expect(sourceSnapshot).toBe("snap_stop_1");
-		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
-	});
-});
-
 describe("wakeSandbox", () => {
 	let running: boolean;
 	let onResume: (sandbox: unknown) => Promise<void>;
@@ -1114,8 +1036,6 @@ describe("wakeSandbox", () => {
 		SUPERSET_SANDBOX_REPOSITORIES: "[]",
 		SUPERSET_SANDBOX_IMAGE_TAG: "image",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
-		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 		SUPERSET_BUNDLE_SHA: "a".repeat(64),
 	};
 	type Resumed = Parameters<
@@ -1336,8 +1256,6 @@ describe("a running drive-layout box whose host does not answer", () => {
 					SUPERSET_SANDBOX_REPOSITORIES: "[]",
 					SUPERSET_SANDBOX_IMAGE_TAG: "image",
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
-					HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-					HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 				networkPolicy: {},
@@ -1632,8 +1550,6 @@ describe("a wake's readiness probes", () => {
 					SUPERSET_SANDBOX_REPOSITORIES: "[]",
 					SUPERSET_SANDBOX_IMAGE_TAG: "image",
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
-					HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-					HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 			} as never,

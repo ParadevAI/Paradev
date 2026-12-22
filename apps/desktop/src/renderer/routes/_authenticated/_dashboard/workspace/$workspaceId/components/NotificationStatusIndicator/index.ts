@@ -1,1 +1,4 @@
-export { NotificationStatusIndicator } from "./NotificationStatusIndicator";
+export {
+	NotificationStatusIndicator,
+	renderTabStatus,
+} from "./NotificationStatusIndicator";

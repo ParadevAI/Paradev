@@ -105,35 +105,6 @@ export const agentWorkerRouter = {
 			return { recorded: Boolean(turn) };
 		}),
 
-	turnToken: workerProcedure.input(turnIdSchema).mutation(async ({ input }) => {
-		const [turn] = await db
-			.select({
-				turnId: agentTurns.id,
-				sessionId: agentTurns.sessionId,
-				agentId: agentTurns.agentId,
-				organizationId: agentTurns.organizationId,
-				actingUserId: agentTurns.actingUserId,
-			})
-			.from(agentTurns)
-			.innerJoin(agents, eq(agents.id, agentTurns.agentId))
-			.where(
-				and(
-					eq(agentTurns.id, input.turnId),
-					eq(agentTurns.status, "running"),
-					isNull(agents.archivedAt),
-				),
-			)
-			.limit(1);
-		if (!turn?.actingUserId) throw turnNotRunning();
-		return {
-			token: await signTurnToken(env.AGENT_TURN_SIGNING_SECRET, {
-				...turn,
-				actingUserId: turn.actingUserId,
-			}),
-			expiresInSeconds: TURN_TOKEN_TTL_SECONDS,
-		};
-	}),
-
 	/**
 	 * What a running turn may touch: its session log, its box, the model as
 	 * the box, and the room people read it in, with the Dev's token for

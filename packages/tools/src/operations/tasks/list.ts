@@ -16,6 +16,9 @@ import {
 } from "./tracker";
 
 const MAX_LINEAR_ISSUES = 500;
+const sortByValues = ["createdAt", "updatedAt", "dueDate", "priority"] as const;
+type SortBy = (typeof sortByValues)[number];
+type SortOrder = "asc" | "desc";
 const LINEAR_ASSIGNEE_KEYWORDS = ["me", "unassigned"];
 
 const dateBound = z
@@ -91,13 +94,15 @@ export const tasksList = defineOperation({
 				"Paradev only: tasks due on or before this date (YYYY-MM-DD or ISO 8601).",
 			),
 		sortBy: z
-			.enum(["createdAt", "updatedAt", "dueDate", "priority"])
+			.enum(sortByValues)
 			.nullish()
-			.describe("Paradev only: sort field. Defaults to createdAt."),
+			.describe(
+				"Sort field. Defaults to createdAt, or for Linear to updatedAt when neither sort option is passed. A Linear search sorts its first 500 matches.",
+			),
 		sortOrder: z
 			.enum(["asc", "desc"])
 			.nullish()
-			.describe("Paradev only: sort direction."),
+			.describe("Sort direction. Defaults to desc."),
 		limit: z
 			.number()
 			.int()
@@ -134,9 +139,14 @@ export const tasksList = defineOperation({
 			labels: filters.labels,
 			dueDateFrom: filters.dueDateFrom,
 			dueDateTo: filters.dueDateTo,
-			sortBy: filters.sortBy,
-			sortOrder: filters.sortOrder,
 		});
+		const sort =
+			filters.sortBy || filters.sortOrder
+				? {
+						by: filters.sortBy ?? ("createdAt" as const),
+						order: filters.sortOrder ?? ("desc" as const),
+					}
+				: null;
 		const organizationId = ctx.organizationId;
 		const assignee = filters.assigneeId ?? undefined;
 		const assigneeIsKeyword =
@@ -145,6 +155,11 @@ export const tasksList = defineOperation({
 			team || (assignee && !assigneeIsKeyword)
 				? await ctx.api.integration.linear.workspace.query({ organizationId })
 				: null;
+		// A local sort is only right over every match, so a sorted search reads them all.
+		const sortsLocally = sort !== null && Boolean(filters.search?.trim());
+		const wanted = sortsLocally
+			? MAX_LINEAR_ISSUES
+			: filters.offset + filters.limit;
 		const issues: LinearIssue[] = [];
 		let cursor: string | null = null;
 		do {
@@ -164,11 +179,43 @@ export const tasksList = defineOperation({
 								? withLookupHint(() => findLinearUserId(workspace, assignee))
 								: undefined,
 					search: filters.search ?? undefined,
+					sortBy: sort?.by,
+					sortOrder: sort?.order,
 					cursor,
 				});
 			issues.push(...page.issues);
 			cursor = page.nextCursor;
-		} while (cursor && issues.length < filters.offset + filters.limit);
-		return issues.slice(filters.offset, filters.offset + filters.limit);
+		} while (cursor && issues.length < wanted);
+		const sorted = sortsLocally
+			? sortLinearIssues(issues, sort.by, sort.order)
+			: issues;
+		return sorted.slice(filters.offset, filters.offset + filters.limit);
 	},
 });
+
+/** Linear's search has no sort argument, so its fetched issues are sorted here. */
+function sortLinearIssues(
+	issues: LinearIssue[],
+	by: SortBy,
+	order: SortOrder,
+): LinearIssue[] {
+	const direction = order === "asc" ? 1 : -1;
+	const key = (issue: LinearIssue): number | null => {
+		switch (by) {
+			case "priority":
+				return -taskPriorityValues.indexOf(issue.priority);
+			case "dueDate":
+				return issue.dueDate ? Date.parse(issue.dueDate) : null;
+			default:
+				return Date.parse(issue[by]);
+		}
+	};
+	return [...issues].sort((a, b) => {
+		const left = key(a);
+		const right = key(b);
+		if (left === null || right === null) {
+			return left === right ? 0 : left === null ? 1 : -1;
+		}
+		return (left - right) * direction;
+	});
+}
