@@ -106,15 +106,22 @@ export function PresetsSection({
 	// TerminalPresetRow is a superset of TerminalPreset — safe to cast
 	// for the prop-driven sub-components.
 	const serverPresets = useMemo<TerminalPreset[]>(
+		() => presetRows as unknown as TerminalPreset[],
+		[presetRows],
+	);
+	const visibleIds = useMemo(
 		() =>
-			presetRows.filter(
-				(row) => !isRetiredAgentLink(row, allAgents),
-			) as unknown as TerminalPreset[],
+			new Set(
+				presetRows
+					.filter((row) => !isRetiredAgentLink(row, allAgents))
+					.map((row) => row.id),
+			),
 		[presetRows, allAgents],
 	);
 
 	const [localPresets, setLocalPresets] =
 		useState<TerminalPreset[]>(serverPresets);
+	const visiblePresets = localPresets.filter((row) => visibleIds.has(row.id));
 	const [editingPresetId, setEditingPresetId] = useState<string | null>(
 		editingPresetIdFromRoute ?? null,
 	);
@@ -342,9 +349,9 @@ export function PresetsSection({
 			const orderedIds = presetRows.map((preset) => preset.id);
 			const currentIndex = orderedIds.indexOf(presetId);
 			if (currentIndex === -1) return;
-			const target = serverPresets[targetIndex];
+			const target = [...visibleIds][targetIndex];
 			if (!target) return;
-			const targetOrder = orderedIds.indexOf(target.id);
+			const targetOrder = orderedIds.indexOf(target);
 
 			const [moved] = orderedIds.splice(currentIndex, 1);
 			orderedIds.splice(targetOrder, 0, moved);
@@ -355,7 +362,7 @@ export function PresetsSection({
 				});
 			}
 		},
-		[collections.terminalPresets, presetRows, serverPresets],
+		[collections.terminalPresets, presetRows, visibleIds],
 	);
 
 	const handleCellChange = useCallback(
@@ -528,13 +535,16 @@ export function PresetsSection({
 	const handleLocalReorder = useCallback(
 		(fromIndex: number, toIndex: number) => {
 			setLocalPresets((prev) => {
-				const newPresets = [...prev];
-				const [removed] = newPresets.splice(fromIndex, 1);
-				newPresets.splice(toIndex, 0, removed);
-				return newPresets;
+				const visible = prev.filter((row) => visibleIds.has(row.id));
+				const [removed] = visible.splice(fromIndex, 1);
+				visible.splice(toIndex, 0, removed);
+				let index = 0;
+				return prev.map((row) =>
+					visibleIds.has(row.id) ? visible[index++] : row,
+				);
 			});
 		},
-		[],
+		[visibleIds],
 	);
 
 	const handlePersistReorder = useCallback(
@@ -698,7 +708,7 @@ export function PresetsSection({
 
 				{showPresets && (
 					<PresetsTable
-						presets={localPresets}
+						presets={visiblePresets}
 						isLoading={false}
 						projectOptionsById={projectOptionsById}
 						agents={agents}

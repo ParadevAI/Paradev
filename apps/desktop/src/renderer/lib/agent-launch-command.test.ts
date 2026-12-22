@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	findLinkedAgent,
 	getAgentCommandText,
+	isRetiredAgentLink,
 	isTerminalPresetEnabled,
 	parseAgentCommandText,
 	resolvePresetLaunchCommands,
@@ -18,6 +19,12 @@ describe("agent launch command helpers", () => {
 			ANTHROPIC_AUTH_TOKEN: "abc",
 		},
 	};
+
+	it("keeps an incomplete linked command editable while the host loads", () => {
+		expect(
+			isRetiredAgentLink({ agentId: "old", commands: ["echo ${"] }, undefined),
+		).toBe(false);
+	});
 
 	it("builds command strings with structured env assignments", () => {
 		expect(getAgentCommandText(agent)).toBe(

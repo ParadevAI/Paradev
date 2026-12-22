@@ -94,7 +94,13 @@ const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 function commandPrograms(command: string): string[] {
 	const programs: string[] = [];
 	let atCommandStart = true;
-	for (const token of parse(command)) {
+	let tokens: ReturnType<typeof parse>;
+	try {
+		tokens = parse(command);
+	} catch {
+		return [];
+	}
+	for (const token of tokens) {
 		if (typeof token !== "string") {
 			atCommandStart = "op" in token && token.op !== "glob";
 			continue;
