@@ -1220,16 +1220,12 @@ export const chatsRouter = {
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
 			await assertMember(userId, input.groupId);
-			publishChats(
-				chatsGroupChannel(input.groupId),
-				{
-					type: "typing",
-					groupId: input.groupId,
-					userId,
-					typing: input.typing,
-				},
-				{ ephemeral: true },
-			);
+			publishChats(chatsGroupChannel(input.groupId), {
+				type: "typing",
+				groupId: input.groupId,
+				userId,
+				typing: input.typing,
+			});
 			return { ok: true };
 		}),
 

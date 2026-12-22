@@ -66,6 +66,13 @@ test("a person's own event goes to their channel as it is", async () => {
 	]);
 });
 
+test("typing and read markers go to open sockets only; a message is kept for a resume", async () => {
+	for (const type of ["typing", "chat.read", "message.created"]) {
+		await postChats(chatsGroupChannel(GROUP), { type }, {}, membersOf);
+	}
+	expect(sent().map((body) => body.ephemeral)).toEqual([true, true, false]);
+});
+
 test("a members lookup that fails once is repeated", async () => {
 	let calls = 0;
 	await postChats(

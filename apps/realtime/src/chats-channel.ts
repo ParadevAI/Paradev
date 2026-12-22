@@ -82,15 +82,16 @@ export class ChatsChannel extends DurableObject<RealtimeEnv> {
 		this.broadcast(frame, fromGroup);
 	}
 
-	private broadcast(frame: Frame, fromGroup: boolean) {
+	private broadcast(frame: Frame & { type: "event" }, fromGroup: boolean) {
 		const text = JSON.stringify(frame);
 		const now = Date.now() / 1000;
 		for (const socket of this.ctx.getWebSockets()) {
 			const { exp, groups } = socket.deserializeAttachment() as Attachment;
 			if (fromGroup && !groups) continue;
 			try {
+				// An ephemeral event can't be resumed; a group's is addressed to its members of now, whatever the ticket's age.
+				if (exp > now || (fromGroup && frame.ephemeral)) socket.send(text);
 				if (exp <= now) socket.close(TICKET_EXPIRED, "ticket expired");
-				else socket.send(text);
 			} catch {
 				// A socket already closing must not stop the others from getting this event.
 			}

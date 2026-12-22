@@ -12,9 +12,10 @@ const ATTEMPTS = 2;
 
 type ChatsEvent = { type: string } & Record<string, unknown>;
 
+/** For open sockets only, never stored or replayed: the next one, or a bootstrap, brings what a client missed. */
+const EPHEMERAL = new Set(["typing", "chat.read"]);
+
 interface PublishOptions {
-	/** For live sockets only: never stored or replayed. */
-	ephemeral?: boolean;
 	/** People who hear a group's event though they are no longer in it. */
 	alsoTo?: string[];
 	/** The member who gets their own copy on their user channel. */
@@ -56,7 +57,7 @@ export async function postChats(
 				body: JSON.stringify({
 					channel,
 					...(groupId ? { userIds, data: { groupId, ...data } } : { data }),
-					ephemeral: options.ephemeral === true,
+					ephemeral: EPHEMERAL.has(data.type),
 				}),
 				signal: AbortSignal.timeout(5_000),
 			});

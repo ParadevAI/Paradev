@@ -258,6 +258,21 @@ describe("the realtime client", () => {
 		client.disconnect();
 	});
 
+	test("a socket that stayed up until its token expired is replaced at once, without a backoff", async () => {
+		const clock = { now: Date.now() };
+		const { worker, client } = setup({
+			now: () => clock.now,
+			retryMs: () => 10_000,
+		});
+		await until(() => worker.sockets.length === 1);
+		worker.latest().hello(1, false);
+		clock.now += 30_000;
+		worker.latest().drop(4001);
+		await until(() => worker.sockets.length === 2);
+		expect(worker.latest().protocols[1]).toEndWith(".t2");
+		client.disconnect();
+	});
+
 	test("a socket that goes silent is replaced; open ones are pinged", async () => {
 		const { worker, client } = setup();
 		await until(() => worker.sockets.length === 1);

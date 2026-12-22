@@ -238,8 +238,12 @@ export function connectRealtime(opts: Options) {
 		opened.addEventListener("close", (event) => {
 			if (socket !== opened) return;
 			// An expired token, or a refused upgrade (which looks like a close before any hello): try a fresh token.
-			if ((event as CloseEvent).code === TOKEN_EXPIRED || !connected)
-				ticket = null;
+			const expired = (event as CloseEvent).code === TOKEN_EXPIRED;
+			if (expired || !connected) ticket = null;
+			// What closed an expired socket is often a message, which others read a second later. Read markers aren't
+			// replayed, so the client is back at once to hear them.
+			if (expired && openedAt !== null && now() - openedAt >= STABLE_MS)
+				return reconnectNow();
 			close();
 			report();
 			scheduleReconnect();
