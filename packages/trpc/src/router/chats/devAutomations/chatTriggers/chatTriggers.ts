@@ -14,7 +14,7 @@ import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { checkDevAccess } from "../../../automation/devTarget";
 import { automationViews } from "../store";
 import { countEvents, triggerEvents } from "../triggerEvents";
-import { triggerAccounts } from "../utils/triggerAccounts";
+import { isPersonalApp, triggerAccounts } from "../utils/triggerAccounts";
 
 const DAY_START_MAX_AGO_MS = 48 * 60 * 60 * 1000;
 
@@ -27,6 +27,7 @@ export interface ChatTrigger {
 	source: {
 		kind: string;
 		config: Record<string, unknown>;
+		/** A person's own account shows only to them. */
 		account: string | null;
 	} | null;
 	/** How many more things it listens to. */
@@ -137,6 +138,9 @@ export async function chatTriggers(
 		triggers: views.flatMap((view) => {
 			if (!view.devId) return [];
 			const [source, ...others] = view.triggers;
+			const person = owners.get(view.devId) ?? view.ownerUserId;
+			const showsAccount =
+				source && (person === userId || !isPersonalApp(source.kind));
 			return [
 				{
 					id: view.id,
@@ -147,10 +151,7 @@ export async function chatTriggers(
 						? {
 								kind: source.kind,
 								config: { ...source.config },
-								account: accounts.labelOf(
-									source,
-									owners.get(view.devId) ?? view.ownerUserId,
-								),
+								account: showsAccount ? accounts.labelOf(source, person) : null,
 							}
 						: null,
 					more: others.length,

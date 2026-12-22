@@ -1003,3 +1003,18 @@ test("a person's Dev cannot be pinned to another person's account", async () => 
 		await db.delete(connections).where(eq(connections.id, theirs));
 	}
 });
+
+test("a personal account's label shows only to its person", async () => {
+	const dev = await groupsDev();
+	const { triggers: tool } = await turnFor(dev);
+	await tool.add(WATCH, "c1");
+	const accountFor = async (caller: typeof owner) =>
+		(
+			await caller.chats.devAutomations.listForChat({
+				chatId: dev.groupId,
+				dayStart: today(),
+			})
+		).triggers.map(({ source }) => source?.account);
+	expect(await accountFor(owner)).toEqual(["Acme"]);
+	expect(await accountFor(member)).toEqual([null]);
+});
