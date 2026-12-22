@@ -24,9 +24,8 @@ const { inlineTurnRuns } = await import("../turns/inline-runs");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { generateBoxKeys } = await import("../turns/box-tokens");
-const { armMissedTasks, fireTask, updateChatTask } = await import(
-	"./chat-tasks"
-);
+const { armMissedTasks, chatTaskDetail, devActor, fireTask, updateChatTask } =
+	await import("./chat-tasks");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -119,6 +118,38 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
+});
+
+test("a Dev reaches a task of a chat it is not in only when its owner asks", async () => {
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Private plans",
+	});
+	const { task } = await owner.chats.createTask({
+		groupId: group.id,
+		task: { title: "Pay the lawyer" },
+	});
+	const taskId = task?.id ?? "";
+	const mine = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Mine",
+		color: "#F2B23E",
+		description: "Plans",
+	});
+	const other = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Everyone",
+	});
+	const read = async (agentId: string) =>
+		chatTaskDetail(
+			await devActor({ agentId, turnId: "", userId: OWNER }),
+			taskId,
+		).then(
+			(detail) => detail.task.title,
+			(error: { code?: string }) => error.code,
+		);
+	expect(await read(mine.dev.id)).toBe("Pay the lawyer");
+	expect(await read(other.dev.id)).toBe("forbidden");
 });
 
 test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the task's note, and it ends done", async () => {
