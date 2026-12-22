@@ -235,7 +235,7 @@ export async function changeAutomation(
 		const [row] = await tx
 			.update(automations)
 			.set({
-				devGroupId: change.devGroupId ?? existing.devGroupId,
+				devGroupId: change.devGroupId,
 				name: change.name,
 				prompt: change.prompt,
 				triggerLabels: change.labels,

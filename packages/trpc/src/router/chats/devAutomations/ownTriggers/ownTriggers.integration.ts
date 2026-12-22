@@ -55,6 +55,7 @@ const { stepChatActions } = await import("../../turns/chat-actions");
 const { setChatsTurnRuntime } = await import("../../turns/runtime");
 const { memoryBoxes } = await import("../../turns/scripted");
 const { OWN_TRIGGERS_MAX } = await import("./ownTriggers");
+const { changeAutomation, devAutomation } = await import("../store");
 const { reportEvent } = await import("../../eventMessages");
 const { commentOnChatTask } = await import("../../tasks/chat-tasks");
 
@@ -1036,5 +1037,24 @@ test("a group's Dev does not look up names in one member's account for a trigger
 	).toMatchObject({
 		title: "Support questions",
 		config: { channels: "#support" },
+	});
+});
+
+test("a change of the title does not move back a trigger that moved to another chat meanwhile", async () => {
+	const dev = await ownersDev();
+	const { triggers: tool } = await turnFor(dev);
+	const { id } = await tool.add(WATCH, "c1");
+	const before = await devAutomation(id);
+	if (!before) throw new Error("no trigger");
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Moved to",
+	});
+	await owner.chats.addDevToGroup({ groupId: group.id, devId: dev.agentId });
+	await owner.chats.devAutomations.update({ id, chatId: group.id });
+	await changeAutomation(before, { accountUserId: OWNER, name: "Renamed" });
+	expect(await devAutomation(id)).toMatchObject({
+		name: "Renamed",
+		devGroupId: group.id,
 	});
 });
