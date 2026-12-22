@@ -59,6 +59,17 @@ describe("unfurlLink", () => {
 			},
 		],
 		[
+			"https://huggingface.co/front/assets/logo.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "logo.svg",
+			},
+		],
+		[
+			"https://huggingface.co/spaces/acme/demo-0.5B",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
 			"https://acme-demo-space.hf.space/assets/logo.svg",
 			{
 				icon: { kind: "plugin", name: "huggingface" },
