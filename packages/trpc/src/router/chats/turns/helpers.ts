@@ -35,7 +35,7 @@ import {
 	type SubagentActions,
 } from "@superset/dev-runtime/subagents";
 import type { SubagentFolders } from "@superset/dev-runtime/subagentTools";
-import { and, asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
@@ -49,6 +49,7 @@ import {
 	stopIfIdle,
 	type TurnDeps,
 } from "./engine";
+import { STEP_MAX_MS } from "./flow";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
 import { scheduleIdleStop } from "./idle-stop";
 import { stepChecks } from "./step-checks";
@@ -60,6 +61,11 @@ export const MAX_BACKGROUND_HELPERS = DEFAULT_LIMITS.background;
 export const MAX_IN_TURN_HELPERS = DEFAULT_LIMITS.concurrent;
 /** How long a helper's run has to take it before it counts as lost. */
 export const HELPER_CLAIM_MS = 2 * 60_000;
+/** A helper that works for longer than this lost its run: no run keeps one that long. */
+const STALE_HELPER_MS =
+	Math.max(DEFAULT_LIMITS.timeMs, DEFAULT_LIMITS.backgroundTimeMs) +
+	STEP_MAX_MS +
+	60_000;
 
 /** The Dev's turn that starts or messages a helper, in the session it runs in. */
 export interface HelperParent {
@@ -402,13 +408,14 @@ async function claimHelper(
 	return claimed.length > 0;
 }
 
-const LOST = "its run never started";
+const NOT_STARTED = "its run never started";
+const STOPPED = "its run stopped";
 const AT_LIMIT =
 	"it reached its limit of steps or time. `send_message` to it lets it go on with everything it did";
 
 type LostHelper = HelperRow & { agentId: string; groupId: string };
 
-/** Marks lost the Dev's helpers that stayed running with no run to take them. */
+/** Marks lost the Dev's helpers that stayed running with no run to take them, or whose run died. */
 async function markLostHelpers(
 	tx: HelperTx,
 	agentId: string,
@@ -420,8 +427,16 @@ async function markLostHelpers(
 		.where(
 			and(
 				runningHelpers(agentId),
-				isNull(chatsHelpers.claimedAt),
-				lt(chatsHelpers.startedAt, new Date(now.getTime() - HELPER_CLAIM_MS)),
+				or(
+					and(
+						isNull(chatsHelpers.claimedAt),
+						lt(
+							chatsHelpers.startedAt,
+							new Date(now.getTime() - HELPER_CLAIM_MS),
+						),
+					),
+					lt(chatsHelpers.startedAt, new Date(now.getTime() - STALE_HELPER_MS)),
+				),
 			),
 		)
 		.returning();
@@ -462,7 +477,9 @@ export function agentRunOf(
 	const error = limited
 		? AT_LIMIT
 		: reason === "lost"
-			? LOST
+			? helper.claimedAt
+				? STOPPED
+				: NOT_STARTED
 			: status === "failed"
 				? result?.error
 				: undefined;
@@ -530,7 +547,7 @@ export async function sendTaskNotice(
 	);
 }
 
-/** Tells the Dev that these helpers' runs never started: a turn that waits for one reads it, the rest come as notices. */
+/** Tells the Dev that these helpers' runs never started or stopped: a turn that waits for one reads it, the rest come as notices. */
 async function noticeLostHelpers(
 	deps: TurnDeps,
 	lost: LostHelper[],
@@ -559,8 +576,9 @@ async function noticeLostHelpers(
 
 /**
  * Helpers of the Dev that stayed running with no run to take them, as a
- * crash between storing a helper and starting its run leaves them: each is
- * lost, and the Dev hears so in a notice. Returns how many there were.
+ * crash between storing a helper and starting its run leaves them, or whose
+ * run died: each is lost, and the Dev hears so in a notice. Returns how many
+ * there were.
  */
 export async function endLostHelpers(
 	deps: TurnDeps,

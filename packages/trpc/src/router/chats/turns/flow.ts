@@ -5,7 +5,7 @@ import type { TurnRuntime } from "./loop-outside";
 /** How long a turn may run before it is stopped. */
 export const TURN_MAX_MS = 30 * 60_000;
 /** The longest one step runs: the time limit of the function that runs it. */
-const STEP_MAX_MS = 800_000;
+export const STEP_MAX_MS = 800_000;
 /** A turn queued or running for longer than this lost its run: no turn waits or runs that long. */
 export const STALE_TURN_MS = TURN_MAX_MS + STEP_MAX_MS + 60_000;
 /** A queued turn is woken when its Dev frees up; this re-check covers a wake-up that got lost. */
