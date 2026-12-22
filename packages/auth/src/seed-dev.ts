@@ -126,7 +126,7 @@ async function seedDevMember(email: string, organizationId: string) {
 
 async function seedCliOAuthClient(): Promise<void> {
 	const registration = {
-		name: "Superset CLI",
+		name: "Paradev CLI",
 		redirectUris: CLI_REDIRECT_URIS,
 		grantTypes: ["authorization_code", "refresh_token"],
 		responseTypes: ["code"],
