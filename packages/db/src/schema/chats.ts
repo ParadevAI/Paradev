@@ -120,6 +120,8 @@ export const chatsAgents = chatsSchema.table(
 		boxId: text("box_id"),
 		/** Until when one server wakes or creates its box; null when none does. */
 		boxWakeUntil: timestamp("box_wake_until", { withTimezone: true }),
+		/** When the run that waits to stop its idle box wakes next; null when no run waits. */
+		idleStopAt: timestamp("idle_stop_at", { withTimezone: true }),
 		lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -434,6 +436,9 @@ export const chatsTurns = chatsSchema.table(
 	},
 	(t) => [
 		index("turns_agent_status_idx").on(t.agentId, t.status),
+		index("turns_open_idx")
+			.on(t.status)
+			.where(sql`${t.status} in ('queued', 'running')`),
 		index("turns_agent_group_created_idx").on(
 			t.agentId,
 			t.groupId,
@@ -703,6 +708,11 @@ export const chatsTasks = chatsSchema.table(
 		index("tasks_assignee_agent_idx")
 			.on(t.assigneeAgentId)
 			.where(sql`${t.assigneeAgentId} is not null`),
+		index("tasks_unhandled_time_idx")
+			.on(t.scheduledAt, t.assigneeAgentId)
+			.where(
+				sql`${t.armedVersion} is distinct from ${t.scheduleVersion} and ${t.seriesId} is null`,
+			),
 		uniqueIndex("tasks_series_occurrence_idx")
 			.on(t.seriesId, t.occurrenceAt)
 			.where(sql`${t.seriesId} is not null`),

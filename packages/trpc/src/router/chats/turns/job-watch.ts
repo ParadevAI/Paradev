@@ -14,6 +14,7 @@ import { BOX_JOBS_DIR } from "./background-host";
 import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 import { sendTaskNotice } from "./helpers";
+import { scheduleIdleStop } from "./idle-stop";
 import type { JobState } from "./job-watch-flow";
 import { forgetJob } from "./tidy";
 
@@ -238,9 +239,7 @@ export async function endJob(
 		console.error(`[chats] job ${jobId} of ${agentId}: not dropped:`, error),
 	);
 	// A throw here retries the step, and the retry would send its notice again.
-	await deps.turnRuns
-		.idleStop(agentId)
-		.catch((error: unknown) =>
-			console.error(`[chats] job ${jobId} of ${agentId}: no idle stop:`, error),
-		);
+	await scheduleIdleStop(deps, agentId).catch((error: unknown) =>
+		console.error(`[chats] job ${jobId} of ${agentId}: no idle stop:`, error),
+	);
 }

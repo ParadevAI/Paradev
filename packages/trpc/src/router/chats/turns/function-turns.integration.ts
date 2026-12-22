@@ -175,6 +175,7 @@ function testDeps(
 			busy: async () => false,
 		},
 		turnRuns: runs,
+		flags: posthog,
 		boxKeys: () => keys,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,

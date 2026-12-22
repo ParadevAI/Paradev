@@ -76,6 +76,32 @@ export interface TurnFlow {
 	untilSettled(ms: number): Promise<boolean>;
 }
 
+/** A second run of a turn fails with this when the first run still holds the turn's hooks. */
+const heldByAnotherRun = (error: unknown) =>
+	typeof error === "object" &&
+	error !== null &&
+	"name" in error &&
+	error.name === "HookConflictError";
+
+/** A turn's run that fails outside its steps: `end` ends the turn, unless another run holds it, and the run still fails. */
+export async function endTurnOnFailure<T>(
+	turnId: string,
+	run: Promise<T>,
+	end: (turnId: string) => Promise<unknown>,
+): Promise<T> {
+	try {
+		return await run;
+	} catch (error) {
+		console.error(`[chats] turn ${turnId}: its run failed:`, error);
+		if (!heldByAnotherRun(error)) {
+			await end(turnId).catch((failure: unknown) =>
+				console.error(`[chats] turn ${turnId} was not ended:`, failure),
+			);
+		}
+		throw error;
+	}
+}
+
 /**
  * One turn, start to end: claim the Dev (waiting while it runs another turn),
  * then run it and finish. A box turn wakes its box, hands the turn to the

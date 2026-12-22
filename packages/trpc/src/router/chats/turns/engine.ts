@@ -22,6 +22,7 @@ import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import {
 	and,
 	asc,
+	between,
 	desc,
 	eq,
 	gt,
@@ -59,7 +60,10 @@ import {
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
 import type { HelperRun } from "./helper-flow";
+import { scheduleIdleStop } from "./idle-stop";
 import { type Flags, runtimeForDev, type TurnRuntime } from "./loop-outside";
+import { messageIdRange } from "./message-id-range";
+import { rememberedFlags } from "./remembered-flags";
 import {
 	loadRoster,
 	mentionableDevs,
@@ -84,8 +88,8 @@ export interface TurnRequest {
  */
 export interface TurnRuns {
 	start(turnId: string): Promise<{ outcome: () => Promise<TurnOutcome> }>;
-	/** After the idle timeout, stops the Dev's box unless it worked since. */
-	idleStop(agentId: string): Promise<void>;
+	/** Starts the run that waits until `at` to stop the Dev's idle box. `scheduleIdleStop` keeps it to one per Dev. */
+	idleStop(agentId: string, at: Date): Promise<void>;
 	/** The runner reported the turn settled, or a newer message superseded it. */
 	settled(turnId: string): Promise<void>;
 	/** The Dev may be free: the queued turn should check again. */
@@ -139,7 +143,7 @@ export interface TurnDeps {
 	/** New Devs and new groups' Devs open their chats with a hello. */
 	greets: boolean;
 	idleTimeoutMs: number;
-	/** Where a queued turn's runtime comes from; PostHog unless a test gives others. */
+	/** Where a queued turn's runtime comes from; PostHog, remembered for a while, unless a test gives others. */
 	flags?: Flags;
 	now?: () => Date;
 	/** What a turn whose runtime is "function" runs on; absent where none run. */
@@ -346,9 +350,11 @@ const endReason = (
 ): TurnEndReason =>
 	turn.superseded ? (turn.stopReason ?? "replaced") : error ? "failed" : "done";
 
+const turnFlags = rememberedFlags(posthog);
+
 /** What a new turn of the Dev runs on: read from the flag once, when the turn is queued, and kept on its row. */
 export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
-	return runtimeForDev(deps.flags ?? posthog, agentId);
+	return runtimeForDev(deps.flags ?? turnFlags, agentId);
 }
 
 /** A turn got no run, and was ended with a note saying so. */
@@ -1718,14 +1724,15 @@ async function quotedMessageId(
 		?.trim()
 		.match(/^#?([0-9a-f][0-9a-f-]{7,35})$/i)?.[1]
 		?.toLowerCase();
-	if (!prefix) return null;
+	const range = prefix ? messageIdRange(prefix) : null;
+	if (!range) return null;
 	const rows = await db
 		.select({ id: chatsMessages.id })
 		.from(chatsMessages)
 		.where(
 			and(
 				eq(chatsMessages.groupId, groupId),
-				sql`${chatsMessages.id}::text like ${`${prefix}%`}`,
+				between(chatsMessages.id, ...range),
 			),
 		)
 		.limit(2);
@@ -1999,7 +2006,7 @@ export async function finishTurn(
 		last ?? findTurn(turnId),
 	]);
 	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
-	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
+	if (boxUp) await scheduleIdleStop(deps, turn.agentId);
 	return outcomeOf(latest);
 }
 
@@ -2023,6 +2030,20 @@ async function endInSessionLog(deps: TurnDeps, turn: TurnRow, now: Date) {
 }
 
 const RUN_LOST = "its run stopped";
+
+/** A turn whose run failed, so no step of it ends the turn. One that settled before that did its work: it ends with no error. */
+export async function endFailedRun(
+	deps: TurnDeps,
+	turnId: string,
+	retried = false,
+): Promise<TurnOutcome> {
+	const settled = (await findTurn(turnId))?.settledAt;
+	return finishTurn(deps, turnId, {
+		timedOut: true,
+		retried,
+		...(settled ? {} : { error: RUN_LOST }),
+	});
+}
 
 /**
  * Ends turns queued or running for longer than any run keeps one: their run

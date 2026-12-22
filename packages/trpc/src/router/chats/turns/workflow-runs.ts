@@ -20,14 +20,14 @@ export const resumeIfWaiting = (token: string, payload: unknown = null) =>
 	);
 
 /** Turns as workflow runs: what a deployment uses, where no process outlives a request. */
-export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
+export function workflowTurnRuns(): TurnRuns {
 	return {
 		async start(turnId) {
 			const run = await start(turnWorkflow, [turnId]);
 			return { outcome: () => run.returnValue as Promise<TurnOutcome> };
 		},
-		async idleStop(agentId) {
-			await start(idleStopWorkflow, [agentId, idleTimeoutMs + 1_000]);
+		async idleStop(agentId, at) {
+			await start(idleStopWorkflow, [agentId, at]);
 		},
 		settled: (turnId) => resumeIfWaiting(settledToken(turnId)),
 		free: (turnId) => resumeIfWaiting(freeToken(turnId)),

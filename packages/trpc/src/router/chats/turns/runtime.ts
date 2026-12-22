@@ -183,9 +183,7 @@ function dockerRuntime(): TurnDeps {
 	const deps: TurnDeps = {
 		boxes,
 		runner: httpRunner(processBoxKeys),
-		turnRuns: durable
-			? workflowTurnRuns(IDLE_TIMEOUT_MS)
-			: inlineTurnRuns(() => deps),
+		turnRuns: durable ? workflowTurnRuns() : inlineTurnRuns(() => deps),
 		...(durable ? { taskRuns: workflowTaskRuns() } : {}),
 		boxKeys: processBoxKeys,
 		boxApiUrl: boxes.boxApiUrl,
@@ -249,7 +247,7 @@ function vercelRuntime(): TurnDeps | null {
 	return {
 		boxes,
 		runner: httpRunner(boxKeys),
-		turnRuns: workflowTurnRuns(IDLE_TIMEOUT_MS),
+		turnRuns: workflowTurnRuns(),
 		// The job that sweeps tasks runs in production only.
 		taskRuns: workflowTaskRuns(env.VERCEL_ENV === "production"),
 		boxKeys,
