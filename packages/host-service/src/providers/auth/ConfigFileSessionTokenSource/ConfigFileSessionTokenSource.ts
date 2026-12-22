@@ -21,7 +21,6 @@ import {
 } from "@superset/shared/oauth-refresh";
 import { oauthResource } from "@superset/shared/oauth-resource";
 
-const CLIENT_ID = "superset-cli";
 const LOGIN_AGAIN_MESSAGE = "Session expired. Run: paradev auth login";
 
 type SupersetAuthConfig = {
@@ -144,7 +143,8 @@ export class ConfigFileSessionTokenSource {
 		const sentRefreshToken = auth.refreshToken;
 		this.refreshPromise = refreshStoredAuth<SupersetAuthConfig>(
 			{
-				refresh: (refreshToken) => this.refreshAccessToken(refreshToken),
+				refresh: (refreshToken, clientId) =>
+					this.refreshAccessToken(refreshToken, clientId),
 				readConfig: () => readConfig(this.configPath),
 				writeConfig: (next) => writeConfig(this.configPath, next),
 				lockPath: refreshLockPath(this.configPath),
@@ -172,7 +172,7 @@ export class ConfigFileSessionTokenSource {
 		return this.refreshPromise;
 	}
 
-	private async refreshAccessToken(refreshToken: string) {
+	private async refreshAccessToken(refreshToken: string, clientId: string) {
 		const response = await fetch(`${this.apiUrl}/api/auth/oauth2/token`, {
 			method: "POST",
 			signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
@@ -180,7 +180,7 @@ export class ConfigFileSessionTokenSource {
 			body: new URLSearchParams({
 				grant_type: "refresh_token",
 				refresh_token: refreshToken,
-				client_id: CLIENT_ID,
+				client_id: clientId,
 				resource: oauthResource(this.apiUrl),
 			}),
 		});
