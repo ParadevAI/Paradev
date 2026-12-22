@@ -742,11 +742,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		name: "onecli",
 		version: "0.1.0",
 		description: "Call any API with no key in the workspace",
-		interface: {
-			displayName: "OneCLI",
-			category: "Developer tools",
-			icon: "./assets/icon.svg",
-		},
+		interface: { displayName: "OneCLI", category: "Developer tools" },
 		mcpServers: {
 			onecli: { type: "http", url: "https://onecli.sh/docs/mcp" },
 		},

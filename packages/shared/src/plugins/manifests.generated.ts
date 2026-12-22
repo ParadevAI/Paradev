@@ -1763,7 +1763,7 @@ export const FIRST_PARTY_MANIFESTS = {
 				"interface": {
 					"displayName": "OneCLI",
 					"category": "Developer tools",
-					"icon": "./assets/icon.svg"
+					"icon": "onecli"
 				},
 				"mcp": {
 					"type": "streamable-http",

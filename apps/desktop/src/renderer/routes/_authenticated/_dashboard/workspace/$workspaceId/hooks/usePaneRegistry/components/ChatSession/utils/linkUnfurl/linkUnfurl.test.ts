@@ -36,6 +36,7 @@ describe("unfurlLink", () => {
 			"https://app.launchdarkly.com/projects/default/flags/new-checkout/targeting?env=production",
 			{ icon: { kind: "plugin", name: "launchdarkly" } },
 		],
+		["https://onecli.sh/docs", { icon: { kind: "plugin", name: "onecli" } }],
 		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{

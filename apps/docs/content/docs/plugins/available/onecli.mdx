@@ -1,0 +1,68 @@
+---
+title: OneCLI
+seoTitle: OneCLI Plugin
+description: "Let your coding agent call any API with no key in the workspace. OneCLI adds the key from your vault as the call leaves, under rules you set."
+---
+
+Let agents call any API with no key in the workspace. [OneCLI](https://onecli.sh) keeps your API keys in a vault and adds the right one as a call leaves your computer, under rules you set.
+
+A plugin's tools get their credentials from Paradev. The commands an agent runs in its own terminal, such as `curl`, `gh`, `git` and your project's code, do not. This plugin covers those commands.
+
+## Requirements
+
+- A OneCLI account, or your own OneCLI. It is open source: [github.com/onecli/onecli](https://github.com/onecli/onecli).
+- The `onecli` CLI on the machine the agent runs on. The skill offers to install it and asks first.
+
+## Skills
+
+| Skill | What it does |
+|:------|:-------------|
+| `keyless-calls` | When a task needs a key, a token or a sign-in, or a call answers 401 or 403, gets a OneCLI session with the least access the task needs and makes the call with no key |
+
+Skills are named `onecli-<skill>`. In Claude Code they appear as `paradev:onecli-<skill>`.
+
+The skill works in this order:
+
+1. It checks whether the agent already runs through OneCLI.
+2. If there is no session, it asks you before it runs `onecli connect`. You get a link and a short code. You open the link, check the code, and pick the vault, the services and the end time.
+3. The agent runs the command through OneCLI, for example `onecli exec -- gh pr list`. OneCLI checks the call against your rules, adds the key and sends it.
+
+Your rules decide each call outside the model. A call is allowed, blocked, or held until you approve it.
+
+## MCP Server
+
+Tools come from OneCLI's hosted docs server at `https://onecli.sh/docs/mcp`. They search the OneCLI docs, so the agent can look up a command or how to connect an app. They do not read your vault and they make no API calls for you. OneCLI decides which tools the server offers.
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `search_one_cli` | Searches the OneCLI docs | No |
+| `query_docs_filesystem_one_cli` | Reads the OneCLI docs pages with read-only, shell-like queries | No |
+| `submit_feedback` | Sends a report about a docs page to OneCLI's docs team | Yes |
+
+## Authentication
+
+No sign-in is needed in Paradev. The docs server is public, and Paradev stores no credentials for this plugin.
+
+Your keys stay in your OneCLI vault. They do not go to Paradev or to the agent. You approve each OneCLI session yourself, by link and code.
+
+## One session per agent
+
+To send every call of a terminal agent through OneCLI, change its launch command in **Agent settings**:
+
+```sh
+onecli run --services github,stripe -- claude
+```
+
+`github,stripe` is an example. Use the names of the services in your vault that this agent needs. This needs the machine signed in with `onecli login`. Each launch then gets its own session for those services only, and the session ends when the agent exits.
+
+Paradev's native chat does not use the launch command. It uses the session from `onecli connect`.
+
+## Limits
+
+- **`onecli connect` applies to the whole machine.** Until you run `onecli disconnect`, Claude Code on that machine sends its calls through OneCLI with that session, in every workspace.
+- **The first `onecli run` changes Claude Code's settings.** It adds one OneCLI hook and installs the OneCLI skill.
+- **Plugin tools are not covered.** Tools that run on Paradev's servers, such as other plugins' tools, do not go through OneCLI.
+- **Cloud workspaces are not tested.** The `onecli` CLI has to be installed in the workspace.
+- **A key that is also saved on the machine is not covered.** An agent can use that key directly, and no OneCLI rule applies to that call.
+
+To end access, run `onecli disconnect`.
