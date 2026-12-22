@@ -122,8 +122,8 @@ export async function checkDevAccess(
 
 /**
  * Whether the Dev can run automations in the chat, whoever made them: it exists,
- * it is in the chat, and its organization runs Devs outside their box. Checked at
- * each run.
+ * its owner is still in the organization, it is in the chat, and its organization
+ * runs Devs outside their box. Checked at each run.
  */
 export async function checkDevRuns(
 	target: DevTarget,
@@ -132,6 +132,12 @@ export async function checkDevRuns(
 	const dev = await findDev(target.devAgentId);
 	if (!dev) return refuse("NOT_FOUND", "Dev not found");
 	const { organizationId, ownerUserId } = dev;
+	if (
+		ownerUserId !== null &&
+		!(await findOrgMembership({ userId: ownerUserId, organizationId }))
+	) {
+		return refuse("FORBIDDEN", "The Dev's owner left this organization");
+	}
 	const [chat] = await db
 		.select({ groupId: chatsGroupAgents.groupId })
 		.from(chatsGroupAgents)
