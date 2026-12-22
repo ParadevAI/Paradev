@@ -19,7 +19,7 @@ export const notFound = () =>
 
 export const idRange = (given: string) => {
 	const id = given.toLowerCase();
-	if (!/^[0-9a-f-]+$/.test(id) || id.length < ID_MIN)
+	if (!/^[0-9a-f-]+$/.test(id) || id.replaceAll("-", "").length < ID_MIN)
 		throw invalid(
 			`"${given}" is not an id: give it in full or its first ${ID_MIN} characters`,
 		);

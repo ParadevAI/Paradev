@@ -680,6 +680,7 @@ test("a Dev changes only its own, and in a group does not see the ones of its ow
 	const { triggers: tool } = await turnFor(dev);
 	const { id } = await tool.add(WATCH, "c1");
 	const { runId } = await receive(id);
+	expect(await refusal(tool.remove("--------", "c2"))).toBe("invalid");
 	const other = await turnFor(await ownersDev());
 	expect(await refusal(other.triggers.remove(id, "c1"))).toBe("not_found");
 	expect(await refusal(other.triggers.event(runId))).toBe("not_found");
