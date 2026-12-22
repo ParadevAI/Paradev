@@ -5,6 +5,7 @@ import {
 	type AcpUpdate,
 	AgentSessionLog,
 	ARCHIVED_LOG_KEPT_MS,
+	MAX_PAGE_CHARS,
 	type Sql,
 } from "./AgentSessionLog";
 
@@ -394,5 +395,51 @@ describe("AgentSessionLog", () => {
 				.transcript({ turnId: "t1", afterSeq: page[0]?.seq })
 				.map((row) => row.entry),
 		).toEqual(["t1:1:1:0"]);
+	});
+
+	it("cuts a page where its rows together pass the size one reply may have, and goes on from there", () => {
+		const { log } = newLog();
+		const text = "x".repeat(MAX_PAGE_CHARS / 8);
+		for (let n = 0; n < 20; n++)
+			log.append({
+				stepKey: `t1:0:0:${n}`,
+				turnId: "t1",
+				...(n === 0 ? { turnStart: { startedAtMs: 1 } } : {}),
+				transcript: [{ id: `e${n}`, text }],
+				acp: [{ ...toolEnd, toolCallId: `call_${n}`, title: text }],
+			});
+		const size = (value: unknown) => JSON.stringify(value).length;
+		const LIMIT = MAX_PAGE_CHARS * 1.5;
+
+		const read: number[] = [];
+		for (;;) {
+			const page = log.transcript({ afterSeq: read.at(-1) ?? 0 });
+			if (page.length === 0) break;
+			expect(size(page)).toBeLessThan(LIMIT);
+			read.push(...page.map((row) => row.seq));
+		}
+		expect(read).toHaveLength(20);
+
+		const forward: number[] = [];
+		let since: Cursor | null = null;
+		for (let more = true; more; ) {
+			const page = log.eventsSince(since);
+			if ("reset" in page) throw new Error(page.reset);
+			expect(size(page)).toBeLessThan(LIMIT);
+			forward.push(...page.envelopes.map(({ cursor }) => cursor.seq));
+			since = page.envelopes.at(-1)?.cursor ?? since;
+			more = page.more;
+		}
+		const back: number[] = [];
+		let before: Cursor | null = null;
+		do {
+			const page = log.eventsBefore(before);
+			if ("reset" in page) throw new Error(page.reset);
+			expect(size(page)).toBeLessThan(LIMIT);
+			back.unshift(...page.envelopes.map(({ cursor }) => cursor.seq));
+			before = page.nextBefore;
+		} while (before);
+		expect(forward.length).toBeGreaterThan(20);
+		expect(back).toEqual(forward);
 	});
 });

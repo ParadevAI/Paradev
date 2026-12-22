@@ -79,6 +79,8 @@ export const ARCHIVED_LOG_KEPT_MS = 30 * 24 * 60 * 60_000;
 
 const HARNESS = "agent-harness";
 const MAX_VALUE_CHARS = 1_500_000;
+/** A Durable Object's reply may have 32 MiB, and one character takes up to three bytes. */
+export const MAX_PAGE_CHARS = 8_000_000;
 
 /**
  * The durable record of one agent session: the raw ACP updates, the chat-v3
@@ -259,41 +261,50 @@ export class AgentSessionLog {
 		const epoch = this.epoch();
 		if (since && since.epoch !== epoch) return { reset: "epoch_changed" };
 		const after = since?.seq ?? 0;
-		const rows = this.sql
-			.exec<{ seq: number; ts: number; event_json: string }>(
-				"SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq > ? ORDER BY seq LIMIT ?",
-				epoch,
-				after,
-				limit + 1,
-			)
-			.toArray();
-		const more = rows.length > limit;
+		const { rows, more } = this.page<{
+			seq: number;
+			ts: number;
+			event_json: string;
+		}>(
+			{
+				rows: "SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq > ?",
+				text: "event_json",
+				order: "ASC",
+				limit,
+			},
+			epoch,
+			after,
+		);
 		return {
 			more,
-			envelopes: rows
-				.slice(0, limit)
-				.map((row) =>
-					this.envelope(
-						{ epoch, seq: row.seq },
-						row.ts,
-						JSON.parse(row.event_json) as DurableEvent,
-					),
+			envelopes: rows.map((row) =>
+				this.envelope(
+					{ epoch, seq: row.seq },
+					row.ts,
+					JSON.parse(row.event_json) as DurableEvent,
 				),
+			),
 		};
 	}
 
 	eventsBefore(before: Cursor | null, limit = 200): EventsBefore {
 		const epoch = this.epoch();
 		if (before && before.epoch !== epoch) return { reset: "epoch_changed" };
-		const rows = this.sql
-			.exec<{ seq: number; ts: number; event_json: string }>(
-				"SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq < ? ORDER BY seq DESC LIMIT ?",
-				epoch,
-				before?.seq ?? Number.MAX_SAFE_INTEGER,
-				limit + 1,
-			)
-			.toArray();
-		const page = rows.slice(0, limit).reverse();
+		const { rows, more } = this.page<{
+			seq: number;
+			ts: number;
+			event_json: string;
+		}>(
+			{
+				rows: "SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq < ?",
+				text: "event_json",
+				order: "DESC",
+				limit,
+			},
+			epoch,
+			before?.seq ?? Number.MAX_SAFE_INTEGER,
+		);
+		const page = rows.reverse();
 		const oldest = page[0];
 		return {
 			envelopes: page.map((row) =>
@@ -303,8 +314,7 @@ export class AgentSessionLog {
 					JSON.parse(row.event_json) as DurableEvent,
 				),
 			),
-			nextBefore:
-				rows.length > limit && oldest ? { epoch, seq: oldest.seq } : null,
+			nextBefore: more && oldest ? { epoch, seq: oldest.seq } : null,
 		};
 	}
 
@@ -347,21 +357,51 @@ export class AgentSessionLog {
 						query.stepKey,
 					)
 					.toArray()
-			: this.sql
-					.exec<{ seq: number; step_key: string; entry: string }>(
-						`SELECT seq, step_key, entry FROM transcript WHERE seq > ?${query.turnId ? " AND substr(step_key, 1, ?) = ?" : ""} ORDER BY seq LIMIT ?`,
-						query.afterSeq ?? 0,
-						...(query.turnId
-							? [query.turnId.length + 1, `${query.turnId}:`]
-							: []),
-						query.limit ?? 1_000,
-					)
-					.toArray();
+			: this.page<{ seq: number; step_key: string; entry: string }>(
+					{
+						rows: `SELECT seq, step_key, entry FROM transcript WHERE seq > ?${query.turnId ? " AND substr(step_key, 1, ?) = ?" : ""}`,
+						text: "entry",
+						order: "ASC",
+						limit: query.limit ?? 1_000,
+					},
+					query.afterSeq ?? 0,
+					...(query.turnId
+						? [query.turnId.length + 1, `${query.turnId}:`]
+						: []),
+				).rows;
 		return rows.map((row) => ({
 			seq: row.seq,
 			stepKey: row.step_key,
 			entry: JSON.parse(row.entry),
 		}));
+	}
+
+	/** Up to `limit` rows, at least one, cut once their `text` column passes MAX_PAGE_CHARS together. */
+	private page<T>(
+		query: {
+			rows: string;
+			text: string;
+			order: "ASC" | "DESC";
+			limit: number;
+		},
+		...bindings: unknown[]
+	): { rows: T[]; more: boolean } {
+		const { text, order, limit } = query;
+		const found = this.sql
+			.exec<T & { found: number }>(
+				`SELECT * FROM (
+					SELECT *,
+						count(*) OVER () AS found,
+						sum(length(${text})) OVER (ORDER BY seq ${order}) - length(${text}) AS chars_before
+					FROM (${query.rows} ORDER BY seq ${order} LIMIT ?)
+				) WHERE chars_before < ? ORDER BY seq ${order}`,
+				...bindings,
+				limit + 1,
+				MAX_PAGE_CHARS,
+			)
+			.toArray();
+		const rows = found.slice(0, limit);
+		return { rows, more: (found[0]?.found ?? 0) > rows.length };
 	}
 
 	private envelope(
