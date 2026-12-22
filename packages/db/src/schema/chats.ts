@@ -619,17 +619,6 @@ export const chatsAgentSeedFiles = chatsSchema.table(
 	(t) => [primaryKey({ columns: [t.agentId, t.path] })],
 );
 
-/**
- * A Dev's private notes about its owner, loaded only in the owner's 1:1 and
- * when another Dev asks it something. No row: not yet moved from its folder.
- */
-export const chatsOwnerNotes = chatsSchema.table("owner_notes", {
-	agentId: uuid("agent_id")
-		.primaryKey()
-		.references(() => chatsAgents.id, { onDelete: "cascade" }),
-	text: text("text").notNull(),
-});
-
 /** A repeating chat task: each occurrence is a task of its own, made when its time comes. */
 export const chatsTaskSeries = chatsSchema.table(
 	"task_series",

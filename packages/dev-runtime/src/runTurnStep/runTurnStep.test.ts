@@ -33,7 +33,6 @@ import type { BackgroundHost } from "../background/index.ts";
 import { createBoxClient } from "../boxClient/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
 import { localBox } from "../localBox/index.ts";
-import { OWNER_NOTES_TOOL } from "../prompt/memory/index.ts";
 import type {
 	AppendInput,
 	SessionLog,
@@ -547,48 +546,6 @@ describe("runTurnStep", () => {
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
-	test("the owner's notes tool is offered only in the owner's 1:1: not to another Dev's question, never in a group chat", async () => {
-		const offeredIn = async (
-			where: { ownerOneToOne: boolean; devAsk: boolean },
-			kind?: "ask",
-		) => {
-			const { log } = memoryLog();
-			const { box } = fakeBox();
-			let offered = "";
-			const model = await scriptedModel([
-				(context) => {
-					offered = contextText(context);
-					return fauxAssistantMessage("");
-				},
-			]);
-			const built = definition("/agent");
-			await runTurnStep(
-				stepInput(
-					{
-						sessionLog: log,
-						box,
-						chatActions: fakeChat().actions,
-						saveOwnerNotes: async () => {},
-						definition: {
-							...built,
-							instructions: { ...built.instructions, ...where },
-						},
-						model,
-					},
-					kind ? { kind } : {},
-				),
-			);
-			return offered.includes('"name":"update_owner_notes"');
-		};
-		expect(await offeredIn({ ownerOneToOne: true, devAsk: false })).toBe(true);
-		expect(await offeredIn({ ownerOneToOne: false, devAsk: true }, "ask")).toBe(
-			false,
-		);
-		expect(await offeredIn({ ownerOneToOne: false, devAsk: false })).toBe(
-			false,
-		);
-	});
-
 	test("a Dev's step and another Dev's question offer search_chats and read_chat_around; a helper's step doesn't", async () => {
 		const chatSearch = {
 			search: async () => ({ hits: [], next: null }),
@@ -655,31 +612,6 @@ describe("runTurnStep", () => {
 		expect(await offeredWith()).toBe(false);
 	});
 
-	test("the owner's notes tool saves the whole notes the Dev gives it", async () => {
-		const { log } = memoryLog();
-		const { box } = fakeBox();
-		const saved: string[] = [];
-		const model = await scriptedModel([
-			fauxAssistantMessage(
-				[fauxToolCall("update_owner_notes", { text: "- Prefers mornings." })],
-				{ stopReason: "toolUse" },
-			),
-			fauxAssistantMessage(""),
-		]);
-		await runTurnStep(
-			stepInput({
-				sessionLog: log,
-				box,
-				chatActions: fakeChat().actions,
-				saveOwnerNotes: async (text) => {
-					saved.push(text);
-				},
-				model,
-			}),
-		);
-		expect(saved).toEqual(["- Prefers mornings."]);
-	});
-
 	test("a Dev's step offers agent, send_message and bash with the background; monitor, task_stop and list_agents load by search", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
@@ -716,7 +648,7 @@ describe("runTurnStep", () => {
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});
 
-	test("a helper's step has its type's tools and bash, no chat, agent or owner-notes tools, and its final text is its answer", async () => {
+	test("a helper's step has its type's tools and bash, no chat or agent tools, and its final text is its answer", async () => {
 		const { log } = memoryLog();
 		const { box } = fakeBox();
 		let offered = "";
@@ -735,7 +667,6 @@ describe("runTurnStep", () => {
 					folders: { scratch: "/tmp/dev-agents/g1", read: ["/agent/skills"] },
 				},
 				prompt: { preamble: () => "You are a writer.", sections: () => [] },
-				saveOwnerNotes: async () => {},
 				model,
 			}),
 		);
@@ -752,7 +683,6 @@ describe("runTurnStep", () => {
 			"agent",
 			"monitor",
 			"task_stop",
-			OWNER_NOTES_TOOL,
 		])
 			expect(offered).not.toContain(`"name":"${name}"`);
 	});

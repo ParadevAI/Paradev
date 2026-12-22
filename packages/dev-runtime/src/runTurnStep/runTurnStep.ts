@@ -60,11 +60,6 @@ import {
 	MODEL_REQUEST_ROOM_MS,
 } from "../definition/index.ts";
 import {
-	ownerNotesExtension,
-	type SaveOwnerNotes,
-} from "../ownerNotesTool/index.ts";
-import { OWNER_NOTES_TOOL } from "../prompt/memory/index.ts";
-import {
 	DEFAULT_ROLLOVER,
 	type RolloverLimits,
 	type RolloverReason,
@@ -162,8 +157,6 @@ export interface TurnStepInput {
 	chatSearch?: ChatSearch;
 	/** `agent`, `send_message` and `list_agents`; a helper starts none. */
 	subagents?: SubagentActions;
-	/** Saves the owner's notes Paradev keeps. Offered only in the owner's 1:1; another Dev's question reads them but cannot change them. */
-	saveOwnerNotes?: SaveOwnerNotes;
 	/** The chat's background work: `bash` with the background, `monitor` and `task_stop`. A helper has none. */
 	background?: BackgroundHost;
 	/** Whether this turn may move work to the background; true by default. */
@@ -502,10 +495,6 @@ export async function runTurnStep(
 	const canBackground = input.canBackground ?? true;
 	const withSkills = input.skills !== undefined && definition.skills.length > 0;
 	const chatSearch = helper ? undefined : input.chatSearch;
-	const saveOwnerNotes =
-		!helper && definition.instructions.ownerOneToOne
-			? input.saveOwnerNotes
-			: undefined;
 	const { box } = input;
 	const waiting: string[] = [];
 	const budgetMs = input.budgetMs ?? definition.limits.stepBudgetMs;
@@ -590,7 +579,6 @@ export async function runTurnStep(
 			: []),
 		...(chatSearch ? [chatSearchExtension(chatSearch)] : []),
 		...(subagents ? [subagents.extension] : []),
-		...(saveOwnerNotes ? [ownerNotesExtension(saveOwnerNotes)] : []),
 		...(withSkills
 			? [loadSkillExtension({ index: definition.skills, store: input.skills! })]
 			: []),
@@ -686,7 +674,6 @@ export async function runTurnStep(
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
-						...(saveOwnerNotes ? [OWNER_NOTES_TOOL] : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),
 						...(input.apps ? ["mcp__*"] : []),

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import {
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
@@ -61,7 +62,6 @@ const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { memorySessionLogs } = await import("./session-logs");
 const { openSession } = await import("./sessions");
-const { storedOwnerNotes } = await import("./owner-notes");
 const { generateBoxKeys, verifyTurnToken } = await import("./box-tokens");
 const { TURN_MAX_MS } = await import("./flow");
 const { decodeJwt } = await import("jose");
@@ -131,10 +131,8 @@ const boxCommands: BoxCommands = {
 	async run(call) {
 		const name = SCRIPTS.get(call.script);
 		const raw = call.env[SCRIPT_INPUT_ENV] ?? "{}";
-		const input = JSON.parse(raw) as { path?: string; ownerNotes?: boolean };
-		execCalls.push(
-			`${name ?? "script"} ${input.ownerNotes ? "with memory/you.md" : (input.path ?? "")}`,
-		);
+		const input = JSON.parse(raw) as { path?: string };
+		execCalls.push(`${name ?? "script"} ${input.path ?? ""}`);
 		if (!name) throw new Error("not in this test: a script that is not named");
 		if (name === "watch")
 			commandEnvs.push(JSON.parse(call.env[JOB_ENV] ?? "{}"));
@@ -169,6 +167,13 @@ function testDeps(
 				woken.push(agentId);
 				return boxes.wake(agentId, opts);
 			},
+			readFiles: async (_agentId, paths) =>
+				Object.fromEntries(
+					paths.map((path) => {
+						const full = join(folder, "agent", path);
+						return [path, existsSync(full) ? readFileSync(full, "utf8") : null];
+					}),
+				),
 		},
 		runner: {
 			start: async (_box, turn) => {
@@ -340,7 +345,7 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		"dev: hi from a step",
 	]);
 	expect(woken).toEqual([devId]);
-	expect(execCalls).toEqual(["agentFiles with memory/you.md"]);
+	expect(execCalls).toEqual(["agentFiles "]);
 	expect(started).toEqual([]);
 	const [turn] = await db
 		.select()
@@ -413,34 +418,15 @@ test("a command a function turn runs in the box has the turn's token in its env"
 	}
 });
 
-test("a Dev's first function turn imports memory/you.md once, and its tool changes the stored notes", async () => {
+test("the owner's memory view reads memory/you.md from the Dev's folder", async () => {
 	flagOn = true;
-	deps = testDeps(undefined, 0, {
-		script: {
-			act: (prompt) =>
-				prompt.includes("evenings")
-					? {
-							name: "update_owner_notes",
-							arguments: { text: "- Evenings." },
-						}
-					: undefined,
-		},
-	});
+	deps = testDeps(undefined, 0);
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
-	const youMd = "agentFiles with memory/you.md";
-	await owner.chats.sendMessage({ groupId, text: "hello" });
-	await runs.idle();
-	expect(execCalls).toContain(youMd);
-	expect(await storedOwnerNotes(devId)).toBe("- Mornings.");
-	execCalls.length = 0;
-	await owner.chats.sendMessage({ groupId, text: "I like evenings now" });
-	await runs.idle();
-	expect(execCalls.length).toBeGreaterThan(0);
-	expect(execCalls).not.toContain(youMd);
-	expect(await storedOwnerNotes(devId)).toBe("- Evenings.");
 	expect(await owner.chats.devMemory({ groupId, devId })).toMatchObject({
-		about: "- Evenings.",
+		available: true,
+		instructions: "Track bills and rent.",
+		about: "- Mornings.",
 	});
 });
 

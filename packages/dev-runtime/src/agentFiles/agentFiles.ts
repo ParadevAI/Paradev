@@ -17,7 +17,7 @@ export const MAX_DEV_SKILL_FILES = 100;
 
 /**
  * The files a turn's prompt is made of, from the Dev's folder, with one call to the box: `AGENTS.md`, the rules of
- * `chatId` (of every chat without it), `memory/you.md` (unless `ownerNotes` is false) and up to MAX_DEV_SKILL_FILES
+ * `chatId` (of every chat without it), `memory/you.md` and up to MAX_DEV_SKILL_FILES
  * `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder that is not there is left out.
  */
 export async function readAgentFiles(
@@ -26,13 +26,11 @@ export async function readAgentFiles(
 		agentDir?: string;
 		chatId?: string;
 		maxBytes: number;
-		ownerNotes?: boolean;
 	},
 ): Promise<AgentFile[]> {
 	const { files, tooLarge } = await box.agentFiles({
 		...(opts.agentDir ? { agentDir: opts.agentDir } : {}),
 		...(opts.chatId ? { chatId: opts.chatId } : {}),
-		ownerNotes: opts.ownerNotes ?? true,
 		maxBytes: opts.maxBytes,
 		largest: LARGEST_AGENT_FILE_READ,
 		maxSkills: MAX_DEV_SKILL_FILES,
