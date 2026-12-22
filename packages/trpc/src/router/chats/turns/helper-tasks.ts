@@ -7,6 +7,7 @@ import type {
 } from "@superset/dev-runtime/background";
 import { and, count, desc, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { BackgroundScope } from "./background-host";
+import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 import { type HelperRow, helperSessionsOf, runningHelpers } from "./helpers";
 
@@ -45,9 +46,19 @@ type HelperTasks = Pick<BackgroundHost, "stop" | "get" | "inChat"> & {
 	running(): Promise<number>;
 };
 
-/** The Dev's helpers in a chat, by id or name. Stopping one ends it with no notice; its run finds it gone. */
+/** Ends the command a stopped helper waits for; a box that is down has none. */
+async function stopCommands(deps: TurnDeps, agentId: string, helperId: string) {
+	try {
+		const box = await boxClientIfUp(deps, agentId);
+		await box?.stopSession({ sessionId: helperId, except: [] });
+	} catch (error) {
+		console.error(`[chats] helper ${helperId}: commands not stopped:`, error);
+	}
+}
+
+/** The Dev's helpers in a chat, by id or name. Stopping one ends it and its command with no notice; its run finds it gone. */
 export function helperTasks(
-	deps: Pick<TurnDeps, "now">,
+	deps: TurnDeps,
 	scope: BackgroundScope,
 ): HelperTasks {
 	const inChat = inArray(
@@ -93,7 +104,9 @@ export function helperTasks(
 					),
 				)
 				.returning({ id: chatsHelpers.sessionId });
-			return stopped.length > 0 ? {} : undefined;
+			if (stopped.length === 0) return undefined;
+			await stopCommands(deps, scope.agentId, found.row.sessionId);
+			return {};
 		},
 		async inChat() {
 			const rows = await listed().limit(LISTED);

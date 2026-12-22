@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import { rmSync } from "node:fs";
+import { dirname } from "node:path";
 
 const { db } = await import("@superset/db/client");
 const {
@@ -14,6 +16,8 @@ const { eq } = await import("drizzle-orm");
 const { backgroundHost } = await import("./background-host");
 const { helperTasks, withHelpers } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
+const { localBox } = await import("@superset/dev-runtime/localBox");
+const { devBoxClient } = await import("./box-exec");
 
 const ORG = crypto.randomUUID();
 const GROUP = crypto.randomUUID();
@@ -24,8 +28,10 @@ let noWatch = false;
 let sessionId = "";
 let turnId = "";
 
+const box = localBox();
+const boxes = memoryBoxes({ commands: () => box.commands });
 const deps = {
-	boxes: memoryBoxes(),
+	boxes,
 	turnRuns: {
 		watchJob: async (_agentId: string, jobId: string) => {
 			if (noWatch) throw new Error("no workflow");
@@ -78,6 +84,7 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
+	rmSync(dirname(box.dirs.agent), { recursive: true, force: true });
 });
 
 test("a command is recorded once, found by id, and task_stop ends it with no notice", async () => {
@@ -158,7 +165,7 @@ test("commands started at once for one Dev stay within the limit, across its cha
 	for (const id of kept) await background.stop(id);
 });
 
-test("an agent is found by its name, listed with its type beside the commands, and stopping it ends it", async () => {
+test("an agent is found by its name, listed with its type beside the commands, and stopping it ends it and its command", async () => {
 	const id = crypto.randomUUID();
 	await db.insert(chatsSessions).values({
 		id,
@@ -195,7 +202,24 @@ test("an agent is found by its name, listed with its type beside the commands, a
 	});
 	expect(listed.some((record) => record.kind === "shell")).toBe(true);
 
+	await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
+	const client = devBoxClient(deps, DEV, async () => {});
+	const { jobId } = await client.exec({
+		callId: "work",
+		sessionId: id,
+		command: "sleep 30",
+	});
 	expect(await background.stop("scout")).toEqual({});
+	expect(
+		(
+			await client.output({
+				sessionId: id,
+				jobId,
+				fromOffset: 0,
+				waitMs: 2_000,
+			})
+		).status,
+	).toBe("killed");
 	const [helper] = await db
 		.select({
 			status: chatsHelpers.status,
