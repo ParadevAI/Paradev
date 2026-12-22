@@ -1,6 +1,6 @@
 const SEARCH_URL = "https://www.google.com/search?q=";
 const LOCAL_ADDRESS =
-	/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?([/?#].*)?$/i;
+	/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/.*|[?#]\S*)?$/i;
 
 /**
  * The one place address-bar text and persisted pane URLs become a webview

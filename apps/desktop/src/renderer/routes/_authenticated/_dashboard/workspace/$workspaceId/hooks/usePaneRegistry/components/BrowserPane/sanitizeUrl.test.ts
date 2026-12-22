@@ -46,6 +46,12 @@ describe("sanitizeUrl", () => {
 		);
 	});
 
+	test("searches a question about localhost", () => {
+		expect(sanitizeUrl("localhost? why is it down")).toBe(
+			`${SEARCH_PREFIX}localhost%3F%20why%20is%20it%20down`,
+		);
+	});
+
 	test("searches text that is not a URL", () => {
 		expect(sanitizeUrl("hello world")).toBe(`${SEARCH_PREFIX}hello%20world`);
 		expect(sanitizeUrl("")).toBe(SEARCH_PREFIX);
