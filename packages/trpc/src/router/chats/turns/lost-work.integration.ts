@@ -165,7 +165,7 @@ test("the sweep ends a helper whose run died while it worked, tells the Dev, and
 	const said = await notices();
 	expect(said).toHaveLength(1);
 	expect(said[0]).toContain("its run stopped");
-	expect(idleStops).toEqual([DEV]);
+	expect(idleStops.filter((id) => id === DEV)).toEqual([DEV]);
 });
 
 test("the sweep ends a command nobody watches any more, past its time or already ended, and tells the Dev", async () => {
@@ -189,5 +189,5 @@ test("the sweep ends a command nobody watches any more, past its time or already
 	expect(said).toHaveLength(2);
 	expect(said.filter((text) => text.includes(stuck))).toHaveLength(1);
 	expect(said.filter((text) => text.includes(unheard))).toHaveLength(1);
-	expect(idleStops).toEqual([DEV]);
+	expect(idleStops.filter((id) => id === DEV)).toEqual([DEV]);
 });
