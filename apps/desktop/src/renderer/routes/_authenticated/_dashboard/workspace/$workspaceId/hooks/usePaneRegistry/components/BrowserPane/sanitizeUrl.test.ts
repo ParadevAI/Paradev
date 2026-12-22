@@ -24,6 +24,28 @@ describe("sanitizeUrl", () => {
 		expect(sanitizeUrl("example.com/path")).toBe("https://example.com/path");
 	});
 
+	test("opens a local address with a query or hash over http", () => {
+		for (const address of [
+			"localhost:3000?x=1",
+			"localhost:3000#/route",
+			"localhost?x=1",
+			"127.0.0.1:8080?x=1",
+			"0.0.0.0:3000",
+			"[::1]:3000/a?x=1#b",
+		]) {
+			expect(sanitizeUrl(address)).toBe(`http://${address}`);
+		}
+	});
+
+	test("does not take a name that only starts with localhost as local", () => {
+		expect(sanitizeUrl("localhost.example.com")).toBe(
+			"https://localhost.example.com",
+		);
+		expect(sanitizeUrl("localhost not working")).toBe(
+			`${SEARCH_PREFIX}localhost%20not%20working`,
+		);
+	});
+
 	test("searches text that is not a URL", () => {
 		expect(sanitizeUrl("hello world")).toBe(`${SEARCH_PREFIX}hello%20world`);
 		expect(sanitizeUrl("")).toBe(SEARCH_PREFIX);
