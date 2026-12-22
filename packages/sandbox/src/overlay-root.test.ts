@@ -3,7 +3,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
+import {
+	renderContractShell,
+	SANDBOX_PATHS,
+} from "@superset/shared/sandbox/contract";
 
 const overlayRoot = await Bun.file(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-overlay-root"),
@@ -36,7 +39,7 @@ mkdir -p "$DRIVE" "$d/build" "$d/merged" "$d/lower/etc/opq"
 truncate -s ${driveMb}M "$d/drive.img"; mkfs.ext4 -q "$d/drive.img"; mount -o loop "$d/drive.img" "$DRIVE"
 ${CONVERT}
 yn() { [ "$@" ] && echo yes || echo no; }
-convert() { ( convert_upper_image ) && echo "status=0" || echo "status=$?"; }
+convert() { set +e; ( set -e; convert_upper_image ); echo "status=$?"; set -e; }
 xattr() { python3 -I -c 'import os, sys; print(os.getxattr(sys.argv[1], sys.argv[2]).decode())' "$@"; }
 make_image() {
 	truncate -s 64M "$d/build.img"; mkfs.ext4 -q "$d/build.img"; mount -o loop "$d/build.img" "$d/build"
@@ -111,9 +114,43 @@ describe.skipIf(!hasRoot)("an old drive's upper.img, on real mounts", () => {
 		]);
 	});
 
-	test("a drive without room for the copy refuses the boot, keeps the image and leaves nothing behind", () => {
+	test("an image with no upper directory is an empty upper", () => {
+		const run = onDrive(`make_image rm -rf "$d/build/upper"
+convert
+(cd "$DRIVE"; shopt -s nullglob; echo * root/* root/upper/*)`);
+		expect(run.lines).toEqual([
+			"status=0",
+			"lost+found root root/upper root/work",
+			"log: overlay.image.converted",
+		]);
+	});
+
+	test.each([
+		[
+			"mount",
+			"a damaged image",
+			`make_image; dd if=/dev/zero of="$DRIVE/upper.img" bs=64k count=1 conv=notrunc status=none`,
+		],
+		["read", "an unreadable upper", "make_image; du() { return 1; }"],
+		[
+			"space",
+			"a drive without room for the copy",
+			`make_image dd if=/dev/urandom of="$d/build/upper/big" bs=1M count=40 status=none`,
+		],
+		["copy", "a copy that fails", "make_image; rsync() { return 23; }"],
+		[
+			"verify",
+			"a dry run that fails and prints nothing",
+			`make_image; rsync() { [ "$1" != -aHAXSni ] || return 23; command rsync "$@"; }`,
+		],
+		[
+			"verify",
+			"a copy that lost a whiteout",
+			`make_image; rsync() { command rsync "$@"; [ "$1" = -aHAXSni ] || rm "$ROOT.new/upper/etc/gone"; }`,
+		],
+	])("the boot is refused at %s for %s, and the image stays", (step, _, setup) => {
 		const run = onDrive(
-			`make_image dd if=/dev/urandom of="$d/build/upper/big" bs=1M count=40 status=none
+			`${setup}
 convert
 state
 ls -A "$DRIVE" | xargs`,
@@ -123,11 +160,9 @@ ls -A "$DRIVE" | xargs`,
 			"status=1",
 			"image=yes tmp=no mounted=no",
 			"lost+found upper.img",
-			"log: overlay.image.refused",
+			`log: overlay.image.refused.${step}`,
 		]);
-		expect(run.stderr).toMatch(
-			/cannot move .*upper\.img into .*root: \d+ bytes needed, \d+ free/,
-		);
+		expect(run.stderr).toContain(`${step} failed (`);
 	});
 });
 
@@ -144,11 +179,15 @@ test("a drive without upper.img converts nothing and logs nothing", () => {
 	expect([run.status, run.stdout]).toEqual([0, ""]);
 });
 
-test("the template seal scrubs the upper directory the box mounts", () => {
-	expect(SANDBOX_PATHS.driveOverlay).toBe(
-		`${SANDBOX_PATHS.workspaceDrive}/root`,
+test("the box mounts the upper directory that the template seal scrubs", () => {
+	const paths = overlayRoot.slice(
+		overlayRoot.indexOf("\nDRIVE="),
+		overlayRoot.indexOf("\nrefuse() {"),
 	);
-	expect(overlayRoot).toMatch(
-		/^DRIVE="\$SUPERSET_WORKSPACE_DRIVE_DIR"\nROOT="\$\{DRIVE\}\/root"\nUPPER="\$\{ROOT\}\/upper"$/m,
+	const run = spawnSync(
+		"bash",
+		["-c", `set -eu\n${renderContractShell()}\n${paths}\nprintf %s "$UPPER"`],
+		{ encoding: "utf8" },
 	);
+	expect(run.stdout).toBe(`${SANDBOX_PATHS.driveOverlay}/upper`);
 });

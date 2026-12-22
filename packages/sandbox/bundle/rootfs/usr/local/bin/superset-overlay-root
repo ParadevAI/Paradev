@@ -37,21 +37,23 @@ holder() {
 # Drives made before the upper was a directory keep it in upper.img. The copy
 # is verified and synced, and renamed into place, before the image is deleted.
 convert_upper_image() {
-	local image="${DRIVE}/upper.img" mnt="${STATE}/image" tmp="${ROOT}.new" started need="" avail=""
+	local image="${DRIVE}/upper.img" mnt="${STATE}/image" tmp="${ROOT}.new" started step=mount need="" avail="" diff
 	[ -f "$image" ] || return 0
 	started="$(date +%s%3N)"
 	if [ ! -d "$ROOT" ]; then
 		rm -rf "$tmp"
 		mkdir -p "$mnt" "${tmp}/work"
 		# Read-write first: the kernel replays the image's journal only on a writable device.
-		if ! { { mountpoint -q "$mnt" || mount -o loop,noatime "$image" "$mnt"; } && mount -o remount,ro "$mnt" &&
-			need="$(du -sxB1 "${mnt}/upper" | cut -f1)" && avail="$(df -B1 --output=avail "$DRIVE" | tail -1)" &&
-			[ "$need" -lt "$avail" ] && rsync -aHAXS --numeric-ids "${mnt}/upper/" "${tmp}/upper/" &&
-			[ -z "$(rsync -aHAXSni --numeric-ids --delete "${mnt}/upper/" "${tmp}/upper/")" ]; }; then
+		if ! { { mountpoint -q "$mnt" || mount -o loop,noatime "$image" "$mnt"; } &&
+			mkdir -p "${mnt}/upper" && mount -o remount,ro "$mnt" &&
+			step=read && need="$(du -sxB1 "${mnt}/upper" | cut -f1)" &&
+			step=space && avail="$(df -B1 --output=avail "$DRIVE" | tail -1)" && [ "$need" -lt "$avail" ] &&
+			step=copy && rsync -aHAXS --numeric-ids "${mnt}/upper/" "${tmp}/upper/" &&
+			step=verify && diff="$(rsync -aHAXSni --numeric-ids --delete "${mnt}/upper/" "${tmp}/upper/")" && [ -z "$diff" ]; }; then
 			umount "$mnt" 2> /dev/null || :
 			rm -rf "$tmp"
-			stamp "overlay.image.refused need=${need} avail=${avail}"
-			refuse "cannot move ${image} into ${ROOT}: ${need:-?} bytes needed, ${avail:-?} free"
+			stamp "overlay.image.refused.${step} need=${need} avail=${avail}"
+			refuse "cannot move ${image} into ${ROOT}: ${step} failed (${need:-?} bytes needed, ${avail:-?} free)"
 		fi
 		umount "$mnt"
 		sync -f "$tmp"
