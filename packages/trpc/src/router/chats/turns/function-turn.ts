@@ -63,6 +63,8 @@ export interface FunctionTurnDeps {
 	sessionLog(sessionId: string): SessionLogClient;
 	/** Deletes a session's log, for a deleted Dev or chat. */
 	deleteSessionLog(sessionId: string): Promise<void>;
+	/** Marks an ended session's log to be deleted later, by the realtime service itself. */
+	archiveSessionLog(sessionId: string): Promise<void>;
 	/** The model of a step, for the Dev's definition. */
 	model(definition: DevDefinition): Promise<TurnStepModel>;
 	/** Where the API's app routes are, for the Dev's apps. */

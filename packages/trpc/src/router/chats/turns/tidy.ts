@@ -55,6 +55,16 @@ export async function forgetStaleJobs(deps: TurnDeps, agentId: string) {
 		);
 }
 
+/** Lets the log of a session that has ended expire on the realtime service. One that is not archived is logged and left. */
+export async function archiveSessionLog(
+	deps: Pick<TurnDeps, "functionTurns">,
+	sessionId: string,
+) {
+	await deps.functionTurns
+		?.archiveSessionLog(sessionId)
+		.catch(logged(`session log ${sessionId} not archived`));
+}
+
 const parentSession = alias(chatsSessions, "parent_session");
 const helperSession = alias(chatsSessions, "helper_session");
 

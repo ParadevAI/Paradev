@@ -15,9 +15,11 @@ const TICKET_SECONDS = 15 * 60;
 export interface SessionLogs {
 	sessionLog(sessionId: string): SessionLogClient;
 	deleteSessionLog(sessionId: string): Promise<void>;
+	/** The session has ended: the realtime service deletes its log once it has been kept long enough. */
+	archiveSessionLog(sessionId: string): Promise<void>;
 }
 
-/** Sessions' logs on the realtime service, written and deleted with a ticket signed for each request: a write ticket cannot delete. */
+/** Sessions' logs on the realtime service, written, archived and deleted with a ticket signed for each request: a write ticket cannot archive or delete. */
 export function realtimeSessionLogs(config: {
 	realtimeUrl: string;
 	secret: string;
@@ -29,6 +31,26 @@ export function realtimeSessionLogs(config: {
 			scope,
 			exp: Math.floor(Date.now() / 1000) + TICKET_SECONDS,
 		});
+	const end = async (
+		sessionId: string,
+		what: "archive" | "delete",
+		request: { method: string; path: string },
+	) => {
+		const response = await (config.fetch ?? fetch)(
+			`${config.realtimeUrl.replace(/\/+$/, "")}/v2/agent-runtime/sessions/${encodeURIComponent(sessionId)}${request.path}`,
+			{
+				method: request.method,
+				headers: {
+					Authorization: `Bearer ${await ticket(sessionId, "delete")}`,
+				},
+			},
+		);
+		if (!response.ok) {
+			throw new Error(
+				`The realtime service did not ${what} session ${sessionId}: ${response.status}`,
+			);
+		}
+	};
 	return {
 		sessionLog: (sessionId) =>
 			httpSessionLog({
@@ -37,22 +59,10 @@ export function realtimeSessionLogs(config: {
 				writeTicket: () => ticket(sessionId, "write"),
 				fetch: config.fetch,
 			}),
-		async deleteSessionLog(sessionId) {
-			const response = await (config.fetch ?? fetch)(
-				`${config.realtimeUrl.replace(/\/+$/, "")}/v2/agent-runtime/sessions/${encodeURIComponent(sessionId)}`,
-				{
-					method: "DELETE",
-					headers: {
-						Authorization: `Bearer ${await ticket(sessionId, "delete")}`,
-					},
-				},
-			);
-			if (!response.ok) {
-				throw new Error(
-					`The realtime service did not delete session ${sessionId}: ${response.status}`,
-				);
-			}
-		},
+		deleteSessionLog: (sessionId) =>
+			end(sessionId, "delete", { method: "DELETE", path: "" }),
+		archiveSessionLog: (sessionId) =>
+			end(sessionId, "archive", { method: "POST", path: "/archive" }),
 	};
 }
 
@@ -121,5 +131,6 @@ export function memorySessionLogs(): SessionLogs {
 			logs.delete(sessionId);
 			deleted.add(sessionId);
 		},
+		archiveSessionLog: async () => {},
 	};
 }

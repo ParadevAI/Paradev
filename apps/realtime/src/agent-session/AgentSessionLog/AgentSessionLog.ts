@@ -74,6 +74,9 @@ export interface SessionHead {
 	updatedAt: number | null;
 }
 
+/** How long an archived session's log is kept after the archive or its last write, whichever is later. */
+export const ARCHIVED_LOG_KEPT_MS = 30 * 24 * 60 * 60_000;
+
 const HARNESS = "agent-harness";
 const MAX_VALUE_CHARS = 1_500_000;
 
@@ -119,6 +122,35 @@ export class AgentSessionLog {
 		return (
 			this.sql.exec("SELECT 1 FROM meta WHERE key = 'deleted'").toArray()
 				.length > 0
+		);
+	}
+
+	/** The session has ended: its log expires. A session that ends again starts the wait again. */
+	archive(): void {
+		if (this.isDeleted()) return;
+		this.sql.exec(
+			"INSERT OR REPLACE INTO meta (key, value) VALUES ('archived', ?)",
+			String(this.now()),
+		);
+	}
+
+	/** When the log is to be deleted; null while its session is open. Each later write moves it on, so a helper that works again keeps its log. */
+	expiresAt(): number | null {
+		if (this.isDeleted()) return null;
+		const [archived] = this.sql
+			.exec<{ value: string }>("SELECT value FROM meta WHERE key = 'archived'")
+			.toArray();
+		if (!archived) return null;
+		const [last] = this.sql
+			.exec<{ at: number }>(
+				`SELECT max(
+					coalesce((SELECT at FROM steps ORDER BY rowid DESC LIMIT 1), 0),
+					coalesce((SELECT at FROM inbox ORDER BY seq DESC LIMIT 1), 0)
+				) AS at`,
+			)
+			.toArray();
+		return (
+			Math.max(Number(archived.value), last?.at ?? 0) + ARCHIVED_LOG_KEPT_MS
 		);
 	}
 

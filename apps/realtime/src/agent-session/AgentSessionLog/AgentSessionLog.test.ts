@@ -1,7 +1,12 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 import type { Cursor } from "@superset/chat/protocol";
-import { type AcpUpdate, AgentSessionLog, type Sql } from "./AgentSessionLog";
+import {
+	type AcpUpdate,
+	AgentSessionLog,
+	ARCHIVED_LOG_KEPT_MS,
+	type Sql,
+} from "./AgentSessionLog";
 
 function sqlOf(db: Database): Sql {
 	return {
@@ -350,6 +355,32 @@ describe("AgentSessionLog", () => {
 		});
 		log.append(turnEnd("t2"));
 		expect(acpRows(db).map((row) => row.turnId)).toEqual(["t2"]);
+	});
+
+	it("expires an archived log after its last write, and never one whose session is open", () => {
+		const clock = { now: 1_000 };
+		const { log } = newLog(undefined, () => clock.now);
+		log.append({ stepKey: "r1:0", turnId: "r1" });
+		expect(log.expiresAt()).toBeNull();
+
+		clock.now = 5_000;
+		log.archive();
+		expect(log.expiresAt()).toBe(5_000 + ARCHIVED_LOG_KEPT_MS);
+
+		clock.now = 7_000;
+		log.appendMessage({ messageId: "m1", text: "check 2024 too" });
+		expect(log.expiresAt()).toBe(7_000 + ARCHIVED_LOG_KEPT_MS);
+		clock.now = 8_000;
+		log.append({ stepKey: "r2:0", turnId: "r2" });
+		expect(log.expiresAt()).toBe(8_000 + ARCHIVED_LOG_KEPT_MS);
+
+		clock.now = 9_000;
+		log.archive();
+		expect(log.expiresAt()).toBe(9_000 + ARCHIVED_LOG_KEPT_MS);
+
+		log.markDeleted();
+		log.archive();
+		expect(log.expiresAt()).toBeNull();
 	});
 
 	it("reads one turn's transcript, page by page", () => {

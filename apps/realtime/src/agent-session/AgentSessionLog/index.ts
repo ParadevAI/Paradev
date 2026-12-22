@@ -3,6 +3,7 @@ export {
 	AgentSessionLog,
 	type AppendInput,
 	type AppendResult,
+	ARCHIVED_LOG_KEPT_MS,
 	type EventsBefore,
 	type EventsSince,
 	type InboxMessage,

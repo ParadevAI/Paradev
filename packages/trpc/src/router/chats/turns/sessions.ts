@@ -3,7 +3,7 @@ import { chatsSessions } from "@superset/db/schema";
 import { HANDOVER_KEY, handoverEntry } from "@superset/dev-runtime/sessionLog";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
 import type { TurnDeps } from "./engine";
-import { dropEndedHelpers } from "./tidy";
+import { archiveSessionLog, dropEndedHelpers } from "./tidy";
 
 const chatSessionOf = (agentId: string, groupId: string): SQL =>
 	and(
@@ -109,8 +109,8 @@ async function nextSession(
 
 /**
  * Closes a Dev's session in a chat for a fresh one, whose log starts with the
- * note the closed one wrote. The closed session's helpers that ended are
- * dropped.
+ * note the closed one wrote. The closed session's log is archived, and its
+ * helpers that ended are dropped.
  */
 export async function rollOverSession(
 	deps: TurnDeps,
@@ -120,10 +120,13 @@ export async function rollOverSession(
 ): Promise<boolean> {
 	const next = await nextSession(deps, session, handover, now);
 	if (next)
-		await dropEndedHelpers(deps, { parentSessionIds: [session.id] }).catch(
-			(error: unknown) =>
-				console.error(`[chats] helpers of session ${session.id}:`, error),
-		);
+		await Promise.all([
+			archiveSessionLog(deps, session.id),
+			dropEndedHelpers(deps, { parentSessionIds: [session.id] }).catch(
+				(error: unknown) =>
+					console.error(`[chats] helpers of session ${session.id}:`, error),
+			),
+		]);
 	return next !== null;
 }
 

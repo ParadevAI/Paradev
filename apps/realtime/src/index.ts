@@ -793,6 +793,14 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 	return c.json(result);
 });
 
+app.post("/v2/agent-runtime/sessions/:sessionId/archive", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "delete");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	await stub.archive();
+	return c.body(null, 204);
+});
+
 app.delete("/v2/agent-runtime/sessions/:sessionId", async (c) => {
 	const claims = await agentSessionTicket(c, extractToken(c), "delete");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);

@@ -95,7 +95,24 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 		return log.isDeleted() ? "deleted" : log.transcript(query);
 	}
 
-	/** Drops the whole log, for a deleted Dev or chat; readers get a reset, and later appends are refused. */
+	/** The session has ended: an alarm deletes its log once it expires. */
+	async archive(): Promise<void> {
+		this.sessionLog().archive();
+		await this.expire();
+	}
+
+	async onAlarm(): Promise<void> {
+		await this.expire();
+	}
+
+	private async expire(): Promise<void> {
+		const expiresAt = this.sessionLog().expiresAt();
+		if (expiresAt === null) return;
+		if (expiresAt > Date.now()) await this.ctx.storage.setAlarm(expiresAt);
+		else await this.deleteLog();
+	}
+
+	/** Drops the whole log, for a deleted Dev or chat or an expired session; readers get a reset, and later appends are refused. */
 	async deleteLog(): Promise<void> {
 		for (const connection of this.getConnections<Subscriber>())
 			this.sendReset(connection, "deleted");
