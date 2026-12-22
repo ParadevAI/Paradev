@@ -386,6 +386,27 @@ test("where times are durable runs, a near time gets a short run, and a time tha
 	]);
 });
 
+test("the sweep takes a Dev's task from shortly before 09:00 UTC on its due date, and not the rest of the day", async () => {
+	deps.taskRuns = { swept: true, schedule: async () => {} };
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Morning",
+		color: "#F2B23E",
+		description: "Starts at nine",
+	});
+	const due = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+	await owner.chats.createTask({
+		groupId: group.id,
+		task: { title: "send the report", assignee: dev.id, due },
+	});
+	const handledAt = async (time: string) =>
+		(await armMissedTasks(deps, new Date(`${due}T${time}Z`), group.id)).handled;
+	expect(await handledAt("00:00:00")).toBe(0);
+	expect(await handledAt("08:52:59")).toBe(0);
+	expect(await handledAt("08:53:00")).toBe(1);
+	expect(await handledAt("10:00:00")).toBe(0);
+});
+
 test("a task made outside the chats is added to one chat, once, with its card", async () => {
 	const { insertTask } = await import("../../task/task");
 	const { task: outside } = await insertTask({

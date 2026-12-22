@@ -22,7 +22,19 @@ import {
 	users,
 } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	gt,
+	gte,
+	isNotNull,
+	isNull,
+	lt,
+	lte,
+	or,
+	sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import { recordTaskActivity } from "../../task/activity";
 import { insertTask } from "../../task/task";
@@ -454,6 +466,7 @@ async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 /** How late a missed time may be and still be handled: an older one would surprise. */
 const MISSED_WINDOW_MS = 60 * 60_000;
 const MISSED_BATCH = 500;
+const DAY_MS = 24 * 60 * 60_000;
 
 /** On a schedule, where tasks' times are durable runs: a near time gets its run, and one that passed unhandled is handled now. */
 export async function armMissedTasks(
@@ -464,6 +477,18 @@ export async function armMissedTasks(
 	if (!deps.taskRuns) return { handled: 0, failed: 0 };
 	const from = new Date(now.getTime() - MISSED_WINDOW_MS);
 	const to = new Date(now.getTime() + RUN_HORIZON_MS);
+	// A date's time comes once a day: only then are the tasks with a date and no time looked at.
+	const morning = dayStart(to);
+	const day = new Date(`${to.toISOString().slice(0, 10)}T00:00:00Z`);
+	const dueNow =
+		morning > from && morning <= to
+			? and(
+					isNull(chatTask.scheduledAt),
+					isNotNull(chatTask.assigneeAgentId),
+					gte(tasks.dueDate, day),
+					lt(tasks.dueDate, new Date(day.getTime() + DAY_MS)),
+				)
+			: undefined;
 	// `runAt` in SQL: the time, else 09:00 UTC on the date for a Dev's task.
 	const at = sql<Date>`coalesce(${chatTask.scheduledAt}, case when ${chatTask.assigneeAgentId} is not null then (date_trunc('day', ${tasks.dueDate}) + interval '9 hours') at time zone 'UTC' end)`;
 	const rows = await db
@@ -477,8 +502,10 @@ export async function armMissedTasks(
 				isNull(chatTask.seriesId),
 				groupId ? eq(chatTask.groupId, groupId) : undefined,
 				sql`${chatTask.armedVersion} is distinct from ${chatTask.scheduleVersion}`,
-				sql`${at} > ${from.toISOString()}::timestamptz`,
-				sql`${at} <= ${to.toISOString()}::timestamptz`,
+				or(
+					and(gt(chatTask.scheduledAt, from), lte(chatTask.scheduledAt, to)),
+					dueNow,
+				),
 			),
 		)
 		.orderBy(at, chatTask.taskId)
