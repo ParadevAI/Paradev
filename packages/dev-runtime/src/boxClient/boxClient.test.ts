@@ -272,6 +272,25 @@ describe("commands", () => {
 		expect(Date.now() - started).toBeLessThan(1_000);
 	});
 
+	test("a stopped command ends when a process that left its group still holds its output", async () => {
+		const { client } = setup();
+		const { jobId } = await client.exec({
+			callId: "holder",
+			sessionId: SESSION,
+			command: `node -e 'require("child_process").spawn("sleep", ["3"], { detached: true, stdio: "inherit" }).unref()'; echo ready; sleep 30`,
+		});
+		await client.output({
+			sessionId: SESSION,
+			jobId,
+			fromOffset: 0,
+			waitMs: 5_000,
+		});
+		const started = Date.now();
+		await client.kill({ sessionId: SESSION, jobId });
+		expect((await untilEnd(client, jobId)).last.status).toBe("killed");
+		expect(Date.now() - started).toBeLessThan(2_000);
+	});
+
 	test("a command larger than an env variable holds still runs", async () => {
 		const { client } = setup();
 		const text = "y".repeat(100_000);

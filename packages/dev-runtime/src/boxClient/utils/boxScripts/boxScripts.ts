@@ -354,7 +354,11 @@ const stop = (as) => {
   if (stoppedAs) return;
   stoppedAs = as;
   try { process.kill(-child.pid, "SIGTERM"); } catch {}
-  setTimeout(() => { try { process.kill(-child.pid, "SIGKILL"); } catch {} }, KILL_GRACE_MS).unref();
+  setTimeout(() => {
+    try { process.kill(-child.pid, "SIGKILL"); } catch {}
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }, KILL_GRACE_MS).unref();
 };
 const limit = setTimeout(() => stop("timed_out"), meta.maxRuntimeMs);
 const asked = setInterval(() => { if (fs.existsSync(files.stop)) stop("killed"); }, 200);
