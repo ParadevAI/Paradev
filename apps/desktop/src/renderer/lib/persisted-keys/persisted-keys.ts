@@ -9,6 +9,8 @@ interface DeadKey {
  * the writer.
  */
 export const DEAD_KEYS: DeadKey[] = [
+	// Machine-wide cloud onboarding dismissal; replaced by cloud-onboarding-choices-v1, per person
+	{ key: "cloud-onboarding-dismissed-v1", match: "exact" },
 	// The channel side panel's tabs and the emoji picker's skin tone; both removed with the chat redesign
 	{ key: "channel-panels-v1", match: "exact" },
 	{ key: "channels-emoji-skin-tone", match: "exact" },

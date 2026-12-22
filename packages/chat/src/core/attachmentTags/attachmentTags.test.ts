@@ -129,3 +129,43 @@ describe("attachmentTags", () => {
 		});
 	});
 });
+
+describe("automation trigger info", () => {
+	const prefix = [
+		"<automation_trigger_info>",
+		JSON.stringify(
+			{
+				automationId: "d985bac2-dfa4-4e3c-88ca-aebf20f79f8e",
+				triggerId: "hook",
+				triggerContext: {
+					webhookPayload: { body: "example </automation_trigger_info>" },
+				},
+			},
+			null,
+			2,
+		),
+		"</automation_trigger_info>",
+		"<timestamp>Mon, 07 Dec 2026 12:00:00 GMT</timestamp>",
+		"",
+		"",
+	].join("\n");
+
+	it("separates the trigger and timestamp before parsing the prompt", () => {
+		const message = prefix + withQuotedReplies(["First draft"], "Review it");
+		expect(parseAttachmentTags(message)).toMatchObject({
+			automation: { prefix, id: "d985bac2-dfa4-4e3c-88ca-aebf20f79f8e" },
+			quotes: ["First draft"],
+			text: "Review it",
+		});
+	});
+
+	it("keeps an example in the middle of a message visible", () => {
+		const example = `Explain this:\n${prefix}Review it`;
+		expect(parseAttachmentTags(example).text).toBe(example);
+	});
+
+	it("leaves malformed trigger data visible", () => {
+		const malformed = prefix.replace('"automationId"', "automationId");
+		expect(parseAttachmentTags(malformed).text).toBe(malformed.trim());
+	});
+});

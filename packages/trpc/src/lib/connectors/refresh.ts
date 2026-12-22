@@ -1,5 +1,6 @@
 import { db } from "@superset/db/client";
 import { connections, type SelectConnection } from "@superset/db/schema";
+import type { ConnectorMethod } from "@superset/shared/connectors";
 import { and, eq, isNull, or } from "drizzle-orm";
 import {
 	decryptOptional,
@@ -46,7 +47,8 @@ export class UnrefreshableConnectionError extends Error {
 
 /**
  * The token endpoint was unreachable, answered 5xx or 429, or sent a body that
- * is not JSON. The connection is not
+ * is not JSON; or the refresh lock could not be taken, so a refresh that must
+ * hold it did not run. The connection is not
  * known to be bad, so it must not be disconnected or reported as needing
  * reauthorization — the caller is expected to surface this as a bad gateway.
  */
@@ -54,8 +56,9 @@ export class ConnectorUnavailableError extends Error {
 	constructor(
 		readonly connector: string,
 		detail: string,
+		component = "token endpoint",
 	) {
-		super(`The ${connector} token endpoint is unavailable: ${detail}`);
+		super(`The ${connector} ${component} is unavailable: ${detail}`);
 		this.name = "ConnectorUnavailableError";
 	}
 }
@@ -107,14 +110,19 @@ const inFlight = new Map<string, Promise<SelectConnection>>();
 
 function sharedRefresh(
 	row: SelectConnection,
+	method: ConnectorMethod,
 	due: RefreshDue,
 	{ raceSettleMs = RACE_SETTLE_MS, lockRetryMs = LOCK_RETRY_MS }: RefreshTiming,
 ): Promise<SelectConnection> {
-	const load = lockedRefresh(row, due, raceSettleMs, lockRetryMs).finally(
-		() => {
-			inFlight.delete(row.id);
-		},
-	);
+	const load = lockedRefresh(
+		row,
+		method,
+		due,
+		raceSettleMs,
+		lockRetryMs,
+	).finally(() => {
+		inFlight.delete(row.id);
+	});
 	inFlight.set(row.id, load);
 	return load;
 }
@@ -142,6 +150,7 @@ export async function ensureFreshConnection(
 
 	return await sharedRefresh(
 		row,
+		method,
 		(current) => expiringSoon(current.tokenExpiresAt, buffer),
 		timing,
 	);
@@ -169,6 +178,7 @@ export async function renewRejectedConnection(
 		return renewedBy(
 			await sharedRefresh(
 				row,
+				method,
 				(current) => current.accessToken === row.accessToken,
 				timing,
 			),
@@ -184,16 +194,32 @@ export async function renewRejectedConnection(
  * same one. A process that cannot take the lock waits for the holder, then
  * `refresh` finds the row already fresh. When the wait runs out the holder may
  * still be redeeming, so this fails as unavailable instead of redeeming too.
+ *
+ * When the lock cannot be asked about at all, a dynamic client does not
+ * redeem: those are OAuth 2.1 public clients, whose servers rotate refresh
+ * tokens and may revoke the whole grant on reuse. It adopts a row another
+ * process already refreshed, or fails as unavailable at once. A static
+ * client's refresh runs unlocked and relies on the compare-and-swap in `store`.
  */
 async function lockedRefresh(
 	row: SelectConnection,
+	method: ConnectorMethod,
 	due: RefreshDue,
 	raceSettleMs: number,
 	lockRetryMs: number,
 ): Promise<SelectConnection> {
 	let release: ReleaseRefreshLock | null = null;
 	for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
-		release = await refreshLock.acquire(row.id);
+		const taken = await refreshLock.acquire(row.id);
+		if (taken && "unavailable" in taken) {
+			if (method.type === "oauth2" && method.client === "dynamic") {
+				taken.release();
+				return await refreshedElsewhere(row, due);
+			}
+			release = taken.release;
+			break;
+		}
+		release = taken;
 		if (release) break;
 		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));
 	}
@@ -201,6 +227,7 @@ async function lockedRefresh(
 		throw new ConnectorUnavailableError(
 			row.connector,
 			"another refresh is still running",
+			"refresh lock",
 		);
 	}
 	try {
@@ -210,14 +237,29 @@ async function lockedRefresh(
 	}
 }
 
+async function refreshedElsewhere(
+	row: SelectConnection,
+	due: RefreshDue,
+): Promise<SelectConnection> {
+	const current = await readConnection(row.id);
+	if (!current) return row;
+	if (!due(current)) return current;
+	throw new ConnectorUnavailableError(
+		row.connector,
+		"try again shortly",
+		"refresh lock",
+	);
+}
+
 /**
  * Deliberately not wrapped in a transaction. The token endpoint is a third
  * party on the other side of the internet, and holding a pooled connection
  * across that call means one slow identity provider drains the pool for every
  * unrelated query in the process. Mutual exclusion comes from the in-flight map
  * above within a process and from `lockedRefresh` across them. The
- * compare-and-swap in `store` covers a lock that was unavailable:
- * a refresh that loses the race adopts whichever row `reconcile` finds live.
+ * compare-and-swap in `store` covers a refresh that ran without the shared
+ * lock: a refresh that loses the race adopts whichever row `reconcile` finds
+ * live.
  */
 async function refresh(
 	row: SelectConnection,
@@ -328,13 +370,16 @@ interface HeldTokens {
 /**
  * `ours` is null when the connector's identity cannot tell accounts apart: the
  * winner may then be a reconnect's new grant on the same row, which our tokens
- * must never replace.
+ * must never replace. A winner issued to another client is a reconnect too:
+ * our client cannot redeem its refresh token, so the refusal says nothing.
  */
 async function reconcile(
 	winner: SelectConnection,
 	endpoints: ResolvedEndpoints,
 	ours: HeldTokens | null,
 ): Promise<SelectConnection> {
+	if (winner.oauthClientId && winner.oauthClientId !== endpoints.clientId)
+		return winner;
 	const winnerToken = await decryptOptional(winner.refreshToken);
 	if (!winnerToken) return winner;
 

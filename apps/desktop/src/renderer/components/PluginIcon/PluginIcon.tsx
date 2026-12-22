@@ -46,6 +46,7 @@ import { AutumnIcon } from "./components/AutumnIcon";
 import { Context7Icon } from "./components/Context7Icon";
 import { FirecrawlIcon } from "./components/FirecrawlIcon";
 import { InngestIcon } from "./components/InngestIcon";
+import { LaunchDarklyIcon } from "./components/LaunchDarklyIcon";
 import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
@@ -95,6 +96,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
+	launchdarkly: { icon: LaunchDarklyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },

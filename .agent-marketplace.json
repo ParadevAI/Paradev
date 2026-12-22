@@ -319,13 +319,13 @@
 		},
 		{
 			"name": "cloudflare",
-			"description": "Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.",
+			"description": "Read your Cloudflare Workers, KV, R2, D1, DNS and zones through Cloudflare's API, and search the Cloudflare developer docs.",
 			"author": {
 				"name": "Paradev"
 			},
 			"category": "development",
 			"source": "./plugins/cloudflare",
-			"version": "1.0.0"
+			"version": "1.0.1"
 		},
 		{
 			"name": "context7",
@@ -405,6 +405,16 @@
 			},
 			"category": "data & apis",
 			"source": "./plugins/tavily",
+			"version": "1.0.0"
+		},
+		{
+			"name": "launchdarkly",
+			"description": "Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs, and search observability logs, traces and errors.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/launchdarkly",
 			"version": "1.0.0"
 		},
 		{

@@ -83,13 +83,13 @@ import { recordSandboxAwake } from "./sandbox-expiry";
 import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
 import { cloudWorkspaceSharingRouter } from "./sharing";
 import {
+	assertEnvironmentHasDrives,
 	machineSizeNotAvailable,
 	queueProvision,
 	startCloudWorkspace,
 } from "./start";
 import { transitionCloudWorkspace } from "./transition";
 import {
-	markSandboxUnavailable,
 	restartCloudWorkspace,
 	type WakeCaller,
 	wakeCloudWorkspace,
@@ -140,10 +140,9 @@ async function loadReadyWorkspace(
 }
 
 /**
- * Where this workspace's host-service answers. A wake resumes a stopped
- * session and records a moved address, and a restart stops a running one
- * first; a sandbox that can never resume turns the row failed, the state
- * clients already offer a way out of.
+ * Where this workspace's host-service answers. A wake replaces a stopped box
+ * on its drive and records the new address, and a restart stops a running
+ * one first. A box that is gone is reported as not started.
  */
 async function addressSandbox(
 	row: typeof cloudWorkspaces.$inferSelect,
@@ -183,7 +182,7 @@ async function addressSandbox(
 	} catch (error) {
 		if (
 			error instanceof CloudWorkspaceNotStartedError ||
-			(row.workspaceDrive && error instanceof SandboxUnavailableError)
+			error instanceof SandboxUnavailableError
 		) {
 			throw userError({
 				code: "TIMEOUT",
@@ -198,13 +197,7 @@ async function addressSandbox(
 				cause: error,
 			});
 		}
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		throw new TRPCError({
-			code: "PRECONDITION_FAILED",
-			message: "Cloud workspace is failed",
-			cause: { kind: "CLOUD_WORKSPACE_NOT_READY", status: "failed" },
-		});
+		throw error;
 	}
 }
 
@@ -695,7 +688,7 @@ export const cloudWorkspaceRouter = {
 	 * `wake` is the difference between addressing a workspace and using it: a
 	 * client keeps a live address for everything it lists, and that must not
 	 * keep every sandbox running. Only the open workspace asks to be woken,
-	 * which resumes a stopped session, re-applies the credential rules,
+	 * which replaces a stopped box on its drive, re-applies the credential rules,
 	 * extends a running session, and pushes the managed environment again.
 	 */
 	access: personProcedure
@@ -854,7 +847,7 @@ export const cloudWorkspaceRouter = {
 			);
 			if (running) {
 				const stopped = await stopAndSnapshot(row.providerSandboxId, {
-					waitForSnapshot: !row.workspaceDrive,
+					waitForSnapshot: false,
 				});
 				await recordBoxStopped(
 					{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
@@ -873,8 +866,8 @@ export const cloudWorkspaceRouter = {
 	/**
 	 * A ticket for host-service in this workspace's sandbox at its last known
 	 * address, without asking the provider. For callers that reach the box
-	 * right away (CLI, MCP, SDK): a stopped sandbox, or one whose address moved
-	 * on resume, does not answer it, and they then ask `access` with `wake`,
+	 * right away (CLI, MCP, SDK): a stopped sandbox, or one a wake replaced,
+	 * does not answer it, and they then ask `access` with `wake`,
 	 * which also records the current address.
 	 */
 	/**
@@ -930,8 +923,8 @@ export const cloudWorkspaceRouter = {
 		}),
 
 	/**
-	 * A ticket per workspace the caller may open, from any state but archived,
-	 * deleted or failed. No provider call and no wake: a ticket without a
+	 * A ticket per workspace the caller may open, from any state but archived
+	 * or failed. No provider call and no wake: a ticket without a
 	 * target makes the gate look the address up, and wait for a box being made.
 	 */
 	tickets: personProcedure
@@ -940,7 +933,7 @@ export const cloudWorkspaceRouter = {
 			const rows = await db.query.cloudWorkspaces.findMany({
 				where: and(
 					inArray(cloudWorkspaces.id, input.ids),
-					notInArray(cloudWorkspaces.status, ["archived", "deleted", "failed"]),
+					notInArray(cloudWorkspaces.status, ["archived", "failed"]),
 				),
 			});
 			const openable = new Set<string>();
@@ -1036,7 +1029,15 @@ export const cloudWorkspaceRouter = {
 			const resumable =
 				row.status === "archived" &&
 				row.provider === "vercel" &&
+				Boolean(row.workspaceDrive) &&
 				(await sandboxExists(row.providerSandboxId));
+			if (row.status === "archived" && !resumable) {
+				const environment = await db.query.environments.findFirst({
+					columns: { version: true },
+					where: eq(environments.id, row.environmentId),
+				});
+				if (environment) assertEnvironmentHasDrives(environment);
+			}
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {

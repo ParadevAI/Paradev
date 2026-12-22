@@ -35,6 +35,8 @@ import {
 	resultOutcome,
 	taggedErrorResult,
 	thrownOutcome,
+	thrownTag,
+	upstreamFailure,
 } from "./tool-outcome";
 import { forgetUpstreamTools, upstreamTools } from "./upstream-catalog";
 import { callUpstream, upstreamClient } from "./upstream-client";
@@ -58,11 +60,17 @@ export type ObserveToolCall = (call: {
 	outcome: PluginToolOutcome;
 	durationMs: number;
 	errorCode?: string;
+	connectionId?: string;
 }) => void;
 
-type CallToolHandler = Parameters<
+type SdkCallToolHandler = Parameters<
 	typeof Server.prototype.setRequestHandler<typeof CallToolRequestSchema>
 >[1];
+type CallToolHandler = (
+	request: Parameters<SdkCallToolHandler>[0],
+	extra: Parameters<SdkCallToolHandler>[1],
+	runsUnder: (connectionId: string) => void,
+) => Promise<CallToolResult>;
 
 function handleToolCalls(
 	server: Server,
@@ -72,18 +80,23 @@ function handleToolCalls(
 	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		const tool = request.params.name;
 		const startedAt = performance.now();
+		let connectionId: string | undefined;
 		const report = (outcome: PluginToolOutcome, errorCode?: string) =>
 			observe?.({
 				tool,
 				outcome,
 				durationMs: Math.round(performance.now() - startedAt),
 				...(errorCode ? { errorCode } : {}),
+				...(connectionId ? { connectionId } : {}),
 			});
 		let result: CallToolResult;
 		try {
-			result = (await handler(request, extra)) as CallToolResult;
+			result = await handler(request, extra, (id) => {
+				connectionId = id;
+			});
 		} catch (error) {
-			report(extra.signal.aborted ? "cancelled" : thrownOutcome(error));
+			if (extra.signal.aborted) report("cancelled");
+			else report(thrownOutcome(error), thrownTag(error)?.code);
 			throw error;
 		}
 		if (extra.signal.aborted) report("cancelled");
@@ -131,8 +144,9 @@ function needsAuthServer(
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: [tool],
 	}));
-	handleToolCalls(server, observe, async (request) =>
-		connectRequiredResult(
+	handleToolCalls(server, observe, async (request, _extra, runsUnder) => {
+		if (target.account) runsUnder(target.account.connectionId);
+		return connectRequiredResult(
 			request.params.name,
 			{
 				plugin: target.plugin,
@@ -151,8 +165,8 @@ function needsAuthServer(
 					: [],
 			},
 			`Ask the user to open ${target.connectUrl} and authorize ${target.connector}, then retry.`,
-		),
-	);
+		);
+	});
 	return server;
 }
 
@@ -166,7 +180,8 @@ function firstPartyServer(
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: target.build.getTools(),
 	}));
-	handleToolCalls(server, observe, async (request) => {
+	handleToolCalls(server, observe, async (request, _extra, runsUnder) => {
+		runsUnder(target.connectionId);
 		const checked = withoutStaleAccountArgument(
 			request.params.arguments ?? {},
 			accountNames(target),
@@ -209,7 +224,8 @@ function remoteServer(
 			tools: await upstreamTools(held.connectionId, held.plugin, held),
 		})),
 	);
-	handleToolCalls(server, observe, async (request, extra) => {
+	handleToolCalls(server, observe, async (request, extra, runsUnder) => {
+		runsUnder(target.connectionId);
 		const args = request.params.arguments ?? {};
 		const checked = withoutStaleAccountArgument(
 			args,
@@ -230,10 +246,12 @@ function remoteServer(
 				),
 			);
 		} catch (error) {
-			if (!credentialRejected(error)) throw error;
-			return rejectedResult(
-				`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
-			);
+			if (credentialRejected(error))
+				return rejectedResult(
+					`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
+				);
+			if (extra.signal.aborted) throw error;
+			return upstreamFailure(target.plugin, error);
 		}
 	});
 	return server;
@@ -519,7 +537,7 @@ function multiServer(
 		}
 	};
 
-	handleToolCalls(server, observe, async (request, extra) => {
+	handleToolCalls(server, observe, async (request, extra, runsUnder) => {
 		const layout = await layoutForCall();
 		if (
 			layout?.accountsByTool.size === 0 &&
@@ -547,6 +565,7 @@ function multiServer(
 		);
 		if (!choice.ok)
 			return errorResult(choice.message, "tool", "invalid_account_argument");
+		runsUnder(choice.connectionId);
 
 		const account = target.accounts.find(
 			(candidate) => candidate.connectionId === choice.connectionId,
@@ -610,7 +629,10 @@ function multiServer(
 					: callUpstream(held, params, extra.signal, sessions),
 			);
 		} catch (error) {
-			if (!credentialRejected(error)) throw error;
+			if (!credentialRejected(error)) {
+				if (extra.signal.aborted) throw error;
+				return upstreamFailure(target.plugin, error);
+			}
 			layouts.delete(layoutKey(target));
 			const after = await target.resolve(choice.connectionId).catch(() => null);
 			const reconnectUrl =

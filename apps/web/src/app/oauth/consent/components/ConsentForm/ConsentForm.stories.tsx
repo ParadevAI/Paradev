@@ -45,6 +45,17 @@ export const OneOrganization: Story = {
 	},
 };
 
+export const ParadevCli: Story = {
+	args: { clientId: "superset-cli", clientName: "Superset CLI" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("heading", { name: "Authorize Paradev CLI" }),
+		).toBeVisible();
+		await expect(canvas.queryByText(/Superset/)).toBeNull();
+	},
+};
+
 export const SeveralOrganizations: Story = {
 	args: {
 		organizations: [

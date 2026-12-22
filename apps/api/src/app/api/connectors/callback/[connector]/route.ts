@@ -123,6 +123,7 @@ export async function GET(
 		sendPluginConnected({
 			userId: callback.userId,
 			organizationId: callback.organizationId,
+			connectionId: result.connectionId,
 			plugin: carried?.plugin ?? null,
 			connector: slug,
 			authMethod: method.type,

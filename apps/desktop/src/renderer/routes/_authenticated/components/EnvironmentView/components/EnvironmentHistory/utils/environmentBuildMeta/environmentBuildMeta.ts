@@ -17,7 +17,6 @@ export const BUILD_TRIGGER_LABELS: Record<
 	manual: msg({ message: "Manual" }),
 	daily: msg({ message: "Daily" }),
 	promote: msg({ message: "Manual" }),
-	release: msg({ message: "Release" }),
 };
 
 export const BUILD_STATUS_LABELS: Record<

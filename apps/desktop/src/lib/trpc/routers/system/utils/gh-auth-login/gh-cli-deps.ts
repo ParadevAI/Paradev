@@ -2,13 +2,9 @@ import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import {
-	getToolsBinDir,
-	resolveAppHomeDir,
-	withAppToolsOnPath,
-} from "@superset/agent-setup/paths";
+import { getToolsBinDir, resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { detectGit } from "@superset/shared/detect-git";
-import { getProcessEnvWithShellEnv } from "../../../utils/shell-env";
+import { getToolEnv } from "../../../utils/shell-env";
 import { type ResolvedGh, resolveGh } from "../resolve-gh";
 import {
 	finishPendingGitSetup,
@@ -22,12 +18,8 @@ function pendingMarkerPath(): string {
 	return path.join(resolveAppHomeDir(), "gh-setup-git-pending");
 }
 
-async function toolEnv(): Promise<Record<string, string>> {
-	return withAppToolsOnPath(await getProcessEnvWithShellEnv());
-}
-
 export async function resolveInstalledGh(): Promise<ResolvedGh | null> {
-	const env = await toolEnv();
+	const env = await getToolEnv();
 	return resolveGh({
 		appGhPath: path.join(getToolsBinDir(), "gh"),
 		runVersion: async (command) =>
@@ -47,7 +39,7 @@ async function ghCommand(): Promise<string> {
 export function createGhCliDeps(): GhAuthLoginDeps {
 	return {
 		hasUsableGit: async () => {
-			const env = await toolEnv();
+			const env = await getToolEnv();
 			const git = await detectGit({
 				platform: process.platform,
 				run: async (command, args) =>
@@ -56,7 +48,7 @@ export function createGhCliDeps(): GhAuthLoginDeps {
 			});
 			return git.installed;
 		},
-		toolEnv,
+		toolEnv: () => getToolEnv(),
 		gitShimDir: async () => {
 			const dir = path.join(resolveAppHomeDir(), "gh-git-shim");
 			await fs.promises.mkdir(dir, { recursive: true });
@@ -67,7 +59,7 @@ export function createGhCliDeps(): GhAuthLoginDeps {
 		},
 		runGh: async (args) => {
 			await execFileAsync(await ghCommand(), args, {
-				env: await toolEnv(),
+				env: await getToolEnv(),
 				timeout: 15_000,
 			});
 		},

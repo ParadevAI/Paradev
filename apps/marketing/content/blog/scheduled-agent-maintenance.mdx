@@ -1,23 +1,25 @@
 ---
 title: "Schedule an agent maintenance check you can review"
-description: "Set up a weekly Paradev automation that checks your repo on a connected host, then review its workspace, handle offline runs, and use a bounded prompt."
+description: "Set up a weekly Paradev automation that checks your repo in the cloud or on your own host. Review the report and handle missed runs."
 author: kiet
 date: 2026-09-22
+lastUpdated: 2026-12-17
 category: Engineering
 relatedSlugs:
   - parallel-coding-agents-guide
   - claude-code-codex-iphone
 ---
 
-Have an agent check your repository every week and leave a report you can review. Paradev Automations run the task on a computer you choose and keep the work in a workspace you can reopen.
+Have an agent check your repository every week and leave a report you can review. Paradev Automations run the task in Paradev Cloud or on your own host and keep the work in a workspace you can reopen.
 
 Start with a check that reports findings without changing files.
 
 ## Prepare the host and project
 
-Automations require **Paradev Pro or Enterprise**, an available target device, and an installed, authenticated agent. Choose a project with an existing test or lint command. Set up its dependencies and credentials on the host first.
+[Paradev Automations](https://docs.paradev.com/automations) come with every paid plan. Choose a project with a test or lint command and an agent you can sign in to. Your model subscription or API usage is separate.
 
-Use a connected machine that will be awake when the schedule fires. A remote host requires appropriate host membership; see [remote access](https://docs.paradev.com/remote-access). Your model subscription or API usage is separate from Paradev's plan.
+- **Cloud** runs the check while your laptop is off. Set up the project's dependencies in a [cloud environment](https://docs.paradev.com/cloud-workspaces). Runs count toward your cloud usage limit.
+- **Your own host** can use local services and credentials. Keep it awake and online at the scheduled time. For a shared host, check [remote access](https://docs.paradev.com/remote-access).
 
 ## Create a weekly maintenance check
 
@@ -52,7 +54,9 @@ A run marked **created** means Paradev created the workspace. It does **not** me
 
 ## Handle offline and duplicate runs
 
-If the target host is offline at dispatch time, the run fails and the schedule advances. Restore the host and inspect the recorded error. Use **Run now** to re-dispatch that automation, or **Retry all** on the **Mine** tab to re-dispatch all your automations whose latest run failed. Do not assume the missed work was completed later.
+If your own host is offline at the scheduled time, Paradev marks the run as **missed**. Bring the host back online and choose **Run now**. The schedule advances even if you skip that run.
+
+For a **failed** run, read the error in **Run History** and correct the cause before you retry. **Retry all** on the **Mine** tab retries every automation whose latest run failed.
 
 A retry can occasionally start the job twice. Write prompts that are safe to repeat, especially if a later version opens issues or pull requests.
 

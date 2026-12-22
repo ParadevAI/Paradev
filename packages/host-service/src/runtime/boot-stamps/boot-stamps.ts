@@ -18,14 +18,6 @@ import { type BoxLogEmit, boxLog } from "../box-logs";
 export interface SandboxBootReport {
 	/** The current boot's stamps in order, starting at its `boot.start`. */
 	stamps: BootStamp[];
-	runtime: {
-		node: string;
-		hostService: string;
-	};
-	/** The bundle the box is on (`current.bundle-hash`), null before the first boot. */
-	bundle: string | null;
-	/** Which of the boot runner's ready flags are up right now. */
-	ready: Record<string, boolean>;
 }
 
 function bootLogPath(): string | undefined {

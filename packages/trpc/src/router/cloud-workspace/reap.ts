@@ -16,15 +16,14 @@ import { recordBoxStopped } from "./sandbox-sleep";
 
 /** How long an archived workspace keeps its box running, so an undo finds it live. */
 export const ARCHIVE_STOP_DELAY_SECONDS = 60;
-/** How long an archived workspace keeps its stopped box for an unarchive to resume. */
+/** How long an archived workspace keeps its stopped box and drive for an unarchive. */
 export const ARCHIVE_GRACE_SECONDS = 7 * 24 * 60 * 60;
 
 export interface ReapArchivedCloudWorkspaceInput {
 	cloudWorkspaceId: string;
 	/** The archive this reap belongs to; a later archive queues its own. */
 	archivedAt: string;
-	/** `delete` only arrives from archives queued before the cleanup job; drop it 7 days after deploy. */
-	stage: "stop" | "delete";
+	stage: "stop";
 }
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
@@ -86,12 +85,6 @@ export async function reapArchivedCloudWorkspace(
 ): Promise<"stopped" | "skipped"> {
 	const row = await findRow(input.cloudWorkspaceId);
 	if (!isStillArchived(row, input)) {
-		return "skipped";
-	}
-	if (input.stage === "delete") {
-		console.log(
-			`[cloud-workspace] ${row.id} reap delete left to the cleanup job (rule 1)`,
-		);
 		return "skipped";
 	}
 	if (!(await runArchiveHook(row, input))) return "skipped";

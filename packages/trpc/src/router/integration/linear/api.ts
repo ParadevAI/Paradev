@@ -77,6 +77,7 @@ export interface LinearIssue {
 	priority: TaskPriority;
 	createdAt: string;
 	updatedAt: string;
+	dueDate: string | null;
 	state: LinearState;
 	assignee: LinearUser | null;
 	team: LinearTeam;
@@ -112,6 +113,30 @@ export interface LinearIssueFilter {
 	assignee?: { null: true } | { id: { eq: string } } | { isMe: { eq: true } };
 }
 
+export const linearIssueSortByValues = [
+	"createdAt",
+	"updatedAt",
+	"dueDate",
+	"priority",
+] as const;
+
+export interface LinearIssueSort {
+	by: (typeof linearIssueSortByValues)[number];
+	order: "asc" | "desc";
+}
+
+/** Linear sorts priority Descending as urgent first and no priority last, as Paradev does. */
+function sortInputFor(sort: LinearIssueSort) {
+	return [
+		{
+			[sort.by]: {
+				order: sort.order === "asc" ? "Ascending" : "Descending",
+				...(sort.by === "dueDate" ? { nulls: "last" } : {}),
+			},
+		},
+	];
+}
+
 const STATE_TYPE_ORDER: LinearStateType[] = [
 	"triage",
 	"backlog",
@@ -128,7 +153,7 @@ export const ISSUE_PAGE_SIZE = 50;
 const USER_FIELDS = "id name displayName email avatarUrl";
 const STATE_FIELDS = "id name type color position";
 const ISSUE_FIELDS = `
-	id identifier title url branchName priority createdAt updatedAt
+	id identifier title url branchName priority createdAt updatedAt dueDate
 	state { ${STATE_FIELDS} }
 	assignee { ${USER_FIELDS} }
 	team { id key name }
@@ -186,7 +211,12 @@ async function request<T>(
 
 export async function listIssues(
 	client: LinearClient,
-	input: { filter: LinearIssueFilter; cursor?: string; search?: string },
+	input: {
+		filter: LinearIssueFilter;
+		cursor?: string;
+		search?: string;
+		sort?: LinearIssueSort;
+	},
 ): Promise<LinearIssuePage> {
 	const variables = {
 		filter: input.filter,
@@ -205,6 +235,19 @@ export async function listIssues(
 			{ ...variables, term: input.search },
 		);
 		return toPage(data.searchIssues);
+	}
+	if (input.sort) {
+		const data = await request<{ issues: RawConnection<RawIssue> }>(
+			client,
+			`query SupersetSortedIssues($filter: IssueFilter, $first: Int!, $after: String, $sort: [IssueSortInput!]) {
+				issues(filter: $filter, first: $first, after: $after, sort: $sort) {
+					nodes { ${ISSUE_FIELDS} }
+					pageInfo { hasNextPage endCursor }
+				}
+			}`,
+			{ ...variables, sort: sortInputFor(input.sort) },
+		);
+		return toPage(data.issues);
 	}
 	const data = await request<{ issues: RawConnection<RawIssue> }>(
 		client,

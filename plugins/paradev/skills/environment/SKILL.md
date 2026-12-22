@@ -1,6 +1,6 @@
 ---
 name: environment
-description: Set up a Paradev (formerly Superset) cloud environment end to end from this machine - work out what the repositories need, set the environment's variables, boot a cloud box on it, get the project running there, store the environment's config.toml, and build or save it until new cloud workspaces start ready. Use when the user asks to set up, onboard, or finish a cloud environment, or when a setup session hands you an environment ID.
+description: Configure and verify Paradev (formerly Superset) cloud environments. Use when setting one up, finishing onboarding, or receiving an environment ID from a setup session.
 argument-hint: environment ID, or the repositories to set up
 allowed-tools: Bash(superset:*) Bash(paradev:*) Bash(setsid:*)
 ---
@@ -25,27 +25,15 @@ Terms you will use with the user:
 
 ## Work in the background
 
-A setup can take half an hour or more. Most of that time is installs, builds and checks, and the user does not have to watch them. Paradev notifies the user each time you ask a question and each time your turn ends, so they can do other work until then.
+Before the first command, tell the user once that setup can take 30 minutes
+or more. New workspaces will start with dependencies installed and the dev
+server running. They can work elsewhere while Paradev notifies them of questions
+and completion. In a chat host, tell them they can return later without promising
+notifications.
 
-If you did not tell the user this yet, tell them before the first command, in a few lines:
-
-- what they get: an environment where each new cloud workspace starts with the dependencies installed and the dev server running;
-- that you do this in the background, and that it can take half an hour or more;
-- that they can work in another workspace, and that Paradev notifies them when you have a question and when you finish.
-
-For example:
-
-```markdown
-I'll set up your cloud environment in the background. When it is done, each new cloud workspace starts with the dependencies installed and the dev server running. This can take half an hour or more, and you don't have to stay here: work in another workspace, and Paradev will notify you if I have a question and when I finish.
-```
-
-In a chat host there is no Paradev notification. Tell the user that they can leave and come back, not that Paradev notifies them.
-
-Then work so that this stays true:
-
-- Ask what steps 0 to 3 need from the user early and in one message, while the user is still there.
-- After that, ask only when you cannot continue without the answer: a secret value, or a decision the code does not make for you. Do all the work that does not need the answer first, then put every open question in one message.
-- Do not end your turn to report progress: it notifies the user for nothing. When the project first runs in the box, write one line that says what runs and on which port, and continue.
+Group questions for steps 0 to 3 in one early message. Later, finish independent
+work before asking for any missing secrets or decisions together. When the project
+first runs, report what runs and on which port, then continue without ending the turn.
 
 ## Inside a cloud box
 
@@ -60,24 +48,10 @@ A setup session often starts you in a box on the environment; its prompt says so
 
 ### Save this box
 
-`paradev environments replace` copies this box into the environment you were given and keeps its ID, name and variables. Do not use `paradev environments save`: it makes a new environment, and the one you were given stays without a snapshot. If the environment's `sourceKind` is already `fork`, it has a snapshot: ask the user before you replace it.
-
-The save keeps the checkout, the home directory and system packages. It drops `/workspace/.env`, `~/.gitconfig`, agent sign-ins, Claude chat history and shell history. Other files in home are kept, such as tool logins you made with your own commands: remove those first. Put system packages (`apt`) in `[install]` too: the next build starts from a bare box.
-
-The save stops this box for about a minute, then starts it again. Everything running in it stops, your turn too. So:
-
-1. Finish all other work. Write down the environment's `sourceRef` from `paradev environments list --json`: the save changes it.
-2. Start the save in the background with a delay. It checks the `sourceRef` again just before it saves, and stops if the snapshot changed since you looked:
-
-   ```bash
-   mkdir -p ~/.cache && E=<environment-id> R=<sourceRef you wrote down> setsid nohup sh -c 'sleep 60; now=$(paradev environments list --json | jq -r --arg e "$E" ".[] | select(.id == \$e) | .sourceRef"); [ "$now" = "$R" ] || { echo "Not saved: the snapshot changed from $R to $now. Ask the user before you replace it."; exit 1; }; paradev environments replace "$E" --workspace "$PARADEV_SANDBOX_WORKSPACE_ID" --yes' >~/.cache/paradev-environment-save.log 2>&1 </dev/null &
-   ```
-
-3. Send the final message at once. Keep it short, tell the user to wait for the restart before they reply, and to reply anyway if this workspace has not restarted after 3 minutes. Run no more commands.
-
-When the user comes back, check that the save worked: in `paradev environments list --json` the environment's `sourceRef` differs from the one you wrote down, and its `sourceKind` is `fork`. The server can still be saving for up to 5 minutes after the box restarts, so if the `sourceRef` did not change, check again every 30 seconds for 5 minutes. Only then is the save failed: read `~/.cache/paradev-environment-save.log`. It is empty after a save that worked, and after one that failed on the server once it stopped the box. Save again, and tell the user if it fails again. Then delete the log.
-
-If the box never restarted, the save can still have worked: the server saves even when it cannot start the box again. Do the same check.
+Before saving or checking a save after restart, read `references/save-box.md`.
+The save stops this session. Remove tool credentials first and get permission
+before replacing an existing snapshot. Use `paradev environments replace`
+to keep the environment ID. `environments save` creates a new environment.
 
 ## What a box already has
 

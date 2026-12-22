@@ -31,6 +31,7 @@ import { posthog } from "../../lib/analytics";
 import { decodeCursor, encodeCursor } from "../../lib/cursor";
 import { organizationFlagEnabled } from "../../lib/feature-flags";
 import { personProcedure } from "../../trpc";
+import { storedCloudWorkspaceStatuses } from "../cloud-workspace/client-status";
 import { requireActiveOrgRole } from "../utils/active-org";
 import {
 	bootKeysetSchema,
@@ -254,7 +255,8 @@ export function cloudRouterWith(deps: CloudDeps) {
 								workspace: input.workspace,
 								user: ctx.isAdmin ? input.user : undefined,
 								size: input.size,
-								status: input.status,
+								status:
+									input.status && storedCloudWorkspaceStatuses(input.status),
 								search: input.search,
 							},
 							groupBy: input.groupBy,

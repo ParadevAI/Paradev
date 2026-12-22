@@ -7,12 +7,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { memo, type ReactNode, useEffect, useState } from "react";
 import {
 	LuArchive,
-	LuArchiveRestore,
 	LuMonitor,
 	LuMonitorOff,
 	LuPin,
 	LuPinOff,
-	LuTrash2,
 } from "react-icons/lu";
 import { WorkspaceNameMarquee } from "renderer/components/WorkspaceNameMarquee";
 import { useFocusVisible } from "renderer/hooks/useFocusVisible";
@@ -99,7 +97,6 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 	const { t } = useLingui();
 	const navigate = useNavigate();
 	const isCloud = workspace.hostType === "cloud";
-	const isArchived = workspace.archivedAt != null;
 	// The local device is the one running this app — it can't be offline from
 	// its own point of view, whatever presence says.
 	const isDeviceOffline =
@@ -170,58 +167,33 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 			? t({ message: `${workspace.hostName}: device offline` })
 			: workspace.hostName;
 
-	const renderHoverActions = (actions: WorkspaceActions) =>
-		isArchived ? (
-			<>
-				{actions.canRestore ? (
+	const renderHoverActions = (actions: WorkspaceActions) => (
+		<>
+			{workspace.isInSidebar ? (
+				actions.canRemoveFromSidebar && !isCurrentRoute ? (
 					<RowHoverAction
-						label={
-							actions.isRestoreBlocked
-								? t({ message: `${workspace.hostName}: device offline` })
-								: t({ message: "Restore workspace" })
-						}
-						onClick={actions.restore}
-						disabled={actions.isRestoreBlocked}
+						label={t({ message: "Hide from Sidebar" })}
+						onClick={actions.removeFromSidebar}
 					>
-						<LuArchiveRestore className="size-3.5" />
+						<LuPinOff className="size-3.5" />
 					</RowHoverAction>
-				) : null}
-				{actions.canDelete ? (
-					<RowHoverAction
-						label={t({ message: "Delete workspace" })}
-						onClick={actions.openDeleteDialog}
-					>
-						<LuTrash2 className="size-3.5" />
-					</RowHoverAction>
-				) : null}
-			</>
-		) : (
-			<>
-				{workspace.isInSidebar ? (
-					actions.canRemoveFromSidebar && !isCurrentRoute ? (
-						<RowHoverAction
-							label={t({ message: "Hide from Sidebar" })}
-							onClick={actions.removeFromSidebar}
-						>
-							<LuPinOff className="size-3.5" />
-						</RowHoverAction>
-					) : null
-				) : (
-					<RowHoverAction
-						label={t({ message: "Show on Sidebar" })}
-						onClick={actions.addToSidebar}
-					>
-						<LuPin className="size-3.5" />
-					</RowHoverAction>
-				)}
+				) : null
+			) : (
 				<RowHoverAction
-					label={t({ message: "Archive workspace" })}
-					onClick={actions.archive}
+					label={t({ message: "Show on Sidebar" })}
+					onClick={actions.addToSidebar}
 				>
-					<LuArchive className="size-3.5" />
+					<LuPin className="size-3.5" />
 				</RowHoverAction>
-			</>
-		);
+			)}
+			<RowHoverAction
+				label={t({ message: "Archive workspace" })}
+				onClick={actions.archive}
+			>
+				<LuArchive className="size-3.5" />
+			</RowHoverAction>
+		</>
+	);
 
 	return (
 		<WorkspaceContextMenu workspace={workspace} isCurrentRoute={isCurrentRoute}>
@@ -230,18 +202,16 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 				<div
 					role="button"
 					aria-current={isCurrentRoute ? "page" : undefined}
-					// An archived row has nothing to open; Restore is its action.
-					aria-disabled={isArchived || undefined}
 					tabIndex={0}
 					onClick={() => {
-						if (!isArchived) setIsOpening(true);
+						setIsOpening(true);
 						actions.open();
 					}}
 					onKeyDown={(event) => {
 						if (event.target !== event.currentTarget) return;
 						if (event.key === "Enter" || event.key === " ") {
 							event.preventDefault();
-							if (!isArchived) setIsOpening(true);
+							setIsOpening(true);
 							actions.open();
 						}
 					}}
@@ -251,7 +221,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 					className={cn(
 						"group flex items-center gap-3 border-b border-border/40 px-6 py-3 text-sm outline-none transition-colors",
 						"focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset",
-						isArchived ? "cursor-default" : "cursor-pointer",
+						"cursor-pointer",
 						isCurrentRoute || isOpening
 							? "bg-muted hover:bg-muted focus-visible:bg-muted"
 							: "hover:bg-accent/50 focus-visible:bg-accent/50",
@@ -273,8 +243,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 							className={cn(
 								"min-w-0 font-medium",
 								// Done and dead states recede so live work owns the contrast.
-								isArchived ||
-									workspace.pr?.state === "merged" ||
+								workspace.pr?.state === "merged" ||
 									workspace.sandboxStatus === "failed"
 									? "text-muted-foreground"
 									: "text-foreground",
@@ -309,11 +278,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 							onClick={(event) => {
 								event.stopPropagation();
 								if (!workspace.pr) return;
-								// Opens the PR pane inside the workspace instead of GitHub;
-								// an archived workspace has no pane to open, so GitHub it is.
-								const ref = isArchived
-									? null
-									: pullRequestRefFromUrl(workspace.pr.url);
+								// Opens the PR pane inside the workspace instead of GitHub.
+								const ref = pullRequestRefFromUrl(workspace.pr.url);
 								if (!ref) {
 									window.open(workspace.pr.url, "_blank");
 									return;

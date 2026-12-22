@@ -82,7 +82,11 @@ Toolbar controls live in two menus, shared by both layouts:
 
 ## Archived Workspaces
 
-A host deletes a local workspace 7 days after you archive it. The Archived section header and the Archived board column say so. A remote host on an older version keeps archives for 15 days until it updates. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
+By default, a local workspace is eligible for deletion 1 day after you archive it. The host keeps your saved setting when you upgrade. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too. The Archived list and board show the duration when it is the same for all local archives.
+
+You have 1 minute to undo an archive before teardown starts. With **Immediately**, the host can delete the workspace after that minute. Cleanup can take longer. Restoring a workspace runs setup again if teardown succeeded.
+
+Older hosts may offer only Immediately, 3 days, and 7 days. Older versions without this setting used a fixed window of 7 or 15 days. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
 
 Before the delete, the host saves work that would be lost:
 
@@ -96,7 +100,7 @@ To get saved changes back, run `git worktree add -b <new-branch> ../recovered re
 
 Right-click an archived card in the **Deleted** or **Merged** lane (or an archived row in List view) and choose **Restore**. Paradev re-creates the worktree at its original path on its original branch and makes the workspace live again.
 
-- Only committed work comes back. Uncommitted changes of a workspace that the host deleted after 7 days are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
+- Only committed work comes back. Uncommitted changes of a workspace that the host deleted are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
 - Restore fails and the workspace stays archived if the branch no longer exists locally or on the remote.
 - Restore is unavailable while the device is offline.
 

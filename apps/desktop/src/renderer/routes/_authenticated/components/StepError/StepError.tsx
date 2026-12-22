@@ -21,7 +21,7 @@ export function StepError({ message, onRetry, fallback }: StepErrorProps) {
 					{message}
 				</span>
 			</div>
-			<div className="flex items-center justify-end gap-2">
+			<div className="flex flex-wrap items-center justify-end gap-2">
 				{fallback}
 				<Button type="button" size="sm" variant="outline" onClick={onRetry}>
 					<Trans>Try again</Trans>

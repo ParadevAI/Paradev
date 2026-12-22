@@ -133,6 +133,7 @@ export type ChatMarkdownProps = {
 	className?: string;
 	/** Renderers a surface adds on top of the shared skin, such as its own code block. */
 	components?: Components;
+	allowedTags?: StreamdownProps["allowedTags"];
 	/** Remark plugins a surface runs after Streamdown's own. */
 	remarkPlugins?: NonNullable<StreamdownProps["remarkPlugins"]>;
 	/** The text is finished, so an unclosed `*` or `**` is literal, not formatting still arriving. */
@@ -144,6 +145,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
 	children,
 	className,
 	components,
+	allowedTags,
 	remarkPlugins,
 	complete = false,
 }: ChatMarkdownProps): ReactNode {
@@ -171,6 +173,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
 		<Streamdown
 			className={cn("space-y-0 break-words", className)}
 			components={merged}
+			allowedTags={allowedTags}
 			// Without `animated`, Streamdown moves every block update into a
 			// transition, even the no-op one on mount: two extra commits per
 			// block. The animation runs only while `isAnimating`, so none plays.

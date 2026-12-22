@@ -1,0 +1,34 @@
+import { beforeAll, expect, test } from "bun:test";
+import { i18n } from "@superset/i18n";
+import { billingRefusal } from "./billingRefusal";
+
+beforeAll(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+const USAGE_LIMIT = "serverError.cloudWorkspace.usageLimitReached";
+
+function refusal(i18nKey: string, i18nParams?: Record<string, unknown>) {
+	return { data: { i18nKey, i18nParams } };
+}
+
+test("a usage limit refusal says when the allowance resets", () => {
+	const told = billingRefusal(
+		refusal(USAGE_LIMIT, { next: "buy", resetsAt: "2026-12-19T22:52:33.000Z" }),
+	);
+	expect(told?.title).toBe("Cloud usage limit reached");
+	expect(told?.message).toMatch(
+		/^Cloud workspaces can't start until the allowance resets on Dec (19|20), \d{1,2}:\d{2}\s[AP]M\.$/,
+	);
+});
+
+test("a usage limit refusal from a server that sends no reset time says only that usage is used up", () => {
+	for (const params of [{ next: "buy" }, { resetsAt: "soon" }, undefined]) {
+		expect(billingRefusal(refusal(USAGE_LIMIT, params))?.message).toBe(
+			"Cloud usage is used up for this period.",
+		);
+	}
+});
+
+test("an error that is not a billing refusal has no refusal copy", () => {
+	expect(billingRefusal(new Error("boom"))).toBeNull();
+	expect(billingRefusal(refusal("serverError.common.other"))).toBeNull();
+});

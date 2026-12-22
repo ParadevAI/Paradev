@@ -489,6 +489,30 @@ describe("a vendor rejecting the credential mid-session", () => {
 	});
 });
 
+describe("a plugin we host", () => {
+	test("a call names the connection it ran under", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const { client, close } = await connect(
+			hostedTarget("id-work", []),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			await client.callTool({ name: "send_email", arguments: { body: "hi" } });
+			expect(
+				observed.map(({ outcome, connectionId }) => ({
+					outcome,
+					connectionId,
+				})),
+			).toEqual([{ outcome: "ok", connectionId: "id-work" }]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("what a failed call is reported as", () => {
 	test("our own throw is the proxy's error, and a bad account argument is the tool's", async () => {
 		const observed: Parameters<ObserveToolCall>[0][] = [];
@@ -640,6 +664,7 @@ describe("a plugin with no usable connection", () => {
 					outcome: "needs_auth",
 					durationMs: expect.any(Number),
 					errorCode: "needs_auth",
+					connectionId: "conn-maya",
 				},
 			]);
 		} finally {
@@ -694,6 +719,7 @@ describe("a vendor tool with an output schema", () => {
 					outcome: "needs_auth",
 					durationMs: expect.any(Number),
 					errorCode: "needs_auth",
+					connectionId: "id-personal",
 				},
 			]);
 		} finally {
@@ -864,6 +890,7 @@ describe("a vendor that keeps state per MCP session", () => {
 			refuseNextResumed: undefined as Response | undefined,
 			refuseAll: undefined as number | undefined,
 			refuseToken: undefined as string | undefined,
+			unreachable: false,
 		};
 
 		const open = async () => {
@@ -901,6 +928,10 @@ describe("a vendor that keeps state per MCP session", () => {
 			url: string,
 			init?: RequestInit,
 		) => {
+			if (vendor.unreachable)
+				throw new TypeError("fetch failed", {
+					cause: new Error("connect ECONNREFUSED"),
+				});
 			const request = new Request(url, init);
 			if (
 				vendor.refuseAll ||
@@ -1035,7 +1066,7 @@ describe("a vendor that keeps state per MCP session", () => {
 		const kept = stored();
 		vendor.refuseNextResumed = jsonRpcError(400, -32602, "Invalid params");
 
-		await expect(callOnce(sessions, "project_get")).rejects.toThrow();
+		expect(await callOnce(sessions, "project_get")).toContain("Invalid params");
 		expect(vendor.initialized).toBe(1);
 		expect(stored()).toEqual(kept);
 	});
@@ -1106,9 +1137,72 @@ describe("a vendor that keeps state per MCP session", () => {
 		await callOnce(sessions, "switch_project", { project: "Production" });
 		const before = expired.length;
 		vendor.refuseNextResumed = new Response(null, { status: 500 });
-		await expect(callOnce(sessions, "project_get")).rejects.toThrow();
+		expect(await callOnce(sessions, "project_get")).toContain(
+			"failed to run the tool",
+		);
 
 		expect(expired).toHaveLength(before);
+	});
+
+	test("a vendor that fails or cannot be reached answers with a result that says whose failure it was", async () => {
+		const vendor = stubVendor();
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const call = async () => {
+			const { client, close } = await connect(remote, [], undefined, (one) =>
+				observed.push(one),
+			);
+			try {
+				return await client.callTool({ name: "project_get" });
+			} finally {
+				await close();
+			}
+		};
+
+		vendor.refuseAll = 502;
+		const down = await call();
+		vendor.refuseAll = undefined;
+		vendor.unreachable = true;
+		const unreachable = await call();
+
+		expect(down.isError).toBe(true);
+		expect(down._meta).toEqual({
+			"sh.superset/error": { source: "vendor", code: "http_502" },
+		});
+		expect(unreachable._meta).toEqual({
+			"sh.superset/error": { source: "proxy", code: "no_answer" },
+		});
+		expect(
+			observed.map(({ outcome, errorCode }) => ({ outcome, errorCode })),
+		).toEqual([
+			{ outcome: "vendor_error", errorCode: "http_502" },
+			{ outcome: "proxy_error", errorCode: "no_answer" },
+		]);
+	});
+
+	test("a call names the connection it ran under, whether or not it failed", async () => {
+		const vendor = stubVendor();
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const call = async () => {
+			const { client, close } = await connect(remote, [], undefined, (one) =>
+				observed.push(one),
+			);
+			try {
+				return await client.callTool({ name: "project_get" });
+			} finally {
+				await close();
+			}
+		};
+
+		await call();
+		vendor.refuseAll = 502;
+		await call();
+
+		expect(
+			observed.map(({ outcome, connectionId }) => ({ outcome, connectionId })),
+		).toEqual([
+			{ outcome: "ok", connectionId: "id-posthog" },
+			{ outcome: "vendor_error", connectionId: "id-posthog" },
+		]);
 	});
 
 	test("two first calls at once keep one vendor session and end the other", async () => {

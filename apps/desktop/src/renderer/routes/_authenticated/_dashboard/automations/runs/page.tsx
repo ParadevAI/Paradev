@@ -3,7 +3,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
 import { COMPANY } from "@superset/shared/constants";
-import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import {
@@ -22,7 +21,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@superset/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
 import { cn } from "@superset/ui/utils";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -30,7 +28,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
 	LuArrowLeft,
 	LuHistory,
-	LuMoonStar,
 	LuRotateCw,
 	LuTriangleAlert,
 } from "react-icons/lu";
@@ -41,6 +38,7 @@ import { DATA_TABLE_HEAD_CELL } from "renderer/routes/_authenticated/_dashboard/
 import { useFailedAutomations } from "renderer/routes/_authenticated/_dashboard/hooks/useFailedAutomations";
 import { HostOfflineRunDialog } from "../components/HostOfflineRunDialog";
 import { dispatchErrorCode, runErrorHelp } from "../utils/runErrorHelp";
+import { RunHistoryTabs } from "./components/RunHistoryTabs";
 import { RunRow } from "./components/RunRow";
 
 export const Route = createFileRoute(
@@ -49,8 +47,13 @@ export const Route = createFileRoute(
 	component: AutomationRunsPage,
 	validateSearch: (
 		search: Record<string, unknown>,
-	): { status?: "failed" | "missed"; scope?: "all" | "mine" } => ({
-		...(search.status === "failed" || search.status === "missed"
+	): {
+		status?: "failed" | "missed" | "unsuccessful";
+		scope?: "all" | "mine";
+	} => ({
+		...(search.status === "unsuccessful" ||
+		search.status === "failed" ||
+		search.status === "missed"
 			? { status: search.status }
 			: {}),
 		...(search.scope === "all" || search.scope === "mine"
@@ -58,9 +61,6 @@ export const Route = createFileRoute(
 			: {}),
 	}),
 });
-
-type Scope = "all" | "mine";
-type StatusFilter = "all" | "failed" | "missed";
 
 const PAGE_SIZE = 50;
 
@@ -70,28 +70,19 @@ function AutomationRunsPage() {
 	const utils = cloudTrpc.useUtils();
 	const { gateFeature } = usePaywall();
 
-	const { status: statusParam, scope: scopeParam } = Route.useSearch();
 	// Your own runs are the ones you can act on: the retry controls are
 	// owner-gated, so an unfiltered org view opens on failures that are not
 	// yours to restart. The stat cards count the org and pass scope=all.
-	const [scope, setScope] = useState<Scope>(scopeParam ?? "mine");
-	const [status, setStatus] = useState<StatusFilter>(statusParam ?? "all");
+	const { status = "all", scope = "mine" } = Route.useSearch();
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [expanded, setExpanded] = useState<Set<string>>(new Set());
 	const [hostOfflineRun, setHostOfflineRun] = useState<{
 		hostId: string | null;
 	} | null>(null);
 
-	// The sidebar badge counts failures, and this is the screen that shows
-	// them. Clearing it on the automations list would spend the signal before
-	// the user saw what it pointed at.
-	const { markMyFailuresSeen } = useFailedAutomations();
-	useEffect(() => {
-		markMyFailuresSeen();
-	}, [markMyFailuresSeen]);
-
 	const {
 		data,
+		isSuccess,
 		isPending,
 		isError,
 		error,
@@ -107,6 +98,14 @@ function AutomationRunsPage() {
 			getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
 		},
 	);
+
+	// The sidebar badge counts failures, and this is the screen that shows
+	// them. Clearing it on the automations list would spend the signal before
+	// the user saw what it pointed at.
+	const { markMyFailuresSeen } = useFailedAutomations();
+	useEffect(() => {
+		if (isSuccess) markMyFailuresSeen();
+	}, [isSuccess, markMyFailuresSeen]);
 
 	const runs = useMemo(
 		() => data?.pages.flatMap((page) => page.runs) ?? [],
@@ -232,7 +231,7 @@ function AutomationRunsPage() {
 								<LuArrowLeft className="size-4" />
 							</Button>
 							<h1 className="font-semibold text-xl tracking-tight">
-								<Trans>All runs</Trans>
+								<Trans>Run history</Trans>
 							</h1>
 						</div>
 						<a
@@ -245,87 +244,28 @@ function AutomationRunsPage() {
 						</a>
 					</div>
 
-					<div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-						<Tabs
-							value={scope}
-							onValueChange={(value) => {
-								if (value) setScope(value as Scope);
-							}}
-						>
-							<TabsList className="h-8 gap-1 bg-transparent p-0">
-								<TabsTrigger
-									value="all"
-									className="h-8 rounded-md px-3 data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground"
-								>
-									<span className="text-sm">
-										<Trans>All</Trans>
-									</span>
-								</TabsTrigger>
-								<TabsTrigger
-									value="mine"
-									className="h-8 rounded-md px-3 data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground"
-								>
-									<span className="text-sm">
-										<Trans>Mine</Trans>
-									</span>
-								</TabsTrigger>
-							</TabsList>
-						</Tabs>
-
-						<div className="flex items-center gap-2">
-							<Button
-								type="button"
-								variant={status === "failed" ? "default" : "outline"}
-								size="sm"
-								className="h-8 gap-1.5 px-3"
-								onClick={() =>
-									setStatus((prev) => (prev === "failed" ? "all" : "failed"))
-								}
-							>
-								<LuTriangleAlert className="size-3.5" />
-								<Trans>Needs a retry</Trans>
-							</Button>
-							<Button
-								type="button"
-								variant={status === "missed" ? "default" : "outline"}
-								size="sm"
-								className="h-8 gap-1.5 px-3"
-								onClick={() =>
-									setStatus((prev) => (prev === "missed" ? "all" : "missed"))
-								}
-							>
-								<LuMoonStar className="size-3.5" />
-								<Trans>Missed</Trans>
-							</Button>
-							{selectedAutomationIds.length > 0 && (
-								<Button
-									type="button"
-									size="sm"
-									className="h-8 gap-1.5 px-3"
-									disabled={runAgainMutation.isPending}
-									onClick={() =>
-										gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-											runAgainMutation.mutate(selectedAutomationIds),
-										)
-									}
-								>
-									<SpinningIcon
-										icon={LuRotateCw}
-										className={cn(
-											"size-3.5",
-											runAgainMutation.isPending && "animate-spin",
-										)}
-									/>
-									<Trans>Run again</Trans>
-									<span className="tabular-nums text-xs opacity-70">
-										{selectedAutomationIds.length}
-									</span>
-								</Button>
-							)}
-						</div>
-					</div>
-
-					<div className="mt-3">
+					<RunHistoryTabs
+						status={status}
+						scope={scope}
+						onChange={(next) => {
+							setSelected(new Set());
+							void navigate({
+								to: "/automations/runs",
+								search: {
+									scope: next.scope,
+									status: next.status === "all" ? undefined : next.status,
+								},
+								replace: true,
+							});
+						}}
+						selectedCount={selectedAutomationIds.length}
+						isRunning={runAgainMutation.isPending}
+						onRunAgain={() =>
+							gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
+								runAgainMutation.mutate(selectedAutomationIds),
+							)
+						}
+					>
 						{showLoading ? (
 							<div className="space-y-2">
 								{["a", "b", "c", "d", "e", "f"].map((key) => (
@@ -370,22 +310,20 @@ function AutomationRunsPage() {
 									</EmptyMedia>
 									<EmptyTitle>
 										{status === "failed" ? (
-											<Trans>Nothing needs a retry</Trans>
+											<Trans>No failed runs.</Trans>
 										) : status === "missed" ? (
 											<Trans>Nothing was missed</Trans>
+										) : status === "unsuccessful" ? (
+											<Trans>Nothing needs a retry</Trans>
 										) : (
 											<Trans>No runs yet</Trans>
 										)}
 									</EmptyTitle>
-									<EmptyDescription>
-										{status === "failed" ? (
-											<Trans>No failed runs.</Trans>
-										) : status === "missed" ? (
-											<Trans>Every run so far found a host online.</Trans>
-										) : (
+									{status === "all" && (
+										<EmptyDescription>
 											<Trans>Runs appear here once an automation fires.</Trans>
-										)}
-									</EmptyDescription>
+										</EmptyDescription>
+									)}
 								</EmptyHeader>
 							</Empty>
 						) : (
@@ -452,27 +390,27 @@ function AutomationRunsPage() {
 								</Table>
 							</div>
 						)}
-					</div>
 
-					{hasNextPage && (
-						<div className="mt-4 flex justify-center">
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								disabled={isFetchingNextPage}
-								onClick={() => {
-									void fetchNextPage();
-								}}
-							>
-								{isFetchingNextPage ? (
-									<Trans>Loading…</Trans>
-								) : (
-									<Trans>Load more</Trans>
-								)}
-							</Button>
-						</div>
-					)}
+						{hasNextPage && (
+							<div className="mt-4 flex justify-center">
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									disabled={isFetchingNextPage}
+									onClick={() => {
+										void fetchNextPage();
+									}}
+								>
+									{isFetchingNextPage ? (
+										<Trans>Loading…</Trans>
+									) : (
+										<Trans>Load more</Trans>
+									)}
+								</Button>
+							</div>
+						)}
+					</RunHistoryTabs>
 				</div>
 			</div>
 

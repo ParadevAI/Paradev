@@ -85,6 +85,7 @@ import {
 	WorkDrawer,
 	type WorkDrawerHandle,
 } from "../WorkDrawer";
+import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
@@ -912,6 +913,12 @@ export function SessionView({
 						onSetUp={insertSetupPrompt}
 					/>
 				)}
+				{!usageLimitNotice && terminalId && (
+					<AccountLimitNotice
+						terminalId={terminalId}
+						workspaceId={workspaceId}
+					/>
+				)}
 				<WorkDrawer
 					notice={
 						subagentNotice || usageLimitNotice ? (
@@ -969,7 +976,6 @@ export function SessionView({
 					onFork={onFork ? forkWithTranscript : undefined}
 					canForkToWorktree={canForkToWorktree}
 					onOpenFind={focusedSubagentId ? undefined : openFind}
-					usageLimited={!held && usageLimit !== undefined}
 					workspaceId={workspaceId}
 				/>
 			</ComposerDropZone>

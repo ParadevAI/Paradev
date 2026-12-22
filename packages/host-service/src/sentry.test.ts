@@ -36,10 +36,6 @@ describe("hostSentryOptions", () => {
 		}
 	});
 
-	it("needs no Sazabi URL", () => {
-		expect(hostSentryOptions(DSNS, "org")).not.toBe(null);
-	});
-
 	it("names the release from the env, else the version of this build", () => {
 		expect(
 			hostSentryOptions({ ...DSNS, HOST_SERVICE_SENTRY_RELEASE: "2.0.15" }, "o")
@@ -164,20 +160,10 @@ describe("hostBoxLogs", () => {
 		expect(record?.attributes["log.source"]).toBe("host-service");
 	});
 
-	it("redacts the host secret, the intake credential, the DSN and the Sazabi URL", async () => {
-		const sazabi = "https://otlp-key.intake.sazabi.invalid/k";
-		const { logs, sent } = boxLogsOf({
-			...BOX,
-			...DSNS,
-			HOST_SERVICE_SAZABI_OTLP_URL: sazabi,
-		});
-		logs?.emit(
-			"warn",
-			`[x] ${boxLogCredential(BOX)} ${HOST_SECRET} ${DSN} ${sazabi}`,
-		);
+	it("redacts the host secret, the intake credential and the DSN", async () => {
+		const { logs, sent } = boxLogsOf({ ...BOX, ...DSNS });
+		logs?.emit("warn", `[x] ${boxLogCredential(BOX)} ${HOST_SECRET} ${DSN}`);
 		const [record] = await sent();
-		expect(String(record?.body)).toBe(
-			"[x] [redacted] [redacted] [redacted] [redacted]",
-		);
+		expect(String(record?.body)).toBe("[x] [redacted] [redacted] [redacted]");
 	});
 });

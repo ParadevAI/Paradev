@@ -10,6 +10,7 @@ import {
 } from "../../../runtime/filesystem/filesystem";
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, queryProcedure, router } from "../../index";
+import { readChatImage } from "./readChatImage";
 
 type FsErrnoCode =
 	| "ENOENT"
@@ -249,6 +250,15 @@ export const filesystemRouter = router({
 				}
 				throw error;
 			}
+		}),
+
+	readChatImage: queryProcedure
+		.input(z.object({ workspaceId: z.string(), source: z.string() }))
+		.query(({ ctx, input }) => {
+			const root = ctx.runtime.filesystem.resolveWorkspaceRoot(
+				input.workspaceId,
+			);
+			return readChatImage(root, input.source);
 		}),
 
 	readFile: queryProcedure

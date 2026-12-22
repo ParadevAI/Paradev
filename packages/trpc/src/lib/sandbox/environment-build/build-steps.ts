@@ -10,6 +10,7 @@ import {
 	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
+import { organizationWorkspaceDriveBytes } from "../../billing/plan";
 import { logControl } from "../../control-log";
 import {
 	SEAL_TEMPLATE_SCRIPT,
@@ -186,6 +187,9 @@ export async function createTemplateBox(
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
+	const templateMaxSize = templateFrom
+		? undefined
+		: await organizationWorkspaceDriveBytes(build.organizationId);
 	const sessionId = await within(
 		createBuildBox({
 			name: templateBoxName(build.id),
@@ -197,6 +201,7 @@ export async function createTemplateBox(
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 			templateDrive,
 			templateFrom,
+			templateMaxSize,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,

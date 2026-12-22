@@ -70,15 +70,6 @@ export const legacyWorkspaceRouter = {
 			},
 		),
 
-	setTask: personProcedure
-		.input(
-			z.object({
-				workspaceId: z.string().uuid(),
-				taskId: z.string().uuid().nullable(),
-			}),
-		)
-		.mutation(async () => ({ success: true as const, txid: null })),
-
 	update: personProcedure
 		.input(
 			z.object({

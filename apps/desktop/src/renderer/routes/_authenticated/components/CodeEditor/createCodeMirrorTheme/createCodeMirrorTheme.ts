@@ -4,6 +4,7 @@ import {
 	resolveFontVariantLigatures,
 } from "renderer/lib/editor-typography";
 import { getEditorTheme, type Theme, withAlpha } from "shared/themes";
+import { shallow } from "zustand/vanilla/shallow";
 import {
 	DEFAULT_CODE_EDITOR_FONT_FAMILY,
 	DEFAULT_CODE_EDITOR_FONT_SIZE,
@@ -18,11 +19,28 @@ interface CodeEditorFontSettings {
 	ligatures?: boolean;
 }
 
+interface CachedEditorTheme {
+	fillHeight: boolean;
+	fontSettings: CodeEditorFontSettings;
+	extension: ReturnType<typeof EditorView.theme>;
+}
+
+// CodeMirror keeps each generated theme's CSS rules in the document after the editor closes.
+const MAX_VARIANTS_PER_THEME = 8;
+const variantsByTheme = new WeakMap<Theme, CachedEditorTheme[]>();
+
 export function createCodeMirrorTheme(
 	theme: Theme,
 	fontSettings: CodeEditorFontSettings,
 	fillHeight: boolean,
 ) {
+	const variants = variantsByTheme.get(theme) ?? [];
+	const cached = variants.find(
+		(variant) =>
+			variant.fillHeight === fillHeight &&
+			shallow(variant.fontSettings, fontSettings),
+	);
+	if (cached) return cached.extension;
 	const fontSize = fontSettings.fontSize ?? DEFAULT_CODE_EDITOR_FONT_SIZE;
 	const lineHeight = resolveEditorLineHeight(fontSize, fontSettings.lineHeight);
 	const editorTheme = getEditorTheme(theme);
@@ -30,7 +48,7 @@ export function createCodeMirrorTheme(
 	const activeLineBackground = accentOverlay;
 	const selectionBackground = accentOverlay;
 
-	return EditorView.theme(
+	const extension = EditorView.theme(
 		{
 			"&": {
 				height: fillHeight ? "100%" : "auto",
@@ -183,4 +201,12 @@ export function createCodeMirrorTheme(
 			dark: theme.type === "dark",
 		},
 	);
+	variants.unshift({
+		fillHeight,
+		fontSettings: { ...fontSettings },
+		extension,
+	});
+	if (variants.length > MAX_VARIANTS_PER_THEME) variants.pop();
+	variantsByTheme.set(theme, variants);
+	return extension;
 }

@@ -2,7 +2,7 @@
 title: "How to Send GitHub Pull Request Review Comments Back to a Coding Agent (2026)"
 description: "Send GitHub pull request review comments to a coding agent so it fixes them: the gh CLI, Copilot and Claude routes, and Paradev compared."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-12
 type: "tutorial"
 competitors:
   - claude-code
@@ -31,16 +31,16 @@ Paradev publishes this guide. Details about other tools come from their own docs
 
 ## How can I send GitHub pull request review comments back to a coding agent so it fixes them?
 
-Pick one of three routes: fetch the comments yourself with `gh`, ask a vendor's agent on GitHub, or send them from a tool that already has the PR and the agent in one place. All three end the same way: the agent's fix lands on the PR branch and you read the diff before you ask for review again. Where the agent leaves the change uncommitted, review it, then commit and push.
+Pick one of three routes: send them from Paradev, which shows the pull request and the agent in one app; fetch the comments yourself with `gh`; or ask a vendor's agent on GitHub, such as Copilot or the Claude Code action. All three end the same way: the agent's fix lands on the PR branch and you read the diff before you ask for review again. Where the agent leaves the change uncommitted, review it, then commit and push.
 
 | Route | You start it by | What the agent receives | Where the agent runs |
 | --- | --- | --- | --- |
+| Paradev Pull requests view | Selecting lines in the **Code** tab | File, line range, diff side, and your comment | A Paradev workspace with the PR checked out |
+| Paradev GitHub trigger (Pro) | A reviewer leaving a comment | The event details and payload, then your prompt | A workspace on the device you picked |
 | `gh` and one prompt | Running a command, then pasting into Claude Code, Codex, or another CLI agent | Whatever you fetch: file, line, comment text, diff hunk | Your checkout of the PR branch |
 | GitHub Copilot cloud agent | An `@copilot` mention on the PR, or **Fix with Copilot** on a review comment | The comment or batch you picked | GitHub's cloud |
 | Claude Code GitHub Actions | An `@claude` mention in a PR comment | Your comment | A GitHub Actions workflow in your repository |
 | VS Code agents | **New Session from Pull Request**, then **Submit Feedback** | Your inline comments | Your local clone |
-| Paradev Pull requests view | Selecting lines in the **Code** tab | File, line range, diff side, and your comment | A Paradev workspace with the PR checked out |
-| Paradev GitHub trigger (Pro) | A reviewer leaving a comment | The event details and payload, then your prompt | A workspace on the device you picked |
 
 ## How do I fetch review comments with `gh` and hand them to an agent?
 
@@ -126,10 +126,10 @@ Whichever way you choose, the change waits in a workspace. Read it in the **Chan
 
 ## Which route should I pick?
 
+- **You want to choose the agent per comment, run it on your own machine with your local services, and keep some instructions off GitHub:** Paradev.
 - **One PR, right now:** the `gh` route. No setup.
 - **Your team lives on github.com and pays for Copilot:** `@copilot` or **Fix with Copilot**.
 - **You want Claude Code to answer mentions on GitHub:** the Claude Code action.
-- **You want to choose the agent per comment, run it on your own machine with your local services, and keep some instructions off GitHub:** Paradev.
 
 ## Frequently Asked Questions
 
@@ -143,7 +143,7 @@ Use the GraphQL `reviewThreads` field and keep threads where `isResolved` is fal
 
 ### Can Claude Code or Codex fix review comments on a pull request?
 
-Yes, and so can Codex. Locally, give either one the comments with the `gh` route. On GitHub, set up Claude Code GitHub Actions and mention `@claude` in a PR comment. In Paradev, select the lines in the PR's **Code** tab and send the comment to a Claude Code or Codex session.
+Yes, both can. Locally, give either one the comments with the `gh` route. On GitHub, set up Claude Code GitHub Actions and mention `@claude` in a PR comment. In Paradev, select the lines in the PR's **Code** tab and send the comment to a Claude Code or Codex session.
 
 ### Can an agent start on its own when a reviewer comments?
 

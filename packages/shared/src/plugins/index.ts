@@ -586,6 +586,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "launchdarkly",
+		version: "1.0.0",
+		description: "Manage feature flags, experiments and releases",
+		interface: { displayName: "LaunchDarkly", category: "Developer tools" },
+		mcpServers: {
+			launchdarkly: { type: "http", url: "https://mcp.launchdarkly.com/mcp" },
+		},
+	},
+	{
 		name: "betterstack",
 		version: "1.0.0",
 		description: "Investigate incidents, logs, metrics and uptime",

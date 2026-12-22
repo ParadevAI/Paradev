@@ -52,8 +52,8 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import {
 	BOARD_COLUMN_LABELS,
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { SaveViewPopover } from "../SaveViewPopover";
@@ -111,10 +111,6 @@ export function V2WorkspacesFilterBar({
 	);
 	const setStatusFilters = useWorkspacesFilterStore(
 		(state) => state.setStatusFilters,
-	);
-	const showArchived = useWorkspacesFilterStore((state) => state.showArchived);
-	const setShowArchived = useWorkspacesFilterStore(
-		(state) => state.setShowArchived,
 	);
 	const activeViewId = useWorkspacesFilterStore((state) => state.activeViewId);
 	const savedViews = useWorkspacesFilterStore((state) => state.savedViews);
@@ -204,12 +200,6 @@ export function V2WorkspacesFilterBar({
 					}
 				/>
 			))}
-			{showArchived ? (
-				<FilterChip
-					label={t({ message: "Archived shown" })}
-					onRemove={() => setShowArchived(false)}
-				/>
-			) : null}
 
 			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
@@ -382,7 +372,7 @@ export function V2WorkspacesFilterBar({
 							</span>
 						</DropdownMenuSubTrigger>
 						<DropdownMenuSubContent className="min-w-[12rem]">
-							{BOARD_COLUMN_ORDER.map((column: BoardColumnKey) => (
+							{LIVE_BOARD_COLUMNS.map((column: BoardColumnKey) => (
 								<DropdownMenuCheckboxItem
 									indicator="end"
 									key={column}

@@ -2,6 +2,7 @@ import {
 	LEGACY_WORKSPACE_ATTACHMENTS_DIR,
 	WORKSPACE_ATTACHMENTS_DIR,
 } from "@superset/shared/workspace-attachments";
+import { z } from "zod";
 import { parsePastedText } from "../pastedText/pastedText";
 import { splitQuotedReplies } from "../quotedReplies/quotedReplies";
 
@@ -72,13 +73,39 @@ export function formatAttachmentTag({
 	return `<attachment ${attributes.join(" ")} />`;
 }
 
+type AutomationTrigger = { prefix: string; id: string | undefined };
+
+const automationId = z.uuid();
+
+function readAutomationTrigger(message: string): AutomationTrigger | undefined {
+	const match =
+		/^<automation_trigger_info>\r?\n([\s\S]*?)\r?\n<\/automation_trigger_info>(?:\r?\n<timestamp>[^<\r\n]+<\/timestamp>)?(?:(?:\r?\n)+|$)/.exec(
+			message,
+		);
+	if (!match?.[1]) return;
+	try {
+		const info = JSON.parse(match[1]);
+		if (typeof info?.automationId !== "string" || !info.triggerContext) return;
+		return {
+			prefix: match[0],
+			id: automationId.safeParse(info.automationId).data,
+		};
+	} catch {
+		return;
+	}
+}
+
 export function parseAttachmentTags(message: string): {
+	automation?: AutomationTrigger;
 	text: string;
 	attachments: AttachmentTag[];
 	pastedTexts: string[];
 	quotes: string[];
 } {
-	const quoted = splitQuotedReplies(message);
+	const automation = readAutomationTrigger(message);
+	const quoted = splitQuotedReplies(
+		message.slice(automation?.prefix.length ?? 0),
+	);
 	const { text, pastes } = parsePastedText(quoted.text);
 	const attachments: AttachmentTag[] = [];
 	const rest = text.replace(
@@ -94,6 +121,7 @@ export function parseAttachmentTags(message: string): {
 		},
 	);
 	return {
+		...(automation && { automation }),
 		text: rest.trim(),
 		attachments,
 		pastedTexts: pastes,

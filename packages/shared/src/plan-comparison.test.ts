@@ -72,6 +72,21 @@ describe("comparisonValue", () => {
 		]);
 	});
 
+	test("the disk per workspace shows in GB or TB, and Vercel's 1 TB default for a cloud plan with no drive feature", () => {
+		const catalog = [
+			family("pro", 20, null, null),
+			{ ...family("team", 60, 1200, 5), workspaceDriveGb: 250 },
+			family("ultra", 200, 4000, 10),
+		];
+		expect(rowValues("workspaceDisk", catalog)).toEqual([
+			null,
+			null,
+			"250 GB",
+			"1 TB",
+			expect.objectContaining({ message: "Custom" }),
+		]);
+	});
+
 	test("cloud rows read each plan's catalog values", () => {
 		const catalog = [
 			family("pro", 20, null, null),
