@@ -1,4 +1,8 @@
-import type { ChatState } from "../chat-state/chat-state.ts";
+import {
+	type ChatState,
+	messageLoadOf,
+	type ServerUnread,
+} from "../chat-state/chat-state.ts";
 import type { ChatRead, Message } from "../model/model.ts";
 
 /** Unread counts stop here, as the server counts them; a badge shows "99" for anything more. */
@@ -43,8 +47,8 @@ const countsAsUnread = (state: ChatState, m: Message) =>
 
 /**
  * Each chat's unread count, up to 99: messages after the viewer's read that others and Devs wrote (all of them in a
- * chat never read). Counted from the loaded messages, which are each chat's latest 200, so a read further back than
- * those is 99 anyway.
+ * chat never read). Counted from the messages held where they go back to the read; else the server's count, plus the
+ * ones that came after it.
  */
 export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
 	const readAt = new Map<string, string>();
@@ -52,8 +56,17 @@ export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
 		if (r.reader.kind === "person" && r.reader.id === state.meId)
 			readAt.set(r.chatId, r.messageAt);
 	const counts = new Map<string, number>(state.chats.map((c) => [c.id, 0]));
+	const fromServer = new Map<string, ServerUnread>();
+	for (const [chatId, server] of Object.entries(state.serverUnread ?? {})) {
+		if (holdsBackTo(state, chatId, readAt.get(chatId))) continue;
+		fromServer.set(chatId, server);
+		if ((readAt.get(chatId) ?? "") < server.upTo)
+			counts.set(chatId, Math.min(server.count, UNREAD_MAX));
+	}
 	for (const m of state.messages) {
 		const after = readAt.get(m.chatId);
+		const server = fromServer.get(m.chatId);
+		if (server && m.at <= server.upTo) continue;
 		if ((after === undefined || m.at > after) && countsAsUnread(state, m))
 			counts.set(
 				m.chatId,
@@ -63,6 +76,20 @@ export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
 	return counts;
 }
 
+/** Whether every message of the chat after `readAt` (all of them when never read) is held. */
+function holdsBackTo(
+	state: ChatState,
+	chatId: string,
+	readAt: string | undefined,
+): boolean {
+	if (messageLoadOf(state, chatId)) return false;
+	if (!state.olderMessages?.[chatId]?.hasMore) return true;
+	const oldest = state.messages.find(
+		(m) => m.chatId === chatId && !m.id.startsWith("local-"),
+	);
+	return !!oldest && readAt !== undefined && oldest.at <= readAt;
+}
+
 /** The app icon's badge (the Mac's Dock, the iPhone's home screen): every chat's unread messages, added up. */
 export function unreadTotal(state: ChatState): number {
 	let total = 0;
@@ -70,8 +97,12 @@ export function unreadTotal(state: ChatState): number {
 	return total;
 }
 
-/** The message to mark read when the chat is on screen: its newest the server has, if the viewer's read is before it. */
+/**
+ * The message to mark read when the chat is on screen: its newest the server has, if the viewer's read is before it.
+ * Null while the chat's messages are still to load: the viewer has not seen them.
+ */
 export function readTarget(state: ChatState, chatId: string): Message | null {
+	if (messageLoadOf(state, chatId)?.have === "last") return null;
 	let newest: Message | undefined;
 	for (const m of state.messages)
 		if (m.chatId === chatId && !m.id.startsWith("local-")) newest = m;

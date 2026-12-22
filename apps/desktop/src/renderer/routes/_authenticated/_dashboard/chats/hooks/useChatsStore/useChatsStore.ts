@@ -133,11 +133,11 @@ export function useChatsStore(organizationId: string) {
 	const live = useMemo(
 		() => ({
 			subscribe,
-			loadOlderMessages: createMessageHistory({
+			history: createMessageHistory({
 				api,
 				getState: () => stateRef.current,
 				update,
-			}).loadOlderMessages,
+			}),
 			reads: createReadMarker({
 				send: api.markRead,
 				getState: () => stateRef.current,
@@ -155,6 +155,7 @@ export function useChatsStore(organizationId: string) {
 		}),
 		[api, update, subscribe],
 	);
+	useEffect(() => subscribe(live.history.heard), [subscribe, live]);
 	useEffect(() => live.reads.stop, [live]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new message in the chat on screen is read too
 	useEffect(() => live.reads.changed(), [live, state?.messages]);

@@ -207,9 +207,13 @@ export function questionCardState(
 	}
 }
 
+/** Where to look for open questions: the server's list, which goes back further than the messages held, else those. */
+export const questionMessages = (state: ChatState): Message[] =>
+	state.openQuestions ?? state.messages;
+
 /** Open questions in a chat that the viewer may answer, oldest first: the chat list flags the chat until they do. */
 export function questionsAwaiting(state: ChatState, chatId: string): Message[] {
-	return state.messages.filter(
+	return questionMessages(state).filter(
 		(m) =>
 			m.chatId === chatId &&
 			m.question?.status === "open" &&
@@ -225,7 +229,7 @@ export function awaitingQuestionsByChat(
 	state: ChatState,
 ): ReadonlyMap<string, Message[]> {
 	const byChat = new Map<string, Message[]>();
-	for (const m of state.messages) {
+	for (const m of questionMessages(state)) {
 		if (
 			m.question?.status !== "open" ||
 			!mayAnswer(state, m.chatId, m.question)
@@ -243,7 +247,7 @@ export function openTaskQuestions(
 	state: ChatState,
 ): ReadonlyMap<string, Message> {
 	const byTask = new Map<string, Message>();
-	for (const m of state.messages)
+	for (const m of questionMessages(state))
 		if (m.question?.taskId && m.question.status === "open")
 			byTask.set(m.question.taskId, m);
 	return byTask;
@@ -270,7 +274,7 @@ export function taskWaitingLabel(
 	return waitingLabel(
 		state,
 		lastMatch(
-			state.messages,
+			questionMessages(state),
 			(m) => m.question?.taskId === taskId && m.question.status === "open",
 		),
 	);
@@ -288,11 +292,15 @@ export function taskWaitingLabels(
 
 /** Replaces the question on its message (an answer, an expiry); messages without it are left alone. */
 export function withQuestion(state: ChatState, question: Question): ChatState {
-	if (!state.messages.some((m) => m.question?.id === question.id)) return state;
+	const asks = (m: Message) => m.question?.id === question.id;
+	if (!state.messages.some(asks) && !state.openQuestions?.some(asks))
+		return state;
+	const replaced = (m: Message) => (asks(m) ? { ...m, question } : m);
 	return {
 		...state,
-		messages: state.messages.map((m) =>
-			m.question?.id === question.id ? { ...m, question } : m,
-		),
+		messages: state.messages.map(replaced),
+		...(state.openQuestions
+			? { openQuestions: state.openQuestions.map(replaced) }
+			: {}),
 	};
 }

@@ -3,6 +3,7 @@ import {
 	type ChatState,
 	type Dev,
 	type Message,
+	messageLoadOf,
 	ownedByGroup,
 	type Task,
 	type TriggerBatch,
@@ -17,6 +18,7 @@ import type {
 	ApiApp,
 	ApiDev,
 	ApiGroup,
+	ApiMessage,
 	CreatedApp,
 	CreatedChat,
 	RealtimeEvent,
@@ -34,7 +36,7 @@ import {
 	toTaskView,
 	toTriggerBatch,
 } from "../from-api/from-api.ts";
-import { localNoteId } from "../optimistic/optimistic.ts";
+import { isLocalId, localNoteId } from "../optimistic/optimistic.ts";
 
 /**
  * Applies a server change to the state. Idempotent, because the same change arrives twice for our own writes: once as
@@ -47,7 +49,8 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 		case "message.deleted":
 			return withoutMessage(state, event.messageId);
 		case "message.updated":
-			return hasChat(state, event.message.groupId)
+			return hasChat(state, event.message.groupId) &&
+				!isUnheld(state, event.message)
 				? withFreshQuotes(
 						upsertMessage(state, toMessage(event.message)),
 						event.message.id,
@@ -235,6 +238,13 @@ export function removeGroup(state: ChatState, groupId: string): ChatState {
 		devs,
 		chats: state.chats.filter((c) => c.id !== groupId),
 		messages: state.messages.filter((m) => m.chatId !== groupId),
+		...(state.openQuestions
+			? {
+					openQuestions: state.openQuestions.filter(
+						(m) => m.chatId !== groupId,
+					),
+				}
+			: {}),
 		tasks: state.tasks.filter((t) => t.chatId !== groupId),
 		apps: state.apps.filter((a) => a.chatId !== groupId),
 		...(state.triggerBatches
@@ -281,10 +291,10 @@ export function applySentMessage(
 	if (task) next = upsertTask(next, toTask(task));
 	// The picture this device sent stays its own copy: drawing the server's link instead would blink while it loads.
 	const localUri = optimistic?.localUri;
-	return upsertMessage(
-		next,
-		localUri ? { ...toMessage(message), localUri } : toMessage(message),
-	);
+	const sent = localUri
+		? { ...toMessage(message), localUri }
+		: toMessage(message);
+	return upsertMessage(withOpenQuestion(next, sent), sent);
 }
 
 /** The app keeps its client-chosen id, so only our optimistic "You added…" note needs swapping for the server's. */
@@ -317,6 +327,31 @@ export function applyUpdatedApp(state: ChatState, incoming: ApiApp): ChatState {
 	if ((existing.version?.number ?? 0) > (app.version?.number ?? 0))
 		return state;
 	return { ...state, apps: state.apps.map((a) => (a.id === app.id ? app : a)) };
+}
+
+/** A message of a chat still to load that is not among the newest held: it comes with the chat's messages. */
+const isUnheld = (state: ChatState, message: ApiMessage) =>
+	messageLoadOf(state, message.groupId)?.have === "last" &&
+	!state.messages.some((m) => m.id === message.id);
+
+/** Whether the message is from before the ones held of its chat; adding it would leave a gap that paging back skips. */
+function isBeforeHeld(state: ChatState, message: Message): boolean {
+	if (!state.olderMessages?.[message.chatId]?.hasMore) return false;
+	const oldest = state.messages.find(
+		(m) => m.chatId === message.chatId && !isLocalId(m.id),
+	);
+	return !!oldest && message.at < oldest.at;
+}
+
+/** Adds a message with an open question to the list the chat list reads, when the state keeps one. */
+function withOpenQuestion(state: ChatState, message: Message): ChatState {
+	if (
+		!state.openQuestions ||
+		message.question?.status !== "open" ||
+		state.openQuestions.some((m) => m.id === message.id)
+	)
+		return state;
+	return { ...state, openQuestions: [...state.openQuestions, message] };
 }
 
 function hasChat(state: ChatState, chatId: string) {
@@ -360,6 +395,7 @@ function upsertMessage(state: ChatState, message: Message): ChatState {
 			messages: state.messages.map((m) => (m === existing ? next : m)),
 		};
 	}
+	if (isBeforeHeld(state, message)) return state;
 	const messages = [...state.messages];
 	let index = messages.length;
 	while (index > 0 && messages[index - 1]!.at > message.at) index--;

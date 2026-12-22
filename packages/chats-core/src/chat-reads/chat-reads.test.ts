@@ -132,6 +132,35 @@ describe("unread counts", () => {
 		).toBe(0);
 	});
 
+	test("a loaded page that does not reach the viewer's read gives way to the server's count", () => {
+		const state: ChatState = {
+			...base,
+			messages: [msg("n50", "trip", 50), msg("n51", "trip", 51)],
+			olderMessages: { trip: { hasMore: true, loading: false } },
+			serverUnread: { trip: { count: 80, upTo: at(50) } },
+		};
+		expect(unreadCounts(state).get("trip")).toBe(81);
+		expect(
+			unreadCounts(
+				withRead(state, read("trip", "person", "me", "n50", 50)),
+			).get("trip"),
+		).toBe(1);
+	});
+
+	test("a chat on screen is not marked read before its messages are loaded", () => {
+		const state: ChatState = { ...base, messages: [msg("n1", "trip", 1)] };
+		expect(readTarget(state, "trip")?.id).toBe("n1");
+		expect(
+			readTarget(
+				{
+					...state,
+					messageLoads: { trip: { have: "last", status: "failed" } },
+				},
+				"trip",
+			),
+		).toBeNull();
+	});
+
 	test("the app icon's badge adds up every chat's", () => {
 		const state = withRead(
 			{ ...base, messages },

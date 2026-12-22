@@ -113,6 +113,17 @@ export function apiDev(overrides: Partial<ApiDev> = {}): ApiDev {
 	};
 }
 
+/** The bootstrap with each chat's last message only: m2 of my 1:1, which has older messages; the trip group has none. */
+export function smallBootstrap(overrides: Partial<Bootstrap> = {}): Bootstrap {
+	return bootstrap({
+		lastMessageOnly: true,
+		messages: [apiMessage({ id: "m2", at: "2026-10-10T09:05:00.000Z" })],
+		groupsWithOlderMessages: ["g-me"],
+		openQuestions: [],
+		...overrides,
+	});
+}
+
 export function bootstrap(overrides: Partial<Bootstrap> = {}): Bootstrap {
 	return {
 		user: ME,

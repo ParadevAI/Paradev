@@ -158,6 +158,29 @@ export const toChatBrief = (b: ApiChatBrief): ChatBrief => ({
 	updatedAt: b.updatedAt,
 });
 
+/** What the state keeps of a bootstrap with each chat's last message only: which chats still have messages to load. */
+function unloadedChats(
+	data: Bootstrap,
+): Pick<ChatState, "messageLoads" | "openQuestions" | "serverUnread"> {
+	if (!data.lastMessageOnly) return {};
+	const lastAt = new Map(data.messages.map((m) => [m.groupId, m.at]));
+	return {
+		messageLoads: Object.fromEntries(
+			data.groupsWithOlderMessages.map((id) => [
+				id,
+				{ have: "last", status: "idle" },
+			]),
+		),
+		openQuestions: (data.openQuestions ?? []).map(toMessage),
+		serverUnread: Object.fromEntries(
+			data.groupsWithOlderMessages.map((id) => [
+				id,
+				{ count: data.unread?.[id] ?? 0, upTo: lastAt.get(id) ?? "" },
+			]),
+		),
+	};
+}
+
 /** Maps `GET /bootstrap` onto the shape the UI renders. Messages are oldest first across chats. */
 export function fromBootstrap(data: Bootstrap): ChatState {
 	const members: Record<string, Member> = {
@@ -186,6 +209,7 @@ export function fromBootstrap(data: Bootstrap): ChatState {
 				{ hasMore: true, loading: false },
 			]),
 		),
+		...unloadedChats(data),
 		reads: (data.reads ?? []).map(toChatRead),
 		briefs: (data.briefs ?? []).map(toChatBrief),
 		...(data.voiceNotes ? { voiceNotes: true } : {}),

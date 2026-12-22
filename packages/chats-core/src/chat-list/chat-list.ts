@@ -8,7 +8,7 @@ import { appLinksToLinks } from "../message-links/message-links.ts";
 import type { Chat, Message } from "../model/model.ts";
 import { messageLine } from "../notification-text/notification-text.ts";
 import { plainText } from "../plain-text/plain-text.ts";
-import { mayAnswer } from "../questions/questions.ts";
+import { mayAnswer, questionMessages } from "../questions/questions.ts";
 
 /** The phone's filter chips over its chat list; the Mac's sidebar lists the Devs and Groups ones as sections. */
 export type ChatFilter = "all" | "unread" | "groups" | "devs";
@@ -93,9 +93,9 @@ function askingPreview(
 }
 
 /** Each chat's messages, in order, from one pass over them all (rather than a scan per chat). */
-function messagesByChat(state: ChatState): Map<string, Message[]> {
+function messagesByChat(messages: Message[]): Map<string, Message[]> {
 	const byChat = new Map<string, Message[]>();
-	for (const m of state.messages) {
+	for (const m of messages) {
 		const list = byChat.get(m.chatId);
 		if (list) list.push(m);
 		else byChat.set(m.chatId, [m]);
@@ -108,12 +108,12 @@ function messagesByChat(state: ChatState): Map<string, Message[]> {
  * worked out on every change to the state.
  */
 export function unreadChatCount(state: ChatState): number {
-	const byChat = messagesByChat(state);
+	const questions = messagesByChat(questionMessages(state));
 	const unread = unreadCounts(state);
 	return state.chats.filter(
 		(chat) =>
 			(unread.get(chat.id) ?? 0) > 0 ||
-			askingPreview(state, chat.id, byChat.get(chat.id) ?? []) !== null,
+			askingPreview(state, chat.id, questions.get(chat.id) ?? []) !== null,
 	).length;
 }
 
@@ -136,19 +136,19 @@ export function chatRows(
 ): ChatRow[] {
 	const mine = myDev(state);
 	const q = query.trim().toLowerCase();
-	const byChat = messagesByChat(state);
+	const byChat = messagesByChat(state.messages);
+	const questions = messagesByChat(questionMessages(state));
 	const unread = unreadCounts(state);
 	return state.chats
 		.map((chat): ChatRow => {
-			const messages = byChat.get(chat.id) ?? [];
-			const last = messages.at(-1);
+			const last = byChat.get(chat.id)?.at(-1);
 			return {
 				chat,
 				title: chatTitle(state, chat),
 				preview: last ? messagePreview(state, chat, last) : "",
 				at: last?.at ?? null,
 				unread: unread.get(chat.id) ?? 0,
-				asking: askingPreview(state, chat.id, messages),
+				asking: askingPreview(state, chat.id, questions.get(chat.id) ?? []),
 				pinned:
 					chat.kind === "direct" && !!mine && chat.devIds.includes(mine.id),
 			};

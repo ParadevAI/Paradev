@@ -6,6 +6,7 @@ import {
 	type Message,
 	mentionCandidates,
 	messageCopyText,
+	messageLoadOf,
 	messagesOf,
 	renderMentions,
 	tasksOf,
@@ -48,6 +49,7 @@ import { NewTaskDialog } from "../NewTaskDialog";
 import { PagePanel } from "../PagePanel";
 import { TaskPanel } from "../TaskPanel";
 import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
+import { useJumpToMessage } from "./hooks/useJumpToMessage";
 
 /** What is open beside the thread; one thing at a time. */
 type Panel =
@@ -117,6 +119,17 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		};
 	}, [live, chatId]);
 
+	const load = state ? messageLoadOf(state, chatId) : undefined;
+	const hasAskedToLoad = useRef(false);
+	useEffect(() => {
+		const isDue =
+			load?.status === "idle" ||
+			(load?.status === "failed" && !hasAskedToLoad.current);
+		if (!live || !isDue) return;
+		hasAskedToLoad.current = true;
+		void live.history.loadMessages(chatId);
+	}, [live, chatId, load]);
+
 	const typists = useSyncExternalStore(
 		live?.typing.watch.subscribe ?? noSubscription,
 		() => live?.typing.watch.typists(chatId) ?? NOBODY,
@@ -128,13 +141,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	const rowRef = useRef<HTMLDivElement>(null);
 	stateRef.current = state;
 
-	const jumpTo = useCallback((messageId: string) => {
+	const showMessage = useCallback((messageId: string) => {
 		document
 			.querySelector(`[data-message-id="${CSS.escape(messageId)}"]`)
 			?.scrollIntoView({ block: "center" });
 		setHighlightedId(messageId);
 		setTimeout(() => setHighlightedId(null), HIGHLIGHT_MS);
 	}, []);
+	const loadOlder = useCallback(
+		async () => live?.history.loadOlderMessages(chatId),
+		[live, chatId],
+	);
+	const jumpTo = useJumpToMessage({
+		state,
+		chatId,
+		loadOlder,
+		show: showMessage,
+	});
 
 	const actions = useMemo<MessageActions>(
 		() => ({
@@ -196,11 +219,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			},
 		}),
 		[dispatch, live, copyToClipboard, jumpTo, t],
-	);
-
-	const loadOlder = useCallback(
-		() => void live?.loadOlderMessages(chatId),
-		[live, chatId],
 	);
 
 	if (!chats || !state) return <StateScreenShell />;
@@ -362,6 +380,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						highlightedId={highlightedId}
 						actions={actions}
 						onLoadOlder={loadOlder}
+						onRetryLoad={() => void live?.history.loadMessages(chatId)}
 						working={working}
 						live={chats.turns}
 						intro={

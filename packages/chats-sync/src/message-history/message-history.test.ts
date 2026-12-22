@@ -1,9 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { type ChatState, messagesOf } from "@superset/chats-core";
+import {
+	type ChatState,
+	chatRows,
+	messageLoadOf,
+	messagesOf,
+	unreadCounts,
+} from "@superset/chats-core";
 import type {
 	ApiApp,
 	ApiMessage,
 	ApiMessagePage,
+	RealtimeEvent,
 } from "../api-types/api-types.ts";
 import { applyEvent } from "../apply-event/apply-event.ts";
 import { fromBootstrap } from "../from-api/from-api.ts";
@@ -11,9 +18,11 @@ import { sendOptimistic } from "../optimistic/optimistic.ts";
 import { syncStoreReducer } from "../sync-store/sync-store.ts";
 import {
 	apiMessage,
+	apiQuestion,
 	apiTask,
 	apiTriggerBatch,
 	bootstrap,
+	smallBootstrap,
 } from "../test-fixtures/test-fixtures.ts";
 import {
 	createMessageHistory,
@@ -233,6 +242,7 @@ describe("with older messages in", () => {
 				olderMessages: async (_chat, beforeId) => (
 					asked.push(beforeId), page(range(21, 30))
 				),
+				newestMessages: async () => page([]),
 			},
 			getState: () => state,
 			update: (change) => (state = change(state!)),
@@ -256,6 +266,7 @@ describe("loading older messages", () => {
 					calls.push({ chatId, beforeId, limit }),
 					answer().then((messages) => page(messages))
 				),
+				newestMessages: async () => page([]),
 			},
 			getState: () => state,
 			update: (change) => (state = change(state!)),
@@ -400,5 +411,282 @@ describe("a re-bootstrap", () => {
 			bootstrap({ messages: range(40, 50), groupsWithOlderMessages: ["g-me"] }),
 		);
 		expect(keepOlderMessages(fresh, fresh)).toBe(fresh);
+	});
+});
+
+/** My 1:1 with only its last message, `n`, and more before it. */
+const small = (
+	n: number,
+	overrides: Parameters<typeof smallBootstrap>[0] = {},
+) => fromBootstrap(smallBootstrap({ messages: [msg(n)], ...overrides }));
+const created = (message: ApiMessage): RealtimeEvent => ({
+	type: "message.created",
+	message,
+	task: null,
+});
+const deleted = (messageId: string): RealtimeEvent => ({
+	type: "message.deleted",
+	groupId: "g-me",
+	messageId,
+});
+const rebootstrap = (local: ChatState, fresh: ChatState) =>
+	syncStoreReducer(local, {
+		type: "refresh",
+		fresh,
+		confirmedClientIds: new Set(),
+	}) as ChatState;
+
+function opening(start: ChatState) {
+	let state: ChatState | null = start;
+	const answers: {
+		resolve: (page: ApiMessagePage) => void;
+		reject: (error: unknown) => void;
+	}[] = [];
+	const history = createMessageHistory({
+		api: {
+			olderMessages: async () => page([]),
+			newestMessages: () =>
+				new Promise((resolve, reject) => answers.push({ resolve, reject })),
+		},
+		getState: () => state,
+		update: (change) => {
+			state = change(state as ChatState);
+		},
+		retryDelaysMs: [],
+	});
+	return {
+		history,
+		answers,
+		state: () => state as ChatState,
+		set: (next: ChatState) => {
+			state = next;
+		},
+		hear: (event: RealtimeEvent) => {
+			state = applyEvent(state as ChatState, event);
+			history.heard({ type: "event", event, at: 0 });
+		},
+	};
+}
+
+describe("opening a chat whose messages are not loaded", () => {
+	test("loads its newest page once, with the cards, and then knows it is loaded", async () => {
+		const { history, answers, state } = opening(small(99));
+		const load = history.loadMessages("g-me");
+		void history.loadMessages("g-me");
+		expect(answers).toHaveLength(1);
+		expect(messageLoadOf(state(), "g-me")?.status).toBe("loading");
+		answers[0]?.resolve(
+			page([...range(50, 99), msg(99, { taskId: "t-old" })], {
+				tasks: [apiTask({ id: "t-old", status: "done" })],
+			}),
+		);
+		await load;
+		expect(ids(state())).toEqual(range(50, 100).map((m) => m.id));
+		expect(messageLoadOf(state(), "g-me")).toBeUndefined();
+		expect(olderMessagesOf(state(), "g-me").hasMore).toBe(true);
+		expect(state().tasks.map((t) => t.id)).toContain("t-old");
+		await history.loadMessages("g-me");
+		expect(answers).toHaveLength(1);
+	});
+
+	test("what happens while the page is on its way is not lost or undone", async () => {
+		const { history, answers, state, set, hear } = opening(small(12));
+		const load = history.loadMessages("g-me");
+		hear(created(msg(13)));
+		hear(deleted("m11"));
+		hear({ type: "message.updated", message: msg(10, { text: "edited" }) });
+		set(
+			sendOptimistic(state(), {
+				chatId: "g-me",
+				text: "hi",
+				clientId: "local-1",
+				now: new Date(Date.UTC(2026, 9, 10, 10)),
+			}),
+		);
+		answers[0]?.resolve(page(range(10, 13)));
+		await load;
+		expect(ids(state())).toEqual(["m10", "m12", "m13", "local-1"]);
+		expect(messagesOf(state(), "g-me")[0]?.text).toBe("edited");
+	});
+
+	test("the page replaces our own copy of a send it already has", async () => {
+		const { history, answers, state, set } = opening(small(12));
+		set(
+			sendOptimistic(state(), {
+				chatId: "g-me",
+				text: "/task Buy milk",
+				clientId: "local-1",
+				now: new Date(Date.UTC(2026, 9, 10, 10)),
+			}),
+		);
+		const load = history.loadMessages("g-me");
+		answers[0]?.resolve(page([msg(12), msg(20, { clientId: "local-1" })]));
+		await load;
+		expect(ids(state())).toEqual(["m12", "m20"]);
+		expect(state().tasks.some((t) => t.id.startsWith("local-"))).toBe(false);
+	});
+
+	test("a failed load says so, keeps the chat not loaded, and can be asked for again", async () => {
+		const { history, answers, state } = opening(small(12));
+		const first = history.loadMessages("g-me");
+		answers[0]?.reject(new Error("offline"));
+		await first;
+		expect(messageLoadOf(state(), "g-me")).toEqual({
+			have: "last",
+			status: "failed",
+		});
+		const second = history.loadMessages("g-me");
+		answers[1]?.resolve(page(range(10, 13)));
+		await second;
+		expect(messageLoadOf(state(), "g-me")).toBeUndefined();
+	});
+
+	test("a page asked for before a re-bootstrap is dropped for the one asked for after it", async () => {
+		const { history, answers, state, set } = opening(small(12));
+		const first = history.loadMessages("g-me");
+		set(rebootstrap(state(), small(15)));
+		const second = history.loadMessages("g-me");
+		answers[0]?.resolve(page(range(10, 13)));
+		await first;
+		expect(ids(state())).toEqual(["m15"]);
+		answers[1]?.resolve(page(range(10, 16)));
+		await second;
+		expect(ids(state())).toEqual(range(10, 16).map((m) => m.id));
+	});
+
+	test("older pages wait for the newest one", async () => {
+		const { history, state } = opening(small(12));
+		await history.loadOlderMessages("g-me");
+		expect(olderMessagesOf(state(), "g-me").loading).toBe(false);
+	});
+});
+
+test("deleting the message the list shows for a chat that is not loaded loads the chat", async () => {
+	const { answers, hear, state } = opening(small(12));
+	hear(deleted("m12"));
+	expect(answers).toHaveLength(1);
+	answers[0]?.resolve(page(range(10, 12)));
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	expect(chatRows(state()).find((r) => r.chat.id === "g-me")?.at).toBe(
+		msg(11).at,
+	);
+});
+
+describe("a re-bootstrap with last messages only", () => {
+	const open = async (start: ChatState, messages: ApiMessage[]) => {
+		const chat = opening(start);
+		const load = chat.history.loadMessages("g-me");
+		chat.answers[0]?.resolve(page(messages));
+		await load;
+		return chat.state();
+	};
+
+	test("keeps a loaded chat's messages, and its newest page brings it up to date", async () => {
+		const before = await open(small(99), range(50, 100));
+		const state = rebootstrap(before, small(101));
+		expect(ids(state)).toEqual([...range(50, 100).map((m) => m.id), "m101"]);
+		expect(messageLoadOf(state, "g-me")).toMatchObject({
+			have: "stale",
+			status: "idle",
+		});
+		const without60 = range(52, 103).filter((m) => m.id !== "m60");
+		const caughtUp = await open(state, without60);
+		expect(ids(caughtUp)).toEqual([
+			"m50",
+			"m51",
+			...without60.map((m) => m.id),
+		]);
+		expect(messageLoadOf(caughtUp, "g-me")).toBeUndefined();
+	});
+
+	test("drops the history behind a gap that the newest page does not close", async () => {
+		const before = await open(small(99), range(50, 100));
+		let state = rebootstrap(before, small(150));
+		for (const m of range(151, 205)) state = applyEvent(state, created(m));
+		const caughtUp = await open(state, range(155, 205));
+		expect(ids(caughtUp)).toEqual(range(155, 205).map((m) => m.id));
+		expect(olderMessagesOf(caughtUp, "g-me").hasMore).toBe(true);
+	});
+
+	test("drops a loaded chat's messages that are newer than the server's last one", async () => {
+		const before = await open(small(99), range(50, 100));
+		expect(ids(rebootstrap(before, small(98))).at(-1)).toBe("m98");
+	});
+
+	test("a chat not loaded stays so, with the server's last message", () => {
+		const state = rebootstrap(small(12), small(15));
+		expect(ids(state)).toEqual(["m15"]);
+		expect(messageLoadOf(state, "g-me")?.have).toBe("last");
+	});
+
+	test("an open task it no longer brings is gone, though a kept message carried it", async () => {
+		const before = await open(small(99), [
+			...range(50, 99),
+			msg(99, { taskId: "t1" }),
+		]);
+		expect(before.tasks.map((t) => t.id)).toEqual(["t1"]);
+		expect(rebootstrap(before, small(101, { tasks: [] })).tasks).toEqual([]);
+	});
+});
+
+describe("the chat list of a chat that is not loaded", () => {
+	const row = (state: ChatState) => {
+		const found = chatRows(state).find((r) => r.chat.id === "g-me");
+		return (
+			found && { at: found.at, unread: found.unread, asking: found.asking }
+		);
+	};
+	const devSays = (n: number) =>
+		msg(n, { authorId: null, authorDevId: "m-me" });
+
+	test("follows new messages and reads, and an event heard twice counts once", () => {
+		let state = small(12, { unread: { "g-me": 7 }, messages: [devSays(12)] });
+		expect(row(state)).toMatchObject({ at: msg(12).at, unread: 7 });
+		for (const n of [13, 13, 14])
+			state = applyEvent(state, created(devSays(n)));
+		expect(row(state)).toMatchObject({ at: msg(14).at, unread: 9 });
+		expect(messageLoadOf(state, "g-me")?.have).toBe("last");
+		state = applyEvent(state, {
+			type: "chat.read",
+			groupId: "g-me",
+			userId: "u1",
+			devId: null,
+			messageId: "m13",
+			messageAt: msg(13).at,
+			at: msg(20).at,
+		});
+		expect(unreadCounts(state).get("g-me")).toBe(1);
+	});
+
+	test("an edit of a message it does not hold adds nothing", () => {
+		const state = small(12);
+		expect(
+			applyEvent(state, { type: "message.updated", message: msg(3) }),
+		).toBe(state);
+	});
+
+	test("shows a question from before its last message until someone answers it", () => {
+		const asked = msg(5, {
+			authorId: null,
+			authorDevId: "m-me",
+			question: apiQuestion(),
+		});
+		const state = small(12, { openQuestions: [asked] });
+		expect(row(state)?.asking).toBe("Juniper asked: Which cuisine?");
+		const answered = applyEvent(state, {
+			type: "question.answered",
+			groupId: "g-me",
+			question: apiQuestion({ status: "answered", answer: "Thai" }),
+		});
+		expect(row(answered)?.asking).toBeNull();
+		const askedAgain = applyEvent(answered, {
+			type: "question.asked",
+			message: msg(13, {
+				authorId: null,
+				authorDevId: "m-me",
+				question: apiQuestion({ id: "q2" }),
+			}),
+		});
+		expect(row(askedAgain)?.asking).toBe("Juniper asked: Which cuisine?");
 	});
 });

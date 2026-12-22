@@ -33,6 +33,15 @@ export interface ChatState {
 	triggerBatches?: TriggerBatch[];
 	/** Chats whose history goes back further than the messages loaded; a chat not listed has its first message here. */
 	olderMessages?: Record<string, OlderMessages>;
+	/** Chats whose messages must still be fetched to show them; a chat not listed has them, up to date. */
+	messageLoads?: Record<string, MessageLoad>;
+	/**
+	 * The messages that carry an open question, oldest first, also those from before the messages held; answered ones
+	 * may linger. Absent when the server did not list them: `messages` is then the place to look.
+	 */
+	openQuestions?: Message[];
+	/** The viewer's unread messages as the server counted them, for chats whose held messages may not reach the viewer's read. */
+	serverUnread?: Record<string, ServerUnread>;
 	/** How far each person and Dev has read each chat; absent before the first bootstrap that had them. */
 	reads?: ChatRead[];
 	/** Whether the server takes voice notes (the apps show the mic only then). */
@@ -48,6 +57,25 @@ export interface OlderMessages {
 	hasMore: boolean;
 	loading: boolean;
 }
+
+/** What a chat's `messages` lack: with `last` they are only its newest, for the chat list; with `stale` they are from before a reconnect. */
+export interface MessageLoad {
+	have: "last" | "stale";
+	status: "idle" | "loading" | "failed";
+	/** With `stale`: messages may be missing right before this ISO time. */
+	gapAt?: string;
+}
+
+/** An unread count that holds up to the message sent at `upTo` (ISO). */
+export interface ServerUnread {
+	count: number;
+	upTo: string;
+}
+
+export const messageLoadOf = (
+	state: ChatState,
+	chatId: string,
+): MessageLoad | undefined => state.messageLoads?.[chatId];
 
 /** Size of CORE's avatar palette (`--custom-color-1` … `--custom-color-12`). */
 const APP_COLOR_COUNT = 12;
@@ -309,9 +337,14 @@ export function resolveTaskAssignee(
  * original goes).
  */
 export function withoutMessage(state: ChatState, messageId: string): ChatState {
-	if (!state.messages.some((m) => m.id === messageId)) return state;
+	const isIt = (m: Message) => m.id === messageId;
+	if (!state.messages.some(isIt) && !state.openQuestions?.some(isIt))
+		return state;
 	return {
 		...state,
+		...(state.openQuestions
+			? { openQuestions: state.openQuestions.filter((m) => !isIt(m)) }
+			: {}),
 		messages: state.messages.flatMap((m) => {
 			if (m.id === messageId) return [];
 			if (m.replyTo?.id !== messageId) return [m];

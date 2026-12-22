@@ -137,6 +137,11 @@ export function createSyncApi(baseUrl: string, token: string) {
 			call<ApiMessagePage>(
 				`/groups/${groupId}/messages?beforeId=${encodeURIComponent(beforeId)}&limit=${limit}&cards=1`,
 			),
+		/** The chat's newest `limit` messages, oldest first, with the apps and tasks they carry as cards. */
+		newestMessages: (groupId: string, limit: number) =>
+			call<ApiMessagePage>(
+				`/groups/${groupId}/messages?limit=${limit}&cards=1`,
+			),
 		deleteMessage: (messageId: string) =>
 			call<void>(`/messages/${messageId}`, {
 				method: "DELETE",

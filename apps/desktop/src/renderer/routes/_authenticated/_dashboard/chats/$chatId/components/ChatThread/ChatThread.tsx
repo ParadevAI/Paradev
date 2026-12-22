@@ -1,11 +1,13 @@
 import {
 	type ChatState,
+	messageLoadOf,
 	messagesOf,
 	toThreadItems,
 } from "@superset/chats-core";
 import type { LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
+import { cn } from "@superset/ui/utils";
 import {
 	type ReactNode,
 	useEffect,
@@ -16,6 +18,7 @@ import {
 import { LuLoader } from "react-icons/lu";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
+import { MessagesLoadError } from "./components/MessagesLoadError";
 import { WorkingRow } from "./components/WorkingRow";
 
 const NEAR_BOTTOM_PX = 120;
@@ -28,6 +31,8 @@ interface ChatThreadProps {
 	highlightedId: string | null;
 	actions: MessageActions;
 	onLoadOlder: () => void;
+	/** Asks again for the chat's messages after that failed. */
+	onRetryLoad: () => void;
 	/** Shown above the oldest message once the whole history is loaded. */
 	intro: ReactNode;
 	/** Devs at work in this chat, shown after the newest message. */
@@ -49,6 +54,7 @@ export function ChatThread({
 	highlightedId,
 	actions,
 	onLoadOlder,
+	onRetryLoad,
 	intro,
 	working,
 	live,
@@ -56,6 +62,11 @@ export function ChatThread({
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
 	const items = useMemo(() => toThreadItems(messages), [messages]);
 	const older = olderMessagesOf(state, chatId);
+	const load = messageLoadOf(state, chatId);
+	const isUnloaded = load?.have === "last";
+	const loadError = load?.status === "failed" && (
+		<MessagesLoadError onRetry={onRetryLoad} />
+	);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
 	const nearBottom = useRef(true);
@@ -107,7 +118,7 @@ export function ChatThread({
 	useEffect(() => {
 		const sentinel = sentinelRef.current;
 		const scroller = scrollerRef.current;
-		if (!sentinel || !scroller || !older.hasMore) return;
+		if (!sentinel || !scroller || !older.hasMore || isUnloaded) return;
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (entry?.isIntersecting) onLoadOlder();
@@ -116,7 +127,7 @@ export function ChatThread({
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
-	}, [older.hasMore, onLoadOlder]);
+	}, [older.hasMore, isUnloaded, onLoadOlder]);
 
 	return (
 		<div
@@ -128,13 +139,20 @@ export function ChatThread({
 			}}
 			className="min-h-0 flex-1 overflow-y-auto pb-7 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-28px),transparent)]"
 		>
-			<div className="mx-auto w-full max-w-[720px]">
-				{older.hasMore ? (
+			<div
+				className={cn(
+					"mx-auto w-full max-w-[720px]",
+					isUnloaded && "flex min-h-full flex-col justify-end",
+				)}
+			>
+				{isUnloaded && loadError ? (
+					loadError
+				) : older.hasMore ? (
 					<div
 						ref={sentinelRef}
 						className="flex justify-center py-3 text-muted-foreground"
 					>
-						{older.loading && (
+						{(older.loading || isUnloaded) && (
 							<SpinningIcon
 								icon={LuLoader}
 								className="size-4 animate-[spin_1s_steps(60)_infinite]"
@@ -169,6 +187,7 @@ export function ChatThread({
 						/>
 					);
 				})}
+				{!isUnloaded && loadError}
 				{working.map((turn) => (
 					<WorkingRow
 						key={turn.devId}

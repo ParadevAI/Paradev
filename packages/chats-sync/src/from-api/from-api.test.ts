@@ -7,10 +7,29 @@ import {
 	apiTriggerBatch,
 	bootstrap,
 	PRIYA,
+	smallBootstrap,
 } from "../test-fixtures/test-fixtures.ts";
 import { fromBootstrap, toMessage } from "./from-api.ts";
 
 describe("fromBootstrap", () => {
+	test("with last messages only, a chat with more before its last one still has messages to load", () => {
+		const state = fromBootstrap(smallBootstrap({ unread: { "g-me": 4 } }));
+		expect(state.messageLoads).toEqual({
+			"g-me": { have: "last", status: "idle" },
+		});
+		expect(state.serverUnread).toEqual({
+			"g-me": { count: 4, upTo: "2026-10-10T09:05:00.000Z" },
+		});
+	});
+
+	test("from a server that sends each chat's recent messages, every chat is loaded", () => {
+		const state = fromBootstrap(
+			bootstrap({ groupsWithOlderMessages: ["g-me"] }),
+		);
+		expect(state.messageLoads).toBeUndefined();
+		expect(state.openQuestions).toBeUndefined();
+	});
+
 	test("maps trigger batches to their chats, oldest first; a server without triggers sends none", () => {
 		const state = fromBootstrap(
 			bootstrap({

@@ -17,6 +17,7 @@ export type ChatsApi = Pick<
 	| "realtimeToken"
 	| "sendMessage"
 	| "olderMessages"
+	| "newestMessages"
 	| "deleteMessage"
 	| "editMessage"
 	| "markRead"
@@ -157,7 +158,8 @@ export function createChatsApi(
 			call(chats.messageDetails.query({ messageId })) as ReturnType<
 				ChatsApi["messageDetails"]
 			>,
-		bootstrap: () => call(chats.bootstrap.query({ organizationId })),
+		bootstrap: () =>
+			call(chats.bootstrap.query({ organizationId, lastMessageOnly: true })),
 		realtimeToken: () => call(chats.realtimeTicket.query({ organizationId })),
 		sendMessage: (groupId, body) =>
 			call(
@@ -204,6 +206,8 @@ export function createChatsApi(
 		taskActivity: (taskId) => call(chats.taskActivity.query({ taskId })),
 		olderMessages: (groupId, beforeId, limit) =>
 			call(chats.olderMessages.query({ groupId, beforeId, limit })),
+		newestMessages: (groupId, limit) =>
+			call(chats.olderMessages.query({ groupId, limit })),
 		deleteMessage: async (messageId) => {
 			await call(chats.deleteMessage.mutate({ messageId }));
 		},
