@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."turns" ADD COLUMN "task_note_id" uuid;
