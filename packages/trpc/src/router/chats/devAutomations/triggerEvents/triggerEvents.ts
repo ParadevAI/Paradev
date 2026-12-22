@@ -20,6 +20,7 @@ import {
 	asc,
 	between,
 	count,
+	desc,
 	eq,
 	gte,
 	inArray,
@@ -101,6 +102,7 @@ async function keysOf(
 	when: { run: SQL | undefined; turn: SQL | undefined },
 	page: { limit: number; offset: number },
 ) {
+	const upToPage = page.offset + page.limit;
 	return unionAll(
 		db
 			.select({
@@ -109,7 +111,9 @@ async function keysOf(
 				isComment: sql<boolean>`false`.as("is_comment"),
 			})
 			.from(automationRuns)
-			.where(runsOf(scope, when.run)),
+			.where(runsOf(scope, when.run))
+			.orderBy(desc(automationRuns.createdAt), desc(automationRuns.id))
+			.limit(upToPage),
 		db
 			.select({
 				id: chatsTurns.id,
@@ -117,7 +121,9 @@ async function keysOf(
 				isComment: sql<boolean>`true`.as("is_comment"),
 			})
 			.from(chatsTurns)
-			.where(commentsFor(scope, when.turn)),
+			.where(commentsFor(scope, when.turn))
+			.orderBy(desc(chatsTurns.createdAt), desc(chatsTurns.id))
+			.limit(upToPage),
 	)
 		.orderBy(sql`created_at desc`, sql`id desc`)
 		.limit(page.limit)
