@@ -8,6 +8,13 @@ import {
 	type McpTransportFactory,
 } from "@earendil-works/pi-coding-agent";
 import { StreamableHttpTransport } from "@earendil-works/pi-mcp";
+import {
+	apiBase,
+	appServerConfig,
+	appsPrompt,
+	CHAT_HEADER,
+	mcpNamespace,
+} from "@superset/dev-runtime/apps";
 
 /**
  * A connected app the Dev's owner gave it (`composio-<toolkit>`, or `dev-<app>` for Dev's own apps), as the server sends it with every turn, with the
@@ -26,14 +33,8 @@ export interface TurnPlugin {
 /** How long a turn waits for a new or changed server's tools, like pi's own wait for servers at startup. */
 const CONNECT_WAIT_MS = 10_000;
 
-/** The chat a box's request to the API is for; not a secret (the box's proxy adds the credential). */
-const CHAT_HEADER = "x-dev-chat";
-
-/** pi's namespace for a server's tools: `mcp__<namespace>__<tool>`. */
-const namespace = (name: string) => name.replace(/[^A-Za-z0-9_]/g, "_");
-
 /** Fills `${VAR}` in a header from the box's env (the server passes MCP secrets that way, never in the file). */
-function resolveEnv(value: string, server: string) {
+export function resolveEnv(value: string, server: string) {
 	return value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, name: string) => {
 		const resolved = process.env[name];
 		if (resolved === undefined)
@@ -43,7 +44,7 @@ function resolveEnv(value: string, server: string) {
 }
 
 /** The servers in `/agent/mcp.json` (written by the server; remote servers only). */
-function fileServers(path: string): LoadedMcpConfig {
+export function fileServers(path: string): LoadedMcpConfig {
 	if (!existsSync(path)) return { servers: [], errors: [] };
 	try {
 		const parsed = JSON.parse(readFileSync(path, "utf8")) as {
@@ -65,23 +66,8 @@ function fileServers(path: string): LoadedMcpConfig {
 	}
 }
 
-/**
- * The Dev's connected apps, for the system prompt: what each is and the accounts it acts as, so the model can tell
- * several of one app apart and say which it means.
- */
-export function pluginsPrompt(plugins: TurnPlugin[]) {
-	if (!plugins.length) return [];
-	const lines = plugins.flatMap((p) => {
-		const accounts = p.accounts?.length
-			? [`  - Connected accounts: ${p.accounts.join(", ")}`]
-			: [];
-		return [
-			`- ${p.displayName} (\`${p.name}\`, tools \`mcp__${namespace(p.name)}__*\`): ${p.description}`,
-			...accounts,
-		];
-	});
-	return [`## Your connected apps\n\n${lines.join("\n")}`];
-}
+/** The Dev's connected apps, for the system prompt. */
+export const pluginsPrompt = (plugins: TurnPlugin[]) => appsPrompt(plugins);
 
 /** Whether one of a server's tools is offered to the model (pi hides, rather than removes, a dropped server's tools). */
 const offered = (pi: ExtensionAPI, name: string) =>
@@ -89,7 +75,7 @@ const offered = (pi: ExtensionAPI, name: string) =>
 		.getAllTools()
 		.some(
 			(tool) =>
-				tool.name.startsWith(`mcp__${namespace(name)}__`) &&
+				tool.name.startsWith(`mcp__${mcpNamespace(name)}__`) &&
 				tool.exposure !== "hidden",
 		);
 
@@ -109,12 +95,14 @@ export function createSessionMcp(opts: {
 	agentDir: string;
 	apiUrl: string;
 	chatId: string;
+	log?: (line: string) => void;
 }) {
+	const log = opts.log ?? console.log;
 	let plugins: TurnPlugin[] = [];
 	let pi: ExtensionAPI | null = null;
 	/** What each registered server was registered with, to tell a changed entry from an unchanged one. */
 	const registered = new Map<string, string>();
-	const api = `${opts.apiUrl.replace(/\/+$/, "")}/`;
+	const api = apiBase(opts.apiUrl);
 	const configPath = join(opts.agentDir, "mcp.json");
 
 	const createTransport: McpTransportFactory = (entry, _cwd, authProvider) => {
@@ -171,14 +159,20 @@ export function createSessionMcp(opts: {
 			for (const error of errors) console.error(`dev-runner: ${error}`);
 			// An unreadable file keeps the servers it last had; the server rewrites it whole on its next change.
 			if (errors.length) return;
+			for (const server of servers)
+				log(
+					`dev-runner: chat ${opts.chatId} loads the ${"url" in server.config ? "remote" : "local"} MCP server "${server.name}" from ${configPath}`,
+				);
 			const wanted = new Map(servers.map((s) => [s.name, s.config]));
 			for (const app of next) {
 				if (!app.path) continue;
-				wanted.set(app.name, {
-					url: `${api}${app.path.replace(/^\/+/, "")}`,
-					exposure: "deferred",
-					description: app.description,
-				} as McpServerEntry["config"]);
+				wanted.set(
+					app.name,
+					appServerConfig(opts.apiUrl, {
+						path: app.path,
+						description: app.description,
+					}),
+				);
 			}
 			const changed = [...registered.keys()].filter(
 				(name) => registered.get(name) !== JSON.stringify(wanted.get(name)),

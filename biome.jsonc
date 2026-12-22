@@ -76,7 +76,8 @@
 			"includes": [
 				"packages/chats-core/**",
 				"packages/chats-sync/**",
-				"packages/chats-runner/**"
+				"packages/chats-runner/**",
+				"packages/dev-runtime/**"
 			],
 			"linter": {
 				"rules": {
@@ -92,7 +93,8 @@
 		{
 			"includes": [
 				"packages/chats-runner/**/*.test.ts",
-				"packages/chats-runner/**/*.integration.ts"
+				"packages/chats-runner/**/*.integration.ts",
+				"packages/dev-runtime/**/*.test.ts"
 			],
 			"linter": {
 				"rules": {

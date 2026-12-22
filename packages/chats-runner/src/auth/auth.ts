@@ -25,6 +25,23 @@ export async function importPublicKey(text: string): Promise<CryptoKey> {
 	return importSPKI(trimmed, "ES256");
 }
 
+async function verifyFor(
+	opts: { publicKey: CryptoKey; boxId: string },
+	token: string,
+	requiredClaims: string[],
+) {
+	try {
+		const { payload } = await jwtVerify(token, opts.publicKey, {
+			algorithms: ["ES256"],
+			audience: opts.boxId,
+			requiredClaims,
+		});
+		return payload;
+	} catch (err) {
+		throw new TokenError(err instanceof Error ? err.message : "invalid token");
+	}
+}
+
 /**
  * Verifies box tokens: ES256 signed by the Dev server, `aud` = this box (so a token for one box is useless on
  * another), a known scope, a session, and an expiry (jose rejects expired tokens; we also require `exp` to exist).
@@ -34,21 +51,11 @@ export function createTokenVerifier(opts: {
 	boxId: string;
 }) {
 	return async function verify(token: string): Promise<Grant> {
-		try {
-			const { payload } = await jwtVerify(token, opts.publicKey, {
-				algorithms: ["ES256"],
-				audience: opts.boxId,
-				requiredClaims: ["exp", "sid"],
-			});
-			if (payload.scope !== "control" && payload.scope !== "watch")
-				throw new TokenError("unknown scope");
-			if (typeof payload.sid !== "string") throw new TokenError("bad session");
-			return { scope: payload.scope, sessionId: payload.sid };
-		} catch (err) {
-			throw err instanceof TokenError
-				? err
-				: new TokenError(err instanceof Error ? err.message : "invalid token");
-		}
+		const payload = await verifyFor(opts, token, ["exp", "sid"]);
+		if (payload.scope !== "control" && payload.scope !== "watch")
+			throw new TokenError("unknown scope");
+		if (typeof payload.sid !== "string") throw new TokenError("bad session");
+		return { scope: payload.scope, sessionId: payload.sid };
 	};
 }
 

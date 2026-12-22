@@ -149,6 +149,15 @@ describe("monitor and task_stop", () => {
 		);
 	}, 10_000);
 
+	test("a monitor whose command finishes by itself says so, not that its time ran out", async () => {
+		const s = setup({ limits: { monitorBatchMs: 50 } });
+		await s.call("monitor", { description: "deploys", command: "echo done" });
+		await s.until(() => !s.host.busy());
+		expect(s.notices.at(-1)).toContain(
+			'<summary>Monitor "deploys" ended: its command finished</summary>',
+		);
+	});
+
 	test("a monitor that sends too many notices is stopped", async () => {
 		const s = setup({ limits: { monitorBatchMs: 50, monitorPerHour: 2 } });
 		await s.call("monitor", {
