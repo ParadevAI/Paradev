@@ -6,10 +6,10 @@ import {
 	USERS_PUBLISH_PATH,
 } from "@superset/shared/channels";
 import {
+	CHATS_GROUPS_PARAM,
 	CHATS_PUBLISH_PATH,
 	CHATS_REALTIME_PATH,
 	chatsTicketFromProtocols,
-	isChatsChannel,
 	verifyChatsRealtimeTicket,
 } from "@superset/shared/chats-realtime";
 import type { MoveBookRequest } from "@superset/shared/move-book";
@@ -40,6 +40,7 @@ import { cors } from "hono/cors";
 import { getServerByName } from "partyserver";
 import type { AppendInput } from "./agent-session/AgentSessionLog";
 import { AgentSessionHub } from "./agent-session-hub";
+import { parseChatsPublish, publishToChannels } from "./chats/publish";
 import { ChatsChannel } from "./chats-channel";
 import { MoveHub } from "./move-hub";
 import { ORG_USER_HEADER, OrgHub } from "./org-hub";
@@ -567,6 +568,9 @@ app.get(`${CHATS_REALTIME_PATH}/:channel`, async (c) => {
 	forward.searchParams.set("channel", channel);
 	forward.searchParams.set("exp", String(grant.exp));
 	if (since && /^\d+$/.test(since)) forward.searchParams.set("since", since);
+	if (c.req.query(CHATS_GROUPS_PARAM) === "1") {
+		forward.searchParams.set(CHATS_GROUPS_PARAM, "1");
+	}
 	return chatsChannelStub(c.env, channel).fetch(
 		new Request(forward.toString(), c.req.raw),
 	);
@@ -577,25 +581,14 @@ app.post(CHATS_PUBLISH_PATH, async (c) => {
 	if (!token || !secretMatches(token, c.env.NUDGE_SECRET)) {
 		return c.json({ error: "Unauthorized" }, 401);
 	}
-	const body = (await c.req.json().catch(() => null)) as {
-		channel?: unknown;
-		data?: unknown;
-		ephemeral?: unknown;
-	} | null;
-	if (
-		!body ||
-		typeof body.channel !== "string" ||
-		!isChatsChannel(body.channel) ||
-		body.data === undefined
-	) {
-		return c.json({ error: "expected { channel, data }" }, 400);
+	const publish = parseChatsPublish(await c.req.json().catch(() => null));
+	if (!publish) {
+		return c.json({ error: "expected { channel, userIds?, data }" }, 400);
 	}
-	const seq = await chatsChannelStub(c.env, body.channel).publish(
-		body.channel,
-		JSON.stringify(body.data),
-		body.ephemeral === true,
+	await publishToChannels(publish, (channel) =>
+		chatsChannelStub(c.env, channel),
 	);
-	return c.json({ seq });
+	return c.json({ ok: true });
 });
 
 // ── Emit: the API, after a write ────────────────────────────────────

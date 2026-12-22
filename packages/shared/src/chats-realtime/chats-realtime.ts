@@ -1,9 +1,19 @@
 import { signClaims, verifyClaims } from "../usercontent/ticket";
 
-/** `GET <path>/<channel>?since=<seq>`: a client's websocket for one channel. */
+/** `GET <path>/<channel>?since=<seq>&groups=1`: a client's websocket for one channel. */
 export const CHATS_REALTIME_PATH = "/v2/chats/realtime";
-/** `POST` with `{ channel, data, ephemeral? }`: the API's events. */
+/**
+ * `POST` with `{ channel, userIds?, data, ephemeral? }`: the API's events. A
+ * group's event also goes to the user channel of each of `userIds`.
+ */
 export const CHATS_PUBLISH_PATH = "/v2/chats/publish";
+
+/**
+ * Set to `1` on a user channel's socket to hear the person's groups there too.
+ * Released desktops have a socket per group and notify on every event they
+ * hear, so without it the user channel sends them only its own events.
+ */
+export const CHATS_GROUPS_PARAM = "groups";
 
 /** The websocket subprotocol a client offers next to its ticket; the channel answers with it. */
 export const CHATS_REALTIME_PROTOCOL = "chats-realtime";
@@ -19,6 +29,10 @@ export const isChatsChannel = (name: string) => CHANNEL.test(name);
 
 export const chatsUserChannel = (userId: string) => `user:${userId}`;
 export const chatsGroupChannel = (groupId: string) => `group:${groupId}`;
+
+/** The group a channel belongs to; null for a person's own channel. */
+export const chatsChannelGroupId = (channel: string) =>
+	channel.startsWith("group:") ? channel.slice("group:".length) : null;
 
 /** What a verified ticket allows: listen on these channels until `exp` (seconds since the epoch). */
 export interface ChatsRealtimeGrant {

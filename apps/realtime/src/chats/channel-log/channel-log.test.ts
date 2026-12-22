@@ -8,6 +8,7 @@ import {
 	migrate,
 	resume,
 	type Sql,
+	USER_HISTORY_LIMIT,
 } from "./channel-log";
 
 const channel = "group:00000000-0000-4000-8000-000000000001";
@@ -75,6 +76,44 @@ describe("a channel's log", () => {
 		const frames = resume(sql, channel, 20, 2_000);
 		expect(frames[0]).toMatchObject({ resumed: true });
 		expect(frames).toHaveLength(HISTORY_LIMIT + 1);
+	});
+
+	test("a user channel, which carries all of a person's groups, keeps the last 1000", () => {
+		const mine = "user:00000000-0000-4000-8000-0000000000aa";
+		for (let i = 0; i < USER_HISTORY_LIMIT + 1; i++)
+			append(sql, mine, "{}", 1_000);
+		expect(resume(sql, mine, 1, 2_000)).toHaveLength(USER_HISTORY_LIMIT + 1);
+		expect(resume(sql, mine, 0, 2_000)).toEqual([
+			expect.objectContaining({ type: "hello", resumed: false }),
+		]);
+	});
+
+	test("groups' events replay only to a client that asked for them; another still resumes past them", () => {
+		append(sql, channel, "{}", 1_000);
+		append(sql, channel, "{}", 1_000, true);
+		append(sql, channel, "{}", 1_000);
+		expect(resume(sql, channel, 0, 2_000, true).map((f) => f.seq)).toEqual([
+			3, 1, 2, 3,
+		]);
+		const own = resume(sql, channel, 0, 2_000);
+		expect(own[0]).toMatchObject({ seq: 3, resumed: true });
+		expect(own.slice(1).map((f) => f.seq)).toEqual([1, 3]);
+	});
+
+	test("a channel stored before groups' events keeps its history", () => {
+		const db = new Database(":memory:");
+		const old: Sql = {
+			exec: (query, ...params) =>
+				db.query(query).all(...params) as Record<string, unknown>[],
+		};
+		old.exec(
+			"CREATE TABLE events (seq INTEGER PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL)",
+		);
+		old.exec("INSERT INTO events (seq, at, data) VALUES (1, 1000, '{}')");
+		migrate(old);
+		old.exec("INSERT INTO head (id, seq) VALUES (1, 1)");
+		migrate(old);
+		expect(resume(old, channel, 0, 2_000).map((f) => f.seq)).toEqual([1, 1]);
 	});
 
 	test("events older than a day are dropped, but a client that saw the latest seq still resumes", () => {

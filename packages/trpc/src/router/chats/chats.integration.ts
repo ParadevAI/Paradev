@@ -22,10 +22,22 @@ mock.module("../../lib/r2", () => ({
 	}),
 }));
 
-const published: { channel: string; type: string }[] = [];
+const published: {
+	channel: string;
+	type: string;
+	options?: { alsoTo?: string[]; notTo?: string | null };
+}[] = [];
 mock.module("./publish", () => ({
-	publishChats: (channel: string, data: { type: string }) => {
-		published.push({ channel, type: data.type });
+	publishChats: (
+		channel: string,
+		data: { type: string },
+		options?: { alsoTo?: string[]; notTo?: string | null },
+	) => {
+		published.push({
+			channel,
+			type: data.type,
+			...(options ? { options } : {}),
+		});
 	},
 }));
 
@@ -40,7 +52,9 @@ stub(posthog, {
 });
 const { chatsAgentSeedFiles, files, members, organizations, users } =
 	await import("@superset/db/schema");
-const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
+const { chatsGroupChannel, chatsUserChannel } = await import(
+	"@superset/shared/chats-realtime"
+);
 const { fileOriginalKey } = await import("@superset/shared/usercontent");
 const { eq, inArray } = await import("drizzle-orm");
 const { attachmentRouter } = await import("../attachment");
@@ -145,6 +159,40 @@ test("a send repeated with its clientId posts once", async () => {
 	expect(published).toEqual([
 		{ channel: chatsGroupChannel(group.id), type: "message.created" },
 	]);
+});
+
+test("a ticket lists every group's channel for a released desktop, and only the person's own when asked", async () => {
+	const { group } = await sharedGroup();
+	const released = await member.chats.realtimeTicket({ organizationId: ORG });
+	expect(released.channels[0]).toBe(chatsUserChannel(MEMBER));
+	expect(released.channels).toContain(chatsGroupChannel(group.id));
+	const current = await member.chats.realtimeTicket({
+		organizationId: ORG,
+		userChannelOnly: true,
+	});
+	expect(current.channels).toEqual([chatsUserChannel(MEMBER)]);
+});
+
+test("a removed person is still told they left, and a Dev's owner hears its update once", async () => {
+	const { group } = await sharedGroup();
+	const { dev } = await member.chats.createDev({
+		organizationId: ORG,
+		name: "Helper",
+		color: COLOR,
+		description: "Helps",
+	});
+	await member.chats.addDevToGroup({ groupId: group.id, devId: dev.id });
+	published.length = 0;
+	await member.chats.updateDev({ devId: dev.id, name: "Aide" });
+	expect(
+		published.find((event) => event.channel === chatsGroupChannel(group.id)),
+	).toMatchObject({ type: "dev.updated", options: { notTo: MEMBER } });
+	await owner.chats.removeMember({ groupId: group.id, userId: MEMBER });
+	expect(published.find((event) => event.type === "member.left")).toEqual({
+		channel: chatsGroupChannel(group.id),
+		type: "member.left",
+		options: { alsoTo: [MEMBER] },
+	});
 });
 
 test("only a group's owner renames or deletes it", async () => {

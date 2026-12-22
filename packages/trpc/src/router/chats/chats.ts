@@ -676,13 +676,21 @@ export const chatsRouter = {
 			);
 		}),
 
-	/** A short-lived ticket for the realtime channels the person may hear: their own and each of their groups'. */
+	/**
+	 * A short-lived ticket for the realtime channels the person may hear. Their
+	 * own carries their groups' events too; released desktops, which don't send
+	 * `userChannelOnly`, open a socket for each group's channel as well.
+	 */
 	realtimeTicket: chatsProcedure
-		.input(organizationInput)
+		.input(
+			organizationInput.extend({ userChannelOnly: z.boolean().optional() }),
+		)
 		.query(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
 			await assertOrgMember(userId, input.organizationId);
-			const groupIds = await groupIdsOf(userId, input.organizationId);
+			const groupIds = input.userChannelOnly
+				? []
+				: await groupIdsOf(userId, input.organizationId);
 			const channels = [
 				chatsUserChannel(userId),
 				...groupIds.map(chatsGroupChannel),
@@ -1562,11 +1570,15 @@ export const chatsRouter = {
 					task: null,
 				});
 			}
-			publishChats(channel, {
-				type: "member.left",
-				groupId: input.groupId,
-				userId: input.userId,
-			});
+			publishChats(
+				channel,
+				{
+					type: "member.left",
+					groupId: input.groupId,
+					userId: input.userId,
+				},
+				{ alsoTo: [input.userId] },
+			);
 			publishChats(chatsUserChannel(input.userId), { type: "groups.changed" });
 			return { groupId: input.groupId, userId: input.userId };
 		}),
@@ -1933,10 +1945,11 @@ export const chatsRouter = {
 				ownerName: owner ? toUser(owner).displayName : null,
 			});
 			for (const link of links) {
-				publishChats(chatsGroupChannel(link.groupId), {
-					type: "dev.updated",
-					dev: shared,
-				});
+				publishChats(
+					chatsGroupChannel(link.groupId),
+					{ type: "dev.updated", dev: shared },
+					{ notTo: updated.ownerUserId },
+				);
 			}
 			if (!updated.ownerUserId) return shared;
 			const owned = agentView(updated, { owner: true });
@@ -1981,7 +1994,9 @@ export const chatsRouter = {
 			const event = { type: "dev.deleted", devId: input.devId } as const;
 			for (const link of links) {
 				if (link.kind === "group") {
-					publishChats(chatsGroupChannel(link.groupId), event);
+					publishChats(chatsGroupChannel(link.groupId), event, {
+						notTo: userId,
+					});
 				}
 			}
 			publishChats(chatsUserChannel(userId), event);

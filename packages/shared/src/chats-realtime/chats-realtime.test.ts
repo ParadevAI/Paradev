@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	chatsChannelGroupId,
 	chatsGroupChannel,
 	chatsTicketFromProtocols,
 	chatsUserChannel,
@@ -37,6 +38,11 @@ describe("chats realtime tickets", () => {
 			channels: ["org:everything"],
 		});
 		expect(await verifyChatsRealtimeTicket(SECRET, odd, NOW)).toBeNull();
+	});
+
+	test("a group's channel names its group; a person's names none", () => {
+		expect(chatsChannelGroupId(chatsGroupChannel(GROUP))).toBe(GROUP);
+		expect(chatsChannelGroupId(chatsUserChannel(USER))).toBeNull();
 	});
 
 	test("only user and group channels with a uuid are channels", () => {

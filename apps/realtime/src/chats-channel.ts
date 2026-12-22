@@ -1,5 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
-import { CHATS_REALTIME_PROTOCOL } from "@superset/shared/chats-realtime";
+import {
+	CHATS_GROUPS_PARAM,
+	CHATS_REALTIME_PROTOCOL,
+} from "@superset/shared/chats-realtime";
 import {
 	append,
 	ephemeral,
@@ -8,14 +11,18 @@ import {
 	resume,
 	type Sql,
 } from "./chats/channel-log";
+import type { ChatsEventKind } from "./chats/publish";
 import type { RealtimeEnv } from "./types";
 
 /** Closes a socket whose ticket ran out; the client fetches a new one, with its current channels, and reconnects. */
 const TICKET_EXPIRED = 4001;
 
-/** What each hibernated socket remembers: its ticket's expiry, in seconds. */
+/** What each hibernated socket remembers. */
 interface Attachment {
+	/** Its ticket's expiry, in seconds. */
 	exp: number;
+	/** Whether it asked for the person's groups' events; absent on a socket from before it could. */
+	groups?: boolean;
 }
 
 /**
@@ -44,16 +51,19 @@ export class ChatsChannel extends DurableObject<RealtimeEnv> {
 		const url = new URL(request.url);
 		const channel = url.searchParams.get("channel") ?? "";
 		const since = url.searchParams.get("since");
+		const groups = url.searchParams.get(CHATS_GROUPS_PARAM) === "1";
 		const { 0: client, 1: server } = new WebSocketPair();
 		this.ctx.acceptWebSocket(server);
 		server.serializeAttachment({
 			exp: Number(url.searchParams.get("exp")),
+			groups,
 		} satisfies Attachment);
 		const frames = resume(
 			this.sql,
 			channel,
 			since === null ? null : Number(since),
 			Date.now(),
+			groups,
 		);
 		for (const frame of frames) server.send(JSON.stringify(frame));
 		return new Response(null, {
@@ -63,20 +73,21 @@ export class ChatsChannel extends DurableObject<RealtimeEnv> {
 		});
 	}
 
-	/** Called by the Worker for each publish; returns the event's seq. A `transient` one is only broadcast. */
-	publish(channel: string, data: string, transient = false): number {
+	/** Called by the Worker for each publish. A `transient` one is only broadcast. */
+	publish(channel: string, data: string, kind: ChatsEventKind): void {
+		const { transient, fromGroup } = kind;
 		const frame = transient
 			? ephemeral(this.sql, channel, data)
-			: append(this.sql, channel, data, Date.now());
-		this.broadcast(frame);
-		return frame.seq;
+			: append(this.sql, channel, data, Date.now(), fromGroup);
+		this.broadcast(frame, fromGroup);
 	}
 
-	private broadcast(frame: Frame) {
+	private broadcast(frame: Frame, fromGroup: boolean) {
 		const text = JSON.stringify(frame);
 		const now = Date.now() / 1000;
 		for (const socket of this.ctx.getWebSockets()) {
-			const { exp } = socket.deserializeAttachment() as Attachment;
+			const { exp, groups } = socket.deserializeAttachment() as Attachment;
+			if (fromGroup && !groups) continue;
 			try {
 				if (exp <= now) socket.close(TICKET_EXPIRED, "ticket expired");
 				else socket.send(text);
