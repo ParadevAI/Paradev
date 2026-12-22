@@ -19,7 +19,7 @@ import { organizationPlan } from "@superset/trpc/billing";
 import { Client } from "@upstash/qstash";
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
-import { hasEarlierCopy } from "./hasEarlierCopy";
+import { candidatesToRun } from "./candidatesToRun";
 
 const qstash = new Client({
 	token: env.QSTASH_TOKEN,
@@ -124,13 +124,10 @@ export async function dispatchMatchingTriggers(params: {
 			accountAllows(candidate.connectionId, params.integrationConnectionId) &&
 			triggerMatches(candidate.config, event).matches,
 	);
-	const unpinnedRanOnEarlierCopy =
-		!!params.integrationConnectionId &&
-		allowed.some((candidate) => !candidate.connectionId) &&
-		(await hasEarlierCopy(db, params.eventId));
-	const matched = unpinnedRanOnEarlierCopy
-		? allowed.filter((candidate) => candidate.connectionId)
-		: allowed;
+	const matched = await candidatesToRun(db, allowed, {
+		eventId: params.eventId,
+		connectionId: params.integrationConnectionId,
+	});
 
 	if (matched.length === 0) {
 		await markDispatched(params.eventId);
