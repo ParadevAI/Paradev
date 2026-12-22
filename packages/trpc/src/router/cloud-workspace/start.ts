@@ -314,7 +314,7 @@ async function start(args: StartCloudWorkspaceInput) {
 	try {
 		await args.beforeProvision?.(row.id);
 	} catch (error) {
-		await archiveCloudWorkspace(row, actor, "move_failed");
+		await archiveCloudWorkspace(row, { kind: "system" }, "move_failed");
 		throw error;
 	}
 	nudge(row.organizationId, "cloud_workspaces");

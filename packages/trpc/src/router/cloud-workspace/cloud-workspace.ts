@@ -138,6 +138,14 @@ async function loadReadyWorkspace(
 	return row;
 }
 
+function stillStarting(cause?: unknown): TRPCError {
+	return new TRPCError({
+		code: "TIMEOUT",
+		message: "Cloud workspace is still starting",
+		cause,
+	});
+}
+
 /**
  * Where this workspace's host-service answers. A wake replaces a stopped box
  * on its drive and records the new address, and a restart stops a running
@@ -189,13 +197,7 @@ async function addressSandbox(
 				i18nKey: CLOUD_WORKSPACE_NOT_STARTED_KEY,
 			});
 		}
-		if (error instanceof SandboxNotReadyError) {
-			throw new TRPCError({
-				code: "TIMEOUT",
-				message: "Cloud workspace is still starting",
-				cause: error,
-			});
-		}
+		if (error instanceof SandboxNotReadyError) throw stillStarting(error);
 		throw error;
 	}
 }
@@ -1035,6 +1037,7 @@ export const cloudWorkspaceRouter = {
 								: Promise.reject(error),
 						)
 					: null;
+			if (box?.starting) throw stillStarting();
 			if (row.status === "archived" && !box) {
 				const environment = await db.query.environments.findFirst({
 					columns: { version: true },

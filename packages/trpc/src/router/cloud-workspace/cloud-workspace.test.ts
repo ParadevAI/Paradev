@@ -689,6 +689,21 @@ describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
 		foundRow = ROW;
 	});
 
+	test("a row whose box is still starting is refused as retryable, and left archived", async () => {
+		foundRow = { ...archived, workspaceDrive: "drive-1" };
+		updated = [];
+		starting = true;
+		const error = await caller.cloudWorkspace
+			.unarchive({ id: WORKSPACE_ID })
+			.catch((e) => e);
+		expect(error).toMatchObject({
+			code: "TIMEOUT",
+			message: "Cloud workspace is still starting",
+		});
+		expect(updated).toEqual([]);
+		foundRow = ROW;
+	});
+
 	test("a row to be provisioned again on an environment from before drives is refused, and left archived", async () => {
 		foundRow = { ...archived, workspaceDrive: null };
 		environmentVersion = 1;
