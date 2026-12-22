@@ -184,9 +184,18 @@ describe("the session log", () => {
 		expect(handoverNoteOf([first])).toBe("Alice likes green tea.");
 		expect(handoverNoteOf([])).toBeNull();
 		expect(isFresh([first])).toBe(true);
-		expect(isFresh([first, { seq: 2, stepKey: "t1:0:1:0", entry: {} }])).toBe(
-			false,
-		);
+		const settings = {
+			seq: 2,
+			stepKey: "t1:0:0:0",
+			entry: { type: "model_change" },
+		};
+		expect(isFresh([first, settings])).toBe(true);
+		const heard = {
+			seq: 3,
+			stepKey: "t1:0:1:0",
+			entry: { type: "message", message: { role: "user" } },
+		};
+		expect(isFresh([first, settings, heard])).toBe(false);
 		expect(first.entry).toMatchObject({ type: "custom", parentId: null });
 	});
 });

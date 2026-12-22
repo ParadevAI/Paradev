@@ -33,10 +33,11 @@ import type { BackgroundHost } from "../background/index.ts";
 import { createBoxClient } from "../boxClient/index.ts";
 import { buildDevDefinition } from "../definition/index.ts";
 import { localBox } from "../localBox/index.ts";
-import type {
-	AppendInput,
-	SessionLog,
-	TranscriptRow,
+import {
+	type AppendInput,
+	isFresh,
+	type SessionLog,
+	type TranscriptRow,
 } from "../sessionLog/index.ts";
 import { buildSkillIndex, createSkillStore } from "../skills/index.ts";
 import { AGENT_TYPES } from "../subagents/index.ts";
@@ -413,6 +414,40 @@ describe("runTurnStep", () => {
 		expect(note).toContain("done, exit code 0");
 		expect(chat.replies).toEqual(["It ran"]);
 		expect(readFileSync(join(boxCwd, "count.txt"), "utf8")).toBe("ran\n");
+	});
+
+	test("a step that stopped before the model answered, retried, sends the person's message again", async () => {
+		const { log, rows, appends } = memoryLog({
+			down: (input) =>
+				input.stepKey.startsWith("turn-1:0:0:") && !input.turnStart,
+		});
+		const { box } = fakeBox();
+		const chat = fakeChat();
+		let seen = "";
+		const model = await scriptedModel([
+			fauxAssistantMessage("Lost."),
+			(context) => {
+				seen = contextText(context);
+				return fauxAssistantMessage("");
+			},
+		]);
+		const input = stepInput({
+			sessionLog: log,
+			box,
+			chatActions: chat.actions,
+			model,
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		expect(rows.length).toBeGreaterThan(0);
+		expect(isFresh(rows)).toBe(true);
+		const retried = await runTurnStep({
+			...input,
+			turn: { ...input.turn, attempt: 1 },
+		});
+		expect(retried.state).toBe("done");
+		expect(seen).toContain(JSON.stringify("## New message\nHello"));
+		expect(seen).not.toContain(RESUME_TEXT);
+		expect(appends.filter((append) => append.turnStart)).toHaveLength(1);
 	});
 
 	test("a reply cut off by a throw is answered posted on retry, and not posted twice", async () => {

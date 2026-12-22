@@ -711,6 +711,49 @@ test("a retried step of a turn that already settled returns its end and does not
 	expect(await thread(groupId)).toEqual([]);
 });
 
+test("a retried step whose first attempt stopped before the model answered sends the message", async () => {
+	flagOn = true;
+	const seen: string[] = [];
+	deps = testDeps(undefined, 0, {
+		script: {
+			reply: (prompt) => {
+				seen.push(prompt);
+				return "Paid.";
+			},
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	const turn = await newTurn({
+		agentId: devId,
+		groupId,
+		status: "running",
+		startedAt: new Date(),
+		prompt: "Pay the rent",
+	});
+	const session = await openSession(devId, groupId);
+	await logOf(session.id).append({
+		stepKey: `${turn.id}:0:0:0`,
+		turnId: turn.id,
+		turnStart: { startedAtMs: Date.now() },
+		transcript: [
+			{
+				type: "model_change",
+				id: "m1",
+				parentId: null,
+				timestamp: new Date().toISOString(),
+				provider: "faux",
+				modelId: "faux-1",
+			},
+		],
+	});
+	expect(await runFunctionStep(deps, turn.id, 0, 1)).toMatchObject({
+		state: "done",
+	});
+	expect(seen).toHaveLength(1);
+	expect(seen[0]).toContain("Pay the rent");
+});
+
 test("a function turn no step ended writes its end to the session's log", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);

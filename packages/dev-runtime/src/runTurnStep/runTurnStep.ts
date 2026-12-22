@@ -72,6 +72,7 @@ import {
 import {
 	boundEntry,
 	createStepWriter,
+	hasInput,
 	type SessionLog,
 	type TranscriptRow,
 	type TurnEnd,
@@ -315,10 +316,9 @@ export async function runTurnStep(
 	const { turn, definition } = input;
 	const now = input.now ?? Date.now;
 	const rows = input.rows ?? (await input.sessionLog.read());
-	const resumed = rows.some((row) => row.stepKey.startsWith(`${turn.id}:`));
-	const stepRetried = rows.some((row) =>
-		row.stepKey.startsWith(`${turn.id}:${turn.step}:`),
-	);
+	const startLogged = rows.some((row) => row.stepKey.startsWith(`${turn.id}:`));
+	const resumed = hasInput(rows, turn.id);
+	const stepRetried = hasInput(rows, turn.id, turn.step);
 
 	let sessionManager: SessionManager | undefined;
 	let loaded = 0;
@@ -760,7 +760,7 @@ export async function runTurnStep(
 			uiContext: ui as unknown as ExtensionUIContext,
 			mode: "rpc",
 		});
-		if (turn.step === 0 && !resumed)
+		if (turn.step === 0 && !startLogged)
 			await writer.flush({ turnStart: { startedAtMs: turn.startedAtMs } });
 
 		const unreadAtStart = await takeSteering();
