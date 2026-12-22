@@ -30,7 +30,7 @@ Spaces that you add in your [Hugging Face MCP settings](https://huggingface.co/s
 | OAuth 2.0 | You sign in to Hugging Face in your browser. Hugging Face reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
 | Access token | Paste a token from Hugging Face under **Settings → Access Tokens**. With a **Read** token, the agent cannot create repos, write files, or run Jobs or sandboxes. A **Write** token allows all of these. A **Fine-grained** token allows only what its permissions allow. |
 
-With OAuth, Paradev asks for these permissions: your profile, MCP access, read access to your repos, create and write access to your repos, and Jobs. On the consent page, select the organizations that the agent can use. Paradev renews the sign-in for you.
+With OAuth, Paradev asks for these permissions: your profile, MCP access, read access to your repos, create and write access to your repos, and Jobs. On the consent page, select the organizations that the agent can use. When the sign-in expires and Hugging Face does not renew it, the tools stop working. Then connect Hugging Face again from the plugin's page.
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. The plugin does not work without a connection.
 
