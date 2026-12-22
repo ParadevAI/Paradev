@@ -7,11 +7,12 @@ import {
 	chatsTurns,
 } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
 import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
+import { scheduleIdleStop } from "./idle-stop";
 
 /**
  * What a chat leaves in a Dev's folder, as the runner lays it out: the chat's
@@ -280,6 +281,10 @@ export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
 			reason: "failed",
 		});
 	}
+	await db
+		.update(chatsAgents)
+		.set({ idleStopAt: null })
+		.where(isNotNull(chatsAgents.idleStopAt));
 	const stuck = await db
 		.select({ id: chatsAgents.id })
 		.from(chatsAgents)
@@ -294,7 +299,7 @@ export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
 					: { status: "stopped", boxId: null },
 			)
 			.where(eq(chatsAgents.id, id));
-		if (box) await deps.turnRuns.idleStop(id);
+		if (box) await scheduleIdleStop(deps, id);
 	}
 	return lost.length + stuck.length;
 }

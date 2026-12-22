@@ -47,6 +47,7 @@ import {
 	type TurnDeps,
 } from "./engine";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
+import { scheduleIdleStop } from "./idle-stop";
 import { stepChecks } from "./step-checks";
 import { dropEndedHelpers, tidyDev } from "./tidy";
 
@@ -801,7 +802,7 @@ export async function endHelper(
 					),
 				),
 	]);
-	if (box) await deps.turnRuns.idleStop(run.agentId);
+	if (box) await scheduleIdleStop(deps, run.agentId);
 	const [[session], unread] = await Promise.all([
 		db
 			.select({ parentSessionId: chatsSessions.parentSessionId })

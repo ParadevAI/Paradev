@@ -1,6 +1,11 @@
 import { beforeEach, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
-import { chatsHelpers, chatsSessions, chatsTurns } from "@superset/db/schema";
+import {
+	chatsAgents,
+	chatsHelpers,
+	chatsSessions,
+	chatsTurns,
+} from "@superset/db/schema";
 import {
 	helperResultEntry,
 	helperResultKey,
@@ -50,8 +55,10 @@ function query(table: unknown, fields: Record<string, unknown> = {}) {
 				}
 				return (...args: unknown[]) => {
 					if (key === "from") from = args[0];
-					if (key === "values" || key === "set")
+					if (key === "values" || key === "set") {
 						writes.push({ table: from, fields: args[0] as never });
+						fields = { ...fields, ...(args[0] as object) };
+					}
 					return chain;
 				};
 			},
@@ -139,7 +146,9 @@ const closedRows =
 				? [{ parentSessionId: null }]
 				: table === chatsTurns
 					? [{ id: "notice-1", userId: null, status: "running", ...turn }]
-					: [];
+					: table === chatsAgents && fields.idleStopAt
+						? [{ id: AGENT }]
+						: [];
 
 const noticeOf = () =>
 	String(writes.find((write) => write.table === chatsTurns)?.fields.prompt);

@@ -21,6 +21,8 @@ import {
 	stopIdleDev,
 	waitedHelpers,
 } from "./helpers";
+import { idleStopDue } from "./idle-stop/idle-stop";
+import { runIdleStop } from "./idle-stop/idle-stop-flow";
 import { jobToken } from "./job-token";
 import { checkJob, endJob } from "./job-watch";
 import { type JobState, runJobWatch } from "./job-watch-flow";
@@ -91,9 +93,14 @@ async function finishStep(turnId: string, opts: FinishOptions) {
 	});
 }
 
-async function stopIfIdleStep(agentId: string) {
+async function idleStopDueStep(agentId: string, at: Date) {
 	"use step";
-	return stopIdleDev(runtime(), agentId);
+	return idleStopDue(runtime(), {
+		agentId,
+		at,
+		stop: stopIdleDev,
+		retried: getStepMetadata().attempt > 1,
+	});
 }
 
 async function checkJobStep(agentId: string, jobId: string) {
@@ -166,14 +173,16 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 	});
 }
 
-/** After a turn: waits out the idle timeout, then stops the box unless the Dev worked since. */
+/** Waits until the Dev was idle for the idle timeout, then stops its box. One run per Dev. */
 export async function idleStopWorkflow(
 	agentId: string,
-	afterMs: number,
-): Promise<boolean> {
+	at: Date,
+): Promise<void> {
 	"use workflow";
-	await sleep(afterMs);
-	return stopIfIdleStep(agentId);
+	await runIdleStop(at, {
+		sleepUntil: (until) => sleep(until),
+		due: (time) => idleStopDueStep(agentId, time),
+	});
 }
 
 /** One background job: waits for its end, by the box's event or by asking the box, then tells the Dev. */

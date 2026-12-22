@@ -16,11 +16,18 @@ import {
 	stopIdleDev,
 	waitedHelpers,
 } from "./helpers";
+import { idleStopDue, runIdleStop } from "./idle-stop";
 import { checkJob, endJob, runJobWatch } from "./job-watch";
 import { turnRuntime } from "./loop-outside";
 
 /** In this process a step is never retried: each runs once, as the Workflow's first attempt. */
 const FIRST_ATTEMPT = 1;
+
+const timerUntil = (at: Date) =>
+	new Promise<void>((resolve) => {
+		const timer = setTimeout(resolve, at.getTime() - Date.now());
+		(timer as { unref?: () => void }).unref?.();
+	});
 
 /** A wake-up that is kept when it fires before anyone waits for it. */
 function signal() {
@@ -58,7 +65,12 @@ function signal() {
  * and timers for the waits. A run is lost if the process stops, so this suits
  * one long-lived process (local development, tests), not serverless requests.
  */
-export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
+export function inlineTurnRuns(
+	getDeps: () => TurnDeps,
+	{
+		sleepUntil = timerUntil,
+	}: { sleepUntil?: (at: Date) => Promise<void> } = {},
+): TurnRuns & {
 	/** Resolves when every run started so far has ended. */
 	idle(): Promise<void>;
 } {
@@ -114,14 +126,15 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			void tracked.finally(() => pending.delete(tracked));
 			return { outcome: () => run };
 		},
-		async idleStop(agentId) {
+		async idleStop(agentId, at) {
 			const deps = getDeps();
-			const timer = setTimeout(() => {
-				void stopIdleDev(deps, agentId).catch((error: unknown) =>
-					console.error(`[chats] idle stop of ${agentId} failed:`, error),
-				);
-			}, deps.idleTimeoutMs + 1_000);
-			(timer as { unref?: () => void }).unref?.();
+			void runIdleStop(at, {
+				sleepUntil,
+				due: (time) =>
+					idleStopDue(deps, { agentId, at: time, stop: stopIdleDev }),
+			}).catch((error: unknown) =>
+				console.error(`[chats] idle stop of ${agentId} failed:`, error),
+			);
 		},
 		async watchJob(agentId, jobId) {
 			const deps = getDeps();

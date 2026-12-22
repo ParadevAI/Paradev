@@ -59,6 +59,7 @@ import {
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
 import type { FunctionTurnDeps } from "./function-turn";
 import type { HelperRun } from "./helper-flow";
+import { scheduleIdleStop } from "./idle-stop";
 import { type Flags, runtimeForDev, type TurnRuntime } from "./loop-outside";
 import {
 	loadRoster,
@@ -84,8 +85,8 @@ export interface TurnRequest {
  */
 export interface TurnRuns {
 	start(turnId: string): Promise<{ outcome: () => Promise<TurnOutcome> }>;
-	/** After the idle timeout, stops the Dev's box unless it worked since. */
-	idleStop(agentId: string): Promise<void>;
+	/** Starts the run that waits until `at` to stop the Dev's idle box. `scheduleIdleStop` keeps it to one per Dev. */
+	idleStop(agentId: string, at: Date): Promise<void>;
 	/** The runner reported the turn settled, or a newer message superseded it. */
 	settled(turnId: string): Promise<void>;
 	/** The Dev may be free: the queued turn should check again. */
@@ -1999,7 +2000,7 @@ export async function finishTurn(
 		last ?? findTurn(turnId),
 	]);
 	await Promise.all(queued.map((next) => deps.turnRuns.free(next.id)));
-	if (boxUp) await deps.turnRuns.idleStop(turn.agentId);
+	if (boxUp) await scheduleIdleStop(deps, turn.agentId);
 	return outcomeOf(latest);
 }
 
