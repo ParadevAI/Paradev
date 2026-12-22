@@ -2025,6 +2025,20 @@ async function endInSessionLog(deps: TurnDeps, turn: TurnRow, now: Date) {
 
 const RUN_LOST = "its run stopped";
 
+/** A turn whose run failed, so no step of it ends the turn. One that settled before that did its work: it ends with no error. */
+export async function endFailedRun(
+	deps: TurnDeps,
+	turnId: string,
+	retried = false,
+): Promise<TurnOutcome> {
+	const settled = (await findTurn(turnId))?.settledAt;
+	return finishTurn(deps, turnId, {
+		timedOut: true,
+		retried,
+		...(settled ? {} : { error: RUN_LOST }),
+	});
+}
+
 /**
  * Ends turns queued or running for longer than any run keeps one: their run
  * was lost, and nothing else would end them. One Dev's, or every Dev's.

@@ -2,13 +2,19 @@ import { createHook, FatalError, getStepMetadata, sleep } from "workflow";
 import { fireTask } from "../tasks/chat-tasks";
 import {
 	claimTurn,
+	endFailedRun,
 	finishTurn,
 	isTurnSettled,
 	startTurn,
 	type TurnDeps,
 	wakeForTurn,
 } from "./engine";
-import { type FinishOptions, runTurnFlow, type TurnOutcome } from "./flow";
+import {
+	endTurnOnFailure,
+	type FinishOptions,
+	runTurnFlow,
+	type TurnOutcome,
+} from "./flow";
 import { runFunctionStep } from "./function-turn";
 import {
 	type HelperOutcome,
@@ -93,6 +99,11 @@ async function finishStep(turnId: string, opts: FinishOptions) {
 	});
 }
 
+async function endFailedRunStep(turnId: string) {
+	"use step";
+	await endFailedRun(runtime(), turnId, getStepMetadata().attempt > 1);
+}
+
 async function idleStopDueStep(agentId: string, at: Date) {
 	"use step";
 	return idleStopDue(runtime(), {
@@ -143,7 +154,7 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 	// One pending wait on `free` at a time: a wait that lost to the re-check timer keeps the next event.
 	let nextFree: Promise<unknown> | null = null;
 	const settledOnce = settled.then(() => true);
-	return runTurnFlow(turnId, {
+	const run = runTurnFlow(turnId, {
 		claim: claimStep,
 		runtime: runtimeStep,
 		step: functionStep,
@@ -167,10 +178,8 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 		},
 		untilSettled: (ms) =>
 			Promise.race([settledOnce, sleep(ms).then(() => false)]),
-	}).catch((error: unknown) => {
-		console.error(`[chats] turn ${turnId}: its run failed:`, error);
-		throw error;
 	});
+	return endTurnOnFailure(turnId, run, endFailedRunStep);
 }
 
 /** Waits until the Dev was idle for the idle timeout, then stops its box. One run per Dev. */

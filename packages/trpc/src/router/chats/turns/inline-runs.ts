@@ -1,5 +1,6 @@
 import {
 	claimTurn,
+	endFailedRun,
 	finishTurn,
 	isTurnSettled,
 	startTurn,
@@ -7,7 +8,7 @@ import {
 	type TurnRuns,
 	wakeForTurn,
 } from "./engine";
-import { runTurnFlow } from "./flow";
+import { endTurnOnFailure, runTurnFlow } from "./flow";
 import { runFunctionStep } from "./function-turn";
 import { runHelperFlow } from "./helper-flow";
 import {
@@ -97,7 +98,7 @@ export function inlineTurnRuns(
 			const deps = getDeps();
 			of(turnId);
 			running.add(turnId);
-			const run = runTurnFlow(turnId, {
+			const flow = runTurnFlow(turnId, {
 				claim: (id) => claimTurn(deps, id),
 				runtime: (id) => turnRuntime(id),
 				step: (id, step, resumeInput) =>
@@ -115,13 +116,14 @@ export function inlineTurnRuns(
 					await of(turnId).free.wait(ms);
 				},
 				untilSettled: (ms) => of(turnId).settled.wait(ms),
-			}).finally(() => {
+			});
+			const run = endTurnOnFailure(turnId, flow, (id) =>
+				endFailedRun(deps, id),
+			).finally(() => {
 				signals.delete(turnId);
 				running.delete(turnId);
 			});
-			const tracked = run.catch((error: unknown) =>
-				console.error(`[chats] turn ${turnId} failed:`, error),
-			);
+			const tracked = run.catch(() => {});
 			pending.add(tracked);
 			void tracked.finally(() => pending.delete(tracked));
 			return { outcome: () => run };
