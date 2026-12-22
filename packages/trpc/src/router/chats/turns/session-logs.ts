@@ -79,6 +79,10 @@ export function memorySessionLogs(): SessionLogs {
 	return {
 		sessionLog: (sessionId) => ({
 			read: async () => of(sessionId).rows.map((row) => ({ ...row })),
+			readTurn: async (turnId) =>
+				of(sessionId).rows.filter((row) =>
+					row.stepKey.startsWith(`${turnId}:`),
+				),
 			readStep: async (stepKey) =>
 				of(sessionId).rows.filter((row) => row.stepKey === stepKey),
 			async append(input: AppendInput) {

@@ -351,4 +351,17 @@ describe("AgentSessionLog", () => {
 		log.append(turnEnd("t2"));
 		expect(acpRows(db).map((row) => row.turnId)).toEqual(["t2"]);
 	});
+
+	it("reads one turn's transcript, page by page", () => {
+		const { log } = newLog();
+		for (const stepKey of ["t1:0:1:0", "t10:0:1:0", "t2:0:1:0", "t1:1:1:0"])
+			log.append({ stepKey, turnId: "t", transcript: [stepKey] });
+		const page = log.transcript({ turnId: "t1", limit: 1 });
+		expect(page.map((row) => row.entry)).toEqual(["t1:0:1:0"]);
+		expect(
+			log
+				.transcript({ turnId: "t1", afterSeq: page[0]?.seq })
+				.map((row) => row.entry),
+		).toEqual(["t1:1:1:0"]);
+	});
 });

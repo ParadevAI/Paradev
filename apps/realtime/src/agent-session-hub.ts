@@ -89,6 +89,7 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 	async transcript(query: {
 		afterSeq?: number;
 		stepKey?: string;
+		turnId?: string;
 	}): Promise<TranscriptRow[] | "deleted"> {
 		const log = this.sessionLog();
 		return log.isDeleted() ? "deleted" : log.transcript(query);

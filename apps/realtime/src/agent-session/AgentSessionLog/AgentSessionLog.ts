@@ -300,7 +300,12 @@ export class AgentSessionLog {
 	}
 
 	transcript(
-		query: { afterSeq?: number; stepKey?: string; limit?: number } = {},
+		query: {
+			afterSeq?: number;
+			stepKey?: string;
+			turnId?: string;
+			limit?: number;
+		} = {},
 	): TranscriptRow[] {
 		this.ensureSchema();
 		const rows = query.stepKey
@@ -312,8 +317,11 @@ export class AgentSessionLog {
 					.toArray()
 			: this.sql
 					.exec<{ seq: number; step_key: string; entry: string }>(
-						"SELECT seq, step_key, entry FROM transcript WHERE seq > ? ORDER BY seq LIMIT ?",
+						`SELECT seq, step_key, entry FROM transcript WHERE seq > ?${query.turnId ? " AND substr(step_key, 1, ?) = ?" : ""} ORDER BY seq LIMIT ?`,
 						query.afterSeq ?? 0,
+						...(query.turnId
+							? [query.turnId.length + 1, `${query.turnId}:`]
+							: []),
 						query.limit ?? 1_000,
 					)
 					.toArray();

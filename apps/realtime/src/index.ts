@@ -726,9 +726,10 @@ app.get("/v2/agent-runtime/sessions/:sessionId/transcript", async (c) => {
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const after = Math.max(Number(c.req.query("after") ?? 0) || 0, 0);
 	const stepKey = c.req.query("stepKey");
+	const turnId = c.req.query("turnId");
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
 	const entries = await stub.transcript(
-		stepKey ? { stepKey } : { afterSeq: after },
+		stepKey ? { stepKey } : { afterSeq: after, ...(turnId ? { turnId } : {}) },
 	);
 	if (entries === "deleted")
 		return c.json({ error: "The session was deleted" }, 410);

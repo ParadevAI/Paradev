@@ -59,8 +59,12 @@ function fakeHub(pageSize: number) {
 			};
 		if (path === "transcript") {
 			const after = Number(url.searchParams.get("after"));
+			const turnId = url.searchParams.get("turnId");
 			return {
-				entries: transcript.filter((row) => row.seq > after).slice(0, pageSize),
+				entries: transcript
+					.filter((row) => row.seq > after)
+					.filter((row) => !turnId || row.stepKey.startsWith(`${turnId}:`))
+					.slice(0, pageSize),
 			};
 		}
 		throw new Error(`no route ${path}`);
@@ -100,6 +104,21 @@ describe("the session log", () => {
 			{ seq: 3, stepKey: "t1:0:1:1", entry: { n: 3 } },
 		]);
 		expect(new Set(hub.tickets)).toEqual(new Set(["Bearer ticket-1"]));
+	});
+
+	test("reads one turn without the rest of the session", async () => {
+		const log = logOn(fakeHub(2));
+		for (const turnId of ["t1", "t2"])
+			await log.append({
+				stepKey: `${turnId}:0:1:0`,
+				turnId,
+				transcript: [{ n: 1 }, { n: 2 }, { n: 3 }],
+			});
+		expect(await log.readTurn("t2")).toEqual([
+			{ seq: 4, stepKey: "t2:0:1:0", entry: { n: 1 } },
+			{ seq: 5, stepKey: "t2:0:1:0", entry: { n: 2 } },
+			{ seq: 6, stepKey: "t2:0:1:0", entry: { n: 3 } },
+		]);
 	});
 
 	test("a repeated step key is dropped", async () => {
