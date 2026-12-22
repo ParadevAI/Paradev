@@ -174,13 +174,22 @@ function commands(opts: BackgroundToolsOptions) {
 		kind === "shell" ? limits.backgroundCommands : limits.monitors;
 	const hasRoomFor = async (kind: "shell" | "monitor") =>
 		(await background.running(kind)) < limitOf(kind);
-	/** Records a started process within its kind's limit; one refused is stopped. */
+	/** Records a started process within its kind's limit; one refused, or not recorded, is stopped. */
 	const recordWithin = async (
 		record: Omit<Parameters<BackgroundHost["start"]>[0], "limit">,
 	) => {
-		if (await background.start({ ...record, limit: limitOf(record.kind) }))
-			return true;
-		await box.kill({ sessionId, jobId: record.id }).catch(() => {});
+		const kill = () =>
+			box.kill({ sessionId, jobId: record.id }).catch(() => {});
+		try {
+			if (await background.start({ ...record, limit: limitOf(record.kind) }))
+				return true;
+		} catch (error) {
+			await kill();
+			throw new Error(
+				`It was stopped: its end could not be watched (${error instanceof Error ? error.message : String(error)}). Try it again.`,
+			);
+		}
+		await kill();
 		return false;
 	};
 
@@ -303,7 +312,7 @@ function commands(opts: BackgroundToolsOptions) {
 		const inBackground = watches
 			? `it is running with ID ${id}: ${monitorNote(id)}`
 			: `it runs in the background with ID ${id}. ${backgroundNote(id)}`;
-		if ((await background.get(id))?.status === "running") return inBackground;
+		const known = (await background.get(id))?.status === "running";
 		const asked = call.arguments as {
 			command?: string;
 			description?: string;
@@ -316,7 +325,10 @@ function commands(opts: BackgroundToolsOptions) {
 		const job = await readOutput(id, 0, 0);
 		if (!job)
 			return "the box has no record of it: it never started, or the box was replaced since. Check its effect before you repeat it.";
-		if (job.status === "running" && (watches || asked.run_in_background)) {
+		if (
+			job.status === "running" &&
+			(known || watches || asked.run_in_background)
+		) {
 			const recorded = await recordWithin({
 				id,
 				description,

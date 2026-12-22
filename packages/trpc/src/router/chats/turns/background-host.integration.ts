@@ -20,6 +20,7 @@ const GROUP = crypto.randomUUID();
 const DEV = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
 const watched: string[] = [];
+let noWatch = false;
 let sessionId = "";
 let turnId = "";
 
@@ -27,6 +28,7 @@ const deps = {
 	boxes: memoryBoxes(),
 	turnRuns: {
 		watchJob: async (_agentId: string, jobId: string) => {
+			if (noWatch) throw new Error("no workflow");
 			watched.push(jobId);
 		},
 	},
@@ -78,7 +80,7 @@ afterAll(async () => {
 	await db.delete(users).where(eq(users.id, OWNER));
 });
 
-test("a command is recorded once with one watcher, found by id, and task_stop ends it with no notice", async () => {
+test("a command is recorded once, found by id, and task_stop ends it with no notice", async () => {
 	const background = host();
 	const build = crypto.randomUUID();
 	const record = {
@@ -89,7 +91,6 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	};
 	await background.start(record);
 	await background.start(record);
-	expect(watched).toEqual([build]);
 	expect(await background.get(build)).toMatchObject({
 		kind: "shell",
 		sessionId,
@@ -102,6 +103,37 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	expect(await background.stop(build)).toEqual({});
 	expect(await background.stop(build)).toBeUndefined();
 	expect((await background.get(build))?.status).toBe("stopped");
+});
+
+test("a recorded command whose watch may not have started gets one again while it runs, not after", async () => {
+	const background = host();
+	const id = crypto.randomUUID();
+	const record = {
+		id,
+		kind: "shell" as const,
+		description: "the build",
+		lifeMs: 60_000,
+	};
+	const watches = () => watched.filter((job) => job === id).length;
+	await background.start(record);
+	expect(watches()).toBe(1);
+	expect(await background.start(record)).toBe(true);
+	expect(watches()).toBe(2);
+	await background.stop(id);
+	await background.start(record);
+	expect(watches()).toBe(2);
+});
+
+test("a command that gets no watch is not recorded, so it takes no place in the limit", async () => {
+	const background = host();
+	const id = crypto.randomUUID();
+	noWatch = true;
+	await expect(
+		background.start({ id, kind: "shell", description: "x", lifeMs: 60_000 }),
+	).rejects.toThrow("no workflow");
+	noWatch = false;
+	expect(await background.get(id)).toBeUndefined();
+	expect(await background.running("shell")).toBe(0);
 });
 
 test("commands started at once for one Dev stay within the limit, across its chats' sessions", async () => {
@@ -122,8 +154,7 @@ test("commands started at once for one Dev stay within the limit, across its cha
 	const kept = monitors.filter((_, i) => started[i]);
 	expect(await background.start(record(kept[0] ?? ""))).toBe(true);
 	const watchedMonitors = watched.filter((id) => monitors.includes(id));
-	expect(watchedMonitors).toEqual(expect.arrayContaining(kept));
-	expect(watchedMonitors).toHaveLength(2);
+	expect([...new Set(watchedMonitors)].sort()).toEqual([...kept].sort());
 	for (const id of kept) await background.stop(id);
 });
 

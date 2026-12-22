@@ -472,7 +472,7 @@ describe("runTurnStep", () => {
 				return fauxAssistantMessage("It runs.");
 			},
 		]);
-		let records = true;
+		let records = false;
 		const input = stepInput({
 			sessionLog: log,
 			box,
@@ -481,14 +481,13 @@ describe("runTurnStep", () => {
 			background: {
 				...noBackground,
 				start: async (record) => {
-					if (records) throw new Error("the step stopped here");
-					recorded.push(record.id);
+					if (records) recorded.push(record.id);
 					return true;
 				},
 			},
 		});
 		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
-		records = false;
+		records = true;
 		const retried = await runTurnStep({
 			...input,
 			turn: { ...input.turn, attempt: 1 },

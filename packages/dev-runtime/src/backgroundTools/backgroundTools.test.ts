@@ -31,6 +31,7 @@ async function setup(
 		stepLeftMs?: () => number;
 		/** This many reads of a command's output fail first, as when the box is not reached. */
 		unansweredReads?: number;
+		noWatch?: boolean;
 	} = {},
 ) {
 	let unanswered = opts.unansweredReads ?? 0;
@@ -64,6 +65,7 @@ async function setup(
 	const records: (TaskRecord & { lifeMs: number; pattern?: string })[] = [];
 	const host: BackgroundHost = {
 		async start({ limit, ...record }) {
+			if (opts.noWatch) throw new Error("no run");
 			if (records.some((r) => r.id === record.id)) return true;
 			const running = records.filter(
 				(r) => r.kind === record.kind && r.status === "running",
@@ -236,6 +238,17 @@ describe("bash", () => {
 		]);
 		await s.until(() => s.exited.includes(id));
 		expect(readFileSync(file, "utf8")).toContain("built\n");
+	});
+
+	test("one whose end can't be watched is stopped, and says so", async () => {
+		const s = await setup({ noWatch: true });
+		await expect(
+			s.run("bash", { command: "sleep 30", run_in_background: true }),
+		).rejects.toThrow("It was stopped: its end could not be watched (no run)");
+		await s.until(() => s.exited.length === 1);
+		expect(await s.box.list({ sessionId: SESSION })).toMatchObject([
+			{ status: "killed" },
+		]);
 	});
 
 	test("one that outlasts its timeout moves to the background rather than being killed", async () => {
