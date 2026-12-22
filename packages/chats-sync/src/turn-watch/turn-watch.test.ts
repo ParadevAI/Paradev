@@ -240,6 +240,7 @@ describe("which turns are watched", () => {
 		let tickets = 0;
 		const followed: string[] = [];
 		const stopped: string[] = [];
+		const older: string[] = [];
 		const shown: [string, number][] = [];
 		const watches = createTurnWatches({
 			ticket: async () => {
@@ -250,7 +251,10 @@ describe("which turns are watched", () => {
 			fallback: (watched, onStream) => {
 				followed.push(watched.turnId);
 				onStream({ inTurn: true, blocks: [{ kind: "text", text: "hi" }] });
-				return () => stopped.push(watched.turnId);
+				return {
+					stop: () => stopped.push(watched.turnId),
+					loadOlder: () => older.push(watched.turnId),
+				};
 			},
 			onStream: (turnId, stream) => shown.push([turnId, stream.blocks.length]),
 			WebSocket: box.WebSocket,
@@ -263,6 +267,9 @@ describe("which turns are watched", () => {
 			followed: ["t1"],
 			shown: [["t1", 1]],
 		});
+		watches.loadOlder("t1");
+		watches.loadOlder("t2");
+		expect(older).toEqual(["t1"]);
 		watches.update([], "g1");
 		expect(stopped).toEqual(["t1"]);
 	});
@@ -279,7 +286,7 @@ describe("which turns are watched", () => {
 			onUpdate: () => {},
 			fallback: (watched) => {
 				followed.push(watched.turnId);
-				return () => {};
+				return { stop: () => {}, loadOlder: () => {} };
 			},
 			WebSocket: box.WebSocket,
 		});

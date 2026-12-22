@@ -137,14 +137,20 @@ interface WatchedTurn {
 	groupId: string;
 }
 
+export interface FollowedTurn {
+	stop(): void;
+	/** Loads what the turn did before its first block shown (see `TurnStream.older`). */
+	loadOlder(): void;
+}
+
 /**
- * Follows a turn that no box serves (a function turn) from somewhere else, its session log; returns a function that
- * stops. It gives up quietly when that isn't there either.
+ * Follows a turn that no box serves (a function turn) from somewhere else, its session log. It gives up quietly when
+ * that isn't there either.
  */
 export type FollowTurn = (
 	turn: { turnId: string; devId: string; groupId: string },
 	onStream: (stream: TurnStream) => void,
-) => () => void;
+) => FollowedTurn;
 
 /**
  * Which turns to stream, for both apps: every running turn of the chat on screen, nested `dev ask` turns included.
@@ -159,7 +165,10 @@ export function createTurnWatches(opts: {
 	onStream?: (turnId: string, stream: TurnStream) => void;
 	WebSocket?: SocketConstructor;
 }) {
-	const watches = new Map<string, () => void>();
+	const watches = new Map<
+		string,
+		Pick<FollowedTurn, "stop"> & Partial<FollowedTurn>
+	>();
 	const givenUp = new Set<string>();
 	return {
 		update(active: WatchedTurn[], viewedChatId: string | null) {
@@ -170,9 +179,9 @@ export function createTurnWatches(opts: {
 						: [],
 				),
 			);
-			for (const [turnId, stop] of watches) {
+			for (const [turnId, watch] of watches) {
 				if (wanted.has(turnId)) continue;
-				stop();
+				watch.stop();
 				watches.delete(turnId);
 			}
 			for (const [turnId, turn] of wanted) {
@@ -200,11 +209,14 @@ export function createTurnWatches(opts: {
 					},
 					WebSocket: opts.WebSocket,
 				});
-				watches.set(turnId, stop);
+				watches.set(turnId, { stop });
 			}
 		},
+		loadOlder(turnId: string) {
+			watches.get(turnId)?.loadOlder?.();
+		},
 		stop() {
-			for (const stop of watches.values()) stop();
+			for (const watch of watches.values()) watch.stop();
 			watches.clear();
 		},
 	};

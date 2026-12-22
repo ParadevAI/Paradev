@@ -33,6 +33,31 @@ export const RUNNING: LiveTurn = {
 	}),
 };
 
+const tool = (id: string, title: string) =>
+	({
+		kind: "tool",
+		id,
+		title,
+		toolKind: "read",
+		status: "completed",
+		input: null,
+		output: "",
+		ask: null,
+	}) as const;
+
+export const LONG: LiveTurn = {
+	...RUNNING,
+	stream: {
+		inTurn: true,
+		older: "more",
+		blocks: [
+			tool("c41", "Read hotels.csv"),
+			{ kind: "text", id: "m1", text: "Two hotels fit. Checking the trains." },
+			tool("c42", "Read trains.csv"),
+		],
+	},
+};
+
 export const liveWith = (turn: LiveTurn): LiveTurns => ({
 	...EMPTY_LIVE,
 	active: [turn],

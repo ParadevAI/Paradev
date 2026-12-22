@@ -85,8 +85,10 @@ function finish(
 ): LiveTurns {
 	const done = state.active.filter(ended);
 	if (!done.length) return state;
-	// A turn that never reached its stream has nothing to reopen.
-	const kept = done.filter((t) => t.stream.blocks.length > 0);
+	// A turn that never reached its stream has nothing to reopen, and no one loads more of one that is over.
+	const kept = done
+		.filter((t) => t.stream.blocks.length > 0)
+		.map((t) => ({ ...t, stream: { ...t.stream, older: undefined } }));
 	return {
 		...state,
 		active: state.active.filter((t) => !ended(t)),
