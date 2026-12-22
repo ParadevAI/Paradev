@@ -78,10 +78,6 @@ describe("SqliteTerminalAgentBindingPersistence live reads", () => {
 		const persistence = new SqliteTerminalAgentBindingPersistence(db);
 		const live = persistence.listLiveByWorkspace("ws-1");
 		expect(live.map((binding) => binding.terminalId)).toEqual(["t-live"]);
-
-		expect(persistence.findLiveActive("ws-1", "claude")?.terminalId).toBe(
-			"t-live",
-		);
 	});
 
 	it("routes store reads through the live join, never returning dead terminals", () => {
@@ -103,35 +99,11 @@ describe("SqliteTerminalAgentBindingPersistence live reads", () => {
 			new SqliteTerminalAgentBindingPersistence(db),
 		);
 		// Hydration loads exited sessions into memory (get() still serves the
-		// fresh-launch wait path), but list/find must hide them.
+		// fresh-launch wait path), but list must hide them.
 		expect(store.get("t-dead")).toBeDefined();
 		expect(
 			store.listByWorkspace("ws-1").map((binding) => binding.terminalId),
 		).toEqual(["t-live"]);
-		// Even though t-dead has the newer lastEventAt, findActive must not
-		// route prompts into a dead terminal.
-		expect(store.findActive("ws-1", "claude")?.terminalId).toBe("t-live");
-	});
-
-	it("findLiveActive prefers the most recently active binding", () => {
-		const db = createTestDb();
-		seedSession(db, {
-			id: "t-old",
-			status: "active",
-			workspaceId: "ws-1",
-			lastEventAt: 10,
-		});
-		seedSession(db, {
-			id: "t-new",
-			status: "active",
-			workspaceId: "ws-1",
-			lastEventAt: 20,
-		});
-
-		const persistence = new SqliteTerminalAgentBindingPersistence(db);
-		expect(persistence.findLiveActive("ws-1", "claude")?.terminalId).toBe(
-			"t-new",
-		);
 	});
 
 	it("sweepDefunct drops rowless/workspace-less bindings and marks dead-terminal ones ended", () => {

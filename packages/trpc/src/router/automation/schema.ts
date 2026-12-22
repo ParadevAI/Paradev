@@ -140,12 +140,6 @@ export const listOrgRunsSchema = z.object({
 
 export const runPayloadSchema = z.object({ runId: z.string().uuid() });
 
-export const parseRruleSchema = z.object({
-	rrule: rruleBody,
-	timezone: iana,
-	dtstart: z.coerce.date().optional(),
-});
-
 export const sessionKindSchema = z.enum(automationSessionKindValues);
 
 export type CreateAutomationInput = z.infer<typeof createAutomationSchema>;

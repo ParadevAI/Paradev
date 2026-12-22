@@ -23188,9 +23188,6 @@ msgstr "Kích hoạt tự động hóa từ Gmail."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Kích hoạt tự động hóa từ tin nhắn kênh Teams."
 
-msgid "Trigger not found"
-msgstr "Không tìm thấy trigger"
-
 msgid "Triggers"
 msgstr "Trigger"
 

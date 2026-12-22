@@ -219,12 +219,6 @@ export const serverErrorMessages: Record<
 				message: "targetHostId does not match the workspace's host",
 			}),
 		),
-	"serverError.automation.triggerNotFound": () =>
-		i18n._(
-			msg({
-				message: "Trigger not found",
-			}),
-		),
 	"serverError.automation.v2projectidDoesNotMatchTheWorkspace": () =>
 		i18n._(
 			msg({

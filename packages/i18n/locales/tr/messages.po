@@ -23188,9 +23188,6 @@ msgstr "Gmail’den otomasyonları tetikleyin."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Otomasyonları Teams kanal mesajlarından tetikleyin."
 
-msgid "Trigger not found"
-msgstr "Tetikleyici bulunamadı"
-
 msgid "Triggers"
 msgstr "Tetikleyiciler"
 

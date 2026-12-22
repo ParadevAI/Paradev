@@ -23188,9 +23188,6 @@ msgstr "Spouštějte automatizace z Gmailu."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Spouštějte automatizace ze zpráv v kanálech Teams."
 
-msgid "Trigger not found"
-msgstr "Spouštěč nenalezen"
-
 msgid "Triggers"
 msgstr "Spouštěče"
 
