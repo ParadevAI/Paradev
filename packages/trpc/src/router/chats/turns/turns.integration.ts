@@ -48,6 +48,7 @@ const { inlineTurnRuns } = await import("./inline-runs");
 const { setChatsTurnRuntime } = await import("./runtime");
 const { memoryBoxes } = await import("./scripted");
 const { generateBoxKeys } = await import("./box-tokens");
+const { askQuestion, askSchema } = await import("./questions");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("./engine").TurnDeps;
@@ -316,6 +317,35 @@ test("a newer message replaces the turn for the one before it", async () => {
 		"person: second",
 		"dev: answering both",
 	]);
+});
+
+test("a replaced turn that still runs can't post a question", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Late",
+		color: COLOR,
+		description: "Asks too late",
+	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: dev.id,
+			groupId: group.id,
+			status: "running",
+			superseded: true,
+			startedAt: new Date(),
+		})
+		.returning({ id: chatsTurns.id });
+	const claims = {
+		agentId: dev.id,
+		groupId: group.id,
+		userId: OWNER,
+		turnId: turn?.id ?? "",
+	};
+	await expect(
+		askQuestion(claims, askSchema.parse({ kind: "confirm", title: "Go on?" })),
+	).rejects.toThrow("This turn can't ask the chat");
+	expect(await thread(group.id)).toEqual([]);
 });
 
 test("an edit of a message whose turn runs restarts the turn on the edited text", async () => {
