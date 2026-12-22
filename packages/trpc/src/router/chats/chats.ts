@@ -50,7 +50,6 @@ import {
 	getTableColumns,
 	inArray,
 	isNotNull,
-	lte,
 	ne,
 	or,
 	type SQL,
@@ -390,28 +389,46 @@ async function latestMessages(groupIds: string[], limit: number) {
 	if (groupIds.length === 0) {
 		return { messages: [] as ApiMessage[], withOlder: new Set<string>() };
 	}
-	const ranked = db
-		.select({
-			...getTableColumns(chatsMessages),
-			rank: sql<number>`row_number() over (partition by ${chatsMessages.groupId} order by ${chatsMessages.createdAt} desc, ${chatsMessages.id} desc)`.as(
-				"rank",
-			),
-		})
-		.from(chatsMessages)
-		.where(inArray(chatsMessages.groupId, groupIds))
-		.as("ranked");
-	const rows = await db
+	const newest = db
 		.select()
-		.from(ranked)
-		.where(lte(ranked.rank, limit + 1))
-		.orderBy(asc(ranked.createdAt), asc(ranked.id));
+		.from(chatsMessages)
+		.where(eq(chatsMessages.groupId, chatsGroups.id))
+		.orderBy(desc(chatsMessages.createdAt), desc(chatsMessages.id))
+		.limit(limit + 1)
+		.as("newest");
+	const rows = await db
+		.select(newest._.selectedFields)
+		.from(chatsGroups)
+		.crossJoinLateral(newest)
+		.where(inArray(chatsGroups.id, groupIds))
+		.orderBy(desc(newest.createdAt), desc(newest.id));
+	const taken = new Map<string, number>();
+	const kept = rows.filter((row) => {
+		const count = (taken.get(row.groupId) ?? 0) + 1;
+		taken.set(row.groupId, count);
+		return count <= limit;
+	});
 	const withOlder = new Set(
-		rows.filter((row) => Number(row.rank) > limit).map((row) => row.groupId),
+		groupIds.filter((id) => (taken.get(id) ?? 0) > limit),
 	);
-	const kept = rows
-		.filter((row) => Number(row.rank) <= limit)
-		.map(({ rank: _rank, ...row }) => row);
-	return { messages: await withCards(kept), withOlder };
+	return { messages: await withCards(kept.reverse()), withOlder };
+}
+
+/** The messages that carry the groups' open questions, oldest first. */
+async function openQuestionMessages(groupIds: string[]) {
+	if (groupIds.length === 0) return [];
+	const rows = await db
+		.select(getTableColumns(chatsMessages))
+		.from(chatsQuestions)
+		.innerJoin(chatsMessages, eq(chatsMessages.questionId, chatsQuestions.id))
+		.where(
+			and(
+				inArray(chatsQuestions.groupId, groupIds),
+				eq(chatsQuestions.status, "open"),
+			),
+		)
+		.orderBy(asc(chatsMessages.createdAt), asc(chatsMessages.id));
+	return withCards(rows);
 }
 
 async function listMessages(
@@ -570,17 +587,24 @@ async function newDirectGroup(
 }
 
 export const chatsRouter = {
-	/** Everything the chat store starts from: the person's groups in the organization, their latest messages, agents and reads. */
+	/**
+	 * Everything the chat store starts from: the person's groups in the organization, their latest messages, agents and
+	 * reads. With `lastMessageOnly`, each group's last message and open questions only: the client loads a chat's messages
+	 * through `olderMessages` when the chat opens.
+	 */
 	bootstrap: chatsProcedure
-		.input(organizationInput)
+		.input(
+			organizationInput.extend({ lastMessageOnly: z.boolean().optional() }),
+		)
 		.query(async ({ ctx, input }): Promise<Bootstrap> => {
 			const user = ctx.session.user;
 			await assertOrgMember(user.id, input.organizationId);
 			rearmChatTasks();
 			const groupIds = await groupIdsOf(user.id, input.organizationId);
-			const [agents, recent] = await Promise.all([
+			const [agents, recent, openQuestions] = await Promise.all([
 				visibleAgents(user.id, input.organizationId, groupIds),
-				latestMessages(groupIds, RECENT_MESSAGES),
+				latestMessages(groupIds, input.lastMessageOnly ? 1 : RECENT_MESSAGES),
+				input.lastMessageOnly ? openQuestionMessages(groupIds) : undefined,
 			]);
 			const base = {
 				user: toUser(user),
@@ -593,6 +617,7 @@ export const chatsRouter = {
 				tasks: [],
 				apps: [],
 				triggerBatches: [],
+				...(openQuestions ? { lastMessageOnly: true, openQuestions } : {}),
 			};
 			if (groupIds.length === 0) {
 				return {
@@ -1079,7 +1104,7 @@ export const chatsRouter = {
 			};
 		}),
 
-	/** Up to `limit` messages of the group from before `beforeId`, oldest first. */
+	/** Up to `limit` messages of the group from before `beforeId`, or its newest without one, oldest first. */
 	olderMessages: chatsProcedure
 		.input(
 			groupInput.extend({

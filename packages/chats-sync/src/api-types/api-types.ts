@@ -263,8 +263,12 @@ export interface Bootstrap {
 	taskViews?: ApiTaskView[];
 	groups: ApiGroup[];
 	groupDevs: ApiGroupDev[];
-	/** Each chat's latest messages (up to 200). */
+	/** Each chat's latest messages: up to 200, or one with `lastMessageOnly`. */
 	messages: ApiMessage[];
+	/** Set when the client asked for each chat's last message only; absent from servers that sent up to 200 regardless. */
+	lastMessageOnly?: boolean;
+	/** With `lastMessageOnly`: every message that carries an open question, which may be older than the last message. */
+	openQuestions?: ApiMessage[];
 	/** Chats with messages before those, which `GET /groups/:id/messages?beforeId=` pages back through. */
 	groupsWithOlderMessages: string[];
 	/** Open tasks, those done in the last 30 days, and any task the messages carry as a card. */

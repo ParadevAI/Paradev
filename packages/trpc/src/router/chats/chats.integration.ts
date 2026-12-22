@@ -38,8 +38,15 @@ stub(posthog, {
 			? Promise.reject(new Error("PostHog is down"))
 			: Promise.resolve(chatsFlag),
 });
-const { chatsAgentSeedFiles, files, members, organizations, users } =
-	await import("@superset/db/schema");
+const {
+	chatsAgentSeedFiles,
+	chatsMessages,
+	chatsQuestions,
+	files,
+	members,
+	organizations,
+	users,
+} = await import("@superset/db/schema");
 const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
 const { fileOriginalKey } = await import("@superset/shared/usercontent");
 const { eq, inArray } = await import("drizzle-orm");
@@ -145,6 +152,62 @@ test("a send repeated with its clientId posts once", async () => {
 	expect(published).toEqual([
 		{ channel: chatsGroupChannel(group.id), type: "message.created" },
 	]);
+});
+
+test("a small bootstrap brings each chat's last message and open questions; without the flag, its recent ones", async () => {
+	const { group, dev } = await sharedGroup();
+	const quiet = await sharedGroup();
+	const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 9, minute));
+	const [question] = await db
+		.insert(chatsQuestions)
+		.values({
+			groupId: group.id,
+			agentId: dev.id,
+			kind: "confirm",
+			title: "Ship it?",
+			expiresAt: at(59),
+		})
+		.returning();
+	const rows = await db
+		.insert(chatsMessages)
+		.values([
+			{
+				groupId: group.id,
+				authorAgentId: dev.id,
+				text: "Ship it?",
+				questionId: question?.id,
+				createdAt: at(1),
+			},
+			{ groupId: group.id, authorId: MEMBER, text: "two", createdAt: at(2) },
+			{ groupId: group.id, authorId: MEMBER, text: "three", createdAt: at(3) },
+		])
+		.returning({ id: chatsMessages.id });
+	const [first, second, third] = rows.map((row) => row.id);
+	const idsIn = (messages: { id: string; groupId: string }[]) =>
+		messages.filter((m) => m.groupId === group.id).map((m) => m.id);
+
+	const small = await owner.chats.bootstrap({
+		organizationId: ORG,
+		lastMessageOnly: true,
+	});
+	expect(small.lastMessageOnly).toBe(true);
+	expect(idsIn(small.messages)).toEqual([third as string]);
+	expect(idsIn(small.openQuestions ?? [])).toEqual([first as string]);
+	expect(small.openQuestions?.[0]?.question?.status).toBe("open");
+	expect(small.groupsWithOlderMessages).toContain(group.id);
+	expect(small.groupsWithOlderMessages).not.toContain(quiet.group.id);
+	expect(small.unread?.[group.id]).toBe(3);
+
+	const full = await owner.chats.bootstrap({ organizationId: ORG });
+	expect(idsIn(full.messages)).toEqual([first, second, third] as string[]);
+	expect(full.groupsWithOlderMessages).not.toContain(group.id);
+	expect("lastMessageOnly" in full || "openQuestions" in full).toBe(false);
+
+	const newest = await owner.chats.olderMessages({
+		groupId: group.id,
+		limit: 2,
+	});
+	expect(newest.messages.map((m) => m.id)).toEqual([second, third] as string[]);
 });
 
 test("only a group's owner renames or deletes it", async () => {
