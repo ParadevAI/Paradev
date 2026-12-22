@@ -319,6 +319,10 @@ msgstr "{0, plural, one {#件のワークスペースを削除できませんで
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {#件のワークスペースを作成中...} other {#件のワークスペースを作成中...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {アーカイブ済みのワークスペース#件を今すぐ削除しますか？} other {アーカイブ済みのワークスペース#件を今すぐ削除しますか？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {#件のオートメーションを完全に削除しますか？} other {#件のオートメーションを完全に削除しますか？}}"
@@ -7538,6 +7542,9 @@ msgstr "「それでも削除」はティアダウンスクリプトを完全に
 msgid "Delete archived workspaces"
 msgstr "アーカイブしたワークスペースを削除"
 
+msgid "Delete archived workspaces on this device"
+msgstr "このデバイスのアーカイブ済みワークスペースを削除"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "コマンド{0}を削除"
@@ -7762,6 +7769,9 @@ msgstr "組織を削除中..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "ページを削除中"
+
+msgid "Deleting soon"
+msgstr "まもなく削除"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "これらのフォルダにはファイルが残っていますが、新
 msgid "These ports are still in use"
 msgstr "これらのポートはまだ使用中です"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "新しい期限を過ぎているため、このデバイスは数分以内にフォルダを削除します。ブランチは残り、未コミットの変更は保存されます。git が無視するファイルは失われます。"
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "お持ちのサブスクリプションとキーでそのまま動きます。"
 
@@ -23245,9 +23258,6 @@ msgstr "{displayName} をオンにする"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
-
-msgid "Turn on Sentry"
-msgstr "Sentry を有効にする"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slackの会話をタスクに変え、ワークスペースからエージェントを実行し、仕事が始まる場所でチームと共有できます。"

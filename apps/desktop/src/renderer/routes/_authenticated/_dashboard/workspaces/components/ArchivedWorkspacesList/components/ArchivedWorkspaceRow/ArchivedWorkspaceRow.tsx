@@ -10,7 +10,7 @@ const DELETED_SOON_MS = 3 * 60 * 60 * 1000;
 
 interface ArchivedWorkspaceRowProps {
 	workspace: AccessibleV2Workspace;
-	/** When the host deletes the folder; null when unknown or already gone. */
+	/** Null when this client cannot know the host's retention. */
 	deletesAt: number | null;
 }
 
@@ -22,11 +22,12 @@ export const ArchivedWorkspaceRow = memo(function ArchivedWorkspaceRow({
 	const now = useNow(60_000).getTime();
 	const { formatRelativeTime } = useFormat();
 	const archivedAt = workspace.archivedAt ?? now;
-	const pendingDeleteAt =
-		deletesAt !== null && deletesAt > now ? deletesAt : null;
+	const isOverdue = deletesAt !== null && deletesAt <= now;
+	const pendingDeleteAt = deletesAt !== null && !isOverdue ? deletesAt : null;
 
-	const timeLabel =
-		pendingDeleteAt !== null
+	const timeLabel = isOverdue
+		? t({ message: "Deleting soon" })
+		: pendingDeleteAt !== null
 			? t({
 					message: `Deleted ${formatRelativeTime(pendingDeleteAt, now)}`,
 					comment:
@@ -59,7 +60,9 @@ export const ArchivedWorkspaceRow = memo(function ArchivedWorkspaceRow({
 					}
 					timeLabel={timeLabel}
 					isDeletedSoon={
-						pendingDeleteAt !== null && pendingDeleteAt - now < DELETED_SOON_MS
+						isOverdue ||
+						(pendingDeleteAt !== null &&
+							pendingDeleteAt - now < DELETED_SOON_MS)
 					}
 					restore={
 						actions.canRestore

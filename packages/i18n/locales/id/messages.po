@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Tidak bisa menghapus # workspace} other {Tidak bisa men
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Membuat # workspace...} other {Membuat # workspace...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Hapus # workspace yang diarsipkan sekarang?} other {Hapus # workspace yang diarsipkan sekarang?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Hapus # otomatisasi secara permanen?} other {Hapus # otomatisasi secara permanen?}}"
@@ -7538,6 +7542,9 @@ msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
 msgid "Delete archived workspaces"
 msgstr "Hapus ruang kerja yang diarsipkan"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Hapus workspace yang diarsipkan di perangkat ini"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Hapus perintah {0}"
@@ -7762,6 +7769,9 @@ msgstr "Menghapus organisasi..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Sedang menghapus halaman"
+
+msgid "Deleting soon"
+msgstr "Segera dihapus"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "Folder ini masih berisi file Anda, tetapi tidak otomatis dipindahkan ke 
 msgid "These ports are still in use"
 msgstr "Port ini masih dipakai"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Workspace ini melewati batas baru, jadi perangkat ini menghapus foldernya dalam beberapa menit. Branch tetap ada dan perubahan yang belum di-commit disimpan. File yang diabaikan git akan hilang."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Agen berjalan dengan langganan dan kunci yang sudah Anda miliki."
 
@@ -23245,9 +23258,6 @@ msgstr "Aktifkan {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
-
-msgid "Turn on Sentry"
-msgstr "Aktifkan Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."

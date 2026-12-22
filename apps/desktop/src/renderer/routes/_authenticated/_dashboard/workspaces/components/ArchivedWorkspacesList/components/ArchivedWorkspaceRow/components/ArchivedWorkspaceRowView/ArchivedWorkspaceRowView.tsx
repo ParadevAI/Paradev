@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { LuMonitor } from "react-icons/lu";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
@@ -12,7 +12,6 @@ interface ArchivedWorkspaceRowViewProps {
 	projectIconUrl: string | null;
 	place: "this-device" | "other-device" | "cloud";
 	placeLabel: string;
-	/** "Deleted in 21 hours" or "Archived 3 hours ago". */
 	timeLabel: ReactNode;
 	isDeletedSoon?: boolean;
 	/** Absent for a workspace that cannot be restored from here. */
@@ -38,7 +37,12 @@ export function ArchivedWorkspaceRowView({
 	restore,
 	onDeleteForever,
 	onRowClick,
-}: ArchivedWorkspaceRowViewProps) {
+	...contextMenuTriggerProps
+}: ArchivedWorkspaceRowViewProps &
+	Omit<
+		ComponentPropsWithRef<"div">,
+		"children" | "className" | "onClick" | "onKeyDown" | "role" | "tabIndex"
+	>) {
 	const { t } = useLingui();
 	const project = projectName ?? t({ message: "Session" });
 	const rowClass =
@@ -126,10 +130,17 @@ export function ArchivedWorkspaceRowView({
 		</>
 	);
 
-	if (!onRowClick) return <div className={rowClass}>{content}</div>;
+	if (!onRowClick) {
+		return (
+			<div {...contextMenuTriggerProps} className={rowClass}>
+				{content}
+			</div>
+		);
+	}
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: The row contains a nested button, so it cannot be a native button.
 		<div
+			{...contextMenuTriggerProps}
 			role="button"
 			tabIndex={0}
 			onClick={onRowClick}

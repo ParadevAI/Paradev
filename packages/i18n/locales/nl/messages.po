@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Kan # werkruimte niet verwijderen} other {Kan # werkrui
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# werkruimte aanmaken...} other {# werkruimtes aanmaken...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {# gearchiveerde werkruimte nu verwijderen?} other {# gearchiveerde werkruimtes nu verwijderen?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# automatisering definitief verwijderen?} other {# automatiseringen definitief verwijderen?}}"
@@ -7538,6 +7542,9 @@ msgstr "Met Toch verwijderen wordt het teardown-script volledig overgeslagen."
 msgid "Delete archived workspaces"
 msgstr "Gearchiveerde werkruimten verwijderen"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Gearchiveerde werkruimtes op dit apparaat verwijderen"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Commando {0} verwijderen"
@@ -7762,6 +7769,9 @@ msgstr "Organisatie verwijderen..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Pagina verwijderen"
+
+msgid "Deleting soon"
+msgstr "Wordt binnenkort verwijderd"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "Deze mappen bevatten nog je bestanden, maar zijn niet vanzelf naar het n
 msgid "These ports are still in use"
 msgstr "Deze poorten zijn nog in gebruik"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Ze zijn ouder dan de nieuwe limiet, dus dit apparaat verwijdert hun mappen binnen enkele minuten. Branches blijven behouden en niet-gecommitte wijzigingen worden opgeslagen. Bestanden die git negeert gaan verloren."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Ze draaien op de abonnementen en sleutels die je al hebt."
 
@@ -23245,9 +23258,6 @@ msgstr "{displayName} aanzetten"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zet Design aan en klik op het deel van de pagina dat je wilt wijzigen."
-
-msgid "Turn on Sentry"
-msgstr "Sentry inschakelen"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zet Slack-gesprekken om in taken, laat agents draaien vanuit je werkruimte en houd teamgenoten op de hoogte waar het werk begint."

@@ -232,6 +232,7 @@ export function WorkspaceContextMenu({
 	const runRestore = useCallback(
 		async (andOpen: boolean) => {
 			if (!canRestore || isRestoreBlocked) return;
+			const pathnameAtRequest = router.state.location.pathname;
 			if (isCloud) {
 				useRestoreCloudWorkspaceIntent.getState().request({
 					workspaceId: workspace.id,
@@ -242,20 +243,30 @@ export function WorkspaceContextMenu({
 			await unarchiveWorkspace({
 				workspaceId: workspace.id,
 				source: "workspaces-page",
-				shouldOpen: andOpen ? () => true : undefined,
+				shouldOpen: andOpen
+					? () => router.state.location.pathname === pathnameAtRequest
+					: undefined,
 			});
 		},
 		[
 			canRestore,
 			isCloud,
 			isRestoreBlocked,
+			router,
 			unarchiveWorkspace,
 			workspace.id,
 			workspaceName,
 		],
 	);
 	const restore = useCallback(() => void runRestore(false), [runRestore]);
-	const restoreAndOpen = useCallback(() => void runRestore(true), [runRestore]);
+	const restoreAndOpen = useCallback(() => {
+		const go = () => void runRestore(true);
+		if (workspace.hostType === "remote-device") {
+			gateFeature(GATED_FEATURES.REMOTE_ACCESS, go);
+			return;
+		}
+		go();
+	}, [gateFeature, runRestore, workspace.hostType]);
 
 	const archive = useCallback(() => {
 		useArchiveWorkspaceIntent.getState().request({

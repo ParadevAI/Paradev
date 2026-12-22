@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
@@ -7538,6 +7542,9 @@ msgstr "Delete anyway will skip the teardown script entirely."
 msgid "Delete archived workspaces"
 msgstr "Delete archived workspaces"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Delete archived workspaces on this device"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Delete command {0}"
@@ -7762,6 +7769,9 @@ msgstr "Deleting organization..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Deleting page"
+
+msgid "Deleting soon"
+msgstr "Deleting soon"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "These folders still have your files, but they did not come over to the n
 msgid "These ports are still in use"
 msgstr "These ports are still in use"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "They run on the subscriptions and keys you already have."
 
@@ -23245,9 +23258,6 @@ msgstr "Turn on {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Turn on Design and click the part of the page you want to change."
-
-msgid "Turn on Sentry"
-msgstr "Turn on Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."

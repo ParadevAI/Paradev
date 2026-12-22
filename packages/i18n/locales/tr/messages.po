@@ -319,6 +319,10 @@ msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma ala
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# çalışma alanı oluşturuluyor...} other {# çalışma alanı oluşturuluyor...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Arşivlenmiş # çalışma alanı şimdi silinsin mi?} other {Arşivlenmiş # çalışma alanı şimdi silinsin mi?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# otomasyon kalıcı olarak silinsin mi?} other {# otomasyon kalıcı olarak silinsin mi?}}"
@@ -7538,6 +7542,9 @@ msgstr "Yine de sil, kapatma betiğini tamamen atlar."
 msgid "Delete archived workspaces"
 msgstr "Arşivlenen çalışma alanlarını sil"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Bu cihazdaki arşivlenmiş çalışma alanlarını sil"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "{0} numaralı komutu sil"
@@ -7762,6 +7769,9 @@ msgstr "Kuruluş siliniyor..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Sayfa siliniyor"
+
+msgid "Deleting soon"
+msgstr "Yakında silinecek"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendili�
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Yeni sınırdan eski oldukları için bu cihaz klasörlerini birkaç dakika içinde siler. Dallar korunur ve commit'lenmemiş değişiklikler kaydedilir. git'in yok saydığı dosyalar kaybolur."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Zaten sahip olduğunuz abonelikler ve anahtarlarla çalışırlar."
 
@@ -23245,9 +23258,6 @@ msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
-
-msgid "Turn on Sentry"
-msgstr "Sentry'yi aç"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."

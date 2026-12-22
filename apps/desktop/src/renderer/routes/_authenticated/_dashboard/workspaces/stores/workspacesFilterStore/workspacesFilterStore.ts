@@ -1,6 +1,6 @@
 import {
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -130,7 +130,7 @@ export function sanitizeViewFilters(
 		creatorFilters: stringList(filters?.creatorFilters),
 		statusFilters: stringList(filters?.statusFilters).filter(
 			(value): value is BoardColumnKey =>
-				(BOARD_COLUMN_ORDER as string[]).includes(value),
+				(LIVE_BOARD_COLUMNS as string[]).includes(value),
 		),
 	};
 }

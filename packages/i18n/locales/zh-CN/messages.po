@@ -319,6 +319,10 @@ msgstr "{0, plural, one {无法删除#个工作区} other {无法删除#个工�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {正在创建#个工作区...} other {正在创建#个工作区...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {现在删除 # 个已归档的工作区？} other {现在删除 # 个已归档的工作区？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久删除 # 个自动化？} other {永久删除 # 个自动化？}}"
@@ -3326,7 +3330,7 @@ msgstr "“{0}”已归档"
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
 #. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
-msgstr "已归档 {0}"
+msgstr "{0}已归档"
 
 msgctxt "Paradev tool"
 msgid "Archived automation"
@@ -7538,6 +7542,9 @@ msgstr "「仍然删除」将完全跳过清理脚本。"
 msgid "Delete archived workspaces"
 msgstr "删除已归档的工作区"
 
+msgid "Delete archived workspaces on this device"
+msgstr "删除此设备上已归档的工作区"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "删除命令{0}"
@@ -7762,6 +7769,9 @@ msgstr "正在删除组织..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "正在删除页面"
+
+msgid "Deleting soon"
+msgstr "即将删除"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "这些文件夹中仍有你的文件，但没有自动迁移到新版 Pa
 msgid "These ports are still in use"
 msgstr "这些端口仍在使用中"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "它们已超过新的期限，此设备会在几分钟内删除其文件夹。分支会保留，未提交的更改会被保存。被 git 忽略的文件将丢失。"
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它们使用你已有的订阅和密钥运行。"
 
@@ -23245,9 +23258,6 @@ msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"
-
-msgid "Turn on Sentry"
-msgstr "启用 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在工作开始的地方保持同步。"

@@ -319,6 +319,10 @@ msgstr "{0, plural, one {No se pudo eliminar # espacio de trabajo} other {No se 
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Creando # espacio de trabajo...} other {Creando # espacios de trabajo...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {¿Eliminar # espacio de trabajo archivado ahora?} other {¿Eliminar # espacios de trabajo archivados ahora?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {¿Eliminar # automatización de forma permanente?} other {¿Eliminar # automatizaciones de forma permanente?}}"
@@ -7538,6 +7542,9 @@ msgstr "Eliminar de todos modos omitirá por completo el script de limpieza."
 msgid "Delete archived workspaces"
 msgstr "Eliminar espacios de trabajo archivados"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Eliminar los espacios de trabajo archivados en este dispositivo"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Eliminar el comando {0}"
@@ -7762,6 +7769,9 @@ msgstr "Eliminando la organización..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Eliminando página"
+
+msgid "Deleting soon"
+msgstr "Se eliminará pronto"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "Estas carpetas aún tienen tus archivos, pero no se pasaron solas al nue
 msgid "These ports are still in use"
 msgstr "Estos puertos siguen en uso"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Superan el nuevo límite, así que este dispositivo elimina sus carpetas en los próximos minutos. Las ramas se conservan y los cambios sin commit se guardan. Los archivos que git ignora se pierden."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Funcionan con las suscripciones y claves que ya tienes."
 
@@ -23245,9 +23258,6 @@ msgstr "Activar {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Activa Diseño y haz clic en la parte de la página que quieras cambiar."
-
-msgid "Turn on Sentry"
-msgstr "Activar Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Convertir conversaciones de Slack en tareas, ejecutar agentes desde el espacio de trabajo y mantener al equipo al tanto allí donde empieza el trabajo."

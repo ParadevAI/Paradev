@@ -168,27 +168,29 @@ export function V2WorkspacesViewsBar({
 				</AlertDialog>
 			) : null}
 			<span className="flex-1" />
-			<SaveViewPopover
-				onSave={saveAsNewView}
-				trigger={
-					<button
-						type="button"
-						disabled={isAtViewCap}
-						title={
-							isAtViewCap
-								? t({ message: `Up to ${MAX_SAVED_VIEWS} saved views` })
-								: undefined
-						}
-						className={cn(
-							VIEW_BUTTON_CLASS,
-							"-mr-2.5 border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent",
-						)}
-					>
-						<LuPlus className="size-3.5" />
-						<Trans>New view</Trans>
-					</button>
-				}
-			/>
+			{activeViewId === BUILT_IN_VIEW_ARCHIVED ? null : (
+				<SaveViewPopover
+					onSave={saveAsNewView}
+					trigger={
+						<button
+							type="button"
+							disabled={isAtViewCap}
+							title={
+								isAtViewCap
+									? t({ message: `Up to ${MAX_SAVED_VIEWS} saved views` })
+									: undefined
+							}
+							className={cn(
+								VIEW_BUTTON_CLASS,
+								"-mr-2.5 border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent",
+							)}
+						>
+							<LuPlus className="size-3.5" />
+							<Trans>New view</Trans>
+						</button>
+					}
+				/>
+			)}
 			<span className="ml-1 flex h-full shrink-0">
 				<WindowControlsInset />
 			</span>

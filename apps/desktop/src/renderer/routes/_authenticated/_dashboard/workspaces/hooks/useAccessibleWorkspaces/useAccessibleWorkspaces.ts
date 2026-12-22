@@ -637,7 +637,7 @@ export function useAccessibleWorkspaces(
 	// boxes are a separate, opt-in fetch like host tombstones.
 	const { workspaces: activeCloudRows, isLoading: cloudLoading } =
 		useCloudWorkspaces();
-	const { data: archivedCloudRows = [] } =
+	const { data: archivedCloudRows = [], isLoading: archivedCloudLoading } =
 		cloudTrpc.cloudWorkspace.list.useQuery(
 			{ organizationId: activeOrganizationId ?? "", archived: true },
 			{ enabled: includesCloud && includeArchived },
@@ -725,7 +725,8 @@ export function useAccessibleWorkspaces(
 	}, [hostEnriched, cloudEnriched]);
 
 	const isReady =
-		(!includesHosts || hostSource.isReady) && (!includesCloud || !cloudLoading);
+		(!includesHosts || hostSource.isReady) &&
+		(!includesCloud || (!cloudLoading && !archivedCloudLoading));
 
 	const searchFiltered = useMemo(
 		() =>

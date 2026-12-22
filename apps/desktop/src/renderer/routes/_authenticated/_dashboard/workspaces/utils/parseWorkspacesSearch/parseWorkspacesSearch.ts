@@ -11,8 +11,8 @@ import {
 	type V2WorkspacesViewFilters,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import {
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 
 export function parseList(raw: unknown): string[] {
@@ -23,7 +23,7 @@ export function parseList(raw: unknown): string[] {
 /** Drops bucket names this build does not know (an old link, a typo). */
 export function parseStatusList(raw: unknown): BoardColumnKey[] {
 	return parseList(raw).filter((value): value is BoardColumnKey =>
-		(BOARD_COLUMN_ORDER as string[]).includes(value),
+		(LIVE_BOARD_COLUMNS as string[]).includes(value),
 	);
 }
 
@@ -80,6 +80,7 @@ export function hydrateFiltersFromSearch(
 	const activeViewId = resolveViewId(tab, savedViews);
 	const base =
 		tab !== undefined ? getViewFilters(activeViewId, savedViews) : {};
+	if (activeViewId === BUILT_IN_VIEW_ARCHIVED) return { activeViewId, ...base };
 	return {
 		...(tab !== undefined && { activeViewId }),
 		...base,

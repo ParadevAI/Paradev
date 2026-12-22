@@ -319,6 +319,10 @@ msgstr "{0, plural, one {워크스페이스 #개를 삭제하지 못했습니다
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {워크스페이스 #개 만드는 중...} other {워크스페이스 #개 만드는 중...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {보관된 워크스페이스 #개를 지금 삭제할까요?} other {보관된 워크스페이스 #개를 지금 삭제할까요?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {자동화 #개를 영구적으로 삭제할까요?} other {자동화 #개를 영구적으로 삭제할까요?}}"
@@ -7538,6 +7542,9 @@ msgstr "그래도 삭제하면 정리 스크립트를 완전히 건너뜁니다.
 msgid "Delete archived workspaces"
 msgstr "보관한 워크스페이스 삭제"
 
+msgid "Delete archived workspaces on this device"
+msgstr "이 기기의 보관된 워크스페이스 삭제"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "명령 {0} 삭제"
@@ -7762,6 +7769,9 @@ msgstr "조직을 삭제하는 중..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "페이지 삭제 중"
+
+msgid "Deleting soon"
+msgstr "곧 삭제됨"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "이 폴더들에는 아직 파일이 있지만 새 Paradev로 자동으�
 msgid "These ports are still in use"
 msgstr "이 포트들은 아직 사용 중입니다"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "새 기한을 넘겼으므로 이 기기가 몇 분 안에 해당 폴더를 삭제합니다. 브랜치는 유지되고 커밋되지 않은 변경 사항은 저장됩니다. git이 무시하는 파일은 사라집니다."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "이미 가지고 있는 구독과 키로 실행됩니다."
 
@@ -23245,9 +23258,6 @@ msgstr "{displayName} 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
-
-msgid "Turn on Sentry"
-msgstr "Sentry 켜기"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이전트를 실행하고, 일이 시작되는 곳에서 팀원과 상황을 공유하세요."

@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Не удалось удалить # рабочую о�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Создание # рабочей области...} few {Создание # рабочих областей...} many {Создание # рабочих областей...} other {Создание # рабочих областей...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Удалить # архивную рабочую область сейчас?} few {Удалить # архивные рабочие области сейчас?} many {Удалить # архивных рабочих областей сейчас?} other {Удалить # архивной рабочей области сейчас?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Удалить # автоматизацию навсегда?} few {Удалить # автоматизации навсегда?} many {Удалить # автоматизаций навсегда?} other {Удалить # автоматизации навсегда?}}"
@@ -7538,6 +7542,9 @@ msgstr "«Всё равно удалить» полностью пропусти
 msgid "Delete archived workspaces"
 msgstr "Удалять архивированные рабочие области"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Удалять архивные рабочие области на этом устройстве"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Удалить команду {0}"
@@ -7762,6 +7769,9 @@ msgstr "Удаление организации..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Удаление страницы"
+
+msgid "Deleting soon"
+msgstr "Скоро будет удалено"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -22318,6 +22328,9 @@ msgstr "В этих папках всё ещё есть ваши файлы, н�
 msgid "These ports are still in use"
 msgstr "Эти порты ещё используются"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Они старше нового срока, поэтому это устройство удалит их папки в ближайшие минуты. Ветки сохраняются, незакоммиченные изменения тоже. Файлы, которые git игнорирует, будут потеряны."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Они работают на подписках и ключах, которые у вас уже есть."
 
@@ -23245,9 +23258,6 @@ msgstr "Включить {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Включите «Дизайн» и нажмите на ту часть страницы, которую хотите изменить."
-
-msgid "Turn on Sentry"
-msgstr "Включить Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Превращайте обсуждения в Slack в задачи, запускайте агентов из рабочей области и держите команду в курсе там, где начинается работа."

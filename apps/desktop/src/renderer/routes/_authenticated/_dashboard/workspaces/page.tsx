@@ -214,12 +214,15 @@ function WorkspacesPage() {
 
 	// Re-rendering hundreds of rows takes hundreds of ms; deferring keeps
 	// filter menus and checkboxes painting instantly while the list catches
-	// up at background priority. isReady must lag with the rows — both
-	// deferred values flip in the same background render, whereas a sync
-	// isReady=true against still-empty deferred rows would flash the empty
-	// state while the first rows are being rendered.
-	const deferredWorkspaces = useDeferredValue(byStatus);
-	const deferredIsReady = useDeferredValue(isReady);
+	// up at background priority. Rows, isReady and the list kind are one
+	// snapshot: a sync isReady=true against still-empty deferred rows would
+	// flash the empty state, and a sync list kind would render the previous
+	// view's rows in the new view's list.
+	const snapshot = useMemo(
+		() => ({ workspaces: byStatus, isReady, isArchivedView }),
+		[byStatus, isReady, isArchivedView],
+	);
+	const shown = useDeferredValue(snapshot);
 
 	return (
 		<div className="flex h-full w-full flex-1 flex-col overflow-hidden">
@@ -237,20 +240,20 @@ function WorkspacesPage() {
 				aria-labelledby={viewTabId(activeViewId)}
 				className="flex min-h-0 flex-1 flex-col"
 			>
-				{isArchivedView ? (
+				{shown.isArchivedView ? (
 					<ArchivedWorkspacesList
-						workspaces={deferredWorkspaces}
-						isReady={deferredIsReady}
+						archivedWorkspaces={shown.workspaces}
+						isReady={shown.isReady}
 					/>
 				) : viewMode === "board" ? (
 					<WorkspacesBoard
-						workspaces={deferredWorkspaces}
-						isReady={deferredIsReady}
+						workspaces={shown.workspaces}
+						isReady={shown.isReady}
 					/>
 				) : (
 					<WorkspacesList
-						workspaces={deferredWorkspaces}
-						isReady={deferredIsReady}
+						workspaces={shown.workspaces}
+						isReady={shown.isReady}
 					/>
 				)}
 			</div>

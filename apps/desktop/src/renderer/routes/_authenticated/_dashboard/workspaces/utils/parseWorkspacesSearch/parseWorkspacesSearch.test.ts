@@ -96,4 +96,18 @@ describe("hydrateFiltersFromSearch", () => {
 		const result = hydrateFiltersFromSearch({ archived: true }, saved);
 		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
 	});
+
+	test("the Archived view takes no filters from the link", () => {
+		const result = hydrateFiltersFromSearch(
+			{ archived: true, projects: "p1", status: "working" },
+			saved,
+		);
+		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
+		expect(result.projectFilters).toEqual([]);
+		expect(result.statusFilters).toEqual([]);
+	});
+
+	test("a status that only archived rows had is dropped", () => {
+		expect(parseStatusList("working,archived,deleted")).toEqual(["working"]);
+	});
 });
