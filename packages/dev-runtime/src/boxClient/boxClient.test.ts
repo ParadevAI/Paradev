@@ -179,6 +179,32 @@ describe("files", () => {
 			code: "offline",
 		});
 	});
+
+	test("a box that stopped is opened and prepared again for the next call", async () => {
+		const first = localBox();
+		const second = localBox();
+		const opened: string[] = [];
+		const prepared: string[] = [];
+		const client = createBoxClient({
+			box: async () => {
+				const next = first.up ? first : second;
+				opened.push(next.dirs.agent);
+				return next.commands;
+			},
+			prepare: async () => {
+				prepared.push(opened.at(-1) ?? "");
+			},
+		});
+		await client.stat({ path: "." });
+		first.up = false;
+		await expect(client.stat({ path: "." })).rejects.toMatchObject({
+			code: "offline",
+		});
+		await client.mkdir({ path: "new" });
+		expect(readdirSync(second.dirs.agent)).toEqual(["new"]);
+		expect(opened).toEqual([first.dirs.agent, second.dirs.agent]);
+		expect(prepared).toHaveLength(2);
+	});
 });
 
 describe("commands", () => {

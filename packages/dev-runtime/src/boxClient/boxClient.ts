@@ -107,7 +107,7 @@ export interface BoxClient extends HostClient {
 }
 
 export interface BoxClientOptions {
-	/** The box, opened on the first call. A box that is down throws. */
+	/** The box, opened on the first call, and again after a call that did not reach it. A box that is down throws. */
 	box: () => Promise<BoxCommands>;
 	dirs?: BoxDirs;
 	/** Every command's env on top of the box's: the turn's. */
@@ -120,7 +120,7 @@ export interface BoxClientOptions {
 	apiUrl?: string;
 	/** The largest file a read returns; MAX_READ_BYTES by default. */
 	maxReadBytes?: number;
-	/** Runs once, before the first call, with the client itself. A failure fails that call; the next call tries again. */
+	/** Runs once for each opened box, before the first call, with the client itself. A failure fails that call; the next call tries again. */
 	prepare?: (client: BoxClient) => Promise<void>;
 }
 
@@ -173,11 +173,17 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 
 	const dirsOf = (box: BoxCommands) => options.dirs ?? box.dirs ?? BOX_DIRS;
 
+	/** A call that does not reach the box fails, and the next call opens the box again: it may have been replaced. */
 	async function reaching<T>(work: () => Promise<T>): Promise<T> {
+		const used = opened;
 		try {
 			return await work();
 		} catch (error) {
 			if (error instanceof HostCallError) throw error;
+			if (opened === used) {
+				opened = undefined;
+				prepared = undefined;
+			}
 			throw new HostCallError(
 				error instanceof Error ? error.message : String(error),
 				0,
