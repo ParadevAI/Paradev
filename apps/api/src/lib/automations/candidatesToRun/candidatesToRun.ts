@@ -1,4 +1,9 @@
-import { automations, chatsAgents, connections } from "@superset/db/schema";
+import {
+	automations,
+	chatsAgents,
+	chatsGroupMembers,
+	connections,
+} from "@superset/db/schema";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { hasEarlierCopy } from "../hasEarlierCopy";
@@ -12,7 +17,7 @@ interface Candidate {
 
 /**
  * For an event of a person's own account: each Dev automation, and whether it listens for that person. A Dev listens
- * for its owner, a group's Dev for the person who asked for the trigger.
+ * for its owner, a group's Dev for the person who asked for the trigger, while they are in the group.
  */
 async function devsListening(
 	database: Database,
@@ -22,13 +27,20 @@ async function devsListening(
 	const rows = await database
 		.select({
 			id: automations.id,
-			isTheirs: sql<boolean>`${connections.connectedByUserId} = coalesce(${chatsAgents.ownerUserId}, ${automations.ownerUserId})`,
+			isTheirs: sql<boolean>`coalesce(${connections.connectedByUserId} = coalesce(${chatsAgents.ownerUserId}, ${chatsGroupMembers.userId}), false)`,
 		})
 		.from(automations)
 		.innerJoin(chatsAgents, eq(chatsAgents.id, automations.devAgentId))
 		.innerJoin(
 			connections,
 			and(eq(connections.id, connectionId), eq(connections.ownerKind, "user")),
+		)
+		.leftJoin(
+			chatsGroupMembers,
+			and(
+				eq(chatsGroupMembers.groupId, automations.devGroupId),
+				eq(chatsGroupMembers.userId, automations.ownerUserId),
+			),
 		)
 		.where(inArray(automations.id, automationIds));
 	return new Map(rows.map((row) => [row.id, row.isTheirs]));

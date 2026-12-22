@@ -8,7 +8,8 @@ import { candidatesToRun } from "./candidatesToRun";
 const pg = new PGlite();
 const database = drizzle({ client: pg });
 const ids = () => crypto.randomUUID();
-const [ORG, ALICE, BOB, ALICES_DEV, GROUPS_DEV] = [
+const [ORG, ALICE, BOB, ALICES_DEV, GROUPS_DEV, GROUP] = [
+	ids(),
 	ids(),
 	ids(),
 	ids(),
@@ -29,14 +30,16 @@ const eventColumns = getTableConfig(automationEvents)
 await pg.exec(`
 	CREATE SCHEMA chats;
 	CREATE TABLE chats.agents (id uuid, owner_user_id uuid);
-	CREATE TABLE automations (id uuid, dev_agent_id uuid, owner_user_id uuid);
+	CREATE TABLE chats.group_members (group_id uuid, user_id uuid);
+	CREATE TABLE automations (id uuid, dev_agent_id uuid, dev_group_id uuid, owner_user_id uuid);
 	CREATE TABLE connections (id uuid, owner_kind text, connected_by_user_id uuid);
 	CREATE TABLE automation_events (${eventColumns});
 	INSERT INTO chats.agents VALUES ('${ALICES_DEV}', '${ALICE}'), ('${GROUPS_DEV}', NULL);
 	INSERT INTO automations VALUES
-		('${automation.alicesDev}', '${ALICES_DEV}', '${ALICE}'),
-		('${automation.groupsDevForBob}', '${GROUPS_DEV}', '${BOB}'),
-		('${automation.alicesOwn}', NULL, '${ALICE}');
+		('${automation.alicesDev}', '${ALICES_DEV}', '${GROUP}', '${ALICE}'),
+		('${automation.groupsDevForBob}', '${GROUPS_DEV}', '${GROUP}', '${BOB}'),
+		('${automation.alicesOwn}', NULL, NULL, '${ALICE}');
+	INSERT INTO chats.group_members VALUES ('${GROUP}', '${ALICE}'), ('${GROUP}', '${BOB}');
 	INSERT INTO connections VALUES
 		('${slack.alice}', 'user', '${ALICE}'),
 		('${slack.bob}', 'user', '${BOB}'),
@@ -84,4 +87,9 @@ test("an organization's account is for every Dev in it", async () => {
 	expect(await runs("organization", slack.organization)).toEqual(
 		Object.values(automation),
 	);
+});
+
+test("a group's Dev stops listening on the account of a person who left the group", async () => {
+	await pg.query("DELETE FROM chats.group_members WHERE user_id = $1", [BOB]);
+	expect(await runs("bob", slack.bob)).toEqual([automation.alicesOwn]);
 });
