@@ -311,6 +311,15 @@ describe("bash", () => {
 		abort.abort();
 		await expect(running).rejects.toThrow("Stopped: the turn was cancelled");
 	});
+
+	test("a command that starts after its turn was cancelled is stopped at once", async () => {
+		const s = await setup();
+		const abort = new AbortController();
+		abort.abort();
+		await expect(
+			s.run("bash", { command: "sleep 30" }, abort.signal),
+		).rejects.toThrow("Stopped: the turn was cancelled");
+	});
 });
 
 describe("monitor and task_stop", () => {

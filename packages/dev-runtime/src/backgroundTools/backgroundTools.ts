@@ -249,6 +249,10 @@ function commands(opts: BackgroundToolsOptions) {
 		const kill = () => void box.kill({ sessionId, jobId }).catch(() => {});
 		signal?.addEventListener("abort", kill, { once: true });
 		try {
+			if (signal?.aborted) {
+				kill();
+				throw new Error("Stopped: the turn was cancelled");
+			}
 			const run = await follow(jobId, Date.now() + timeoutMs, signal);
 			if (signal?.aborted) {
 				kill();
