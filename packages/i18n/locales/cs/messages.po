@@ -3334,7 +3334,9 @@ msgstr "Archivováno · {0}"
 msgid "Archived \"{0}\""
 msgstr "„{0}“ archivováno"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Archivováno {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Prostředí archivováno"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Stránka archivována"
-
-msgid "Archived shown"
-msgstr "Archivované zobrazeny"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Chyba certifikátu"
 
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
+
+msgid "Change"
+msgstr "Změnit"
 
 msgid "Change avatar"
 msgstr "Změnit avatar"
@@ -6810,9 +6812,6 @@ msgstr "Pracovní prostor se nepodařilo restartovat: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "„{projectName}“ se nepodařilo obnovit"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "„{workspaceName}“ se nepodařilo obnovit"
-
 msgid "Couldn't save"
 msgstr "Nepodařilo se uložit"
 
@@ -7567,6 +7566,9 @@ msgstr "Mazání selhalo"
 msgid "Delete file"
 msgstr "Smazat soubor"
 
+msgid "Delete forever"
+msgstr "Smazat natrvalo"
+
 msgid "Delete group"
 msgstr "Smazat skupinu"
 
@@ -7687,6 +7689,11 @@ msgstr "„{projectName}“ smazán na {0} z {1} zařízení. Ostatní si kopii 
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "„{projectName}“ smazán. Můžete ho obnovit v Nastavení → Projekty po dobu 30 dnů."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Smazání {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Smazáno {completed} z {total}…"
@@ -10338,6 +10345,9 @@ msgstr "Přejít domů"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Projděte znovu kroky prvního spuštění. Vaše projekty a nastavení zůstanou beze změny."
+
+msgid "Go to Archived"
+msgstr "Přejít na Archivované"
 
 msgid "Go to home"
 msgstr "Přejít na úvod"
@@ -14525,6 +14535,9 @@ msgstr "Poznámka"
 msgid "Notes"
 msgstr "Poznámky"
 
+msgid "Nothing archived"
+msgstr "Nic archivovaného"
+
 msgid "Nothing finished yet."
 msgstr "Zatím nic dokončeného."
 
@@ -18285,9 +18298,6 @@ msgstr "Obnovit tuto verzi?"
 msgid "Restore width"
 msgstr "Obnovit šířku"
 
-msgid "Restore workspace"
-msgstr "Obnovit pracovní prostor"
-
 msgid "Restored"
 msgstr "Obnoveno"
 
@@ -18323,9 +18333,6 @@ msgstr "Stránka obnovena"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Pracovní prostor obnoven"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Obnovuji „{workspaceName}“…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Zobrazit všechny modely"
 
 msgid "Show Apple's installer"
 msgstr "Zobrazit instalátor od Applu"
-
-msgid "Show archived"
-msgstr "Zobrazit archivované"
 
 msgid "Show Borders"
 msgstr "Zobrazit ohraničení"
@@ -23260,6 +23264,9 @@ msgstr "Zapnout {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
 
+msgid "Turn on Sentry"
+msgstr "Zapnout Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."
 
@@ -24783,6 +24790,9 @@ msgstr "Pracovní prostory na vašich zařízeních se smažou nějakou dobu po 
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Pracovní prostory, které archivujete, tu zůstanou, dokud nebudou smazány."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Pracovní prostory, které můžete otevřít, se objeví tady."

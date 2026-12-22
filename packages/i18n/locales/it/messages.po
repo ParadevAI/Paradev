@@ -3334,7 +3334,9 @@ msgstr "Archiviato · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" archiviata"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Archiviato {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Ambiente archiviato"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Pagina archiviata"
-
-msgid "Archived shown"
-msgstr "Archiviati visibili"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Errore del certificato"
 
 msgid "Chain of Thought"
 msgstr "Catena di pensiero"
+
+msgid "Change"
+msgstr "Modifica"
 
 msgid "Change avatar"
 msgstr "Cambia avatar"
@@ -6810,9 +6812,6 @@ msgstr "Impossibile riavviare il workspace: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Impossibile ripristinare \"{projectName}\""
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Impossibile ripristinare \"{workspaceName}\""
-
 msgid "Couldn't save"
 msgstr "Impossibile salvare"
 
@@ -7567,6 +7566,9 @@ msgstr "Eliminazione non riuscita"
 msgid "Delete file"
 msgstr "Elimina il file"
 
+msgid "Delete forever"
+msgstr "Elimina definitivamente"
+
 msgid "Delete group"
 msgstr "Elimina il gruppo"
 
@@ -7687,6 +7689,11 @@ msgstr "\"{projectName}\" eliminato da {0} dispositivi su {1}. Gli altri manteng
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" eliminato. Puoi ripristinarlo da Impostazioni → Progetti per 30 giorni."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Eliminazione {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Eliminati {completed} su {total}…"
@@ -10338,6 +10345,9 @@ msgstr "Vai alla home"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Ripeti i passaggi del primo avvio. I tuoi progetti e le impostazioni restano invariati."
+
+msgid "Go to Archived"
+msgstr "Vai agli archiviati"
 
 msgid "Go to home"
 msgstr "Vai alla home"
@@ -14525,6 +14535,9 @@ msgstr "Nota"
 msgid "Notes"
 msgstr "Note"
 
+msgid "Nothing archived"
+msgstr "Niente di archiviato"
+
 msgid "Nothing finished yet."
 msgstr "Ancora niente di completato."
 
@@ -18285,9 +18298,6 @@ msgstr "Ripristinare questa versione?"
 msgid "Restore width"
 msgstr "Ripristina larghezza"
 
-msgid "Restore workspace"
-msgstr "Ripristina il workspace"
-
 msgid "Restored"
 msgstr "Ripristinato"
 
@@ -18323,9 +18333,6 @@ msgstr "Pagina ripristinata"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Workspace ripristinato"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Ripristino di \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Mostra tutti i modelli"
 
 msgid "Show Apple's installer"
 msgstr "Mostra il programma di installazione di Apple"
-
-msgid "Show archived"
-msgstr "Mostra archiviati"
 
 msgid "Show Borders"
 msgstr "Mostra bordi"
@@ -23260,6 +23264,9 @@ msgstr "Attiva {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Attiva Design e clicca sulla parte della pagina che vuoi modificare."
 
+msgid "Turn on Sentry"
+msgstr "Attiva Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Trasforma le conversazioni Slack in task, esegui agenti dal tuo workspace e tieni aggiornati i colleghi dove nasce il lavoro."
 
@@ -24783,6 +24790,9 @@ msgstr "Gli spazi di lavoro sui tuoi dispositivi vengono eliminati qualche tempo
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "I workspace avviati da questo ambiente non la riceveranno più."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "I workspace che archivi restano qui finché non vengono eliminati."
 
 msgid "Workspaces you can open will show up here."
 msgstr "I workspace che puoi aprire compariranno qui."

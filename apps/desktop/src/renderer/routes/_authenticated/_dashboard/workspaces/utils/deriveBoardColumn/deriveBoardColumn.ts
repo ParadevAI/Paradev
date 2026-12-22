@@ -27,6 +27,11 @@ export const BOARD_COLUMN_ORDER: BoardColumnKey[] = [
 	"deleted",
 ];
 
+/** Columns a live workspace can be in; the other two only label History rows. */
+export const LIVE_BOARD_COLUMNS: BoardColumnKey[] = BOARD_COLUMN_ORDER.filter(
+	(column) => column !== "archived" && column !== "deleted",
+);
+
 export const BOARD_COLUMN_LABELS: Record<BoardColumnKey, MessageDescriptor> = {
 	idle: msg({ message: "Idle" }),
 	working: msg({

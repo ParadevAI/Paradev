@@ -1,0 +1,152 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@superset/ui/button";
+import { cn } from "@superset/ui/utils";
+import type { ReactNode } from "react";
+import { LuMonitor } from "react-icons/lu";
+import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
+import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
+
+interface ArchivedWorkspaceRowViewProps {
+	name: string;
+	projectName: string | null;
+	projectIconUrl: string | null;
+	place: "this-device" | "other-device" | "cloud";
+	placeLabel: string;
+	/** "Deleted in 21 hours" or "Archived 3 hours ago". */
+	timeLabel: ReactNode;
+	isDeletedSoon?: boolean;
+	/** Absent for a workspace that cannot be restored from here. */
+	restore?: {
+		/** Set while the restore cannot run, with the reason. */
+		blockedReason?: string;
+		onRestore: () => void;
+	};
+	/** Opens the delete confirmation. Absent when the workspace cannot be deleted from here. */
+	onDeleteForever?: () => void;
+	/** Absent when a click on the row itself does nothing. */
+	onRowClick?: () => void;
+}
+
+export function ArchivedWorkspaceRowView({
+	name,
+	projectName,
+	projectIconUrl,
+	place,
+	placeLabel,
+	timeLabel,
+	isDeletedSoon = false,
+	restore,
+	onDeleteForever,
+	onRowClick,
+}: ArchivedWorkspaceRowViewProps) {
+	const { t } = useLingui();
+	const project = projectName ?? t({ message: "Session" });
+	const rowClass =
+		"flex min-h-11 items-center gap-3 border-b border-border/40 px-6 py-2 text-sm outline-none transition-colors";
+
+	const content = (
+		<>
+			<span className="flex min-w-0 flex-1 items-center gap-2">
+				<span className="min-w-0 truncate font-medium text-foreground">
+					{name}
+				</span>
+				{place !== "this-device" ? (
+					<span
+						title={placeLabel}
+						className="flex shrink-0 items-center text-muted-foreground/70"
+					>
+						{place === "cloud" ? (
+							<CloudGlyph className="size-3.5" />
+						) : (
+							<LuMonitor className="size-3.5" strokeWidth={2} />
+						)}
+						<span className="sr-only">{placeLabel}</span>
+					</span>
+				) : null}
+			</span>
+
+			<span
+				className="flex w-32 shrink-0 items-center gap-1.5 text-xs text-muted-foreground @max-3xl:hidden"
+				title={project}
+			>
+				<WorkspaceProjectIcon
+					projectName={project}
+					iconUrl={projectIconUrl}
+					size="sm"
+					className="size-4 rounded-sm text-[9px]"
+				/>
+				<span className="min-w-0 truncate">{project}</span>
+			</span>
+
+			<span
+				className={cn(
+					"w-36 shrink-0 truncate text-right text-xs tabular-nums @max-lg:hidden",
+					isDeletedSoon
+						? "text-amber-600 dark:text-amber-400"
+						: "text-muted-foreground",
+				)}
+			>
+				{timeLabel}
+			</span>
+
+			<span className="flex shrink-0 items-center gap-1.5">
+				{restore ? (
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						className="h-7 shrink-0 px-2.5 text-xs"
+						disabled={restore.blockedReason !== undefined}
+						title={restore.blockedReason}
+						onClick={(event) => {
+							event.stopPropagation();
+							restore.onRestore();
+						}}
+						onKeyDown={(event) => event.stopPropagation()}
+					>
+						<Trans>Restore</Trans>
+					</Button>
+				) : null}
+				{onDeleteForever ? (
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						className="h-7 shrink-0 px-2.5 text-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive"
+						onClick={(event) => {
+							event.stopPropagation();
+							onDeleteForever();
+						}}
+						onKeyDown={(event) => event.stopPropagation()}
+					>
+						<Trans>Delete forever</Trans>
+					</Button>
+				) : null}
+			</span>
+		</>
+	);
+
+	if (!onRowClick) return <div className={rowClass}>{content}</div>;
+	return (
+		// biome-ignore lint/a11y/useSemanticElements: The row contains a nested button, so it cannot be a native button.
+		<div
+			role="button"
+			tabIndex={0}
+			onClick={onRowClick}
+			onKeyDown={(event) => {
+				if (event.target !== event.currentTarget) return;
+				if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					onRowClick();
+				}
+			}}
+			className={cn(
+				rowClass,
+				"cursor-pointer hover:bg-accent/50 focus-visible:bg-accent/50",
+				"focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset",
+			)}
+		>
+			{content}
+		</div>
+	);
+}

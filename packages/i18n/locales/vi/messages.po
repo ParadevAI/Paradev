@@ -3334,7 +3334,9 @@ msgstr "Đã lưu trữ · {0}"
 msgid "Archived \"{0}\""
 msgstr "Đã lưu trữ \"{0}\""
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Đã lưu trữ {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Đã lưu trữ môi trường"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Đã lưu trữ trang"
-
-msgid "Archived shown"
-msgstr "Đang hiện mục đã lưu trữ"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Lỗi chứng chỉ"
 
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
+
+msgid "Change"
+msgstr "Thay đổi"
 
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
@@ -6810,9 +6812,6 @@ msgstr "Không thể khởi động lại workspace: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Không thể khôi phục \"{projectName}\""
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Không thể khôi phục \"{workspaceName}\""
-
 msgid "Couldn't save"
 msgstr "Không lưu được"
 
@@ -7567,6 +7566,9 @@ msgstr "Xóa thất bại"
 msgid "Delete file"
 msgstr "Xóa tệp"
 
+msgid "Delete forever"
+msgstr "Xóa vĩnh viễn"
+
 msgid "Delete group"
 msgstr "Xóa nhóm"
 
@@ -7687,6 +7689,11 @@ msgstr "Đã xóa \"{projectName}\" khỏi {0}/{1} thiết bị. Các thiết b�
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "Đã xóa \"{projectName}\". Bạn có thể khôi phục trong Cài đặt → Dự án trong 30 ngày."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Bị xóa {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Đã xóa {completed} trong {total}…"
@@ -10338,6 +10345,9 @@ msgstr "Về trang chủ"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Đi lại các bước khi mở lần đầu. Dự án và cài đặt của bạn vẫn giữ nguyên."
+
+msgid "Go to Archived"
+msgstr "Đi tới Đã lưu trữ"
 
 msgid "Go to home"
 msgstr "Về trang chủ"
@@ -14525,6 +14535,9 @@ msgstr "Lưu ý"
 msgid "Notes"
 msgstr "Ghi chú"
 
+msgid "Nothing archived"
+msgstr "Chưa có gì được lưu trữ"
+
 msgid "Nothing finished yet."
 msgstr "Chưa có gì hoàn thành."
 
@@ -18285,9 +18298,6 @@ msgstr "Khôi phục phiên bản này?"
 msgid "Restore width"
 msgstr "Khôi phục độ rộng"
 
-msgid "Restore workspace"
-msgstr "Khôi phục workspace"
-
 msgid "Restored"
 msgstr "Đã khôi phục"
 
@@ -18323,9 +18333,6 @@ msgstr "Đã khôi phục trang"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Đã khôi phục workspace"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Đang khôi phục \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Hiển thị tất cả mô hình"
 
 msgid "Show Apple's installer"
 msgstr "Hiện trình cài đặt của Apple"
-
-msgid "Show archived"
-msgstr "Hiện mục đã lưu trữ"
 
 msgid "Show Borders"
 msgstr "Hiển thị đường viền"
@@ -23260,6 +23264,9 @@ msgstr "Bật {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
 
+msgid "Turn on Sentry"
+msgstr "Bật Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."
 
@@ -24783,6 +24790,9 @@ msgstr "Không gian làm việc trên thiết bị của bạn bị xóa một t
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Các workspace khởi động từ môi trường này sẽ không còn nhận được nó."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Workspace bạn lưu trữ sẽ ở đây cho đến khi bị xóa."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace bạn có thể mở sẽ xuất hiện ở đây."

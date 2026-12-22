@@ -3334,7 +3334,9 @@ msgstr "Arquivado · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" arquivada"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Arquivado {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Ambiente arquivado"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Página arquivada"
-
-msgid "Archived shown"
-msgstr "Arquivadas exibidas"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Erro de certificado"
 
 msgid "Chain of Thought"
 msgstr "Cadeia de raciocínio"
+
+msgid "Change"
+msgstr "Alterar"
 
 msgid "Change avatar"
 msgstr "Trocar o avatar"
@@ -6810,9 +6812,6 @@ msgstr "Não foi possível reiniciar a área de trabalho: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Não foi possível restaurar \"{projectName}\""
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Não foi possível restaurar \"{workspaceName}\""
-
 msgid "Couldn't save"
 msgstr "Não foi possível salvar"
 
@@ -7567,6 +7566,9 @@ msgstr "Falha ao excluir"
 msgid "Delete file"
 msgstr "Excluir arquivo"
 
+msgid "Delete forever"
+msgstr "Excluir para sempre"
+
 msgid "Delete group"
 msgstr "Excluir grupo"
 
@@ -7687,6 +7689,11 @@ msgstr "\"{projectName}\" excluído de {0} de {1} dispositivos. Os outros mantê
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" excluído. Você pode restaurá-lo em Configurações → Projetos por 30 dias."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Exclusão {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Excluídos {completed} de {total}…"
@@ -10338,6 +10345,9 @@ msgstr "Ir para o início"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Refaça as etapas do primeiro uso. Seus projetos e configurações continuam como estão."
+
+msgid "Go to Archived"
+msgstr "Ir para Arquivadas"
 
 msgid "Go to home"
 msgstr "Ir para o início"
@@ -14525,6 +14535,9 @@ msgstr "Observação"
 msgid "Notes"
 msgstr "Notas"
 
+msgid "Nothing archived"
+msgstr "Nada arquivado"
+
 msgid "Nothing finished yet."
 msgstr "Nada concluído ainda."
 
@@ -18285,9 +18298,6 @@ msgstr "Restaurar esta versão?"
 msgid "Restore width"
 msgstr "Restaurar largura"
 
-msgid "Restore workspace"
-msgstr "Restaurar área de trabalho"
-
 msgid "Restored"
 msgstr "Restaurado"
 
@@ -18323,9 +18333,6 @@ msgstr "Página restaurada"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Área de trabalho restaurada"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Restaurando \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Mostrar todos os modelos"
 
 msgid "Show Apple's installer"
 msgstr "Mostrar o instalador da Apple"
-
-msgid "Show archived"
-msgstr "Mostrar arquivadas"
 
 msgid "Show Borders"
 msgstr "Mostrar bordas"
@@ -23260,6 +23264,9 @@ msgstr "Ativar {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Ative o Design e clique na parte da página que você quer mudar."
 
+msgid "Turn on Sentry"
+msgstr "Ativar o Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Transforme conversas do Slack em tarefas, execute agentes a partir da sua área de trabalho e mantenha o time informado onde o trabalho começa."
 
@@ -24783,6 +24790,9 @@ msgstr "Áreas de trabalho nos seus dispositivos são excluídas algum tempo ap�
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces iniciados a partir deste ambiente deixarão de recebê-la."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "As áreas de trabalho que você arquiva ficam aqui até serem excluídas."
 
 msgid "Workspaces you can open will show up here."
 msgstr "As áreas de trabalho que você pode abrir aparecem aqui."

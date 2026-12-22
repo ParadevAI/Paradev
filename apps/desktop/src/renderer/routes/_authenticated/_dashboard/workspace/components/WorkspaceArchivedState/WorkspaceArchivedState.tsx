@@ -37,7 +37,7 @@ export function WorkspaceArchivedState({
 				</div>
 				<Button size="sm" onClick={onUnarchive}>
 					<LuArchiveRestore className="size-3.5" />
-					<Trans>Unarchive</Trans>
+					<Trans>Restore</Trans>
 				</Button>
 			</div>
 		</div>

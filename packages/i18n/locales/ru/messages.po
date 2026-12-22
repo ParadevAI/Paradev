@@ -3334,7 +3334,9 @@ msgstr "В архиве · {0}"
 msgid "Archived \"{0}\""
 msgstr "«{0}» архивирована"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "В архиве {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Окружение архивировано"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Страница архивирована"
-
-msgid "Archived shown"
-msgstr "Архивные показаны"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Ошибка сертификата"
 
 msgid "Chain of Thought"
 msgstr "Цепочка рассуждений"
+
+msgid "Change"
+msgstr "Изменить"
 
 msgid "Change avatar"
 msgstr "Сменить аватар"
@@ -6810,9 +6812,6 @@ msgstr "Не удалось перезапустить рабочую облас
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не удалось восстановить «{projectName}»"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Не удалось восстановить «{workspaceName}»"
-
 msgid "Couldn't save"
 msgstr "Не удалось сохранить"
 
@@ -7567,6 +7566,9 @@ msgstr "Не удалось удалить"
 msgid "Delete file"
 msgstr "Удалить файл"
 
+msgid "Delete forever"
+msgstr "Удалить навсегда"
+
 msgid "Delete group"
 msgstr "Удалить группу"
 
@@ -7687,6 +7689,11 @@ msgstr "«{projectName}» удалён с {0} из {1} устройств. На 
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "«{projectName}» удалён. Его можно восстановить в разделе «Настройки → Проекты» в течение 30 дней."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Удаление {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Удалено {completed} из {total}…"
@@ -10338,6 +10345,9 @@ msgstr "На главную"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Пройдите шаги первого запуска ещё раз. Проекты и настройки останутся без изменений."
+
+msgid "Go to Archived"
+msgstr "Перейти в архив"
 
 msgid "Go to home"
 msgstr "На главную"
@@ -14525,6 +14535,9 @@ msgstr "Примечание"
 msgid "Notes"
 msgstr "Заметки"
 
+msgid "Nothing archived"
+msgstr "В архиве ничего нет"
+
 msgid "Nothing finished yet."
 msgstr "Пока ничего не завершено."
 
@@ -18285,9 +18298,6 @@ msgstr "Восстановить эту версию?"
 msgid "Restore width"
 msgstr "Восстановить ширину"
 
-msgid "Restore workspace"
-msgstr "Восстановить рабочую область"
-
 msgid "Restored"
 msgstr "Восстановлено"
 
@@ -18323,9 +18333,6 @@ msgstr "Страница восстановлена"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Рабочая область восстановлена"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Восстановление «{workspaceName}»…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Показать все модели"
 
 msgid "Show Apple's installer"
 msgstr "Показать установщик Apple"
-
-msgid "Show archived"
-msgstr "Показать архивные"
 
 msgid "Show Borders"
 msgstr "Показывать границы"
@@ -23260,6 +23264,9 @@ msgstr "Включить {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Включите «Дизайн» и нажмите на ту часть страницы, которую хотите изменить."
 
+msgid "Turn on Sentry"
+msgstr "Включить Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Превращайте обсуждения в Slack в задачи, запускайте агентов из рабочей области и держите команду в курсе там, где начинается работа."
 
@@ -24783,6 +24790,9 @@ msgstr "Рабочие области на ваших устройствах у�
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Рабочие пространства, запущенные из этого окружения, перестанут её получать."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Архивированные рабочие области остаются здесь, пока не будут удалены."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Рабочие области, которые вы можете открыть, появятся здесь."

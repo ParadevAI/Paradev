@@ -3334,7 +3334,9 @@ msgstr "Arşivlendi · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" arşivlendi"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "{0} arşivlendi"
 
@@ -3349,9 +3351,6 @@ msgstr "Ortam arşivlendi"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Sayfa arşivlendi"
-
-msgid "Archived shown"
-msgstr "Arşivlenenler gösteriliyor"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Sertifika hatası"
 
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
+
+msgid "Change"
+msgstr "Değiştir"
 
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
@@ -6810,9 +6812,6 @@ msgstr "Çalışma alanı yeniden başlatılamadı: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\" geri yüklenemedi"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "\"{workspaceName}\" geri yüklenemedi"
-
 msgid "Couldn't save"
 msgstr "Kaydedilemedi"
 
@@ -7567,6 +7566,9 @@ msgstr "Silinemedi"
 msgid "Delete file"
 msgstr "Dosyayı sil"
 
+msgid "Delete forever"
+msgstr "Kalıcı olarak sil"
+
 msgid "Delete group"
 msgstr "Grubu sil"
 
@@ -7687,6 +7689,11 @@ msgstr "\"{projectName}\", {1} cihazın {0} tanesinden silindi. Diğerleri kopya
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" silindi. 30 gün boyunca Ayarlar → Projeler bölümünden geri yükleyebilirsin."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Silinme: {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "{total} öğeden {completed} tanesi silindi…"
@@ -10338,6 +10345,9 @@ msgstr "Ana sayfaya git"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "İlk kullanım adımlarından yeniden geçin. Projeleriniz ve ayarlarınız olduğu gibi kalır."
+
+msgid "Go to Archived"
+msgstr "Arşivlenmişlere git"
 
 msgid "Go to home"
 msgstr "Ana sayfaya git"
@@ -14525,6 +14535,9 @@ msgstr "Not"
 msgid "Notes"
 msgstr "Notlar"
 
+msgid "Nothing archived"
+msgstr "Arşivlenmiş bir şey yok"
+
 msgid "Nothing finished yet."
 msgstr "Henüz biten bir şey yok."
 
@@ -18285,9 +18298,6 @@ msgstr "Bu sürüm geri yüklensin mi?"
 msgid "Restore width"
 msgstr "Genişliği geri yükle"
 
-msgid "Restore workspace"
-msgstr "Çalışma alanını geri yükle"
-
 msgid "Restored"
 msgstr "Geri yüklendi"
 
@@ -18323,9 +18333,6 @@ msgstr "Sayfa geri yüklendi"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Çalışma alanı geri yüklendi"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "\"{workspaceName}\" geri yükleniyor…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Tüm modelleri göster"
 
 msgid "Show Apple's installer"
 msgstr "Apple'ın yükleyicisini göster"
-
-msgid "Show archived"
-msgstr "Arşivlenenleri göster"
 
 msgid "Show Borders"
 msgstr "Kenarlıkları Göster"
@@ -23260,6 +23264,9 @@ msgstr "{displayName} aç"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
 
+msgid "Turn on Sentry"
+msgstr "Sentry'yi aç"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."
 
@@ -24783,6 +24790,9 @@ msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten bir süre sonra 
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Bu ortamdan başlatılan çalışma alanları artık bunu almayacak."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Arşivlediğiniz çalışma alanları silinene kadar burada kalır."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Açabileceğiniz çalışma alanları burada görünecek."

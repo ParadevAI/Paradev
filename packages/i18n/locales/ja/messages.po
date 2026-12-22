@@ -3334,7 +3334,9 @@ msgstr "アーカイブ済み · {0}"
 msgid "Archived \"{0}\""
 msgstr "「{0}」をアーカイブしました"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "アーカイブ済み {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "環境をアーカイブしました"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "ページをアーカイブしました"
-
-msgid "Archived shown"
-msgstr "アーカイブ済みを表示中"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "証明書エラー"
 
 msgid "Chain of Thought"
 msgstr "思考プロセス"
+
+msgid "Change"
+msgstr "変更"
 
 msgid "Change avatar"
 msgstr "アバターを変更"
@@ -6810,9 +6812,6 @@ msgstr "ワークスペースを再起動できませんでした: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "「{projectName}」を復元できませんでした"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "「{workspaceName}」を復元できませんでした"
-
 msgid "Couldn't save"
 msgstr "保存できませんでした"
 
@@ -7567,6 +7566,9 @@ msgstr "削除に失敗しました"
 msgid "Delete file"
 msgstr "ファイルを削除"
 
+msgid "Delete forever"
+msgstr "完全に削除"
+
 msgid "Delete group"
 msgstr "グループを削除"
 
@@ -7687,6 +7689,11 @@ msgstr "{1} 台中 {0} 台のデバイスから「{projectName}」を削除し�
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "「{projectName}」を削除しました。30 日間は「設定 → プロジェクト」から復元できます。"
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "{0}に削除"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "{total}件中{completed}件を削除済み…"
@@ -10338,6 +10345,9 @@ msgstr "ホームへ"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "初回セットアップの手順をもう一度行います。プロジェクトと設定はそのまま残ります。"
+
+msgid "Go to Archived"
+msgstr "アーカイブ済みへ移動"
 
 msgid "Go to home"
 msgstr "ホームへ"
@@ -14525,6 +14535,9 @@ msgstr "メモ"
 msgid "Notes"
 msgstr "ノート"
 
+msgid "Nothing archived"
+msgstr "アーカイブはありません"
+
 msgid "Nothing finished yet."
 msgstr "完了したものはまだありません。"
 
@@ -18285,9 +18298,6 @@ msgstr "このバージョンを復元しますか?"
 msgid "Restore width"
 msgstr "幅を元に戻す"
 
-msgid "Restore workspace"
-msgstr "ワークスペースを復元"
-
 msgid "Restored"
 msgstr "復元済み"
 
@@ -18323,9 +18333,6 @@ msgstr "ページを復元しました"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "ワークスペースを復元しました"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "「{workspaceName}」を復元中…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "すべてのモデルを表示"
 
 msgid "Show Apple's installer"
 msgstr "Apple のインストーラを表示"
-
-msgid "Show archived"
-msgstr "アーカイブ済みを表示"
 
 msgid "Show Borders"
 msgstr "境界線を表示"
@@ -23260,6 +23264,9 @@ msgstr "{displayName} をオンにする"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
 
+msgid "Turn on Sentry"
+msgstr "Sentry を有効にする"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slackの会話をタスクに変え、ワークスペースからエージェントを実行し、仕事が始まる場所でチームと共有できます。"
 
@@ -24783,6 +24790,9 @@ msgstr "お使いのデバイス上のワークスペースはアーカイブか
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "アーカイブしたワークスペースは、削除されるまでここに残ります。"
 
 msgid "Workspaces you can open will show up here."
 msgstr "開けるワークスペースがここに表示されます。"

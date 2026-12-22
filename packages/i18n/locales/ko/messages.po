@@ -3334,7 +3334,9 @@ msgstr "보관됨 · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\"을(를) 보관했습니다"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "보관됨 {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "환경 보관 완료"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "페이지 보관 완료"
-
-msgid "Archived shown"
-msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "인증서 오류"
 
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
+
+msgid "Change"
+msgstr "변경"
 
 msgid "Change avatar"
 msgstr "아바타 변경"
@@ -6810,9 +6812,6 @@ msgstr "워크스페이스를 다시 시작할 수 없습니다: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원하지 못했습니다"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "\"{workspaceName}\"을(를) 복원하지 못했습니다"
-
 msgid "Couldn't save"
 msgstr "저장하지 못했습니다"
 
@@ -7567,6 +7566,9 @@ msgstr "삭제 실패"
 msgid "Delete file"
 msgstr "파일 삭제"
 
+msgid "Delete forever"
+msgstr "영구 삭제"
+
 msgid "Delete group"
 msgstr "그룹 삭제"
 
@@ -7687,6 +7689,11 @@ msgstr "기기 {1}대 중 {0}대에서 \"{projectName}\"을(를) 삭제했습니
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\"을(를) 삭제했습니다. 30일 동안 설정 → 프로젝트에서 복원할 수 있습니다."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "{0} 삭제 예정"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "{total}개 중 {completed}개 삭제됨…"
@@ -10338,6 +10345,9 @@ msgstr "홈으로"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "처음 실행 단계를 다시 진행합니다. 프로젝트와 설정은 그대로 유지됩니다."
+
+msgid "Go to Archived"
+msgstr "보관됨으로 이동"
 
 msgid "Go to home"
 msgstr "홈으로 이동"
@@ -14525,6 +14535,9 @@ msgstr "참고"
 msgid "Notes"
 msgstr "노트"
 
+msgid "Nothing archived"
+msgstr "보관된 항목 없음"
+
 msgid "Nothing finished yet."
 msgstr "아직 완료된 작업이 없습니다."
 
@@ -18285,9 +18298,6 @@ msgstr "이 버전을 복원할까요?"
 msgid "Restore width"
 msgstr "너비 복원"
 
-msgid "Restore workspace"
-msgstr "워크스페이스 복원"
-
 msgid "Restored"
 msgstr "복원됨"
 
@@ -18323,9 +18333,6 @@ msgstr "페이지 복원 완료"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "워크스페이스 복원 완료"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "\"{workspaceName}\"을(를) 복원하는 중…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "모든 모델 보기"
 
 msgid "Show Apple's installer"
 msgstr "Apple 설치 프로그램 보기"
-
-msgid "Show archived"
-msgstr "보관된 항목 표시"
 
 msgid "Show Borders"
 msgstr "테두리 표시"
@@ -23260,6 +23264,9 @@ msgstr "{displayName} 켜기"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
 
+msgid "Turn on Sentry"
+msgstr "Sentry 켜기"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이전트를 실행하고, 일이 시작되는 곳에서 팀원과 상황을 공유하세요."
 
@@ -24783,6 +24790,9 @@ msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나�
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "보관한 워크스페이스는 삭제될 때까지 여기에 남아 있습니다."
 
 msgid "Workspaces you can open will show up here."
 msgstr "열 수 있는 워크스페이스가 여기에 표시됩니다."

@@ -3334,7 +3334,9 @@ msgstr "Diarsipkan · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" diarsipkan"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Diarsipkan {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Environment diarsipkan"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Halaman diarsipkan"
-
-msgid "Archived shown"
-msgstr "Arsip ditampilkan"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Kesalahan Sertifikat"
 
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
+
+msgid "Change"
+msgstr "Ubah"
 
 msgid "Change avatar"
 msgstr "Ganti avatar"
@@ -6810,9 +6812,6 @@ msgstr "Tidak dapat memulai ulang workspace: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Tidak dapat memulihkan \"{projectName}\""
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Tidak dapat memulihkan \"{workspaceName}\""
-
 msgid "Couldn't save"
 msgstr "Tidak bisa menyimpan"
 
@@ -7567,6 +7566,9 @@ msgstr "Penghapusan gagal"
 msgid "Delete file"
 msgstr "Hapus file"
 
+msgid "Delete forever"
+msgstr "Hapus selamanya"
+
 msgid "Delete group"
 msgstr "Hapus grup"
 
@@ -7687,6 +7689,11 @@ msgstr "\"{projectName}\" dihapus dari {0} dari {1} perangkat. Perangkat lain te
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" dihapus. Anda dapat memulihkannya dari Pengaturan → Proyek selama 30 hari."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Dihapus {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "{completed} dari {total} dihapus…"
@@ -10338,6 +10345,9 @@ msgstr "Ke beranda"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Ulangi langkah-langkah penggunaan pertama. Proyek dan pengaturan Anda tetap seperti semula."
+
+msgid "Go to Archived"
+msgstr "Buka Diarsipkan"
 
 msgid "Go to home"
 msgstr "Ke beranda"
@@ -14525,6 +14535,9 @@ msgstr "Catatan"
 msgid "Notes"
 msgstr "Catatan"
 
+msgid "Nothing archived"
+msgstr "Tidak ada yang diarsipkan"
+
 msgid "Nothing finished yet."
 msgstr "Belum ada yang selesai."
 
@@ -18285,9 +18298,6 @@ msgstr "Pulihkan versi ini?"
 msgid "Restore width"
 msgstr "Pulihkan lebar"
 
-msgid "Restore workspace"
-msgstr "Pulihkan workspace"
-
 msgid "Restored"
 msgstr "Dipulihkan"
 
@@ -18323,9 +18333,6 @@ msgstr "Halaman dipulihkan"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Workspace dipulihkan"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Memulihkan \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Tampilkan semua model"
 
 msgid "Show Apple's installer"
 msgstr "Tampilkan penginstal Apple"
-
-msgid "Show archived"
-msgstr "Tampilkan yang diarsipkan"
 
 msgid "Show Borders"
 msgstr "Tampilkan Batas"
@@ -23260,6 +23264,9 @@ msgstr "Aktifkan {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
 
+msgid "Turn on Sentry"
+msgstr "Aktifkan Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."
 
@@ -24783,6 +24790,9 @@ msgstr "Ruang kerja di perangkat Anda dihapus beberapa waktu setelah diarsipkan"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Workspace yang kamu arsipkan tetap di sini sampai dihapus."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace yang bisa kamu buka akan muncul di sini."

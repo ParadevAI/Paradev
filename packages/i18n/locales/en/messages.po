@@ -3334,7 +3334,9 @@ msgstr "Archived · {0}"
 msgid "Archived \"{0}\""
 msgstr "Archived \"{0}\""
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Archived {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "Archived environment"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Archived page"
-
-msgid "Archived shown"
-msgstr "Archived shown"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "Certificate Error"
 
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
+
+msgid "Change"
+msgstr "Change"
 
 msgid "Change avatar"
 msgstr "Change avatar"
@@ -6810,9 +6812,6 @@ msgstr "Couldn't restart the workspace: {0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Couldn't restore \"{projectName}\""
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Couldn't restore \"{workspaceName}\""
-
 msgid "Couldn't save"
 msgstr "Couldn't save"
 
@@ -7567,6 +7566,9 @@ msgstr "Delete failed"
 msgid "Delete file"
 msgstr "Delete file"
 
+msgid "Delete forever"
+msgstr "Delete forever"
+
 msgid "Delete group"
 msgstr "Delete group"
 
@@ -7687,6 +7689,11 @@ msgstr "Deleted \"{projectName}\" from {0} of {1} devices. The others keep their
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Deleted {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Deleted {completed} of {total}…"
@@ -10338,6 +10345,9 @@ msgstr "Go home"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Go through the first-run steps again. Your projects and settings stay as they are."
+
+msgid "Go to Archived"
+msgstr "Go to Archived"
 
 msgid "Go to home"
 msgstr "Go to home"
@@ -14525,6 +14535,9 @@ msgstr "Note"
 msgid "Notes"
 msgstr "Notes"
 
+msgid "Nothing archived"
+msgstr "Nothing archived"
+
 msgid "Nothing finished yet."
 msgstr "Nothing finished yet."
 
@@ -18285,9 +18298,6 @@ msgstr "Restore this version?"
 msgid "Restore width"
 msgstr "Restore width"
 
-msgid "Restore workspace"
-msgstr "Restore workspace"
-
 msgid "Restored"
 msgstr "Restored"
 
@@ -18323,9 +18333,6 @@ msgstr "Restored page"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Restored workspace"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Restoring \"{workspaceName}\"…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "Show all models"
 
 msgid "Show Apple's installer"
 msgstr "Show Apple's installer"
-
-msgid "Show archived"
-msgstr "Show archived"
 
 msgid "Show Borders"
 msgstr "Show Borders"
@@ -23260,6 +23264,9 @@ msgstr "Turn on {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Turn on Design and click the part of the page you want to change."
 
+msgid "Turn on Sentry"
+msgstr "Turn on Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 
@@ -24783,6 +24790,9 @@ msgstr "Workspaces on your devices are deleted some time after archiving"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces started from this environment will stop receiving it."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Workspaces you archive stay here until they are deleted."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspaces you can open will show up here."

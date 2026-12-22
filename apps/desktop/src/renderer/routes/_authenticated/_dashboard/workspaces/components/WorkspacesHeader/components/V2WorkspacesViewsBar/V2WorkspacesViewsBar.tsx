@@ -15,6 +15,7 @@ import { LuBookmark, LuPlus, LuX } from "react-icons/lu";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import {
 	BUILT_IN_VIEW_ALL,
+	BUILT_IN_VIEW_ARCHIVED,
 	BUILT_IN_VIEW_CLOUD,
 	BUILT_IN_VIEW_NEEDS_ME,
 	BUILT_IN_VIEW_WORKING,
@@ -68,6 +69,7 @@ export function V2WorkspacesViewsBar({
 		...(cloudEnabled
 			? [{ id: BUILT_IN_VIEW_CLOUD, label: t({ message: "Cloud" }) }]
 			: []),
+		{ id: BUILT_IN_VIEW_ARCHIVED, label: t({ message: "Archived" }) },
 	];
 
 	const activeSavedView = savedViews.find((view) => view.id === activeViewId);

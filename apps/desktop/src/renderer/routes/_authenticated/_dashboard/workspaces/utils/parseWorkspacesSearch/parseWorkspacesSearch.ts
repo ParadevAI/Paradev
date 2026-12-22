@@ -1,5 +1,6 @@
 import {
 	BUILT_IN_VIEW_ALL,
+	BUILT_IN_VIEW_ARCHIVED,
 	GROUP_BY_VALUES,
 	getViewFilters,
 	isKnownView,
@@ -71,14 +72,16 @@ export function hydrateFiltersFromSearch(
 		search.where !== undefined ||
 		search.projects !== undefined ||
 		search.creators !== undefined ||
-		search.status !== undefined ||
-		search.archived !== undefined;
-	if (search.tab === undefined && !hasFilterParam) return {};
-	const activeViewId = resolveViewId(search.tab, savedViews);
+		search.status !== undefined;
+	// Links from builds that had a "Show archived" switch carry `archived`.
+	const tab =
+		search.tab ?? (search.archived ? BUILT_IN_VIEW_ARCHIVED : undefined);
+	if (tab === undefined && !hasFilterParam) return {};
+	const activeViewId = resolveViewId(tab, savedViews);
 	const base =
-		search.tab !== undefined ? getViewFilters(activeViewId, savedViews) : {};
+		tab !== undefined ? getViewFilters(activeViewId, savedViews) : {};
 	return {
-		...(search.tab !== undefined && { activeViewId }),
+		...(tab !== undefined && { activeViewId }),
 		...base,
 		...(search.where !== undefined && { whereFilter: search.where }),
 		...(search.projects !== undefined && {
@@ -90,6 +93,5 @@ export function hydrateFiltersFromSearch(
 		...(search.status !== undefined && {
 			statusFilters: parseStatusList(search.status),
 		}),
-		...(search.archived !== undefined && { showArchived: search.archived }),
 	};
 }

@@ -3334,7 +3334,9 @@ msgstr "已封存 · {0}"
 msgid "Archived \"{0}\""
 msgstr "「{0}」已歸檔"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "已封存 {0}"
 
@@ -3349,9 +3351,6 @@ msgstr "已封存環境"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "已歸檔頁面"
-
-msgid "Archived shown"
-msgstr "已顯示歸檔"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4440,6 +4439,9 @@ msgstr "證書錯誤"
 
 msgid "Chain of Thought"
 msgstr "思維鏈"
+
+msgid "Change"
+msgstr "變更"
 
 msgid "Change avatar"
 msgstr "更換頭像"
@@ -6810,9 +6812,6 @@ msgstr "無法重新啟動工作區：{0}"
 msgid "Couldn't restore \"{projectName}\""
 msgstr "無法還原「{projectName}」"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "無法還原「{workspaceName}」"
-
 msgid "Couldn't save"
 msgstr "儲存失敗"
 
@@ -7567,6 +7566,9 @@ msgstr "刪除失敗"
 msgid "Delete file"
 msgstr "刪除檔案"
 
+msgid "Delete forever"
+msgstr "永久刪除"
+
 msgid "Delete group"
 msgstr "刪除群組"
 
@@ -7687,6 +7689,11 @@ msgstr "已從 {1} 台裝置中的 {0} 台刪除「{projectName}」。其他裝�
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "已刪除「{projectName}」。你可以在 30 天內從「設定 → 專案」還原。"
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "{0}刪除"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "已刪除 {completed} 個，共 {total} 個…"
@@ -10338,6 +10345,9 @@ msgstr "回到首頁"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "重新完成首次使用的步驟。你的專案和設定保持不變。"
+
+msgid "Go to Archived"
+msgstr "前往已歸檔"
 
 msgid "Go to home"
 msgstr "前往主頁"
@@ -14525,6 +14535,9 @@ msgstr "注意"
 msgid "Notes"
 msgstr "筆記"
 
+msgid "Nothing archived"
+msgstr "沒有已歸檔的內容"
+
 msgid "Nothing finished yet."
 msgstr "尚無已完成的任務。"
 
@@ -18285,9 +18298,6 @@ msgstr "恢復這個版本？"
 msgid "Restore width"
 msgstr "恢復寬度"
 
-msgid "Restore workspace"
-msgstr "恢復工作區"
-
 msgid "Restored"
 msgstr "已恢復"
 
@@ -18323,9 +18333,6 @@ msgstr "已還原頁面"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "已還原工作區"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "正在還原「{workspaceName}」…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19992,9 +19999,6 @@ msgstr "顯示所有模型"
 
 msgid "Show Apple's installer"
 msgstr "顯示 Apple 安裝程式"
-
-msgid "Show archived"
-msgstr "顯示已歸檔"
 
 msgid "Show Borders"
 msgstr "顯示邊框"
@@ -23260,6 +23264,9 @@ msgstr "開啟 {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "開啟「設計」，然後點擊頁面上想修改的部分。"
 
+msgid "Turn on Sentry"
+msgstr "啟用 Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack對話變成任務，從工作區執行代理程式，讓隊友在工作開始的地方保持同步。"
 
@@ -24783,6 +24790,9 @@ msgstr "你裝置上的工作區在封存一段時間後刪除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "從此環境啟動的工作區將不再收到它。"
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "你歸檔的工作區會保留在這裡，直到被刪除。"
 
 msgid "Workspaces you can open will show up here."
 msgstr "你可以開啟的工作區會顯示在這裡。"

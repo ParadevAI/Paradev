@@ -3328,7 +3328,9 @@ msgstr "Архівовано · {0}"
 msgid "Archived \"{0}\""
 msgstr "«{0}» архівовано"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Архівовано {0}"
 
@@ -3343,9 +3345,6 @@ msgstr "Архівовано середовище"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Архівовано сторінку"
-
-msgid "Archived shown"
-msgstr "Показано архівовані"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -4434,6 +4433,9 @@ msgstr "Помилка сертифіката"
 
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
+
+msgid "Change"
+msgstr "Змінити"
 
 msgid "Change avatar"
 msgstr "Змінити аватар"
@@ -6804,9 +6806,6 @@ msgstr "Не вдалося перезапустити робочий прост
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не вдалося відновити «{projectName}»"
 
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Не вдалося відновити «{workspaceName}»"
-
 msgid "Couldn't save"
 msgstr "Не вдалося зберегти"
 
@@ -7561,6 +7560,9 @@ msgstr "Не вдалося видалити"
 msgid "Delete file"
 msgstr "Видалити файл"
 
+msgid "Delete forever"
+msgstr "Видалити назавжди"
+
 msgid "Delete group"
 msgstr "Видалити групу"
 
@@ -7681,6 +7683,11 @@ msgstr "«{projectName}» видалено на {0} з {1} пристроїв. �
 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "«{projectName}» видалено. Його можна відновити в розділі «Налаштування → Проєкти» протягом 30 днів."
+
+#. The placeholder is a relative time in the future, such as 'in 21 hours'
+#. placeholder {0}: formatRelativeTime(pendingDeleteAt, now)
+msgid "Deleted {0}"
+msgstr "Видалення {0}"
 
 msgid "Deleted {completed} of {total}…"
 msgstr "Видалено {completed} з {total}…"
@@ -10332,6 +10339,9 @@ msgstr "На головну"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Пройдіть кроки першого запуску ще раз. Проєкти й налаштування залишаться без змін."
+
+msgid "Go to Archived"
+msgstr "Перейти до архіву"
 
 msgid "Go to home"
 msgstr "На головну"
@@ -14519,6 +14529,9 @@ msgstr "Примітка"
 msgid "Notes"
 msgstr "Нотатки"
 
+msgid "Nothing archived"
+msgstr "В архіві нічого немає"
+
 msgid "Nothing finished yet."
 msgstr "Поки нічого не завершено."
 
@@ -18279,9 +18292,6 @@ msgstr "Відновити цю версію?"
 msgid "Restore width"
 msgstr "Відновити ширину"
 
-msgid "Restore workspace"
-msgstr "Відновити робочий простір"
-
 msgid "Restored"
 msgstr "Відновлено"
 
@@ -18317,9 +18327,6 @@ msgstr "Відновлено сторінку"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Відновлено робочий простір"
-
-msgid "Restoring \"{workspaceName}\"…"
-msgstr "Відновлення «{workspaceName}»…"
 
 msgctxt "Paradev tool"
 msgid "Restoring automation"
@@ -19986,9 +19993,6 @@ msgstr "Показати всі моделі"
 
 msgid "Show Apple's installer"
 msgstr "Показати інсталятор Apple"
-
-msgid "Show archived"
-msgstr "Показати архівні"
 
 msgid "Show Borders"
 msgstr "Показувати межі"
@@ -23254,6 +23258,9 @@ msgstr "Увімкнути {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
 
+msgid "Turn on Sentry"
+msgstr "Увімкнути Sentry"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."
 
@@ -24777,6 +24784,9 @@ msgstr "Робочі простори на ваших пристроях вид�
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Архівовані робочі простори залишаються тут, доки їх не буде видалено."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Тут з'являться робочі простори, які ви можете відкрити."
