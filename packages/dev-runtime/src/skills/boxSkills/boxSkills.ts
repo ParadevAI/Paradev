@@ -258,7 +258,10 @@ export async function syncBoxSkills(input: {
 	lines.push(`mkdir -p ${quote(linksDir)}`);
 	for (const { placement } of toLink) {
 		const link = quote(linkOf(placement.name));
-		lines.push(`ln -sfn ${quote(targetOf(placement))} ${link}`);
+		const target = quote(targetOf(placement));
+		lines.push(
+			`ln -sfn ${target} ${link} 2>/dev/null || [ "$(readlink ${link})" = ${target} ]`,
+		);
 	}
 	for (const name of stale) {
 		const link = quote(linkOf(name));
