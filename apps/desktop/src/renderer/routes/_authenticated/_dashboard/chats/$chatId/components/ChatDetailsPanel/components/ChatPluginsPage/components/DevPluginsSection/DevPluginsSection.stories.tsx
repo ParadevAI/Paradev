@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { PluginAccess } from "./components/DevPluginPicker";
 import { DevPluginsSection } from "./DevPluginsSection";
 import { INSTALLED, OWN_DEV } from "./fixtures";
 
@@ -19,7 +21,7 @@ const meta = {
 		hasLoadError: false,
 		onRetryLoad: fn(),
 		onGetMorePlugins: fn(),
-		onSave: fn(async () => true),
+		onSave: fn(async (_patch: PluginAccess) => true),
 	},
 } satisfies Meta<typeof DevPluginsSection>;
 
@@ -27,6 +29,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Editable: Story = {
+	render: (args) => {
+		const [dev, setDev] = useState(args.dev);
+		return (
+			<DevPluginsSection
+				{...args}
+				dev={dev}
+				onSave={async (patch) => {
+					setDev({ ...dev, ...patch });
+					return args.onSave(patch);
+				}}
+			/>
+		);
+	},
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByRole("heading")).toBeNull();
@@ -49,6 +64,35 @@ export const SaveFails: Story = {
 		});
 		await userEvent.click(github);
 		await waitFor(() => expect(github).toBeChecked());
+	},
+};
+
+/** The Dev's plugins change on another device while the section is open. */
+export const ChangedElsewhere: Story = {
+	render: (args) => {
+		const [dev, setDev] = useState(args.dev);
+		return (
+			<>
+				<DevPluginsSection {...args} dev={dev} />
+				<button
+					type="button"
+					onClick={() => setDev({ ...dev, plugins: ["slack"] })}
+				>
+					Change on another device
+				</button>
+			</>
+		);
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Change on another device" }),
+		);
+		await userEvent.click(canvas.getByRole("switch", { name: /Notion/ }));
+		await expect(args.onSave).toHaveBeenCalledWith({
+			paradevAccess: true,
+			plugins: ["slack", "notion"],
+		});
 	},
 };
 

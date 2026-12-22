@@ -33,19 +33,16 @@ export function DevPluginsSection({
 	onGetMorePlugins,
 	onSave,
 }: DevPluginsSectionProps) {
-	const [access, setAccess] = useState<PluginAccess>({
+	const [saving, setSaving] = useState<PluginAccess | null>(null);
+	const access = saving ?? {
 		paradevAccess: dev.paradevAccess ?? false,
 		plugins: dev.plugins ?? [],
-	});
-	const [isSaving, setSaving] = useState(false);
+	};
 	const name = dev.name;
 	const change = async (next: PluginAccess) => {
-		const before = access;
-		setAccess(next);
-		setSaving(true);
-		const isSaved = await onSave(next);
-		setSaving(false);
-		if (!isSaved) setAccess(before);
+		setSaving(next);
+		await onSave(next);
+		setSaving(null);
 	};
 	return (
 		<section aria-label={name} className="flex flex-col gap-2">
@@ -84,7 +81,7 @@ export function DevPluginsSection({
 						value={access}
 						installed={installed}
 						hasLoadError={hasLoadError}
-						isDisabled={isSaving}
+						isDisabled={saving !== null}
 						onRetryLoad={onRetryLoad}
 						onChange={(next) => void change(next)}
 					/>
