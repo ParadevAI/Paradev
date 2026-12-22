@@ -650,8 +650,17 @@ describe("a drive-layout wake", () => {
 	});
 });
 
-describe("a wake whose row moved to another box while it ran", () => {
+describe("a wake whose awake record does not land", () => {
 	const stopped: string[] = [];
+	const events: string[] = [];
+	const captured: unknown[][] = [];
+	let markAwake = async () => "moved";
+	stub(Sentry, {
+		captureException: (...args: unknown[]) => captured.push(args),
+	});
+	stub(Sentry.logger, {
+		error: (event: string) => void events.push(event),
+	});
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({ claim: { workspaceDrive: "drive-ws" } }),
 		wakeSandbox: async () => ({
@@ -662,10 +671,24 @@ describe("a wake whose row moved to another box while it ran", () => {
 		}),
 		stopSandbox: async (name: string) => void stopped.push(name),
 	});
-	stub(sandboxExpiry, { markAwake: async () => "moved" });
+	stub(sandboxExpiry, { markAwake: () => markAwake() });
 	stub(db, noBootUnderWay);
 
-	test("stops the box it resumed and asks the client to try again", async () => {
+	test("fails with the write's error, logged as wake.failed and reported with the workspace's tags", async () => {
+		const down = new Error("db down");
+		markAwake = () => Promise.reject(down);
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBe(down);
+		expect(events).toEqual(["wake.failed"]);
+		expect(captured).toEqual([
+			[
+				down,
+				{ tags: expect.objectContaining({ "cloud_workspace.id": "ws_1" }) },
+			],
+		]);
+	});
+
+	test("stops the box and asks the client to try again when the row moved to another box", async () => {
+		markAwake = async () => "moved";
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
