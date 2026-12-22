@@ -25,6 +25,7 @@ import type { FunctionTurnDeps } from "./function-turn";
 import { gatewayKey } from "./gateway-key";
 import { httpRunner } from "./http-runner";
 import { inlineTurnRuns } from "./inline-runs";
+import { withKeptStatus } from "./kept-status";
 import { memoryBoxes, scriptedReply, scriptedRunner } from "./scripted";
 import { memorySessionLogs, realtimeSessionLogs } from "./session-logs";
 import { gatewaySpeakUp } from "./speak-up";
@@ -175,10 +176,12 @@ function dockerRuntime(): TurnDeps {
 	const api = new URL(env.NEXT_PUBLIC_API_URL);
 	api.hostname = "host.docker.internal";
 	api.pathname = CHATS_BOX_API_PATH;
-	const boxes = dockerBoxes({
-		image: BOX_IMAGE,
-		upstreamUrl: api.toString(),
-	});
+	const boxes = withKeptStatus(
+		dockerBoxes({
+			image: BOX_IMAGE,
+			upstreamUrl: api.toString(),
+		}),
+	);
 	const durable = process.env.CHATS_TURN_RUNS === "workflow";
 	const deps: TurnDeps = {
 		boxes,
@@ -232,15 +235,17 @@ function vercelRuntime(): TurnDeps | null {
 	if (!image || !privateKey || !publicKey) return null;
 	const api = new URL(env.SANDBOX_API_URL ?? env.NEXT_PUBLIC_API_URL);
 	api.pathname = CHATS_BOX_API_PATH;
-	const boxes = vercelBoxes({
-		image,
-		region: BOX_REGION,
-		timeoutMs: BOX_TIMEOUT_MS,
-		vcpus: BOX_VCPUS,
-		boxApiUrl: api.toString(),
-		namespace: env.VERCEL_ENV === "production" ? undefined : namespaceOf(api),
-		api: devBoxSandboxApi(),
-	});
+	const boxes = withKeptStatus(
+		vercelBoxes({
+			image,
+			region: BOX_REGION,
+			timeoutMs: BOX_TIMEOUT_MS,
+			vcpus: BOX_VCPUS,
+			boxApiUrl: api.toString(),
+			namespace: env.VERCEL_ENV === "production" ? undefined : namespaceOf(api),
+			api: devBoxSandboxApi(),
+		}),
+	);
 	let keys: Promise<BoxKeys> | undefined;
 	const boxKeys = () => {
 		keys ??= loadBoxKeys(pem(privateKey), pem(publicKey));

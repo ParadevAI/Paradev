@@ -74,7 +74,7 @@ import {
 } from "./roster";
 import { openRow } from "./sessions";
 import { formatTime, turnHeader } from "./turn-header";
-import { dbWakeLeases, type WakeLeases } from "./wake-lease";
+import { dbWakeLeases, type WakeLeases, wakeWaitMs } from "./wake-lease";
 
 /** A request to run a Dev in a group because of a message. */
 export interface TurnRequest {
@@ -151,7 +151,7 @@ export interface TurnDeps {
 	functionTurns?: FunctionTurnDeps;
 	/** Where the claim to wake a Dev's box is kept: the Dev's row unless a test gives another place. */
 	wakeLeases?: WakeLeases;
-	/** How long a server waits between checks of a box that another server wakes. For tests. */
+	/** How long a server first waits before it checks again a box that another server wakes. For tests. */
 	wakePollMs?: number;
 }
 
@@ -160,7 +160,6 @@ const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** For a provider that does not give its own: longer than a wake of the slowest provider. */
 const WAKE_BUDGET_MS = 4 * 60_000;
-const WAKE_POLL_MS = 1_000;
 /** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
 export const TURN_WAIT_MS = TURN_MAX_MS;
 const REASON_MAX = 160;
@@ -603,8 +602,8 @@ async function liveBox(
 	replaceExpiringFor?: string,
 ): Promise<Box> {
 	const leases = deps.wakeLeases ?? dbWakeLeases;
-	for (;;) {
-		const running = await deps.boxes.status(agentId);
+	for (let checks = 0; ; checks++) {
+		const running = await deps.boxes.status(agentId, { fresh: checks > 0 });
 		const expiring =
 			running?.expiresAt &&
 			running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
@@ -614,7 +613,7 @@ async function liveBox(
 			deps.boxes.wakeBudgetMs ?? WAKE_BUDGET_MS,
 		);
 		if (!until) {
-			await delay(deps.wakePollMs ?? WAKE_POLL_MS);
+			await delay(wakeWaitMs(checks, deps.wakePollMs));
 			continue;
 		}
 		try {
@@ -653,7 +652,9 @@ async function wakeBox(
 			running.id,
 			replaceExpiringFor,
 		);
-		const kept = stopped ? null : await deps.boxes.status(agentId);
+		const kept = stopped
+			? null
+			: await deps.boxes.status(agentId, { fresh: true });
 		if (kept) return kept;
 	}
 	await onStart?.();
@@ -760,7 +761,8 @@ async function stopExpiringBox(
 			.limit(1);
 		if (turn) return false;
 		if (await worksInBackground(tx, agentId)) return false;
-		if ((await deps.boxes.status(agentId))?.id !== boxId) return false;
+		const box = await deps.boxes.status(agentId, { fresh: true });
+		if (box?.id !== boxId) return false;
 		await deps.boxes.stop(agentId);
 		return true;
 	});
@@ -2182,7 +2184,7 @@ export async function stopIfIdle(
 			.limit(1);
 		if (unheard) return false;
 		// Its notice brings a turn, whose end schedules the idle stop again.
-		const box = await deps.boxes.status(agentId);
+		const box = await deps.boxes.status(agentId, { fresh: true });
 		if (box && (await boxBusy(deps, box))) return false;
 		if (box) await copyAgentFilesBeforeStop(deps, tx, agentId);
 		await deps.boxes.stop(agentId);

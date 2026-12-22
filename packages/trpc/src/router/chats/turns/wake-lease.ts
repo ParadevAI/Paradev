@@ -45,3 +45,10 @@ export const dbWakeLeases: WakeLeases = {
 			);
 	},
 };
+
+const FIRST_WAIT_MS = 1_000;
+const LONGEST_WAIT = 5;
+
+/** How long a server waits, after so many checks, before it checks again a box that another server wakes. */
+export const wakeWaitMs = (checks: number, firstMs = FIRST_WAIT_MS) =>
+	firstMs * Math.min(checks + 1, LONGEST_WAIT);
