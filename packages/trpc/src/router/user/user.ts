@@ -16,6 +16,7 @@ import { z } from "zod";
 
 import { findOrganizationSolelyOwnedBy } from "../../lib/account-purge";
 import { emitAppFirstOpened } from "../../lib/activation-events";
+import { organizationPlanName } from "../../lib/billing/plan";
 import { queueRulesReapply } from "../../lib/sandbox/reapply-rules";
 import { generateImagePathname, uploadImage } from "../../lib/upload";
 import { personProcedure, userError } from "../../trpc";
@@ -55,6 +56,20 @@ export const userRouter = {
 		return memberships
 			.filter((m) => !box || m.organizationId === box.organizationId)
 			.map((m) => m.organization);
+	}),
+
+	myOrganizationPlans: personProcedure.query(async ({ ctx }) => {
+		const memberships = await db.query.members.findMany({
+			where: eq(members.userId, ctx.session.user.id),
+			columns: { organizationId: true },
+		});
+		const entries = await Promise.all(
+			memberships.map(
+				async ({ organizationId }) =>
+					[organizationId, await organizationPlanName(organizationId)] as const,
+			),
+		);
+		return Object.fromEntries(entries);
 	}),
 
 	updateProfile: personProcedure

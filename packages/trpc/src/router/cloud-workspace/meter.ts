@@ -108,16 +108,16 @@ async function refusalError(refusal: Refusal, organizationId: string) {
 			i18nKey: "serverError.cloudWorkspace.cloudNeedsPaidPlan",
 		});
 	}
-	const next = offersGbHourPack(
-		(await organizationBilling(organizationId)).cloudUsage,
-	)
-		? "buy"
-		: "upgrade";
+	const { cloudUsage } = await organizationBilling(organizationId);
+	const next = offersGbHourPack(cloudUsage) ? "buy" : "upgrade";
 	return userError({
 		code: "FORBIDDEN",
 		message: LIMIT_MESSAGES[next],
 		i18nKey: "serverError.cloudWorkspace.usageLimitReached",
-		params: { next },
+		params: {
+			next,
+			...(cloudUsage?.resetsAt && { resetsAt: cloudUsage.resetsAt }),
+		},
 	});
 }
 
@@ -1109,7 +1109,7 @@ async function adoptRunningBoxes(
 
 /**
  * Queues a settle for every open boot, then opens a boot for every recent
- * session that has none (a box resumed by a call no one authorized).
+ * session that has none.
  */
 export async function reconcileCloudWorkspaceUsage({
 	active = null,

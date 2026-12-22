@@ -145,7 +145,7 @@ export const hostSettings = sqliteTable("host_settings", {
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
 	// Days a user-archived workspace is kept before it is deleted; 0 deletes it
-	// once it has stopped. Null = the default.
+	// once it has stopped, -1 keeps it 1 hour. Null = the default.
 	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
 });
 
@@ -303,6 +303,19 @@ export const workspaces = sqliteTable(
 		),
 		index("workspaces_pull_request_id_idx").on(table.pullRequestId),
 	],
+);
+
+// An older host may restore and re-archive the same workspace. Only a matching
+// archivedAt carries the default from this archive.
+export const workspaceArchiveDefaults = sqliteTable(
+	"workspace_archive_defaults",
+	{
+		workspaceId: text("workspace_id")
+			.primaryKey()
+			.references(() => workspaces.id, { onDelete: "cascade" }),
+		archivedAt: integer("archived_at").notNull(),
+		retentionHours: integer("retention_hours").notNull(),
+	},
 );
 
 /**

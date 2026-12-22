@@ -226,3 +226,42 @@ test("a message on its way says it is sending", () => {
 	);
 	expect(sending.getByText("Sending")).toBeTruthy();
 });
+
+const AUTOMATION_PREFIX = [
+	"<automation_trigger_info>",
+	'{"automationId":"daily","triggerId":null,"triggerContext":{"schedule":{}}}',
+	"</automation_trigger_info>",
+	"<timestamp>Mon, 07 Dec 2026 12:00:00 GMT</timestamp>",
+	"",
+	"",
+].join("\n");
+
+test("copying an automation message gives just the prompt", async () => {
+	const view = renderRow(AUTOMATION_PREFIX + TYPED);
+	fireEvent.click(view.getByRole("button", { name: "Copy message" }));
+	await waitFor(() => expect(writeText).toHaveBeenCalledWith(TYPED));
+});
+
+test("editing the prompt preserves the original automation context", () => {
+	const editMessage = mock((_itemId: string, _text: string) => {});
+	const view = render(
+		<ChatPaneActionsProvider
+			editMessage={editMessage}
+			editableMessageIds={new Set(["user-1"])}
+		>
+			<UserMessageRow
+				harness={undefined}
+				item={message(AUTOMATION_PREFIX + TYPED)}
+			/>
+		</ChatPaneActionsProvider>,
+	);
+	fireEvent.click(view.getByRole("button", { name: "Edit message" }));
+	const box = view.getByRole("textbox");
+	expect((box as HTMLTextAreaElement).value).toBe(TYPED);
+	fireEvent.change(box, { target: { value: "Review the fix." } });
+	fireEvent.keyDown(box, { key: "Enter" });
+	expect(editMessage).toHaveBeenCalledWith(
+		"user-1",
+		`${AUTOMATION_PREFIX}Review the fix.`,
+	);
+});

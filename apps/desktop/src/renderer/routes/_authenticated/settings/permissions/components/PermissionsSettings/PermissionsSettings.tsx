@@ -1,12 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
 import { Skeleton } from "@superset/ui/skeleton";
-import { LuExternalLink } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
-import { useSettingsSearchQuery } from "renderer/stores/settings-state";
+import { NotificationPermissionRow } from "renderer/routes/_authenticated/settings/components/NotificationPermissionRow";
+import { PermissionRow } from "renderer/routes/_authenticated/settings/components/PermissionRow";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
@@ -15,62 +11,6 @@ import {
 
 interface PermissionsSettingsProps {
 	visibleItems?: SettingItemId[] | null;
-}
-
-function StatusBadge({ granted }: { granted: boolean | undefined }) {
-	if (granted === true) {
-		return (
-			<Badge variant="secondary">
-				<Trans>Granted</Trans>
-			</Badge>
-		);
-	}
-	if (granted === false) {
-		return (
-			<Badge variant="outline">
-				<Trans>Not granted</Trans>
-			</Badge>
-		);
-	}
-	return (
-		<Badge variant="outline">
-			<Trans>Unknown</Trans>
-		</Badge>
-	);
-}
-
-function PermissionRow({
-	label,
-	description,
-	granted,
-	onRequest,
-}: {
-	label: string;
-	description: string;
-	granted: boolean | undefined;
-	onRequest: () => void;
-}) {
-	const searchQuery = useSettingsSearchQuery();
-
-	return (
-		<div className="flex items-center justify-between gap-6">
-			<div className="min-w-0 flex-1 space-y-0.5">
-				<Label className="text-sm font-medium">
-					<HighlightText text={label} query={searchQuery} />
-				</Label>
-				<p className="text-xs text-muted-foreground">
-					<HighlightText text={description} query={searchQuery} />
-				</p>
-			</div>
-			<div className="flex items-center gap-3 shrink-0">
-				<StatusBadge granted={granted} />
-				<Button variant="outline" size="sm" onClick={onRequest}>
-					<LuExternalLink className="h-3.5 w-3.5 mr-1.5" />
-					<Trans>Open settings</Trans>
-				</Button>
-			</div>
-		</div>
-	);
 }
 
 function PermissionRowSkeleton() {
@@ -211,6 +151,11 @@ export function PermissionsSettings({
 								onRequest={() => requestLocalNetwork.mutate()}
 							/>
 						)}
+
+						{isItemVisible(
+							SETTING_ITEM_ID.PERMISSIONS_NOTIFICATIONS,
+							visibleItems,
+						) && <NotificationPermissionRow />}
 					</>
 				)}
 			</div>

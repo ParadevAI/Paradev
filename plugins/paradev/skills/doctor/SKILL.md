@@ -1,6 +1,6 @@
 ---
 name: doctor
-description: Diagnose and fix Paradev (formerly Superset) problems such as connection failures, offline hosts, terminals not attaching, auth or update issues. Use when the user reports something broken or misbehaving in Paradev itself ("Paradev won't connect", "my host shows offline", "terminal won't attach", "the app is stuck"), before filing feedback.
+description: Diagnose Paradev (formerly Superset) problems before filing feedback. Use when the app stalls, a host goes offline, or connections, terminals, sign-in, or updates fail.
 argument-hint: describe the symptom
 allowed-tools: Bash(superset:*) Bash(paradev:*)
 ---

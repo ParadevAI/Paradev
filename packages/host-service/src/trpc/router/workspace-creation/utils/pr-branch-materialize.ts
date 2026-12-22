@@ -1,3 +1,4 @@
+import { gitConfigWrite } from "../../git/utils/config-write";
 import type { GitClient } from "../shared/types";
 
 export type PrBranchSourceKind = "head-branch" | "synthetic-pr-ref";
@@ -259,21 +260,25 @@ export async function configurePrBranchTracking(args: {
 			args.remoteTrackingOid,
 		]);
 	}
-	await args.git.raw([
+	await gitConfigWrite(args.git, [
 		"config",
 		`branch.${args.branch}.remote`,
 		trackingRemote,
 	]);
-	await args.git.raw(["config", `branch.${args.branch}.merge`, args.mergeRef]);
+	await gitConfigWrite(args.git, [
+		"config",
+		`branch.${args.branch}.merge`,
+		args.mergeRef,
+	]);
 	if (pushRemote) {
-		await args.git.raw([
+		await gitConfigWrite(args.git, [
 			"config",
 			`branch.${args.branch}.pushRemote`,
 			pushRemote,
 		]);
 	}
 	if (pushRemote && args.pushRef) {
-		await args.git.raw([
+		await gitConfigWrite(args.git, [
 			"config",
 			"--replace-all",
 			`remote.${pushRemote}.push`,

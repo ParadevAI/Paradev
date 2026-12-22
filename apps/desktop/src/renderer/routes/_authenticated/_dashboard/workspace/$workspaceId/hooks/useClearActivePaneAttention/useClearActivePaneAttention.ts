@@ -1,6 +1,5 @@
 import type { WorkspaceStore } from "@superset/panes";
 import { useEffect } from "react";
-import { usePaneNotificationStatus } from "renderer/hooks/host-service/useNotificationStatus";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import {
@@ -9,6 +8,7 @@ import {
 } from "renderer/stores/notifications";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
+import { useTabStatus } from "../../providers/WorkspaceTabStatusProvider";
 import type { PaneViewerData } from "../../types";
 
 export function useClearActivePaneAttention({
@@ -23,7 +23,9 @@ export function useClearActivePaneAttention({
 		);
 		return tab?.activePaneId ? tab.panes[tab.activePaneId] : undefined;
 	});
-	const activePaneStatus = usePaneNotificationStatus(workspace.id, activePane);
+	const activePaneStatus = useTabStatus(
+		getNotificationSourcesForPane(activePane),
+	);
 	const markTerminalSeen = useNotificationStore(
 		(state) => state.markTerminalSeen,
 	);

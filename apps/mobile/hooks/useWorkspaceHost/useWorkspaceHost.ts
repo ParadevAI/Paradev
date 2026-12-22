@@ -15,6 +15,7 @@ import {
 import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
+import type { BillingRefusal } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
@@ -57,7 +58,7 @@ export interface WorkspaceHostResult {
 	sandboxUnreachable: boolean;
 	/** Cloud only, on the screen that wakes it: not yet woken since it was opened. */
 	sandboxWaking: boolean;
-	sandboxRefusal: string | null;
+	sandboxRefusal: BillingRefusal | null;
 	sandboxWakeFailed: boolean;
 	retrySandbox: () => void;
 	sandboxRetrying: boolean;
@@ -100,7 +101,7 @@ export function useWorkspaceHost(
 		target: sandbox,
 		isError: sandboxUnreachable,
 		isWaking: sandboxWaking,
-		refusalMessage: sandboxRefusal,
+		refusal: sandboxRefusal,
 		wakeFailed: sandboxWakeFailed,
 		retry: retrySandbox,
 		retrying: sandboxRetrying,

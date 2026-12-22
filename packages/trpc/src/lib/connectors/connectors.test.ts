@@ -591,6 +591,102 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	describe("grafana_mcp", () => {
+		const grafanaToken = (stackId: string, backendUrl: string) =>
+			fakeJwt({
+				iss: "https://mcp.grafana.com/mcp",
+				sub: "user-0001-0000-0000-0000-0000-0000-00000",
+				aud: ["https://mcp.grafana.com/mcp"],
+				exp: 1_900_000_000,
+				iat: 1_899_996_400,
+				grant_id: "00000000-0000-4000-8000-000000000001",
+				stack_id: stackId,
+				scopes: ["grafana:read", "grafana:query"],
+				backend_url: backendUrl,
+			});
+
+		const respondUserInfo = () => {
+			const calls: { url: string; method?: string; name?: string }[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string };
+						})
+					: {};
+				calls.push({ url, method: body.method, name: body.params?.name });
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const userInfo = {
+					login: "example-user",
+					email: "user@example.test",
+					name: "Example User",
+					isGrafanaAdmin: false,
+					currentOrgId: 1,
+					orgs: [{ orgId: 1, name: "Main Org.", role: "Admin" }],
+				};
+				const result =
+					body.method === "tools/call"
+						? { content: [{ type: "text", text: JSON.stringify(userInfo) }] }
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (token: string) =>
+			probeIdentity(
+				"grafana_mcp",
+				connectorMethod(requireConnector("grafana_mcp")),
+				token,
+			);
+
+		test("calls user_info and names the account by the token's stack", async () => {
+			const calls = respondUserInfo();
+
+			const identity = await probe(
+				grafanaToken("1000001", "https://stack-a.grafana.net"),
+			);
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.grafana.com/mcp",
+				method: "tools/call",
+				name: "user_info",
+			});
+			expect(identity.account).toEqual({
+				id: "1000001",
+				label: "https://stack-a.grafana.net",
+			});
+			expect(identity.user).toEqual({
+				id: "user-0001-0000-0000-0000-0000-0000-00000",
+				label: "user@example.test",
+			});
+		});
+
+		test("two stacks of one user are two accounts, and one stack is one", async () => {
+			respondUserInfo();
+
+			const stackA = await probe(
+				grafanaToken("1000001", "https://stack-a.grafana.net"),
+			);
+			const stackB = await probe(
+				grafanaToken("1000002", "https://stack-b.grafana.net"),
+			);
+			const stackAAgain = await probe(
+				grafanaToken("1000001", "https://stack-a.grafana.net"),
+			);
+
+			expect(stackB.account.id).not.toBe(stackA.account.id);
+			expect(stackAAgain.account.id).toBe(stackA.account.id);
+			expect(stackB.user?.id).toBe(stackA.user?.id);
+		});
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],
@@ -1146,6 +1242,123 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	describe("launchdarkly_mcp", () => {
+		const member = (id: string, email: string, displayName: string) => ({
+			id,
+			email,
+			firstName: displayName.split(" ")[0],
+			lastName: displayName.split(" ")[1],
+			displayName,
+			teams: [{ key: "platform", name: "Platform" }],
+		});
+
+		const respondMemberSelf = (
+			result: ReturnType<typeof member>,
+			form: "text" | "structured",
+		) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({
+					url: String(url),
+					method: body.method ?? `[${init.method}]`,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const text = JSON.stringify(result);
+				const reply =
+					body.method === "tools/call"
+						? form === "structured"
+							? {
+									structuredContent: result,
+									content: [{ type: "text", text }],
+								}
+							: { content: [{ type: "text", text }] }
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result: reply }),
+					{
+						status: 200,
+						headers: {
+							"Content-Type": "application/json",
+							"mcp-session-id": "ld-session",
+						},
+					},
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = () =>
+			probeIdentity(
+				"launchdarkly_mcp",
+				connectorMethod(requireConnector("launchdarkly_mcp")),
+				"ld-oauth-test",
+			);
+
+		test("asks the MCP server's get-member-self tool with no arguments", async () => {
+			const calls = respondMemberSelf(
+				member("000000000000000000000001", "one@example.com", "Test One"),
+				"text",
+			);
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.launchdarkly.com/mcp",
+				method: "tools/call",
+				auth: "Bearer ld-oauth-test",
+				params: { name: "get-member-self", arguments: {} },
+			});
+			expect(calls.at(-1)?.method).toBe("[DELETE]");
+			expect(identity.account).toEqual({
+				id: "000000000000000000000001",
+				label: "one@example.com",
+			});
+			expect(identity.user).toEqual({
+				id: "000000000000000000000001",
+				label: "Test One",
+			});
+		});
+
+		test("gives two members two account ids", async () => {
+			respondMemberSelf(
+				member("000000000000000000000001", "one@example.com", "Test One"),
+				"structured",
+			);
+			const first = await probe();
+			respondMemberSelf(
+				member("000000000000000000000002", "two@example.com", "Test Two"),
+				"structured",
+			);
+			const second = await probe();
+
+			expect(first.account).toEqual({
+				id: "000000000000000000000001",
+				label: "one@example.com",
+			});
+			expect(second.account).toEqual({
+				id: "000000000000000000000002",
+				label: "two@example.com",
+			});
+			expect(second.account.id).not.toBe(first.account.id);
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -1326,6 +1539,38 @@ describe("probeIdentity", () => {
 
 		expect(identity.account).toEqual({ id: "Bearer", label: null });
 		expect(identity.user).toEqual({ id: "Bearer", label: null });
+	});
+
+	test("tavily_mcp keeps one account id for every Tavily grant, as its token response names no account", async () => {
+		const tokenResponse = (accessToken: string) => ({
+			access_token: accessToken,
+			refresh_token: `${accessToken}-refresh`,
+			token_type: "Bearer",
+			expires_in: 86400,
+			scope: "openid offline_access",
+		});
+		const method = connectorMethod(requireConnector("tavily_mcp"));
+
+		const first = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-first",
+			undefined,
+			tokenResponse("tavily-first"),
+		);
+		const reconnect = await probeIdentity(
+			"tavily_mcp",
+			method,
+			"tavily-second",
+			undefined,
+			tokenResponse("tavily-second"),
+		);
+
+		expect(first).toEqual({
+			account: { id: "Bearer", label: null },
+			user: { id: "Bearer", label: null },
+		});
+		expect(reconnect).toEqual(first);
 	});
 
 	test("stripe survives an account with no name", async () => {
@@ -1672,6 +1917,42 @@ describe("authorizeUrl for a dynamic client", () => {
 					code_challenge_methods_supported: ["S256"],
 					client_id_metadata_document_supported: true,
 				},
+			"https://mcp.launchdarkly.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.launchdarkly.com/mcp",
+				authorization_servers: ["https://app.launchdarkly.com"],
+				scopes_supported: [
+					"reader",
+					"writer",
+					"observability",
+					"offline_access",
+				],
+			},
+			"https://app.launchdarkly.com/.well-known/oauth-authorization-server": {
+				issuer: "https://app.launchdarkly.com",
+				authorization_endpoint:
+					"https://app.launchdarkly.com/trust/oauth/authorize",
+				token_endpoint: "https://app.launchdarkly.com/trust/oauth/token",
+				registration_endpoint:
+					"https://app.launchdarkly.com/trust/oauth/register/dcr",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"client_credentials",
+				],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+					"none",
+				],
+				code_challenge_methods_supported: ["S256"],
+				scopes_supported: [
+					"reader",
+					"writer",
+					"observability",
+					"offline_access",
+				],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
@@ -1743,5 +2024,23 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.resend.com");
 		expect(url.searchParams.get("scope")).toBe("full_access");
+	});
+
+	test("launchdarkly_mcp uses the metadata document and asks for reader writer observability offline_access", async () => {
+		const url = await authorize("launchdarkly_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://app.launchdarkly.com/trust/oauth/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/launchdarkly_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe(
+			"https://mcp.launchdarkly.com/mcp",
+		);
+		expect(url.searchParams.get("scope")).toBe(
+			"reader writer observability offline_access",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });

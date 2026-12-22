@@ -4843,6 +4843,13 @@
 					"required": false
 				},
 				{
+					"name": "limit",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"int": true
+				},
+				{
 					"name": "local",
 					"aliases": [],
 					"type": "boolean",

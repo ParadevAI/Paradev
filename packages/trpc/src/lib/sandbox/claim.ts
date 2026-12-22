@@ -17,8 +17,6 @@ import {
 } from "@superset/shared/cloud-agent-launch";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
-	LEGACY_SAZABI_SENTRY_DSN,
-	runsNewestBundle,
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
 	type SandboxIdentity,
@@ -77,7 +75,7 @@ export async function buildSandboxClaim(args: {
 	 */
 	withRepoHooks?: boolean;
 }): Promise<{
-	claim: SandboxClaim;
+	claim: SandboxClaim & { workspaceDrive: string };
 	environment: SandboxEnvironment;
 	repositories: SandboxRepository[];
 	agentCredentialDigest: string;
@@ -92,13 +90,14 @@ export async function buildSandboxClaim(args: {
 	]);
 	if (!environment) throw new Error("Environment not found");
 	const workspaceDrive = args.row.workspaceDrive;
-	const source = runsNewestBundle(workspaceDrive, environment.sourceRef)
-		? {
-				sourceKind: "image" as const,
-				sourceRef: SANDBOX_IMAGE_NAME,
-				bundleSha: await currentBundleSha(),
-			}
-		: environment;
+	if (!workspaceDrive) {
+		throw new Error(`cloud workspace ${args.row.id} has no drive`);
+	}
+	const source = {
+		sourceKind: "image" as const,
+		sourceRef: SANDBOX_IMAGE_NAME,
+		bundleSha: await currentBundleSha(),
+	};
 	const checkouts = await workspaceRepositories({
 		cloudWorkspaceId: args.row.id,
 		primaryRepositoryId: environment.primaryRepositoryId,
@@ -155,9 +154,7 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: source.bundleSha,
-		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
-		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
+		SUPERSET_SANDBOX_OVERLAY: "1",
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -199,7 +196,7 @@ export async function buildSandboxClaim(args: {
 			],
 			ports: repoHooks?.ports,
 			vcpus: await boxVcpus(args.row),
-			...(workspaceDrive ? { workspaceDrive } : {}),
+			workspaceDrive,
 		},
 		environment: {
 			sourceKind: source.sourceKind,

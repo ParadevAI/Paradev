@@ -70,6 +70,17 @@ export const Active: Story = {
 
 export const Inactive: Story = {
 	args: { isActive: false },
+	play: async ({ args, canvasElement }) => {
+		const title = await within(canvasElement).findByText(
+			PANES.store.data.title,
+		);
+		fireEvent.mouseDown(title, { button: 0 });
+		await expect(args.onSelect).not.toHaveBeenCalled();
+		fireEvent.dragStart(title, { dataTransfer: new DataTransfer() });
+		fireEvent.dragEnd(title);
+		await expect(args.onSelect).not.toHaveBeenCalled();
+		await expect(args.onClick).not.toHaveBeenCalled();
+	},
 };
 
 export const ActiveInUnfocusedArea: Story = {
@@ -82,8 +93,8 @@ export const LongTitle: Story = {
 
 export const IconAndAccessory: Story = {
 	args: {
-		icon: <GlobeIcon className="size-3.5" />,
-		accessory: (
+		renderIcon: () => <GlobeIcon className="size-3.5" />,
+		renderAccessory: () => (
 			<span
 				title="Unsaved changes"
 				className="block size-2 rounded-full bg-amber-500"

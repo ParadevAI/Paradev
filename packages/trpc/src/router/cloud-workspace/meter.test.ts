@@ -1273,9 +1273,10 @@ describe("meter", () => {
 
 describe("the usage limit refusal", () => {
 	let pack: { gbMinutes: number; price: number } | null = null;
+	let resetsAt: string | null = null;
 	stub(billing, {
 		ensureAutumnCustomer: async () => ({ id: "org_1" }),
-		organizationBilling: async () => ({ cloudUsage: { pack } }),
+		organizationBilling: async () => ({ cloudUsage: { pack, resetsAt } }),
 	});
 	const start = () =>
 		authorizeBoot(
@@ -1310,6 +1311,20 @@ describe("the usage limit refusal", () => {
 			"serverError.cloudWorkspace.usageLimitReached",
 		);
 		expect(error.cause.i18nParams).toEqual({ next });
+	});
+
+	test("it says when the allowance resets", async () => {
+		pack = null;
+		resetsAt = "2026-12-19T22:52:33.000Z";
+		renewalAllowed = false;
+		const error = (await start().catch((caught: unknown) => caught)) as {
+			cause: { i18nParams: unknown };
+		};
+		resetsAt = null;
+		expect(error.cause.i18nParams).toEqual({
+			next: "upgrade",
+			resetsAt: "2026-12-19T22:52:33.000Z",
+		});
 	});
 });
 

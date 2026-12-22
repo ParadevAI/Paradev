@@ -1,10 +1,10 @@
 ---
 title: Cloudflare
 seoTitle: Cloudflare Plugin
-description: "Manage your Cloudflare account from your coding agent through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs."
+description: "Read your Cloudflare Workers, KV, R2, D1, DNS and zones from your coding agent through Cloudflare's API, and search the Cloudflare developer docs."
 ---
 
-Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.
+Read your Cloudflare Workers, KV, R2, D1, DNS and zones through Cloudflare's API, and search the Cloudflare developer docs.
 
 ## MCP Server
 
@@ -17,6 +17,6 @@ Tools come from Cloudflare's API MCP server at `https://mcp.cloudflare.com/mcp`.
 | OAuth 2.0 | You sign in to Cloudflare in your browser. Cloudflare reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
 | API token | Paste a token from Cloudflare under **My Profile → API Tokens**. User tokens and account tokens both work. A user token must include **User → User Details: Read** and **Account Resources: Read**. An account token must include **Account Resources: Read**. Without these permissions, Paradev cannot read who the token belongs to, and the connection fails. Tokens with Client IP Address Filtering do not work. |
 
-When you sign in with OAuth, Cloudflare asks which permissions to give. The agent can only do what you allow. The default is **Minimal**, which lets the agent read your user and accounts only. Select **Read only** or **Full access**, or select the permissions you need. To change them later, disconnect and connect again.
+When you sign in with OAuth, Cloudflare asks which permissions to give. The agent can only do what you allow. Paradev asks for read access to your user, accounts, Workers scripts, Workers KV, R2, D1, DNS, zones and zone settings, and Cloudflare selects these for you. Paradev asks for no write permissions. Select **Read only** or **Full access**, or select other permissions you need. To change them later, disconnect and connect again. A connection made before Paradev asked for these permissions keeps its old ones until you disconnect and connect again.
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

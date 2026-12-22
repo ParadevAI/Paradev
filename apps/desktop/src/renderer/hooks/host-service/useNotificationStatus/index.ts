@@ -1,5 +1,4 @@
 export {
+	getSourcesNotificationStatus,
 	useAttentionWorkspaceCount,
-	usePaneNotificationStatus,
-	useSourcesNotificationStatus,
 } from "./useNotificationStatus";

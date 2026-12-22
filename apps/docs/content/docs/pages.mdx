@@ -3,9 +3,24 @@ title: Pages
 description: Share agent-created designs and reports with your team, and turn comments into updates. Create a page, share it, send feedback to an agent, and show live data.
 ---
 
-Pages let agents present designs, reports, and analysis to your team. Teammates comment on the page, and an agent picks up the feedback and publishes an updated version.
+With Paradev Pages, a coding agent can publish a report, design, or analysis at a link your team can review. Teammates pin comments to a chart, table, or paragraph. An agent listening to the page can then update it at the same link.
 
 ![A Paradev Page presenting a cloud signup design review, with a comment pinned to the headline](/images/pages-design-review.png)
+
+## How do I share an agent's report with teammates who can comment?
+
+Suppose your agent investigated a slow build. In the same session, ask it to publish the results.
+
+```text
+Publish a Paradev Page for our organization. Show the five slowest build
+steps in a table. For each step, include the time, a link to the build log,
+and one change we could test. Mark any missing measurements as unknown.
+```
+
+1. Open **Share** and choose **Anyone in your organization**. Send the link to your teammates. A public link alone gives readers view access only.
+2. Ask a teammate to enter comment mode and click a row. For example, on the dependency install step they could ask, “How long does this take with a warm cache?”
+3. Check **Listening agents** in the page header. If the list is empty, the page creator can choose **Add listening agent**. Keep the host and session running.
+4. When the agent republishes the report, open the same link to review the new measurements. Use version history to compare the two tables.
 
 ## The Design Loop
 
