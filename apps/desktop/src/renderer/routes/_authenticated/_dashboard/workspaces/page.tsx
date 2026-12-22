@@ -179,6 +179,8 @@ function WorkspacesPage() {
 		hostsById,
 		projectsById,
 		cloudEnabled,
+		archivedCloudFailed,
+		retryArchivedCloud,
 	} = useAccessibleWorkspaces({
 		searchQuery: deferredSearchQuery,
 		whereFilter: isArchivedView ? WHERE_FILTER_ANYWHERE : whereFilter,
@@ -244,6 +246,8 @@ function WorkspacesPage() {
 					<ArchivedWorkspacesList
 						archivedWorkspaces={shown.workspaces}
 						isReady={shown.isReady}
+						cloudArchivesFailed={archivedCloudFailed}
+						onRetryCloudArchives={retryArchivedCloud}
 					/>
 				) : viewMode === "board" ? (
 					<WorkspacesBoard

@@ -6556,6 +6556,9 @@ msgstr "无法检查"
 msgid "Couldn't check the move"
 msgstr "无法检查移动状态"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "无法检查此设备上已归档的工作区。设置未更改。"
+
 msgid "Couldn't check what removing this member affects"
 msgstr "无法检查移除此成员会影响哪些内容"
 
@@ -6640,6 +6643,9 @@ msgstr "无法加载 {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "无法加载智能体设置：{0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "无法加载已归档的云端工作区。"
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

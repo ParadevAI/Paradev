@@ -6556,6 +6556,9 @@ msgstr "確認できませんでした"
 msgid "Couldn't check the move"
 msgstr "移動を確認できませんでした"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "このデバイスのアーカイブ済みワークスペースを確認できませんでした。設定は変更されていません。"
+
 msgid "Couldn't check what removing this member affects"
 msgstr "このメンバーの削除による影響を確認できませんでした"
 
@@ -6640,6 +6643,9 @@ msgstr "{filename} を読み込めませんでした"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "エージェント設定を読み込めませんでした: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "アーカイブ済みのクラウドワークスペースを読み込めませんでした。"
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

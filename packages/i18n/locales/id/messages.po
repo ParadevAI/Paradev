@@ -6556,6 +6556,9 @@ msgstr "Tidak bisa diperiksa"
 msgid "Couldn't check the move"
 msgstr "Tidak dapat memeriksa pemindahan"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Tidak bisa memeriksa workspace yang diarsipkan di perangkat ini. Pengaturan tidak diubah."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Tidak dapat memeriksa apa yang terdampak jika anggota ini dihapus"
 
@@ -6640,6 +6643,9 @@ msgstr "Tidak dapat memuat {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Tidak bisa memuat pengaturan agen: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Tidak bisa memuat workspace cloud yang diarsipkan."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

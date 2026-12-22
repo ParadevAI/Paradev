@@ -6556,6 +6556,9 @@ msgstr "Не удалось проверить"
 msgid "Couldn't check the move"
 msgstr "Не удалось проверить перенос"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Не удалось проверить архивные рабочие области на этом устройстве. Настройка не изменена."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Не удалось проверить, на что повлияет удаление этого участника"
 
@@ -6640,6 +6643,9 @@ msgstr "Не удалось загрузить {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Не удалось загрузить настройки агента: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Не удалось загрузить архивные облачные рабочие области."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

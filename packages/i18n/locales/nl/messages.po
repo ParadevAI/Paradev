@@ -6556,6 +6556,9 @@ msgstr "Kon niet controleren"
 msgid "Couldn't check the move"
 msgstr "Kan het verplaatsen niet controleren"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "De gearchiveerde werkruimtes op dit apparaat konden niet worden gecontroleerd. De instelling is niet gewijzigd."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Kon niet controleren wat het verwijderen van dit lid beïnvloedt"
 
@@ -6640,6 +6643,9 @@ msgstr "Kan {filename} niet laden"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Kan agentinstellingen niet laden: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Gearchiveerde cloudwerkruimtes konden niet worden geladen."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { Button } from "@superset/ui/button";
 import {
 	Empty,
 	EmptyDescription,
@@ -21,6 +22,8 @@ import { archivedDeletesAt } from "./utils/archivedDeletesAt";
 interface ArchivedWorkspacesListProps {
 	archivedWorkspaces: AccessibleV2Workspace[];
 	isReady: boolean;
+	cloudArchivesFailed: boolean;
+	onRetryCloudArchives: () => void;
 }
 
 const ESTIMATED_ROW_HEIGHT = 45;
@@ -29,6 +32,8 @@ const OVERSCAN = 8;
 export function ArchivedWorkspacesList({
 	archivedWorkspaces,
 	isReady,
+	cloudArchivesFailed,
+	onRetryCloudArchives,
 }: ArchivedWorkspacesListProps) {
 	const hasSearch = useWorkspacesFilterStore(
 		(state) => state.searchQuery.trim() !== "",
@@ -59,6 +64,20 @@ export function ArchivedWorkspacesList({
 				<span className="flex-1" />
 				<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
 			</div>
+			{cloudArchivesFailed ? (
+				<div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
+					<Trans>Couldn't load archived cloud workspaces.</Trans>
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						className="h-6 px-2 text-[11px]"
+						onClick={onRetryCloudArchives}
+					>
+						<Trans>Retry</Trans>
+					</Button>
+				</div>
+			) : null}
 			{rows.length > 0 ? (
 				<div
 					ref={scrollRef}

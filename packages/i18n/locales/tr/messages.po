@@ -6556,6 +6556,9 @@ msgstr "Kontrol edilemedi"
 msgid "Couldn't check the move"
 msgstr "Taşıma kontrol edilemedi"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Bu cihazdaki arşivlenmiş çalışma alanları kontrol edilemedi. Ayar değiştirilmedi."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Bu üyeyi kaldırmanın nelere etki edeceği kontrol edilemedi"
 
@@ -6640,6 +6643,9 @@ msgstr "{filename} yüklenemedi"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Ajan ayarları yüklenemedi: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Arşivlenmiş bulut çalışma alanları yüklenemedi."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

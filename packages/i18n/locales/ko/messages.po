@@ -6556,6 +6556,9 @@ msgstr "확인할 수 없음"
 msgid "Couldn't check the move"
 msgstr "옮기기를 확인하지 못했습니다"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "이 기기의 보관된 워크스페이스를 확인할 수 없습니다. 설정은 변경되지 않았습니다."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "이 멤버 제거의 영향을 확인할 수 없습니다"
 
@@ -6640,6 +6643,9 @@ msgstr "{filename}을(를) 불러올 수 없습니다"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "에이전트 설정을 불러오지 못했습니다: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "보관된 클라우드 워크스페이스를 불러올 수 없습니다."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

@@ -6556,6 +6556,9 @@ msgstr "Không thể kiểm tra"
 msgid "Couldn't check the move"
 msgstr "Không thể kiểm tra việc chuyển"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Không thể kiểm tra workspace đã lưu trữ trên thiết bị này. Cài đặt chưa được thay đổi."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Không kiểm tra được việc gỡ thành viên này ảnh hưởng đến những gì"
 
@@ -6640,6 +6643,9 @@ msgstr "Không thể tải {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Không thể tải cài đặt agent: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Không thể tải workspace đám mây đã lưu trữ."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"

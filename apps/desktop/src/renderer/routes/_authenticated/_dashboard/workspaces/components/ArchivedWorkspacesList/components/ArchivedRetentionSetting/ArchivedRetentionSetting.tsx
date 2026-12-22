@@ -1,4 +1,4 @@
-import { Plural, Trans } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,40 +9,56 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@superset/ui/alert-dialog";
+import { toast } from "@superset/ui/sonner";
 import { useState } from "react";
 import {
 	type ArchivedWorkspaceRetentionHours,
 	useArchivedWorkspaceRetention,
 } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { ArchivedWorkspaceRetentionSelect } from "renderer/routes/_authenticated/components/ArchivedWorkspaceRetentionSelect";
-import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { countExpiredArchives } from "../../utils/countExpiredArchives";
 
 export function ArchivedRetentionSetting() {
 	const localHostUrl = useHostUrl(null);
 	const retention = useArchivedWorkspaceRetention(localHostUrl);
-	const { machineId } = useLocalHostService();
-	const { archivedWorkspaces } = useHostWorkspaces();
+	const { t } = useLingui();
 	const [pending, setPending] = useState<{
 		hours: ArchivedWorkspaceRetentionHours;
 		expiredCount: number;
 	} | null>(null);
+	const [isCounting, setIsCounting] = useState(false);
 
 	if (!retention.supported) return null;
 
-	const requestChange = (hours: ArchivedWorkspaceRetentionHours) => {
-		const expiredCount = countExpiredArchives(archivedWorkspaces, {
-			machineId,
-			hours,
-			now: Date.now(),
-		});
-		if (expiredCount === 0) {
-			retention.setHours(hours);
-			return;
+	// Counted from a fresh host answer: cached rows can be missing or stale,
+	// and a wrong zero would skip the confirmation.
+	const requestChange = async (hours: ArchivedWorkspaceRetentionHours) => {
+		if (!localHostUrl) return;
+		setIsCounting(true);
+		try {
+			const workspaces = await getHostServiceClientByUrl(
+				localHostUrl,
+			).workspace.list.query({ includeUserArchived: true });
+			const expiredCount = countExpiredArchives(workspaces, {
+				hours,
+				now: Date.now(),
+			});
+			if (expiredCount === 0) retention.setHours(hours);
+			else setPending({ hours, expiredCount });
+		} catch (error) {
+			reportRendererError(error);
+			toast.error(
+				t({
+					message:
+						"Couldn't check this device's archived workspaces. The setting was not changed.",
+				}),
+			);
+		} finally {
+			setIsCounting(false);
 		}
-		setPending({ hours, expiredCount });
 	};
 
 	return (
@@ -54,9 +70,14 @@ export function ArchivedRetentionSetting() {
 				value={retention.hours}
 				hasPreviousDefaults={!!retention.overrides?.length}
 				supportsHours={retention.supportsHours}
-				disabled={!localHostUrl || retention.isLoading || retention.isSaving}
+				disabled={
+					!localHostUrl ||
+					retention.isLoading ||
+					retention.isSaving ||
+					isCounting
+				}
 				triggerClassName="h-7! w-auto gap-1.5 px-2 text-xs"
-				onChange={requestChange}
+				onChange={(hours) => void requestChange(hours)}
 			/>
 			<AlertDialog
 				open={pending !== null}

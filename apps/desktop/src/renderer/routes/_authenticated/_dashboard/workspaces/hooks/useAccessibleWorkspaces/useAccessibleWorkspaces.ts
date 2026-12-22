@@ -81,6 +81,8 @@ interface UseAccessibleV2WorkspacesResult {
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
 	/** The org can have cloud workspaces, so "Cloud" is a place to filter by. */
 	cloudEnabled: boolean;
+	archivedCloudFailed: boolean;
+	retryArchivedCloud: () => void;
 }
 
 interface UseAccessibleV2WorkspacesOptions {
@@ -637,11 +639,15 @@ export function useAccessibleWorkspaces(
 	// boxes are a separate, opt-in fetch like host tombstones.
 	const { workspaces: activeCloudRows, isLoading: cloudLoading } =
 		useCloudWorkspaces();
-	const { data: archivedCloudRows = [], isLoading: archivedCloudLoading } =
-		cloudTrpc.cloudWorkspace.list.useQuery(
-			{ organizationId: activeOrganizationId ?? "", archived: true },
-			{ enabled: includesCloud && includeArchived },
-		);
+	const {
+		data: archivedCloudRows = [],
+		isLoading: archivedCloudLoading,
+		isError: archivedCloudFailed,
+		refetch: refetchArchivedCloud,
+	} = cloudTrpc.cloudWorkspace.list.useQuery(
+		{ organizationId: activeOrganizationId ?? "", archived: true },
+		{ enabled: includesCloud && includeArchived },
+	);
 	const cloudRows = useMemo(
 		() =>
 			includesCloud
@@ -876,5 +882,7 @@ export function useAccessibleWorkspaces(
 		hostsById,
 		projectsById,
 		cloudEnabled,
+		archivedCloudFailed,
+		retryArchivedCloud: () => void refetchArchivedCloud(),
 	};
 }

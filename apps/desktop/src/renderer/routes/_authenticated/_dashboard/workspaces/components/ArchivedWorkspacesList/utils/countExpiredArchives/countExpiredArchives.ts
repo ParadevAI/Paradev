@@ -2,22 +2,16 @@ import { archivedDeletesAt } from "../archivedDeletesAt";
 
 interface ArchivedHostWorkspace {
 	id: string;
-	hostId: string;
 	archivedAt?: number | null;
 	archiveReason?: "merged" | "deleted" | "user" | null;
 }
 
-/** This device's archives that a retention of `hours` puts past their delete time. */
+/** How many of this device's workspaces a retention of `hours` puts past their delete time. */
 export function countExpiredArchives(
-	archives: ArchivedHostWorkspace[],
-	{
-		machineId,
-		hours,
-		now,
-	}: { machineId: string | null; hours: number; now: number },
+	thisDeviceWorkspaces: ArchivedHostWorkspace[],
+	{ hours, now }: { hours: number; now: number },
 ): number {
-	return archives.filter((workspace) => {
-		if (workspace.hostId !== machineId) return false;
+	return thisDeviceWorkspaces.filter((workspace) => {
 		const deletesAt = archivedDeletesAt(
 			{
 				id: workspace.id,
