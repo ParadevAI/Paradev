@@ -49,7 +49,8 @@ const {
 } = await import("@superset/db/schema");
 const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
 const { fileOriginalKey } = await import("@superset/shared/usercontent");
-const { eq, inArray } = await import("drizzle-orm");
+const { UNREAD_MAX } = await import("@superset/chats-core");
+const { eq, inArray, sql } = await import("drizzle-orm");
 const { attachmentRouter } = await import("../attachment");
 const { chatsRouter } = await import("./chats");
 const { forgetChatsFlagAnswers } = await import("./utils/chatsProcedure");
@@ -208,6 +209,61 @@ test("a small bootstrap brings each chat's last message and open questions; with
 		limit: 2,
 	});
 	expect(newest.messages.map((m) => m.id)).toEqual([second, third] as string[]);
+});
+
+test("unread counts others' messages after the read point, up to the cap", async () => {
+	const { group, dev } = await sharedGroup();
+	const start = Date.now() - 24 * 60 * 60_000;
+	const rows = await db
+		.insert(chatsMessages)
+		.values([
+			...Array.from({ length: UNREAD_MAX + 1 }, (_, index) => ({
+				groupId: group.id,
+				...(index % 2 ? { authorId: MEMBER } : { authorAgentId: dev.id }),
+				text: `#${index}`,
+				createdAt: new Date(start + index * 1000),
+			})),
+			{
+				groupId: group.id,
+				authorId: OWNER,
+				text: "mine",
+				createdAt: new Date(start + 200_000),
+			},
+			{
+				groupId: group.id,
+				text: "a note",
+				createdAt: new Date(start + 201_000),
+			},
+		])
+		.returning({ id: chatsMessages.id });
+	// Two messages in one millisecond, told apart by their ids: a read point holds milliseconds only.
+	const newest = ["000100", "000900"].map((micros, index) => ({
+		id: `ffffffff-ffff-4fff-8fff-${String(suffix).slice(-11)}${index}`,
+		at: `${new Date(start + 202_000).toISOString().slice(0, 20)}${micros}Z`,
+	}));
+	await db.insert(chatsMessages).values(
+		newest.map(({ id, at }) => ({
+			id,
+			groupId: group.id,
+			authorId: MEMBER,
+			text: "newest",
+			createdAt: sql`${at}::timestamptz`,
+		})),
+	);
+	const unreadAfter = async (messageId?: string) => {
+		if (messageId) {
+			await owner.chats.markRead({ groupId: group.id, messageId });
+		}
+		const { unread } = await owner.chats.bootstrap({ organizationId: ORG });
+		return unread?.[group.id];
+	};
+
+	expect(await unreadAfter()).toBe(UNREAD_MAX);
+	expect(await unreadAfter(rows[0]?.id)).toBe(UNREAD_MAX);
+	expect(await unreadAfter(rows[UNREAD_MAX - 1]?.id)).toBe(3);
+	expect(await unreadAfter(rows[UNREAD_MAX]?.id)).toBe(2);
+	expect(await unreadAfter(newest[0]?.id)).toBe(1);
+	expect(await unreadAfter(newest[1]?.id)).toBe(0);
 });
 
 test("only a group's owner renames or deletes it", async () => {

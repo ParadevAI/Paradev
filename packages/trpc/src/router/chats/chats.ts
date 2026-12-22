@@ -44,6 +44,7 @@ import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import {
 	and,
 	asc,
+	count,
 	desc,
 	eq,
 	exists,
@@ -482,37 +483,38 @@ async function loadReads(groupIds: string[]): Promise<ApiChatRead[]> {
 /** Messages by others after the person's read point, per group, capped for the badge. */
 async function unreadCounts(userId: string, groupIds: string[]) {
 	if (groupIds.length === 0) return {};
-	const rows = await db
-		.select({
-			groupId: chatsMessages.groupId,
-			unread: sql<number>`least(count(*), ${UNREAD_MAX})::int`,
-		})
+	const { createdAt, id, authorId, authorAgentId } = chatsMessages;
+	const { lastReadMessageAt: readAt, lastReadMessageId: readId } = chatsReads;
+	const unread = db
+		.select({ one: sql`1`.as("one") })
 		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.groupId, chatsGroups.id),
+				// The read point has milliseconds only: this starts the index scan at it, the next line leaves out what it covers.
+				sql`${createdAt} >= coalesce(${readAt}, '-infinity')`,
+				sql`(${readAt} is null or (date_trunc('milliseconds', ${createdAt}), ${id}) > (${readAt}, ${readId}))`,
+				sql`${authorId} is distinct from ${userId}`,
+				or(isNotNull(authorId), isNotNull(authorAgentId)),
+			),
+		)
+		.orderBy(asc(createdAt))
+		.limit(UNREAD_MAX)
+		.as("unread");
+	const rows = await db
+		.select({ groupId: chatsGroups.id, unread: count(unread.one) })
+		.from(chatsGroups)
 		.leftJoin(
 			chatsReads,
 			and(
-				eq(chatsReads.groupId, chatsMessages.groupId),
+				eq(chatsReads.groupId, chatsGroups.id),
 				eq(chatsReads.userId, userId),
 			),
 		)
-		.where(
-			and(
-				inArray(chatsMessages.groupId, groupIds),
-				sql`(${chatsReads.lastReadMessageAt} is null or (date_trunc('milliseconds', ${chatsMessages.createdAt}), ${chatsMessages.id}) > (${chatsReads.lastReadMessageAt}, ${chatsReads.lastReadMessageId}))`,
-				sql`${chatsMessages.authorId} is distinct from ${userId}`,
-				or(
-					isNotNull(chatsMessages.authorId),
-					isNotNull(chatsMessages.authorAgentId),
-				),
-			),
-		)
-		.groupBy(chatsMessages.groupId);
-	return Object.fromEntries(
-		groupIds.map((id) => [
-			id,
-			Number(rows.find((row) => row.groupId === id)?.unread ?? 0),
-		]),
-	);
+		.leftJoinLateral(unread, sql`true`)
+		.where(inArray(chatsGroups.id, groupIds))
+		.groupBy(chatsGroups.id);
+	return Object.fromEntries(rows.map((row) => [row.groupId, row.unread]));
 }
 
 /** Lets go of the files the named messages shared. Call it before the messages are deleted. */
