@@ -14981,11 +14981,11 @@ msgstr "为当前终端打开多行提示词编辑器"
 msgid "Open a new {label} chat?"
 msgstr "打开新的 {label} 聊天？"
 
+msgid "Open a pull or merge request to view review status, checks, and comments."
+msgstr "打开拉取请求或合并请求以查看审查状态、检查和评论。"
+
 msgid "Open a pull request that adds it to the Paradev repository. We review it and add it to the marketplace."
 msgstr "提交一个拉取请求，将它添加到 Paradev 仓库。我们会审核并将其添加到市场。"
-
-msgid "Open a pull request to view review status, checks, and comments."
-msgstr "创建拉取请求后即可查看评审状态、检查和评论。"
 
 msgid "Open actions menu"
 msgstr "打开操作菜单"
@@ -15041,8 +15041,8 @@ msgstr "以聊天形式打开 Claude Code、Codex、OpenCode 和 Pi 会话"
 msgid "Open Command Palette"
 msgstr "打开命令面板"
 
-msgid "Open comment on GitHub"
-msgstr "在GitHub上打开评论"
+msgid "Open comment on {providerName}"
+msgstr "在{providerName}上打开评论"
 
 msgid "Open DevTools"
 msgstr "打开DevTools"
@@ -15235,6 +15235,9 @@ msgstr "打开菜单"
 
 msgid "Open navigation"
 msgstr "打开导航"
+
+msgid "Open on {providerName}"
+msgstr "在{providerName}上打开"
 
 msgid "Open on GitHub"
 msgstr "在GitHub上打开"
@@ -24093,6 +24096,9 @@ msgstr "查看更多"
 
 msgid "View name"
 msgstr "视图名称"
+
+msgid "View on {providerName}"
+msgstr "在{providerName}上查看"
 
 msgid "View on GitHub"
 msgstr "在GitHub上查看"

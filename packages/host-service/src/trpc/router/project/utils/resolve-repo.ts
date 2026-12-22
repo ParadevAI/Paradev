@@ -4,7 +4,10 @@ import { mkdirSync } from "node:fs";
 // walk.
 import { rm } from "node:fs/promises";
 import { dirname, join, resolve as resolvePath } from "node:path";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
+import {
+	parseProjectOriginRemote,
+	parseRepositoryRemote,
+} from "@superset/shared/github-remote";
 import { TRPCError } from "@trpc/server";
 import type { GitCredentialProvider } from "../../../../runtime/git";
 import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
@@ -14,6 +17,7 @@ import {
 	isPermissionDenied,
 	isUnreadable,
 } from "../../../../runtime/path-state";
+import { execGlab } from "../../workspace-creation/utils/exec-glab";
 import {
 	rethrowEnvironmentalGitError,
 	rethrowGitToolsMissing,
@@ -21,7 +25,10 @@ import {
 import {
 	findMatchingRemote,
 	getGitHubRemotes,
+	getKnownRepositoryRemotes,
+	getSupportedRemotes,
 	type ParsedGitHubRemote,
+	type ParsedRepositoryRemote,
 } from "./git-remote";
 
 async function cloneEnv(
@@ -36,12 +43,26 @@ async function cloneEnv(
 export interface ResolvedRepo {
 	repoPath: string;
 	remoteName: string | null;
-	parsed: ParsedGitHubRemote | null;
+	parsed: ParsedRepositoryRemote | null;
 }
 
 export interface ResolvedGitHubRepo extends ResolvedRepo {
 	remoteName: string;
 	parsed: ParsedGitHubRemote;
+}
+
+export interface ResolveLocalRepoOptions {
+	remoteName?: string;
+	isConfiguredGitLabHost?: (host: string) => Promise<boolean>;
+}
+
+async function isConfiguredGitLabHost(host: string): Promise<boolean> {
+	try {
+		await execGlab(["auth", "status", "--hostname", host]);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 export function validateDirectoryPath(path: string, label: string): void {
@@ -304,8 +325,19 @@ async function revParseGitRoot(path: string): Promise<string> {
 
 /** Shared by `resolveLocalRepo` and `adoptLocalRepo` once each has settled
  * what `gitRoot` is (and, for the latter, made sure it has a commit). */
-async function resolveRemotesFor(gitRoot: string): Promise<ResolvedRepo> {
-	const remotes = await getGitHubRemotes(createUserSimpleGit(gitRoot));
+async function resolveRemotesFor(
+	gitRoot: string,
+	options: ResolveLocalRepoOptions = {},
+): Promise<ResolvedRepo> {
+	const remotes = await getSupportedRemotes(
+		createUserSimpleGit(gitRoot),
+		options.isConfiguredGitLabHost ?? isConfiguredGitLabHost,
+	);
+	const preferredName = options.remoteName;
+	const preferred = preferredName ? remotes.get(preferredName) : null;
+	if (preferredName && preferred) {
+		return { repoPath: gitRoot, remoteName: preferredName, parsed: preferred };
+	}
 	const originParsed = remotes.get("origin");
 	if (originParsed) {
 		return { repoPath: gitRoot, remoteName: "origin", parsed: originParsed };
@@ -328,12 +360,18 @@ async function resolveRemotesFor(gitRoot: string): Promise<ResolvedRepo> {
  * behind; don't reach for this one there just because the signature is
  * simpler.
  */
+export interface ResolveLocalRepoOptions {
+	remoteName?: string;
+	isConfiguredGitLabHost?: (host: string) => Promise<boolean>;
+}
+
 export async function resolveLocalRepo(
 	repoPath: string,
+	options: ResolveLocalRepoOptions = {},
 ): Promise<ResolvedRepo> {
 	validateDirectoryPath(repoPath, "Path");
 	const gitRoot = await revParseGitRoot(repoPath);
-	return resolveRemotesFor(gitRoot);
+	return resolveRemotesFor(gitRoot, options);
 }
 
 /**
@@ -398,11 +436,11 @@ export async function initLocalRepoInPlace(
 export async function resolveMatchingSlug(
 	repoPath: string,
 	expectedSlug: string,
-): Promise<ResolvedGitHubRepo> {
+): Promise<ResolvedRepo> {
 	validateDirectoryPath(repoPath, "Path");
 	const gitRoot = await revParseGitRoot(repoPath);
 	await ensureNotUnborn(gitRoot);
-	const remotes = await getGitHubRemotes(createUserSimpleGit(gitRoot));
+	const remotes = await getKnownRepositoryRemotes(createUserSimpleGit(gitRoot));
 	const remoteName = findMatchingRemote(remotes, expectedSlug);
 	if (!remoteName) {
 		const found = [...remotes.entries()]
@@ -536,7 +574,7 @@ export async function cloneRepoInto(
 	credentials?: GitCredentialProvider,
 	signal?: AbortSignal,
 ): Promise<ResolvedRepo> {
-	const parsedUrl = parseGitHubRemote(repoCloneUrl);
+	const parsedUrl = parseProjectOriginRemote(repoCloneUrl);
 	const expectedSlug = parsedUrl
 		? `${parsedUrl.owner}/${parsedUrl.name}`
 		: null;
@@ -568,7 +606,7 @@ export async function cloneRepoInto(
 	}
 
 	try {
-		if (expectedSlug) {
+		if (expectedSlug && parsedUrl) {
 			return await resolveMatchingSlug(targetPath, expectedSlug);
 		}
 		return await adoptLocalRepo(targetPath);

@@ -14981,11 +14981,11 @@ msgstr "Abrir um editor de prompt multilinha para o terminal ativo"
 msgid "Open a new {label} chat?"
 msgstr "Abrir um novo chat do {label}?"
 
+msgid "Open a pull or merge request to view review status, checks, and comments."
+msgstr "Abra uma pull request ou solicitação de mesclagem para ver o status da revisão, as verificações e os comentários."
+
 msgid "Open a pull request that adds it to the Paradev repository. We review it and add it to the marketplace."
 msgstr "Abra um pull request que o adicione ao repositório do Paradev. Nós o revisamos e adicionamos ao marketplace."
-
-msgid "Open a pull request to view review status, checks, and comments."
-msgstr "Abra um pull request para ver o status da revisão, as verificações e os comentários."
 
 msgid "Open actions menu"
 msgstr "Abrir o menu de ações"
@@ -15041,8 +15041,8 @@ msgstr "Abrir sessões do Claude Code, do Codex, do OpenCode e do Pi como chats"
 msgid "Open Command Palette"
 msgstr "Abrir a paleta de comandos"
 
-msgid "Open comment on GitHub"
-msgstr "Abrir o comentário no GitHub"
+msgid "Open comment on {providerName}"
+msgstr "Abrir o comentário no {providerName}"
 
 msgid "Open DevTools"
 msgstr "Abrir o DevTools"
@@ -15235,6 +15235,9 @@ msgstr "Abrir menu"
 
 msgid "Open navigation"
 msgstr "Abrir navegação"
+
+msgid "Open on {providerName}"
+msgstr "Abrir no {providerName}"
 
 msgid "Open on GitHub"
 msgstr "Abrir no GitHub"
@@ -24093,6 +24096,9 @@ msgstr "Ver mais"
 
 msgid "View name"
 msgstr "Nome da visualização"
+
+msgid "View on {providerName}"
+msgstr "Ver no {providerName}"
 
 msgid "View on GitHub"
 msgstr "Ver no GitHub"

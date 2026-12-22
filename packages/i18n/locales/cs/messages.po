@@ -14981,11 +14981,11 @@ msgstr "Otevřít víceřádkový editor promptu pro aktivní terminál"
 msgid "Open a new {label} chat?"
 msgstr "Otevřít nový chat {label}?"
 
+msgid "Open a pull or merge request to view review status, checks, and comments."
+msgstr "Otevřete pull request nebo merge request a zobrazte stav kontroly, kontroly a komentáře."
+
 msgid "Open a pull request that adds it to the Paradev repository. We review it and add it to the marketplace."
 msgstr "Otevřete pull request, který ho přidá do repozitáře Paradev. Zkontrolujeme ho a přidáme do marketplace."
-
-msgid "Open a pull request to view review status, checks, and comments."
-msgstr "Otevřete pull request a uvidíte stav revize, kontroly a komentáře."
 
 msgid "Open actions menu"
 msgstr "Otevřít nabídku akcí"
@@ -15041,8 +15041,8 @@ msgstr "Otevírat relace Claude Code, Codex, OpenCode a Pi jako chaty"
 msgid "Open Command Palette"
 msgstr "Otevřít paletu příkazů"
 
-msgid "Open comment on GitHub"
-msgstr "Otevřít komentář na GitHubu"
+msgid "Open comment on {providerName}"
+msgstr "Otevřít komentář na {providerName}u"
 
 msgid "Open DevTools"
 msgstr "Otevřít DevTools"
@@ -15235,6 +15235,9 @@ msgstr "Otevřít nabídku"
 
 msgid "Open navigation"
 msgstr "Otevřít navigaci"
+
+msgid "Open on {providerName}"
+msgstr "Otevřít na {providerName}u"
 
 msgid "Open on GitHub"
 msgstr "Otevřít na GitHubu"
@@ -24093,6 +24096,9 @@ msgstr "Zobrazit více"
 
 msgid "View name"
 msgstr "Název pohledu"
+
+msgid "View on {providerName}"
+msgstr "Zobrazit na {providerName}u"
 
 msgid "View on GitHub"
 msgstr "Zobrazit na GitHubu"
