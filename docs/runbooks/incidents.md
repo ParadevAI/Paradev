@@ -10,16 +10,16 @@ while it happens. Agents: `.agents/skills/incident-triage/SKILL.md` does the fir
 |---|---|
 | Provider | **incident.io** status page "Superset" (standalone page, created 24 March 2026). Confirmed 30 September 2026: the page CSP names `status-page-*-incident-io-team.vercel.app`. Nothing in this repo configures it. |
 | DNS | Custom domain `status.paradev.com` (moved from `status.superset.sh` on 1 November 2026). `paradev.com` DNS is on Vercel: incident.io serves the page from their own Vercel account, which we allowed with the `_vercel` TXT record on `paradev.com`, and the wildcard record already points the name at Vercel. `status.superset.sh` is a proxied Cloudflare record with a 301 redirect rule to `status.paradev.com` that keeps the path and query. |
-| Components | Desktop App, Web App, General API, Integrations, Marketing Site, Remote Access (relay), Sign-in. |
+| Components | Desktop App, Web App, General API, Integrations, Marketing Site, Remote Access (relay), Sign-in, Agents (model calls through the router, `router.superset.sh`). |
 | Link in the product | `COMPANY.STATUS_URL` in `packages/shared/src/constants.ts`, used by the marketing footer, the contact page and `index.md`. |
-| Monitoring | Sentry uptime monitors (org `superset-sh`) check the web app, API, sign-in route, API health with a database check, relay, relay v2, realtime, marketing, docs and usercontent every 1 to 5 minutes. The Sentry alert "Uptime failures to incident.io" sends their failures to the incident.io alert source "Sentry uptime monitors". incident.io does not run checks itself. A person still changes the status page. |
+| Monitoring | Sentry uptime monitors (org `paradev`, formerly `superset-sh`) check the web app, API, sign-in route, API health with a database check, router health with a database check, relay, relay v2, realtime, marketing, docs and usercontent every 1 to 5 minutes. The Sentry alert "Uptime failures to incident.io" sends their failures to the incident.io alert source "Sentry uptime monitors". incident.io does not run checks itself. A person still changes the status page. |
 | On-call | incident.io schedule "Primary on-call": Avi Peltz, Satya Patel, Harshith Mullapudi, one week each, handover Wednesday 09:00 Pacific. The escalation path "Primary on-call" pages the person on call at high urgency, and tries again 3 times if no one acknowledges in 5 minutes. The alert route "Uptime failures" sends the "Sentry uptime monitors" source to that path. It also posts each alert in the `#incidents` channel of the Superset Slack, with buttons to acknowledge or to declare an incident. It does not create an incident automatically. |
 | History | No incident has ever been posted. Every component shows 100.00% uptime since 24 March 2026, including the API outage on 17 September 2026. |
 | How to update | incident.io dashboard: declare or open the incident, then publish a status page update. |
 
 Setup still open in incident.io (org `superset-sh`):
 
-- [x] Components: added Remote Access and Sign-in, renamed Webhooks to Integrations (30 September 2026).
+- [x] Components: added Remote Access and Sign-in, renamed Webhooks to Integrations (30 September 2026). Added Agents (22 December 2026).
 - [x] Edit rights: Avi, Harshith, Kiet and Satya are all Owners with full seats.
 - [x] Sentry connected to incident.io, with the alert source "Sentry uptime monitors" and the Sentry alert "Uptime failures to incident.io" (30 September 2026). Component for each monitor:
 
@@ -28,6 +28,7 @@ Setup still open in incident.io (org `superset-sh`):
   | API (`/.well-known/oauth-protected-resource`): the API answers. | General API |
   | API health + database (`/api/health`): the API can read one row from `auth.users` and from `auth.organizations` in 3 seconds. A lock on those tables, as on 17 September 2026, makes it fail. It does not replace the monitor above. incident.io shows the two as separate alerts for the person on call. | General API |
   | Sign-in (`/api/auth/ok`). This shows that the auth routes answer. It does not do a full sign-in, so also set Sign-in by hand when users report that they cannot sign in. | Sign-in |
+  | Router health + database (`router.superset.sh/health`): the router can read its database. It does not make a model call. | Agents |
   | Relay, Relay v2 (`/health`) | Remote Access |
   | Realtime (`/health`) | Desktop App, Web App (live updates) |
   | Web app (`app.superset.sh/sign-in`) | Web App |
@@ -39,6 +40,8 @@ Setup still open in incident.io (org `superset-sh`):
 - [x] Test alert (1 October 2026): "Send Test Notification" on the Sentry alert reached incident.io, posted in `#incidents`, and escalated to the person on call. To test again without a surprise page, first add a short schedule override for yourself.
 - [x] The "Uptime failures" route posts in `#incidents`.
 - [x] Sentry alert "Error spike to incident.io (50+ in 5 min)" (1 October 2026): one issue in the desktop, web or api project seen more than 50 times in 5 minutes goes to the same alert source, so it pages and posts in `#incidents`. At most one alert per issue in 30 minutes. This catches an incident where every endpoint answers but the app is broken, as on 23 September 2026.
+- [x] Axiom monitor "Router 5xx spike" (22 December 2026): more than 20 5xx responses from the router in 5 minutes. It sends an email and posts in `#axiom`. It does not page. Component: Agents, set by hand.
+- [x] Sentry uptime monitor "Router health + database" for `https://router.superset.sh/health` (503 means the router's database is failing), connected to the "Uptime failures to incident.io" alert (22 December 2026). Component: Agents.
 - [ ] Publish the past incidents of 17 September 2026 (API outage) and 23 September 2026 (desktop workspace screens) on the status page, with their real times.
 - [ ] Each person in the rotation: set a phone number or the incident.io mobile app in your notification preferences. Without one, a page can arrive only as an email or a Slack message.
 
@@ -79,10 +82,12 @@ Look in this order. Stop when you find a cause that explains what users see.
    starts on every push. Run `gh run list --workflow "Deploy Production" --limit 5` and compare the
    times to the start of the problem. The `deploy-database` job runs migrations. A migration that
    holds a lock can take the API down, as on 17 September 2026. See
-   `.agents/skills/db-migrations/SKILL.md`.
+   `.agents/skills/db-migrations/SKILL.md`. The router deploys separately, on each push to `main`
+   in `ParadevAI/router`, and its build runs its migrations.
 2. **Sentry.** Look for new issues or a spike in every project: api, web, admin, marketing, docs,
    relay (it also holds realtime), sandbox, desktop, host-service, mobile. A new issue with a
-   large event count that started after a deploy is the strongest signal.
+   large event count that started after a deploy is the strongest signal. The router has no
+   Sentry project.
 3. **Health checks.**
    - Relay: `https://relay.superset.sh/health` returns `{"ok":true,"proto":2}`.
    - Realtime: `https://realtime.superset.sh/health` returns `{"ok":true}`.
@@ -91,7 +96,10 @@ Look in this order. Stop when you find a cause that explains what users see.
      `"database":"timeout"` means that the read did not finish in 3 seconds (look for lock
      waits). A 503 with `"database":"error"` means that the query failed immediately (look for
      a connection or configuration problem).
-4. **Vercel.** api, web, marketing, admin and docs run there. Look at the deployment list,
+   - Router: `https://router.superset.sh/health` returns the same body and status as the API, from its
+     own Neon database. It does not make a model call, so it can return 200 while model calls fail.
+     For those, look at the Axiom monitor "Router 5xx spike".
+4. **Vercel.** api, web, marketing, admin, docs and the router (project `paradev-router`) run there. Look at the deployment list,
    the runtime logs (`vercel logs`) and the function error rate. `vercel rollback` is the fastest
    fix for a bad API or web deploy. Use it before you try a fix forward, unless a migration has
    already run.
