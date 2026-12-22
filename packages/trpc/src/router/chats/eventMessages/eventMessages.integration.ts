@@ -13,6 +13,7 @@ const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const {
 	automationEvents,
+	automationRuns,
 	automationTriggers,
 	automations,
 	chatsMessages,
@@ -249,6 +250,41 @@ test("a dispatched run posts its event in the Dev's chat once, and the turn's pr
 		"PR #482 opened: Fix the flaky deploy",
 	);
 	expect(unread[group.id]).toBe(0);
+});
+
+test("a retry carries on a run that an earlier try stored but never gave a turn", async () => {
+	const { group, automationId } = await devAutomation();
+	const eventId = await githubEvent();
+	const [trigger] = await db
+		.select({ id: automationTriggers.id })
+		.from(automationTriggers)
+		.where(eq(automationTriggers.automationId, automationId));
+	const [stalled] = await db
+		.insert(automationRuns)
+		.values({
+			automationId,
+			organizationId: ORG,
+			title: "PR review",
+			triggerId: trigger?.id ?? null,
+			eventId,
+			scheduledFor: null,
+			status: "dispatching",
+		})
+		.returning({ id: automationRuns.id });
+
+	expect(await dispatch(automationId, eventId)).toMatchObject({
+		status: "dispatched",
+		runId: stalled?.id,
+	});
+	expect(await dispatch(automationId, eventId)).toEqual({
+		status: "conflict",
+	});
+	const turns = await db
+		.select({ id: chatsTurns.id })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.automationRunId, stalled?.id ?? ""));
+	expect(turns).toHaveLength(1);
+	expect(await eventMessagesOf(group.id)).toHaveLength(1);
 });
 
 test("a run whose turn does not start marks its event failed", async () => {

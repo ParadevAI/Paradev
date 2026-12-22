@@ -1424,8 +1424,19 @@ export async function enqueueAutomationTurn(
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({ ...input, runtime, startedBy: "automation" })
+		.onConflictDoNothing({
+			target: chatsTurns.automationRunId,
+			where: sql`${chatsTurns.automationRunId} is not null`,
+		})
 		.returning({ id: chatsTurns.id });
-	if (!turn) throw new Error("The automation's turn was not stored");
+	if (!turn) {
+		const [made] = await db
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(eq(chatsTurns.automationRunId, input.automationRunId));
+		if (!made) throw new Error("The automation's turn was not stored");
+		return made.id;
+	}
 	await startRun(deps, turn.id);
 	return turn.id;
 }

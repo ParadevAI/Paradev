@@ -5,10 +5,13 @@ import {
 	chatsGroupAgents,
 	chatsGroupMembers,
 	chatsGroups,
+	chatsMessages,
+	chatsTurns,
 	members,
 } from "@superset/db/schema";
 import { findOrgMembership } from "@superset/db/utils";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, notExists, type SQL } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { posthog } from "../../../lib/analytics";
 import { organizationFlagEnabled } from "../../../lib/feature-flags";
 import { publishAutomationsChanged } from "../../chats/devAutomations/utils/publishAutomationsChanged";
@@ -183,7 +186,8 @@ export async function checkDevTarget(
 /**
  * One run of an automation that targets a Dev: a turn for the Dev in its
  * chat, linked to the run, for the Dev's owner. A Dev that cannot run there
- * rejects the run. A repeated cause finds its run and does nothing.
+ * rejects the run. A repeated cause finds its run and does nothing, unless an
+ * earlier try stored that run but never gave it a turn: then it carries it on.
  */
 export async function dispatchToDev(
 	automation: DispatchableAutomation & DevTarget,
@@ -232,7 +236,7 @@ async function startRun(
 		};
 	}
 
-	const [run] = await db
+	const [stored] = await db
 		.insert(automationRuns)
 		.values({
 			automationId: automation.id,
@@ -243,6 +247,7 @@ async function startRun(
 		})
 		.onConflictDoNothing(runDedupTarget(cause))
 		.returning({ id: automationRuns.id });
+	const run = stored ?? (await runWithoutTurn(automation.id, cause));
 	if (!run) return { status: "conflict" };
 
 	const dispatched = () =>
@@ -277,7 +282,7 @@ async function startRun(
 				triggerKind: source,
 				at: now,
 				event,
-				eventMessageId: posted?.id ?? null,
+				eventMessageId: posted?.id ?? (await eventMessageIdOf(run.id)),
 			}),
 		});
 	} catch (failure) {
@@ -301,4 +306,44 @@ async function startRun(
 	}
 	await dispatched();
 	return { status: "dispatched", runId: run.id };
+}
+
+const sameAs = (column: PgColumn, value: string | Date | null): SQL =>
+	value === null ? isNull(column) : eq(column, value);
+
+/** A run of this cause that an earlier try stored but never gave a turn: the retry carries it on. */
+async function runWithoutTurn(automationId: string, cause: RunCause) {
+	const [run] = await db
+		.select({ id: automationRuns.id })
+		.from(automationRuns)
+		.where(
+			and(
+				cause.eventId !== null
+					? and(
+							sameAs(automationRuns.triggerId, cause.triggerId),
+							eq(automationRuns.eventId, cause.eventId),
+						)
+					: and(
+							eq(automationRuns.automationId, automationId),
+							sameAs(automationRuns.scheduledFor, cause.scheduledFor),
+						),
+				eq(automationRuns.status, "dispatching"),
+				notExists(
+					db
+						.select({ id: chatsTurns.id })
+						.from(chatsTurns)
+						.where(eq(chatsTurns.automationRunId, automationRuns.id)),
+				),
+			),
+		)
+		.limit(1);
+	return run;
+}
+
+async function eventMessageIdOf(runId: string) {
+	const [message] = await db
+		.select({ id: chatsMessages.id })
+		.from(chatsMessages)
+		.where(eq(chatsMessages.automationRunId, runId));
+	return message?.id ?? null;
 }
