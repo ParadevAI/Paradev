@@ -5,7 +5,12 @@ import { PermissionsSettings } from "./PermissionsSettings";
 
 function withStatus(answer: () => unknown) {
 	return (Story: () => React.ReactNode) => (
-		<StoryElectronTrpcProvider answers={{ "permissions.getStatus": answer }}>
+		<StoryElectronTrpcProvider
+			answers={{
+				"permissions.getStatus": answer,
+				"permissions.getNotificationAuthorization": () => "denied",
+			}}
+		>
 			<Story />
 		</StoryElectronTrpcProvider>
 	);
@@ -60,6 +65,10 @@ export const NotGranted: Story = {
 		);
 		await expect(badgeOf(canvasElement, "Microphone")).toHaveTextContent(
 			"Granted",
+		);
+		await within(canvasElement).findByText("Notifications");
+		await expect(badgeOf(canvasElement, "Notifications")).toHaveTextContent(
+			"Not granted",
 		);
 	},
 };

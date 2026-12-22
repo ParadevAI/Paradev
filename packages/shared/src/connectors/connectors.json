@@ -407,6 +407,8 @@
 						"balances:write",
 						"billing:read",
 						"billing:write",
+						"contracts:read",
+						"contracts:write",
 						"migrations:read",
 						"migrations:write",
 						"analytics:read"
@@ -868,30 +870,60 @@
 						"openid",
 						"profile",
 						"email",
-						"user:read",
-						"organization:read",
-						"project:read",
-						"query:read",
-						"insight:read",
-						"insight:write",
-						"dashboard:read",
+						"alert:write",
+						"annotation:write",
 						"dashboard:write",
-						"event_definition:read",
-						"property_definition:read",
-						"person:read",
-						"person:write",
-						"cohort:read",
-						"feature_flag:read",
-						"feature_flag:write",
-						"experiment:read",
-						"error_tracking:read",
-						"logs:read",
-						"session_recording:read",
-						"survey:read",
-						"annotation:read",
-						"action:read",
+						"dashboard_template:read",
+						"insight:write",
+						"insight_variable:write",
+						"notebook:write",
+						"query:read",
+						"subscription:write",
+						"heatmap:write",
+						"marketing_analytics:write",
 						"web_analytics:read",
-						"activity_log:read"
+						"action:write",
+						"cohort:write",
+						"event_definition:write",
+						"group:read",
+						"person:write",
+						"property_definition:write",
+						"replay_scanner:write",
+						"session_recording:read",
+						"session_recording_playlist:write",
+						"early_access_feature:read",
+						"experiment:write",
+						"feature_flag:write",
+						"experiment_saved_metric:read",
+						"survey:write",
+						"error_tracking:write",
+						"logs:read",
+						"tracing:read",
+						"evaluation:read",
+						"llm_prompt:read",
+						"llm_skill:write",
+						"mcp_analytics:read",
+						"batch_export:read",
+						"endpoint:write",
+						"external_data_source:write",
+						"hog_function:write",
+						"warehouse_table:read",
+						"warehouse_view:write",
+						"hog_flow:write",
+						"business_knowledge:read",
+						"data_catalog:write",
+						"signal_scout:write",
+						"task:write",
+						"ticket:read",
+						"health_issue:read",
+						"integration:read",
+						"product_enablement:write",
+						"activity_log:read",
+						"billing:read",
+						"organization:read",
+						"organization_member:read",
+						"project:write",
+						"user:read"
 					],
 					"identity": {
 						"url": "https://oauth.posthog.com/oauth/userinfo/",
@@ -1459,7 +1491,18 @@
 					"label": "OAuth 2.0",
 					"client": "dynamic",
 					"authorization_url": "https://mcp.cloudflare.com/mcp",
-					"scopes": ["user:read", "account:read", "offline_access"],
+					"scopes": [
+						"user:read",
+						"account:read",
+						"offline_access",
+						"workers-scripts.read",
+						"workers-kv-storage.read",
+						"workers-r2.read",
+						"d1.read",
+						"dns.read",
+						"zone.read",
+						"zone-settings.read"
+					],
 					"identity": {
 						"mcp": "https://mcp.cloudflare.com/mcp",
 						"tool": "whoami",
@@ -1644,6 +1687,100 @@
 						"user": {
 							"id": "$.sub",
 							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"tavily_mcp": {
+			"displayName": "Tavily",
+			"icon": "tavily",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.tavily.com/mcp",
+					"scopes": ["openid", "offline_access"],
+					"identity": {
+						"account": {
+							"id": "$.token_type"
+						},
+						"user": {
+							"id": "$.token_type"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"grafana_mcp": {
+			"displayName": "Grafana",
+			"icon": "grafana",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.grafana.com/mcp",
+					"scopes": ["grafana:read", "grafana:query", "grafana:write"],
+					"identity": {
+						"mcp": "https://mcp.grafana.com/mcp",
+						"tool": "user_info",
+						"arguments": {},
+						"account": {
+							"id": "$.access_token_claims.stack_id",
+							"label": "$.access_token_claims.backend_url"
+						},
+						"user": {
+							"id": "$.access_token_claims.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"launchdarkly_mcp": {
+			"displayName": "LaunchDarkly",
+			"icon": "launchdarkly",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.launchdarkly.com/mcp",
+					"scopes": ["reader", "writer", "observability", "offline_access"],
+					"identity": {
+						"mcp": "https://mcp.launchdarkly.com/mcp",
+						"tool": "get-member-self",
+						"arguments": {},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.displayName"
 						}
 					},
 					"bind": {

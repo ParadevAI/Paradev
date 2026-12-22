@@ -1236,6 +1236,45 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"grafana": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "grafana",
+		"version": "1.0.1",
+		"description": "Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"grafana",
+			"dashboards",
+			"metrics",
+			"logs",
+			"traces",
+			"observability",
+			"alerting"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Grafana",
+					"category": "Developer tools",
+					"icon": "grafana"
+				},
+				"connector": {
+					"slug": "grafana_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.grafana.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 	"gitlab": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "gitlab",
@@ -1314,8 +1353,8 @@ export const FIRST_PARTY_MANIFESTS = {
 	"cloudflare": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "cloudflare",
-		"version": "1.0.0",
-		"description": "Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.",
+		"version": "1.0.1",
+		"description": "Read your Cloudflare Workers, KV, R2, D1, DNS and zones through Cloudflare's API, and search the Cloudflare developer docs.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"
@@ -1614,6 +1653,86 @@ export const FIRST_PARTY_MANIFESTS = {
 				"mcp": {
 					"type": "streamable-http",
 					"url": "https://mcp.clickhouse.cloud/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"tavily": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "tavily",
+		"version": "1.0.0",
+		"description": "Search the web with Tavily: get current search results, extract page content, crawl and map sites, and run deep research.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"tavily",
+			"search",
+			"web",
+			"crawl",
+			"extract",
+			"research"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Tavily",
+					"category": "Data & APIs",
+					"icon": "tavily"
+				},
+				"connector": {
+					"slug": "tavily_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.tavily.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"launchdarkly": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "launchdarkly",
+		"version": "1.0.0",
+		"description": "Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs, and search observability logs, traces and errors.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"launchdarkly",
+			"feature-flags",
+			"experimentation",
+			"observability",
+			"releases"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "LaunchDarkly",
+					"category": "Developer tools",
+					"icon": "launchdarkly"
+				},
+				"connector": {
+					"slug": "launchdarkly_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.launchdarkly.com/mcp"
 				}
 			}
 		},

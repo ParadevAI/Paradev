@@ -34,6 +34,7 @@ import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
 import gitlabIconUrl from "renderer/assets/icons/gitlab-icon.png";
 import gmailIconUrl from "renderer/assets/icons/gmail-icon.svg";
 import googleCalendarIconUrl from "renderer/assets/icons/google-calendar-icon.svg";
+import grafanaIconUrl from "renderer/assets/icons/grafana-icon.png";
 import granolaIconUrl from "renderer/assets/icons/granola-icon.svg";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
@@ -45,10 +46,12 @@ import { AutumnIcon } from "./components/AutumnIcon";
 import { Context7Icon } from "./components/Context7Icon";
 import { FirecrawlIcon } from "./components/FirecrawlIcon";
 import { InngestIcon } from "./components/InngestIcon";
+import { LaunchDarklyIcon } from "./components/LaunchDarklyIcon";
 import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
+import { TavilyIcon } from "./components/TavilyIcon";
 import { TraceRootIcon } from "./components/TraceRootIcon";
 import { WisprIcon } from "./components/WisprIcon";
 import { ZapierIcon } from "./components/ZapierIcon";
@@ -77,6 +80,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	gmail: gmailIconUrl,
 	stripe: stripeIconUrl,
 	ynab: ynabIconUrl,
+	grafana: grafanaIconUrl,
 	granola: granolaIconUrl,
 	monday: mondayIconUrl,
 	exa: exaIconUrl,
@@ -92,6 +96,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
+	launchdarkly: { icon: LaunchDarklyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },
@@ -103,6 +108,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	tavily: { icon: TavilyIcon },
 	traceroot: { icon: TraceRootIcon },
 	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },

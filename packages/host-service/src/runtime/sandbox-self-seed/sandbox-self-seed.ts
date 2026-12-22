@@ -154,24 +154,6 @@ export type StartHookOutcome =
 			log?: string;
 	  };
 
-/** What the hook is doing now, for `sandbox.status`. */
-export type StartHookState =
-	| { state: "none" }
-	| { state: "running"; command: string; pid: number; since: number }
-	| {
-			state: "exited";
-			command: string;
-			exitCode: number | null;
-			since: number;
-			log: string;
-	  };
-
-let startHookState: StartHookState = { state: "none" };
-
-export function getStartHookState(): StartHookState {
-	return startHookState;
-}
-
 /** The tail of a hook's log, for a failure a person has to read. */
 function readTail(path: string): string {
 	try {
@@ -386,7 +368,6 @@ export async function runSandboxStartHook(
 	child.unref();
 	const pid = child.pid ?? 0;
 	const since = Date.now();
-	startHookState = { state: "running", command, pid, since };
 	child.on("exit", (code, signal) => {
 		const ms = Date.now() - since;
 		recordBootStamp(
@@ -394,13 +375,6 @@ export async function runSandboxStartHook(
 				? `hook.exited exit=0 ms=${ms}`
 				: `hook.failed exit=${code ?? signal} ms=${ms}`,
 		);
-		startHookState = {
-			state: "exited",
-			command,
-			exitCode: code,
-			since: Date.now(),
-			log: readTail(files.log),
-		};
 		startRun().catch((error) => {
 			console.error("[sandbox] run terminal not started", error);
 		});

@@ -77,7 +77,6 @@ const LEGACY_KEEPALIVE_INTERVAL_MS = 15 * 60 * 1000;
 const KEEPALIVE_MARGIN_MS = 5 * 60 * 1000;
 /** 2 GB of memory per vCPU; disk is 64 GB regardless. */
 export const MEMORY_MB_PER_VCPU = 2048;
-const GOLDEN_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const BOOT_COMMAND = "/usr/local/bin/superset-boot";
 
 /** How long an agent keepalive keeps a session running: past the box's next ping. */
@@ -244,17 +243,22 @@ function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	};
 }
 
-/** A drive already there is a re-delivered provision's own. With no template the drive starts empty. */
+/**
+ * A drive already there is a re-delivered provision's own. With no template the drive starts empty.
+ * `maxSize` only applies to an empty drive: Vercel's fork takes no size and keeps the template's.
+ */
 export async function forkWorkspaceDrive(
 	template: string | null,
 	workspaceDrive: string,
 	region: string,
+	maxSize?: number,
 ): Promise<void> {
 	if (!template) {
 		await Drive.getOrCreate({
 			...credentials(),
 			name: workspaceDrive,
 			region: region as SandboxRegion,
+			maxSize,
 		});
 		return;
 	}
@@ -285,10 +289,7 @@ export async function waitForDriveDetached(
 	}
 }
 
-export function findDrive(
-	name: string,
-	signal?: AbortSignal,
-): Promise<Drive | null> {
+function findDrive(name: string, signal?: AbortSignal): Promise<Drive | null> {
 	return Drive.get({ ...credentials(), name, signal }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
@@ -1073,7 +1074,7 @@ function hasNothingToResume(error: unknown): boolean {
  * Identity a workspace writes for itself on boot. A golden must carry none of
  * it, or every fork would come up as the promoted workspace.
  */
-export const INHERITED_IDENTITY = [
+const INHERITED_IDENTITY = [
 	SANDBOX_PATHS.conf,
 	// A fork's logs start with its own boot, not the golden's.
 	SANDBOX_PATHS.logs,
@@ -1246,73 +1247,6 @@ export async function stopAndSnapshot(
 	return { sessionId };
 }
 
-/**
- * A golden is a stopped sandbox whose current snapshot is what forks start
- * from. It is built from a snapshot of the source taken now (a fork alone
- * would start from the source's last stop) and created with an empty env.
- * Taking that snapshot ends the source's session. The source stays stopped:
- * the caller starts it again through a wake, which meters the new session.
- */
-export async function promoteSandboxToEnvironment(args: {
-	sourceSandbox: string;
-	goldenName: string;
-	organizationId: string;
-	environmentId: string;
-}): Promise<{
-	goldenName: string;
-	region: string;
-	/** The session the snapshot ended; null when the source was not running. */
-	stopped: { sessionId: string | null } | null;
-}> {
-	const source = await getSandbox(args.sourceSandbox);
-	if (!source) throw new SandboxUnavailableError(args.sourceSandbox);
-	const stopped =
-		source.status === "running" ? { sessionId: sessionIdOf(source) } : null;
-	const golden = await Sandbox.create({
-		...credentials(),
-		name: args.goldenName,
-		source: { type: "snapshot", snapshotId: await snapshotNow(source) },
-		ports: publishedPorts(),
-		timeout: GOLDEN_SESSION_TIMEOUT_MS,
-		region: source.region as SandboxRegion,
-		...(source.vcpus ? { resources: { vcpus: source.vcpus } } : {}),
-		env: {},
-		persistent: true,
-		snapshotExpiration: 0,
-		keepLastSnapshots: { count: 1 },
-		tags: sandboxTags({
-			kind: SANDBOX_KINDS.environment,
-			organizationId: args.organizationId,
-			environmentId: args.environmentId,
-		}),
-	});
-	await stripWorkspaceIdentity(golden);
-	const created = golden.currentSnapshotId;
-	await golden.stop();
-	await waitForStopSnapshot(args.goldenName, created);
-	return { goldenName: args.goldenName, region: source.region, stopped };
-}
-
-/**
- * A running box's disk, snapshotted now; a stopped box's disk is the snapshot
- * its stop took, so it is not resumed to take another.
- */
-async function snapshotNow(source: NonResumingSandbox): Promise<string> {
-	if (source.status === "running") {
-		try {
-			return (await source.currentSession().snapshot()).snapshotId;
-		} catch (error) {
-			if (!isSessionStopped(error)) throw error;
-		}
-	} else if (source.status === "stopped") {
-		if (source.currentSnapshotId) return source.currentSnapshotId;
-		throw new SandboxUnavailableError(source.name);
-	} else if (source.status !== "stopping" && source.status !== "snapshotting") {
-		throw new SandboxUnavailableError(source.name);
-	}
-	return waitForStopSnapshot(source.name, source.currentSnapshotId);
-}
-
 const STOP_POLL_MS = 500;
 
 /**
@@ -1357,6 +1291,8 @@ export async function createBuildBox(args: {
 	templateDrive?: string;
 	/** The template the new one forks; with none it starts empty. */
 	templateFrom?: string | null;
+	/** Workspace drives fork the template and keep its size. */
+	templateMaxSize?: number;
 }): Promise<string | null> {
 	const config = {
 		...credentials(),
@@ -1387,6 +1323,7 @@ export async function createBuildBox(args: {
 			args.templateFrom ?? null,
 			args.templateDrive,
 			args.source.region,
+			args.templateMaxSize,
 		);
 	}
 	return sessionIdOf(
@@ -1803,7 +1740,6 @@ export async function listActiveWorkspaceSandboxes(
 export interface ListedSandbox {
 	name: string;
 	createdAt: number;
-	movedAt?: number;
 }
 
 /** Every box in the project, whatever its status or database; throws if a page fails. */
@@ -1811,24 +1747,10 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 	const sandboxes = await (
 		await Sandbox.list({ ...credentials(), limit: 50 })
 	).toArray();
-	return sandboxes.map((sandbox) => {
-		const movedAt = Number(sandbox.tags?.[SANDBOX_TAG_KEYS.movedAt]);
-		return {
-			name: sandbox.name,
-			createdAt: sandbox.createdAt,
-			...(movedAt ? { movedAt } : {}),
-		};
-	});
-}
-
-/** When the box was tagged as a moved workspace's rollback; undefined when it is not, or is gone. */
-export async function sandboxMovedAt(
-	name: string,
-): Promise<number | undefined> {
-	const movedAt = Number(
-		(await getSandbox(name))?.tags?.[SANDBOX_TAG_KEYS.movedAt],
-	);
-	return movedAt || undefined;
+	return sandboxes.map((sandbox) => ({
+		name: sandbox.name,
+		createdAt: sandbox.createdAt,
+	}));
 }
 
 /** Every drive in the project; throws if a page fails. */

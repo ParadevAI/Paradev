@@ -411,7 +411,7 @@ describe("refreshStoredAuth", () => {
 	it("keeps a login that was stored while the refresh was in flight", async () => {
 		const h = makeHarness(staleAuth());
 		const realRefresh = h.deps.refresh;
-		h.deps.refresh = async (token) => {
+		h.deps.refresh = async (token, clientId) => {
 			h.deps.writeConfig({
 				auth: {
 					accessToken: "login-access",
@@ -420,7 +420,7 @@ describe("refreshStoredAuth", () => {
 				},
 				organizationId: "org-from-login",
 			});
-			return realRefresh(token);
+			return realRefresh(token, clientId);
 		};
 		try {
 			const result = await refreshStoredAuth(h.deps);
@@ -435,9 +435,9 @@ describe("refreshStoredAuth", () => {
 		const h = makeHarness(staleAuth());
 		h.deps.lockStaleMs = 40;
 		const realRefresh = h.deps.refresh;
-		h.deps.refresh = async (token) => {
+		h.deps.refresh = async (token, clientId) => {
 			await new Promise((resolve) => setTimeout(resolve, 150));
-			return realRefresh(token);
+			return realRefresh(token, clientId);
 		};
 		try {
 			await Promise.all([refreshStoredAuth(h.deps), refreshStoredAuth(h.deps)]);

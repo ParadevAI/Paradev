@@ -8,6 +8,7 @@ import { HiArrowPath, HiCheck, HiPlay, HiPlus, HiStop } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
+import { NotificationPermissionRow } from "renderer/routes/_authenticated/settings/components/NotificationPermissionRow";
 import {
 	AVAILABLE_RINGTONES,
 	type Ringtone,
@@ -137,8 +138,20 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 		electronTrpc.settings.getNotificationSoundsMuted.useQuery();
 	const { data: volumeData } =
 		electronTrpc.settings.getNotificationVolume.useQuery();
+	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
+	const { data: authorization } =
+		electronTrpc.permissions.getNotificationAuthorization.useQuery(undefined, {
+			refetchInterval: 2000,
+		});
+	// Once macOS allows the notifications, it plays the ringtone at the alert volume.
+	const systemPlaysSound =
+		platform === "darwin" && authorization === "authorized";
+	const hasVolumeControl =
+		platform !== undefined &&
+		(platform !== "darwin" ||
+			(authorization !== undefined && !systemPlaysSound));
 	const isMuted = isMutedData ?? false;
-	const volume = volumeData ?? 100;
+	const volume = systemPlaysSound ? 100 : (volumeData ?? 100);
 	const customRingtone: Ringtone | null = customRingtoneData
 		? {
 				...customRingtoneData,
@@ -293,8 +306,12 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 					</div>
 				)}
 
+				{showNotification && !isMuted && (
+					<NotificationPermissionRow hideWhenGranted />
+				)}
+
 				{/* Volume Dropdown */}
-				{showNotification && !isMuted && <VolumeDropdown />}
+				{showNotification && !isMuted && hasVolumeControl && <VolumeDropdown />}
 
 				{/* Ringtone Section */}
 				{showNotification && !isMuted && (

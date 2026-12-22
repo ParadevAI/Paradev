@@ -34,6 +34,7 @@ import { hostManagementRouter, hostRouter } from "./router/host";
 import { integrationRouter } from "./router/integration";
 import { leaderboardRouter } from "./router/leaderboard";
 import { mentionRouter } from "./router/mention";
+import { onboardingRouter } from "./router/onboarding";
 import { organizationRouter } from "./router/organization";
 import { pageRouter } from "./router/page";
 import { pageCommentRouter } from "./router/page-comment";
@@ -78,6 +79,7 @@ export const appRouter = createTRPCRouter({
 	connectors: connectorsRouter,
 	integration: integrationRouter,
 	leaderboard: leaderboardRouter,
+	onboarding: onboardingRouter,
 	organization: organizationRouter,
 	page: pageRouter,
 	pageComment: pageCommentRouter,
@@ -105,12 +107,6 @@ export const appRouter = createTRPCRouter({
 	// TODO(2026-10-11): drop; desktops and phones before 1.29 call these names.
 	v2Host: {
 		list: hostManagementRouter.roster,
-		listMembers: hostManagementRouter.listMembers,
-		rename: hostManagementRouter.rename,
-		delete: hostManagementRouter.delete,
-		addMember: hostManagementRouter.addMember,
-		removeMember: hostManagementRouter.removeMember,
-		setMemberRole: hostManagementRouter.setMemberRole,
 	},
 	project: projectRouter,
 	workspace: workspaceRouter,

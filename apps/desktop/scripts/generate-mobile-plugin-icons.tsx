@@ -25,10 +25,12 @@ import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/Aut
 import { Context7Icon } from "../src/renderer/components/PluginIcon/components/Context7Icon";
 import { FirecrawlIcon } from "../src/renderer/components/PluginIcon/components/FirecrawlIcon";
 import { InngestIcon } from "../src/renderer/components/PluginIcon/components/InngestIcon";
+import { LaunchDarklyIcon } from "../src/renderer/components/PluginIcon/components/LaunchDarklyIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
 import { SuperhumanIcon } from "../src/renderer/components/PluginIcon/components/SuperhumanIcon";
+import { TavilyIcon } from "../src/renderer/components/PluginIcon/components/TavilyIcon";
 import { TraceRootIcon } from "../src/renderer/components/PluginIcon/components/TraceRootIcon";
 import { WisprIcon } from "../src/renderer/components/PluginIcon/components/WisprIcon";
 import { ZapierIcon } from "../src/renderer/components/PluginIcon/components/ZapierIcon";
@@ -43,6 +45,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
+	launchdarkly: { icon: LaunchDarklyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },
@@ -54,6 +57,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	tavily: { icon: TavilyIcon },
 	traceroot: { icon: TraceRootIcon },
 	context7: { icon: Context7Icon },
 	playwright: { icon: LuDrama, color: "#2EAD33" },

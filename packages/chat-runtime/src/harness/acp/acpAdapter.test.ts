@@ -32,6 +32,7 @@ class FakeAcpAgent {
 	silent = false;
 	/** What the agent answers `initialize` with; older agents answer 1. */
 	protocolVersion = 2;
+	promptCapabilities: Record<string, boolean> = { image: true };
 	/** agentInfo.name reported at initialize, as pdev reports "paradev". */
 	agentName: string | null = null;
 	/** v2 pdev names itself under `info`, not `agentInfo`. */
@@ -44,11 +45,13 @@ class FakeAcpAgent {
 	wholeMessageReplay = false;
 	replayUpdates: Record<string, unknown>[] | null = null;
 	foreignUpdateDuringLoad: Record<string, unknown> | null = null;
+	newSessionModels?: { availableModels: { modelId: string; name: string }[] };
 	newSessionConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** v1's session/new `modes` block; v2 agents report the mode as a config option. */
 	newSessionModes: Record<string, unknown> | null = null;
 	/** Refuse session/new with this message. */
 	newSessionError: string | null = null;
+	forkError: string | null = null;
 	/** Reported while a session loads, as an agent restoring its saved options does. */
 	loadConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** Hold mode and option answers until `releaseSelections`. */
@@ -350,7 +353,7 @@ class FakeAcpAgent {
 						: {}),
 					protocolVersion: this.protocolVersion,
 					capabilities: {
-						promptCapabilities: { image: true },
+						promptCapabilities: this.promptCapabilities,
 						...(this.sessionCapabilities
 							? { sessionCapabilities: this.sessionCapabilities }
 							: {}),
@@ -368,6 +371,7 @@ class FakeAcpAgent {
 					...(this.newSessionConfigOptions
 						? { configOptions: this.newSessionConfigOptions }
 						: {}),
+					models: this.newSessionModels,
 					...(this.newSessionModes ? { modes: this.newSessionModes } : {}),
 				});
 			} else if (
@@ -406,6 +410,12 @@ class FakeAcpAgent {
 				} else {
 					this.respond(frame.id as number, this.selectionReply);
 				}
+			} else if (frame.method === "session/fork" && this.forkError) {
+				this.deliver({
+					jsonrpc: "2.0",
+					id: frame.id,
+					error: { code: -32602, message: this.forkError },
+				});
 			} else if (frame.method === "session/fork") {
 				this.respond(frame.id as number, { sessionId: "sess-forked" });
 			} else if (resumes && this.loadErrorFor(frame)) {
@@ -605,6 +615,7 @@ function startAdapter(
 		| "startOptionsGraceMs"
 		| "launch"
 		| "protocolVersion"
+		| "resolveAttachment"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -931,6 +942,85 @@ describe("AcpAdapter", () => {
 				_meta: { steering: { idleBehavior: "promptRequired" } },
 			},
 		});
+		await adapter.dispose();
+	});
+
+	it("does not send a steer after Stop during its attachment read", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.promptCapabilities = { embeddedContext: true };
+		agent.holdPrompts = true;
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: async () => {
+					adapter.cancelTurn();
+					return {
+						path: "/tmp/note.txt",
+						mimeType: "text/plain",
+						data: "",
+						text: "private",
+					};
+				},
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		const taken = await adapter.steer([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		expect(agent.sent.map((frame) => frame.method)).toContain("session/cancel");
+		expect(taken).toBe(false);
+		expect(agent.sent.map((frame) => frame.method)).not.toContain(
+			"_session/steering",
+		);
+		await adapter.dispose();
+	});
+
+	it("does not forward a pending steer into the next turn", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.holdPrompts = true;
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: async () => {
+					agent.releasePrompts("end_turn");
+					await flush();
+					adapter.prompt([{ type: "text", text: "next" }]);
+					await flush();
+					return { path: "/tmp/note.txt", mimeType: "text/plain", data: "" };
+				},
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		const taken = await adapter.steer([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		expect(adapter.canSteer()).toBe(true);
+		expect(taken).toBe(false);
+		expect(agent.sent.map((frame) => frame.method)).not.toContain(
+			"_session/steering",
+		);
 		await adapter.dispose();
 	});
 
@@ -1878,7 +1968,7 @@ describe("AcpAdapter", () => {
 		}
 	});
 
-	it("forks when the agent says it can, and declines when it does not", async () => {
+	it("starts a fork by copying the session in its own process, then opening the copy", async () => {
 		const forking = new FakeAcpAgent();
 		const adapter = new AcpAdapter({
 			command: "fake",
@@ -1886,9 +1976,30 @@ describe("AcpAdapter", () => {
 			now: () => 1,
 			mintId: () => "x",
 		});
-		void collect(adapter.start({ cwd: "/work" }), []);
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
 		await flush(40);
-		expect(await adapter.fork()).toBe("sess-forked");
+		expect(adapter.canFork()).toBe(true);
+		const methods = forking.sent.map((f) => f.method);
+		expect(methods).not.toContain("session/new");
+		const forkFrame = forking.sent.find((f) => f.method === "session/fork");
+		expect(forkFrame?.params).toMatchObject({ sessionId: "sess-source" });
+		const opened = forking.sent.find(
+			(f) => f.method === "session/load" || f.method === "session/resume",
+		);
+		expect(opened?.params).toMatchObject({ sessionId: "sess-forked" });
+		expect(methods.indexOf(opened?.method ?? "")).toBeGreaterThan(
+			methods.indexOf("session/fork"),
+		);
+		expect(sessionsOf(events).at(-1)).toMatchObject({
+			harnessSessionId: "sess-forked",
+		});
 		await adapter.dispose();
 
 		// An agent that advertises no fork capability is never asked.
@@ -1900,46 +2011,21 @@ describe("AcpAdapter", () => {
 			now: () => 1,
 			mintId: () => "x",
 		});
-		void collect(second.start({ cwd: "/work" }), []);
+		const secondEvents: AdapterEvent[] = [];
+		void collect(
+			second.start({ cwd: "/work", fork: { harnessSessionId: "sess-source" } }),
+			secondEvents,
+		);
 		await flush(40);
-		expect(await second.fork()).toBeNull();
+		expect(second.canFork()).toBe(false);
 		expect(plain.sent.map((f) => f.method)).not.toContain("session/fork");
+		expect(sessionsOf(secondEvents).map((session) => session.status)).toContain(
+			"dead",
+		);
 		await second.dispose();
 	});
 
-	it("forks at a message only for an agent known to honour the cut, and resumes it quietly", async () => {
-		const cutting = new FakeAcpAgent();
-		const adapter = new AcpAdapter({
-			command: "fake",
-			createTransport: (_opts, handlers) => cutting.transport(handlers),
-			now: () => 1,
-			mintId: () => "x",
-			forkAtMessage: true,
-		});
-		void collect(adapter.start({ cwd: "/work" }), []);
-		await flush(40);
-		expect(await adapter.fork({ upToMessageId: "msg_1" })).toBe("sess-forked");
-		const forkFrame = cutting.sent.find((f) => f.method === "session/fork");
-		expect(
-			(forkFrame?.params as { _meta?: unknown } | undefined)?._meta,
-		).toEqual({
-			jetbrains: { air: { fork: { version: 1, messageId: "msg_1" } } },
-		});
-		await adapter.dispose();
-
-		const ignoring = new FakeAcpAgent();
-		const unsure = new AcpAdapter({
-			command: "fake",
-			createTransport: (_opts, handlers) => ignoring.transport(handlers),
-			now: () => 1,
-			mintId: () => "x",
-		});
-		void collect(unsure.start({ cwd: "/work" }), []);
-		await flush(40);
-		expect(await unsure.fork({ upToMessageId: "msg_1" })).toBeNull();
-		expect(ignoring.sent.map((f) => f.method)).not.toContain("session/fork");
-		await unsure.dispose();
-
+	it("forks at a message only for an agent known to honour the cut, and opens it quietly", async () => {
 		const replayed = new FakeAcpAgent();
 		replayed.replayUpdates = [
 			{
@@ -1953,25 +2039,126 @@ describe("AcpAdapter", () => {
 				content: { type: "text", text: ", continued" },
 			},
 		];
-		const quiet = new AcpAdapter({
+		const adapter = new AcpAdapter({
 			command: "fake",
 			createTransport: (_opts, handlers) => replayed.transport(handlers),
 			now: () => 1,
 			mintId: () => "x",
+			forkAtMessage: true,
 		});
-		const quietEvents: AdapterEvent[] = [];
+		const events: AdapterEvent[] = [];
 		void collect(
-			quiet.start({
+			adapter.start({
 				cwd: "/work",
-				resume: { harnessSessionId: "sess-forked", quiet: true },
+				fork: {
+					harnessSessionId: "sess-source",
+					cut: { upToMessageId: "msg_1" },
+					quiet: true,
+				},
 			}),
-			quietEvents,
+			events,
 		);
 		await flush(40);
-		expect(replayed.sent.map((f) => f.method)).toContain("session/resume");
-		expect(itemsOf(quietEvents)).toEqual([]);
-		expect(quietEvents.filter((event) => event.kind === "delta")).toEqual([]);
-		await quiet.dispose();
+		expect(adapter.canFork({ upToMessageId: "msg_1" })).toBe(true);
+		const forkFrame = replayed.sent.find((f) => f.method === "session/fork");
+		expect(
+			(forkFrame?.params as { _meta?: unknown } | undefined)?._meta,
+		).toEqual({
+			jetbrains: { air: { fork: { version: 1, messageId: "msg_1" } } },
+		});
+		expect(itemsOf(events)).toEqual([]);
+		expect(events.filter((event) => event.kind === "delta")).toEqual([]);
+		await adapter.dispose();
+
+		const ignoring = new FakeAcpAgent();
+		const unsure = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => ignoring.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const unsureEvents: AdapterEvent[] = [];
+		void collect(
+			unsure.start({
+				cwd: "/work",
+				fork: {
+					harnessSessionId: "sess-source",
+					cut: { upToMessageId: "msg_1" },
+				},
+			}),
+			unsureEvents,
+		);
+		await flush(40);
+		expect(unsure.canFork()).toBe(true);
+		expect(unsure.canFork({ upToMessageId: "msg_1" })).toBe(false);
+		expect(ignoring.sent.map((f) => f.method)).not.toContain("session/fork");
+		expect(sessionsOf(unsureEvents).map((session) => session.status)).toContain(
+			"dead",
+		);
+		await unsure.dispose();
+	});
+
+	it("ends a fork the agent refuses with a notice, not a new conversation", async () => {
+		const refusing = new FakeAcpAgent();
+		refusing.forkError = "Fork point message msg_9 was not found";
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => refusing.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
+		await flush(40);
+		const methods = refusing.sent.map((f) => f.method);
+		expect(methods).not.toContain("session/new");
+		expect(methods).not.toContain("session/load");
+		expect(sessionsOf(events).map((session) => session.status)).toContain(
+			"dead",
+		);
+		expect(JSON.stringify(itemsOf(events))).toContain(
+			"Could not branch this conversation",
+		);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["a sign-in error from the fork", { forkError: "Authentication required" }],
+		[
+			"a copy the agent cannot find",
+			{
+				forkLoadError: {
+					code: -32002,
+					message: "Resource not found: sess-forked",
+				},
+			},
+		],
+	])("ends a fork on %s instead of starting another chat", async (_, failure) => {
+		const agent = Object.assign(new FakeAcpAgent(), failure);
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+			now: () => 1,
+			mintId: () => "x",
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-source" },
+			}),
+			events,
+		);
+		await flush(40);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/new");
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+		await adapter.dispose();
 	});
 
 	it("keeps the agent's id on the messages it streams", async () => {
@@ -2118,6 +2305,68 @@ describe("AcpAdapter", () => {
 			.filter((i) => i?.kind === "user_message");
 		expect(userMessages).toEqual([]);
 
+		await adapter.dispose();
+	});
+
+	it("keeps the proposed edit that Antigravity sends only with the approval", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const diff = {
+			type: "diff",
+			path: "/work/file.txt",
+			oldText: "before",
+			newText: "after",
+		};
+		agent.requestPermissionWith(
+			{
+				toolCall: {
+					toolCallId: "edit",
+					title: "File file.txt",
+					kind: "edit",
+					content: [diff],
+				},
+				options: [
+					{ optionId: "allow", name: "Allow", kind: "allow_once" },
+					{ optionId: "deny", name: "Deny", kind: "reject_once" },
+				],
+			},
+			9001,
+		);
+		await flush();
+		expect(
+			itemsOf(events).find((item) => item.kind === "approval_request"),
+		).toMatchObject({
+			targetItemId: "edit",
+			status: "pending",
+			detail: [diff],
+		});
+		await adapter.dispose();
+	});
+
+	it("does not create history turns for session settings or slash commands", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "config_option_update",
+			configOptions: [],
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "available_commands_update",
+			availableCommands: [{ name: "compact" }],
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		await flush();
+		expect(sessionsOf(events)).toContainEqual({
+			availableCommands: [{ name: "compact" }],
+		});
+		expect(sessionsOf(events).at(-1)?.modeId).toBe("plan");
+		expect(events.some((event) => event.kind === "turn")).toBe(false);
 		await adapter.dispose();
 	});
 
@@ -4083,6 +4332,41 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("accepts new steers when background work reopens a turn after Stop", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "start background work" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "task-1",
+			name: "background",
+		});
+		await flush();
+		adapter.cancelTurn();
+		agent.releasePrompts("end_turn");
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "continuation",
+			taskType: "turn",
+			name: "continuation",
+		});
+		await flush();
+		const turns = events.flatMap((event) =>
+			event.kind === "turn" ? [event.turn] : [],
+		);
+		expect(turns.at(-1)).toMatchObject({ id: turns[0]?.id, status: "running" });
+		expect(await adapter.steer([{ type: "text", text: "new request" }])).toBe(
+			true,
+		);
+		await adapter.dispose();
+	});
+
 	it("reopens the latest turn for a turn the agent starts on its own", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -5566,6 +5850,23 @@ describe("AcpAdapter on protocol v2", () => {
 				),
 			).toBe(false);
 
+			await adapter.dispose();
+		});
+
+		it("does not send a pending steer to a stopped child", async () => {
+			const agent = new FakeAcpAgent();
+			const { adapter } = startAdapter(agent);
+			await flush();
+			agent.notify("sess-1", announce("child-1"));
+			await flush();
+			const pending = adapter.steerSubagent("subagent:child-1", [
+				{ type: "text", text: "follow up" },
+			]);
+			expect(await adapter.stopBackgroundTask("subagent:child-1")).toBe(true);
+			expect(await pending).toBe(false);
+			expect(agent.sent.map((frame) => frame.method)).not.toContain(
+				"session/prompt",
+			);
 			await adapter.dispose();
 		});
 
@@ -7080,6 +7381,34 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("does not show the agent persona option a repository's custom agents add", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "agent",
+				name: "Agent",
+				type: "select",
+				currentValue: "default",
+				options: [
+					{ value: "default", name: "Default" },
+					{ value: "reviewer", name: "reviewer" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		expect(
+			(sessionsOf(events).pop()?.configOptions ?? []).map(
+				(option) => option.id,
+			),
+		).toEqual(["model"]);
+
+		await adapter.dispose();
+	});
+
 	it("shows the agent's boolean fast option as a toggle and sets it with a boolean", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -7503,6 +7832,131 @@ describe("AcpAdapter attachments", () => {
 			{ type: "text", text: "what is this" },
 			{ type: "image", mimeType: "image/png", data: "YmFzZTY0" },
 		]);
+	});
+
+	it("drops a prompt stopped while its attachment is being prepared", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptCapabilities = { embeddedContext: true };
+		const { adapter, events } = startWith(agent, async () => {
+			adapter.cancelTurn();
+			return {
+				path: "/tmp/note.txt",
+				mimeType: "text/plain",
+				data: "",
+				text: "private",
+			};
+		});
+		await flush();
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		await flush();
+		expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+			false,
+		);
+		expect(
+			events.some(
+				(event) => event.kind === "turn" && event.turn.status === "interrupted",
+			),
+		).toBe(true);
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush();
+		expect(promptBlocks(agent)).toEqual([{ type: "text", text: "next" }]);
+		await adapter.dispose();
+	});
+
+	it("embeds text and audio for agents that accept both", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptCapabilities = { embeddedContext: true, audio: true };
+		const usedBytes: number[] = [];
+		const { adapter } = startWith(
+			agent,
+			async ({ attachmentId, mimeType }, inline) => {
+				usedBytes.push(inline?.usedBytes ?? -1);
+				return {
+					path: `/tmp/store #1/${attachmentId}`,
+					mimeType,
+					data: inline?.audio && mimeType === "audio/wav" ? "AQID" : "",
+					...(inline?.text && mimeType === "text/plain"
+						? { text: "hello" }
+						: {}),
+				};
+			},
+		);
+		await flush();
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a1",
+				name: "note #1.txt",
+				mimeType: "text/plain",
+			},
+			{
+				type: "attachment",
+				attachmentId: "a2",
+				name: "clip.wav",
+				mimeType: "audio/wav",
+			},
+		]);
+		await flush();
+		expect(usedBytes).toEqual([0, 5]);
+		expect(promptBlocks(agent)).toEqual([
+			{
+				type: "text",
+				text: expect.stringContaining("note #1.txt: /tmp/store #1/a1"),
+			},
+			{
+				type: "resource",
+				resource: {
+					uri: "file:///tmp/store%20%231/a1",
+					mimeType: "text/plain",
+					text: "hello",
+				},
+			},
+			{
+				type: "text",
+				text: expect.stringContaining("clip.wav: /tmp/store #1/a2"),
+			},
+			{ type: "audio", mimeType: "audio/wav", data: "AQID" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("keeps the upload name when the file link points to an opaque storage id", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter } = startWith(agent, async () => ({
+			path: "/tmp/123.txt",
+			mimeType: "text/plain",
+			data: "",
+		}));
+		await flush();
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "123",
+				name: "large.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		await flush();
+		expect(promptBlocks(agent)).toEqual([
+			{
+				type: "text",
+				text: expect.stringContaining("large.txt: /tmp/123.txt"),
+			},
+			{
+				type: "resource_link",
+				uri: "file:///tmp/123.txt",
+				name: "large.txt",
+				mimeType: "text/plain",
+			},
+		]);
+		await adapter.dispose();
 	});
 
 	it("links a non-image so the agent can open it itself", async () => {
@@ -8377,9 +8831,16 @@ it("model discovery reads ACP options without prompting or changing modes", asyn
 		createTransport: (_launch, handlers) => agent.transport(handlers),
 	});
 	try {
-		const options = await adapter.discoverModels("/repo");
+		agent.newSessionModels = {
+			availableModels: [
+				{ modelId: "private/new-high", name: "Private model (High)" },
+			],
+		};
+		const { configOptions, availableModels } =
+			await adapter.discoverModels("/repo");
+		expect(availableModels).toEqual(agent.newSessionModels.availableModels);
 		expect(
-			options.find((option) => option.category === "model")?.options,
+			configOptions.find((option) => option.category === "model")?.options,
 		).toEqual([{ id: "private/new", label: "Private model" }]);
 		expect(
 			agent.sent.filter((frame) => frame.method).map((frame) => frame.method),
@@ -8486,7 +8947,9 @@ it("discovers model options announced after the native session opens", async () 
 		],
 	});
 	expect(
-		(await discovery).find((option) => option.category === "model")?.options,
+		(await discovery).configOptions.find(
+			(option) => option.category === "model",
+		)?.options,
 	).toEqual([{ id: "new", label: "New" }]);
 	await adapter.dispose();
 });

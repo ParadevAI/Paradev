@@ -292,7 +292,7 @@ describe("TerminalAgentStore", () => {
 		});
 	});
 
-	it("creates a binding on first event and exposes it via get/list/findActive", () => {
+	it("creates a binding on first event and exposes it via get/list", () => {
 		store.recordEvent({
 			terminalId: "t1",
 			workspaceId: WORKSPACE,
@@ -311,7 +311,6 @@ describe("TerminalAgentStore", () => {
 		expect(binding?.lastEventAt).toBe(100);
 
 		expect(store.listByWorkspace(WORKSPACE)).toHaveLength(1);
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t1");
 	});
 
 	it("updates lastEventAt/lastEventType on intermediate events without resetting startedAt", () => {
@@ -505,33 +504,6 @@ describe("TerminalAgentStore", () => {
 		expect(binding?.agentId).toBe("codex");
 		expect(binding?.agentSessionId).toBe("s2");
 		expect(binding?.startedAt).toBe(300);
-	});
-
-	it("findActive tie-breaks on latest lastEventAt", () => {
-		store.recordEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "Attached",
-			agentId: "claude",
-			occurredAt: 100,
-		});
-		store.recordEvent({
-			terminalId: "t2",
-			workspaceId: WORKSPACE,
-			eventType: "Attached",
-			agentId: "claude",
-			occurredAt: 200,
-		});
-
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t2");
-
-		store.recordEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "Start",
-			occurredAt: 300,
-		});
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t1");
 	});
 
 	it("markTerminalExited removes the binding", () => {

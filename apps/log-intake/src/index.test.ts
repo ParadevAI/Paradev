@@ -12,7 +12,6 @@ const ENV = {
 	AXIOM_OTLP_URL: "https://axiom.test",
 	AXIOM_LOGS_DATASET: "hosts",
 	AXIOM_INGEST_TOKEN: "ingest-token",
-	SAZABI_OTLP_URL: "https://sazabi.test/key",
 	SANDBOX_GATE_SECRET: SECRET,
 	WORKSPACE_LIMIT: { limit: async () => ({ success: allowed }) },
 };
@@ -63,8 +62,7 @@ async function post(
 	}: { path?: string; as?: string | null; bearer?: string } = {},
 ) {
 	const sender = as === undefined ? await credential() : as;
-	const pending: Promise<unknown>[] = [];
-	const response = await intake.fetch(
+	return intake.fetch(
 		new Request(`https://logs.test${path}`, {
 			method: "POST",
 			body,
@@ -75,10 +73,7 @@ async function post(
 					: {},
 		}) as never,
 		ENV as never,
-		{ waitUntil: (work: Promise<unknown>) => pending.push(work) } as never,
 	);
-	await Promise.all(pending);
-	return response;
 }
 
 const workspaceIds = (body: string | undefined) =>
@@ -120,18 +115,14 @@ const FORGED = JSON.stringify({
 	],
 });
 
-test("a box's batch reaches Axiom with the token and Sazabi without it", async () => {
+test("a box's batch reaches Axiom with the token, and nowhere else", async () => {
 	const sent = serve(200);
 
 	expect((await post(BATCH)).status).toBe(200);
 	const axiom = sent.find((call) => call.url === "https://axiom.test/v1/logs");
-	const sazabi = sent.find(
-		(call) => call.url === "https://sazabi.test/key/v1/logs",
-	);
 	expect(axiom?.headers.get("authorization")).toBe("Bearer ingest-token");
 	expect(axiom?.headers.get("x-axiom-dataset")).toBe("hosts");
-	expect(sazabi?.headers.get("authorization")).toBeNull();
-	expect(sazabi?.body).toBe(axiom?.body ?? "");
+	expect(sent).toHaveLength(1);
 });
 
 test("the workspace on a line is the credential's, not the body's", async () => {
@@ -196,11 +187,8 @@ test("a body that is not OTLP logs, or is too large, is refused", async () => {
 });
 
 test("Axiom's failure is a retryable answer for the box", async () => {
-	const sent = serve(503);
+	serve(503);
 	expect((await post(BATCH)).status).toBe(502);
-	expect(sent.some((call) => call.url.startsWith(ENV.SAZABI_OTLP_URL))).toBe(
-		false,
-	);
 	serve(429);
 	expect((await post(BATCH)).status).toBe(429);
 	serve(401);
@@ -249,7 +237,7 @@ test("the organization and boot are the box's own resource values, when they hav
 	});
 
 	await post(boxBatch({ "organization.id": "a b", "boot.id": "x".repeat(65) }));
-	expect(resourceOf(sent[2]?.body)).toEqual({ "cloud_workspace.id": "ws-1" });
+	expect(resourceOf(sent[1]?.body)).toEqual({ "cloud_workspace.id": "ws-1" });
 });
 
 test("each refusal is one warn line with its reason and the workspace, at most once a minute", async () => {
