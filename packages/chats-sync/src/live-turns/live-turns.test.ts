@@ -110,6 +110,58 @@ describe("live turns", () => {
 		expect(loaded.active).toMatchObject([{ turnId: "t-new" }]);
 	});
 
+	test("a bootstrap ends a turn it does not list, though the Dev works in another chat; one heard since, or an older server's, stays", () => {
+		const state = play([
+			status("jun", "waking"),
+			started("jun", "t1"),
+			event(
+				{
+					type: "turn.started",
+					devId: "jun",
+					groupId: "g2",
+					turnId: "t2",
+				},
+				200,
+			),
+		]);
+		const loaded = (
+			requestedAt: number,
+			runningTurns?: { turnId: string; devId: string; groupId: string }[],
+		) =>
+			play(
+				[
+					{
+						type: "bootstrapped",
+						devs: [{ id: "jun", status: "running" }],
+						...(runningTurns ? { runningTurns } : {}),
+						requestedAt,
+					},
+				],
+				state,
+			).active.map((turn) => turn.turnId);
+		const other = [{ turnId: "t2", devId: "jun", groupId: "g2" }];
+		expect(loaded(300, other)).toEqual(["t2"]);
+		expect(loaded(150, [])).toEqual(["t2"]);
+		expect(loaded(300)).toEqual(["t1", "t2"]);
+	});
+
+	test("a turn that starts in a row that waited for it counts as heard when it started", () => {
+		const state = play([
+			status("jun", "waking"),
+			event(
+				{ type: "turn.started", devId: "jun", groupId: "g1", turnId: "t1" },
+				200,
+			),
+			{
+				type: "bootstrapped",
+				devs: [{ id: "jun", status: "running" }],
+				runningTurns: [],
+				requestedAt: 150,
+			},
+		]);
+		expect(state.active).toMatchObject([{ turnId: "t1" }]);
+	});
+
 	test("waking → running → streaming → ended: the turn moves to finished with its stream", () => {
 		const waking = play([status("jun", "waking")]);
 		expect(waking.active).toMatchObject([

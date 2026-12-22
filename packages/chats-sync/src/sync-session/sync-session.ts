@@ -100,7 +100,9 @@ export function startSync(deps: Deps) {
 			deps.signal({
 				type: "bootstrapped",
 				devs: data.devs,
-				runningTurns: stillRunning(data.runningTurns ?? [], heard),
+				...(data.runningTurns
+					? { runningTurns: stillRunning(data.runningTurns, heard) }
+					: {}),
 				requestedAt,
 			});
 			const confirmedClientIds = new Set(

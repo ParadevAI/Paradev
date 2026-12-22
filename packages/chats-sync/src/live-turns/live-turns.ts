@@ -213,6 +213,7 @@ function applyEvent(
 				...(t ?? fresh(devId, groupId, at)),
 				// A new turn (a newer message restarted it) starts with an empty stream.
 				...(t?.turnId && t.turnId !== turnId ? { stream: EMPTY_STREAM } : {}),
+				...(t && t.turnId !== turnId ? { since: Math.max(t.since, at) } : {}),
 				turnId,
 				parentTurnId: parentTurnId ?? null,
 				phase: "running",
@@ -353,9 +354,16 @@ export function liveTurnsReducer(
 					.map((m) => m.id),
 			);
 			const quiet = state.quiet.filter((q) => !resting.has(q.devId));
+			const listed =
+				action.runningTurns &&
+				new Set(action.runningTurns.map((turn) => turn.turnId));
+			// A Dev that works in another chat is not at rest: its turn here is over when the server doesn't list it.
+			const isOver = (t: LiveTurn) =>
+				resting.has(t.devId) ||
+				(!!listed && t.turnId !== null && !listed.has(t.turnId));
 			const settled = finish(
 				quiet.length === state.quiet.length ? state : { ...state, quiet },
-				(t) => resting.has(t.devId) && t.since <= action.requestedAt,
+				(t) => t.since <= action.requestedAt && isOver(t),
 			);
 			return (action.runningTurns ?? []).reduce(
 				(next, turn) => startFromBootstrap(next, turn, action.requestedAt),
