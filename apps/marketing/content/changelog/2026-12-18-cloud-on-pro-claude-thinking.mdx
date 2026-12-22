@@ -1,0 +1,68 @@
+---
+title: Cloud on Every Paid Plan & Claude's Thinking in Chat
+description: "Pro now includes cloud workspaces, Claude chats show their thinking, archived workspaces stop after a minute and 12 new plugins."
+date: 2026-12-18
+image: /changelog/2026-12-18-paradev-cloud.png
+---
+
+## Cloud Workspaces on Every Paid Plan <PRBadge url="https://github.com/superset-sh/superset/pull/11282" />
+
+[Cloud workspaces](https://docs.paradev.com/cloud-workspaces) now come with Pro, Team and Ultra. Your team shares one pool of cloud hours. In **New Workspace**, open the device menu and choose **Cloud**.
+
+- Free organizations see a **Pro** badge on the locked Cloud option, and the upgrade buttons on the Cloud page go to Pro checkout. <PRBadge url="https://github.com/superset-sh/superset/pull/11291" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11292" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11331" />
+- The plan comparison has a **Largest machine** row: 16 vCPU and 32 GB on Team, 32 vCPU and 64 GB on Ultra. <PRBadge url="https://github.com/superset-sh/superset/pull/11239" />
+
+## See What Claude Is Thinking <PRBadge url="https://github.com/superset-sh/superset/pull/11254" />
+
+Claude chats now stream a summary of Claude's thinking into the transcript. While Claude thinks without running a tool, the line at the end of the turn says how long, so a long think no longer looks stuck.
+
+![A Claude chat that shows Thinking for 1m 56s at the end of the turn](/changelog/2026-12-18-claude-thinking.png)
+
+## Archive Stops the Workspace <PRBadge url="https://github.com/superset-sh/superset/pull/11294" />
+
+A minute after you [archive](https://docs.paradev.com/workspaces#archived-workspaces) a local workspace, Paradev runs its teardown script, stops its terminals and closes its chats. Agents and dev servers no longer keep running in the background. Click **Undo** in the notice, or restore the workspace from **Workspaces → Display → Show archived** within that minute, to get everything back as it was. If you restore later, setup runs again.
+
+- Choose when archived workspaces are deleted in **Settings → Git & Worktrees → Delete archived workspaces**: immediately, after 3 days or after 7 days. The default is now 3 days. Search for "archive" in Settings to find it. <PRBadge url="https://github.com/superset-sh/superset/pull/11346" />
+- Right-click a local or remote workspace and choose **Delete…** to delete it right away.
+
+## 12 New Plugins
+
+Install them from **[Plugins](https://docs.paradev.com/plugins/overview)** and your agents can use them in chat and the terminal:
+
+- **[Tavily](https://docs.paradev.com/plugins/available/tavily)** to search, crawl and research the web <PRBadge url="https://github.com/superset-sh/superset/pull/11265" />
+- **[GitLab](https://docs.paradev.com/plugins/available/gitlab)**, **[Cloudflare](https://docs.paradev.com/plugins/available/cloudflare)**, **Prisma** and **Context7** for code and infrastructure <PRBadge url="https://github.com/superset-sh/superset/pull/11269" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11274" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11267" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11273" />
+- **[Grafana](https://docs.paradev.com/plugins/available/grafana)**, **Better Stack** and **ClickHouse** for metrics, logs and data <PRBadge url="https://github.com/superset-sh/superset/pull/11266" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11270" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11275" />
+- **[ClickUp](https://docs.paradev.com/plugins/available/clickup)**, **Airtable**, **[Zapier](https://docs.paradev.com/plugins/available/zapier)** and **Apify** for work tracking and automation <PRBadge url="https://github.com/superset-sh/superset/pull/11277" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11272" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11276" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11268" />
+
+![Icons of the 12 new plugins, from Tavily and GitLab to Zapier and Apify](/changelog/2026-12-18-new-plugins.png)
+
+## Improvements
+
+- **Every model picker names a model** - The "Default" model and effort are gone on desktop and mobile, so you always see which model a chat runs on. On mobile, change the model, effort and permissions of an open chat. <PRBadge url="https://github.com/superset-sh/superset/pull/11304" />
+- **Restart agents after an account switch** - Reorder accounts in **Settings → Agents**, then restart running Claude and Codex agents and chats so they move to the first account that can take work. <PRBadge url="https://github.com/superset-sh/superset/pull/11256" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11279" />
+- **One account list** - **Settings → Agents** now also lists Grok, Antigravity and OpenCode logins. Rename a managed account from its row menu, and choose which quota rings show in the sidebar below the table. <PRBadge url="https://github.com/superset-sh/superset/pull/11284" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11289" />
+- **Mobile: choose where a session runs** - In a new session, pick **Run on** (Cloud or one of your hosts) first, then the project and environment. <PRBadge url="https://github.com/superset-sh/superset/pull/11313" />
+- **Mobile: cloud usage limit** - When your cloud allowance runs out, the workspace screen says when it resets and offers **Try again**. On the US App Store, **Manage plan** opens billing. <PRBadge url="https://github.com/superset-sh/superset/pull/11348" />
+- **Automations: Needs retry** - Run history groups failed and missed runs under **Needs retry**, next to **All runs**. <PRBadge url="https://github.com/superset-sh/superset/pull/11349" />
+- **Automation chats** - A chat started by an automation shows the automation's name above the prompt. Expand it to see the trigger details. <PRBadge url="https://github.com/superset-sh/superset/pull/11350" />
+- **Antigravity edits** - Review a proposed file change before you choose **Allow** or **Deny**, or pick **Approve edits** in the permission picker. Effort levels show before the first prompt. <PRBadge url="https://github.com/superset-sh/superset/pull/11351" />
+- **GPT-6.3 Astra** - Choose **Persistent** effort in **New Workspace** before the first prompt. Contributed by [@itsNintu](https://github.com/itsNintu). <PRBadge url="https://github.com/superset-sh/superset/pull/11169" />
+- **Chat workspace names** - A workspace started as a chat takes the chat's own title. <PRBadge url="https://github.com/superset-sh/superset/pull/11162" />
+
+---
+
+**Bug fixes**
+
+- Onboarding finds a Homebrew `gh` when you open Paradev from the Dock. <PRBadge url="https://github.com/superset-sh/superset/pull/11347" />
+- Workspaces created from the CLI show in the sidebar for organizations on the Free plan. <PRBadge url="https://github.com/superset-sh/superset/pull/11329" />
+- A Codex chat that cannot reopen says why. **Branch in this workspace** works for Codex chats. <PRBadge url="https://github.com/superset-sh/superset/pull/11183" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11333" />
+- Codex terminals with GPT-6.3 Astra no longer show **Needs attention** while the agent works. <PRBadge url="https://github.com/superset-sh/superset/pull/11188" />
+- Cloud workspaces stop faster, so waking one right after it stops no longer waits about 40 seconds. <PRBadge url="https://github.com/superset-sh/superset/pull/11302" />
+- Mobile chats stay live after their cloud workspace wakes up. <PRBadge url="https://github.com/superset-sh/superset/pull/11172" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11175" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11184" />
+- A failed environment build that hard-links files across folders tells you how to fix it. <PRBadge url="https://github.com/superset-sh/superset/pull/11173" />
+- Reconnecting Slack on the web keeps plugin tools posting as you. <PRBadge url="https://github.com/superset-sh/superset/pull/11245" />
+- Billing hides the upgrade card while a payment is failing and skips empty $0 invoices. <PRBadge url="https://github.com/superset-sh/superset/pull/11248" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11247" />
+- New workspaces use the folder name as it is on disk, which avoids duplicate test runs on macOS. <PRBadge url="https://github.com/superset-sh/superset/pull/11216" />
+- Pages published by agents link to paradev.com. <PRBadge url="https://github.com/superset-sh/superset/pull/11241" />
+- Agent pickers show the right icon for omp, thanks to [@uinstinct](https://github.com/uinstinct). <PRBadge url="https://github.com/superset-sh/superset/pull/11170" />
+- The desktop app no longer crashes when a browser extension's background worker stops. <PRBadge url="https://github.com/superset-sh/superset/pull/11354" />

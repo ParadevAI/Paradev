@@ -12,5 +12,5 @@ and the release scripts.
 - Publish an asset before an image build uses it: a CDN 404 is cached.
 - A change to how the control plane hands the runner its inputs reaches fresh boxes only through
   the image, so `bun run release` without `--skip-image`.
-- `bun test` covers the manifest math; `bun run image --local` and `src/boot-twice.test.ts` check
+- `bun test` covers the manifest math; `bun run image --local` and `src/boot-twice.ts` check
   that a second boot installs nothing.

@@ -32,7 +32,7 @@ import { organizations, users } from "./schema/auth";
 import type {
 	CloudWorkspaceBootEndReason,
 	CloudWorkspaceFailureReason,
-	CloudWorkspaceStatus,
+	StoredCloudWorkspaceStatus,
 } from "./schema/enums";
 import {
 	cloudWorkspaceBoots as boots,
@@ -91,7 +91,7 @@ export interface CloudUsageFilters {
 	user?: string;
 	workspace?: string | string[];
 	size?: MachineSize;
-	status?: CloudWorkspaceStatus[];
+	status?: StoredCloudWorkspaceStatus[];
 	/** Part of the workspace name, in any case. */
 	search?: string;
 }
@@ -246,7 +246,7 @@ const sizeOfBoot = sql`case ${boots.vcpus} ${sql.join(
 
 const sizeOfWorkspace = sql`coalesce(${workspaces.machineSize}, ${LEGACY_MACHINE_SIZE})`;
 
-const STATUS_ORDER: CloudWorkspaceStatus[] = [
+const STATUS_ORDER: StoredCloudWorkspaceStatus[] = [
 	"failed",
 	"provisioning",
 	"awake",
@@ -550,7 +550,7 @@ interface UserRef {
 interface WorkspaceRef {
 	id: string;
 	name: string;
-	status: CloudWorkspaceStatus;
+	status: StoredCloudWorkspaceStatus;
 	/** Deleted workspaces keep the status they had; this says they are gone. */
 	deleted: boolean;
 	size: MachineSize;

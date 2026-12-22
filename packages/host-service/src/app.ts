@@ -40,7 +40,9 @@ import type { ApiAuthProvider } from "./providers/auth";
 import type { HostAuthProvider } from "./providers/host-auth";
 import { AgentJobRunner } from "./runtime/agent-jobs";
 import {
-	ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
+	ARCHIVED_WORKSPACE_CLEANUP_TICK_MS,
+	getArchivedWorkspaceRetentionHours,
+	isArchivedWorkspaceCleanupDue,
 	runArchivedWorkspaceCleanup,
 } from "./runtime/archived-workspace-cleanup";
 import { runArchivedWorkspaceReconcile } from "./runtime/archived-workspace-reconcile";
@@ -456,17 +458,31 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		organizationId: config.organizationId,
 		isAuthenticated: true,
 	};
-	const runArchiveCleanup = () =>
-		runArchivedWorkspaceCleanup(cleanupContext).catch((err) => {
+	let lastArchiveCleanupAt = Date.now();
+	const runArchiveCleanup = async (scheduled = false) => {
+		try {
+			const now = Date.now();
+			if (
+				scheduled &&
+				!isArchivedWorkspaceCleanupDue({
+					now,
+					lastRunAt: lastArchiveCleanupAt,
+					retentionHours: getArchivedWorkspaceRetentionHours(db),
+				})
+			)
+				return;
+			lastArchiveCleanupAt = now;
+			await runArchivedWorkspaceCleanup(cleanupContext, { now });
+		} catch (err) {
 			console.warn("[host-service] archived-workspace cleanup failed:", err);
-			return 0;
-		});
+		}
+	};
 	const archiveCleanupTimer =
 		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
 			? null
 			: setInterval(
-					() => void runArchiveCleanup(),
-					ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
+					() => void runArchiveCleanup(true),
+					ARCHIVED_WORKSPACE_CLEANUP_TICK_MS,
 				);
 	archiveCleanupTimer?.unref?.();
 	let stopArchivedWorkspaceStop: (() => void) | null = null;

@@ -119,7 +119,7 @@ export function ToolCallRow({
 		>
 			<View className="flex-row items-center">
 				<CollapsibleTrigger
-					className="h-7 min-w-0 flex-1 flex-row items-center justify-between rounded-md px-1 active:bg-white/5"
+					className="min-h-7 min-w-0 flex-1 flex-row items-center justify-between rounded-md px-1 active:bg-white/5"
 					disabled={!hasDetails}
 				>
 					<View className="min-w-0 flex-1 flex-row items-center gap-1.5">

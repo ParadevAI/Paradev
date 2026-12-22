@@ -335,6 +335,8 @@ local_setup_main() {
   FAILED_STEPS=()
   SKIPPED_STEPS=()
 
+  local close_pane=0
+  setup_runs_alone && close_pane=1
   echo "🚀 Setting up Paradev for LOCAL development..."
   echo ""
 
@@ -359,7 +361,8 @@ local_setup_main() {
   fi
   local_write_config_overlay || step_failed "Write config overlay"
 
-  print_summary "Local setup"
+  print_summary "Local setup" || return 1
+  if [ "$close_pane" = 1 ]; then close_setup_pane; fi
 }
 
 local_setup_main "$@"

@@ -49,6 +49,7 @@ export const CLOUD_TRPC_ROUTER_ROOTS = [
 	"githubUser",
 	"host",
 	"integration",
+	"onboarding",
 	"organization",
 	"page",
 	"pageComment",

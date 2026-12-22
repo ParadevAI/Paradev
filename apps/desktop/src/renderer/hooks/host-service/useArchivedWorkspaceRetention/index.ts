@@ -1,4 +1,6 @@
 export {
-	type ArchivedWorkspaceRetentionDays,
+	type ArchivedWorkspaceRetentionHours,
+	readRetention,
+	retentionSetInput,
 	useArchivedWorkspaceRetention,
 } from "./useArchivedWorkspaceRetention";

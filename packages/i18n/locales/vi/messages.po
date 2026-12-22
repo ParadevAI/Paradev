@@ -1158,6 +1158,12 @@ msgstr "{hostName} đang ngoại tuyến"
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} để ẩn"
 
+msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Bị xóa sau # giờ kể từ khi lưu trữ} other {Bị xóa sau # giờ kể từ khi lưu trữ}}"
+
+msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
+msgstr "{hours, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ}}"
+
 msgid "{hours} hours per seat each month"
 msgstr "{hours} giờ cho mỗi người dùng mỗi tháng"
 
@@ -1215,10 +1221,8 @@ msgstr "{localHostName} (thiết bị này)"
 msgid "{machineSize} (not on your plan)"
 msgstr "{machineSize} (không có trong gói của bạn)"
 
-#. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
-#. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
-msgid "{matchCount, plural, one {{0}} other {{1}}}"
-msgstr "{matchCount, plural, one {{0}} other {{1}}}"
+msgid "{matchCount, plural, one {# result for “{query}”} other {# results for “{query}”}}"
+msgstr "{matchCount, plural, other {# kết quả cho “{query}”}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Tối đa # host cùng lúc}}"
@@ -1539,6 +1543,14 @@ msgstr "{shown} trong {total}"
 #. placeholder {1}: formatTokens(shownTokens)
 msgid "{shownCount} shown · {0} · {1} tokens"
 msgstr "Hiện {shownCount} · {0} · {1} token"
+
+msgctxt "workspace disk"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+msgctxt "workspace disk"
+msgid "{size} TB"
+msgstr "{size} TB"
 
 msgid "{size}, {memory} GB"
 msgstr "{size}, {memory} GB"
@@ -2522,6 +2534,12 @@ msgstr "Chuyển không gian làm việc v1 vào dự án v2 tương ứng đã 
 
 msgid "After"
 msgstr "Sau"
+
+msgid "After 1 day"
+msgstr "Sau 1 ngày"
+
+msgid "After 1 hour"
+msgstr "Sau 1 giờ"
 
 msgid "After 3 days"
 msgstr "Sau 3 ngày"
@@ -4523,6 +4541,9 @@ msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Đang thay đổi cấu hình môi trường"
 
+msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
+msgstr "Thay đổi này cũng áp dụng cho các không gian làm việc đã lưu trữ. Với tùy chọn “Ngay lập tức”, bạn có 1 phút để hoàn tác. Khi xóa, nhánh được giữ lại và các thay đổi chưa commit được lưu."
+
 msgid "Changing to {label}…"
 msgstr "Đang đổi sang {label}…"
 
@@ -5174,6 +5195,9 @@ msgstr "Environment đám mây lấy các repository của bạn từ GitHub. H�
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-giờ đám mây cho mỗi người dùng mỗi tháng"
 
+msgid "Cloud is already set up."
+msgstr "Cloud đã được thiết lập."
+
 msgid "Cloud sandboxes"
 msgstr "Sandbox trên cloud"
 
@@ -5197,6 +5221,9 @@ msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Chủ s�
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Không thể khởi động workspace."
+
+msgid "Cloud usage limit reached"
+msgstr "Đã đạt giới hạn sử dụng đám mây"
 
 msgid "Cloud workspace"
 msgstr "Workspace cloud"
@@ -6547,6 +6574,9 @@ msgstr "Không thể đóng terminal"
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Không xác nhận được trạng thái sao. Hãy kiểm tra GitHub CLI (`gh`) đã cài, đã đăng nhập và bạn có kết nối mạng"
 
+msgid "Couldn't confirm the organization switch"
+msgstr "Không thể xác nhận việc chuyển tổ chức"
+
 msgid "Couldn't connect (error {status}). Please try again."
 msgstr "Không thể kết nối (lỗi {status}). Vui lòng thử lại."
 
@@ -6668,6 +6698,9 @@ msgstr "Không thể tải payload của lần chạy này."
 
 msgid "Couldn't load your chats. Trying again…"
 msgstr "Không tải được các cuộc trò chuyện. Đang thử lại…"
+
+msgid "Couldn't load your organizations."
+msgstr "Không thể tải các tổ chức của bạn."
 
 msgid "Couldn't load your plugins."
 msgstr "Không thể tải các plugin của bạn."
@@ -6860,6 +6893,9 @@ msgstr "Không thể dừng tác vụ nền"
 
 msgid "Couldn't stop the chat"
 msgstr "Không thể dừng trò chuyện"
+
+msgid "Couldn't switch organization"
+msgstr "Không thể chuyển tổ chức"
 
 msgid "Couldn't switch the account"
 msgstr "Không thể chuyển tài khoản"
@@ -7263,6 +7299,9 @@ msgstr "Quyền truy cập hiện tại"
 
 msgid "Current level"
 msgstr "Mức hiện tại"
+
+msgid "Current organization"
+msgstr "Tổ chức hiện tại"
 
 msgid "Current pace"
 msgstr "Tốc độ hiện tại"
@@ -8056,6 +8095,9 @@ msgstr "Phát hiện và kết nối tới các server phát triển trong mạn
 msgid "Discovery index"
 msgstr "Chỉ mục khám phá"
 
+msgid "Disk per workspace"
+msgstr "Ổ đĩa mỗi workspace"
+
 msgid "Disk version"
 msgstr "Phiên bản trên đĩa"
 
@@ -8679,6 +8721,9 @@ msgstr "Đã lưu trữ environment"
 msgid "Environment history"
 msgstr "Lịch sử environment"
 
+msgid "Environment limit reached"
+msgstr "Đã đạt giới hạn môi trường"
+
 msgid "Environment not found"
 msgstr "Không tìm thấy environment"
 
@@ -8754,9 +8799,6 @@ msgstr "Mọi gói trả phí đều có Paradev Mobile, tự động hóa và k
 msgid "Every publish is a version"
 msgstr "Mỗi lần xuất bản là một phiên bản"
 
-msgid "Every run so far found a host online."
-msgstr "Đến nay mọi lượt chạy đều tìm được host đang trực tuyến."
-
 msgid "Every star on <0>{repoSlug}</0>, plotted since launch."
 msgstr "Mọi star trên <0>{repoSlug}</0>, vẽ từ ngày ra mắt."
 
@@ -8768,6 +8810,9 @@ msgstr "Mỗi thứ Tư lúc 9h sáng, xem lại các PR đã merge trong tuần
 
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Mỗi ngày trong tuần lúc 9h sáng, đọc issue GitHub mới, gán nhãn và soạn câu trả lời đầu tiên để tôi xem lại."
+
+msgid "Everyone"
+msgstr "Mọi người"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Ai cũng tranh cãi liệu điều này có khái quát được không. Chính cuộc tranh cãi đó là dấu hiệu mức này đã đạt được."
@@ -10858,9 +10903,6 @@ msgctxt "Delete archived workspaces"
 msgid "Immediately"
 msgstr "Ngay lập tức"
 
-msgid "Immediately deletes a workspace a minute after archiving. Teardown runs at that minute, and restoring after it runs setup again. Uncommitted changes are saved and branches are kept."
-msgstr "\"Ngay lập tức\" xóa không gian làm việc sau một phút kể từ khi lưu trữ. Teardown chạy vào phút đó, và khôi phục sau đó sẽ chạy lại setup. Thay đổi chưa commit được lưu và các nhánh được giữ lại."
-
 msgid "Impersonates someone"
 msgstr "Mạo danh người khác"
 
@@ -12561,6 +12603,9 @@ msgstr "Workspace trên cloud không phụ thuộc máy, dựng trong vài giây
 msgid "macOS"
 msgstr "macOS"
 
+msgid "macOS shows notifications and plays their sound, so Do Not Disturb can silence it."
+msgstr "macOS hiển thị thông báo và phát âm thanh của chúng, nên chế độ Không làm phiền có thể tắt tiếng."
+
 msgid "macOS, Linux"
 msgstr "macOS, Linux"
 
@@ -12971,9 +13016,6 @@ msgstr "Độ tương phản tối thiểu"
 msgid "missed"
 msgstr "bị bỏ lỡ"
 
-msgid "Missed"
-msgstr "Bị bỏ lỡ"
-
 msgid "Missed <0>· 7d</0>"
 msgstr "Bị bỏ lỡ <0>· 7 ngày</0>"
 
@@ -13329,9 +13371,6 @@ msgstr "Cần trạng thái chat/tool-call trực tiếp (ToolUIPart, stream) ho
 msgid "Needs"
 msgstr "Cần có"
 
-msgid "Needs a retry"
-msgstr "Cần chạy lại"
-
 msgid "Needs Action"
 msgstr "Cần xử lý"
 
@@ -13343,6 +13382,9 @@ msgstr "Cần nhập thêm"
 
 msgid "Needs me"
 msgstr "Cần tôi xử lý"
+
+msgid "Needs retry"
+msgstr "Cần chạy lại"
 
 msgid "Needs tests"
 msgstr "Cần kiểm thử"
@@ -14767,6 +14809,9 @@ msgstr "Chỉ nhập giao diện từ các nguồn đáng tin cậy."
 msgid "Only its creator or an organization admin can change this agent"
 msgstr "Chỉ người tạo hoặc quản trị viên tổ chức mới có thể thay đổi agent này"
 
+msgid "Only me"
+msgstr "Chỉ mình tôi"
+
 msgid "Only on this machine: gitignored, and applied to every worktree of this repository. Any key set here replaces the shared one."
 msgstr "Chỉ trên máy này: được git bỏ qua và áp dụng cho mọi worktree của repository này. Mọi khóa đặt ở đây sẽ thay thế khóa dùng chung."
 
@@ -15514,6 +15559,9 @@ msgstr "Đã cập nhật URL tổ chức!"
 #. placeholder {0}: selectedOrg.name
 msgid "Organization: <0>{0}</0>"
 msgstr "Tổ chức: <0>{0}</0>"
+
+msgid "Organizations"
+msgstr "Tổ chức"
 
 msgid "Organize your work into teams. Tasks and integrations can sync per-team."
 msgstr "Sắp xếp công việc theo nhóm. Tác vụ và tích hợp có thể đồng bộ riêng cho từng nhóm."
@@ -17314,10 +17362,6 @@ msgstr "Đang đọc hoạt động của workspace"
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 
-msgctxt "cloud workspace status"
-msgid "Ready"
-msgstr "Sẵn sàng"
-
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -17537,9 +17581,6 @@ msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài 
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Đã bật truy cập relay, đang kết nối tới relay…"
-
-msgid "Release"
-msgstr "Bản phát hành"
 
 msgid "Release control"
 msgstr "Ngừng điều khiển"
@@ -18630,6 +18671,9 @@ msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm
 msgid "Run commands and navigate the application."
 msgstr "Chạy lệnh và điều hướng trong ứng dụng."
 
+msgid "Run history"
+msgstr "Lịch sử chạy"
+
 msgid "Run History"
 msgstr "Lịch sử chạy"
 
@@ -18650,9 +18694,6 @@ msgstr "Chạy theo lịch hoặc theo sự kiện, chạy khi cần, tạm dừ
 
 msgid "Run on any machine"
 msgstr "Chạy trên mọi máy"
-
-msgid "Run on this computer"
-msgstr "Chạy trên máy tính này"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Chạy song song các coding agent với Paradev"
@@ -19713,6 +19754,9 @@ msgstr "Thiết lập host qua SSH"
 msgid "Set up an automation"
 msgstr "Thiết lập tự động hóa"
 
+msgid "Set up cloud"
+msgstr "Thiết lập cloud"
+
 msgid "Set up Environment"
 msgstr "Thiết lập môi trường"
 
@@ -20471,6 +20515,9 @@ msgstr "Tạm hoãn"
 msgid "so a border on two edges of the rotated square always faces outward."
 msgstr "nên viền ở hai cạnh của hình vuông đã xoay luôn hướng ra ngoài."
 
+msgid "So cloud workspaces can check out your repositories."
+msgstr "Để không gian làm việc đám mây có thể lấy kho mã của bạn."
+
 msgid "So how did we get here?"
 msgstr "Vậy chúng tôi đã đến đây bằng cách nào?"
 
@@ -21209,6 +21256,9 @@ msgstr "Duy trì · số ngày hoạt động trong 30 ngày"
 msgid "Switch account"
 msgstr "Chuyển tài khoản"
 
+msgid "Switch account?"
+msgstr "Chuyển tài khoản?"
+
 msgid "Switch from Orca to {companyName}"
 msgstr "Chuyển từ Orca sang {companyName}"
 
@@ -21310,9 +21360,6 @@ msgstr "Chuyển workspace"
 
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
-
-msgid "Switched to this computer. Press send to run your prompt here."
-msgstr "Đã chuyển sang máy tính này. Nhấn Gửi để chạy prompt của bạn tại đây."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21711,6 +21758,9 @@ msgstr "Lượt chạy đó bị bỏ lỡ và không được thử lại. Dùn
 
 msgid "The 2026 bet"
 msgstr "Canh bạc 2026"
+
+msgid "The account each agent uses when it runs in the cloud."
+msgstr "Tài khoản mà mỗi agent dùng khi chạy trên đám mây."
 
 msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 msgstr "Tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu nên yêu cầu này đã dừng. Hãy chờ giới hạn được đặt lại, nhờ nhà cung cấp hoặc quản trị viên tăng giới hạn, hoặc chuyển sang tài khoản khác."
@@ -22228,9 +22278,6 @@ msgstr "Người dùng muốn chú giải chỉ hiển thị phím tắt.\n"
 msgid "The workspace could not be created."
 msgstr "Không thể tạo workspace."
 
-msgid "The workspace could not be queued to start."
-msgstr "Không thể đưa workspace vào hàng đợi để khởi động."
-
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."
 
@@ -22469,6 +22516,9 @@ msgstr "Environment này không có repository nào. Hãy tạo một environmen
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Môi trường này mở {environmentRepository}, không phải {repository}"
+
+msgid "This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it"
+msgstr "Environment này dùng bố cục lưu trữ cũ nên không thể khởi động workspace nữa. Hãy tạo một environment mới, rồi khởi động workspace từ environment đó"
 
 msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
 msgstr "Bản build hiện tại của môi trường này không có mẫu cho không gian làm việc mới. Hãy khôi phục một bản build trước đó trong lịch sử của môi trường, rồi khởi động lại không gian làm việc"
@@ -23138,9 +23188,6 @@ msgstr "Kích hoạt tự động hóa từ Gmail."
 msgid "Trigger automations from Teams channel messages."
 msgstr "Kích hoạt tự động hóa từ tin nhắn kênh Teams."
 
-msgid "Trigger not found"
-msgstr "Không tìm thấy trigger"
-
 msgid "Triggers"
 msgstr "Trigger"
 
@@ -23790,9 +23837,6 @@ msgstr "Cách dùng: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Dùng “{0}”"
 
-msgid "Use {builtInAgentLabel} instead"
-msgstr "Dùng {builtInAgentLabel} thay thế"
-
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư mục tuyệt đối."
 
@@ -24342,6 +24386,9 @@ msgstr "Chào mừng trở lại"
 
 msgid "Welcome to {appName}"
 msgstr "Chào mừng đến với {appName}"
+
+msgid "Welcome to cloud"
+msgstr "Chào mừng đến với cloud"
 
 msgid "Welcome to Paradev"
 msgstr "Chào mừng đến với Paradev"
@@ -25039,6 +25086,10 @@ msgstr "Bạn sẽ đứng <0>#{0}</0> trong {1}."
 msgid "You'd be one of the first on the board."
 msgstr "Bạn sẽ là một trong những người đầu tiên trên bảng."
 
+#. placeholder {0}: session.user.email
+msgid "You’ll be logged out of {0} so you can sign in with another account."
+msgstr "Bạn sẽ đăng xuất khỏi tài khoản {0} để có thể đăng nhập bằng tài khoản khác."
+
 msgid "You'll need to sign in again to use Paradev on this device."
 msgstr "Bạn sẽ phải đăng nhập lại để dùng Paradev trên thiết bị này."
 
@@ -25201,14 +25252,14 @@ msgstr "Gói của bạn không bao gồm môi trường đám mây."
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Gói của bạn không bao gồm môi trường đám mây. Nâng cấp trong Cài đặt, Thanh toán để tạo môi trường."
 
+msgid "Your plan now includes cloud workspaces. Agents run on a machine in the cloud, so they keep working when this computer is off."
+msgstr "Gói của bạn giờ đã bao gồm không gian làm việc đám mây. Agent chạy trên một máy trong đám mây, nên vẫn tiếp tục làm việc khi máy tính này tắt."
+
 msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
 msgstr "Gói của bạn chuyển sang {planName} vào {startDate}. Hôm nay không bị tính phí."
 
 msgid "Your prompt"
 msgstr "Prompt của bạn"
-
-msgid "Your prompt is sent when you finish."
-msgstr "Prompt của bạn sẽ được gửi khi bạn hoàn tất."
 
 msgid "Your rank"
 msgstr "Thứ hạng của bạn"

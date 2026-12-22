@@ -765,6 +765,7 @@ points you at `paradev start`.
 		{ flag: "--search <text>", description: "Substring match against workspace name or branch. Alias: -s." },
 		{ flag: "--tag <tag>", description: "Filter to workspaces carrying this tag (case-insensitive)." },
 		{ flag: "--archived", description: "List archived workspaces instead. Restore one with `workspaces unarchive`." },
+		{ flag: "--limit <n>", description: "Return at most this many workspaces, after the filters. Default: all." },
 	]}
 	output={`Array<{
   id: string;
@@ -782,7 +783,8 @@ points you at `paradev start`.
 >
 List workspaces. Host workspaces are host-owned; there is no org-wide listing
 (the desktop app is the cross-host view). `projectName` falls back to the raw
-project id when the host does not know the project's name.
+project id when the host does not know the project's name. Cloud rows leave
+out the prompt the workspace started with.
 </Command>
 
 <Command
@@ -881,7 +883,7 @@ cloud workspaces if your account has them, else this machine. Restore one with
   Archive in the desktop app. About a minute later its teardown runs and its
   chats and terminals stop. A terminal still open in a window stops once it is
   closed, and a workspace on the project's own checkout runs no teardown. The
-  host deletes it after its retention setting (3 days by default, in
+  host deletes it after its retention setting (1 day by default, in
   Settings → Git & worktrees) and keeps its branch. Uncommitted changes, but not gitignored files,
   are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
   project repo. A workspace that holds a nested repository, and a session with
@@ -954,7 +956,7 @@ Restore an archived workspace. Alias: `restore`. A cloud workspace keeps its
 disk within 7 days of archiving; after that it starts fresh from its
 environment. A workspace archived on a host comes back to the sidebar, and
 runs setup again if its teardown already ran. A host deletes a workspace after
-its retention setting (3 days by default).
+its retention setting (1 day by default).
 To get back its uncommitted changes after that, run
 `git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>`
 in the project repo. The saved changes stay in the repo until you delete the
@@ -1634,7 +1636,7 @@ Model is an override for one launch. Without `--model`, Paradev passes no
 model flag and the agent uses its own default. Ids match
 the desktop model picker: Claude takes a family alias (`fable`, `opus`,
 `sonnet`, `haiku`) that tracks the newest release, or a pinned id such as
-`claude-opus-5-5` or `claude-sonnet-5-5`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
+`claude-opus-5-6` or `claude-sonnet-5-6`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
 and the error names every id that agent accepts. For an agent that opens as a
 chat, the host checks the id against the models the chat reports, which can
 differ from this list. Agents without a model

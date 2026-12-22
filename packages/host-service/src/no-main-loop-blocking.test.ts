@@ -38,10 +38,7 @@ const RULES: Rule[] = [
 	{
 		name: "sync recursive fs (rmSync/cpSync)",
 		pattern: /\b(rmSync|cpSync)\b/,
-		allowedCounts: {
-			// Bounded: single attachment files, not repo trees.
-			"trpc/router/attachments/storage.ts": 2,
-		},
+		allowedCounts: {},
 		advice:
 			"rmSync/cpSync walk the whole tree on the event loop — deleting a large worktree stalls every response for seconds. Prefer `await rm/cp` from node:fs/promises: same result, but the walk runs on libuv's thread pool while the loop keeps serving.",
 	},

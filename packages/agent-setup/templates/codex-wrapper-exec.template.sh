@@ -53,8 +53,9 @@ _superset_configure_router() {
   [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -n "${SUPERSET_ORGANIZATION_ID:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
   [ -n "${SUPERSET_SANDBOX_WORKSPACE_ID:-}" ] || [ -x "{{SUPERSET_BIN}}" ] || return 0
   [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-codex" ] || return 0
-  # The user's own provider stays.
-  grep -qsE '^[[:space:]]*model_provider[[:space:]]*=' "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
+  # The user's own provider stays. "openai" is Codex's default, not their own.
+  grep -sE '^[[:space:]]*model_provider[[:space:]]*=' "${CODEX_HOME:-$HOME/.codex}/config.toml" \
+    | grep -qvE "^[[:space:]]*model_provider[[:space:]]*=[[:space:]]*(\"openai\"|'openai')[[:space:]]*(#.*)?\$" && return 0
   local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex-$SUPERSET_ORGANIZATION_ID"
   local _superset_router_url
   _superset_router_url="$(cat "$_superset_router_file" 2>/dev/null)"

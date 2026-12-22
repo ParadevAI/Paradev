@@ -1242,6 +1242,123 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	describe("launchdarkly_mcp", () => {
+		const member = (id: string, email: string, displayName: string) => ({
+			id,
+			email,
+			firstName: displayName.split(" ")[0],
+			lastName: displayName.split(" ")[1],
+			displayName,
+			teams: [{ key: "platform", name: "Platform" }],
+		});
+
+		const respondMemberSelf = (
+			result: ReturnType<typeof member>,
+			form: "text" | "structured",
+		) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({
+					url: String(url),
+					method: body.method ?? `[${init.method}]`,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const text = JSON.stringify(result);
+				const reply =
+					body.method === "tools/call"
+						? form === "structured"
+							? {
+									structuredContent: result,
+									content: [{ type: "text", text }],
+								}
+							: { content: [{ type: "text", text }] }
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result: reply }),
+					{
+						status: 200,
+						headers: {
+							"Content-Type": "application/json",
+							"mcp-session-id": "ld-session",
+						},
+					},
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = () =>
+			probeIdentity(
+				"launchdarkly_mcp",
+				connectorMethod(requireConnector("launchdarkly_mcp")),
+				"ld-oauth-test",
+			);
+
+		test("asks the MCP server's get-member-self tool with no arguments", async () => {
+			const calls = respondMemberSelf(
+				member("000000000000000000000001", "one@example.com", "Test One"),
+				"text",
+			);
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.launchdarkly.com/mcp",
+				method: "tools/call",
+				auth: "Bearer ld-oauth-test",
+				params: { name: "get-member-self", arguments: {} },
+			});
+			expect(calls.at(-1)?.method).toBe("[DELETE]");
+			expect(identity.account).toEqual({
+				id: "000000000000000000000001",
+				label: "one@example.com",
+			});
+			expect(identity.user).toEqual({
+				id: "000000000000000000000001",
+				label: "Test One",
+			});
+		});
+
+		test("gives two members two account ids", async () => {
+			respondMemberSelf(
+				member("000000000000000000000001", "one@example.com", "Test One"),
+				"structured",
+			);
+			const first = await probe();
+			respondMemberSelf(
+				member("000000000000000000000002", "two@example.com", "Test Two"),
+				"structured",
+			);
+			const second = await probe();
+
+			expect(first.account).toEqual({
+				id: "000000000000000000000001",
+				label: "one@example.com",
+			});
+			expect(second.account).toEqual({
+				id: "000000000000000000000002",
+				label: "two@example.com",
+			});
+			expect(second.account.id).not.toBe(first.account.id);
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -1800,6 +1917,42 @@ describe("authorizeUrl for a dynamic client", () => {
 					code_challenge_methods_supported: ["S256"],
 					client_id_metadata_document_supported: true,
 				},
+			"https://mcp.launchdarkly.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.launchdarkly.com/mcp",
+				authorization_servers: ["https://app.launchdarkly.com"],
+				scopes_supported: [
+					"reader",
+					"writer",
+					"observability",
+					"offline_access",
+				],
+			},
+			"https://app.launchdarkly.com/.well-known/oauth-authorization-server": {
+				issuer: "https://app.launchdarkly.com",
+				authorization_endpoint:
+					"https://app.launchdarkly.com/trust/oauth/authorize",
+				token_endpoint: "https://app.launchdarkly.com/trust/oauth/token",
+				registration_endpoint:
+					"https://app.launchdarkly.com/trust/oauth/register/dcr",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"client_credentials",
+				],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+					"none",
+				],
+				code_challenge_methods_supported: ["S256"],
+				scopes_supported: [
+					"reader",
+					"writer",
+					"observability",
+					"offline_access",
+				],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
@@ -1871,5 +2024,23 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.resend.com");
 		expect(url.searchParams.get("scope")).toBe("full_access");
+	});
+
+	test("launchdarkly_mcp uses the metadata document and asks for reader writer observability offline_access", async () => {
+		const url = await authorize("launchdarkly_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://app.launchdarkly.com/trust/oauth/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/launchdarkly_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe(
+			"https://mcp.launchdarkly.com/mcp",
+		);
+		expect(url.searchParams.get("scope")).toBe(
+			"reader writer observability offline_access",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });

@@ -134,17 +134,11 @@ export const listOrgRunsSchema = z.object({
 	cursor: z
 		.object({ createdAt: z.string().min(1), id: z.string().uuid() })
 		.optional(),
-	status: z.enum(["all", "failed", "missed"]).default("all"),
+	status: z.enum(["all", "failed", "missed", "unsuccessful"]).default("all"),
 	scope: z.enum(["all", "mine"]).default("all"),
 });
 
 export const runPayloadSchema = z.object({ runId: z.string().uuid() });
-
-export const parseRruleSchema = z.object({
-	rrule: rruleBody,
-	timezone: iana,
-	dtstart: z.coerce.date().optional(),
-});
 
 export const sessionKindSchema = z.enum(automationSessionKindValues);
 

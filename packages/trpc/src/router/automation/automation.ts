@@ -31,7 +31,6 @@ import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import {
 	describeSchedule,
 	nextOccurrenceAfter,
-	nextOccurrences,
 	parseRrule,
 } from "@superset/shared/rrule";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
@@ -89,7 +88,6 @@ import {
 	createAutomationSchema,
 	listOrgRunsSchema,
 	listRunsSchema,
-	parseRruleSchema,
 	runPayloadSchema,
 	setAutomationGroupSchema,
 	setAutomationPromptSchema,
@@ -191,6 +189,12 @@ async function archiveAutomation(
 	nudge(organizationId, "automation_runs");
 }
 
+const RUN_STATUS_FILTERS = {
+	failed: FAILED_RUN_STATUSES,
+	missed: MISSED_RUN_STATUSES,
+	unsuccessful: UNSUCCESSFUL_RUN_STATUSES,
+};
+
 /**
  * The one run query. Both run lists read through this: All runs org-wide, and
  * an automation's own history as the same list filtered to it. Two queries
@@ -200,7 +204,7 @@ function selectRuns(args: {
 	organizationId: string;
 	userId: string;
 	automationId?: string;
-	status?: "all" | "failed" | "missed";
+	status?: "all" | keyof typeof RUN_STATUS_FILTERS;
 	scope?: "all" | "mine";
 	cursor?: { createdAt: string; id: string };
 	limit: number;
@@ -240,11 +244,9 @@ function selectRuns(args: {
 				args.automationId
 					? eq(automationRuns.automationId, args.automationId)
 					: isNull(automations.archivedAt),
-				args.status === "failed"
-					? inArray(automationRuns.status, [...FAILED_RUN_STATUSES])
-					: args.status === "missed"
-						? inArray(automationRuns.status, [...MISSED_RUN_STATUSES])
-						: undefined,
+				args.status && args.status !== "all"
+					? inArray(automationRuns.status, [...RUN_STATUS_FILTERS[args.status]])
+					: undefined,
 				args.scope === "mine"
 					? eq(automations.ownerUserId, args.userId)
 					: undefined,
@@ -1202,62 +1204,6 @@ export const automationRouter = {
 			return { triggerId: trigger.id, token, prefix, rotatedAt };
 		}),
 
-	/**
-	 * Stores a provider-issued signing secret on a trigger, verbatim — an HMAC
-	 * verifier needs the raw key. Bearer-token kinds use `rotateWebhookSecret`.
-	 */
-	setTriggerSecret: personProcedure
-		.input(
-			z.object({
-				triggerId: z.string().uuid(),
-				secret: z.string().min(1).max(500),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
-
-			const [trigger] = await db
-				.select({
-					id: automationTriggers.id,
-					kind: automationTriggers.kind,
-					automationId: automationTriggers.automationId,
-				})
-				.from(automationTriggers)
-				.where(
-					and(
-						eq(automationTriggers.id, input.triggerId),
-						eq(automationTriggers.organizationId, organizationId),
-					),
-				)
-				.limit(1);
-
-			if (!trigger || trigger.kind === "webhook") {
-				throw userError({
-					code: "NOT_FOUND",
-					message: "Trigger not found",
-					i18nKey: "serverError.automation.triggerNotFound",
-				});
-			}
-			await getAutomationForUser(
-				ctx.session.user.id,
-				organizationId,
-				trigger.automationId,
-			);
-
-			const prefix = input.secret.slice(0, 12);
-			const rotatedAt = new Date();
-			await db
-				.update(automationTriggers)
-				.set({
-					secretHash: input.secret,
-					secretPrefix: prefix,
-					secretRotatedAt: rotatedAt,
-				})
-				.where(eq(automationTriggers.id, trigger.id));
-
-			return { triggerId: trigger.id, prefix, rotatedAt };
-		}),
-
 	/** Run history for a given automation (paginated). */
 	listRuns: personProcedure
 		.input(listRunsSchema)
@@ -1441,31 +1387,6 @@ export const automationRouter = {
 		}
 		return { succeeded, failed, missed, buckets };
 	}),
-
-	/** Validate an RRule body + preview its next occurrences. */
-	validateRrule: personProcedure
-		.input(parseRruleSchema)
-		.mutation(async ({ input }) => {
-			const dtstart = input.dtstart ?? new Date();
-			const { nextRunAt } = parseRrule({
-				rrule: input.rrule,
-				dtstart,
-				timezone: input.timezone,
-			});
-			return {
-				rrule: input.rrule,
-				dtstart,
-				timezone: input.timezone,
-				scheduleText: describeSchedule(input.rrule),
-				nextRunAt,
-				nextRuns: nextOccurrences({
-					rrule: input.rrule,
-					dtstart,
-					timezone: input.timezone,
-					count: 5,
-				}),
-			};
-		}),
 } satisfies TRPCRouterRecord;
 
 /**
