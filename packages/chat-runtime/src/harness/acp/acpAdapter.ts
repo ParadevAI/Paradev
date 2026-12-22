@@ -597,6 +597,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnUsedTools = false;
 	private modelSetSinceStart = false;
 	private speedPickedSinceStart = false;
+	/** The options as the agent last listed them, without a pick it has not answered. */
+	private reportedConfigOptions: SessionConfigOption[] = [];
 	/** The agent's toggle for each value of the merged speed option. */
 	private speedToggleIds = new Map<string, string>();
 	private picksBeforeContextReset: ChatSelections | null = null;
@@ -985,18 +987,17 @@ export class AcpAdapter implements HarnessAdapter {
 	): { configId: string; value: string } | undefined {
 		if (configId !== SPEED_OPTION_ID || this.speedToggleIds.size === 0)
 			return { configId, value };
-		const tier =
-			value === SPEED_OFF
-				? this.configOptions.find((option) => option.id === configId)
-						?.currentValue
-				: value;
-		const toggleId = tier ? this.speedToggleIds.get(tier) : undefined;
-		return toggleId
-			? {
-					configId: toggleId,
-					value: value === SPEED_OFF ? TOGGLE_OFF : TOGGLE_ON,
-				}
-			: undefined;
+		if (value !== SPEED_OFF) {
+			const toggleId = this.speedToggleIds.get(value);
+			return toggleId ? { configId: toggleId, value: TOGGLE_ON } : undefined;
+		}
+		const shown = this.configOptions.find(
+			(option) => option.id === configId,
+		)?.currentValue;
+		// With no tier on, the agent still answers a toggle set to off with its speed.
+		const [anyToggleId] = this.speedToggleIds.values();
+		const toggleId = this.speedToggleIds.get(shown ?? SPEED_OFF) ?? anyToggleId;
+		return toggleId ? { configId: toggleId, value: TOGGLE_OFF } : undefined;
 	}
 
 	private requestConfigOption(
@@ -1060,9 +1061,12 @@ export class AcpAdapter implements HarnessAdapter {
 					return;
 				}
 				// Only this pick is undone: other options may have changed since.
+				const reported = this.reportedConfigOptions.find(
+					(option) => option.id === configId,
+				);
 				this.configOptions = this.configOptions.map((option) =>
 					listed && option.id === configId && option.currentValue === value
-						? { ...option, currentValue: changed?.currentValue }
+						? { ...option, currentValue: reported?.currentValue }
 						: option,
 				);
 				this.emitSession({
@@ -1080,7 +1084,7 @@ export class AcpAdapter implements HarnessAdapter {
 			});
 		return request.then(
 			() => {
-				// A speed is saved for later chats, so it counts only when the agent reports it.
+				// A speed is saved for later chats, so a reply that lists another speed does not count.
 				const reported = this.configOptions.find(
 					(option) => option.id === configId,
 				);
@@ -2636,6 +2640,7 @@ export class AcpAdapter implements HarnessAdapter {
 			];
 		});
 		this.configOptions = this.mergeSpeedToggles(listed);
+		this.reportedConfigOptions = this.configOptions;
 		const mode = this.options.clientApprovalModes
 			? undefined
 			: this.configOptions.find((option) => option.category === "mode");

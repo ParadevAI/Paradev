@@ -130,7 +130,7 @@ export function useAppCommands({
 			...(speed && fastTier && onSetConfigOption
 				? {
 						fast: {
-							on: speed.currentValue !== SPEED_OFF,
+							on: (speed.currentValue ?? SPEED_OFF) !== SPEED_OFF,
 							set: (on: boolean) =>
 								onSetConfigOption(speed.id, on ? fastTier.id : SPEED_OFF),
 						},

@@ -7601,6 +7601,41 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("refused picks leave an option at the value the agent last listed", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = SPEED_TOGGLES;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		agent.holdSelections = true;
+		const ultrafast = adapter.setConfigOption("speed", "ultrafast");
+		const off = adapter.setConfigOption("speed", "off");
+		await flush();
+		agent.rejectFirstSelection();
+		agent.rejectFirstSelection();
+
+		expect(await ultrafast).toBe(false);
+		expect(await off).toBe(false);
+		await flush();
+		expect(optionValues(events)).toEqual({ speed: "off" });
+
+		await adapter.dispose();
+	});
+
+	it("asks the agent for an explicit off at standard speed", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = SPEED_TOGGLES;
+		const { adapter } = startAdapter(agent);
+		await flush();
+
+		expect(await adapter.setConfigOption("speed", "off")).toBe(true);
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "fast-mode", type: "boolean", value: false },
+		]);
+
+		await adapter.dispose();
+	});
+
 	it("turns fast mode on once the agent has taken the start model", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
