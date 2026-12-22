@@ -1,4 +1,6 @@
 import { afterAll, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const seen: Headers[] = [];
@@ -63,10 +65,19 @@ const api = Bun.serve({
 		if (request.method === "POST") bodies.push(await request.text());
 		const url = new URL(request.url);
 		asked.push(`${url.pathname}${url.search}`);
+		const file = /^\/cli\/files\/([^/]+)\/content$/.exec(url.pathname)?.[1];
+		if (file)
+			return new Response(`bytes of ${file}`, {
+				headers: { "x-dev-file-name": "image.png" },
+			});
 		return Response.json(answers[url.pathname] ?? { people: [], devs: [] });
 	},
 });
-afterAll(() => api.stop(true));
+const agentDir = mkdtempSync(join(tmpdir(), "dev-cli-"));
+afterAll(() => {
+	api.stop(true);
+	rmSync(agentDir, { recursive: true, force: true });
+});
 
 async function output(...args: string[]) {
 	asked.length = 0;
@@ -77,6 +88,7 @@ async function output(...args: string[]) {
 				PATH: process.env.PATH ?? "",
 				DEV_API_URL: api.url.href,
 				DEV_GROUP_ID: "chat-1",
+				DEV_AGENT_DIR: agentDir,
 			},
 			stdout: "pipe",
 			stderr: "pipe",
@@ -197,4 +209,12 @@ test("dev automations lists and pauses by id", async () => {
 	const paused = await output("automations", "pause", WATCH.id);
 	expect(paused.asked).toEqual([`/cli/automations/${WATCH.id}/pause`]);
 	expect(paused.printed).toContain("(paused, made by you)");
+});
+
+test("dev file get keeps two files of the same name apart, each at the path it prints", async () => {
+	const first = (await output("file", "get", "file-1")).printed.trim();
+	const second = (await output("file", "get", "file-2")).printed.trim();
+	expect(first).toEndWith("/image.png");
+	expect(readFileSync(first, "utf8")).toBe("bytes of file-1");
+	expect(readFileSync(second, "utf8")).toBe("bytes of file-2");
 });
