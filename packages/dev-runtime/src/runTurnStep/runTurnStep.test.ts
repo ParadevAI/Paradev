@@ -375,6 +375,46 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual([]);
 	});
 
+	test("a step past its time that started an agent kept in the turn still waits for it", async () => {
+		const { log } = memoryLog();
+		const { box } = fakeBox();
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("agent", {
+						description: "the rent",
+						prompt: "Find the rent",
+						run_in_background: false,
+					}),
+					fauxToolCall("ls", {}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("not asked"),
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box: {
+					...box,
+					readdir: async () => {
+						await new Promise((resolve) => setTimeout(resolve, 50));
+						return [];
+					},
+				},
+				subagents: {
+					start: async () => ({ id: "helper-1" }),
+					message: async () => "queued",
+				},
+				background: noBackground,
+				model,
+				budgetMs: 1,
+				requestRoomMs: 5,
+			}),
+		);
+		expect(result).toMatchObject({ state: "waiting", waiting: ["helper-1"] });
+	});
+
 	test("a step that throws after a command ran, retried, runs the command once", async () => {
 		const boxCwd = mkdtempSync(join(root, "box-"));
 		const box = localClient(boxCwd);

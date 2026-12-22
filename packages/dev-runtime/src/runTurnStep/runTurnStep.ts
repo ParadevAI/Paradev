@@ -842,7 +842,7 @@ export async function runTurnStep(
 			failedAfterReply(error);
 			return { ...(await ended("done", error)), replied: true as const };
 		};
-		if (pastDeadline)
+		if (pastDeadline && !asked && waiting.length === 0)
 			return {
 				state: "continue",
 				usage,
