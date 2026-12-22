@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { createBoxClient } from "../boxClient/index.ts";
+import { localBox } from "../localBox/index.ts";
 import { ownerNotesPrompt } from "../prompt/memory/memory.ts";
 import {
-	AGENT_FILE_READS_AT_ONCE,
-	type AgentFilesHost,
 	agentFileReader,
 	agentSkillFiles,
 	LARGEST_AGENT_FILE_READ,
@@ -10,70 +12,35 @@ import {
 	readAgentFiles,
 } from "./agentFiles.ts";
 
-class NotFound extends Error {
-	readonly code = "NOT_FOUND";
-}
-
-/** A host with only these files, by path under `/agent`, as the box client answers for them. */
-function folderHost(
-	files: Record<string, string>,
-	fail?: { path: string; error: Error },
-): AgentFilesHost & { reads: string[] } {
-	const tree = new Map(
-		Object.entries(files).map(([path, content]) => [`/agent/${path}`, content]),
-	);
-	const isDir = (path: string) =>
-		[...tree.keys()].some((key) => key.startsWith(`${path}/`));
-	const reads: string[] = [];
-	return {
-		reads,
-		async readdir({ path }) {
-			if (path === fail?.path) throw fail.error;
-			if (!isDir(path)) throw new NotFound(path);
-			const names = new Map<string, boolean>();
-			for (const key of tree.keys()) {
-				if (!key.startsWith(`${path}/`)) continue;
-				const [name = "", ...rest] = key.slice(path.length + 1).split("/");
-				names.set(name, rest.length > 0);
-			}
-			return [...names].map(([name, isDirectory]) => ({ name, isDirectory }));
-		},
-		async stat({ path }) {
-			const content = tree.get(path);
-			if (content === undefined)
-				return isDir(path)
-					? {
-							exists: true,
-							isFile: false,
-							isDirectory: true,
-							size: 0,
-							mtimeMs: 0,
-						}
-					: { exists: false };
-			return {
-				exists: true,
-				isFile: true,
-				isDirectory: false,
-				size: Buffer.byteLength(content),
-				mtimeMs: 0,
-			};
-		},
-		async readFile({ path }) {
-			reads.push(path);
-			const content = tree.get(path);
-			if (content === undefined) throw new NotFound(path);
-			return {
-				base64: Buffer.from(content).toString("base64"),
-				size: Buffer.byteLength(content),
-			};
-		},
-	};
+/** A box whose agent folder has only these files, and the calls made to it. */
+function folderBox(files: Record<string, string>) {
+	const box = localBox();
+	for (const [path, content] of Object.entries(files)) {
+		const full = join(box.dirs.agent, path);
+		mkdirSync(dirname(full), { recursive: true });
+		writeFileSync(full, content);
+	}
+	const calls: string[] = [];
+	const client = createBoxClient({
+		box: async () => ({
+			...box.commands,
+			run: (input) => {
+				calls.push("run");
+				return box.commands.run(input);
+			},
+			readFile: (path) => {
+				calls.push("readFile");
+				return box.commands.readFile(path);
+			},
+		}),
+	});
+	return { box, client, calls };
 }
 
 const folder = {
 	"AGENTS.md": "Track bills and rent.",
 	"rules/chat-1.md": "- Be short.",
-	"rules/chat-2.md": "another chat's rules",
+	"rules/chat-2.md": "- Another chat's rules.",
 	"memory/2026-12.md": "a note the prompt does not use",
 	"rules/old/chat-2.md": "in a folder",
 	"rules/notes.txt": "not markdown",
@@ -85,9 +52,9 @@ const folder = {
 };
 
 describe("the Dev's files", () => {
-	test("are AGENTS.md, this chat's rules, memory/you.md and skills; nothing else is read", async () => {
-		const host = folderHost(folder);
-		const files = await readAgentFiles(host, {
+	test("are AGENTS.md, this chat's rules, memory/you.md and skills, read with one call to the box", async () => {
+		const { client, calls } = folderBox(folder);
+		const files = await readAgentFiles(client, {
 			chatId: "chat-1",
 			maxBytes: 1024,
 		});
@@ -97,109 +64,87 @@ describe("the Dev's files", () => {
 			{ path: "memory/you.md", content: "- Mornings." },
 			{ path: "skills/budget/SKILL.md", content: "budget" },
 		]);
-		expect(host.reads.sort()).toEqual([
-			"/agent/AGENTS.md",
-			"/agent/memory/you.md",
-			"/agent/rules/chat-1.md",
-			"/agent/skills/budget/SKILL.md",
-		]);
+		expect(calls).toEqual(["run"]);
 	});
 
-	test("leave memory/you.md unread once the owner's notes are stored", async () => {
-		const host = folderHost(folder);
-		await readAgentFiles(host, {
-			chatId: "chat-1",
+	test("leave memory/you.md out once the owner's notes are stored, and with no chat hold every chat's rules", async () => {
+		const files = await readAgentFiles(folderBox(folder).client, {
 			maxBytes: 1024,
 			ownerNotes: false,
 		});
-		expect(host.reads).not.toContain("/agent/memory/you.md");
+		expect(files.map((file) => file.path)).toEqual([
+			"AGENTS.md",
+			"rules/chat-1.md",
+			"rules/chat-2.md",
+			"skills/budget/SKILL.md",
+		]);
 	});
 
-	test("are at most MAX_DEV_SKILL_FILES skill files, read a few at a time", async () => {
+	test("are at most MAX_DEV_SKILL_FILES skill files", async () => {
 		const skills = Object.fromEntries(
 			Array.from({ length: MAX_DEV_SKILL_FILES + 5 }, (_, i) => [
 				`skills/s${String(i).padStart(4, "0")}/SKILL.md`,
 				"skill",
 			]),
 		);
-		const host = folderHost(skills);
-		let open = 0;
-		let most = 0;
-		const read = host.readFile;
-		host.readFile = async (input) => {
-			most = Math.max(most, ++open);
-			await Promise.resolve();
-			open--;
-			return read(input);
-		};
-		const files = await readAgentFiles(host, {
+		const files = await readAgentFiles(folderBox(skills).client, {
 			chatId: "chat-1",
 			maxBytes: 64,
 		});
 		expect(files).toHaveLength(MAX_DEV_SKILL_FILES);
-		expect(most).toBeLessThanOrEqual(AGENT_FILE_READS_AT_ONCE);
 	});
 
-	test("asks the box to refuse a file over the largest read, and leaves it out", async () => {
-		const host = folderHost({ "AGENTS.md": "grew after stat" });
-		const asked: (number | undefined)[] = [];
-		host.readFile = async ({ maxBytes }) => {
-			asked.push(maxBytes);
-			throw Object.assign(new Error("too large"), {
-				code: "PAYLOAD_TOO_LARGE",
-			});
-		};
+	test("include a skill the Dev linked into its folder", async () => {
+		const { box, client } = folderBox({ "shared/plan/SKILL.md": "plan" });
+		mkdirSync(join(box.dirs.agent, "skills"));
+		symlinkSync(
+			join(box.dirs.agent, "shared/plan"),
+			join(box.dirs.agent, "skills/plan"),
+		);
 		expect(
-			await readAgentFiles(host, { chatId: "chat-1", maxBytes: 64 }),
-		).toEqual([]);
-		expect(asked).toEqual([LARGEST_AGENT_FILE_READ]);
+			await readAgentFiles(client, { chatId: "chat-1", maxBytes: 64 }),
+		).toEqual([{ path: "skills/plan/SKILL.md", content: "plan" }]);
 	});
 
-	test("are cut to maxBytes, and one too large to read whole is left out", async () => {
-		const host = folderHost({
+	test("are cut to maxBytes, and one over the largest read is left out", async () => {
+		const { client } = folderBox({
 			"AGENTS.md": "abcdefgh",
 			"memory/you.md": "x".repeat(LARGEST_AGENT_FILE_READ + 1),
 		});
 		expect(
-			await readAgentFiles(host, { chatId: "chat-1", maxBytes: 3 }),
+			await readAgentFiles(client, { chatId: "chat-1", maxBytes: 3 }),
 		).toEqual([{ path: "AGENTS.md", content: "abc" }]);
-		expect(host.reads).toEqual(["/agent/AGENTS.md"]);
 	});
 
-	test("are none when the folder is not there, and another error fails the read", async () => {
+	test("are none when the folder is empty, and a box that is down fails the read", async () => {
+		const { box, client } = folderBox({});
 		expect(
-			await readAgentFiles(folderHost({}), { chatId: "chat-1", maxBytes: 64 }),
+			await readAgentFiles(client, { chatId: "chat-1", maxBytes: 64 }),
 		).toEqual([]);
-		const broken = folderHost(folder, {
-			path: "/agent/skills",
-			error: new Error("the box went away"),
-		});
+		box.up = false;
 		await expect(
-			readAgentFiles(broken, { chatId: "chat-1", maxBytes: 64 }),
-		).rejects.toThrow("the box went away");
+			readAgentFiles(client, { chatId: "chat-1", maxBytes: 64 }),
+		).rejects.toThrow("the box is not running");
 	});
 
-	test("the prompt reads AGENTS.md from them", async () => {
-		const files = await readAgentFiles(folderHost(folder), {
-			chatId: "chat-1",
-			maxBytes: 1024,
-		});
+	test("the prompt reads AGENTS.md from them", () => {
 		const [section] = ownerNotesPrompt({
 			agentDir: "/agent",
 			identity: { kind: "personal", name: "Juniper", ownerName: "alice" },
 			ownerOneToOne: false,
-			read: agentFileReader(files),
+			read: agentFileReader([
+				{ path: "AGENTS.md", content: "Track bills and rent." },
+			]),
 		});
 		expect(section).toContain("Track bills and rent.");
 	});
 
-	test("give the skill store only the skill files", async () => {
-		const files = await readAgentFiles(folderHost(folder), {
-			chatId: "chat-1",
-			maxBytes: 1024,
-		});
-		expect(agentSkillFiles(files)).toEqual({
-			"skills/budget/SKILL.md": "budget",
-		});
+	test("give the skill store only the skill files", () => {
+		expect(
+			agentSkillFiles([
+				{ path: "AGENTS.md", content: "Track bills and rent." },
+				{ path: "skills/budget/SKILL.md", content: "budget" },
+			]),
+		).toEqual({ "skills/budget/SKILL.md": "budget" });
 	});
 });

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
 import {
 	mkdirSync,
 	mkdtempSync,
@@ -30,6 +30,7 @@ const {
 	users,
 } = await import("@superset/db/schema");
 const {
+	AGENT_FILES_SCRIPT,
 	JOB_ENV,
 	MKDIR_SCRIPT,
 	OUTPUT_SCRIPT,
@@ -54,6 +55,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 const { endLostHelpers, HELPER_CLAIM_MS } = await import("./helpers");
 const { inlineTurnRuns } = await import("./inline-runs");
 const { runFunctionStep } = await import("./function-turn");
+const { copiedAgentFiles } = await import("./agent-files");
 const { claimTurn, enqueueTurn, finishTurn } = await import("./engine");
 const { connectUrl } = await import("../../plugins/proxy/resolve-target");
 const { setChatsTurnRuntime } = await import("./runtime");
@@ -109,6 +111,7 @@ for (const [path, content] of Object.entries(agentFiles)) {
 }
 const box = localBox({ root: folder });
 const SCRIPTS = new Map([
+	[AGENT_FILES_SCRIPT, "agentFiles"],
 	[STAT_SCRIPT, "stat"],
 	[READDIR_SCRIPT, "readdir"],
 	[MKDIR_SCRIPT, "mkdir"],
@@ -116,13 +119,14 @@ const SCRIPTS = new Map([
 	[WATCHER_SCRIPT, "watch"],
 	[OUTPUT_SCRIPT, "output"],
 ]);
-const FILE_READS = ["readFile", "readdir", "stat"];
 const BOX_PATH = /(?<=^|["' ])\/(agent|tmp\/dev-agents|home\/dev)(?=[/"']|$)/g;
 const inFolder = (text: string) =>
 	text.replace(BOX_PATH, (_, top: string) =>
 		join(folder, top.replace(/^tmp\//, "")),
 	);
 const commandEnvs: Record<string, string>[] = [];
+/** The call that copies the Dev's files when a turn has ended. */
+const COPIES_FILES = "agentFiles ";
 
 /** The Dev's box: a local box at a temp folder for `/agent` and helpers' scratch. It runs file scripts and commands, and records each call. */
 const boxCommands: BoxCommands = {
@@ -130,8 +134,10 @@ const boxCommands: BoxCommands = {
 	async run(call) {
 		const name = SCRIPTS.get(call.script);
 		const raw = call.env[SCRIPT_INPUT_ENV] ?? "{}";
-		const input = JSON.parse(raw) as { path?: string };
-		execCalls.push(`${name ?? "script"} ${input.path ?? ""}`);
+		const input = JSON.parse(raw) as { path?: string; ownerNotes?: boolean };
+		execCalls.push(
+			`${name ?? "script"} ${input.ownerNotes ? "with memory/you.md" : (input.path ?? "")}`,
+		);
 		if (!name) throw new Error("not in this test: a script that is not named");
 		if (name === "watch")
 			commandEnvs.push(JSON.parse(call.env[JOB_ENV] ?? "{}"));
@@ -325,7 +331,7 @@ afterAll(async () => {
 	rmSync(folder, { recursive: true, force: true });
 });
 
-test("a function turn starts the box, reads the Dev's files, and replies in one step on the chat's open session", async () => {
+test("a new Dev's first function turn starts the box, reads the Dev's files, and replies in one step on the chat's open session", async () => {
 	flagOn = true;
 	deps = testDeps(undefined, 0);
 	setChatsTurnRuntime(deps);
@@ -337,16 +343,7 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		"dev: hi from a step",
 	]);
 	expect(woken).toEqual([devId]);
-	expect(
-		execCalls.filter((call) => call.startsWith("readFile ")).sort(),
-	).toEqual([
-		"readFile /agent/AGENTS.md",
-		"readFile /agent/memory/you.md",
-		"readFile /agent/skills/budget/SKILL.md",
-	]);
-	expect(
-		[...new Set(execCalls.map((call) => call.split(" ")[0]))].sort(),
-	).toEqual([...FILE_READS].sort());
+	expect(execCalls).toEqual(["agentFiles with memory/you.md", COPIES_FILES]);
 	expect(started).toEqual([]);
 	const [turn] = await db
 		.select()
@@ -371,6 +368,62 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		previousSessionId: null,
 		archivedAt: null,
 	});
+});
+
+test("a plain reply of a Dev whose files are copied does not start the box or run anything in it", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0);
+	const status = spyOn(deps.boxes, "status");
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "hello" });
+	await runs.idle();
+	await deps.boxes.stop(devId);
+	woken.length = 0;
+	execCalls.length = 0;
+	status.mockClear();
+
+	await owner.chats.sendMessage({ groupId, text: "hello again" });
+	await runs.idle();
+
+	expect((await thread(groupId)).at(-1)).toBe("dev: hi from a step");
+	expect({
+		wakes: woken.length,
+		scripts: execCalls.length,
+		status: status.mock.calls.length,
+	}).toEqual({ wakes: 0, scripts: 0, status: 1 });
+	expect(await devStatus(devId)).toBe("stopped");
+});
+
+test("a file the Dev changes in a turn is in the copy its next turn reads", async () => {
+	flagOn = true;
+	const note = "skills/trips/SKILL.md";
+	deps = testDeps(undefined, 0, {
+		script: {
+			act: (prompt) =>
+				prompt.includes("learn trips")
+					? {
+							name: "bash",
+							arguments: {
+								command: `mkdir -p ${dirname(note)} && echo "Plan by train." > ${note}`,
+							},
+						}
+					: undefined,
+		},
+	});
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "hello" });
+	await runs.idle();
+	const paths = async () =>
+		(await copiedAgentFiles(devId, groupId))?.map((file) => file.path).sort();
+	expect(await paths()).toEqual(["AGENTS.md", "skills/budget/SKILL.md"]);
+
+	await owner.chats.sendMessage({ groupId, text: "learn trips" });
+	await runs.idle();
+
+	expect(await paths()).toEqual(["AGENTS.md", "skills/budget/SKILL.md", note]);
+	rmSync(join(folder, "agent", dirname(note)), { recursive: true });
 });
 
 test("a command a function turn runs in the box has the turn's token in its env", async () => {
@@ -434,7 +487,7 @@ test("a Dev's first function turn imports memory/you.md once, and its tool chang
 	});
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
-	const youMd = "readFile /agent/memory/you.md";
+	const youMd = "agentFiles with memory/you.md";
 	await owner.chats.sendMessage({ groupId, text: "hello" });
 	await runs.idle();
 	expect(execCalls).toContain(youMd);
@@ -442,7 +495,6 @@ test("a Dev's first function turn imports memory/you.md once, and its tool chang
 	execCalls.length = 0;
 	await owner.chats.sendMessage({ groupId, text: "I like evenings now" });
 	await runs.idle();
-	expect(execCalls.length).toBeGreaterThan(0);
 	expect(execCalls).not.toContain(youMd);
 	expect(await storedOwnerNotes(devId)).toBe("- Evenings.");
 	expect(await owner.chats.devMemory({ groupId, devId })).toMatchObject({
@@ -508,7 +560,7 @@ test("a reply with replyTo quotes the message its id names", async () => {
 	expect(reply?.replyToId).toBe(asked?.id ?? "missing");
 });
 
-test("with a 1 ms budget a turn runs several steps and ends done", async () => {
+test("with a 1 ms budget a turn runs several steps, reads the Dev's files for the first one only, and ends done", async () => {
 	flagOn = true;
 	deps = testDeps(1, 3);
 	setChatsTurnRuntime(deps);
@@ -527,6 +579,7 @@ test("with a 1 ms budget a turn runs several steps and ends done", async () => {
 		.from(chatsTurns)
 		.where(eq(chatsTurns.agentId, devId));
 	expect(turn && (await stepsLogged(turn))).toBe(5);
+	expect(execCalls).toEqual(["agentFiles with memory/you.md", COPIES_FILES]);
 	expect(turn).toMatchObject({ status: "ended", error: null });
 });
 
@@ -1056,6 +1109,45 @@ test("past the limit the session hands over, and the next turn starts from the n
 		expect(rows[0]?.stepKey).toBe(HANDOVER_KEY);
 		expect(handoverNoteOf(rows)).toBe(note);
 	}
+});
+
+/** Counts how often the whole of a session's log is read. */
+function countLogReads(turns: TurnDeps) {
+	const { functionTurns } = turns;
+	if (!functionTurns) throw new Error("no function turns");
+	const counted = { reads: 0 };
+	turns.functionTurns = {
+		...functionTurns,
+		sessionLog: (sessionId) => {
+			const log = functionTurns.sessionLog(sessionId);
+			return {
+				...log,
+				read: () => {
+					counted.reads++;
+					return log.read();
+				},
+			};
+		},
+	};
+	return counted;
+}
+
+test("a step reads its session's log once, also when the session then hands over", async () => {
+	flagOn = true;
+	deps = testDeps(undefined, 0, {
+		rollover: { tokens: 1, windowShare: 1, compactions: 99 },
+	});
+	const log = countLogReads(deps);
+	setChatsTurnRuntime(deps);
+	const { groupId, devId } = await newDev();
+	await owner.chats.sendMessage({ groupId, text: "hello" });
+	await runs.idle();
+	expect(log.reads).toBe(1);
+	const sessions = await db
+		.select({ id: chatsSessions.id })
+		.from(chatsSessions)
+		.where(eq(chatsSessions.agentId, devId));
+	expect(sessions).toHaveLength(2);
 });
 
 test("a turn whose session log is gone starts a new session from the chat's recent messages", async () => {

@@ -11,6 +11,7 @@ import {
 	jobIdForCall,
 } from "@superset_sh/harness/embed";
 import {
+	AGENT_FILES_SCRIPT,
 	JOB_ENV,
 	LIST_SCRIPT,
 	MAX_WAIT_MS,
@@ -86,6 +87,19 @@ export interface BoxClient extends HostClient {
 		take?: boolean;
 		tailBytes?: number;
 	}): Promise<JobReport | null>;
+	/** The text of the files the Dev's prompt is made of, by path in its folder, and the ones too large to read. */
+	agentFiles(input: {
+		agentDir?: string;
+		/** Without it, the rules of every chat. */
+		chatId?: string;
+		ownerNotes: boolean;
+		maxBytes: number;
+		largest: number;
+		maxSkills: number;
+	}): Promise<{
+		files: { path: string; content: string }[];
+		tooLarge: { path: string; size: number }[];
+	}>;
 	/** Stops the session's running jobs except `except`; the ids it stopped. */
 	stopSession(input: {
 		sessionId: string;
@@ -338,6 +352,10 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 			})) as HostJob[],
 		jobStatus: async (input) =>
 			(await runScript(STATUS_SCRIPT, input)) as JobReport | null,
+		agentFiles: async (input) =>
+			(await runScript(AGENT_FILES_SCRIPT, input)) as Awaited<
+				ReturnType<BoxClient["agentFiles"]>
+			>,
 		stopSession: async (input) =>
 			(await runScript(STOP_SESSION_SCRIPT, input)) as string[],
 	};
@@ -370,6 +388,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		features: raw.features,
 		list: after(raw.list),
 		jobStatus: after(raw.jobStatus),
+		agentFiles: after(raw.agentFiles),
 		stopSession: after(raw.stopSession),
 	};
 }

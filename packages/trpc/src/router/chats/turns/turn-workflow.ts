@@ -1,3 +1,4 @@
+import type { AgentFile } from "@superset/dev-runtime/agentFiles";
 import { createHook, FatalError, getStepMetadata, sleep } from "workflow";
 import { fireTask } from "../tasks/chat-tasks";
 import {
@@ -60,6 +61,7 @@ async function functionStep(
 	turnId: string,
 	step: number,
 	resumeInput?: string,
+	files?: AgentFile[],
 ) {
 	"use step";
 	return runFunctionStep(
@@ -68,6 +70,7 @@ async function functionStep(
 		step,
 		getStepMetadata().attempt,
 		resumeInput,
+		files,
 	);
 }
 

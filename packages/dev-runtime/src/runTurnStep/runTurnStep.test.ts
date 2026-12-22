@@ -1007,6 +1007,54 @@ describe("runTurnStep", () => {
 	});
 });
 
+/** The log of a session in which turn-0 ran. */
+async function sessionWithOneTurn(): Promise<TranscriptRow[]> {
+	const { log, rows } = memoryLog();
+	await runTurnStep(
+		stepInput(
+			{
+				sessionLog: log,
+				box: fakeBox().box,
+				model: await scriptedModel([fauxAssistantMessage("Noted.")]),
+			},
+			{ id: "turn-0" },
+		),
+	);
+	return rows;
+}
+
+describe("the session's transcript", () => {
+	test("is not read again when the caller has it, and a session due for a fresh one comes back whole, as its log holds it", async () => {
+		const { log, rows } = memoryLog();
+		rows.push(...(await sessionWithOneTurn()));
+		let reads = 0;
+		const counted: SessionLog = {
+			...log,
+			read: () => {
+				reads++;
+				return log.read();
+			},
+		};
+		const result = await runTurnStep(
+			stepInput(
+				{
+					sessionLog: counted,
+					rows: await log.read(),
+					box: fakeBox().box,
+					model: await scriptedModel([fauxAssistantMessage("Noted again.")]),
+					rollover: { tokens: 1, windowShare: 1, compactions: 99 },
+				},
+				{ id: "turn-2" },
+			),
+		);
+		expect(reads).toBe(0);
+		expect(result.rollover).toBe("context");
+		expect(JSON.parse(JSON.stringify(result.entries))).toEqual(
+			JSON.parse(JSON.stringify(rows.map((row) => row.entry))),
+		);
+	});
+});
+
 describe("a failure after the turn's reply", () => {
 	const replies = (last: FauxResponseStep) => [
 		fauxAssistantMessage([fauxToolCall("reply", { text: "Booked for 10." })], {

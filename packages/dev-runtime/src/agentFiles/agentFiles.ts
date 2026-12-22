@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { HostClient } from "@superset_sh/harness/embed";
+import type { BoxClient } from "../boxClient/index.ts";
 import { AGENT_DIR } from "../definition/definition.ts";
 import type { ReadAgentFile } from "../prompt/memory/memory.ts";
 
@@ -9,115 +9,39 @@ export interface AgentFile {
 	content: string;
 }
 
-/** The box client refuses a file larger than `maxBytes`. */
-export type AgentFilesHost = Pick<HostClient, "stat" | "readdir"> & {
-	readFile(input: {
-		path: string;
-		maxBytes?: number;
-	}): ReturnType<HostClient["readFile"]>;
-};
-
-/** The box client reads a file whole or not at all, so a larger file is left out rather than read to be cut. */
+/** A larger file is left out of the prompt rather than read to be cut. */
 export const LARGEST_AGENT_FILE_READ = 1024 * 1024;
 
-/** A Dev's own skills read for a step; more are left out of its skill index. */
+/** A Dev's own skills read for a turn; more are left out of its skill index. */
 export const MAX_DEV_SKILL_FILES = 100;
-export const AGENT_FILE_READS_AT_ONCE = 8;
-
-type Entry = { name: string; isDirectory: boolean };
-
-const byName = (a: Entry, b: Entry) => (a.name < b.name ? -1 : 1);
-
-const hasCode = (error: unknown, code: string) =>
-	error instanceof Error && "code" in error && error.code === code;
-
-const isMissing = (error: unknown) => hasCode(error, "NOT_FOUND");
-
-async function list(host: AgentFilesHost, path: string): Promise<Entry[]> {
-	try {
-		return (await host.readdir({ path })).sort(byName);
-	} catch (error) {
-		if (isMissing(error)) return [];
-		throw error;
-	}
-}
-
-async function readText(
-	host: AgentFilesHost,
-	path: string,
-	maxBytes: number,
-): Promise<string | null> {
-	const info = await host.stat({ path });
-	if (!info.exists || !info.isFile) return null;
-	if (info.size > LARGEST_AGENT_FILE_READ) {
-		console.warn(
-			`[dev-runtime] ${path} is ${info.size} bytes, over ${LARGEST_AGENT_FILE_READ}: left out of the prompt`,
-		);
-		return null;
-	}
-	try {
-		const { base64 } = await host.readFile({
-			path,
-			maxBytes: LARGEST_AGENT_FILE_READ,
-		});
-		return Buffer.from(base64, "base64").subarray(0, maxBytes).toString("utf8");
-	} catch (error) {
-		if (isMissing(error)) return null;
-		if (hasCode(error, "PAYLOAD_TOO_LARGE")) {
-			console.warn(
-				`[dev-runtime] ${path} is over ${LARGEST_AGENT_FILE_READ} bytes: left out of the prompt`,
-			);
-			return null;
-		}
-		throw error;
-	}
-}
-
-async function inBatches<T, R>(
-	items: T[],
-	size: number,
-	each: (item: T) => Promise<R>,
-): Promise<R[]> {
-	const out: R[] = [];
-	for (let i = 0; i < items.length; i += size)
-		out.push(...(await Promise.all(items.slice(i, i + size).map(each))));
-	return out;
-}
 
 /**
- * The Dev's files a step's prompt reads, from its folder on the host: `AGENTS.md`, this chat's `rules/<chatId>.md`,
- * `memory/you.md` (unless `ownerNotes` is false) and up to MAX_DEV_SKILL_FILES `skills/<name>/SKILL.md`, each cut to
- * `maxBytes`. A file or folder that is not there is left out.
+ * The files a turn's prompt is made of, from the Dev's folder, with one call to the box: `AGENTS.md`, the rules of
+ * `chatId` (of every chat without it), `memory/you.md` (unless `ownerNotes` is false) and up to MAX_DEV_SKILL_FILES
+ * `skills/<name>/SKILL.md`, each cut to `maxBytes`. A file or folder that is not there is left out.
  */
 export async function readAgentFiles(
-	host: AgentFilesHost,
+	box: Pick<BoxClient, "agentFiles">,
 	opts: {
 		agentDir?: string;
-		chatId: string;
+		chatId?: string;
 		maxBytes: number;
 		ownerNotes?: boolean;
 	},
 ): Promise<AgentFile[]> {
-	const agentDir = opts.agentDir ?? AGENT_DIR;
-	const skills = await list(host, join(agentDir, "skills"));
-	const paths = [
-		"AGENTS.md",
-		`rules/${opts.chatId}.md`,
-		...(opts.ownerNotes === false ? [] : ["memory/you.md"]),
-		...skills
-			.filter((entry) => entry.isDirectory)
-			.slice(0, MAX_DEV_SKILL_FILES)
-			.map((entry) => `skills/${entry.name}/SKILL.md`),
-	];
-	const read = await inBatches(
-		paths,
-		AGENT_FILE_READS_AT_ONCE,
-		async (path) => {
-			const content = await readText(host, join(agentDir, path), opts.maxBytes);
-			return content === null ? [] : [{ path, content }];
-		},
-	);
-	return read.flat();
+	const { files, tooLarge } = await box.agentFiles({
+		...(opts.agentDir ? { agentDir: opts.agentDir } : {}),
+		...(opts.chatId ? { chatId: opts.chatId } : {}),
+		ownerNotes: opts.ownerNotes ?? true,
+		maxBytes: opts.maxBytes,
+		largest: LARGEST_AGENT_FILE_READ,
+		maxSkills: MAX_DEV_SKILL_FILES,
+	});
+	for (const { path, size } of tooLarge)
+		console.warn(
+			`[dev-runtime] ${path} is ${size} bytes, over ${LARGEST_AGENT_FILE_READ}: left out of the prompt`,
+		);
+	return files;
 }
 
 /** The files as the prompt reads them: by full path in the agent folder. */

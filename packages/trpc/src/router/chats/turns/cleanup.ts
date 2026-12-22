@@ -10,6 +10,7 @@ import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
+import { forgetCopiedRules } from "./agent-files";
 import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 import { scheduleIdleStop } from "./idle-stop";
@@ -221,6 +222,9 @@ export async function releaseChat(
 				.catch(logged(`chat ${groupId} not removed from Dev ${agentId}`));
 		}),
 	]);
+	await forgetCopiedRules(agentIds, groupId).catch(
+		logged(`rules of chat ${groupId} not removed from the copies`),
+	);
 }
 
 /**
