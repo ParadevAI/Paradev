@@ -372,17 +372,22 @@ test("a schedule takes a repeat rule and a timezone, and no account", async () =
 	);
 });
 
-test("each change posts its card, a new config replaces the old one, and the last card outlives the trigger", async () => {
+const cardTexts = async (groupId: string) =>
+	(await cardsIn(groupId)).map(({ text, automationChange }) => [
+		automationChange?.action,
+		text,
+	]);
+
+test("a new config replaces the old one, filter and all, and its card is in the chat", async () => {
 	const dev = await ownersDev();
 	const { triggers: tool } = await turnFor(dev);
 	const { id } = await tool.add(
 		{ ...WATCH, config: { ...WATCH.config, messageFilter: "urgent" } },
 		"c1",
 	);
-	const short = id.slice(0, 8);
 	expect(
 		await tool.update(
-			short,
+			id.slice(0, 8),
 			{ title: "Watch both", config: { channels: ["#support", "random"] } },
 			"c2",
 		),
@@ -391,23 +396,27 @@ test("each change posts its card, a new config replaces the old one, and the las
 		event: "message_in_channel",
 		config: { channels: "#support,#random" },
 	});
-	expect(await tool.pause(short, "c3")).toMatchObject({ paused: true });
-	expect(await tool.pause(short, "c4")).toMatchObject({ paused: true });
-	expect(await tool.resume(short, "c5")).toMatchObject({ paused: false });
-	await tool.remove(short, "c6");
-	await tool.remove(short, "c6");
-	expect(await tool.list({})).toMatchObject({ triggers: [], total: 0 });
-	expect(
-		(await cardsIn(dev.groupId)).map(({ text, automationChange }) => [
-			automationChange?.action,
-			text,
-		]),
-	).toEqual([
+	expect(await cardTexts(dev.groupId)).toEqual([
 		["created", "Added the trigger “Watch #support”"],
 		["changed", "Changed the trigger “Watch both”"],
-		["paused", "Paused the trigger “Watch both”"],
-		["resumed", "Resumed the trigger “Watch both”"],
-		["deleted", "Removed the trigger “Watch both”"],
+	]);
+});
+
+test("pause, resume and remove post one card each, a repeat posts none, and the last card outlives the trigger", async () => {
+	const dev = await ownersDev();
+	const { triggers: tool } = await turnFor(dev);
+	const { id } = await tool.add(WATCH, "c1");
+	expect(await tool.pause(id, "c2")).toMatchObject({ paused: true });
+	expect(await tool.pause(id, "c3")).toMatchObject({ paused: true });
+	expect(await tool.resume(id, "c4")).toMatchObject({ paused: false });
+	await tool.remove(id, "c5");
+	await tool.remove(id, "c5");
+	expect(await tool.list({})).toMatchObject({ triggers: [], total: 0 });
+	expect(await cardTexts(dev.groupId)).toEqual([
+		["created", "Added the trigger “Watch #support”"],
+		["paused", "Paused the trigger “Watch #support”"],
+		["resumed", "Resumed the trigger “Watch #support”"],
+		["deleted", "Removed the trigger “Watch #support”"],
 	]);
 });
 
