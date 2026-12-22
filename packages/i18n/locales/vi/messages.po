@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Không thể xóa # workspace} other {Không thể xóa
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Đang tạo # workspace...} other {Đang tạo # workspace...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Xóa # workspace đã lưu trữ ngay bây giờ?} other {Xóa # workspace đã lưu trữ ngay bây giờ?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Xóa vĩnh viễn # tự động hóa?} other {Xóa vĩnh viễn # tự động hóa?}}"
@@ -539,6 +543,11 @@ msgstr "{0} đã được thiết lập trên máy này, nhưng chưa có trên 
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} đang làm việc này"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Còn {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Bị xóa sau # ngày kể từ khi lưu trữ} other {Bị xóa sau # ngày kể từ khi lưu trữ}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # ngày kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # ngày kể từ khi lưu trữ}}"
-
 msgid "{days} at {time}"
 msgstr "{days} lúc {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName} đang ngoại tuyến"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} để ẩn"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Bị xóa sau # giờ kể từ khi lưu trữ} other {Bị xóa sau # giờ kể từ khi lưu trữ}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ} other {Không gian làm việc trên thiết bị của bạn bị xóa sau # giờ kể từ khi lưu trữ}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} giờ cho mỗi người dùng mỗi tháng"
@@ -3334,7 +3331,9 @@ msgstr "Đã lưu trữ · {0}"
 msgid "Archived \"{0}\""
 msgstr "Đã lưu trữ \"{0}\""
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Đã lưu trữ {0}"
 
@@ -3349,9 +3348,6 @@ msgstr "Đã lưu trữ môi trường"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Đã lưu trữ trang"
-
-msgid "Archived shown"
-msgstr "Đang hiện mục đã lưu trữ"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "Không thể kiểm tra"
 msgid "Couldn't check the move"
 msgstr "Không thể kiểm tra việc chuyển"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Không thể kiểm tra workspace đã lưu trữ trên thiết bị này. Cài đặt chưa được thay đổi."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Không kiểm tra được việc gỡ thành viên này ảnh hưởng đến những gì"
 
@@ -6649,6 +6648,9 @@ msgstr "Không thể tải {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Không thể tải cài đặt agent: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Không thể tải workspace đám mây đã lưu trữ."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "Không thể khởi động lại workspace: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Không thể khôi phục \"{projectName}\""
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Không thể khôi phục \"{workspaceName}\""
 
 msgid "Couldn't save"
 msgstr "Không lưu được"
@@ -7554,6 +7553,9 @@ msgstr "Vẫn xóa sẽ bỏ qua hoàn toàn script teardown."
 msgid "Delete archived workspaces"
 msgstr "Xóa không gian làm việc đã lưu trữ"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Xóa workspace đã lưu trữ trên thiết bị này"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Xóa lệnh {0}"
@@ -7566,6 +7568,9 @@ msgstr "Xóa thất bại"
 
 msgid "Delete file"
 msgstr "Xóa tệp"
+
+msgid "Delete forever"
+msgstr "Xóa vĩnh viễn"
 
 msgid "Delete group"
 msgstr "Xóa nhóm"
@@ -7697,9 +7702,6 @@ msgstr "Đã xóa {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Đã xóa {name}"
 
-msgid "Deleted a minute after archiving"
-msgstr "Bị xóa sau một phút kể từ khi lưu trữ"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "Đã xóa tự động hóa"
@@ -7773,6 +7775,9 @@ msgstr "Đang xóa tổ chức..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Đang xóa trang"
+
+msgid "Deleting soon"
+msgstr "Sắp bị xóa"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "Không thể thêm agent"
 msgid "Failed to add member"
 msgstr "Không thể thêm thành viên"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Không thể lưu trữ \"{name}\": {0}"
@@ -10338,6 +10344,9 @@ msgstr "Về trang chủ"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Đi lại các bước khi mở lần đầu. Dự án và cài đặt của bạn vẫn giữ nguyên."
+
+msgid "Go to Archived"
+msgstr "Đi tới Đã lưu trữ"
 
 msgid "Go to home"
 msgstr "Về trang chủ"
@@ -14525,6 +14534,9 @@ msgstr "Lưu ý"
 msgid "Notes"
 msgstr "Ghi chú"
 
+msgid "Nothing archived"
+msgstr "Chưa có gì được lưu trữ"
+
 msgid "Nothing finished yet."
 msgstr "Chưa có gì hoàn thành."
 
@@ -18285,9 +18297,6 @@ msgstr "Khôi phục phiên bản này?"
 msgid "Restore width"
 msgstr "Khôi phục độ rộng"
 
-msgid "Restore workspace"
-msgstr "Khôi phục workspace"
-
 msgid "Restored"
 msgstr "Đã khôi phục"
 
@@ -18323,6 +18332,9 @@ msgstr "Đã khôi phục trang"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Đã khôi phục workspace"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Đang khôi phục \"{name}\"…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Đang khôi phục \"{workspaceName}\"…"
@@ -19992,9 +20004,6 @@ msgstr "Hiển thị tất cả mô hình"
 
 msgid "Show Apple's installer"
 msgstr "Hiện trình cài đặt của Apple"
-
-msgid "Show archived"
-msgstr "Hiện mục đã lưu trữ"
 
 msgid "Show Borders"
 msgstr "Hiển thị đường viền"
@@ -22331,6 +22340,9 @@ msgstr "Các thư mục này vẫn còn tệp của bạn, nhưng chưa tự chu
 
 msgid "These ports are still in use"
 msgstr "Các cổng này vẫn đang được dùng"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Chúng đã quá giới hạn mới nên thiết bị này sẽ xóa thư mục của chúng trong vài phút tới. Nhánh được giữ lại và thay đổi chưa commit được lưu. Các tệp bị git bỏ qua sẽ mất."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Chúng chạy bằng gói đăng ký và khóa bạn đã có."
@@ -24772,14 +24784,11 @@ msgstr "Worktree của workspace không khả dụng"
 msgid "Workspaces"
 msgstr "Workspace"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Không gian làm việc trên thiết bị của bạn bị xóa sau một phút kể từ khi lưu trữ"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Không gian làm việc trên thiết bị của bạn bị xóa một thời gian sau khi lưu trữ"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Các workspace khởi động từ môi trường này sẽ không còn nhận được nó."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Workspace bạn lưu trữ sẽ ở đây cho đến khi bị xóa."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace bạn có thể mở sẽ xuất hiện ở đây."

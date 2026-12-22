@@ -319,6 +319,10 @@ msgstr "{0, plural, one {#件のワークスペースを削除できませんで
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {#件のワークスペースを作成中...} other {#件のワークスペースを作成中...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {アーカイブ済みのワークスペース#件を今すぐ削除しますか？} other {アーカイブ済みのワークスペース#件を今すぐ削除しますか？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {#件のオートメーションを完全に削除しますか？} other {#件のオートメーションを完全に削除しますか？}}"
@@ -539,6 +543,11 @@ msgstr "{0} はこのマシンには設定されていますが、アカウン�
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} が作業中です"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "残り{0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{total}+ 件中 {current} 件目"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {アーカイブから#日後に削除されます} other {アーカイブから#日後に削除されます}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#日後に削除されます}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName}はオフラインです"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}で隠す"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {アーカイブから#時間後に削除されます} other {アーカイブから#時間後に削除されます}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {お使いのデバイス上のワークスペースはアーカイブから#時間後に削除されます} other {お使いのデバイス上のワークスペースはアーカイブから#時間後に削除されます}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "1席あたり毎月 {hours} 時間"
@@ -3334,7 +3331,9 @@ msgstr "アーカイブ済み · {0}"
 msgid "Archived \"{0}\""
 msgstr "「{0}」をアーカイブしました"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "アーカイブ済み {0}"
 
@@ -3349,9 +3348,6 @@ msgstr "環境をアーカイブしました"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "ページをアーカイブしました"
-
-msgid "Archived shown"
-msgstr "アーカイブ済みを表示中"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "確認できませんでした"
 msgid "Couldn't check the move"
 msgstr "移動を確認できませんでした"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "このデバイスのアーカイブ済みワークスペースを確認できませんでした。設定は変更されていません。"
+
 msgid "Couldn't check what removing this member affects"
 msgstr "このメンバーの削除による影響を確認できませんでした"
 
@@ -6649,6 +6648,9 @@ msgstr "{filename} を読み込めませんでした"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "エージェント設定を読み込めませんでした: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "アーカイブ済みのクラウドワークスペースを読み込めませんでした。"
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "ワークスペースを再起動できませんでした: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "「{projectName}」を復元できませんでした"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "「{workspaceName}」を復元できませんでした"
 
 msgid "Couldn't save"
 msgstr "保存できませんでした"
@@ -7554,6 +7553,9 @@ msgstr "「それでも削除」はティアダウンスクリプトを完全に
 msgid "Delete archived workspaces"
 msgstr "アーカイブしたワークスペースを削除"
 
+msgid "Delete archived workspaces on this device"
+msgstr "このデバイスのアーカイブ済みワークスペースを削除"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "コマンド{0}を削除"
@@ -7566,6 +7568,9 @@ msgstr "削除に失敗しました"
 
 msgid "Delete file"
 msgstr "ファイルを削除"
+
+msgid "Delete forever"
+msgstr "完全に削除"
 
 msgid "Delete group"
 msgstr "グループを削除"
@@ -7697,9 +7702,6 @@ msgstr "{deletedWhen}に削除 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}を削除しました"
 
-msgid "Deleted a minute after archiving"
-msgstr "アーカイブから1分後に削除されます"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "オートメーションを削除しました"
@@ -7773,6 +7775,9 @@ msgstr "組織を削除中..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "ページを削除中"
+
+msgid "Deleting soon"
+msgstr "まもなく削除"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "エージェントの追加に失敗しました"
 msgid "Failed to add member"
 msgstr "メンバーの追加に失敗しました"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "「{name}」のアーカイブに失敗しました: {0}"
@@ -10338,6 +10344,9 @@ msgstr "ホームへ"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "初回セットアップの手順をもう一度行います。プロジェクトと設定はそのまま残ります。"
+
+msgid "Go to Archived"
+msgstr "アーカイブ済みへ移動"
 
 msgid "Go to home"
 msgstr "ホームへ"
@@ -14525,6 +14534,9 @@ msgstr "メモ"
 msgid "Notes"
 msgstr "ノート"
 
+msgid "Nothing archived"
+msgstr "アーカイブはありません"
+
 msgid "Nothing finished yet."
 msgstr "完了したものはまだありません。"
 
@@ -18285,9 +18297,6 @@ msgstr "このバージョンを復元しますか?"
 msgid "Restore width"
 msgstr "幅を元に戻す"
 
-msgid "Restore workspace"
-msgstr "ワークスペースを復元"
-
 msgid "Restored"
 msgstr "復元済み"
 
@@ -18323,6 +18332,9 @@ msgstr "ページを復元しました"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "ワークスペースを復元しました"
+
+msgid "Restoring \"{name}\"…"
+msgstr "「{name}」を復元中…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "「{workspaceName}」を復元中…"
@@ -19992,9 +20004,6 @@ msgstr "すべてのモデルを表示"
 
 msgid "Show Apple's installer"
 msgstr "Apple のインストーラを表示"
-
-msgid "Show archived"
-msgstr "アーカイブ済みを表示"
 
 msgid "Show Borders"
 msgstr "境界線を表示"
@@ -22331,6 +22340,9 @@ msgstr "これらのフォルダにはファイルが残っていますが、新
 
 msgid "These ports are still in use"
 msgstr "これらのポートはまだ使用中です"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "新しい期限を過ぎているため、このデバイスは数分以内にフォルダを削除します。ブランチは残り、未コミットの変更は保存されます。git が無視するファイルは失われます。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "お持ちのサブスクリプションとキーでそのまま動きます。"
@@ -24772,14 +24784,11 @@ msgstr "ワークスペースのworktreeを利用できません"
 msgid "Workspaces"
 msgstr "ワークスペース"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "お使いのデバイス上のワークスペースはアーカイブから1分後に削除されます"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "お使いのデバイス上のワークスペースはアーカイブからしばらくすると削除されます"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "アーカイブしたワークスペースは、削除されるまでここに残ります。"
 
 msgid "Workspaces you can open will show up here."
 msgstr "開けるワークスペースがここに表示されます。"

@@ -313,6 +313,10 @@ msgstr "{0, plural, one {Не вдалося видалити # робочий �
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Створення # робочого простору...} few {Створення # робочих просторів...} many {Створення # робочих просторів...} other {Створення # робочого простору...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Видалити # архівований робочий простір зараз?} few {Видалити # архівовані робочі простори зараз?} many {Видалити # архівованих робочих просторів зараз?} other {Видалити # архівованого робочого простору зараз?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Видалити # автоматизацію назавжди?} few {Видалити # автоматизації назавжди?} many {Видалити # автоматизацій назавжди?} other {Видалити # автоматизації назавжди?}}"
@@ -533,6 +537,11 @@ msgstr "{0} налаштовано на цьому комп'ютері, але �
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} працює над цим"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Залишилося {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1037,12 +1046,6 @@ msgstr "{current} з {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} з {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Видаляються через # день після архівування} few {Видаляються через # дні після архівування} many {Видаляються через # днів після архівування} other {Видаляються через # дня після архівування}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Робочі простори на ваших пристроях видаляються через # день після архівування} few {Робочі простори на ваших пристроях видаляються через # дні після архівування} many {Робочі простори на ваших пристроях видаляються через # днів після архівування} other {Робочі простори на ваших пристроях видаляються через # дня після архівування}}"
-
 msgid "{days} at {time}"
 msgstr "{days} о {time}"
 
@@ -1151,12 +1154,6 @@ msgstr "{hostName} не в мережі"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}, щоб сховати"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Видаляються через # годину після архівування} few {Видаляються через # години після архівування} many {Видаляються через # годин після архівування} other {Видаляються через # години після архівування}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Робочі простори на ваших пристроях видаляються через # годину після архівування} few {Робочі простори на ваших пристроях видаляються через # години після архівування} many {Робочі простори на ваших пристроях видаляються через # годин після архівування} other {Робочі простори на ваших пристроях видаляються через # години після архівування}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} год на місце щомісяця"
@@ -3328,7 +3325,9 @@ msgstr "Архівовано · {0}"
 msgid "Archived \"{0}\""
 msgstr "«{0}» архівовано"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Архівовано {0}"
 
@@ -3343,9 +3342,6 @@ msgstr "Архівовано середовище"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Архівовано сторінку"
-
-msgid "Archived shown"
-msgstr "Показано архівовані"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6559,6 +6555,9 @@ msgstr "Не вдалося перевірити"
 msgid "Couldn't check the move"
 msgstr "Не вдалося перевірити перенесення"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Не вдалося перевірити архівовані робочі простори на цьому пристрої. Налаштування не змінено."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Не вдалося перевірити, на що вплине видалення цього учасника"
 
@@ -6643,6 +6642,9 @@ msgstr "Не вдалося завантажити {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Не вдалося завантажити налаштування агента: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Не вдалося завантажити архівовані хмарні робочі простори."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6803,9 +6805,6 @@ msgstr "Не вдалося перезапустити робочий прост
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не вдалося відновити «{projectName}»"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Не вдалося відновити «{workspaceName}»"
 
 msgid "Couldn't save"
 msgstr "Не вдалося зберегти"
@@ -7548,6 +7547,9 @@ msgstr "«Усе одно видалити» повністю пропустит
 msgid "Delete archived workspaces"
 msgstr "Видаляти архівовані робочі простори"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Видаляти архівовані робочі простори на цьому пристрої"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Видалити команду {0}"
@@ -7560,6 +7562,9 @@ msgstr "Не вдалося видалити"
 
 msgid "Delete file"
 msgstr "Видалити файл"
+
+msgid "Delete forever"
+msgstr "Видалити назавжди"
 
 msgid "Delete group"
 msgstr "Видалити групу"
@@ -7691,9 +7696,6 @@ msgstr "Видалено {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} видалено"
 
-msgid "Deleted a minute after archiving"
-msgstr "Видаляються через хвилину після архівування"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "Видалено автоматизацію"
@@ -7767,6 +7769,9 @@ msgstr "Видалення організації..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Видалення сторінки"
+
+msgid "Deleting soon"
+msgstr "Незабаром буде видалено"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9053,6 +9058,7 @@ msgstr "Не вдалося додати агента"
 msgid "Failed to add member"
 msgstr "Не вдалося додати учасника"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Не вдалося архівувати «{name}»: {0}"
@@ -10332,6 +10338,9 @@ msgstr "На головну"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Пройдіть кроки першого запуску ще раз. Проєкти й налаштування залишаться без змін."
+
+msgid "Go to Archived"
+msgstr "Перейти до архіву"
 
 msgid "Go to home"
 msgstr "На головну"
@@ -14519,6 +14528,9 @@ msgstr "Примітка"
 msgid "Notes"
 msgstr "Нотатки"
 
+msgid "Nothing archived"
+msgstr "В архіві нічого немає"
+
 msgid "Nothing finished yet."
 msgstr "Поки нічого не завершено."
 
@@ -18279,9 +18291,6 @@ msgstr "Відновити цю версію?"
 msgid "Restore width"
 msgstr "Відновити ширину"
 
-msgid "Restore workspace"
-msgstr "Відновити робочий простір"
-
 msgid "Restored"
 msgstr "Відновлено"
 
@@ -18317,6 +18326,9 @@ msgstr "Відновлено сторінку"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Відновлено робочий простір"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Відновлення «{name}»…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Відновлення «{workspaceName}»…"
@@ -19986,9 +19998,6 @@ msgstr "Показати всі моделі"
 
 msgid "Show Apple's installer"
 msgstr "Показати інсталятор Apple"
-
-msgid "Show archived"
-msgstr "Показати архівні"
 
 msgid "Show Borders"
 msgstr "Показувати межі"
@@ -22325,6 +22334,9 @@ msgstr "У цих папках досі є ваші файли, але вони 
 
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Вони старші за новий ліміт, тому цей пристрій видалить їхні папки протягом кількох хвилин. Гілки зберігаються, незакомічені зміни теж. Файли, які git ігнорує, буде втрачено."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Вони працюють на підписках і ключах, які у вас уже є."
@@ -24766,14 +24778,11 @@ msgstr "Worktree робочого простору недоступний"
 msgid "Workspaces"
 msgstr "Робочі простори"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через хвилину після архівування"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Робочі простори на ваших пристроях видаляються через деякий час після архівування"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Архівовані робочі простори залишаються тут, доки їх не буде видалено."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Тут з'являться робочі простори, які ви можете відкрити."

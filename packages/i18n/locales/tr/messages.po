@@ -319,6 +319,10 @@ msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma ala
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# çalışma alanı oluşturuluyor...} other {# çalışma alanı oluşturuluyor...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Arşivlenmiş # çalışma alanı şimdi silinsin mi?} other {Arşivlenmiş # çalışma alanı şimdi silinsin mi?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# otomasyon kalıcı olarak silinsin mi?} other {# otomasyon kalıcı olarak silinsin mi?}}"
@@ -539,6 +543,11 @@ msgstr "{0} bu makinede kurulu, ancak hesabınızda değil"
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} bunun üzerinde çalışıyor"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "{0} kaldı"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} içinden {currentPage}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Arşivlendikten # gün sonra silinir} other {Arşivlendikten # gün sonra silinir}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Cihazlarınızdaki çalışma alanları arşivlendikten # gün sonra silinir} other {Cihazlarınızdaki çalışma alanları arşivlendikten # gün sonra silinir}}"
-
 msgid "{days} at {time}"
 msgstr "{days}, saat {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName} çevrimdışı"
 
 msgid "{hotkeyText} to hide"
 msgstr "gizlemek için {hotkeyText}"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Arşivlendikten # saat sonra silinir} other {Arşivlendikten # saat sonra silinir}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Cihazlarınızdaki çalışma alanları arşivlendikten # saat sonra silinir} other {Cihazlarınızdaki çalışma alanları arşivlendikten # saat sonra silinir}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "Koltuk başına aylık {hours} saat"
@@ -3334,7 +3331,9 @@ msgstr "Arşivlendi · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" arşivlendi"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "{0} arşivlendi"
 
@@ -3349,9 +3348,6 @@ msgstr "Ortam arşivlendi"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Sayfa arşivlendi"
-
-msgid "Archived shown"
-msgstr "Arşivlenenler gösteriliyor"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "Kontrol edilemedi"
 msgid "Couldn't check the move"
 msgstr "Taşıma kontrol edilemedi"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Bu cihazdaki arşivlenmiş çalışma alanları kontrol edilemedi. Ayar değiştirilmedi."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Bu üyeyi kaldırmanın nelere etki edeceği kontrol edilemedi"
 
@@ -6649,6 +6648,9 @@ msgstr "{filename} yüklenemedi"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Ajan ayarları yüklenemedi: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Arşivlenmiş bulut çalışma alanları yüklenemedi."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "Çalışma alanı yeniden başlatılamadı: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\" geri yüklenemedi"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "\"{workspaceName}\" geri yüklenemedi"
 
 msgid "Couldn't save"
 msgstr "Kaydedilemedi"
@@ -7554,6 +7553,9 @@ msgstr "Yine de sil, kapatma betiğini tamamen atlar."
 msgid "Delete archived workspaces"
 msgstr "Arşivlenen çalışma alanlarını sil"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Bu cihazdaki arşivlenmiş çalışma alanlarını sil"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "{0} numaralı komutu sil"
@@ -7566,6 +7568,9 @@ msgstr "Silinemedi"
 
 msgid "Delete file"
 msgstr "Dosyayı sil"
+
+msgid "Delete forever"
+msgstr "Kalıcı olarak sil"
 
 msgid "Delete group"
 msgstr "Grubu sil"
@@ -7697,9 +7702,6 @@ msgstr "{deletedWhen} silindi · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} silindi"
 
-msgid "Deleted a minute after archiving"
-msgstr "Arşivlendikten bir dakika sonra silinir"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "Otomasyon silindi"
@@ -7773,6 +7775,9 @@ msgstr "Kuruluş siliniyor..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Sayfa siliniyor"
+
+msgid "Deleting soon"
+msgstr "Yakında silinecek"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "Ajan eklenemedi"
 msgid "Failed to add member"
 msgstr "Üye eklenemedi"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "\"{name}\" arşivlenemedi: {0}"
@@ -10338,6 +10344,9 @@ msgstr "Ana sayfaya git"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "İlk kullanım adımlarından yeniden geçin. Projeleriniz ve ayarlarınız olduğu gibi kalır."
+
+msgid "Go to Archived"
+msgstr "Arşivlenmişlere git"
 
 msgid "Go to home"
 msgstr "Ana sayfaya git"
@@ -14525,6 +14534,9 @@ msgstr "Not"
 msgid "Notes"
 msgstr "Notlar"
 
+msgid "Nothing archived"
+msgstr "Arşivlenmiş bir şey yok"
+
 msgid "Nothing finished yet."
 msgstr "Henüz biten bir şey yok."
 
@@ -18285,9 +18297,6 @@ msgstr "Bu sürüm geri yüklensin mi?"
 msgid "Restore width"
 msgstr "Genişliği geri yükle"
 
-msgid "Restore workspace"
-msgstr "Çalışma alanını geri yükle"
-
 msgid "Restored"
 msgstr "Geri yüklendi"
 
@@ -18323,6 +18332,9 @@ msgstr "Sayfa geri yüklendi"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Çalışma alanı geri yüklendi"
+
+msgid "Restoring \"{name}\"…"
+msgstr "\"{name}\" geri yükleniyor…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\" geri yükleniyor…"
@@ -19992,9 +20004,6 @@ msgstr "Tüm modelleri göster"
 
 msgid "Show Apple's installer"
 msgstr "Apple'ın yükleyicisini göster"
-
-msgid "Show archived"
-msgstr "Arşivlenenleri göster"
 
 msgid "Show Borders"
 msgstr "Kenarlıkları Göster"
@@ -22331,6 +22340,9 @@ msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendili�
 
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Yeni sınırdan eski oldukları için bu cihaz klasörlerini birkaç dakika içinde siler. Dallar korunur ve commit'lenmemiş değişiklikler kaydedilir. git'in yok saydığı dosyalar kaybolur."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Zaten sahip olduğunuz abonelikler ve anahtarlarla çalışırlar."
@@ -24772,14 +24784,11 @@ msgstr "Çalışma alanı worktree'si kullanılamıyor"
 msgid "Workspaces"
 msgstr "Çalışma alanları"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten bir dakika sonra silinir"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten bir süre sonra silinir"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Bu ortamdan başlatılan çalışma alanları artık bunu almayacak."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Arşivlediğiniz çalışma alanları silinene kadar burada kalır."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Açabileceğiniz çalışma alanları burada görünecek."

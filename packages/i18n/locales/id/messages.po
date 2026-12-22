@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Tidak bisa menghapus # workspace} other {Tidak bisa men
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Membuat # workspace...} other {Membuat # workspace...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Hapus # workspace yang diarsipkan sekarang?} other {Hapus # workspace yang diarsipkan sekarang?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Hapus # otomatisasi secara permanen?} other {Hapus # otomatisasi secara permanen?}}"
@@ -539,6 +543,11 @@ msgstr "{0} sudah disiapkan di mesin ini, tetapi tidak di akun Anda"
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} sedang mengerjakannya"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Sisa {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{current} dari {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} dari {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Dihapus # hari setelah diarsipkan} other {Dihapus # hari setelah diarsipkan}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Ruang kerja di perangkat Anda dihapus # hari setelah diarsipkan} other {Ruang kerja di perangkat Anda dihapus # hari setelah diarsipkan}}"
-
 msgid "{days} at {time}"
 msgstr "{days} pukul {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName} sedang offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} untuk menyembunyikan"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Dihapus # jam setelah diarsipkan} other {Dihapus # jam setelah diarsipkan}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Ruang kerja di perangkat Anda dihapus # jam setelah diarsipkan} other {Ruang kerja di perangkat Anda dihapus # jam setelah diarsipkan}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} jam per kursi setiap bulan"
@@ -3334,7 +3331,9 @@ msgstr "Diarsipkan · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" diarsipkan"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Diarsipkan {0}"
 
@@ -3349,9 +3348,6 @@ msgstr "Environment diarsipkan"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Halaman diarsipkan"
-
-msgid "Archived shown"
-msgstr "Arsip ditampilkan"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "Tidak bisa diperiksa"
 msgid "Couldn't check the move"
 msgstr "Tidak dapat memeriksa pemindahan"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Tidak bisa memeriksa workspace yang diarsipkan di perangkat ini. Pengaturan tidak diubah."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Tidak dapat memeriksa apa yang terdampak jika anggota ini dihapus"
 
@@ -6649,6 +6648,9 @@ msgstr "Tidak dapat memuat {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Tidak bisa memuat pengaturan agen: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Tidak bisa memuat workspace cloud yang diarsipkan."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "Tidak dapat memulai ulang workspace: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Tidak dapat memulihkan \"{projectName}\""
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Tidak dapat memulihkan \"{workspaceName}\""
 
 msgid "Couldn't save"
 msgstr "Tidak bisa menyimpan"
@@ -7554,6 +7553,9 @@ msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
 msgid "Delete archived workspaces"
 msgstr "Hapus ruang kerja yang diarsipkan"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Hapus workspace yang diarsipkan di perangkat ini"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Hapus perintah {0}"
@@ -7566,6 +7568,9 @@ msgstr "Penghapusan gagal"
 
 msgid "Delete file"
 msgstr "Hapus file"
+
+msgid "Delete forever"
+msgstr "Hapus selamanya"
 
 msgid "Delete group"
 msgstr "Hapus grup"
@@ -7697,9 +7702,6 @@ msgstr "Dihapus {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Menghapus {name}"
 
-msgid "Deleted a minute after archiving"
-msgstr "Dihapus satu menit setelah diarsipkan"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "Otomatisasi dihapus"
@@ -7773,6 +7775,9 @@ msgstr "Menghapus organisasi..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Sedang menghapus halaman"
+
+msgid "Deleting soon"
+msgstr "Segera dihapus"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "Gagal menambah agen"
 msgid "Failed to add member"
 msgstr "Gagal menambah anggota"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Gagal mengarsipkan \"{name}\": {0}"
@@ -10338,6 +10344,9 @@ msgstr "Ke beranda"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Ulangi langkah-langkah penggunaan pertama. Proyek dan pengaturan Anda tetap seperti semula."
+
+msgid "Go to Archived"
+msgstr "Buka Diarsipkan"
 
 msgid "Go to home"
 msgstr "Ke beranda"
@@ -14525,6 +14534,9 @@ msgstr "Catatan"
 msgid "Notes"
 msgstr "Catatan"
 
+msgid "Nothing archived"
+msgstr "Tidak ada yang diarsipkan"
+
 msgid "Nothing finished yet."
 msgstr "Belum ada yang selesai."
 
@@ -18285,9 +18297,6 @@ msgstr "Pulihkan versi ini?"
 msgid "Restore width"
 msgstr "Pulihkan lebar"
 
-msgid "Restore workspace"
-msgstr "Pulihkan workspace"
-
 msgid "Restored"
 msgstr "Dipulihkan"
 
@@ -18323,6 +18332,9 @@ msgstr "Halaman dipulihkan"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Workspace dipulihkan"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Memulihkan \"{name}\"…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Memulihkan \"{workspaceName}\"…"
@@ -19992,9 +20004,6 @@ msgstr "Tampilkan semua model"
 
 msgid "Show Apple's installer"
 msgstr "Tampilkan penginstal Apple"
-
-msgid "Show archived"
-msgstr "Tampilkan yang diarsipkan"
 
 msgid "Show Borders"
 msgstr "Tampilkan Batas"
@@ -22331,6 +22340,9 @@ msgstr "Folder ini masih berisi file Anda, tetapi tidak otomatis dipindahkan ke 
 
 msgid "These ports are still in use"
 msgstr "Port ini masih dipakai"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Workspace ini melewati batas baru, jadi perangkat ini menghapus foldernya dalam beberapa menit. Branch tetap ada dan perubahan yang belum di-commit disimpan. File yang diabaikan git akan hilang."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Agen berjalan dengan langganan dan kunci yang sudah Anda miliki."
@@ -24772,14 +24784,11 @@ msgstr "Worktree workspace tidak tersedia"
 msgid "Workspaces"
 msgstr "Workspace"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Ruang kerja di perangkat Anda dihapus satu menit setelah diarsipkan"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Ruang kerja di perangkat Anda dihapus beberapa waktu setelah diarsipkan"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Workspace yang kamu arsipkan tetap di sini sampai dihapus."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace yang bisa kamu buka akan muncul di sini."

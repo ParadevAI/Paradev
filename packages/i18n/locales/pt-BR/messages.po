@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Não foi possível excluir # área de trabalho} other {
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Criando # área de trabalho...} other {Criando # áreas de trabalho...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Excluir # área de trabalho arquivada agora?} other {Excluir # áreas de trabalho arquivadas agora?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Excluir # automação permanentemente?} other {Excluir # automações permanentemente?}}"
@@ -539,6 +543,11 @@ msgstr "{0} está configurado nesta máquina, mas não na sua conta"
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} está trabalhando nisso"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Restam {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{current} de {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} de {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Excluídas # dia após o arquivamento} other {Excluídas # dias após o arquivamento}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Áreas de trabalho nos seus dispositivos são excluídas # dia após o arquivamento} other {Áreas de trabalho nos seus dispositivos são excluídas # dias após o arquivamento}}"
-
 msgid "{days} at {time}"
 msgstr "{days} às {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName} está offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} para ocultar"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Excluídas # hora após o arquivamento} other {Excluídas # horas após o arquivamento}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Áreas de trabalho nos seus dispositivos são excluídas # hora após o arquivamento} other {Áreas de trabalho nos seus dispositivos são excluídas # horas após o arquivamento}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} horas por assento ao mês"
@@ -3334,7 +3331,9 @@ msgstr "Arquivado · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\" arquivada"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Arquivado {0}"
 
@@ -3349,9 +3348,6 @@ msgstr "Ambiente arquivado"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Página arquivada"
-
-msgid "Archived shown"
-msgstr "Arquivadas exibidas"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "Não foi possível verificar"
 msgid "Couldn't check the move"
 msgstr "Não foi possível verificar a movimentação"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Não foi possível verificar as áreas de trabalho arquivadas deste dispositivo. A configuração não foi alterada."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Não foi possível verificar o que a remoção deste membro afeta"
 
@@ -6649,6 +6648,9 @@ msgstr "Não foi possível carregar {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Não foi possível carregar as configurações do agente: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Não foi possível carregar as áreas de trabalho na nuvem arquivadas."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "Não foi possível reiniciar a área de trabalho: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Não foi possível restaurar \"{projectName}\""
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "Não foi possível restaurar \"{workspaceName}\""
 
 msgid "Couldn't save"
 msgstr "Não foi possível salvar"
@@ -7554,6 +7553,9 @@ msgstr "Excluir mesmo assim vai pular completamente o script de teardown."
 msgid "Delete archived workspaces"
 msgstr "Excluir áreas de trabalho arquivadas"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Excluir áreas de trabalho arquivadas neste dispositivo"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Excluir o comando {0}"
@@ -7566,6 +7568,9 @@ msgstr "Falha ao excluir"
 
 msgid "Delete file"
 msgstr "Excluir arquivo"
+
+msgid "Delete forever"
+msgstr "Excluir para sempre"
 
 msgid "Delete group"
 msgstr "Excluir grupo"
@@ -7697,9 +7702,6 @@ msgstr "Excluído {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} excluído"
 
-msgid "Deleted a minute after archiving"
-msgstr "Excluídas um minuto após o arquivamento"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "Automação excluída"
@@ -7773,6 +7775,9 @@ msgstr "Excluindo a organização..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Excluindo página"
+
+msgid "Deleting soon"
+msgstr "Exclusão em breve"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "Falha ao adicionar o agente"
 msgid "Failed to add member"
 msgstr "Falha ao adicionar o membro"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Falha ao arquivar \"{name}\": {0}"
@@ -10338,6 +10344,9 @@ msgstr "Ir para o início"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Refaça as etapas do primeiro uso. Seus projetos e configurações continuam como estão."
+
+msgid "Go to Archived"
+msgstr "Ir para Arquivadas"
 
 msgid "Go to home"
 msgstr "Ir para o início"
@@ -14525,6 +14534,9 @@ msgstr "Observação"
 msgid "Notes"
 msgstr "Notas"
 
+msgid "Nothing archived"
+msgstr "Nada arquivado"
+
 msgid "Nothing finished yet."
 msgstr "Nada concluído ainda."
 
@@ -18285,9 +18297,6 @@ msgstr "Restaurar esta versão?"
 msgid "Restore width"
 msgstr "Restaurar largura"
 
-msgid "Restore workspace"
-msgstr "Restaurar área de trabalho"
-
 msgid "Restored"
 msgstr "Restaurado"
 
@@ -18323,6 +18332,9 @@ msgstr "Página restaurada"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Área de trabalho restaurada"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Restaurando \"{name}\"…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Restaurando \"{workspaceName}\"…"
@@ -19992,9 +20004,6 @@ msgstr "Mostrar todos os modelos"
 
 msgid "Show Apple's installer"
 msgstr "Mostrar o instalador da Apple"
-
-msgid "Show archived"
-msgstr "Mostrar arquivadas"
 
 msgid "Show Borders"
 msgstr "Mostrar bordas"
@@ -22331,6 +22340,9 @@ msgstr "Estas pastas ainda têm seus arquivos, mas não foram transferidas autom
 
 msgid "These ports are still in use"
 msgstr "Estas portas ainda estão em uso"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Elas passaram do novo limite, então este dispositivo exclui suas pastas nos próximos minutos. As branches são mantidas e as alterações sem commit são salvas. Arquivos ignorados pelo git são perdidos."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Eles rodam com as assinaturas e chaves que você já tem."
@@ -24772,14 +24784,11 @@ msgstr "A worktree da área de trabalho não está disponível"
 msgid "Workspaces"
 msgstr "Áreas de trabalho"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Áreas de trabalho nos seus dispositivos são excluídas um minuto após o arquivamento"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Áreas de trabalho nos seus dispositivos são excluídas algum tempo após o arquivamento"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces iniciados a partir deste ambiente deixarão de recebê-la."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "As áreas de trabalho que você arquiva ficam aqui até serem excluídas."
 
 msgid "Workspaces you can open will show up here."
 msgstr "As áreas de trabalho que você pode abrir aparecem aqui."

@@ -319,6 +319,10 @@ msgstr "{0, plural, one {워크스페이스 #개를 삭제하지 못했습니다
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {워크스페이스 #개 만드는 중...} other {워크스페이스 #개 만드는 중...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {보관된 워크스페이스 #개를 지금 삭제할까요?} other {보관된 워크스페이스 #개를 지금 삭제할까요?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {자동화 #개를 영구적으로 삭제할까요?} other {자동화 #개를 영구적으로 삭제할까요?}}"
@@ -539,6 +543,11 @@ msgstr "{0}이(가) 이 컴퓨터에는 설정되어 있지만 계정에는 없�
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0}이(가) 작업 중입니다"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "{0} 남음"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{total}+개 중 {current}번째"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} 중 {currentPage}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {보관 후 #일이 지나면 삭제됩니다} other {보관 후 #일이 지나면 삭제됩니다}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName}이(가) 오프라인입니다"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}로 숨기기"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {보관 후 #시간이 지나면 삭제됩니다} other {보관 후 #시간이 지나면 삭제됩니다}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {내 기기의 워크스페이스는 보관 후 #시간이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #시간이 지나면 삭제됩니다}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "좌석당 매월 {hours}시간"
@@ -3334,7 +3331,9 @@ msgstr "보관됨 · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\"을(를) 보관했습니다"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "보관됨 {0}"
 
@@ -3349,9 +3348,6 @@ msgstr "환경 보관 완료"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "페이지 보관 완료"
-
-msgid "Archived shown"
-msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "확인할 수 없음"
 msgid "Couldn't check the move"
 msgstr "옮기기를 확인하지 못했습니다"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "이 기기의 보관된 워크스페이스를 확인할 수 없습니다. 설정은 변경되지 않았습니다."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "이 멤버 제거의 영향을 확인할 수 없습니다"
 
@@ -6649,6 +6648,9 @@ msgstr "{filename}을(를) 불러올 수 없습니다"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "에이전트 설정을 불러오지 못했습니다: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "보관된 클라우드 워크스페이스를 불러올 수 없습니다."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "워크스페이스를 다시 시작할 수 없습니다: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원하지 못했습니다"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "\"{workspaceName}\"을(를) 복원하지 못했습니다"
 
 msgid "Couldn't save"
 msgstr "저장하지 못했습니다"
@@ -7554,6 +7553,9 @@ msgstr "그래도 삭제하면 정리 스크립트를 완전히 건너뜁니다.
 msgid "Delete archived workspaces"
 msgstr "보관한 워크스페이스 삭제"
 
+msgid "Delete archived workspaces on this device"
+msgstr "이 기기의 보관된 워크스페이스 삭제"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "명령 {0} 삭제"
@@ -7566,6 +7568,9 @@ msgstr "삭제 실패"
 
 msgid "Delete file"
 msgstr "파일 삭제"
+
+msgid "Delete forever"
+msgstr "영구 삭제"
 
 msgid "Delete group"
 msgstr "그룹 삭제"
@@ -7697,9 +7702,6 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
 
-msgid "Deleted a minute after archiving"
-msgstr "보관 후 1분이 지나면 삭제됩니다"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "자동화 삭제 완료"
@@ -7773,6 +7775,9 @@ msgstr "조직을 삭제하는 중..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "페이지 삭제 중"
+
+msgid "Deleting soon"
+msgstr "곧 삭제됨"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "에이전트를 추가하지 못했습니다"
 msgid "Failed to add member"
 msgstr "멤버를 추가하지 못했습니다"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "\"{name}\" 보관 실패: {0}"
@@ -10338,6 +10344,9 @@ msgstr "홈으로"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "처음 실행 단계를 다시 진행합니다. 프로젝트와 설정은 그대로 유지됩니다."
+
+msgid "Go to Archived"
+msgstr "보관됨으로 이동"
 
 msgid "Go to home"
 msgstr "홈으로 이동"
@@ -14525,6 +14534,9 @@ msgstr "참고"
 msgid "Notes"
 msgstr "노트"
 
+msgid "Nothing archived"
+msgstr "보관된 항목 없음"
+
 msgid "Nothing finished yet."
 msgstr "아직 완료된 작업이 없습니다."
 
@@ -18285,9 +18297,6 @@ msgstr "이 버전을 복원할까요?"
 msgid "Restore width"
 msgstr "너비 복원"
 
-msgid "Restore workspace"
-msgstr "워크스페이스 복원"
-
 msgid "Restored"
 msgstr "복원됨"
 
@@ -18323,6 +18332,9 @@ msgstr "페이지 복원 완료"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "워크스페이스 복원 완료"
+
+msgid "Restoring \"{name}\"…"
+msgstr "\"{name}\"을(를) 복원하는 중…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\"을(를) 복원하는 중…"
@@ -19992,9 +20004,6 @@ msgstr "모든 모델 보기"
 
 msgid "Show Apple's installer"
 msgstr "Apple 설치 프로그램 보기"
-
-msgid "Show archived"
-msgstr "보관된 항목 표시"
 
 msgid "Show Borders"
 msgstr "테두리 표시"
@@ -22331,6 +22340,9 @@ msgstr "이 폴더들에는 아직 파일이 있지만 새 Paradev로 자동으�
 
 msgid "These ports are still in use"
 msgstr "이 포트들은 아직 사용 중입니다"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "새 기한을 넘겼으므로 이 기기가 몇 분 안에 해당 폴더를 삭제합니다. 브랜치는 유지되고 커밋되지 않은 변경 사항은 저장됩니다. git이 무시하는 파일은 사라집니다."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "이미 가지고 있는 구독과 키로 실행됩니다."
@@ -24772,14 +24784,11 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 msgid "Workspaces"
 msgstr "워크스페이스"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 1분이 지나면 삭제됩니다"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나면 삭제됩니다"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "보관한 워크스페이스는 삭제될 때까지 여기에 남아 있습니다."
 
 msgid "Workspaces you can open will show up here."
 msgstr "열 수 있는 워크스페이스가 여기에 표시됩니다."

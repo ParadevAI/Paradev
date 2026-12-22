@@ -6,6 +6,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
+import { cn } from "@superset/ui/utils";
 import type { ArchivedWorkspaceRetentionHours } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 
 interface ArchivedWorkspaceRetentionSelectProps {
@@ -14,6 +15,7 @@ interface ArchivedWorkspaceRetentionSelectProps {
 	/** False for a host that only knows Immediately, 3 days and 7 days. */
 	supportsHours: boolean;
 	disabled: boolean;
+	triggerClassName?: string;
 	onChange: (hours: ArchivedWorkspaceRetentionHours) => void;
 }
 
@@ -22,6 +24,7 @@ export function ArchivedWorkspaceRetentionSelect({
 	hasPreviousDefaults,
 	supportsHours,
 	disabled,
+	triggerClassName,
 	onChange,
 }: ArchivedWorkspaceRetentionSelectProps) {
 	const { t } = useLingui();
@@ -34,7 +37,7 @@ export function ArchivedWorkspaceRetentionSelect({
 			}
 		>
 			<SelectTrigger
-				className="w-[180px]"
+				className={cn("w-[180px]", triggerClassName)}
 				aria-label={t({ message: "Delete archived workspaces" })}
 			>
 				<SelectValue
