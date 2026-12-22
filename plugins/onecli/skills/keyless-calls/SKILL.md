@@ -21,9 +21,11 @@ This skill gets OneCLI ready in this workspace. Start at step 1.
 printenv ONECLI_GATEWAY
 ```
 
-- `true`: the user started you with `onecli run`. Every call you make already
-  goes through OneCLI. Call each API at its normal address and send no key.
-  Skip to step 3.
+- `true`: the user started you with `onecli run`. Your calls already go
+  through OneCLI. Call each API at its normal address and send no key. Run
+  `onecli services` once to see what this session covers. If it covers far
+  more services than the task needs, say so to the user. If the command
+  cannot answer, go on. Then skip to step 3.
 - Nothing printed: go to step 2.
 
 ## 2. Get a session, with the least access the task needs
@@ -60,8 +62,11 @@ Run `onecli status`. Stop at the first line below that fits.
   Run `onecli services` to see what it covers. If it covers far more services
   than the task needs, or runs far longer, say so to the user and offer a
   narrower one; otherwise use it. A narrower one replaces this session:
-  `onecli connect` is refused while one is held here. When the user agrees,
-  run `onecli disconnect`, which ends this session, then connect as above.
+  `onecli connect` is refused while one is held here. When the user agrees
+  to end it, run `onecli disconnect`. If its answer does not say the session
+  ended, tell the user what it says. Then run `onecli status` again and
+  follow the line that fits: with no sign-in the user approves a new link and
+  code, with a sign-in you connect only the services the task needs.
 
 Tell the user what `onecli connect` changes before you run it, and run it only
 when they agree: until `onecli disconnect`, Claude Code on this computer sends
