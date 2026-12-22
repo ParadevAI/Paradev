@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { ChatState } from "@superset/chats-core";
 import type {
 	ApiMessage,
 	RealtimeEvent,
@@ -8,6 +9,7 @@ import {
 	applyTyping,
 	createTypingReporter,
 	createTypingWatch,
+	othersIn,
 	pruneTypists,
 	TYPING_EXPIRE_MS,
 	typingIn,
@@ -121,6 +123,7 @@ describe("createTypingReporter", () => {
 		let clock = 0;
 		const calls: [string, boolean][] = [];
 		const r = createTypingReporter({
+			heardIn: () => true,
 			send: async (g, t) => void calls.push([g, t]),
 			now: () => clock,
 		});
@@ -145,6 +148,7 @@ describe("createTypingReporter", () => {
 		let clock = 0;
 		const calls: boolean[] = [];
 		const r = createTypingReporter({
+			heardIn: () => true,
 			send: async (_g, t) => void calls.push(t),
 			now: () => clock,
 		});
@@ -154,8 +158,25 @@ describe("createTypingReporter", () => {
 		expect(calls).toEqual([true]);
 	});
 
+	test("in a 1:1 with a Dev nothing is sent; once another person is in the chat, it is", () => {
+		const calls: [string, boolean][] = [];
+		const direct = { id: "solo", memberIds: ["me"], devIds: ["dev"] };
+		const state = { meId: "me", chats: [direct] } as unknown as ChatState;
+		const r = createTypingReporter({
+			send: async (g, t) => void calls.push([g, t]),
+			heardIn: (groupId) => othersIn(state, groupId),
+		});
+		r.changed("solo", "h");
+		r.stopped("solo");
+		expect(calls).toEqual([]);
+		direct.memberIds.push("nina");
+		r.changed("solo", "hi");
+		expect(calls).toEqual([["solo", true]]);
+	});
+
 	test("a failed report is dropped", async () => {
 		const r = createTypingReporter({
+			heardIn: () => true,
 			send: () => Promise.reject(new Error("offline")),
 		});
 		expect(() => r.changed("trip", "x")).not.toThrow();

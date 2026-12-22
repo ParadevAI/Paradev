@@ -1,3 +1,4 @@
+import type { ChatState } from "@superset/chats-core";
 import type { RealtimeEvent, SyncSignal } from "../api-types/api-types.ts";
 
 /** While the composer's text keeps changing, a person's app says they're typing at most this often. */
@@ -156,15 +157,26 @@ export function createTypingWatch(deps: WatchDeps) {
 
 export type TypingWatch = ReturnType<typeof createTypingWatch>;
 
+/** Whether another person is in the chat. Devs don't count: they don't see who is typing. */
+export const othersIn = (
+	state: Pick<ChatState, "chats" | "meId"> | null,
+	groupId: string,
+): boolean =>
+	state?.chats
+		.find((chat) => chat.id === groupId)
+		?.memberIds.some((id) => id !== state.meId) ?? false;
+
 interface ReporterDeps {
 	send: (groupId: string, typing: boolean) => Promise<unknown>;
+	/** Whether anyone would see a report from this chat (`othersIn`). */
+	heardIn: (groupId: string) => boolean;
 	now?: () => number;
 }
 
 /**
  * The sending side, for a composer: `changed` with the text on every edit says "typing" at most every `TYPING_SEND_MS`
  * while the text is non-empty and changing; clearing it, or `stopped` (sent, or left the chat), says "stopped" if a
- * "typing" may still show. Failures are dropped: it's a hint, and the next report or the expiry corrects it.
+ * "typing" may still show. In a chat with no other person nothing is sent. Failures are dropped: it's a hint, and the next report or the expiry corrects it.
  */
 export function createTypingReporter(deps: ReporterDeps) {
 	const now = deps.now ?? Date.now;
@@ -186,6 +198,7 @@ export function createTypingReporter(deps: ReporterDeps) {
 		lastText.set(groupId, text);
 		const at = sentAt.get(groupId);
 		if (at !== undefined && now() - at < TYPING_SEND_MS) return;
+		if (!deps.heardIn(groupId)) return;
 		sentAt.set(groupId, now());
 		send(groupId, true);
 	}

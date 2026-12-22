@@ -16,6 +16,7 @@ import {
 	type LiveTurns,
 	type LoadStatus,
 	liveTurnsReducer,
+	othersIn,
 	type SyncApi,
 	type SyncSignal,
 	type SyncStatus,
@@ -150,7 +151,10 @@ export function useChatsStore(organizationId: string) {
 			registryListing: api.registryListing,
 			typing: {
 				watch: createTypingWatch({ subscribe }),
-				reporter: createTypingReporter({ send: api.reportTyping }),
+				reporter: createTypingReporter({
+					send: api.reportTyping,
+					heardIn: (groupId) => othersIn(stateRef.current, groupId),
+				}),
 			},
 		}),
 		[api, update, subscribe],
