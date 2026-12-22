@@ -17,7 +17,7 @@ type LinkUnfurler = (target: LinkTarget, webUrl: string) => LinkUnfurl | null;
 const HUGGING_FACE_HOST = /(^|\.)(huggingface\.co|hf\.co|hf\.space)$/;
 const HUGGING_FACE_SPACE_HOST = /(^|\.)hf\.space$/;
 const HUGGING_FACE_REPO_PAGE =
-	/^\/((datasets|spaces|models)\/)?[^/]+\/[^/]+\/?$/;
+	/^\/((datasets|spaces|models)\/)?(?!(avatars|front|api)\/)[^/]+\/[^/]+\/?$/;
 
 const SERVICE_HOSTS: [RegExp, string][] = [
 	[/^mail\.google\.com$/, "gmail"],
