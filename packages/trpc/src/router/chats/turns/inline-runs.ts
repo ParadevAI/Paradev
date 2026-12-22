@@ -88,8 +88,8 @@ export function inlineTurnRuns(getDeps: () => TurnDeps): TurnRuns & {
 			const run = runTurnFlow(turnId, {
 				claim: (id) => claimTurn(deps, id),
 				runtime: (id) => turnRuntime(id),
-				step: (id, step, resumeInput) =>
-					runFunctionStep(deps, id, step, FIRST_ATTEMPT, resumeInput),
+				step: (id, step, resumeInput, files) =>
+					runFunctionStep(deps, id, step, FIRST_ATTEMPT, resumeInput, files),
 				waited: (id, ids) => waitedHelpers(deps, id, ids),
 				untilAgents: async (ms) => {
 					const { agents, settled } = of(turnId);

@@ -6,7 +6,6 @@ import {
 	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
-import { readAgentFiles } from "@superset/dev-runtime/agentFiles";
 import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
 import { noticeText } from "@superset/dev-runtime/background";
 import { AGENT_DIR } from "@superset/dev-runtime/definition";
@@ -33,6 +32,7 @@ import {
 } from "@superset/dev-runtime/subagents";
 import type { SubagentFolders } from "@superset/dev-runtime/subagentTools";
 import { and, asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { dropAgentFilesCopy, turnAgentFiles } from "./agent-files";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
@@ -368,8 +368,6 @@ async function helperResult(
 	);
 }
 
-const AGENT_FILE_MAX_BYTES = 64 * 1024;
-
 /** The run's first step takes the helper; a helper marked lost or given to a newer run meanwhile is not taken. A retried step takes it again. */
 async function claimHelper(
 	run: Pick<HelperRun, "sessionId" | "turnId">,
@@ -615,11 +613,7 @@ export async function runHelperStep(
 			},
 		},
 		{
-			readFiles: () =>
-				readAgentFiles(readHost, {
-					chatId: run.groupId,
-					maxBytes: AGENT_FILE_MAX_BYTES,
-				}),
+			readFiles: () => turnAgentFiles(readHost, run, false),
 			readPlugin: fn.readPlugin,
 		},
 	);
@@ -635,7 +629,11 @@ export async function runHelperStep(
 			now: now().getTime(),
 			...(ttlMs === undefined ? {} : { ttlMs }),
 		});
-	const box = devBoxClient(deps, run.agentId, openBox, {
+	const openToolBox = async () => {
+		await openBox();
+		await dropAgentFilesCopy(run.agentId);
+	};
+	const box = devBoxClient(deps, run.agentId, openToolBox, {
 		env: {
 			...definition.boxEnv,
 			...(deps.boxApiUrl ? { DEV_API_URL: deps.boxApiUrl } : {}),

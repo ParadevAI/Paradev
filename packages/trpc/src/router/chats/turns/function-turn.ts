@@ -1,8 +1,8 @@
 import { db } from "@superset/db/client";
 import { chatsTurns } from "@superset/db/schema";
 import {
+	type AgentFile,
 	agentFileReader,
-	readAgentFiles,
 } from "@superset/dev-runtime/agentFiles";
 import { StepAppTransport, turnAppServers } from "@superset/dev-runtime/apps";
 import type { DevDefinition } from "@superset/dev-runtime/definition";
@@ -28,6 +28,11 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
+import {
+	dropAgentFilesCopy,
+	filesForNextStep,
+	turnAgentFiles,
+} from "./agent-files";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -78,9 +83,6 @@ export interface FunctionTurnDeps {
 const NOT_HERE = "function turns don't run in this deployment";
 const NOTHING_TO_RUN = "there was nothing to run";
 
-/** As much of one of the Dev's files as a prompt takes. */
-const AGENT_FILE_MAX_BYTES = 64 * 1024;
-
 const turnChecks = (turnId: string, claims: BoxClaims, now: () => Date) =>
 	stepChecks(async () => {
 		const [turn] = await db
@@ -99,7 +101,8 @@ const turnChecks = (turnId: string, claims: BoxClaims, now: () => Date) =>
 /**
  * One step of a function turn, as a Workflow step: checks for a newer
  * message, then runs runTurnStep on the chat's open session. The Dev's files
- * are read from its folder through the box, so each step starts the box.
+ * come from the turn's step before (`carried`), else from their copy, so the
+ * box starts when a tool needs it, or when there is no copy.
  */
 export async function runFunctionStep(
 	deps: TurnDeps,
@@ -107,6 +110,7 @@ export async function runFunctionStep(
 	step: number,
 	attempt: number,
 	resumeInput?: string,
+	carried?: AgentFile[],
 ): Promise<StepResult> {
 	const state = (value: StepState): StepResult => ({ state: value });
 	const fn = deps.functionTurns;
@@ -149,7 +153,8 @@ export async function runFunctionStep(
 	});
 	let namedBox = turn.boxId;
 	let naming: Promise<void> = Promise.resolve();
-	let replaceExpiringFor = step === 0 ? turnId : undefined;
+	let replaceExpiringFor =
+		step === 0 || turn.boxId === null ? turnId : undefined;
 	const ensureNamedBox = async (key: string) => {
 		const access = await ensureBox(deps, key, { replaceExpiringFor });
 		replaceExpiringFor = undefined;
@@ -177,11 +182,12 @@ export async function runFunctionStep(
 				{ devId: turn.agentId, turnId, turn },
 				{
 					readFiles: async () =>
-						readAgentFiles(readHost, {
-							chatId: turn.groupId,
-							maxBytes: AGENT_FILE_MAX_BYTES,
-							ownerNotes: (await storedNotes) === null,
-						}),
+						carried ??
+						turnAgentFiles(
+							readHost,
+							chat,
+							storedNotes.then((notes) => notes === null),
+						),
 					readPlugin: fn.readPlugin,
 				},
 			),
@@ -211,7 +217,11 @@ export async function runFunctionStep(
 	const box = devBoxClient(
 		deps,
 		turn.agentId,
-		() => ensureTurnBox(turn.agentId),
+		async () => {
+			const access = await ensureTurnBox(turn.agentId);
+			await dropAgentFilesCopy(turn.agentId);
+			return access;
+		},
 		{
 			env: {
 				...definition.boxEnv,
@@ -361,10 +371,16 @@ export async function runFunctionStep(
 	}
 	const leftMs = untilMs - now().getTime();
 	return result.state === "waiting"
-		? { state: "waiting", waiting: result.waiting ?? [], leftMs }
+		? {
+				state: "waiting",
+				waiting: result.waiting ?? [],
+				leftMs,
+				...filesForNextStep(files),
+			}
 		: {
 				state: result.state,
 				leftMs,
+				...(result.state === "continue" ? filesForNextStep(files) : {}),
 				...(result.replied ? { replied: true } : {}),
 			};
 }
