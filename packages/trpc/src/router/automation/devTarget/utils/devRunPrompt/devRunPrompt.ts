@@ -1,14 +1,14 @@
 import { formatTime, turnHeader } from "../../../../chats/turns/turn-header";
 import { eventContext, type TriggerEvent } from "../../../triggerContext";
 
-/** As long as a Dev's automation prompt gets; the event's payload is cut to fit. */
+/** As long as the prompt of a Dev's trigger event gets; the event's payload is cut to fit. */
 export const DEV_RUN_PROMPT_MAX = 32_000;
 const EVENT_PAYLOAD_MAX = 12_000;
 const CUT_NOTE = "(The event's payload was cut to fit.)";
 
-/** How a Dev handles an automation's event; the event is already in the chat as its own message. */
+/** How a Dev handles a trigger's event; the event is already in the chat as its own message. */
 export const EVENT_HINT =
-	"Handle this event as the automation's instructions say. Speak in the chat only when someone is needed (something urgent, a decision, a draft to approve), with `reply` to the event message. Before you finish, call `report_event` once with what you did (told, did or skipped) and a note of a few words. Your final text isn't shown.";
+	"Handle this event as the trigger's instructions say. Speak in the chat only when someone is needed (something urgent, a decision, a draft to approve), with `reply` to the event message. Before you finish, call `report_event` once with what you did (told, did or skipped) and a note of a few words. Your final text isn't shown.";
 
 export interface DevRun {
 	name: string;
@@ -21,9 +21,9 @@ export interface DevRun {
 }
 
 function build(run: DevRun, payloadChars: number): string {
-	const header = turnHeader("Automation", [
-		["Automation", run.name],
-		["Trigger", run.triggerKind],
+	const header = turnHeader("Trigger event", [
+		["Trigger", run.name],
+		["App", run.triggerKind],
 		["Time", formatTime(run.at)],
 		[
 			"Event message",
@@ -44,7 +44,7 @@ function build(run: DevRun, payloadChars: number): string {
 	return parts.join("\n\n");
 }
 
-/** A Dev's turn for one automation run: the Automation header, its instructions, and the event, cut to `maxLength`. */
+/** A Dev's turn for one trigger event: the Trigger event header, its instructions, and the event, cut to `maxLength`. */
 export function devRunPrompt(run: DevRun, maxLength = DEV_RUN_PROMPT_MAX) {
 	let payloadChars = EVENT_PAYLOAD_MAX;
 	let prompt = build(run, payloadChars);

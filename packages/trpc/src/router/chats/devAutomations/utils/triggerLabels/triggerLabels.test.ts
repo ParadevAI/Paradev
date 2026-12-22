@@ -12,7 +12,7 @@ const inChannels = (...ids: string[]) =>
 		},
 	}).config;
 
-test("names the ids a loaded list has and says which it does not have", async () => {
+test("names the ids a loaded list has, and loads each list once", async () => {
 	let loads = 0;
 	const channels = async () => {
 		loads++;
@@ -25,13 +25,13 @@ test("names the ids a loaded list has and says which it does not have", async ()
 		await triggerLabels([inChannels("C1"), inChannels("C9")], CONTEXT, {
 			slack: { channels },
 		}),
-	).toEqual({ labels: { C1: "#support" }, unknown: ["channels: C9"] });
+	).toEqual({ C1: "#support" });
 	expect(loads).toBe(1);
 });
 
-test("a list that failed to load names nothing and calls nothing unknown", async () => {
+test("a list that failed to load names nothing", async () => {
 	const channels = () => Promise.reject(new Error("missing_scope"));
 	expect(
 		await triggerLabels([inChannels("C1")], CONTEXT, { slack: { channels } }),
-	).toEqual({ labels: {}, unknown: [] });
+	).toEqual({});
 });

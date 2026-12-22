@@ -80,6 +80,10 @@
 		"./subagents": {
 			"types": "./src/subagents/index.ts",
 			"default": "./src/subagents/index.ts"
+		},
+		"./triggers": {
+			"types": "./src/triggers/index.ts",
+			"default": "./src/triggers/index.ts"
 		}
 	},
 	"scripts": {

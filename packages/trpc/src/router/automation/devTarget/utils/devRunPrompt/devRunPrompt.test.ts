@@ -14,7 +14,7 @@ const pushEvent = (payload: unknown) => ({
 	payload,
 });
 
-test("the prompt is the Automation header, the instructions, then the normalized event", () => {
+test("the prompt is the Trigger event header, the instructions, then the normalized event", () => {
 	const prompt = devRunPrompt({
 		name: "Release notes",
 		instructions: "Write the release notes for this push.",
@@ -24,9 +24,9 @@ test("the prompt is the Automation header, the instructions, then the normalized
 	});
 	expect(prompt).toBe(
 		[
-			"## Automation",
-			"Automation: Release notes",
-			"Trigger: github",
+			"## Trigger event",
+			"Trigger: Release notes",
+			"App: github",
 			"Time: 2026-12-21 09:30 UTC",
 			EVENT_HINT,
 			"",
@@ -61,7 +61,7 @@ test("a schedule run has no event part", () => {
 		event: null,
 	});
 	expect(prompt).toBe(
-		`## Automation\nAutomation: Morning digest\nTrigger: schedule\nTime: 2026-12-21 09:30 UTC\n${EVENT_HINT}\n\nPost the digest.`,
+		`## Trigger event\nTrigger: Morning digest\nApp: schedule\nTime: 2026-12-21 09:30 UTC\n${EVENT_HINT}\n\nPost the digest.`,
 	);
 });
 

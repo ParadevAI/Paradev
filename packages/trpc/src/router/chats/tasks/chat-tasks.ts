@@ -38,6 +38,7 @@ import {
 import { z } from "zod";
 import { recordTaskActivity } from "../../task/activity";
 import { insertTask } from "../../task/task";
+import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { publishChats } from "../publish";
 import {
 	enqueueTaskTurn,
@@ -925,7 +926,7 @@ async function wakeForComment(
 	deps: TurnDeps,
 	found: ChatTask,
 	by: { id: string; name: string },
-	text: string,
+	note: { id: string; text: string },
 ) {
 	const agentId = found.chat.assigneeAgentId ?? found.chat.createdByAgentId;
 	if (!agentId) return;
@@ -958,10 +959,12 @@ async function wakeForComment(
 			groupId: found.chat.groupId,
 			userId: by.id,
 			startedBy: "task_comment",
-			prompt: `${header}\n\n${by.name} commented on this task:\n${text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
+			taskNoteId: note.id,
+			prompt: `${header}\n\n${by.name} commented on this task:\n${note.text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) return;
+	publishAutomationsChanged(found.chat.groupId);
 	await startRun(deps, turn.id).catch((error: unknown) => {
 		if (!(error instanceof TurnNotStarted)) throw error;
 	});
@@ -980,7 +983,7 @@ export async function commentOnChatTask(
 	if (!activity) throw new Error("The comment was not stored");
 	if (deps && actor.kind === "user") {
 		const by = chat.people.find((person) => person.id === actor.userId);
-		if (by) await wakeForComment(deps, found, by, text);
+		if (by) await wakeForComment(deps, found, by, { id: activity.id, text });
 	}
 	return activity;
 }

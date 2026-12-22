@@ -8,8 +8,8 @@ import { planRequiredError } from "../../../../../trpc";
 export async function assertPlan(organizationId: string) {
 	if (planAllowsAutomations(await organizationPlan(organizationId))) return;
 	throw planRequiredError({
-		message: "Automations require the Pro plan.",
-		i18nKey: "serverError.automation.automationsRequireThePro",
+		message: "Triggers require the Pro plan.",
+		i18nKey: "serverError.automation.triggersRequireThePro",
 		requiredPlan: AUTOMATIONS_REQUIRED_PLAN,
 	});
 }

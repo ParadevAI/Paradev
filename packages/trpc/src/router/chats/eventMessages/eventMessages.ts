@@ -18,11 +18,11 @@ type TurnRow = typeof chatsTurns.$inferSelect;
 type MessageRow = typeof chatsMessages.$inferSelect;
 
 export const NOT_AN_EVENT_TURN =
-	"report_event is only for an automation's turn";
+	"report_event is only for a trigger event's turn";
 const NOT_RUNNING = "This turn is no longer running";
 const NO_EVENT = "This turn's event message is gone";
 
-const cut = (text: string) => {
+export const cutNote = (text: string) => {
 	const trimmed = text.trim();
 	return trimmed.length > EVENT_NOTE_MAX
 		? `${trimmed.slice(0, EVENT_NOTE_MAX - 1)}…`
@@ -83,7 +83,7 @@ async function setEventStatus(
 ): Promise<MessageRow | null> {
 	const [message] = await db
 		.update(chatsMessages)
-		.set({ eventStatus: status, eventNote: note ? cut(note) : null })
+		.set({ eventStatus: status, eventNote: note ? cutNote(note) : null })
 		.where(
 			and(
 				eq(chatsMessages.automationRunId, runId),
@@ -128,7 +128,7 @@ export async function reportEvent(
 }
 
 /** A turn's error as the event's note: its first clause, as a sentence. */
-function failureNote(error: string | null, superseded: boolean) {
+export function failureNote(error: string | null, superseded: boolean) {
 	if (superseded || !error) return "It was stopped before it finished.";
 	const clause = error.split(": ")[0]?.trim() || error;
 	const sentence = clause.charAt(0).toUpperCase() + clause.slice(1);

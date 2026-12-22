@@ -434,7 +434,7 @@ test("a matching event becomes one turn for the Dev in its chat, and the same ev
 		status: "queued",
 	});
 	expect(turn?.prompt).toStartWith(
-		"## Automation\nAutomation: Deploy watch\nTrigger: webhook\nTime: ",
+		"## Trigger event\nTrigger: Deploy watch\nApp: webhook\nTime: ",
 	);
 	expect(turn?.prompt).toContain("Tell me if the deploy failed.");
 	expect(turn?.prompt).toContain('"deploy": "failed"');

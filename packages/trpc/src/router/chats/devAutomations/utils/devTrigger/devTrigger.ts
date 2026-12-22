@@ -1,5 +1,4 @@
 import {
-	type DraftTrigger,
 	describeTriggerProblems,
 	draftTriggerSchema,
 	gmailTriggerConfigSchema,
@@ -8,11 +7,12 @@ import {
 	scheduleTriggerConfigSchema,
 	sentryTriggerConfigSchema,
 	slackTriggerConfigSchema,
+	type TriggerConfigInput,
 } from "@superset/shared/automation-triggers";
 import type { z } from "zod";
 import { BoxRequestError } from "../../../turns/box-auth";
 
-const SCOPES = new Set([
+export const SCOPES = new Set([
 	"repositories",
 	"branches",
 	"labels",
@@ -36,6 +36,8 @@ const TEXT_FILTERS = new Set([
 	"commentFilter",
 	"subjectFilter",
 ]);
+
+export const FLAGS = new Set(["includeThreadReplies", "hasAttachment"]);
 
 /** The kinds with one shape: checked on their own, a mistake is named instead of "Invalid input". */
 const SHAPES: Record<string, z.ZodType> = {
@@ -63,21 +65,17 @@ function fullValue(key: string, value: unknown): unknown {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-function parseOne(given: unknown, index: number, now: Date): DraftTrigger {
-	const at = `Trigger ${index + 1}`;
-	if (!isRecord(given))
-		throw invalid(`${at}: give a JSON object with its "kind"`);
-	const { id, config: nested, connectionId: _connectionId, ...flat } = given;
+/**
+ * A trigger's config as a Dev writes it: a list of ids or "any" where the full form has a scope object, and plain text
+ * where it has a filter.
+ */
+export function parseDevTrigger(
+	given: Record<string, unknown>,
+	now = new Date(),
+): TriggerConfigInput {
 	const config = Object.fromEntries(
-		Object.entries({ ...flat, ...(isRecord(nested) ? nested : {}) }).map(
-			([key, value]) => [key, fullValue(key, value)],
-		),
+		Object.entries(given).map(([key, value]) => [key, fullValue(key, value)]),
 	);
-	const empty = Object.entries(given).find(
-		([key, value]) =>
-			SCOPES.has(key) && Array.isArray(value) && value.length === 0,
-	);
-	if (empty) throw invalid(`${at}: ${empty[0]}: give at least one`);
 	if (config.kind === "webhook")
 		throw invalid(
 			"A webhook trigger needs a secret, which only a person can set up",
@@ -85,51 +83,24 @@ function parseOne(given: unknown, index: number, now: Date): DraftTrigger {
 	if (config.kind === "schedule") config.dtstart ??= now.toISOString();
 	if (config.kind === "slack") config.completionReaction ??= null;
 	const shape = SHAPES[String(config.kind)]?.safeParse(config);
-	const parsed = draftTriggerSchema.safeParse({
-		...(id === undefined ? {} : { id }),
-		config,
-	});
-	if (parsed.success) {
-		const { config: valid } = parsed.data;
-		if (
-			valid.kind === "slack" &&
-			valid.event !== "channel_created" &&
-			valid.channels.mode !== "list"
-		)
-			throw invalid(`${at}: channels: say which channels, by id`);
-		return parsed.data;
-	}
-	const issue = (shape?.error ?? parsed.error).issues[0];
-	const where = issue?.path.join(".");
-	throw invalid(
-		`${at}: ${where && shape ? `${where}: ` : ""}${issue?.message ?? "Invalid trigger"}`,
-	);
-}
-
-/**
- * Triggers as a Dev writes them: the config on its own, a list of ids or "any"
- * where the full form has a scope object, and plain text where it has a filter.
- */
-export function parseDevTriggers(
-	given: unknown[],
-	now = new Date(),
-): DraftTrigger[] {
-	const triggers = given.map((trigger, index) => parseOne(trigger, index, now));
-	const [problem] = describeTriggerProblems(triggers);
-	if (problem) {
+	const parsed = draftTriggerSchema.safeParse({ config });
+	if (!parsed.success) {
+		const issue = (shape?.error ?? parsed.error).issues[0];
+		const where = issue?.path.join(".");
 		throw invalid(
-			`Trigger ${problem.index + 1}: ${problem.field}: ${problem.message}`,
+			`${where && shape ? `${where}: ` : ""}${issue?.message ?? "Invalid trigger"}`,
 		);
 	}
-	return triggers;
-}
-
-function shortValue(value: unknown): unknown {
-	if (!isRecord(value)) return value;
-	if (value.mode === "list") return value.ids;
-	if (value.mode === "me") return "me";
-	if (typeof value.pattern === "string") return value.pattern;
-	return value;
+	const { config: valid } = parsed.data;
+	if (
+		valid.kind === "slack" &&
+		valid.event !== "channel_created" &&
+		valid.channels.mode !== "list"
+	)
+		throw invalid("channels: name the channels, any is not one");
+	const [problem] = describeTriggerProblems([{ config: valid }]);
+	if (problem) throw invalid(`${problem.field}: ${problem.message}`);
+	return valid;
 }
 
 const isOpen = (value: unknown) =>
@@ -137,17 +108,26 @@ const isOpen = (value: unknown) =>
 	value === false ||
 	(isRecord(value) && value.mode === "any");
 
-/** A stored trigger in the form `parseDevTriggers` takes, so a Dev can send it back. */
-export function shortTrigger(trigger: {
-	id: string;
-	config: object;
-}): Record<string, unknown> {
-	return {
-		id: trigger.id,
-		...Object.fromEntries(
-			Object.entries(trigger.config)
-				.filter(([, value]) => !isOpen(value))
-				.map(([key, value]) => [key, shortValue(value)]),
-		),
-	};
+function shortValue(value: unknown, labels: Record<string, string>): string {
+	if (isRecord(value)) {
+		if (Array.isArray(value.ids))
+			return value.ids.map((id) => labels[String(id)] ?? String(id)).join(",");
+		if (value.mode === "me") return "me";
+		if (typeof value.pattern === "string") return value.pattern;
+	}
+	return String(value);
+}
+
+/** A stored config in the form a Dev gives it, with names for ids, so it can send it back. */
+export function shortConfig(
+	config: object,
+	labels: Record<string, string>,
+): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(config)
+			.filter(
+				([key, value]) => key !== "kind" && key !== "event" && !isOpen(value),
+			)
+			.map(([key, value]) => [key, shortValue(value, labels)]),
+	);
 }

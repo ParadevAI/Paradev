@@ -5,6 +5,7 @@ import {
 	automationTriggers,
 	chatsTurns,
 } from "@superset/db/schema";
+import { TASK_UPDATES } from "@superset/dev-runtime/triggers";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -19,7 +20,7 @@ import {
 	hashWebhookToken,
 } from "../../automation/webhookSecret";
 import { chatsProcedure } from "../utils/chatsProcedure";
-import { chatAutomations } from "./chatAutomations";
+import { chatTriggerEvents, chatTriggers } from "./chatTriggers";
 import {
 	addAutomation,
 	automationViews,
@@ -36,8 +37,10 @@ import { needsAccount } from "./utils/needsAccount";
 import { triggerLabels } from "./utils/triggerLabels";
 
 const RUNS_MAX = 50;
+const EVENTS_MAX = 200;
 
 const idInput = z.object({ id: z.string().uuid() });
+const chatInput = z.object({ chatId: z.string().uuid() });
 
 function assertAllowed<T extends { ok: true }>(
 	check: T | Extract<DevRunCheck, { ok: false }>,
@@ -75,11 +78,10 @@ async function labelsFor(
 	const lacksAccount = dev.ownerUserId === null ? needsAccount(configs) : null;
 	if (lacksAccount)
 		throw new TRPCError({ code: "BAD_REQUEST", message: lacksAccount });
-	const { labels } = await triggerLabels(configs, {
+	return triggerLabels(configs, {
 		organizationId: dev.organizationId,
 		userId,
 	});
-	return labels;
 }
 
 async function view(row: typeof automations.$inferSelect) {
@@ -124,10 +126,23 @@ export const devAutomationsRouter = {
 		}),
 
 	listForChat: chatsProcedure
-		.input(z.object({ chatId: z.string().uuid() }))
+		.input(chatInput.extend({ dayStart: z.iso.datetime({ offset: true }) }))
 		.query(({ ctx, input }) =>
-			chatAutomations(ctx.session.user.id, input.chatId),
+			chatTriggers(ctx.session.user.id, input.chatId, new Date(input.dayStart)),
 		),
+
+	/** What came in on one trigger of the chat, or its Task updates, newest first. */
+	eventsForChat: chatsProcedure
+		.input(
+			chatInput.extend({
+				triggerId: z.union([z.string().uuid(), z.literal(TASK_UPDATES)]),
+				/** Only this Dev's; for Task updates, where the chat may have several. */
+				devId: z.string().uuid().optional(),
+				limit: z.number().int().min(1).max(EVENTS_MAX).default(50),
+				offset: z.number().int().min(0).default(0),
+			}),
+		)
+		.query(({ ctx, input }) => chatTriggerEvents(ctx.session.user.id, input)),
 
 	create: chatsProcedure
 		.input(

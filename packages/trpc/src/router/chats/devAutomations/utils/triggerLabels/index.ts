@@ -1,1 +1,1 @@
-export { triggerLabels } from "./triggerLabels";
+export { NAMED_FIELDS, triggerLabels } from "./triggerLabels";

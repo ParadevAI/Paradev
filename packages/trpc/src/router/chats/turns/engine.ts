@@ -1361,8 +1361,10 @@ export async function enqueueAutomationTurn(
 	return turn.id;
 }
 
+/** A trigger's event started or ended. */
 function publishRunChanged(turn: TurnRow) {
-	if (turn.automationRunId) publishAutomationsChanged(turn.groupId);
+	if (turn.automationRunId || turn.startedBy === "task_comment")
+		publishAutomationsChanged(turn.groupId);
 }
 
 /** A turn ended while waiting on a question: nobody will act on its answer. */
