@@ -715,6 +715,9 @@ msgstr "{0}% łącznego kosztu · {1} tokenów · * wg cennika API"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} nie akceptuje już zapisanego logowania. Połącz ponownie, aby agent mógł kontynuować."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, one {# aktywny} few {# aktywne} many {# aktywnych} other {# aktywnego}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} dodał(a) etykietę {label}"
 
@@ -2188,6 +2191,9 @@ msgstr "Akcje"
 msgid "Actions for {0}"
 msgstr "Akcje dla {0}"
 
+msgid "Actions for {name}"
+msgstr "Działania dla {name}"
+
 msgid "Active"
 msgstr "Aktywna"
 
@@ -3447,8 +3453,14 @@ msgstr "rosnąco"
 msgid "Ask {0} to restart"
 msgstr "Poproś {0} o ponowne rozpoczęcie"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Poproś {devName} na czacie o obserwowanie kanału Slack albo o robienie czegoś każdego ranka, a pojawi się to tutaj."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Poproś {devName} na czacie, a doda je tutaj."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Poproś Deva na czacie o obserwowanie kanału Slack albo o robienie czegoś każdego ranka, a pojawi się to tutaj."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Poproś Deva na czacie, a doda je tutaj."
@@ -4548,6 +4560,9 @@ msgstr "Zmieniać ustawienia prywatności"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Wskaźnik nieudanych zmian na poziomie ery ludzkiej lub niższy przez dwa kolejne kwartały."
+
+msgid "Changed an automation"
+msgstr "Zmieniono automatyzację"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "Nie udało się rozgałęzić rozmowy"
 msgid "Couldn't cancel the move"
 msgstr "Nie udało się anulować przenoszenia"
 
+msgid "Couldn't change the automation"
+msgstr "Nie udało się zmienić automatyzacji"
+
 msgid "Couldn't change the group color"
 msgstr "Nie udało się zmienić koloru grupy"
 
@@ -6711,6 +6729,9 @@ msgstr "Nie udało się wczytać komentarzy przeglądu"
 
 msgid "Couldn't load runs"
 msgstr "Nie udało się wczytać uruchomień"
+
+msgid "Couldn't load the automations."
+msgstr "Nie udało się wczytać automatyzacji."
 
 msgid "Couldn't load the Devs."
 msgstr "Nie udało się wczytać Devów."
@@ -7718,6 +7739,9 @@ msgstr "Usunięto {name}"
 
 msgid "Deleted a minute after archiving"
 msgstr "Usuwane minutę po archiwizacji"
+
+msgid "Deleted an automation"
+msgstr "Usunięto automatyzację"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "Ma dostęp"
 msgid "Has conflicts"
 msgstr "Ma konflikty"
 
+msgid "Has not run yet"
+msgstr "Jeszcze nie uruchomiono"
+
 msgid "Has uncommitted changes"
 msgstr "Ma niezacommitowane zmiany"
 
@@ -11846,6 +11873,12 @@ msgstr "Ostatnie uruchomienie (wynik)"
 msgid "Last run (time)"
 msgstr "Ostatnie uruchomienie (czas)"
 
+msgid "Last run failed, {when}"
+msgstr "Ostatnie uruchomienie nie powiodło się, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Ostatnie uruchomienie powiodło się, {when}"
+
 msgid "Last seen"
 msgstr "Ostatnio widziany"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Utworzono automatyzację"
+
+msgid "Made by {maker}"
+msgstr "Autor: {maker}"
+
+msgid "Made by you"
+msgstr "Autor: Ty"
 
 msgid "Magenta"
 msgstr "Magenta"
@@ -13528,6 +13570,12 @@ msgstr "Nowe zgłoszenie"
 msgid "New layout"
 msgstr "Nowy układ"
 
+msgid "New message in {places}"
+msgstr "Nowa wiadomość w {places}"
+
+msgid "New message with “{text}” in {places}"
+msgstr "Nowa wiadomość z tekstem „{text}” w {places}"
+
 msgid "New page"
 msgstr "Nowa strona"
 
@@ -14323,6 +14371,9 @@ msgstr "Nie znaleziono tokenu. Spróbuj ponownie."
 msgid "No triggers"
 msgstr "Brak wyzwalaczy"
 
+msgid "No triggers yet"
+msgstr "Brak wyzwalaczy"
+
 msgid "No Updates"
 msgstr "Brak aktualizacji"
 
@@ -14406,6 +14457,9 @@ msgstr "Nikt przez to nie przegląda inaczej."
 
 msgid "None"
 msgstr "Brak"
+
+msgid "None active"
+msgstr "Brak aktywnych"
 
 msgid "None of this turn's files have changes here"
 msgstr "Żaden z plików tej tury nie ma tu zmian"
@@ -16125,6 +16179,9 @@ msgstr "Wstrzymana"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Wstrzymany"
+
+msgid "Paused an automation"
+msgstr "Wstrzymano automatyzację"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "Wznów po resecie"
 
 msgid "Resume automation"
 msgstr "Wznów automatyzację"
+
+msgid "Resumed an automation"
+msgstr "Wznowiono automatyzację"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev nie może tam publikować."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev nie będzie jej już uruchamiać. Aby zatrzymać ją tylko na jakiś czas, wstrzymaj ją."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Urządzenie nie odpowiedziało na czas. Może być uśpione, zajęte lub rozłączone. Uruchomienie mogło się tam mimo to rozpocząć, więc sprawdź urządzenie, zanim ponownie uruchomisz automatyzację."
 
@@ -24288,6 +24351,9 @@ msgstr "Czeka na Twoją odpowiedź"
 
 msgid "Waiting on background work"
 msgstr "Oczekiwanie na zadania w tle"
+
+msgid "Waiting to run"
+msgstr "Czeka na uruchomienie"
 
 msgid "Waking up…"
 msgstr "Budzi się…"

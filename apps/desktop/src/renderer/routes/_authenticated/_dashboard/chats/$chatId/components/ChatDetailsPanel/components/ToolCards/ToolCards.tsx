@@ -1,11 +1,13 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import { LuBrain, LuPlug, LuSquareCheck, LuUsers } from "react-icons/lu";
+import { LuBrain, LuPlug, LuSquareCheck, LuUsers, LuZap } from "react-icons/lu";
 import type { InfoPage } from "../../types";
 import { ToolCard } from "./components/ToolCard";
 
 interface ToolCardsProps {
 	/** Tasks not done yet. */
 	openTasks: number;
+	/** Automations that are on; null until they load. */
+	activeTriggers: number | null;
 	/** Plugins in use; null when the viewer may not see them. */
 	plugins: number | null;
 	people: number;
@@ -16,6 +18,7 @@ interface ToolCardsProps {
 /** The side panel's home: a card for each of its pages. */
 export function ToolCards({
 	openTasks,
+	activeTriggers,
 	plugins,
 	people,
 	devs,
@@ -34,6 +37,18 @@ export function ToolCards({
 					)
 				}
 				onOpen={() => onOpen("tasks")}
+			/>
+			<ToolCard
+				icon={<LuZap className="size-[18px]" />}
+				label={<Trans>Triggers</Trans>}
+				detail={
+					activeTriggers === null ? undefined : activeTriggers === 0 ? (
+						<Trans>None active</Trans>
+					) : (
+						<Plural value={activeTriggers} one="# active" other="# active" />
+					)
+				}
+				onOpen={() => onOpen("triggers")}
 			/>
 			<ToolCard
 				icon={<LuPlug className="size-[18px]" />}

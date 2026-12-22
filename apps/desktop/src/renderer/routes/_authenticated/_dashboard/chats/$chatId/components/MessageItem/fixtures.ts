@@ -1,4 +1,4 @@
-import type { Message, Task } from "@superset/chats-core";
+import type { AutomationChange, Message, Task } from "@superset/chats-core";
 import { fromBootstrap } from "@superset/chats-sync";
 import {
 	apiMessage,
@@ -10,6 +10,22 @@ export const NOW = new Date("2026-10-10T12:00:00.000Z");
 
 export const PAGE_URL = "https://app.paradev.com/page/lisbon-plan-ab12cd";
 export const PAGE_SLUG = "lisbon-plan-ab12cd";
+
+export const AUTOMATION_CHANGE: AutomationChange = {
+	automationId: "auto-support",
+	name: "Watch #support",
+	action: "created",
+	triggers: [
+		{
+			kind: "slack",
+			config: {
+				event: "message_in_channel",
+				channels: { mode: "list", ids: ["C0123"] },
+			},
+		},
+	],
+	labels: { C0123: "#support" },
+};
 
 export const STATE = fromBootstrap(
 	bootstrap({
@@ -45,6 +61,15 @@ export const STATE = fromBootstrap(
 				authorDevId: "m-trip",
 				text: `I put the options side by side in [the Lisbon plan](${PAGE_URL}).`,
 				at: "2026-10-10T09:03:00.000Z",
+			}),
+			apiMessage({
+				id: "automation-card",
+				groupId: "g-trip",
+				authorId: null,
+				authorDevId: "m-trip",
+				text: "Created the automation “Watch #support”",
+				automationChange: AUTOMATION_CHANGE,
+				at: "2026-10-10T09:04:00.000Z",
 			}),
 		],
 		tasks: [

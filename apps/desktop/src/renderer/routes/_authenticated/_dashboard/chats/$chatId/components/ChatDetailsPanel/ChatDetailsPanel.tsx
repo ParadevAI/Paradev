@@ -19,11 +19,13 @@ import { ChatMemoryPage } from "./components/ChatMemoryPage";
 import { ChatPeoplePage } from "./components/ChatPeoplePage";
 import { ChatPluginsPage } from "./components/ChatPluginsPage";
 import { ChatTasksPage } from "./components/ChatTasksPage";
+import { ChatTriggersPage } from "./components/ChatTriggersPage";
 import { DevFilter } from "./components/DevFilter";
 import { EditDevDialog } from "./components/EditDevDialog";
 import { GroupSettingsDialog } from "./components/GroupSettingsDialog";
 import { PanelHeader } from "./components/PanelHeader";
 import { ToolCards } from "./components/ToolCards";
+import { useChatAutomations } from "./hooks/useChatAutomations";
 import type { InfoPage } from "./types";
 
 interface ChatDetailsPanelProps {
@@ -33,7 +35,7 @@ interface ChatDetailsPanelProps {
 	now: Date;
 	page: InfoPage;
 	onPage: (page: InfoPage) => void;
-	/** The Tasks filter: the Dev whose tasks the Tasks page lists, or null or undefined for every Dev's. */
+	/** The Dev whose tasks and triggers the panel's lists show, or null or undefined for every Dev's. */
 	scope: DevScope | undefined;
 	onScope: (scope: DevScope) => void;
 	onOpenTask: (taskId: string) => void;
@@ -44,8 +46,8 @@ interface ChatDetailsPanelProps {
 /**
  * The chat beside its conversation. It opens on a home, the chat's face and
  * name over a card for each page, and a page opens under a compact header
- * that leads back. With two or more Devs, a filter in the Tasks page's header
- * narrows its list to one Dev's tasks.
+ * that leads back. With two or more Devs, a filter in the header of Tasks and
+ * of Triggers narrows the list to one Dev's.
  */
 export function ChatDetailsPanel({
 	state,
@@ -73,6 +75,13 @@ export function ChatDetailsPanel({
 	const devs = chatDevs(state, chat);
 	const shown = infoScope(devs, scope);
 	const allTasks = tasksOf(state, chat.id);
+	const automations = useChatAutomations({
+		chatId: chat.id,
+		subscribe: chats?.live.subscribe ?? null,
+	});
+	const chatAutomations = automations.data?.filter((automation) =>
+		devs.some((dev) => dev.id === automation.devId),
+	);
 	const pluginDevs = devs.filter((dev) => dev.plugins !== undefined);
 	const memoryDevs = devs.filter((dev) => canOpenFolder(dev, state.meId));
 	const named = devs.length > 1;
@@ -90,6 +99,7 @@ export function ChatDetailsPanel({
 			: undefined;
 	const pageTitle: Record<Exclude<InfoPage, "home">, string> = {
 		tasks: t({ message: "Tasks" }),
+		triggers: t({ message: "Triggers" }),
 		plugins: t({ message: "Plugins" }),
 		memory: t({ message: "Memory" }),
 		people: t({ message: "People" }),
@@ -117,7 +127,7 @@ export function ChatDetailsPanel({
 					title={title}
 					pageTitle={pageTitle[page]}
 					filter={
-						page === "tasks" &&
+						(page === "tasks" || page === "triggers") &&
 						devs.length > 1 && (
 							<DevFilter devs={devs} scope={shown} onChange={onScope} />
 						)
@@ -138,6 +148,9 @@ export function ChatDetailsPanel({
 				{page === "home" && (
 					<ToolCards
 						openTasks={allTasks.filter((task) => task.status !== "done").length}
+						activeTriggers={
+							chatAutomations?.filter(({ enabled }) => enabled).length ?? null
+						}
 						plugins={
 							pluginDevs.length === 0
 								? null
@@ -162,6 +175,20 @@ export function ChatDetailsPanel({
 						now={now}
 						onOpenTask={onOpenTask}
 						onToggle={onToggleTask}
+					/>
+				)}
+				{page === "triggers" && (
+					<ChatTriggersPage
+						automations={chatAutomations?.filter(
+							({ devId }) => shown === null || devId === shown,
+						)}
+						hasLoadError={automations.isError}
+						onReload={() => void automations.refetch()}
+						devs={devs}
+						meId={state.meId}
+						named={named}
+						devName={askDev?.name ?? null}
+						now={now}
 					/>
 				)}
 				{page === "plugins" && (

@@ -715,6 +715,9 @@ msgstr "{0}% dari total biaya · {1} token · * pada tarif daftar API"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} tidak lagi menerima login yang tersimpan. Hubungkan ulang agar agen bisa melanjutkan."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, other {# aktif}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} menambahkan label {label}"
 
@@ -2188,6 +2191,9 @@ msgstr "Aksi"
 msgid "Actions for {0}"
 msgstr "Aksi untuk {0}"
 
+msgid "Actions for {name}"
+msgstr "Tindakan untuk {name}"
+
 msgid "Active"
 msgstr "Aktif"
 
@@ -3447,8 +3453,14 @@ msgstr "menaik"
 msgid "Ask {0} to restart"
 msgstr "Minta {0} memulai ulang"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Minta {devName} di chat untuk memantau channel Slack atau melakukan sesuatu setiap pagi, dan itu akan muncul di sini."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Minta {devName} di chat, dan ia menambahkannya di sini."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Minta Dev di chat untuk memantau channel Slack atau melakukan sesuatu setiap pagi, dan itu akan muncul di sini."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Minta Dev di chat, dan ia menambahkannya di sini."
@@ -4548,6 +4560,9 @@ msgstr "Mengubah setelan terkait privasi"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Tingkat kegagalan perubahan sama atau di bawah baseline era manusia selama dua kuartal berturut-turut."
+
+msgid "Changed an automation"
+msgstr "Otomatisasi diubah"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "Tidak dapat mencabangkan percakapan"
 msgid "Couldn't cancel the move"
 msgstr "Tidak dapat membatalkan pemindahan"
 
+msgid "Couldn't change the automation"
+msgstr "Tidak dapat mengubah otomatisasi"
+
 msgid "Couldn't change the group color"
 msgstr "Tidak dapat mengubah warna grup"
 
@@ -6711,6 +6729,9 @@ msgstr "Tidak bisa memuat komentar review"
 
 msgid "Couldn't load runs"
 msgstr "Tidak dapat memuat run"
+
+msgid "Couldn't load the automations."
+msgstr "Tidak dapat memuat otomatisasi."
 
 msgid "Couldn't load the Devs."
 msgstr "Tidak dapat memuat Dev."
@@ -7718,6 +7739,9 @@ msgstr "Menghapus {name}"
 
 msgid "Deleted a minute after archiving"
 msgstr "Dihapus satu menit setelah diarsipkan"
+
+msgid "Deleted an automation"
+msgstr "Otomatisasi dihapus"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "Punya akses"
 msgid "Has conflicts"
 msgstr "Ada konflik"
 
+msgid "Has not run yet"
+msgstr "Belum pernah berjalan"
+
 msgid "Has uncommitted changes"
 msgstr "Ada perubahan yang belum di-commit"
 
@@ -11846,6 +11873,12 @@ msgstr "Run terakhir (hasil)"
 msgid "Last run (time)"
 msgstr "Run terakhir (waktu)"
 
+msgid "Last run failed, {when}"
+msgstr "Proses terakhir gagal, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Proses terakhir berhasil, {when}"
+
 msgid "Last seen"
 msgstr "Terakhir terlihat"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Otomatisasi dibuat"
+
+msgid "Made by {maker}"
+msgstr "Dibuat oleh {maker}"
+
+msgid "Made by you"
+msgstr "Dibuat oleh Anda"
 
 msgid "Magenta"
 msgstr "Magenta"
@@ -13528,6 +13570,12 @@ msgstr "Issue baru"
 msgid "New layout"
 msgstr "Tata letak baru"
 
+msgid "New message in {places}"
+msgstr "Pesan baru di {places}"
+
+msgid "New message with “{text}” in {places}"
+msgstr "Pesan baru dengan “{text}” di {places}"
+
 msgid "New page"
 msgstr "Halaman baru"
 
@@ -14323,6 +14371,9 @@ msgstr "Token tidak ditemukan. Coba lagi."
 msgid "No triggers"
 msgstr "Tanpa pemicu"
 
+msgid "No triggers yet"
+msgstr "Belum ada pemicu"
+
 msgid "No Updates"
 msgstr "Tidak Ada Pembaruan"
 
@@ -14406,6 +14457,9 @@ msgstr "Tidak ada yang mereview secara berbeda karenanya."
 
 msgid "None"
 msgstr "Tidak ada"
+
+msgid "None active"
+msgstr "Tidak ada yang aktif"
 
 msgid "None of this turn's files have changes here"
 msgstr "Tidak ada file giliran ini yang berubah di sini"
@@ -16125,6 +16179,9 @@ msgstr "Dijeda"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Dijeda"
+
+msgid "Paused an automation"
+msgstr "Otomatisasi dijeda"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "Lanjutkan saat direset"
 
 msgid "Resume automation"
 msgstr "Lanjutkan otomatisasi"
+
+msgid "Resumed an automation"
+msgstr "Otomatisasi dilanjutkan"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev tidak dapat memposting di sana."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev tidak lagi menjalankannya. Untuk menghentikannya sementara saja, jeda otomatisasi ini."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Perangkat tidak merespons tepat waktu. Perangkat mungkin sedang tidur, sibuk, atau terputus. Run mungkin tetap sudah dimulai di sana, jadi periksa perangkat sebelum menjalankannya lagi."
 
@@ -24288,6 +24351,9 @@ msgstr "Menunggu masukan Anda"
 
 msgid "Waiting on background work"
 msgstr "Menunggu pekerjaan latar belakang"
+
+msgid "Waiting to run"
+msgstr "Menunggu dijalankan"
 
 msgid "Waking up…"
 msgstr "Sedang bangun…"

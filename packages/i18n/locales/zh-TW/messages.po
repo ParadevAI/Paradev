@@ -715,6 +715,9 @@ msgstr "佔總費用的{0}% · {1}個token · * 按API標價計算"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} 不再接受已儲存的登入。請重新連線，讓代理程式繼續。"
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, other {# 個啟用中}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} 新增了標籤 {label}"
 
@@ -2188,6 +2191,9 @@ msgstr "操作"
 msgid "Actions for {0}"
 msgstr "{0}的操作"
 
+msgid "Actions for {name}"
+msgstr "{name} 的操作"
+
 msgid "Active"
 msgstr "啟用中"
 
@@ -3447,8 +3453,14 @@ msgstr "升序"
 msgid "Ask {0} to restart"
 msgstr "請 {0} 重新開始"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "在聊天中請 {devName} 關注某個 Slack 頻道，或每天早上做某件事，它就會顯示在這裡。"
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "在聊天中請 {devName} 新增，它會出現在這裡。"
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "在聊天中請 Dev 關注某個 Slack 頻道，或每天早上做某件事，它就會顯示在這裡。"
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "在聊天中請 Dev 新增，它會出現在這裡。"
@@ -4548,6 +4560,9 @@ msgstr "變更你的隱私權相關設定"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "變更失敗率連續兩個季度不高於人類時代的基線。"
+
+msgid "Changed an automation"
+msgstr "變更了自動化"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "無法分叉對話"
 msgid "Couldn't cancel the move"
 msgstr "無法取消移動"
 
+msgid "Couldn't change the automation"
+msgstr "無法變更自動化"
+
 msgid "Couldn't change the group color"
 msgstr "無法變更群組顏色"
 
@@ -6711,6 +6729,9 @@ msgstr "無法載入審查評論"
 
 msgid "Couldn't load runs"
 msgstr "無法載入執行紀錄"
+
+msgid "Couldn't load the automations."
+msgstr "無法載入自動化。"
 
 msgid "Couldn't load the Devs."
 msgstr "無法載入 Dev。"
@@ -7718,6 +7739,9 @@ msgstr "已刪除{name}"
 
 msgid "Deleted a minute after archiving"
 msgstr "封存 1 分鐘後刪除"
+
+msgid "Deleted an automation"
+msgstr "刪除了自動化"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "有存取權限"
 msgid "Has conflicts"
 msgstr "有衝突"
 
+msgid "Has not run yet"
+msgstr "尚未執行"
+
 msgid "Has uncommitted changes"
 msgstr "有未提交的改動"
 
@@ -11846,6 +11873,12 @@ msgstr "上次執行（結果）"
 msgid "Last run (time)"
 msgstr "上次執行（時間）"
 
+msgid "Last run failed, {when}"
+msgstr "上次執行失敗，{when}"
+
+msgid "Last run worked, {when}"
+msgstr "上次執行成功，{when}"
+
 msgid "Last seen"
 msgstr "最後上線"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS、Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS、Windows、Linux"
+
+msgid "Made an automation"
+msgstr "建立了自動化"
+
+msgid "Made by {maker}"
+msgstr "由 {maker} 建立"
+
+msgid "Made by you"
+msgstr "由你建立"
 
 msgid "Magenta"
 msgstr "品紅"
@@ -13528,6 +13570,12 @@ msgstr "新建議題"
 msgid "New layout"
 msgstr "新版面配置"
 
+msgid "New message in {places}"
+msgstr "{places} 中的新訊息"
+
+msgid "New message with “{text}” in {places}"
+msgstr "{places} 中包含「{text}」的新訊息"
+
 msgid "New page"
 msgstr "新增頁面"
 
@@ -14323,6 +14371,9 @@ msgstr "找不到權杖。請再試一次。"
 msgid "No triggers"
 msgstr "沒有觸發器"
 
+msgid "No triggers yet"
+msgstr "還沒有觸發器"
+
 msgid "No Updates"
 msgstr "無可用更新"
 
@@ -14406,6 +14457,9 @@ msgstr "沒有人因此改變審查方式。"
 
 msgid "None"
 msgstr "無"
+
+msgid "None active"
+msgstr "沒有啟用的"
 
 msgid "None of this turn's files have changes here"
 msgstr "本輪的檔案在此處都沒有更改"
@@ -16125,6 +16179,9 @@ msgstr "已暫停"
 msgctxt "project state"
 msgid "Paused"
 msgstr "已暫停"
+
+msgid "Paused an automation"
+msgstr "暫停了自動化"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "重設後繼續"
 
 msgid "Resume automation"
 msgstr "恢復自動化"
+
+msgid "Resumed an automation"
+msgstr "繼續了自動化"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "該 Dev 無法在那裡發文。"
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev 將不再執行它。如果只想停一段時間，請暫停它。"
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "裝置未及時回應。裝置可能處於睡眠狀態、忙碌中或已中斷連線。執行可能已在裝置上啟動，請先檢查裝置再重新執行。"
 
@@ -24288,6 +24351,9 @@ msgstr "等待你的輸入"
 
 msgid "Waiting on background work"
 msgstr "正在等待背景工作"
+
+msgid "Waiting to run"
+msgstr "等待執行"
 
 msgid "Waking up…"
 msgstr "正在喚醒…"

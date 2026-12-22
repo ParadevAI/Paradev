@@ -5,6 +5,7 @@ import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatDetailsPanel } from "./ChatDetailsPanel";
 import {
+	AUTOMATIONS,
 	DIRECT,
 	GROUP,
 	INSTALLED_PLUGINS,
@@ -55,6 +56,7 @@ const meta = {
 		<StoryRouter>
 			<StoryCloudTrpcProvider
 				answers={{
+					"chats.devAutomations.listForChat": () => AUTOMATIONS,
 					"chats.devMemory": () => MEMORY,
 					"organization.listMembers": () => MEMBERS,
 					"plugins.list": () => INSTALLED_PLUGINS,
@@ -90,6 +92,11 @@ export const GroupHome: Story = {
 		await expect(
 			within(canvasElement).getByRole("button", { name: /^Tasks/ }),
 		).toHaveAccessibleName("Tasks 3 open");
+		await expect(
+			await within(canvasElement).findByRole("button", {
+				name: "Triggers 2 active",
+			}),
+		).toBeVisible();
 	},
 };
 
@@ -247,6 +254,23 @@ export const OpenATask: Story = {
 
 export const NoTasks: Story = {
 	args: { chat: DIRECT, title: "Juniper", page: "tasks" },
+};
+
+export const Triggers: Story = {
+	args: { page: "triggers" },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Watch #support")).toBeVisible();
+		await userEvent.click(filterButton(canvasElement));
+		await userEvent.click(
+			within(await menu()).getByRole("menuitemcheckbox", { name: "Trip" }),
+		);
+		await expect(args.onScope).toHaveBeenLastCalledWith("m-trip");
+		await expect(canvas.queryByText("Watch #support")).toBeNull();
+		await expect(
+			canvas.getByText("Tell the group about new flight deals"),
+		).toBeVisible();
+	},
 };
 
 export const Plugins: Story = {

@@ -715,6 +715,9 @@ msgstr "{0}% tổng chi phí · {1} token · * theo bảng giá API"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} không còn chấp nhận phiên đăng nhập đã lưu. Hãy kết nối lại để agent có thể tiếp tục."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, other {# đang hoạt động}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} đã thêm nhãn {label}"
 
@@ -2188,6 +2191,9 @@ msgstr "Hành động"
 msgid "Actions for {0}"
 msgstr "Hành động cho {0}"
 
+msgid "Actions for {name}"
+msgstr "Thao tác cho {name}"
+
 msgid "Active"
 msgstr "Đang hoạt động"
 
@@ -3447,8 +3453,14 @@ msgstr "tăng dần"
 msgid "Ask {0} to restart"
 msgstr "Yêu cầu {0} bắt đầu lại"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Hãy nhờ {devName} trong cuộc trò chuyện theo dõi một kênh Slack hoặc làm một việc mỗi sáng, và nó sẽ hiện ở đây."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Hãy nhờ {devName} trong cuộc trò chuyện, nó sẽ thêm vào đây."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Hãy nhờ một Dev trong cuộc trò chuyện theo dõi một kênh Slack hoặc làm một việc mỗi sáng, và nó sẽ hiện ở đây."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Hãy nhờ một Dev trong cuộc trò chuyện, nó sẽ thêm vào đây."
@@ -4548,6 +4560,9 @@ msgstr "Thay đổi các tùy chọn cài đặt liên quan đến quyền riên
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Tỷ lệ thay đổi gây lỗi bằng hoặc thấp hơn mức nền của thời con người trong hai quý liên tiếp."
+
+msgid "Changed an automation"
+msgstr "Đã thay đổi tự động hóa"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "Không thể tạo nhánh hội thoại"
 msgid "Couldn't cancel the move"
 msgstr "Không thể hủy việc chuyển"
 
+msgid "Couldn't change the automation"
+msgstr "Không thể thay đổi tự động hóa"
+
 msgid "Couldn't change the group color"
 msgstr "Không thể đổi màu nhóm"
 
@@ -6711,6 +6729,9 @@ msgstr "Không thể tải bình luận review"
 
 msgid "Couldn't load runs"
 msgstr "Không thể tải các lần chạy"
+
+msgid "Couldn't load the automations."
+msgstr "Không thể tải các tự động hóa."
 
 msgid "Couldn't load the Devs."
 msgstr "Không tải được các Dev."
@@ -7718,6 +7739,9 @@ msgstr "Đã xóa {name}"
 
 msgid "Deleted a minute after archiving"
 msgstr "Bị xóa sau một phút kể từ khi lưu trữ"
+
+msgid "Deleted an automation"
+msgstr "Đã xóa tự động hóa"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "Có quyền truy cập"
 msgid "Has conflicts"
 msgstr "Có xung đột"
 
+msgid "Has not run yet"
+msgstr "Chưa chạy lần nào"
+
 msgid "Has uncommitted changes"
 msgstr "Có thay đổi chưa commit"
 
@@ -11846,6 +11873,12 @@ msgstr "Chạy lần cuối (kết quả)"
 msgid "Last run (time)"
 msgstr "Chạy lần cuối (thời gian)"
 
+msgid "Last run failed, {when}"
+msgstr "Lần chạy gần nhất thất bại, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Lần chạy gần nhất thành công, {when}"
+
 msgid "Last seen"
 msgstr "Lần cuối trực tuyến"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Đã tạo tự động hóa"
+
+msgid "Made by {maker}"
+msgstr "Tạo bởi {maker}"
+
+msgid "Made by you"
+msgstr "Do bạn tạo"
 
 msgid "Magenta"
 msgstr "Đỏ tía"
@@ -13528,6 +13570,12 @@ msgstr "Issue mới"
 msgid "New layout"
 msgstr "Bố cục mới"
 
+msgid "New message in {places}"
+msgstr "Tin nhắn mới trong {places}"
+
+msgid "New message with “{text}” in {places}"
+msgstr "Tin nhắn mới có “{text}” trong {places}"
+
 msgid "New page"
 msgstr "Trang mới"
 
@@ -14323,6 +14371,9 @@ msgstr "Không tìm thấy token. Hãy thử lại."
 msgid "No triggers"
 msgstr "Không có trigger"
 
+msgid "No triggers yet"
+msgstr "Chưa có trigger nào"
+
 msgid "No Updates"
 msgstr "Không có cập nhật"
 
@@ -14406,6 +14457,9 @@ msgstr "Không ai review khác đi vì điều đó."
 
 msgid "None"
 msgstr "Không có"
+
+msgid "None active"
+msgstr "Không có mục nào hoạt động"
 
 msgid "None of this turn's files have changes here"
 msgstr "Không tệp nào của lượt này có thay đổi ở đây"
@@ -16125,6 +16179,9 @@ msgstr "Đã tạm dừng"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Tạm dừng"
+
+msgid "Paused an automation"
+msgstr "Đã tạm dừng tự động hóa"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "Tiếp tục khi đặt lại"
 
 msgid "Resume automation"
 msgstr "Tiếp tục tự động hóa"
+
+msgid "Resumed an automation"
+msgstr "Đã tiếp tục tự động hóa"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev không thể đăng ở đó."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev sẽ không chạy nó nữa. Nếu chỉ muốn dừng một thời gian, hãy tạm dừng nó."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Thiết bị không phản hồi kịp thời. Thiết bị có thể đang ngủ, đang bận hoặc đã mất kết nối. Lần chạy có thể vẫn đã bắt đầu trên thiết bị, vì vậy hãy kiểm tra thiết bị trước khi chạy lại."
 
@@ -24288,6 +24351,9 @@ msgstr "Đang chờ bạn phản hồi"
 
 msgid "Waiting on background work"
 msgstr "Đang chờ tác vụ nền"
+
+msgid "Waiting to run"
+msgstr "Đang chờ chạy"
 
 msgid "Waking up…"
 msgstr "Đang thức dậy…"

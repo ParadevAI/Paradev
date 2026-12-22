@@ -153,6 +153,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			details: (message) => setPanel({ kind: "message", id: message.id }),
 			openTask: (id) => setPanel({ kind: "task", id }),
 			toggleTask: (taskId) => dispatch?.({ type: "toggle-task", taskId }),
+			openTriggers: () => setPanel({ kind: "info", page: "triggers" }),
 			retry: (message) =>
 				message.file
 					? live?.files.retry(message.id)

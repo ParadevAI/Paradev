@@ -715,6 +715,9 @@ msgstr "総コストの{0}% · {1}トークン · * API定価換算"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} は保存済みのサインインを受け付けなくなりました。エージェントが続行できるよう再接続してください。"
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, other {有効 #}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor}がラベル {label} を追加しました"
 
@@ -2188,6 +2191,9 @@ msgstr "アクション"
 msgid "Actions for {0}"
 msgstr "{0}の操作"
 
+msgid "Actions for {name}"
+msgstr "{name} の操作"
+
 msgid "Active"
 msgstr "有効"
 
@@ -3447,8 +3453,14 @@ msgstr "昇順"
 msgid "Ask {0} to restart"
 msgstr "{0} にやり直しを依頼"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "チャットで {devName} に Slack チャンネルの見守りや毎朝の作業を頼むと、ここに表示されます。"
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "チャットで {devName} に頼むと、ここに追加されます。"
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "チャットで Dev に Slack チャンネルの見守りや毎朝の作業を頼むと、ここに表示されます。"
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "チャットで Dev に頼むと、ここに追加されます。"
@@ -4548,6 +4560,9 @@ msgstr "プライバシー関連の設定の変更"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "変更失敗率が2四半期連続で人間の時代の基準値以下に収まる。"
+
+msgid "Changed an automation"
+msgstr "オートメーションを変更しました"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "会話を分岐できませんでした"
 msgid "Couldn't cancel the move"
 msgstr "移動をキャンセルできませんでした"
 
+msgid "Couldn't change the automation"
+msgstr "オートメーションを変更できませんでした"
+
 msgid "Couldn't change the group color"
 msgstr "グループの色を変更できませんでした"
 
@@ -6711,6 +6729,9 @@ msgstr "レビューコメントを読み込めませんでした"
 
 msgid "Couldn't load runs"
 msgstr "実行履歴を読み込めませんでした"
+
+msgid "Couldn't load the automations."
+msgstr "オートメーションを読み込めませんでした。"
 
 msgid "Couldn't load the Devs."
 msgstr "Dev を読み込めませんでした。"
@@ -7718,6 +7739,9 @@ msgstr "{name}を削除しました"
 
 msgid "Deleted a minute after archiving"
 msgstr "アーカイブから1分後に削除されます"
+
+msgid "Deleted an automation"
+msgstr "オートメーションを削除しました"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "アクセス権あり"
 msgid "Has conflicts"
 msgstr "コンフリクトあり"
 
+msgid "Has not run yet"
+msgstr "まだ実行されていません"
+
 msgid "Has uncommitted changes"
 msgstr "未コミットの変更があります"
 
@@ -11846,6 +11873,12 @@ msgstr "最終実行（結果）"
 msgid "Last run (time)"
 msgstr "最終実行（時刻）"
 
+msgid "Last run failed, {when}"
+msgstr "前回の実行は失敗（{when}）"
+
+msgid "Last run worked, {when}"
+msgstr "前回の実行は成功（{when}）"
+
 msgid "Last seen"
 msgstr "最終確認"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS、Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS、Windows、Linux"
+
+msgid "Made an automation"
+msgstr "オートメーションを作成しました"
+
+msgid "Made by {maker}"
+msgstr "作成者: {maker}"
+
+msgid "Made by you"
+msgstr "作成者: あなた"
 
 msgid "Magenta"
 msgstr "マゼンタ"
@@ -13528,6 +13570,12 @@ msgstr "新規issue"
 msgid "New layout"
 msgstr "新しいレイアウト"
 
+msgid "New message in {places}"
+msgstr "{places} の新しいメッセージ"
+
+msgid "New message with “{text}” in {places}"
+msgstr "{places} の「{text}」を含む新しいメッセージ"
+
 msgid "New page"
 msgstr "新しいページ"
 
@@ -14323,6 +14371,9 @@ msgstr "トークンが見つかりません。もう一度お試しください
 msgid "No triggers"
 msgstr "トリガーなし"
 
+msgid "No triggers yet"
+msgstr "トリガーはまだありません"
+
 msgid "No Updates"
 msgstr "アップデートはありません"
 
@@ -14406,6 +14457,9 @@ msgstr "それによってレビューのやり方が変わることはない。
 
 msgid "None"
 msgstr "なし"
+
+msgid "None active"
+msgstr "有効なものなし"
 
 msgid "None of this turn's files have changes here"
 msgstr "このターンのファイルにはここで変更がありません"
@@ -16125,6 +16179,9 @@ msgstr "一時停止中"
 msgctxt "project state"
 msgid "Paused"
 msgstr "一時停止"
+
+msgid "Paused an automation"
+msgstr "オートメーションを一時停止しました"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "リセット時に再開"
 
 msgid "Resume automation"
 msgstr "オートメーションを再開"
+
+msgid "Resumed an automation"
+msgstr "オートメーションを再開しました"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev はそこに投稿できません。"
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev はこれを実行しなくなります。しばらく止めるだけなら、一時停止してください。"
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "デバイスが時間内に応答しませんでした。スリープ中、ビジー状態、または切断されている可能性があります。デバイス上で実行がすでに開始されている可能性があるため、再実行する前にデバイスを確認してください。"
 
@@ -24288,6 +24351,9 @@ msgstr "入力を待っています"
 
 msgid "Waiting on background work"
 msgstr "バックグラウンド処理を待っています"
+
+msgid "Waiting to run"
+msgstr "実行待ち"
 
 msgid "Waking up…"
 msgstr "起動中…"

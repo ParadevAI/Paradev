@@ -715,6 +715,9 @@ msgstr "전체 비용의 {0}% · 토큰 {1}개 · * API 정가 기준"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account}에서 저장된 로그인을 더 이상 허용하지 않습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, other {#개 활성}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} 님이 라벨 {label}을(를) 추가했습니다"
 
@@ -2188,6 +2191,9 @@ msgstr "동작"
 msgid "Actions for {0}"
 msgstr "{0} 작업"
 
+msgid "Actions for {name}"
+msgstr "{name} 작업"
+
 msgid "Active"
 msgstr "활성"
 
@@ -3447,8 +3453,14 @@ msgstr "오름차순"
 msgid "Ask {0} to restart"
 msgstr "{0}에게 다시 시작 요청"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "채팅에서 {devName}에게 Slack 채널을 지켜보거나 매일 아침 할 일을 요청하면 여기에 표시됩니다."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "채팅에서 {devName}에게 요청하면 여기에 추가됩니다."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "채팅에서 Dev에게 Slack 채널을 지켜보거나 매일 아침 할 일을 요청하면 여기에 표시됩니다."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "채팅에서 Dev에게 요청하면 여기에 추가됩니다."
@@ -4548,6 +4560,9 @@ msgstr "개인정보 보호 관련 설정 변경"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "변경 실패율이 두 분기 연속으로 사람이 하던 시절의 기준치 이하를 유지합니다."
+
+msgid "Changed an automation"
+msgstr "자동화를 변경했습니다"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "대화를 분기할 수 없습니다"
 msgid "Couldn't cancel the move"
 msgstr "옮기기를 취소하지 못했습니다"
 
+msgid "Couldn't change the automation"
+msgstr "자동화를 변경할 수 없습니다"
+
 msgid "Couldn't change the group color"
 msgstr "그룹 색상을 바꿀 수 없습니다"
 
@@ -6711,6 +6729,9 @@ msgstr "리뷰 코멘트를 불러오지 못했습니다"
 
 msgid "Couldn't load runs"
 msgstr "실행 기록을 불러오지 못했습니다"
+
+msgid "Couldn't load the automations."
+msgstr "자동화를 불러올 수 없습니다."
 
 msgid "Couldn't load the Devs."
 msgstr "Dev를 불러오지 못했습니다."
@@ -7718,6 +7739,9 @@ msgstr "{name}을(를) 삭제했습니다"
 
 msgid "Deleted a minute after archiving"
 msgstr "보관 후 1분이 지나면 삭제됩니다"
+
+msgid "Deleted an automation"
+msgstr "자동화를 삭제했습니다"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "접근 권한 있음"
 msgid "Has conflicts"
 msgstr "충돌 있음"
 
+msgid "Has not run yet"
+msgstr "아직 실행되지 않음"
+
 msgid "Has uncommitted changes"
 msgstr "커밋되지 않은 변경 사항 있음"
 
@@ -11846,6 +11873,12 @@ msgstr "마지막 실행(결과)"
 msgid "Last run (time)"
 msgstr "마지막 실행(시간)"
 
+msgid "Last run failed, {when}"
+msgstr "마지막 실행 실패, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "마지막 실행 성공, {when}"
+
 msgid "Last seen"
 msgstr "마지막 접속"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "자동화를 만들었습니다"
+
+msgid "Made by {maker}"
+msgstr "만든 사람: {maker}"
+
+msgid "Made by you"
+msgstr "내가 만듦"
 
 msgid "Magenta"
 msgstr "자홍"
@@ -13528,6 +13570,12 @@ msgstr "새 이슈"
 msgid "New layout"
 msgstr "새 레이아웃"
 
+msgid "New message in {places}"
+msgstr "{places}의 새 메시지"
+
+msgid "New message with “{text}” in {places}"
+msgstr "{places}에서 “{text}”이(가) 포함된 새 메시지"
+
 msgid "New page"
 msgstr "새 페이지"
 
@@ -14323,6 +14371,9 @@ msgstr "토큰을 찾을 수 없습니다. 다시 시도하세요."
 msgid "No triggers"
 msgstr "트리거 없음"
 
+msgid "No triggers yet"
+msgstr "아직 트리거가 없습니다"
+
 msgid "No Updates"
 msgstr "업데이트 없음"
 
@@ -14406,6 +14457,9 @@ msgstr "그 때문에 리뷰 방식을 바꾸는 사람은 없습니다."
 
 msgid "None"
 msgstr "없음"
+
+msgid "None active"
+msgstr "활성 항목 없음"
 
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
@@ -16125,6 +16179,9 @@ msgstr "일시 중지됨"
 msgctxt "project state"
 msgid "Paused"
 msgstr "일시 중지됨"
+
+msgid "Paused an automation"
+msgstr "자동화를 일시 중지했습니다"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "초기화 시 재개"
 
 msgid "Resume automation"
 msgstr "자동화 재개"
+
+msgid "Resumed an automation"
+msgstr "자동화를 재개했습니다"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev는 그곳에 게시할 수 없습니다."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev가 더 이상 실행하지 않습니다. 잠시만 멈추려면 일시 중지하세요."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "기기가 제시간에 응답하지 않았습니다. 절전 모드이거나, 사용 중이거나, 연결이 끊겼을 수 있습니다. 실행이 기기에서 이미 시작되었을 수 있으니 다시 실행하기 전에 기기를 확인하세요."
 
@@ -24288,6 +24351,9 @@ msgstr "입력을 기다리는 중"
 
 msgid "Waiting on background work"
 msgstr "백그라운드 작업을 기다리는 중"
+
+msgid "Waiting to run"
+msgstr "실행 대기 중"
 
 msgid "Waking up…"
 msgstr "깨어나는 중…"

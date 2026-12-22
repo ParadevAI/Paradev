@@ -709,6 +709,9 @@ msgstr "{0}% загальної вартості · {1} токенів · * за
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} більше не приймає збережений вхід. Підключіть знову, щоб агент міг продовжити."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, one {# активний} few {# активні} many {# активних} other {# активного}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} додав(-ла) мітку {label}"
 
@@ -2182,6 +2185,9 @@ msgstr "Дії"
 msgid "Actions for {0}"
 msgstr "Дії для {0}"
 
+msgid "Actions for {name}"
+msgstr "Дії для {name}"
+
 msgid "Active"
 msgstr "Активний"
 
@@ -3441,8 +3447,14 @@ msgstr "за зростанням"
 msgid "Ask {0} to restart"
 msgstr "Попросити {0} почати знову"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Попросіть {devName} у чаті стежити за каналом Slack або робити щось щоранку, і це з'явиться тут."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Попросіть {devName} у чаті, і він додасть їх сюди."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Попросіть Dev у чаті стежити за каналом Slack або робити щось щоранку, і це з'явиться тут."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Попросіть Dev у чаті, і він додасть їх сюди."
@@ -4542,6 +4554,9 @@ msgstr "Змінювати налаштування конфіденційнос
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Частка невдалих змін не вища за базовий рівень часів, коли код писали люди, два квартали поспіль."
+
+msgid "Changed an automation"
+msgstr "Автоматизацію змінено"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6580,6 +6595,9 @@ msgstr "Не вдалося створити гілку розмови"
 msgid "Couldn't cancel the move"
 msgstr "Не вдалося скасувати перенесення"
 
+msgid "Couldn't change the automation"
+msgstr "Не вдалося змінити автоматизацію"
+
 msgid "Couldn't change the group color"
 msgstr "Не вдалося змінити колір групи"
 
@@ -6705,6 +6723,9 @@ msgstr "Не вдалося завантажити коментарі рев'ю"
 
 msgid "Couldn't load runs"
 msgstr "Не вдалося завантажити запуски"
+
+msgid "Couldn't load the automations."
+msgstr "Не вдалося завантажити автоматизації."
 
 msgid "Couldn't load the Devs."
 msgstr "Не вдалося завантажити список Dev."
@@ -7712,6 +7733,9 @@ msgstr "{name} видалено"
 
 msgid "Deleted a minute after archiving"
 msgstr "Видаляються через хвилину після архівування"
+
+msgid "Deleted an automation"
+msgstr "Автоматизацію видалено"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10476,6 +10500,9 @@ msgstr "Має доступ"
 msgid "Has conflicts"
 msgstr "Є конфлікти"
 
+msgid "Has not run yet"
+msgstr "Ще не запускалася"
+
 msgid "Has uncommitted changes"
 msgstr "Є незакомічені зміни"
 
@@ -11840,6 +11867,12 @@ msgstr "Останній запуск (результат)"
 msgid "Last run (time)"
 msgstr "Останній запуск (час)"
 
+msgid "Last run failed, {when}"
+msgstr "Останній запуск не вдався, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Останній запуск пройшов успішно, {when}"
+
 msgid "Last seen"
 msgstr "Востаннє в мережі"
 
@@ -12624,6 +12657,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Автоматизацію створено"
+
+msgid "Made by {maker}"
+msgstr "Автор: {maker}"
+
+msgid "Made by you"
+msgstr "Автор: ви"
 
 msgid "Magenta"
 msgstr "Пурпуровий"
@@ -13522,6 +13564,12 @@ msgstr "Нове issue"
 msgid "New layout"
 msgstr "Новий макет"
 
+msgid "New message in {places}"
+msgstr "Нове повідомлення в {places}"
+
+msgid "New message with “{text}” in {places}"
+msgstr "Нове повідомлення з текстом «{text}» в {places}"
+
 msgid "New page"
 msgstr "Нова сторінка"
 
@@ -14317,6 +14365,9 @@ msgstr "Токен не знайдено. Спробуйте ще раз."
 msgid "No triggers"
 msgstr "Немає тригерів"
 
+msgid "No triggers yet"
+msgstr "Тригерів ще немає"
+
 msgid "No Updates"
 msgstr "Оновлень немає"
 
@@ -14400,6 +14451,9 @@ msgstr "Через це ніхто не перевіряє код інакше."
 
 msgid "None"
 msgstr "Немає"
+
+msgid "None active"
+msgstr "Немає активних"
 
 msgid "None of this turn's files have changes here"
 msgstr "Жоден файл цього ходу не має тут змін"
@@ -16119,6 +16173,9 @@ msgstr "Призупинено"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Призупинено"
+
+msgid "Paused an automation"
+msgstr "Автоматизацію призупинено"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18413,6 +18470,9 @@ msgstr "Відновити після скидання ліміту"
 
 msgid "Resume automation"
 msgstr "Відновити автоматизацію"
+
+msgid "Resumed an automation"
+msgstr "Автоматизацію відновлено"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21952,6 +22012,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev не може публікувати там повідомлення."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev більше не запускатиме її. Щоб зупинити її лише на деякий час, призупиніть її."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Пристрій не відповів вчасно. Можливо, він у режимі сну, зайнятий або відключений. Запуск усе ж міг початися на ньому, тому перевірте пристрій, перш ніж запускати знову."
 
@@ -24282,6 +24345,9 @@ msgstr "Чекає на вашу відповідь"
 
 msgid "Waiting on background work"
 msgstr "Очікування фонових завдань"
+
+msgid "Waiting to run"
+msgstr "Очікує запуску"
 
 msgid "Waking up…"
 msgstr "Прокидається…"

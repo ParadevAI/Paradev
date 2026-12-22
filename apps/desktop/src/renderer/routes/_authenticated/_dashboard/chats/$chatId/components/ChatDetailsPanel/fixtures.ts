@@ -6,6 +6,7 @@ import {
 	bootstrap,
 	PRIYA,
 } from "@superset/chats-sync/test-fixtures";
+import type { ChatAutomation } from "./components/ChatTriggersPage";
 
 export const NOW = new Date("2026-10-10T12:00:00.000Z");
 
@@ -115,4 +116,68 @@ export const MEMBERS = [
 	{ user: { id: "u1", name: "harshith", image: null } },
 	{ user: { id: "u2", name: "Priya", image: null } },
 	{ user: { id: "u3", name: "Mateo Alvarez", image: null } },
+];
+
+const slackMessages = (
+	channelId: string,
+): ChatAutomation["triggers"][number] => ({
+	id: `trigger-${channelId}`,
+	kind: "slack",
+	config: {
+		event: "message_in_channel",
+		channels: { mode: "list", ids: [channelId] },
+	},
+	nextRunAt: null,
+});
+
+/** Newest first, as the API lists them. The viewer owns the Dev of the first two. */
+export const AUTOMATIONS: ChatAutomation[] = [
+	{
+		id: "auto-support",
+		name: "Watch #support",
+		devId: "m-me",
+		enabled: true,
+		triggers: [slackMessages("C0123")],
+		triggerLabels: { C0123: "#support" },
+		madeBy: null,
+		lastRun: {
+			at: new Date("2026-10-10T10:00:00.000Z"),
+			status: "succeeded",
+			error: null,
+		},
+		canChange: true,
+	},
+	{
+		id: "auto-morning",
+		name: "Morning summary of open pull requests",
+		devId: "m-me",
+		enabled: false,
+		triggers: [
+			{
+				id: "trigger-morning",
+				kind: "schedule",
+				config: { rrule: "FREQ=DAILY;BYHOUR=9;BYMINUTE=0" },
+				nextRunAt: null,
+			},
+		],
+		triggerLabels: {},
+		madeBy: { id: "u1", name: "harshith" },
+		lastRun: {
+			at: new Date("2026-10-08T09:00:00.000Z"),
+			status: "failed",
+			error: "GitHub is not connected.",
+		},
+		canChange: true,
+	},
+	{
+		id: "auto-deals",
+		name: "Tell the group about new flight deals",
+		devId: "m-trip",
+		enabled: true,
+		triggers: [slackMessages("C0456")],
+		triggerLabels: { C0456: "#flight-deals" },
+		madeBy: { id: PRIYA.id, name: "Priya" },
+		lastRun: null,
+		canChange: false,
+	},
 ];

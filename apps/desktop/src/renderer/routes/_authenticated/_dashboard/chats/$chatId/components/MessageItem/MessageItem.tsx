@@ -16,6 +16,7 @@ import { memo } from "react";
 import { LuCopy, LuInfo, LuPencil, LuReply, LuTrash2 } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
+import { AutomationCard } from "./components/AutomationCard";
 import { MessageFile } from "./components/MessageFile";
 import { MessageLink } from "./components/MessageLink";
 import { PageCard } from "./components/PageCard";
@@ -46,6 +47,8 @@ export interface MessageActions {
 	details: (message: Message) => void;
 	openTask: (taskId: string) => void;
 	toggleTask: (taskId: string) => void;
+	/** Shows the chat's automations. */
+	openTriggers: () => void;
 	fileLink: (fileId: string) => Promise<string>;
 	openFile: (file: SharedFile) => void;
 }
@@ -90,7 +93,7 @@ export const MessageItem = memo(function MessageItem({
 	const task = message.taskId
 		? state.tasks.find((candidate) => candidate.id === message.taskId)
 		: undefined;
-	const card = task && (
+	const card = task ? (
 		<TaskCard
 			state={state}
 			task={task}
@@ -98,7 +101,12 @@ export const MessageItem = memo(function MessageItem({
 			onOpen={() => actions.openTask(task.id)}
 			onToggle={() => actions.toggleTask(task.id)}
 		/>
-	);
+	) : message.automationChange ? (
+		<AutomationCard
+			change={message.automationChange}
+			onOpen={actions.openTriggers}
+		/>
+	) : null;
 
 	if (message.authorId === null && !message.authorDevId) {
 		if (card) {

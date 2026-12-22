@@ -715,6 +715,9 @@ msgstr "{0}% van de totale kosten · {1} tokens · * tegen API-lijstprijzen"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} accepteert de opgeslagen aanmelding niet meer. Verbind opnieuw zodat de agent verder kan."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, one {# actief} other {# actief}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} heeft het label {label} toegevoegd"
 
@@ -2188,6 +2191,9 @@ msgstr "Acties"
 msgid "Actions for {0}"
 msgstr "Acties voor {0}"
 
+msgid "Actions for {name}"
+msgstr "Acties voor {name}"
+
 msgid "Active"
 msgstr "Actief"
 
@@ -3447,8 +3453,14 @@ msgstr "oplopend"
 msgid "Ask {0} to restart"
 msgstr "{0} vragen opnieuw te beginnen"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Vraag {devName} in de chat om een Slack-kanaal in de gaten te houden of elke ochtend iets te doen, dan verschijnt het hier."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Vraag het {devName} in de chat, dan zet die ze hier."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Vraag een Dev in de chat om een Slack-kanaal in de gaten te houden of elke ochtend iets te doen, dan verschijnt het hier."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Vraag het een Dev in de chat, dan zet die ze hier."
@@ -4548,6 +4560,9 @@ msgstr "Je privacyinstellingen wijzigen"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Het percentage mislukte wijzigingen ligt twee kwartalen op rij op of onder het niveau van het menselijke tijdperk."
+
+msgid "Changed an automation"
+msgstr "Automatisering gewijzigd"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "Kon het gesprek niet afsplitsen"
 msgid "Couldn't cancel the move"
 msgstr "Kan het verplaatsen niet annuleren"
 
+msgid "Couldn't change the automation"
+msgstr "Kan de automatisering niet wijzigen"
+
 msgid "Couldn't change the group color"
 msgstr "Kan de groepskleur niet wijzigen"
 
@@ -6711,6 +6729,9 @@ msgstr "Kan reviewopmerkingen niet laden"
 
 msgid "Couldn't load runs"
 msgstr "Kan runs niet laden"
+
+msgid "Couldn't load the automations."
+msgstr "Kan de automatiseringen niet laden."
 
 msgid "Couldn't load the Devs."
 msgstr "De Devs konden niet worden geladen."
@@ -7718,6 +7739,9 @@ msgstr "{name} verwijderd"
 
 msgid "Deleted a minute after archiving"
 msgstr "Worden een minuut na het archiveren verwijderd"
+
+msgid "Deleted an automation"
+msgstr "Automatisering verwijderd"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "Heeft toegang"
 msgid "Has conflicts"
 msgstr "Heeft conflicten"
 
+msgid "Has not run yet"
+msgstr "Nog niet uitgevoerd"
+
 msgid "Has uncommitted changes"
 msgstr "Heeft niet-gecommitte wijzigingen"
 
@@ -11846,6 +11873,12 @@ msgstr "Laatste run (resultaat)"
 msgid "Last run (time)"
 msgstr "Laatste run (tijd)"
 
+msgid "Last run failed, {when}"
+msgstr "Laatste run mislukt, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Laatste run gelukt, {when}"
+
 msgid "Last seen"
 msgstr "Laatst gezien"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Automatisering gemaakt"
+
+msgid "Made by {maker}"
+msgstr "Gemaakt door {maker}"
+
+msgid "Made by you"
+msgstr "Gemaakt door jou"
 
 msgid "Magenta"
 msgstr "Magenta"
@@ -13528,6 +13570,12 @@ msgstr "Nieuwe issue"
 msgid "New layout"
 msgstr "Nieuwe indeling"
 
+msgid "New message in {places}"
+msgstr "Nieuw bericht in {places}"
+
+msgid "New message with “{text}” in {places}"
+msgstr "Nieuw bericht met “{text}” in {places}"
+
 msgid "New page"
 msgstr "Nieuwe pagina"
 
@@ -14323,6 +14371,9 @@ msgstr "Geen token gevonden. Probeer het opnieuw."
 msgid "No triggers"
 msgstr "Geen triggers"
 
+msgid "No triggers yet"
+msgstr "Nog geen triggers"
+
 msgid "No Updates"
 msgstr "Geen updates"
 
@@ -14406,6 +14457,9 @@ msgstr "Niemand reviewt er anders door."
 
 msgid "None"
 msgstr "Geen"
+
+msgid "None active"
+msgstr "Geen actief"
 
 msgid "None of this turn's files have changes here"
 msgstr "Geen van de bestanden van deze beurt heeft hier wijzigingen"
@@ -16125,6 +16179,9 @@ msgstr "Gepauzeerd"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Gepauzeerd"
+
+msgid "Paused an automation"
+msgstr "Automatisering gepauzeerd"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "Hervatten bij reset"
 
 msgid "Resume automation"
 msgstr "Automatisering hervatten"
+
+msgid "Resumed an automation"
+msgstr "Automatisering hervat"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "De Dev"
 msgid "The Dev can't post there."
 msgstr "De Dev kan daar niet posten."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "De Dev voert deze niet meer uit. Pauzeer de automatisering als je die alleen even wilt stoppen."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Het apparaat reageerde niet op tijd. Het staat misschien in slaapstand, is bezet of heeft geen verbinding. De run kan daar toch zijn gestart, dus controleer het apparaat voordat je hem opnieuw uitvoert."
 
@@ -24288,6 +24351,9 @@ msgstr "Wacht op je invoer"
 
 msgid "Waiting on background work"
 msgstr "Wacht op achtergrondwerk"
+
+msgid "Waiting to run"
+msgstr "Wacht op uitvoering"
 
 msgid "Waking up…"
 msgstr "Wordt wakker…"

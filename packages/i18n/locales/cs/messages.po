@@ -715,6 +715,9 @@ msgstr "{0} % celkových nákladů · {1} tokenů · * v ceníkových sazbách A
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} už nepřijímá uložené přihlášení. Připojte ho znovu, aby agent mohl pokračovat."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, one {# aktivní} few {# aktivní} many {# aktivního} other {# aktivních}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} přidal(a) štítek {label}"
 
@@ -2188,6 +2191,9 @@ msgstr "Akce"
 msgid "Actions for {0}"
 msgstr "Akce pro {0}"
 
+msgid "Actions for {name}"
+msgstr "Akce pro {name}"
+
 msgid "Active"
 msgstr "Aktivní"
 
@@ -3447,8 +3453,14 @@ msgstr "vzestupně"
 msgid "Ask {0} to restart"
 msgstr "Požádat {0} o restart"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Požádejte {devName} v chatu, ať sleduje kanál na Slacku nebo něco dělá každé ráno, a zobrazí se to tady."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Požádejte {devName} v chatu a přidá je sem."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Požádejte Deva v chatu, ať sleduje kanál na Slacku nebo něco dělá každé ráno, a zobrazí se to tady."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Požádejte Deva v chatu a přidá je sem."
@@ -4548,6 +4560,9 @@ msgstr "Měnit nastavení ochrany soukromí"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Míra selhání změn na úrovni lidské éry nebo pod ní po dvě čtvrtletí po sobě."
+
+msgid "Changed an automation"
+msgstr "Automatizace změněna"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "Konverzaci se nepodařilo rozvětvit"
 msgid "Couldn't cancel the move"
 msgstr "Přesun se nepodařilo zrušit"
 
+msgid "Couldn't change the automation"
+msgstr "Automatizaci se nepodařilo změnit"
+
 msgid "Couldn't change the group color"
 msgstr "Barvu skupiny se nepodařilo změnit"
 
@@ -6711,6 +6729,9 @@ msgstr "Nepodařilo se načíst komentáře k revizi"
 
 msgid "Couldn't load runs"
 msgstr "Běhy se nepodařilo načíst"
+
+msgid "Couldn't load the automations."
+msgstr "Automatizace se nepodařilo načíst."
 
 msgid "Couldn't load the Devs."
 msgstr "Devy se nepodařilo načíst."
@@ -7718,6 +7739,9 @@ msgstr "{name} smazán"
 
 msgid "Deleted a minute after archiving"
 msgstr "Smažou se minutu po archivaci"
+
+msgid "Deleted an automation"
+msgstr "Automatizace smazána"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "Má přístup"
 msgid "Has conflicts"
 msgstr "Má konflikty"
 
+msgid "Has not run yet"
+msgstr "Zatím neproběhla"
+
 msgid "Has uncommitted changes"
 msgstr "Obsahuje necommitnuté změny"
 
@@ -11846,6 +11873,12 @@ msgstr "Poslední běh (výsledek)"
 msgid "Last run (time)"
 msgstr "Poslední běh (čas)"
 
+msgid "Last run failed, {when}"
+msgstr "Poslední běh selhal, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Poslední běh byl úspěšný, {when}"
+
 msgid "Last seen"
 msgstr "Naposledy viděn"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Automatizace vytvořena"
+
+msgid "Made by {maker}"
+msgstr "Autor: {maker}"
+
+msgid "Made by you"
+msgstr "Autor: vy"
 
 msgid "Magenta"
 msgstr "Purpurová"
@@ -13528,6 +13570,12 @@ msgstr "Nová issue"
 msgid "New layout"
 msgstr "Nové rozvržení"
 
+msgid "New message in {places}"
+msgstr "Nová zpráva v {places}"
+
+msgid "New message with “{text}” in {places}"
+msgstr "Nová zpráva s textem „{text}“ v {places}"
+
 msgid "New page"
 msgstr "Nová stránka"
 
@@ -14323,6 +14371,9 @@ msgstr "Token nebyl nalezen. Zkuste to znovu."
 msgid "No triggers"
 msgstr "Žádné spouštěče"
 
+msgid "No triggers yet"
+msgstr "Zatím žádné spouštěče"
+
 msgid "No Updates"
 msgstr "Žádné aktualizace"
 
@@ -14406,6 +14457,9 @@ msgstr "Nikdo kvůli tomu nereviduje jinak."
 
 msgid "None"
 msgstr "Žádný"
+
+msgid "None active"
+msgstr "Žádný aktivní"
 
 msgid "None of this turn's files have changes here"
 msgstr "Žádný ze souborů tohoto tahu tu nemá změny"
@@ -16125,6 +16179,9 @@ msgstr "Pozastaveno"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Pozastaveno"
+
+msgid "Paused an automation"
+msgstr "Automatizace pozastavena"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "Pokračovat po obnovení"
 
 msgid "Resume automation"
 msgstr "Pokračovat v automatizaci"
+
+msgid "Resumed an automation"
+msgstr "Automatizace obnovena"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev tam nemůže psát."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev ji už nebude spouštět. Pokud ji chcete jen na čas zastavit, pozastavte ji."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Zařízení neodpovědělo včas. Může být v režimu spánku, zaneprázdněné nebo odpojené. Běh se na něm přesto mohl spustit, proto zařízení zkontrolujte, než jej spustíte znovu."
 
@@ -24288,6 +24351,9 @@ msgstr "Čeká na váš vstup"
 
 msgid "Waiting on background work"
 msgstr "Čeká se na práci na pozadí"
+
+msgid "Waiting to run"
+msgstr "Čeká na spuštění"
 
 msgid "Waking up…"
 msgstr "Probouzí se…"

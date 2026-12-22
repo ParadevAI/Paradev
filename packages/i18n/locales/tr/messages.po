@@ -715,6 +715,9 @@ msgstr "toplam maliyetin %{0} kadarı · {1} token · * API liste fiyatlarıyla"
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account} kayıtlı oturumu artık kabul etmiyor. Ajanın devam edebilmesi için yeniden bağlayın."
 
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, one {# etkin} other {# etkin}}"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} {label} etiketini ekledi"
 
@@ -2188,6 +2191,9 @@ msgstr "Eylemler"
 msgid "Actions for {0}"
 msgstr "{0} için eylemler"
 
+msgid "Actions for {name}"
+msgstr "{name} için işlemler"
+
 msgid "Active"
 msgstr "Etkin"
 
@@ -3447,8 +3453,14 @@ msgstr "artan"
 msgid "Ask {0} to restart"
 msgstr "{0} için yeniden başlatma iste"
 
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Sohbette {devName}'den bir Slack kanalını izlemesini veya her sabah bir şey yapmasını isteyin, burada görünür."
+
 msgid "Ask {devName} in the chat, and it adds them here."
 msgstr "Sohbette {devName}'den isteyin, buraya ekler."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "Sohbette bir Dev'den bir Slack kanalını izlemesini veya her sabah bir şey yapmasını isteyin, burada görünür."
 
 msgid "Ask a Dev in the chat, and it adds them here."
 msgstr "Sohbette bir Dev'den isteyin, buraya ekler."
@@ -4548,6 +4560,9 @@ msgstr "Gizlilikle ilgili ayarlarınızı değiştirme"
 
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Değişiklik hata oranı, iki ardışık çeyrek boyunca insan dönemi taban çizgisinde veya altında kalır."
+
+msgid "Changed an automation"
+msgstr "Otomasyon değiştirildi"
 
 msgctxt "Paradev tool"
 msgid "Changed environment config"
@@ -6586,6 +6601,9 @@ msgstr "Konuşma çatallanamadı"
 msgid "Couldn't cancel the move"
 msgstr "Taşıma iptal edilemedi"
 
+msgid "Couldn't change the automation"
+msgstr "Otomasyon değiştirilemedi"
+
 msgid "Couldn't change the group color"
 msgstr "Grup rengi değiştirilemedi"
 
@@ -6711,6 +6729,9 @@ msgstr "İnceleme yorumları yüklenemedi"
 
 msgid "Couldn't load runs"
 msgstr "Çalıştırmalar yüklenemedi"
+
+msgid "Couldn't load the automations."
+msgstr "Otomasyonlar yüklenemedi."
 
 msgid "Couldn't load the Devs."
 msgstr "Dev'ler yüklenemedi."
@@ -7718,6 +7739,9 @@ msgstr "{name} silindi"
 
 msgid "Deleted a minute after archiving"
 msgstr "Arşivlendikten bir dakika sonra silinir"
+
+msgid "Deleted an automation"
+msgstr "Otomasyon silindi"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -10482,6 +10506,9 @@ msgstr "Erişimi var"
 msgid "Has conflicts"
 msgstr "Çakışma var"
 
+msgid "Has not run yet"
+msgstr "Henüz çalışmadı"
+
 msgid "Has uncommitted changes"
 msgstr "Commit'lenmemiş değişiklikler var"
 
@@ -11846,6 +11873,12 @@ msgstr "Son çalıştırma (sonuç)"
 msgid "Last run (time)"
 msgstr "Son çalıştırma (zaman)"
 
+msgid "Last run failed, {when}"
+msgstr "Son çalıştırma başarısız oldu, {when}"
+
+msgid "Last run worked, {when}"
+msgstr "Son çalıştırma başarılı oldu, {when}"
+
 msgid "Last seen"
 msgstr "Son görülme"
 
@@ -12630,6 +12663,15 @@ msgstr "macOS, Linux"
 
 msgid "macOS, Windows, Linux"
 msgstr "macOS, Windows, Linux"
+
+msgid "Made an automation"
+msgstr "Otomasyon oluşturuldu"
+
+msgid "Made by {maker}"
+msgstr "Oluşturan: {maker}"
+
+msgid "Made by you"
+msgstr "Oluşturan: siz"
 
 msgid "Magenta"
 msgstr "Macenta"
@@ -13528,6 +13570,12 @@ msgstr "Yeni issue"
 msgid "New layout"
 msgstr "Yeni düzen"
 
+msgid "New message in {places}"
+msgstr "{places} kanalında yeni mesaj"
+
+msgid "New message with “{text}” in {places}"
+msgstr "{places} kanalında “{text}” içeren yeni mesaj"
+
 msgid "New page"
 msgstr "Yeni sayfa"
 
@@ -14323,6 +14371,9 @@ msgstr "Belirteç bulunamadı. Tekrar deneyin."
 msgid "No triggers"
 msgstr "Tetikleyici yok"
 
+msgid "No triggers yet"
+msgstr "Henüz tetikleyici yok"
+
 msgid "No Updates"
 msgstr "Güncelleme yok"
 
@@ -14406,6 +14457,9 @@ msgstr "Kimse bu yüzden farklı inceleme yapmaz."
 
 msgid "None"
 msgstr "Yok"
+
+msgid "None active"
+msgstr "Etkin olan yok"
 
 msgid "None of this turn's files have changes here"
 msgstr "Bu turun dosyalarının hiçbirinde burada değişiklik yok"
@@ -16125,6 +16179,9 @@ msgstr "Duraklatıldı"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Duraklatıldı"
+
+msgid "Paused an automation"
+msgstr "Otomasyon duraklatıldı"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -18419,6 +18476,9 @@ msgstr "Sıfırlanınca devam et"
 
 msgid "Resume automation"
 msgstr "Otomasyonu sürdür"
+
+msgid "Resumed an automation"
+msgstr "Otomasyon sürdürüldü"
 
 msgctxt "Paradev tool"
 msgid "Resumed automation"
@@ -21958,6 +22018,9 @@ msgstr "Dev"
 msgid "The Dev can't post there."
 msgstr "Dev oraya gönderi yapamaz."
 
+msgid "The Dev no longer runs it. To only stop it for a while, pause it."
+msgstr "Dev artık bunu çalıştırmaz. Yalnızca bir süre durdurmak için duraklatın."
+
 msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 msgstr "Cihaz zamanında yanıt vermedi. Uykuda, meşgul veya bağlantısı kesilmiş olabilir. Çalıştırma orada yine de başlamış olabilir, bu yüzden yeniden çalıştırmadan önce cihazı kontrol edin."
 
@@ -24288,6 +24351,9 @@ msgstr "Girdinizi bekliyor"
 
 msgid "Waiting on background work"
 msgstr "Arka plan işi bekleniyor"
+
+msgid "Waiting to run"
+msgstr "Çalıştırılmayı bekliyor"
 
 msgid "Waking up…"
 msgstr "Uyanıyor…"

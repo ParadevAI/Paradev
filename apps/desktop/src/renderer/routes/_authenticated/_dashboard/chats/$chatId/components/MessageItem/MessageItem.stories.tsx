@@ -20,13 +20,20 @@ const actions: MessageActions = {
 	details: fn(),
 	openTask: fn(),
 	toggleTask: fn(),
+	openTriggers: fn(),
 	fileLink: fn(async () => ""),
 	openFile: fn(),
 };
 
 const preview = { openPage: fn(), openWorkspace: fn() };
 
-const THREAD = ["ask", "task-card", "page-only", "page-in-text"];
+const THREAD = [
+	"ask",
+	"task-card",
+	"page-only",
+	"page-in-text",
+	"automation-card",
+];
 
 const meta = {
 	component: MessageItem,
@@ -76,6 +83,11 @@ export const ThreadWithCards: Story = {
 		).toBeNull();
 		await userEvent.click(canvas.getByText("Book the flights to Lisbon"));
 		await expect(actions.openTask).toHaveBeenCalledWith("t-flights");
+		await expect(
+			canvas.queryByText("Created the automation “Watch #support”"),
+		).toBeNull();
+		await userEvent.click(canvas.getByText("Watch #support"));
+		await expect(actions.openTriggers).toHaveBeenCalledOnce();
 		const pageCards = await canvas.findAllByRole("link", {
 			name: /Lisbon trip: flights and hotels/,
 		});
