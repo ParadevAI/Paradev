@@ -1,9 +1,24 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { chatsAgents, chatsModelUsage, chatsTurns } from "@superset/db/schema";
+import {
+	type ReportedUsage,
+	toUsage,
+	usageFromStream,
+} from "@superset/dev-runtime/model/usage";
 import { waitUntil } from "@vercel/functions";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import {
+	addTrigger,
+	listEvents,
+	listTriggers,
+	removeTrigger,
+	showEvent,
+	switchTrigger,
+	triggerApps,
+	updateTrigger,
+} from "../devAutomations/ownTriggers";
 import {
 	chatTaskDetail,
 	commentOnChatTask,
@@ -22,8 +37,20 @@ import {
 	cliTasks,
 	listCliTasks,
 } from "../tasks/cli-tasks";
-import { type BoxClaims, BoxRequestError, boxAgent, boxTurn } from "./box-auth";
+import {
+	type BoxClaims,
+	BoxRequestError,
+	boxAgent,
+	refuseHelperChange,
+	requestTurn,
+} from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
+import {
+	AROUND_MAX,
+	readChatAround,
+	SEARCH_LIMIT,
+	searchChats,
+} from "./chat-search";
 import {
 	chatFileContent,
 	chatFiles,
@@ -40,6 +67,7 @@ import {
 	settleTurn,
 	type TurnDeps,
 } from "./engine";
+import { type JobEvent, jobEvent } from "./job-events";
 import {
 	askQuestion,
 	askSchema,
@@ -69,6 +97,7 @@ export interface BoxApiDeps {
 	/** The most model tokens one person's Devs spend in a UTC day; `DAILY_TOKEN_LIMIT` unless a test lowers it. */
 	dailyTokenLimit?: number;
 	now?: () => Date;
+	resumeJob?: (token: string, event: JobEvent) => Promise<void>;
 }
 
 /** Input and output together. A long working day of one person's Devs stays well under it. */
@@ -93,7 +122,7 @@ const settlement = z.object({
 		.optional(),
 });
 
-const devText = z.object({
+export const devText = z.object({
 	text: z
 		.string()
 		.max(TEXT_MAX)
@@ -101,26 +130,7 @@ const devText = z.object({
 		.pipe(z.string().min(1, "The message has nothing visible in it")),
 });
 
-type ReportedUsage = Partial<
-	Record<
-		| "input_tokens"
-		| "output_tokens"
-		| "cache_read_input_tokens"
-		| "cache_creation_input_tokens",
-		number
-	>
->;
-
-function toUsage(reported: ReportedUsage = {}) {
-	const cacheRead = reported.cache_read_input_tokens ?? 0;
-	const cacheWrite = reported.cache_creation_input_tokens ?? 0;
-	return {
-		inputTokens: (reported.input_tokens ?? 0) + cacheRead + cacheWrite,
-		outputTokens: reported.output_tokens ?? 0,
-		cacheReadTokens: cacheRead,
-		cacheWriteTokens: cacheWrite,
-	};
-}
+const boxMessage = devText.extend({ replyTo: z.string().max(64).optional() });
 
 function parsed(text: string): unknown {
 	try {
@@ -130,87 +140,65 @@ function parsed(text: string): unknown {
 	}
 }
 
-/** Usage from an Anthropic event stream. Each event's counts are cumulative, so the latest of each number wins. */
-export async function usageFromStream(body: ReadableStream<Uint8Array>) {
-	const latest: Record<string, number> = {};
-	const decoder = new TextDecoder();
-	let buffer = "";
-	for await (const chunk of body) {
-		buffer += decoder.decode(chunk, { stream: true });
-		const lines = buffer.split("\n");
-		buffer = lines.pop() ?? "";
-		for (const line of lines) {
-			if (!line.startsWith("data:")) continue;
-			const event = parsed(line.slice(5)) as {
-				type?: string;
-				message?: { usage?: Record<string, unknown> };
-				usage?: Record<string, unknown>;
-			} | null;
-			const reported =
-				event?.type === "message_start"
-					? event.message?.usage
-					: event?.type === "message_delta"
-						? event.usage
-						: undefined;
-			for (const [key, value] of Object.entries(reported ?? {})) {
-				if (typeof value === "number") latest[key] = value;
-			}
-		}
-	}
-	return toUsage(latest);
-}
+const ofDev = (claims: Pick<BoxClaims, "agentId">, column: SQL) =>
+	sql`(select ${column} from ${chatsAgents} where ${chatsAgents.id} = ${claims.agentId})`;
 
 /** A personal or custom Dev's owner is charged; a group's Dev charges whoever started the turn. */
-async function payer(claims: BoxClaims) {
-	const [agent] = await db
-		.select({
-			ownerUserId: chatsAgents.ownerUserId,
-			organizationId: chatsAgents.organizationId,
-		})
-		.from(chatsAgents)
-		.where(eq(chatsAgents.id, claims.agentId));
-	return agent
-		? {
-				organizationId: agent.organizationId,
-				userId: agent.ownerUserId ?? claims.userId,
-			}
-		: null;
-}
+const payerId = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
+	ofDev(
+		claims,
+		sql`coalesce(${chatsAgents.ownerUserId}, ${claims.userId}::uuid)`,
+	);
 
-async function recordUsage(
-	claims: BoxClaims,
+/** The usage charged to this turn's payer; with no payer, the Dev's usage that nobody was charged for. */
+const chargedTo = (claims: Pick<BoxClaims, "agentId" | "userId">) =>
+	sql`(${chatsModelUsage.userId} = ${payerId(claims)} or (${payerId(claims)} is null and ${chatsModelUsage.userId} is null and ${chatsModelUsage.agentId} = ${claims.agentId}))`;
+
+export async function recordUsage(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
 	model: string,
 	usage: ReturnType<typeof toUsage>,
 ) {
-	const charged = await payer(claims);
-	if (!charged) return;
 	await db.insert(chatsModelUsage).values({
-		...charged,
+		organizationId: ofDev(claims, sql`${chatsAgents.organizationId}`),
+		userId: payerId(claims),
 		agentId: claims.agentId,
 		model,
 		...usage,
 	});
 }
 
-/** Whether the person charged for this turn has spent the day's tokens. */
-async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
-	const charged = await payer(claims);
-	if (!charged?.userId) return false;
-	const dayStart = new Date(deps.now?.() ?? new Date());
+/** `spentToday` as a value to select beside others. */
+export function spentTodaySql(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
+	now: Date,
+): SQL<string> {
+	const dayStart = new Date(now);
+	dayStart.setUTCHours(0, 0, 0, 0);
+	return sql<string>`(select coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0) from ${chatsModelUsage} where ${chargedTo(claims)} and ${chatsModelUsage.createdAt} >= ${dayStart})`;
+}
+
+/** The model tokens the person charged for this turn spent since 00:00 UTC. */
+export async function spentToday(
+	claims: Pick<BoxClaims, "agentId" | "userId">,
+	now: Date = new Date(),
+): Promise<number> {
+	const dayStart = new Date(now);
 	dayStart.setUTCHours(0, 0, 0, 0);
 	const [spent] = await db
 		.select({
 			tokens: sql<string>`coalesce(sum(${chatsModelUsage.inputTokens} + ${chatsModelUsage.outputTokens}), 0)`,
 		})
 		.from(chatsModelUsage)
-		.where(
-			and(
-				eq(chatsModelUsage.userId, charged.userId),
-				gte(chatsModelUsage.createdAt, dayStart),
-			),
-		);
+		.where(and(chargedTo(claims), gte(chatsModelUsage.createdAt, dayStart)));
+	return Number(spent?.tokens ?? 0);
+}
+
+/** Whether the person charged for this turn has spent the day's tokens. */
+async function overDailyLimit(deps: BoxApiDeps, claims: BoxClaims) {
 	return (
-		Number(spent?.tokens ?? 0) >= (deps.dailyTokenLimit ?? DAILY_TOKEN_LIMIT)
+		(await spentToday(claims, deps.now?.())) >=
+		(deps.dailyTokenLimit ?? DAILY_TOKEN_LIMIT)
 	);
 }
 
@@ -229,7 +217,9 @@ const metered = (work: Promise<unknown>) =>
 async function model(deps: BoxApiDeps, request: Request, path: string) {
 	let claims: BoxClaims;
 	try {
-		claims = await boxTurn(deps.keys, request.headers, { background: true });
+		claims = await requestTurn(deps.keys, request.headers, {
+			background: true,
+		});
 	} catch (error) {
 		if (!(error instanceof BoxRequestError)) throw error;
 		return json(error.status, {
@@ -311,7 +301,13 @@ async function settled(deps: BoxApiDeps, request: Request, turnId: string) {
 		? await db
 				.select({ groupId: chatsTurns.groupId })
 				.from(chatsTurns)
-				.where(and(eq(chatsTurns.id, id.data), eq(chatsTurns.agentId, agentId)))
+				.where(
+					and(
+						eq(chatsTurns.id, id.data),
+						eq(chatsTurns.agentId, agentId),
+						eq(chatsTurns.runtime, "box"),
+					),
+				)
 		: [];
 	if (!id.success || turn?.groupId !== groupId) {
 		throw new BoxRequestError(
@@ -326,9 +322,9 @@ async function settled(deps: BoxApiDeps, request: Request, turnId: string) {
 }
 
 async function message(deps: BoxApiDeps, request: Request, endsTurn: boolean) {
-	const claims = await boxTurn(deps.keys, request.headers);
-	const { text } = devText.parse(await request.json());
-	const posted = await postDevMessage(claims, { text, endsTurn });
+	const claims = await requestTurn(deps.keys, request.headers);
+	const { text, replyTo } = boxMessage.parse(await request.json());
+	const posted = await postDevMessage(claims, { text, endsTurn, replyTo });
 	if (posted === "task") {
 		throw new BoxRequestError(
 			409,
@@ -353,7 +349,7 @@ const question = z.object({
 
 /** `dev ask`: one Dev's question to another in the turn's chat, answered to the asker only. */
 async function ask(deps: BoxApiDeps, request: Request) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const body = question.parse(await request.json());
 	const answer = await askDev(deps.turns, claims, body.dev, body.question);
 	return json(200, { answer });
@@ -363,7 +359,7 @@ const notices = z.object({ text: z.string().trim().min(1).max(40_000) });
 
 /** The runner's notices of background work that ended while no turn ran in the chat. */
 async function notice(deps: BoxApiDeps, request: Request) {
-	const claims = await boxTurn(deps.keys, request.headers, {
+	const claims = await requestTurn(deps.keys, request.headers, {
 		background: true,
 	});
 	const { text } = notices.parse(await request.json());
@@ -384,7 +380,7 @@ const fileShare = z.object({
 
 /** `dev file share`: the file's bytes as the body, its name, type and caption in the query. */
 async function shareFile(deps: BoxApiDeps, request: Request) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const query = new URL(request.url).searchParams;
 	const input = fileShare.parse({
 		name: query.get("name") ?? "",
@@ -419,7 +415,7 @@ const taskComment = z.object({ text: z.string().trim().min(1).max(10_000) });
 
 /** `dev task`: a Dev's work on the tasks of its turn's chat. */
 async function tasks(deps: BoxApiDeps, request: Request, path: string) {
-	const claims = await boxTurn(deps.keys, request.headers);
+	const claims = await requestTurn(deps.keys, request.headers);
 	const actor = await devActor(claims);
 	const now = new Date();
 	if (path === "/cli/tasks") {
@@ -464,6 +460,32 @@ async function tasks(deps: BoxApiDeps, request: Request, path: string) {
 	return json(200, { task: view });
 }
 
+/** `dev trigger`: a Dev's changes to its own triggers. */
+async function changeTriggers(
+	deps: BoxApiDeps,
+	request: Request,
+	path: string,
+) {
+	const claims = await requestTurn(deps.keys, request.headers);
+	if (path === "/cli/triggers")
+		return json(201, await addTrigger(claims, await request.json()));
+	const [, id, action] =
+		/^\/cli\/triggers\/([^/]{1,64})\/(update|pause|resume|remove)$/.exec(
+			path,
+		) ?? [];
+	if (!id) return json(404, { code: "not_found", message: "Unknown route" });
+	if (action === "remove") {
+		await removeTrigger(claims, id);
+		return new Response(null, { status: 204 });
+	}
+	return json(
+		200,
+		action === "update"
+			? await updateTrigger(claims, id, await request.json())
+			: await switchTrigger(claims, id, action === "resume"),
+	);
+}
+
 const noteText = z.object({ text: z.string().trim().min(1).max(2_000) });
 
 const waitSeconds = z.coerce
@@ -475,9 +497,18 @@ const waitSeconds = z.coerce
 
 const readLimit = z.coerce.number().int().min(1).max(200).default(20);
 
-/** What a Dev reads of its turn's chat: `/cli/messages?limit=` and `/cli/members`. */
+const searchQuery = z.object({
+	q: z.string().trim().min(1, "Say what to search for").max(200),
+	limit: z.coerce.number().int().min(1).max(SEARCH_LIMIT).optional(),
+	before: z.string().max(500).optional(),
+});
+
+const aroundCount = z.coerce.number().int().min(0).max(AROUND_MAX).optional();
+const aroundQuery = z.object({ before: aroundCount, after: aroundCount });
+
+/** What a Dev reads of its chats: `/cli/messages?limit=`, `/cli/search?q=`, `/cli/messages/:id/around` and `/cli/members`. */
 async function read(deps: BoxApiDeps, request: Request, path: string) {
-	const claims = await boxTurn(deps.keys, request.headers, {
+	const claims = await requestTurn(deps.keys, request.headers, {
 		background: true,
 	});
 	if (path === "/cli/messages") {
@@ -487,6 +518,35 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		const { messages } = await chatForDev(claims.groupId, limit);
 		return json(200, { messages });
 	}
+	if (path === "/cli/search") {
+		const query = searchQuery.parse(
+			Object.fromEntries(new URL(request.url).searchParams),
+		);
+		return json(200, await searchChats(claims, { ...query, query: query.q }));
+	}
+	const around = /^\/cli\/messages\/([^/]{1,64})\/around$/.exec(path);
+	if (around?.[1]) {
+		const counts = aroundQuery.parse(
+			Object.fromEntries(new URL(request.url).searchParams),
+		);
+		return json(
+			200,
+			await readChatAround(claims, { messageId: around[1], ...counts }),
+		);
+	}
+	if (path === "/cli/triggers" || path === "/cli/triggers/events") {
+		const query = Object.fromEntries(new URL(request.url).searchParams);
+		return json(
+			200,
+			path === "/cli/triggers"
+				? await listTriggers(claims, query)
+				: await listEvents(claims, query),
+		);
+	}
+	if (path === "/cli/triggers/apps")
+		return json(200, await triggerApps(claims));
+	const event = /^\/cli\/triggers\/events\/([^/]{1,64})$/.exec(path);
+	if (event?.[1]) return json(200, await showEvent(claims, event[1]));
 	const answer = /^\/cli\/questions\/([0-9a-f-]{36})\/answer$/.exec(path);
 	if (answer?.[1]) {
 		const wait = waitSeconds.parse(
@@ -538,7 +598,8 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
  * What a box calls the API for. `path` is the part after the mount point:
  * `/cli/reply` (the Dev's reply, which ends its turn's live view),
  * `/cli/messages` (an update mid-turn), `/cli/turns/:id/settled` (the
- * runner's callback) and `/model/*`.
+ * runner's callback), `/jobs/:jobId/events` (a job's watcher says it
+ * ended or matched lines) and `/model/*`.
  */
 export async function handleBoxRequest(
 	deps: BoxApiDeps,
@@ -553,24 +614,30 @@ export async function handleBoxRequest(
 		}
 		const settle = /^\/cli\/turns\/([^/]+)\/settled$/.exec(path);
 		if (settle?.[1]) return await settled(deps, request, settle[1]);
+		const job = /^\/jobs\/([A-Za-z0-9_-]{1,100})\/events$/.exec(path);
+		if (job?.[1]) return await jobEvent(deps, request, job[1]);
+		await refuseHelperChange(deps.keys, request.headers);
+		if (path === "/cli/triggers" || path.startsWith("/cli/triggers/")) {
+			return await changeTriggers(deps, request, path);
+		}
 		if (path === "/cli/ask") return await ask(deps, request);
 		if (path === "/cli/notifications") return await notice(deps, request);
 		if (path === "/cli/files") return await shareFile(deps, request);
 		if (path === "/cli/notify") {
-			const claims = await boxTurn(deps.keys, request.headers);
+			const claims = await requestTurn(deps.keys, request.headers);
 			const { text } = noteText.parse(await request.json());
 			await postDevNote(claims, `says: ${text}`);
 			return new Response(null, { status: 204 });
 		}
 		if (path === "/cli/questions") {
-			const claims = await boxTurn(deps.keys, request.headers);
+			const claims = await requestTurn(deps.keys, request.headers);
 			const asked = askSchema.parse(await request.json());
 			return json(201, { question: await askQuestion(claims, asked) });
 		}
 		const settling =
 			/^\/cli\/questions\/([0-9a-f-]{36})\/(release|cancel)$/.exec(path);
 		if (settling?.[1]) {
-			const claims = await boxTurn(deps.keys, request.headers);
+			const claims = await requestTurn(deps.keys, request.headers);
 			if (settling[2] === "release") {
 				return json(200, await releaseQuestion(claims, settling[1]));
 			}

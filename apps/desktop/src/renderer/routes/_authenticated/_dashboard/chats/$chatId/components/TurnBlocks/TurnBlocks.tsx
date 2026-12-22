@@ -5,8 +5,10 @@ import {
 	type LiveTurn,
 	type LiveTurns,
 } from "@superset/chats-sync";
+import { useCallback } from "react";
 import { AskToolItem } from "./components/AskToolItem";
 import { CompactionItem } from "./components/CompactionItem";
+import { OlderBlocks } from "./components/OlderBlocks";
 import { SubagentToolItem } from "./components/SubagentToolItem";
 import { ThoughtBlock } from "./components/ThoughtBlock";
 import { ToolCallItem } from "./components/ToolCallItem";
@@ -15,25 +17,43 @@ interface TurnBlocksProps {
 	state: ChatState;
 	live: LiveTurns;
 	turn: LiveTurn;
+	/** Loads what a turn did before the first block that is here. */
+	onLoadOlder?: (turnId: string) => void;
 }
 
 /**
  * What a Dev did in a turn, in order: its text, its thinking, its tool calls
  * (asks and helpers nested), and where its context was compacted.
  */
-export function TurnBlocks({ state, live, turn }: TurnBlocksProps) {
+export function TurnBlocks({
+	state,
+	live,
+	turn,
+	onLoadOlder,
+}: TurnBlocksProps) {
+	const { turnId } = turn;
+	const loadOlder = useCallback(() => {
+		if (turnId) onLoadOlder?.(turnId);
+	}, [turnId, onLoadOlder]);
 	const chat = state.chats.find((candidate) => candidate.id === turn.groupId);
 	const devs = chat ? chatDevs(state, chat) : [];
 	return (
 		<div className="flex min-w-0 flex-col gap-0.5">
+			{turn.stream.older && (
+				<OlderBlocks
+					key={turn.stream.blocks[0]?.id}
+					state={turn.stream.older}
+					onLoad={loadOlder}
+				/>
+			)}
 			{turn.stream.blocks.map((block, index) => {
 				if (block.kind === "text") {
-					// biome-ignore lint/suspicious/noArrayIndexKey: blocks only append, so the index is the block's identity
-					return <ChatMarkdown key={index}>{block.text}</ChatMarkdown>;
+					return (
+						<ChatMarkdown key={block.id ?? index}>{block.text}</ChatMarkdown>
+					);
 				}
 				if (block.kind === "thought") {
-					// biome-ignore lint/suspicious/noArrayIndexKey: blocks only append, so the index is the block's identity
-					return <ThoughtBlock key={index} text={block.text} />;
+					return <ThoughtBlock key={block.id ?? index} text={block.text} />;
 				}
 				if (block.kind === "compaction") {
 					return <CompactionItem key={block.id} block={block} />;
@@ -59,6 +79,7 @@ export function TurnBlocks({ state, live, turn }: TurnBlocksProps) {
 							parent={turn}
 							tool={block}
 							devId={asked}
+							onLoadOlder={onLoadOlder}
 						/>
 					);
 				}

@@ -14,6 +14,7 @@ import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	isCloudAgentId,
 } from "@superset/shared/cloud-agent-launch";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import {
 	normalizeWorkspaceTags,
@@ -72,7 +73,6 @@ import { cloudActivationTracking } from "./activation";
 import { recordCloudWorkspaceActivity } from "./activity";
 import { archiveCloudWorkspace } from "./archive";
 import { withClientStatus } from "./client-status";
-import { createConcurrencyLimit } from "./concurrency-limit";
 import { organizationHasCloudWorkspaces } from "./has-cloud-workspaces";
 import { isLiveStatus } from "./live";
 import { assertMayBoot, queueSettleWorkspace } from "./meter";

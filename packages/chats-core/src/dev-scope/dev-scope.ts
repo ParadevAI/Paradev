@@ -45,10 +45,8 @@ export function scopeDevs(state: ChatState, chat: Chat): Dev[] {
 	return chat.kind === "group" ? devs.filter(ownedByGroup) : devs;
 }
 
-/** The scope the info shows: the viewer's pick while it's still offered, else the group's own Dev; with one Dev, all. */
+/** The scope the info shows: the viewer's pick while it's still offered, else the whole chat. */
 export function infoScope(devs: Dev[], picked: DevScope | undefined): DevScope {
-	if (devs.length < 2) return null;
-	if (picked === null) return null;
-	if (picked !== undefined && devs.some((m) => m.id === picked)) return picked;
-	return (devs.find((m) => m.kind === "group") ?? devs[0])!.id;
+	if (devs.length < 2 || !picked) return null;
+	return devs.some((m) => m.id === picked) ? picked : null;
 }

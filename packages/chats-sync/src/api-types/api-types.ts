@@ -1,7 +1,10 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type {
+	AutomationChange,
 	CallRecord,
+	EventStatus,
 	McpServer,
+	MessageEvent,
 	Question,
 	RepeatDraft,
 	ReplyQuote,
@@ -65,6 +68,8 @@ export interface ApiDev {
 	paradevAccess?: boolean;
 	/** The owner's plugins it may use, by name; only for the owner. */
 	plugins?: string[];
+	/** The plugins it uses, by name, for everyone who sees it; absent from older servers. */
+	pluginNames?: string[];
 	/** Its chosen look (core's `DEV_LOOK_IDS`), null when dressed by its words; absent from servers before looks. */
 	look?: string | null;
 	/** Its voice (core's `DEV_VOICES`), null for the default; absent from servers before voices. */
@@ -86,6 +91,8 @@ export interface ApiMessage {
 	authorDevId: string | null;
 	text: string;
 	taskId: string | null;
+	/** Set on a Dev's card for a task it moved: the status it moved it to. Absent from older servers. */
+	taskChange?: { status: string };
 	/** Absent from servers older than app cards. */
 	appId?: string | null;
 	appVersion?: number | null;
@@ -105,6 +112,14 @@ export interface ApiMessage {
 	editedAt?: string;
 	/** The API key's name when a person sent it with one; absent otherwise and from servers older than keys. */
 	viaKey?: string;
+	/** Set on an automation's event, as core's fields; absent on other messages and from servers older than events. */
+	automationRunId?: string | null;
+	event?: MessageEvent | null;
+	/** Null while the Dev works on the event. */
+	eventStatus?: EventStatus | null;
+	eventNote?: string | null;
+	/** Set on a Dev's card for a change to one of its automations. */
+	automationChange?: AutomationChange | null;
 	clientId: string | null;
 	at: string;
 }
@@ -132,6 +147,7 @@ export interface ApiTurnDetails {
 	startedAt: string | null;
 	settledAt: string | null;
 	endedAt: string | null;
+	/** Null from current servers: the trace is the Dev owner's debug view, which `withTraces` adds. */
 	trace: ApiTurnTrace | null;
 }
 
@@ -282,6 +298,16 @@ export interface Bootstrap {
 	unread?: Record<string, number>;
 	/** Each chat's Devs' briefs; absent from servers older than briefs. */
 	briefs?: ApiChatBrief[];
+	/** The turns running now in the person's chats, so an app that just started can follow them; absent from older servers. */
+	runningTurns?: ApiRunningTurn[];
+}
+
+/** A turn running in one of the person's chats, as a `turn.started` event would have named it. */
+export interface ApiRunningTurn {
+	turnId: string;
+	devId: string;
+	groupId: string;
+	parentTurnId?: string;
 }
 
 /** How far someone has read a chat (`chat.read` events, the bootstrap): a person (`userId`) or a Dev (`devId`). */
@@ -543,6 +569,14 @@ export interface TriggerPatch {
 	paused?: boolean;
 }
 
+/** Why a turn ended: nobody waited for its answer any more (`cancelled`), a newer message replaced it, or its message was deleted. */
+export type TurnEndReason =
+	| "done"
+	| "failed"
+	| "cancelled"
+	| "replaced"
+	| "deleted";
+
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
@@ -605,7 +639,10 @@ export type RealtimeEvent =
 			appId?: string;
 			triggerId?: string;
 	  }
-	/** `error`: the turn failed; the server also posted a note in the chat saying why (unless an app or a trigger asked). */
+	/**
+	 * `error`: the turn failed. `noted`: the chat says why, in a note or on the automation's event.
+	 * `reason`: why it ended; servers before it send none.
+	 */
 	| {
 			type: "turn.ended";
 			devId: string;
@@ -615,7 +652,11 @@ export type RealtimeEvent =
 			appId?: string;
 			triggerId?: string;
 			error?: string;
+			noted?: boolean;
+			reason?: TurnEndReason;
 	  }
+	/** An automation of a Dev in the chat changed, or a run of one started or ended: read the chat's list again. */
+	| { type: "dev_automations.changed"; groupId: string }
 	| { type: "trigger.changed"; trigger: ApiTrigger }
 	| { type: "trigger.deleted"; groupId: string; triggerId: string }
 	/** A trigger turn took events (`finished` false), or is done (its outcome; a count of 0 when it gave them back); the same batch again replaces it. */
@@ -638,6 +679,7 @@ export type SyncSignal =
 	| {
 			type: "bootstrapped";
 			devs: Pick<ApiDev, "id" | "status">[];
+			runningTurns?: ApiRunningTurn[];
 			requestedAt: number;
 	  };
 

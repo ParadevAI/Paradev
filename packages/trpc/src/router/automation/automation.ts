@@ -74,6 +74,7 @@ import {
 	automationNotFound,
 	getAutomationForUser,
 	NO_SCHEDULE,
+	notDevAutomation,
 	promptSourceFromSession,
 	recordPromptVersion,
 	refreshScheduleNextRuns,
@@ -241,6 +242,7 @@ function selectRuns(args: {
 		.where(
 			and(
 				eq(automationRuns.organizationId, args.organizationId),
+				notDevAutomation,
 				args.automationId
 					? eq(automationRuns.automationId, args.automationId)
 					: isNull(automations.archivedAt),
@@ -503,6 +505,7 @@ export const automationRouter = {
 				.where(
 					and(
 						eq(automations.organizationId, organizationId),
+						notDevAutomation,
 						input?.archived
 							? isNotNull(automations.archivedAt)
 							: isNull(automations.archivedAt),
@@ -547,6 +550,7 @@ export const automationRouter = {
 					and(
 						eq(automations.id, input.id),
 						eq(automations.organizationId, organizationId),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -855,6 +859,7 @@ export const automationRouter = {
 					and(
 						eq(automations.id, input.id),
 						eq(automations.organizationId, organizationId),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -1284,10 +1289,12 @@ export const automationRouter = {
 					automationEvents,
 					eq(automationEvents.id, automationRuns.eventId),
 				)
+				.innerJoin(automations, eq(automations.id, automationRuns.automationId))
 				.where(
 					and(
 						eq(automationRuns.id, input.runId),
 						eq(automationRuns.organizationId, organizationId),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -1334,7 +1341,12 @@ export const automationRouter = {
 			})
 			.from(automationRuns)
 			.innerJoin(automations, eq(automations.id, automationRuns.automationId))
-			.where(eq(automationRuns.organizationId, organizationId))
+			.where(
+				and(
+					eq(automationRuns.organizationId, organizationId),
+					notDevAutomation,
+				),
+			)
 			.orderBy(automationRuns.automationId, desc(automationRuns.createdAt));
 	}),
 
@@ -1367,6 +1379,7 @@ export const automationRouter = {
 					eq(automationRuns.organizationId, organizationId),
 					gte(automationRuns.createdAt, since),
 					isNull(automations.archivedAt),
+					notDevAutomation,
 				),
 			)
 			.groupBy(sql`1`, automationRuns.status);

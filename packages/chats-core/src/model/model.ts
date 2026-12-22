@@ -53,6 +53,8 @@ export interface Dev {
 	paradevAccess?: boolean;
 	/** The owner's plugins it may use, by name; only shown to the owner. */
 	plugins?: string[];
+	/** The plugins it uses, by name; shown to everyone who sees it. */
+	pluginNames?: string[];
 	/** Its chosen look (core's `DEV_LOOK_IDS`: a character's id, or "plain"); null or absent: dressed by its words. */
 	look?: string | null;
 	/** The voice it speaks in (core's `DEV_VOICES` id); null or absent: the server's default voice. */
@@ -78,6 +80,8 @@ export interface Message {
 	at: string;
 	/** Set when the message shared a task; the card renders from the task, so it stays live. */
 	taskId?: string;
+	/** Set on a Dev's card for a task it moved: the status it moved it to. */
+	taskChange?: { status: TaskStatus };
 	/** Set when the message is an app's card (a publish, restore or share); it renders from the app, so it stays live. */
 	appId?: string;
 	/** The version the card announced. */
@@ -98,6 +102,16 @@ export interface Message {
 	editedAt?: string;
 	/** The name of the API key a person sent it with (their script, Claude Code…); shown as "via <name>" under it. */
 	viaKey?: string;
+	/** The automation run whose event this message shows. */
+	automationRunId?: string;
+	/** Set when an automation's event came to a Dev: the message renders as the event's card, `text` is its title. */
+	event?: MessageEvent;
+	/** What the Dev did with the event; absent while it works on it. */
+	eventStatus?: EventStatus;
+	/** The Dev's short note on what it did. */
+	eventNote?: string;
+	/** Set on a Dev's card for a change to one of its automations; `text` says it in plain words. */
+	automationChange?: AutomationChange;
 	/** This device's own file or voice note, still on its way up; never from the server. */
 	upload?: MessageUpload;
 	/**
@@ -106,6 +120,43 @@ export interface Message {
 	 */
 	localUri?: string;
 }
+
+export type AutomationAction =
+	| "created"
+	| "changed"
+	| "paused"
+	| "resumed"
+	| "deleted";
+
+/** What starts an automation: the trigger's kind, and its settings as the provider names them. */
+export interface AutomationTrigger {
+	kind: string;
+	config: Record<string, unknown>;
+}
+
+/** What a Dev did to one of its automations, with the automation as it was then. */
+export interface AutomationChange {
+	automationId: string;
+	name: string;
+	action: AutomationAction;
+	triggers: AutomationTrigger[];
+	/** Names of the ids in the triggers, e.g. a Slack channel's "#support". */
+	labels: Record<string, string>;
+}
+
+/** An automation's event as its message shows it. `source` is the provider (github, linear, sentry, slack…) or "schedule". */
+export interface MessageEvent {
+	automationId: string;
+	automationName: string;
+	source: string;
+	title: string;
+	url: string | null;
+	/** ISO timestamp. */
+	at: string;
+}
+
+/** What a Dev did with an event: told the chat (someone is needed), did something itself, skipped it, or could not finish. */
+export type EventStatus = "told" | "did" | "skipped" | "failed";
 
 /**
  * How far a file this device is sending has gone up: bytes sent of its size, or why it failed (to retry or drop). A
