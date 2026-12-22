@@ -319,6 +319,10 @@ msgstr "{0, plural, one {Nepodařilo se smazat # pracovní prostor} few {Nepoda�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Vytvářím # pracovní prostor...} few {Vytvářím # pracovní prostory...} many {Vytvářím # pracovního prostoru...} other {Vytvářím # pracovních prostorů...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {Smazat teď # archivovaný pracovní prostor?} few {Smazat teď # archivované pracovní prostory?} many {Smazat teď # archivovaného pracovního prostoru?} other {Smazat teď # archivovaných pracovních prostorů?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Trvale smazat # automatizaci?} few {Trvale smazat # automatizace?} many {Trvale smazat # automatizace?} other {Trvale smazat # automatizací?}}"
@@ -539,6 +543,11 @@ msgstr "{0} je nastaven na tomto počítači, ale ne ve vašem účtu"
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} na tom pracuje"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "Zbývá {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "{current} z {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} z {totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {Smažou se # den po archivaci} few {Smažou se # dny po archivaci} many {Smažou se # dne po archivaci} other {Smažou se # dní po archivaci}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {Pracovní prostory na vašich zařízeních se smažou # den po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # dny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # dne po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # dní po archivaci}}"
-
 msgid "{days} at {time}"
 msgstr "{days} v {time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName} je offline"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText} skryje"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Smažou se # hodinu po archivaci} few {Smažou se # hodiny po archivaci} many {Smažou se # hodiny po archivaci} other {Smažou se # hodin po archivaci}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {Pracovní prostory na vašich zařízeních se smažou # hodinu po archivaci} few {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} many {Pracovní prostory na vašich zařízeních se smažou # hodiny po archivaci} other {Pracovní prostory na vašich zařízeních se smažou # hodin po archivaci}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "{hours} hodin na místo měsíčně"
@@ -3334,7 +3331,9 @@ msgstr "Archivováno · {0}"
 msgid "Archived \"{0}\""
 msgstr "„{0}“ archivováno"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "Archivováno {0}"
 
@@ -3349,9 +3348,6 @@ msgstr "Prostředí archivováno"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "Stránka archivována"
-
-msgid "Archived shown"
-msgstr "Archivované zobrazeny"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "Nepodařilo se ověřit"
 msgid "Couldn't check the move"
 msgstr "Přesun se nepodařilo zkontrolovat"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "Archivované pracovní prostory na tomto zařízení se nepodařilo zkontrolovat. Nastavení se nezměnilo."
+
 msgid "Couldn't check what removing this member affects"
 msgstr "Nepodařilo se zjistit, čeho se odebrání tohoto člena dotkne"
 
@@ -6649,6 +6648,9 @@ msgstr "Soubor {filename} se nepodařilo načíst"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "Nepodařilo se načíst nastavení agenta: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "Archivované cloudové pracovní prostory se nepodařilo načíst."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "Pracovní prostor se nepodařilo restartovat: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "„{projectName}“ se nepodařilo obnovit"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "„{workspaceName}“ se nepodařilo obnovit"
 
 msgid "Couldn't save"
 msgstr "Nepodařilo se uložit"
@@ -7554,6 +7553,9 @@ msgstr "„Přesto smazat“ teardown skript úplně přeskočí."
 msgid "Delete archived workspaces"
 msgstr "Smazat archivované pracovní prostory"
 
+msgid "Delete archived workspaces on this device"
+msgstr "Mazat archivované pracovní prostory na tomto zařízení"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Smazat příkaz {0}"
@@ -7566,6 +7568,9 @@ msgstr "Mazání selhalo"
 
 msgid "Delete file"
 msgstr "Smazat soubor"
+
+msgid "Delete forever"
+msgstr "Smazat natrvalo"
 
 msgid "Delete group"
 msgstr "Smazat skupinu"
@@ -7697,9 +7702,6 @@ msgstr "Smazáno {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} smazán"
 
-msgid "Deleted a minute after archiving"
-msgstr "Smažou se minutu po archivaci"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "Automatizace smazána"
@@ -7773,6 +7775,9 @@ msgstr "Mažu organizaci..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "Mažu stránku"
+
+msgid "Deleting soon"
+msgstr "Brzy bude smazáno"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "Nepodařilo se přidat agenta"
 msgid "Failed to add member"
 msgstr "Nepodařilo se přidat člena"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "Archivace „{name}“ selhala: {0}"
@@ -10338,6 +10344,9 @@ msgstr "Přejít domů"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "Projděte znovu kroky prvního spuštění. Vaše projekty a nastavení zůstanou beze změny."
+
+msgid "Go to Archived"
+msgstr "Přejít na Archivované"
 
 msgid "Go to home"
 msgstr "Přejít na úvod"
@@ -14525,6 +14534,9 @@ msgstr "Poznámka"
 msgid "Notes"
 msgstr "Poznámky"
 
+msgid "Nothing archived"
+msgstr "Nic archivovaného"
+
 msgid "Nothing finished yet."
 msgstr "Zatím nic dokončeného."
 
@@ -18285,9 +18297,6 @@ msgstr "Obnovit tuto verzi?"
 msgid "Restore width"
 msgstr "Obnovit šířku"
 
-msgid "Restore workspace"
-msgstr "Obnovit pracovní prostor"
-
 msgid "Restored"
 msgstr "Obnoveno"
 
@@ -18323,6 +18332,9 @@ msgstr "Stránka obnovena"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "Pracovní prostor obnoven"
+
+msgid "Restoring \"{name}\"…"
+msgstr "Obnovuji „{name}“…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Obnovuji „{workspaceName}“…"
@@ -19992,9 +20004,6 @@ msgstr "Zobrazit všechny modely"
 
 msgid "Show Apple's installer"
 msgstr "Zobrazit instalátor od Applu"
-
-msgid "Show archived"
-msgstr "Zobrazit archivované"
 
 msgid "Show Borders"
 msgstr "Zobrazit ohraničení"
@@ -22331,6 +22340,9 @@ msgstr "Tyto složky stále obsahují vaše soubory, ale do nového Paradevu se 
 
 msgid "These ports are still in use"
 msgstr "Tyto porty se stále používají"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "Jsou starší než nový limit, takže toto zařízení jejich složky během několika minut smaže. Větve zůstanou a necommitnuté změny se uloží. Soubory, které git ignoruje, budou ztraceny."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Běží na předplatných a klíčích, které už máte."
@@ -24772,14 +24784,11 @@ msgstr "Worktree pracovního prostoru není k dispozici"
 msgid "Workspaces"
 msgstr "Pracovní prostory"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "Pracovní prostory na vašich zařízeních se smažou minutu po archivaci"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "Pracovní prostory na vašich zařízeních se smažou nějakou dobu po archivaci"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "Pracovní prostory, které archivujete, tu zůstanou, dokud nebudou smazány."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Pracovní prostory, které můžete otevřít, se objeví tady."

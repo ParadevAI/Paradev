@@ -319,6 +319,10 @@ msgstr "{0, plural, one {無法刪除#個工作區} other {無法刪除#個工�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {正在建立#個工作區...} other {正在建立#個工作區...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {現在刪除 # 個已歸檔的工作區？} other {現在刪除 # 個已歸檔的工作區？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久刪除 # 個自動化？} other {永久刪除 # 個自動化？}}"
@@ -539,6 +543,11 @@ msgstr "{0} 已在本機設定，但未在你的帳戶中設定"
 #. placeholder {0}: dev.name
 msgid "{0} is working on it"
 msgstr "{0} 正在處理"
+
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "剩餘 {0}"
 
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
@@ -1043,12 +1052,6 @@ msgstr "第 {current} 項，共 {total}+ 項"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {封存 # 天後刪除} other {封存 # 天後刪除}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {你裝置上的工作區在封存 # 天後刪除} other {你裝置上的工作區在封存 # 天後刪除}}"
-
 msgid "{days} at {time}"
 msgstr "{days}{time}"
 
@@ -1157,12 +1160,6 @@ msgstr "{hostName}已離線"
 
 msgid "{hotkeyText} to hide"
 msgstr "按{hotkeyText}隱藏"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {封存 # 小時後刪除} other {封存 # 小時後刪除}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {你裝置上的工作區在封存 # 小時後刪除} other {你裝置上的工作區在封存 # 小時後刪除}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "每席位每月 {hours} 小時"
@@ -3334,9 +3331,11 @@ msgstr "已封存 · {0}"
 msgid "Archived \"{0}\""
 msgstr "「{0}」已歸檔"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
-msgstr "已封存 {0}"
+msgstr "{0}已封存"
 
 msgctxt "Paradev tool"
 msgid "Archived automation"
@@ -3349,9 +3348,6 @@ msgstr "已封存環境"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "已歸檔頁面"
-
-msgid "Archived shown"
-msgstr "已顯示歸檔"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -6565,6 +6561,9 @@ msgstr "無法檢查"
 msgid "Couldn't check the move"
 msgstr "無法檢查移動狀態"
 
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "無法檢查此裝置上已歸檔的工作區。設定未變更。"
+
 msgid "Couldn't check what removing this member affects"
 msgstr "無法檢查移除此成員會影響哪些內容"
 
@@ -6649,6 +6648,9 @@ msgstr "無法載入 {filename}"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "無法載入代理程式設定：{0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "無法載入已歸檔的雲端工作區。"
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6809,9 +6811,6 @@ msgstr "無法重新啟動工作區：{0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "無法還原「{projectName}」"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "無法還原「{workspaceName}」"
 
 msgid "Couldn't save"
 msgstr "儲存失敗"
@@ -7554,6 +7553,9 @@ msgstr "「仍然刪除」將完全跳過清理指令碼。"
 msgid "Delete archived workspaces"
 msgstr "刪除已封存的工作區"
 
+msgid "Delete archived workspaces on this device"
+msgstr "刪除此裝置上已歸檔的工作區"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "刪除命令{0}"
@@ -7566,6 +7568,9 @@ msgstr "刪除失敗"
 
 msgid "Delete file"
 msgstr "刪除檔案"
+
+msgid "Delete forever"
+msgstr "永久刪除"
 
 msgid "Delete group"
 msgstr "刪除群組"
@@ -7697,9 +7702,6 @@ msgstr "{deletedWhen}刪除 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "已刪除{name}"
 
-msgid "Deleted a minute after archiving"
-msgstr "封存 1 分鐘後刪除"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "已刪除自動化"
@@ -7773,6 +7775,9 @@ msgstr "正在刪除組織..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "正在刪除頁面"
+
+msgid "Deleting soon"
+msgstr "即將刪除"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -9059,6 +9064,7 @@ msgstr "新增代理程式失敗"
 msgid "Failed to add member"
 msgstr "新增成員失敗"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "歸檔「{name}」失敗：{0}"
@@ -10338,6 +10344,9 @@ msgstr "回到首頁"
 
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "重新完成首次使用的步驟。你的專案和設定保持不變。"
+
+msgid "Go to Archived"
+msgstr "前往已歸檔"
 
 msgid "Go to home"
 msgstr "前往主頁"
@@ -14525,6 +14534,9 @@ msgstr "注意"
 msgid "Notes"
 msgstr "筆記"
 
+msgid "Nothing archived"
+msgstr "沒有已歸檔的內容"
+
 msgid "Nothing finished yet."
 msgstr "尚無已完成的任務。"
 
@@ -18285,9 +18297,6 @@ msgstr "恢復這個版本？"
 msgid "Restore width"
 msgstr "恢復寬度"
 
-msgid "Restore workspace"
-msgstr "恢復工作區"
-
 msgid "Restored"
 msgstr "已恢復"
 
@@ -18323,6 +18332,9 @@ msgstr "已還原頁面"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "已還原工作區"
+
+msgid "Restoring \"{name}\"…"
+msgstr "正在還原「{name}」…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "正在還原「{workspaceName}」…"
@@ -19992,9 +20004,6 @@ msgstr "顯示所有模型"
 
 msgid "Show Apple's installer"
 msgstr "顯示 Apple 安裝程式"
-
-msgid "Show archived"
-msgstr "顯示已歸檔"
 
 msgid "Show Borders"
 msgstr "顯示邊框"
@@ -22331,6 +22340,9 @@ msgstr "這些資料夾中仍有你的檔案，但沒有自動移轉到新版 Pa
 
 msgid "These ports are still in use"
 msgstr "這些埠仍在使用中"
+
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "它們已超過新的期限，此裝置會在幾分鐘內刪除其資料夾。分支會保留，未提交的更改會被儲存。被 git 忽略的檔案將遺失。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它們使用你已有的訂閱和金鑰執行。"
@@ -24772,14 +24784,11 @@ msgstr "工作區worktree不可用"
 msgid "Workspaces"
 msgstr "工作區"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "你裝置上的工作區在封存 1 分鐘後刪除"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "你裝置上的工作區在封存一段時間後刪除"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "從此環境啟動的工作區將不再收到它。"
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "你歸檔的工作區會保留在這裡，直到被刪除。"
 
 msgid "Workspaces you can open will show up here."
 msgstr "你可以開啟的工作區會顯示在這裡。"
