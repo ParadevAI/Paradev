@@ -73,6 +73,10 @@ describe("unfurlLink", () => {
 			},
 		],
 		[
+			"https://huggingface.co/datasets/front/demo.base",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
 			"https://huggingface.co/spaces/acme/demo-0.5B",
 			{ icon: { kind: "plugin", name: "huggingface" } },
 		],
