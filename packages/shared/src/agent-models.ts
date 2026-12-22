@@ -793,6 +793,14 @@ export function getAgentModelSupport(
 	return AGENT_MODEL_SUPPORT.find((entry) => entry.presetId === presetId);
 }
 
+export function getAgentLaunchModelSupport(
+	presetId: string,
+): Pick<AgentModelSupport, "modelFlag" | "modelEnv"> | undefined {
+	// Released clients send the harness as a model for saved Polygraph rows.
+	if (presetId === "polygraph") return { modelFlag: "--agent" };
+	return getAgentModelSupport(presetId);
+}
+
 export function getAgentEffortSupport(
 	presetId: string,
 ): AgentEffortSupport | undefined {
@@ -921,7 +929,7 @@ export function buildAgentModelArgs(
 	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!model || !isWellFormedOptionId(model)) return [];
-	const support = getAgentModelSupport(presetId);
+	const support = getAgentLaunchModelSupport(presetId);
 	if (!support?.modelFlag) return [];
 	const { modelId } = resolveModel(presetId, model);
 	const variant = !effort
@@ -938,7 +946,7 @@ export function buildAgentModelEnv(
 	model: string | undefined,
 ): Record<string, string> {
 	if (!model || !isWellFormedOptionId(model)) return {};
-	const support = getAgentModelSupport(presetId);
+	const support = getAgentLaunchModelSupport(presetId);
 	if (!support?.modelEnv) return {};
 	return { [support.modelEnv]: resolveModel(presetId, model).modelId };
 }
