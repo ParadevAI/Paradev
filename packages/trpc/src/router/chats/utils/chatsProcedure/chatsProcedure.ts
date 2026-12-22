@@ -1,7 +1,7 @@
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { TRPCError } from "@trpc/server";
 import { posthog } from "../../../../lib/analytics";
-import { personProcedure } from "../../../../trpc";
+import { debugProcedure, personProcedure } from "../../../../trpc";
 
 const FRESH_MS = 60_000;
 
@@ -36,14 +36,23 @@ export function forgetChatsFlagAnswers() {
 	answers.clear();
 }
 
-/** A signed-in person who has chats and Devs turned on. */
-export const chatsProcedure = personProcedure.use(async ({ ctx, next }) => {
-	const { id, email } = ctx.session.user;
-	if (!(await isChatsEnabled({ id, email }))) {
+async function assertChatsEnabled(person: { id: string; email: string }) {
+	if (!(await isChatsEnabled(person))) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
 			message: "Chats are not enabled for this account.",
 		});
 	}
+}
+
+/** A signed-in person who has chats and Devs turned on. */
+export const chatsProcedure = personProcedure.use(async ({ ctx, next }) => {
+	await assertChatsEnabled(ctx.session.user);
+	return next();
+});
+
+/** A chats debug view: chats on for the person, and the debug view on for the organization. */
+export const chatsDebugProcedure = debugProcedure.use(async ({ ctx, next }) => {
+	await assertChatsEnabled(ctx.session.user);
 	return next();
 });

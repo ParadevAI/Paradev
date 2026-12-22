@@ -24,6 +24,7 @@ mock.module("../../lib/r2", () => ({
 		};
 	},
 	copyObject: async () => {},
+	listObjects: async () => [],
 	deleteObjects: async (keys: string[]) => {
 		for (const key of keys) objectStore.delete(key);
 	},

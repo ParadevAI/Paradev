@@ -22,13 +22,28 @@ import {
 	users,
 } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	gt,
+	gte,
+	isNotNull,
+	isNull,
+	lt,
+	lte,
+	or,
+	sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import { recordTaskActivity } from "../../task/activity";
 import { insertTask } from "../../task/task";
+import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { publishChats } from "../publish";
 import {
 	enqueueTaskTurn,
+	runtimeForTurn,
+	startRun,
 	type TurnDeps,
 	TurnNotStarted,
 } from "../turns/engine";
@@ -143,7 +158,7 @@ function assertActorIn(actor: TaskActor, chat: Chat) {
 		return;
 	}
 	if (chat.roster.some((dev) => dev.id === actor.agentId)) return;
-	if (!isMember(actor.userId)) {
+	if (!actor.forOwner || !isMember(actor.userId)) {
 		throw new TaskError(403, "forbidden", "This Dev isn't in that chat");
 	}
 }
@@ -452,6 +467,7 @@ async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 /** How late a missed time may be and still be handled: an older one would surprise. */
 const MISSED_WINDOW_MS = 60 * 60_000;
 const MISSED_BATCH = 500;
+const DAY_MS = 24 * 60 * 60_000;
 
 /** On a schedule, where tasks' times are durable runs: a near time gets its run, and one that passed unhandled is handled now. */
 export async function armMissedTasks(
@@ -462,6 +478,18 @@ export async function armMissedTasks(
 	if (!deps.taskRuns) return { handled: 0, failed: 0 };
 	const from = new Date(now.getTime() - MISSED_WINDOW_MS);
 	const to = new Date(now.getTime() + RUN_HORIZON_MS);
+	// A date's time comes once a day: only then are the tasks with a date and no time looked at.
+	const morning = dayStart(to);
+	const day = new Date(`${to.toISOString().slice(0, 10)}T00:00:00Z`);
+	const dueNow =
+		morning > from && morning <= to
+			? and(
+					isNull(chatTask.scheduledAt),
+					isNotNull(chatTask.assigneeAgentId),
+					gte(tasks.dueDate, day),
+					lt(tasks.dueDate, new Date(day.getTime() + DAY_MS)),
+				)
+			: undefined;
 	// `runAt` in SQL: the time, else 09:00 UTC on the date for a Dev's task.
 	const at = sql<Date>`coalesce(${chatTask.scheduledAt}, case when ${chatTask.assigneeAgentId} is not null then (date_trunc('day', ${tasks.dueDate}) + interval '9 hours') at time zone 'UTC' end)`;
 	const rows = await db
@@ -475,8 +503,10 @@ export async function armMissedTasks(
 				isNull(chatTask.seriesId),
 				groupId ? eq(chatTask.groupId, groupId) : undefined,
 				sql`${chatTask.armedVersion} is distinct from ${chatTask.scheduleVersion}`,
-				sql`${at} > ${from.toISOString()}::timestamptz`,
-				sql`${at} <= ${to.toISOString()}::timestamptz`,
+				or(
+					and(gt(chatTask.scheduledAt, from), lte(chatTask.scheduledAt, to)),
+					dueNow,
+				),
 			),
 		)
 		.orderBy(at, chatTask.taskId)
@@ -896,7 +926,7 @@ async function wakeForComment(
 	deps: TurnDeps,
 	found: ChatTask,
 	by: { id: string; name: string },
-	text: string,
+	note: { id: string; text: string },
 ) {
 	const agentId = found.chat.assigneeAgentId ?? found.chat.createdByAgentId;
 	if (!agentId) return;
@@ -920,16 +950,24 @@ async function wakeForComment(
 		["Status", found.status],
 		["Time", formatTime(new Date())],
 	]);
+	const runtime = await runtimeForTurn(deps, agentId);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			runtime,
 			agentId,
 			groupId: found.chat.groupId,
 			userId: by.id,
-			prompt: `${header}\n\n${by.name} commented on this task:\n${text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
+			startedBy: "task_comment",
+			taskNoteId: note.id,
+			prompt: `${header}\n\n${by.name} commented on this task:\n${note.text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
 		})
 		.returning({ id: chatsTurns.id });
-	if (turn) await deps.turnRuns.start(turn.id);
+	if (!turn) return;
+	publishAutomationsChanged(found.chat.groupId);
+	await startRun(deps, turn.id).catch((error: unknown) => {
+		if (!(error instanceof TurnNotStarted)) throw error;
+	});
 }
 
 export async function commentOnChatTask(
@@ -945,7 +983,7 @@ export async function commentOnChatTask(
 	if (!activity) throw new Error("The comment was not stored");
 	if (deps && actor.kind === "user") {
 		const by = chat.people.find((person) => person.id === actor.userId);
-		if (by) await wakeForComment(deps, found, by, text);
+		if (by) await wakeForComment(deps, found, by, { id: activity.id, text });
 	}
 	return activity;
 }
@@ -1001,10 +1039,13 @@ export async function devActor(claims: {
 		.select({ ownerUserId: chatsAgents.ownerUserId })
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
+	const ownerUserId = agent?.ownerUserId ?? null;
+	const userId = claims.userId ?? ownerUserId;
 	return {
 		kind: "dev",
 		agentId: claims.agentId,
-		userId: claims.userId ?? agent?.ownerUserId ?? null,
+		userId,
+		forOwner: userId !== null && userId === ownerUserId,
 		turnId: claims.turnId,
 	};
 }

@@ -3,10 +3,11 @@ import {
 	messagesOf,
 	toThreadItems,
 } from "@superset/chats-core";
-import type { LiveTurn, LiveTurns } from "@superset/chats-sync";
+import type { FailedTurn, LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
+	Fragment,
 	type ReactNode,
 	useEffect,
 	useLayoutEffect,
@@ -16,7 +17,11 @@ import {
 import { LuLoader } from "react-icons/lu";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
+import { EventCard } from "./components/EventCard";
+import { EventSummary } from "./components/EventSummary";
+import { TurnStatusLine } from "./components/TurnStatusLine";
 import { WorkingRow } from "./components/WorkingRow";
+import { foldEventStretches } from "./utils/eventStretches";
 
 const NEAR_BOTTOM_PX = 120;
 
@@ -34,6 +39,12 @@ interface ChatThreadProps {
 	working: LiveTurn[];
 	/** Every Dev's turn in flight, for the turns nested in the ones shown. */
 	live: LiveTurns;
+	/** The Devs' last turns here that couldn't finish, shown after the newest message. */
+	failures: FailedTurn[];
+	/** Whether the person sees what a Dev does, or only that it is working. */
+	showsWork: (devId: string) => boolean;
+	/** Loads what a running turn did before what is shown of it. */
+	onLoadOlderWork?: (turnId: string) => void;
 }
 
 /**
@@ -52,9 +63,15 @@ export function ChatThread({
 	intro,
 	working,
 	live,
+	failures,
+	showsWork,
+	onLoadOlderWork,
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
-	const items = useMemo(() => toThreadItems(messages), [messages]);
+	const rows = useMemo(
+		() => foldEventStretches(toThreadItems(messages)),
+		[messages],
+	);
 	const older = olderMessagesOf(state, chatId);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
@@ -144,7 +161,18 @@ export function ChatThread({
 				) : (
 					intro
 				)}
-				{items.map((item) => {
+				{rows.map((item) => {
+					if (item.kind === "eventStretch") {
+						return (
+							<EventSummary
+								key={item.key}
+								state={state}
+								stretch={item}
+								highlightedId={highlightedId}
+								onTalk={actions.reply}
+							/>
+						);
+					}
 					if (item.kind === "day" || item.kind === "time") {
 						return (
 							<ThreadTime
@@ -156,17 +184,42 @@ export function ChatThread({
 						);
 					}
 					if (item.kind !== "message") return null;
+					if (item.message.event) {
+						return (
+							<EventCard
+								key={item.key}
+								state={state}
+								message={item.message}
+								isHighlighted={item.message.id === highlightedId}
+								onTalk={actions.reply}
+							/>
+						);
+					}
+					const cards = item.tasks ?? [];
 					return (
-						<MessageItem
-							key={item.key}
-							state={state}
-							message={item.message}
-							first={item.first}
-							last={item.last}
-							isGroup={isGroup}
-							isHighlighted={item.message.id === highlightedId}
-							actions={actions}
-						/>
+						<Fragment key={item.key}>
+							<MessageItem
+								state={state}
+								message={item.message}
+								first={item.first}
+								last={item.last && cards.length === 0}
+								isGroup={isGroup}
+								isHighlighted={item.message.id === highlightedId}
+								actions={actions}
+							/>
+							{cards.map((card, index) => (
+								<MessageItem
+									key={card.id}
+									state={state}
+									message={card}
+									first={false}
+									last={item.last && index === cards.length - 1}
+									isGroup={isGroup}
+									isHighlighted={card.id === highlightedId}
+									actions={actions}
+								/>
+							))}
+						</Fragment>
 					);
 				})}
 				{working.map((turn) => (
@@ -176,7 +229,17 @@ export function ChatThread({
 						live={live}
 						turn={turn}
 						isGroup={isGroup}
+						showsWork={showsWork(turn.devId)}
+						onLoadOlderWork={onLoadOlderWork}
 					/>
+				))}
+				{failures.map((failure) => (
+					<div key={failure.devId} className="px-4 pt-1.5">
+						<TurnStatusLine
+							name={state.devs[failure.devId]?.name ?? ""}
+							status="failed"
+						/>
+					</div>
 				))}
 			</div>
 		</div>

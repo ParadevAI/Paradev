@@ -60,6 +60,19 @@ test("your own message and a note do not notify", () => {
 	expect(chatNotification(state, created({}), away)).toBeNull();
 });
 
+test("an automation's event message does not notify", () => {
+	expect(
+		chatNotification(
+			state,
+			created({
+				authorDevId: "d1",
+				event: { source: "github", title: "PR #482 opened" },
+			}),
+			away,
+		),
+	).toBeNull();
+});
+
 test("the chat on screen stays quiet only while the window has focus", () => {
 	const event = created({ authorId: "ana" });
 	expect(

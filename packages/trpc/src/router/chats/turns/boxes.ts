@@ -1,3 +1,4 @@
+import type { BoxCommands } from "@superset/dev-runtime/boxClient";
 import type { TurnApp } from "./app-access";
 
 /** A Dev's running sandbox. */
@@ -19,9 +20,12 @@ export interface WakeOptions {
 
 /** Where Devs run: one box per Dev, woken for a turn and stopped when idle. */
 export interface BoxProvider {
+	/** Longer than any wake takes: the time a server may hold the Dev's wake lease. */
+	wakeBudgetMs?: number;
+	/** Only the server with the Dev's wake lease calls it: it may remove a box that does not answer. */
 	wake(agentId: string, opts: WakeOptions): Promise<Box>;
-	/** The Dev's running box, or null when it has none. */
-	status(agentId: string): Promise<Box | null>;
+	/** The Dev's running box, or null when it has none. A box that is up may be a few seconds old, unless `fresh`. */
+	status(agentId: string, opts?: { fresh?: boolean }): Promise<Box | null>;
 	stop(agentId: string): Promise<void>;
 	/** Stops the Dev's box and removes its folder for good: the Dev is gone. */
 	destroy(agentId: string): Promise<void>;
@@ -32,13 +36,17 @@ export interface BoxProvider {
 	removeFiles(agentId: string, paths: string[]): Promise<void>;
 	/**
 	 * Text files from the Dev's folder, by path there: the text, cut at
-	 * `maxBytes`, or null for one that is not there. The box may be running or stopped.
+	 * `maxBytes`, or null for one that is not there. `*` matches within a
+	 * name, and a pattern gives only the files it matches. The box may be
+	 * running or stopped.
 	 */
 	readFiles(
 		agentId: string,
 		paths: string[],
 		maxBytes: number,
 	): Promise<Record<string, string | null>>;
+	/** Scripts and files in the Dev's running box. A call fails when the box is not running. */
+	commands(agentId: string): BoxCommands;
 }
 
 export interface TurnStart {

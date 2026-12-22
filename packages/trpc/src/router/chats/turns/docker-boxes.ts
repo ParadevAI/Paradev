@@ -10,6 +10,11 @@ const PROXY_PORT = 7701;
 const BOX_ID_LABEL = "paradev.box-id";
 const WAKE_TIMEOUT_MS = 30_000;
 const POLL_MS = 100;
+const HEALTH_REQUEST_MS = 5_000;
+/** How long a wake waits for a running box's runner to answer before it replaces the box. */
+const RUNNING_WAIT_MS = 10_000;
+/** Longer than one wake: the wait for a running box, the containers' start, and the wait for the runner. */
+const WAKE_BUDGET_MS = 90_000;
 
 const volume = (agentId: string) => `paradev-dev-agent-${agentId}`;
 const container = (agentId: string) => `paradev-dev-box-${agentId}`;
@@ -53,23 +58,34 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
   }
 });`;
 
-/** One docker CLI call. Tests stand in for it. */
+/** One docker CLI call. Tests stand in for it. `bytes` is stdout as it came. */
 export type DockerCli = (
 	args: string[],
-	opts?: { env?: Record<string, string>; stdin?: string },
-) => Promise<{ ok: boolean; stdout: string; stderr: string }>;
+	opts?: {
+		env?: Record<string, string>;
+		stdin?: string | Uint8Array;
+		timeoutMs?: number;
+	},
+) => Promise<{
+	ok: boolean;
+	stdout: string;
+	stderr: string;
+	bytes?: Buffer;
+	signal?: string;
+}>;
 
 const dockerCli: DockerCli = (args, opts = {}) =>
 	new Promise((resolve) => {
 		const child = spawn("docker", args, {
 			env: { ...process.env, ...opts.env },
 			stdio: [opts.stdin === undefined ? "ignore" : "pipe", "pipe", "pipe"],
+			...(opts.timeoutMs ? { timeout: opts.timeoutMs } : {}),
 		});
 		child.stdin?.end(opts.stdin);
-		let stdout = "";
+		const out: Buffer[] = [];
 		let stderr = "";
-		child.stdout?.on("data", (chunk) => {
-			stdout += chunk;
+		child.stdout?.on("data", (chunk: Buffer) => {
+			out.push(chunk);
 		});
 		child.stderr?.on("data", (chunk) => {
 			stderr += chunk;
@@ -77,10 +93,29 @@ const dockerCli: DockerCli = (args, opts = {}) =>
 		child.on("error", (error) =>
 			resolve({ ok: false, stdout: "", stderr: error.message }),
 		);
-		child.on("close", (code) =>
-			resolve({ ok: code === 0, stdout: stdout.trim(), stderr: stderr.trim() }),
-		);
+		child.on("close", (code, signal) => {
+			const bytes = Buffer.concat(out);
+			resolve({
+				ok: code === 0,
+				stdout: bytes.toString("utf8").trim(),
+				stderr: stderr.trim(),
+				bytes,
+				...(signal ? { signal } : {}),
+			});
+		});
 	});
+
+/** Why a `docker exec` gave nothing back. A box stopped under the command leaves stderr empty. */
+function execFailure(
+	ran: { stderr: string; signal?: string },
+	timeoutMs?: number,
+): string {
+	if (ran.signal) return `the command did not end in ${timeoutMs} ms`;
+	if (!ran.stderr) return "the box stopped while the command ran";
+	if (/No such container|is not running/i.test(ran.stderr))
+		return "the box is not running";
+	return `docker exec failed: ${ran.stderr}`;
+}
 
 /** `-e NAME` without a value makes docker read it from its own env, so secrets never appear in argv. */
 const envFlags = (env: Record<string, string>) =>
@@ -98,20 +133,25 @@ export function dockerBoxes(opts: {
 	upstreamUrl: string;
 	docker?: DockerCli;
 	healthy?: (url: string) => Promise<boolean>;
+	sleep?: (ms: number) => Promise<void>;
 }): BoxProvider & { boxApiUrl: string } {
 	const docker = opts.docker ?? dockerCli;
 	const healthy =
 		opts.healthy ??
 		((url) =>
-			fetch(`${url}/health`).then(
+			fetch(`${url}/health`, {
+				signal: AbortSignal.timeout(HEALTH_REQUEST_MS),
+			}).then(
 				(response) => response.ok,
 				() => false,
 			));
+	const sleep =
+		opts.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 
 	async function must(
 		args: string[],
 		env?: Record<string, string>,
-		stdin?: string,
+		stdin?: string | Uint8Array,
 	) {
 		const result = await docker(args, { env, stdin });
 		if (!result.ok)
@@ -119,7 +159,21 @@ export function dockerBoxes(opts: {
 		return result.stdout;
 	}
 
-	async function status(agentId: string): Promise<Box | null> {
+	/** The box whose runner answers, polled until `deadline`. */
+	async function answering(
+		agentId: string,
+		deadline: number,
+	): Promise<Box | null> {
+		for (;;) {
+			const box = await containerBox(agentId);
+			if (box && (await healthy(box.url))) return box;
+			if (Date.now() >= deadline) return null;
+			await sleep(POLL_MS);
+		}
+	}
+
+	/** Running containers, whether or not the runner answers yet. */
+	async function containerBox(agentId: string): Promise<Box | null> {
 		const inspect = await docker([
 			"inspect",
 			"--format",
@@ -145,7 +199,12 @@ export function dockerBoxes(opts: {
 
 	return {
 		boxApiUrl: `http://127.0.0.1:${PROXY_PORT}`,
-		status,
+		wakeBudgetMs: WAKE_BUDGET_MS,
+		// Only a box whose runner answers: a turn is sent to what this returns.
+		async status(agentId) {
+			const box = await containerBox(agentId);
+			return box && (await healthy(box.url)) ? box : null;
+		},
 		stop,
 		async destroy(agentId) {
 			await stop(agentId);
@@ -189,9 +248,71 @@ export function dockerBoxes(opts: {
 				JSON.stringify(paths),
 			);
 		},
+		commands(agentId) {
+			const name = container(agentId);
+			return {
+				async run({ script, env, detached, timeoutMs }) {
+					const ran = await docker(
+						[
+							"exec",
+							...(detached ? ["-d"] : []),
+							"-w",
+							"/agent",
+							...envFlags(env),
+							name,
+							"node",
+							"-e",
+							script,
+						],
+						{ env, timeoutMs },
+					);
+					if (!ran.ok && !ran.stdout)
+						throw new Error(execFailure(ran, timeoutMs));
+					return {
+						exitCode: ran.ok ? 0 : 1,
+						stdout: ran.stdout,
+						stderr: ran.stderr,
+					};
+				},
+				async readFile(path, maxBytes) {
+					const read = await docker([
+						"exec",
+						name,
+						"head",
+						"-c",
+						String(maxBytes + 1),
+						"--",
+						path,
+					]);
+					if (read.ok) return new Uint8Array(read.bytes ?? Buffer.alloc(0));
+					if (/No such file/i.test(read.stderr)) return null;
+					throw new Error(execFailure(read));
+				},
+				async writeFile(path, bytes) {
+					await must(
+						[
+							"exec",
+							"-i",
+							name,
+							"sh",
+							"-c",
+							'mkdir -p "$(dirname "$1")" && cat > "$1"',
+							"sh",
+							path,
+						],
+						undefined,
+						bytes,
+					);
+				},
+			};
+		},
+
 		async wake(agentId, { boxId, credential, env, files }) {
-			const running = await status(agentId);
-			if (running) return running;
+			// Another wake's box may be up before its runner answers.
+			if (await containerBox(agentId)) {
+				const running = await answering(agentId, Date.now() + RUNNING_WAIT_MS);
+				if (running) return running;
+			}
 			await stop(agentId);
 			if (files && Object.keys(files).length > 0) {
 				await must(
@@ -211,53 +332,55 @@ export function dockerBoxes(opts: {
 					JSON.stringify(files),
 				);
 			}
-			const proxyEnv = {
-				DEV_UPSTREAM: opts.upstreamUrl,
-				DEV_BOX_CREDENTIAL: credential,
-			};
-			await must(
-				[
-					"run",
-					"-d",
-					"--name",
-					proxyContainer(agentId),
-					"-p",
-					`127.0.0.1::${RUNNER_PORT}`,
-					"--add-host",
-					"host.docker.internal:host-gateway",
-					...envFlags(proxyEnv),
-					"--entrypoint",
-					"node",
-					opts.image,
-					"-e",
-					PROXY_SCRIPT,
-				],
-				proxyEnv,
-			);
-			const boxEnv = { ...env, DEV_BOX_ID: boxId };
-			await must(
-				[
-					"run",
-					"-d",
-					"--name",
-					container(agentId),
-					"--label",
-					`${BOX_ID_LABEL}=${boxId}`,
-					"-v",
-					`${volume(agentId)}:/agent`,
-					"--network",
-					`container:${proxyContainer(agentId)}`,
-					...envFlags(boxEnv),
-					opts.image,
-				],
-				boxEnv,
-			);
-			const deadline = Date.now() + WAKE_TIMEOUT_MS;
-			while (Date.now() < deadline) {
-				const box = await status(agentId);
-				if (box && (await healthy(box.url))) return box;
-				await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+			try {
+				const proxyEnv = {
+					DEV_UPSTREAM: opts.upstreamUrl,
+					DEV_BOX_CREDENTIAL: credential,
+				};
+				await must(
+					[
+						"run",
+						"-d",
+						"--name",
+						proxyContainer(agentId),
+						"-p",
+						`127.0.0.1::${RUNNER_PORT}`,
+						"--add-host",
+						"host.docker.internal:host-gateway",
+						...envFlags(proxyEnv),
+						"--entrypoint",
+						"node",
+						opts.image,
+						"-e",
+						PROXY_SCRIPT,
+					],
+					proxyEnv,
+				);
+				const boxEnv = { ...env, DEV_BOX_ID: boxId };
+				await must(
+					[
+						"run",
+						"-d",
+						"--name",
+						container(agentId),
+						"--label",
+						`${BOX_ID_LABEL}=${boxId}`,
+						"-v",
+						`${volume(agentId)}:/agent`,
+						"--network",
+						`container:${proxyContainer(agentId)}`,
+						...envFlags(boxEnv),
+						opts.image,
+					],
+					boxEnv,
+				);
+			} catch (error) {
+				// Another wake took the names first: its box is the one to wait for.
+				const taken = /already in use/i.test(String(error));
+				if (!taken && !(await containerBox(agentId))) throw error;
 			}
+			const box = await answering(agentId, Date.now() + WAKE_TIMEOUT_MS);
+			if (box) return box;
 			const logs = await docker(["logs", "--tail", "20", container(agentId)]);
 			// Left up, the next turn would find it "running" and be refused by it.
 			await stop(agentId);
