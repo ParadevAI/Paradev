@@ -1,5 +1,6 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
+import type { Cursor } from "@superset/chat/protocol";
 import { type AcpUpdate, AgentSessionLog, type Sql } from "./AgentSessionLog";
 
 function sqlOf(db: Database): Sql {
@@ -11,12 +12,12 @@ function sqlOf(db: Database): Sql {
 	};
 }
 
-function newLog(db = new Database(":memory:")) {
+function newLog(db = new Database(":memory:"), now = () => 1_000) {
 	const log = new AgentSessionLog(
 		sqlOf(db),
 		(fn) => db.transaction(fn)(),
 		"s1",
-		() => 1_000,
+		now,
 	);
 	return { db, log };
 }
@@ -35,6 +36,40 @@ const toolEnd: AcpUpdate = {
 	toolCallId: "call_1",
 	status: "completed",
 	content: [{ type: "content", content: { type: "text", text: "12 pass" } }],
+};
+
+const delta = (
+	sessionUpdate: "agent_message_chunk" | "agent_thought_chunk",
+	text: string,
+	extra: Record<string, unknown> = {},
+): AcpUpdate => ({ sessionUpdate, content: { type: "text", text }, ...extra });
+
+const acpRows = (db: Database) =>
+	db
+		.query<{ turn_id: string; update_json: string }, []>(
+			"SELECT turn_id, update_json FROM acp ORDER BY seq",
+		)
+		.all()
+		.map((row) => ({
+			turnId: row.turn_id,
+			update: JSON.parse(row.update_json) as AcpUpdate,
+		}));
+
+const turnEnd = (id: string) => ({
+	stepKey: `${id}/end`,
+	turnId: id,
+	turnEnd: {
+		id,
+		status: "completed" as const,
+		startedAtMs: 1_000,
+		completedAtMs: 2_000,
+	},
+});
+
+const eventsOf = (log: AgentSessionLog, since: Cursor | null = null) => {
+	const page = log.eventsSince(since);
+	if ("reset" in page) throw new Error(`unexpected reset: ${page.reset}`);
+	return page.envelopes;
 };
 
 describe("AgentSessionLog", () => {
@@ -198,5 +233,122 @@ describe("AgentSessionLog", () => {
 			deleted: true,
 		});
 		expect(log.inbox()).toEqual([]);
+	});
+
+	it("stores a turn's 1,600 deltas in 30 rows, sends every one of them, and keeps no row once the turn ends", () => {
+		const { db, log } = newLog();
+		const answers = 8;
+		const deltasEach = 100;
+		let sent = 0;
+		for (let answer = 0; answer < answers; answer++) {
+			const call = `call_${answer}`;
+			const { deltas } = log.append({
+				stepKey: `t1:0:1:${answer}`,
+				turnId: "t1",
+				...(answer === 0 ? { turnStart: { startedAtMs: 1_000 } } : {}),
+				acp: [
+					...(answer > 0
+						? [
+								{ ...toolStart, toolCallId: call },
+								{ ...toolEnd, toolCallId: call },
+							]
+						: []),
+					...Array.from({ length: deltasEach }, (_, i) =>
+						delta("agent_thought_chunk", `hmm${i} `),
+					),
+					...Array.from({ length: deltasEach }, (_, i) =>
+						delta("agent_message_chunk", `word${i} `),
+					),
+				],
+			});
+			sent += deltas.length;
+		}
+		expect(sent).toBe(answers * deltasEach * 2);
+		expect(acpRows(db)).toHaveLength(30);
+
+		log.append(turnEnd("t1"));
+		expect(acpRows(db)).toEqual([]);
+	});
+
+	it("rebuilds a message still open from its merged rows after the object restarts", () => {
+		const { db, log } = newLog();
+		log.append({
+			stepKey: "a",
+			turnId: "t1",
+			turnStart: { startedAtMs: 1_000 },
+			acp: [
+				delta("agent_message_chunk", "12 "),
+				delta("agent_message_chunk", "pass"),
+			],
+		});
+		const out = newLog(db).log.append({
+			stepKey: "b",
+			turnId: "t1",
+			acp: [delta("agent_message_chunk", ", 0 fail"), toolStart],
+		});
+		expect(out.envelopes[0]?.event).toMatchObject({
+			item: { kind: "agent_message", text: "12 pass, 0 fail" },
+		});
+	});
+
+	it("resumes from a cursor inside a turn whose rows were trimmed, with nothing missing", () => {
+		const { log } = newLog();
+		const start = log.append({
+			stepKey: "a",
+			turnId: "t1",
+			turnStart: { startedAtMs: 1_000 },
+			acp: [toolStart],
+		});
+		log.append({
+			stepKey: "b",
+			turnId: "t1",
+			acp: [toolEnd, delta("agent_message_chunk", "All pass.")],
+		});
+		log.append(turnEnd("t1"));
+		const all = eventsOf(log);
+		const cursor = start.envelopes.at(-1)?.cursor;
+		if (!cursor) throw new Error("no cursor");
+		expect(eventsOf(log, cursor)).toEqual(all.slice(3));
+		expect(all.map((e) => e.cursor.seq)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+	});
+
+	it("keeps what a late step of an ended turn adds to until the next turn ends", () => {
+		const { db, log } = newLog();
+		log.append({
+			stepKey: "a",
+			turnId: "t1",
+			turnStart: { startedAtMs: 1_000 },
+			acp: [
+				delta("agent_message_chunk", "Before.", { messageId: "m1" }),
+				toolStart,
+				delta("agent_message_chunk", "Running ", { messageId: "m2" }),
+			],
+		});
+		log.append(turnEnd("t1"));
+		expect(acpRows(db).map((row) => row.update)).toEqual([
+			toolStart,
+			delta("agent_message_chunk", "Running ", { messageId: "m2" }),
+		]);
+		const late = log.append({
+			stepKey: "late",
+			turnId: "t1",
+			acp: [
+				delta("agent_message_chunk", "them.", { messageId: "m2" }),
+				toolEnd,
+			],
+		});
+		expect(late.envelopes.map((e) => e.event)).toMatchObject([
+			{ item: { text: "Running them." } },
+			{ item: { title: "bun test", status: "completed" } },
+		]);
+
+		log.append({
+			stepKey: "c",
+			turnId: "t2",
+			turnStart: { startedAtMs: 3_000 },
+			acp: [toolStart],
+		});
+		log.append(turnEnd("t2"));
+		expect(acpRows(db).map((row) => row.turnId)).toEqual(["t2"]);
 	});
 });

@@ -10,6 +10,7 @@ import type {
 	SessionState,
 	Turn,
 } from "@superset/chat/protocol";
+import { mergeTextChunks } from "./utils/mergeTextChunks";
 
 export interface SqlCursor<T> {
 	toArray(): T[];
@@ -188,16 +189,12 @@ export class AgentSessionLog {
 						mapper.startTurn(input.turnId, input.turnStart.startedAtMs),
 					);
 				}
-				for (const update of input.acp ?? []) {
-					this.sql.exec(
-						"INSERT INTO acp (turn_id, step_key, update_json) VALUES (?, ?, ?)",
-						input.turnId,
-						input.stepKey,
-						boundedJson(update),
-					);
+				for (const update of input.acp ?? [])
 					outputs.push(mapper.apply(update, input.turnId));
-				}
-				if (input.turnEnd) outputs.push(mapper.endTurn(input.turnEnd));
+				if (input.turnEnd) {
+					outputs.push(mapper.endTurn(input.turnEnd));
+					this.trimAcp(input.turnId);
+				} else this.keepAcp(input);
 
 				for (const out of outputs) {
 					for (const event of out.events) {
@@ -333,6 +330,45 @@ export class AgentSessionLog {
 		event: DurableEvent,
 	): DurableEnvelope {
 		return { v: 1, sessionId: this.sessionId, ts, cursor, event };
+	}
+
+	private keepAcp(input: AppendInput): void {
+		for (const update of mergeTextChunks(input.acp ?? []))
+			this.sql.exec(
+				"INSERT INTO acp (turn_id, step_key, update_json) VALUES (?, ?, ?)",
+				input.turnId,
+				input.stepKey,
+				boundedJson(update),
+			);
+	}
+
+	/**
+	 * The ACP rows only rebuild an open turn, so an ended one drops them. What a
+	 * late step of it could still add to stays until the next turn ends: the
+	 * tool calls with no result, and the last message that has an id.
+	 */
+	private trimAcp(endedTurnId: string): void {
+		this.sql.exec("DELETE FROM acp WHERE turn_id <> ?", endedTurnId);
+		this.sql.exec(
+			`WITH turn AS (
+				SELECT seq,
+					json_extract(update_json, '$.toolCallId') AS call_id,
+					json_extract(update_json, '$.messageId') AS message_id,
+					json_extract(update_json, '$.status') AS status
+				FROM acp WHERE turn_id = ?
+			)
+			DELETE FROM acp WHERE seq IN (
+				SELECT seq FROM turn
+				WHERE (call_id IS NULL OR call_id IN (
+					SELECT call_id FROM turn WHERE status IN ('completed', 'failed')
+				))
+				AND message_id IS NOT coalesce(
+					(SELECT message_id FROM turn WHERE message_id IS NOT NULL ORDER BY seq DESC LIMIT 1),
+					''
+				)
+			)`,
+			endedTurnId,
+		);
 	}
 
 	private mapperFor(turnId: string): AcpEventMapper {
