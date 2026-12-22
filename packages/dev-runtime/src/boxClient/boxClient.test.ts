@@ -319,6 +319,17 @@ describe("commands", () => {
 		expect(output.trim()).toBe("150000");
 	});
 
+	test("a character cut by a read or by two writes comes whole", async () => {
+		const { client } = setup();
+		const text = "日".repeat(100_000);
+		const { output } = await run(
+			client,
+			`node -e 'process.stdout.write("日".repeat(100000))'; printf '\\346'; sleep 0.3; printf '\\227\\245'`,
+			"cut",
+		);
+		expect(output === `${text}日`).toBe(true);
+	});
+
 	test("a job whose watcher went away is lost", async () => {
 		const { box, client } = setup();
 		const { jobId } = await client.exec({

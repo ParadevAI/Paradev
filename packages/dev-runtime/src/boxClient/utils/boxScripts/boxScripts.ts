@@ -415,6 +415,16 @@ export const OUTPUT_SCRIPT = script(
   }
   return pattern.test(partial);
 };
+// Leaves out a last UTF-8 character whose bytes are not all here.
+const wholeChars = (bytes) => {
+  for (let back = 1; back <= Math.min(3, bytes.length); back++) {
+    const byte = bytes[bytes.length - back];
+    if ((byte & 0xc0) === 0x80) continue;
+    const length = byte >= 0xf0 ? 4 : byte >= 0xe0 ? 3 : byte >= 0xc0 ? 2 : 1;
+    return length > back ? bytes.subarray(0, bytes.length - back) : bytes;
+  }
+  return bytes;
+};
 main(async (input) => {
   const files = jobFiles(input, input.sessionId, input.jobId);
   const until = Date.now() + Math.min(input.waitMs || 0, ${MAX_WAIT_MS});
@@ -425,12 +435,14 @@ main(async (input) => {
     if (!state) throw new Fail("NOT_FOUND", "No job " + input.jobId + " in this session.");
     const size = sizeOf(files.log);
     const matched = pattern ? logMatches(files.log, pattern, size) : false;
-    const ready = state.status !== "running" || (pattern ? matched : size > from);
+    const end = Math.min(size, from + ${MAX_CHUNK_BYTES});
+    const bytes = readBytes(files.log, from, end);
+    const chunk = state.status !== "running" && end === size ? bytes : wholeChars(bytes);
+    const ready = state.status !== "running" || (pattern ? matched : chunk.length > 0);
     if (ready || Date.now() >= until) {
-      const end = Math.min(size, from + ${MAX_CHUNK_BYTES});
       return {
-        jobId: files.jobId, status: state.status, chunk: readBytes(files.log, from, end).toString("utf8"),
-        nextOffset: Math.max(from, end), exitCode: state.exitCode, matched, logPath: files.log,
+        jobId: files.jobId, status: state.status, chunk: chunk.toString("utf8"),
+        nextOffset: from + chunk.length, exitCode: state.exitCode, matched, logPath: files.log,
       };
     }
     await sleep(100);

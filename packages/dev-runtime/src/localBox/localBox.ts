@@ -69,6 +69,8 @@ export function localBox(
 				}
 				let stdout = "";
 				let stderr = "";
+				child.stdout?.setEncoding("utf8");
+				child.stderr?.setEncoding("utf8");
 				child.stdout?.on("data", (chunk) => {
 					stdout += chunk;
 				});
