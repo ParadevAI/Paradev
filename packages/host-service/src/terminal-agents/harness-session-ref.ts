@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { terminalAgentBindings, workspaces } from "../db/schema";
 import { resolveDefaultAccountEnv } from "../trpc/router/usage/default-account";
-import { agentLaunchEnv, resolveHostAgentConfig } from "./agent-config";
+import { agentLaunchEnv, resolveRelaunchAgentConfig } from "./agent-config";
 import type { HarnessSessionRef } from "./harness-sessions";
 
 /**
@@ -35,7 +35,7 @@ export function terminalHarnessSession(
 		.from(workspaces)
 		.where(eq(workspaces.id, binding.workspaceId))
 		.get()?.path;
-	const config = resolveHostAgentConfig(
+	const config = resolveRelaunchAgentConfig(
 		db,
 		binding.definitionId ?? binding.agentId,
 	);
