@@ -78,7 +78,9 @@ export function withKeptStatus<P extends BoxProvider>(
 			return {
 				...commands,
 				run: forgetOnError(agentId, (call) => commands.run(call)),
-				readFile: forgetOnError(agentId, (path) => commands.readFile(path)),
+				readFile: forgetOnError(agentId, (path, maxBytes) =>
+					commands.readFile(path, maxBytes),
+				),
 				writeFile: forgetOnError(agentId, (path, bytes) =>
 					commands.writeFile(path, bytes),
 				),

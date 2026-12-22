@@ -21,6 +21,7 @@ import {
 } from "@superset/dev-runtime/runTurnStep";
 import {
 	handoverNoteOf,
+	hasInput,
 	isFresh,
 	type SessionLogClient,
 	SessionLogGone,
@@ -190,7 +191,7 @@ export async function runFunctionStep(
 	);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
-	const resumed = logged.some((row) => row.stepKey.startsWith(`${turnId}:`));
+	const resumed = hasInput(logged, turnId);
 	const input =
 		started.text !== null || resumed
 			? started

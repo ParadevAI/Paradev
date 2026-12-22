@@ -477,8 +477,9 @@ try {
 		const name = basename(
 			decodeURIComponent(response.headers.get("x-dev-file-name") ?? rest[1]),
 		);
-		mkdirSync(FILES_DIR, { recursive: true });
-		const saved = join(FILES_DIR, name);
+		const folder = join(FILES_DIR, basename(rest[1]));
+		mkdirSync(folder, { recursive: true });
+		const saved = join(folder, name);
 		writeFileSync(saved, new Uint8Array(await response.arrayBuffer()));
 		console.log(saved);
 	} else if (command === "task") {

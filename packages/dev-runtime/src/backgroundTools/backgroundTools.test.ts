@@ -5,11 +5,13 @@ import { join } from "node:path";
 import type { ToolDefinition } from "@superset_sh/harness/embed";
 import type { BackgroundHost, TaskRecord } from "../background/index.ts";
 import { jobLogPath } from "../background/index.ts";
-import { createBoxClient } from "../boxClient/index.ts";
+import { createBoxClient, OUTPUT_SCRIPT } from "../boxClient/index.ts";
 import { localBox, localJobEvents } from "../localBox/index.ts";
 import {
+	type BackgroundToolsOptions,
 	backgroundTools,
 	type CommandLimits,
+	interruptedCommand,
 	MONITOR_LINE_PATTERN,
 } from "./backgroundTools.ts";
 
@@ -27,8 +29,12 @@ async function setup(
 		canBackground?: boolean;
 		limits?: Partial<CommandLimits>;
 		stepLeftMs?: () => number;
+		/** This many reads of a command's output fail first, as when the box is not reached. */
+		unansweredReads?: number;
+		noWatch?: boolean;
 	} = {},
 ) {
+	let unanswered = opts.unansweredReads ?? 0;
 	const local = localBox({ root: join(root, `box-${++n}`) });
 	const { jobs: jobsDir } = local.dirs;
 	const matched: { lines: string[] }[] = [];
@@ -44,7 +50,14 @@ async function setup(
 	});
 	routes.push(route);
 	const box = createBoxClient({
-		box: async () => local.commands,
+		box: async () => ({
+			...local.commands,
+			run: async (call) => {
+				if (call.script === OUTPUT_SCRIPT && unanswered-- > 0)
+					throw new Error("no answer");
+				return local.commands.run(call);
+			},
+		}),
 		dirs: local.dirs,
 		env: { DEV_GROUP_ID: "g1" },
 		apiUrl: route.url,
@@ -52,6 +65,7 @@ async function setup(
 	const records: (TaskRecord & { lifeMs: number; pattern?: string })[] = [];
 	const host: BackgroundHost = {
 		async start({ limit, ...record }) {
+			if (opts.noWatch) throw new Error("no run");
 			if (records.some((r) => r.id === record.id)) return true;
 			const running = records.filter(
 				(r) => r.kind === record.kind && r.status === "running",
@@ -78,17 +92,24 @@ async function setup(
 		running: async (kind) =>
 			records.filter((r) => r.kind === kind && r.status === "running").length,
 	};
+	const toolOptions: BackgroundToolsOptions = {
+		box,
+		sessionId: SESSION,
+		background: host,
+		canBackground: opts.canBackground ?? true,
+		outputFile: (jobId) => jobLogPath(jobsDir, SESSION, jobId),
+		limits: { minMs: 50, ...opts.limits },
+		...(opts.stepLeftMs ? { stepLeftMs: opts.stepLeftMs } : {}),
+	};
 	const tools = new Map(
-		backgroundTools({
-			box,
-			sessionId: SESSION,
-			background: host,
-			canBackground: opts.canBackground ?? true,
-			outputFile: (jobId) => jobLogPath(jobsDir, SESSION, jobId),
-			limits: { minMs: 50, ...opts.limits },
-			...(opts.stepLeftMs ? { stepLeftMs: opts.stepLeftMs } : {}),
-		}).map((t) => [t.name, t as ToolDefinition]),
+		backgroundTools(toolOptions).map((t) => [t.name, t as ToolDefinition]),
 	);
+	/** What the next step hears of a call the step before it left with no result. */
+	const interrupted = (
+		id: string,
+		name: string,
+		params: Record<string, unknown>,
+	) => interruptedCommand(toolOptions, { id, name, arguments: params });
 	type Result = {
 		content: { text: string }[];
 		details: { backgroundTaskId?: string; taskId?: string };
@@ -112,7 +133,24 @@ async function setup(
 	const until = async (check: () => boolean) => {
 		while (!check()) await new Promise((r) => setTimeout(r, 5));
 	};
-	return { box, records, run, text, until, matched, exited, jobsDir };
+	return {
+		box,
+		records,
+		run,
+		interrupted,
+		text,
+		until,
+		matched,
+		exited,
+		jobsDir,
+	};
+}
+
+async function jobsOf(s: Awaited<ReturnType<typeof setup>>) {
+	for (;;) {
+		const jobs = await s.box.list({ sessionId: SESSION, status: "running" });
+		if (jobs.length > 0) return jobs;
+	}
 }
 
 describe("bash", () => {
@@ -159,6 +197,30 @@ describe("bash", () => {
 		).rejects.toThrow("nope\n\n\nCommand exited with code 3");
 	});
 
+	test("one that a signal ended has the exit code a shell gives it", async () => {
+		const s = await setup();
+		await expect(
+			s.run("bash", { command: "echo started; kill -9 $$" }),
+		).rejects.toThrow("started\n\n\nCommand exited with code 137");
+	});
+
+	test("one whose box went away says so, and not an exit code it never had", async () => {
+		const s = await setup();
+		const gone = s.run("bash", { command: "echo started; sleep 30" });
+		const [job] = await jobsOf(s);
+		if (!job) throw new Error("no job");
+		rmSync(join(s.jobsDir, SESSION, `${job.jobId}.json`));
+		await expect(gone).rejects.toThrow(
+			"Command didn't finish: the box it ran in stopped.",
+		);
+	});
+
+	test("one goes on when the box did not answer once", async () => {
+		const s = await setup({ unansweredReads: 1 });
+		const built = await s.run("bash", { command: "echo built" });
+		expect(s.text(built)).toBe("built\n");
+	});
+
 	test("in the background: its id and output file at once, recorded as a command that notifies on exit", async () => {
 		const s = await setup();
 		const started = await s.run("bash", {
@@ -176,6 +238,17 @@ describe("bash", () => {
 		]);
 		await s.until(() => s.exited.includes(id));
 		expect(readFileSync(file, "utf8")).toContain("built\n");
+	});
+
+	test("one whose end can't be watched is stopped, and says so", async () => {
+		const s = await setup({ noWatch: true });
+		await expect(
+			s.run("bash", { command: "sleep 30", run_in_background: true }),
+		).rejects.toThrow("It was stopped: its end could not be watched (no run)");
+		await s.until(() => s.exited.length === 1);
+		expect(await s.box.list({ sessionId: SESSION })).toMatchObject([
+			{ status: "killed" },
+		]);
 	});
 
 	test("one that outlasts its timeout moves to the background rather than being killed", async () => {
@@ -291,5 +364,61 @@ describe("monitor and task_stop", () => {
 		await expect(s.run("task_stop", { task_id: "sh-nope" })).rejects.toThrow(
 			"No background work sh-nope",
 		);
+	});
+});
+
+describe("a command a stopped step left with no result", () => {
+	const start = (
+		s: Awaited<ReturnType<typeof setup>>,
+		callId: string,
+		command: string,
+	) =>
+		s.box.exec({
+			callId,
+			sessionId: SESSION,
+			command,
+			notify: { exit: true },
+			maxRuntimeMs: 60_000,
+		});
+
+	test("kept in the turn, it is waited for within its timeout, then moves to the background", async () => {
+		const s = await setup();
+		const { jobId } = await start(s, "c1", "echo started; sleep 30");
+		const note = await s.interrupted("c1", "bash", {
+			command: "echo started; sleep 30",
+			timeout: 300,
+		});
+		expect(note).toContain(`moved to the background with ID ${jobId}`);
+		expect(note).toContain("started");
+		expect(s.records.map((r) => r.id)).toEqual([jobId]);
+		await s.box.kill({ sessionId: SESSION, jobId });
+	});
+
+	test("one that ended says how, and is not recorded again", async () => {
+		const s = await setup();
+		await start(s, "c1", "echo built");
+		const params = { command: "echo built", run_in_background: true };
+		await s.until(() => s.exited.length === 1);
+		expect(await s.interrupted("c1", "bash", params)).toBe(
+			"it ended with exit code 0. Its output:\nbuilt\n",
+		);
+		expect(s.records).toEqual([]);
+	});
+
+	test("a monitor that runs is recorded as one; a command the box has no record of may have run", async () => {
+		const s = await setup();
+		const { jobId } = await start(s, "m1", "sleep 30");
+		const params = { command: "sleep 30", description: "deploys" };
+		expect(await s.interrupted("m1", "monitor", params)).toContain(
+			`running with ID ${jobId}`,
+		);
+		expect(s.records).toMatchObject([
+			{ id: jobId, kind: "monitor", description: "deploys" },
+		]);
+		await s.box.kill({ sessionId: SESSION, jobId });
+		expect(await s.interrupted("c9", "bash", params)).toContain(
+			"Check its effect before you repeat it",
+		);
+		expect(await s.interrupted("c9", "read", {})).toBeUndefined();
 	});
 });

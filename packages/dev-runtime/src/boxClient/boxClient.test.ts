@@ -150,12 +150,60 @@ describe("files", () => {
 		expect(await client.stat({ path: "none.txt" })).toEqual({ exists: false });
 	});
 
+	test("a file over the limit is not read whole", async () => {
+		const box = localBox();
+		writeFileSync(join(box.dirs.agent, "big.txt"), "x".repeat(100));
+		let read = 0;
+		const client = createBoxClient({
+			box: async () => ({
+				...box.commands,
+				readFile: async (path, maxBytes) => {
+					const bytes = await box.commands.readFile(path, maxBytes);
+					read = bytes?.length ?? 0;
+					return bytes;
+				},
+			}),
+			dirs: box.dirs,
+			maxReadBytes: 10,
+		});
+		await expect(client.readFile({ path: "big.txt" })).rejects.toThrow(
+			"over the 10 byte limit",
+		);
+		expect(read).toBe(11);
+	});
+
 	test("a box that is down answers offline", async () => {
 		const { box, client } = setup();
 		box.up = false;
 		expect(client.stat({ path: "." })).rejects.toMatchObject({
 			code: "offline",
 		});
+	});
+
+	test("a box that stopped is opened and prepared again for the next call", async () => {
+		const first = localBox();
+		const second = localBox();
+		const opened: string[] = [];
+		const prepared: string[] = [];
+		const client = createBoxClient({
+			box: async () => {
+				const next = first.up ? first : second;
+				opened.push(next.dirs.agent);
+				return next.commands;
+			},
+			prepare: async () => {
+				prepared.push(opened.at(-1) ?? "");
+			},
+		});
+		await client.stat({ path: "." });
+		first.up = false;
+		await expect(client.stat({ path: "." })).rejects.toMatchObject({
+			code: "offline",
+		});
+		await client.mkdir({ path: "new" });
+		expect(readdirSync(second.dirs.agent)).toEqual(["new"]);
+		expect(opened).toEqual([first.dirs.agent, second.dirs.agent]);
+		expect(prepared).toHaveLength(2);
 	});
 });
 
@@ -272,11 +320,62 @@ describe("commands", () => {
 		expect(Date.now() - started).toBeLessThan(1_000);
 	});
 
+	test("a stopped command ends when a process that left its group still holds its output", async () => {
+		const { client } = setup();
+		const { jobId } = await client.exec({
+			callId: "holder",
+			sessionId: SESSION,
+			command: `node -e 'require("child_process").spawn("sleep", ["3"], { detached: true, stdio: "inherit" }).unref()'; echo ready; sleep 30`,
+		});
+		await client.output({
+			sessionId: SESSION,
+			jobId,
+			fromOffset: 0,
+			waitMs: 5_000,
+		});
+		const started = Date.now();
+		await client.kill({ sessionId: SESSION, jobId });
+		expect((await untilEnd(client, jobId)).last.status).toBe("killed");
+		expect(Date.now() - started).toBeLessThan(2_000);
+	});
+
 	test("a command larger than an env variable holds still runs", async () => {
 		const { client } = setup();
 		const text = "y".repeat(100_000);
 		const { output } = await run(client, `printf %s '${text}' | wc -c`);
 		expect(output.trim()).toBe("100000");
+	});
+
+	test("a command larger than one argument may be still runs", async () => {
+		const { client } = setup();
+		const { output, last } = await run(
+			client,
+			`printf %s '${"y".repeat(200_000)}' | wc -c`,
+			"huge",
+		);
+		expect(output.trim()).toBe("200000");
+		expect(last.status).toBe("done");
+	});
+
+	test("a large command in a script with more bytes than characters still runs", async () => {
+		const { client } = setup();
+		const { output } = await run(
+			client,
+			`printf %s '${"日".repeat(50_000)}' | wc -c`,
+			"wide",
+		);
+		expect(output.trim()).toBe("150000");
+	});
+
+	test("a character cut by a read or by two writes comes whole", async () => {
+		const { client } = setup();
+		const text = "日".repeat(100_000);
+		const { output } = await run(
+			client,
+			`node -e 'process.stdout.write("日".repeat(100000))'; printf '\\346'; sleep 0.3; printf '\\227\\245'`,
+			"cut",
+		);
+		expect(output === `${text}日`).toBe(true);
 	});
 
 	test("a job whose watcher went away is lost", async () => {

@@ -48,6 +48,7 @@ import {
 	runtimeForTurn,
 	stopIfIdle,
 	type TurnDeps,
+	TurnNotStarted,
 } from "./engine";
 import { STEP_MAX_MS } from "./flow";
 import type { HelperOutcome, HelperRun, HelperStepResult } from "./helper-flow";
@@ -511,7 +512,10 @@ async function userOfTurn(turnId: string | null): Promise<string | null> {
 	return turn?.userId ?? null;
 }
 
-/** A notice turn in the chat of the work's session, with Claude Code's `<task-notification>`; `userId` is charged for it. */
+/**
+ * A notice turn in the chat of the work's session, with Claude Code's `<task-notification>`; `userId` is charged for it.
+ * One that could not be stored throws, so its step sends it again. One that did not start has told the chat already.
+ */
 async function noticeTurn(
 	deps: TurnDeps,
 	work: { id: string; agentId: string; groupId: string; userId: string | null },
@@ -524,12 +528,13 @@ async function noticeTurn(
 		text,
 		runtime,
 		null,
-	).catch((error: unknown) =>
+	).catch((error: unknown) => {
+		if (!(error instanceof TurnNotStarted)) throw error;
 		console.error(
 			`[chats] work ${work.id} of ${work.agentId}: no notice:`,
 			error,
-		),
-	);
+		);
+	});
 }
 
 /** A notice turn for a job, charged to the person whose turn started it. */
@@ -568,6 +573,11 @@ async function noticeLostHelpers(
 				noticeText(
 					{ id: helper.sessionId, kind: "agent" },
 					agentEnd({ ...agentRunOf(helper, null), unread }),
+				),
+			).catch((error: unknown) =>
+				console.error(
+					`[chats] lost helper ${helper.sessionId}: no notice:`,
+					error,
 				),
 			);
 		}),

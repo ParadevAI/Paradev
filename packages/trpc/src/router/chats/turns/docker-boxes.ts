@@ -274,8 +274,16 @@ export function dockerBoxes(opts: {
 						stderr: ran.stderr,
 					};
 				},
-				async readFile(path) {
-					const read = await docker(["exec", name, "cat", "--", path]);
+				async readFile(path, maxBytes) {
+					const read = await docker([
+						"exec",
+						name,
+						"head",
+						"-c",
+						String(maxBytes + 1),
+						"--",
+						path,
+					]);
 					if (read.ok) return new Uint8Array(read.bytes ?? Buffer.alloc(0));
 					if (/No such file/i.test(read.stderr)) return null;
 					throw new Error(execFailure(read));

@@ -28,9 +28,9 @@ function folderBox(files: Record<string, string>) {
 				calls.push("run");
 				return box.commands.run(input);
 			},
-			readFile: (path) => {
+			readFile: (path, maxBytes) => {
 				calls.push("readFile");
-				return box.commands.readFile(path);
+				return box.commands.readFile(path, maxBytes);
 			},
 		}),
 	});

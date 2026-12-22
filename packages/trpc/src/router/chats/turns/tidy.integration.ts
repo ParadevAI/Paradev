@@ -320,6 +320,28 @@ test("an ended command its watcher never dropped goes an hour after it ended, at
 	expect(await jobOf(J_NEW)).not.toBeNull();
 });
 
+test("a running command no watcher ended goes an hour after its time limit, at the idle stop", async () => {
+	const started = (id: string, at: Date) =>
+		db.insert(chatsJobs).values({
+			id,
+			agentId: DEV,
+			groupId: GROUP,
+			sessionId: session.id,
+			kind: "shell",
+			startedAt: at,
+			lifeMs: 60_000,
+		});
+	const orphan = crypto.randomUUID();
+	const working = crypto.randomUUID();
+	await started(orphan, new Date(NOW.getTime() - STALE_JOB_MS - 60_001));
+	await started(working, new Date(NOW.getTime() - STALE_JOB_MS));
+
+	await stopIdleDev(deps, DEV);
+
+	expect(await jobOf(orphan)).toBeNull();
+	expect(await jobOf(working)).not.toBeNull();
+});
+
 test("a chat session's rollover drops its ended helpers with their sessions and logs, and keeps the session itself", async () => {
 	const done = await startOne(session.id);
 	await endHelper(deps, done.run, { answer: "Rent is 1200." });

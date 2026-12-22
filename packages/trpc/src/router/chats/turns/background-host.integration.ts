@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import { rmSync } from "node:fs";
+import { dirname } from "node:path";
 
 const { db } = await import("@superset/db/client");
 const {
@@ -14,21 +16,25 @@ const { eq } = await import("drizzle-orm");
 const { backgroundHost } = await import("./background-host");
 const { helperTasks, withHelpers } = await import("./helper-tasks");
 const { memoryBoxes } = await import("./scripted");
+const { localBox } = await import("@superset/dev-runtime/localBox");
+const { devBoxClient } = await import("./box-exec");
 
 const ORG = crypto.randomUUID();
 const GROUP = crypto.randomUUID();
 const DEV = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
 const watched: string[] = [];
+let noWatch = false;
 let sessionId = "";
 let turnId = "";
-let failWatch = false;
 
+const box = localBox();
+const boxes = memoryBoxes({ commands: () => box.commands });
 const deps = {
-	boxes: memoryBoxes(),
+	boxes,
 	turnRuns: {
 		watchJob: async (_agentId: string, jobId: string) => {
-			if (failWatch) throw new Error("no workflow");
+			if (noWatch) throw new Error("no workflow");
 			watched.push(jobId);
 		},
 	},
@@ -78,9 +84,10 @@ beforeAll(async () => {
 afterAll(async () => {
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
+	rmSync(dirname(box.dirs.agent), { recursive: true, force: true });
 });
 
-test("a command is recorded once with one watcher, found by id, and task_stop ends it with no notice", async () => {
+test("a command is recorded once, found by id, and task_stop ends it with no notice", async () => {
 	const background = host();
 	const build = crypto.randomUUID();
 	const record = {
@@ -91,7 +98,6 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	};
 	await background.start(record);
 	await background.start(record);
-	expect(watched).toEqual([build]);
 	expect(await background.get(build)).toMatchObject({
 		kind: "shell",
 		sessionId,
@@ -106,20 +112,35 @@ test("a command is recorded once with one watcher, found by id, and task_stop en
 	expect((await background.get(build))?.status).toBe("stopped");
 });
 
-test("a command whose watcher could not start is not kept, so the retried step records it with one", async () => {
+test("a recorded command whose watch may not have started gets one again while it runs, not after", async () => {
+	const background = host();
+	const id = crypto.randomUUID();
 	const record = {
-		id: crypto.randomUUID(),
+		id,
 		kind: "shell" as const,
 		description: "the build",
 		lifeMs: 60_000,
 	};
-	failWatch = true;
-	await expect(host().start(record)).rejects.toThrow("no workflow");
-	expect(await host().get(record.id)).toBeUndefined();
-	failWatch = false;
-	expect(await host().start(record)).toBe(true);
-	expect(watched.filter((id) => id === record.id)).toHaveLength(1);
-	await host().stop(record.id);
+	const watches = () => watched.filter((job) => job === id).length;
+	await background.start(record);
+	expect(watches()).toBe(1);
+	expect(await background.start(record)).toBe(true);
+	expect(watches()).toBe(2);
+	await background.stop(id);
+	await background.start(record);
+	expect(watches()).toBe(2);
+});
+
+test("a command that gets no watch is not recorded, so it takes no place in the limit", async () => {
+	const background = host();
+	const id = crypto.randomUUID();
+	noWatch = true;
+	await expect(
+		background.start({ id, kind: "shell", description: "x", lifeMs: 60_000 }),
+	).rejects.toThrow("no workflow");
+	noWatch = false;
+	expect(await background.get(id)).toBeUndefined();
+	expect(await background.running("shell")).toBe(0);
 });
 
 test("commands started at once for one Dev stay within the limit, across its chats' sessions", async () => {
@@ -140,12 +161,11 @@ test("commands started at once for one Dev stay within the limit, across its cha
 	const kept = monitors.filter((_, i) => started[i]);
 	expect(await background.start(record(kept[0] ?? ""))).toBe(true);
 	const watchedMonitors = watched.filter((id) => monitors.includes(id));
-	expect(watchedMonitors).toEqual(expect.arrayContaining(kept));
-	expect(watchedMonitors).toHaveLength(2);
+	expect([...new Set(watchedMonitors)].sort()).toEqual([...kept].sort());
 	for (const id of kept) await background.stop(id);
 });
 
-test("an agent is found by its name, listed with its type beside the commands, and stopping it ends it", async () => {
+test("an agent is found by its name, listed with its type beside the commands, and stopping it ends it and its command", async () => {
 	const id = crypto.randomUUID();
 	await db.insert(chatsSessions).values({
 		id,
@@ -182,7 +202,24 @@ test("an agent is found by its name, listed with its type beside the commands, a
 	});
 	expect(listed.some((record) => record.kind === "shell")).toBe(true);
 
+	await boxes.wake(DEV, { boxId: "box_1", credential: "", env: {} });
+	const client = devBoxClient(deps, DEV, async () => {});
+	const { jobId } = await client.exec({
+		callId: "work",
+		sessionId: id,
+		command: "sleep 30",
+	});
 	expect(await background.stop("scout")).toEqual({});
+	expect(
+		(
+			await client.output({
+				sessionId: id,
+				jobId,
+				fromOffset: 0,
+				waitMs: 2_000,
+			})
+		).status,
+	).toBe("killed");
 	const [helper] = await db
 		.select({
 			status: chatsHelpers.status,

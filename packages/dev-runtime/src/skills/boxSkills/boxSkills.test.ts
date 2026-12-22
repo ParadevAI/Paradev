@@ -55,7 +55,7 @@ beforeEach(() => {
 			calls.push(named(input.script));
 			return box.commands.run(input);
 		},
-		readFile: (path) => box.commands.readFile(path),
+		readFile: (path, maxBytes) => box.commands.readFile(path, maxBytes),
 		writeFile: (path, bytes) => {
 			calls.push("writeFile");
 			return box.commands.writeFile(path, bytes);
@@ -161,6 +161,34 @@ test("after the first call each skill is linked and a skill script runs", async 
 		"check@1.0.0",
 		expect.stringMatching(/^guide@[0-9a-f]{12}$/),
 	]);
+});
+
+test("turns that start at the same time on an empty box all get their skills", async () => {
+	const hosts = await Promise.all([1, 2, 3, 4].map(() => turn("1.0.0")));
+	const [host] = hosts;
+	if (!host) throw new Error("no host");
+	expect(await run(host, join(linked("check"), "scripts", "check.sh"))).toBe(
+		"first",
+	);
+	expect(readdirSync(join(paths.drive, ".cache", "skills")).sort()).toEqual([
+		"check@1.0.0",
+		expect.stringMatching(/^guide@[0-9a-f]{12}$/),
+	]);
+	expect(readdirSync(linked("check")).sort()).toEqual([
+		".skill",
+		"SKILL.md",
+		"scripts",
+	]);
+});
+
+test("a cached skill whose folder is not whole is unpacked again", async () => {
+	await turn("1.0.0");
+	rmSync(join(linked("check"), ".skill"));
+	rmSync(join(linked("check"), "scripts"), { recursive: true });
+	const host = await turn("1.0.0");
+	expect(await run(host, join(linked("check"), "scripts", "check.sh"))).toBe(
+		"first",
+	);
 });
 
 test("a second turn with no skill change writes and unpacks nothing", async () => {

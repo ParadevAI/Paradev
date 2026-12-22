@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
 	createRemoteTools,
+	DEFAULT_MAX_BYTES,
+	DEFAULT_MAX_LINES,
 	type HostClient,
 	type ToolDefinition,
+	truncateTail,
 } from "@superset_sh/harness/embed";
 import { Type } from "typebox";
 import type { BackgroundHost } from "../background/index.ts";
@@ -28,7 +31,7 @@ const READ_WAIT_MS = 20_000;
 export const DEV_COMMAND_MS = 60_000;
 const PATH_CHECK_MS = 30_000;
 
-/** Runs a command in the box to its end or its limit, with no shell features beyond what `command` spells. */
+/** Runs a command in the box to its end or its limit and returns the end of its output, with no shell features beyond what `command` spells. */
 export async function runInBox(
 	box: HostClient,
 	sessionId: string,
@@ -55,7 +58,7 @@ export async function runInBox(
 			fromOffset: offset,
 			waitMs: READ_WAIT_MS,
 		});
-		output += read.chunk;
+		output = (output + read.chunk).slice(-4 * DEFAULT_MAX_BYTES);
 		offset = read.nextOffset;
 		if (read.status !== "running" && read.chunk === "")
 			return {
@@ -221,10 +224,16 @@ export function devTool(box: HostClient, sessionId: string): ToolDefinition {
 				throw new Error(
 					`dev took longer than ${DEV_COMMAND_MS / 1000} s and was stopped.`,
 				);
-			if (code !== 0)
-				throw new Error(output.trim() || `dev exited with ${code}`);
+			const end = truncateTail(output.trim(), {
+				maxLines: DEFAULT_MAX_LINES,
+				maxBytes: DEFAULT_MAX_BYTES,
+			});
+			const said = end.truncated
+				? `(Only the end of a long output. Ask for less to see the rest.)\n${end.content}`
+				: end.content;
+			if (code !== 0) throw new Error(said || `dev exited with ${code}`);
 			return {
-				content: [{ type: "text", text: output.trim() || "(no output)" }],
+				content: [{ type: "text", text: said || "(no output)" }],
 				details: undefined,
 			};
 		},

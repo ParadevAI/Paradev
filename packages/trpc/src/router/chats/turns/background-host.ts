@@ -70,7 +70,7 @@ async function terminate(deps: TurnDeps, agentId: string, row: JobRow) {
 /**
  * The Dev's commands and monitors in a chat, as chats.jobs rows. A started command gets its row and
  * one watcher, which sends its notice; a retried step that starts the same
- * process again adds neither.
+ * process again adds no other row.
  */
 export function backgroundHost(
 	deps: TurnDeps,
@@ -100,10 +100,10 @@ export function backgroundHost(
 					.where(eq(chatsAgents.id, scope.agentId))
 					.for("update");
 				const [known] = await tx
-					.select({ id: chatsJobs.id })
+					.select({ status: chatsJobs.status })
 					.from(chatsJobs)
 					.where(eq(chatsJobs.id, record.id));
-				if (known) return "known";
+				if (known) return known.status === "running" ? "recorded" : "ended";
 				if (limit !== undefined) {
 					const [running] = await tx
 						.select({ n: count() })
@@ -128,13 +128,13 @@ export function backgroundHost(
 					lifeMs: record.lifeMs,
 					startedAt: deps.now?.() ?? new Date(),
 				});
-				return "added";
+				return "recorded";
 			});
-			if (outcome === "added") {
+			// A step that died right here left the row with no watch. A second watch of one job ends at once: its hook is taken.
+			if (outcome === "recorded") {
 				try {
 					await deps.turnRuns.watchJob(scope.agentId, record.id);
 				} catch (error) {
-					// Kept, the retried step would find it known and give it no watcher.
 					await db.delete(chatsJobs).where(eq(chatsJobs.id, record.id));
 					throw error;
 				}

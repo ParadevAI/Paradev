@@ -61,7 +61,7 @@ const absolute = (input, wanted) => {
  * start finds it), `<id>.log` (the output), `<id>.exit.json` (how it ended)
  * and `j_<hash>.alias` (the id pdev derives from the call, holding the job's
  * id). In `temp/<id>/`: `pid.json` (the watcher's lock and pids), `stop` (a
- * stop asked) and `matched-<n>.json` (a monitor's lines not yet taken by the API).
+ * stop asked), `command.sh` (a command too large for one argument) and `matched-<n>.json` (a monitor's lines not yet taken by the API).
  */
 const JOBS = `
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
@@ -270,6 +270,7 @@ export const WATCHER_SCRIPT = script(
 	PRELUDE,
 	JOBS,
 	`
+const os = require("node:os");
 const { spawn } = require("node:child_process");
 const { StringDecoder } = require("node:string_decoder");
 const MAX_LOG_BYTES = 50 * 1024 * 1024;
@@ -343,7 +344,13 @@ const matchLines = (text) => {
   sendMatches(false);
 };
 
-const child = spawn("bash", ["-c", meta.command], { cwd: meta.cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+const MAX_ARG_BYTES = 100 * 1024;
+const asFile = () => {
+  const file = path.join(files.live, "command.sh");
+  fs.writeFileSync(file, meta.command, { mode: 0o600 });
+  return [file];
+};
+const child = spawn("bash", Buffer.byteLength(meta.command) > MAX_ARG_BYTES ? asFile() : ["-c", meta.command], { cwd: meta.cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
 writeJson(files.pid, { watcher: process.pid, command: child.pid || null });
 const onData = (data) => { append(data); if (pattern) matchLines(decoder.write(data)); };
 child.stdout.on("data", onData);
@@ -354,7 +361,11 @@ const stop = (as) => {
   if (stoppedAs) return;
   stoppedAs = as;
   try { process.kill(-child.pid, "SIGTERM"); } catch {}
-  setTimeout(() => { try { process.kill(-child.pid, "SIGKILL"); } catch {} }, KILL_GRACE_MS).unref();
+  setTimeout(() => {
+    try { process.kill(-child.pid, "SIGKILL"); } catch {}
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }, KILL_GRACE_MS).unref();
 };
 const limit = setTimeout(() => stop("timed_out"), meta.maxRuntimeMs);
 const asked = setInterval(() => { if (fs.existsSync(files.stop)) stop("killed"); }, 200);
@@ -382,7 +393,7 @@ child.on("error", (err) => { append(Buffer.from(err.message + "\\n")); finish("f
 child.on("close", (code, signal) => {
   const as = stoppedAs || (fs.existsSync(files.stop) ? "killed" : null);
   if (as) finish(as, null);
-  else if (signal) finish("killed", null);
+  else if (signal) finish("failed", 128 + os.constants.signals[signal]);
   else finish(code === 0 ? "done" : "failed", code);
 });
 `,
@@ -405,6 +416,16 @@ export const OUTPUT_SCRIPT = script(
   }
   return pattern.test(partial);
 };
+// Leaves out a last UTF-8 character whose bytes are not all here.
+const wholeChars = (bytes) => {
+  for (let back = 1; back <= Math.min(3, bytes.length); back++) {
+    const byte = bytes[bytes.length - back];
+    if ((byte & 0xc0) === 0x80) continue;
+    const length = byte >= 0xf0 ? 4 : byte >= 0xe0 ? 3 : byte >= 0xc0 ? 2 : 1;
+    return length > back ? bytes.subarray(0, bytes.length - back) : bytes;
+  }
+  return bytes;
+};
 main(async (input) => {
   const files = jobFiles(input, input.sessionId, input.jobId);
   const until = Date.now() + Math.min(input.waitMs || 0, ${MAX_WAIT_MS});
@@ -415,12 +436,14 @@ main(async (input) => {
     if (!state) throw new Fail("NOT_FOUND", "No job " + input.jobId + " in this session.");
     const size = sizeOf(files.log);
     const matched = pattern ? logMatches(files.log, pattern, size) : false;
-    const ready = state.status !== "running" || (pattern ? matched : size > from);
+    const end = Math.min(size, from + ${MAX_CHUNK_BYTES});
+    const bytes = readBytes(files.log, from, end);
+    const chunk = state.status !== "running" && end === size ? bytes : wholeChars(bytes);
+    const ready = state.status !== "running" || (pattern ? matched : chunk.length > 0);
     if (ready || Date.now() >= until) {
-      const end = Math.min(size, from + ${MAX_CHUNK_BYTES});
       return {
-        jobId: files.jobId, status: state.status, chunk: readBytes(files.log, from, end).toString("utf8"),
-        nextOffset: Math.max(from, end), exitCode: state.exitCode, matched, logPath: files.log,
+        jobId: files.jobId, status: state.status, chunk: chunk.toString("utf8"),
+        nextOffset: from + chunk.length, exitCode: state.exitCode, matched, logPath: files.log,
       };
     }
     await sleep(100);

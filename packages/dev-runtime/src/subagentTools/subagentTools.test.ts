@@ -157,6 +157,25 @@ describe("a helper's dev tool", () => {
 		);
 	});
 
+	test("returns only the end of a long output, and says so", async () => {
+		const long = join(root, "long");
+		mkdirSync(long);
+		writeFileSync(
+			join(long, "dev"),
+			"#!/bin/sh\nseq 1 200000 | sed 's/^/message /'\n",
+		);
+		chmodSync(join(long, "dev"), 0o755);
+		const chatty = createBoxClient({
+			box: async () => local.commands,
+			dirs: { ...local.dirs, agent: agentDir },
+			env: { PATH: `${long}:${process.env.PATH ?? "/usr/bin:/bin"}` },
+		});
+		const text = await call(devTool(chatty, "s1"), { args: ["chat", "read"] });
+		expect(text.length).toBeLessThan(60_000);
+		expect(text).toStartWith("(Only the end of a long output");
+		expect(text).toEndWith("message 200000");
+	});
+
 	test("runs with its short limit, so its token lasts no longer", async () => {
 		commandLimits.length = 0;
 		await call(devTool(box, "s1"), { args: ["members"] }, "c-members");

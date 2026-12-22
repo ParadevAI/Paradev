@@ -5,6 +5,7 @@ import {
 	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
+import { DEFAULT_COMMAND_LIMITS } from "@superset/dev-runtime/backgroundTools";
 import {
 	and,
 	eq,
@@ -15,6 +16,7 @@ import {
 	ne,
 	notExists,
 	or,
+	sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { TurnDeps } from "./engine";
@@ -41,16 +43,25 @@ export async function forgetJob(agentId: string, jobId: string) {
 		);
 }
 
-/** Drops the Dev's ended commands and monitors whose watcher did not drop them in time. */
+/** How long a job with no recorded limit may run: the longest a command may ask for. */
+const LONGEST_LIFE_MS = DEFAULT_COMMAND_LIMITS.backgroundMaxMs;
+
+/** Drops the Dev's commands and monitors whose watcher did not drop them in time: ended ones, and running ones long past their time limit. */
 export async function forgetStaleJobs(deps: TurnDeps, agentId: string) {
+	const before = new Date(nowOf(deps).getTime() - STALE_JOB_MS);
 	await db
 		.delete(chatsJobs)
 		.where(
 			and(
 				eq(chatsJobs.agentId, agentId),
 				inArray(chatsJobs.kind, ["shell", "monitor"]),
-				ne(chatsJobs.status, "running"),
-				lt(chatsJobs.endedAt, new Date(nowOf(deps).getTime() - STALE_JOB_MS)),
+				or(
+					and(ne(chatsJobs.status, "running"), lt(chatsJobs.endedAt, before)),
+					and(
+						eq(chatsJobs.status, "running"),
+						sql`${chatsJobs.startedAt} + coalesce(${chatsJobs.lifeMs}, ${LONGEST_LIFE_MS}) * interval '1 millisecond' < ${before.toISOString()}::timestamptz`,
+					),
+				),
 			),
 		);
 }

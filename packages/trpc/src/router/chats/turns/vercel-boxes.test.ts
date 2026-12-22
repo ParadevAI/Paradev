@@ -352,7 +352,37 @@ test("a box client's script runs in the Dev's running sandbox with node, in its 
 test("a box client's call on a Dev with no running sandbox fails and starts none", async () => {
 	const fake = fakeApi();
 	await expect(
-		boxes(fake).commands(AGENT).readFile("/agent/a.txt"),
+		boxes(fake).commands(AGENT).readFile("/agent/a.txt", 100),
 	).rejects.toThrow("is not running");
 	expect(fake.log).toEqual([]);
+});
+
+test("a read of a file over its limit stops once past it", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake);
+	await wake(provider);
+	let sent = 0;
+	let closed = false;
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (!sandbox) throw new Error("no sandbox");
+	sandbox.readFile = async ({ path }) =>
+		path === "/agent/none"
+			? null
+			: (async function* () {
+					try {
+						for (;;) {
+							sent += 40;
+							yield Buffer.alloc(40);
+						}
+					} finally {
+						closed = true;
+					}
+				})();
+	const read = await provider.commands(AGENT).readFile("/agent/big", 100);
+	expect(read?.length).toBeGreaterThan(100);
+	expect(sent).toBe(120);
+	expect(closed).toBe(true);
+	expect(
+		await provider.commands(AGENT).readFile("/agent/none", 100),
+	).toBeNull();
 });

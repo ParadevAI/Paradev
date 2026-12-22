@@ -1,7 +1,9 @@
 import {
 	DEFAULT_MAX_BYTES,
 	DEFAULT_MAX_LINES,
+	HostCallError,
 	type HostClient,
+	type InterruptedCall,
 	type ToolDefinition,
 	truncateTail,
 } from "@superset_sh/harness/embed";
@@ -11,6 +13,7 @@ import {
 	lastLines,
 	seconds,
 } from "../background/index.ts";
+import { jobIdFor } from "../boxClient/index.ts";
 
 export interface BackgroundToolsOptions {
 	/** The Dev's box. */
@@ -25,6 +28,12 @@ export interface BackgroundToolsOptions {
 	limits?: Partial<CommandLimits>;
 	/** How long the step has left: a command kept in the turn waits no longer, so the step ends in time. */
 	stepLeftMs?: () => number;
+}
+
+interface KeptCommand {
+	description: string;
+	timeoutMs: number;
+	signal: AbortSignal | undefined;
 }
 
 export interface CommandLimits {
@@ -124,6 +133,9 @@ const tail = (text: string) =>
 		maxBytes: DEFAULT_MAX_BYTES,
 	}).content;
 
+const isHostError = (error: unknown, code: string) =>
+	error instanceof HostCallError && error.code === code;
+
 const text = (value: string) => [{ type: "text" as const, text: value }];
 
 /**
@@ -134,9 +146,22 @@ const text = (value: string) => [{ type: "text" as const, text: value }];
  * box, and its notice reaches the chat when it ends. Given to the session as custom tools, so this `bash` takes the
  * place of pdev's.
  */
-export function backgroundTools(
+export const backgroundTools = (
 	opts: BackgroundToolsOptions,
-): ToolDefinition[] {
+): ToolDefinition[] => commands(opts).tools;
+
+/**
+ * What became of a command or a monitor that a stopped step left with no result, for the step that goes on; undefined
+ * for another tool's call. One that still runs is recorded if the stopped step did not get to it, so its end comes as
+ * a notice; one kept in the turn is waited for within its timeout.
+ */
+export const interruptedCommand = (
+	opts: BackgroundToolsOptions,
+	call: InterruptedCall,
+	signal?: AbortSignal,
+): Promise<string | undefined> => commands(opts).interrupted(call, signal);
+
+function commands(opts: BackgroundToolsOptions) {
 	const limits: CommandLimits = { ...DEFAULT_COMMAND_LIMITS, ...opts.limits };
 	const { box, background, sessionId } = opts;
 	const may = opts.canBackground;
@@ -149,18 +174,43 @@ export function backgroundTools(
 		kind === "shell" ? limits.backgroundCommands : limits.monitors;
 	const hasRoomFor = async (kind: "shell" | "monitor") =>
 		(await background.running(kind)) < limitOf(kind);
-	/** Records a started process within its kind's limit; one refused is stopped. */
+	/** Records a started process within its kind's limit; one refused, or not recorded, is stopped. */
 	const recordWithin = async (
 		record: Omit<Parameters<BackgroundHost["start"]>[0], "limit">,
 	) => {
-		if (await background.start({ ...record, limit: limitOf(record.kind) }))
-			return true;
-		await box.kill({ sessionId, jobId: record.id }).catch(() => {});
+		const kill = () =>
+			box.kill({ sessionId, jobId: record.id }).catch(() => {});
+		try {
+			if (await background.start({ ...record, limit: limitOf(record.kind) }))
+				return true;
+		} catch (error) {
+			await kill();
+			throw new Error(
+				`It was stopped: its end could not be watched (${error instanceof Error ? error.message : String(error)}). Try it again.`,
+			);
+		}
+		await kill();
 		return false;
 	};
 
+	const monitorNote = (id: string) =>
+		`you'll get a notice for its new lines. Keep working; don't poll or sleep. \`task_stop\` ${id} stops it.`;
 	const backgroundNote = (id: string) =>
 		`Its output goes to ${opts.outputFile(id)}. You'll get a notice when it exits: don't poll that file or sleep. Read it only when someone asks how it's going or you need a line from it (a server's "ready", say); \`task_stop\` ${id} stops it.`;
+
+	/** One read of a process; asked again once when the box did not answer. Null when the box has no record of it. */
+	async function readOutput(jobId: string, fromOffset: number, waitMs: number) {
+		const ask = () => box.output({ sessionId, jobId, fromOffset, waitMs });
+		try {
+			return await ask().catch((error: unknown) => {
+				if (isHostError(error, "offline")) return ask();
+				throw error;
+			});
+		} catch (error) {
+			if (isHostError(error, "NOT_FOUND")) return null;
+			throw error;
+		}
+	}
 
 	/** Reads a running process until it ends or `untilMs` passes; the output's head is dropped past a few windows. */
 	async function follow(jobId: string, untilMs: number, signal?: AbortSignal) {
@@ -168,12 +218,17 @@ export function backgroundTools(
 		let offset = 0;
 		for (;;) {
 			const left = untilMs - Date.now();
-			const read = await box.output({
-				sessionId,
+			const read = await readOutput(
 				jobId,
-				fromOffset: offset,
-				waitMs: Math.max(0, Math.min(READ_WAIT_MS, left)),
-			});
+				offset,
+				Math.max(0, Math.min(READ_WAIT_MS, left)),
+			);
+			if (!read)
+				return {
+					ended: true,
+					read: { status: "lost", exitCode: null },
+					output,
+				} as const;
 			output += read.chunk;
 			if (output.length > 4 * DEFAULT_MAX_BYTES)
 				output = output.slice(-2 * DEFAULT_MAX_BYTES);
@@ -186,6 +241,122 @@ export function backgroundTools(
 		}
 	}
 
+	/** Follows a command kept in the turn to its end or its timeout; past it the command moves to the background or is stopped. */
+	async function keepInTurn(
+		jobId: string,
+		{ description, timeoutMs, signal }: KeptCommand,
+	) {
+		const kill = () => void box.kill({ sessionId, jobId }).catch(() => {});
+		signal?.addEventListener("abort", kill, { once: true });
+		try {
+			const run = await follow(jobId, Date.now() + timeoutMs, signal);
+			if (signal?.aborted) {
+				kill();
+				throw new Error("Stopped: the turn was cancelled");
+			}
+			if (!run.ended) {
+				const moved =
+					may &&
+					(await recordWithin({
+						id: jobId,
+						kind: "shell",
+						description,
+						lifeMs: limits.backgroundMs,
+					}));
+				if (!moved) {
+					kill();
+					throw new Error(
+						`${tail(run.output)}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.${may ? ` It couldn't move to the background: ${commandsFull}` : ""}`.trim(),
+					);
+				}
+				const sofar = lastLines(run.output, 20);
+				return {
+					content: text(
+						`Command didn't finish within its ${seconds(timeoutMs)} timeout, so it moved to the background with ID ${jobId}.${sofar ? `\n\nIts output so far:\n${sofar}` : ""}\n\n${backgroundNote(jobId)}`,
+					),
+					details: { backgroundTaskId: jobId },
+				};
+			}
+			const output = tail(run.output) || "(no output)";
+			if (run.read.status === "timed_out")
+				throw new Error(
+					`${output}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.`,
+				);
+			if (run.read.status === "lost")
+				throw new Error(
+					`${output}\n\nCommand didn't finish: the box it ran in stopped. Check its effect before you repeat it.`,
+				);
+			const code = run.read.exitCode ?? 1;
+			if (run.read.status !== "done" || code !== 0)
+				throw new Error(`${output}\n\nCommand exited with code ${code}`);
+			return { content: text(output), details: { exitCode: code } };
+		} finally {
+			signal?.removeEventListener("abort", kill);
+		}
+	}
+
+	const backgroundLifeMs = (timeout: number | undefined) =>
+		clamp(timeout, limits.backgroundMs, limits.backgroundMaxMs);
+	const monitorLifeMs = (timeout: number | undefined) =>
+		clamp(timeout, limits.monitorMs, limits.monitorMaxMs);
+	const foregroundMs = (timeout: number | undefined) =>
+		Math.min(
+			clamp(timeout, limits.foregroundMs, limits.foregroundMaxMs),
+			Math.max(limits.minMs, opts.stepLeftMs?.() ?? Infinity),
+		);
+
+	async function interrupted(call: InterruptedCall, signal?: AbortSignal) {
+		if (call.name !== "bash" && call.name !== "monitor") return undefined;
+		const watches = call.name === "monitor";
+		const id = jobIdFor(sessionId, call.id);
+		const inBackground = watches
+			? `it is running with ID ${id}: ${monitorNote(id)}`
+			: `it runs in the background with ID ${id}. ${backgroundNote(id)}`;
+		const known = (await background.get(id))?.status === "running";
+		const asked = call.arguments as {
+			command?: string;
+			description?: string;
+			timeout?: number;
+			timeout_ms?: number;
+			run_in_background?: boolean;
+		};
+		const description =
+			asked.description?.trim() || firstLine(asked.command ?? "");
+		const job = await readOutput(id, 0, 0);
+		if (!job)
+			return "the box has no record of it: it never started, or the box was replaced since. Check its effect before you repeat it.";
+		if (
+			job.status === "running" &&
+			(known || watches || asked.run_in_background)
+		) {
+			const recorded = await recordWithin({
+				id,
+				description,
+				...(watches
+					? {
+							kind: "monitor",
+							pattern: MONITOR_LINE_PATTERN,
+							lifeMs: monitorLifeMs(asked.timeout_ms),
+						}
+					: { kind: "shell", lifeMs: backgroundLifeMs(asked.timeout) }),
+			});
+			return recorded
+				? inBackground
+				: `it was stopped. ${watches ? monitorsFull : commandsFull}`;
+		}
+		try {
+			const run = await keepInTurn(id, {
+				description,
+				timeoutMs: foregroundMs(asked.timeout),
+				signal,
+			});
+			const moved = run.details.backgroundTaskId !== undefined;
+			return `${moved ? "" : "it ended with exit code 0. Its output:\n"}${run.content[0]?.text}`;
+		} catch (error) {
+			return error instanceof Error ? error.message : String(error);
+		}
+	}
+
 	const bash: ToolDefinition<
 		ReturnType<typeof bashParams>,
 		{ backgroundTaskId?: string; exitCode?: number }
@@ -193,7 +364,7 @@ export function backgroundTools(
 		name: "bash",
 		label: "bash",
 		description: may
-			? "Run a bash command in /agent, with this turn's env (so `dev` works). Kept in the turn it returns its output (the tail of a long one); one that outlasts its timeout moves to the background instead of being killed. With run_in_background (a server, a long build or download) you get its id and output file at once and a notice when it exits."
+			? "Run a bash command in /agent, with this turn's env (so `dev` works). Kept in the turn it returns its output (the tail of a long one); one that outlasts its timeout moves to the background instead of being killed. With run_in_background (a server, a long build or download) you get its id and output file at once and a notice when it exits; `dev` stops working in it when this turn ends."
 			: "Run a bash command in /agent, with this turn's env (so `dev` works). It returns its output (the tail of a long one); one that outlasts its timeout is stopped. This turn can't run commands in the background.",
 		promptSnippet: may
 			? "Run bash commands, in the background for long ones"
@@ -205,11 +376,7 @@ export function backgroundTools(
 			if (params.run_in_background && !may) throw new Error(NO_BACKGROUND);
 			if (params.run_in_background) {
 				if (!(await hasRoomFor("shell"))) throw new Error(commandsFull);
-				const lifeMs = clamp(
-					params.timeout,
-					limits.backgroundMs,
-					limits.backgroundMaxMs,
-				);
+				const lifeMs = backgroundLifeMs(params.timeout);
 				const job = await box.exec({
 					callId: toolCallId,
 					sessionId,
@@ -232,10 +399,7 @@ export function backgroundTools(
 					details: { backgroundTaskId: job.jobId },
 				};
 			}
-			const timeoutMs = Math.min(
-				clamp(params.timeout, limits.foregroundMs, limits.foregroundMaxMs),
-				Math.max(limits.minMs, opts.stepLeftMs?.() ?? Infinity),
-			);
+			const timeoutMs = foregroundMs(params.timeout);
 			// Past its timeout the box stops it, unless it moved to the background: then its life is the background's.
 			const job = await box.exec({
 				callId: toolCallId,
@@ -249,50 +413,7 @@ export function backgroundTools(
 						}
 					: { maxRuntimeMs: timeoutMs }),
 			});
-			const kill = () =>
-				void box.kill({ sessionId, jobId: job.jobId }).catch(() => {});
-			signal?.addEventListener("abort", kill, { once: true });
-			try {
-				const run = await follow(job.jobId, Date.now() + timeoutMs, signal);
-				if (signal?.aborted) {
-					kill();
-					throw new Error("Stopped: the turn was cancelled");
-				}
-				if (!run.ended) {
-					const moved =
-						may &&
-						(await recordWithin({
-							id: job.jobId,
-							kind: "shell",
-							description,
-							lifeMs: limits.backgroundMs,
-						}));
-					if (!moved) {
-						kill();
-						throw new Error(
-							`${tail(run.output)}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.${may ? ` It couldn't move to the background: ${commandsFull}` : ""}`.trim(),
-						);
-					}
-					const sofar = lastLines(run.output, 20);
-					return {
-						content: text(
-							`Command didn't finish within its ${seconds(timeoutMs)} timeout, so it moved to the background with ID ${job.jobId}.${sofar ? `\n\nIts output so far:\n${sofar}` : ""}\n\n${backgroundNote(job.jobId)}`,
-						),
-						details: { backgroundTaskId: job.jobId },
-					};
-				}
-				const output = tail(run.output) || "(no output)";
-				if (run.read.status === "timed_out")
-					throw new Error(
-						`${output}\n\nCommand timed out after ${seconds(timeoutMs)} and was stopped.`,
-					);
-				const code = run.read.exitCode ?? 1;
-				if (run.read.status !== "done" || code !== 0)
-					throw new Error(`${output}\n\nCommand exited with code ${code}`);
-				return { content: text(output), details: { exitCode: code } };
-			} finally {
-				signal?.removeEventListener("abort", kill);
-			}
+			return keepInTurn(job.jobId, { description, timeoutMs, signal });
 		},
 	};
 
@@ -309,11 +430,7 @@ export function backgroundTools(
 					"A monitor needs a chat's own turn (not another Dev's question).",
 				);
 			if (!(await hasRoomFor("monitor"))) throw new Error(monitorsFull);
-			const lifeMs = clamp(
-				params.timeout_ms,
-				limits.monitorMs,
-				limits.monitorMaxMs,
-			);
+			const lifeMs = monitorLifeMs(params.timeout_ms);
 			const description =
 				params.description.trim() || firstLine(params.command);
 			const job = await box.exec({
@@ -334,7 +451,7 @@ export function backgroundTools(
 			if (!recorded) throw new Error(monitorsFull);
 			return {
 				content: text(
-					`Monitor started with ID ${job.jobId}: you'll get a notice for its new lines. Keep working; don't poll or sleep. \`task_stop\` ${job.jobId} stops it.`,
+					`Monitor started with ID ${job.jobId}: ${monitorNote(job.jobId)}`,
 				),
 				details: { taskId: job.jobId },
 			};
@@ -368,7 +485,10 @@ export function backgroundTools(
 		},
 	};
 
-	return [bash, monitor, stop] as unknown as ToolDefinition[];
+	return {
+		tools: [bash, monitor, stop] as unknown as ToolDefinition[],
+		interrupted,
+	};
 }
 
 /** The tools' names, for the session's tool list. */

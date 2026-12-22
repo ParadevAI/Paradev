@@ -38,8 +38,8 @@ export interface BoxCommands {
 		detached?: boolean;
 		timeoutMs: number;
 	}): Promise<{ exitCode: number | null; stdout: string; stderr: string }>;
-	/** The file's bytes; null when it is not there. */
-	readFile(path: string): Promise<Uint8Array | null>;
+	/** The file's bytes; null when it is not there. Of a file over `maxBytes`, only a start longer than that. */
+	readFile(path: string, maxBytes: number): Promise<Uint8Array | null>;
 	writeFile(path: string, bytes: Uint8Array): Promise<void>;
 	/** Where things are in this box, when not where a real box has them. */
 	dirs?: BoxDirs;
@@ -107,7 +107,7 @@ export interface BoxClient extends HostClient {
 }
 
 export interface BoxClientOptions {
-	/** The box, opened on the first call. A box that is down throws. */
+	/** The box, opened on the first call, and again after a call that did not reach it. A box that is down throws. */
 	box: () => Promise<BoxCommands>;
 	dirs?: BoxDirs;
 	/** Every command's env on top of the box's: the turn's. */
@@ -120,7 +120,7 @@ export interface BoxClientOptions {
 	apiUrl?: string;
 	/** The largest file a read returns; MAX_READ_BYTES by default. */
 	maxReadBytes?: number;
-	/** Runs once, before the first call, with the client itself. A failure fails that call; the next call tries again. */
+	/** Runs once for each opened box, before the first call, with the client itself. A failure fails that call; the next call tries again. */
 	prepare?: (client: BoxClient) => Promise<void>;
 }
 
@@ -173,11 +173,17 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 
 	const dirsOf = (box: BoxCommands) => options.dirs ?? box.dirs ?? BOX_DIRS;
 
+	/** A call that does not reach the box fails, and the next call opens the box again: it may have been replaced. */
 	async function reaching<T>(work: () => Promise<T>): Promise<T> {
+		const used = opened;
 		try {
 			return await work();
 		} catch (error) {
 			if (error instanceof HostCallError) throw error;
+			if (opened === used) {
+				opened = undefined;
+				prepared = undefined;
+			}
 			throw new HostCallError(
 				error instanceof Error ? error.message : String(error),
 				0,
@@ -195,7 +201,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		const dirs = dirsOf(box);
 		const body = JSON.stringify({ ...dirs, cwd: dirs.agent, ...input });
 		const env: Record<string, string> = { ...opts.env };
-		if (body.length <= ENV_INPUT_MAX) env[SCRIPT_INPUT_ENV] = body;
+		if (Buffer.byteLength(body) <= ENV_INPUT_MAX) env[SCRIPT_INPUT_ENV] = body;
 		else {
 			const file = `${dirs.temp}/input-${randomUUID()}.json`;
 			await reaching(() => box.writeFile(file, Buffer.from(body)));
@@ -238,7 +244,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		const file = posix.resolve(dirsOf(box).agent, path.trim());
 		let bytes: Uint8Array | null;
 		try {
-			bytes = await box.readFile(file);
+			bytes = await box.readFile(file, maxBytes);
 		} catch (error) {
 			const info = await stat({ path: file });
 			if (info.exists && info.isDirectory)
@@ -254,7 +260,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		if (bytes.length > maxBytes)
 			throw failure(
 				"PAYLOAD_TOO_LARGE",
-				`${file} is ${bytes.length} bytes, over the ${maxBytes} byte limit.`,
+				`${file} is over the ${maxBytes} byte limit.`,
 			);
 		return {
 			base64: Buffer.from(bytes).toString("base64"),

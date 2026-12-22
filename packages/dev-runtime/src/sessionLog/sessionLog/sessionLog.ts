@@ -78,9 +78,29 @@ export function handoverNoteOf(rows: TranscriptRow[]): string | null {
 	return typeof note === "string" ? note : null;
 }
 
-/** No turn has run in the session yet. */
-export const isFresh = (rows: TranscriptRow[]) =>
-	rows.every((row) => row.stepKey === HANDOVER_KEY);
+const isUserMessage = (row: TranscriptRow) => {
+	const { type, message } = row.entry as {
+		type?: string;
+		message?: { role?: string };
+	};
+	return type === "message" && message?.role === "user";
+};
+
+/** The model has read no turn's input in the session yet. A step that stopped early leaves only its settings here. */
+export const isFresh = (rows: TranscriptRow[]) => !rows.some(isUserMessage);
+
+/** Whether the turn's input, or one step's, is in the log: a retry then goes on from it, else it sends it again. */
+export const hasInput = (
+	rows: TranscriptRow[],
+	turnId: string,
+	step?: number,
+) =>
+	rows.some(
+		(row) =>
+			row.stepKey.startsWith(
+				step === undefined ? `${turnId}:` : `${turnId}:${step}:`,
+			) && isUserMessage(row),
+	);
 
 export const stepKey = (key: {
 	turnId: string;
