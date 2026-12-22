@@ -1625,13 +1625,6 @@
       "when": 1797934889004,
       "tag": "0231_chats_idle_stop_and_open_work",
       "breakpoints": true
-    },
-    {
-      "idx": 232,
-      "version": "7",
-      "when": 1797936062346,
-      "tag": "0232_chats_agent_files",
-      "breakpoints": true
     }
   ]
 }
