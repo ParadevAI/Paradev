@@ -9,7 +9,11 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { personProcedure, userError } from "../../trpc";
 import { requireActiveOrgMembership } from "../utils/active-org";
-import { getAutomationForUser, recordPromptVersion } from "./helpers";
+import {
+	getAutomationForUser,
+	notDevAutomation,
+	recordPromptVersion,
+} from "./helpers";
 
 const DEFAULT_VERSION_LIMIT = 100;
 const MAX_VERSION_LIMIT = 200;
@@ -78,6 +82,7 @@ export const automationVersionsRouter = {
 						eq(automationPromptVersions.id, input.versionId),
 						eq(automations.organizationId, organizationId),
 						eq(automations.ownerUserId, ctx.session.user.id),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -114,6 +119,7 @@ export const automationVersionsRouter = {
 						eq(automationPromptVersions.id, input.versionId),
 						eq(automations.organizationId, organizationId),
 						eq(automations.ownerUserId, ctx.session.user.id),
+						notDevAutomation,
 					),
 				)
 				.limit(1);

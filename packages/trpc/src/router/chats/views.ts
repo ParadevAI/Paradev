@@ -6,6 +6,7 @@ import {
 	type ReplyQuote,
 	renderMentions,
 	type SharedFile,
+	type TaskStatus,
 } from "@superset/chats-core";
 import type {
 	ApiDev,
@@ -25,12 +26,24 @@ import {
 	users,
 } from "@superset/db/schema";
 import { eq, inArray } from "drizzle-orm";
+import { devPlugins } from "./turns/app-access";
 
 type UserRow = Pick<typeof users.$inferSelect, "id" | "email" | "name">;
 type AgentRow = typeof chatsAgents.$inferSelect;
 type MessageRow = typeof chatsMessages.$inferSelect;
 type FileRow = typeof files.$inferSelect;
 type QuestionRow = typeof chatsQuestions.$inferSelect;
+
+const TASK_CHANGE = /^task-status:(todo|in_progress|done):/;
+
+/** The client id that marks a Dev's card for moving a task to `status`; `key` keeps each move's card apart. */
+export const taskChangeClientId = (status: TaskStatus, key: string) =>
+	`task-status:${status}:${key}`;
+
+const taskChange = (clientId: string | null) => {
+	const status = clientId?.match(TASK_CHANGE)?.[1] as TaskStatus | undefined;
+	return status ? { taskChange: { status } } : {};
+};
 
 export const toUser = (user: UserRow): ApiUser => ({
 	id: user.id,
@@ -67,6 +80,7 @@ export function agentView(
 		...(reader.owner && agent.ownerUserId
 			? { paradevAccess: agent.paradevAccess, plugins: agent.plugins }
 			: {}),
+		pluginNames: devPlugins(agent),
 	};
 }
 
@@ -137,11 +151,23 @@ export const toMessage = (
 	authorDevId: message.authorAgentId,
 	text: message.text,
 	taskId: message.taskId,
+	...taskChange(message.clientId),
 	turnId: message.turnId,
 	...(question ? { question: toQuestion(question) } : {}),
 	...(message.replyToId ? { replyTo: quote ?? null } : {}),
 	...(file ? { file: toSharedFile(message, file) } : {}),
 	...(message.editedAt ? { editedAt: message.editedAt.toISOString() } : {}),
+	...(message.event
+		? {
+				automationRunId: message.automationRunId,
+				event: message.event,
+				eventStatus: message.eventStatus,
+				eventNote: message.eventNote,
+			}
+		: {}),
+	...(message.automationChange
+		? { automationChange: message.automationChange }
+		: {}),
 	clientId: message.clientId,
 	at: message.createdAt.toISOString(),
 });

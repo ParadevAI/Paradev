@@ -51,9 +51,15 @@ stub(earlierCopy, {
 	}),
 });
 
+const devQuery = { leftJoin: () => devQuery, where: async () => [] };
 stub(db, {
 	select: () => ({
-		from: () => ({ innerJoin: () => ({ where: async () => candidates }) }),
+		from: () => ({
+			innerJoin: () => ({
+				innerJoin: () => devQuery,
+				where: async () => candidates,
+			}),
+		}),
 	}),
 	update: () => ({ set: () => ({ where: async () => undefined }) }),
 });

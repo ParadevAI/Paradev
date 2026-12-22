@@ -5,6 +5,7 @@ import {
 	ListToolsRequestSchema,
 	type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
+import { getPluginByName, pluginConnectorSlug } from "@superset/shared/plugins";
 import {
 	type PluginConnectRequest,
 	pluginConnectStructuredContent,
@@ -23,6 +24,7 @@ import {
 	withoutStaleAccountArgument,
 } from "./account-argument";
 import {
+	installUrl,
 	type PluginTarget,
 	PluginTargetError,
 	targetKey,
@@ -167,6 +169,33 @@ function needsAuthServer(
 			`Ask the user to open ${target.connectUrl} and authorize ${target.connector}, then retry.`,
 		);
 	});
+	return server;
+}
+
+/** A plugin the user has not installed: its one tool says where to install it. */
+export function notInstalledServer(plugin: string): Server {
+	const server = bare(plugin, "0.0.0");
+	const label = getPluginByName(plugin)?.interface.displayName ?? plugin;
+	const link = installUrl(plugin);
+	const tool = authenticateTool(`${label} is not installed`);
+
+	server.setRequestHandler(ListToolsRequestSchema, async () => ({
+		tools: [tool],
+	}));
+	handleToolCalls(server, undefined, async (request) =>
+		connectRequiredResult(
+			request.params.name,
+			{
+				plugin,
+				connector: pluginConnectorSlug(plugin) ?? null,
+				connectorLabel: label,
+				connectUrl: link,
+				reason: "not_installed",
+				accounts: [],
+			},
+			`Ask the user to install ${label} at ${link}, then retry.`,
+		),
+	);
 	return server;
 }
 

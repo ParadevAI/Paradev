@@ -4,7 +4,11 @@ import { and, asc, desc, eq, isNull, notInArray, type SQL } from "drizzle-orm";
 import { decryptSecret } from "../../router/plugins/crypto";
 import { ensureFreshConnection } from "./refresh";
 
-export type ConnectionLookupOptions = { includeDisconnected?: boolean };
+export type ConnectionLookupOptions = {
+	includeDisconnected?: boolean;
+	/** Only this one, for a person with several accounts of a connector. */
+	connectionId?: string;
+};
 
 const NEWEST_FIRST = [desc(connections.updatedAt), desc(connections.id)];
 
@@ -47,6 +51,7 @@ function live(
 ): SQL | undefined {
 	return and(
 		...clauses,
+		...(options.connectionId ? [eq(connections.id, options.connectionId)] : []),
 		...(options.includeDisconnected
 			? []
 			: [isNull(connections.disconnectedAt)]),

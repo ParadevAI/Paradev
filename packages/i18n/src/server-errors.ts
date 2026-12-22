@@ -162,6 +162,12 @@ export const serverErrorMessages: Record<
 				message: "Automations require the Pro plan.",
 			}),
 		),
+	"serverError.automation.triggersRequireThePro": () =>
+		i18n._(
+			msg({
+				message: "Triggers require the Pro plan.",
+			}),
+		),
 	"serverError.automation.automationNotFound": () =>
 		i18n._(
 			msg({

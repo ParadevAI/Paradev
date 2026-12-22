@@ -11,10 +11,13 @@ import {
 	type TriggerConfig,
 } from "@superset/db/schema";
 import { nextOccurrenceAfter } from "@superset/shared/rrule";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 
 const PROMPT_VERSION_BUCKET_SECONDS = 600;
+
+/** An automation that targets a Dev lives with its Dev: no automations procedure returns or changes one. */
+export const notDevAutomation = isNull(automations.devAgentId);
 
 export function computePromptHash(prompt: string): string {
 	return createHash("sha256").update(prompt).digest("hex");
@@ -347,7 +350,7 @@ export async function automationNotFound(
 			),
 		)
 		.innerJoin(organizations, eq(organizations.id, automations.organizationId))
-		.where(eq(automations.id, id))
+		.where(and(eq(automations.id, id), notDevAutomation))
 		.limit(1);
 
 	if (!elsewhere) {
@@ -383,6 +386,7 @@ export async function requireAutomationArchiveAccess(
 			and(
 				eq(automations.id, id),
 				eq(automations.organizationId, organizationId),
+				notDevAutomation,
 			),
 		)
 		.limit(1);
@@ -459,6 +463,7 @@ export async function getAutomationForUser(
 			and(
 				eq(automations.id, id),
 				eq(automations.organizationId, organizationId),
+				notDevAutomation,
 			),
 		)
 		.limit(1);
