@@ -169,6 +169,42 @@ export const READDIR_SCRIPT = script(
 });`,
 );
 
+/**
+ * `{agentDir?, chatId?, ownerNotes, maxBytes, largest, maxSkills}`: the text of the files a prompt is made of, each
+ * cut at `maxBytes`: `AGENTS.md`, the rules of `chatId` or of every chat, `memory/you.md` with `ownerNotes`, and each
+ * `skills/<name>/SKILL.md`. Files over `largest` are named in `tooLarge` and not read.
+ */
+export const AGENT_FILES_SCRIPT = script(
+	PRELUDE,
+	`main((input) => {
+  const root = input.agentDir || input.agent;
+  const found = (read, missing) => {
+    try { return read(); } catch (err) {
+      if (err.code === "ENOENT" || err.code === "ENOTDIR") return missing;
+      throw err;
+    }
+  };
+  const names = (dir) => found(() => fs.readdirSync(path.join(root, dir)), []).sort();
+  const isFolder = (rel) => found(() => fs.statSync(path.join(root, rel)).isDirectory(), false);
+  const rules = input.chatId ? [input.chatId + ".md"] : names("rules").filter((name) => name.endsWith(".md"));
+  const skills = names("skills").filter((name) => isFolder("skills/" + name)).slice(0, input.maxSkills);
+  const files = [], tooLarge = [];
+  for (const rel of [
+    "AGENTS.md",
+    ...rules.map((name) => "rules/" + name),
+    ...(input.ownerNotes ? ["memory/you.md"] : []),
+    ...skills.map((name) => "skills/" + name + "/SKILL.md"),
+  ]) found(() => {
+    const full = path.join(root, rel);
+    const info = fs.statSync(full);
+    if (!info.isFile()) return;
+    if (info.size > input.largest) { tooLarge.push({ path: rel, size: info.size }); return; }
+    files.push({ path: rel, content: fs.readFileSync(full).subarray(0, input.maxBytes).toString("utf8") });
+  });
+  return { files, tooLarge };
+});`,
+);
+
 /** `{path}`: makes a folder and its parents. */
 export const MKDIR_SCRIPT = script(
 	PRELUDE,

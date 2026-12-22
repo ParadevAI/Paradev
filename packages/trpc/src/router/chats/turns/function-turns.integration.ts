@@ -30,6 +30,7 @@ const {
 	users,
 } = await import("@superset/db/schema");
 const {
+	AGENT_FILES_SCRIPT,
 	JOB_ENV,
 	MKDIR_SCRIPT,
 	OUTPUT_SCRIPT,
@@ -109,6 +110,7 @@ for (const [path, content] of Object.entries(agentFiles)) {
 }
 const box = localBox({ root: folder });
 const SCRIPTS = new Map([
+	[AGENT_FILES_SCRIPT, "agentFiles"],
 	[STAT_SCRIPT, "stat"],
 	[READDIR_SCRIPT, "readdir"],
 	[MKDIR_SCRIPT, "mkdir"],
@@ -116,7 +118,6 @@ const SCRIPTS = new Map([
 	[WATCHER_SCRIPT, "watch"],
 	[OUTPUT_SCRIPT, "output"],
 ]);
-const FILE_READS = ["readFile", "readdir", "stat"];
 const BOX_PATH = /(?<=^|["' ])\/(agent|tmp\/dev-agents|home\/dev)(?=[/"']|$)/g;
 const inFolder = (text: string) =>
 	text.replace(BOX_PATH, (_, top: string) =>
@@ -130,8 +131,10 @@ const boxCommands: BoxCommands = {
 	async run(call) {
 		const name = SCRIPTS.get(call.script);
 		const raw = call.env[SCRIPT_INPUT_ENV] ?? "{}";
-		const input = JSON.parse(raw) as { path?: string };
-		execCalls.push(`${name ?? "script"} ${input.path ?? ""}`);
+		const input = JSON.parse(raw) as { path?: string; ownerNotes?: boolean };
+		execCalls.push(
+			`${name ?? "script"} ${input.ownerNotes ? "with memory/you.md" : (input.path ?? "")}`,
+		);
 		if (!name) throw new Error("not in this test: a script that is not named");
 		if (name === "watch")
 			commandEnvs.push(JSON.parse(call.env[JOB_ENV] ?? "{}"));
@@ -336,16 +339,7 @@ test("a function turn starts the box, reads the Dev's files, and replies in one 
 		"dev: hi from a step",
 	]);
 	expect(woken).toEqual([devId]);
-	expect(
-		execCalls.filter((call) => call.startsWith("readFile ")).sort(),
-	).toEqual([
-		"readFile /agent/AGENTS.md",
-		"readFile /agent/memory/you.md",
-		"readFile /agent/skills/budget/SKILL.md",
-	]);
-	expect(
-		[...new Set(execCalls.map((call) => call.split(" ")[0]))].sort(),
-	).toEqual([...FILE_READS].sort());
+	expect(execCalls).toEqual(["agentFiles with memory/you.md"]);
 	expect(started).toEqual([]);
 	const [turn] = await db
 		.select()
@@ -433,7 +427,7 @@ test("a Dev's first function turn imports memory/you.md once, and its tool chang
 	});
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
-	const youMd = "readFile /agent/memory/you.md";
+	const youMd = "agentFiles with memory/you.md";
 	await owner.chats.sendMessage({ groupId, text: "hello" });
 	await runs.idle();
 	expect(execCalls).toContain(youMd);
