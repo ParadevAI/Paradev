@@ -34,7 +34,10 @@ export interface LiveTurns {
 	finished: LiveTurn[];
 	/** Trigger turns running now: quiet work that never shows as "working" in the chat (it ends as a batch). */
 	quiet: QuietTurn[];
-	/** Each Dev's last turn in a chat that couldn't finish, until a person writes there or the Dev starts again. */
+	/**
+	 * Each Dev's last turn in a chat that couldn't finish, until a person writes there, the Dev starts again, or the
+	 * server's note says why.
+	 */
 	failures: FailedTurn[];
 }
 
@@ -42,6 +45,8 @@ export interface FailedTurn {
 	devId: string;
 	groupId: string;
 	turnId: string;
+	/** Why, in the server's words: its note in the chat ends with the same. */
+	error: string;
 }
 
 /** A trigger turn, kept so its box's status and its `turn.ended` don't bring up (or end) a live row. */
@@ -244,10 +249,15 @@ function applyEvent(
 		// The turn's last words arrive as the message: its live view would show them twice until `turn.ended`. A row whose
 		// turn this client never heard start (a new Dev's first) is that Dev's in that chat.
 		case "message.created": {
-			const { turnId, authorDevId, authorId, groupId } = event.message;
-			const read = authorId
-				? clearFailures(state, (failure) => failure.groupId === groupId)
-				: state;
+			const { turnId, authorDevId, authorId, groupId, text } = event.message;
+			const read = authorDevId
+				? state
+				: clearFailures(
+						state,
+						(failure) =>
+							failure.groupId === groupId &&
+							(authorId !== null || text.endsWith(failure.error)),
+					);
 			if (!event.endsTurn || !turnId) return read;
 			return finish(
 				read,
@@ -296,15 +306,15 @@ function settle(
 	known: LiveTurn | undefined,
 ): LiveTurns {
 	if (event.parentTurnId || known?.parentTurnId) return state;
-	const { devId, groupId, turnId } = event;
-	if (!event.error || (event.reason && STOPPED.has(event.reason))) {
+	const { devId, groupId, turnId, error } = event;
+	if (!error || (event.reason && STOPPED.has(event.reason))) {
 		return startedAgain(state, devId, groupId);
 	}
 	return {
 		...state,
 		failures: [
 			...startedAgain(state, devId, groupId).failures,
-			{ devId, groupId, turnId },
+			{ devId, groupId, turnId, error },
 		],
 	};
 }

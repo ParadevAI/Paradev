@@ -508,12 +508,17 @@ describe("turns that couldn't finish", () => {
 		expect(chatFailures(running, "g1")).toEqual([]);
 		const over = play([ended("jun", "t1"), failed("wren", "t2")], running);
 		expect(chatFailures(over, "g1")).toEqual([
-			{ devId: "wren", groupId: "g1", turnId: "t2" },
+			{
+				devId: "wren",
+				groupId: "g1",
+				turnId: "t2",
+				error: "it took too long",
+			},
 		]);
 		expect(chatFailures(over, "g2")).toEqual([]);
 	});
 
-	test("the Dev's own reply and the note about its failure keep it; a person writing, or the Dev starting again, clears it", () => {
+	test("the Dev's own reply and an unrelated note keep it; a person writing, or the Dev starting again, clears it", () => {
 		const over = play([
 			started("jun", "t1"),
 			message({ authorDevId: "jun" }, "t1"),
@@ -528,6 +533,28 @@ describe("turns that couldn't finish", () => {
 			[],
 		);
 		expect(chatFailures(play([started("jun", "t3")], over), "g1")).toEqual([]);
+	});
+
+	test("the note that says why a turn failed takes the place of its line; another note leaves it", () => {
+		const note = (text: string): LiveAction => {
+			const created = message({});
+			if (created.type !== "event" || created.event.type !== "message.created")
+				throw new Error("not a message");
+			return event({
+				...created.event,
+				message: { ...created.event.message, text },
+			});
+		};
+		const over = play([started("jun", "t1"), failed("jun", "t1")]);
+		expect(
+			chatFailures(play([note("Wren says: hello")], over), "g1"),
+		).toHaveLength(1);
+		expect(
+			chatFailures(
+				play([note("Juniper couldn't reply: it took too long")], over),
+				"g1",
+			),
+		).toEqual([]);
 	});
 
 	test("a turn that was stopped, replaced by a newer message or ended by a deleted message says nothing, even with an error", () => {
