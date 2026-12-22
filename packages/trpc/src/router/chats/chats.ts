@@ -6,6 +6,7 @@ import {
 import type {
 	AddedGroupDev,
 	ApiChatRead,
+	ApiDoneTaskPage,
 	ApiGroup,
 	ApiMessage,
 	ApiMessagePage,
@@ -83,7 +84,9 @@ import {
 } from "./tasks/chat-tasks";
 import {
 	chatTasksByIds,
-	chatTasksOfGroups,
+	doneChatTasks,
+	openChatTasks,
+	openOrRecentChatTasks,
 	taskView,
 } from "./tasks/task-store";
 import {
@@ -146,25 +149,39 @@ async function tasked<T>(work: Promise<T>): Promise<T> {
 	}
 }
 
+const carriedTaskIds = (messages: ApiMessage[]) => [
+	...new Set(messages.flatMap((message) => message.taskId ?? [])),
+];
+
 /** The tasks the messages carry as cards. */
 async function cardTasks(messages: ApiMessage[]) {
-	const ids = [...new Set(messages.flatMap((message) => message.taskId ?? []))];
-	return (await chatTasksByIds(ids)).map(taskView);
+	return (await chatTasksByIds(carriedTaskIds(messages))).map(taskView);
 }
 
 /** The chats' open tasks, those done lately, and any a loaded message carries. */
 async function startTasks(groupIds: string[], messages: ApiMessage[]) {
-	const since = Date.now() - DONE_TASK_DAYS * 24 * 60 * 60_000;
-	const carried = new Set(messages.flatMap((message) => message.taskId ?? []));
-	return (await chatTasksOfGroups(groupIds))
-		.filter(
-			(found) =>
-				found.status !== "done" ||
-				carried.has(found.task.id) ||
-				// Paradev's own task screens finish a task without a completion time: its last change stands in.
-				(found.task.completedAt ?? found.task.updatedAt).getTime() > since,
-		)
-		.map(taskView);
+	const since = new Date(Date.now() - DONE_TASK_DAYS * 24 * 60 * 60_000);
+	const found = await openOrRecentChatTasks(
+		groupIds,
+		since,
+		carriedTaskIds(messages),
+	);
+	return found.map(taskView);
+}
+
+/** The chats' open tasks, and any a loaded message carries: `doneTasks` pages the rest. */
+async function openTasks(
+	organizationId: string,
+	groupIds: string[],
+	messages: ApiMessage[],
+) {
+	const [open, carried] = await Promise.all([
+		openChatTasks(organizationId, groupIds),
+		cardTasks(messages),
+	]);
+	const views = open.map(taskView);
+	const openIds = new Set(views.map((task) => task.id));
+	return [...views, ...carried.filter((task) => !openIds.has(task.id))];
 }
 
 const toTurnDetails = (turn: typeof chatsTurns.$inferSelect) => ({
@@ -591,8 +608,8 @@ async function newDirectGroup(
 export const chatsRouter = {
 	/**
 	 * Everything the chat store starts from: the person's groups in the organization, their latest messages, agents and
-	 * reads. With `lastMessageOnly`, each group's last message and open questions only: the client loads a chat's messages
-	 * through `olderMessages` when the chat opens.
+	 * reads. With `lastMessageOnly`, each group's last message, open questions and open tasks only: the client loads a
+	 * chat's messages through `olderMessages` when the chat opens, and done tasks through `doneTasks` when it lists them.
 	 */
 	bootstrap: chatsProcedure
 		.input(
@@ -645,7 +662,9 @@ export const chatsRouter = {
 					.select()
 					.from(chatsBriefs)
 					.where(inArray(chatsBriefs.groupId, groupIds)),
-				startTasks(groupIds, recent.messages),
+				input.lastMessageOnly
+					? openTasks(input.organizationId, groupIds, recent.messages)
+					: startTasks(groupIds, recent.messages),
 			]);
 			return {
 				...base,
@@ -1118,6 +1137,32 @@ export const chatsRouter = {
 			await assertMember(ctx.session.user.id, input.groupId);
 			const messages = await listMessages(input.groupId, input);
 			return { messages, apps: [], tasks: await cardTasks(messages) };
+		}),
+
+	/** The done tasks of the person's chats in the organization, or of one of them, the last done first. */
+	doneTasks: chatsProcedure
+		.input(
+			organizationInput.extend({
+				groupId: z.string().uuid().optional(),
+				cursor: z
+					.object({ at: z.string().datetime(), id: z.string().uuid() })
+					.optional(),
+				limit: z.number().int().min(1).max(200).default(50),
+			}),
+		)
+		.query(async ({ ctx, input }): Promise<ApiDoneTaskPage> => {
+			const userId = ctx.session.user.id;
+			await assertOrgMember(userId, input.organizationId);
+			const groupIds = await groupIdsOf(userId, input.organizationId);
+			const { groupId } = input;
+			if (groupId && !groupIds.includes(groupId)) {
+				throw notFound("Group not found");
+			}
+			const { tasks, nextCursor } = await doneChatTasks(
+				groupId ? [groupId] : groupIds,
+				input,
+			);
+			return { tasks: tasks.map(taskView), nextCursor };
 		}),
 
 	editMessage: chatsProcedure

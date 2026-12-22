@@ -42,6 +42,8 @@ export interface ChatState {
 	openQuestions?: Message[];
 	/** The viewer's unread messages as the server counted them, for chats whose held messages may not reach the viewer's read. */
 	serverUnread?: Record<string, ServerUnread>;
+	/** What the held done tasks lack; absent when the server sent the done ones with the rest. */
+	doneTasks?: DoneTasks;
 	/** How far each person and Dev has read each chat; absent before the first bootstrap that had them. */
 	reads?: ChatRead[];
 	/** Whether the server takes voice notes (the apps show the mic only then). */
@@ -71,6 +73,29 @@ export interface ServerUnread {
 	count: number;
 	upTo: string;
 }
+
+/** Where a page of done tasks ended: its last one's done time (ISO) and id. */
+export interface DoneTaskCursor {
+	at: string;
+	id: string;
+}
+
+/** How far a list of done tasks is loaded. */
+export interface DoneTaskList {
+	status: "idle" | "loading" | "failed";
+	/** Where the next page starts: absent before the first page, null after the last. */
+	next?: DoneTaskCursor | null;
+}
+
+export interface DoneTasks {
+	/** The lists asked for so far, by chat id or `ALL_DONE_TASKS`. */
+	lists: Record<string, DoneTaskList>;
+	/** Tasks held from before a reconnect that the server has not sent since: changed or deleted ones may be among them. */
+	unconfirmed: string[];
+}
+
+/** The key of the list that has every chat's done tasks. */
+export const ALL_DONE_TASKS = "all";
 
 export const messageLoadOf = (
 	state: ChatState,

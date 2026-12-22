@@ -2,6 +2,7 @@ import { fileTypeFor } from "@superset/chats-core";
 import {
 	ApiError,
 	cachedFileLinks,
+	type DoneTasksApi,
 	type SyncApi,
 	type TaskForm,
 } from "@superset/chats-sync";
@@ -48,7 +49,8 @@ export type ChatsApi = Pick<
 	| "startTask"
 	| "commentOnTask"
 	| "taskActivity"
->;
+> &
+	DoneTasksApi;
 
 /**
  * The sync layer retries a failed request only when it never reached the API,
@@ -208,6 +210,15 @@ export function createChatsApi(
 			call(chats.olderMessages.query({ groupId, beforeId, limit })),
 		newestMessages: (groupId, limit) =>
 			call(chats.olderMessages.query({ groupId, limit })),
+		doneTasks: (groupId, cursor, limit) =>
+			call(
+				chats.doneTasks.query({
+					organizationId,
+					groupId: groupId ?? undefined,
+					cursor: cursor ?? undefined,
+					limit,
+				}),
+			),
 		deleteMessage: async (messageId) => {
 			await call(chats.deleteMessage.mutate({ messageId }));
 		},

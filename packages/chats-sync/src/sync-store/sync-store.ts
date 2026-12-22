@@ -1,4 +1,5 @@
 import type { ChatState } from "@superset/chats-core";
+import { keepDoneTasks } from "../done-tasks/done-tasks.ts";
 import { keepOlderMessages } from "../message-history/message-history.ts";
 import { mergeRefresh } from "../optimistic/optimistic.ts";
 
@@ -14,7 +15,7 @@ export type StoreAction =
 
 /**
  * A client's chat state: null until the first bootstrap, which a later one merges into (keeping local changes the
- * server hasn't confirmed yet, and older history it paged in); changes before the first bootstrap have nothing to apply to.
+ * server hasn't confirmed yet, and the older history and done tasks it paged in); changes before the first bootstrap have nothing to apply to.
  */
 export function syncStoreReducer(
 	state: ChatState | null,
@@ -24,7 +25,7 @@ export function syncStoreReducer(
 		return state
 			? mergeRefresh(
 					state,
-					keepOlderMessages(state, action.fresh),
+					keepOlderMessages(state, keepDoneTasks(state, action.fresh)),
 					action.confirmedClientIds,
 				)
 			: action.fresh;

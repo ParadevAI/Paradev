@@ -11,7 +11,7 @@ mock.module("../publish", () => ({
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsMessages, chatsTasks, members, organizations, users } =
+const { chatsMessages, chatsTasks, members, organizations, tasks, users } =
 	await import("@superset/db/schema");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
@@ -292,4 +292,93 @@ test("a task made outside the chats is added to one chat, once, with its card", 
 	).rejects.toMatchObject({ code: "CONFLICT" });
 	await runs.idle();
 	expect(started).toEqual([]);
+});
+
+test("a small bootstrap brings open tasks and carried ones, and doneTasks pages the rest", async () => {
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Lists",
+		color: "#F2B23E",
+		description: "Keeps lists",
+	});
+	const other = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Other",
+		color: "#F2B23E",
+		description: "Keeps another list",
+	});
+	const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+	const add = async (groupId: string, title: string) => {
+		const { task } = await owner.chats.createTask({
+			groupId,
+			task: { title, assignee: "me" },
+		});
+		return task?.id ?? "";
+	};
+	const addDone = async (groupId: string, title: string, days: number) => {
+		const taskId = await add(groupId, title);
+		await owner.chats.updateTask({ taskId, patch: { status: "done" } });
+		await db
+			.update(tasks)
+			.set({ completedAt: daysAgo(days) })
+			.where(eq(tasks.id, taskId));
+		return taskId;
+	};
+	await addDone(group.id, "ages ago", 90);
+	const untimed = await addDone(group.id, "no completion time", 60);
+	await db
+		.update(tasks)
+		.set({ completedAt: null, updatedAt: daysAgo(40) })
+		.where(eq(tasks.id, untimed));
+	const deleted = await addDone(group.id, "deleted", 3);
+	await owner.chats.deleteTask({ taskId: deleted });
+	await addDone(group.id, "lately", 2);
+	await add(group.id, "open");
+	await addDone(group.id, "on the last card", 50);
+	await addDone(other.group.id, "elsewhere", 1);
+	await add(other.group.id, "open elsewhere");
+
+	const here = new Set([group.id, other.group.id]);
+	const titles = (found: { title: string; groupId: string }[]) =>
+		found.filter((task) => here.has(task.groupId)).map((task) => task.title);
+	const small = await owner.chats.bootstrap({
+		organizationId: ORG,
+		lastMessageOnly: true,
+	});
+	expect(titles(small.tasks)).toEqual([
+		"open elsewhere",
+		"open",
+		"on the last card",
+	]);
+	await db.delete(chatsMessages).where(eq(chatsMessages.taskId, untimed));
+	const full = await owner.chats.bootstrap({ organizationId: ORG });
+	expect(titles(full.tasks)).toEqual([
+		"open elsewhere",
+		"elsewhere",
+		"on the last card",
+		"open",
+		"lately",
+		"ages ago",
+	]);
+
+	const page = (cursor?: { at: string; id: string }) =>
+		owner.chats.doneTasks({
+			organizationId: ORG,
+			groupId: group.id,
+			limit: 2,
+			cursor,
+		});
+	const first = await page();
+	expect(titles(first.tasks)).toEqual(["lately", "no completion time"]);
+	const second = await page(first.nextCursor ?? undefined);
+	expect(titles(second.tasks)).toEqual(["on the last card", "ages ago"]);
+	expect(second.nextCursor).toBeNull();
+	const all = await owner.chats.doneTasks({ organizationId: ORG });
+	expect(titles(all.tasks).slice(0, 2)).toEqual(["elsewhere", "lately"]);
+	expect(
+		owner.chats.doneTasks({
+			organizationId: ORG,
+			groupId: crypto.randomUUID(),
+		}),
+	).rejects.toMatchObject({ code: "NOT_FOUND" });
 });

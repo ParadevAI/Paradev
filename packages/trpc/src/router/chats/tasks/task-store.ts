@@ -1,4 +1,5 @@
 import {
+	type DoneTaskCursor,
 	statusActivityKind,
 	type TaskActivity,
 	type TaskActivityKind,
@@ -13,7 +14,18 @@ import {
 	tasks,
 } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	inArray,
+	isNull,
+	notInArray,
+	or,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { recordTaskActivity } from "../../task/activity";
 import { publishChats } from "../publish";
@@ -41,6 +53,10 @@ const STATUS_BY_TYPE: Record<string, TaskStatus> = {
 	completed: "done",
 	canceled: "done",
 };
+
+const DONE_TYPES = Object.keys(STATUS_BY_TYPE).filter(
+	(type) => STATUS_BY_TYPE[type] === "done",
+);
 
 /** The status types a chat status may be stored as, the first that exists wins. */
 const TYPES_BY_STATUS: Record<TaskStatus, string[]> = {
@@ -88,15 +104,77 @@ export async function chatTasksByIds(taskIds: string[]): Promise<ChatTask[]> {
 	return rows.map(toChatTask);
 }
 
-/** Every task of the chats, newest first. */
+/** The chats' tasks, or those that also match `only`, newest first. */
 export async function chatTasksOfGroups(
 	groupIds: string[],
+	only?: SQL,
 ): Promise<ChatTask[]> {
 	if (groupIds.length === 0) return [];
 	const rows = await selectTasks()
-		.where(and(inArray(chatTask.groupId, groupIds), isNull(tasks.deletedAt)))
+		.where(
+			and(inArray(chatTask.groupId, groupIds), isNull(tasks.deletedAt), only),
+		)
 		.orderBy(desc(tasks.createdAt));
 	return rows.map(toChatTask);
+}
+
+const isOpen = notInArray(taskStatuses.type, DONE_TYPES);
+
+/** Paradev's own task screens finish a task without a completion time: its last change stands in. */
+const doneAt = sql`date_trunc('milliseconds', coalesce(${tasks.completedAt}, ${tasks.updatedAt}))`;
+
+/** The open tasks of chats that are all in the organization, newest first. */
+export const openChatTasks = (organizationId: string, groupIds: string[]) =>
+	chatTasksOfGroups(
+		groupIds,
+		// The organization's few open statuses lead to its open tasks by index, past the done ones.
+		and(eq(taskStatuses.organizationId, organizationId), isOpen),
+	);
+
+/** The chats' open tasks, those done after `doneSince`, and the ones named, newest first. */
+export const openOrRecentChatTasks = (
+	groupIds: string[],
+	doneSince: Date,
+	taskIds: string[],
+) =>
+	chatTasksOfGroups(
+		groupIds,
+		or(
+			isOpen,
+			sql`${doneAt} > ${doneSince.toISOString()}`,
+			taskIds.length > 0 ? inArray(chatTask.taskId, taskIds) : undefined,
+		),
+	);
+
+/** Up to `limit` of the chats' done tasks, the last done first, after `cursor` when there is one. */
+export async function doneChatTasks(
+	groupIds: string[],
+	{ cursor, limit }: { cursor?: DoneTaskCursor; limit: number },
+): Promise<{ tasks: ChatTask[]; nextCursor: DoneTaskCursor | null }> {
+	if (groupIds.length === 0) return { tasks: [], nextCursor: null };
+	const rows = await selectTasks()
+		.where(
+			and(
+				inArray(chatTask.groupId, groupIds),
+				isNull(tasks.deletedAt),
+				inArray(taskStatuses.type, DONE_TYPES),
+				cursor && sql`(${doneAt}, ${tasks.id}) < (${cursor.at}, ${cursor.id})`,
+			),
+		)
+		.orderBy(desc(doneAt), desc(tasks.id))
+		.limit(limit + 1);
+	const page = rows.slice(0, limit);
+	const last = page.at(-1)?.task;
+	return {
+		tasks: page.map(toChatTask),
+		nextCursor:
+			last && rows.length > limit
+				? {
+						at: (last.completedAt ?? last.updatedAt).toISOString(),
+						id: last.id,
+					}
+				: null,
+	};
 }
 
 export const taskView = ({ task, chat, status }: ChatTask): ApiTask => ({

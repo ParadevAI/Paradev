@@ -14,6 +14,7 @@ import type {
 	SyncSignal,
 } from "../api-types/api-types.ts";
 import { replayEvents } from "../apply-event/apply-event.ts";
+import { withFetchedTasks } from "../done-tasks/done-tasks.ts";
 import { toApp, toMessage, toTask } from "../from-api/from-api.ts";
 import { retryOnNetworkError } from "../http/http.ts";
 import { isLocalId, rollbackSend } from "../optimistic/optimistic.ts";
@@ -71,22 +72,18 @@ const byTime = (messages: Message[]) =>
 
 /**
  * Adds the apps and tasks older messages carry as cards that the state lacks (bootstrap sends saved apps and recent
- * tasks only). Those it has stay: realtime events keep them current.
+ * tasks only). Those it has stay: realtime events keep them current, save tasks a reconnect left unconfirmed.
  */
 function withCards(state: ChatState, apps: App[], tasks: Task[]): ChatState {
 	const knownApps = new Set(state.apps.map((a) => a.id));
-	const knownTasks = new Set(state.tasks.map((t) => t.id));
 	const newApps = apps.filter((a) => !knownApps.has(a.id));
-	const newTasks = tasks.filter((t) => !knownTasks.has(t.id));
-	if (newApps.length === 0 && newTasks.length === 0) return state;
+	const withTasks = withFetchedTasks(state, tasks);
+	if (newApps.length === 0) return withTasks;
 	return {
-		...state,
-		apps: newApps.length
-			? [...state.apps, ...newApps].sort((a, b) =>
-					a.createdAt.localeCompare(b.createdAt),
-				)
-			: state.apps,
-		tasks: newTasks.length ? [...state.tasks, ...newTasks] : state.tasks,
+		...withTasks,
+		apps: [...state.apps, ...newApps].sort((a, b) =>
+			a.createdAt.localeCompare(b.createdAt),
+		),
 	};
 }
 
@@ -268,10 +265,7 @@ export function keepOlderMessages(
 	}
 	if (messages === fresh.messages) return fresh;
 	const cards = cardsOf(local, keptOlder);
-	// Such a bootstrap still brings every open task: an open one it lacks was deleted.
-	const keptTasks = fresh.messageLoads
-		? cards.tasks.filter((t) => t.status === "done")
-		: cards.tasks;
+	const heldTasks = new Set(fresh.tasks.map((t) => t.id));
 	return withCards(
 		{
 			...fresh,
@@ -281,7 +275,7 @@ export function keepOlderMessages(
 			...(triggerBatches ? { triggerBatches } : {}),
 		},
 		cards.apps,
-		keptTasks,
+		cards.tasks.filter((t) => !heldTasks.has(t.id)),
 	);
 }
 

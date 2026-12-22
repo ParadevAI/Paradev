@@ -19,8 +19,10 @@ import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/comp
 import { useOrganizationPeople } from "renderer/routes/_authenticated/_dashboard/hooks/useOrganizationPeople";
 import { ChatFace } from "../../../components/ChatFace";
 import { DevPluginsDialog } from "../../../components/DevPluginsDialog";
+import { MoreDoneTasks } from "../../../components/MoreDoneTasks";
 import { TaskStatusRing } from "../../../components/TaskStatusRing";
 import { useChats } from "../../../hooks/useChats";
+import { useDoneTasks } from "../../../hooks/useDoneTasks";
 import { DevMemoryDialog } from "./components/DevMemoryDialog";
 import { DevPluginsSection } from "./components/DevPluginsSection";
 import { EditDevDialog } from "./components/EditDevDialog";
@@ -65,6 +67,7 @@ export function ChatDetailsPanel({
 	const memoryOf = memoryOfId ? state.devs[memoryOfId] : undefined;
 	const isGroup = chat.kind === "group";
 	const tasks = tasksOf(state, chat.id);
+	const doneTasks = useDoneTasks(chat.id);
 	const addableDevs = isGroup
 		? myDevs(state).filter((dev) => !chat.devIds.includes(dev.id))
 		: [];
@@ -143,7 +146,7 @@ export function ChatDetailsPanel({
 							<Trans>New task</Trans>
 						</button>
 					</div>
-					{tasks.length === 0 && (
+					{tasks.length === 0 && doneTasks.status === "complete" && (
 						<p className="px-1 text-muted-foreground text-xs">
 							<Trans>Nothing to do in this chat yet.</Trans>
 						</p>
@@ -174,6 +177,10 @@ export function ChatDetailsPanel({
 							</button>
 						</div>
 					))}
+					<MoreDoneTasks
+						status={doneTasks.status}
+						onLoadMore={doneTasks.loadMore}
+					/>
 				</section>
 				<section className="flex flex-col gap-1">
 					<h3 className="px-1 pb-1 text-xs font-medium text-muted-foreground">

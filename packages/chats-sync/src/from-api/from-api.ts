@@ -158,10 +158,13 @@ export const toChatBrief = (b: ApiChatBrief): ChatBrief => ({
 	updatedAt: b.updatedAt,
 });
 
-/** What the state keeps of a bootstrap with each chat's last message only: which chats still have messages to load. */
+/** What the state keeps of a bootstrap with each chat's last message only: which messages and tasks are still to load. */
 function unloadedChats(
 	data: Bootstrap,
-): Pick<ChatState, "messageLoads" | "openQuestions" | "serverUnread"> {
+): Pick<
+	ChatState,
+	"messageLoads" | "openQuestions" | "serverUnread" | "doneTasks"
+> {
 	if (!data.lastMessageOnly) return {};
 	const lastAt = new Map(data.messages.map((m) => [m.groupId, m.at]));
 	return {
@@ -172,6 +175,7 @@ function unloadedChats(
 			]),
 		),
 		openQuestions: (data.openQuestions ?? []).map(toMessage),
+		doneTasks: { lists: {}, unconfirmed: [] },
 		serverUnread: Object.fromEntries(
 			data.groupsWithOlderMessages.map((id) => [
 				id,

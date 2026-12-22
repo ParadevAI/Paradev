@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+	ALL_DONE_TASKS,
 	BUILT_IN_VIEWS,
 	filterByChips,
 	groupTasks,
@@ -22,8 +23,10 @@ import { useCallback, useMemo, useState } from "react";
 import { LuLayers } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { MoreDoneTasks } from "../../../components/MoreDoneTasks";
 import { TaskStatusRing } from "../../../components/TaskStatusRing";
 import { useChats } from "../../../hooks/useChats";
+import { useDoneTasks } from "../../../hooks/useDoneTasks";
 import { TaskListRow } from "./components/TaskListRow";
 
 const NOW_TICK_MS = 60_000;
@@ -40,6 +43,7 @@ export function AllTasksView() {
 	const [groupBy, setGroupBy] = useState<TaskGrouping>("status");
 	const state = chats?.state ?? null;
 	const dispatch = chats?.dispatch;
+	const doneTasks = useDoneTasks(viewId === "done" ? ALL_DONE_TASKS : null);
 
 	const views: { id: ViewId; label: string }[] = [
 		{ id: "all", label: t({ message: "All open" }) },
@@ -144,7 +148,7 @@ export function AllTasksView() {
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>
-					{state && groups.length === 0 && (
+					{state && groups.length === 0 && doneTasks.status === "complete" && (
 						<p className="mt-10 text-center text-muted-foreground text-sm">
 							{viewId === "done" ? (
 								<Trans>Nothing finished yet.</Trans>
@@ -181,6 +185,12 @@ export function AllTasksView() {
 								))}
 							</section>
 						))}
+					<div className="mt-6">
+						<MoreDoneTasks
+							status={doneTasks.status}
+							onLoadMore={doneTasks.loadMore}
+						/>
+					</div>
 				</div>
 			</div>
 		</div>

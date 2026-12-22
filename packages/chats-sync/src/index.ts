@@ -3,6 +3,7 @@ export * from "./apply-event/apply-event.ts";
 export * from "./chat-actions/chat-actions.ts";
 export * from "./chat-file-upload/chat-file-upload.ts";
 export * from "./deleted-group-notice/deleted-group-notice.ts";
+export * from "./done-tasks/done-tasks.ts";
 export * from "./field-draft/field-draft.ts";
 export * from "./file-links/file-links.ts";
 export * from "./file-sends/file-sends.ts";

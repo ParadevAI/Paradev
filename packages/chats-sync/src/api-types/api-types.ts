@@ -1,6 +1,7 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type {
 	CallRecord,
+	DoneTaskCursor,
 	McpServer,
 	Question,
 	RepeatDraft,
@@ -265,13 +266,16 @@ export interface Bootstrap {
 	groupDevs: ApiGroupDev[];
 	/** Each chat's latest messages: up to 200, or one with `lastMessageOnly`. */
 	messages: ApiMessage[];
-	/** Set when the client asked for each chat's last message only; absent from servers that sent up to 200 regardless. */
+	/** Set when the client asked for each chat's last message and open tasks only; absent from servers that sent more regardless. */
 	lastMessageOnly?: boolean;
 	/** With `lastMessageOnly`: every message that carries an open question, which may be older than the last message. */
 	openQuestions?: ApiMessage[];
 	/** Chats with messages before those, which `GET /groups/:id/messages?beforeId=` pages back through. */
 	groupsWithOlderMessages: string[];
-	/** Open tasks, those done in the last 30 days, and any task the messages carry as a card. */
+	/**
+	 * Open tasks and any task the messages carry as a card; also those done in the last 30 days, except with
+	 * `lastMessageOnly` (`ApiDoneTaskPage` then pages through the done ones).
+	 */
 	tasks: ApiTask[];
 	/** Saved apps, and the unsaved sketches the messages carry. */
 	apps: ApiApp[];
@@ -313,6 +317,12 @@ export interface ApiMessagePage {
 	messages: ApiMessage[];
 	apps: ApiApp[];
 	tasks: ApiTask[];
+}
+
+/** A page of done tasks, the last done first; `nextCursor` is null on the last page. */
+export interface ApiDoneTaskPage {
+	tasks: ApiTask[];
+	nextCursor: DoneTaskCursor | null;
 }
 
 /** What `POST /groups/:id/messages` returns, and the payload of a `message.created` event. */

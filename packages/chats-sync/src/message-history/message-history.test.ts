@@ -619,13 +619,23 @@ describe("a re-bootstrap with last messages only", () => {
 		expect(messageLoadOf(state, "g-me")?.have).toBe("last");
 	});
 
-	test("an open task it no longer brings is gone, though a kept message carried it", async () => {
+	test("a card of a kept message stays when its task is no longer open, as done until its page says", async () => {
 		const before = await open(small(99), [
 			...range(50, 99),
 			msg(99, { taskId: "t1" }),
 		]);
 		expect(before.tasks.map((t) => t.id)).toEqual(["t1"]);
-		expect(rebootstrap(before, small(101, { tasks: [] })).tasks).toEqual([]);
+		const state = rebootstrap(before, small(101, { tasks: [] }));
+		expect(state.tasks.map((t) => [t.id, t.status])).toEqual([["t1", "done"]]);
+		const chat = opening(state);
+		const load = chat.history.loadMessages("g-me");
+		chat.answers[0]?.resolve(
+			page([...range(60, 99), msg(99, { taskId: "t1" }), ...range(100, 102)], {
+				tasks: [apiTask({ status: "done", title: "Pay the rent" })],
+			}),
+		);
+		await load;
+		expect(chat.state().tasks.map((t) => t.title)).toEqual(["Pay the rent"]);
 	});
 });
 

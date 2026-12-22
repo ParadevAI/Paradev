@@ -3,6 +3,7 @@ import {
 	applyEvent,
 	type ConnectionState,
 	createChatDispatch,
+	createDoneTaskLists,
 	createFileSends,
 	createMessageHistory,
 	createReadMarker,
@@ -138,6 +139,11 @@ export function useChatsStore(organizationId: string) {
 				getState: () => stateRef.current,
 				update,
 			}),
+			doneTasks: createDoneTaskLists({
+				api,
+				getState: () => stateRef.current,
+				update,
+			}),
 			reads: createReadMarker({
 				send: api.markRead,
 				getState: () => stateRef.current,
@@ -156,6 +162,7 @@ export function useChatsStore(organizationId: string) {
 		[api, update, subscribe],
 	);
 	useEffect(() => subscribe(live.history.heard), [subscribe, live]);
+	useEffect(() => subscribe(live.doneTasks.heard), [subscribe, live]);
 	useEffect(() => live.reads.stop, [live]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new message in the chat on screen is read too
 	useEffect(() => live.reads.changed(), [live, state?.messages]);
