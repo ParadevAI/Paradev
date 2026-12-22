@@ -55,7 +55,7 @@ export function SessionStatusDialog({
 				: row?.type === "local"
 					? "local"
 					: undefined;
-	const { model, effort, fast } = configOptionLabels(details.configOptions);
+	const { model, effort, speed } = configOptionLabels(details.configOptions);
 	const mode = details.modes?.find(({ id }) => id === details.currentModeId);
 	const knownMode = mode && KNOWN_MODES[mode.id];
 	return (
@@ -73,7 +73,7 @@ export function SessionStatusDialog({
 					}
 					model={model}
 					effort={effort}
-					fast={fast}
+					speed={speed}
 					mode={knownMode ? i18n._(knownMode.title) : mode?.label}
 					workspace={workspace}
 					branch={row?.branch ?? undefined}

@@ -23517,6 +23517,9 @@ msgstr "Tipografia e comportamento del cursore usati nei pannelli del terminale 
 msgid "Typography used in V2 editors and diff views."
 msgstr "Tipografia usata negli editor V2 e nelle viste diff."
 
+msgid "Ultrafast"
+msgstr "Ultraveloce"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Impossibile controllare gli aggiornamenti. Controlla la connessione a internet."
 

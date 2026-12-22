@@ -23517,6 +23517,9 @@ msgstr "Typography and cursor behavior used in V2 terminal panels."
 msgid "Typography used in V2 editors and diff views."
 msgstr "Typography used in V2 editors and diff views."
 
+msgid "Ultrafast"
+msgstr "Ultrafast"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Unable to check for updates. Please check your internet connection."
 

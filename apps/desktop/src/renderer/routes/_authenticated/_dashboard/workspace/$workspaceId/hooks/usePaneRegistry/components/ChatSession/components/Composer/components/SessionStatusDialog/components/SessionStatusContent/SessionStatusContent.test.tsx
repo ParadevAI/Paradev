@@ -29,7 +29,7 @@ describe("SessionStatusContent", () => {
 			<SessionStatusContent
 				agent="Claude"
 				model="Opus"
-				fast={false}
+				speed="off"
 				workspace="worktree"
 				branch="chat-context-ring"
 				usage={{ contextUsed: 84_000, contextSize: 200_000, costUsd: 1.5 }}
