@@ -1,5 +1,10 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	createReadStream,
+	mkdirSync,
+	mkdtempSync,
+	writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -85,10 +90,13 @@ export function localBox(
 				clearTimeout(timer);
 				return { exitCode, stdout, stderr };
 			},
-			async readFile(path) {
+			async readFile(path, maxBytes) {
 				if (!box.up) throw new Error("the box is not running");
 				try {
-					return new Uint8Array(readFileSync(path));
+					const chunks: Buffer[] = [];
+					for await (const chunk of createReadStream(path, { end: maxBytes }))
+						chunks.push(chunk);
+					return new Uint8Array(Buffer.concat(chunks));
 				} catch (error) {
 					if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
 					throw error;

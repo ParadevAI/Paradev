@@ -150,6 +150,28 @@ describe("files", () => {
 		expect(await client.stat({ path: "none.txt" })).toEqual({ exists: false });
 	});
 
+	test("a file over the limit is not read whole", async () => {
+		const box = localBox();
+		writeFileSync(join(box.dirs.agent, "big.txt"), "x".repeat(100));
+		let read = 0;
+		const client = createBoxClient({
+			box: async () => ({
+				...box.commands,
+				readFile: async (path, maxBytes) => {
+					const bytes = await box.commands.readFile(path, maxBytes);
+					read = bytes?.length ?? 0;
+					return bytes;
+				},
+			}),
+			dirs: box.dirs,
+			maxReadBytes: 10,
+		});
+		await expect(client.readFile({ path: "big.txt" })).rejects.toThrow(
+			"over the 10 byte limit",
+		);
+		expect(read).toBe(11);
+	});
+
 	test("a box that is down answers offline", async () => {
 		const { box, client } = setup();
 		box.up = false;

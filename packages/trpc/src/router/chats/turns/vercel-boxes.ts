@@ -358,8 +358,17 @@ export function vercelBoxes(opts: {
 					]);
 					return { exitCode: done.exitCode, stdout, stderr };
 				},
-				async readFile(path) {
-					return (await running()).readFileToBuffer({ path });
+				async readFile(path, maxBytes) {
+					const stream = await (await running()).readFile({ path });
+					if (!stream) return null;
+					const chunks: Uint8Array[] = [];
+					let size = 0;
+					for await (const chunk of stream) {
+						chunks.push(chunk);
+						size += chunk.length;
+						if (size > maxBytes) break;
+					}
+					return Buffer.concat(chunks);
 				},
 				async writeFile(path, bytes) {
 					await (await running()).writeFiles([

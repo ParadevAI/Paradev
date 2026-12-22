@@ -55,7 +55,7 @@ beforeEach(() => {
 			calls.push(named(input.script));
 			return box.commands.run(input);
 		},
-		readFile: (path) => box.commands.readFile(path),
+		readFile: (path, maxBytes) => box.commands.readFile(path, maxBytes),
 		writeFile: (path, bytes) => {
 			calls.push("writeFile");
 			return box.commands.writeFile(path, bytes);

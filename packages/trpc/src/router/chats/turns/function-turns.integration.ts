@@ -141,9 +141,9 @@ const boxCommands: BoxCommands = {
 			env: { ...call.env, [SCRIPT_INPUT_ENV]: inFolder(raw) },
 		});
 	},
-	async readFile(path) {
+	async readFile(path, maxBytes) {
 		execCalls.push(`readFile ${path}`);
-		return box.commands.readFile(inFolder(path));
+		return box.commands.readFile(inFolder(path), maxBytes);
 	},
 	async writeFile(path, bytes) {
 		execCalls.push(`writeFile ${path}`);

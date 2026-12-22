@@ -21,8 +21,8 @@ export interface DevBoxSandbox {
 	expiresAt?: Date;
 	domain(port: number): string;
 	writeFiles(files: { path: string; content: Buffer }[]): Promise<void>;
-	/** The file's bytes; null when it is not there. */
-	readFileToBuffer(file: { path: string }): Promise<Buffer | null>;
+	/** The file's bytes as they come; null when it is not there. */
+	readFile(file: { path: string }): Promise<AsyncIterable<Uint8Array> | null>;
 	runCommand(params: CommandParams & { detached: true }): Promise<unknown>;
 	runCommand(params: CommandParams): Promise<{
 		exitCode: number;

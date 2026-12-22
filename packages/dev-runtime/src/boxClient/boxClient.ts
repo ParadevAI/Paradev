@@ -38,8 +38,8 @@ export interface BoxCommands {
 		detached?: boolean;
 		timeoutMs: number;
 	}): Promise<{ exitCode: number | null; stdout: string; stderr: string }>;
-	/** The file's bytes; null when it is not there. */
-	readFile(path: string): Promise<Uint8Array | null>;
+	/** The file's bytes; null when it is not there. Of a file over `maxBytes`, only a start longer than that. */
+	readFile(path: string, maxBytes: number): Promise<Uint8Array | null>;
 	writeFile(path: string, bytes: Uint8Array): Promise<void>;
 	/** Where things are in this box, when not where a real box has them. */
 	dirs?: BoxDirs;
@@ -238,7 +238,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		const file = posix.resolve(dirsOf(box).agent, path.trim());
 		let bytes: Uint8Array | null;
 		try {
-			bytes = await box.readFile(file);
+			bytes = await box.readFile(file, maxBytes);
 		} catch (error) {
 			const info = await stat({ path: file });
 			if (info.exists && info.isDirectory)
@@ -254,7 +254,7 @@ export function createBoxClient(options: BoxClientOptions): BoxClient {
 		if (bytes.length > maxBytes)
 			throw failure(
 				"PAYLOAD_TOO_LARGE",
-				`${file} is ${bytes.length} bytes, over the ${maxBytes} byte limit.`,
+				`${file} is over the ${maxBytes} byte limit.`,
 			);
 		return {
 			base64: Buffer.from(bytes).toString("base64"),

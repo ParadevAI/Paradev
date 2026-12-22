@@ -48,7 +48,7 @@ test("a stop, a failed call to the box and a fresh status do not use the kept on
 	await boxes.status(DEV);
 	await provider.stop(DEV);
 	expect(await boxes.status(DEV)).not.toBeNull();
-	await expect(boxes.commands(DEV).readFile("/agent/a")).rejects.toThrow();
+	await expect(boxes.commands(DEV).readFile("/agent/a", 100)).rejects.toThrow();
 	expect(await boxes.status(DEV)).toBeNull();
 
 	await boxes.wake(DEV, WAKE);
