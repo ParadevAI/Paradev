@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
-mock.module("../publish", () => ({ publishChats: () => {} }));
+const published: { channel: string; type: string }[] = [];
+mock.module("../publish", () => ({
+	publishChats: (channel: string, data: { type: string }) => {
+		published.push({ channel, type: data.type });
+	},
+}));
 
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
@@ -299,6 +304,10 @@ test("a Dev acts in Paradev as its owner only once the owner switched that on", 
 		organizationId: ORG,
 		groupId,
 	});
+	const announced = () =>
+		published.filter((event) => event.type === "dev_workspaces.changed");
+	await recordAppCall(caller, { tool: "tasks_list", ok: true });
+	expect(announced()).toEqual([]);
 	await recordAppCall(caller, {
 		tool: "workspaces_create",
 		ok: true,
@@ -309,7 +318,13 @@ test("a Dev acts in Paradev as its owner only once the owner switched that on", 
 			.select({ tool: chatsAppCalls.tool, asker: chatsAppCalls.askedByUserId })
 			.from(chatsAppCalls)
 			.where(eq(chatsAppCalls.agentId, turn.agentId)),
-	).toEqual([{ tool: "workspaces_create", asker: OWNER }]);
+	).toEqual([
+		{ tool: "tasks_list", asker: OWNER },
+		{ tool: "workspaces_create", asker: OWNER },
+	]);
+	expect(announced()).toEqual([
+		{ channel: `user:${OWNER}`, type: "dev_workspaces.changed" },
+	]);
 	expect(await owner.chats.devWorkspaces({ organizationId: ORG })).toEqual([
 		{ workspaceId: "ws-1", devId: turn.agentId, chatId: groupId },
 	]);

@@ -4,15 +4,16 @@ import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
-const REFRESH_MS = 30_000;
-
 export interface DevWorkspaceCreator {
 	devId: string;
 	/** The chat the Dev was working in. Null when that chat is gone. */
 	chatId: string | null;
 }
 
-/** The Dev that created a workspace with the person's access, or null. */
+/**
+ * The Dev that created a workspace with the person's access, or null.
+ * `useDevWorkspaceUpdates` loads the list again when it changes.
+ */
 export function useDevWorkspaceCreator(
 	workspaceId: string,
 ): DevWorkspaceCreator | null {
@@ -22,8 +23,7 @@ export function useDevWorkspaceCreator(
 		{ organizationId: organizationId ?? "" },
 		{
 			enabled: enabled && !!organizationId,
-			staleTime: REFRESH_MS,
-			refetchInterval: REFRESH_MS,
+			staleTime: Number.POSITIVE_INFINITY,
 		},
 	);
 	const creators = useMemo(

@@ -586,6 +586,8 @@ export type RealtimeEvent =
 	  }
 	/** On the person's channel: their MCP servers or connected accounts changed; refetch them. */
 	| { type: "integrations.changed" }
+	/** On the owner's channel: one of their Devs made a workspace; refetch which Dev made which. */
+	| { type: "dev_workspaces.changed" }
 	/** On the person's channel: their saved task views changed on some device; the whole list. */
 	| { type: "task_views.changed"; views: ApiTaskView[] }
 	/** A Dev's box state as seen from one group (idle = box up between turns). */

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useChatNotifications } from "../../hooks/useChatNotifications";
 import { useChatsStore } from "../../hooks/useChatsStore";
+import { useDevWorkspaceUpdates } from "../../hooks/useDevWorkspaceUpdates";
 import { useChatsBridge } from "../../stores/chatsBridge";
 
 function ChatsStoreMount({ organizationId }: { organizationId: string }) {
@@ -15,6 +16,7 @@ function ChatsStoreMount({ organizationId }: { organizationId: string }) {
 	useEffect(() => () => setStore(null), [setStore]);
 
 	useChatNotifications(store);
+	useDevWorkspaceUpdates(store);
 	return null;
 }
 

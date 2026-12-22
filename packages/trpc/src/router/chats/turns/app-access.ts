@@ -4,7 +4,9 @@ import {
 	chatsAppCalls,
 	chatsGroupAgents,
 } from "@superset/db/schema";
+import { chatsUserChannel } from "@superset/shared/chats-realtime";
 import { and, eq } from "drizzle-orm";
+import { publishChats } from "../publish";
 import { BoxRequestError, boxTurn } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
 
@@ -165,6 +167,10 @@ export async function recordAppCall(
 	caller: AppCaller,
 	call: { tool: string; ok: boolean; result?: unknown },
 ): Promise<void> {
+	const workspaceId =
+		call.ok && caller.app === PARADEV_APP && call.tool === "workspaces_create"
+			? createdWorkspaceId(call.result)
+			: null;
 	await db.insert(chatsAppCalls).values({
 		organizationId: caller.organizationId,
 		agentId: caller.agentId,
@@ -174,9 +180,11 @@ export async function recordAppCall(
 		app: caller.app,
 		tool: call.tool,
 		ok: call.ok,
-		workspaceId:
-			call.ok && caller.app === PARADEV_APP && call.tool === "workspaces_create"
-				? createdWorkspaceId(call.result)
-				: null,
+		workspaceId,
 	});
+	if (workspaceId) {
+		publishChats(chatsUserChannel(caller.ownerUserId), {
+			type: "dev_workspaces.changed",
+		});
+	}
 }
