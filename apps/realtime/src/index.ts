@@ -663,7 +663,8 @@ app.post("/v2/nudge", async (c) => {
 // memory leak, and a peer going away is not an error.
 // ── Agent sessions: one object per session, written by the agent worker ──
 
-const MAX_AGENT_APPEND_BYTES = 4 * 1024 * 1024;
+/** One write has all the tool results between two model answers, images too, each one twice: for the model and for readers. */
+const MAX_AGENT_APPEND_BYTES = 16 * 1024 * 1024;
 
 async function agentSessionTicket(
 	c: Context<AppContext>,
