@@ -6,7 +6,7 @@ import type { SessionClient } from "../sessionClient";
 import type { StreamSocket, Wait } from "../subscribeToSession";
 import { buildStreamUrl, subscribeToSession } from "../subscribeToSession";
 
-/** A read ticket for one session's store, from the API's `agent.sessionStream`. */
+/** A ticket that reads one session's store: from `agent.sessionStream`, or the Dev owner's `chats.debug.sessionLog`. */
 export type AgentSessionAccess = {
 	baseUrl: string;
 	ticket: string;

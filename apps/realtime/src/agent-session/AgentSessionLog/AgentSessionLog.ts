@@ -10,6 +10,7 @@ import type {
 	SessionState,
 	Turn,
 } from "@superset/chat/protocol";
+import { mergeTextChunks } from "./utils/mergeTextChunks";
 
 export interface SqlCursor<T> {
 	toArray(): T[];
@@ -34,8 +35,20 @@ export interface AppendInput {
 	turnEnd?: Turn;
 }
 
+/** A message sent to the session from outside a step: kept once per id until a step reads it. */
+export interface MessageInput {
+	messageId: string;
+	text: string;
+}
+
+export interface InboxMessage {
+	id: string;
+	text: string;
+}
+
 export interface AppendResult {
 	duplicate: boolean;
+	deleted?: true;
 	envelopes: DurableEnvelope[];
 	deltas: DeltaEnvelope[];
 }
@@ -61,8 +74,13 @@ export interface SessionHead {
 	updatedAt: number | null;
 }
 
+/** How long an archived session's log is kept after the archive or its last write, whichever is later. */
+export const ARCHIVED_LOG_KEPT_MS = 30 * 24 * 60 * 60_000;
+
 const HARNESS = "agent-harness";
 const MAX_VALUE_CHARS = 1_500_000;
+/** A Durable Object's reply may have 32 MiB, and one character takes up to three bytes. */
+export const MAX_PAGE_CHARS = 8_000_000;
 
 /**
  * The durable record of one agent session: the raw ACP updates, the chat-v3
@@ -92,8 +110,89 @@ export class AgentSessionLog {
 		return epoch;
 	}
 
-	append(input: AppendInput): AppendResult {
+	/** A deleted log stays empty: a step still at work must not bring it back. */
+	markDeleted(): void {
 		this.ensureSchema();
+		this.sql.exec(
+			"INSERT OR REPLACE INTO meta (key, value) VALUES ('deleted', ?)",
+			String(this.now()),
+		);
+	}
+
+	isDeleted(): boolean {
+		this.ensureSchema();
+		return (
+			this.sql.exec("SELECT 1 FROM meta WHERE key = 'deleted'").toArray()
+				.length > 0
+		);
+	}
+
+	/** The session has ended: its log expires. A session that ends again starts the wait again. */
+	archive(): void {
+		if (this.isDeleted()) return;
+		this.sql.exec(
+			"INSERT OR REPLACE INTO meta (key, value) VALUES ('archived', ?)",
+			String(this.now()),
+		);
+	}
+
+	/** When the log is to be deleted; null while its session is open. Each later write moves it on, so a helper that works again keeps its log. */
+	expiresAt(): number | null {
+		if (this.isDeleted()) return null;
+		const [archived] = this.sql
+			.exec<{ value: string }>("SELECT value FROM meta WHERE key = 'archived'")
+			.toArray();
+		if (!archived) return null;
+		const [last] = this.sql
+			.exec<{ at: number }>(
+				`SELECT max(
+					coalesce((SELECT at FROM steps ORDER BY rowid DESC LIMIT 1), 0),
+					coalesce((SELECT at FROM inbox ORDER BY seq DESC LIMIT 1), 0)
+				) AS at`,
+			)
+			.toArray();
+		return (
+			Math.max(Number(archived.value), last?.at ?? 0) + ARCHIVED_LOG_KEPT_MS
+		);
+	}
+
+	appendMessage(input: MessageInput): { duplicate: boolean; deleted?: true } {
+		if (this.isDeleted()) return { duplicate: false, deleted: true };
+		const added = this.sql
+			.exec(
+				"INSERT INTO inbox (message_id, text, at) VALUES (?, ?, ?) ON CONFLICT (message_id) DO NOTHING RETURNING seq",
+				input.messageId,
+				input.text,
+				this.now(),
+			)
+			.toArray();
+		return { duplicate: added.length === 0 };
+	}
+
+	/** The messages no step has read yet, oldest first. */
+	inbox(): InboxMessage[] {
+		this.ensureSchema();
+		return this.sql
+			.exec<{ message_id: string; text: string }>(
+				"SELECT message_id, text FROM inbox WHERE read_at IS NULL ORDER BY seq",
+			)
+			.toArray()
+			.map((row) => ({ id: row.message_id, text: row.text }));
+	}
+
+	markRead(messageIds: string[]): void {
+		this.ensureSchema();
+		for (const id of messageIds)
+			this.sql.exec(
+				"UPDATE inbox SET read_at = ? WHERE message_id = ? AND read_at IS NULL",
+				this.now(),
+				id,
+			);
+	}
+
+	append(input: AppendInput): AppendResult {
+		if (this.isDeleted())
+			return { duplicate: false, deleted: true, envelopes: [], deltas: [] };
 		const [seen] = this.sql
 			.exec("SELECT 1 FROM steps WHERE step_key = ?", input.stepKey)
 			.toArray();
@@ -124,16 +223,12 @@ export class AgentSessionLog {
 						mapper.startTurn(input.turnId, input.turnStart.startedAtMs),
 					);
 				}
-				for (const update of input.acp ?? []) {
-					this.sql.exec(
-						"INSERT INTO acp (turn_id, step_key, update_json) VALUES (?, ?, ?)",
-						input.turnId,
-						input.stepKey,
-						boundedJson(update),
-					);
+				for (const update of input.acp ?? [])
 					outputs.push(mapper.apply(update, input.turnId));
-				}
-				if (input.turnEnd) outputs.push(mapper.endTurn(input.turnEnd));
+				if (input.turnEnd) {
+					outputs.push(mapper.endTurn(input.turnEnd));
+					this.trimAcp(input.turnId);
+				} else this.keepAcp(input);
 
 				for (const out of outputs) {
 					for (const event of out.events) {
@@ -166,41 +261,50 @@ export class AgentSessionLog {
 		const epoch = this.epoch();
 		if (since && since.epoch !== epoch) return { reset: "epoch_changed" };
 		const after = since?.seq ?? 0;
-		const rows = this.sql
-			.exec<{ seq: number; ts: number; event_json: string }>(
-				"SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq > ? ORDER BY seq LIMIT ?",
-				epoch,
-				after,
-				limit + 1,
-			)
-			.toArray();
-		const more = rows.length > limit;
+		const { rows, more } = this.page<{
+			seq: number;
+			ts: number;
+			event_json: string;
+		}>(
+			{
+				rows: "SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq > ?",
+				text: "event_json",
+				order: "ASC",
+				limit,
+			},
+			epoch,
+			after,
+		);
 		return {
 			more,
-			envelopes: rows
-				.slice(0, limit)
-				.map((row) =>
-					this.envelope(
-						{ epoch, seq: row.seq },
-						row.ts,
-						JSON.parse(row.event_json) as DurableEvent,
-					),
+			envelopes: rows.map((row) =>
+				this.envelope(
+					{ epoch, seq: row.seq },
+					row.ts,
+					JSON.parse(row.event_json) as DurableEvent,
 				),
+			),
 		};
 	}
 
 	eventsBefore(before: Cursor | null, limit = 200): EventsBefore {
 		const epoch = this.epoch();
 		if (before && before.epoch !== epoch) return { reset: "epoch_changed" };
-		const rows = this.sql
-			.exec<{ seq: number; ts: number; event_json: string }>(
-				"SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq < ? ORDER BY seq DESC LIMIT ?",
-				epoch,
-				before?.seq ?? Number.MAX_SAFE_INTEGER,
-				limit + 1,
-			)
-			.toArray();
-		const page = rows.slice(0, limit).reverse();
+		const { rows, more } = this.page<{
+			seq: number;
+			ts: number;
+			event_json: string;
+		}>(
+			{
+				rows: "SELECT seq, ts, event_json FROM events WHERE epoch = ? AND seq < ?",
+				text: "event_json",
+				order: "DESC",
+				limit,
+			},
+			epoch,
+			before?.seq ?? Number.MAX_SAFE_INTEGER,
+		);
+		const page = rows.reverse();
 		const oldest = page[0];
 		return {
 			envelopes: page.map((row) =>
@@ -210,8 +314,7 @@ export class AgentSessionLog {
 					JSON.parse(row.event_json) as DurableEvent,
 				),
 			),
-			nextBefore:
-				rows.length > limit && oldest ? { epoch, seq: oldest.seq } : null,
+			nextBefore: more && oldest ? { epoch, seq: oldest.seq } : null,
 		};
 	}
 
@@ -239,7 +342,12 @@ export class AgentSessionLog {
 	}
 
 	transcript(
-		query: { afterSeq?: number; stepKey?: string; limit?: number } = {},
+		query: {
+			afterSeq?: number;
+			stepKey?: string;
+			turnId?: string;
+			limit?: number;
+		} = {},
 	): TranscriptRow[] {
 		this.ensureSchema();
 		const rows = query.stepKey
@@ -249,18 +357,51 @@ export class AgentSessionLog {
 						query.stepKey,
 					)
 					.toArray()
-			: this.sql
-					.exec<{ seq: number; step_key: string; entry: string }>(
-						"SELECT seq, step_key, entry FROM transcript WHERE seq > ? ORDER BY seq LIMIT ?",
-						query.afterSeq ?? 0,
-						query.limit ?? 1_000,
-					)
-					.toArray();
+			: this.page<{ seq: number; step_key: string; entry: string }>(
+					{
+						rows: `SELECT seq, step_key, entry FROM transcript WHERE seq > ?${query.turnId ? " AND substr(step_key, 1, ?) = ?" : ""}`,
+						text: "entry",
+						order: "ASC",
+						limit: query.limit ?? 1_000,
+					},
+					query.afterSeq ?? 0,
+					...(query.turnId
+						? [query.turnId.length + 1, `${query.turnId}:`]
+						: []),
+				).rows;
 		return rows.map((row) => ({
 			seq: row.seq,
 			stepKey: row.step_key,
 			entry: JSON.parse(row.entry),
 		}));
+	}
+
+	/** Up to `limit` rows, at least one, cut once their `text` column passes MAX_PAGE_CHARS together. */
+	private page<T>(
+		query: {
+			rows: string;
+			text: string;
+			order: "ASC" | "DESC";
+			limit: number;
+		},
+		...bindings: unknown[]
+	): { rows: T[]; more: boolean } {
+		const { text, order, limit } = query;
+		const found = this.sql
+			.exec<T & { found: number }>(
+				`SELECT * FROM (
+					SELECT *,
+						count(*) OVER () AS found,
+						sum(length(${text})) OVER (ORDER BY seq ${order}) - length(${text}) AS chars_before
+					FROM (${query.rows} ORDER BY seq ${order} LIMIT ?)
+				) WHERE chars_before < ? ORDER BY seq ${order}`,
+				...bindings,
+				limit + 1,
+				MAX_PAGE_CHARS,
+			)
+			.toArray();
+		const rows = found.slice(0, limit);
+		return { rows, more: (found[0]?.found ?? 0) > rows.length };
 	}
 
 	private envelope(
@@ -269,6 +410,45 @@ export class AgentSessionLog {
 		event: DurableEvent,
 	): DurableEnvelope {
 		return { v: 1, sessionId: this.sessionId, ts, cursor, event };
+	}
+
+	private keepAcp(input: AppendInput): void {
+		for (const update of mergeTextChunks(input.acp ?? []))
+			this.sql.exec(
+				"INSERT INTO acp (turn_id, step_key, update_json) VALUES (?, ?, ?)",
+				input.turnId,
+				input.stepKey,
+				boundedJson(update),
+			);
+	}
+
+	/**
+	 * The ACP rows only rebuild an open turn, so an ended one drops them. What a
+	 * late step of it could still add to stays until the next turn ends: the
+	 * tool calls with no result, and the last message that has an id.
+	 */
+	private trimAcp(endedTurnId: string): void {
+		this.sql.exec("DELETE FROM acp WHERE turn_id <> ?", endedTurnId);
+		this.sql.exec(
+			`WITH turn AS (
+				SELECT seq,
+					json_extract(update_json, '$.toolCallId') AS call_id,
+					json_extract(update_json, '$.messageId') AS message_id,
+					json_extract(update_json, '$.status') AS status
+				FROM acp WHERE turn_id = ?
+			)
+			DELETE FROM acp WHERE seq IN (
+				SELECT seq FROM turn
+				WHERE (call_id IS NULL OR call_id IN (
+					SELECT call_id FROM turn WHERE status IN ('completed', 'failed')
+				))
+				AND message_id IS NOT coalesce(
+					(SELECT message_id FROM turn WHERE message_id IS NOT NULL ORDER BY seq DESC LIMIT 1),
+					''
+				)
+			)`,
+			endedTurnId,
+		);
 	}
 
 	private mapperFor(turnId: string): AcpEventMapper {
@@ -303,6 +483,9 @@ export class AgentSessionLog {
 		);
 		this.sql.exec(
 			"CREATE TABLE IF NOT EXISTS transcript (seq INTEGER PRIMARY KEY AUTOINCREMENT, step_key TEXT NOT NULL, entry TEXT NOT NULL)",
+		);
+		this.sql.exec(
+			"CREATE TABLE IF NOT EXISTS inbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, message_id TEXT NOT NULL UNIQUE, text TEXT NOT NULL, at INTEGER NOT NULL, read_at INTEGER)",
 		);
 		this.ready = true;
 	}

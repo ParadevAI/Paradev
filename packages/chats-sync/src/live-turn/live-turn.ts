@@ -75,9 +75,10 @@ export interface CompactionBlock {
 	rollover: RolloverInfo | null;
 }
 
+/** `id` is there when earlier blocks can still come before it, so its place in the list is not its identity. */
 type TurnBlock =
-	| { kind: "text"; text: string }
-	| { kind: "thought"; text: string }
+	| { kind: "text"; text: string; id?: string }
+	| { kind: "thought"; text: string; id?: string }
 	| ToolBlock
 	| CompactionBlock;
 
@@ -89,6 +90,8 @@ export interface TurnStream {
 	 */
 	inTurn: boolean;
 	blocks: TurnBlock[];
+	/** The turn did more before the first block, which is not loaded yet; absent when its start is here. */
+	older?: "more" | "loading";
 }
 
 /** Whether a tool call is still going (not yet completed or failed). */

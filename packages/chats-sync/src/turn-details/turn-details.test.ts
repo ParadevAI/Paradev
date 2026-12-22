@@ -14,6 +14,7 @@ import {
 	tracedTurn,
 	turnDuration,
 	usageText,
+	withTraces,
 } from "./turn-details.ts";
 
 const ASKED = "6f1c2a4e-1b2c-4d5e-8f90-123456789abc";
@@ -301,5 +302,26 @@ describe("durations", () => {
 		expect(formatDuration(4200)).toBe("4.2 s");
 		expect(formatDuration(42_000)).toBe("42 s");
 		expect(formatDuration(125_000)).toBe("2 min 5 s");
+	});
+});
+
+describe("withTraces", () => {
+	test("puts each turn's trace from the debug view on the details; a refused one is none", async () => {
+		const trace = { model: "claude-sonnet-5-5", updates: [] };
+		const details: ApiMessageDetails = {
+			message: apiMessage({ id: "m1", turnId: "t1" }),
+			turn: turn(),
+			asks: [
+				turn({ id: "t2", devId: ASKED, parentTurnId: "t1" }),
+				turn({ id: "t3", devId: "wren", parentTurnId: "t1" }),
+			],
+		};
+		const traced = await withTraces(details, async ({ id }) => {
+			if (id === "t3") throw new Error("FORBIDDEN");
+			return id === "t1" ? trace : null;
+		});
+		expect(traced.turn?.trace).toEqual(trace);
+		expect(traced.asks.map((ask) => ask.trace)).toEqual([null, null]);
+		expect(tracedTurn(traced)?.turn.turnId).toBe("t1");
 	});
 });

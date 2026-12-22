@@ -22,7 +22,7 @@ const taskActions = {
 	activity: fn(async () => ACTIVITY),
 } as unknown as TaskActions;
 
-const LIVE: LiveTurns = { active: [], finished: [], quiet: [] };
+const LIVE: LiveTurns = { active: [], finished: [], quiet: [], failures: [] };
 
 const ROW: RefObject<HTMLElement | null> = { current: null };
 
