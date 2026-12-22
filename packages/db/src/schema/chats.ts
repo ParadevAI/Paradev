@@ -182,6 +182,16 @@ export interface ChatsMessageEvent {
 	at: string;
 }
 
+/** What a Dev did to one of its automations, as its card shows it: the automation as it was then. */
+export interface ChatsAutomationChange {
+	automationId: string;
+	name: string;
+	action: "created" | "changed" | "paused" | "resumed" | "deleted";
+	triggers: { kind: string; config: Record<string, unknown> }[];
+	/** Names of the ids in the triggers. */
+	labels: Record<string, string>;
+}
+
 export const chatsMessages = chatsSchema.table(
 	"messages",
 	{
@@ -232,6 +242,7 @@ export const chatsMessages = chatsSchema.table(
 		/** Null while the Dev works on the event. */
 		eventStatus: chatsEventStatus("event_status"),
 		eventNote: text("event_note"),
+		automationChange: jsonb("automation_change").$type<ChatsAutomationChange>(),
 		editedAt: timestamp("edited_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},

@@ -2000,6 +2000,11 @@ export const automations = pgTable(
 		devGroupId: uuid("dev_group_id").references(() => chatsGroups.id, {
 			onDelete: "cascade",
 		}),
+		// The Dev made it itself; `ownerUserId` is then the person it was made for.
+		createdByDev: boolean("created_by_dev").notNull().default(false),
+		// Names of the ids in a Dev automation's triggers (a Slack channel's
+		// "#support"), as they were when it was saved.
+		triggerLabels: jsonb("trigger_labels").$type<Record<string, string>>(),
 
 		// Workspace tags applied to each run's created workspace, so scheduled
 		// runs file themselves into the matching sidebar folders. Stored
