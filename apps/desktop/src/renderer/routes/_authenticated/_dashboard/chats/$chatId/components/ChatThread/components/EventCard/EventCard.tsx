@@ -84,9 +84,7 @@ export function EventCard({
 				>
 					<div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
 						<span
-							role="img"
-							aria-label={statusLabel}
-							title={statusLabel}
+							aria-hidden="true"
 							className={cn("size-2 shrink-0 rounded-full", DOT[status])}
 						/>
 						<span className="min-w-0 flex-1 truncate">
@@ -114,24 +112,15 @@ export function EventCard({
 					) : (
 						<span className="font-medium break-words">{event.title}</span>
 					)}
-					{status === "working" ? (
-						<span className="text-xs text-muted-foreground">
-							<Trans>Working on it</Trans>
-						</span>
-					) : status === "failed" ? (
-						<div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-							<span>
-								<Trans>Could not finish</Trans>
-							</span>
-							{note && <span>{note}</span>}
-						</div>
-					) : (
-						note && (
+					<span className="text-xs text-muted-foreground">{statusLabel}</span>
+					{note &&
+						(status === "failed" ? (
+							<span className="text-xs text-muted-foreground">{note}</span>
+						) : (
 							<blockquote className="border-l-2 border-border pl-2 text-muted-foreground">
 								{note}
 							</blockquote>
-						)
-					)}
+						))}
 				</div>
 			</div>
 		</div>

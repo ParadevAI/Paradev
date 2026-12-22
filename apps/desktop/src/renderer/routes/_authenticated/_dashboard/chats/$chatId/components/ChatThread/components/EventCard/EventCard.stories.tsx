@@ -23,9 +23,7 @@ type Story = StoryObj<typeof meta>;
 export const Working: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("img", { name: "Working on it" }),
-		).toBeVisible();
+		await expect(canvas.getByText("Working on it")).toBeVisible();
 		await expect(canvas.getByText("GitHub · PR review")).toBeVisible();
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Talk about this" }),
@@ -43,6 +41,11 @@ export const Told: Story = {
 				"The deploy script deletes the cache: it needs a review before Friday",
 		},
 	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("Told the chat"),
+		).toBeVisible();
+	},
 };
 
 export const Did: Story = {
@@ -53,6 +56,9 @@ export const Did: Story = {
 			eventNote: "Left a review: two small fixes",
 		},
 	},
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("Handled")).toBeVisible();
+	},
 };
 
 export const Skipped: Story = {
@@ -62,6 +68,11 @@ export const Skipped: Story = {
 			eventStatus: "skipped",
 			eventNote: "A dependency bump, nothing to review",
 		},
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("Nothing needed"),
+		).toBeVisible();
 	},
 };
 
@@ -75,9 +86,7 @@ export const Failed: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("img", { name: "Could not finish" }),
-		).toBeVisible();
+		await expect(canvas.getByText("Could not finish")).toBeVisible();
 		await expect(canvas.getByText("It took too long.")).toBeVisible();
 	},
 };
