@@ -4,6 +4,7 @@ import {
 	automationTriggers,
 	type ChatsAutomationChange,
 	chatsAgents,
+	chatsGroupAgents,
 	chatsMessages,
 } from "@superset/db/schema";
 import type { DraftTrigger } from "@superset/shared/automation-triggers";
@@ -182,6 +183,14 @@ export async function addAutomation(
 			const [has] = await tx
 				.select({ total: count() })
 				.from(automations)
+				// A Dev cannot list or remove the ones of a chat it left.
+				.innerJoin(
+					chatsGroupAgents,
+					and(
+						eq(chatsGroupAgents.agentId, automations.devAgentId),
+						eq(chatsGroupAgents.groupId, automations.devGroupId),
+					),
+				)
 				.where(eq(automations.devAgentId, input.devAgentId));
 			if ((has?.total ?? 0) >= by.max) throw new TooManyAutomations();
 		}

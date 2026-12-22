@@ -176,7 +176,7 @@ async function once<T>(
 			throw refused(
 				409,
 				"too_many",
-				`You have ${OWN_TRIGGERS_MAX} triggers, which is the most. Remove one first`,
+				`You have ${OWN_TRIGGERS_MAX} triggers in all your chats, which is the most. Remove one first`,
 			);
 		if (error instanceof TRPCError)
 			throw refused(

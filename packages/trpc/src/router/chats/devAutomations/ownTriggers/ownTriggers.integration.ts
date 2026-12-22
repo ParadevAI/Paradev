@@ -1058,3 +1058,31 @@ test("a change of the title does not move back a trigger that moved to another c
 		devGroupId: group.id,
 	});
 });
+
+test("triggers of a chat the Dev left do not use up its 20", async () => {
+	const dev = await ownersDev();
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Left behind",
+	});
+	await owner.chats.addDevToGroup({ groupId: group.id, devId: dev.agentId });
+	await db.insert(automations).values(
+		Array.from({ length: OWN_TRIGGERS_MAX }, (_, index) => ({
+			organizationId: ORG,
+			ownerUserId: OWNER,
+			name: `Old ${index}`,
+			prompt: "Report.",
+			agent: "dev",
+			devAgentId: dev.agentId,
+			devGroupId: group.id,
+		})),
+	);
+	const { triggers: tool } = await turnFor(dev);
+	expect(await message(tool.add(WATCH, "c1"))).toContain("in all your chats");
+	await owner.chats.removeDevFromGroup({
+		groupId: group.id,
+		devId: dev.agentId,
+	});
+	expect(await tool.list({})).toMatchObject({ total: 0 });
+	expect(await message(tool.add(WATCH, "c2"))).toBe("accepted");
+});
