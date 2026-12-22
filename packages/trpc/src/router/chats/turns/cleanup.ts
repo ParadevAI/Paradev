@@ -11,7 +11,7 @@ import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
 import { boxClientIfUp } from "./box-exec";
-import type { TurnDeps } from "./engine";
+import { stopUnlessWorking, type TurnDeps } from "./engine";
 import { scheduleIdleStop } from "./idle-stop";
 
 /**
@@ -147,13 +147,23 @@ export async function destroyDevs(
 	]);
 }
 
+/** Stops the Dev's box; when it still works in another chat, only the commands of these sessions. */
+async function stopWorkIn(deps: TurnDeps, agentId: string, sessions: string[]) {
+	if (await stopUnlessWorking(deps, agentId)) return;
+	const box = await boxClientIfUp(deps, agentId);
+	await Promise.all(
+		sessions.map((sessionId) => box?.stopSession({ sessionId, except: [] })),
+	);
+}
+
 /**
  * Devs that stay but are out of a chat: the chat's files leave their folders,
  * and their sessions there go with their logs. Their jobs there end, read
  * first, as their rows go with the sessions. `atWork` is what ran there,
  * whose rows went with the chat, so nothing would end it: the jobs are ended,
  * the session logs deleted, and the boxes of Devs that had a turn there stop,
- * so the next turn elsewhere wakes a fresh one.
+ * so the next turn elsewhere wakes a fresh one. A box that works for another
+ * chat stays up, and only this chat's commands in it stop.
  */
 export async function releaseChat(
 	deps: TurnDeps | null,
@@ -207,14 +217,9 @@ export async function releaseChat(
 				jobs.filter((job) => job.agentId === agentId).map((job) => job.id),
 			).catch(logged(`jobs of Dev ${agentId} in chat ${groupId} not ended`));
 			if (atWork.devs.includes(agentId)) {
-				await deps.boxes
-					.stop(agentId)
-					.catch(logged(`Dev ${agentId} not stopped`));
-				await db
-					.update(chatsAgents)
-					.set({ status: "stopped", boxId: null })
-					.where(eq(chatsAgents.id, agentId))
-					.catch(logged(`Dev ${agentId} not marked stopped`));
+				await stopWorkIn(deps, agentId, atWork.sessions).catch(
+					logged(`Dev ${agentId} not stopped`),
+				);
 			}
 			await deps.boxes
 				.removeFiles(agentId, chatFiles(groupId))

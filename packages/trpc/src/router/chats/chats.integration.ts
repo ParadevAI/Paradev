@@ -44,6 +44,7 @@ stub(posthog, {
 });
 const {
 	chatsAgentSeedFiles,
+	chatsAgents,
 	chatsSessions,
 	chatsTurns,
 	files,
@@ -196,6 +197,60 @@ test("a group deleted while its Dev works takes the Dev's session logs with it",
 		setChatsTurnRuntime(null);
 	}
 	expect(deleted).toEqual([session?.id ?? ""]);
+});
+
+test("a group deleted while its Dev works in another chat too leaves the Dev's box up", async () => {
+	const { group } = await sharedGroup();
+	const mine = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Both",
+		color: COLOR,
+		description: "Works in two chats",
+	});
+	const devId = mine.dev.id;
+	await owner.chats.addDevToGroup({ groupId: group.id, devId });
+	const [there] = await db
+		.insert(chatsSessions)
+		.values({ agentId: devId, groupId: group.id, kind: "chat" })
+		.returning({ id: chatsSessions.id });
+	await db.insert(chatsTurns).values(
+		[group.id, mine.group.id].map((groupId) => ({
+			agentId: devId,
+			groupId,
+			runtime: "function" as const,
+			status: "running" as const,
+			startedAt: new Date(),
+		})),
+	);
+	await db
+		.update(chatsAgents)
+		.set({ status: "running", boxId: "box_1" })
+		.where(eq(chatsAgents.id, devId));
+	const stopped: string[] = [];
+	const boxes = memoryBoxes({
+		commands: () => ({
+			run: async ({ env }) => {
+				stopped.push(JSON.stringify(env));
+				return { exitCode: 0, stdout: "[]", stderr: "" };
+			},
+			readFile: async () => null,
+			writeFile: async () => {},
+		}),
+	});
+	await boxes.wake(devId, { boxId: "box_1", credential: "", env: {} });
+	setChatsTurnRuntime({ boxes } as never);
+	try {
+		await owner.chats.deleteGroup({ groupId: group.id });
+	} finally {
+		setChatsTurnRuntime(null);
+	}
+	expect(await boxes.status(devId)).not.toBeNull();
+	expect(stopped.join()).toContain(there?.id ?? "no session");
+	const [agent] = await db
+		.select({ status: chatsAgents.status, boxId: chatsAgents.boxId })
+		.from(chatsAgents)
+		.where(eq(chatsAgents.id, devId));
+	expect(agent).toEqual({ status: "running", boxId: "box_1" });
 });
 
 test("a bootstrap names the turns running now in the person's chats, so an app that just started can follow them", async () => {

@@ -743,6 +743,38 @@ async function wakeBox(
 	return box;
 }
 
+/**
+ * Stops the Dev's box now, unless a turn or background work of it still runs.
+ * Under the Dev's row lock, so a turn claimed meanwhile wakes a fresh box.
+ */
+export async function stopUnlessWorking(
+	deps: TurnDeps,
+	agentId: string,
+): Promise<boolean> {
+	return dbWs.transaction(async (tx) => {
+		await tx
+			.select({ id: chatsAgents.id })
+			.from(chatsAgents)
+			.where(eq(chatsAgents.id, agentId))
+			.for("update");
+		const [running] = await tx
+			.select({ id: chatsTurns.id })
+			.from(chatsTurns)
+			.where(
+				and(eq(chatsTurns.agentId, agentId), eq(chatsTurns.status, "running")),
+			)
+			.limit(1);
+		if (running) return false;
+		const works = await worksInBackground(tx, agentId);
+		if (!works) await deps.boxes.stop(agentId);
+		await tx
+			.update(chatsAgents)
+			.set(works ? { status: "idle" } : { status: "stopped", boxId: null })
+			.where(eq(chatsAgents.id, agentId));
+		return !works;
+	});
+}
+
 /** Whether a command, monitor or helper of the Dev still works: each one's end brings a notice turn. */
 async function worksInBackground(
 	tx: Pick<typeof db, "select">,
