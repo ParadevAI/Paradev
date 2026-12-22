@@ -511,8 +511,19 @@ export async function claimTurn(
 	});
 	const settled = ended as { turn: TurnRow; error: string | null } | null;
 	if (settled) {
-		publishRunChanged(settled.turn);
-		await settleTurnEvent(settled.turn, settled);
+		const { turn, error } = settled;
+		const unsaid = (failure: unknown) =>
+			console.error(`[chats] turn ${turnId}: its end was not told:`, failure);
+		publishRunChanged(turn);
+		const onEvent = await settleTurnEvent(turn, settled);
+		if (error && turn.taskId) {
+			await markTaskTurnEnded(
+				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
+				{ error, superseded: false, answer: null },
+			).catch(unsaid);
+		}
+		if (error && !turn.parentTurnId && !onEvent)
+			await postNote(turn, error).catch(unsaid);
 		await settleDevStatus(settled.turn, {
 			boxUp: (await deps.boxes.status(settled.turn.agentId)) !== null,
 			now: nowOf(deps),
