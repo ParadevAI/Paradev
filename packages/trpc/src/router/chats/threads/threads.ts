@@ -10,7 +10,19 @@ import {
 	chatsTurns,
 	tasks,
 } from "@superset/db/schema";
-import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	gt,
+	inArray,
+	isNotNull,
+	isNull,
+	lt,
+	notExists,
+	or,
+	sql,
+} from "drizzle-orm";
 import { STALE_TURN_MS } from "../turns/flow";
 import { mentionNames } from "../views";
 import type { Place } from "./place";
@@ -22,11 +34,22 @@ type NewMessage = typeof chatsMessages.$inferInsert;
 const TITLE_MAX = 80;
 const UNREAD_MAX = 99;
 
+/** A task deleted outside the chats keeps its rows, its thread too, and nobody sees them. */
+const taskNotDeleted = () =>
+	notExists(
+		db
+			.select({ id: tasks.id })
+			.from(tasks)
+			.where(
+				and(eq(tasks.id, chatsThreads.taskId), isNotNull(tasks.deletedAt)),
+			),
+	);
+
 export async function findThread(threadId: string): Promise<ThreadRow | null> {
 	const [thread] = await db
 		.select()
 		.from(chatsThreads)
-		.where(eq(chatsThreads.id, threadId));
+		.where(and(eq(chatsThreads.id, threadId), taskNotDeleted()));
 	return thread ?? null;
 }
 
@@ -232,6 +255,7 @@ export async function threadsOfChat(
 		.where(
 			and(
 				eq(chatsThreads.groupId, groupId),
+				taskNotDeleted(),
 				before
 					? or(
 							lt(chatsThreads.lastActiveAt, before.at),
