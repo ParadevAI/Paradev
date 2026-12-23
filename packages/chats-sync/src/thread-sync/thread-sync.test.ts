@@ -78,6 +78,37 @@ test("something said in a thread the app does not hold brings the thread", async
 	expect(findThread(state(), "th1")).toMatchObject({ unread: 1 });
 });
 
+test("a thread whose events keep coming is listed at once, each of its mentions counted once", async () => {
+	const me = "11111111-1111-4111-8111-111111111111";
+	const mention = (id: string, at: string): RealtimeEvent => ({
+		type: "thread.event",
+		groupId: "g-me",
+		threadId: "th1",
+		event: {
+			type: "message.created",
+			message: apiMessage({
+				id,
+				at,
+				threadId: "th1",
+				authorId: "u2",
+				text: `<@user:${me}> look`,
+			}),
+			task: null,
+		},
+	});
+	const { sync, hear, update, state } = setup([]);
+	update((current) => ({ ...current, meId: me }));
+	const first = sync.look("th1");
+	hear(mention("m9", "2026-10-10T09:30:00.000Z"));
+	await first;
+	expect(findThread(state(), "th1")).toMatchObject({ unread: 1, mentions: 1 });
+	const second = sync.look("th1");
+	hear(mention("m10", "2026-10-10T09:31:00.000Z"));
+	await second;
+	expect(findThread(state(), "th1")).toMatchObject({ unread: 2, mentions: 2 });
+	sync.stop();
+});
+
 test("a person follows a thread that a Dev starts for them, even when their read of it comes first", async () => {
 	const { hear, state } = setup([], {
 		thread: async () => apiThread({ followed: true }),

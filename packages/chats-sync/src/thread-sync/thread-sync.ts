@@ -1,6 +1,7 @@
 import {
 	type ChatState,
 	findThread,
+	keepMentions,
 	type OlderThreads,
 	type Task,
 	type Thread,
@@ -103,6 +104,25 @@ export function withThreadPage(
 	);
 }
 
+/** The server's answer for a thread with what came while it was on its way on top. A mention that the held copy counts is not counted twice. */
+function withAnswer(
+	state: ChatState,
+	threadId: string,
+	events: RealtimeEvent[],
+	put: (state: ChatState) => ChatState,
+): ChatState {
+	const held = findThread(state, threadId);
+	const start = withThreadFields(state, threadId, (thread) => ({
+		...thread,
+		mentions: 0,
+	}));
+	return withThreadFields(
+		events.reduce(applyEvent, put(start)),
+		threadId,
+		(thread) => keepMentions(held, thread),
+	);
+}
+
 const setOlderThreads = (
 	state: ChatState,
 	chatId: string,
@@ -179,7 +199,9 @@ export function createThreadSync({
 		);
 		const [thread, page] = answer;
 		update((state) =>
-			events.reduce(applyEvent, withThreadPage(state, toThread(thread), page)),
+			withAnswer(state, threadId, events, (current) =>
+				withThreadPage(current, toThread(thread), page),
+			),
 		);
 		if (events.length > 0) schedule(threadId);
 		else onThread(thread, requestedAt);
@@ -190,9 +212,13 @@ export function createThreadSync({
 		const { answer, events } = await listening(threadId, () =>
 			api.thread(threadId),
 		);
-		if (events.length > 0) return schedule(threadId);
-		update((state) => withThread(state, toThread(answer)));
-		onThread(answer, requestedAt);
+		update((state) =>
+			withAnswer(state, threadId, events, (current) =>
+				withThread(current, toThread(answer)),
+			),
+		);
+		if (events.length > 0) schedule(threadId);
+		else onThread(answer, requestedAt);
 	}
 
 	function schedule(threadId: string) {
