@@ -168,6 +168,7 @@ export async function threadViews(
 					inArray(chatsTurns.status, ["queued", "running"]),
 					eq(chatsTurns.superseded, false),
 					isNull(chatsTurns.parentTurnId),
+					isNull(chatsTurns.joinedTurnId),
 					gt(chatsTurns.createdAt, fresh),
 				),
 			),
