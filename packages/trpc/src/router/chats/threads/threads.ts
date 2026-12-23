@@ -1,5 +1,5 @@
 import { plainText, renderMentions } from "@superset/chats-core";
-import type { ApiThread } from "@superset/chats-sync";
+import type { ApiThread, ApiThreadRead } from "@superset/chats-sync";
 import { db, dbWs } from "@superset/db/client";
 import {
 	chatsMessages,
@@ -10,9 +10,26 @@ import {
 	chatsTurns,
 	tasks,
 } from "@superset/db/schema";
-import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import {
+	chatsGroupChannel,
+	chatsUserChannel,
+} from "@superset/shared/chats-realtime";
+import {
+	and,
+	desc,
+	eq,
+	exists,
+	getTableColumns,
+	gt,
+	inArray,
+	isNull,
+	lte,
+	or,
+	sql,
+} from "drizzle-orm";
+import { publishChats } from "../publish";
 import { STALE_TURN_MS } from "../turns/flow";
-import { mentionNames } from "../views";
+import { mentionNames, messageView } from "../views";
 import type { Place } from "./place";
 
 export type ThreadRow = typeof chatsThreads.$inferSelect;
@@ -57,16 +74,20 @@ export async function threadNote(threadId: string): Promise<string> {
 /** A thread's name, from the first line of what was said to open it. */
 export async function titleFrom(text: string): Promise<string> {
 	const names = await mentionNames([text]);
-	const words = plainText(
-		renderMentions(text, (ref) => names.get(ref.id) ?? "someone"),
-	);
-	const line =
-		words
-			.split("\n")
-			.find((part) => part.trim())
-			?.trim() ?? words;
-	return line.length > TITLE_MAX ? `${line.slice(0, TITLE_MAX - 1)}…` : line;
+	const said = renderMentions(text, (ref) => names.get(ref.id) ?? "someone");
+	const line = said
+		.split("\n")
+		.filter((part) => !part.trim().startsWith("```"))
+		.map(plainText)
+		.find((part) => part.length > 0);
+	const letters = [...(line ?? plainText(said))];
+	return letters.length > TITLE_MAX
+		? `${letters.slice(0, TITLE_MAX - 1).join("")}…`
+		: letters.join("");
 }
+
+/** In milliseconds, as the apps send it back to ask for the threads before it. */
+export const lastActiveNow = sql`date_trunc('milliseconds', now())`;
 
 /** A new thread with the message that opens it. Its writer has read it. */
 export async function openThread(
@@ -74,7 +95,10 @@ export async function openThread(
 	first: Omit<NewMessage, "groupId" | "threadId">,
 ): Promise<{ thread: ThreadRow; message: MessageRow }> {
 	return dbWs.transaction(async (tx) => {
-		const [made] = await tx.insert(chatsThreads).values(thread).returning();
+		const [made] = await tx
+			.insert(chatsThreads)
+			.values({ ...thread, lastActiveAt: lastActiveNow })
+			.returning();
 		if (!made) throw new Error("The thread was not stored");
 		const [message] = await tx
 			.insert(chatsMessages)
@@ -99,11 +123,23 @@ const readOf = (
 	lastReadMessageAt: message.createdAt,
 });
 
-/** The person has read the thread up to the message; null when they already had. */
+/** Tells the chat's members of a new thread, with its first message: two events could come in the wrong order. */
+export async function announceThread(
+	thread: ThreadRow,
+	message: MessageRow,
+): Promise<void> {
+	publishChats(chatsGroupChannel(thread.groupId), {
+		type: "thread.created",
+		thread: newThreadView(thread),
+		message: await messageView(message),
+	});
+}
+
+/** The person has read the thread up to the message, and their other devices hear it; null when they already had. */
 export async function readThread(
 	userId: string,
-	message: Pick<MessageRow, "id" | "createdAt" | "threadId">,
-) {
+	message: Pick<MessageRow, "id" | "createdAt" | "groupId" | "threadId">,
+): Promise<ApiThreadRead | null> {
 	const { threadId, ...read } = readOf(userId, message);
 	const [row] = await db
 		.insert(chatsThreadReads)
@@ -114,7 +150,18 @@ export async function readThread(
 			setWhere: sql`(${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId}) < (excluded.last_read_message_at, excluded.last_read_message_id)`,
 		})
 		.returning();
-	return row ?? null;
+	if (!row) return null;
+	const reached = {
+		groupId: message.groupId,
+		threadId: row.threadId,
+		messageId: row.lastReadMessageId,
+		messageAt: row.lastReadMessageAt.toISOString(),
+	};
+	publishChats(chatsUserChannel(userId), {
+		type: "thread.read",
+		read: reached,
+	});
+	return reached;
 }
 
 /** Something was said there: a thread moves up in the chat's list. */
@@ -122,7 +169,7 @@ export async function touchThread({ threadId }: Pick<Place, "threadId">) {
 	if (threadId === null) return;
 	await db
 		.update(chatsThreads)
-		.set({ lastActiveAt: sql`now()` })
+		.set({ lastActiveAt: lastActiveNow })
 		.where(eq(chatsThreads.id, threadId));
 }
 
@@ -141,8 +188,22 @@ export const newThreadView = (thread: ThreadRow): ApiThread => ({
 	createdAt: thread.createdAt.toISOString(),
 	turns: [],
 	questions: [],
+	followed: false,
 	unread: 0,
 });
+
+/** A turn that waits or runs now; one lost long ago does neither. */
+const openTurn = (now: Date) =>
+	and(
+		inArray(chatsTurns.status, ["queued", "running"]),
+		eq(chatsTurns.superseded, false),
+		isNull(chatsTurns.parentTurnId),
+		isNull(chatsTurns.joinedTurnId),
+		gt(chatsTurns.createdAt, new Date(now.getTime() - STALE_TURN_MS)),
+	);
+
+const openQuestion = (now: Date) =>
+	and(eq(chatsQuestions.status, "open"), gt(chatsQuestions.expiresAt, now));
 
 /** The threads with what is going on in them now, for one person. Only a thread they have read before counts as unread. */
 export async function threadViews(
@@ -152,8 +213,7 @@ export async function threadViews(
 ): Promise<ApiThread[]> {
 	if (threads.length === 0) return [];
 	const ids = threads.map((thread) => thread.id);
-	const fresh = new Date(now.getTime() - STALE_TURN_MS);
-	const [turns, questions, unread] = await Promise.all([
+	const [turns, questions, reads] = await Promise.all([
 		db
 			.select({
 				id: chatsTurns.id,
@@ -162,16 +222,7 @@ export async function threadViews(
 				status: chatsTurns.status,
 			})
 			.from(chatsTurns)
-			.where(
-				and(
-					inArray(chatsTurns.threadId, ids),
-					inArray(chatsTurns.status, ["queued", "running"]),
-					eq(chatsTurns.superseded, false),
-					isNull(chatsTurns.parentTurnId),
-					isNull(chatsTurns.joinedTurnId),
-					gt(chatsTurns.createdAt, fresh),
-				),
-			),
+			.where(and(inArray(chatsTurns.threadId, ids), openTurn(now))),
 		db
 			.select({
 				id: chatsQuestions.id,
@@ -179,33 +230,30 @@ export async function threadViews(
 				forUserId: chatsQuestions.forUserId,
 			})
 			.from(chatsQuestions)
-			.where(
-				and(
-					inArray(chatsQuestions.threadId, ids),
-					eq(chatsQuestions.status, "open"),
-					gt(chatsQuestions.expiresAt, now),
-				),
-			),
+			.where(and(inArray(chatsQuestions.threadId, ids), openQuestion(now))),
 		db
 			.select({
 				threadId: chatsThreadReads.threadId,
-				unread: sql<number>`least(count(*), ${UNREAD_MAX})::int`,
+				unread: sql<number>`least(count(${chatsMessages.id}), ${UNREAD_MAX})::int`,
 			})
 			.from(chatsThreadReads)
-			.innerJoin(
+			.leftJoin(
 				chatsMessages,
-				eq(chatsMessages.threadId, chatsThreadReads.threadId),
+				and(
+					eq(chatsMessages.threadId, chatsThreadReads.threadId),
+					sql`(date_trunc('milliseconds', ${chatsMessages.createdAt}), ${chatsMessages.id}) > (${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId})`,
+					sql`${chatsMessages.authorId} is distinct from ${userId}`,
+				),
 			)
 			.where(
 				and(
 					eq(chatsThreadReads.userId, userId),
 					inArray(chatsThreadReads.threadId, ids),
-					sql`(date_trunc('milliseconds', ${chatsMessages.createdAt}), ${chatsMessages.id}) > (${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId})`,
-					sql`${chatsMessages.authorId} is distinct from ${userId}`,
 				),
 			)
 			.groupBy(chatsThreadReads.threadId),
 	]);
+	const unread = new Map(reads.map((read) => [read.threadId, read.unread]));
 	return threads.map((thread) => ({
 		...newThreadView(thread),
 		turns: turns
@@ -218,32 +266,83 @@ export async function threadViews(
 		questions: questions
 			.filter((question) => question.threadId === thread.id)
 			.map(({ id, forUserId }) => ({ id, forUserId })),
-		unread: unread.find((row) => row.threadId === thread.id)?.unread ?? 0,
+		followed: unread.has(thread.id),
+		unread: unread.get(thread.id) ?? 0,
 	}));
 }
 
-/** A chat's threads, the one used last first. */
+/** A page of a chat's threads, the one used last first: all, or those of one task or one trigger. */
 export async function threadsOfChat(
 	groupId: string,
-	{ before, limit }: { before?: { at: Date; id: string }; limit: number },
-): Promise<ThreadRow[]> {
-	return db
+	{
+		before,
+		taskId,
+		automationId,
+		limit,
+	}: {
+		before?: { at: Date; id: string };
+		taskId?: string;
+		automationId?: string;
+		limit: number;
+	},
+): Promise<{ threads: ThreadRow[]; hasMore: boolean }> {
+	const rows = await db
 		.select()
 		.from(chatsThreads)
 		.where(
 			and(
 				eq(chatsThreads.groupId, groupId),
+				taskId ? eq(chatsThreads.taskId, taskId) : undefined,
+				automationId ? eq(chatsThreads.automationId, automationId) : undefined,
 				before
-					? or(
-							lt(chatsThreads.lastActiveAt, before.at),
-							and(
-								eq(chatsThreads.lastActiveAt, before.at),
-								lt(chatsThreads.id, before.id),
-							),
-						)
+					? sql`(${chatsThreads.lastActiveAt}, ${chatsThreads.id}) < (${before.at.toISOString()}::timestamptz, ${before.id}::uuid)`
 					: undefined,
 			),
 		)
 		.orderBy(desc(chatsThreads.lastActiveAt), desc(chatsThreads.id))
-		.limit(limit);
+		.limit(limit + 1);
+	return { threads: rows.slice(0, limit), hasMore: rows.length > limit };
+}
+
+/** The threads the apps start with: each chat's last used, and any where a Dev has work or a question is open. */
+export async function currentThreads(
+	groupIds: string[],
+	limit: number,
+	now = new Date(),
+): Promise<ThreadRow[]> {
+	if (groupIds.length === 0) return [];
+	const ranked = db
+		.select({
+			...getTableColumns(chatsThreads),
+			rank: sql<number>`row_number() over (partition by ${chatsThreads.groupId} order by ${chatsThreads.lastActiveAt} desc, ${chatsThreads.id} desc)`.as(
+				"rank",
+			),
+		})
+		.from(chatsThreads)
+		.where(inArray(chatsThreads.groupId, groupIds))
+		.as("ranked");
+	const rows = await db
+		.select()
+		.from(ranked)
+		.where(
+			or(
+				lte(ranked.rank, limit),
+				exists(
+					db
+						.select({ one: sql`1` })
+						.from(chatsTurns)
+						.where(and(eq(chatsTurns.threadId, ranked.id), openTurn(now))),
+				),
+				exists(
+					db
+						.select({ one: sql`1` })
+						.from(chatsQuestions)
+						.where(
+							and(eq(chatsQuestions.threadId, ranked.id), openQuestion(now)),
+						),
+				),
+			),
+		)
+		.orderBy(desc(ranked.lastActiveAt), desc(ranked.id));
+	return rows.map(({ rank: _rank, ...thread }) => thread);
 }

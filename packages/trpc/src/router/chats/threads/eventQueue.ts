@@ -21,7 +21,7 @@ import {
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import type { TurnDeps } from "../turns/engine";
-import { inPlace, type Place } from "./place";
+import { inPlace, type Place, publishIn } from "./place";
 
 /**
  * A thread's events wait as queued turns. The turn that runs there takes them: `joinedTurnId` names it from then on.
@@ -178,6 +178,13 @@ export function eventSteering(
 			await Promise.all(next.map((event) => deps.turnRuns.free(event.id)));
 			return [...left, ...next].map((event, index) => {
 				given.add(event.id);
+				// For the apps it no longer waits: the turn that took it shows the work.
+				publishIn(turn, {
+					type: "turn.ended",
+					devId: turn.agentId,
+					groupId: turn.groupId,
+					turnId: event.id,
+				});
 				const text = event.prompt ?? "";
 				return {
 					id: event.id,

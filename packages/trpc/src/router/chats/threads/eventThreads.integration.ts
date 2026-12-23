@@ -581,6 +581,25 @@ test("a person's message goes before waiting events, and one that replaces a tur
 	expect((await turnOf(open)).joinedTurnId).toBe(next.id);
 });
 
+test("for the apps an event waits until a turn takes it, and again once it is put back", async () => {
+	const from = await trigger();
+	const waiting = await eventTurn(from, `${REPO}#7`);
+	const told = () =>
+		published
+			.map(({ data }) => data.event as Record<string, unknown> | undefined)
+			.filter((event) => event?.turnId === waiting.id)
+			.map((event) => event?.type);
+	const asked = await personSays(waiting, "What is new?");
+	await claimTurn(deps, asked.id);
+	expect(told()).toEqual(["turn.queued"]);
+	await runFunctionStep(deps, asked.id, 0, 1);
+	expect(told()).toEqual(["turn.queued", "turn.ended"]);
+
+	await personSays(waiting, "Never mind");
+	await finishTurn(deps, asked.id, { timedOut: false });
+	expect(told()).toEqual(["turn.queued", "turn.ended", "turn.queued"]);
+});
+
 test("a person's turn that took events may not change triggers: their text is in it", async () => {
 	const from = await trigger();
 	const waiting = await eventTurn(from, `${REPO}#7`);

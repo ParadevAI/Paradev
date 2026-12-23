@@ -4,13 +4,11 @@ import {
 	chatsMessages,
 	chatsTurns,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, asc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { publishChats } from "../publish";
 import { threadForEvent } from "../threads/eventThread";
 import { publishIn } from "../threads/place";
-import { newThreadView, titleFrom } from "../threads/threads";
+import { announceThread, titleFrom } from "../threads/threads";
 import { messageView } from "../views";
 
 export const EVENT_NOTE_MAX = 200;
@@ -100,12 +98,8 @@ export async function postEventMessage(input: {
 		});
 		return { ...opened, message: await post(tx, opened.thread.id) };
 	});
-	if (isNew)
-		publishChats(chatsGroupChannel(groupId), {
-			type: "thread.created",
-			thread: newThreadView(thread),
-		});
-	if (message) await publishCreated(message);
+	if (message)
+		await (isNew ? announceThread(thread, message) : publishCreated(message));
 	return message;
 }
 

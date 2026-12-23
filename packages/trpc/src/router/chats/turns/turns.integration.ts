@@ -340,6 +340,7 @@ test("a replaced turn that still runs can't post a question", async () => {
 	const claims = {
 		agentId: dev.id,
 		groupId: group.id,
+		threadId: null,
 		userId: OWNER,
 		turnId: turn?.id ?? "",
 	};
@@ -359,6 +360,7 @@ test("a note each step of a turn repeats, as for an app that didn't open, is in 
 	const claims = {
 		agentId: dev.id,
 		groupId: group.id,
+		threadId: null,
 		userId: OWNER,
 		turnId: crypto.randomUUID(),
 	};

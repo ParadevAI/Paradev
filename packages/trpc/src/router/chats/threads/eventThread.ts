@@ -1,7 +1,7 @@
 import type { dbWs } from "@superset/db/client";
 import { chatsThreads } from "@superset/db/schema";
-import { and, eq, sql } from "drizzle-orm";
-import type { ThreadRow } from "./threads";
+import { and, eq } from "drizzle-orm";
+import { lastActiveNow, type ThreadRow } from "./threads";
 
 type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
 
@@ -31,13 +31,14 @@ export async function threadForEvent(
 			automationRunId: runId,
 			resourceKey: key,
 			title,
+			lastActiveAt: lastActiveNow,
 		})
 		.onConflictDoNothing()
 		.returning();
 	if (made) return { thread: made, isNew: true };
 	const [thread] = await tx
 		.update(chatsThreads)
-		.set({ lastActiveAt: sql`now()` })
+		.set({ lastActiveAt: lastActiveNow })
 		.where(
 			key === null
 				? eq(chatsThreads.automationRunId, runId)

@@ -6,13 +6,11 @@ import {
 	files,
 	users,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { fileOriginalKey } from "@superset/shared/usercontent";
 import { and, desc, eq } from "drizzle-orm";
 import { anchorAttachments } from "../../../lib/attachments/attachments";
 import { getObject, putObject } from "../../../lib/r2";
 import { TRANSFER_ONLY } from "../../attachment/resolvable";
-import { publishChats } from "../publish";
 import { publishIn } from "../threads/place";
 import { touchThread } from "../threads/threads";
 import { messageView, toUser } from "../views";
