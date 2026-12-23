@@ -49,6 +49,7 @@ import {
 	enqueueTaskTurn,
 	runtimeIn,
 	startQueued,
+	stopFormerDev,
 	type TurnDeps,
 	TurnNotStarted,
 	turnFlags,
@@ -372,12 +373,11 @@ async function startTaskWork(deps: TurnDeps, found: ChatTask) {
 		return false;
 	}
 	const place = await placeOfWork(deps, found);
-	const { remind: reminds, scheduledAt, scheduleVersion } = found.chat;
+	const { remind: reminds, scheduledAt } = found.chat;
 	const due =
 		scheduledAt !== null && scheduledAt <= (deps.now?.() ?? new Date());
 	// What a Dev posts goes to the thread, and a reminder is for the main chat.
-	if (place.threadId !== null && reminds && due)
-		await remind(found, `${found.task.id}:${scheduleVersion}`);
+	if (place.threadId !== null && reminds && due) await remind(found);
 	await enqueueTaskTurn(deps, {
 		...place,
 		agentId,
@@ -387,8 +387,8 @@ async function startTaskWork(deps: TurnDeps, found: ChatTask) {
 	return true;
 }
 
-/** "Reminder: <title>" in the task's chat with its card, mentioning who it is for. Once per `key`. */
-async function remind(found: ChatTask, key: string) {
+/** "Reminder: <title>" in the task's chat with its card, mentioning who it is for. Once for each time the task is set to. */
+async function remind(found: ChatTask) {
 	const who = found.task.assigneeId ?? found.task.creatorId;
 	const [message] = await db
 		.insert(chatsMessages)
@@ -396,7 +396,7 @@ async function remind(found: ChatTask, key: string) {
 			groupId: found.chat.groupId,
 			text: `Reminder: ${found.task.title} ${mentionToken({ kind: "user", id: who })}`,
 			taskId: found.task.id,
-			clientId: `reminder:${key}`,
+			clientId: `reminder:${found.task.id}:${found.chat.scheduledAt?.getTime()}`,
 		})
 		.onConflictDoNothing()
 		.returning();
@@ -441,6 +441,9 @@ export async function armTask(
 				{ kind: "failed", text: "Its time could not be set; set it again" },
 			]);
 		}
+		// Started early by who had it before: its time starts only a task that is to do.
+		if (takesOver && found.status === "in_progress")
+			await setTaskStatus(found, "todo", null);
 		return;
 	}
 	// Its time is not to come: this is all that happens for it.
@@ -482,13 +485,12 @@ export async function fireTask(
 
 async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 	const taskId = found.task.id;
-	const key = `${taskId}:${version}`;
-	if (!found.chat.assigneeAgentId) return remind(found, key);
+	if (!found.chat.assigneeAgentId) return remind(found);
 	if (!(found.chat.remind && found.chat.scheduledAt)) {
 		if (found.status === "todo") await startTaskWork(deps, found);
 		return;
 	}
-	if (!(await startTaskWork(deps, found))) return remind(found, key);
+	if (!(await startTaskWork(deps, found))) return remind(found);
 	// A reminder for a Dev runs each time its time is set, so the version moves on, handled.
 	await db
 		.update(chatsTasks)
@@ -939,6 +941,20 @@ export async function updateChatTask(
 			.where(eq(chatsTasks.taskId, task.id));
 	}
 	await addNotes(found, actor, notes);
+	const formerDev = found.chat.assigneeAgentId;
+	if (
+		deps &&
+		formerDev &&
+		side.assigneeAgentId !== undefined &&
+		(await threadsOnFor(deps, found))
+	) {
+		const thread = await findTaskThread(task.id);
+		await stopFormerDev(deps, {
+			taskId: task.id,
+			threadId: thread?.id ?? null,
+			agentId: formerDev,
+		});
+	}
 	if (to) {
 		const current = await findChatTask(task.id);
 		if (current) await setTaskStatus(current, to, actor);

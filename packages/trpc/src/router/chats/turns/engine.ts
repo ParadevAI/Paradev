@@ -484,8 +484,7 @@ export async function startQueued(deps: TurnDeps, turn: TurnRow) {
 /**
  * A task for a Dev: queues a turn where the task is worked on, unless one for
  * the task is already queued or running. A task's turn neither cancels a
- * message's turn nor is cancelled by one. In the task's thread, a Dev that
- * had the task before stops: its turn for it and its questions about it end.
+ * message's turn nor is cancelled by one.
  */
 export async function enqueueTaskTurn(
 	deps: TurnDeps,
@@ -497,7 +496,6 @@ export async function enqueueTaskTurn(
 ): Promise<void> {
 	const runtime = await runtimeIn(deps, request.agentId, request);
 	await endStaleTurns(deps, request.agentId);
-	if (request.threadId !== null) await stopFormerDevs(deps, request);
 	const turn = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
@@ -528,24 +526,41 @@ export async function enqueueTaskTurn(
 	if (turn) await startQueued(deps, turn);
 }
 
-async function stopFormerDevs(
+/**
+ * A task with a thread is taken from its Dev: the Dev's turns for the task and
+ * in its thread end with no reply, and its questions there close.
+ */
+export async function stopFormerDev(
 	deps: TurnDeps,
-	{ taskId, agentId }: { taskId: string; agentId: string },
-) {
+	{
+		taskId,
+		threadId,
+		agentId,
+	}: { taskId: string; threadId: string | null; agentId: string },
+): Promise<void> {
 	const replaced = await db
 		.update(chatsTurns)
 		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
 		.where(
 			and(
-				eq(chatsTurns.taskId, taskId),
-				ne(chatsTurns.agentId, agentId),
+				eq(chatsTurns.agentId, agentId),
+				or(
+					eq(chatsTurns.taskId, taskId),
+					threadId === null ? undefined : eq(chatsTurns.threadId, threadId),
+				),
 				inArray(chatsTurns.status, ["queued", "running"]),
 			),
 		)
 		.returning(replacedColumns);
 	await stopReplaced(deps, replaced);
 	await closeQuestions(
-		and(eq(chatsQuestions.taskId, taskId), ne(chatsQuestions.agentId, agentId)),
+		and(
+			eq(chatsQuestions.agentId, agentId),
+			or(
+				eq(chatsQuestions.taskId, taskId),
+				threadId === null ? undefined : eq(chatsQuestions.threadId, threadId),
+			),
+		),
 	);
 }
 
