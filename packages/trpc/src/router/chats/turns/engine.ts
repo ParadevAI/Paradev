@@ -615,7 +615,7 @@ export async function claimTurn(
 			publishIn(turn, {
 				type: "turn.ended",
 				...turnEvent(turn),
-				...(error ? { error } : {}),
+				...(error ? { error, noted: !turn.parentTurnId } : {}),
 				reason: endReason(turn, error),
 			});
 		}
