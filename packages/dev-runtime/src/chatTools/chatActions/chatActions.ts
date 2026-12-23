@@ -29,7 +29,7 @@ export interface ChatActions {
 	triggers?: TriggerActions;
 	/** Present only in a turn of the chat's main conversation, where threads are on. */
 	threads?: ThreadActions;
-	/** The message a call posted (a `reply`, a `send_update`, a trigger's change, a message to a thread), so a retried step does not post it again. */
+	/** The message a call posted (a `reply`, a `send_update`, a trigger's change), so a retried step does not post it again. */
 	findByToolCall?: (
 		toolCallId: string,
 	) => Promise<{ messageId: string } | null>;

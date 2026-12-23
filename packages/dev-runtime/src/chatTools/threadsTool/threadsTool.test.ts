@@ -63,6 +63,7 @@ function threadsTool(stopped = STOPPED) {
 			closedQuestions: [],
 		}),
 		stop: said("stop", stopped),
+		resume: said("resume", null),
 	};
 	let tool: ToolDefinition | undefined;
 	threadsExtension(actions)({
