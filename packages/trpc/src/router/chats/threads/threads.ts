@@ -16,6 +16,7 @@ import {
 } from "@superset/shared/chats-realtime";
 import {
 	and,
+	asc,
 	desc,
 	eq,
 	exists,
@@ -25,6 +26,7 @@ import {
 	isNotNull,
 	isNull,
 	lte,
+	ne,
 	notExists,
 	or,
 	sql,
@@ -160,6 +162,21 @@ export async function announceThread(
 	});
 }
 
+/** Tells a person's devices how far they have read a thread. */
+export function tellRead(
+	userId: string,
+	message: Pick<MessageRow, "id" | "createdAt" | "groupId" | "threadId">,
+): ApiThreadRead {
+	const read = {
+		groupId: message.groupId,
+		threadId: message.threadId as string,
+		messageId: message.id,
+		messageAt: message.createdAt.toISOString(),
+	};
+	publishChats(chatsUserChannel(userId), { type: "thread.read", read });
+	return read;
+}
+
 /** The person has read the thread up to the message, and their other devices hear it; null when they already had. */
 export async function readThread(
 	userId: string,
@@ -174,19 +191,42 @@ export async function readThread(
 			set: { ...read, lastReadAt: sql`now()` },
 			setWhere: sql`(${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId}) < (excluded.last_read_message_at, excluded.last_read_message_id)`,
 		})
-		.returning();
-	if (!row) return null;
-	const reached = {
-		groupId: message.groupId,
-		threadId: row.threadId,
-		messageId: row.lastReadMessageId,
-		messageAt: row.lastReadMessageAt.toISOString(),
-	};
-	publishChats(chatsUserChannel(userId), {
-		type: "thread.read",
-		read: reached,
-	});
-	return reached;
+		.returning({ threadId: chatsThreadReads.threadId });
+	return row ? tellRead(userId, message) : null;
+}
+
+/** A thread that a person started goes by its first message, so what they edit or delete there leaves the title too. */
+export async function retitleThread({ groupId, threadId }: Place) {
+	if (threadId === null) return;
+	const [first] = await db
+		.select({ text: chatsMessages.text })
+		.from(chatsMessages)
+		.where(
+			and(eq(chatsMessages.threadId, threadId), ne(chatsMessages.text, "")),
+		)
+		.orderBy(asc(chatsMessages.createdAt), asc(chatsMessages.id))
+		.limit(1);
+	const title = await titleFrom(first?.text ?? "");
+	const [renamed] = await db
+		.update(chatsThreads)
+		.set({ title })
+		.where(
+			and(
+				eq(chatsThreads.id, threadId),
+				isNotNull(chatsThreads.createdBy),
+				isNull(chatsThreads.taskId),
+				isNull(chatsThreads.automationId),
+				ne(chatsThreads.title, title),
+			),
+		)
+		.returning({ id: chatsThreads.id });
+	if (renamed)
+		publishChats(chatsGroupChannel(groupId), {
+			type: "thread.renamed",
+			groupId,
+			threadId,
+			title,
+		});
 }
 
 /** Something was said there: a thread moves up in the chat's list. */
