@@ -35,7 +35,7 @@ const registry = new BrowserRuntimeRegistryImpl({
 } as unknown as ConstructorParameters<typeof BrowserRuntimeRegistryImpl>[0]);
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
-const OTHER_ORG_HOST = { organizationId: "org-2", machineId: "machine-1" };
+const ACTIVE_ORGANIZATION_ID = "org-2";
 
 function rowWithTerminals(
 	workspaceId: string,
@@ -84,8 +84,8 @@ function setup() {
 	const rowsByOrganization = new Map([
 		[HOST.organizationId, new Map([["ws-a", rowA]])],
 		[
-			OTHER_ORG_HOST.organizationId,
-			new Map([["ws-a", rowWithTerminals("ws-a", ["term-other-org"])]]),
+			ACTIVE_ORGANIZATION_ID,
+			new Map([["ws-a", rowWithTerminals("ws-a", ["term-active-org"])]]),
 		],
 	]);
 	const released: string[] = [];
@@ -97,8 +97,10 @@ function setup() {
 			cleanupRemovedWorkspace(removal, {
 				browserRegistry: registry,
 				releaseTerminal: (terminalId) => released.push(terminalId),
-				getRow: (organizationId, workspaceId) =>
-					rowsByOrganization.get(organizationId)?.get(workspaceId),
+				getCollections: (organizationId) => ({
+					workspaceLocalState:
+						rowsByOrganization.get(organizationId) ?? new Map(),
+				}),
 				log: (_message, details) => logged.push(details),
 			}),
 	});
@@ -182,14 +184,11 @@ describe("cleanupRemovedWorkspace", () => {
 		]);
 	});
 
-	test("a removal from an organization that is no longer active releases the terminals of that organization's row", () => {
+	test("a removal from organization A while organization B is active releases A's terminals", () => {
 		const { tracker, passGrace, released } = setup();
-		tracker.applyEvent(OTHER_ORG_HOST, "ws-a", {
-			eventType: "deleted",
-			workspace: null,
-		});
+		tracker.applyEvent(HOST, "ws-a", { eventType: "deleted", workspace: null });
 		passGrace();
-		expect(released).toEqual(["term-other-org"]);
+		expect(released.sort()).toEqual(["term-1", "term-2"]);
 	});
 
 	test("a removed workspace with no local row releases no terminal", () => {
