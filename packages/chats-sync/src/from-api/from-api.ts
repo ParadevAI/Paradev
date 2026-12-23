@@ -173,13 +173,27 @@ export const toThread = ({ groupId, ...thread }: ApiThread): Thread => ({
 	chatId: groupId,
 });
 
+const newestFirst = (
+	a: Pick<ApiThread, "id" | "lastActiveAt">,
+	b: Pick<ApiThread, "id" | "lastActiveAt">,
+) => b.lastActiveAt.localeCompare(a.lastActiveAt) || b.id.localeCompare(a.id);
+
 /** Where the page before these threads ends. */
-export const oldestThread = (
+export function oldestThread(
 	threads: Pick<ApiThread, "id" | "lastActiveAt">[],
-): ThreadCursor | undefined =>
+): ThreadCursor | undefined {
+	const last = [...threads].sort(newestFirst).at(-1);
+	return last && { id: last.id, at: last.lastActiveAt };
+}
+
+/** A bootstrap holds this many of each chat's last used threads, and any older one with an open turn or question. */
+const THREADS_AT_START = 30;
+
+const lastUsedThreads = (threads: ApiThread[], chatId: string) =>
 	threads
-		.map(({ id, lastActiveAt }) => ({ id, at: lastActiveAt }))
-		.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))[0];
+		.filter(({ groupId }) => groupId === chatId)
+		.sort(newestFirst)
+		.slice(0, THREADS_AT_START);
 
 export const toChatBrief = (b: ApiChatBrief): ChatBrief => ({
 	chatId: b.groupId,
@@ -231,8 +245,7 @@ export function fromBootstrap(data: Bootstrap): ChatState {
 									hasMore: true,
 									loading: false,
 									before: oldestThread(
-										data.threads?.filter(({ groupId }) => groupId === chatId) ??
-											[],
+										lastUsedThreads(data.threads ?? [], chatId),
 									),
 								},
 							],

@@ -156,6 +156,28 @@ test("a thread takes its new name, and has none when nothing names it", () => {
 	expect(name(renamed(""))).toEqual([null]);
 });
 
+test("the writer follows a new thread, even when their read of it came first", () => {
+	const read: RealtimeEvent = {
+		type: "thread.read",
+		read: {
+			groupId: "g-me",
+			threadId: "th1",
+			messageId: "first",
+			messageAt: "2026-10-10T09:10:00.000Z",
+		},
+	};
+	const createdBy = (authorId: string): RealtimeEvent => ({
+		type: "thread.created",
+		thread: apiThread(),
+		message: apiMessage({ id: "first", threadId: "th1", authorId }),
+	});
+	const start = fromBootstrap(bootstrap({ threads: [] }));
+	const mine = [read, createdBy("u1")].reduce(applyEvent, start);
+	expect(findThread(mine, "th1")?.followed).toBe(true);
+	const theirs = applyEvent(start, createdBy("u2"));
+	expect(findThread(theirs, "th1")?.followed).toBe(false);
+});
+
 test("a Dev at work in a thread does not show as working in the chat", () => {
 	const live = liveTurnsReducer(EMPTY_LIVE, {
 		type: "event",
@@ -214,6 +236,40 @@ test("a new bootstrap keeps older threads and marks the messages held as stale",
 		stale: true,
 		messages: [{ id: "first" }],
 	});
+});
+
+test("an old thread with an open question does not hide the threads between it and the latest", () => {
+	const day = (n: number) =>
+		new Date(Date.UTC(2026, 9, 10) - n * 86_400_000).toISOString();
+	const latest = Array.from({ length: 30 }, (_, n) =>
+		apiThread({ id: `latest-${n}`, lastActiveAt: day(n) }),
+	);
+	const fresh = fromBootstrap(
+		bootstrap({
+			threads: [
+				...latest,
+				apiThread({
+					id: "asks",
+					lastActiveAt: day(90),
+					questions: [{ id: "q1", forUserId: null }],
+				}),
+			],
+		}),
+	);
+	expect(fresh.olderThreads?.["g-me"]?.before?.id).toBe("latest-29");
+	const paged = toThread(
+		apiThread({
+			id: "between",
+			lastActiveAt: day(50),
+			turns: [{ turnId: "turn-1", devId: "m-me", status: "running" }],
+		}),
+	);
+	const merged = mergeRefresh(
+		{ ...fresh, threads: [...(fresh.threads ?? []), paged] },
+		fresh,
+		new Set(),
+	);
+	expect(findThread(merged, "between")).toMatchObject({ turns: [] });
 });
 
 test("the cache an app starts from holds no threads", () => {

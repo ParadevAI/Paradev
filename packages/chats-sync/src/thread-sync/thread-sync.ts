@@ -306,12 +306,22 @@ export function createThreadSync({
 		signal(signal: SyncSignal) {
 			if (signal.type !== "event" || !getState()?.threads) return;
 			const { event } = signal;
-			if (event.type !== "thread.event" && event.type !== "thread.renamed")
+			if (
+				event.type !== "thread.event" &&
+				event.type !== "thread.renamed" &&
+				event.type !== "thread.read"
+			)
 				return;
+			const { threadId } = event.type === "thread.read" ? event.read : event;
 			for (const entry of heard.values())
-				if (entry.threadId === event.threadId) entry.events.push(event);
+				if (entry.threadId === threadId) entry.events.push(event);
 			const state = getState();
-			if (state && !findThread(state, event.threadId)) schedule(event.threadId);
+			if (
+				event.type === "thread.event" &&
+				state &&
+				!findThread(state, threadId)
+			)
+				schedule(threadId);
 		},
 		/** The threads on screen, which are read while the person uses the app. */
 		view(next: { threadIds: string[]; active: boolean }) {

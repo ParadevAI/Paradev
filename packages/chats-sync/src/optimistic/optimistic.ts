@@ -287,8 +287,9 @@ export function mergeRefresh(
 }
 
 /**
- * A bootstrap brings each chat's latest threads and none of their messages: the older threads this client loaded stay,
- * and the messages it holds stay on screen until they are loaded again.
+ * A bootstrap brings each chat's latest threads, any with an open turn or question, and none of their messages: the
+ * older threads this client loaded stay, with nothing open, and the messages it holds stay on screen until they are
+ * loaded again.
  */
 function keepThreads(local: ChatState, fresh: ChatState): ChatState {
 	if (!fresh.threads || !local.threads) return fresh;
@@ -298,12 +299,14 @@ function keepThreads(local: ChatState, fresh: ChatState): ChatState {
 	const threads = [
 		...fresh.threads,
 		// One the server left out of its latest although it was used later than they were is gone.
-		...local.threads.filter(
-			({ id, chatId, lastActiveAt }) =>
-				!freshIds.has(id) &&
-				lastActiveAt <= (pageEnd(fresh, chatId) ?? "") &&
-				fresh.chats.some((chat) => chat.id === chatId),
-		),
+		...local.threads
+			.filter(
+				({ id, chatId, lastActiveAt }) =>
+					!freshIds.has(id) &&
+					lastActiveAt <= (pageEnd(fresh, chatId) ?? "") &&
+					fresh.chats.some((chat) => chat.id === chatId),
+			)
+			.map((thread) => ({ ...thread, turns: [], questions: [] })),
 	];
 	const ids = new Set(threads.map(({ id }) => id));
 	return {
