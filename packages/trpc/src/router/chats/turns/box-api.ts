@@ -38,6 +38,13 @@ import {
 	listCliTasks,
 } from "../tasks/cli-tasks";
 import {
+	listThreads,
+	readThread,
+	sendToThread,
+	startThread,
+	stopThread,
+} from "../threads/control";
+import {
 	type BoxClaims,
 	BoxRequestError,
 	boxAgent,
@@ -486,6 +493,25 @@ async function changeTriggers(
 	);
 }
 
+/** `dev thread`: what the Dev does from the main conversation in the chat's threads. */
+async function changeThreads(deps: BoxApiDeps, request: Request, path: string) {
+	const claims = await requestTurn(deps.keys, request.headers);
+	if (path === "/cli/threads")
+		return json(
+			201,
+			await startThread(deps.turns, claims, await request.json()),
+		);
+	const [, id, action] =
+		/^\/cli\/threads\/([^/]{1,64})\/(messages|stop)$/.exec(path) ?? [];
+	if (!id) return json(404, { code: "not_found", message: "Unknown route" });
+	return action === "stop"
+		? json(200, await stopThread(deps.turns, claims, id))
+		: json(
+				201,
+				await sendToThread(deps.turns, claims, id, await request.json()),
+			);
+}
+
 const noteText = z.object({ text: z.string().trim().min(1).max(2_000) });
 
 const waitSeconds = z.coerce
@@ -547,6 +573,16 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		return json(200, await triggerApps(claims));
 	const event = /^\/cli\/triggers\/events\/([^/]{1,64})$/.exec(path);
 	if (event?.[1]) return json(200, await showEvent(claims, event[1]));
+	const threadId = /^\/cli\/threads\/([^/]{1,64})\/messages$/.exec(path)?.[1];
+	if (path === "/cli/threads" || threadId) {
+		const query = Object.fromEntries(new URL(request.url).searchParams);
+		return json(
+			200,
+			threadId
+				? await readThread(deps.turns, claims, threadId, query)
+				: await listThreads(deps.turns, claims, query),
+		);
+	}
 	const answer = /^\/cli\/questions\/([0-9a-f-]{36})\/answer$/.exec(path);
 	if (answer?.[1]) {
 		const wait = waitSeconds.parse(
@@ -619,6 +655,9 @@ export async function handleBoxRequest(
 		await refuseHelperChange(deps.keys, request.headers);
 		if (path === "/cli/triggers" || path.startsWith("/cli/triggers/")) {
 			return await changeTriggers(deps, request, path);
+		}
+		if (path === "/cli/threads" || path.startsWith("/cli/threads/")) {
+			return await changeThreads(deps, request, path);
 		}
 		if (path === "/cli/ask") return await ask(deps, request);
 		if (path === "/cli/notifications") return await notice(deps, request);
