@@ -87,7 +87,7 @@ export async function titleFrom(text: string): Promise<string> {
 }
 
 /** In milliseconds, as the apps send it back to ask for the threads before it. */
-export const lastActiveNow = sql`date_trunc('milliseconds', now())`;
+const lastActiveNow = sql`date_trunc('milliseconds', now())`;
 
 /** A new thread with the message that opens it. Its writer has read it. */
 export async function openThread(

@@ -1,14 +1,13 @@
-import { db, dbWs } from "@superset/db/client";
+import { db } from "@superset/db/client";
 import {
 	type ChatsMessageEvent,
 	chatsMessages,
 	chatsTurns,
 } from "@superset/db/schema";
 import { and, asc, eq, gte, isNull, or, sql } from "drizzle-orm";
-import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { threadForEvent } from "../threads/eventThread";
 import { publishIn } from "../threads/place";
-import { announceThread, titleFrom } from "../threads/threads";
+import { announceThread, titleFrom, touchThread } from "../threads/threads";
 import { messageView } from "../views";
 
 export const EVENT_NOTE_MAX = 200;
@@ -60,46 +59,39 @@ export async function postEventMessage(input: {
 	thread?: { key: string | null };
 }): Promise<MessageRow | null> {
 	const { runId, agentId, groupId, event, thread: about } = input;
-	const post = async (
-		tx: Pick<PgDatabase<PgQueryResultHKT>, "insert">,
-		threadId: string | null,
-	) => {
-		const [message] = await tx
-			.insert(chatsMessages)
-			.values({
-				groupId,
-				threadId,
-				authorAgentId: agentId,
-				text: event.title,
-				automationRunId: runId,
-				event,
-			})
-			.onConflictDoNothing({
-				target: chatsMessages.automationRunId,
-				where: sql`${chatsMessages.automationRunId} is not null`,
-			})
-			.returning();
-		return message ?? null;
+	const said = {
+		authorAgentId: agentId,
+		text: event.title,
+		automationRunId: runId,
+		event,
 	};
-	if (!about) {
-		const message = await post(db, null);
-		if (message) await publishCreated(message);
-		return message;
+	const place = about
+		? await threadForEvent(
+				{
+					groupId,
+					agentId,
+					automationId: event.automationId,
+					runId,
+					key: about.key,
+					title: await titleFrom(event.title),
+				},
+				said,
+			)
+		: null;
+	if (place?.message) {
+		await announceThread(place.thread, place.message);
+		return place.message;
 	}
-	const title = await titleFrom(event.title);
-	const { thread, isNew, message } = await dbWs.transaction(async (tx) => {
-		const opened = await threadForEvent(tx, {
-			groupId,
-			agentId,
-			automationId: event.automationId,
-			runId,
-			key: about.key,
-			title,
-		});
-		return { ...opened, message: await post(tx, opened.thread.id) };
-	});
-	if (message)
-		await (isNew ? announceThread(thread, message) : publishCreated(message));
+	const [message] = await db
+		.insert(chatsMessages)
+		.values({ ...said, groupId, threadId: place?.thread.id ?? null })
+		.onConflictDoNothing({
+			target: chatsMessages.automationRunId,
+			where: sql`${chatsMessages.automationRunId} is not null`,
+		})
+		.returning();
+	if (!message) return null;
+	await Promise.all([touchThread(message), publishCreated(message)]);
 	return message;
 }
 
