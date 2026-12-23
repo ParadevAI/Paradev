@@ -118,6 +118,7 @@ export const SaysWhatItSharesBeforeTurningOn: Story = {
 		await noDialog();
 		await expect(args.onTurnOn).not.toHaveBeenCalled();
 		await expect(toggle(canvasElement, /GitHub/)).not.toBeChecked();
+		await expect(toggle(canvasElement, /GitHub/)).toHaveFocus();
 
 		await userEvent.click(toggle(canvasElement, /GitHub/));
 		await userEvent.click(

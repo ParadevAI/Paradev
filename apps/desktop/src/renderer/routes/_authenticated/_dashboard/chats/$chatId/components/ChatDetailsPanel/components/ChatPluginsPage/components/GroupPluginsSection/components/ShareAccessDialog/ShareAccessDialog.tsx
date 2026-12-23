@@ -9,7 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@superset/ui/alert-dialog";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export interface SharedApp {
 	name: string;
@@ -36,6 +36,8 @@ export function ShareAccessDialog({
 	const [shown, setShown] = useState(app);
 	if (app !== null && app !== shown) setShown(app);
 	const appName = shown?.displayName ?? "";
+	// The dialog has no trigger of its own to give the focus back to.
+	const openedFrom = useRef<Element | null>(null);
 	const accounts = shown?.accounts ?? [];
 	return (
 		<AlertDialog
@@ -44,7 +46,15 @@ export function ShareAccessDialog({
 				if (!open) onCancel();
 			}}
 		>
-			<AlertDialogContent>
+			<AlertDialogContent
+				onOpenAutoFocus={() => {
+					openedFrom.current = document.activeElement;
+				}}
+				onCloseAutoFocus={() => {
+					if (openedFrom.current instanceof HTMLElement)
+						openedFrom.current.focus();
+				}}
+			>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						<Trans>Let everyone here use your {appName}?</Trans>
