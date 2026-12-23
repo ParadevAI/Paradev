@@ -189,6 +189,8 @@ export function useHostWorkspacesSource(
 		scopedHostId,
 	]);
 
+	const removals = windowWorkspaceRemovals.connect();
+
 	// Last-seen snapshots hydrate once per (org, host); live data always wins.
 	const [snapshots, setSnapshots] = useState<Map<string, HostWorkspaceRow[]>>(
 		() => new Map(),
@@ -202,6 +204,9 @@ export function useHostWorkspacesSource(
 				target.machineId,
 			).then((rows) => {
 				if (cancelled || !rows) return;
+				if (feedsRemovalTracker(target)) {
+					removals.applySnapshot(toRemovalTrackerTarget(target), rows);
+				}
 				setSnapshots((prev) => {
 					if (prev.has(target.machineId)) return prev;
 					const next = new Map(prev);
@@ -213,9 +218,7 @@ export function useHostWorkspacesSource(
 		return () => {
 			cancelled = true;
 		};
-	}, [targets, snapshots]);
-
-	const removals = windowWorkspaceRemovals.connect();
+	}, [targets, snapshots, removals]);
 
 	const queries = useQueries({
 		queries: targets.map((target) => ({

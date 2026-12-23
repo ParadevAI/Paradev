@@ -32,6 +32,7 @@ export interface RemovalTrackerEvent {
 
 export interface WorkspaceRemoval {
 	workspaceId: string;
+	organizationId: string;
 	kind: "removed" | "archived";
 }
 
@@ -58,14 +59,22 @@ export interface WorkspaceRemovalTracker {
 		workspaceId: string,
 		event: RemovalTrackerEvent,
 	): void;
+	/** The cached rows the UI shows before the first answer. Confirms nothing. */
+	applySnapshot(
+		target: RemovalTrackerTarget,
+		rows: readonly RemovalTrackerAnswerRow[],
+	): void;
 	dispose(): void;
 }
 
 interface TrackedWorkspace {
 	workspaceId: string;
+	organizationId: string;
 	machineId: string;
 	confirmed: boolean;
 	archived: boolean;
+	/** Shown live from a snapshot and not yet confirmed. */
+	shownLive: boolean;
 	removedReported: boolean;
 	removal: { handle: unknown } | null;
 	/** `due`: the archive deadline passed while a removal was pending. */
@@ -82,7 +91,8 @@ const isListed = (tracked: TrackedWorkspace | undefined) =>
  * `created`/`updated` event, or an answer listing the id, cancels a pending
  * deletion; if it lists the id user-archived, a waiting archive resumes, or
  * a live id reports `archived`, and if it lists it live, a pending archive is
- * cancelled. An id first seen already archived is a baseline, not an archive.
+ * cancelled. An id first seen already archived is a baseline, not an archive,
+ * unless a snapshot showed it live.
  * An answer that drops every one of two or more listed ids removes nothing
  * and confirms none of its rows, but still cancels the deletions it lists
  * and takes their archived state as above.
@@ -134,9 +144,11 @@ export function createWorkspaceRemovalTracker({
 		if (!tracked) {
 			tracked = {
 				workspaceId,
+				organizationId: target.organizationId,
 				machineId: target.machineId,
 				confirmed: false,
 				archived: false,
+				shownLive: false,
 				removedReported: false,
 				removal: null,
 				archive: null,
@@ -165,7 +177,8 @@ export function createWorkspaceRemovalTracker({
 
 	const reportArchived = (tracked: TrackedWorkspace) => {
 		tracked.archive = null;
-		onRemoval({ workspaceId: tracked.workspaceId, kind: "archived" });
+		const { workspaceId, organizationId } = tracked;
+		onRemoval({ workspaceId, organizationId, kind: "archived" });
 	};
 
 	const scheduleRemoval = (tracked: TrackedWorkspace) => {
@@ -175,7 +188,8 @@ export function createWorkspaceRemovalTracker({
 			tracked.confirmed = false;
 			if (listedByAnotherMachine(tracked)) return;
 			tracked.removedReported = true;
-			onRemoval({ workspaceId: tracked.workspaceId, kind: "removed" });
+			const { workspaceId, organizationId } = tracked;
+			onRemoval({ workspaceId, organizationId, kind: "removed" });
 		}, graceMs);
 		tracked.removal = { handle };
 	};
@@ -210,7 +224,7 @@ export function createWorkspaceRemovalTracker({
 		archived: boolean,
 	) => {
 		revive(tracked, archived);
-		const wasLive = tracked.confirmed && !tracked.archived;
+		const wasLive = tracked.confirmed ? !tracked.archived : tracked.shownLive;
 		if (archived && wasLive) scheduleArchive(tracked);
 		tracked.archived = archived;
 	};
@@ -218,6 +232,7 @@ export function createWorkspaceRemovalTracker({
 	const markPresent = (tracked: TrackedWorkspace, archived: boolean) => {
 		reviveWithArchiveState(tracked, archived);
 		tracked.confirmed = true;
+		tracked.shownLive = false;
 		tracked.removedReported = false;
 	};
 
@@ -271,6 +286,16 @@ export function createWorkspaceRemovalTracker({
 						})
 					: tracked.archived;
 			markPresent(tracked, archived);
+		},
+
+		applySnapshot(target, rows) {
+			const workspaces = workspacesOf(target);
+			for (const row of rows) {
+				const tracked = trackedIn(workspaces, target, row.id);
+				if (!tracked.confirmed) {
+					tracked.shownLive = !isUserArchivedWorkspace(row);
+				}
+			}
 		},
 
 		dispose() {

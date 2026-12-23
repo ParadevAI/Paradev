@@ -142,7 +142,7 @@ export function createWorkspaceRemovalSubscriptions(
 		onRemoval: WorkspaceRemovalListener,
 	) => WorkspaceRemovalTracker,
 	reportListenerError: (error: unknown) => void = logListenerError,
-): Pick<WorkspaceRemovalTracker, "applyAnswer" | "applyEvent"> & {
+): Omit<WorkspaceRemovalTracker, "dispose"> & {
 	subscribe: (listener: WorkspaceRemovalListener) => () => void;
 } {
 	const listeners = new Set<WorkspaceRemovalListener>();
@@ -169,6 +169,7 @@ export function createWorkspaceRemovalSubscriptions(
 		applyAnswer: (target, rows) => tracker?.applyAnswer(target, rows),
 		applyEvent: (target, workspaceId, event) =>
 			tracker?.applyEvent(target, workspaceId, event),
+		applySnapshot: (target, rows) => tracker?.applySnapshot(target, rows),
 	};
 }
 
